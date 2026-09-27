@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Decision – mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&amp;family=Public+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#F4F1EA;font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:#1C1F24;font-variant-numeric:tabular-nums}
+a{color:#1D4F91;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.serif{font-family:Newsreader,Georgia,"Times New Roman",serif}
+.card{background:#FFFEFB;border:1px solid #DEDAD0;border-radius:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #CFCABD;background:#FFFEFB;color:#1C1F24;font-size:14px;font-weight:500;box-sizing:border-box}
+.btnp{background:#1D4F91;border-color:#1D4F91;color:#FFFFFF}
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;font-size:11px;color:#5A5F67;flex:1}
+.tabon{color:#1C1F24;font-weight:600}
+:focus-visible{outline:2px solid #1D4F91;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; display: flex; flex-direction: column; background: #F4F1EA; overflow: hidden">
+<div style="flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 52px 18px 18px">
+<a href="M_Now.dc.html" style="display: flex; align-items: center; gap: 6px; min-height: 44px; font-size: 15px; font-weight: 500"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>Now</a>
+<span style="font-size: 13px; color: #5A5F67">Kela · Housing allowance · 16 Sep 2026</span>
+<h1 class="serif" style="margin: 0; font-size: 26px; line-height: 1.25; font-weight: 500">Your housing allowance drops from 452 € to 412 € a month from 1 October.</h1>
+<div role="group" aria-label="Explanation style" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; background: #EAE6DC; border-radius: 12px">
+<sc-for list="{{modes}}" as="m" hint-placeholder-count="2"><button aria-pressed="{{m.pressed}}" onClick="{{m.pick}}" style="{{m.style}}">{{m.label}}</button></sc-for>
+</div>
+<sc-if value="{{isPlain}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 16px; line-height: 1.6; color: #26292E">Kela now estimates your monthly income at 1 450 €. Your rent and household haven't changed. Higher income means a larger deductible, so the allowance falls.</p></sc-if>
+<sc-if value="{{isSelko}}" hint-placeholder-val="{{ false }}"><div lang="fi" style="display: flex; flex-direction: column; gap: 4px; font-size: 18px; line-height: 1.65; color: #26292E"><span>Saat vähemmän asumistukea lokakuusta alkaen.</span><span>Kela arvioi, että tulosi ovat nyt suuremmat.</span><span>Vuokrasi on sama kuin ennen.</span></div></sc-if>
+<div class="card" style="display: flex; flex-direction: column; padding: 6px 16px 14px">
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; font-size: 14px"><span>Income used by Kela</span><span style="display: flex; gap: 8px; align-items: center">1 450 €<span class="pill" style="background: #EFECE6; color: #3F444B">Decision</span></span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-top: 1px solid #E6E2D8; font-size: 14px"><span>Deductible</span><span style="display: flex; gap: 8px; align-items: center">− 265 €<span class="pill" style="background: #E6EDF6; color: #1D4F91">Calculated</span></span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-top: 1px solid #E6E2D8; font-size: 15px; font-weight: 600"><span>Allowance</span><span>412 €</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 10px; background: #FAEFD8">
+<span style="font-size: 14px; font-weight: 600; color: #5C3900">Possible mismatch</span>
+<span style="font-size: 13px; line-height: 1.5; color: #5C3900">Your Incomes Register average is 1 320 €. With that, the allowance would be about 434 €.</span>
+</div>
+</div>
+<div class="card" style="display: flex; flex-direction: column; gap: 6px; padding: 16px 18px">
+<span style="font-size: 13px; color: #5A5F67">If you disagree</span>
+<span class="serif" style="font-size: 30px; font-weight: 500">29 days left</span>
+<span style="font-size: 14px; color: #3F444B">Reconsideration request to Kela by 23 October</span>
+<div style="display: flex; gap: 8px; padding-top: 6px"><a class="btn btnp" href="M_Drafts.dc.html">Draft request</a><button class="btn" onClick="{{toggleTrack}}">{{trackLabel}}</button></div>
+</div>
+</div>
+<div style="padding: 8px 14px; background: #F4F1EA">
+<button onClick="{{openAsk}}" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 16px; border-radius: 24px; border: 1px solid #CFCABD; background: #FFFEFB; color: #5A5F67; font-size: 15px; text-align: left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg>Ask about this decision</button>
+</div>
+<nav aria-label="Main" style="display: flex; padding: 4px 8px 22px; background: #FFFEFB; border-top: 1px solid #DEDAD0">
+<a class="tab" href="M_Now.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l8-6 8 6v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"></path></svg>Now</a>
+<a class="tab tabon" href="M_Decision.dc.html" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg>Documents</a>
+<a class="tab" href="M_WhatIf.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l7-7V4M12 12l7 7M9 7l3-3 3 3"></path></svg>What if</a>
+<a class="tab" href="M_Drafts.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13 7l4 4"></path></svg>Drafts</a>
+</nav>
+<sc-if value="{{askOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(28, 31, 36, 0.4); display: flex; flex-direction: column; justify-content: flex-end">
+<div role="dialog" aria-label="Ask about this decision" style="display: flex; flex-direction: column; gap: 10px; max-height: 620px; overflow-y: auto; padding: 18px 18px 30px; background: #FFFEFB; border-radius: 20px 20px 0 0">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 16px; font-weight: 600">Ask about this decision</span><button class="btn" onClick="{{closeAsk}}">Close</button></div>
+<sc-if value="{{hasAnswer}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 4px 0 8px">
+<div style="align-self: flex-end; max-width: 85%; padding: 10px 14px; border-radius: 14px; background: #1C1F24; color: #FFFEFB; font-size: 14px">{{q}}</div>
+<div class="serif" style="font-size: 16px; line-height: 1.55; color: #26292E">{{a}}</div>
+<span style="font-size: 12px; color: #5A5F67">Source: {{src}}</span>
+</div>
+</sc-if>
+<sc-for list="{{suggestions}}" as="s" hint-placeholder-count="3"><button class="btn" onClick="{{s.ask}}" style="justify-content: flex-start; text-align: left">{{s.text}}</button></sc-for>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { mode: "plain", tracked: false, ask: false, qi: -1 };
+  }
+  renderVals() {
+    const s = this.state;
+    const qs = [
+      { text: "Why did Kela use a higher income?", a: "Kela estimates income for the coming months from recent pay. Your decision uses 1 450 €, but your Incomes Register extract averages 1 320 €. The decision doesn't say where 1 450 € came from, so it's reasonable to ask.", src: "Kela guideline · Incomes Register extract" },
+      { text: "Is it worth asking for reconsideration?", a: "That's your call. With 1 320 € as income, the allowance would be about 434 €, roughly 22 € a month more. Kela keeps paying 412 € while it reviews.", src: "Rules engine · illustrative" },
+      { text: "What happens if I do nothing?", a: "After 23 October you can't challenge this decision through reconsideration. You can still report future income changes at any time.", src: "Decision's appeal instructions" }
+    ];
+    const modes = [["plain", "Plain"], ["selko", "Selkokieli"]].map(([id, label]) => {
+      const on = s.mode === id;
+      return { label, pressed: on ? "true" : "false", pick: () => this.setState({ mode: id }),
+        style: "min-height: 44px; border-radius: 9px; border: none; font-size: 14px; " + (on ? "background: #FFFEFB; color: #1C1F24; font-weight: 600" : "background: transparent; color: #3F444B; font-weight: 500") };
+    });
+    const cur = s.qi >= 0 ? qs[s.qi] : null;
+    return {
+      modes, isPlain: s.mode === "plain", isSelko: s.mode === "selko",
+      trackLabel: s.tracked ? "Tracked" : "Track",
+      toggleTrack: () => this.setState({ tracked: !s.tracked }),
+      askOpen: s.ask, openAsk: () => this.setState({ ask: true }), closeAsk: () => this.setState({ ask: false }),
+      hasAnswer: !!cur, q: cur ? cur.text : "", a: cur ? cur.a : "", src: cur ? cur.src : "",
+      suggestions: qs.map((q, i) => ({ text: q.text, ask: () => this.setState({ qi: i }) })).filter((q, i) => i !== s.qi)
+    };
+  }
+}
+</script>
+</body>
+</html>

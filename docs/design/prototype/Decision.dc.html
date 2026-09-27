@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Decision – desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&amp;family=Public+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#F4F1EA;font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:#1C1F24;font-variant-numeric:tabular-nums}
+a{color:#1D4F91;text-decoration:none}a:hover{color:#143A6B;text-decoration:underline}
+button{font-family:inherit;cursor:pointer}
+.serif{font-family:Newsreader,Georgia,"Times New Roman",serif}
+.card{background:#FFFEFB;border:1px solid #DEDAD0;border-radius:14px}
+.nav{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:8px;color:#3F444B;font-size:15px}
+.nav:hover{background:#E4DFD3;color:#1C1F24;text-decoration:none}
+.navon{background:#FFFEFB;color:#1C1F24;font-weight:600;box-shadow:inset 0 0 0 1px #DEDAD0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #CFCABD;background:#FFFEFB;color:#1C1F24;font-size:14px;font-weight:500;box-sizing:border-box}
+.btn:hover{background:#F1EDE4;color:#1C1F24;text-decoration:none}
+.btnp{background:#1D4F91;border-color:#1D4F91;color:#FFFFFF}
+.btnp:hover{background:#143A6B;color:#FFFFFF}
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid #1D4F91;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1000px; display: grid; grid-template-columns: 240px minmax(0, 1fr) 380px; background: #F4F1EA; overflow: hidden">
+<nav aria-label="Main" style="display: flex; flex-direction: column; gap: 4px; padding: 28px 16px; background: #EDE9E0; border-right: 1px solid #DEDAD0">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 0 12px 28px">
+<span class="serif" style="font-size: 30px; font-weight: 500; letter-spacing: -0.01em">rAIndeer</span>
+<span style="font-size: 13px; color: #5A5F67">Tiedä, mihin sinulla on oikeus</span>
+</div>
+<a class="nav" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l8-6 8 6v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"></path></svg>Now</a>
+<a class="nav" href="Benefits.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M15 9.5a3.5 3.5 0 1 0 0 5M8 11h5M8 13h5"></path></svg>Benefits</a>
+<a class="nav" href="Timeline.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg>Timeline</a>
+<a class="nav navon" href="Decision.dc.html" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg>Documents</a>
+<a class="nav" href="WhatIf.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l7-7V4M12 12l7 7M9 7l3-3 3 3"></path></svg>What if</a>
+<a class="nav" href="Drafts.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13 7l4 4"></path></svg>Drafts</a>
+<div style="flex-grow: 1"></div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 16px 12px 0; border-top: 1px solid #DEDAD0">
+<span style="width: 36px; height: 36px; border-radius: 50%; background: #1C1F24; color: #FFFEFB; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">AK</span>
+<div style="display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">Your file</span><span style="font-size: 12px; color: #5A5F67">6 documents · 14 facts</span></div>
+</div>
+</nav>
+<main style="display: flex; flex-direction: column; gap: 18px; padding: 32px 44px; min-width: 0; overflow-y: auto">
+<div style="display: flex; gap: 8px; font-size: 14px; color: #5A5F67"><a href="Main.dc.html">Documents</a><span aria-hidden="true">/</span><span>Kela · housing allowance</span></div>
+<header style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; color: #5A5F67">Kela · Housing allowance · Revised decision · Sent by letter 16 September 2026</span>
+<h1 class="serif" style="margin: 0; font-size: 32px; line-height: 1.2; font-weight: 500; letter-spacing: -0.01em">Your housing allowance drops from 452 € to 412 € a month from 1 October.</h1>
+</header>
+<section class="card" style="display: flex; flex-direction: column; gap: 14px; padding: 18px 22px">
+<div role="group" aria-label="Explanation style" style="display: flex; gap: 6px; padding: 4px; background: #EFEBE2; border-radius: 12px; align-self: flex-start">
+<sc-for list="{{modes}}" as="m" hint-placeholder-count="3">
+<button aria-pressed="{{m.pressed}}" onClick="{{m.pick}}" style="{{m.style}}">{{m.label}}</button>
+</sc-for>
+</div>
+<sc-if value="{{isPlain}}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0; font-size: 16px; line-height: 1.65; color: #26292E">Kela recalculated your allowance because it now estimates your monthly income at 1 450 €. Your rent (780 €) and household (one person) haven't changed. A higher income means a larger basic deductible, so the allowance falls.</p>
+</sc-if>
+<sc-if value="{{isSelko}}" hint-placeholder-val="{{ false }}">
+<div lang="fi" style="display: flex; flex-direction: column; gap: 6px; font-size: 18px; line-height: 1.7; color: #26292E">
+<span>Saat vähemmän asumistukea lokakuusta alkaen.</span>
+<span>Kela arvioi, että tulosi ovat nyt suuremmat.</span>
+<span>Vuokrasi on sama kuin ennen.</span>
+</div>
+</sc-if>
+<sc-if value="{{isLegal}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; font-size: 15px; line-height: 1.65; color: #26292E">The allowance is 80 % of accepted housing costs minus a basic deductible that grows with household income. Kela estimates income for the coming months from current earnings, following its benefit guideline on income estimates.</p>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<a class="btn" href="https://www.finlex.fi">Housing Allowance Act 938/2014</a>
+<a class="btn" href="https://www.kela.fi">Kela guideline: estimating income</a>
+</div>
+</div>
+</sc-if>
+</section>
+<section class="card" style="display: flex; flex-direction: column; padding: 14px 22px 18px">
+<h2 style="margin: 0; padding: 4px 0 8px; font-size: 16px; font-weight: 600">How the amount was calculated</h2>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 110px 130px; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid #E6E2D8; font-size: 15px"><span>Accepted housing costs</span><span style="text-align: right">780 €</span><span class="pill" style="background: #EFECE6; color: #3F444B; justify-self: end">From decision</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 110px 130px; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid #E6E2D8; font-size: 15px"><span>Income used by Kela</span><span style="text-align: right">1 450 €</span><span class="pill" style="background: #EFECE6; color: #3F444B; justify-self: end">From decision</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 110px 130px; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid #E6E2D8; font-size: 15px"><span>Basic deductible for that income</span><span style="text-align: right">− 265 €</span><span class="pill" style="background: #E6EDF6; color: #1D4F91; justify-self: end">Calculated</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 110px 130px; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid #E6E2D8; font-size: 15px; font-weight: 600"><span>80 % of the remainder</span><span style="text-align: right">412 €</span><span class="pill" style="background: #E6EDF6; color: #1D4F91; justify-self: end">Calculated</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px; padding: 14px 16px; border-radius: 10px; background: #FAEFD8">
+<div style="display: flex; gap: 12px; align-items: flex-start">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7A4B00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 2px"><path d="M12 4l9 16H3z"></path><path d="M12 10v4M12 17v.5"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 4px; flex-grow: 1">
+<span style="font-size: 15px; font-weight: 600; color: #5C3900">Possible mismatch in the income Kela used</span>
+<span style="font-size: 14px; line-height: 1.5; color: #5C3900">Your Incomes Register extract shows 1 320 € average pay for June–August. With that figure the allowance would be about 434 €.</span>
+</div>
+<button class="btn" aria-expanded="{{compareExpanded}}" onClick="{{toggleCompare}}" style="background: #FFFEFB">{{compareLabel}}</button>
+</div>
+<sc-if value="{{compare}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; background: #FFFEFB; border-radius: 8px"><span style="font-size: 12px; color: #5A5F67">Kela decision</span><span class="serif" style="font-size: 22px">1 450 €</span><span style="font-size: 12px; color: #5A5F67">Estimate, source not stated</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; background: #FFFEFB; border-radius: 8px"><span style="font-size: 12px; color: #5A5F67">Incomes Register</span><span class="serif" style="font-size: 22px">1 320 €</span><span style="font-size: 12px; color: #5A5F67">Average, Jun–Aug 2026</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; background: #FFFEFB; border-radius: 8px"><span style="font-size: 12px; color: #5A5F67">Payslip</span><span class="serif" style="font-size: 22px">1 180 €</span><span style="font-size: 12px; color: #5A5F67">September 2026</span></div>
+</div>
+</sc-if>
+</div>
+</section>
+<div style="display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px">
+<section class="card" style="display: flex; flex-direction: column; gap: 10px; padding: 18px 22px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">If you disagree</h2>
+<div style="display: flex; align-items: baseline; gap: 10px"><span class="serif" style="font-size: 36px; font-weight: 500">29 days left</span></div>
+<span style="font-size: 14px; color: #3F444B">Reconsideration request to Kela by 23 October</span>
+<span style="font-size: 12px; color: #5A5F67">Sent 16 Sep → deemed received 23 Sep → 30 days · computed by rule</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap; padding-top: 4px">
+<a class="btn btnp" href="Drafts.dc.html">Draft request</a>
+<button class="btn" onClick="{{toggleTrack}}">{{trackLabel}}</button>
+</div>
+</section>
+<section class="card" style="display: flex; flex-direction: column; gap: 8px; padding: 18px 22px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Original document</h2>
+<span style="font-size: 14px; color: #3F444B">Kela_asumistuki_16092026.pdf · 3 pages</span>
+<span style="font-size: 13px; line-height: 1.5; color: #5A5F67">9 fields extracted: authority, dates, benefit, period, amount, costs, income, legal basis, appeal instructions.</span>
+<span style="font-size: 12px; color: #5A5F67">Stored encrypted · only you can open it</span>
+</section>
+</div>
+</main>
+<aside aria-label="Ask about this decision" style="display: flex; flex-direction: column; background: #FFFEFB; border-left: 1px solid #DEDAD0; min-height: 0">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 24px 22px 14px; border-bottom: 1px solid #E6E2D8">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Ask about this decision</h2>
+<span class="pill" style="background: #EFECE6; color: #3F444B; align-self: flex-start">Context: housing allowance decision</span>
+</div>
+<div aria-live="polite" style="flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 18px 22px">
+<div style="font-family: Newsreader, Georgia, serif; font-size: 16px; line-height: 1.55; color: #26292E">I've read this decision and compared it with your Incomes Register extract. Ask anything, or pick a question below.</div>
+<sc-for list="{{msgs}}" as="msg" hint-placeholder-count="0">
+<sc-if value="{{msg.isUser}}" hint-placeholder-val="{{ false }}">
+<div style="align-self: flex-end; max-width: 85%; padding: 10px 14px; border-radius: 14px; background: #1C1F24; color: #FFFEFB; font-size: 14px; line-height: 1.5">{{msg.text}}</div>
+</sc-if>
+<sc-if value="{{msg.isBot}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-family: Newsreader, Georgia, serif; font-size: 16px; line-height: 1.55; color: #26292E">{{msg.text}}</div>
+<sc-if value="{{msg.hasSource}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #5A5F67">Source: {{msg.source}}</span></sc-if>
+<sc-if value="{{msg.hasCard}}" hint-placeholder-val="{{ false }}">
+<div class="card" style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px">
+<div style="display: flex; flex-direction: column"><span style="font-size: 12px; color: #7A4B00; font-weight: 600">Deadline</span><span style="font-size: 15px; font-weight: 600">23 Oct · reconsideration request</span></div>
+<button class="btn" onClick="{{toggleTrack}}">{{trackLabel}}</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 22px 20px; border-top: 1px solid #E6E2D8">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{suggestions}}" as="q" hint-placeholder-count="3">
+<button onClick="{{q.ask}}" style="text-align: left; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid #CFCABD; background: #FFFEFB; font-size: 14px; color: #1C1F24">{{q.text}}</button>
+</sc-for>
+</div>
+<div style="display: flex; gap: 8px; align-items: center">
+<label for="ask-dec" class="sr">Your question</label>
+<input id="ask-dec" type="text" value="{{draft}}" onChange="{{onDraft}}" placeholder="Why is my rent capped at 780 €?" style="flex-grow: 1; min-width: 0; height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #CFCABD; background: #FFFEFB; font-family: inherit; font-size: 14px; color: #1C1F24; box-sizing: border-box">
+<button class="btn btnp" onClick="{{send}}">Ask</button>
+</div>
+<sc-if value="{{hasError}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #A12C22">Type a question first.</span></sc-if>
+<span style="font-size: 11px; color: #5A5F67">Decision support, not legal advice. Answers cite their sources.</span>
+</div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { mode: "plain", compare: false, tracked: false, msgs: [], used: [], draft: "", err: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const qs = [
+      { id: "q1", text: "Why did Kela use a higher income?", answer: "Kela estimates income for the coming months, usually from recent pay and known changes. Your decision uses 1 450 € a month, but your Incomes Register extract averages 1 320 € for June–August. The decision doesn't say where 1 450 € came from, so it's reasonable to ask Kela, or to raise it in a reconsideration request.", source: "Kela guideline on estimating income · your Incomes Register extract", card: false },
+      { id: "q2", text: "Is it worth asking for reconsideration?", answer: "That's your call. With 1 320 € as income, the allowance would be about 434 €, roughly 22 € a month more. Kela keeps paying 412 € while it reviews the request. For a second opinion, a legal aid office or your union can look at the draft.", source: "Rules engine calculation · illustrative", card: false },
+      { id: "q3", text: "What happens if I do nothing?", answer: "After 23 October the decision can no longer be challenged through reconsideration, and the allowance stays at 412 € until your next review or a change you report. You can still report future income changes at any time.", source: "Decision's appeal instructions", card: true }
+    ];
+    const ask = (q) => this.setState({
+      msgs: s.msgs.concat([{ role: "user", text: q.text }, { role: "bot", text: q.answer, source: q.source, card: q.card }]),
+      used: s.used.concat([q.id])
+    });
+    const modeDefs = [["plain", "Plain language"], ["selko", "Selkokieli"], ["legal", "Legal detail"]];
+    const modes = modeDefs.map(([id, label]) => {
+      const on = s.mode === id;
+      return {
+        label, pressed: on ? "true" : "false",
+        pick: () => this.setState({ mode: id }),
+        style: on
+          ? "min-height: 40px; padding: 0 14px; border-radius: 9px; border: none; background: #FFFEFB; color: #1C1F24; font-size: 14px; font-weight: 600; box-shadow: 0 0 0 1px #DEDAD0"
+          : "min-height: 40px; padding: 0 14px; border-radius: 9px; border: none; background: transparent; color: #3F444B; font-size: 14px; font-weight: 500"
+      };
+    });
+    return {
+      modes,
+      isPlain: s.mode === "plain",
+      isSelko: s.mode === "selko",
+      isLegal: s.mode === "legal",
+      compare: s.compare,
+      compareExpanded: s.compare ? "true" : "false",
+      compareLabel: s.compare ? "Hide sources" : "Compare sources",
+      toggleCompare: () => this.setState({ compare: !s.compare }),
+      trackLabel: s.tracked ? "Tracked" : "Track deadline",
+      toggleTrack: () => this.setState({ tracked: !s.tracked }),
+      msgs: s.msgs.map((m) => ({ text: m.text, isUser: m.role === "user", isBot: m.role === "bot", hasSource: !!m.source, source: m.source || "", hasCard: !!m.card })),
+      suggestions: qs.filter((q) => s.used.indexOf(q.id) === -1).map((q) => ({ text: q.text, ask: () => ask(q) })),
+      draft: s.draft,
+      onDraft: (e) => this.setState({ draft: e.target.value, err: false }),
+      hasError: s.err,
+      send: () => {
+        const t = (s.draft || "").trim();
+        if (!t) { this.setState({ err: true }); return; }
+        this.setState({ draft: "", err: false, msgs: s.msgs.concat([{ role: "user", text: t }, { role: "bot", text: "In this prototype I can only answer the suggested questions. In the real product, this answer would be grounded in the decision and cited law." }]) });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

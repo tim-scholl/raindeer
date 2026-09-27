@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What if – mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&amp;family=Public+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#F4F1EA;font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:#1C1F24;font-variant-numeric:tabular-nums}
+a{color:#1D4F91;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.serif{font-family:Newsreader,Georgia,"Times New Roman",serif}
+.card{background:#FFFEFB;border:1px solid #DEDAD0;border-radius:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #CFCABD;background:#FFFEFB;color:#1C1F24;font-size:14px;font-weight:500;box-sizing:border-box}
+.btnp{background:#1D4F91;border-color:#1D4F91;color:#FFFFFF}
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;font-size:11px;color:#5A5F67;flex:1}
+.tabon{color:#1C1F24;font-weight:600}
+input[type=range]{width:100%;accent-color:#1D4F91;height:36px}
+:focus-visible{outline:2px solid #1D4F91;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; display: flex; flex-direction: column; background: #F4F1EA; overflow: hidden">
+<div style="flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 56px 18px 18px">
+<h1 class="serif" style="margin: 0; font-size: 30px; font-weight: 500; letter-spacing: -0.01em">What if I take a job?</h1>
+<span class="pill" style="background: #FAEFD8; color: #7A4B00; align-self: flex-start">Illustrative model · not Kela's rules</span>
+<div class="card" style="display: flex; flex-direction: column; gap: 14px; padding: 16px 18px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><label for="m-gross" style="font-size: 15px; font-weight: 600">Monthly gross pay</label><span class="serif" style="font-size: 22px">{{grossLabel}}</span></div>
+<input id="m-gross" type="range" min="0" max="3000" step="50" value="{{gross}}" onChange="{{onGross}}">
+<span id="m-dur" style="font-size: 15px; font-weight: 600">How long</span>
+<div role="group" aria-labelledby="m-dur" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{durs}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for>
+</div>
+</div>
+<div class="card" aria-live="polite" style="display: flex; flex-direction: column; gap: 6px; padding: 16px 18px">
+<span style="font-size: 13px; color: #5A5F67">Change per month while working</span>
+<span class="serif" style="font-size: 38px; font-weight: 500; line-height: 1.1">{{diff}}</span>
+<span style="font-size: 14px; color: #3F444B">{{total}}</span>
+<div style="display: flex; flex-direction: column; padding-top: 8px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #E6E2D8; font-size: 14px"><span>{{r.label}}</span><span>{{r.now}} → {{r.job}}</span></div>
+</sc-for>
+</div>
+</div>
+<div class="card" style="display: flex; flex-direction: column; padding: 8px 18px">
+<div style="display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 10px 0"><span style="font-size: 14px">Report the income change to Kela</span><span class="pill" style="background: #E6EDF6; color: #1D4F91">Your action</span></div>
+<div style="display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid #E6E2D8"><span style="font-size: 14px">Tell employment services before you start</span><span class="pill" style="background: #E6EDF6; color: #1D4F91">Your action</span></div>
+</div>
+<div style="display: flex; gap: 8px; align-items: center"><button class="btn btnp" onClick="{{save}}">Save scenario</button><sc-if value="{{saved}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #3F444B">Saved</span></sc-if></div>
+</div>
+<nav aria-label="Main" style="display: flex; padding: 4px 8px 22px; background: #FFFEFB; border-top: 1px solid #DEDAD0">
+<a class="tab" href="M_Now.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l8-6 8 6v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"></path></svg>Now</a>
+<a class="tab" href="M_Decision.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg>Documents</a>
+<a class="tab tabon" href="M_WhatIf.dc.html" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l7-7V4M12 12l7 7M9 7l3-3 3 3"></path></svg>What if</a>
+<a class="tab" href="M_Drafts.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13 7l4 4"></path></svg>Drafts</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { gross: 1600, dur: 3, saved: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const eur = (n) => Math.round(n).toLocaleString("fi-FI") + " €";
+    const sgn = (n) => (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(Math.round(n)).toLocaleString("fi-FI") + " €";
+    const g = Number(s.gross);
+    const cur = { net: 920, yl: 833, ha: 412 };
+    const job = { net: Math.round(g * 0.78), yl: Math.max(0, Math.round(1423 - 0.5 * g)), ha: Math.max(0, Math.round(0.8 * (780 - Math.max(0, 0.2115 * (g - 197))))) };
+    const curT = cur.net + cur.yl + cur.ha;
+    const jobT = job.net + job.yl + job.ha;
+    const d = jobT - curT;
+    const pillStyle = (on) => "min-height: 44px; border-radius: 10px; font-size: 14px; font-weight: 500; " + (on ? "border: 1px solid #1C1F24; background: #1C1F24; color: #FFFEFB" : "border: 1px solid #CFCABD; background: #FFFEFB; color: #1C1F24");
+    return {
+      gross: g, grossLabel: eur(g),
+      onGross: (e) => this.setState({ gross: Number(e.target.value), saved: false }),
+      durs: [1, 3, 6].map((n) => ({ label: n + (n === 1 ? " month" : " months"), pressed: s.dur === n ? "true" : "false", style: pillStyle(s.dur === n), pick: () => this.setState({ dur: n, saved: false }) })),
+      diff: sgn(d),
+      total: sgn(d * s.dur) + " over " + s.dur + (s.dur === 1 ? " month" : " months") + " · total " + eur(jobT) + " a month",
+      rows: [
+        { label: "Net pay", now: eur(cur.net), job: eur(job.net) },
+        { label: "Yleistuki", now: eur(cur.yl), job: eur(job.yl) },
+        { label: "Housing allowance", now: eur(cur.ha), job: eur(job.ha) }
+      ],
+      saved: s.saved, save: () => this.setState({ saved: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

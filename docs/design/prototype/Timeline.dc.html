@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Timeline – desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&amp;family=Public+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#F4F1EA;font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:#1C1F24;font-variant-numeric:tabular-nums}
+a{color:#1D4F91;text-decoration:none}a:hover{color:#143A6B;text-decoration:underline}
+button{font-family:inherit;cursor:pointer}
+.serif{font-family:Newsreader,Georgia,"Times New Roman",serif}
+.card{background:#FFFEFB;border:1px solid #DEDAD0;border-radius:14px}
+.nav{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:8px;color:#3F444B;font-size:15px}
+.nav:hover{background:#E4DFD3;color:#1C1F24;text-decoration:none}
+.navon{background:#FFFEFB;color:#1C1F24;font-weight:600;box-shadow:inset 0 0 0 1px #DEDAD0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #CFCABD;background:#FFFEFB;color:#1C1F24;font-size:14px;font-weight:500;box-sizing:border-box}
+.btn:hover{background:#F1EDE4;color:#1C1F24;text-decoration:none}
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+:focus-visible{outline:2px solid #1D4F91;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1000px; display: grid; grid-template-columns: 240px minmax(0, 1fr); background: #F4F1EA; overflow: hidden">
+<nav aria-label="Main" style="display: flex; flex-direction: column; gap: 4px; padding: 28px 16px; background: #EDE9E0; border-right: 1px solid #DEDAD0">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 0 12px 28px">
+<span class="serif" style="font-size: 30px; font-weight: 500; letter-spacing: -0.01em">rAIndeer</span>
+<span style="font-size: 13px; color: #5A5F67">Tiedä, mihin sinulla on oikeus</span>
+</div>
+<a class="nav" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l8-6 8 6v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"></path></svg>Now</a>
+<a class="nav" href="Benefits.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M15 9.5a3.5 3.5 0 1 0 0 5M8 11h5M8 13h5"></path></svg>Benefits</a>
+<a class="nav navon" href="Timeline.dc.html" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg>Timeline</a>
+<a class="nav" href="Decision.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg>Documents</a>
+<a class="nav" href="WhatIf.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l7-7V4M12 12l7 7M9 7l3-3 3 3"></path></svg>What if</a>
+<a class="nav" href="Drafts.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13 7l4 4"></path></svg>Drafts</a>
+<div style="flex-grow: 1"></div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 16px 12px 0; border-top: 1px solid #DEDAD0">
+<span style="width: 36px; height: 36px; border-radius: 50%; background: #1C1F24; color: #FFFEFB; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">AK</span>
+<div style="display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">Your file</span><span style="font-size: 12px; color: #5A5F67">6 documents · 14 facts</span></div>
+</div>
+</nav>
+<main style="display: flex; flex-direction: column; gap: 22px; padding: 40px 56px; min-width: 0">
+<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 class="serif" style="margin: 0; font-size: 40px; font-weight: 500; letter-spacing: -0.01em">Timeline</h1>
+<p style="margin: 0; font-size: 16px; color: #3F444B">What happened and what's coming, grouped by who has to act.</p>
+</div>
+<button class="btn" aria-pressed="{{payPressed}}" onClick="{{togglePay}}">{{payLabel}}</button>
+</header>
+<div style="display: flex; gap: 20px; flex-wrap: wrap; font-size: 13px; color: #3F444B">
+<span style="display: flex; align-items: center; gap: 8px"><span style="width: 14px; height: 14px; border-radius: 50%; background: #1C1F24"></span>Decision</span>
+<span style="display: flex; align-items: center; gap: 8px"><span style="width: 14px; height: 14px; border-radius: 50%; background: #FFFEFB; box-shadow: inset 0 0 0 2px #8A8F96"></span>Payment</span>
+<span style="display: flex; align-items: center; gap: 8px"><span style="width: 14px; height: 14px; border-radius: 50%; background: #FAEFD8; box-shadow: inset 0 0 0 2px #B07A1A"></span>Your deadline</span>
+<span style="display: flex; align-items: center; gap: 8px"><span style="width: 14px; height: 14px; border-radius: 50%; background: #E6EDF6; box-shadow: inset 0 0 0 2px #1D4F91"></span>Obligation or appointment</span>
+<span style="display: flex; align-items: center; gap: 8px"><span style="width: 14px; height: 14px; border-radius: 50%; border: 2px dashed #8A8F96; box-sizing: border-box"></span>Expected or suggested</span>
+</div>
+<section class="card" aria-label="Timeline lanes" style="display: flex; flex-direction: column; padding: 8px 24px 12px">
+<div style="display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; padding: 10px 0">
+<span></span>
+<div style="position: relative; height: 20px; font-size: 13px; font-weight: 600; color: #3F444B">
+<span style="position: absolute; left: 0%">September</span>
+<span style="position: absolute; left: 32.97%">October</span>
+<span style="position: absolute; left: 66.48%">November</span>
+<span style="position: absolute; left: {{todayLeft}}; transform: translateX(-50%); top: -2px; font-size: 12px; color: #1D4F91">Today</span>
+</div>
+</div>
+<sc-for list="{{lanes}}" as="lane" hint-placeholder-count="4">
+<div style="display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; border-top: 1px solid #E6E2D8">
+<div style="display: flex; flex-direction: column; justify-content: center; gap: 2px; height: 96px">
+<span style="font-size: 15px; font-weight: 600">{{lane.name}}</span>
+<span style="font-size: 12px; color: #5A5F67">{{lane.sub}}</span>
+</div>
+<div style="position: relative; height: 96px">
+<span style="position: absolute; top: 0; bottom: 0; left: {{todayLeft}}; width: 2px; background: #BCD0EA"></span>
+<sc-for list="{{lane.items}}" as="it" hint-placeholder-count="3">
+<button aria-label="{{it.aria}}" onClick="{{it.pick}}" style="position: absolute; left: {{it.left}}; top: 20px; transform: translateX(-50%); min-width: 44px; display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: none; padding: 0">
+<span style="{{it.dot}}"></span>
+<span style="font-size: 12px; color: #3F444B; white-space: nowrap">{{it.date}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</section>
+<section class="card" aria-live="polite" style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; padding: 22px 28px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; gap: 10px; align-items: center"><span class="pill" style="{{sel.pillStyle}}">{{sel.kindLabel}}</span><span style="font-size: 13px; color: #5A5F67">{{sel.lane}} · {{sel.full}}</span></div>
+<h2 class="serif" style="margin: 0; font-size: 26px; font-weight: 500">{{sel.title}}</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3F444B; max-width: 720px">{{sel.desc}}</p>
+<span style="font-size: 12px; color: #5A5F67">{{sel.source}}</span>
+</div>
+<sc-if value="{{sel.hasLink}}" hint-placeholder-val="{{ true }}"><a class="btn" href="{{sel.link}}">{{sel.linkLabel}}</a></sc-if>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: "y4", pay: true };
+  }
+  pos(m, d) {
+    const off = { 9: 0, 10: 30, 11: 61 }[m];
+    return ((off + d - 0.5) / 91 * 100).toFixed(2) + "%";
+  }
+  renderVals() {
+    const months = { 9: "Sep", 10: "Oct", 11: "Nov" };
+    const monthsFull = { 9: "September", 10: "October", 11: "November" };
+    const dots = {
+      decision: "width: 28px; height: 28px; border-radius: 50%; background: #1C1F24; box-sizing: border-box",
+      payment: "width: 28px; height: 28px; border-radius: 50%; background: #FFFEFB; box-shadow: inset 0 0 0 2px #8A8F96; box-sizing: border-box",
+      deadline: "width: 28px; height: 28px; border-radius: 50%; background: #FAEFD8; box-shadow: inset 0 0 0 2px #B07A1A; box-sizing: border-box",
+      obligation: "width: 28px; height: 28px; border-radius: 50%; background: #E6EDF6; box-shadow: inset 0 0 0 2px #1D4F91; box-sizing: border-box",
+      expected: "width: 28px; height: 28px; border-radius: 50%; border: 2px dashed #8A8F96; box-sizing: border-box",
+      done: "width: 28px; height: 28px; border-radius: 50%; background: #9A9EA5; box-sizing: border-box"
+    };
+    const kinds = {
+      decision: ["Decision", "background: #E9E6DE; color: #33373D"],
+      payment: ["Payment", "background: #E9E6DE; color: #33373D"],
+      deadline: ["Your deadline", "background: #FAEFD8; color: #7A4B00"],
+      obligation: ["Obligation", "background: #E6EDF6; color: #1D4F91"],
+      expected: ["Expected", "background: #EFECE6; color: #5A5F67"],
+      done: ["Done", "background: #EFECE6; color: #5A5F67"]
+    };
+    const payDesc = "416 € paid to your account. Matches the amount in your yleistuki decision.";
+    const lanesDef = [
+      { id: "kela", name: "Kela", sub: "Yleistuki, housing allowance", items: [
+        { id: "k1", m: 9, d: 9, kind: "payment", title: "Yleistuki payment", desc: payDesc, source: "Bank transaction · Kela decision 3 May 2026" },
+        { id: "k2", m: 9, d: 16, kind: "decision", title: "Housing allowance decision", desc: "Allowance revised to 412 € a month from 1 October. The income estimate may be too high.", source: "Kela decision, 16 Sep 2026", link: "Decision.dc.html", linkLabel: "Open decision" },
+        { id: "k3", m: 9, d: 23, kind: "payment", title: "Yleistuki payment", desc: payDesc, source: "Bank transaction" },
+        { id: "k4", m: 10, d: 7, kind: "payment", title: "Yleistuki payment", desc: "Expected 416 €, based on your current pay.", source: "Calculated" },
+        { id: "k5", m: 10, d: 21, kind: "payment", title: "Yleistuki payment", desc: "Expected 416 €, based on your current pay.", source: "Calculated" },
+        { id: "k6", m: 11, d: 4, kind: "payment", title: "Yleistuki payment", desc: "Expected 416 €, based on your current pay.", source: "Calculated" },
+        { id: "k7", m: 11, d: 12, kind: "expected", title: "Expected: decision on your change report", desc: "If you report your September pay now, Kela's new decision would typically arrive around this time. This is an estimate, not a promise.", source: "Estimated from typical processing times" },
+        { id: "k8", m: 11, d: 18, kind: "payment", title: "Yleistuki payment", desc: "Expected 416 €, based on your current pay.", source: "Calculated" }
+      ] },
+      { id: "fund", name: "Unemployment fund", sub: "Earnings-related allowance", items: [
+        { id: "u1", m: 10, d: 15, kind: "expected", title: "Reply due to your data request", desc: "The fund must reply within one month of your request. You'll get a finding if nothing arrives.", source: "GDPR Art. 12(3) · request sent 15 Sep", link: "Drafts.dc.html", linkLabel: "See request" }
+      ] },
+      { id: "te", name: "Employment services", sub: "Jobseeker obligations", items: [
+        { id: "e1", m: 10, d: 8, kind: "obligation", title: "Appointment with employment services", desc: "Phone appointment at 10:00. Bring your job search log for September.", source: "Letter from employment services, 12 Sep 2026" }
+      ] },
+      { id: "you", name: "You", sub: "Things only you can do", items: [
+        { id: "y1", m: 9, d: 15, kind: "done", title: "Data request sent to the fund", desc: "You sent the request by email. Reply due by 15 October.", source: "Marked as sent by you", link: "Drafts.dc.html", linkLabel: "See request" },
+        { id: "y2", m: 9, d: 25, kind: "expected", title: "Suggested: report your September pay", desc: "Your pay was lower than Kela's estimate. Reporting it may raise your housing allowance.", source: "Suggested from your payslip", link: "Drafts.dc.html", linkLabel: "Prepare report" },
+        { id: "y3", m: 9, d: 30, kind: "obligation", title: "Job applications: 4 this month", desc: "You've logged 2 of 4. Missing the obligation can pause your yleistuki.", source: "Employment services decision, 2 May 2026" },
+        { id: "y4", m: 10, d: 23, kind: "deadline", title: "Reconsideration request due", desc: "Last day to ask Kela to reconsider the housing allowance decision. Sent 16 Sep, deemed received 23 Sep, then 30 days.", source: "Computed by rule from the decision's appeal instructions", link: "Drafts.dc.html", linkLabel: "Open draft" },
+        { id: "y5", m: 10, d: 31, kind: "obligation", title: "Job applications: 4 this month", desc: "Your October job search obligation.", source: "Employment services decision, 2 May 2026" }
+      ] }
+    ];
+    const selId = this.state.sel;
+    const showPay = this.state.pay;
+    let sel = null;
+    const lanes = lanesDef.map((lane) => ({
+      name: lane.name,
+      sub: lane.sub,
+      items: lane.items.filter((it) => showPay || it.kind !== "payment").map((it) => {
+        const isSel = it.id === selId;
+        if (isSel) {
+          sel = {
+            title: it.title, desc: it.desc, source: it.source, lane: lane.name,
+            full: it.d + " " + monthsFull[it.m] + " 2026",
+            kindLabel: kinds[it.kind][0], pillStyle: kinds[it.kind][1],
+            hasLink: !!it.link, link: it.link || "", linkLabel: it.linkLabel || ""
+          };
+        }
+        return {
+          left: this.pos(it.m, it.d),
+          date: it.d + " " + months[it.m],
+          aria: it.title + ", " + it.d + " " + monthsFull[it.m],
+          dot: dots[it.kind] + (isSel ? "; outline: 3px solid #1D4F91; outline-offset: 3px" : ""),
+          pick: () => this.setState({ sel: it.id })
+        };
+      })
+    }));
+    if (!sel) {
+      sel = { title: "Select an item", desc: "Choose any marker to see what it means and where it came from.", source: "", lane: "Timeline", full: "", kindLabel: "Tip", pillStyle: "background: #EFECE6; color: #5A5F67", hasLink: false, link: "", linkLabel: "" };
+    }
+    return {
+      lanes,
+      sel,
+      todayLeft: this.pos(9, 24),
+      payPressed: showPay ? "true" : "false",
+      payLabel: showPay ? "Hide payments" : "Show payments",
+      togglePay: () => this.setState({ pay: !showPay })
+    };
+  }
+}
+</script>
+</body>
+</html>

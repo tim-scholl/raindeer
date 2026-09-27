@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Now – desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&amp;family=Public+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#F4F1EA;font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:#1C1F24;font-variant-numeric:tabular-nums}
+a{color:#1D4F91;text-decoration:none}a:hover{color:#143A6B;text-decoration:underline}
+button{font-family:inherit;cursor:pointer}
+.serif{font-family:Newsreader,Georgia,"Times New Roman",serif}
+.card{background:#FFFEFB;border:1px solid #DEDAD0;border-radius:14px}
+.nav{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:8px;color:#3F444B;font-size:15px}
+.nav:hover{background:#E4DFD3;color:#1C1F24;text-decoration:none}
+.navon{background:#FFFEFB;color:#1C1F24;font-weight:600;box-shadow:inset 0 0 0 1px #DEDAD0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #CFCABD;background:#FFFEFB;color:#1C1F24;font-size:14px;font-weight:500;box-sizing:border-box}
+.btn:hover{background:#F1EDE4;color:#1C1F24;text-decoration:none}
+.btnp{background:#1D4F91;border-color:#1D4F91;color:#FFFFFF}
+.btnp:hover{background:#143A6B;color:#FFFFFF}
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid #1D4F91;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1000px; display: grid; grid-template-columns: 240px minmax(0, 1fr); background: #F4F1EA; overflow: hidden">
+<nav aria-label="Main" style="display: flex; flex-direction: column; gap: 4px; padding: 28px 16px; background: #EDE9E0; border-right: 1px solid #DEDAD0">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 0 12px 28px">
+<span class="serif" style="font-size: 30px; font-weight: 500; letter-spacing: -0.01em">rAIndeer</span>
+<span style="font-size: 13px; color: #5A5F67">Tiedä, mihin sinulla on oikeus</span>
+</div>
+<a class="nav navon" href="Main.dc.html" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l8-6 8 6v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"></path></svg>Now</a>
+<a class="nav" href="Benefits.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M15 9.5a3.5 3.5 0 1 0 0 5M8 11h5M8 13h5"></path></svg>Benefits</a>
+<a class="nav" href="Timeline.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg><span>Timeline</span></a>
+<a class="nav" href="Decision.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg>Documents</a>
+<a class="nav" href="WhatIf.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l7-7V4M12 12l7 7M9 7l3-3 3 3"></path></svg>What if</a>
+<a class="nav" href="Drafts.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13 7l4 4"></path></svg>Drafts</a>
+<div style="flex-grow: 1"></div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 16px 12px 0; border-top: 1px solid #DEDAD0">
+<span style="width: 36px; height: 36px; border-radius: 50%; background: #1C1F24; color: #FFFEFB; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">AK</span>
+<div style="display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">Your file</span><span style="font-size: 12px; color: #5A5F67">6 documents · 14 facts</span></div>
+</div>
+</nav>
+<main style="display: flex; flex-direction: column; gap: 24px; padding: 40px 56px; min-width: 0">
+<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; color: #5A5F67">Thursday 24 September 2026</span>
+<h1 class="serif" style="margin: 0; font-size: 40px; font-weight: 500; letter-spacing: -0.01em">Your situation now</h1>
+</div>
+<span style="font-size: 14px; color: #5A5F67">Built from 6 documents · updated 2 hours ago</span>
+</header>
+<section aria-label="Summary" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+<div class="card" style="display: flex; flex-direction: column; gap: 6px; padding: 20px 24px">
+<span style="font-size: 14px; color: #5A5F67">Expected in October</span>
+<span class="serif" style="font-size: 38px; font-weight: 500; line-height: 1.1">1 245 €</span>
+<span style="font-size: 13px; color: #5A5F67">Yleistuki 833 € + housing allowance 412 € · calculated</span>
+</div>
+<div class="card" style="display: flex; flex-direction: column; gap: 6px; padding: 20px 24px">
+<span style="font-size: 14px; color: #5A5F67">Open deadlines</span>
+<span class="serif" style="font-size: 38px; font-weight: 500; line-height: 1.1">{{deadlineCount}}</span>
+<span style="font-size: 13px; color: #5A5F67">Next: job applications, 30 September</span>
+</div>
+<div class="card" style="display: flex; flex-direction: column; gap: 6px; padding: 20px 24px">
+<span style="font-size: 14px; color: #5A5F67">Possibly unclaimed</span>
+<span class="serif" style="font-size: 38px; font-weight: 500; line-height: 1.1">1</span>
+<span style="font-size: 13px; color: #5A5F67">Toimeentulotuki for a dental bill · needs 1 receipt</span>
+</div>
+</section>
+<div style="display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; align-items: start">
+<section class="card" aria-labelledby="findings-h" style="display: flex; flex-direction: column; padding: 4px 24px 8px">
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 0 10px">
+<h2 id="findings-h" style="margin: 0; font-size: 17px; font-weight: 600">Findings to review</h2>
+<span class="pill" style="background: #E6EDF6; color: #1D4F91">3 new</span>
+</div>
+<div style="display: flex; gap: 16px; padding: 18px 0; border-top: 1px solid #E6E2D8">
+<span style="flex-shrink: 0; width: 40px; height: 40px; border-radius: 10px; background: #E6EDF6; color: #1D4F91; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg></span>
+<div style="display: flex; flex-direction: column; gap: 6px; flex-grow: 1; min-width: 0">
+<span style="font-size: 16px; font-weight: 600">New Kela decision: housing allowance revised</span>
+<span style="font-size: 14px; line-height: 1.5; color: #3F444B">Drops from 452 € to 412 € a month from 1 October. The income Kela used doesn't match your Incomes Register extract.</span>
+<span style="font-size: 12px; color: #5A5F67">From: Kela decision, 16 September 2026</span>
+<div style="display: flex; gap: 8px; padding-top: 6px"><a class="btn btnp" href="Decision.dc.html">Review decision</a></div>
+</div>
+</div>
+<div style="display: flex; gap: 16px; padding: 18px 0; border-top: 1px solid #E6E2D8">
+<span style="flex-shrink: 0; width: 40px; height: 40px; border-radius: 10px; background: #FAEFD8; color: #7A4B00; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg></span>
+<div style="display: flex; flex-direction: column; gap: 6px; flex-grow: 1; min-width: 0">
+<span style="font-size: 16px; font-weight: 600">Deadline found: reconsideration request by 23 October</span>
+<span style="font-size: 14px; line-height: 1.5; color: #3F444B">Taken from the decision's appeal instructions. Sent by letter 16 September, deemed received 23 September, then 30 days.</span>
+<span style="font-size: 12px; color: #5A5F67">Computed by rule · not read by the AI</span>
+<div style="display: flex; gap: 8px; padding-top: 6px; align-items: center">
+<sc-if value="{{pending}}" hint-placeholder-val="{{ true }}">
+<button class="btn" onClick="{{onTrack}}">Track deadline</button>
+<button class="btn" onClick="{{onDismiss}}">Dismiss</button>
+</sc-if>
+<sc-if value="{{tracked}}" hint-placeholder-val="{{ false }}">
+<span class="pill" style="background: #E9E6DE; color: #33373D"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"></path></svg>Tracked · added to your timeline</span>
+<button class="btn" onClick="{{onUndo}}">Undo</button>
+</sc-if>
+<sc-if value="{{dismissed}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 14px; color: #5A5F67">Dismissed. You won't be reminded.</span>
+<button class="btn" onClick="{{onUndo}}">Undo</button>
+</sc-if>
+</div>
+</div>
+</div>
+<div style="display: flex; gap: 16px; padding: 18px 0; border-top: 1px solid #E6E2D8">
+<span style="flex-shrink: 0; width: 40px; height: 40px; border-radius: 10px; background: #EFECE4; color: #3F444B; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"></path></svg></span>
+<div style="display: flex; flex-direction: column; gap: 6px; flex-grow: 1; min-width: 0">
+<span style="font-size: 16px; font-weight: 600">Your September pay was lower than Kela's estimate</span>
+<span style="font-size: 14px; line-height: 1.5; color: #3F444B">Your payslip shows 1 180 €; Kela estimated 1 450 € a month. Reporting the change may raise your housing allowance.</span>
+<span style="font-size: 12px; color: #5A5F67">From: payslip, September 2026</span>
+<div style="display: flex; gap: 8px; padding-top: 6px"><a class="btn" href="Drafts.dc.html">Prepare change report</a></div>
+</div>
+</div>
+</section>
+<div style="display: flex; flex-direction: column; gap: 20px">
+<section class="card" aria-labelledby="coming-h" style="display: flex; flex-direction: column; padding: 4px 24px 8px">
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 0 10px">
+<h2 id="coming-h" style="margin: 0; font-size: 17px; font-weight: 600">Coming up</h2>
+<a href="Timeline.dc.html" style="font-size: 14px; font-weight: 500">Open timeline</a>
+</div>
+<div style="display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid #E6E2D8">
+<span class="serif" style="font-size: 18px; font-weight: 500">30 Sep</span>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Job applications</span><span style="font-size: 13px; color: #5A5F67">Employment services · 2 of 4 done</span></div>
+</div>
+<div style="display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid #E6E2D8">
+<span class="serif" style="font-size: 18px; font-weight: 500">15 Oct</span>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Reply due from unemployment fund</span><span style="font-size: 13px; color: #5A5F67">Your data request · sent 15 Sep</span></div>
+</div>
+<sc-if value="{{tracked}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid #E6E2D8">
+<span class="serif" style="font-size: 18px; font-weight: 500">23 Oct</span>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Reconsideration request</span><span style="font-size: 13px; color: #5A5F67">Kela · housing allowance · 29 days left</span></div>
+</div>
+</sc-if>
+</section>
+<section class="card" aria-labelledby="ben-h" style="display: flex; flex-direction: column; padding: 4px 24px 8px">
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 0 10px">
+<h2 id="ben-h" style="margin: 0; font-size: 17px; font-weight: 600">Your benefits</h2>
+<a href="Benefits.dc.html" style="font-size: 14px; font-weight: 500">All benefits</a>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-top: 1px solid #E6E2D8"><span style="font-size: 15px">Yleistuki</span><span class="pill" style="background: #E9E6DE; color: #33373D">Paid</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-top: 1px solid #E6E2D8"><span style="font-size: 15px">Housing allowance</span><span class="pill" style="background: #FAEFD8; color: #7A4B00">Changed</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-top: 1px solid #E6E2D8"><span style="font-size: 15px">Toimeentulotuki</span><span class="pill" style="background: #E6EDF6; color: #1D4F91">Maybe eligible</span></div>
+</section>
+</div>
+</div>
+<section aria-label="Ask" class="card" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 18px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A5F67" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg>
+<label for="ask-now" class="sr">Ask a question</label>
+<input id="ask-now" type="text" placeholder="Ask about your situation, a document or a deadline" style="flex-grow: 1; min-width: 0; height: 44px; border: none; background: transparent; font-family: inherit; font-size: 15px; color: #1C1F24">
+<a class="btn" href="WhatIf.dc.html">What if I take a 3-month job?</a>
+<a class="btn" href="Decision.dc.html">Why did my allowance drop?</a>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { f2: "pending" };
+  }
+  renderVals() {
+    const s = this.state.f2 || "pending";
+    return {
+      pending: s === "pending",
+      tracked: s === "tracked",
+      dismissed: s === "dismissed",
+      deadlineCount: s === "tracked" ? 3 : 2,
+      onTrack: () => this.setState({ f2: "tracked" }),
+      onDismiss: () => this.setState({ f2: "dismissed" }),
+      onUndo: () => this.setState({ f2: "pending" })
+    };
+  }
+}
+</script>
+</body>
+</html>

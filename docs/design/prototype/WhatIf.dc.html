@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What if – desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&amp;family=Public+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#F4F1EA;font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:#1C1F24;font-variant-numeric:tabular-nums}
+a{color:#1D4F91;text-decoration:none}a:hover{color:#143A6B;text-decoration:underline}
+button{font-family:inherit;cursor:pointer}
+.serif{font-family:Newsreader,Georgia,"Times New Roman",serif}
+.card{background:#FFFEFB;border:1px solid #DEDAD0;border-radius:14px}
+.nav{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:8px;color:#3F444B;font-size:15px}
+.nav:hover{background:#E4DFD3;color:#1C1F24;text-decoration:none}
+.navon{background:#FFFEFB;color:#1C1F24;font-weight:600;box-shadow:inset 0 0 0 1px #DEDAD0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #CFCABD;background:#FFFEFB;color:#1C1F24;font-size:14px;font-weight:500;box-sizing:border-box}
+.btn:hover{background:#F1EDE4;color:#1C1F24;text-decoration:none}
+.btnp{background:#1D4F91;border-color:#1D4F91;color:#FFFFFF}
+.btnp:hover{background:#143A6B;color:#FFFFFF}
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+input[type=range]{width:100%;accent-color:#1D4F91;height:32px}
+:focus-visible{outline:2px solid #1D4F91;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1000px; display: grid; grid-template-columns: 240px minmax(0, 1fr); background: #F4F1EA; overflow: hidden">
+<nav aria-label="Main" style="display: flex; flex-direction: column; gap: 4px; padding: 28px 16px; background: #EDE9E0; border-right: 1px solid #DEDAD0">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 0 12px 28px">
+<span class="serif" style="font-size: 30px; font-weight: 500; letter-spacing: -0.01em">rAIndeer</span>
+<span style="font-size: 13px; color: #5A5F67">Tiedä, mihin sinulla on oikeus</span>
+</div>
+<a class="nav" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l8-6 8 6v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"></path></svg>Now</a>
+<a class="nav" href="Benefits.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M15 9.5a3.5 3.5 0 1 0 0 5M8 11h5M8 13h5"></path></svg>Benefits</a>
+<a class="nav" href="Timeline.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg>Timeline</a>
+<a class="nav" href="Decision.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg>Documents</a>
+<a class="nav navon" href="WhatIf.dc.html" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l7-7V4M12 12l7 7M9 7l3-3 3 3"></path></svg>What if</a>
+<a class="nav" href="Drafts.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13 7l4 4"></path></svg>Drafts</a>
+<div style="flex-grow: 1"></div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 16px 12px 0; border-top: 1px solid #DEDAD0">
+<span style="width: 36px; height: 36px; border-radius: 50%; background: #1C1F24; color: #FFFEFB; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">AK</span>
+<div style="display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">Your file</span><span style="font-size: 12px; color: #5A5F67">6 documents · 14 facts</span></div>
+</div>
+</nav>
+<main style="display: flex; flex-direction: column; gap: 20px; padding: 40px 56px; min-width: 0">
+<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 class="serif" style="margin: 0; font-size: 40px; font-weight: 500; letter-spacing: -0.01em">What if I take a job?</h1>
+<p style="margin: 0; font-size: 16px; color: #3F444B">See how pay would change your benefits, month by month, before you decide.</p>
+</div>
+<span class="pill" style="background: #FAEFD8; color: #7A4B00">Illustrative model · not Kela's rules</span>
+</header>
+<div style="display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 20px; align-items: start">
+<section class="card" aria-label="Scenario inputs" style="display: flex; flex-direction: column; gap: 22px; padding: 22px 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><label for="gross" style="font-size: 15px; font-weight: 600">Monthly gross pay</label><span class="serif" style="font-size: 24px">{{grossLabel}}</span></div>
+<input id="gross" type="range" min="0" max="3000" step="50" value="{{gross}}" onChange="{{onGross}}">
+<span style="font-size: 12px; color: #5A5F67">Your current part-time pay is 1 180 €</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span id="dur-l" style="font-size: 15px; font-weight: 600">How long</span>
+<div role="group" aria-labelledby="dur-l" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{durs}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span id="start-l" style="font-size: 15px; font-weight: 600">Starting</span>
+<div role="group" aria-labelledby="start-l" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{starts}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding-top: 14px; border-top: 1px solid #E6E2D8; font-size: 13px; color: #5A5F67">
+<span>Assumptions from your file</span>
+<span style="color: #3F444B">Rent 780 € · one-person household · full-time job replaces your part-time job</span>
+</div>
+<div style="display: flex; gap: 8px; align-items: center">
+<button class="btn btnp" onClick="{{save}}">Save scenario</button>
+<sc-if value="{{saved}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #3F444B">Saved · compare it later</span></sc-if>
+</div>
+</section>
+<div style="display: flex; flex-direction: column; gap: 16px; min-width: 0">
+<section class="card" aria-live="polite" style="display: flex; flex-direction: column; gap: 14px; padding: 22px 26px">
+<p class="serif" style="margin: 0; font-size: 26px; line-height: 1.3; font-weight: 500">{{headline}}</p>
+<div style="display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); font-size: 15px">
+<span style="padding: 8px 0; color: #5A5F67; font-size: 13px">Per month</span><span style="padding: 8px 0; text-align: right; color: #5A5F67; font-size: 13px">Now</span><span style="padding: 8px 0; text-align: right; color: #5A5F67; font-size: 13px">With job</span><span style="padding: 8px 0; text-align: right; color: #5A5F67; font-size: 13px">Change</span>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+<span style="{{r.cellL}}">{{r.label}}</span><span style="{{r.cell}}">{{r.now}}</span><span style="{{r.cell}}">{{r.job}}</span><span style="{{r.cell}}">{{r.diff}}</span>
+</sc-for>
+</div>
+</section>
+<section class="card" style="display: flex; flex-direction: column; gap: 12px; padding: 20px 26px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Your monthly total</h2><span style="font-size: 13px; color: #5A5F67">Blue: months with the job</span></div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; align-items: end; height: 180px">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="6">
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 180px">
+<span style="font-size: 12px; color: #3F444B">{{b.amount}}</span>
+<span style="{{b.style}}"></span>
+<span style="font-size: 13px; color: #3F444B">{{b.month}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+<section class="card" style="display: flex; flex-direction: column; padding: 14px 26px 10px">
+<h2 style="margin: 0; padding: 4px 0 8px; font-size: 16px; font-weight: 600">What changes</h2>
+<sc-for list="{{changes}}" as="c" hint-placeholder-count="4">
+<div style="display: flex; justify-content: space-between; gap: 16px; align-items: center; padding: 10px 0; border-top: 1px solid #E6E2D8">
+<span style="font-size: 14px; line-height: 1.5; color: #26292E">{{c.text}}</span>
+<span class="pill" style="{{c.tagStyle}}">{{c.tag}}</span>
+</div>
+</sc-for>
+</section>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { gross: 1600, dur: 3, start: 1, saved: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const eur = (n) => Math.round(n).toLocaleString("fi-FI") + " €";
+    const sgn = (n) => (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(Math.round(n)).toLocaleString("fi-FI") + " €";
+    const net = (g) => Math.round(g * 0.78);
+    const yl = (g) => Math.max(0, Math.round(1423 - 0.5 * g));
+    const ha = (g) => Math.max(0, Math.round(0.8 * (780 - Math.max(0, 0.2115 * (g - 197)))));
+    const cur = { net: 920, yl: 833, ha: 412 };
+    const g = Number(s.gross);
+    const job = { net: net(g), yl: yl(g), ha: ha(g) };
+    const curT = cur.net + cur.yl + cur.ha;
+    const jobT = job.net + job.yl + job.ha;
+    const d = jobT - curT;
+    const cell = "padding: 10px 0; text-align: right; border-top: 1px solid #E6E2D8";
+    const cellL = "padding: 10px 0; border-top: 1px solid #E6E2D8";
+    const bold = "; font-weight: 600";
+    const rows = [
+      { label: "Net pay", now: eur(cur.net), job: eur(job.net), diff: sgn(job.net - cur.net), cell, cellL },
+      { label: "Yleistuki", now: eur(cur.yl), job: eur(job.yl), diff: sgn(job.yl - cur.yl), cell, cellL },
+      { label: "Housing allowance", now: eur(cur.ha), job: eur(job.ha), diff: sgn(job.ha - cur.ha), cell, cellL },
+      { label: "Total", now: eur(curT), job: eur(jobT), diff: sgn(d), cell: cell + bold, cellL: cellL + bold }
+    ];
+    const months = ["Oct", "Nov", "Dec", "Jan", "Feb", "Mar"];
+    const maxT = Math.max(curT, jobT, 1);
+    const bars = months.map((m, i) => {
+      const on = i >= s.start && i < s.start + s.dur;
+      const t = on ? jobT : curT;
+      const h = Math.max(4, Math.round(t / maxT * 120));
+      return { month: m, amount: eur(t), style: "width: 100%; max-width: 56px; height: " + h + "px; border-radius: 6px 6px 0 0; background: " + (on ? "#1D4F91" : "#CFCABD") };
+    });
+    const monthsIn = Math.min(s.dur, 6 - s.start);
+    const headline = d >= 0
+      ? "You'd have about " + sgn(d) + " a month more while working, " + sgn(d * monthsIn) + " over " + monthsIn + (monthsIn === 1 ? " month." : " months.")
+      : "You'd have about " + eur(-d) + " a month less while working. Check travel costs and hours before deciding.";
+    const obl = "background: #E6EDF6; color: #1D4F91";
+    const calc = "background: #EFECE6; color: #3F444B";
+    const changes = [
+      { text: job.yl === 0 ? "At this pay, yleistuki stops during the job." : "Yleistuki is reduced based on your pay reported to the Incomes Register.", tag: "Calculated", tagStyle: calc },
+      { text: "Housing allowance is recalculated after you report the income change to Kela.", tag: "Your action", tagStyle: obl },
+      { text: "Tell employment services about the job before it starts.", tag: "Your action", tagStyle: obl },
+      { text: "When the job ends, contact employment services again. You'll get a reminder.", tag: "Reminder", tagStyle: calc }
+    ];
+    const pillStyle = (on) => on
+      ? "min-height: 44px; border-radius: 10px; border: 1px solid #1C1F24; background: #1C1F24; color: #FFFEFB; font-size: 14px; font-weight: 500"
+      : "min-height: 44px; border-radius: 10px; border: 1px solid #CFCABD; background: #FFFEFB; color: #1C1F24; font-size: 14px; font-weight: 500";
+    const durs = [1, 3, 6].map((n) => ({ label: n + (n === 1 ? " month" : " months"), pressed: s.dur === n ? "true" : "false", style: pillStyle(s.dur === n), pick: () => this.setState({ dur: n, saved: false }) }));
+    const starts = [["October", 0], ["November", 1], ["December", 2]].map(([l, i]) => ({ label: l, pressed: s.start === i ? "true" : "false", style: pillStyle(s.start === i), pick: () => this.setState({ start: i, saved: false }) }));
+    return {
+      gross: g, grossLabel: eur(g),
+      onGross: (e) => this.setState({ gross: Number(e.target.value), saved: false }),
+      durs, starts, rows, bars, headline, changes,
+      saved: s.saved, save: () => this.setState({ saved: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

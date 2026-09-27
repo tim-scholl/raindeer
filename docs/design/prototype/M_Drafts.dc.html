@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drafts – mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&amp;family=Public+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#F4F1EA;font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:#1C1F24;font-variant-numeric:tabular-nums}
+a{color:#1D4F91;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.serif{font-family:Newsreader,Georgia,"Times New Roman",serif}
+.card{background:#FFFEFB;border:1px solid #DEDAD0;border-radius:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #CFCABD;background:#FFFEFB;color:#1C1F24;font-size:14px;font-weight:500;box-sizing:border-box}
+.btnp{background:#1D4F91;border-color:#1D4F91;color:#FFFFFF}
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;font-size:11px;color:#5A5F67;flex:1}
+.tabon{color:#1C1F24;font-weight:600}
+:focus-visible{outline:2px solid #1D4F91;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; display: flex; flex-direction: column; background: #F4F1EA; overflow: hidden">
+<div style="flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 56px 18px 18px">
+<h1 class="serif" style="margin: 0; font-size: 30px; font-weight: 500; letter-spacing: -0.01em">Drafts</h1>
+<div style="display: flex; gap: 8px; overflow-x: auto">
+<span class="pill" style="background: #1C1F24; color: #FFFEFB; height: 32px">Reconsideration</span>
+<span class="pill" style="background: #FFFEFB; color: #3F444B; height: 32px; box-shadow: inset 0 0 0 1px #CFCABD">Change report</span>
+<span class="pill" style="background: #FFFEFB; color: #3F444B; height: 32px; box-shadow: inset 0 0 0 1px #CFCABD">Data request</span>
+</div>
+<div class="card" style="display: flex; flex-direction: column; gap: 12px; padding: 16px 18px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 17px; font-weight: 600">Reconsideration request</span>
+<span style="font-size: 13px; color: #5A5F67">To Kela · deadline 23 Oct · 29 days</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="5"><span style="{{b}}"></span></sc-for>
+</div>
+<span style="font-size: 13px; font-weight: 600; color: #1D4F91">{{statusLabel}}</span>
+</div>
+<button class="btn" aria-pressed="{{enPressed}}" onClick="{{toggleEn}}" style="align-self: flex-start">{{enLabel}}</button>
+<div lang="{{bodyLang}}" style="padding: 14px 16px; border-radius: 10px; background: #FAF8F3; border: 1px solid #E6E2D8; font-size: 14px; line-height: 1.6; color: #26292E; white-space: pre-line">{{body}}</div>
+<div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #33373D">
+<span style="font-weight: 600">Attachments</span>
+<span>✓ Incomes Register extract, Jun–Aug 2026</span>
+<span>✓ Payslip, September 2026</span>
+</div>
+<span style="font-size: 12px; color: #5A5F67">You send this yourself in OmaKela. rAIndeer never submits on your behalf.</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button class="btn" onClick="{{copy}}">{{copyLabel}}</button>
+<sc-if value="{{canAdvance}}" hint-placeholder-val="{{ true }}"><button class="btn btnp" onClick="{{advance}}">{{advanceLabel}}</button></sc-if>
+</div>
+</div>
+</div>
+<nav aria-label="Main" style="display: flex; padding: 4px 8px 22px; background: #FFFEFB; border-top: 1px solid #DEDAD0">
+<a class="tab" href="M_Now.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l8-6 8 6v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"></path></svg>Now</a>
+<a class="tab" href="M_Decision.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg>Documents</a>
+<a class="tab" href="M_WhatIf.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l7-7V4M12 12l7 7M9 7l3-3 3 3"></path></svg>What if</a>
+<a class="tab tabon" href="M_Drafts.dc.html" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13 7l4 4"></path></svg>Drafts</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { st: 0, en: false, copied: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const labels = ["Drafting", "Ready", "Submitted by you", "Awaiting reply", "Answered"];
+    const next = ["Mark as ready", "I've submitted it", "Awaiting reply", "Reply received", ""];
+    const fi = "Oikaisuvaatimus\n\nAsia: Asumistukipäätös 16.9.2026\n\nVaadin, että Kela oikaisee päätöksen ja laskee asumistukeni uudelleen todellisten tulojeni perusteella.\n\nPäätöksessä kuukausituloikseni on arvioitu 1 450 €. Tulorekisteriotteen mukaan palkkani oli kesä–elokuussa keskimäärin 1 320 € kuukaudessa. [1]\n\n[Nimi]";
+    const en = "Request for reconsideration\n\nRe: Housing allowance decision of 16 September 2026\n\nI request that Kela corrects the decision and recalculates my allowance based on my actual income.\n\nThe decision estimates my monthly income at 1 450 €. My Incomes Register extract shows an average of 1 320 € a month for June–August. [1]\n\n[Name]";
+    return {
+      bars: labels.map((l, i) => "height: 6px; border-radius: 3px; background: " + (i < s.st ? "#1C1F24" : i === s.st ? "#1D4F91" : "#E2DED4")),
+      statusLabel: "Step " + (s.st + 1) + " of 5 · " + labels[s.st],
+      body: s.en ? en : fi, bodyLang: s.en ? "en" : "fi",
+      enPressed: s.en ? "true" : "false",
+      enLabel: s.en ? "Show Finnish original" : "Show English translation",
+      toggleEn: () => this.setState({ en: !s.en }),
+      copyLabel: s.copied ? "Copied" : "Copy text",
+      copy: () => this.setState({ copied: true }),
+      canAdvance: s.st < 4, advanceLabel: next[s.st],
+      advance: () => this.setState({ st: Math.min(4, s.st + 1) })
+    };
+  }
+}
+</script>
+</body>
+</html>

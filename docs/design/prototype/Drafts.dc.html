@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drafts – desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&amp;family=Public+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#F4F1EA;font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:#1C1F24;font-variant-numeric:tabular-nums}
+a{color:#1D4F91;text-decoration:none}a:hover{color:#143A6B;text-decoration:underline}
+button{font-family:inherit;cursor:pointer}
+.serif{font-family:Newsreader,Georgia,"Times New Roman",serif}
+.card{background:#FFFEFB;border:1px solid #DEDAD0;border-radius:14px}
+.nav{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:8px;color:#3F444B;font-size:15px}
+.nav:hover{background:#E4DFD3;color:#1C1F24;text-decoration:none}
+.navon{background:#FFFEFB;color:#1C1F24;font-weight:600;box-shadow:inset 0 0 0 1px #DEDAD0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #CFCABD;background:#FFFEFB;color:#1C1F24;font-size:14px;font-weight:500;box-sizing:border-box}
+.btn:hover{background:#F1EDE4;color:#1C1F24;text-decoration:none}
+.btnp{background:#1D4F91;border-color:#1D4F91;color:#FFFFFF}
+.btnp:hover{background:#143A6B;color:#FFFFFF}
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+:focus-visible{outline:2px solid #1D4F91;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1000px; display: grid; grid-template-columns: 240px minmax(0, 1fr); background: #F4F1EA; overflow: hidden">
+<nav aria-label="Main" style="display: flex; flex-direction: column; gap: 4px; padding: 28px 16px; background: #EDE9E0; border-right: 1px solid #DEDAD0">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 0 12px 28px">
+<span class="serif" style="font-size: 30px; font-weight: 500; letter-spacing: -0.01em">rAIndeer</span>
+<span style="font-size: 13px; color: #5A5F67">Tiedä, mihin sinulla on oikeus</span>
+</div>
+<a class="nav" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l8-6 8 6v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"></path></svg>Now</a>
+<a class="nav" href="Benefits.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M15 9.5a3.5 3.5 0 1 0 0 5M8 11h5M8 13h5"></path></svg>Benefits</a>
+<a class="nav" href="Timeline.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg>Timeline</a>
+<a class="nav" href="Decision.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg>Documents</a>
+<a class="nav" href="WhatIf.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l7-7V4M12 12l7 7M9 7l3-3 3 3"></path></svg>What if</a>
+<a class="nav navon" href="Drafts.dc.html" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13 7l4 4"></path></svg>Drafts</a>
+<div style="flex-grow: 1"></div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 16px 12px 0; border-top: 1px solid #DEDAD0">
+<span style="width: 36px; height: 36px; border-radius: 50%; background: #1C1F24; color: #FFFEFB; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">AK</span>
+<div style="display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">Your file</span><span style="font-size: 12px; color: #5A5F67">6 documents · 14 facts</span></div>
+</div>
+</nav>
+<main style="display: flex; flex-direction: column; gap: 20px; padding: 40px 56px; min-width: 0">
+<header style="display: flex; flex-direction: column; gap: 6px">
+<h1 class="serif" style="margin: 0; font-size: 40px; font-weight: 500; letter-spacing: -0.01em">Drafts and requests</h1>
+<p style="margin: 0; font-size: 16px; color: #3F444B">Everything here is sent by you. rAIndeer prepares, tracks and reminds; it never submits on your behalf.</p>
+</header>
+<div style="display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 20px; align-items: start; min-height: 0">
+<section class="card" aria-label="Your drafts" style="display: flex; flex-direction: column; padding: 8px">
+<sc-for list="{{list}}" as="d" hint-placeholder-count="4">
+<button onClick="{{d.pick}}" aria-current="{{d.current}}" style="{{d.style}}">
+<span style="font-size: 15px; font-weight: 600; color: #1C1F24">{{d.title}}</span>
+<span style="font-size: 13px; color: #5A5F67">{{d.to}}</span>
+<span style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap"><span class="pill" style="{{d.pillStyle}}">{{d.statusLabel}}</span><span style="font-size: 12px; color: #5A5F67">{{d.due}}</span></span>
+</button>
+</sc-for>
+</section>
+<section class="card" aria-label="Draft editor" style="display: flex; flex-direction: column; gap: 16px; padding: 22px 26px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 class="serif" style="margin: 0; font-size: 26px; font-weight: 500">{{cur.title}}</h2>
+<span style="font-size: 14px; color: #3F444B">To: {{cur.to}} · {{cur.due}}</span>
+</div>
+<sc-if value="{{cur.hasFi}}" hint-placeholder-val="{{ true }}"><button class="btn" aria-pressed="{{enPressed}}" onClick="{{toggleEn}}">{{enLabel}}</button></sc-if>
+</div>
+<ol aria-label="Status" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none">
+<sc-for list="{{steps}}" as="st" hint-placeholder-count="5">
+<li style="display: flex; flex-direction: column; gap: 6px">
+<span style="{{st.bar}}"></span>
+<span style="{{st.labelStyle}}">{{st.label}}</span>
+</li>
+</sc-for>
+</ol>
+<div lang="{{bodyLang}}" style="padding: 18px 20px; border-radius: 10px; background: #FAF8F3; border: 1px solid #E6E2D8; font-size: 15px; line-height: 1.65; color: #26292E; white-space: pre-line; min-height: 220px">{{body}}</div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; font-weight: 600; color: #3F444B">Sources cited</span>
+<sc-for list="{{cur.cites}}" as="c" hint-placeholder-count="2"><span style="font-size: 13px; color: #3F444B">{{c}}</span></sc-for>
+<sc-if value="{{cur.noCites}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5A5F67">None yet</span></sc-if>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; font-weight: 600; color: #3F444B">Attachments</span>
+<sc-for list="{{cur.attach}}" as="a" hint-placeholder-count="2"><span style="{{a.style}}">{{a.mark}} {{a.label}}</span></sc-for>
+<sc-if value="{{cur.noAttach}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5A5F67">None needed</span></sc-if>
+</div>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 14px; border-top: 1px solid #E6E2D8">
+<span style="font-size: 13px; color: #5A5F67">Where to send: {{cur.where}}</span>
+<div style="display: flex; gap: 8px">
+<button class="btn" onClick="{{copy}}">{{copyLabel}}</button>
+<sc-if value="{{canAdvance}}" hint-placeholder-val="{{ true }}"><button class="btn btnp" onClick="{{advance}}">{{advanceLabel}}</button></sc-if>
+</div>
+</div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: "r", status: { r: 0, c: 1, d: 3, t: 0 }, en: false, copied: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const labels = ["Drafting", "Ready", "Submitted by you", "Awaiting reply", "Answered"];
+    const next = ["Mark as ready", "I've submitted it", "Mark as awaiting reply", "Reply received", ""];
+    const pill = ["background: #EFECE6; color: #3F444B", "background: #E6EDF6; color: #1D4F91", "background: #E9E6DE; color: #33373D", "background: #FAEFD8; color: #7A4B00", "background: #E9E6DE; color: #33373D"];
+    const drafts = {
+      r: { title: "Reconsideration request", to: "Kela", due: "Deadline 23 Oct · 29 days", where: "OmaKela e-service or by post to Kela",
+        fi: "Oikaisuvaatimus\n\nAsia: Asumistukipäätös 16.9.2026\n\nVaadin, että Kela oikaisee päätöksen ja laskee asumistukeni uudelleen todellisten tulojeni perusteella.\n\nPerustelut\nPäätöksessä kuukausituloikseni on arvioitu 1 450 €. Tulorekisteriotteen mukaan palkkani oli kesä–elokuussa keskimäärin 1 320 € kuukaudessa, ja syyskuun palkkani oli 1 180 €. Arvio on siksi liian suuri. [1]\n\n[Nimi]\n[Päivämäärä]",
+        en: "Request for reconsideration\n\nRe: Housing allowance decision of 16 September 2026\n\nI request that Kela corrects the decision and recalculates my housing allowance based on my actual income.\n\nGrounds\nThe decision estimates my monthly income at 1 450 €. According to my Incomes Register extract, my pay averaged 1 320 € a month in June–August, and my September pay was 1 180 €. The estimate is therefore too high. [1]\n\n[Name]\n[Date]",
+        cites: ["[1] Housing Allowance Act 938/2014 · income used in the calculation", "Kela benefit guideline · estimating income"],
+        attach: [{ label: "Incomes Register extract, Jun–Aug 2026", ok: true }, { label: "Payslip, September 2026", ok: true }] },
+      c: { title: "Change report: September pay", to: "Kela", due: "Suggested by 25 Sep", where: "OmaKela e-service",
+        fi: "Muutosilmoitus: asumistuki\n\nTuloni ovat muuttuneet. Syyskuun 2026 palkkani oli 1 180 €, kun Kela on arvioinut kuukausituloikseni 1 450 €. Pyydän, että asumistukeni tarkistetaan.\n\n[Nimi]",
+        en: "Change report: housing allowance\n\nMy income has changed. My September 2026 pay was 1 180 €, while Kela has estimated my monthly income at 1 450 €. I ask that my housing allowance be reviewed.\n\n[Name]",
+        cites: ["Kela · reporting changes that affect housing allowance"], attach: [{ label: "Payslip, September 2026", ok: true }] },
+      d: { title: "Data request", to: "Unemployment fund", due: "Reply due 15 Oct", where: "The fund's e-service or email",
+        fi: "Tietopyyntö\n\nPyydän EU:n tietosuoja-asetuksen 15 artiklan nojalla jäljennöksen kaikista minua koskevista henkilötiedoista, joita kassa käsittelee, mukaan lukien ansiopäivärahan maksupäivien laskenta ja päätökset vuosilta 2024–2026.\n\nPyydän vastauksen sähköisesti.\n\n[Nimi]\n[Syntymäaika]",
+        en: "Data request\n\nUnder Article 15 of the GDPR, I request a copy of all personal data the fund processes about me, including how my earnings-related allowance days were counted and the decisions from 2024–2026.\n\nPlease reply electronically.\n\n[Name]\n[Date of birth]",
+        cites: ["GDPR Art. 15 · right of access", "GDPR Art. 12(3) · reply within one month"], attach: [] },
+      t: { title: "Application: dental bill", to: "Kela · toimeentulotuki", due: "Not started", where: "OmaKela e-service",
+        fi: "", en: "Add the receipt for your 420 € dental bill and your September bank statement, and this application will be drafted for you to review.",
+        cites: [], attach: [{ label: "Dental bill receipt", ok: false }, { label: "Bank statement, September 2026", ok: false }] }
+    };
+    const order = ["r", "c", "d", "t"];
+    const list = order.map((id) => {
+      const d = drafts[id];
+      const st = s.status[id];
+      const on = s.sel === id;
+      return {
+        title: d.title, to: d.to, due: d.due,
+        statusLabel: id === "t" && st === 0 ? "Not started" : labels[st], pillStyle: pill[st],
+        current: on ? "true" : "false",
+        pick: () => this.setState({ sel: id, copied: false }),
+        style: "display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: 100%; padding: 14px 16px; border-radius: 10px; text-align: left; border: none; " + (on ? "background: #EFEBE2" : "background: transparent")
+      };
+    });
+    const d = drafts[s.sel];
+    const st = s.status[s.sel];
+    const hasFi = !!d.fi;
+    const showEn = s.en || !hasFi;
+    const steps = labels.map((l, i) => ({
+      label: l,
+      bar: "height: 6px; border-radius: 3px; background: " + (i < st ? "#1C1F24" : i === st ? "#1D4F91" : "#E2DED4"),
+      labelStyle: "font-size: 12px; " + (i === st ? "font-weight: 600; color: #1D4F91" : i < st ? "color: #33373D" : "color: #5A5F67")
+    }));
+    return {
+      list, steps,
+      cur: {
+        title: d.title, to: d.to, due: d.due, where: d.where, hasFi,
+        cites: d.cites, noCites: d.cites.length === 0,
+        attach: d.attach.map((a) => ({ label: a.label, mark: a.ok ? "✓" : "○", style: "font-size: 13px; " + (a.ok ? "color: #33373D" : "color: #7A4B00") })),
+        noAttach: d.attach.length === 0
+      },
+      body: showEn ? d.en : d.fi,
+      bodyLang: showEn ? "en" : "fi",
+      enPressed: s.en ? "true" : "false",
+      enLabel: s.en ? "Show Finnish original" : "Show English translation",
+      toggleEn: () => this.setState({ en: !s.en }),
+      copyLabel: s.copied ? "Copied" : "Copy text",
+      copy: () => this.setState({ copied: true }),
+      canAdvance: st < 4 && !(s.sel === "t"),
+      advanceLabel: next[st],
+      advance: () => { const ns = Object.assign({}, s.status); ns[s.sel] = Math.min(4, st + 1); this.setState({ status: ns }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

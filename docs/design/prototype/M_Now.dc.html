@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Now – mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&amp;family=Public+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#F4F1EA;font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:#1C1F24;font-variant-numeric:tabular-nums}
+a{color:#1D4F91;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.serif{font-family:Newsreader,Georgia,"Times New Roman",serif}
+.card{background:#FFFEFB;border:1px solid #DEDAD0;border-radius:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #CFCABD;background:#FFFEFB;color:#1C1F24;font-size:14px;font-weight:500;box-sizing:border-box}
+.btnp{background:#1D4F91;border-color:#1D4F91;color:#FFFFFF}
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;font-size:11px;color:#5A5F67;flex:1}
+.tabon{color:#1C1F24;font-weight:600}
+:focus-visible{outline:2px solid #1D4F91;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; display: flex; flex-direction: column; background: #F4F1EA; overflow: hidden">
+<div style="flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 56px 18px 18px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span class="serif" style="font-size: 22px; font-weight: 500">rAIndeer</span><span style="font-size: 13px; color: #5A5F67">Thu 24 Sep</span></div>
+<h1 class="serif" style="margin: 0; font-size: 32px; font-weight: 500; letter-spacing: -0.01em">Your situation now</h1>
+<div class="card" style="display: flex; flex-direction: column; gap: 4px; padding: 16px 18px">
+<span style="font-size: 13px; color: #5A5F67">Expected in October</span>
+<span class="serif" style="font-size: 34px; font-weight: 500; line-height: 1.1">1 245 €</span>
+<span style="font-size: 12px; color: #5A5F67">Yleistuki + housing allowance · calculated</span>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Findings</h2><span class="pill" style="background: #E6EDF6; color: #1D4F91">3 new</span></div>
+<div class="card" style="display: flex; flex-direction: column; gap: 8px; padding: 16px 18px">
+<span style="font-size: 15px; font-weight: 600">Housing allowance revised</span>
+<span style="font-size: 14px; line-height: 1.5; color: #3F444B">Drops to 412 € a month from 1 October. The income Kela used looks too high.</span>
+<a class="btn btnp" href="M_Decision.dc.html" style="align-self: flex-start">Review decision</a>
+</div>
+<div class="card" style="display: flex; flex-direction: column; gap: 8px; padding: 16px 18px">
+<span style="font-size: 15px; font-weight: 600">Deadline found: 23 October</span>
+<span style="font-size: 14px; line-height: 1.5; color: #3F444B">Last day to ask Kela to reconsider. Computed from the decision's appeal instructions.</span>
+<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+<sc-if value="{{pending}}" hint-placeholder-val="{{ true }}"><button class="btn" onClick="{{onTrack}}">Track</button><button class="btn" onClick="{{onDismiss}}">Dismiss</button></sc-if>
+<sc-if value="{{tracked}}" hint-placeholder-val="{{ false }}"><span class="pill" style="background: #E9E6DE; color: #33373D">Tracked</span><button class="btn" onClick="{{onUndo}}">Undo</button></sc-if>
+<sc-if value="{{dismissed}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5A5F67">Dismissed</span><button class="btn" onClick="{{onUndo}}">Undo</button></sc-if>
+</div>
+</div>
+<div class="card" style="display: flex; flex-direction: column; gap: 8px; padding: 16px 18px">
+<span style="font-size: 15px; font-weight: 600">September pay lower than estimated</span>
+<span style="font-size: 14px; line-height: 1.5; color: #3F444B">Reporting it may raise your housing allowance.</span>
+<a class="btn" href="M_Drafts.dc.html" style="align-self: flex-start">Prepare report</a>
+</div>
+<h2 style="margin: 4px 0 0; font-size: 17px; font-weight: 600">Coming up</h2>
+<div class="card" style="display: flex; flex-direction: column; padding: 4px 18px">
+<div style="display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 10px; padding: 12px 0"><span class="serif" style="font-size: 17px">30 Sep</span><span style="font-size: 14px">Job applications · 2 of 4</span></div>
+<div style="display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 10px; padding: 12px 0; border-top: 1px solid #E6E2D8"><span class="serif" style="font-size: 17px">15 Oct</span><span style="font-size: 14px">Reply due from unemployment fund</span></div>
+<sc-if value="{{tracked}}" hint-placeholder-val="{{ false }}"><div style="display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 10px; padding: 12px 0; border-top: 1px solid #E6E2D8"><span class="serif" style="font-size: 17px">23 Oct</span><span style="font-size: 14px">Reconsideration request · Kela</span></div></sc-if>
+</div>
+</div>
+<div style="padding: 8px 14px; background: #F4F1EA">
+<button onClick="{{openAsk}}" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 16px; border-radius: 24px; border: 1px solid #CFCABD; background: #FFFEFB; color: #5A5F67; font-size: 15px; text-align: left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg>Ask about your situation</button>
+</div>
+<nav aria-label="Main" style="display: flex; padding: 4px 8px 22px; background: #FFFEFB; border-top: 1px solid #DEDAD0">
+<a class="tab tabon" href="M_Now.dc.html" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l8-6 8 6v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"></path></svg>Now</a>
+<a class="tab" href="M_Decision.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg>Documents</a>
+<a class="tab" href="M_WhatIf.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l7-7V4M12 12l7 7M9 7l3-3 3 3"></path></svg>What if</a>
+<a class="tab" href="M_Drafts.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13 7l4 4"></path></svg>Drafts</a>
+</nav>
+<sc-if value="{{askOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(28, 31, 36, 0.4); display: flex; flex-direction: column; justify-content: flex-end">
+<div role="dialog" aria-label="Ask" style="display: flex; flex-direction: column; gap: 10px; padding: 18px 18px 30px; background: #FFFEFB; border-radius: 20px 20px 0 0">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 16px; font-weight: 600">Ask about your situation</span><button class="btn" onClick="{{closeAsk}}">Close</button></div>
+<span class="pill" style="background: #EFECE6; color: #3F444B; align-self: flex-start">Context: Now</span>
+<a class="btn" href="M_WhatIf.dc.html" style="justify-content: flex-start">What if I take a 3-month job?</a>
+<a class="btn" href="M_Decision.dc.html" style="justify-content: flex-start">Why did my allowance drop?</a>
+<a class="btn" href="M_Drafts.dc.html" style="justify-content: flex-start">What do I need to send this month?</a>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { f2: "pending", ask: false };
+  }
+  renderVals() {
+    const s = this.state.f2;
+    return {
+      pending: s === "pending", tracked: s === "tracked", dismissed: s === "dismissed",
+      onTrack: () => this.setState({ f2: "tracked" }),
+      onDismiss: () => this.setState({ f2: "dismissed" }),
+      onUndo: () => this.setState({ f2: "pending" }),
+      askOpen: this.state.ask,
+      openAsk: () => this.setState({ ask: true }),
+      closeAsk: () => this.setState({ ask: false })
+    };
+  }
+}
+</script>
+</body>
+</html>
