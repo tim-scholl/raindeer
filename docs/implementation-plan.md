@@ -1,0 +1,537 @@
+# rAIndeer — technical implementation plan
+
+Sep 25, 2026 · @Imper Tubatus
+
+## Purpose and scope
+
+This plan turns the [product concept doc](https://claude.ai/code/artifact/1d35fec7-9dc6-4e28-85c8-c31d2a9fa8da) into a buildable system. It lists what you set up by hand and what a coding agent implements, phase by phase.
+
+**Goal of this build:** a working MVP for one persona (unemployed renter) running on your own hardware with local models. It should support the full loop from the user flow: signup, onboarding, document intake, the Now view, decision explanation, deadlines, one scenario type and three draft types.
+
+**In scope**
+
+- Backend: FastAPI command layer, case-file database, document intake, deadline engine, rules engine v1, legal corpus for four acts, agents for extraction, explanation, verification and drafting.
+- Frontend: Next.js PWA with the prototype's screens and a scoped chat panel.
+- Local development stack with Docker Compose, local models via LiteLLM, tracing via Langfuse.
+- Tests and evaluation sets for extraction, deadlines, rules and retrieval.
+
+**Out of scope for now**
+
+- Production hosting, the real FTN broker integration, native app store builds.
+- Digipost, Kanta, PSD2 and EUDI wallet integrations.
+- Real users or real third-party personal data. Only synthetic test documents and your own documents are used until a DPIA is done.
+
+## Architecture overview
+
+One Python codebase runs as two processes: the API and the worker. Both talk to Postgres, object storage and the LiteLLM gateway. The frontend talks only to the API.
+
+```mermaid
+flowchart LR
+  W[Next.js PWA] -->|REST + SSE| API[FastAPI API<br/>commands, queries, chat]
+  API --> DB[(Postgres 16<br/>pgvector, jobs)]
+  API --> S3[(S3-compatible storage<br/>encrypted files)]
+  API -->|enqueue| WK[Worker<br/>Procrastinate]
+  WK --> DB
+  WK --> S3
+  API --> GW[LiteLLM proxy]
+  WK --> GW
+  GW --> OL[Ollama on Unraid<br/>LLMs, vision, embeddings]
+  GW --> VL[vLLM on Unraid<br/>reranker]
+  GW -.later.-> CL[Cloud model, EU]
+  WK --> OCR[OCR engine]
+  API --> KC[Keycloak<br/>OIDC, passkeys]
+  GW --> LF[Langfuse]
+  WB[Open WebUI<br/>internal workbench] --> GW
+```
+
+### Three flows to keep in mind
+
+1. **Document intake:** upload → encrypt and store → enqueue job → OCR/layout parsing → classify document type → extract to the type's schema → validate → create proposed facts, a Decision object and findings → run deadline and rules engines → user reviews on the Now view.
+2. **Scoped chat:** the frontend sends the question plus the object in view → the chat agent gets read tools (case file, corpus) and command tools with a propose flag → the answer streams back over SSE with typed object cards and citations.
+3. **Reminders:** a periodic worker job scans deadlines and obligations → creates notifications by lead time (14, 7, 3, 1 days) → sends in-app and email (push later).
+
+## Stack decisions
+
+These follow the frameworks table in the concept doc, narrowed to one choice per layer for the MVP.
+
+| Area | Choice | Notes |
+| --- | --- | --- |
+| Python tooling | Python 3.12, uv, Ruff, mypy, pytest, Hypothesis | Strict typing in the domain package; property tests for engines |
+| API | FastAPI, Pydantic v2 | OpenAPI schema generates the frontend's typed client |
+| Database | Postgres 16 + pgvector, SQLAlchemy 2 (async), Alembic | One store for case file, corpus, vectors and jobs |
+| Background jobs | Procrastinate | Postgres-backed queue with periodic tasks; no Redis needed |
+| Object storage | S3-compatible (MinIO, Garage or SeaweedFS locally) | Check which ships maintained Docker images at setup time |
+| Encryption | `cryptography` (AES-GCM), envelope encryption | `KeyProvider` interface: local key file in dev, cloud KMS in production |
+| Identity | Keycloak (OIDC, passkeys) | FTN broker (Idura or Signicat) added later as an identity provider in Keycloak |
+| Agents | Pydantic AI | OpenAI-compatible provider pointed at LiteLLM |
+| LLM gateway | LiteLLM proxy | Role aliases in `config.yaml`; its own Postgres database |
+| Document parsing | Docling + your OCR engine, PyMuPDF | `OcrProvider` interface so OCR engines can be swapped |
+| PII | Microsoft Presidio | Custom Finnish recognizers: henkilötunnus with checksum, IBAN, phone, address |
+| Rules engine | Spike OpenFisca-core; fallback plain Python + versioned YAML parameters | Decided at the end of phase 6's spike |
+| Legal corpus | httpx, lxml (Akoma Ntoso), Trafilatura | Finlex API first, Kela pages later |
+| Search | Postgres FTS (`finnish`) + pgvector HNSW | Voikko lemmatization later if keyword recall is weak |
+| Frontend | Next.js (App Router), TypeScript, pnpm, Tailwind, shadcn/ui | Custom, following the prototype |
+| Chat UI | assistant-ui + AI SDK | Tool results render as the dashboard's typed components |
+| Frontend data | TanStack Query, openapi-typescript | Generated types from the API schema |
+| PWA | Serwist | Service worker, installable app; Capacitor later |
+| Tracing and logs | Langfuse (self-hosted), structlog | Every model call traced with role alias and prompt version |
+| Dev email | Mailpit | Catches reminder emails locally |
+| Tests (frontend) | Vitest, Playwright, axe-core | End-to-end flows plus accessibility checks |
+| CI | GitHub Actions | Lint, types, tests, eval smoke with recorded model responses |
+
+## Model roles and local setup
+
+Code never names a model. It calls a role alias on LiteLLM, and the alias maps to a model per environment. Your local models cover every role for development.
+
+| Alias | Used for | Local candidate | Needs |
+| --- | --- | --- | --- |
+| `raindeer-extract` | Parsed text → JSON in a document type's schema | Qwen 3.8 27B (Ollama) | JSON-schema output, 32k+ context, temperature 0 |
+| `raindeer-vision` | Page images: classification, layout-dependent fields, fallback when OCR is poor | Your vision-capable model | Image input over the OpenAI-compatible API |
+| `raindeer-explain` | Plain-language and selkokieli explanations, chat answers | Qwen 3.8 27B or a Gemma model | Good Finnish, reliable tool calling |
+| `raindeer-draft` | Finnish draft text inside draft templates | Same as explain | Formal Finnish register |
+| `raindeer-verify` | Checking claims against cited passages | A different model family from the drafter | Independence reduces shared blind spots |
+| `raindeer-small` | Routing, classification, PII assistance | A small Gemma model | Fast, cheap |
+| `raindeer-embed` | Embeddings for corpus and user documents | Your embedding model (e.g. BGE-M3) | Fixed dimension; store model name with every vector |
+| `raindeer-rerank` | Reranking search results | Your vLLM reranker | Rerank or score endpoint |
+
+OCR is not an LLM call. It runs behind an `OcrProvider` interface that calls your OCR engine over HTTP.
+
+### Ollama and vLLM settings on Unraid
+
+- Bind Ollama to the LAN (`OLLAMA_HOST=0.0.0.0:11434`), reachable only from your network or a Tailscale tailnet. Never expose it to the internet.
+- Set context length explicitly (`OLLAMA_CONTEXT_LENGTH` or `num_ctx` per request). Ollama's default is small and truncates long documents silently.
+- Set `OLLAMA_KEEP_ALIVE` and `OLLAMA_MAX_LOADED_MODELS` so the models you use together fit in VRAM without constant reloading.
+- Tool calling and JSON-schema support differ between models. Phase 2 tests each alias before anything depends on it.
+
+### LiteLLM configuration sketch
+
+Replace the model tags and hosts with your exact ones. Verify LiteLLM's rerank support for your vLLM setup; if it doesn't fit, the code calls vLLM's rerank endpoint directly behind the same interface.
+
+```yaml
+model_list:
+  - model_name: raindeer-extract
+    litellm_params:
+      model: ollama_chat/<qwen-27b-tag>
+      api_base: http://<unraid-host>:11434
+  - model_name: raindeer-vision
+    litellm_params:
+      model: ollama_chat/<vision-model-tag>
+      api_base: http://<unraid-host>:11434
+  - model_name: raindeer-explain
+    litellm_params:
+      model: ollama_chat/<qwen-27b-tag>
+      api_base: http://<unraid-host>:11434
+  - model_name: raindeer-verify
+    litellm_params:
+      model: ollama_chat/<gemma-tag>
+      api_base: http://<unraid-host>:11434
+  - model_name: raindeer-embed
+    litellm_params:
+      model: ollama/<embedding-tag>
+      api_base: http://<unraid-host>:11434
+  - model_name: raindeer-rerank
+    litellm_params:
+      model: hosted_vllm/<reranker-name>
+      api_base: http://<unraid-host>:8000
+litellm_settings:
+  success_callback: ["langfuse"]
+  failure_callback: ["langfuse"]
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/LITELLM_DATABASE_URL
+```
+
+The production path is a second config file with the same aliases pointing at an EU-region cloud model for explain and draft, chosen after the Finnish quality comparison.
+
+## Environments and hosting
+
+For the MVP build everything runs on your own hardware: models on Unraid, the rest in one Docker Compose stack. Run the stack on your dev machine, or move the always-on data services to Unraid if the dev machine is short on memory.
+
+### Local stack (Docker Compose)
+
+| Service | Purpose | Port (suggested) |
+| --- | --- | --- |
+| Postgres 16 + pgvector | Databases `raindeer`, `litellm`, `keycloak`, `langfuse` | 5432 |
+| S3-compatible storage | Encrypted documents, raw corpus snapshots | 9000 |
+| LiteLLM proxy | Role aliases → Ollama and vLLM | 4000 |
+| Keycloak (dev mode) | Login, passkeys, test users | 8080 |
+| Langfuse (web, worker, ClickHouse, Redis) | Traces of every model call | 3000 |
+| Mailpit | Catches reminder emails | 8025 |
+| Open WebUI | Internal workbench against LiteLLM and the chat endpoint | 3001 |
+| API (FastAPI) | Commands, queries, chat stream | 8100 |
+| Worker (Procrastinate) | Intake, engines, reminders | — |
+| Web (Next.js dev server) | Frontend | 3100 |
+
+Langfuse is the heaviest service because it needs ClickHouse and Redis. It is the first candidate to move to Unraid.
+
+### Environment ladder
+
+1. **Local** — now. Synthetic test documents and your own documents only.
+2. **Staging** — after phase 9. EU cloud, synthetic data, invited testers under a test agreement.
+3. **Production** — after the DPIA, legal review and security review.
+
+### Later production hosting
+
+- UpCloud (Helsinki) or AWS eu-north-1 (Stockholm), decided on price and managed-service coverage.
+- Managed Postgres with point-in-time recovery, managed object storage, cloud KMS for the master key.
+- Containers on a small managed platform; Kubernetes is not needed at this scale.
+- Models: an EU-region frontier model for explain and draft; open models for extraction, embeddings and PII on a rented EU GPU if local quality holds up.
+
+## Repository structure
+
+A single monorepo. The dependency direction is strict: domain ← engines ← commands ← agents and API. Agents never touch the database directly; they go through commands and queries.
+
+```text
+raindeer/
+  AGENTS.md                  rules for coding agents (see below)
+  README.md
+  docs/
+    adr/                     architecture decision records
+    catalog/                 document, scenario and draft type specs
+  infra/
+    compose/                 docker-compose.yml, .env.example
+    litellm/                 config.dev.yaml, config.prod.yaml
+    keycloak/                realm export with test users
+  backend/
+    pyproject.toml
+    src/raindeer/
+      domain/                Pydantic object models, enums, invariants; no I/O
+      commands/              one module per command: schema, handler, permissions
+      queries/               read models for views: now, benefits, timeline
+      db/                    SQLAlchemy models, repositories, Alembic migrations
+      api/                   routers: commands, queries, uploads, chat (SSE)
+      worker/                Procrastinate app and tasks
+      intake/                parsing, OcrProvider, classification, extraction per type
+      engines/
+        deadlines/           delivery rules, appeal windows, obligations
+        rules/               benefit calculations, versioned parameters
+        scenarios/           scenario types over the rules engine
+      corpus/                Finlex ingestion, chunking, search, get_section, expand
+      agents/                explainer, cross-checker, chat, verifier, drafter
+      prompts/               versioned prompt files
+      drafts/                draft type templates, DOCX and PDF rendering
+      llm/                   client over LiteLLM aliases, tracing
+      security/              auth, envelope encryption, PII redaction
+      notifications/         reminder scheduling, email
+    tests/
+  evals/
+    fixtures/                synthetic documents, all marked TEST
+    golden/                  expected extractions, answers, retrieval targets
+    runners/                 eval scripts and reports
+  frontend/
+    src/app/                 onboarding, now, benefits, timeline, documents,
+                             what-if, drafts, file
+    src/components/          object cards, provenance badge, chat panel
+    src/lib/api/             generated API client
+```
+
+Engines are pure functions over domain objects, so they can be tested with tables of cases and no database or model.
+
+## Data model v1
+
+The tables map one-to-one to the object model in the concept doc. Every user-owned row has `id` (UUIDv7), `user_id`, `status`, `created_at`, `updated_at` and an `origin` pointing to the event that created it.
+
+### Case file
+
+| Table | Key columns | Notes |
+| --- | --- | --- |
+| `users` | keycloak\_sub, locale, plain\_language, deleted\_at | No personal identity code stored |
+| `user_keys` | wrapped\_dek, key\_version | Per-user data key, wrapped by the master key |
+| `documents` | type, status, storage\_key, sha256, mime, pages, received\_via, received\_at | Status: received → parsing → extracted → reviewed, or failed |
+| `extractions` | document\_id, schema\_type, schema\_version, payload†, model\_alias, prompt\_version, validation\_errors | Raw structured output, kept for audit and evals |
+| `facts` | key, value†, valid\_from, valid\_to, status, source\_type, source\_id | Keys like `housing.rent_monthly`; status proposed → confirmed, dismissed or superseded |
+| `decisions` | document\_id, authority, benefit, decision\_date, sent\_date, delivery\_method, period, amount†, legal\_basis, appeal | Appeal holds type, recipient and period in days |
+| `benefits` | benefit\_code, status, amount\_monthly†, period, basis, rules\_version | Recomputed when facts or decisions change |
+| `deadlines` | kind, due\_date, rule\_id, rule\_inputs, source\_decision\_id | Status proposed → tracked, dismissed, done or missed |
+| `obligations` | kind, recurrence, next\_due, source | Recurrence as an RRULE string |
+| `findings` | kind, title, body†, severity, payload, related\_objects | Status new → accepted or dismissed |
+| `scenarios` | type, inputs†, results†, rules\_version | Status saved → confirmed |
+| `drafts` | type, fields†, body†, translation†, source\_object, submitted\_at, reply\_due | Status drafting → ready → submitted → awaiting → answered |
+| `citations` | owner\_type, owner\_id, section\_version\_id, claim†, verified, verifier\_alias | Links claims to exact corpus versions |
+| `events` | command, actor, payload\_hash, correlation\_id | Append-only; actor is user, agent name or system |
+| `notifications` | object\_ref, channel, send\_at, sent\_at | Created by the reminder job |
+| `chat_messages` | thread\_id, context\_object, role, content†, tool\_calls | Chat is kept but never the only record of a result |
+
+† Encrypted with the user's data key. Dates, statuses and kinds stay in plaintext so views can query them.
+
+### Legal corpus (shared, no personal data)
+
+| Table | Key columns |
+| --- | --- |
+| `legal_documents` | statute\_id, title, type, language |
+| `legal_versions` | document\_id, valid\_from, valid\_to, source\_hash, snapshot\_key |
+| `sections` | version\_id, eid, number, heading, text |
+| `section_refs` | from\_section, to\_section, kind |
+| `chunks` | section\_id or guideline\_id, text, tsv (tsvector), embedding (vector), embed\_model |
+| `parameters` | name, value, unit, valid\_from, valid\_to, source\_section\_id, reviewed\_by |
+
+Account deletion removes the user's rows and destroys their data key, so any leftover copies in backups become unreadable.
+
+## Command layer and API
+
+All writes go through commands; all reads go through query endpoints shaped for the views. The UI and the agents use the same commands.
+
+### Command contract
+
+- Each command has a Pydantic input model, a handler, a permission rule and an idempotency key.
+- Each command runs in one transaction and writes one `events` row with the actor: user, agent (acting in a user's chat session) or system (worker).
+- **Propose semantics:** when an agent calls a command that changes what the system believes, the result is created with status `proposed` plus a finding. Only a user command confirms it.
+- Reversible, low-risk commands (save scenario, create draft) execute directly for agents too, and the UI shows them with undo.
+
+### MVP commands
+
+| Command | Called by | Effect |
+| --- | --- | --- |
+| `register_document` | User, system | Stores the file encrypted, enqueues intake |
+| `record_extraction` | System | Saves extraction; creates proposed facts, a decision and findings |
+| `answer_onboarding` | User | Creates facts with source "onboarding" |
+| `confirm_fact`, `correct_fact`, `dismiss_fact` | User | Resolves proposed facts; triggers recomputation |
+| `track_deadline`, `dismiss_deadline` | User (agent may propose) | Turns a proposed deadline into a tracked one |
+| `accept_finding`, `dismiss_finding` | User | Clears the findings inbox |
+| `save_scenario` | User, agent | Stores inputs and computed results |
+| `confirm_life_event` | User | Turns a scenario into facts and obligations |
+| `create_draft`, `update_draft_fields` | User, agent | Starts a draft of a catalog type, fills fields |
+| `generate_draft_text` | User, agent | Drafter writes the body; verifier checks citations |
+| `advance_draft_status` | User only | Ready, submitted, awaiting reply, answered |
+| `export_case_file`, `delete_account` | User only | Full export; deletion with key destruction |
+
+### Endpoints
+
+- `POST /v1/commands/{name}` — uniform write endpoint.
+- `GET /v1/now`, `/v1/benefits`, `/v1/timeline`, `/v1/documents/{id}`, `/v1/decisions/{id}`, `/v1/scenarios`, `/v1/drafts`, `/v1/file` — view-shaped queries.
+- `GET /v1/catalog` — document, scenario and draft types. Forms and chat tools are both generated from it.
+- `GET /v1/provenance/{type}/{id}` — the origin chain behind any value.
+- `POST /v1/uploads` — multipart upload.
+- `POST /v1/chat` — SSE stream with events for text, tool calls, object cards, citations and completion. Check whether Pydantic AI's built-in UI stream adapters (AI SDK or AG-UI) fit assistant-ui before writing a custom adapter.
+
+### Catalog specs
+
+Each draft and scenario type is a YAML spec in `docs/catalog/`: fields, required facts, recipient, where to submit, template, required citations and golden test cases. Adding a type means adding a spec and tests, not changing the agents.
+
+## Manual setup checklist
+
+These are the steps a coding agent can't or shouldn't do for you: accounts, hardware, secrets and test data. Do the first two groups before phase 0.
+
+### Repository and dev machine
+
+- [ ] Create a private Git repository, protect `main`, enable CI.
+- [ ] Install Docker with Compose, Git, uv, Python 3.12, Node 22 LTS and pnpm.
+- [ ] Install your coding agent and decide its permissions: file edits and test runs allowed; dependency installs and network calls with approval.
+
+### Models on Unraid
+
+- [ ] Write down the exact Ollama tag for each role alias (extract, vision, explain, verify, small, embed) plus context length and VRAM use.
+- [ ] Configure Ollama: `OLLAMA_HOST`, `OLLAMA_CONTEXT_LENGTH` (e.g. 32768), `OLLAMA_KEEP_ALIVE`, `OLLAMA_MAX_LOADED_MODELS`.
+- [ ] Note the vLLM reranker's model name, port and endpoint; test it with one request.
+- [ ] Note the OCR engine's endpoint, input format and output format; run it on one sample PDF.
+- [ ] Give Unraid a stable hostname, restrict access to your LAN or a Tailscale tailnet.
+- [ ] From the dev machine, check Ollama's `/api/tags`, a `/v1/chat/completions` call, and a rerank call.
+
+### Secrets (after phase 0 creates `.env.example`)
+
+- [ ] Create `.env`: database passwords, `LITELLM_MASTER_KEY`, Keycloak admin password, Langfuse secrets, and a 32-byte app master key.
+- [ ] Store them in a password manager. `.env` is never committed.
+
+### First start of the stack (end of phase 0)
+
+- [ ] Run `docker compose up`; open Keycloak, Langfuse and the LiteLLM admin UI.
+- [ ] Create the Langfuse project and API keys; add them to `.env`.
+- [ ] Import the Keycloak realm; log in with a test user.
+- [ ] Connect Open WebUI to LiteLLM.
+
+### Test data (before phase 3)
+
+- [ ] Build 15–20 synthetic documents covering catalog v1: Kela decisions, an Incomes Register extract, payslips, a rental agreement, an employment services letter, an invoice. Mark each clearly as TEST, use fictional names and identity codes from the test range (individual number 900–999).
+- [ ] For each, write the expected extraction by hand. These become the golden set.
+- [ ] Optionally add your own real documents, kept only on your machine and never in the repository.
+- [ ] Collect 10–15 reference calculations from Kela's online calculators (inputs, outputs, date) for rules tests.
+
+### Decisions you make along the way
+
+- [ ] End of phase 2: model per alias, based on the smoke and quality tests.
+- [ ] End of phase 6 spike: OpenFisca or plain Python rules.
+- [ ] Before staging: cloud provider, FTN broker test account, domain, DPIA and legal review.
+
+## Implementation phases
+
+The coding agent works through these in order, in small pull requests. Each phase ends with a short demo, green CI and updated docs. Engines and the command layer come before agents, so the agents fill a structure that already works.
+
+### Phase 0 — Foundations
+
+- Scaffold the monorepo as in Repository structure; uv project, Next.js app, `AGENTS.md`, first ADR.
+- Docker Compose with all local services, `.env.example`, and task commands (`up`, `down`, `migrate`, `test`, `lint`, `eval`).
+- CI: lint, type-check, tests for backend and frontend.
+
+**Done when:** one command starts the stack, health endpoints answer, CI is green.
+
+### Phase 1 — Domain core and command layer
+
+- Pydantic domain models for every object; SQLAlchemy models and the first migration.
+- Command framework: registry, permissions, idempotency, event log, propose semantics.
+- All MVP commands that need no model; view-shaped query endpoints.
+- Keycloak JWT validation; envelope encryption for the † columns; export and deletion.
+
+**Done when:** integration tests run onboarding → confirm facts → create draft → advance status, every step leaves an event, encrypted columns are unreadable in a database dump, and deletion destroys the key.
+
+### Phase 2 — Model gateway
+
+- LiteLLM dev config with the role aliases; a client for chat, structured output (Pydantic validation plus one retry), embeddings and rerank.
+- Langfuse tracing with alias and prompt version on every call.
+- A smoke suite per alias: JSON-schema adherence, tool calling, a Finnish sample, a long-context check.
+- Record-and-replay fixtures so CI never calls live models.
+
+**Done when:** the smoke report shows each alias passing or failing clearly, and you pick models per alias.
+
+### Phase 3 — Document intake
+
+- Upload, encrypted storage, intake job; Docling parsing plus `OcrProvider`.
+- PII redaction before any text leaves the local environment.
+- Document classifier; extraction schemas for documents v1; validation rules (plausible dates, consistent amounts).
+- `record_extraction` creates proposed facts, the decision and findings; the income cross-check.
+- Eval runner: field-level accuracy on the golden set, comparing the OCR + text path with the vision path.
+
+**Done when:** critical fields (dates, amounts, appeal instructions) reach the agreed accuracy on the golden set, and uncertain extractions become "needs review" instead of wrong facts.
+
+### Phase 4 — Deadline engine
+
+- Delivery rules per channel in a table with sources (for example, a letter is deemed received on the 7th day).
+- Appeal windows per decision type; if the last day is a weekend or public holiday, the deadline moves to the next working day.
+- Finnish public holiday calendar; recurring obligations; the reminder job and email via Mailpit.
+
+**Done when:** at least 40 table-driven cases pass, including holidays and year boundaries, and reminders arrive at 14, 7, 3 and 1 days.
+
+### Phase 5 — Legal corpus
+
+- Finlex client; ingest the Administrative Procedure Act (434/2003), the Housing Allowance Act (938/2014), the Social Assistance Act (1412/1997) and the general social security benefit act.
+- Versions, sections and reference edges; full-text index and embeddings.
+- `get_section`, `search_corpus` (hybrid plus rerank) and `expand`; the parameter table, seeded by hand and marked reviewed.
+- Retrieval eval: 30 questions mapped to the correct sections.
+
+**Done when:** recall@5 is at least 0.9, and `get_section` returns the right version for past dates.
+
+### Phase 6 — Rules and scenarios
+
+- A one- to two-day spike comparing OpenFisca with plain Python rules; record the choice in an ADR.
+- Housing allowance, yleistuki adjustment and basic toimeentulotuki v1, with documented simplifications.
+- Benefit status computation; scenario types "take a job" and "rent changes".
+- Every result returns a trace: inputs → rule → result, with citations.
+
+**Done when:** your reference calculations match within 1 €, and traces render in the API.
+
+### Phase 7 — Agents
+
+- Explainer: headline, plain language, selkokieli and legal detail, all with citations.
+- Verifier: splits answers into claims and checks each; unsupported claims are removed or marked.
+- Chat agent: read tools plus commands with the propose flag; scoped to the object in view.
+- Drafter: reconsideration request, change report and data request, with DOCX and PDF export.
+- Evals: faithfulness, citation validity, no model-generated numbers, referral for out-of-catalog requests.
+
+**Done when:** the eval shows no unverified numeric claims and every out-of-scope prompt gets a referral.
+
+### Phase 8 — Frontend
+
+- Generated API client; login with Keycloak (OIDC with PKCE).
+- Onboarding, upload and fact review, Now, Benefits, Timeline, decision detail, What if, Drafts, Your file with provenance.
+- Chat panel with assistant-ui rendering the typed object cards; PWA; mobile layouts following the prototype.
+- Playwright end-to-end test of the Aleksi story; axe accessibility checks.
+
+**Done when:** the Aleksi story passes end to end on synthetic documents with no serious accessibility violations.
+
+### Phase 9 — Hardening
+
+- Security review against OWASP ASVS level 2; rate limits; malware scanning of uploads.
+- Backup and restore test; retention jobs; full eval suite in CI.
+- Inputs for the DPIA; staging deployment scripts.
+
+**Done when:** the checklist is complete and a restore from backup has been tested.
+
+## Agent working rules (AGENTS.md)
+
+Put this file at the repository root. Coding agents read it at the start of every session, so it carries the rules that must never be broken.
+
+```markdown
+# AGENTS.md — rAIndeer
+
+rAIndeer is a personal case file for Finnish residents: it reads their
+documents, explains decisions, tracks deadlines, simulates changes and
+prepares drafts they submit themselves. It never acts on their behalf.
+Finnish tagline: "Tiedä, mihin sinulla on oikeus."
+
+Specs: product concept doc and technical implementation plan (linked in README).
+
+## Non-negotiable rules
+1. Models never produce an amount, date or deadline that is stored or shown.
+   Engines compute; models extract, explain and draft.
+2. Every write goes through a command in backend/src/raindeer/commands.
+   No direct database writes from routers, tasks or agents.
+3. Agent-initiated state changes use propose semantics; only users confirm.
+4. Code uses LiteLLM role aliases (raindeer-*) only. No model names or provider
+   URLs outside infra/litellm.
+5. No real personal data in the repo, fixtures, logs or traces.
+   Test documents live in evals/fixtures and are marked TEST.
+6. Never log decrypted payloads. Redact PII before any text leaves the
+   local environment.
+7. Every factual claim shown to users cites a corpus section version and
+   passes the verifier.
+8. domain/ and engines/ are pure: no I/O, no model calls.
+
+## Workflow
+- Work one phase at a time from the implementation plan.
+- Small pull requests with tests; write tests first for engines and commands.
+- Run `just lint test` before every commit. Touching intake, agents or
+  retrieval also means running and updating `just eval`.
+- Record significant choices as ADRs in docs/adr.
+- When a spec is ambiguous, stop and ask. List assumptions in the PR.
+- New document, scenario or draft types start as a spec in docs/catalog.
+
+## Commands
+just up | down | migrate | test | lint | eval | smoke-models
+
+## Conventions
+- Python 3.12, Ruff, mypy strict for domain, engines and commands.
+- Pydantic v2, async SQLAlchemy 2, UUIDv7 ids.
+- Deadlines are dates, computed in Europe/Helsinki.
+- Prompts live in backend/src/raindeer/prompts, versioned; changes need an eval run.
+- Frontend: TypeScript strict, generated API client only, shadcn/ui,
+  all user-facing text in i18n files (fi, sv, en), WCAG 2.1 AA.
+```
+
+## Kickoff prompt for the coding agent
+
+Use this for the first session, after the repository exists and both docs are exported as Markdown into `docs/`. For later phases, swap the phase name and keep the rest.
+
+```text
+You are implementing rAIndeer. Read these first:
+- docs/product-concept.md (what the product is, user flow, object model)
+- docs/implementation-plan.md (stack, data model, commands, phases)
+- AGENTS.md (rules you must follow)
+
+Task: implement Phase 0 — Foundations, exactly as described in the plan.
+
+Before writing code:
+1. Summarise the phase in your own words and list the files you will create.
+2. List any ambiguities or decisions you need from me. Wait for my answers.
+
+While working:
+- Small, reviewable commits; tests alongside code.
+- Do not start the next phase.
+- Do not add services or dependencies that are not in the plan without asking.
+
+When done:
+- Show how to run it, what you tested, and what remains open.
+- Check each "Done when" criterion explicitly and state pass or fail.
+```
+
+Export both docs as Markdown (Claude can do the export for you), then commit them to `docs/`.
+
+## Risks and open decisions
+
+| Risk or decision | Why it matters | Mitigation |
+| --- | --- | --- |
+| Finnish quality of local models | Explanations and drafts must read as natural, correct Finnish | Phase 2 smoke tests, then a side-by-side comparison with a cloud model on the golden set |
+| Extraction accuracy on real layouts | Kela and Incomes Register PDFs vary; errors become wrong facts | Golden set, vision vs. OCR comparison, "needs review" instead of guessing |
+| Rules engine choice | OpenFisca adds structure but also learning cost | Time-boxed spike in phase 6, decided in an ADR |
+| Delivery rules per channel | Deemed-receipt rules differ for letters, e-services and Suomi.fi Messages | A sourced rules table, reviewed by a lawyer before staging |
+| Home-server availability | Unraid restarts or VRAM limits stall intake | Retries and a visible "processing delayed" state; record-and-replay in CI |
+| Scope creep | New benefits and draft types dilute quality | Catalog specs are the only way in; each needs tests before it ships |
+| Legal and privacy | Special-category data, AI Act transparency | DPIA inputs in phase 9; no real users before legal review |
