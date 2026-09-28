@@ -45,14 +45,14 @@ Done when:
 
 ## 0.3 Core services in Docker Compose
 Status: todo
-Depends on: 0.2, owner: `docs/local-environment.md` hosts filled in
+Depends on: 0.2, owner: `.env` created from `.env.example` (mid-task: the agent writes `.env.example`, then stops and asks). The Unraid host isn't needed yet; model reachability is phase 2.
 Suggested model: sonnet medium
 
-- `infra/compose/docker-compose.yml` with Postgres 16 + pgvector, S3-compatible object storage, LiteLLM proxy, Keycloak (dev mode, realm import), Mailpit.
-- Postgres init script: databases `raindeer`, `litellm`, `keycloak`, `langfuse`; `vector` extension in `raindeer`.
+- `infra/compose/docker-compose.yml` with Postgres 16 + pgvector, S3-compatible object storage, LiteLLM proxy, Keycloak (dev mode, realm import, hostname set explicitly so the token issuer is the same from browser, containers and tests), Mailpit.
+- Postgres init script: databases `raindeer`, `raindeer_test`, `litellm`, `keycloak`, `langfuse`; `vector` extension in `raindeer` and `raindeer_test`.
 - Object storage: compare maintained images (Garage, SeaweedFS, MinIO), pick one, write an ADR. Langfuse also needs S3 storage, so the choice should serve both.
 - `infra/litellm/config.dev.yaml` with the role aliases from the plan, hosts read from environment variables.
-- `infra/keycloak/realm-raindeer.json`: realm, one public PKCE client for the frontend, one test user (fictional).
+- `infra/keycloak/realm-raindeer.json`: realm, one confidential client for the Next.js backend-for-frontend (authorization code + PKCE, per ADR-0003), two fictional test users (phase 1 tests that one user can't reach another's data). Audience mapper and dev token client follow in task 1.5.
 - `infra/compose/.env.example` with every variable, no real values.
 - Health checks for every service; named volumes under `data/`.
 
@@ -61,7 +61,7 @@ Files: `infra/compose/*`, `infra/litellm/config.dev.yaml`, `infra/keycloak/*`, `
 Done when:
 - [ ] `just up` starts the services and all report healthy
 - [ ] LiteLLM lists the `raindeer-*` aliases at its models endpoint (models may be unreachable; that's phase 2)
-- [ ] Logging in to Keycloak with the test user works
+- [ ] Logging in to Keycloak with each test user works
 - [ ] No secret values in any committed file
 
 ## 0.4 Optional services: observability and workbench
@@ -87,6 +87,8 @@ Suggested model: sonnet medium
 - FastAPI app factory, settings with pydantic-settings, structlog JSON logging, `GET /health` checking the database.
 - Async SQLAlchemy engine and session setup; Alembic initialised with an empty baseline migration.
 - Procrastinate app and worker entry point with one periodic no-op task that logs a heartbeat.
+- Procrastinate's schema is applied by `just migrate` (e.g. inside an Alembic migration), not by a separate manual step.
+- Pick the Postgres driver so SQLAlchemy and Procrastinate can use the same one (check whether psycopg 3 serves both); record the choice in Notes. ADR-0008 may later need both in one transaction.
 - `just api` and `just worker` run them locally against the compose services.
 
 Files: `backend/src/raindeer/api/`, `backend/src/raindeer/db/`, `backend/src/raindeer/worker/`, `backend/src/raindeer/config.py`
@@ -94,7 +96,7 @@ Files: `backend/src/raindeer/api/`, `backend/src/raindeer/db/`, `backend/src/rai
 Done when:
 - [ ] `GET /health` returns 200 with database status, 503 when Postgres is down
 - [ ] Worker starts, registers its periodic task, and logs a heartbeat
-- [ ] `just migrate` applies the baseline migration
+- [ ] `just migrate` applies the baseline migration and Procrastinate's schema
 - [ ] Tests cover the health endpoint (both states)
 
 ## 0.6 Continuous integration

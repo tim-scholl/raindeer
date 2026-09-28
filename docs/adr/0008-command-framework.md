@@ -1,0 +1,94 @@
+# ADR-0008: Command framework — actors, policies, idempotency and events
+
+- Status: Accepted
+- Date: 2026-09-28
+
+## Context
+
+ADR-0002 makes typed commands the only write path. The implementation plan names the parts
+(registry, permissions, idempotency key, one transaction, one event, propose semantics) but not
+how they fit together. Phase 1 builds the framework; every later phase adds commands to it, and
+phase 7 exposes the same commands to agents. Decisions made now are expensive to change later.
+
+## Decision
+
+**Shape of a command.** One module per command in `backend/src/raindeer/commands/`. It defines a
+frozen Pydantic input model (`extra="forbid"`), a handler `async (ctx, input) -> CommandResult`,
+and registers itself with a `@command(name, allowed_actors, agent_mode)` decorator.
+`commands/__init__.py` imports each module, so the registry is complete at import time.
+
+**Actors.** `Actor(kind, id)` with kind `user`, `agent` or `system`.
+- `user`: the authenticated user (ADR-0010).
+- `agent`: an agent acting inside that user's authenticated chat request; `id` is the agent name.
+  The user id comes from the request, never from the agent.
+- `system`: a worker job or an internal service; `id` is the job name. Never reachable over HTTP.
+
+**Policies.** Each command declares which actor kinds may call it and, for agents, one mode:
+- `forbidden` — user-only commands: confirming or dismissing facts and findings, advancing a
+  draft's status, export, account deletion, preferences.
+- `direct` — reversible, low-risk: `create_draft`, `update_draft_fields` (later `save_scenario`,
+  `generate_draft_text`). The UI offers undo.
+- `propose` — anything that changes what the system believes, e.g. `answer_onboarding`,
+  `track_deadline`. An agent call creates objects with status `proposed`, or leaves an existing
+  object unchanged, and adds a finding of kind `agent_proposal` whose payload holds the follow-up
+  command (name and input). `accept_finding` on that finding dispatches the follow-up command as
+  the user, in the same transaction, writing its own event with the same correlation id.
+
+**Dispatcher.** `dispatch(name, raw_input, ctx)`: validate input → check actor and policy →
+idempotency check → run handler → insert event → commit → run after-commit effects.
+- One database transaction per command. Handlers never commit. Rows a handler changes are
+  loaded with `SELECT … FOR UPDATE`.
+- `CommandContext` carries actor, user id, correlation id, session, the user's field cipher
+  (ADR-0009) and an injected clock (UTC now; "today" in Europe/Helsinki).
+- After-commit effects (e.g. enqueue recomputation or intake) are registered by the handler and
+  run only after a successful commit. Phase 1 registers none that do work. Before phase 3 relies
+  on them, decide between enqueueing in the same transaction (check whether Procrastinate can
+  share the SQLAlchemy connection) and an outbox scan over `events`.
+
+**Events.** Columns: `id` (UUIDv7), `user_id`, `command`, `actor_kind`, `actor_id`,
+`idempotency_key`, `payload_hash`, `correlation_id`, `result` (object references only),
+`created_at`.
+- `payload_hash` is an HMAC-SHA256 of the canonical JSON input with a key derived from the
+  user's data key (ADR-0009), not a plain hash: inputs such as a rent amount have little entropy
+  and a plain hash could be brute-forced. It becomes meaningless once the key is destroyed.
+- Append-only: a database trigger rejects `UPDATE`. `DELETE` is issued only by
+  `delete_account` (ADR-0009).
+- Objects created by a command store `origin_event_id`. The event row carries the final result,
+  so it is inserted last; the `origin_event_id` foreign keys are `DEFERRABLE INITIALLY DEFERRED`.
+
+**Idempotency.** `POST /v1/commands/{name}` requires an `Idempotency-Key` header (UUID). Unique
+constraint on `(user_id, command, idempotency_key)`.
+- Same key and same payload hash: return the stored result with `replayed: true`, write nothing.
+- Same key, different payload: 409.
+- Concurrent duplicates: the unique violation is caught, the stored result is returned.
+- Nested dispatch (accepting a proposal) derives its key from the parent key.
+
+**Results.** `CommandResult` = event id, `replayed`, and a list of `{type, id, status}` for the
+objects created or changed. No personal values; clients refetch views. Exception:
+`export_case_file` returns the export bundle in the response; it is never stored in the event.
+
+**Errors.** Invalid input 422, unknown or system-only command over HTTP 404, actor not permitted
+403, object missing or owned by another user 404, invalid status transition 409, idempotency
+conflict 409.
+
+**Command list changes.** Added: `register_user` (system, ADR-0010), `update_preferences` (user),
+`complete_deadline` (user; deadlines have a `done` status but the plan had no command for it).
+Deferred: `register_document` and `record_extraction` to phase 3; `save_scenario` and
+`confirm_life_event` to phase 6 (their results need the rules engine); `generate_draft_text` to
+phase 7. Engines and jobs will need system commands (recompute benefits, propose deadlines,
+create notifications, document status changes); each is added in the phase that needs it.
+
+## Consequences
+
+Agents, UI and jobs share one path with one audit trail. Permission and propose rules are data on
+the command, so they can be tested exhaustively. Every command pays for an event insert and an
+idempotency lookup. Handlers must not write outside the session they are given; reviewers check
+this. The event table grows with every action and is deleted per user on account deletion.
+
+## Alternatives considered
+
+- Central command list in one file: simple, but every parallel task edits the same lines.
+- Idempotency table separate from events: one more table and a second write per command.
+- Optimistic locking with a version column on every row: more work for the UI, little gain with
+  one user per case file; row locks in the handler cover concurrent requests.
+- Plain SHA-256 payload hash: brute-forceable for low-entropy personal inputs.

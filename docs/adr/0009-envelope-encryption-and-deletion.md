@@ -1,0 +1,75 @@
+# ADR-0009: Per-user envelope encryption and account deletion
+
+- Status: Accepted
+- Date: 2026-09-28
+
+## Context
+
+The case file holds special-category and financial data. The plan marks the sensitive columns
+(†) for encryption with a per-user data key wrapped by a master key, and says account deletion
+destroys the key so leftover copies become unreadable. Phase 1 builds this. The details (formats,
+where encryption happens, what deletion removes) must be fixed before the schema exists.
+
+## Decision
+
+**Keys.**
+- `KeyProvider` interface: `wrap(dek) -> (wrapped, key_version)` and
+  `unwrap(wrapped, key_version) -> dek`.
+- Dev: `EnvKeyProvider` reads `RAINDEER_MASTER_KEY` (base64, exactly 32 bytes) from `.env`,
+  key version 1. Production: cloud KMS behind the same interface (phase 9 or staging).
+- Each user gets a random 32-byte data key (DEK), created by `register_user` and stored wrapped
+  in `user_keys` (`user_id` unique, `wrapped_dek`, `key_version`). Wrapping is AES-256-GCM with
+  the user id as associated data.
+- `key_version` allows re-wrapping under a new master key; no rotation command in the MVP.
+
+**Field encryption.**
+- AES-256-GCM, 12-byte random nonce per encryption.
+- Associated data binds the ciphertext to its place:
+  `raindeer/v1/{table}/{column}/{row_id}/{user_id}`. A ciphertext copied to another row, column
+  or user fails to decrypt.
+- Stored as `bytea`: 1 format-version byte, nonce, ciphertext with tag.
+- Plaintext is the canonical JSON (UTF-8) of the domain value.
+- Encryption and decryption happen in repositories through a `FieldCipher` bound to one user's
+  DEK, obtained once per request or job. SQLAlchemy models see only bytes; domain models only
+  plaintext. No SQLAlchemy `TypeDecorator`, because it would need the user's key implicitly.
+- DEKs live in memory for one request or job, never in logs, never in `repr()`.
+- Event payload hashes use an HMAC key derived from the DEK with HKDF
+  (info `raindeer/event-hash/v1`), see ADR-0008.
+- Plaintext columns, as in the plan: ids, user id, statuses, kinds, fact keys, benefit codes,
+  dates and timestamps. They reveal which benefits and deadlines a user has; accepted so views
+  can query them.
+
+**Files (phase 3).** Stored objects must be decryptable only through the user's DEK (directly,
+or with a per-file key wrapped by the DEK), so destroying the DEK covers files too.
+
+**Account deletion (`delete_account`).** One transaction:
+1. Delete every user-owned row, including all of the user's events.
+2. Delete the `user_keys` row.
+3. Keep the `users` row as a tombstone: `keycloak_sub` and preferences cleared, `deleted_at` set.
+4. Insert one `delete_account` event for the tombstone, with no payload hash.
+
+After commit, delete the user's stored files (phase 3); if that fails, they stay unreadable. A
+later login with the same Keycloak account creates a new, empty user. The Keycloak account itself
+is not deleted in the MVP; the user deletes it in Keycloak's account console (revisit in phase 8).
+
+## Consequences
+
+A database dump or leaked replica shows no case-file content without the master key. Queries
+can't filter on encrypted values; views filter on plaintext columns and decrypt in the app.
+
+**Known gap: backups.** The wrapped DEK lives in the same database as the data. A backup taken
+before deletion still holds both, and the master key survives, so that backup can decrypt the
+deleted user's data. Destroying the key only protects backups if one of these holds:
+- wrapped DEKs live in a separate key store (KMS, Vault) with short or no backup retention; or
+- a deletion log outside the backups is replayed after every restore.
+
+Decide before staging (phase 9); until then only synthetic and the owner's own data exist.
+
+## Alternatives considered
+
+- Postgres `pgcrypto`: keys would pass through SQL and possibly into logs; no per-user wrapping.
+- Transparent disk encryption only: does not protect dumps, replicas or backups; no per-user
+  key destruction.
+- One shared data key: simpler, but deletion could no longer destroy one user's data.
+- Master key as a file (the plan's wording): equivalent in dev; the `.env` variable matches the
+  owner checklist and keeps secrets in one place.

@@ -5,11 +5,15 @@ Tick items here so agents can see what's available. Never paste secrets into thi
 
 ## Repository and dev machine (before task 0.1)
 
-- [ ] Private Git repository created, `main` protected, Actions enabled
-- [ ] Two Claude Docs exported as Markdown to `docs/product-concept.md` and `docs/implementation-plan.md`
-- [ ] Installed: Docker with Compose, Git, uv, Python 3.12, Node 22 LTS, pnpm, just
-- [ ] Claude Code installed; project trusted so `.claude/settings.json` applies
-- [ ] Hook scripts executable: `chmod +x .claude/hooks/*.sh`
+- [x] Private Git repository created, `main` protected, Actions enabled
+- [x] Two Claude Docs exported as Markdown to `docs/product-concept.md` and `docs/implementation-plan.md`
+- [x] Installed: Docker with Compose, Git, uv, Python 3.12, Node 22 LTS, pnpm, just
+- [x] Claude Code installed; project trusted so `.claude/settings.json` applies
+- [x] Hook scripts executable: `chmod +x .claude/hooks/*.sh`
+
+## Phase 1 decisions (before task 1.1)
+
+- [x] ADR-0008 (command framework), ADR-0009 (encryption and deletion) and ADR-0010 (API authentication) accepted or amended
 
 ## Models on Unraid (before phase 2)
 

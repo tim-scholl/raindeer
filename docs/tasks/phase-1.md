@@ -1,0 +1,233 @@
+# Phase 1 — Domain core and command layer
+
+Goal: the case file exists as typed domain objects and encrypted tables, every write goes through
+the command framework, the API validates Keycloak tokens, views have typed query endpoints, and
+a user can export or delete everything.
+Spec: `docs/implementation-plan.md` → Data model v1, Command layer and API, Phase 1.
+Decisions: ADR-0002, ADR-0005, ADR-0006, ADR-0008 (commands), ADR-0009 (encryption, deletion),
+ADR-0010 (authentication).
+
+Phase done when:
+- [ ] `tests/integration/test_phase1_flow.py` passes over HTTP with validated tokens: onboarding → agent-proposed fact → confirm and correct facts → create draft → fill fields → advance to answered. Every step writes exactly one event with the right actor
+- [ ] A dump of every case-file table contains none of the seeded sentinel strings (test), confirmed once with `pg_dump` on the dev stack (recorded in 1.11 Notes)
+- [ ] After `delete_account` the user's key row is gone, ciphertexts captured before deletion can't be decrypted, and only the tombstone user and its one deletion event remain
+- [ ] Every phase 1 command has tests for permissions (another user's object → 404; agent calling a user-only command → 403) and idempotency (replay returns the stored result without a new event)
+- [ ] All view endpoints appear with typed response models in the committed `backend/openapi.json`
+- [ ] `just lint test` and CI green; mypy strict passes for `domain` and `commands`
+- [ ] ADR-0008, ADR-0009 and ADR-0010 accepted by the owner
+
+Not in this phase (moved by the owner on 2026-09-28): `register_document`, `record_extraction` and
+file storage → phase 3; `save_scenario`, `confirm_life_event` → phase 6; `generate_draft_text` →
+phase 7. Their tables exist from 1.3; their endpoints return empty lists until then.
+
+Order: 1.1 and 1.2 in parallel → 1.3 → 1.4 → 1.5 to 1.10 in parallel → 1.11.
+Parallel tasks each add one line to `commands/__init__.py` and `api/` router includes; expect
+trivial merge conflicts there.
+
+---
+
+## 1.1 Domain model and lifecycles
+Status: todo
+Depends on: phase 0 done, owner: ADR-0008 accepted
+Suggested model: opus high
+Parallel: yes (with 1.2)
+
+- Frozen Pydantic v2 models for every object in the concept's object model: User, Document, Extraction, Fact, Decision, Benefit, Deadline, Obligation, Finding, Scenario, Draft, Citation, Event, Notification, ChatMessage, with shared fields (`id`, `user_id`, `status`, `created_at`, `updated_at`, `origin_event_id`).
+- Value types: `Money` (integer cents, EUR only), `DatePeriod`, a typed `FactValue` union; UUIDv7 ids from a small generator in `domain/ids.py` (Python 3.12's stdlib has none; no new dependency).
+- Status enums and transition tables as pure functions for documents, facts, deadlines, findings, drafts and scenarios. Drafts: drafting ⇄ ready → submitted → awaiting → answered.
+- Fact key registry v1 (`domain/fact_keys.py`) for the unemployed-renter persona (household, housing and rent, income, main situation, current benefits, large expenses): key, value type, unit. Provenance kinds: document, calculated, estimated, user, unknown.
+- Finding kinds with typed payloads, including `agent_proposal` (ADR-0008). Findings are rendered from kind + payload via i18n; `title`/`body` hold model-written text only. Record this deviation from the plan's data model in Notes. Draft type codes for the six v1 draft types (enum only; field specs arrive with the catalog in phase 7).
+
+Files: `backend/src/raindeer/domain/**`, `backend/tests/domain/**`
+
+Done when:
+- [ ] Every object in the object model has a domain model; every status named in the plan's data model is in an enum
+- [ ] Transition tests cover every (from, to) pair for facts, deadlines, findings and drafts (Hypothesis or exhaustive table)
+- [ ] UUIDv7 tests: version and variant bits per RFC 9562, ids sort by creation time
+- [ ] A test fails if any module in `domain/` imports from `db`, `api`, `commands`, `worker` or an I/O library
+- [ ] `uv run mypy src/raindeer/domain` passes in strict mode
+- [ ] Fact key registry added under "Needs owner review" in `STATUS.md`
+
+## 1.2 Envelope encryption
+Status: todo
+Depends on: 0.5, owner: ADR-0009 accepted
+Suggested model: opus high
+Parallel: yes (with 1.1)
+
+- `KeyProvider` protocol and `EnvKeyProvider` reading `RAINDEER_MASTER_KEY` (base64, 32 bytes) through the settings from 0.5; entry in `infra/compose/.env.example` without a value.
+- DEK generation, wrap and unwrap with key version; `FieldCipher` bound to one user's DEK with the associated data and byte format from ADR-0009.
+- HMAC helper for event payload hashes, keyed via HKDF from the DEK.
+- Only the `cryptography` package; no other dependency.
+
+Files: `backend/src/raindeer/security/keys.py`, `backend/src/raindeer/security/crypto.py`, `backend/src/raindeer/config.py`, `infra/compose/.env.example`, `backend/tests/security/**`
+
+Done when:
+- [ ] Round-trip tests pass; tampered ciphertext, another row's/column's/user's associated data, and the wrong DEK each raise
+- [ ] Missing or wrong-length master key fails at startup with an error that doesn't contain the value
+- [ ] `repr()` and `str()` of key, provider and cipher objects contain no key material (test)
+- [ ] HMAC of the same input differs between two users' keys (test)
+
+## 1.3 Case-file schema and first migration
+Status: todo
+Depends on: 1.1, 1.2
+Suggested model: sonnet high
+
+- SQLAlchemy 2 models for every case-file table in the plan's data model plus `user_keys`; † columns as `bytea`, the rest plaintext as in ADR-0009; `timestamptz` for timestamps, `date` for dates.
+- `events` as in ADR-0008: unique `(user_id, command, idempotency_key)`, trigger rejecting `UPDATE`, `origin_event_id` foreign keys `DEFERRABLE INITIALLY DEFERRED`.
+- `citations.section_version_id` without a foreign key; corpus tables arrive in phase 5 (note it there).
+- Repositories per aggregate: every query filtered by `user_id`, encryption through `FieldCipher`, domain models in and out. Tests may seed rows through repositories; routers, tasks and agents may not.
+- Alembic migration for the case file on top of the phase 0 baseline; test database setup (separate database, migrated once per test session).
+
+Files: `backend/src/raindeer/db/models/**`, `backend/src/raindeer/db/repositories/**`, `backend/src/raindeer/db/migrations/versions/*`, `backend/tests/db/**`, `backend/tests/conftest.py`
+
+Done when:
+- [ ] `just migrate` applies on a fresh database and downgrading to the baseline succeeds
+- [ ] Repository round-trip test per table: domain object in, equal object out
+- [ ] A test reading raw rows with SQL finds only ciphertext in every † column
+- [ ] A test shows user A's repository calls never return user B's rows
+- [ ] `UPDATE` on `events` raises
+
+## 1.4 Command framework, command endpoint and first commands
+Status: todo
+Depends on: 1.3, owner: ADR-0008 accepted
+Suggested model: opus high
+
+- Registry, `@command` decorator, `CommandContext` and dispatcher as in ADR-0008: validate → authorise → idempotency → handler → event → commit → after-commit effects.
+- Propose helper and agent policy checks, tested with a fake agent actor.
+- `POST /v1/commands/{name}`: `Idempotency-Key` header required, system-only commands not routable, errors mapped to HTTP as in ADR-0008. The current user comes from a dependency that is a test principal in this task; 1.5 replaces it.
+- `register_user` (system: user row plus wrapped DEK, idempotent per `keycloak_sub`) and `update_preferences` (user: locale fi/sv/en, plain language on/off).
+
+Files: `backend/src/raindeer/commands/_framework/**`, `backend/src/raindeer/commands/register_user.py`, `backend/src/raindeer/commands/update_preferences.py`, `backend/src/raindeer/api/commands.py`, `backend/tests/commands/**`
+
+Done when:
+- [ ] Each command writes exactly one event with the right actor kind; a failing handler rolls back both its rows and the event
+- [ ] Replay with the same key and body returns the stored result with `replayed: true` and no new event; same key with a different body → 409; two concurrent identical requests produce one event
+- [ ] Agent actor on a user-only command → 403; system-only command over HTTP → 404
+- [ ] Event `payload_hash` is the HMAC from 1.2 (test)
+- [ ] `uv run mypy src/raindeer/commands` passes in strict mode
+
+## 1.5 Keycloak token validation and user provisioning
+Status: todo
+Depends on: 1.4, 0.3
+Suggested model: opus high
+Parallel: yes (with 1.6–1.10)
+
+- Add PyJWT with the `crypto` extra (approved 2026-09-28, ADR-0010). `security/auth.py` validates bearer tokens as in ADR-0010.
+- Realm update: `raindeer-api` audience mapper, dev-only client with direct access grants; confirm the web client is confidential and two fictional test users exist (from 0.3).
+- Current-user dependency: validate → find user by `sub` → `register_user` on first sight (race-safe) → principal. Replaces the test principal from 1.4.
+- `just token <user>` fetches a dev token for manual API calls.
+
+Files: `backend/src/raindeer/security/auth.py`, `backend/src/raindeer/api/deps.py`, `infra/keycloak/realm-raindeer.json`, `justfile`, `backend/tests/security/test_auth.py`
+
+Done when:
+- [ ] Unit tests with a locally generated RSA key: a valid token gives a principal; expired, wrong issuer, wrong audience, unknown `kid`, `alg: none` and HS256-signed tokens → 401
+- [ ] Two concurrent first requests for a new `sub` create exactly one user and one key
+- [ ] Integration test marked `keycloak` (run with the stack up): a dev-client token for the test user is accepted by the API
+- [ ] Captured log output of the auth tests contains no token or claim values
+
+## 1.6 Onboarding and fact commands
+Status: todo
+Depends on: 1.4
+Suggested model: sonnet high
+Parallel: yes (with 1.5, 1.7–1.10)
+
+- `docs/catalog/onboarding.yaml`: the questions for household, housing and rent, main situation, current benefits and recent large expenses, each mapped to fact keys from 1.1. Served through `/v1/catalog` (1.9).
+- `answer_onboarding`: user → confirmed facts with source `onboarding`; agent → proposed facts plus an `agent_proposal` finding; answering again supersedes the earlier fact.
+- `confirm_fact`, `correct_fact` (old fact superseded with `valid_to` set, new confirmed fact with source `user`), `dismiss_fact`; user only.
+- Recomputation registered as an after-commit effect that does nothing yet (phase 6).
+
+Files: `docs/catalog/onboarding.yaml`, `backend/src/raindeer/commands/{answer_onboarding,confirm_fact,correct_fact,dismiss_fact}.py`, `backend/tests/commands/**`
+
+Done when:
+- [ ] Table-driven tests per command: success, invalid transition → 409, another user's fact → 404, agent actor handled per its policy
+- [ ] Correcting a fact leaves the old one superseded and the new one pointing to it
+- [ ] An answer whose value doesn't match the fact key's type → 422
+- [ ] Onboarding spec added under "Needs owner review" in `STATUS.md`
+
+## 1.7 Deadline and finding commands
+Status: todo
+Depends on: 1.4
+Suggested model: sonnet medium
+Parallel: yes (with 1.5, 1.6, 1.8–1.10)
+
+- `track_deadline`, `dismiss_deadline` (user; agent → proposal finding), `complete_deadline` (user only; added in ADR-0008).
+- `accept_finding`, `dismiss_finding` (user only). Accepting an `agent_proposal` finding dispatches its follow-up command as the user in the same transaction (own event, same correlation id).
+- Tests seed proposed deadlines and findings through repositories; the system commands that create them come in phases 3 and 4.
+
+Files: `backend/src/raindeer/commands/{track_deadline,dismiss_deadline,complete_deadline,accept_finding,dismiss_finding}.py`, `backend/tests/commands/**`
+
+Done when:
+- [ ] Table-driven tests per command: success, invalid transition → 409, another user's object → 404, agent actor handled per its policy
+- [ ] Accepting the finding for an agent-proposed fact confirms the fact and writes two events with the same correlation id
+- [ ] `complete_deadline` on a proposed or dismissed deadline → 409
+
+## 1.8 Draft commands
+Status: todo
+Depends on: 1.4
+Suggested model: sonnet medium
+Parallel: yes (with 1.5–1.7, 1.9, 1.10)
+
+- `create_draft` (user; agent direct): a v1 draft type code, optional source object (must belong to the user), status drafting.
+- `update_draft_fields` (user; agent direct): merges a string-to-string field map; allowed in drafting and ready, an edit in ready returns the draft to drafting. Per-type field validation arrives with the catalog specs in phase 7 (note it).
+- `advance_draft_status` (user only): transitions from 1.1; `submitted_at` from the clock on submit. `reply_due` stays empty until the deadline engine (phase 4).
+
+Files: `backend/src/raindeer/commands/{create_draft,update_draft_fields,advance_draft_status}.py`, `backend/tests/commands/**`
+
+Done when:
+- [ ] Full lifecycle drafting → answered passes; skipping a step → 409; agent calling `advance_draft_status` → 403; another user's source object → 404
+- [ ] An agent's `create_draft` executes directly and its event has actor kind `agent`
+- [ ] Draft `fields` and `body` are ciphertext in raw rows
+
+## 1.9 View query endpoints
+Status: todo
+Depends on: 1.4
+Suggested model: sonnet high
+Parallel: yes (with 1.5–1.8, 1.10)
+
+- Read models in `queries/`, one module per view, with typed Pydantic response models; decryption through repositories.
+- `GET /v1/now` (findings inbox, upcoming deadlines, benefit summary, drafts needing action), `/v1/benefits`, `/v1/timeline` (deadlines, obligations, draft reply dates by date), `/v1/documents` and `/v1/documents/{id}` (the list endpoint is new; the plan had only detail), `/v1/decisions/{id}`, `/v1/scenarios`, `/v1/drafts`, `/v1/file` (facts with provenance), `/v1/catalog` (draft types, onboarding spec; document and scenario types stay empty until phases 3 and 6).
+- Shapes follow the prototype (`docs/design/prototype/`: Main, Benefits, Timeline, Drafts). Every value carries its provenance kind; days remaining are computed in Europe/Helsinki from the injected clock.
+
+Files: `backend/src/raindeer/queries/**`, `backend/src/raindeer/api/queries.py`, `backend/tests/queries/**`
+
+Done when:
+- [ ] Each endpoint has tests with seeded data and with an empty case file, and a test that another user's data never appears
+- [ ] No response model has untyped `dict` or `Any` fields
+- [ ] Days-remaining test where UTC and Helsinki dates differ (e.g. 23:30 UTC)
+
+## 1.10 Provenance, export and account deletion
+Status: todo
+Depends on: 1.4, owner: ADR-0009 accepted
+Suggested model: opus high
+Parallel: yes (with 1.5–1.9)
+
+- `GET /v1/provenance/{type}/{id}`: the origin chain (creating event and actor, source such as onboarding answer or corrected fact; unknown sources shown as unknown).
+- `export_case_file` (user only): JSON bundle of every user-owned object, decrypted, with a schema version. Stored files are added in phase 3.
+- `delete_account` (user only, input requires an explicit confirmation flag): exactly as in ADR-0009, one transaction.
+- A test helper lists user-owned tables from SQLAlchemy metadata, so a new table missing from export or deletion fails the tests.
+
+Files: `backend/src/raindeer/queries/provenance.py`, `backend/src/raindeer/commands/{export_case_file,delete_account}.py`, `backend/tests/**`
+
+Done when:
+- [ ] Provenance tests for an onboarding fact, a corrected fact and a confirmed agent-proposed fact
+- [ ] Export contains every seeded object; counts per table match the metadata-driven list
+- [ ] After deletion: no rows with the user's id except the tombstone and one event; ciphertexts captured before deletion can't be decrypted; a new login with the same `sub` gets a new, empty user
+- [ ] Adding a user-owned table to the metadata without export and deletion coverage makes a test fail
+
+## 1.11 Phase integration test and wrap-up
+Status: todo
+Depends on: 1.5, 1.6, 1.7, 1.8, 1.9, 1.10
+Suggested model: sonnet medium
+
+- `tests/integration/test_phase1_flow.py` over HTTP with test-signed tokens: onboarding → agent-proposed fact → confirm and correct → create draft → update fields → advance to answered → export → delete; events checked after every step.
+- Dump test: `COPY … TO STDOUT` of every case-file table, asserting none of the seeded sentinel strings appear. Once, manually: `pg_dump` of the dev database, result in Notes.
+- `just openapi` writes `backend/openapi.json`; CI fails if it's out of date (the contract for phase 8's generated client).
+- README: how to call the API locally with `just token`; tick the phase criteria; update `STATUS.md`.
+
+Files: `backend/tests/integration/**`, `backend/openapi.json`, `justfile`, `.github/workflows/ci.yml`, `README.md`
+
+Done when:
+- [ ] Integration test and dump test pass in CI
+- [ ] Manual `pg_dump` check recorded in Notes
+- [ ] CI fails when `openapi.json` is stale (checked once, then reverted)
+- [ ] Every phase criterion ticked with evidence
