@@ -59,7 +59,7 @@ These follow the frameworks table in the concept doc, narrowed to one choice per
 | API | FastAPI, Pydantic v2 | OpenAPI schema generates the frontend's typed client |
 | Database | Postgres 16 + pgvector, SQLAlchemy 2 (async), Alembic | One store for case file, corpus, vectors and jobs |
 | Background jobs | Procrastinate | Postgres-backed queue with periodic tasks; no Redis needed |
-| Object storage | S3-compatible (MinIO, Garage or SeaweedFS locally) | Check which ships maintained Docker images at setup time |
+| Object storage | S3-compatible: SeaweedFS locally (ADR-0007), managed storage in production | MinIO Community Edition is unmaintained upstream |
 | Encryption | `cryptography` (AES-GCM), envelope encryption | `KeyProvider` interface: local key file in dev, cloud KMS in production |
 | Identity | Keycloak (OIDC, passkeys) | FTN broker (Idura or Signicat) added later as an identity provider in Keycloak |
 | Agents | Pydantic AI | OpenAI-compatible provider pointed at LiteLLM |

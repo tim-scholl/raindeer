@@ -62,7 +62,7 @@ Notes:
 - Verified: temporary failing pytest, Vitest, Ruff and ESLint files each made `just test`/`just lint` exit 1.
 
 ## 0.3 Core services in Docker Compose
-Status: todo
+Status: done
 Depends on: 0.2, owner: `.env` created from `.env.example` (mid-task: the agent writes `.env.example`, then stops and asks). The Unraid host isn't needed yet; model reachability is phase 2.
 Suggested model: sonnet medium
 
@@ -77,10 +77,26 @@ Suggested model: sonnet medium
 Files: `infra/compose/*`, `infra/litellm/config.dev.yaml`, `infra/keycloak/*`, `docs/adr/0007-*.md`
 
 Done when:
-- [ ] `just up` starts the services and all report healthy
-- [ ] LiteLLM lists the `raindeer-*` aliases at its models endpoint (models may be unreachable; that's phase 2)
-- [ ] Logging in to Keycloak with each test user works
-- [ ] No secret values in any committed file
+- [x] `just up` starts the services and all report healthy
+- [x] LiteLLM lists the `raindeer-*` aliases at its models endpoint (models may be unreachable; that's phase 2)
+- [x] Logging in to Keycloak with each test user works
+- [x] No secret values in any committed file
+
+Notes:
+- Images: `pgvector/pgvector:0.8.6-pg16-trixie`, `chrislusf/seaweedfs:4.47` (4.48 released 2026-09-28 without an image yet), `ghcr.io/berriai/litellm-database:v1.103.0` (LiteLLM tags have no `-stable` suffix), `quay.io/keycloak/keycloak:26.7.4`, `axllent/mailpit:v1.31.3`.
+- Object storage: SeaweedFS (ADR-0007). S3 on host port 9000 → container 8333. The entrypoint writes `s3.json` from `RAINDEER_S3_*` and refuses to start without them; without `-s3.config` the gateway accepts any credentials.
+- SeaweedFS hardening (from review): master, volume and filer are unauthenticated and bypass S3 auth, so they bind to loopback (`-ip=127.0.0.1 -ip.bind=127.0.0.1 -s3.ip.bind=0.0.0.0`); Iceberg and Lance are off. The S3 gRPC port 18333 serves an unauthenticated IAM API and can't be disabled, so SeaweedFS sits alone on the `storage` network; 0.4 adds Langfuse to it with its own bucket-scoped identity, not the `Admin` one.
+- All ports are published on `127.0.0.1` only. Data is bind-mounted to `data/{postgres,seaweedfs,mailpit}` (the task says named volumes; bind mounts approved by the owner). Keycloak and LiteLLM keep their state in Postgres.
+- Postgres `init.sh` runs only on an empty `data/postgres`: changing a DB password in `.env` later needs `ALTER ROLE` or a fresh data directory. It creates one role per service; `raindeer` owns `raindeer` and `raindeer_test`; `CONNECT` is revoked from `PUBLIC`, so each role reaches only its own databases.
+- Postgres health check uses `-h 127.0.0.1`: during first-start init the temporary server listens on the socket only, so a socket check would report healthy too early. No `restart:` policies; they would also start the stack whenever Docker starts.
+- Keycloak: `KC_HOSTNAME=http://localhost:8080`, so the issuer is `http://localhost:8080/realms/raindeer`. The issuer claim is the same everywhere, but `localhost:8080` doesn't reach Keycloak from inside another container: if the API or worker ever runs in a container, it needs a separate internal JWKS URL (0.5 or 1.5). The health check accepts only an HTTP 200 status line. The client secret and test-user password are `${…}` placeholders resolved from the environment on import; the import is skipped once the realm exists, so realm file changes need `data/postgres` reset or the admin UI. The health check reads the management port 9000 inside the container (not published) over bash `/dev/tcp`; the image has no curl.
+- Test users: `aino.testi`, `eero.testi` (`@example.com`), same password `KEYCLOAK_TEST_USER_PASSWORD`. Access token lifetime 300 s.
+- LiteLLM: all eight aliases map to `PLACEHOLDER` models until phase 2. It starts fine with empty provider variables. The master key must start with `sk-`; the salt key must never change after the first start.
+- `.env.example` already contains the variables for 0.4, 0.5 and phase 1, grouped by task (owner's choice).
+- Verified after the review fixes, from an empty `data/` (fresh-clone path) and after `just down`/`just up`: all five services healthy; five databases with the right owners and `CONNECT` limited to owners; `vector` 0.8.6 in both app databases; `/v1/models` lists the 8 aliases and a wrong key gets 401; S3 works with the keys and rejects wrong ones (`InvalidAccessKeyId`); only S3 (8333, 18333) listens on SeaweedFS's network interface, and from `litellm` the `seaweedfs` host doesn't resolve; both users log in through `raindeer-web` (authorization code + PKCE S256 + client secret) and get 300 s tokens with the expected issuer; a wrong password fails at the form, a wrong client secret at the token step; PKCE is enforced (no challenge → `Missing parameter: code_challenge_method`, `plain` rejected); Mailpit receives SMTP mail; no `.env` value appears in any committable file; `just lint test` green.
+- One fresh start failed within a second with an unknown error (output was cut by `tail -1`); two identical wipe-and-start runs afterwards passed. If `just up` fails on a fresh clone, rerun it and capture the full output.
+- Scripted Keycloak logins must forward the login cookies by hand: Keycloak sets them `Secure`, which browsers send to `http://localhost` but httpx's cookie jar doesn't (`cookie_not_found`).
+- Not verified: a login in a real browser.
 
 ## 0.4 Optional services: observability and workbench
 Status: todo

@@ -1,0 +1,52 @@
+# Development mapping of role aliases to models (ADR-0004, ADR-0012).
+# Code only knows the raindeer-* aliases. Hosts and API keys come from the environment (infra/compose/.env).
+#
+# The PLACEHOLDER models are replaced in phase 2, once a provider and model is chosen per alias
+# (docs/local-environment.md). Until then /v1/models lists the aliases, but calls to them fail.
+#
+# A hosted alias uses the provider's prefix and key instead of api_base, for example:
+#   - model_name: raindeer-explain
+#     litellm_params:
+#       model: mistral/<model>
+#       api_key: os.environ/MISTRAL_API_KEY
+
+model_list:
+  - model_name: raindeer-extract
+    litellm_params:
+      model: ollama_chat/PLACEHOLDER-extract
+      api_base: os.environ/OLLAMA_API_BASE
+  - model_name: raindeer-vision
+    litellm_params:
+      model: ollama_chat/PLACEHOLDER-vision
+      api_base: os.environ/OLLAMA_API_BASE
+  - model_name: raindeer-explain
+    litellm_params:
+      model: ollama_chat/PLACEHOLDER-explain
+      api_base: os.environ/OLLAMA_API_BASE
+  - model_name: raindeer-draft
+    litellm_params:
+      model: ollama_chat/PLACEHOLDER-draft
+      api_base: os.environ/OLLAMA_API_BASE
+  - model_name: raindeer-verify
+    litellm_params:
+      model: ollama_chat/PLACEHOLDER-verify
+      api_base: os.environ/OLLAMA_API_BASE
+  - model_name: raindeer-small
+    litellm_params:
+      model: ollama_chat/PLACEHOLDER-small
+      api_base: os.environ/OLLAMA_API_BASE
+  - model_name: raindeer-embed
+    litellm_params:
+      model: ollama/PLACEHOLDER-embed
+      api_base: os.environ/OLLAMA_API_BASE
+    model_info:
+      mode: embedding
+  - model_name: raindeer-rerank
+    litellm_params:
+      model: hosted_vllm/PLACEHOLDER-rerank
+      api_base: os.environ/VLLM_API_BASE
+    model_info:
+      mode: rerank
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY

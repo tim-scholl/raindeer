@@ -1,17 +1,18 @@
 # Status
 
-_Last updated: 2026-09-28 (planning: ADR-0012)_
+_Last updated: 2026-09-28 (task 0.3)_
 
 **Phase:** 0 — Foundations (in progress)
-**Next:** Task 0.3 — core services in Docker Compose (`docs/tasks/phase-0.md`)
-**Then:** Task 0.4
+**Next:** Task 0.4 — optional services: observability and workbench (`docs/tasks/phase-0.md`)
+**Then:** Task 0.5
 **Branch:** `phase-0/foundations`
 
 ## Owner actions needed
 
 - [X] Export the two Claude Docs as Markdown into `docs/product-concept.md` and `docs/implementation-plan.md`
 - [X] Install Docker (with Compose), Git, uv, Python 3.12, Node 22 LTS, pnpm, just — before task 0.1
-- [ ] Create `.env` from `infra/compose/.env.example` — mid-task 0.3 (the agent stops and asks)
+- [x] Create `.env` from `infra/compose/.env.example` — mid-task 0.3 (the agent stops and asks)
+- [ ] Store the `.env` values in a password manager
 - [x] Review and accept or amend ADR-0008, ADR-0009, ADR-0010 — before task 1.1
 - [ ] Review and accept or amend ADR-0012 (model gateway: swappable providers, relocatable instance) — before phase 2 planning
 - [ ] Fill in `docs/local-environment.md` — before phase 2 (provider and model per alias, gateway URL)
@@ -36,10 +37,15 @@ Full list: `docs/owner-checklist.md`
 - Postgres row-level security as a second layer under the repositories' user scoping — phase 9.
 - Shared LiteLLM and Langfuse on a server, peers limited to the gateway port, one virtual key per developer (ADR-0012) — a phase 2 task, or earlier if a second developer joins.
 - Local OCR engine behind LiteLLM's `/v1/ocr` route: not verified; pass-through works but doesn't track cost (ADR-0012) — check in phase 2 or 3.
+- LiteLLM: switch prompt/response logging off explicitly (e.g. `turn_off_message_logging`) before real payloads flow through it (AGENTS rule 6) — phase 2. Its health check uses `/health/liveliness`, which doesn't check the database.
+- Keycloak issuer `http://localhost:8080` isn't reachable from inside containers: an API or worker in a container needs a separate internal JWKS URL — 0.5 or 1.5.
+- `frontend` `pnpm dev` runs on Next's default port 3000 (clashes with Langfuse), while the realm's redirect URI and the plan use 3100 — set `-p 3100` in 0.7 or phase 8.
 
 ## Session log
 
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.
+
+- 2026-09-28 — Task 0.3 core services, Opus 5.5 (same session as 0.2, owner's exception). Compose stack: Postgres 16 + pgvector, SeaweedFS (ADR-0007, Accepted), LiteLLM with the 8 placeholder aliases, Keycloak 26.7.4 with the `raindeer` realm, `raindeer-web` confidential PKCE client and two test users, Mailpit; ports on 127.0.0.1, data under `data/`. `.env.example` holds the variables through phase 1. Reviewer blockers fixed: SeaweedFS internals bound to loopback and SeaweedFS isolated on a `storage` network (unauthenticated filer and S3 gRPC IAM API); Postgres health check over TCP. Verified from an empty `data/` with a scripted check (aliases, S3 auth, both logins, PKCE, negative cases, SMTP) and a restart. Open: one unexplained fresh-start failure that didn't reproduce; no real browser login yet.
 
 - 2026-09-28 — Planning follow-up (model gateway), Opus 5.5. Owner wants swappable providers (local Unraid or hosted APIs such as Cerebras or Mistral) and a later shared LiteLLM and Langfuse for peers. Proposed ADR-0012; updated the implementation plan (model roles, Unraid section, shared gateway, checklist, risks), owner checklist, `local-environment.md`, and tasks 0.3 and 0.4. MinIO ruled out for 0.3: upstream archived. Open: data policy for hosted providers, ADR-0012 acceptance.
 
