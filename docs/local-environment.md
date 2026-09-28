@@ -7,27 +7,34 @@ Replace every `<…>` placeholder. Leave a row as `<…>` if it isn't set up yet
 
 | What | Value |
 | --- | --- |
-| Unraid hostname (LAN or tailnet) | `<unraid-host>` |
+| Unraid hostname (if it hosts models) | `<unraid-host>` |
 | Dev machine runs the compose stack? | `<yes / no — if no, which host>` |
 
-## Models (Ollama on Unraid, port `<11434>`)
+## Gateway and tracing (ADR-0012)
 
-| LiteLLM alias | Ollama tag | Context length | Notes (VRAM, speed, tool calling, JSON schema) |
+| What | Value |
+| --- | --- |
+| LiteLLM gateway the app uses | `http://localhost:4000` (local compose) or `<shared gateway URL>` |
+| Langfuse host | `<local compose, shared URL, or Langfuse Cloud EU>` |
+
+## Models (per alias)
+
+| LiteLLM alias | Provider (local / hosted) | Model or tag | Context length | Notes (speed, cost, tool calling, JSON schema) |
+| --- | --- | --- | --- | --- |
+| `raindeer-extract` | `<provider>` | `<model>` | `<32768>` | |
+| `raindeer-vision` | `<provider>` | `<model>` | | |
+| `raindeer-explain` | `<provider>` | `<model>` | | |
+| `raindeer-draft` | `<provider>` | `<model>` | | |
+| `raindeer-verify` | `<provider>` | `<model, different family from explain/draft>` | | |
+| `raindeer-small` | `<provider>` | `<model>` | | |
+| `raindeer-embed` | `<provider>` | `<model>` | dimension: `<1024>` | switching means re-embedding |
+| `raindeer-rerank` | `<provider>` | `<model>` | | |
+
+## OCR
+
+| Provider (local / hosted) | Endpoint or gateway route | Model / engine | Notes |
 | --- | --- | --- | --- |
-| `raindeer-extract` | `<qwen tag>` | `<32768>` | |
-| `raindeer-vision` | `<vision model tag>` | | |
-| `raindeer-explain` | `<tag>` | | |
-| `raindeer-draft` | `<tag>` | | |
-| `raindeer-verify` | `<tag, different family from explain/draft>` | | |
-| `raindeer-small` | `<small gemma tag>` | | |
-| `raindeer-embed` | `<embedding tag>` | dimension: `<1024>` | |
-
-## Other model services
-
-| Service | Endpoint | Model / engine | Notes |
-| --- | --- | --- | --- |
-| Reranker (vLLM) | `http://<unraid-host>:<8000>/<rerank path>` | `<model name>` | |
-| OCR engine | `http://<unraid-host>:<port>/<path>` | `<engine>` | input: `<PDF / image>`, output: `<text / JSON / hOCR>` |
+| `<provider>` | `http://<unraid-host>:<port>/<path>` or LiteLLM `/v1/ocr` | `<engine>` | input: `<PDF / image>`, output: `<text / JSON / Markdown>` |
 
 ## Compose stack ports (filled in during phase 0)
 

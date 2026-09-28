@@ -69,9 +69,9 @@ Suggested model: sonnet medium
 - `infra/compose/docker-compose.yml` with Postgres 16 + pgvector, S3-compatible object storage, LiteLLM proxy, Keycloak (dev mode, realm import, hostname set explicitly so the token issuer is the same from browser, containers and tests), Mailpit.
 - Postgres init script: databases `raindeer`, `raindeer_test`, `litellm`, `keycloak`, `langfuse`; `vector` extension in `raindeer` and `raindeer_test`.
 - Object storage: compare maintained images (Garage, SeaweedFS, MinIO), pick one, write an ADR. Langfuse also needs S3 storage, so the choice should serve both.
-- `infra/litellm/config.dev.yaml` with the role aliases from the plan, hosts read from environment variables.
+- `infra/litellm/config.dev.yaml` with all eight role aliases (ADR-0004); hosts and provider API keys read from environment variables, so an alias can point to a local model or a hosted API (ADR-0012).
 - `infra/keycloak/realm-raindeer.json`: realm, one confidential client for the Next.js backend-for-frontend (authorization code + PKCE, per ADR-0003), two fictional test users (phase 1 tests that one user can't reach another's data). Audience mapper and dev token client follow in task 1.5.
-- `infra/compose/.env.example` with every variable, no real values.
+- `infra/compose/.env.example` with every variable, no real values, including `RAINDEER_LLM_BASE_URL` and `RAINDEER_LLM_API_KEY` for the app, so a shared gateway later is a config change (ADR-0012).
 - Health checks for every service; named volumes under `data/`.
 
 Files: `infra/compose/*`, `infra/litellm/config.dev.yaml`, `infra/keycloak/*`, `docs/adr/0007-*.md`
@@ -90,6 +90,7 @@ Suggested model: sonnet medium
 - Langfuse (web, worker, ClickHouse, Redis, using the object storage) under a compose profile `observability`.
 - Open WebUI pointed at LiteLLM under a compose profile `workbench`.
 - `just up-full` starts everything; `just up` stays light.
+- Langfuse host and keys come from environment variables, for the LiteLLM callback and the app alike, so a shared Langfuse or Langfuse Cloud EU is a config change (ADR-0012).
 
 Files: `infra/compose/docker-compose.yml`, `justfile`
 

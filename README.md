@@ -16,7 +16,7 @@ _Tiedä, mihin sinulla on oikeus._
 | `docs/adr/` | Architecture decision records |
 | `docs/design/prototype/` | Clickable prototype screens (reference for the frontend) |
 | `docs/owner-checklist.md` | Manual setup steps |
-| `docs/local-environment.md` | Local hosts, ports and model tags |
+| `docs/local-environment.md` | Hosts, ports, gateway and model providers per alias |
 | `STATUS.md` | Where the work stands right now |
 
 ## Working with Claude Code

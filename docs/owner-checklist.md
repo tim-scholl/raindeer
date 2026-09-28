@@ -15,14 +15,18 @@ Tick items here so agents can see what's available. Never paste secrets into thi
 
 - [x] ADR-0008 (command framework), ADR-0009 (encryption and deletion) and ADR-0010 (API authentication) accepted or amended
 
-## Models on Unraid (before phase 2)
+## Model providers (before phase 2)
 
-- [ ] Exact Ollama tag per role alias recorded in `docs/local-environment.md`
-- [ ] Ollama configured: `OLLAMA_HOST`, `OLLAMA_CONTEXT_LENGTH` (e.g. 32768), `OLLAMA_KEEP_ALIVE`, `OLLAMA_MAX_LOADED_MODELS`
-- [ ] vLLM reranker: model name, port and endpoint recorded; one test request works
-- [ ] OCR engine: endpoint, input and output format recorded; tested on one sample PDF
-- [ ] Unraid reachable only from the LAN or a Tailscale tailnet, with a stable hostname
-- [ ] From the dev machine: Ollama `/api/tags`, one `/v1/chat/completions` call and one rerank call succeed
+- [ ] ADR-0012 reviewed; data policy for hosted providers decided (its open question) before phase 2 planning
+- [ ] Provider (local or hosted) and model or tag per role alias recorded in `docs/local-environment.md`
+- [ ] If local on Unraid: Ollama configured (`OLLAMA_CONTEXT_LENGTH`, e.g. 32768, `OLLAMA_KEEP_ALIVE`, `OLLAMA_MAX_LOADED_MODELS`); reranker and OCR engine endpoints recorded and tested once; stable hostname
+- [ ] If hosted: accounts created, API keys in `.env` only, each provider's region, retention and training terms noted
+- [ ] From the dev machine, through LiteLLM: one chat, one embedding and one rerank call succeed
+
+## Shared gateway (optional, when real calls happen or a second developer joins)
+
+- [ ] Server chosen for LiteLLM (and Langfuse); exposure chosen from ADR-0012's options, so peers reach only the LiteLLM port
+- [ ] One LiteLLM virtual key per developer, limited to `raindeer-*`; master key and provider keys stay on the server
 
 ## Secrets (after task 0.3 creates `.env.example`)
 
