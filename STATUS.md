@@ -19,7 +19,7 @@ Full list: `docs/owner-checklist.md`
 
 ## Decisions needed
 
-- Finding text: store findings as kind + typed payload rendered through i18n (fi, sv, en), keeping `title`/`body` for model-written text only? Recommended; the plan's data model has plain `title`/`body`. Needed before task 1.1.
+- (none)
 
 ## Needs owner review
 
@@ -38,5 +38,6 @@ Full list: `docs/owner-checklist.md`
 
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.
 
+- 2026-09-28 — Phase 1 planning follow-up, Opus high. Owner accepted ADR-0008–0010 and decided findings are stored as kind + payload and rendered through i18n; recorded as ADR-0011 (Accepted), referenced from task 1.1. Nothing open for phase 1 planning.
 - 2026-09-28 — Phase 1 planning (`/plan-phase 1`), Opus high. Wrote `docs/tasks/phase-1.md` (11 tasks) and Proposed ADR-0008 (commands), ADR-0009 (encryption, deletion), ADR-0010 (auth); ADR-0007 stays reserved for 0.3's object storage choice. Owner decided: document upload stays in phase 3, scenario commands move to phase 6, deleted accounts keep only a tombstone event, PyJWT[crypto] approved. Phase 0 fixes: confidential Keycloak client and two test users, `raindeer_test` database, `.env` as the 0.3 prerequisite instead of hosts, Procrastinate schema via `just migrate`. Open: finding-text decision above.
 - 2026-09-27 — Repository bootstrapped: CLAUDE.md, AGENTS.md, STATUS.md, ADRs 0001–0006, phase 0 tasks, Claude Code skills, subagents and hooks, prototype screens. No application code yet.

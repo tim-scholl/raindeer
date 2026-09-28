@@ -5,7 +5,7 @@ the command framework, the API validates Keycloak tokens, views have typed query
 a user can export or delete everything.
 Spec: `docs/implementation-plan.md` → Data model v1, Command layer and API, Phase 1.
 Decisions: ADR-0002, ADR-0005, ADR-0006, ADR-0008 (commands), ADR-0009 (encryption, deletion),
-ADR-0010 (authentication).
+ADR-0010 (authentication), ADR-0011 (findings as kind + payload).
 
 Phase done when:
 - [ ] `tests/integration/test_phase1_flow.py` passes over HTTP with validated tokens: onboarding → agent-proposed fact → confirm and correct facts → create draft → fill fields → advance to answered. Every step writes exactly one event with the right actor
@@ -14,7 +14,7 @@ Phase done when:
 - [ ] Every phase 1 command has tests for permissions (another user's object → 404; agent calling a user-only command → 403) and idempotency (replay returns the stored result without a new event)
 - [ ] All view endpoints appear with typed response models in the committed `backend/openapi.json`
 - [ ] `just lint test` and CI green; mypy strict passes for `domain` and `commands`
-- [ ] ADR-0008, ADR-0009 and ADR-0010 accepted by the owner
+- [x] ADR-0008, ADR-0009 and ADR-0010 accepted by the owner (2026-09-28)
 
 Not in this phase (moved by the owner on 2026-09-28): `register_document`, `record_extraction` and
 file storage → phase 3; `save_scenario`, `confirm_life_event` → phase 6; `generate_draft_text` →
@@ -36,7 +36,7 @@ Parallel: yes (with 1.2)
 - Value types: `Money` (integer cents, EUR only), `DatePeriod`, a typed `FactValue` union; UUIDv7 ids from a small generator in `domain/ids.py` (Python 3.12's stdlib has none; no new dependency).
 - Status enums and transition tables as pure functions for documents, facts, deadlines, findings, drafts and scenarios. Drafts: drafting ⇄ ready → submitted → awaiting → answered.
 - Fact key registry v1 (`domain/fact_keys.py`) for the unemployed-renter persona (household, housing and rent, income, main situation, current benefits, large expenses): key, value type, unit. Provenance kinds: document, calculated, estimated, user, unknown.
-- Finding kinds with typed payloads, including `agent_proposal` (ADR-0008). Findings are rendered from kind + payload via i18n; `title`/`body` hold model-written text only. Record this deviation from the plan's data model in Notes. Draft type codes for the six v1 draft types (enum only; field specs arrive with the catalog in phase 7).
+- Finding kinds with typed payloads, including `agent_proposal` (ADR-0008). Findings are rendered from kind + payload via i18n; `title`/`body` hold model-written text only (ADR-0011). Draft type codes for the six v1 draft types (enum only; field specs arrive with the catalog in phase 7).
 
 Files: `backend/src/raindeer/domain/**`, `backend/tests/domain/**`
 
