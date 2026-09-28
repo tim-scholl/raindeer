@@ -39,7 +39,7 @@ Notes:
 - Vitest is the frontend test runner (plan: Tests (frontend)); `pnpm test` runs it. `pnpm format:check` runs Prettier.
 
 ## 0.2 Task runner
-Status: todo
+Status: done
 Depends on: 0.1
 Suggested model: haiku low or sonnet low
 
@@ -50,8 +50,16 @@ Suggested model: haiku low or sonnet low
 Files: `justfile`
 
 Done when:
-- [ ] `just lint` and `just test` run the backend and frontend checks and fail if either fails
-- [ ] `just --list` shows every command with a one-line description
+- [x] `just lint` and `just test` run the backend and frontend checks and fail if either fails
+- [x] `just --list` shows every command with a one-line description
+
+Notes:
+- `lint` = Ruff check, Ruff format check, mypy (backend) + ESLint, `pnpm typecheck`, Prettier check (frontend). `test` = pytest + Vitest. `pnpm build` is in neither (needs network for fonts); CI runs it in 0.6.
+- Public helpers `lint-backend`, `lint-frontend`, `test-backend`, `test-frontend`; `lint`/`test` depend on them, so a backend failure stops before the frontend runs.
+- `up`/`down` already call `docker compose -f infra/compose/docker-compose.yml`; they fail until 0.3 adds that file. `up` uses `--wait` so it returns once health checks pass. Compose reads `infra/compose/.env` from the compose file's directory.
+- Placeholders: `migrate` until task 0.5, `smoke-models` until phase 2, `eval` until phase 3.
+- The `[working-directory]` recipe attribute needs a recent `just` (1.58.0 used here; oldest supported version not checked). State a minimum version in the 0.7 quick start and CI.
+- Verified: temporary failing pytest, Vitest, Ruff and ESLint files each made `just test`/`just lint` exit 1.
 
 ## 0.3 Core services in Docker Compose
 Status: todo

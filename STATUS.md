@@ -1,10 +1,10 @@
 # Status
 
-_Last updated: 2026-09-28 (task 0.1)_
+_Last updated: 2026-09-28 (task 0.2)_
 
 **Phase:** 0 — Foundations (in progress)
-**Next:** Task 0.2 — task runner (`docs/tasks/phase-0.md`)
-**Then:** Task 0.3
+**Next:** Task 0.3 — core services in Docker Compose (`docs/tasks/phase-0.md`)
+**Then:** Task 0.4
 **Branch:** `phase-0/foundations`
 
 ## Owner actions needed
@@ -38,6 +38,7 @@ Full list: `docs/owner-checklist.md`
 
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.
 
+- 2026-09-28 — Task 0.2 task runner, Opus 5.5. Root `justfile`: `lint` (Ruff, Ruff format, mypy, ESLint, typecheck, Prettier) and `test` (pytest, Vitest) via public backend/frontend helper recipes; `up`/`down` call the 0.3 compose file (fail until then); `migrate`, `eval`, `smoke-models` print placeholders. Checked that injected pytest, Vitest, Ruff and ESLint failures each make the recipe exit 1.
 - 2026-09-28 — Task 0.1 scaffold, Opus 5.5. uv backend with the 18 planned packages, Ruff, mypy (strict flags for domain/engines/commands via overrides), pytest + layout test. Next.js 16.3.6 frontend (App Router, TS strict, Tailwind 4, ESLint + Prettier, Vitest), shadcn/ui on Radix (owner's choice). All checks green; reviewer's blocker fixed (`typecheck` runs `next typegen` first so it passes on a fresh clone). Versions and gotchas in the task notes; pnpm 12 rejects `-s`.
 
 - 2026-09-28 — Phase 1 planning follow-up, Opus high. Owner accepted ADR-0008–0010 and decided findings are stored as kind + payload and rendered through i18n; recorded as ADR-0011 (Accepted), referenced from task 1.1. Nothing open for phase 1 planning.
