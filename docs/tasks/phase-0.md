@@ -12,7 +12,7 @@ Phase done when:
 ---
 
 ## 0.1 Scaffold backend and frontend projects
-Status: todo
+Status: done
 Depends on: owner: tools installed
 Suggested model: sonnet medium
 
@@ -24,9 +24,19 @@ Suggested model: sonnet medium
 Files: `backend/pyproject.toml`, `backend/src/raindeer/**`, `backend/tests/`, `frontend/**`
 
 Done when:
-- [ ] `uv run pytest` and `uv run ruff check` and `uv run mypy src` pass in `backend/`
-- [ ] `pnpm lint`, `pnpm typecheck` and `pnpm build` pass in `frontend/`
-- [ ] Package layout matches the plan's repository structure
+- [x] `uv run pytest` and `uv run ruff check` and `uv run mypy src` pass in `backend/`
+- [x] `pnpm lint`, `pnpm typecheck` and `pnpm build` pass in `frontend/` (typecheck also from a clean tree without `.next/`)
+- [x] Package layout matches the plan's repository structure (`backend/tests/test_layout.py` imports all 18 packages)
+
+Notes:
+- Versions: Python 3.12 (`requires-python >=3.12,<3.13`), ruff 0.16.9, mypy 2.3.1, pytest 9.1.1, pytest-asyncio 1.4.0 (`asyncio_mode = "auto"`); Next.js 16.3.6, React 19.2.8, Tailwind 4.3.3, TypeScript 5.9.3, ESLint 9.39.5 (pnpm reports it deprecated; kept at what create-next-app pins), Prettier 3.9.9, Vitest 5.0.2, shadcn 4.21.0, pnpm 12.6.0 pinned via `packageManager`.
+- mypy `strict` is global-only, so `[[tool.mypy.overrides]]` for domain, engines and commands sets the flags `--strict` expands to. Checked: an untyped function fails in `domain`, passes in `db`.
+- shadcn: Radix primitives (owner's choice), preset Nova as a placeholder until phase 8 styles to the prototype. `src/lib/utils.ts` re-exports `cn` from the `cn` package (shadcn-ui/cn), not local clsx + tailwind-merge. `shadcn` is a runtime dependency because `globals.css` imports `shadcn/tailwind.css`.
+- `@types/node` raised to ^22 to match the Node 22 runtime and Vitest 5's peer range.
+- `typecheck` runs `next typegen` first: `LayoutProps` comes from generated `.next/types`, so bare `tsc` fails on a fresh clone.
+- `next/font/google` (Geist) fetches the font at build time, so builds need network; runtime is self-hosted.
+- pnpm 12 rejects `-s`; don't use it in the justfile (0.2).
+- Vitest is the frontend test runner (plan: Tests (frontend)); `pnpm test` runs it. `pnpm format:check` runs Prettier.
 
 ## 0.2 Task runner
 Status: todo

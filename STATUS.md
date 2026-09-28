@@ -1,11 +1,11 @@
 # Status
 
-_Last updated: 2026-09-28 (phase 1 planning)_
+_Last updated: 2026-09-28 (task 0.1)_
 
-**Phase:** 0 — Foundations (not started)
-**Next:** Task 0.1 — scaffold backend and frontend projects (`docs/tasks/phase-0.md`)
-**Then:** Task 0.2
-**Branch:** — (create `phase-0/foundations` at the start of 0.1)
+**Phase:** 0 — Foundations (in progress)
+**Next:** Task 0.2 — task runner (`docs/tasks/phase-0.md`)
+**Then:** Task 0.3
+**Branch:** `phase-0/foundations`
 
 ## Owner actions needed
 
@@ -37,6 +37,8 @@ Full list: `docs/owner-checklist.md`
 ## Session log
 
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.
+
+- 2026-09-28 — Task 0.1 scaffold, Opus 5.5. uv backend with the 18 planned packages, Ruff, mypy (strict flags for domain/engines/commands via overrides), pytest + layout test. Next.js 16.3.6 frontend (App Router, TS strict, Tailwind 4, ESLint + Prettier, Vitest), shadcn/ui on Radix (owner's choice). All checks green; reviewer's blocker fixed (`typecheck` runs `next typegen` first so it passes on a fresh clone). Versions and gotchas in the task notes; pnpm 12 rejects `-s`.
 
 - 2026-09-28 — Phase 1 planning follow-up, Opus high. Owner accepted ADR-0008–0010 and decided findings are stored as kind + payload and rendered through i18n; recorded as ADR-0011 (Accepted), referenced from task 1.1. Nothing open for phase 1 planning.
 - 2026-09-28 — Phase 1 planning (`/plan-phase 1`), Opus high. Wrote `docs/tasks/phase-1.md` (11 tasks) and Proposed ADR-0008 (commands), ADR-0009 (encryption, deletion), ADR-0010 (auth); ADR-0007 stays reserved for 0.3's object storage choice. Owner decided: document upload stays in phase 3, scenario commands move to phase 6, deleted accounts keep only a tombstone event, PyJWT[crypto] approved. Phase 0 fixes: confidential Keycloak client and two test users, `raindeer_test` database, `.env` as the 0.3 prerequisite instead of hosts, Procrastinate schema via `just migrate`. Open: finding-text decision above.
