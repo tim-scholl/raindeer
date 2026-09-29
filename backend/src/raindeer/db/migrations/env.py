@@ -1,23 +1,35 @@
-"""Alembic environment: runs migrations over the app's async engine (psycopg 3)."""
+"""Alembic environment: runs migrations over the app's async engine (psycopg 3).
+
+Tests pass `config.attributes["database_url"]` to migrate the test database; they keep their own
+logging, so logging is configured only for the command line (`just migrate`).
+"""
 
 import asyncio
 
 from alembic import context
 from sqlalchemy.engine import Connection
 
-from raindeer.config import get_settings
+from raindeer.config import Settings, get_settings
 from raindeer.db.engine import create_engine
+from raindeer.db.models import Base, include_in_migrations
 from raindeer.log import configure_logging
 
-settings = get_settings()
-configure_logging(settings.log_level)
+database_url = context.config.attributes.get("database_url")
+if database_url is None:
+    settings = get_settings()
+    configure_logging(settings.log_level)
+else:
+    settings = Settings(database_url=database_url)
 
-# No ORM models yet; phase 1 sets this to the declarative base's metadata for autogenerate.
-target_metadata = None
+target_metadata = Base.metadata
 
 
 def run_migrations(connection: Connection) -> None:
-    context.configure(connection=connection, target_metadata=target_metadata)
+    context.configure(
+        connection=connection,
+        target_metadata=target_metadata,
+        include_name=include_in_migrations,
+    )
     with context.begin_transaction():
         context.run_migrations()
 

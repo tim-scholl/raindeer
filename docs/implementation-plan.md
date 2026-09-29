@@ -417,6 +417,7 @@ The coding agent works through these in order, in small pull requests. Each phas
 - Versions, sections and reference edges; full-text index and embeddings.
 - `get_section`, `search_corpus` (hybrid plus rerank) and `expand`; the parameter table, seeded by hand and marked reviewed.
 - Retrieval eval: 30 questions mapped to the correct sections.
+- Add the foreign key from `citations.section_version_id` to the corpus version table (task 1.3 left it out because the corpus tables didn't exist yet).
 
 **Done when:** recall@5 is at least 0.9, and `get_section` returns the right version for past dates.
 

@@ -95,7 +95,7 @@ Notes:
 - Worker: no key provider yet; add the same startup check when jobs touch the case file (phase 3).
 
 ## 1.3 Case-file schema and first migration
-Status: todo
+Status: done
 Depends on: 1.1, 1.2
 Suggested model: sonnet high
 
@@ -108,11 +108,23 @@ Suggested model: sonnet high
 Files: `backend/src/raindeer/db/models/**`, `backend/src/raindeer/db/repositories/**`, `backend/src/raindeer/db/migrations/versions/*`, `backend/tests/db/**`, `backend/tests/conftest.py`
 
 Done when:
-- [ ] `just migrate` applies on a fresh database and downgrading to the baseline succeeds
-- [ ] Repository round-trip test per table: domain object in, equal object out
-- [ ] A test reading raw rows with SQL finds only ciphertext in every † column
-- [ ] A test shows user A's repository calls never return user B's rows
-- [ ] `UPDATE` on `events` raises
+- [x] `just migrate` applies on a fresh database and downgrading to the baseline succeeds
+- [x] Repository round-trip test per table: domain object in, equal object out
+- [x] A test reading raw rows with SQL finds only ciphertext in every † column
+- [x] A test shows user A's repository calls never return user B's rows
+- [x] `UPDATE` on `events` raises
+
+Notes:
+- Evidence: (a) `just migrate` on the dev database applied 0001 → 0002 and a second run was a no-op; a throwaway `raindeer_migratecheck` (created and dropped as the Postgres superuser; the `raindeer` role has no CREATEDB) migrated from empty to head, downgraded to 0001 (only Procrastinate tables and `alembic_version` left) and upgraded again; in the suite, `test_downgrade_to_the_baseline_and_upgrade_again` and `test_migration_matches_the_models` (autogenerate diff with type comparison is empty); CI migrates a fresh database twice. (b) `test_round_trip` and `test_update_round_trip` for all 13 case tables, guarded by `test_every_case_table_has_a_repository_and_a_sample`; user, tombstone, `user_keys` and event round trips. (c) `test_bytea_columns_are_exactly_the_encrypted_ones`, `test_raw_rows_hold_only_ciphertext` (format byte, length, and decryption with the real table, column and row id gives the canonical JSON), `test_no_sentinel_in_any_raw_row` (`row_to_json` of every row of the user), `test_ciphertext_moved_to_another_row_does_not_decrypt`. (d) `test_case_repositories_are_scoped_to_one_user` (get, get_for_update, list, relabelled update, per table), `test_event_repository_is_scoped_to_one_user`. (e) `test_update_on_events_raises`, `..._even_without_matching_rows`. `just lint test`: 391 backend tests passed. Mutation checks by hand, each made the matching test fail: a sentinel in a plaintext column, the user filter removed, the trigger dropped, a dangling `origin_event_id`.
+- Encrypted columns: the plan's † list plus `findings.payload`/`title`, `deadlines.rule_inputs`, `chat_messages.tool_calls`, `extractions.validation_errors` (owner-approved, ADR-0009 amendment of 2026-09-29, with a rule for later tables). A nullable encrypted column stores `NULL` for `None`.
+- Schema: `db/models/{base,users,events,case_file}.py`. Statuses and kinds are `text` without CHECK constraints (domain models validate every loaded row; kinds will grow). Object references to several tables are `<name>_type` + `<name>_id` without a foreign key; periods `<name>_start`/`<name>_end`; plaintext lists and appeal instructions `jsonb`. References to one table are composite `(user_id, x)` foreign keys, so rows can only point at their own user's documents, decisions and events; `origin_event_id` ones are `DEFERRABLE INITIALLY DEFERRED`. `users.origin_event_id` → `events.id` is nullable, `ON DELETE SET NULL`, added after both tables exist. Indexes: `(user_id, status)` on every case table, plus facts by key, deadlines by due date, citations by owner, chat messages by thread.
+- Events trigger is `BEFORE UPDATE … FOR EACH STATEMENT`, so even an UPDATE matching no rows fails; DELETE stays allowed for `delete_account`.
+- Repositories (`db/repositories`) use Core statements on the tables, not ORM objects (no stale identity map). A case repository is built from `(session, cipher)` and takes the user id from the cipher; `add` refuses another user's object, `update` never rewrites `id`, `user_id` or `created_at` and raises `NotFoundError` when this user has no such row. `UserRepository` and `UserKeyRepository` take only the session, `EventRepository` a user id (the tombstone's event is written after the key is gone). `db/codec.canonical_json` is the plaintext format; 1.4 can use it for payload hashes.
+- Test database: `tests/conftest.py` migrates `RAINDEER_TEST_DATABASE_URL` once per session (through `config.attributes["database_url"]`, which `env.py` now accepts; this fixes the 0.5 nit) and refuses a database whose name doesn't end in `_test`, because the downgrade test drops the case tables. Each test runs in an outer transaction that is rolled back; the session fixture runs `SET CONSTRAINTS ALL IMMEDIATE` at teardown, so deferred foreign keys are checked even though nothing commits. Tests that expect a database error wrap it in `begin_nested()`. Sample objects and seeding: `tests/db/case_samples.py`.
+- Review (reviewer agent): no blockers. Should-fix items fixed: associated data checked against the real names (decrypt in the raw-row test, moved-ciphertext test); `_test` guard; deferred foreign keys checked at teardown (found a dangling `origin_event_id` in a user test); phase 5 note added to the implementation plan. Nits fixed: `update` keeps id/owner/created_at; `db.models` imports Alembic only for type checking.
+- For 1.4: repositories never commit. `EventRepository.get_by_idempotency_key(command, key)` is the replay lookup. `ResultRef` → `events.result` is `jsonb`.
+- For 1.10: `users.origin_event_id` can point at another user's event (a composite key would need `ON DELETE SET NULL (origin_event_id)`, Postgres 15+); deleting events checks every case table's deferred foreign key without an index on `(user_id, origin_event_id)`, fine at MVP scale. `delete_account` must delete case rows before their documents and decisions (those foreign keys aren't deferred).
+- For phase 5: `citations.section_version_id` has no foreign key yet (noted in the implementation plan's phase 5).
 
 ## 1.4 Command framework, command endpoint and first commands
 Status: todo

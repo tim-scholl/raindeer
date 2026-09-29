@@ -1,0 +1,192 @@
+"""The user-owned case-file tables (plan: Data model v1).
+
+`bytes` columns are encrypted with the user's data key: the plan's † columns plus those added by
+the ADR-0009 amendment of 2026-09-29. Object references to more than one table are stored as
+`<name>_type` and `<name>_id` without a foreign key; periods as `<name>_start` and `<name>_end`.
+"""
+
+from datetime import date, datetime
+from typing import Any
+from uuid import UUID
+
+from sqlalchemy import Index, UniqueConstraint
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column
+
+from raindeer.db.models.base import Base, CaseTable, case_table_args, same_user_reference
+
+
+class DocumentRow(CaseTable, Base):
+    __tablename__ = "documents"
+    __table_args__ = case_table_args(__tablename__, UniqueConstraint("user_id", "id"))
+
+    type: Mapped[str]
+    storage_key: Mapped[str | None]
+    sha256: Mapped[str]
+    mime: Mapped[str]
+    pages: Mapped[int | None]
+    received_via: Mapped[str]
+    received_at: Mapped[datetime]
+
+
+class ExtractionRow(CaseTable, Base):
+    __tablename__ = "extractions"
+    __table_args__ = case_table_args(__tablename__, same_user_reference("document_id", "documents"))
+
+    document_id: Mapped[UUID]
+    schema_type: Mapped[str]
+    schema_version: Mapped[str]
+    payload: Mapped[bytes]
+    model_alias: Mapped[str]
+    prompt_version: Mapped[str]
+    validation_errors: Mapped[bytes]
+
+
+class FactRow(CaseTable, Base):
+    __tablename__ = "facts"
+    __table_args__ = case_table_args(__tablename__, Index("ix_facts_user_id_key", "user_id", "key"))
+
+    key: Mapped[str]
+    value: Mapped[bytes]
+    valid_from: Mapped[date | None]
+    valid_to: Mapped[date | None]
+    source_type: Mapped[str]
+    # Document, extraction or scenario; no foreign key because it can be any of them.
+    source_id: Mapped[UUID | None]
+
+
+class DecisionRow(CaseTable, Base):
+    __tablename__ = "decisions"
+    __table_args__ = case_table_args(
+        __tablename__,
+        UniqueConstraint("user_id", "id"),
+        same_user_reference("document_id", "documents"),
+    )
+
+    document_id: Mapped[UUID]
+    authority: Mapped[str]
+    benefit: Mapped[str]
+    decision_date: Mapped[date]
+    sent_date: Mapped[date | None]
+    delivery_method: Mapped[str | None]
+    period_start: Mapped[date | None]
+    period_end: Mapped[date | None]
+    amount: Mapped[bytes | None]
+    # Statute references and the authority's appeal instructions: not the user's values.
+    legal_basis: Mapped[list[Any]] = mapped_column(JSONB)
+    appeal: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+
+
+class BenefitRow(CaseTable, Base):
+    __tablename__ = "benefits"
+    __table_args__ = case_table_args(__tablename__)
+
+    benefit_code: Mapped[str]
+    amount_monthly: Mapped[bytes | None]
+    period_start: Mapped[date | None]
+    period_end: Mapped[date | None]
+    basis: Mapped[list[Any]] = mapped_column(JSONB)
+    rules_version: Mapped[str]
+
+
+class DeadlineRow(CaseTable, Base):
+    __tablename__ = "deadlines"
+    __table_args__ = case_table_args(
+        __tablename__,
+        same_user_reference("source_decision_id", "decisions"),
+        Index("ix_deadlines_user_id_due_date", "user_id", "due_date"),
+    )
+
+    kind: Mapped[str]
+    due_date: Mapped[date]
+    rule_id: Mapped[str]
+    rule_inputs: Mapped[bytes]
+    source_decision_id: Mapped[UUID | None]
+
+
+class ObligationRow(CaseTable, Base):
+    __tablename__ = "obligations"
+    __table_args__ = case_table_args(__tablename__)
+
+    kind: Mapped[str]
+    recurrence: Mapped[str]
+    next_due: Mapped[date | None]
+    source_type: Mapped[str | None]
+    source_id: Mapped[UUID | None]
+
+
+class FindingRow(CaseTable, Base):
+    __tablename__ = "findings"
+    __table_args__ = case_table_args(__tablename__)
+
+    kind: Mapped[str]
+    severity: Mapped[str]
+    payload: Mapped[bytes]
+    title: Mapped[bytes | None]
+    body: Mapped[bytes | None]
+    related_objects: Mapped[list[Any]] = mapped_column(JSONB)
+
+
+class ScenarioRow(CaseTable, Base):
+    __tablename__ = "scenarios"
+    __table_args__ = case_table_args(__tablename__)
+
+    type: Mapped[str]
+    inputs: Mapped[bytes]
+    results: Mapped[bytes | None]
+    rules_version: Mapped[str]
+
+
+class DraftRow(CaseTable, Base):
+    __tablename__ = "drafts"
+    __table_args__ = case_table_args(__tablename__)
+
+    type: Mapped[str]
+    fields: Mapped[bytes]
+    body: Mapped[bytes | None]
+    translation: Mapped[bytes | None]
+    source_object_type: Mapped[str | None]
+    source_object_id: Mapped[UUID | None]
+    submitted_at: Mapped[datetime | None]
+    reply_due: Mapped[date | None]
+
+
+class CitationRow(CaseTable, Base):
+    __tablename__ = "citations"
+    __table_args__ = case_table_args(
+        __tablename__,
+        Index("ix_citations_user_id_owner_type_owner_id", "user_id", "owner_type", "owner_id"),
+    )
+
+    owner_type: Mapped[str]
+    owner_id: Mapped[UUID]
+    # No foreign key yet: the corpus tables arrive in phase 5.
+    section_version_id: Mapped[UUID]
+    claim: Mapped[bytes]
+    verifier_alias: Mapped[str | None]
+
+
+class NotificationRow(CaseTable, Base):
+    __tablename__ = "notifications"
+    __table_args__ = case_table_args(__tablename__)
+
+    object_type: Mapped[str]
+    object_id: Mapped[UUID]
+    channel: Mapped[str]
+    send_at: Mapped[datetime]
+    sent_at: Mapped[datetime | None]
+
+
+class ChatMessageRow(CaseTable, Base):
+    __tablename__ = "chat_messages"
+    __table_args__ = case_table_args(
+        __tablename__,
+        Index("ix_chat_messages_user_id_thread_id", "user_id", "thread_id"),
+    )
+
+    thread_id: Mapped[UUID]
+    context_object_type: Mapped[str | None]
+    context_object_id: Mapped[UUID | None]
+    role: Mapped[str]
+    content: Mapped[bytes]
+    tool_calls: Mapped[bytes]

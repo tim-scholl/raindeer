@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-09-28
-- Amended: 2026-09-29 (field key derived from the DEK; see Amendments)
+- Amended: 2026-09-29 (field key derived from the DEK; more encrypted columns; see Amendments)
 
 ## Context
 
@@ -88,3 +88,20 @@ Before this, the DEK was the AES-GCM key and also the HKDF input for the HMAC ke
 practical attack, but one key in two primitives falls outside both primitives' security proofs.
 Later uses (files in phase 3) get their own label. The stored byte format, the associated data and
 the wrapping of the DEK are unchanged. Made before any data was stored, so no re-encryption.
+
+**2026-09-29 — columns with personal values are encrypted even without † (owner-approved, task
+1.3).** The plan's † list misses columns that hold amounts, dates or free text from the case
+file. These are encrypted too:
+- `findings.payload` (amounts; an `agent_proposal` holds the whole proposed command input) and
+  `findings.title` (model-written text, like `body`);
+- `deadlines.rule_inputs` (dates and amounts taken from decisions);
+- `chat_messages.tool_calls` (tool arguments);
+- `extractions.validation_errors` (messages may quote extracted values).
+
+`findings.kind`, `findings.severity` and all object references stay plaintext, and so do
+`decisions.legal_basis` and `decisions.appeal` (statute references and the authority's appeal
+instructions, not the user's values). Rule for later tables: plaintext only for ids, statuses,
+kinds and codes, dates and timestamps, references to other objects, and system metadata (rule ids,
+versions, model aliases, MIME types, hashes, statute references, recurrence rules); anything
+holding the user's values or free text is encrypted. A nullable encrypted column stores SQL
+`NULL` for `None` (presence is not hidden).

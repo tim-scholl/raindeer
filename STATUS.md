@@ -1,10 +1,10 @@
 # Status
 
-_Last updated: 2026-09-29 (task 1.2)_
+_Last updated: 2026-09-29 (task 1.3)_
 
 **Phase:** 1 — Domain core and command layer (in progress)
-**Next:** task 1.3 — Case-file schema and first migration (`docs/tasks/phase-1.md`)
-**Then:** 1.4 command framework, then 1.5 to 1.10 in parallel
+**Next:** task 1.4 — Command framework, command endpoint and first commands (`docs/tasks/phase-1.md`)
+**Then:** 1.5 to 1.10 in parallel
 **Branch:** `phase-1/domain-core`
 
 ## Owner actions needed
@@ -46,7 +46,7 @@ Full list: `docs/owner-checklist.md`
 - Keycloak issuer `http://localhost:8080` isn't reachable from inside containers: an API or worker in a container needs a separate internal JWKS URL — 1.5 (0.5 runs both on the host).
 - Transactional enqueue (ADR-0008): Procrastinate's async `PsycopgConnector` takes an external pool but not a connection; sharing the command transaction needs a custom connector (task 0.5 notes) — decide before phase 3.
 - Heartbeat jobs accumulate in `procrastinate_jobs` (one row a minute); schedule Procrastinate's `remove_old_jobs` or drop the heartbeat — phase 1 or 3.
-- From the 0.5 review: `configure_logging` in `create_app` replaces pytest's capture handlers, so `caplog` won't see records in API tests; Alembic can't be pointed at `RAINDEER_TEST_DATABASE_URL` (tests needing the schema, phase 1); `tests/test_worker.py` reads Procrastinate's internal `periodic_registry`.
+- From the 0.5 review: `configure_logging` in `create_app` replaces pytest's capture handlers, so `caplog` won't see records in API tests; `tests/test_worker.py` reads Procrastinate's internal `periodic_registry`.
 - Postgres `max_connections` is pinned to 100 (task 0.4: initdb once fell back to 20, cause unknown). Langfuse web and worker, Keycloak, LiteLLM and later the API and worker all pool connections; check the peak in phase 1 and raise the limit or cap pools if needed.
 - Langfuse traces hold raw prompts; `infra/litellm/entrypoint.sh` could refuse a non-local `LANGFUSE_HOST` unless explicitly allowed — decide with the data policy (phase 2). The app should trace with Langfuse Python SDK >= 4.7 or OTLP: v4 rejects the legacy ingestion API.
 - On Linux hosts `data/clickhouse` is created as root and ClickHouse (uid 101) can't write; the README troubleshooting gives a `chown` hint, untested — check when a peer on Linux first runs `just up-full`.
@@ -56,6 +56,8 @@ Full list: `docs/owner-checklist.md`
 ## Session log
 
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.
+
+- 2026-09-29 — Task 1.3 case-file schema and first migration, Opus 5.5. Migration 0002: `users`, `user_keys`, append-only `events` (statement trigger rejects every UPDATE) and the 13 case tables; composite `(user_id, x)` foreign keys, deferred for `origin_event_id`. Owner approved encrypting five more columns with personal values (ADR-0009 amendment). Repositories per table (Core statements, user taken from the cipher, `NotFoundError`), `db/codec.canonical_json`; test database migrated once per session, per-test rollback with deferred FKs checked at teardown, `_test` name guard. `just lint test` green with 391 backend tests (confirmed by the owner's run); `just migrate` on the dev DB and up/down/up on a throwaway fresh DB. Review: no blockers; should-fix items fixed. Open: 1.10 notes in the task file.
 
 - 2026-09-29 — Task 1.2 follow-up, Opus 5.5. Owner approved deriving the field key from the DEK. `FieldCipher` now uses HKDF-SHA256 (info `raindeer/field/v1`), so the DEK only feeds HKDF, never a cipher or MAC directly. Recorded as a dated amendment of ADR-0009 (no new ADR). New test that a ciphertext made with the raw DEK doesn't decrypt, and the reverse; 326 tests. Byte format, associated data and DEK wrapping unchanged; no data existed yet.
 
