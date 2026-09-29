@@ -33,4 +33,103 @@ Plan each phase with `/plan-phase N` (runs on Opus) before starting its tasks.
 
 ## Quick start
 
-Filled in during phase 0.
+Everything runs on your machine; all ports are bound to `127.0.0.1`. Models are placeholders
+until phase 2, so LiteLLM lists its aliases but can't answer yet.
+
+### 1. Prerequisites
+
+| Tool | Tested with | Notes |
+| --- | --- | --- |
+| Docker with Compose | Docker 29.8, Compose 5.5 | The daemon must be running, also for `just lint` (ShellCheck runs in a container) |
+| Git | 2.50 | |
+| uv | 0.12.19 | Finds or downloads Python 3.12 |
+| Python | 3.12 | Optional; uv fetches it if missing |
+| Node | 22 LTS | |
+| pnpm | 12.6.0 | Pinned in `frontend/package.json` (`packageManager`) |
+| just | 1.58.0 | Older versions may lack the `[working-directory]` attribute |
+| openssl | any | Only to generate secrets |
+
+### 2. Configure
+
+```sh
+cp infra/compose/.env.example infra/compose/.env
+```
+
+Fill in every empty value in `infra/compose/.env`, except the ones listed below as staying empty;
+Compose refuses to start while any required one is missing (optional services included). Keep the values in a password manager; never commit the file.
+
+- Secrets: `openssl rand -hex 32` (64 hex characters; nothing Compose, connection URLs or command
+  lines trip over).
+- Fixed formats, as the comments in the file say: `LITELLM_MASTER_KEY` and `OPEN_WEBUI_LITELLM_KEY`
+  start with `sk-`; `LANGFUSE_ENCRYPTION_KEY` is `openssl rand -hex 32`; `RAINDEER_MASTER_KEY` is
+  `openssl rand -base64 32`; `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` start with `pk-lf-` /
+  `sk-lf-` (leave both empty to switch tracing off).
+- `RAINDEER_DATABASE_URL` and `RAINDEER_TEST_DATABASE_URL`: replace `<password>` with
+  `RAINDEER_DB_PASSWORD`. `RAINDEER_LLM_API_KEY`: the LiteLLM master key.
+- The two login e-mail addresses (Langfuse, Open WebUI) can be anything; no mail is sent.
+- Postgres, Keycloak, Langfuse and Open WebUI read their passwords and accounts on the **first
+  start only**. Changing them later means their admin UI or an empty data directory under `data/`
+  (Keycloak's state lives in `data/postgres`). Never change `LITELLM_SALT_KEY`, `LANGFUSE_SALT` or
+  `LANGFUSE_ENCRYPTION_KEY` after the first start: stored data can't be read any more.
+- Stay empty: the provider variables (`OLLAMA_API_BASE`, `MISTRAL_API_KEY`, …) until phase 2, and
+  `LITELLM_LANGFUSE_HOST` (LiteLLM then traces to the local Langfuse).
+
+### 3. Install dependencies
+
+```sh
+cd backend && uv sync && cd ..
+cd frontend && pnpm install && cd ..
+```
+
+### 4. Start the stack
+
+```sh
+just up
+just migrate
+```
+
+`just up` starts Postgres, SeaweedFS, LiteLLM, Keycloak and Mailpit and returns once all are
+healthy; the first start pulls images and initialises the databases, which takes a few minutes.
+`just migrate` applies the app's and Procrastinate's schema and is safe to run again.
+Use `just up-full` instead to add Langfuse and Open WebUI.
+
+Then, each in its own terminal:
+
+```sh
+just api
+just worker
+cd frontend && pnpm dev
+```
+
+Check: `curl http://127.0.0.1:8100/health` returns `{"status":"ok","database":"ok"}`, and the worker
+logs a `worker_heartbeat` line once a minute.
+
+`just down` stops every service, including the optional ones. Data stays in `data/`
+(git-ignored); delete a service's subdirectory there to start it from scratch.
+
+### 5. Services
+
+| Service | URL | Login |
+| --- | --- | --- |
+| Web (Next.js) | http://localhost:3100 | — |
+| API | http://127.0.0.1:8100/health | — |
+| Keycloak | http://localhost:8080/admin | `admin` / `KEYCLOAK_ADMIN_PASSWORD` |
+| Keycloak realm `raindeer` | http://localhost:8080/realms/raindeer/account | test users `aino.testi`, `eero.testi` / `KEYCLOAK_TEST_USER_PASSWORD` |
+| LiteLLM | http://localhost:4000 (admin UI at `/ui`) | `admin` / `LITELLM_MASTER_KEY` |
+| Mailpit | http://localhost:8025 (SMTP on port 1025) | — |
+| Object storage (SeaweedFS S3) | http://localhost:9000 | `RAINDEER_S3_ACCESS_KEY` / `RAINDEER_S3_SECRET_KEY` |
+| Postgres | `localhost:5432`, database `raindeer` | `raindeer` / `RAINDEER_DB_PASSWORD` |
+| Langfuse (`just up-full`) | http://localhost:3000 | `LANGFUSE_INIT_USER_EMAIL` / `LANGFUSE_INIT_USER_PASSWORD` |
+| Open WebUI (`just up-full`) | http://localhost:3001 | `OPEN_WEBUI_ADMIN_EMAIL` / `OPEN_WEBUI_ADMIN_PASSWORD` |
+
+The full port list is in `docs/local-environment.md`. `just` with no arguments lists every command;
+`just lint test` runs all checks.
+
+### Troubleshooting
+
+- A port is already taken: another local service uses it. Stop it; the ports are fixed in
+  `infra/compose/docker-compose.yml`.
+- Linux: Docker creates missing `data/` subdirectories as root, and ClickHouse (uid 101) can't write
+  to `data/clickhouse`. Create it first and hand it over: `mkdir -p data/clickhouse && sudo chown 101:101 data/clickhouse`
+  (not verified; the stack has only run on macOS so far).
+- `just up` fails on a first start: run it again, and keep the full output if it fails twice.

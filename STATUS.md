@@ -1,11 +1,11 @@
 # Status
 
-_Last updated: 2026-09-29 (task 0.6)_
+_Last updated: 2026-09-29 (task 0.7)_
 
-**Phase:** 0 — Foundations (in progress)
-**Next:** Task 0.7 — Quick start and phase wrap-up (`docs/tasks/phase-0.md`)
-**Then:** Phase 1 (`docs/tasks/phase-1.md`), once phase 0 is done
-**Branch:** `phase-0/foundations`
+**Phase:** 0 — Foundations (done; all four phase criteria ticked in `docs/tasks/phase-0.md`)
+**Next:** Merge `phase-0/foundations` into `main` (owner), then task 1.1 — Domain model and lifecycles (`docs/tasks/phase-1.md`)
+**Then:** the rest of phase 1
+**Branch:** `phase-0/foundations`; phase 1 starts on a new `phase-1/<short-name>` branch
 
 ## Owner actions needed
 
@@ -45,17 +45,17 @@ Full list: `docs/owner-checklist.md`
 - Transactional enqueue (ADR-0008): Procrastinate's async `PsycopgConnector` takes an external pool but not a connection; sharing the command transaction needs a custom connector (task 0.5 notes) — decide before phase 3.
 - Heartbeat jobs accumulate in `procrastinate_jobs` (one row a minute); schedule Procrastinate's `remove_old_jobs` or drop the heartbeat — phase 1 or 3.
 - From the 0.5 review: `configure_logging` in `create_app` replaces pytest's capture handlers, so `caplog` won't see records in API tests; Alembic can't be pointed at `RAINDEER_TEST_DATABASE_URL` (tests needing the schema, phase 1); `tests/test_worker.py` reads Procrastinate's internal `periodic_registry`.
-- `frontend` `pnpm dev` runs on Next's default port 3000 (clashes with Langfuse), while the realm's redirect URI and the plan use 3100 — set `-p 3100` in 0.7 or phase 8.
 - Postgres `max_connections` is pinned to 100 (task 0.4: initdb once fell back to 20, cause unknown). Langfuse web and worker, Keycloak, LiteLLM and later the API and worker all pool connections; check the peak in phase 1 and raise the limit or cap pools if needed.
 - Langfuse traces hold raw prompts; `infra/litellm/entrypoint.sh` could refuse a non-local `LANGFUSE_HOST` unless explicitly allowed — decide with the data policy (phase 2). The app should trace with Langfuse Python SDK >= 4.7 or OTLP: v4 rejects the legacy ingestion API.
-- Open from the 0.4 review: on Linux hosts `data/clickhouse` is created as root and ClickHouse (uid 101) can't write — note it in the 0.7 quick start or `docs/local-environment.md` for peers.
-- SeaweedFS bucket creation not yet tried on an empty `data/seaweedfs` — covered by 0.7's fresh-clone check.
+- On Linux hosts `data/clickhouse` is created as root and ClickHouse (uid 101) can't write; the README troubleshooting gives a `chown` hint, untested — check when a peer on Linux first runs `just up-full`.
 - `infra/litellm/open_webui_key.py` (0.4 end-of-session review): rotating `OPEN_WEBUI_LITELLM_KEY` leaves the old key valid, and `/key/generate` may fail on the duplicate alias `open-webui` (not checked); fix by deleting other keys with that alias before generating. Manual procedure is in `.env.example`. Nits: dedupe the alias list (phase 2 load balancing repeats `model_name`), catch `URLError`, `if __name__ == "__main__"`. Since 0.6, `just lint-infra` runs Ruff on it (and ShellCheck on the shell scripts), but not mypy: it imports `yaml`, which only the LiteLLM image has — phase 2.
-- From the 0.6 review: `cancel-in-progress` also applies to `main`, so two quick merges cancel the first run (use `${{ github.ref != 'refs/heads/main' }}`); PR branches run CI twice (push and pull request) — revisit when runner minutes matter; `cache-dependency-glob: uv.lock` may resolve from the repo root and match nothing (then `**/uv.lock`) — check setup-uv's cache log line on the next phase-branch run, along with the pnpm cache hit; `just lint` now needs a running Docker daemon (ShellCheck image) — say so in 0.7's quick start. No Dependabot, so the SHA-pinned actions are only upgraded by hand.
+- From the 0.6 review: `cancel-in-progress` also applies to `main`, so two quick merges cancel the first run (use `${{ github.ref != 'refs/heads/main' }}`); PR branches run CI twice (push and pull request) — revisit when runner minutes matter; `cache-dependency-glob: uv.lock` may resolve from the repo root and match nothing (then `**/uv.lock`) — check setup-uv's cache log line on the next phase-branch run, along with the pnpm cache hit. No Dependabot, so the SHA-pinned actions are only upgraded by hand.
 
 ## Session log
 
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.
+
+- 2026-09-29 — Task 0.7 quick start and phase wrap-up, Opus 5.5. README quick start (prerequisites, `.env` rules, install, `just up`/`migrate`/`api`/`worker`, `pnpm dev`, service table with logins, troubleshooting); port table in `docs/local-environment.md`; `pnpm dev` on 3100. Fresh-clone check from an empty `data/` with a generated throwaway `.env` (owner's stack stopped and restarted): the first clone failed `just up-full`, because the URL-safe base64 recipe can produce a value starting with `-`, which ClickHouse's entrypoint read as an option. Owner chose `openssl rand -hex 32`; the second clone passed everything (core and full stack healthy, migrate idempotent, `/health` 200, heartbeats, web on 3100, all UI logins, `langfuse` bucket on empty SeaweedFS data). Phase 0 criteria all ticked. Review: no blockers; README fixed (`LITELLM_LANGFUSE_HOST` stays empty, never-change keys). Open: first run without cached images, Linux host.
 
 - 2026-09-29 — Task 0.6 continuous integration, Opus 5.5. `.github/workflows/ci.yml`: jobs `backend` (Ruff, mypy, `just lint-infra`, migrations applied twice on a fresh pgvector service, pytest against it) and `frontend` (ESLint, typecheck, Prettier, Vitest, build), both through the justfile; uv and pnpm caches; actions pinned by commit SHA (owner's choice). New `just lint-infra` in `just lint`: Ruff on `infra/` Python, ShellCheck (Docker image) on tracked shell scripts, all passed unchanged. Owner allowed non-force pushes for this session only and read the runs (no `gh`, private repo): `e9c2d29` green (25 backend tests incl. the DB test); throwaway branch red on a failing test (`1 failed, 25 passed`), then deleted. Review: no blockers; nits parked above. Open: cache hits and a pull request run not yet observed.
 

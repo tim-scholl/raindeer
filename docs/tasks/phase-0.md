@@ -4,10 +4,10 @@ Goal: one command starts the local stack, health endpoints answer, CI is green.
 No domain logic yet. Spec: `docs/implementation-plan.md` → Environments and hosting, Repository structure, Stack decisions.
 
 Phase done when:
-- [ ] `just up` starts all default services; `just down` stops them
-- [x] API `GET /health` and the worker both report healthy against Postgres
+- [x] `just up` starts all default services; `just down` stops them (task 0.7, fresh clone: 5 services healthy, 0 containers after `down`, profiles included)
+- [x] API `GET /health` and the worker both report healthy against Postgres (0.5; again on the 0.7 fresh clone)
 - [x] CI is green on the phase branch (task 0.6, run for `e9c2d29`)
-- [ ] README quick start lets a fresh clone reach a running stack
+- [x] README quick start lets a fresh clone reach a running stack (task 0.7)
 
 ---
 
@@ -118,7 +118,7 @@ Notes:
 - Images: `langfuse/langfuse:4.46.0` and `langfuse/langfuse-worker:4.46.0` (v4 is the current major), `clickhouse/clickhouse-server:25.12.11.4` (the minor Langfuse's reference compose uses), `redis:7.4.11-alpine` (reference uses Redis 7), `ghcr.io/open-webui/open-webui:v0.11.4`.
 - Profiles: `observability` = clickhouse, redis, langfuse-worker, langfuse-web; `workbench` = open-webui-key (one-shot), open-webui. `just up-full` enables both. `just down` runs with `--profile '*'`: without it, Compose leaves profile containers running (checked).
 - Compose resolves `${VAR:?}` for every service, including inactive profiles; one missing value fails every command, `down` included (checked). So all Langfuse and Open WebUI values are required in `.env`, even for `just up`. Only `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LITELLM_LANGFUSE_HOST` may be empty.
-- Secrets: `.env.example` now recommends URL-safe base64 (`openssl rand -base64 32 | tr '+/' '-_' | tr -d '='`) instead of hex. `$ # " ' \` and spaces break Compose, connection URLs or the JSON files the entrypoints write. Fixed formats: `LANGFUSE_ENCRYPTION_KEY` (64 hex), `RAINDEER_MASTER_KEY` (base64 of 32 bytes), `sk-` / `pk-lf-` / `sk-lf-` prefixes. The owner rotated the 0.3 secrets and reset `data/postgres` at the start of this task.
+- Secrets: `.env.example` now recommends URL-safe base64 (`openssl rand -base64 32 | tr '+/' '-_' | tr -d '='`) instead of hex (superseded in 0.7: back to hex, see 0.7 notes). `$ # " ' \` and spaces break Compose, connection URLs or the JSON files the entrypoints write. Fixed formats: `LANGFUSE_ENCRYPTION_KEY` (64 hex), `RAINDEER_MASTER_KEY` (base64 of 32 bytes), `sk-` / `pk-lf-` / `sk-lf-` prefixes. The owner rotated the 0.3 secrets and reset `data/postgres` at the start of this task.
 - Headless setup, first start only: Langfuse creates org `raindeer`, project `raindeer-dev`, its API keys (`LANGFUSE_PUBLIC_KEY`/`LANGFUSE_SECRET_KEY`, base64 suffix accepted) and the `LANGFUSE_INIT_USER_*` login; sign-up is off (`AUTH_DISABLE_SIGNUP`, API returns 422). Open WebUI creates the `OPEN_WEBUI_ADMIN_*` admin when it has no users and turns sign-up off; `ENABLE_SIGNUP=false` is set as well. Changing these values later needs the UI or a fresh data directory.
 - Langfuse v4 rejects the legacy ingestion API that LiteLLM's `langfuse` callback (Python SDK 2.57) uses, so LiteLLM uses `langfuse_otel`: OTLP to `<host>/api/public/otel` with the `x-langfuse-ingestion-version: 4` header. The app should use Python SDK >= 4.7 or OTLP in phase 2. The legacy `GET /api/public/traces` returns 404; read with `/api/public/v2/observations`.
 - `infra/litellm/entrypoint.sh` adds `langfuse_otel` to a copy of `config.dev.yaml` only when both keys are set. With empty keys the callback falls back to the console exporter and prints every span, prompt text included, to the log (seen in a test container), which AGENTS rule 6 forbids. LiteLLM's config `include` replaces top-level sections instead of merging them, so it can't add the callback safely next to phase 2's `litellm_settings`.
@@ -199,7 +199,7 @@ Notes:
 - Not verified: cache hits. GitHub scopes caches to the branch, with fallback to `main` only, so the throwaway branch's first run downloaded everything; a second run on the phase branch should restore them. A pull request run (no PR opened yet). `actionlint` isn't installed, so the workflow was checked only by running it.
 
 ## 0.7 Quick start and phase wrap-up
-Status: todo
+Status: done
 Depends on: 0.6
 Suggested model: haiku low or sonnet low
 
@@ -207,6 +207,23 @@ Suggested model: haiku low or sonnet low
 - Update `docs/local-environment.md` with the port list actually used.
 - Check every phase criterion above; update `STATUS.md`.
 
+Files: `README.md`, `docs/local-environment.md` (planned); also changed: `frontend/package.json` (`dev` on port 3100), `infra/compose/.env.example` (secret recipe)
+
 Done when:
-- [ ] Following the README from a fresh clone reaches a running stack
-- [ ] All phase criteria ticked with evidence
+- [x] Following the README from a fresh clone reaches a running stack
+- [x] All phase criteria ticked with evidence
+
+Notes:
+- README quick start: prerequisites with the versions tested (Docker 29.8 / Compose 5.5, Git 2.50, uv 0.12.19, Python 3.12, Node 22, pnpm 12.6.0, just 1.58.0; no minimum versions checked), `.env` rules (secret recipe, fixed formats, first-start-only values), `uv sync` / `pnpm install`, `just up` + `just migrate`, `just api` / `just worker` / `pnpm dev`, service table with URLs and which `.env` values log in, troubleshooting (ports, Linux `data/clickhouse` ownership, rerun on a failed first start). Covers the parked notes that `just lint` needs a running Docker daemon and the `just` version.
+- `frontend` `pnpm dev` now runs on 3100 (`next dev -p 3100`), matching the realm's redirect URI and the port list; 3000 is Langfuse. `pnpm start` still defaults to 3000 (not used yet).
+- Secret recipe changed to `openssl rand -hex 32` (owner's choice, 64 characters) in `.env.example` and the README. Found by the fresh-clone check: URL-safe base64 can start with `-` (1 in 64 per value), and ClickHouse's entrypoint read such a `LANGFUSE_CLICKHOUSE_PASSWORD` as an option (`Code: 552 … Unrecognized option '-…'`, exit 40), so `just up-full` failed. Redis accepts a password starting with `-` (checked with a throwaway container). Existing `.env` files stay valid as long as no value starts with `-` (the owner's stack runs, so its `LANGFUSE_CLICKHOUSE_PASSWORD` doesn't); fixed formats (`RAINDEER_MASTER_KEY` base64, `sk-` / `pk-lf-` / `sk-lf-` prefixes) are unchanged.
+- `docs/local-environment.md`: port table with host port, container port where different, and which command starts each service; Mailpit SMTP 1025 added; unpublished ports listed as such.
+- Fresh-clone check: `git clone` of HEAD into the session scratchpad with this task's diff applied; a throwaway `.env` generated by a script from `.env.example` following the README's rules (the owner's `.env` was not copied or read); the owner's stack was stopped for it (compose pins `name: raindeer` and the ports) and started again with `just up-full` afterwards from its own `data/`. The first clone found the ClickHouse issue; the second clone, with the hex recipe, passed from an empty `data/`:
+  - `uv sync`, `pnpm install`; `just up`: 5 core services healthy (images already pulled locally, so the time says nothing about a first pull); containers mount the clone's `data/`.
+  - `just migrate`: revision 0001 applied, second run a no-op.
+  - `just api`: `/health` 200 `{"status":"ok","database":"ok"}`; `just worker`: `worker_starting` and two `worker_heartbeat` a minute apart; `pnpm dev`: 200 on 3100.
+  - Service table (first clone): Keycloak `/admin` and the realm account page 200, admin token for `admin` 200; LiteLLM `/ui` 200, UI login `admin` + master key 303, wrong password 401; `/v1/models` lists 8 aliases; Mailpit 200, SMTP 1025 open; S3 unsigned 403, signed with the raindeer keys 200.
+  - `just down`: 0 containers. `just up-full`: all 10 services healthy plus `open-webui-key` exited 0; Langfuse and Open WebUI UIs 200; Langfuse API keys 200, credentials login gives a session; Open WebUI sign-in 200, wrong password 400; the `langfuse` bucket, created on an empty `data/seaweedfs`, lists with the langfuse identity (closes the parked 0.4 item).
+- `just lint test` green in the repository (25 backend tests incl. the DB test, 1 Vitest).
+- End-of-session review: no blockers. Fixed: README said to fill in every empty value, but `LITELLM_LANGFUSE_HOST` must stay empty; also added the never-change keys, marked Python optional (uv fetches it), qualified "existing `.env` files stay valid", marked the 0.4 recipe note superseded. Factual checks of ports, recipes, `/health` body, worker events and the hex recipe against fixed formats all passed.
+- Not verified: a first run with no images pulled; a Linux host (the ClickHouse `chown` hint is untested); a browser login to the Keycloak test users on the clone (0.3 did this by script against the same realm file); `pnpm build` on the clone.
