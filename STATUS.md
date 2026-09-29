@@ -1,11 +1,11 @@
 # Status
 
-_Last updated: 2026-09-29 (task 0.7)_
+_Last updated: 2026-09-29 (task 1.1)_
 
-**Phase:** 0 — Foundations (done; all four phase criteria ticked in `docs/tasks/phase-0.md`)
-**Next:** Merge `phase-0/foundations` into `main` (owner), then task 1.1 — Domain model and lifecycles (`docs/tasks/phase-1.md`)
+**Phase:** 1 — Domain core and command layer (in progress)
+**Next:** task 1.2 — Envelope encryption (`docs/tasks/phase-1.md`); 1.3 once 1.1 and 1.2 are done
 **Then:** the rest of phase 1
-**Branch:** `phase-0/foundations`; phase 1 starts on a new `phase-1/<short-name>` branch
+**Branch:** `phase-1/domain-core`
 
 ## Owner actions needed
 
@@ -28,7 +28,8 @@ Full list: `docs/owner-checklist.md`
 
 ## Needs owner review
 
-- (none yet — task 1.1 adds the fact key registry, task 1.6 the onboarding questions)
+- Fact key registry v1 (`backend/src/raindeer/domain/fact_keys.py`, task 1.1): 15 keys for the unemployed-renter persona, drafted by the agent, not derived from law or Kela guidance. Check that the keys, value types and code lists are what the rules engine (phase 6) and onboarding (1.6) need — e.g. whether household needs more than adults/children (ruokakunta vs. flatmates), whether `housing.utilities_monthly` should split water and heating, and whether `situation.main` codes fit yleistuki. Task 1.6 adds the onboarding questions.
+- Status transitions the plan leaves open (task 1.1 notes): confirmed facts can only be superseded; tracked deadlines can be dismissed; failed documents can be retried; drafts only move one step at a time.
 
 ## Later / parked ideas
 
@@ -54,6 +55,8 @@ Full list: `docs/owner-checklist.md`
 ## Session log
 
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.
+
+- 2026-09-29 — Task 1.1 domain model and lifecycles, Opus 5.5. Pure `domain/`: 15 frozen object models with invariants, status enums and transition tables (exhaustive pair tests), UUIDv7 (RFC 9562, monotonic, no new dependency), `Money` in integer cents, tagged `FactValue`, fact key registry v1 (15 keys), finding kinds with typed payloads incl. `agent_proposal`, six draft type codes; import allowlist plus fresh-interpreter purity test. 271 tests, mypy `--strict` clean. Review blocker fixed: commands must change objects with `evolve()` (re-validates), not `model_copy`. Also fixed: base64 JSON for the event HMAC, tombstone clears preferences. Open: owner review of fact keys and transitions; follow-ups for 1.3 and 1.4 in the task notes.
 
 - 2026-09-29 — Task 0.7 quick start and phase wrap-up, Opus 5.5. README quick start (prerequisites, `.env` rules, install, `just up`/`migrate`/`api`/`worker`, `pnpm dev`, service table with logins, troubleshooting); port table in `docs/local-environment.md`; `pnpm dev` on 3100. Fresh-clone check from an empty `data/` with a generated throwaway `.env` (owner's stack stopped and restarted): the first clone failed `just up-full`, because the URL-safe base64 recipe can produce a value starting with `-`, which ClickHouse's entrypoint read as an option. Owner chose `openssl rand -hex 32`; the second clone passed everything (core and full stack healthy, migrate idempotent, `/health` 200, heartbeats, web on 3100, all UI logins, `langfuse` bucket on empty SeaweedFS data). Phase 0 criteria all ticked. Review: no blockers; README fixed (`LITELLM_LANGFUSE_HOST` stays empty, never-change keys). Open: first run without cached images, Linux host.
 

@@ -1,0 +1,136 @@
+"""`domain/` is pure: it imports only an allowlist of stdlib modules, Pydantic and itself."""
+
+import ast
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+import raindeer.domain
+
+DOMAIN_DIR = Path(raindeer.domain.__file__).parent
+
+# An allowlist, not a blocklist: a new import has to be added here on purpose.
+ALLOWED_ROOTS = {
+    "__future__",
+    "annotated_types",
+    "collections",
+    "dataclasses",
+    "datetime",
+    "decimal",
+    "enum",
+    "functools",
+    "pydantic",
+    "re",
+    "secrets",
+    "threading",
+    "time",  # clock for UUIDv7 only; injectable
+    "types",
+    "typing",
+    "uuid",
+}
+
+FORBIDDEN_AT_RUNTIME = [
+    "raindeer.db",
+    "raindeer.api",
+    "raindeer.commands",
+    "raindeer.worker",
+    "raindeer.config",
+    "sqlalchemy",
+    "psycopg",
+    "httpx",
+    "fastapi",
+    "procrastinate",
+    "structlog",
+]
+
+
+def is_allowed(name: str) -> bool:
+    if name == "raindeer.domain" or name.startswith("raindeer.domain."):
+        return True
+    return name.split(".")[0] in ALLOWED_ROOTS
+
+
+def forbidden_imports(source: str, module: str) -> list[str]:
+    """Return every module imported by `source` (as module `module`) that is not allowed."""
+    package = module.split(".")[:-1]
+    found: list[str] = []
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Import):
+            names = [alias.name for alias in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            if node.level == 0:
+                names = [node.module or ""]
+            else:
+                base = package[: len(package) - (node.level - 1)]
+                names = [".".join([*base, *([node.module] if node.module else [])])]
+        else:
+            continue
+        found.extend(name for name in names if not is_allowed(name))
+    return found
+
+
+def module_name(path: Path) -> str:
+    relative = path.relative_to(DOMAIN_DIR).with_suffix("").as_posix().replace("/", ".")
+    return f"raindeer.domain.{relative}"
+
+
+DOMAIN_MODULES = sorted(DOMAIN_DIR.rglob("*.py"))
+
+
+def test_domain_has_modules() -> None:
+    assert len(DOMAIN_MODULES) >= 8
+
+
+@pytest.mark.parametrize("path", DOMAIN_MODULES, ids=lambda p: p.name)
+def test_module_imports_only_allowed_modules(path: Path) -> None:
+    assert forbidden_imports(path.read_text(), module_name(path)) == []
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "import raindeer.db",
+        "from raindeer.api import app",
+        "from raindeer.commands import dispatch",
+        "import raindeer.worker.tasks",
+        "import sqlalchemy",
+        "from httpx import AsyncClient",
+        "import os",
+        "from pathlib import Path",
+        "import socket",
+        "import structlog",
+        "from .. import config",
+        "from ..db import engine",
+    ],
+)
+def test_checker_flags_forbidden_imports(source: str) -> None:
+    assert forbidden_imports(source, "raindeer.domain.models") != []
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "from raindeer.domain.values import Money",
+        "from .values import Money",
+        "from . import values",
+        "import pydantic",
+    ],
+)
+def test_checker_allows_domain_and_pydantic(source: str) -> None:
+    assert forbidden_imports(source, "raindeer.domain.models") == []
+
+
+def test_importing_domain_loads_no_io_or_other_layers() -> None:
+    # A fresh interpreter, so the transitive import graph is checked, not just direct imports.
+    modules = [module_name(p).removesuffix(".__init__") for p in DOMAIN_MODULES]
+    script = (
+        "import importlib, sys\n"
+        f"for m in {modules!r}: importlib.import_module(m)\n"
+        f"print([m for m in {FORBIDDEN_AT_RUNTIME!r} if m in sys.modules])\n"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", script], capture_output=True, text=True, check=True
+    )
+    assert result.stdout.strip() == "[]"

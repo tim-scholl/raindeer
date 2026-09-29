@@ -27,7 +27,7 @@ trivial merge conflicts there.
 ---
 
 ## 1.1 Domain model and lifecycles
-Status: todo
+Status: done
 Depends on: phase 0 done, owner: ADR-0008 accepted
 Suggested model: opus high
 Parallel: yes (with 1.2)
@@ -41,12 +41,27 @@ Parallel: yes (with 1.2)
 Files: `backend/src/raindeer/domain/**`, `backend/tests/domain/**`
 
 Done when:
-- [ ] Every object in the object model has a domain model; every status named in the plan's data model is in an enum
-- [ ] Transition tests cover every (from, to) pair for facts, deadlines, findings and drafts (Hypothesis or exhaustive table)
-- [ ] UUIDv7 tests: version and variant bits per RFC 9562, ids sort by creation time
-- [ ] A test fails if any module in `domain/` imports from `db`, `api`, `commands`, `worker` or an I/O library
-- [ ] `uv run mypy src/raindeer/domain` passes in strict mode
-- [ ] Fact key registry added under "Needs owner review" in `STATUS.md`
+- [x] Every object in the object model has a domain model; every status named in the plan's data model is in an enum
+- [x] Transition tests cover every (from, to) pair for facts, deadlines, findings and drafts (Hypothesis or exhaustive table)
+- [x] UUIDv7 tests: version and variant bits per RFC 9562, ids sort by creation time
+- [x] A test fails if any module in `domain/` imports from `db`, `api`, `commands`, `worker` or an I/O library
+- [x] `uv run mypy src/raindeer/domain` passes in strict mode
+- [x] Fact key registry added under "Needs owner review" in `STATUS.md`
+
+Notes:
+- Evidence: `test_every_concept_object_has_a_model`, `test_plan_statuses_are_in_enums` (a); `test_every_pair` over the full status product (b); `test_domain_ids.py` (c); `test_domain_purity.py` (d); `uv run mypy --strict src/raindeer/domain` clean (e); STATUS.md "Needs owner review" (f). `just lint test`: 271 backend tests passed.
+- Modules: `base` (frozen, `extra="forbid"`, aware datetimes, `updated_at >= created_at`), `ids`, `values`, `statuses`, `lifecycles`, `fact_keys`, `findings`, `drafts`, `kinds`, `refs`, `actors`, `models`. Tests in `backend/tests/domain/test_domain_*.py` (prefix because `tests/` has no `__init__.py`).
+- Transitions are exhaustive tables, not Hypothesis (not a dependency); documents and scenarios are covered too. Choices where the plan is silent: fact confirmed → superseded only (by `correct_fact`); deadline tracked → dismissed allowed; document failed → parsing (retry); drafts move one step at a time. Listed under "Needs owner review".
+- Statuses the plan doesn't name: user `active`/`deleted`, extraction `recorded`, decision `active`/`superseded`, obligation `active`/`ended`, citation `unverified`/`verified`/`rejected` (the plan's `verified` column becomes a property), notification `scheduled`/`sent`/`cancelled` (`sent_at` set exactly when sent), chat message `complete`/`failed`. Benefit statuses from the concept.
+- `Event` has no `status`, `updated_at` or `origin_event_id`; `payload_hash` is 32 bytes or None (tombstone event only). `User` has no `user_id`; its `origin_event_id` is nullable because `delete_account` deletes the `register_user` event (1.3 needs `ON DELETE SET NULL` or a nullable FK there).
+- UUIDv7 uses RFC 9562 §6.2 method 2 (increment the 74 random bits within a millisecond, borrow the next millisecond on overflow); clock and randomness are injectable.
+- Purity is checked twice: an AST allowlist of imports per module, and a fresh interpreter that imports all of `domain` and asserts no db/api/commands/worker/config/sqlalchemy/psycopg/httpx/fastapi/procrastinate/structlog module got loaded.
+- Onboarding answers use provenance `user`; the plan's "source 'onboarding'" is not a separate kind (1.6 can revisit).
+- `Money` is signed (recoveries, deductions); fact values reject negative amounts and counts. `FactValue` is a union tagged by `type`, so bool/int and str/date can't be confused.
+- Extra enums in `kinds.py` (document types, authorities, delivery methods, deadline and obligation kinds, channels) are first guesses for phases 3–4 to extend.
+- Review (reviewer agent): blocker fixed. `model_copy(update=...)` skips validation, so commands must use `DomainModel.evolve(**changes)`, which re-validates (test). Should-fix items fixed: `Event` writes `payload_hash` as base64 in JSON (round-trip test); the User tombstone clears `locale` and `plain_language` as well (ADR-0009 "preferences cleared"), so both are None exactly when deleted; UUIDv7 rejects timestamps outside 48 bits. Nits fixed: stale-pair check in the lifecycle test, fork caveat on `new_id`, `DeadlineFoundPayload.due_date` documented as a snapshot, `dict` payload fields documented as read-only.
+- For 1.3: `users.locale`, `users.plain_language`, `users.keycloak_sub` and `users.origin_event_id` are nullable (tombstone). Facts are checked against the registry on every load, so renaming or removing a key or narrowing a code list needs a data migration.
+- For 1.4: `ResultRef.status` is a plain `str`; a union of the status enums would give `CommandResult` a typed OpenAPI schema.
 
 ## 1.2 Envelope encryption
 Status: todo
