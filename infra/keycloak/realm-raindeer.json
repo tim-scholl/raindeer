@@ -1,0 +1,65 @@
+{
+  "realm": "raindeer",
+  "displayName": "rAIndeer (dev)",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "accessTokenLifespan": 300,
+  "clients": [
+    {
+      "clientId": "raindeer-web",
+      "name": "rAIndeer web (backend-for-frontend)",
+      "description": "Next.js server side; authorization code flow with PKCE (ADR-0003, ADR-0010).",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${KEYCLOAK_WEB_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["http://localhost:3100/*"],
+      "webOrigins": ["http://localhost:3100"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3100/*"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "aino.testi",
+      "email": "aino.testi@example.com",
+      "emailVerified": true,
+      "firstName": "Aino",
+      "lastName": "Testi",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${KEYCLOAK_TEST_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "eero.testi",
+      "email": "eero.testi@example.com",
+      "emailVerified": true,
+      "firstName": "Eero",
+      "lastName": "Testi",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${KEYCLOAK_TEST_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

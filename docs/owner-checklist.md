@@ -6,6 +6,7 @@ Tick items here so agents can see what's available. Never paste secrets into thi
 ## Repository and dev machine (before task 0.1)
 
 - [x] Private Git repository created, `main` protected, Actions enabled
+- [x] After task 0.6: `main`'s branch protection requires the CI checks `backend` and `frontend` to pass (set up 2026-09-29)
 - [x] Two Claude Docs exported as Markdown to `docs/product-concept.md` and `docs/implementation-plan.md`
 - [x] Installed: Docker with Compose, Git, uv, Python 3.12, Node 22 LTS, pnpm, just
 - [x] Claude Code installed; project trusted so `.claude/settings.json` applies
@@ -15,14 +16,19 @@ Tick items here so agents can see what's available. Never paste secrets into thi
 
 - [x] ADR-0008 (command framework), ADR-0009 (encryption and deletion) and ADR-0010 (API authentication) accepted or amended
 
-## Models on Unraid (before phase 2)
+## Model providers (before phase 2)
 
-- [ ] Exact Ollama tag per role alias recorded in `docs/local-environment.md`
-- [ ] Ollama configured: `OLLAMA_HOST`, `OLLAMA_CONTEXT_LENGTH` (e.g. 32768), `OLLAMA_KEEP_ALIVE`, `OLLAMA_MAX_LOADED_MODELS`
-- [ ] vLLM reranker: model name, port and endpoint recorded; one test request works
-- [ ] OCR engine: endpoint, input and output format recorded; tested on one sample PDF
-- [ ] Unraid reachable only from the LAN or a Tailscale tailnet, with a stable hostname
-- [ ] From the dev machine: Ollama `/api/tags`, one `/v1/chat/completions` call and one rerank call succeed
+- [x] ADR-0012 reviewed and accepted (2026-09-29)
+- [ ] Data policy for hosted providers decided with the other developers (ADR-0012's open question) before phase 2 planning
+- [ ] Provider (local or hosted) and model or tag per role alias recorded in `docs/local-environment.md`
+- [ ] If local on Unraid: Ollama configured (`OLLAMA_CONTEXT_LENGTH`, e.g. 32768, `OLLAMA_KEEP_ALIVE`, `OLLAMA_MAX_LOADED_MODELS`); reranker and OCR engine endpoints recorded and tested once; stable hostname
+- [ ] If hosted: accounts created, API keys in `.env` only, each provider's region, retention and training terms noted
+- [ ] From the dev machine, through LiteLLM: one chat, one embedding and one rerank call succeed
+
+## Shared gateway (when real calls happen or the other developers join, whichever is first)
+
+- [ ] Server chosen for LiteLLM (and Langfuse); exposure chosen from ADR-0012's options, so peers reach only the LiteLLM port
+- [ ] One LiteLLM virtual key per developer, limited to `raindeer-*`; master key and provider keys stay on the server
 
 ## Secrets (after task 0.3 creates `.env.example`)
 
@@ -32,9 +38,8 @@ Tick items here so agents can see what's available. Never paste secrets into thi
 ## First start (end of phase 0)
 
 - [ ] `just up` runs; Keycloak, LiteLLM admin UI and Mailpit open
-- [ ] Langfuse project and API keys created and added to `.env`
+- [ ] `just up-full` runs; logged in to Langfuse (http://localhost:3000) and Open WebUI (http://localhost:3001) with the accounts from `.env` — the Langfuse project, its API keys and Open WebUI's LiteLLM connection are set up from `.env` on the first start (task 0.4)
 - [ ] Logged in with the Keycloak test user
-- [ ] Open WebUI connected to LiteLLM
 
 ## Test data (before phase 3)
 

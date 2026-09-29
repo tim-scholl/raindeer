@@ -170,7 +170,7 @@ developer:
 - If a phase has several independent tracks, use `status/<track>.md` per track and keep `STATUS.md` as a short index.
 
 The `/end-session` skill currently updates `STATUS.md` directly, which is right for one developer.
-Adjust it (one paragraph) when a second developer joins.
+Adjust it (one paragraph) before the other developers join.
 
 ### When work can be handed over cleanly
 

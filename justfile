@@ -1,0 +1,87 @@
+# rAIndeer task runner. `just` with no arguments lists the commands.
+
+compose := "docker compose -f infra/compose/docker-compose.yml"
+
+# Backend recipes read infra/compose/.env when it exists; CI sets the variables directly.
+# (`uv run --env-file` exits 2 if the file is missing, so it is added only when present.)
+env_path := justfile_directory() / "infra/compose/.env"
+uv_run := if path_exists(env_path) == "true" { "uv run --env-file " + quote(env_path) } else { "uv run" }
+
+# ShellCheck runs from its image, so it needs Docker but no local install.
+shellcheck_image := "koalaman/shellcheck:v0.11.0@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d"
+
+# List all commands
+default:
+    @just --list
+
+# Start the core services and wait until they are healthy
+up:
+    {{ compose }} up -d --wait
+
+# Start the core services plus Langfuse and Open WebUI, and wait until all are healthy
+up-full:
+    {{ compose }} --profile observability --profile workbench up -d --wait
+
+# Stop the local stack, including services from every profile
+down:
+    {{ compose }} --profile '*' down
+
+# Apply database migrations (app schema and Procrastinate's schema)
+[working-directory('backend')]
+migrate:
+    {{ uv_run }} alembic upgrade head
+
+# Run the API on http://127.0.0.1:8100 with auto-reload
+[working-directory('backend')]
+api:
+    {{ uv_run }} uvicorn --factory raindeer.api.app:create_app --host 127.0.0.1 --port 8100 --reload
+
+# Run the background worker (Procrastinate)
+[working-directory('backend')]
+worker:
+    {{ uv_run }} python -m raindeer.worker
+
+# Run backend, frontend and infra script linters, format checks and type checks
+lint: lint-backend lint-frontend lint-infra
+
+# Run Ruff, the Ruff format check and mypy in backend/
+[working-directory('backend')]
+lint-backend:
+    uv run ruff check
+    uv run ruff format --check
+    uv run mypy src
+
+# Run ESLint, the TypeScript check and the Prettier check in frontend/
+[working-directory('frontend')]
+lint-frontend:
+    pnpm lint
+    pnpm typecheck
+    pnpm format:check
+
+# Run Ruff on the Python scripts in infra/ and ShellCheck on every tracked shell script
+[working-directory('backend')]
+lint-infra:
+    uv run ruff check --config pyproject.toml ../infra
+    uv run ruff format --check --config pyproject.toml ../infra
+    docker run --rm -v {{ quote(justfile_directory()) }}:/mnt:ro -w /mnt {{ shellcheck_image }} $(git -C .. ls-files '*.sh')
+
+# Run backend and frontend tests
+test: test-backend test-frontend
+
+# Run pytest in backend/
+[working-directory('backend')]
+test-backend:
+    {{ uv_run }} pytest
+
+# Run Vitest in frontend/
+[working-directory('frontend')]
+test-frontend:
+    pnpm test
+
+# Run the evaluation suites
+eval:
+    @echo "eval: not available until phase 3"
+
+# Run the smoke suite against each model alias
+smoke-models:
+    @echo "smoke-models: not available until phase 2"

@@ -1,0 +1,339 @@
+# Local development stack. Start with `just up` (core services) or `just up-full` (adds the
+# "observability" and "workbench" profiles), stop with `just down`.
+# Variables come from infra/compose/.env (copy .env.example). Data lives under the repo's data/ (git-ignored).
+# Ports are published on 127.0.0.1 only, so nothing is reachable from the LAN.
+# Compose resolves ${VAR:?} for every service, profiles included, so .env needs all required values.
+name: raindeer
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.6-pg16-trixie
+    # Postgres's usual defaults, set explicitly: initdb derives them from a probe at first start, which
+    # once fell back to 20 connections and 400kB, too few for Langfuse (cause not found).
+    command: ["postgres", "-c", "max_connections=100", "-c", "shared_buffers=128MB"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in infra/compose/.env}
+      RAINDEER_DB_PASSWORD: ${RAINDEER_DB_PASSWORD:?set in infra/compose/.env}
+      LITELLM_DB_PASSWORD: ${LITELLM_DB_PASSWORD:?set in infra/compose/.env}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?set in infra/compose/.env}
+      LANGFUSE_DB_PASSWORD: ${LANGFUSE_DB_PASSWORD:?set in infra/compose/.env}
+    volumes:
+      - ../../data/postgres:/var/lib/postgresql/data
+      # Runs only when the data directory is empty (first start).
+      - ./postgres/init.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      # TCP, not the socket: during first-start init the temporary server accepts socket connections only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.47
+    # The entrypoint writes s3.json from the environment; without it the S3 gateway accepts any credentials.
+    entrypoint: ["/bin/sh", "/raindeer/entrypoint.sh"]
+    environment:
+      RAINDEER_S3_ACCESS_KEY: ${RAINDEER_S3_ACCESS_KEY:?set in infra/compose/.env}
+      RAINDEER_S3_SECRET_KEY: ${RAINDEER_S3_SECRET_KEY:?set in infra/compose/.env}
+      LANGFUSE_S3_ACCESS_KEY: ${LANGFUSE_S3_ACCESS_KEY:?set in infra/compose/.env}
+      LANGFUSE_S3_SECRET_KEY: ${LANGFUSE_S3_SECRET_KEY:?set in infra/compose/.env}
+    volumes:
+      - ../../data/seaweedfs:/data
+      - ./seaweedfs/entrypoint.sh:/raindeer/entrypoint.sh:ro
+    # Own network: the S3 gRPC port (18333) serves an unauthenticated IAM API, so only services
+    # that need S3 join `storage` (Langfuse). The host reaches S3 through the published port.
+    networks:
+      - storage
+    ports:
+      - "127.0.0.1:9000:8333"
+    healthcheck:
+      # The entrypoint writes the marker once the buckets exist.
+      test: ["CMD-SHELL", "test -f /tmp/buckets-ready && wget -q -O /dev/null http://127.0.0.1:8333/healthz"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  litellm:
+    image: ghcr.io/berriai/litellm-database:v1.103.0
+    # Adds the Langfuse callback to the config when the Langfuse keys are set.
+    entrypoint: ["/bin/sh", "/raindeer/entrypoint.sh"]
+    command: ["--port", "4000"]
+    environment:
+      DATABASE_URL: postgresql://litellm:${LITELLM_DB_PASSWORD:?set in infra/compose/.env}@postgres:5432/litellm
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?set in infra/compose/.env}
+      LITELLM_SALT_KEY: ${LITELLM_SALT_KEY:?set in infra/compose/.env}
+      # Provider hosts and keys; an alias uses them only if config.dev.yaml maps it there (ADR-0012).
+      OLLAMA_API_BASE: ${OLLAMA_API_BASE:-}
+      VLLM_API_BASE: ${VLLM_API_BASE:-}
+      MISTRAL_API_KEY: ${MISTRAL_API_KEY:-}
+      CEREBRAS_API_KEY: ${CEREBRAS_API_KEY:-}
+      # Tracing (ADR-0012). Always set the host: LiteLLM's default is Langfuse Cloud US.
+      LANGFUSE_HOST: ${LITELLM_LANGFUSE_HOST:-http://langfuse-web:3000}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+    volumes:
+      - ../litellm/config.dev.yaml:/app/config.yaml:ro
+      - ../litellm/entrypoint.sh:/raindeer/entrypoint.sh:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health/liveliness')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      # First start runs LiteLLM's database migrations.
+      start_period: 60s
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.7.4
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?set in infra/compose/.env}
+      # Fixed hostname so the token issuer is the same from the browser, the host and containers (ADR-0010).
+      KC_HOSTNAME: http://localhost:8080
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?set in infra/compose/.env}
+      # Substituted into the realm file on import; the import is skipped once the realm exists.
+      KEYCLOAK_WEB_CLIENT_SECRET: ${KEYCLOAK_WEB_CLIENT_SECRET:?set in infra/compose/.env}
+      KEYCLOAK_TEST_USER_PASSWORD: ${KEYCLOAK_TEST_USER_PASSWORD:?set in infra/compose/.env}
+    volumes:
+      - ../keycloak/realm-raindeer.json:/opt/keycloak/data/import/realm-raindeer.json:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      # The image has no curl or wget; query the management port (9000, not published) over bash's /dev/tcp.
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          head -n 1 <&3 | grep -q ' 200 '
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  mailpit:
+    image: axllent/mailpit:v1.31.3
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: "5000"
+    volumes:
+      - ../../data/mailpit:/data
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  # --- Profile "observability": Langfuse v4 (web, worker, ClickHouse, Redis) -----------------------
+  # Postgres database `langfuse` and the SeaweedFS bucket `langfuse` come from the core services.
+  # ClickHouse and Redis sit on their own network with the two Langfuse services only.
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.12.11.4
+    profiles: ["observability"]
+    user: "101:101"
+    environment:
+      CLICKHOUSE_DB: default
+      CLICKHOUSE_USER: langfuse
+      CLICKHOUSE_PASSWORD: ${LANGFUSE_CLICKHOUSE_PASSWORD:?set in infra/compose/.env}
+    volumes:
+      - ../../data/clickhouse:/var/lib/clickhouse
+    networks:
+      - langfuse
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8123/ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7.4.11-alpine
+    profiles: ["observability"]
+    command:
+      - redis-server
+      - --requirepass
+      - ${LANGFUSE_REDIS_PASSWORD:?set in infra/compose/.env}
+      # Langfuse keeps its queues here; evicting keys would drop jobs.
+      - --maxmemory-policy
+      - noeviction
+    environment:
+      # Lets redis-cli in the health check authenticate.
+      REDISCLI_AUTH: ${LANGFUSE_REDIS_PASSWORD:?set in infra/compose/.env}
+    volumes:
+      - ../../data/redis:/data
+    networks:
+      - langfuse
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  langfuse-worker:
+    image: langfuse/langfuse-worker:4.46.0
+    profiles: ["observability"]
+    environment: &langfuse-env
+      # Listen on all interfaces; by default the server binds to the container hostname's address
+      # only, which the loopback health check can't reach.
+      HOSTNAME: 0.0.0.0
+      NEXTAUTH_URL: http://localhost:3000
+      DATABASE_URL: postgresql://langfuse:${LANGFUSE_DB_PASSWORD:?set in infra/compose/.env}@postgres:5432/langfuse
+      SALT: ${LANGFUSE_SALT:?set in infra/compose/.env}
+      ENCRYPTION_KEY: ${LANGFUSE_ENCRYPTION_KEY:?set in infra/compose/.env}
+      TELEMETRY_ENABLED: "false"
+      CLICKHOUSE_URL: http://clickhouse:8123
+      CLICKHOUSE_MIGRATION_URL: clickhouse://clickhouse:9000
+      CLICKHOUSE_USER: langfuse
+      CLICKHOUSE_PASSWORD: ${LANGFUSE_CLICKHOUSE_PASSWORD:?set in infra/compose/.env}
+      CLICKHOUSE_CLUSTER_ENABLED: "false"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_AUTH: ${LANGFUSE_REDIS_PASSWORD:?set in infra/compose/.env}
+      # One bucket, two prefixes; the langfuse S3 identity may use only this bucket.
+      LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
+      LANGFUSE_S3_EVENT_UPLOAD_PREFIX: events/
+      LANGFUSE_S3_EVENT_UPLOAD_REGION: us-east-1
+      LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://seaweedfs:8333
+      LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
+      LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: ${LANGFUSE_S3_ACCESS_KEY:?set in infra/compose/.env}
+      LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: ${LANGFUSE_S3_SECRET_KEY:?set in infra/compose/.env}
+      LANGFUSE_S3_MEDIA_UPLOAD_BUCKET: langfuse
+      LANGFUSE_S3_MEDIA_UPLOAD_PREFIX: media/
+      LANGFUSE_S3_MEDIA_UPLOAD_REGION: us-east-1
+      LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT: http://seaweedfs:8333
+      LANGFUSE_S3_MEDIA_UPLOAD_FORCE_PATH_STYLE: "true"
+      LANGFUSE_S3_MEDIA_UPLOAD_ACCESS_KEY_ID: ${LANGFUSE_S3_ACCESS_KEY:?set in infra/compose/.env}
+      LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY: ${LANGFUSE_S3_SECRET_KEY:?set in infra/compose/.env}
+    networks:
+      - default
+      - storage
+      - langfuse
+    depends_on: &langfuse-depends-on
+      postgres:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_healthy
+      clickhouse:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3030/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  langfuse-web:
+    image: langfuse/langfuse:4.46.0
+    profiles: ["observability"]
+    environment:
+      <<: *langfuse-env
+      NEXTAUTH_SECRET: ${LANGFUSE_NEXTAUTH_SECRET:?set in infra/compose/.env}
+      AUTH_DISABLE_SIGNUP: "true"
+      # Media uploads go from the browser straight to S3, so the web service hands out the host URL.
+      LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT: http://localhost:9000
+      LANGFUSE_S3_MEDIA_UPLOAD_INTERNAL_ENDPOINT: http://seaweedfs:8333
+      # Created on the first start if missing (headless initialisation). Without the two keys the
+      # project has no API keys; create them in the UI instead.
+      LANGFUSE_INIT_ORG_ID: raindeer
+      LANGFUSE_INIT_ORG_NAME: rAIndeer
+      LANGFUSE_INIT_PROJECT_ID: raindeer-dev
+      LANGFUSE_INIT_PROJECT_NAME: raindeer-dev
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_INIT_USER_EMAIL: ${LANGFUSE_INIT_USER_EMAIL:?set in infra/compose/.env}
+      LANGFUSE_INIT_USER_NAME: Admin
+      LANGFUSE_INIT_USER_PASSWORD: ${LANGFUSE_INIT_USER_PASSWORD:?set in infra/compose/.env}
+    networks:
+      - default
+      - storage
+      - langfuse
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on: *langfuse-depends-on
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/public/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      # First start runs the Postgres and ClickHouse migrations.
+      start_period: 60s
+
+  # --- Profile "workbench": Open WebUI against LiteLLM ----------------------------------------------
+
+  # One-shot: registers Open WebUI's virtual key in LiteLLM, so Open WebUI never sees the master key
+  # (it would store the key in its database).
+  open-webui-key:
+    image: ghcr.io/berriai/litellm-database:v1.103.0
+    profiles: ["workbench"]
+    entrypoint: ["python3", "/raindeer/open_webui_key.py"]
+    environment:
+      LITELLM_URL: http://litellm:4000
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?set in infra/compose/.env}
+      OPEN_WEBUI_LITELLM_KEY: ${OPEN_WEBUI_LITELLM_KEY:?set in infra/compose/.env}
+    volumes:
+      - ../litellm/config.dev.yaml:/raindeer/config.yaml:ro
+      - ../litellm/open_webui_key.py:/raindeer/open_webui_key.py:ro
+    depends_on:
+      litellm:
+        condition: service_healthy
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:v0.11.4
+    profiles: ["workbench"]
+    environment:
+      WEBUI_URL: http://localhost:3001
+      WEBUI_SECRET_KEY: ${OPEN_WEBUI_SECRET_KEY:?set in infra/compose/.env}
+      # Created on the first start if there are no users yet.
+      WEBUI_ADMIN_EMAIL: ${OPEN_WEBUI_ADMIN_EMAIL:?set in infra/compose/.env}
+      WEBUI_ADMIN_PASSWORD: ${OPEN_WEBUI_ADMIN_PASSWORD:?set in infra/compose/.env}
+      ENABLE_SIGNUP: "false"
+      # Every model call goes through the local gateway's aliases (ADR-0004), with a virtual key
+      # limited to them; Open WebUI stores this key in its database.
+      ENABLE_OLLAMA_API: "false"
+      OPENAI_API_BASE_URL: http://litellm:4000/v1
+      OPENAI_API_KEY: ${OPEN_WEBUI_LITELLM_KEY:?set in infra/compose/.env}
+      RAG_EMBEDDING_ENGINE: openai
+      RAG_EMBEDDING_MODEL: raindeer-embed
+      # No model downloads or update checks at startup; no sharing to openwebui.com.
+      OFFLINE_MODE: "true"
+      ENABLE_COMMUNITY_SHARING: "false"
+    volumes:
+      - ../../data/open-webui:/app/backend/data
+    ports:
+      - "127.0.0.1:3001:8080"
+    depends_on:
+      open-webui-key:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+networks:
+  storage:
+  langfuse:

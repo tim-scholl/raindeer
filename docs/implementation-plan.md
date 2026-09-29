@@ -35,10 +35,9 @@ flowchart LR
   WK --> S3
   API --> GW[LiteLLM proxy]
   WK --> GW
-  GW --> OL[Ollama on Unraid<br/>LLMs, vision, embeddings]
-  GW --> VL[vLLM on Unraid<br/>reranker]
-  GW -.later.-> CL[Cloud model, EU]
-  WK --> OCR[OCR engine]
+  GW --> OL[Local models<br/>e.g. Ollama, vLLM on Unraid]
+  GW --> HP[Hosted model APIs<br/>e.g. Cerebras, Mistral]
+  WK --> OCR[OCR engine<br/>local, or hosted via the gateway]
   API --> KC[Keycloak<br/>OIDC, passkeys]
   GW --> LF[Langfuse]
   WB[Open WebUI<br/>internal workbench] --> GW
@@ -60,12 +59,12 @@ These follow the frameworks table in the concept doc, narrowed to one choice per
 | API | FastAPI, Pydantic v2 | OpenAPI schema generates the frontend's typed client |
 | Database | Postgres 16 + pgvector, SQLAlchemy 2 (async), Alembic | One store for case file, corpus, vectors and jobs |
 | Background jobs | Procrastinate | Postgres-backed queue with periodic tasks; no Redis needed |
-| Object storage | S3-compatible (MinIO, Garage or SeaweedFS locally) | Check which ships maintained Docker images at setup time |
+| Object storage | S3-compatible: SeaweedFS locally (ADR-0007), managed storage in production | MinIO Community Edition is unmaintained upstream |
 | Encryption | `cryptography` (AES-GCM), envelope encryption | `KeyProvider` interface: local key file in dev, cloud KMS in production |
 | Identity | Keycloak (OIDC, passkeys) | FTN broker (Idura or Signicat) added later as an identity provider in Keycloak |
 | Agents | Pydantic AI | OpenAI-compatible provider pointed at LiteLLM |
-| LLM gateway | LiteLLM proxy | Role aliases in `config.yaml`; its own Postgres database |
-| Document parsing | Docling + your OCR engine, PyMuPDF | `OcrProvider` interface so OCR engines can be swapped |
+| LLM gateway | LiteLLM proxy | Role aliases in `config.yaml`; its own Postgres database; local or shared instance (ADR-0012) |
+| Document parsing | Docling + an OCR engine, PyMuPDF | `OcrProvider` interface: a local engine or hosted OCR through the gateway |
 | PII | Microsoft Presidio | Custom Finnish recognizers: henkilötunnus with checksum, IBAN, phone, address |
 | Rules engine | Spike OpenFisca-core; fallback plain Python + versioned YAML parameters | Decided at the end of phase 6's spike |
 | Legal corpus | httpx, lxml (Akoma Ntoso), Trafilatura | Finlex API first, Kela pages later |
@@ -81,24 +80,26 @@ These follow the frameworks table in the concept doc, narrowed to one choice per
 
 ## Model roles and local setup
 
-Code never names a model. It calls a role alias on LiteLLM, and the alias maps to a model per environment. Your local models cover every role for development.
+Code never names a model. It calls a role alias on LiteLLM, and the alias maps to a model per environment. Each alias can map to a local model or a hosted API; the mapping is chosen per alias at the end of phase 2 (ADR-0012).
 
-| Alias | Used for | Local candidate | Needs |
+| Alias | Used for | Candidates (local or hosted) | Needs |
 | --- | --- | --- | --- |
-| `raindeer-extract` | Parsed text → JSON in a document type's schema | Qwen 3.8 27B (Ollama) | JSON-schema output, 32k+ context, temperature 0 |
-| `raindeer-vision` | Page images: classification, layout-dependent fields, fallback when OCR is poor | Your vision-capable model | Image input over the OpenAI-compatible API |
-| `raindeer-explain` | Plain-language and selkokieli explanations, chat answers | Qwen 3.8 27B or a Gemma model | Good Finnish, reliable tool calling |
+| `raindeer-extract` | Parsed text → JSON in a document type's schema | Qwen 3.8 27B (Ollama, or hosted e.g. on Cerebras) | JSON-schema output, 32k+ context, temperature 0 |
+| `raindeer-vision` | Page images: classification, layout-dependent fields, fallback when OCR is poor | A local or hosted vision-capable model | Image input over the OpenAI-compatible API |
+| `raindeer-explain` | Plain-language and selkokieli explanations, chat answers | Qwen 3.8 27B, a Gemma model, or a Mistral model | Good Finnish, reliable tool calling |
 | `raindeer-draft` | Finnish draft text inside draft templates | Same as explain | Formal Finnish register |
 | `raindeer-verify` | Checking claims against cited passages | A different model family from the drafter | Independence reduces shared blind spots |
-| `raindeer-small` | Routing, classification, PII assistance | A small Gemma model | Fast, cheap |
-| `raindeer-embed` | Embeddings for corpus and user documents | Your embedding model (e.g. BGE-M3) | Fixed dimension; store model name with every vector |
-| `raindeer-rerank` | Reranking search results | Your vLLM reranker | Rerank or score endpoint |
+| `raindeer-small` | Routing, classification, PII assistance | A small Gemma model or a small hosted model | Fast, cheap |
+| `raindeer-embed` | Embeddings for corpus and user documents | A local embedding model (e.g. BGE-M3) or a hosted embedding API | Fixed dimension; store model name with every vector; switching means re-embedding |
+| `raindeer-rerank` | Reranking search results | A vLLM reranker or a hosted rerank API | Rerank or score endpoint |
 
-OCR is not an LLM call. It runs behind an `OcrProvider` interface that calls your OCR engine over HTTP.
+OCR is not a chat call. It runs behind an `OcrProvider` interface: a local OCR engine over HTTP, or a hosted OCR model through LiteLLM's `/v1/ocr` route (ADR-0012).
 
-### Ollama and vLLM settings on Unraid
+Remapping an alias is a config change, but it needs the phase 2 smoke suite and the affected evals to pass. Hosted providers also fall under the data policy that ADR-0012 leaves open.
 
-- Bind Ollama to the LAN (`OLLAMA_HOST=0.0.0.0:11434`), reachable only from your network or a Tailscale tailnet. Never expose it to the internet.
+### If models run on Unraid
+
+- When the gateway runs on Unraid, Ollama and vLLM stay on its Docker network and are not published; only the gateway is reachable (ADR-0012). While the gateway runs in your local compose stack, Ollama may listen on your LAN, but never where peers or the internet can reach it.
 - Set context length explicitly (`OLLAMA_CONTEXT_LENGTH` or `num_ctx` per request). Ollama's default is small and truncates long documents silently.
 - Set `OLLAMA_KEEP_ALIVE` and `OLLAMA_MAX_LOADED_MODELS` so the models you use together fit in VRAM without constant reloading.
 - Tool calling and JSON-schema support differ between models. Phase 2 tests each alias before anything depends on it.
@@ -141,11 +142,13 @@ general_settings:
   database_url: os.environ/LITELLM_DATABASE_URL
 ```
 
+A hosted provider is the same kind of entry, with that provider's `model` prefix and `api_key: os.environ/<PROVIDER>_API_KEY`. Provider keys live only in the gateway's environment.
+
 The production path is a second config file with the same aliases pointing at an EU-region cloud model for explain and draft, chosen after the Finnish quality comparison.
 
 ## Environments and hosting
 
-For the MVP build everything runs on your own hardware: models on Unraid, the rest in one Docker Compose stack. Run the stack on your dev machine, or move the always-on data services to Unraid if the dev machine is short on memory.
+For the MVP build the services run in one Docker Compose stack on your own hardware. Models run on Unraid, on hosted APIs, or a mix, per alias. Run the stack on your dev machine, or move the always-on data services to Unraid if the dev machine is short on memory.
 
 ### Local stack (Docker Compose)
 
@@ -153,7 +156,7 @@ For the MVP build everything runs on your own hardware: models on Unraid, the re
 | --- | --- | --- |
 | Postgres 16 + pgvector | Databases `raindeer`, `litellm`, `keycloak`, `langfuse` | 5432 |
 | S3-compatible storage | Encrypted documents, raw corpus snapshots | 9000 |
-| LiteLLM proxy | Role aliases → Ollama and vLLM | 4000 |
+| LiteLLM proxy | Role aliases → local models and hosted APIs | 4000 |
 | Keycloak (dev mode) | Login, passkeys, test users | 8080 |
 | Langfuse (web, worker, ClickHouse, Redis) | Traces of every model call | 3000 |
 | Mailpit | Catches reminder emails | 8025 |
@@ -162,7 +165,16 @@ For the MVP build everything runs on your own hardware: models on Unraid, the re
 | Worker (Procrastinate) | Intake, engines, reminders | — |
 | Web (Next.js dev server) | Frontend | 3100 |
 
-Langfuse is the heaviest service because it needs ClickHouse and Redis. It is the first candidate to move to Unraid.
+Langfuse is the heaviest service because it needs ClickHouse and Redis. It is the first candidate to move to a server.
+
+### Shared gateway and tracing (later)
+
+LiteLLM and Langfuse start in each developer's compose stack. Once real model calls happen or the other developers join, whichever is first, they move to one shared server (ADR-0012):
+
+- The app reaches the gateway through `RAINDEER_LLM_BASE_URL` and `RAINDEER_LLM_API_KEY`, and Langfuse through its host and key variables. Moving to the shared instances changes these values, not code.
+- Peers can reach the LiteLLM port and nothing else on that host. The exposure (Tailscale sidecar, Tailscale on the host with tight access rules, or a Cloudflare Tunnel) is chosen at setup. ADR-0012 lists the trade-offs.
+- Each developer gets a virtual key limited to the `raindeer-*` aliases. The master key and provider keys stay on the server.
+- The shared instance deploys `infra/litellm/config.*.yaml` from the repository.
 
 ### Environment ladder
 
@@ -318,14 +330,13 @@ These are the steps a coding agent can't or shouldn't do for you: accounts, hard
 - [ ] Install Docker with Compose, Git, uv, Python 3.12, Node 22 LTS and pnpm.
 - [ ] Install your coding agent and decide its permissions: file edits and test runs allowed; dependency installs and network calls with approval.
 
-### Models on Unraid
+### Model providers
 
-- [ ] Write down the exact Ollama tag for each role alias (extract, vision, explain, verify, small, embed) plus context length and VRAM use.
-- [ ] Configure Ollama: `OLLAMA_HOST`, `OLLAMA_CONTEXT_LENGTH` (e.g. 32768), `OLLAMA_KEEP_ALIVE`, `OLLAMA_MAX_LOADED_MODELS`.
-- [ ] Note the vLLM reranker's model name, port and endpoint; test it with one request.
-- [ ] Note the OCR engine's endpoint, input format and output format; run it on one sample PDF.
-- [ ] Give Unraid a stable hostname, restrict access to your LAN or a Tailscale tailnet.
-- [ ] From the dev machine, check Ollama's `/api/tags`, a `/v1/chat/completions` call, and a rerank call.
+- [ ] Decide the data policy for hosted providers (ADR-0012's open question) before phase 2 planning.
+- [ ] For each role alias, choose a provider (local or hosted) and write down the model or tag, context length and notes.
+- [ ] Local models on Unraid: configure Ollama (`OLLAMA_CONTEXT_LENGTH`, e.g. 32768, `OLLAMA_KEEP_ALIVE`, `OLLAMA_MAX_LOADED_MODELS`); note the reranker's and OCR engine's model, port and endpoint; give Unraid a stable hostname.
+- [ ] Hosted providers: create the accounts; keep API keys in `.env` only; note each provider's region, retention and training terms.
+- [ ] From the dev machine, through LiteLLM: one chat call, one embedding call and one rerank call succeed.
 
 ### Secrets (after phase 0 creates `.env.example`)
 
@@ -533,5 +544,6 @@ Export both docs as Markdown (Claude can do the export for you), then commit the
 | Rules engine choice | OpenFisca adds structure but also learning cost | Time-boxed spike in phase 6, decided in an ADR |
 | Delivery rules per channel | Deemed-receipt rules differ for letters, e-services and Suomi.fi Messages | A sourced rules table, reviewed by a lawyer before staging |
 | Home-server availability | Unraid restarts or VRAM limits stall intake | Retries and a visible "processing delayed" state; record-and-replay in CI |
+| Hosted model providers | Document text leaves your hardware; region, retention and training terms differ per provider | Data policy per alias before phase 2 (ADR-0012); PII redaction; synthetic data only until decided |
 | Scope creep | New benefits and draft types dilute quality | Catalog specs are the only way in; each needs tests before it ships |
 | Legal and privacy | Special-category data, AI Act transparency | DPIA inputs in phase 9; no real users before legal review |
