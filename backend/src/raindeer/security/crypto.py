@@ -3,6 +3,9 @@
 Stored field format (`bytea`): 1 format-version byte, 12-byte nonce, AES-256-GCM ciphertext
 with its 16-byte tag. The associated data `raindeer/v1/{table}/{column}/{row_id}/{user_id}`
 makes a ciphertext copied to another row, column, table or user fail to decrypt.
+
+The DEK is never used directly: each purpose gets its own key via HKDF-SHA256 with its own
+info label (ADR-0009 amendment of 2026-09-29).
 """
 
 import hashlib
@@ -26,11 +29,17 @@ _MIN_BLOB_BYTES = 1 + _NONCE_BYTES + _TAG_BYTES
 # Table and column names can't contain "/", so the associated data parses one way only.
 _IDENTIFIER = re.compile(r"[a-z_][a-z0-9_]*")
 
+_FIELD_KEY_INFO = b"raindeer/field/v1"
 _EVENT_HASH_INFO = b"raindeer/event-hash/v1"
 
 
 class DecryptionError(Exception):
     """A field ciphertext is corrupt, tampered, moved to another place, or under another key."""
+
+
+def _derive_key(dek: DataKey, info: bytes) -> bytes:
+    # No salt: the DEK is already 32 uniformly random bytes (RFC 5869, section 3.1).
+    return HKDF(algorithm=SHA256(), length=32, salt=None, info=info).derive(dek.get_secret_value())
 
 
 def _associated_data(table: str, column: str, row_id: UUID, user_id: UUID) -> bytes:
@@ -49,7 +58,7 @@ class FieldCipher:
     __slots__ = ("_aead", "_user_id")
 
     def __init__(self, dek: DataKey, user_id: UUID) -> None:
-        self._aead = AESGCM(dek.get_secret_value())
+        self._aead = AESGCM(_derive_key(dek, _FIELD_KEY_INFO))
         self._user_id = user_id
 
     @property
@@ -85,7 +94,5 @@ def event_payload_hash(dek: DataKey, canonical_payload: bytes) -> bytes:
     Keyed, not a plain hash, because inputs like a rent amount are easy to brute-force.
     The HMAC key is derived from the DEK, so the hash becomes meaningless once the DEK is gone.
     """
-    hmac_key = HKDF(algorithm=SHA256(), length=32, salt=None, info=_EVENT_HASH_INFO).derive(
-        dek.get_secret_value()
-    )
+    hmac_key = _derive_key(dek, _EVENT_HASH_INFO)
     return hmac.new(hmac_key, canonical_payload, hashlib.sha256).digest()

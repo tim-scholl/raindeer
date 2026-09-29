@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-09-28
+- Amended: 2026-09-29 (field key derived from the DEK; see Amendments)
 
 ## Context
 
@@ -23,7 +24,8 @@ where encryption happens, what deletion removes) must be fixed before the schema
 - `key_version` allows re-wrapping under a new master key; no rotation command in the MVP.
 
 **Field encryption.**
-- AES-256-GCM, 12-byte random nonce per encryption.
+- AES-256-GCM, 12-byte random nonce per encryption. The AES key is derived from the DEK
+  (amended 2026-09-29, see Amendments).
 - Associated data binds the ciphertext to its place:
   `raindeer/v1/{table}/{column}/{row_id}/{user_id}`. A ciphertext copied to another row, column
   or user fails to decrypt.
@@ -73,3 +75,16 @@ Decide before staging (phase 9); until then only synthetic and the owner's own d
 - One shared data key: simpler, but deletion could no longer destroy one user's data.
 - Master key as a file (the plan's wording): equivalent in dev; the `.env` variable matches the
   owner checklist and keeps secrets in one place.
+
+## Amendments
+
+**2026-09-29 — field key derived from the DEK (owner-approved, task 1.2 review).** The DEK is
+never used directly by a cipher or MAC; it only feeds HKDF-SHA256 (no salt, 32-byte output), with
+one info label per purpose:
+- field encryption: `raindeer/field/v1` (AES-256-GCM key of `FieldCipher`);
+- event payload hashes: `raindeer/event-hash/v1` (unchanged).
+
+Before this, the DEK was the AES-GCM key and also the HKDF input for the HMAC key: no known
+practical attack, but one key in two primitives falls outside both primitives' security proofs.
+Later uses (files in phase 3) get their own label. The stored byte format, the associated data and
+the wrapping of the DEK are unchanged. Made before any data was stored, so no re-encryption.

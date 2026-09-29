@@ -6,6 +6,8 @@ import hmac
 import uuid
 
 import pytest
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 from raindeer.security.crypto import DecryptionError, FieldCipher, event_payload_hash
 from raindeer.security.keys import DataKey, generate_data_key
@@ -130,6 +132,20 @@ def test_cipher_repr_and_str_contain_no_key_material(dek: DataKey, cipher: Field
     for text in (repr(cipher), str(cipher)):
         for rendering in (material.hex(), base64.b64encode(material).decode(), repr(material)):
             assert rendering not in text
+
+
+def test_field_key_is_derived_not_the_data_key_itself(dek: DataKey, cipher: FieldCipher) -> None:
+    # ADR-0009 amendment: the DEK only feeds HKDF, never AES-GCM directly.
+    raw = AESGCM(dek.get_secret_value())
+    blob = cipher.encrypt("facts", "value", ROW_1, PLAINTEXT)
+    associated_data = f"raindeer/v1/facts/value/{ROW_1}/{USER_A}".encode()
+    with pytest.raises(InvalidTag):
+        raw.decrypt(blob[1:13], blob[13:], associated_data)
+
+    nonce = b"\x00" * 12
+    direct = bytes([1]) + nonce + raw.encrypt(nonce, PLAINTEXT, associated_data)
+    with pytest.raises(DecryptionError):
+        cipher.decrypt("facts", "value", ROW_1, direct)
 
 
 def test_payload_hash_is_32_bytes_and_stable(dek: DataKey) -> None:
