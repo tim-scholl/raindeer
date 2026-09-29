@@ -1,6 +1,6 @@
 # ADR-0012: Model gateway with swappable providers and a relocatable instance
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-09-28
 - Amends: ADR-0004 (OCR routing)
 
@@ -11,13 +11,14 @@ Unraid server in mind. Two things have changed:
 
 - Providers may be hosted APIs instead of, or next to, local models (for example Qwen on
   Cerebras, Mistral models for text, OCR and embeddings). The owner wants to switch per alias
-  without code changes.
-- Other developers may join. The owner wants one LiteLLM instance as the single place for
+  without large code changes.
+- Other developers will join. The owner wants one LiteLLM instance as the single place for
   aliases, usage, cost and keys, and one shared Langfuse. If the Unraid server hosts models, peers
   may reach only the gateway, not the server or its other containers.
 
 For now the gateway and Langfuse run in each developer's compose stack. The shared instance
-comes when real model calls happen (phase 2 or later) or a second developer joins.
+comes when real model calls happen (phase 2 or later) or the other developers join, whichever
+is first.
 
 ## Decision
 

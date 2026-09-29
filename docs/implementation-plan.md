@@ -169,7 +169,7 @@ Langfuse is the heaviest service because it needs ClickHouse and Redis. It is th
 
 ### Shared gateway and tracing (later)
 
-LiteLLM and Langfuse start in each developer's compose stack. Once real model calls happen or a second developer joins, they can move to one shared server (ADR-0012):
+LiteLLM and Langfuse start in each developer's compose stack. Once real model calls happen or the other developers join, whichever is first, they move to one shared server (ADR-0012):
 
 - The app reaches the gateway through `RAINDEER_LLM_BASE_URL` and `RAINDEER_LLM_API_KEY`, and Langfuse through its host and key variables. Moving to the shared instances changes these values, not code.
 - Peers can reach the LiteLLM port and nothing else on that host. The exposure (Tailscale sidecar, Tailscale on the host with tight access rules, or a Cloudflare Tunnel) is chosen at setup. ADR-0012 lists the trade-offs.

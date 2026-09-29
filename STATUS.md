@@ -15,14 +15,15 @@ _Last updated: 2026-09-29 (task 0.5)_
 - [x] Store the `.env` values in a password manager (rotated in task 0.4, including the new Langfuse, Open WebUI and `OPEN_WEBUI_LITELLM_KEY` values)
 - [x] Log in once to Langfuse (http://localhost:3000) and Open WebUI (http://localhost:3001) in a browser with the accounts from `.env`
 - [x] Review and accept or amend ADR-0008, ADR-0009, ADR-0010 — before task 1.1
-- [ ] Review and accept or amend ADR-0012 (model gateway: swappable providers, relocatable instance) — before phase 2 planning
+- [x] Review and accept or amend ADR-0012 (model gateway: swappable providers, relocatable instance) — accepted 2026-09-29
+- [ ] Before the two other developers join: shared LiteLLM (and Langfuse) set up per ADR-0012 with one virtual key each (owner checklist, "Shared gateway"); `/end-session` adjusted to the multi-developer workflow (`docs/workflow-README.md`)
 - [ ] Fill in `docs/local-environment.md` — before phase 2 (provider and model per alias, gateway URL)
 
 Full list: `docs/owner-checklist.md`
 
 ## Decisions needed
 
-- Data policy for hosted model providers (ADR-0012, open question): which aliases may send which data to which provider (region, retention, training terms); how AGENTS.md rule 6 reads when the gateway or a provider is off the dev machine; whether a shared gateway or Langfuse may store prompt content; whether third-party TLS termination (Cloudflare Tunnel) is acceptable. Before phase 2 planning. Until then both Langfuse hosts stay local: traces hold raw prompts (`.env.example`, task 0.4).
+- Data policy for hosted model providers (ADR-0012, open question; owner decides with the other two developers): which aliases may send which data to which provider (region, retention, training terms); how AGENTS.md rule 6 reads when the gateway or a provider is off the dev machine; whether a shared gateway or Langfuse may store prompt content; whether third-party TLS termination (Cloudflare Tunnel) is acceptable. Before phase 2 planning. Until then both Langfuse hosts stay local: traces hold raw prompts (`.env.example`, task 0.4).
 
 ## Needs owner review
 
@@ -36,7 +37,7 @@ Full list: `docs/owner-checklist.md`
 - Undo for agent actions that execute directly (e.g. a `discard_draft` command) — phase 7 or 8.
 - Deleting the Keycloak account together with `delete_account` — phase 8 or 9.
 - Postgres row-level security as a second layer under the repositories' user scoping — phase 9.
-- Shared LiteLLM and Langfuse on a server, peers limited to the gateway port, one virtual key per developer (ADR-0012) — a phase 2 task, or earlier if a second developer joins.
+- Shared LiteLLM and Langfuse on a server, peers limited to the gateway port, one virtual key per developer (ADR-0012) — needed soon: two more developers join once the basis is in place. A shared Langfuse stores prompts, so until the data policy is decided it stays local or only placeholder calls go through the shared one.
 - Local OCR engine behind LiteLLM's `/v1/ocr` route: not verified; pass-through works but doesn't track cost (ADR-0012) — check in phase 2 or 3.
 - LiteLLM: switch prompt/response logging off explicitly (e.g. `turn_off_message_logging`) before real payloads flow through it (AGENTS rule 6) — phase 2. Its health check uses `/health/liveliness`, which doesn't check the database.
 - Keycloak issuer `http://localhost:8080` isn't reachable from inside containers: an API or worker in a container needs a separate internal JWKS URL — 1.5 (0.5 runs both on the host).
@@ -53,6 +54,8 @@ Full list: `docs/owner-checklist.md`
 ## Session log
 
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.
+
+- 2026-09-29 — ADR-0012 accepted, Opus 5.5. Owner amended the context ("without large code changes"; other developers will join: two more developers join soon) and accepted it. Aligned the ADR's timing sentence, the implementation plan, owner checklist and workflow README with that; new owner action for the shared gateway and the multi-developer `/end-session` before they join. Open: data policy for hosted providers, to be decided with the peers.
 
 - 2026-09-29 — Task 0.5 API and worker skeletons, Opus 5.5. FastAPI factory with `GET /health` (200/503, bounded by connect timeout plus an outer `asyncio.timeout`), pydantic-settings (`SecretStr` URL, input hidden in errors), structlog JSON for app and stdlib loggers, async SQLAlchemy on psycopg 3, Alembic baseline with a frozen Procrastinate 3.10.0 schema (`procrastinate<3.11`), Procrastinate worker with a per-minute heartbeat; `just migrate | api | worker`, env file passed only when present. Verified against the stack: health up/down/back (cold and warm pool), two heartbeats, migrate idempotent, fresh-DB schema identical. Review: blocker (password echoed in validation errors) and four should-fix items fixed; nits parked above.
 

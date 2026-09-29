@@ -17,13 +17,14 @@ Tick items here so agents can see what's available. Never paste secrets into thi
 
 ## Model providers (before phase 2)
 
-- [ ] ADR-0012 reviewed; data policy for hosted providers decided (its open question) before phase 2 planning
+- [x] ADR-0012 reviewed and accepted (2026-09-29)
+- [ ] Data policy for hosted providers decided with the other developers (ADR-0012's open question) before phase 2 planning
 - [ ] Provider (local or hosted) and model or tag per role alias recorded in `docs/local-environment.md`
 - [ ] If local on Unraid: Ollama configured (`OLLAMA_CONTEXT_LENGTH`, e.g. 32768, `OLLAMA_KEEP_ALIVE`, `OLLAMA_MAX_LOADED_MODELS`); reranker and OCR engine endpoints recorded and tested once; stable hostname
 - [ ] If hosted: accounts created, API keys in `.env` only, each provider's region, retention and training terms noted
 - [ ] From the dev machine, through LiteLLM: one chat, one embedding and one rerank call succeed
 
-## Shared gateway (optional, when real calls happen or a second developer joins)
+## Shared gateway (when real calls happen or the other developers join, whichever is first)
 
 - [ ] Server chosen for LiteLLM (and Langfuse); exposure chosen from ADR-0012's options, so peers reach only the LiteLLM port
 - [ ] One LiteLLM virtual key per developer, limited to `raindeer-*`; master key and provider keys stay on the server
