@@ -1,10 +1,10 @@
 # Status
 
-_Last updated: 2026-09-29 (task 0.4)_
+_Last updated: 2026-09-29 (task 0.5)_
 
 **Phase:** 0 — Foundations (in progress)
-**Next:** Task 0.5 — API and worker skeletons (`docs/tasks/phase-0.md`)
-**Then:** Task 0.6
+**Next:** Task 0.6 — Continuous integration (`docs/tasks/phase-0.md`)
+**Then:** Task 0.7
 **Branch:** `phase-0/foundations`
 
 ## Owner actions needed
@@ -39,7 +39,10 @@ Full list: `docs/owner-checklist.md`
 - Shared LiteLLM and Langfuse on a server, peers limited to the gateway port, one virtual key per developer (ADR-0012) — a phase 2 task, or earlier if a second developer joins.
 - Local OCR engine behind LiteLLM's `/v1/ocr` route: not verified; pass-through works but doesn't track cost (ADR-0012) — check in phase 2 or 3.
 - LiteLLM: switch prompt/response logging off explicitly (e.g. `turn_off_message_logging`) before real payloads flow through it (AGENTS rule 6) — phase 2. Its health check uses `/health/liveliness`, which doesn't check the database.
-- Keycloak issuer `http://localhost:8080` isn't reachable from inside containers: an API or worker in a container needs a separate internal JWKS URL — 0.5 or 1.5.
+- Keycloak issuer `http://localhost:8080` isn't reachable from inside containers: an API or worker in a container needs a separate internal JWKS URL — 1.5 (0.5 runs both on the host).
+- Transactional enqueue (ADR-0008): Procrastinate's async `PsycopgConnector` takes an external pool but not a connection; sharing the command transaction needs a custom connector (task 0.5 notes) — decide before phase 3.
+- Heartbeat jobs accumulate in `procrastinate_jobs` (one row a minute); schedule Procrastinate's `remove_old_jobs` or drop the heartbeat — phase 1 or 3.
+- From the 0.5 review: `configure_logging` in `create_app` replaces pytest's capture handlers, so `caplog` won't see records in API tests; Alembic can't be pointed at `RAINDEER_TEST_DATABASE_URL` (tests needing the schema, phase 1); `tests/test_worker.py` reads Procrastinate's internal `periodic_registry`.
 - `frontend` `pnpm dev` runs on Next's default port 3000 (clashes with Langfuse), while the realm's redirect URI and the plan use 3100 — set `-p 3100` in 0.7 or phase 8.
 - Postgres `max_connections` is pinned to 100 (task 0.4: initdb once fell back to 20, cause unknown). Langfuse web and worker, Keycloak, LiteLLM and later the API and worker all pool connections; check the peak in phase 1 and raise the limit or cap pools if needed.
 - Langfuse traces hold raw prompts; `infra/litellm/entrypoint.sh` could refuse a non-local `LANGFUSE_HOST` unless explicitly allowed — decide with the data policy (phase 2). The app should trace with Langfuse Python SDK >= 4.7 or OTLP: v4 rejects the legacy ingestion API.
@@ -50,6 +53,8 @@ Full list: `docs/owner-checklist.md`
 ## Session log
 
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.
+
+- 2026-09-29 — Task 0.5 API and worker skeletons, Opus 5.5. FastAPI factory with `GET /health` (200/503, bounded by connect timeout plus an outer `asyncio.timeout`), pydantic-settings (`SecretStr` URL, input hidden in errors), structlog JSON for app and stdlib loggers, async SQLAlchemy on psycopg 3, Alembic baseline with a frozen Procrastinate 3.10.0 schema (`procrastinate<3.11`), Procrastinate worker with a per-minute heartbeat; `just migrate | api | worker`, env file passed only when present. Verified against the stack: health up/down/back (cold and warm pool), two heartbeats, migrate idempotent, fresh-DB schema identical. Review: blocker (password echoed in validation errors) and four should-fix items fixed; nits parked above.
 
 - 2026-09-29 — Task 0.4 optional services, Opus 5.5. Profiles `observability` (Langfuse 4.46.0 web and worker, ClickHouse, Redis) and `workbench` (Open WebUI 0.11.4); `just up-full`, `just down` covers all profiles. Headless setup from `.env`: Langfuse org, project, API keys and login; Open WebUI admin. LiteLLM traces via `langfuse_otel` (v4 rejects the legacy API), added by an entrypoint only when keys are set (otherwise spans with prompts go to the log). SeaweedFS: bucket-scoped `langfuse` identity, buckets created at start. Postgres connection limit pinned (initdb fell back to 20). Review fixes: Langfuse hosts must stay local until the data policy; Open WebUI uses a LiteLLM virtual key limited to the aliases, registered by a one-shot service. Owner rotated all secrets and the master key; `data/postgres` and `data/open-webui` reset. Owner logged in to both UIs in a browser. Follow-ups: Langfuse with empty key variables checked (restart and first start), entrypoint handles a string `callbacks:`. End-of-session review: no blockers; Open WebUI key rotation isn't automated (parked). Open: see parked items above.
 

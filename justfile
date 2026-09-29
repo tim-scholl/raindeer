@@ -2,6 +2,11 @@
 
 compose := "docker compose -f infra/compose/docker-compose.yml"
 
+# Backend recipes read infra/compose/.env when it exists; CI sets the variables directly.
+# (`uv run --env-file` exits 2 if the file is missing, so it is added only when present.)
+env_path := justfile_directory() / "infra/compose/.env"
+uv_run := if path_exists(env_path) == "true" { "uv run --env-file " + quote(env_path) } else { "uv run" }
+
 # List all commands
 default:
     @just --list
@@ -18,9 +23,20 @@ up-full:
 down:
     {{ compose }} --profile '*' down
 
-# Apply database migrations
+# Apply database migrations (app schema and Procrastinate's schema)
+[working-directory('backend')]
 migrate:
-    @echo "migrate: not available until task 0.5"
+    {{ uv_run }} alembic upgrade head
+
+# Run the API on http://127.0.0.1:8100 with auto-reload
+[working-directory('backend')]
+api:
+    {{ uv_run }} uvicorn --factory raindeer.api.app:create_app --host 127.0.0.1 --port 8100 --reload
+
+# Run the background worker (Procrastinate)
+[working-directory('backend')]
+worker:
+    {{ uv_run }} python -m raindeer.worker
 
 # Run backend and frontend linters, format checks and type checks
 lint: lint-backend lint-frontend
@@ -45,7 +61,7 @@ test: test-backend test-frontend
 # Run pytest in backend/
 [working-directory('backend')]
 test-backend:
-    uv run pytest
+    {{ uv_run }} pytest
 
 # Run Vitest in frontend/
 [working-directory('frontend')]

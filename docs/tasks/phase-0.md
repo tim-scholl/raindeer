@@ -5,7 +5,7 @@ No domain logic yet. Spec: `docs/implementation-plan.md` → Environments and ho
 
 Phase done when:
 - [ ] `just up` starts all default services; `just down` stops them
-- [ ] API `GET /health` and the worker both report healthy against Postgres
+- [x] API `GET /health` and the worker both report healthy against Postgres
 - [ ] CI is green on the phase branch
 - [ ] README quick start lets a fresh clone reach a running stack
 
@@ -140,7 +140,7 @@ Notes:
 - Open review item: on a Linux host Docker creates `data/clickhouse` as root and ClickHouse (uid 101) can't write to it; fine on macOS, to note for peers (ADR-0012).
 
 ## 0.5 API and worker skeletons
-Status: todo
+Status: done
 Depends on: 0.3
 Suggested model: sonnet medium
 
@@ -154,10 +154,24 @@ Suggested model: sonnet medium
 Files: `backend/src/raindeer/api/`, `backend/src/raindeer/db/`, `backend/src/raindeer/worker/`, `backend/src/raindeer/config.py`
 
 Done when:
-- [ ] `GET /health` returns 200 with database status, 503 when Postgres is down
-- [ ] Worker starts, registers its periodic task, and logs a heartbeat
-- [ ] `just migrate` applies the baseline migration and Procrastinate's schema
-- [ ] Tests cover the health endpoint (both states)
+- [x] `GET /health` returns 200 with database status, 503 when Postgres is down
+- [x] Worker starts, registers its periodic task, and logs a heartbeat
+- [x] `just migrate` applies the baseline migration and Procrastinate's schema
+- [x] Tests cover the health endpoint (both states)
+
+Notes:
+- Dependencies (owner-approved): fastapi 0.141.1, uvicorn[standard] 0.54.0, pydantic-settings 2.15.0, structlog 26.1.0, sqlalchemy[asyncio] 2.1.1, alembic 1.20, procrastinate 3.10.0 (bounded `<3.11`, see below), psycopg[binary,pool] 3.3.6; dev: httpx 0.28.1.
+- Driver: psycopg 3 for both. SQLAlchemy uses `postgresql+psycopg` (async), Procrastinate its `PsycopgConnector` (async pool). `RAINDEER_DATABASE_URL` stays driverless; `Settings` derives both forms. For ADR-0008: the async `PsycopgConnector` accepts an external `psycopg_pool.AsyncConnectionPool` (`open_async(pool)`) but not a single connection, and `procrastinate.contrib.sqlalchemy` is sync psycopg2 only. Enqueueing inside the command transaction would need a custom connector; not tried.
+- Settings: `database_url` is a `SecretStr` and `hide_input_in_errors` is on (review blocker: a malformed URL printed the password in the validation error; checked it no longer does).
+- `/health`: `{"status":"ok","database":"ok"}` or 503 `{"status":"degraded","database":"unavailable"}`; logs `database_unreachable` with the exception type only. Bounded twice: `connect_timeout` (default 2 s) and `asyncio.timeout(connect_timeout + 1)` around the whole check (review finding). Against a server that accepts but never answers, psycopg's `connect_timeout=1` did not fire; the outer timeout returned 503 after 2.07 s. The abandoned connect leaves its socket open (the test closes the server side itself).
+- Migrations: `backend/alembic.ini`, `src/raindeer/db/migrations/` (async `env.py`, URL from `Settings`, offline mode refused, `target_metadata = None` until phase 1). Revision `0001` runs a frozen copy of Procrastinate 3.10.0's `schema.sql` (`migrations/sql/`) with `%` escaped, as Procrastinate's `apply_schema` does: SQLAlchemy passes an empty parameter set, so psycopg parses `%` (`only '%s', '%b', '%t' are allowed as placeholders`). Downgrade raises. Upgrading Procrastinate means a new revision with its `sql/migrations` files, then raising the `<3.11` bound (review finding: re-running a newer full schema would break fresh databases).
+- Worker: `create_worker_app(settings)`; tasks are registered per app by `tasks.register(app)`, because `add_tasks_from` mutates a Blueprint and it can't serve two apps. Heartbeat `raindeer.worker.heartbeat`, cron `* * * * *`, with a queueing lock. `python -m raindeer.worker`; Procrastinate handles SIGINT/SIGTERM.
+- Logging (`raindeer/log.py`): structlog JSON on stdout; stdlib loggers (uvicorn, alembic, procrastinate) go through the same renderer; uvicorn loggers follow the root level. Procrastinate is set to WARNING: its INFO lines contain job arguments. Failed jobs still log arguments at ERROR, so job arguments and results are ids only (docstring in `worker/tasks.py`, AGENTS rule 6). Stdlib `extra` fields are not rendered, deliberately (Procrastinate puts job kwargs there). The `--reload` supervisor process logs three plain-text lines.
+- justfile: `migrate`, `api` (127.0.0.1:8100, `--reload`), `worker`; `test-backend` too uses `uv_run`, which adds `--env-file infra/compose/.env` only if the file exists: `uv run --env-file` exits 2 on a missing file (checked, also for `UV_ENV_FILE`). Without the file the DB test skips (checked with `just --set env_path`).
+- The API runs on the host, so the Keycloak internal JWKS URL is still not needed (stays parked for 1.5).
+- Verified: `just lint test` green (25 backend tests; the healthy test ran against `raindeer_test`); `just migrate` creates `alembic_version` (0001) and the four `procrastinate_*` tables, a second run is a no-op; a throwaway database (`raindeer_migratecheck`, dropped) migrated from the vendored file has the same schema as `raindeer` apart from the `vector` extension from `init.sh`; `just api`: `/health` 200, 503 in ~30 ms with Postgres stopped (cold start and with a warm pool), 200 after restart; `just worker` logged heartbeats at start and at the next minute, and stopped cleanly on SIGINT; after the logging change no Procrastinate job lines appear.
+- End-of-session review: blocker (password in validation errors) and should-fix items (frozen baseline, health timeout, job arguments in logs, this note) fixed. Open nits, parked in STATUS.md: `configure_logging` in `create_app` replaces pytest's capture handlers (`caplog`); Alembic can't target `RAINDEER_TEST_DATABASE_URL`; `test_worker.py` uses Procrastinate's internal `periodic_registry`.
+- Not verified: the heartbeat in an automated test (manual runs only); a hung server after a successful connect (only the connect phase is tested).
 
 ## 0.6 Continuous integration
 Status: todo
