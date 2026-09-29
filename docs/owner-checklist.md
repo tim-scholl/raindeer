@@ -6,7 +6,7 @@ Tick items here so agents can see what's available. Never paste secrets into thi
 ## Repository and dev machine (before task 0.1)
 
 - [x] Private Git repository created, `main` protected, Actions enabled
-- [ ] After task 0.6: `main`'s branch protection requires the CI checks `backend` and `frontend` to pass
+- [x] After task 0.6: `main`'s branch protection requires the CI checks `backend` and `frontend` to pass (set up 2026-09-29)
 - [x] Two Claude Docs exported as Markdown to `docs/product-concept.md` and `docs/implementation-plan.md`
 - [x] Installed: Docker with Compose, Git, uv, Python 3.12, Node 22 LTS, pnpm, just
 - [x] Claude Code installed; project trusted so `.claude/settings.json` applies

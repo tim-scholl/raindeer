@@ -18,7 +18,7 @@ _Last updated: 2026-09-29 (task 0.7)_
 - [x] Review and accept or amend ADR-0012 (model gateway: swappable providers, relocatable instance) — accepted 2026-09-29
 - [ ] Before the two other developers join: shared LiteLLM (and Langfuse) set up per ADR-0012 with one virtual key each (owner checklist, "Shared gateway"); `/end-session` adjusted to the multi-developer workflow (`docs/workflow-README.md`)
 - [ ] Fill in `docs/local-environment.md` — before phase 2 (provider and model per alias, gateway URL)
-- [ ] Require the CI checks `backend` and `frontend` in `main`'s branch protection (task 0.6)
+- [x] Require the CI checks `backend` and `frontend` in `main`'s branch protection (task 0.6) — set up 2026-09-29; the first pull request shows whether they're enforced
 
 Full list: `docs/owner-checklist.md`
 
