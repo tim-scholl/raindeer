@@ -174,7 +174,7 @@ Notes:
 - Not verified: the heartbeat in an automated test (manual runs only); a hung server after a successful connect (only the connect phase is tested).
 
 ## 0.6 Continuous integration
-Status: todo
+Status: in progress
 Depends on: 0.5
 Suggested model: sonnet medium
 

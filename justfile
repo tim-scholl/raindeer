@@ -7,6 +7,9 @@ compose := "docker compose -f infra/compose/docker-compose.yml"
 env_path := justfile_directory() / "infra/compose/.env"
 uv_run := if path_exists(env_path) == "true" { "uv run --env-file " + quote(env_path) } else { "uv run" }
 
+# ShellCheck runs from its image, so it needs Docker but no local install.
+shellcheck_image := "koalaman/shellcheck:v0.11.0@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d"
+
 # List all commands
 default:
     @just --list
@@ -38,8 +41,8 @@ api:
 worker:
     {{ uv_run }} python -m raindeer.worker
 
-# Run backend and frontend linters, format checks and type checks
-lint: lint-backend lint-frontend
+# Run backend, frontend and infra script linters, format checks and type checks
+lint: lint-backend lint-frontend lint-infra
 
 # Run Ruff, the Ruff format check and mypy in backend/
 [working-directory('backend')]
@@ -54,6 +57,13 @@ lint-frontend:
     pnpm lint
     pnpm typecheck
     pnpm format:check
+
+# Run Ruff on the Python scripts in infra/ and ShellCheck on every tracked shell script
+[working-directory('backend')]
+lint-infra:
+    uv run ruff check --config pyproject.toml ../infra
+    uv run ruff format --check --config pyproject.toml ../infra
+    docker run --rm -v {{ quote(justfile_directory()) }}:/mnt:ro -w /mnt {{ shellcheck_image }} $(git -C .. ls-files '*.sh')
 
 # Run backend and frontend tests
 test: test-backend test-frontend
