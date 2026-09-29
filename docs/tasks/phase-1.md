@@ -127,7 +127,7 @@ Notes:
 - For phase 5: `citations.section_version_id` has no foreign key yet (noted in the implementation plan's phase 5).
 
 ## 1.4 Command framework, command endpoint and first commands
-Status: todo
+Status: done
 Depends on: 1.3, owner: ADR-0008 accepted
 Suggested model: opus high
 
@@ -139,11 +139,25 @@ Suggested model: opus high
 Files: `backend/src/raindeer/commands/_framework/**`, `backend/src/raindeer/commands/register_user.py`, `backend/src/raindeer/commands/update_preferences.py`, `backend/src/raindeer/api/commands.py`, `backend/tests/commands/**`
 
 Done when:
-- [ ] Each command writes exactly one event with the right actor kind; a failing handler rolls back both its rows and the event
-- [ ] Replay with the same key and body returns the stored result with `replayed: true` and no new event; same key with a different body → 409; two concurrent identical requests produce one event
-- [ ] Agent actor on a user-only command → 403; system-only command over HTTP → 404
-- [ ] Event `payload_hash` is the HMAC from 1.2 (test)
-- [ ] `uv run mypy src/raindeer/commands` passes in strict mode
+- [x] Each command writes exactly one event with the right actor kind; a failing handler rolls back both its rows and the event
+- [x] Replay with the same key and body returns the stored result with `replayed: true` and no new event; same key with a different body → 409; two concurrent identical requests produce one event
+- [x] Agent actor on a user-only command → 403; system-only command over HTTP → 404
+- [x] Event `payload_hash` is the HMAC from 1.2 (test)
+- [x] `uv run mypy src/raindeer/commands` passes in strict mode
+
+Notes:
+- Evidence: (a) `test_one_event_with_the_callers_actor` (user, agent, system on a fake command), `test_writes_one_system_event_for_the_new_user`, `test_writes_one_user_event`; `test_failing_handler_rolls_back_rows_and_event` (created finding, user update, event and after-commit effect all gone). (b) `test_replay_returns_the_stored_result_without_a_new_event`, `test_same_key_with_another_body_conflicts`, HTTP `test_replay_and_conflict`; `test_commands_concurrency.py` commits for real with a barrier after the idempotency lookup, for a fake command, `update_preferences` and `register_user` (one event, one replayed result; the log shows each took the retry path). (c) `test_agent_on_a_user_only_command_is_refused` (`ActorNotPermittedError`, mapped to 403 in `test_error_statuses_follow_the_adr`), `test_system_only_and_unknown_commands_are_not_routes`. (d) `test_payload_hash_is_the_hmac_of_the_canonical_input` recomputes it with `event_payload_hash`. (e) `uv run mypy src/raindeer/commands`: no issues in 9 files. `just lint test`: 498 backend tests passed. Mutation checks by hand: disabling the retry failed the three concurrency tests; skipping the hash comparison failed both conflict tests. Scratch smoke run of the real app (lifespan, test database, real commits): 401 without principal, then 200, replay, 409, one event per command.
+- Owner decisions (2026-09-29): one typed route per user command under `/v1/commands/<name>` instead of one generic `{name}` route, so OpenAPI has each input schema; nested dispatch built now for 1.7. Owner approved (2026-09-30) that a replay from another actor kind is a 409. All recorded as ADR-0008 amendments, with the other implementation details (handler returns refs, event id taken before the handler, retry on any unique violation, `register_user` idempotent per subject, default proposal path, nested key `uuid5(parent_key, name)`).
+- Framework layout: `commands/_framework/{registry,context,dispatch,propose,errors}.py`. `CommandSpec` validates the policy at registration (agent mode `forbidden` exactly when agents aren't allowed; `handles_proposals` only with `propose`; `existing_user` only on system-only commands; input frozen with `extra="forbid"`). `Registry` is a class so tests use a private registry of fake commands; the app uses `registry`, filled by importing `raindeer.commands`. `CommandServices(session_factory, key_provider, clock, registry)` is built in the API lifespan (`app.state.command_services`).
+- Dispatcher: one session and transaction per call; any `UniqueViolation` rolls back and retries once, and the retry replays or re-raises. `NotFoundError` → `ObjectNotFoundError` (404), `InvalidTransition` → `TransitionNotAllowedError` (409). Invalid input errors and 422 bodies keep only `loc` and `type`. Logs carry command name, actor kind, event id and `replayed` only. After-commit effects run after the commit; a failing effect is logged, not raised.
+- Propose: an agent on a `propose` command gets an `agent_proposal` finding (severity `info`, command name and input) and the handler doesn't run. A command that creates `proposed` objects sets `handles_proposals=True`, checks `ctx.proposing` and calls `record_proposal(ctx, command, input, related=...)`; the dispatcher fails a proposing run that recorded no proposal.
+- Outside the file list: `db/engine.py` sets `hide_parameters=True` (review finding: `IntegrityError` text quoted statement parameters such as the wrapped DEK and the subject into logged tracebacks), with `tests/db/test_db_engine.py`; `api/deps.py` (`Principal`, `get_principal`, `get_command_services`); `api/app.py` adds the router and a global `RequestValidationError` handler.
+- Review (reviewer agent): no blockers. Fixed: `hide_parameters`; error status looked up along the MRO, with statuses pinned to ADR-0008's table; concurrency-test cleanup by subject; ADR amendment; nested-key docstring. The actor-kind replay rule came after the review (owner-approved, test first).
+- For 1.5: replace `get_principal` in `api/deps.py`; provision with `dispatch(services, "register_user", {"keycloak_sub": sub}, actor=Actor.system(...), user_id=None, idempotency_key=new_id())`: any key works, a known subject replays and a race resolves on `uq_users_keycloak_sub`. Defaults are locale `fi`, plain language off.
+- For 1.6–1.10: add the command module's import to `commands/__init__.py` and a line to `EXPECTED_POLICIES` in `tests/commands/test_commands_registry.py`; routes appear on their own. Fake commands and helpers: `tests/commands/command_support.py`; the `services` fixture runs dispatches in savepoints of the test transaction, `committed` really commits. Handlers set `origin_event_id=ctx.event_id` and timestamps from `ctx.now`; "today" is `ctx.today` (Helsinki).
+- For 1.7: `accept_finding` calls `ctx.dispatch_nested(payload.command, payload.input)`: runs as the user, same transaction and correlation id, own event; one parent can dispatch a given command only once (derived key).
+- For 1.9: `ResultRef.status` is still a plain `str`.
+- For 1.10: `export_case_file` returns its bundle in the response, not the event; `CommandResult` has no field for that yet.
 
 ## 1.5 Keycloak token validation and user provisioning
 Status: todo

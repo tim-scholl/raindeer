@@ -1,0 +1,104 @@
+"""POST /v1/commands/<name>: the uniform write endpoint (ADR-0008).
+
+One route per command a user may call, each with its typed input model, so the OpenAPI schema
+(and the generated frontend client) knows every command's input. System-only and unknown
+commands have no route and get 404.
+"""
+
+from collections.abc import Awaitable, Callable
+from typing import Annotated, Any
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+
+from raindeer.api.deps import Principal, get_command_services, get_principal
+from raindeer.commands._framework import (
+    Actor,
+    ActorNotPermittedError,
+    CommandError,
+    CommandResult,
+    CommandServices,
+    CommandSpec,
+    IdempotencyConflictError,
+    InvalidInputError,
+    ObjectNotFoundError,
+    Registry,
+    TransitionNotAllowedError,
+    UnknownCommandError,
+    dispatch,
+)
+
+ERROR_STATUS: dict[type[CommandError], int] = {
+    UnknownCommandError: status.HTTP_404_NOT_FOUND,
+    InvalidInputError: status.HTTP_422_UNPROCESSABLE_CONTENT,
+    ActorNotPermittedError: status.HTTP_403_FORBIDDEN,
+    ObjectNotFoundError: status.HTTP_404_NOT_FOUND,
+    TransitionNotAllowedError: status.HTTP_409_CONFLICT,
+    IdempotencyConflictError: status.HTTP_409_CONFLICT,
+}
+
+_ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
+    status.HTTP_401_UNAUTHORIZED: {"description": "Not authenticated"},
+    status.HTTP_403_FORBIDDEN: {"description": "Actor not permitted"},
+    status.HTTP_404_NOT_FOUND: {"description": "Object missing or owned by another user"},
+    status.HTTP_409_CONFLICT: {"description": "Invalid transition or idempotency conflict"},
+}
+
+
+def error_status(error: CommandError) -> int:
+    """The HTTP status for `error`, also for subclasses of the mapped classes."""
+    for cls in type(error).__mro__:
+        if cls in ERROR_STATUS:
+            return ERROR_STATUS[cls]
+    raise TypeError(f"no HTTP status for {type(error).__name__}")
+
+
+def build_router(registry: Registry) -> APIRouter:
+    router = APIRouter(prefix="/v1/commands", tags=["commands"])
+    for spec in registry:
+        if spec.http_routable:
+            router.add_api_route(
+                f"/{spec.name}",
+                _endpoint(spec),
+                methods=["POST"],
+                response_model=CommandResult,
+                name=spec.name,
+                operation_id=spec.name,
+                responses=_ERROR_RESPONSES,
+            )
+    return router
+
+
+def _endpoint(spec: CommandSpec[Any]) -> Callable[..., Awaitable[CommandResult]]:
+    input_type = spec.input
+
+    async def run_command(
+        body: input_type,  # type: ignore[valid-type]  # the command's own input model
+        idempotency_key: Annotated[UUID, Header()],
+        principal: Annotated[Principal, Depends(get_principal)],
+        services: Annotated[CommandServices, Depends(get_command_services)],
+    ) -> CommandResult:
+        try:
+            return await dispatch(
+                services,
+                spec.name,
+                body,
+                actor=Actor.user(principal.user_id),
+                user_id=principal.user_id,
+                idempotency_key=idempotency_key,
+            )
+        except CommandError as error:
+            raise HTTPException(error_status(error), detail=error.code) from None
+
+    return run_command
+
+
+async def request_validation_error(request: Request, error: Exception) -> JSONResponse:
+    """422 with where and what kind of problem, never the submitted value (AGENTS.md rule 6)."""
+    assert isinstance(error, RequestValidationError)
+    detail = [{"loc": list(e["loc"]), "type": e["type"]} for e in error.errors()]
+    return JSONResponse(
+        status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, content={"detail": detail}
+    )

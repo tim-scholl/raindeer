@@ -1,10 +1,10 @@
 # Status
 
-_Last updated: 2026-09-29 (task 1.3)_
+_Last updated: 2026-09-30 (task 1.4)_
 
 **Phase:** 1 — Domain core and command layer (in progress)
-**Next:** task 1.4 — Command framework, command endpoint and first commands (`docs/tasks/phase-1.md`)
-**Then:** 1.5 to 1.10 in parallel
+**Next:** tasks 1.5 to 1.10 (in parallel; 1.5 Keycloak token validation first if done one at a time) (`docs/tasks/phase-1.md`)
+**Then:** 1.11 phase integration test and wrap-up
 **Branch:** `phase-1/domain-core`
 
 ## Owner actions needed
@@ -56,6 +56,8 @@ Full list: `docs/owner-checklist.md`
 ## Session log
 
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.
+
+- 2026-09-30 — Task 1.4 command framework, Opus 5.5. `commands/_framework`: registry with policy checks at registration, `CommandContext` (Helsinki `today`), dispatcher (one transaction, event last, replay or 409, retry once on a unique violation), propose helper and nested dispatch (owner: build now). `register_user` (system, idempotent per subject) and `update_preferences` (user). One typed route per user command under `/v1/commands/<name>` (owner's choice); `get_principal` returns 401 until 1.5. Owner approved: replay from another actor kind is 409. Review: no blockers; fixed `hide_parameters=True` on the engine (errors quoted wrapped keys into logs) and MRO error-status lookup. ADR-0008 amended. `just lint test` green, 498 backend tests. Open: follow-ups for 1.5, 1.7, 1.9, 1.10 in the task notes.
 
 - 2026-09-29 — Task 1.3 case-file schema and first migration, Opus 5.5. Migration 0002: `users`, `user_keys`, append-only `events` (statement trigger rejects every UPDATE) and the 13 case tables; composite `(user_id, x)` foreign keys, deferred for `origin_event_id`. Owner approved encrypting five more columns with personal values (ADR-0009 amendment). Repositories per table (Core statements, user taken from the cipher, `NotFoundError`), `db/codec.canonical_json`; test database migrated once per session, per-test rollback with deferred FKs checked at teardown, `_test` name guard. `just lint test` green with 391 backend tests (confirmed by the owner's run); `just migrate` on the dev DB and up/down/up on a throwaway fresh DB. Review: no blockers; should-fix items fixed. Open: 1.10 notes in the task file.
 

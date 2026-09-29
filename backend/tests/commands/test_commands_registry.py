@@ -1,0 +1,127 @@
+"""The registry refuses inconsistent commands, and every real command's policy is pinned here."""
+
+from collections.abc import Sequence
+
+import pytest
+from pydantic import ConfigDict
+
+from raindeer.commands import registry
+from raindeer.commands._framework import (
+    AgentMode,
+    CommandContext,
+    CommandInput,
+    Registry,
+    UnknownCommandError,
+)
+from raindeer.domain.actors import ActorKind
+from raindeer.domain.refs import ResultRef
+
+USER, AGENT, SYSTEM = ActorKind.USER, ActorKind.AGENT, ActorKind.SYSTEM
+
+# Every registered command with the actor kinds it accepts and its agent mode. A new command
+# adds its line here, so a policy change is always a visible diff.
+EXPECTED_POLICIES: dict[str, tuple[frozenset[ActorKind], AgentMode]] = {
+    "register_user": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
+    "update_preferences": (frozenset({USER}), AgentMode.FORBIDDEN),
+}
+
+
+class Empty(CommandInput):
+    pass
+
+
+async def _handler(ctx: CommandContext, input: Empty) -> Sequence[ResultRef]:
+    return []
+
+
+async def _no_user(session: object, input: Empty) -> None:
+    return None
+
+
+def test_every_command_has_an_expected_policy() -> None:
+    assert {spec.name for spec in registry} == set(EXPECTED_POLICIES)
+
+
+@pytest.mark.parametrize("name", sorted(EXPECTED_POLICIES))
+@pytest.mark.parametrize("kind", list(ActorKind))
+def test_actor_policy(name: str, kind: ActorKind) -> None:
+    actors, mode = EXPECTED_POLICIES[name]
+    spec = registry.get(name)
+    assert spec.agent_mode is mode
+    assert spec.permits(kind) is (kind in actors)
+
+
+def test_http_routable_commands_are_those_a_user_may_call() -> None:
+    routable = {spec.name for spec in registry if spec.http_routable}
+    assert routable == {name for name, (actors, _) in EXPECTED_POLICIES.items() if USER in actors}
+    assert "register_user" not in routable
+
+
+def test_unknown_command() -> None:
+    with pytest.raises(UnknownCommandError):
+        registry.get("no_such_command")
+
+
+def test_duplicate_name_is_refused() -> None:
+    fresh = Registry()
+    fresh.command("thing", input=Empty, actors={USER})(_handler)
+    with pytest.raises(ValueError, match="already registered"):
+        fresh.command("thing", input=Empty, actors={USER})(_handler)
+
+
+@pytest.mark.parametrize("name", ["Thing", "thing-x", "1thing", "", "a" * 65])
+def test_name_must_be_an_identifier(name: str) -> None:
+    with pytest.raises(ValueError, match="name"):
+        Registry().command(name, input=Empty, actors={USER})(_handler)
+
+
+def test_actors_must_not_be_empty() -> None:
+    with pytest.raises(ValueError, match="actor"):
+        Registry().command("thing", input=Empty, actors=set())(_handler)
+
+
+def test_agent_actor_needs_a_mode_other_than_forbidden() -> None:
+    with pytest.raises(ValueError, match="agent_mode"):
+        Registry().command("thing", input=Empty, actors={USER, AGENT})(_handler)
+
+
+@pytest.mark.parametrize("mode", [AgentMode.DIRECT, AgentMode.PROPOSE])
+def test_agent_mode_without_agent_actor_is_refused(mode: AgentMode) -> None:
+    with pytest.raises(ValueError, match="agent_mode"):
+        Registry().command("thing", input=Empty, actors={USER}, agent_mode=mode)(_handler)
+
+
+def test_handles_proposals_needs_propose_mode() -> None:
+    with pytest.raises(ValueError, match="handles_proposals"):
+        Registry().command(
+            "thing",
+            input=Empty,
+            actors={USER, AGENT},
+            agent_mode=AgentMode.DIRECT,
+            handles_proposals=True,
+        )(_handler)
+
+
+def test_existing_user_only_on_system_only_commands() -> None:
+    with pytest.raises(ValueError, match="existing_user"):
+        Registry().command("thing", input=Empty, actors={USER, SYSTEM}, existing_user=_no_user)(
+            _handler
+        )
+
+
+def test_input_must_be_a_command_input() -> None:
+    from pydantic import BaseModel
+
+    class Loose(BaseModel):
+        text: str
+
+    with pytest.raises(TypeError, match="CommandInput"):
+        Registry().command("thing", input=Loose, actors={USER})(_handler)  # type: ignore[type-var]
+
+
+def test_input_must_stay_frozen_and_strict() -> None:
+    class Relaxed(CommandInput):
+        model_config = ConfigDict(extra="allow")
+
+    with pytest.raises(TypeError, match="extra"):
+        Registry().command("thing", input=Relaxed, actors={USER})(_handler)

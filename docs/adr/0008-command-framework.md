@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-09-28
+- Amended: 2026-09-29 (one route per command; handler result shape; see Amendments)
 
 ## Context
 
@@ -92,3 +93,30 @@ this. The event table grows with every action and is deleted per user on account
 - Optimistic locking with a version column on every row: more work for the UI, little gain with
   one user per case file; row locks in the handler cover concurrent requests.
 - Plain SHA-256 payload hash: brute-forceable for low-entropy personal inputs.
+
+## Amendments
+
+**2026-09-29 — one HTTP route per user command (owner-approved, task 1.4).** The endpoint is
+still `POST /v1/commands/<name>`, but each command a user may call gets its own route with its
+input model as the typed request body, so the committed OpenAPI schema and the generated frontend
+client know every command's input. Commands a user may not call (system-only) get no route, so
+they return 404 like unknown names. Invalid input is rejected by FastAPI with 422 before the
+dispatcher runs; 422 bodies list only location and error type, never the submitted value.
+
+**2026-09-29 — implementation details (task 1.4).**
+- A handler returns the object references it created or changed; the dispatcher builds the
+  `CommandResult` and the event. The event id is taken before the handler runs, so created
+  objects can set `origin_event_id` to it; events therefore sort by the start of their command
+  (a nested command's event sorts after its parent's).
+- A replay must also come from the same actor kind as the stored event; otherwise it is an
+  idempotency conflict (409). An agent's call to a `propose` command only records a proposal, so
+  a user reusing that key must not get it back as if the change had been applied.
+- A concurrent duplicate is recognised by any unique violation: the transaction is rolled back
+  and retried once, and the retry finds the winner's event and replays it (or fails again).
+- `register_user` is idempotent per Keycloak subject rather than per idempotency key: a known
+  subject returns the user's origin event with `replayed: true`.
+- An agent calling a `propose` command gets an `agent_proposal` finding with the command and its
+  input, and the handler doesn't run, unless the command declares that it handles proposals
+  itself (e.g. by creating `proposed` objects plus the finding).
+- A nested command's idempotency key is `uuid5(parent_key, command_name)`; only user commands
+  may dispatch nested commands.

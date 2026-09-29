@@ -4,8 +4,11 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 
-from raindeer.api import health
+from raindeer.api import commands, health
+from raindeer.commands import registry
+from raindeer.commands._framework import CommandServices
 from raindeer.config import Settings, get_settings
 from raindeer.db.engine import create_engine, create_session_factory
 from raindeer.log import configure_logging
@@ -24,6 +27,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         engine = create_engine(settings)
         app.state.engine = engine
         app.state.session_factory = create_session_factory(engine)
+        app.state.command_services = CommandServices(
+            session_factory=app.state.session_factory, key_provider=key_provider
+        )
         try:
             yield
         finally:
@@ -32,5 +38,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="rAIndeer API", lifespan=lifespan)
     app.state.settings = settings
     app.state.key_provider = key_provider
+    app.add_exception_handler(RequestValidationError, commands.request_validation_error)
     app.include_router(health.router)
+    app.include_router(commands.build_router(registry))
     return app
