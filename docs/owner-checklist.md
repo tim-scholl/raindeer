@@ -36,9 +36,8 @@ Tick items here so agents can see what's available. Never paste secrets into thi
 ## First start (end of phase 0)
 
 - [ ] `just up` runs; Keycloak, LiteLLM admin UI and Mailpit open
-- [ ] Langfuse project and API keys created and added to `.env`
+- [ ] `just up-full` runs; logged in to Langfuse (http://localhost:3000) and Open WebUI (http://localhost:3001) with the accounts from `.env` — the Langfuse project, its API keys and Open WebUI's LiteLLM connection are set up from `.env` on the first start (task 0.4)
 - [ ] Logged in with the Keycloak test user
-- [ ] Open WebUI connected to LiteLLM
 
 ## Test data (before phase 3)
 

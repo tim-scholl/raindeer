@@ -1,10 +1,10 @@
 # Status
 
-_Last updated: 2026-09-28 (task 0.3)_
+_Last updated: 2026-09-29 (task 0.4)_
 
 **Phase:** 0 — Foundations (in progress)
-**Next:** Task 0.4 — optional services: observability and workbench (`docs/tasks/phase-0.md`)
-**Then:** Task 0.5
+**Next:** Task 0.5 — API and worker skeletons (`docs/tasks/phase-0.md`)
+**Then:** Task 0.6
 **Branch:** `phase-0/foundations`
 
 ## Owner actions needed
@@ -12,7 +12,8 @@ _Last updated: 2026-09-28 (task 0.3)_
 - [X] Export the two Claude Docs as Markdown into `docs/product-concept.md` and `docs/implementation-plan.md`
 - [X] Install Docker (with Compose), Git, uv, Python 3.12, Node 22 LTS, pnpm, just — before task 0.1
 - [x] Create `.env` from `infra/compose/.env.example` — mid-task 0.3 (the agent stops and asks)
-- [ ] Store the `.env` values in a password manager
+- [x] Store the `.env` values in a password manager (rotated in task 0.4, including the new Langfuse, Open WebUI and `OPEN_WEBUI_LITELLM_KEY` values)
+- [x] Log in once to Langfuse (http://localhost:3000) and Open WebUI (http://localhost:3001) in a browser with the accounts from `.env`
 - [x] Review and accept or amend ADR-0008, ADR-0009, ADR-0010 — before task 1.1
 - [ ] Review and accept or amend ADR-0012 (model gateway: swappable providers, relocatable instance) — before phase 2 planning
 - [ ] Fill in `docs/local-environment.md` — before phase 2 (provider and model per alias, gateway URL)
@@ -21,7 +22,7 @@ Full list: `docs/owner-checklist.md`
 
 ## Decisions needed
 
-- Data policy for hosted model providers (ADR-0012, open question): which aliases may send which data to which provider (region, retention, training terms); how AGENTS.md rule 6 reads when the gateway or a provider is off the dev machine; whether a shared gateway or Langfuse may store prompt content; whether third-party TLS termination (Cloudflare Tunnel) is acceptable. Before phase 2 planning.
+- Data policy for hosted model providers (ADR-0012, open question): which aliases may send which data to which provider (region, retention, training terms); how AGENTS.md rule 6 reads when the gateway or a provider is off the dev machine; whether a shared gateway or Langfuse may store prompt content; whether third-party TLS termination (Cloudflare Tunnel) is acceptable. Before phase 2 planning. Until then both Langfuse hosts stay local: traces hold raw prompts (`.env.example`, task 0.4).
 
 ## Needs owner review
 
@@ -40,10 +41,17 @@ Full list: `docs/owner-checklist.md`
 - LiteLLM: switch prompt/response logging off explicitly (e.g. `turn_off_message_logging`) before real payloads flow through it (AGENTS rule 6) — phase 2. Its health check uses `/health/liveliness`, which doesn't check the database.
 - Keycloak issuer `http://localhost:8080` isn't reachable from inside containers: an API or worker in a container needs a separate internal JWKS URL — 0.5 or 1.5.
 - `frontend` `pnpm dev` runs on Next's default port 3000 (clashes with Langfuse), while the realm's redirect URI and the plan use 3100 — set `-p 3100` in 0.7 or phase 8.
+- Postgres `max_connections` is pinned to 100 (task 0.4: initdb once fell back to 20, cause unknown). Langfuse web and worker, Keycloak, LiteLLM and later the API and worker all pool connections; check the peak in phase 1 and raise the limit or cap pools if needed.
+- Langfuse traces hold raw prompts; `infra/litellm/entrypoint.sh` could refuse a non-local `LANGFUSE_HOST` unless explicitly allowed — decide with the data policy (phase 2). The app should trace with Langfuse Python SDK >= 4.7 or OTLP: v4 rejects the legacy ingestion API.
+- Open from the 0.4 review: on Linux hosts `data/clickhouse` is created as root and ClickHouse (uid 101) can't write — note it in the 0.7 quick start or `docs/local-environment.md` for peers.
+- SeaweedFS bucket creation not yet tried on an empty `data/seaweedfs` — covered by 0.7's fresh-clone check.
+- `infra/litellm/open_webui_key.py` (0.4 end-of-session review): rotating `OPEN_WEBUI_LITELLM_KEY` leaves the old key valid, and `/key/generate` may fail on the duplicate alias `open-webui` (not checked); fix by deleting other keys with that alias before generating. Manual procedure is in `.env.example`. Nits: dedupe the alias list (phase 2 load balancing repeats `model_name`), catch `URLError`, `if __name__ == "__main__"`. The script and `infra/litellm/entrypoint.sh` are outside `just lint` — 0.6 (CI) or phase 2.
 
 ## Session log
 
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.
+
+- 2026-09-29 — Task 0.4 optional services, Opus 5.5. Profiles `observability` (Langfuse 4.46.0 web and worker, ClickHouse, Redis) and `workbench` (Open WebUI 0.11.4); `just up-full`, `just down` covers all profiles. Headless setup from `.env`: Langfuse org, project, API keys and login; Open WebUI admin. LiteLLM traces via `langfuse_otel` (v4 rejects the legacy API), added by an entrypoint only when keys are set (otherwise spans with prompts go to the log). SeaweedFS: bucket-scoped `langfuse` identity, buckets created at start. Postgres connection limit pinned (initdb fell back to 20). Review fixes: Langfuse hosts must stay local until the data policy; Open WebUI uses a LiteLLM virtual key limited to the aliases, registered by a one-shot service. Owner rotated all secrets and the master key; `data/postgres` and `data/open-webui` reset. Owner logged in to both UIs in a browser. Follow-ups: Langfuse with empty key variables checked (restart and first start), entrypoint handles a string `callbacks:`. End-of-session review: no blockers; Open WebUI key rotation isn't automated (parked). Open: see parked items above.
 
 - 2026-09-28 — Task 0.3 core services, Opus 5.5 (same session as 0.2, owner's exception). Compose stack: Postgres 16 + pgvector, SeaweedFS (ADR-0007, Accepted), LiteLLM with the 8 placeholder aliases, Keycloak 26.7.4 with the `raindeer` realm, `raindeer-web` confidential PKCE client and two test users, Mailpit; ports on 127.0.0.1, data under `data/`. `.env.example` holds the variables through phase 1. Reviewer blockers fixed: SeaweedFS internals bound to loopback and SeaweedFS isolated on a `storage` network (unauthenticated filer and S3 gRPC IAM API); Postgres health check over TCP. Verified from an empty `data/` with a scripted check (aliases, S3 auth, both logins, PKCE, negative cases, SMTP) and a restart. Open: one unexplained fresh-start failure that didn't reproduce; no real browser login yet.
 

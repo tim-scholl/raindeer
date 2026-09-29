@@ -1,5 +1,6 @@
 # Development mapping of role aliases to models (ADR-0004, ADR-0012).
 # Code only knows the raindeer-* aliases. Hosts and API keys come from the environment (infra/compose/.env).
+# Langfuse tracing is not configured here: infra/litellm/entrypoint.sh adds the callback when its keys are set.
 #
 # The PLACEHOLDER models are replaced in phase 2, once a provider and model is chosen per alias
 # (docs/local-environment.md). Until then /v1/models lists the aliases, but calls to them fail.

@@ -6,13 +6,17 @@ compose := "docker compose -f infra/compose/docker-compose.yml"
 default:
     @just --list
 
-# Start the local stack and wait until services are healthy
+# Start the core services and wait until they are healthy
 up:
     {{ compose }} up -d --wait
 
-# Stop the local stack
+# Start the core services plus Langfuse and Open WebUI, and wait until all are healthy
+up-full:
+    {{ compose }} --profile observability --profile workbench up -d --wait
+
+# Stop the local stack, including services from every profile
 down:
-    {{ compose }} down
+    {{ compose }} --profile '*' down
 
 # Apply database migrations
 migrate:
