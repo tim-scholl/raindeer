@@ -6,7 +6,7 @@ No domain logic yet. Spec: `docs/implementation-plan.md` → Environments and ho
 Phase done when:
 - [ ] `just up` starts all default services; `just down` stops them
 - [x] API `GET /health` and the worker both report healthy against Postgres
-- [ ] CI is green on the phase branch
+- [x] CI is green on the phase branch (task 0.6, run for `e9c2d29`)
 - [ ] README quick start lets a fresh clone reach a running stack
 
 ---
@@ -174,18 +174,29 @@ Notes:
 - Not verified: the heartbeat in an automated test (manual runs only); a hung server after a successful connect (only the connect phase is tested).
 
 ## 0.6 Continuous integration
-Status: in progress
+Status: done
 Depends on: 0.5
 Suggested model: sonnet medium
 
 - GitHub Actions: backend (Ruff, mypy, pytest with a Postgres + pgvector service), frontend (lint, typecheck, build).
 - Cache uv and pnpm; run on pushes and pull requests.
 
-Files: `.github/workflows/ci.yml`
+Files: `.github/workflows/ci.yml` (planned); also changed: `justfile` (`lint-infra`), `docs/owner-checklist.md`
 
 Done when:
-- [ ] CI passes on the phase branch
-- [ ] A deliberately failing test makes CI fail (checked once, then reverted)
+- [x] CI passes on the phase branch
+- [x] A deliberately failing test makes CI fail (checked once, then reverted)
+
+Notes:
+- Triggers: push to any branch, pull requests to `main`; `contents: read`; a newer push cancels the running workflow on the same ref; 15-minute job timeouts. Jobs `backend` and `frontend` (the check names for branch protection) call the justfile recipes, so CI and `just lint test` stay the same.
+- Backend job: `just lint-backend`, `just lint-infra`, `just migrate` twice (a fresh database must migrate and the second run be a no-op), `just test-backend`. Postgres service is the compose image `pgvector/pgvector:0.8.6-pg16-trixie` with a throwaway `raindeer_test` database (password `ci-only`, not a secret); `RAINDEER_TEST_DATABASE_URL` and `RAINDEER_DATABASE_URL` both point at it, so the database health test runs instead of skipping. No `.env` in CI, so the justfile uses plain `uv run`. `UV_LOCKED=1` fails on a stale `uv.lock`. The `vector` extension isn't created: nothing uses it yet; add it when phase 1's schema does.
+- Frontend job: `pnpm install --frozen-lockfile`, `just lint-frontend`, `just test-frontend`, `pnpm build` (needs network for `next/font/google`); `NEXT_TELEMETRY_DISABLED=1`.
+- Actions, pinned by commit SHA with the tag in a comment (owner's choice): `actions/checkout` v7.0.1, `actions/setup-node` v7.0.0 (Node 22, its own package-manager cache off), `astral-sh/setup-uv` v10.2.0 (uv 0.12.19 as locally, cache keyed on `backend/uv.lock`), `pnpm/action-setup` v6.1.0 (pnpm from `frontend/package.json`'s `packageManager`, store cached, keyed on `frontend/pnpm-lock.yaml`), `extractions/setup-just` v4.0.0 (just 1.58.0). SHAs looked up with `git ls-remote`; `pnpm/action-setup`'s tag is annotated, so the pin is the commit `ea17c68…`, not the tag object. Nothing updates the pins automatically (no Dependabot).
+- `just lint-infra` (new, part of `just lint`; closes the parked 0.4 item): Ruff check and format with `backend/pyproject.toml`'s config on `infra/`'s Python (`open_webui_key.py`), and ShellCheck 0.11.0 from `koalaman/shellcheck` (pinned by digest) on every tracked `*.sh`, so it needs Docker but no local install. All five scripts passed unchanged. No mypy for `open_webui_key.py`: it imports `yaml`, which only the LiteLLM image has. ShellCheck skips code after `exit`, so an issue injected at the end of a script isn't reported (seen while checking the recipe).
+- The runner uses its system Python 3.12.3; uv found it, so no Python download.
+- Push exception: the owner allowed non-force pushes for this task's CI checks in this session only; the rules in CLAUDE.md and `.claude/settings.json` are unchanged. `gh` isn't installed and the repository is private, so the owner read the run results. Because the workflow had to be pushed before it could be checked, the task has two commits (workflow, then notes).
+- Verified on GitHub: run for `e9c2d29` green on both jobs (backend `25 passed`, the database test included; Vitest `1 passed`; build passed). Throwaway branch `ci-check/failing-test`: the first commit went red at `just lint-backend` (E501 in the throwaway test's own docstring, so this only proved a lint failure fails CI); the second went red at `just test-backend` with `1 failed, 25 passed`, frontend green. The branch is deleted on the remote and locally. Locally: the backend steps against a throwaway pgvector container with no `.env` and `UV_LOCKED=1` (migration 0001 plus four Procrastinate tables, second run a no-op, 25 passed); `just lint-infra` failed on an injected Python and an injected shell issue; `just lint test` green.
+- Not verified: cache hits. GitHub scopes caches to the branch, with fallback to `main` only, so the throwaway branch's first run downloaded everything; a second run on the phase branch should restore them. A pull request run (no PR opened yet). `actionlint` isn't installed, so the workflow was checked only by running it.
 
 ## 0.7 Quick start and phase wrap-up
 Status: todo

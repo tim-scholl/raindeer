@@ -1,10 +1,10 @@
 # Status
 
-_Last updated: 2026-09-29 (task 0.5)_
+_Last updated: 2026-09-29 (task 0.6)_
 
 **Phase:** 0 — Foundations (in progress)
-**Next:** Task 0.6 — Continuous integration (`docs/tasks/phase-0.md`)
-**Then:** Task 0.7
+**Next:** Task 0.7 — Quick start and phase wrap-up (`docs/tasks/phase-0.md`)
+**Then:** Phase 1 (`docs/tasks/phase-1.md`), once phase 0 is done
 **Branch:** `phase-0/foundations`
 
 ## Owner actions needed
@@ -18,6 +18,7 @@ _Last updated: 2026-09-29 (task 0.5)_
 - [x] Review and accept or amend ADR-0012 (model gateway: swappable providers, relocatable instance) — accepted 2026-09-29
 - [ ] Before the two other developers join: shared LiteLLM (and Langfuse) set up per ADR-0012 with one virtual key each (owner checklist, "Shared gateway"); `/end-session` adjusted to the multi-developer workflow (`docs/workflow-README.md`)
 - [ ] Fill in `docs/local-environment.md` — before phase 2 (provider and model per alias, gateway URL)
+- [ ] Require the CI checks `backend` and `frontend` in `main`'s branch protection (task 0.6)
 
 Full list: `docs/owner-checklist.md`
 
@@ -49,11 +50,14 @@ Full list: `docs/owner-checklist.md`
 - Langfuse traces hold raw prompts; `infra/litellm/entrypoint.sh` could refuse a non-local `LANGFUSE_HOST` unless explicitly allowed — decide with the data policy (phase 2). The app should trace with Langfuse Python SDK >= 4.7 or OTLP: v4 rejects the legacy ingestion API.
 - Open from the 0.4 review: on Linux hosts `data/clickhouse` is created as root and ClickHouse (uid 101) can't write — note it in the 0.7 quick start or `docs/local-environment.md` for peers.
 - SeaweedFS bucket creation not yet tried on an empty `data/seaweedfs` — covered by 0.7's fresh-clone check.
-- `infra/litellm/open_webui_key.py` (0.4 end-of-session review): rotating `OPEN_WEBUI_LITELLM_KEY` leaves the old key valid, and `/key/generate` may fail on the duplicate alias `open-webui` (not checked); fix by deleting other keys with that alias before generating. Manual procedure is in `.env.example`. Nits: dedupe the alias list (phase 2 load balancing repeats `model_name`), catch `URLError`, `if __name__ == "__main__"`. The script and `infra/litellm/entrypoint.sh` are outside `just lint` — 0.6 (CI) or phase 2.
+- `infra/litellm/open_webui_key.py` (0.4 end-of-session review): rotating `OPEN_WEBUI_LITELLM_KEY` leaves the old key valid, and `/key/generate` may fail on the duplicate alias `open-webui` (not checked); fix by deleting other keys with that alias before generating. Manual procedure is in `.env.example`. Nits: dedupe the alias list (phase 2 load balancing repeats `model_name`), catch `URLError`, `if __name__ == "__main__"`. Since 0.6, `just lint-infra` runs Ruff on it (and ShellCheck on the shell scripts), but not mypy: it imports `yaml`, which only the LiteLLM image has — phase 2.
+- From the 0.6 review: `cancel-in-progress` also applies to `main`, so two quick merges cancel the first run (use `${{ github.ref != 'refs/heads/main' }}`); PR branches run CI twice (push and pull request) — revisit when runner minutes matter; `cache-dependency-glob: uv.lock` may resolve from the repo root and match nothing (then `**/uv.lock`) — check setup-uv's cache log line on the next phase-branch run, along with the pnpm cache hit; `just lint` now needs a running Docker daemon (ShellCheck image) — say so in 0.7's quick start. No Dependabot, so the SHA-pinned actions are only upgraded by hand.
 
 ## Session log
 
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.
+
+- 2026-09-29 — Task 0.6 continuous integration, Opus 5.5. `.github/workflows/ci.yml`: jobs `backend` (Ruff, mypy, `just lint-infra`, migrations applied twice on a fresh pgvector service, pytest against it) and `frontend` (ESLint, typecheck, Prettier, Vitest, build), both through the justfile; uv and pnpm caches; actions pinned by commit SHA (owner's choice). New `just lint-infra` in `just lint`: Ruff on `infra/` Python, ShellCheck (Docker image) on tracked shell scripts, all passed unchanged. Owner allowed non-force pushes for this session only and read the runs (no `gh`, private repo): `e9c2d29` green (25 backend tests incl. the DB test); throwaway branch red on a failing test (`1 failed, 25 passed`), then deleted. Review: no blockers; nits parked above. Open: cache hits and a pull request run not yet observed.
 
 - 2026-09-29 — ADR-0012 accepted, Opus 5.5. Owner amended the context ("without large code changes"; other developers will join: two more developers join soon) and accepted it. Aligned the ADR's timing sentence, the implementation plan, owner checklist and workflow README with that; new owner action for the shared gateway and the multi-developer `/end-session` before they join. Open: data policy for hosted providers, to be decided with the peers.
 
