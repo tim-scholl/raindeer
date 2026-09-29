@@ -64,7 +64,7 @@ Notes:
 - For 1.4: `ResultRef.status` is a plain `str`; a union of the status enums would give `CommandResult` a typed OpenAPI schema.
 
 ## 1.2 Envelope encryption
-Status: todo
+Status: done
 Depends on: 0.5, owner: ADR-0009 accepted
 Suggested model: opus high
 Parallel: yes (with 1.1)
@@ -77,10 +77,22 @@ Parallel: yes (with 1.1)
 Files: `backend/src/raindeer/security/keys.py`, `backend/src/raindeer/security/crypto.py`, `backend/src/raindeer/config.py`, `infra/compose/.env.example`, `backend/tests/security/**`
 
 Done when:
-- [ ] Round-trip tests pass; tampered ciphertext, another row's/column's/user's associated data, and the wrong DEK each raise
-- [ ] Missing or wrong-length master key fails at startup with an error that doesn't contain the value
-- [ ] `repr()` and `str()` of key, provider and cipher objects contain no key material (test)
-- [ ] HMAC of the same input differs between two users' keys (test)
+- [x] Round-trip tests pass; tampered ciphertext, another row's/column's/user's associated data, and the wrong DEK each raise
+- [x] Missing or wrong-length master key fails at startup with an error that doesn't contain the value
+- [x] `repr()` and `str()` of key, provider and cipher objects contain no key material (test)
+- [x] HMAC of the same input differs between two users' keys (test)
+
+Notes:
+- Evidence: (a) `test_round_trip`, `test_wrap_unwrap_round_trip`, `test_every_tampered_byte_raises` (every byte flipped), `test_another_{row,column,table}_raises`, `test_another_users_associated_data_raises` (same DEK, only the user id differs), `test_wrong_data_key_raises`, `test_unwrap_{for_another_user,under_another_master_key,of_tampered_or_truncated_key}_raises`; (b) `test_api_refuses_to_start_without_master_key`, `test_wrong_master_key_fails_without_echoing_it`, `test_wrong_master_key_from_the_environment_fails_without_echoing_it`, plus by hand: `just api` with the owner's `.env` started and `/health` answered 200; uvicorn without the key stopped with `MasterKeyMissingError`, with a 24-character key with a `ValidationError` whose output doesn't contain the value; (c) `test_repr_and_str_contain_no_key_material` (hex, base64, bytes repr, int list), `test_cipher_repr_and_str_contain_no_key_material`; (d) `test_payload_hash_differs_between_users_keys`. `just lint test`: 325 backend tests passed; `mypy --strict` on `security` and `config.py` clean.
+- Owner-approved deviations from ADR-0009's wording: `wrap(dek, user_id)` and `unwrap(wrapped, key_version, user_id)` take the user id (needed for the associated data), wrap AD `raindeer/v1/user_keys/{user_id}`, wrapped DEK is nonce ‖ ciphertext+tag with no format byte (`key_version` plays that role, 60 bytes). `master_key` is optional in `Settings` so Alembic, the worker and CI run without it; it is validated whenever set, and an empty value counts as unset. `create_app` builds `EnvKeyProvider.from_settings()` eagerly (`app.state.key_provider`), so the API refuses to start without it.
+- `raindeer.security.*` joined the mypy strict overrides (owner's OK). `cryptography` 50.0.1 pulls in `cffi` and `pycparser`.
+- Table and column names in the associated data must match `[a-z_][a-z0-9_]*` (no `/`, so the AD parses one way only); `row_id` and `user_id` must be `UUID` objects (a `str` id in another spelling would encrypt and then never decrypt).
+- `DataKey` refuses pickle and copy (the review found `pickle.dumps` wrote the raw key); equality is constant-time; unhashable.
+- `test_security_config.py` removes `RAINDEER_MASTER_KEY` from the environment: `just test` passes `.env` through.
+- Review (reviewer agent): no blockers. Should-fix fixed (pickle leak). Nits fixed: UUID guard, Protocol test renamed to a real round trip, environment-path test. Open: the DEK is both the AES-GCM field key and the HKDF input for the HMAC key; deriving the field key via HKDF too (e.g. info `raindeer/field/v1`) would separate them more strictly but changes ADR-0009's format, so it is under "Needs owner review" (decide before 1.3 stores data). Not done: a per-request hasher (HKDF runs per call), shared nonce/tag constants.
+- For 1.3: repositories serialise domain values to canonical JSON (UTF-8) and call `FieldCipher.encrypt/decrypt(table, column, row_id, bytes)` with the real table and column names; `user_keys.wrapped_dek` is 60 bytes, `key_version` 1.
+- For 1.4: `event_payload_hash(dek, canonical_payload)` gives the 32-byte `Event.payload_hash`; commands need the `DataKey` and the `FieldCipher` for the request. The key provider is on `app.state.key_provider`.
+- Worker: no key provider yet; add the same startup check when jobs touch the case file (phase 3).
 
 ## 1.3 Case-file schema and first migration
 Status: todo

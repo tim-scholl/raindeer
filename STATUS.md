@@ -1,10 +1,10 @@
 # Status
 
-_Last updated: 2026-09-29 (task 1.1)_
+_Last updated: 2026-09-29 (task 1.2)_
 
 **Phase:** 1 — Domain core and command layer (in progress)
-**Next:** task 1.2 — Envelope encryption (`docs/tasks/phase-1.md`); 1.3 once 1.1 and 1.2 are done
-**Then:** the rest of phase 1
+**Next:** task 1.3 — Case-file schema and first migration (`docs/tasks/phase-1.md`); first decide the field-key question under "Needs owner review"
+**Then:** 1.4 command framework, then 1.5 to 1.10 in parallel
 **Branch:** `phase-1/domain-core`
 
 ## Owner actions needed
@@ -30,10 +30,12 @@ Full list: `docs/owner-checklist.md`
 
 - Fact key registry v1 (`backend/src/raindeer/domain/fact_keys.py`, task 1.1): 15 keys for the unemployed-renter persona, drafted by the agent, not derived from law or Kela guidance. Check that the keys, value types and code lists are what the rules engine (phase 6) and onboarding (1.6) need — e.g. whether household needs more than adults/children (ruokakunta vs. flatmates), whether `housing.utilities_monthly` should split water and heating, and whether `situation.main` codes fit yleistuki. Task 1.6 adds the onboarding questions.
 - Status transitions the plan leaves open (task 1.1 notes): confirmed facts can only be superseded; tracked deadlines can be dismissed; failed documents can be retried; drafts only move one step at a time.
+- Field key separation (task 1.2 review nit): each user's DEK is used directly as the AES-GCM key for fields and also as the HKDF input for the event-hash HMAC key. No known practical attack, and ADR-0009 allows it. Deriving the field key via HKDF as well (e.g. info `raindeer/field/v1`) separates the two uses more strictly; it's a small change in `security/crypto.py` but changes ADR-0009's format, so it needs an ADR amendment. Decide before 1.3 stores any data; afterwards it needs a re-encryption migration.
 
 ## Later / parked ideas
 
 - Backups vs. key destruction: a backup still holds the wrapped data key, so it can decrypt deleted users' data. Pick a separate key store or post-restore deletion replay before staging (ADR-0009, phase 9).
+- Worker has no key provider yet; add `EnvKeyProvider.from_settings()` at worker startup when jobs touch the case file (phase 3, task 1.2 notes). `KeyProvider` is synchronous; a cloud KMS (phase 9) may want an async interface.
 - Transactional job enqueue (Procrastinate in the command transaction) or an outbox over `events` — decide before phase 3 relies on after-commit effects (ADR-0008).
 - System commands for engines and jobs: recompute benefits (6), propose deadlines (4), create notifications (4), document status changes (3).
 - Undo for agent actions that execute directly (e.g. a `discard_draft` command) — phase 7 or 8.
@@ -55,6 +57,8 @@ Full list: `docs/owner-checklist.md`
 ## Session log
 
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.
+
+- 2026-09-29 — Task 1.2 envelope encryption, Opus 5.5. `security/keys.py`: `DataKey` (redacted repr, no pickle or copy, constant-time equality), `KeyProvider` protocol, `EnvKeyProvider` (AES-256-GCM wrap bound to the user id, key version 1), `decode_master_key`. `security/crypto.py`: `FieldCipher` (ADR-0009 byte format and associated data, strict table/column names, UUID ids) and `event_payload_hash` (HKDF, then HMAC-SHA256). `master_key` is optional in settings but validated; the API refuses to start without it. `cryptography` added, `security` under mypy strict. 325 tests; checked by hand: API starts with the owner's key, and both a missing and a bad key stop it without echoing the value. Review: no blockers; pickle leak fixed. Open: field key separation (owner review, before 1.3).
 
 - 2026-09-29 — Task 1.1 domain model and lifecycles, Opus 5.5. Pure `domain/`: 15 frozen object models with invariants, status enums and transition tables (exhaustive pair tests), UUIDv7 (RFC 9562, monotonic, no new dependency), `Money` in integer cents, tagged `FactValue`, fact key registry v1 (15 keys), finding kinds with typed payloads incl. `agent_proposal`, six draft type codes; import allowlist plus fresh-interpreter purity test. 271 tests, mypy `--strict` clean. Review blocker fixed: commands must change objects with `evolve()` (re-validates), not `model_copy`. Also fixed: base64 JSON for the event HMAC, tombstone clears preferences. Open: owner review of fact keys and transitions; follow-ups for 1.3 and 1.4 in the task notes.
 

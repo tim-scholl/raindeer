@@ -1,6 +1,7 @@
 """GET /health reports the database status: 200 when Postgres answers, 503 when it doesn't."""
 
 import asyncio
+import base64
 import os
 import time
 
@@ -13,6 +14,8 @@ from raindeer.config import Settings
 
 # Nothing listens on port 1, so connecting fails immediately.
 UNREACHABLE_DATABASE_URL = "postgresql://raindeer:unused@127.0.0.1:1/raindeer"
+# The API doesn't start without a master key; base64 of 32 fixed test bytes.
+TEST_MASTER_KEY = base64.b64encode(bytes(32)).decode()
 
 
 async def get_health(settings: Settings) -> httpx.Response:
@@ -28,7 +31,9 @@ async def test_health_ok_when_database_answers() -> None:
     if not test_database_url:
         pytest.skip("RAINDEER_TEST_DATABASE_URL is not set (see infra/compose/.env.example)")
 
-    response = await get_health(Settings(database_url=test_database_url))
+    response = await get_health(
+        Settings(database_url=test_database_url, master_key=TEST_MASTER_KEY)
+    )
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "database": "ok"}
@@ -37,7 +42,9 @@ async def test_health_ok_when_database_answers() -> None:
 async def test_health_503_when_database_is_down() -> None:
     started = time.monotonic()
 
-    response = await get_health(Settings(database_url=UNREACHABLE_DATABASE_URL))
+    response = await get_health(
+        Settings(database_url=UNREACHABLE_DATABASE_URL, master_key=TEST_MASTER_KEY)
+    )
 
     assert response.status_code == 503
     assert response.json() == {"status": "degraded", "database": "unavailable"}
@@ -56,6 +63,7 @@ async def test_health_503_when_database_accepts_but_never_answers() -> None:
     settings = Settings(
         database_url=f"postgresql://raindeer:unused@127.0.0.1:{port}/raindeer",
         database_connect_timeout=1,
+        master_key=TEST_MASTER_KEY,
     )
     started = time.monotonic()
 

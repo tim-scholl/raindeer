@@ -5,6 +5,7 @@ description = "rAIndeer backend: case file, commands, engines and agents"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "alembic>=1.20.0",
+    "cryptography>=50.0.1",
     "fastapi>=0.141.1",
     "procrastinate>=3.10.0,<3.11",
     "psycopg[binary,pool]>=3.3.6",
@@ -44,7 +45,12 @@ check_untyped_defs = true
 
 # `strict` cannot be set per module, so these mirror its flags for the pure core.
 [[tool.mypy.overrides]]
-module = ["raindeer.domain.*", "raindeer.engines.*", "raindeer.commands.*"]
+module = [
+    "raindeer.domain.*",
+    "raindeer.engines.*",
+    "raindeer.commands.*",
+    "raindeer.security.*",
+]
 disallow_any_generics = true
 disallow_subclassing_any = true
 disallow_untyped_calls = true
