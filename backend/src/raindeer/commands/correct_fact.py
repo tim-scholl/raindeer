@@ -7,10 +7,10 @@ user as its source, whatever the old one's source was.
 from collections.abc import Sequence
 from uuid import UUID
 
+from raindeer.commands._case import lock_case_file
 from raindeer.commands._facts import (
     fact_ref,
     load_fact,
-    lock_facts,
     new_user_fact,
     request_recomputation,
     supersede,
@@ -37,7 +37,7 @@ class CorrectFact(CommandInput):
 
 @command("correct_fact", input=CorrectFact, actors={ActorKind.USER})
 async def correct_fact(ctx: CommandContext, input: CorrectFact) -> Sequence[ResultRef]:
-    await lock_facts(ctx)
+    await lock_case_file(ctx)
     old = await load_fact(ctx, input.fact_id)
     try:
         # The key is the stored fact's, so this can't be checked on the input alone.

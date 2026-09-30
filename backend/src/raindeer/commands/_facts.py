@@ -1,21 +1,16 @@
 """What the fact commands share: superseding, the agent's proposals and the recomputation hook.
 
 A key has at most one confirmed fact: whatever confirms a fact supersedes the key's previous
-confirmed one. The fact commands lock the user row first, so two of them can't both find that
-nothing is confirmed yet.
+confirmed one. The fact commands lock the user row first (`lock_case_file`), so two of them
+can't both find that nothing is confirmed yet.
 """
 
-from datetime import date, datetime
+from datetime import date
 from uuid import UUID
 
+from raindeer.commands._case import touched_at
 from raindeer.commands._framework import CommandContext
-from raindeer.db.repositories import (
-    FactRepository,
-    FindingRepository,
-    NotFoundError,
-    UserRepository,
-)
-from raindeer.domain.base import Timestamped
+from raindeer.db.repositories import FactRepository, FindingRepository, NotFoundError
 from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.findings import AgentProposalPayload
 from raindeer.domain.ids import new_id
@@ -31,21 +26,6 @@ CONFIRM_FACT = "confirm_fact"
 
 def fact_ref(fact: Fact) -> ResultRef:
     return ResultRef(type=ObjectType.FACT, id=fact.id, status=fact.status.value)
-
-
-async def lock_facts(ctx: CommandContext) -> None:
-    """Make this user's fact commands run one after the other."""
-    if await UserRepository(ctx.session).get_for_update(ctx.user_id) is None:
-        raise NotFoundError(f"no user {ctx.user_id}")
-
-
-def touched_at(ctx: CommandContext, obj: Timestamped) -> datetime:
-    """`updated_at` for a row this command changes.
-
-    A command's time is taken before it waits for the user lock, so a command that started
-    later may already have written the row: timestamps must not run backwards.
-    """
-    return max(ctx.now, obj.updated_at)
 
 
 async def load_fact(ctx: CommandContext, fact_id: UUID) -> Fact:

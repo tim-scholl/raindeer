@@ -8,7 +8,9 @@ import asyncio
 import dataclasses
 from collections.abc import Sequence
 from typing import Any
+from uuid import UUID
 
+import pytest
 from command_support import (
     TEST_PROVIDER,
     Committed,
@@ -17,6 +19,10 @@ from command_support import (
     read_facts,
     read_findings,
     register,
+    seed_deadline,
+    seed_fact,
+    seed_finding,
+    seed_proposal,
 )
 
 from raindeer.commands import registry
@@ -26,12 +32,14 @@ from raindeer.commands._framework import (
     CommandResult,
     CommandServices,
     Registry,
+    TransitionNotAllowedError,
     dispatch,
 )
 from raindeer.db.repositories import UserKeyRepository, UserRepository
+from raindeer.domain.findings import AgentProposalPayload
 from raindeer.domain.ids import new_id
-from raindeer.domain.refs import ResultRef
-from raindeer.domain.statuses import FactStatus
+from raindeer.domain.refs import ObjectRef, ObjectType, ResultRef
+from raindeer.domain.statuses import FactStatus, FindingStatus
 
 TIMEOUT = 10
 
@@ -179,3 +187,90 @@ async def test_concurrent_answers_leave_one_confirmed_fact(committed: Committed)
     assert (earlier.status, current.status) == (FactStatus.SUPERSEDED, FactStatus.CONFIRMED)
     assert current.supersedes_id == earlier.id
     assert len(await read_events(services, user_id)) == 3
+
+
+def _held_at_the_start(keys: set[UUID]) -> Registry:
+    """The real commands, with the requests that carry `keys` starting their handlers together.
+
+    Follow-up commands run under a derived key, so they aren't held.
+    """
+    barrier = asyncio.Barrier(len(keys))
+
+    def held(inner: Any) -> Any:
+        async def handler(ctx: CommandContext, input: Any) -> Sequence[ResultRef]:
+            if ctx.idempotency_key in keys:
+                await barrier.wait()
+            return await inner(ctx, input)
+
+        return handler
+
+    racing = Registry()
+    for spec in registry:
+        racing.add(dataclasses.replace(spec, handler=held(spec.handler)))
+    return racing
+
+
+async def _proposed_fact(services: CommandServices, user_id: UUID) -> tuple[dict[str, Any], UUID]:
+    fact = await seed_fact(services, user_id)
+    proposal = await seed_proposal(services, user_id, fact.id)
+    return {"fact_id": str(fact.id)}, proposal.id
+
+
+async def _proposed_deadline(
+    services: CommandServices, user_id: UUID
+) -> tuple[dict[str, Any], UUID]:
+    deadline = await seed_deadline(services, user_id)
+    input: dict[str, Any] = {"deadline_id": str(deadline.id)}
+    proposal = await seed_finding(
+        services,
+        user_id,
+        AgentProposalPayload(agent="test_agent", command="track_deadline", input=input),
+        related=[ObjectRef(type=ObjectType.DEADLINE, id=deadline.id)],
+    )
+    return input, proposal.id
+
+
+@pytest.mark.parametrize(
+    ("command", "seed", "resolved"),
+    [
+        ("confirm_fact", _proposed_fact, (ObjectType.FACT, "confirmed")),
+        ("track_deadline", _proposed_deadline, (ObjectType.DEADLINE, "tracked")),
+    ],
+)
+async def test_accepting_a_proposal_while_resolving_its_object_applies_it_once(
+    committed: Committed, command: str, seed: Any, resolved: tuple[ObjectType, str]
+) -> None:
+    # One request goes from the finding to the object, the other from the object to the
+    # finding. Both take the user lock first, so they run one after the other instead of
+    # deadlocking.
+    services = committed.services
+    user_id = await register(services)
+    committed.user_ids.append(user_id)
+    input, proposal_id = await seed(services, user_id)
+    accept_key, direct_key = new_id(), new_id()
+    racing = dataclasses.replace(services, registry=_held_at_the_start({accept_key, direct_key}))
+
+    def run(name: str, input: dict[str, Any], key: UUID) -> Any:
+        return dispatch(
+            racing, name, input, actor=Actor.user(user_id), user_id=user_id, idempotency_key=key
+        )
+
+    async with asyncio.timeout(TIMEOUT):
+        outcomes = await asyncio.gather(
+            run("accept_finding", {"finding_id": str(proposal_id)}, accept_key),
+            run(command, input, direct_key),
+            return_exceptions=True,
+        )
+
+    # The second one finds its object already resolved by the first.
+    refused = [outcome for outcome in outcomes if isinstance(outcome, BaseException)]
+    assert [type(error) for error in refused] == [TransitionNotAllowedError]
+    (applied,) = [outcome for outcome in outcomes if isinstance(outcome, CommandResult)]
+    assert {(ref.type, ref.status) for ref in applied.objects} == {
+        (ObjectType.FINDING, "accepted"),
+        resolved,
+    }
+    (finding,) = await read_findings(services, user_id)
+    assert finding.status is FindingStatus.ACCEPTED
+    commands = [event.command for event in await read_events(services, user_id)][1:]
+    assert commands in (["accept_finding", command], [command])

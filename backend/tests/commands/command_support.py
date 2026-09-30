@@ -5,7 +5,7 @@ The fake commands live in their own registry, so they never become HTTP routes.
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 from uuid import UUID
 
@@ -23,6 +23,7 @@ from raindeer.commands._framework import (
     record_proposal,
 )
 from raindeer.db.repositories import (
+    DeadlineRepository,
     EventRepository,
     FactRepository,
     FindingRepository,
@@ -34,10 +35,11 @@ from raindeer.domain.actors import ActorKind
 from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.findings import AgentProposalPayload, FindingKind, Severity
 from raindeer.domain.ids import new_id
+from raindeer.domain.kinds import DeadlineKind
 from raindeer.domain.lifecycles import FINDING_LIFECYCLE
-from raindeer.domain.models import Event, Fact, Finding, User
+from raindeer.domain.models import Deadline, Event, Fact, Finding, User
 from raindeer.domain.refs import ObjectRef, ObjectType, ResultRef
-from raindeer.domain.statuses import FactStatus, FindingStatus
+from raindeer.domain.statuses import DeadlineStatus, FactStatus, FindingStatus
 from raindeer.domain.values import Money, MoneyValue
 from raindeer.security.crypto import FieldCipher
 from raindeer.security.keys import DataKey, EnvKeyProvider
@@ -156,6 +158,68 @@ async def seed_proposal(
             ),
             related_objects=(ObjectRef(type=ObjectType.FACT, id=fact_id),),
             status=FindingStatus.NEW,
+        )
+        cipher = FieldCipher(await user_key(session, user_id), user_id)
+        await FindingRepository(session, cipher).add(finding)
+    return finding
+
+
+async def read_deadlines(services: CommandServices, user_id: UUID) -> list[Deadline]:
+    async with services.session_factory() as session:
+        cipher = FieldCipher(await user_key(session, user_id), user_id)
+        return await DeadlineRepository(session, cipher).list()
+
+
+async def seed_deadline(
+    services: CommandServices,
+    user_id: UUID,
+    status: DeadlineStatus = DeadlineStatus.PROPOSED,
+) -> Deadline:
+    """A deadline written through the repository, as the deadline engine will create them
+    (phase 4). The rule and its inputs are test values, not a real rule."""
+    async with services.session_factory() as session, session.begin():
+        user = await UserRepository(session).get(user_id)
+        assert user is not None and user.origin_event_id is not None
+        deadline = Deadline(
+            id=new_id(),
+            user_id=user_id,
+            origin_event_id=user.origin_event_id,
+            created_at=NOW,
+            updated_at=NOW,
+            kind=DeadlineKind.RECONSIDERATION_REQUEST,
+            due_date=date(2026, 10, 23),
+            rule_id="test.rule",
+            rule_inputs={"note": SENTINEL, "sent_date": "2026-09-21"},
+            status=status,
+        )
+        cipher = FieldCipher(await user_key(session, user_id), user_id)
+        await DeadlineRepository(session, cipher).add(deadline)
+    return deadline
+
+
+async def seed_finding(
+    services: CommandServices,
+    user_id: UUID,
+    payload: Any,
+    *,
+    related: Sequence[ObjectRef] = (),
+    status: FindingStatus = FindingStatus.NEW,
+) -> Finding:
+    """A finding of the payload's kind, as intake, the engines or an agent's call leave them."""
+    async with services.session_factory() as session, session.begin():
+        user = await UserRepository(session).get(user_id)
+        assert user is not None and user.origin_event_id is not None
+        finding = Finding(
+            id=new_id(),
+            user_id=user_id,
+            origin_event_id=user.origin_event_id,
+            created_at=NOW,
+            updated_at=NOW,
+            kind=payload.kind,
+            severity=Severity.INFO,
+            payload=payload,
+            related_objects=tuple(related),
+            status=status,
         )
         cipher = FieldCipher(await user_key(session, user_id), user_id)
         await FindingRepository(session, cipher).add(finding)

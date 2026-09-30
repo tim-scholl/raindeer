@@ -21,11 +21,16 @@ USER, AGENT, SYSTEM = ActorKind.USER, ActorKind.AGENT, ActorKind.SYSTEM
 # Every registered command with the actor kinds it accepts and its agent mode. A new command
 # adds its line here, so a policy change is always a visible diff.
 EXPECTED_POLICIES: dict[str, tuple[frozenset[ActorKind], AgentMode]] = {
+    "accept_finding": (frozenset({USER}), AgentMode.FORBIDDEN),
     "answer_onboarding": (frozenset({USER, AGENT}), AgentMode.PROPOSE),
+    "complete_deadline": (frozenset({USER}), AgentMode.FORBIDDEN),
     "confirm_fact": (frozenset({USER}), AgentMode.FORBIDDEN),
     "correct_fact": (frozenset({USER}), AgentMode.FORBIDDEN),
+    "dismiss_deadline": (frozenset({USER, AGENT}), AgentMode.PROPOSE),
     "dismiss_fact": (frozenset({USER}), AgentMode.FORBIDDEN),
+    "dismiss_finding": (frozenset({USER}), AgentMode.FORBIDDEN),
     "register_user": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
+    "track_deadline": (frozenset({USER, AGENT}), AgentMode.PROPOSE),
     "update_preferences": (frozenset({USER}), AgentMode.FORBIDDEN),
 }
 

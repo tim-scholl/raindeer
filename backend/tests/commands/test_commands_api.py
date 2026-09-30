@@ -11,7 +11,16 @@ from uuid import UUID
 
 import httpx
 import pytest
-from command_support import SENTINEL, read_events, read_facts, register, seed_fact
+from command_support import (
+    SENTINEL,
+    read_events,
+    read_facts,
+    register,
+    seed_deadline,
+    seed_fact,
+    seed_finding,
+    seed_proposal,
+)
 from fastapi import FastAPI
 
 from raindeer.api.app import create_app
@@ -29,8 +38,10 @@ from raindeer.commands._framework import (
     UnknownCommandError,
 )
 from raindeer.config import Settings
+from raindeer.domain.findings import PossibleEntitlementPayload
 from raindeer.domain.ids import new_id
-from raindeer.domain.statuses import FactStatus
+from raindeer.domain.kinds import BenefitCode
+from raindeer.domain.statuses import DeadlineStatus, FactStatus
 from raindeer.domain.values import DateValue
 
 TEST_MASTER_KEY = base64.b64encode(bytes(32)).decode()
@@ -259,6 +270,59 @@ async def test_fact_errors_over_http(
 
     assert (conflict.status_code, conflict.json()) == (409, {"detail": "invalid_transition"})
     assert (not_found.status_code, not_found.json()) == (404, {"detail": "not_found"})
+
+
+@pytest.mark.parametrize("status", [DeadlineStatus.PROPOSED, DeadlineStatus.DISMISSED])
+async def test_completing_a_deadline_that_is_not_tracked_is_409(
+    app: FastAPI, client: httpx.AsyncClient, services: CommandServices, status: DeadlineStatus
+) -> None:
+    user_id = await register(services)
+    _sign_in(app, user_id)
+    deadline = await seed_deadline(services, user_id, status)
+
+    response = await _post(client, "complete_deadline", {"deadline_id": str(deadline.id)}, new_id())
+
+    assert (response.status_code, response.json()) == (409, {"detail": "invalid_transition"})
+    assert len(await read_events(services, user_id)) == 1
+
+
+@pytest.mark.parametrize("command", ["accept_finding", "dismiss_finding"])
+async def test_another_users_finding_is_404(
+    app: FastAPI, client: httpx.AsyncClient, services: CommandServices, command: str
+) -> None:
+    _sign_in(app, await register(services))
+    payload = PossibleEntitlementPayload(
+        benefit_code=BenefitCode.TOIMEENTULOTUKI, rules_version="rules-v0"
+    )
+    foreign = await seed_finding(services, await register(services), payload)
+
+    response = await _post(client, command, {"finding_id": str(foreign.id)}, new_id())
+
+    assert (response.status_code, response.json()) == (404, {"detail": "not_found"})
+
+
+async def test_accepting_a_proposal_returns_what_its_command_changed(
+    app: FastAPI, client: httpx.AsyncClient, services: CommandServices
+) -> None:
+    user_id = await register(services)
+    _sign_in(app, user_id)
+    fact = await seed_fact(services, user_id)
+    proposal = await seed_proposal(services, user_id, fact.id)
+
+    response = await _post(client, "accept_finding", {"finding_id": str(proposal.id)}, new_id())
+
+    assert response.status_code == 200
+    accepted, followed_up = (await read_events(services, user_id))[1:]
+    assert response.json() == {
+        "event_id": str(accepted.id),
+        "replayed": False,
+        "objects": [
+            {"type": "finding", "id": str(proposal.id), "status": "accepted"},
+            {"type": "fact", "id": str(fact.id), "status": "confirmed"},
+        ],
+    }
+    assert (accepted.command, followed_up.command) == ("accept_finding", "confirm_fact")
+    assert accepted.correlation_id == followed_up.correlation_id
 
 
 def _all_subclasses(cls: type) -> set[type]:

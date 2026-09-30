@@ -9,10 +9,10 @@ from typing import Annotated, Self
 
 from pydantic import Field, model_validator
 
+from raindeer.commands._case import lock_case_file
 from raindeer.commands._facts import (
     CONFIRM_FACT,
     fact_ref,
-    lock_facts,
     new_user_fact,
     request_recomputation,
     supersede_open,
@@ -70,7 +70,7 @@ class AnswerOnboarding(CommandInput):
 async def answer_onboarding(ctx: CommandContext, input: AnswerOnboarding) -> Sequence[ResultRef]:
     if ctx.proposing:
         return await _propose(ctx, input)
-    await lock_facts(ctx)
+    await lock_case_file(ctx)
     facts = FactRepository(ctx.session, ctx.cipher)
     refs: list[ResultRef] = []
     for answer in input.answers:

@@ -7,14 +7,13 @@ leaves the inbox as accepted.
 from collections.abc import Sequence
 from uuid import UUID
 
+from raindeer.commands._case import lock_case_file, touched_at
 from raindeer.commands._facts import (
     close_proposals,
     fact_ref,
     load_fact,
-    lock_facts,
     request_recomputation,
     supersede_open,
-    touched_at,
 )
 from raindeer.commands._framework import CommandContext, CommandInput, command
 from raindeer.db.repositories import FactRepository
@@ -30,7 +29,7 @@ class ConfirmFact(CommandInput):
 
 @command("confirm_fact", input=ConfirmFact, actors={ActorKind.USER})
 async def confirm_fact(ctx: CommandContext, input: ConfirmFact) -> Sequence[ResultRef]:
-    await lock_facts(ctx)
+    await lock_case_file(ctx)
     fact = await load_fact(ctx, input.fact_id)
     status = FACT_LIFECYCLE.transition(fact.status, FactStatus.CONFIRMED)
     replaced, refs = await supersede_open(ctx, fact.key, proposals=False)

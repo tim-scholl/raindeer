@@ -3,7 +3,7 @@
 - Status: Accepted
 - Date: 2026-09-28
 - Amended: 2026-09-29 (one route per command; handler result shape), 2026-09-30 (fact commands
-  and their proposals); see Amendments
+  and their proposals; deadline and finding commands); see Amendments
 
 ## Context
 
@@ -138,3 +138,27 @@ dispatcher runs; 422 bodies list only location and error type, never the submitt
 - A handler may refuse input that only stored state can judge (a corrected value that doesn't
   fit the fact's key) with `InvalidInputError`. Over HTTP it gets the same 422 body as request
   validation: location and error type, prefixed with `body`.
+
+**2026-09-30 — deadline and finding commands (owner-approved, task 1.7).**
+- The finding commands only say what happens to the finding. `accept_finding` marks it
+  accepted and, for an `agent_proposal`, runs the proposed command; no other kind has a
+  follow-up command. `dismiss_finding` marks it dismissed and changes nothing else: a proposed
+  fact or deadline it was about stays proposed. The buttons on a "deadline found" card call
+  `track_deadline` and `dismiss_deadline`, not the finding commands.
+- A deadline command the user calls (`track_deadline`, `dismiss_deadline`,
+  `complete_deadline`) closes the inbox findings that asked the user to resolve that deadline,
+  in its own event: the `deadline_found` finding (which asks for tracking) and agent proposals
+  to track or dismiss it. A finding that asked for the command the user ran is accepted, the
+  others are dismissed. The findings are found through `related_objects`, so whatever creates
+  them must list the deadline there. A later system command that resolves a deadline (marking
+  it missed, phase 4) has to clear the inbox the same way.
+- An agent's `track_deadline` or `dismiss_deadline` is checked like the user's call (the
+  deadline exists and can make that step) before the proposal is recorded, with the deadline
+  as the related object. `complete_deadline` is user only.
+- `accept_finding` marks the finding accepted before it dispatches the follow-up command, so
+  the finding appears once, in the parent's result, followed by the objects the follow-up
+  changed. A refused follow-up (object gone, step no longer allowed, a command the user may
+  not call) refuses the whole command: nothing is written and the finding stays in the inbox.
+- Lock order for every command that changes existing rows: the user row first
+  (`lock_case_file`), then the object, then its findings. Commands that start from the finding
+  and commands that start from the object would otherwise deadlock.
