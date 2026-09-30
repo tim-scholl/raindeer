@@ -255,7 +255,7 @@ Notes:
 - For phase 4: `deadline_found` findings must list the deadline in `related_objects`; the system command that marks a deadline missed must take the user lock and clear the inbox like `_clear_inbox`; dismissing or completing a deadline should cancel its scheduled notifications.
 
 ## 1.8 Draft commands
-Status: todo
+Status: done
 Depends on: 1.4
 Suggested model: sonnet medium
 Parallel: yes (with 1.5–1.7, 1.9, 1.10)
@@ -267,9 +267,19 @@ Parallel: yes (with 1.5–1.7, 1.9, 1.10)
 Files: `backend/src/raindeer/commands/{create_draft,update_draft_fields,advance_draft_status}.py`, `backend/tests/commands/**`
 
 Done when:
-- [ ] Full lifecycle drafting → answered passes; skipping a step → 409; agent calling `advance_draft_status` → 403; another user's source object → 404
-- [ ] An agent's `create_draft` executes directly and its event has actor kind `agent`
-- [ ] Draft `fields` and `body` are ciphertext in raw rows
+- [x] Full lifecycle drafting → answered passes; skipping a step → 409; agent calling `advance_draft_status` → 403; another user's source object → 404
+- [x] An agent's `create_draft` executes directly and its event has actor kind `agent`
+- [x] Draft `fields` and `body` are ciphertext in raw rows
+
+Notes:
+- Evidence: (a) `tests/commands/test_commands_drafts.py::test_a_draft_from_start_to_answered` (create from a decision, edit, ready, edit again → drafting, ready, submitted, awaiting, answered; one user event per step, `submitted_at` set once, `reply_due` empty); `test_transitions` covers all 25 (from, to) pairs, refused ones raise `TransitionNotAllowedError` with the row unchanged and no event; `test_an_agent_may_not_advance_a_draft` (`ActorNotPermittedError`, no finding, no event); `test_another_users_source_is_not_found` for all eight source types, as user and agent. Over HTTP: `test_commands_api.py::test_draft_errors_over_http` (409 `invalid_transition`, 404 `not_found`), `test_a_draft_over_http`. (b) `test_an_agents_create_draft_runs_directly`: draft created, no finding, event actor `agent`/`test_agent`. (c) `test_a_drafts_fields_are_stored_as_ciphertext` (raw `fields` is bytes without the sentinel text or field name, also when empty) and `test_an_edit_keeps_the_drafts_text_as_ciphertext` (seeded `body` and `translation` stay ciphertext after an edit rewrites the row; no phase 1 command writes `body`). `just lint test` green: 966 backend tests, mypy clean on 83 files. Hand mutations (25, one at a time): 22 failed a test at first; the three single-lock mutations passed until the lock tests below were added, after which they fail too.
+- Owner decisions (2026-09-30, ADR-0008 amendment): source objects are document, decision, benefit, fact, deadline, obligation, finding or scenario (other types → 422 `literal_error` at `source_object.type`); fields can be set to empty text but not removed; `advance_draft_status` may also take `ready` back to `drafting`.
+- Behaviour: `advance_draft_status` names the target status (`ready` has two exits). `submitted_at` is `touched_at(ctx, draft)`, the command's time but never earlier than the draft's last change. Every accepted edit of a `ready` draft returns it to `drafting`, also an agent's or one with unchanged values. `update_draft_fields` takes 1 to 50 fields per call, names are lowercase identifiers up to 64 characters, texts up to 10,000 characters (agent's limits, not from the plan); a refused map is reported as one `value_error` at `fields`, because Pydantic would locate a bad entry by its client-chosen name. Two `create_draft` calls with different keys make two drafts (no dedupe). `body` and `translation` are never touched.
+- Locks: all three commands take the user lock (`lock_case_file`), then the draft row (`_drafts.load_draft`); `create_draft` takes the user lock too, so it stays ordered against the user's other commands and 1.10's deletion. `test_commands_concurrency.py`: `test_concurrent_edits_of_one_draft_both_land`, `test_draft_commands_take_the_user_lock` (another transaction holds `FOR NO KEY UPDATE` on the user) and `test_draft_commands_lock_the_draft` (`FOR KEY SHARE` on the draft, which conflicts only with the command's `FOR UPDATE`, not its `UPDATE`).
+- Outside the file list: `commands/_drafts.py`, `commands/__init__.py`, `commands/_case.py` docstring; test helpers `seed_draft`, `read_drafts`, `seed_source` (one object per source type) in `command_support.py`; `committed` cleanup deletes drafts; tests in `test_commands_api.py` (incl. the OpenAPI shape), `test_commands_concurrency.py`, `test_commands_registry.py`; ADR-0008 amendment.
+- Review (reviewer agent): no blockers. Fixed: lock tests (the three single-lock mutations), stale `lock_case_file` docstring, a test that relied on a seeded draft without saying so. Not fixed: the merged field map is unbounded across calls (below); `create_draft` decrypts the source object only to check that it exists (an owner-scoped `exists(id)` would avoid it; not urgent).
+- For phase 7: per-type field validation comes with `docs/catalog/drafts/<type>.yaml`; until then any identifier is accepted as a field name. The merged map has no cap across calls (50 fields × 10,000 characters per call, repeatable, also by an agent in `direct` mode) — the cap is a product rule for the owner. Field texts an agent writes are free text: the catalog or the drafter must make sure no amount or date shown to the user comes from a model (AGENTS.md rule 1). An edit doesn't invalidate a generated `body`; decide whether it should. OpenAPI describes `UpdateDraftFields.fields` with `patternProperties`: check the phase 8 client generator handles it.
+- For 1.9: `/v1/drafts` shows `submitted_at` as the time the user marked the draft submitted, not a confirmed delivery. For 1.10: a draft's `source_object` is a type and id without a foreign key (it can point to eight tables), so deletion order doesn't depend on it.
 
 ## 1.9 View query endpoints
 Status: todo

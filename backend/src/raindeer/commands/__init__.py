@@ -6,30 +6,36 @@ new command module here.
 
 from raindeer.commands import (
     accept_finding,
+    advance_draft_status,
     answer_onboarding,
     complete_deadline,
     confirm_fact,
     correct_fact,
+    create_draft,
     dismiss_deadline,
     dismiss_fact,
     dismiss_finding,
     register_user,
     track_deadline,
+    update_draft_fields,
     update_preferences,
 )
 from raindeer.commands._framework import registry
 
 __all__ = [
     "accept_finding",
+    "advance_draft_status",
     "answer_onboarding",
     "complete_deadline",
     "confirm_fact",
     "correct_fact",
+    "create_draft",
     "dismiss_deadline",
     "dismiss_fact",
     "dismiss_finding",
     "register_user",
     "registry",
     "track_deadline",
+    "update_draft_fields",
     "update_preferences",
 ]

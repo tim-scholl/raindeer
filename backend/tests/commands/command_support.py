@@ -23,23 +23,67 @@ from raindeer.commands._framework import (
     record_proposal,
 )
 from raindeer.db.repositories import (
+    BenefitRepository,
+    CaseRepository,
     DeadlineRepository,
+    DecisionRepository,
+    DocumentRepository,
+    DraftRepository,
     EventRepository,
     FactRepository,
     FindingRepository,
     NotFoundError,
+    ObligationRepository,
+    ScenarioRepository,
     UserKeyRepository,
     UserRepository,
 )
 from raindeer.domain.actors import ActorKind
+from raindeer.domain.base import CaseObject
+from raindeer.domain.drafts import DraftType
 from raindeer.domain.fact_keys import ProvenanceKind
-from raindeer.domain.findings import AgentProposalPayload, FindingKind, Severity
+from raindeer.domain.findings import (
+    AgentProposalPayload,
+    FindingKind,
+    PossibleEntitlementPayload,
+    Severity,
+)
 from raindeer.domain.ids import new_id
-from raindeer.domain.kinds import DeadlineKind
+from raindeer.domain.kinds import (
+    Authority,
+    BenefitCode,
+    DeadlineKind,
+    DocumentType,
+    ObligationKind,
+    ReceivedVia,
+    ScenarioType,
+)
 from raindeer.domain.lifecycles import FINDING_LIFECYCLE
-from raindeer.domain.models import Deadline, Event, Fact, Finding, User
+from raindeer.domain.models import (
+    Benefit,
+    Deadline,
+    Decision,
+    Document,
+    Draft,
+    Event,
+    Fact,
+    Finding,
+    Obligation,
+    Scenario,
+    User,
+)
 from raindeer.domain.refs import ObjectRef, ObjectType, ResultRef
-from raindeer.domain.statuses import DeadlineStatus, FactStatus, FindingStatus
+from raindeer.domain.statuses import (
+    BenefitStatus,
+    DeadlineStatus,
+    DecisionStatus,
+    DocumentStatus,
+    DraftStatus,
+    FactStatus,
+    FindingStatus,
+    ObligationStatus,
+    ScenarioStatus,
+)
 from raindeer.domain.values import Money, MoneyValue
 from raindeer.security.crypto import FieldCipher
 from raindeer.security.keys import DataKey, EnvKeyProvider
@@ -224,6 +268,133 @@ async def seed_finding(
         cipher = FieldCipher(await user_key(session, user_id), user_id)
         await FindingRepository(session, cipher).add(finding)
     return finding
+
+
+async def read_drafts(services: CommandServices, user_id: UUID) -> list[Draft]:
+    async with services.session_factory() as session:
+        cipher = FieldCipher(await user_key(session, user_id), user_id)
+        return await DraftRepository(session, cipher).list()
+
+
+async def _add[D: CaseObject](
+    services: CommandServices,
+    user_id: UUID,
+    repository: type[CaseRepository[D]],
+    model: type[D],
+    **values: Any,
+) -> D:
+    """One row written through its repository, with the user's first event as its origin."""
+    async with services.session_factory() as session, session.begin():
+        user = await UserRepository(session).get(user_id)
+        assert user is not None and user.origin_event_id is not None
+        obj = model(
+            id=new_id(),
+            user_id=user_id,
+            origin_event_id=user.origin_event_id,
+            created_at=NOW,
+            updated_at=NOW,
+            **values,
+        )
+        cipher = FieldCipher(await user_key(session, user_id), user_id)
+        await repository(session, cipher).add(obj)
+    return obj
+
+
+_SUBMITTED_OR_LATER = {DraftStatus.SUBMITTED, DraftStatus.AWAITING, DraftStatus.ANSWERED}
+
+
+async def seed_draft(
+    services: CommandServices,
+    user_id: UUID,
+    status: DraftStatus = DraftStatus.DRAFTING,
+    **fields: Any,
+) -> Draft:
+    """A draft in `status`, as the draft commands would have left it."""
+    values: dict[str, Any] = {
+        "type": DraftType.RECONSIDERATION_REQUEST,
+        "submitted_at": NOW if status in _SUBMITTED_OR_LATER else None,
+        **fields,
+    }
+    return await _add(services, user_id, DraftRepository, Draft, status=status, **values)
+
+
+async def _seed_document(services: CommandServices, user_id: UUID) -> Document:
+    return await _add(
+        services,
+        user_id,
+        DocumentRepository,
+        Document,
+        type=DocumentType.KELA_DECISION,
+        status=DocumentStatus.RECEIVED,
+        sha256="ab" * 32,
+        mime="application/pdf",
+        received_via=ReceivedVia.UPLOAD,
+        received_at=NOW,
+    )
+
+
+async def seed_source(services: CommandServices, user_id: UUID, type: ObjectType) -> ObjectRef:
+    """An object of `type` a draft can start from, as intake and the engines will create them
+    (phases 3 to 6). All values are test values."""
+    obj: CaseObject
+    if type is ObjectType.DOCUMENT:
+        obj = await _seed_document(services, user_id)
+    elif type is ObjectType.DECISION:
+        document = await _seed_document(services, user_id)
+        obj = await _add(
+            services,
+            user_id,
+            DecisionRepository,
+            Decision,
+            document_id=document.id,
+            authority=Authority.KELA,
+            benefit=BenefitCode.HOUSING_ALLOWANCE,
+            decision_date=date(2026, 9, 20),
+            status=DecisionStatus.ACTIVE,
+        )
+    elif type is ObjectType.BENEFIT:
+        obj = await _add(
+            services,
+            user_id,
+            BenefitRepository,
+            Benefit,
+            benefit_code=BenefitCode.HOUSING_ALLOWANCE,
+            status=BenefitStatus.PAID,
+            rules_version="rules-v0",
+        )
+    elif type is ObjectType.FACT:
+        obj = await seed_fact(services, user_id)
+    elif type is ObjectType.DEADLINE:
+        obj = await seed_deadline(services, user_id)
+    elif type is ObjectType.OBLIGATION:
+        obj = await _add(
+            services,
+            user_id,
+            ObligationRepository,
+            Obligation,
+            kind=ObligationKind.JOB_APPLICATIONS,
+            recurrence="FREQ=MONTHLY;BYMONTHDAY=1",
+            status=ObligationStatus.ACTIVE,
+        )
+    elif type is ObjectType.FINDING:
+        payload = PossibleEntitlementPayload(
+            benefit_code=BenefitCode.TOIMEENTULOTUKI, rules_version="rules-v0"
+        )
+        obj = await seed_finding(services, user_id, payload)
+    elif type is ObjectType.SCENARIO:
+        obj = await _add(
+            services,
+            user_id,
+            ScenarioRepository,
+            Scenario,
+            type=ScenarioType.TAKE_JOB,
+            inputs={"note": SENTINEL},
+            rules_version="rules-v0",
+            status=ScenarioStatus.SAVED,
+        )
+    else:
+        raise ValueError(f"no test object for source type {type}")
+    return ObjectRef(type=type, id=obj.id)
 
 
 # --- Fake commands -------------------------------------------------------------------------

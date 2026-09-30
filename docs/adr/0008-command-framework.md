@@ -3,7 +3,7 @@
 - Status: Accepted
 - Date: 2026-09-28
 - Amended: 2026-09-29 (one route per command; handler result shape), 2026-09-30 (fact commands
-  and their proposals; deadline and finding commands); see Amendments
+  and their proposals; deadline and finding commands; draft commands); see Amendments
 
 ## Context
 
@@ -162,3 +162,22 @@ dispatcher runs; 422 bodies list only location and error type, never the submitt
 - Lock order for every command that changes existing rows: the user row first
   (`lock_case_file`), then the object, then its findings. Commands that start from the finding
   and commands that start from the object would otherwise deadlock.
+
+**2026-09-30 — draft commands (owner-approved, task 1.8).**
+- `create_draft` and `update_draft_fields` are `direct`: an agent's call runs as called, its
+  event carries the agent as actor, and no finding is created. `advance_draft_status` is user
+  only; an agent can't propose a step either.
+- A draft's source object is optional. It is a document, decision, benefit, fact, deadline,
+  obligation, finding or scenario, and must be the user's own (404 otherwise); any other
+  object type is invalid input. Which source a draft type needs is left to the catalog specs
+  (phase 7).
+- `update_draft_fields` merges a map of field names (lowercase identifiers) to text. A field
+  can be set to empty text but not removed. It is allowed in `drafting` and `ready`; every
+  accepted edit of a `ready` draft returns it to `drafting`, also when an agent makes it. A
+  refused map is reported as a whole (`fields`), because a per-entry location would quote a
+  name the client chose.
+- `advance_draft_status` names the target status and takes one lifecycle step, including
+  `ready` back to `drafting`. `submitted_at` is set on the step to `submitted`, from the
+  command's time (never earlier than the draft's last change). `reply_due` stays empty until
+  the deadline engine computes it (phase 4).
+- All three take the user lock first, then the draft row.

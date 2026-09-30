@@ -13,13 +13,16 @@ import httpx
 import pytest
 from command_support import (
     SENTINEL,
+    read_drafts,
     read_events,
     read_facts,
     register,
     seed_deadline,
+    seed_draft,
     seed_fact,
     seed_finding,
     seed_proposal,
+    seed_source,
 )
 from fastapi import FastAPI
 
@@ -41,7 +44,8 @@ from raindeer.config import Settings
 from raindeer.domain.findings import PossibleEntitlementPayload
 from raindeer.domain.ids import new_id
 from raindeer.domain.kinds import BenefitCode
-from raindeer.domain.statuses import DeadlineStatus, FactStatus
+from raindeer.domain.refs import ObjectType
+from raindeer.domain.statuses import DeadlineStatus, DraftStatus, FactStatus
 from raindeer.domain.values import DateValue
 
 TEST_MASTER_KEY = base64.b64encode(bytes(32)).decode()
@@ -323,6 +327,99 @@ async def test_accepting_a_proposal_returns_what_its_command_changed(
     }
     assert (accepted.command, followed_up.command) == ("accept_finding", "confirm_fact")
     assert accepted.correlation_id == followed_up.correlation_id
+
+
+def test_openapi_types_draft_inputs(app: FastAPI) -> None:
+    schemas = app.openapi()["components"]["schemas"]
+    create, advance = (
+        schemas["CreateDraft"]["properties"],
+        schemas["AdvanceDraftStatus"]["properties"],
+    )
+    assert create["type"] == {"$ref": "#/components/schemas/DraftType"}
+    assert advance["status"] == {"$ref": "#/components/schemas/DraftStatus"}
+    # The object types a draft can start from are part of the contract.
+    assert schemas["DraftSource"]["properties"]["type"]["enum"] == [
+        "document",
+        "decision",
+        "benefit",
+        "fact",
+        "deadline",
+        "obligation",
+        "finding",
+        "scenario",
+    ]
+    fields = schemas["UpdateDraftFields"]["properties"]["fields"]
+    assert (fields["type"], fields["minProperties"], fields["maxProperties"]) == ("object", 1, 50)
+
+
+async def test_a_draft_over_http(
+    app: FastAPI, client: httpx.AsyncClient, services: CommandServices
+) -> None:
+    user_id = await register(services)
+    _sign_in(app, user_id)
+    source = await seed_source(services, user_id, ObjectType.DECISION)
+    body = {
+        "type": "reconsideration_request",
+        "source_object": {"type": "decision", "id": str(source.id)},
+    }
+
+    created = await _post(client, "create_draft", body, new_id())
+    draft_id = created.json()["objects"][0]["id"]
+    edit = {"draft_id": draft_id, "fields": {"reason": SENTINEL}}
+    edited = await _post(client, "update_draft_fields", edit, new_id())
+    step = {"draft_id": draft_id, "status": "ready"}
+    advanced = await _post(client, "advance_draft_status", step, new_id())
+
+    responses = [created, edited, advanced]
+    assert [response.status_code for response in responses] == [200, 200, 200]
+    assert [response.json()["objects"] for response in responses] == [
+        [{"type": "draft", "id": draft_id, "status": status}]
+        for status in ("drafting", "drafting", "ready")
+    ]
+    # A result names the draft; what was filled in is read back through the views.
+    assert SENTINEL not in edited.text
+    (draft,) = await read_drafts(services, user_id)
+    assert (draft.status, draft.fields) == (DraftStatus.READY, {"reason": SENTINEL})
+    assert draft.source_object == source
+    assert len(await read_events(services, user_id)) == 4
+
+
+async def test_draft_errors_over_http(
+    app: FastAPI, client: httpx.AsyncClient, services: CommandServices
+) -> None:
+    user_id = await register(services)
+    _sign_in(app, user_id)
+    draft = await seed_draft(services, user_id)
+    foreign = await seed_source(services, await register(services), ObjectType.DECISION)
+    skip = {"draft_id": str(draft.id), "status": "submitted"}
+    from_foreign = {
+        "type": "reconsideration_request",
+        "source_object": {"type": "decision", "id": str(foreign.id)},
+    }
+
+    skipped = await _post(client, "advance_draft_status", skip, new_id())
+    not_found = await _post(client, "create_draft", from_foreign, new_id())
+
+    assert (skipped.status_code, skipped.json()) == (409, {"detail": "invalid_transition"})
+    assert (not_found.status_code, not_found.json()) == (404, {"detail": "not_found"})
+    assert await read_drafts(services, user_id) == [draft]
+    assert len(await read_events(services, user_id)) == 1
+
+
+async def test_refused_draft_fields_are_422_without_names_or_texts(
+    app: FastAPI, client: httpx.AsyncClient, services: CommandServices
+) -> None:
+    user_id = await register(services)
+    _sign_in(app, user_id)
+    draft = await seed_draft(services, user_id)
+    body = {"draft_id": str(draft.id), "fields": {SENTINEL: SENTINEL, "reason": [SENTINEL]}}
+
+    response = await _post(client, "update_draft_fields", body, new_id())
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": [{"loc": ["body", "fields"], "type": "value_error"}]}
+    assert SENTINEL not in response.text
+    assert await read_drafts(services, user_id) == [draft]
 
 
 def _all_subclasses(cls: type) -> set[type]:

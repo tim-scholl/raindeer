@@ -15,15 +15,18 @@ from command_support import (
     TEST_PROVIDER,
     Committed,
     fake_registry,
+    read_drafts,
     read_events,
     read_facts,
     read_findings,
     register,
     seed_deadline,
+    seed_draft,
     seed_fact,
     seed_finding,
     seed_proposal,
 )
+from sqlalchemy import text
 
 from raindeer.commands import registry
 from raindeer.commands._framework import (
@@ -274,3 +277,87 @@ async def test_accepting_a_proposal_while_resolving_its_object_applies_it_once(
     assert finding.status is FindingStatus.ACCEPTED
     commands = [event.command for event in await read_events(services, user_id)][1:]
     assert commands in (["accept_finding", command], [command])
+
+
+async def test_concurrent_edits_of_one_draft_both_land(committed: Committed) -> None:
+    # Two different requests fill different fields. Both handlers start before either writes,
+    # and neither merge may drop what the other one stored.
+    services = committed.services
+    user_id = await register(services)
+    committed.user_ids.append(user_id)
+    draft = await seed_draft(services, user_id)
+    keys = {"reason": new_id(), "period": new_id()}
+    racing = dataclasses.replace(services, registry=_held_at_the_start(set(keys.values())))
+
+    def edit(name: str) -> Any:
+        return dispatch(
+            racing,
+            "update_draft_fields",
+            {"draft_id": str(draft.id), "fields": {name: f"TEST {name}"}},
+            actor=Actor.user(user_id),
+            user_id=user_id,
+            idempotency_key=keys[name],
+        )
+
+    async with asyncio.timeout(TIMEOUT):
+        await asyncio.gather(edit("reason"), edit("period"))
+
+    (stored,) = await read_drafts(services, user_id)
+    assert stored.fields == {"reason": "TEST reason", "period": "TEST period"}
+    assert len(await read_events(services, user_id)) == 3
+
+
+async def _waits_for(
+    services: CommandServices, lock: str, params: dict[str, Any], run: Any
+) -> None:
+    """`run()` doesn't finish while another transaction holds `lock`, and does once it's gone."""
+    async with services.session_factory() as holder, holder.begin():
+        await holder.execute(text(lock), params)
+        task = asyncio.create_task(run())
+        done, _ = await asyncio.wait({task}, timeout=0.5)
+        assert not done, "the command didn't wait for the lock"
+    async with asyncio.timeout(TIMEOUT):
+        await task
+
+
+async def _draft_command(committed: Committed, command: str) -> tuple[UUID, UUID, Any]:
+    """A user, the draft the command works on, and a call of the command."""
+    services = committed.services
+    user_id = await register(services)
+    committed.user_ids.append(user_id)
+    draft = await seed_draft(services, user_id)
+    inputs = {
+        "create_draft": {"type": "data_request"},
+        "update_draft_fields": {"draft_id": str(draft.id), "fields": {"reason": "TEST text"}},
+        "advance_draft_status": {"draft_id": str(draft.id), "status": "ready"},
+    }
+
+    def run() -> Any:
+        return dispatch(
+            services,
+            command,
+            inputs[command],
+            actor=Actor.user(user_id),
+            user_id=user_id,
+            idempotency_key=new_id(),
+        )
+
+    return user_id, draft.id, run
+
+
+@pytest.mark.parametrize("command", ["create_draft", "update_draft_fields", "advance_draft_status"])
+async def test_draft_commands_take_the_user_lock(committed: Committed, command: str) -> None:
+    # The same mode the commands take: inserts that reference the user (KEY SHARE) don't wait
+    # for it, so only the command's own lock can make it wait.
+    user_id, _, run = await _draft_command(committed, command)
+    lock = "SELECT id FROM users WHERE id = :id FOR NO KEY UPDATE"
+    await _waits_for(committed.services, lock, {"id": user_id}, run)
+
+
+@pytest.mark.parametrize("command", ["update_draft_fields", "advance_draft_status"])
+async def test_draft_commands_lock_the_draft(committed: Committed, command: str) -> None:
+    # KEY SHARE conflicts with the command's FOR UPDATE but not with its UPDATE, which changes
+    # no key column: only loading the draft for update makes the command wait.
+    _, draft_id, run = await _draft_command(committed, command)
+    lock = "SELECT id FROM drafts WHERE id = :id FOR KEY SHARE"
+    await _waits_for(committed.services, lock, {"id": draft_id}, run)

@@ -12,7 +12,7 @@ from raindeer.domain.base import Timestamped
 
 
 async def lock_case_file(ctx: CommandContext) -> None:
-    """Make this user's commands on facts, deadlines and findings run one after the other."""
+    """Make this user's commands on the case file run one after the other."""
     if await UserRepository(ctx.session).get_for_update(ctx.user_id) is None:
         raise NotFoundError(f"no user {ctx.user_id}")
 

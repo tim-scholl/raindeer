@@ -69,7 +69,7 @@ async def committed(migrated_database: str) -> AsyncIterator[Committed]:
             users = "SELECT id FROM users WHERE id = ANY(:ids) OR keycloak_sub = ANY(:subs)"
             params = {"ids": committed.user_ids, "subs": committed.keycloak_subs}
             # Deleting events sets users.origin_event_id to NULL (ADR-0009 deletion order).
-            for table in ("findings", "facts", "deadlines", "events", "user_keys"):
+            for table in ("findings", "facts", "deadlines", "drafts", "events", "user_keys"):
                 await connection.execute(
                     text(f"DELETE FROM {table} WHERE user_id IN ({users})"), params
                 )
