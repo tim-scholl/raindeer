@@ -6,16 +6,18 @@ share the test connection.
 
 import base64
 from collections.abc import AsyncIterator
+from datetime import date
 from uuid import UUID
 
 import httpx
 import pytest
-from command_support import SENTINEL, read_events, register
+from command_support import SENTINEL, read_events, read_facts, register, seed_fact
 from fastapi import FastAPI
 
 from raindeer.api.app import create_app
 from raindeer.api.commands import ERROR_STATUS, error_status
 from raindeer.api.deps import Principal, get_command_services, get_principal
+from raindeer.commands import registry
 from raindeer.commands._framework import (
     ActorNotPermittedError,
     CommandError,
@@ -28,8 +30,12 @@ from raindeer.commands._framework import (
 )
 from raindeer.config import Settings
 from raindeer.domain.ids import new_id
+from raindeer.domain.statuses import FactStatus
+from raindeer.domain.values import DateValue
 
 TEST_MASTER_KEY = base64.b64encode(bytes(32)).decode()
+# An amount that would stand out in a response or a log.
+SENTINEL_NUMBER = 7_391_137
 
 
 @pytest.fixture
@@ -148,7 +154,8 @@ async def test_without_a_principal_the_request_is_401(client: httpx.AsyncClient)
 def test_openapi_has_a_typed_route_per_user_command(app: FastAPI) -> None:
     schema = app.openapi()
     command_paths = {path for path in schema["paths"] if path.startswith("/v1/commands/")}
-    assert command_paths == {"/v1/commands/update_preferences"}
+    assert command_paths == {f"/v1/commands/{spec.name}" for spec in registry if spec.http_routable}
+    assert "/v1/commands/update_preferences" in command_paths
     operation = schema["paths"]["/v1/commands/update_preferences"]["post"]
     assert operation["operationId"] == "update_preferences"
     body_schema = operation["requestBody"]["content"]["application/json"]["schema"]
@@ -160,6 +167,98 @@ def test_openapi_has_a_typed_route_per_user_command(app: FastAPI) -> None:
     assert response_schema == {"$ref": "#/components/schemas/CommandResult"}
     header = next(p for p in operation["parameters"] if p["in"] == "header")
     assert (header["name"], header["required"]) == ("idempotency-key", True)
+
+
+def test_openapi_types_fact_values(app: FastAPI) -> None:
+    schemas = app.openapi()["components"]["schemas"]
+    value = schemas["OnboardingAnswer"]["properties"]["value"]
+    assert value == schemas["CorrectFact"]["properties"]["value"]
+    assert value["discriminator"]["propertyName"] == "type"
+    assert set(value["discriminator"]["mapping"]) == {
+        "money",
+        "integer",
+        "boolean",
+        "date",
+        "period",
+        "code",
+    }
+
+
+async def test_answer_onboarding(
+    app: FastAPI, client: httpx.AsyncClient, services: CommandServices
+) -> None:
+    user_id = await register(services)
+    _sign_in(app, user_id)
+    answers = [
+        {"key": "housing.rent_monthly", "value": {"type": "money", "value": {"cents": 78_000}}},
+        {"key": "situation.since", "value": {"type": "date", "value": "2026-04-01"}},
+        {"key": "benefits.receives_yleistuki", "value": {"type": "boolean", "value": True}},
+    ]
+
+    response = await _post(client, "answer_onboarding", {"answers": answers}, new_id())
+
+    assert response.status_code == 200
+    facts = await read_facts(services, user_id)
+    assert response.json()["objects"] == [
+        {"type": "fact", "id": str(fact.id), "status": "confirmed"} for fact in facts
+    ]
+    assert [fact.key for fact in facts] == [answer["key"] for answer in answers]
+    assert facts[1].value == DateValue(value=date(2026, 4, 1))
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        {"type": "integer", "value": SENTINEL_NUMBER},
+        {"type": "code", "value": "test_sentinel_c4m8"},
+    ],
+)
+async def test_answer_of_the_wrong_type_is_422_without_the_value(
+    app: FastAPI, client: httpx.AsyncClient, services: CommandServices, value: dict[str, object]
+) -> None:
+    user_id = await register(services)
+    _sign_in(app, user_id)
+    answers = [{"key": "housing.rent_monthly", "value": value}]
+
+    response = await _post(client, "answer_onboarding", {"answers": answers}, new_id())
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": [{"loc": ["body", "answers", 0], "type": "value_error"}]}
+    assert str(SENTINEL_NUMBER) not in response.text
+    assert "sentinel" not in response.text
+    assert await read_facts(services, user_id) == []
+
+
+async def test_correction_of_the_wrong_type_is_422(
+    app: FastAPI, client: httpx.AsyncClient, services: CommandServices
+) -> None:
+    user_id = await register(services)
+    _sign_in(app, user_id)
+    fact = await seed_fact(services, user_id, FactStatus.CONFIRMED)
+    body = {"fact_id": str(fact.id), "value": {"type": "integer", "value": SENTINEL_NUMBER}}
+
+    response = await _post(client, "correct_fact", body, new_id())
+
+    assert response.status_code == 422
+    # The same shape as a 422 from the body's own validation.
+    assert response.json() == {"detail": [{"loc": ["body", "value"], "type": "value_error"}]}
+    assert str(SENTINEL_NUMBER) not in response.text
+    assert await read_facts(services, user_id) == [fact]
+
+
+async def test_fact_errors_over_http(
+    app: FastAPI, client: httpx.AsyncClient, services: CommandServices
+) -> None:
+    user_id = await register(services)
+    _sign_in(app, user_id)
+    dismissed = await seed_fact(services, user_id, FactStatus.DISMISSED)
+    foreign = await seed_fact(services, await register(services))
+
+    conflict = await _post(client, "confirm_fact", {"fact_id": str(dismissed.id)}, new_id())
+    not_found = await _post(client, "confirm_fact", {"fact_id": str(foreign.id)}, new_id())
+
+    assert (conflict.status_code, conflict.json()) == (409, {"detail": "invalid_transition"})
+    assert (not_found.status_code, not_found.json()) == (404, {"detail": "not_found"})
 
 
 def _all_subclasses(cls: type) -> set[type]:

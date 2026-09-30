@@ -6,6 +6,7 @@ The fake commands live in their own registry, so they never become HTTP routes.
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -23,18 +24,21 @@ from raindeer.commands._framework import (
 )
 from raindeer.db.repositories import (
     EventRepository,
+    FactRepository,
     FindingRepository,
     NotFoundError,
     UserKeyRepository,
     UserRepository,
 )
 from raindeer.domain.actors import ActorKind
+from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.findings import AgentProposalPayload, FindingKind, Severity
 from raindeer.domain.ids import new_id
 from raindeer.domain.lifecycles import FINDING_LIFECYCLE
-from raindeer.domain.models import Event, Finding, User
-from raindeer.domain.refs import ObjectType, ResultRef
-from raindeer.domain.statuses import FindingStatus
+from raindeer.domain.models import Event, Fact, Finding, User
+from raindeer.domain.refs import ObjectRef, ObjectType, ResultRef
+from raindeer.domain.statuses import FactStatus, FindingStatus
+from raindeer.domain.values import Money, MoneyValue
 from raindeer.security.crypto import FieldCipher
 from raindeer.security.keys import DataKey, EnvKeyProvider
 
@@ -94,6 +98,68 @@ async def read_findings(services: CommandServices, user_id: UUID) -> list[Findin
     async with services.session_factory() as session:
         cipher = FieldCipher(await user_key(session, user_id), user_id)
         return await FindingRepository(session, cipher).list()
+
+
+async def read_facts(services: CommandServices, user_id: UUID) -> list[Fact]:
+    async with services.session_factory() as session:
+        cipher = FieldCipher(await user_key(session, user_id), user_id)
+        return await FactRepository(session, cipher).list()
+
+
+async def seed_fact(
+    services: CommandServices,
+    user_id: UUID,
+    status: FactStatus = FactStatus.PROPOSED,
+    **fields: Any,
+) -> Fact:
+    """A rent fact written through the repository, as intake will create them (phase 3)."""
+    async with services.session_factory() as session, session.begin():
+        user = await UserRepository(session).get(user_id)
+        assert user is not None and user.origin_event_id is not None
+        values: dict[str, Any] = {
+            "key": "housing.rent_monthly",
+            "value": MoneyValue(value=Money(cents=78_000)),
+            "source_type": ProvenanceKind.USER,
+            **fields,
+        }
+        fact = Fact(
+            id=new_id(),
+            user_id=user_id,
+            origin_event_id=user.origin_event_id,
+            created_at=NOW,
+            updated_at=NOW,
+            status=status,
+            **values,
+        )
+        cipher = FieldCipher(await user_key(session, user_id), user_id)
+        await FactRepository(session, cipher).add(fact)
+    return fact
+
+
+async def seed_proposal(
+    services: CommandServices, user_id: UUID, fact_id: UUID, command: str = "confirm_fact"
+) -> Finding:
+    """An `agent_proposal` finding about a fact, as an agent's call leaves it in the inbox."""
+    async with services.session_factory() as session, session.begin():
+        user = await UserRepository(session).get(user_id)
+        assert user is not None and user.origin_event_id is not None
+        finding = Finding(
+            id=new_id(),
+            user_id=user_id,
+            origin_event_id=user.origin_event_id,
+            created_at=NOW,
+            updated_at=NOW,
+            kind=FindingKind.AGENT_PROPOSAL,
+            severity=Severity.INFO,
+            payload=AgentProposalPayload(
+                agent="test_agent", command=command, input={"fact_id": str(fact_id)}
+            ),
+            related_objects=(ObjectRef(type=ObjectType.FACT, id=fact_id),),
+            status=FindingStatus.NEW,
+        )
+        cipher = FieldCipher(await user_key(session, user_id), user_id)
+        await FindingRepository(session, cipher).add(finding)
+    return finding
 
 
 # --- Fake commands -------------------------------------------------------------------------

@@ -3,6 +3,7 @@ match the `bytes` columns in `db.models.case_file` (tested)."""
 
 from types import MappingProxyType
 
+from raindeer.db.codec import to_json_value
 from raindeer.db.models import Base
 from raindeer.db.repositories._base import CaseRepository
 from raindeer.domain.models import (
@@ -20,6 +21,8 @@ from raindeer.domain.models import (
     Obligation,
     Scenario,
 )
+from raindeer.domain.refs import ObjectRef
+from raindeer.domain.statuses import FactStatus, FindingStatus
 
 _tables = Base.metadata.tables
 
@@ -39,6 +42,18 @@ class FactRepository(CaseRepository[Fact]):
     table = _tables["facts"]
     model = Fact
     encrypted_columns = frozenset({"value"})
+
+    async def list_open_for_update(self, key: str) -> list[Fact]:
+        """This key's proposed and confirmed facts in creation order, locked (ADR-0008)."""
+        open_statuses = [FactStatus.PROPOSED.value, FactStatus.CONFIRMED.value]
+        statement = (
+            self._select()
+            .where(self.table.c.key == key, self.table.c.status.in_(open_statuses))
+            .order_by(self.table.c.id)
+            .with_for_update()
+        )
+        result = await self._session.execute(statement)
+        return [self._to_model(dict(row)) for row in result.mappings()]
 
 
 class DecisionRepository(CaseRepository[Decision]):
@@ -74,6 +89,20 @@ class FindingRepository(CaseRepository[Finding]):
     model = Finding
     encrypted_columns = frozenset({"payload", "title", "body"})
     json_columns = frozenset({"related_objects"})
+
+    async def list_new_about_for_update(self, about: ObjectRef) -> list[Finding]:
+        """Findings still in the inbox that list `about` as a related object, locked."""
+        statement = (
+            self._select()
+            .where(
+                self.table.c.status == FindingStatus.NEW.value,
+                self.table.c.related_objects.contains([to_json_value(about)]),
+            )
+            .order_by(self.table.c.id)
+            .with_for_update()
+        )
+        result = await self._session.execute(statement)
+        return [self._to_model(dict(row)) for row in result.mappings()]
 
 
 class ScenarioRepository(CaseRepository[Scenario]):

@@ -44,7 +44,12 @@ class ExtractionRow(CaseTable, Base):
 
 class FactRow(CaseTable, Base):
     __tablename__ = "facts"
-    __table_args__ = case_table_args(__tablename__, Index("ix_facts_user_id_key", "user_id", "key"))
+    __table_args__ = case_table_args(
+        __tablename__,
+        UniqueConstraint("user_id", "id"),
+        same_user_reference("supersedes_id", "facts"),
+        Index("ix_facts_user_id_key", "user_id", "key"),
+    )
 
     key: Mapped[str]
     value: Mapped[bytes]
@@ -53,6 +58,8 @@ class FactRow(CaseTable, Base):
     source_type: Mapped[str]
     # Document, extraction or scenario; no foreign key because it can be any of them.
     source_id: Mapped[UUID | None]
+    # The earlier fact this one replaced (correct_fact, a repeated answer, a confirmation).
+    supersedes_id: Mapped[UUID | None]
 
 
 class DecisionRow(CaseTable, Base):

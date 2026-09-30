@@ -115,6 +115,8 @@ class Fact(CaseObject):
     source_type: ProvenanceKind
     # The document, extraction or scenario the value came from, if any.
     source_id: UUID | None = None
+    # The earlier fact this one replaced: the corrected fact, or the key's previous confirmed one.
+    supersedes_id: UUID | None = None
 
     @model_validator(mode="after")
     def _check(self) -> Self:
@@ -123,6 +125,8 @@ class Fact(CaseObject):
             raise ValueError("valid_to is before valid_from")
         if self.source_type is ProvenanceKind.DOCUMENT and self.source_id is None:
             raise ValueError("a fact from a document needs a source_id")
+        if self.supersedes_id == self.id:
+            raise ValueError("a fact can't supersede itself")
         return self
 
 

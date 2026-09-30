@@ -43,7 +43,10 @@ class UserRepository:
         return await self._one(select(_users).where(_users.c.id == id))
 
     async def get_for_update(self, id: UUID) -> User | None:
-        return await self._one(select(_users).where(_users.c.id == id).with_for_update())
+        # FOR NO KEY UPDATE: holders exclude each other, but inserts of rows that reference the
+        # user (which take a key-share lock on it) neither wait for this lock nor block it.
+        statement = select(_users).where(_users.c.id == id).with_for_update(key_share=True)
+        return await self._one(statement)
 
     async def get_by_keycloak_sub(self, keycloak_sub: str) -> User | None:
         return await self._one(select(_users).where(_users.c.keycloak_sub == keycloak_sub))

@@ -6,6 +6,7 @@ adding a type means adding a spec here and its tests, not changing the agents.
 
 One YAML file per type, written when the phase that needs it is planned:
 
+- `onboarding.yaml` — phase 1 (the onboarding interview: questions mapped to fact keys)
 - `documents/<type>.yaml` — phase 3 (fields to extract, validation rules, golden cases)
 - `scenarios/<type>.yaml` — phase 6 (inputs, rules used, outputs)
 - `drafts/<type>.yaml` — phase 7 (fields, required facts, recipient, where to submit, template, required citations)

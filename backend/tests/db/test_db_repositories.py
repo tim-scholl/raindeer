@@ -10,6 +10,7 @@ from case_samples import (
     make_decision,
     make_draft,
     make_event,
+    make_fact,
     make_finding,
     make_user,
     seed_owner,
@@ -21,12 +22,14 @@ from raindeer.db.repositories import (
     DraftRepository,
     EventRepository,
     FactRepository,
+    FindingRepository,
     NotFoundError,
     UserKeyRepository,
     UserRepository,
 )
 from raindeer.domain.ids import new_id
-from raindeer.domain.statuses import DraftStatus, FactStatus, UserStatus
+from raindeer.domain.refs import ObjectRef, ObjectType
+from raindeer.domain.statuses import DraftStatus, FactStatus, FindingStatus, UserStatus
 from raindeer.security.keys import generate_data_key
 
 NOT_CASE_TABLES = {"users", "user_keys", "events"}
@@ -117,6 +120,60 @@ async def test_list_filters_by_status(session: AsyncSession) -> None:
 
     assert await repository.list(status=FactStatus.CONFIRMED) == [confirmed]
     assert await repository.list() == [proposed, confirmed]
+
+
+async def test_fact_pointing_to_the_fact_it_replaced_round_trips(session: AsyncSession) -> None:
+    owner = await seed_owner(session)
+    repository = FactRepository(session, owner.cipher)
+    earlier = make_fact(owner).evolve(status=FactStatus.SUPERSEDED)
+    later = make_fact(owner).evolve(status=FactStatus.CONFIRMED, supersedes_id=earlier.id)
+    await repository.add(earlier)
+
+    await repository.add(later)
+
+    assert await repository.get(later.id) == later
+
+
+async def test_open_facts_for_a_key(session: AsyncSession) -> None:
+    owner = await seed_owner(session)
+    other = await seed_owner(session)
+    repository = FactRepository(session, owner.cipher)
+    by_status = {status: make_fact(owner).evolve(status=status) for status in FactStatus}
+    for fact in by_status.values():
+        await repository.add(fact)
+    another_key = make_fact(owner).evolve(
+        key="housing.utilities_monthly", status=FactStatus.CONFIRMED
+    )
+    await repository.add(another_key)
+    await FactRepository(session, other.cipher).add(
+        make_fact(other).evolve(status=FactStatus.CONFIRMED)
+    )
+
+    found = await repository.list_open_for_update("housing.rent_monthly")
+
+    assert found == [by_status[FactStatus.PROPOSED], by_status[FactStatus.CONFIRMED]]
+    assert await repository.list_open_for_update("housing.type") == []
+
+
+async def test_new_findings_about_an_object(session: AsyncSession) -> None:
+    owner = await seed_owner(session)
+    other = await seed_owner(session)
+    repository = FindingRepository(session, owner.cipher)
+    about = ObjectRef(type=ObjectType.FACT, id=new_id())
+    elsewhere = ObjectRef(type=ObjectType.DOCUMENT, id=owner.document_id)
+    matching = make_finding(owner).evolve(related_objects=(elsewhere, about))
+    closed = make_finding(owner).evolve(related_objects=(about,), status=FindingStatus.ACCEPTED)
+    unrelated = make_finding(owner).evolve(related_objects=(elsewhere,))
+    same_id_other_type = make_finding(owner).evolve(
+        related_objects=(ObjectRef(type=ObjectType.DEADLINE, id=about.id),)
+    )
+    for finding in (matching, closed, unrelated, same_id_other_type):
+        await repository.add(finding)
+    await FindingRepository(session, other.cipher).add(
+        make_finding(other).evolve(related_objects=(about,))
+    )
+
+    assert await repository.list_new_about_for_update(about) == [matching]
 
 
 async def test_update_of_a_missing_row_raises(session: AsyncSession) -> None:

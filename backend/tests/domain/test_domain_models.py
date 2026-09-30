@@ -184,6 +184,15 @@ def test_document_facts_need_a_source() -> None:
     assert user_fact.source_type is ProvenanceKind.USER
 
 
+def test_fact_can_point_to_the_fact_it_replaced() -> None:
+    assert make_fact().supersedes_id is None
+    earlier = new_id()
+    assert make_fact(supersedes_id=earlier).supersedes_id == earlier
+    own_id = new_id()
+    with pytest.raises(ValidationError, match="supersede itself"):
+        make_fact(id=own_id, supersedes_id=own_id)
+
+
 def test_finding_payload_kind_must_match() -> None:
     deadline = ObjectRef(type=ObjectType.DEADLINE, id=new_id())
     payload = DeadlineFoundPayload(deadline=deadline, due_date=date(2026, 10, 23))

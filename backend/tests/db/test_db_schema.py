@@ -127,3 +127,20 @@ async def test_references_must_stay_within_one_user(session: AsyncSession) -> No
             await ExtractionRepository(session, user_a.cipher).add(
                 make_extraction(user_a).evolve(document_id=user_b.document_id)
             )
+    foreign_fact = make_fact(user_b)
+    await FactRepository(session, user_b.cipher).add(foreign_fact)
+    with pytest.raises(IntegrityError):
+        async with session.begin_nested():
+            await FactRepository(session, user_a.cipher).add(
+                make_fact(user_a).evolve(supersedes_id=foreign_fact.id)
+            )
+
+
+async def test_superseded_fact_must_exist(session: AsyncSession) -> None:
+    owner = await seed_owner(session)
+
+    with pytest.raises(IntegrityError):
+        async with session.begin_nested():
+            await FactRepository(session, owner.cipher).add(
+                make_fact(owner).evolve(supersedes_id=new_id())
+            )

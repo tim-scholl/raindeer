@@ -1,0 +1,102 @@
+"""answer_onboarding: onboarding answers become facts (user; an agent proposes; ADR-0008).
+
+A user's answer is a confirmed fact and replaces what was believed or proposed for its key.
+An agent's answer is a proposed fact plus a finding whose follow-up command confirms it.
+"""
+
+from collections.abc import Sequence
+from typing import Annotated, Self
+
+from pydantic import Field, model_validator
+
+from raindeer.commands._facts import (
+    CONFIRM_FACT,
+    fact_ref,
+    lock_facts,
+    new_user_fact,
+    request_recomputation,
+    supersede_open,
+)
+from raindeer.commands._framework import (
+    AgentMode,
+    CommandContext,
+    CommandInput,
+    command,
+    record_proposal,
+)
+from raindeer.db.repositories import FactRepository
+from raindeer.domain.actors import ActorKind
+from raindeer.domain.fact_keys import FACT_KEYS, validate_fact_value
+from raindeer.domain.refs import ObjectRef, ObjectType, ResultRef
+from raindeer.domain.statuses import FactStatus
+from raindeer.domain.values import FactValue
+
+
+class OnboardingAnswer(CommandInput):
+    # A key from the fact key registry; the onboarding spec decides which ones are asked.
+    key: str
+    value: FactValue
+
+    @model_validator(mode="after")
+    def _value_fits_the_key(self) -> Self:
+        validate_fact_value(self.key, self.value)
+        return self
+
+
+class AnswerOnboarding(CommandInput):
+    """One or more answers; questions left out keep their earlier answer."""
+
+    answers: Annotated[tuple[OnboardingAnswer, ...], Field(max_length=len(FACT_KEYS))]
+
+    @model_validator(mode="after")
+    def _one_answer_per_key(self) -> Self:
+        # Not `min_length=1` on the field: Pydantic counts only the valid items of a tuple, so
+        # one bad answer would be reported a second time as "too short".
+        if not self.answers:
+            raise ValueError("at least one answer is required")
+        keys = [answer.key for answer in self.answers]
+        if len(set(keys)) != len(keys):
+            raise ValueError("a key is answered more than once")
+        return self
+
+
+@command(
+    "answer_onboarding",
+    input=AnswerOnboarding,
+    actors={ActorKind.USER, ActorKind.AGENT},
+    agent_mode=AgentMode.PROPOSE,
+    handles_proposals=True,
+)
+async def answer_onboarding(ctx: CommandContext, input: AnswerOnboarding) -> Sequence[ResultRef]:
+    if ctx.proposing:
+        return await _propose(ctx, input)
+    await lock_facts(ctx)
+    facts = FactRepository(ctx.session, ctx.cipher)
+    refs: list[ResultRef] = []
+    for answer in input.answers:
+        replaced, superseded = await supersede_open(ctx, answer.key, proposals=True)
+        fact = new_user_fact(
+            ctx, answer.key, answer.value, FactStatus.CONFIRMED, supersedes_id=replaced
+        )
+        await facts.add(fact)
+        refs += [*superseded, fact_ref(fact)]
+    request_recomputation(ctx)
+    return refs
+
+
+async def _propose(ctx: CommandContext, input: AnswerOnboarding) -> list[ResultRef]:
+    """An agent's answers change nothing that is believed: one finding per proposed fact,
+    because accepting a finding runs one follow-up command."""
+    facts = FactRepository(ctx.session, ctx.cipher)
+    refs: list[ResultRef] = []
+    for answer in input.answers:
+        fact = new_user_fact(ctx, answer.key, answer.value, FactStatus.PROPOSED)
+        await facts.add(fact)
+        proposal = await record_proposal(
+            ctx,
+            CONFIRM_FACT,
+            {"fact_id": str(fact.id)},
+            related=[ObjectRef(type=ObjectType.FACT, id=fact.id)],
+        )
+        refs += [fact_ref(fact), proposal]
+    return refs

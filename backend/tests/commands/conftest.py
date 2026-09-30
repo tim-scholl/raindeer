@@ -7,6 +7,7 @@ requests), and deletes the users it saw afterwards.
 
 import dataclasses
 from collections.abc import AsyncIterator
+from uuid import UUID
 
 import pytest
 from command_support import EFFECTS, TEST_PROVIDER, Committed, FixedClock, fake_registry
@@ -21,6 +22,18 @@ from raindeer.config import Settings
 @pytest.fixture(autouse=True)
 def _clear_effects() -> None:
     EFFECTS.clear()
+
+
+@pytest.fixture
+def recomputations(monkeypatch: pytest.MonkeyPatch) -> list[UUID]:
+    """The users whose benefits a fact command asked to recompute after its commit."""
+    requested: list[UUID] = []
+
+    async def record(user_id: UUID) -> None:
+        requested.append(user_id)
+
+    monkeypatch.setattr("raindeer.commands._facts.recompute_benefits", record)
+    return requested
 
 
 @pytest.fixture
@@ -56,7 +69,7 @@ async def committed(migrated_database: str) -> AsyncIterator[Committed]:
             users = "SELECT id FROM users WHERE id = ANY(:ids) OR keycloak_sub = ANY(:subs)"
             params = {"ids": committed.user_ids, "subs": committed.keycloak_subs}
             # Deleting events sets users.origin_event_id to NULL (ADR-0009 deletion order).
-            for table in ("findings", "events", "user_keys"):
+            for table in ("findings", "facts", "events", "user_keys"):
                 await connection.execute(
                     text(f"DELETE FROM {table} WHERE user_id IN ({users})"), params
                 )

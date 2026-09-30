@@ -14,6 +14,7 @@ from command_support import (
     Committed,
     fake_registry,
     read_events,
+    read_facts,
     read_findings,
     register,
 )
@@ -30,6 +31,7 @@ from raindeer.commands._framework import (
 from raindeer.db.repositories import UserKeyRepository, UserRepository
 from raindeer.domain.ids import new_id
 from raindeer.domain.refs import ResultRef
+from raindeer.domain.statuses import FactStatus
 
 TIMEOUT = 10
 
@@ -150,3 +152,30 @@ async def test_concurrent_registrations_of_one_subject_create_one_user(
     assert wrapped is not None
     TEST_PROVIDER.unwrap(wrapped.wrapped, wrapped.key_version, user_id)
     assert len(await read_events(services, user_id)) == 1
+
+
+async def test_concurrent_answers_leave_one_confirmed_fact(committed: Committed) -> None:
+    # Two different requests, so neither is a replay: both handlers start before either writes.
+    services = committed.services
+    user_id = await register(services)
+    committed.user_ids.append(user_id)
+    racing, _ = _with_barrier_in_handler("answer_onboarding", registry)
+
+    def answer(cents: int) -> Any:
+        value = {"type": "money", "value": {"cents": cents}}
+        return dispatch(
+            dataclasses.replace(services, registry=racing),
+            "answer_onboarding",
+            {"answers": [{"key": "housing.rent_monthly", "value": value}]},
+            actor=Actor.user(user_id),
+            user_id=user_id,
+            idempotency_key=new_id(),
+        )
+
+    async with asyncio.timeout(TIMEOUT):
+        await asyncio.gather(answer(78_000), answer(80_000))
+
+    earlier, current = await read_facts(services, user_id)
+    assert (earlier.status, current.status) == (FactStatus.SUPERSEDED, FactStatus.CONFIRMED)
+    assert current.supersedes_id == earlier.id
+    assert len(await read_events(services, user_id)) == 3

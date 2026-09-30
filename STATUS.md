@@ -1,9 +1,9 @@
 # Status
 
-_Last updated: 2026-09-30 (task 1.5)_
+_Last updated: 2026-09-30 (task 1.6)_
 
 **Phase:** 1 — Domain core and command layer (in progress)
-**Next:** tasks 1.6 to 1.10 (in parallel) (`docs/tasks/phase-1.md`)
+**Next:** tasks 1.7 to 1.10 (in parallel) (`docs/tasks/phase-1.md`)
 **Then:** 1.11 phase integration test and wrap-up
 **Branch:** `phase-1/domain-core`
 
@@ -19,6 +19,7 @@ _Last updated: 2026-09-30 (task 1.5)_
 - [ ] Before the two other developers join: shared LiteLLM (and Langfuse) set up per ADR-0012 with one virtual key each (owner checklist, "Shared gateway"); `/end-session` adjusted to the multi-developer workflow (`docs/workflow-README.md`)
 - [ ] Fill in `docs/local-environment.md` — before phase 2 (provider and model per alias, gateway URL)
 - [x] Require the CI checks `backend` and `frontend` in `main`'s branch protection (task 0.6) — set up 2026-09-29; the first pull request shows whether they're enforced
+- [ ] Run `just migrate` on the dev database: migration 0003 (`facts.supersedes_id`, task 1.6) is applied to the test database only
 
 Full list: `docs/owner-checklist.md`
 
@@ -30,9 +31,12 @@ Full list: `docs/owner-checklist.md`
 
 - Fact key registry v1 (`backend/src/raindeer/domain/fact_keys.py`, task 1.1): 15 keys for the unemployed-renter persona, drafted by the agent, not derived from law or Kela guidance. Check that the keys, value types and code lists are what the rules engine (phase 6) and onboarding (1.6) need — e.g. whether household needs more than adults/children (ruokakunta vs. flatmates), whether `housing.utilities_monthly` should split water and heating, and whether `situation.main` codes fit yleistuki. Task 1.6 adds the onboarding questions.
 - Status transitions the plan leaves open (task 1.1 notes): confirmed facts can only be superseded; tracked deadlines can be dismissed; failed documents can be retried; drafts only move one step at a time.
+- Onboarding spec v1 (`docs/catalog/onboarding.yaml`, task 1.6): 13 questions in five sections, drafted by the agent, not derived from law or Kela guidance. Check: the English working texts (the household hint repeats the registry's "live and share costs" wording; "children" and "recently" are left undefined on purpose); which questions are required (skippable now: utilities, situation since, both expense questions); the two conditions (rent is not asked for `owner_occupied`, the expense amount only after a kind); and that income is not asked at all (`income.*` keys are in the registry but not in the task's five sections). Open points: the utilities question says "on top of the rent" but is also shown to owner-occupiers; a skipped or no-longer-shown question can't retract an earlier answer (rent stays confirmed after the housing type changes to `owner_occupied`).
+- Fact rules chosen in task 1.6 where the plan is silent: a key has at most one confirmed fact (phase 6 life events with validity periods may need more); a user's new answer also supersedes open proposals for that key; a superseded fact's `valid_to` is today in Helsinki, or its own earlier `valid_to`, or its `valid_from` if it hadn't started; a corrected fact keeps the old `valid_from`; facts an agent proposes through `answer_onboarding` carry provenance `user`. Consequences to check: answering again with unchanged values still creates a new fact and dismisses pending proposals for those keys, including ones the user hasn't looked at (the UI should send only changed answers); correcting a proposed fact makes the new fact point to the proposal, so the previously confirmed fact is superseded with nothing pointing to it.
 
 ## Later / parked ideas
 
+- An agent proposing the same fact key again adds another proposed fact and finding each time; nothing dedupes (task 1.6 review) — decide in phase 2 or 3.
 - Backups vs. key destruction: a backup still holds the wrapped data key, so it can decrypt deleted users' data. Pick a separate key store or post-restore deletion replay before staging (ADR-0009, phase 9).
 - Worker has no key provider yet; add `EnvKeyProvider.from_settings()` at worker startup when jobs touch the case file (phase 3, task 1.2 notes). `KeyProvider` is synchronous; a cloud KMS (phase 9) may want an async interface.
 - Transactional job enqueue (Procrastinate in the command transaction) or an outbox over `events` — decide before phase 3 relies on after-commit effects (ADR-0008).
@@ -56,6 +60,8 @@ Full list: `docs/owner-checklist.md`
 ## Session log
 
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.
+
+- 2026-09-30 — Task 1.6 onboarding and fact commands, Opus 5.5. `answer_onboarding` (user: confirmed facts; agent: one proposed fact plus one `agent_proposal` finding per answer), `confirm_fact`, `correct_fact`, `dismiss_fact`; shared logic in `commands/_facts.py`. Owner decisions: provenance stays `user`, new `facts.supersedes_id` (migration 0003), `valid_to` on supersede, fact commands close the agent's proposals themselves, PyYAML declared. One confirmed fact per key, enforced by a user-row lock (`FOR NO KEY UPDATE`). `docs/catalog/onboarding.yaml`: 13 questions, tested against the registry. ADR-0008 amended. Review: one blocker fixed (a command touching a row written by a later-started command gave a 500); 422 shape and lock strength fixed. `just lint test` green, 677 backend tests. Open: `just migrate` on the dev database (0003); owner review of the onboarding spec and fact rules; notes for 1.7 (lock order), 1.9 and 1.10 in the task file.
 
 - 2026-09-30 — Task 1.5 Keycloak token validation, Opus 5.5. `security/auth.py`: RS256-only `TokenValidator` on PyJWT's JWKS client (header checked before any key lookup, iss/aud/exp/nbf with 30 s leeway, non-empty `sub`, 5 s fetch pause after a failure); `get_principal` validates, looks up by subject, else `register_user` as system `first_sign_in`. 401 `invalid_token`/`not_authenticated`, 503 when keys are unavailable (owner-approved, ADR-0010 amended); optional `RAINDEER_OIDC_JWKS_URL`. Realm: audience mapper on both clients, public `raindeer-dev` client; owner re-imported the realm (test users' `sub` changed). `just token <user>`. Tests with a stub JWKS server, a real race and log capture; `keycloak` test passes against the dev realm. Review: no blockers; 503 mapping, fetch pause and test timing fixed. `just lint test` green, 557 backend tests. Open: JWKS URL from a container not verified; 1.10 note on user status.
 

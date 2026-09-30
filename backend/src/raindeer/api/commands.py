@@ -89,6 +89,11 @@ def _endpoint(spec: CommandSpec[Any]) -> Callable[..., Awaitable[CommandResult]]
                 user_id=principal.user_id,
                 idempotency_key=idempotency_key,
             )
+        except InvalidInputError as error:
+            # A handler found the input invalid against stored state (e.g. a value that doesn't
+            # fit the fact's key): the same body as a 422 from validating the request.
+            detail = [{"loc": ["body", *e["loc"]], "type": e["type"]} for e in error.errors]
+            raise HTTPException(error_status(error), detail=detail) from None
         except CommandError as error:
             raise HTTPException(error_status(error), detail=error.code) from None
 

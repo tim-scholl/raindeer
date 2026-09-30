@@ -2,7 +2,8 @@
 
 - Status: Accepted
 - Date: 2026-09-28
-- Amended: 2026-09-29 (one route per command; handler result shape; see Amendments)
+- Amended: 2026-09-29 (one route per command; handler result shape), 2026-09-30 (fact commands
+  and their proposals); see Amendments
 
 ## Context
 
@@ -120,3 +121,20 @@ dispatcher runs; 422 bodies list only location and error type, never the submitt
   itself (e.g. by creating `proposed` objects plus the finding).
 - A nested command's idempotency key is `uuid5(parent_key, command_name)`; only user commands
   may dispatch nested commands.
+
+**2026-09-30 — fact commands and their proposals (owner-approved, task 1.6).**
+- An agent's `answer_onboarding` creates one `proposed` fact and one `agent_proposal` finding per
+  answer; each finding's follow-up command is `confirm_fact` for its fact, because accepting a
+  finding runs one command.
+- A user can also resolve a proposed fact directly (`confirm_fact`, `correct_fact`,
+  `dismiss_fact`, or a new answer for the same key). That command then closes the open
+  proposals to confirm that fact in its own event: accepted on confirmation, dismissed
+  otherwise. So the inbox never offers a proposal whose fact is already resolved.
+- A key has at most one confirmed fact. A command that confirms a fact supersedes the key's
+  previous confirmed one, and the new fact's `supersedes_id` points to the fact it replaced.
+  The fact commands lock the user row first (`FOR NO KEY UPDATE`), so they run one after the
+  other per user. A command's timestamp is taken before it waits for that lock, so a row it
+  then changes may be newer: `updated_at` never moves backwards.
+- A handler may refuse input that only stored state can judge (a corrected value that doesn't
+  fit the fact's key) with `InvalidInputError`. Over HTTP it gets the same 422 body as request
+  validation: location and error type, prefixed with `body`.
