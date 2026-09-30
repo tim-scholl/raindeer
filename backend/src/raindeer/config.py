@@ -26,12 +26,27 @@ class Settings(BaseSettings):
     # Envelope encryption master key (ADR-0009). Optional here so migrations run without it;
     # the API refuses to start without it (`EnvKeyProvider.from_settings` in `create_app`).
     master_key: SecretStr | None = None
+    # Keycloak realm (ADR-0010). The issuer is optional here for the same reason as the master
+    # key; the API refuses to start without it (`TokenValidator.from_settings`).
+    oidc_issuer: str | None = None
+    oidc_audience: str = "raindeer-api"
+    # Only needed where the issuer URL isn't reachable, e.g. from a container; tokens must
+    # still carry `oidc_issuer`. Defaults to Keycloak's certs endpoint under the issuer.
+    oidc_jwks_url: str | None = None
 
-    @field_validator("master_key", mode="before")
+    @field_validator("master_key", "oidc_issuer", "oidc_jwks_url", mode="before")
     @classmethod
-    def _empty_master_key_is_unset(cls, value: object) -> object:
+    def _empty_is_unset(cls, value: object) -> object:
         # `RAINDEER_MASTER_KEY=` with no value, as in .env.example, means not set.
         return None if value == "" else value
+
+    @field_validator("oidc_issuer")
+    @classmethod
+    def _issuer_without_trailing_slash(cls, value: str | None) -> str | None:
+        # Compared exactly with the token's `iss`, which Keycloak writes without one.
+        if value is not None and value.endswith("/"):
+            raise ValueError("must not end with a trailing slash")
+        return value
 
     @field_validator("master_key")
     @classmethod

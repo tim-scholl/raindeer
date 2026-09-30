@@ -9,6 +9,7 @@ from raindeer.api.app import create_app
 from raindeer.config import Settings
 from raindeer.security.keys import EnvKeyProvider, MasterKeyMissingError
 
+ISSUER = "http://issuer.test/realms/raindeer"
 DATABASE_URL = "postgresql://raindeer:unused@127.0.0.1:1/raindeer"
 # Fake value, recognisable in any output that leaks it.
 SENTINEL_KEY = base64.b64encode(b"SENTINEL-MASTER-KEY-0123456789ab").decode()
@@ -73,6 +74,7 @@ def test_api_refuses_to_start_without_master_key() -> None:
 
 
 def test_api_holds_a_key_provider_when_master_key_is_set() -> None:
-    app = create_app(Settings(database_url=DATABASE_URL, master_key=SENTINEL_KEY))
+    settings = Settings(database_url=DATABASE_URL, master_key=SENTINEL_KEY, oidc_issuer=ISSUER)
+    app = create_app(settings)
     assert isinstance(app.state.key_provider, EnvKeyProvider)
     assert SENTINEL_KEY not in repr(app.state.key_provider)

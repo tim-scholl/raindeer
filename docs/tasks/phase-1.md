@@ -160,7 +160,7 @@ Notes:
 - For 1.10: `export_case_file` returns its bundle in the response, not the event; `CommandResult` has no field for that yet.
 
 ## 1.5 Keycloak token validation and user provisioning
-Status: todo
+Status: done
 Depends on: 1.4, 0.3
 Suggested model: opus high
 Parallel: yes (with 1.6–1.10)
@@ -173,10 +173,20 @@ Parallel: yes (with 1.6–1.10)
 Files: `backend/src/raindeer/security/auth.py`, `backend/src/raindeer/api/deps.py`, `infra/keycloak/realm-raindeer.json`, `justfile`, `backend/tests/security/test_auth.py`
 
 Done when:
-- [ ] Unit tests with a locally generated RSA key: a valid token gives a principal; expired, wrong issuer, wrong audience, unknown `kid`, `alg: none` and HS256-signed tokens → 401
-- [ ] Two concurrent first requests for a new `sub` create exactly one user and one key
-- [ ] Integration test marked `keycloak` (run with the stack up): a dev-client token for the test user is accepted by the API
-- [ ] Captured log output of the auth tests contains no token or claim values
+- [x] Unit tests with a locally generated RSA key: a valid token gives a principal; expired, wrong issuer, wrong audience, unknown `kid`, `alg: none` and HS256-signed tokens → 401
+- [x] Two concurrent first requests for a new `sub` create exactly one user and one key
+- [x] Integration test marked `keycloak` (run with the stack up): a dev-client token for the test user is accepted by the API
+- [x] Captured log output of the auth tests contains no token or claim values
+
+Notes:
+- Realm re-import (2026-09-30): the owner deleted the `raindeer` realm (approved plan; the agent's own delete was blocked by the permission layer) and restarted Keycloak, which imported the file. Before the delete the live realm held only the file's content plus Keycloak's built-in clients (users `aino.testi`, `eero.testi`, no identity providers). Checked afterwards via the admin API: `raindeer-web` confidential and `raindeer-dev` public with direct grants, each with the `raindeer-api` audience mapper (access token yes, ID token no); both test users present. (c) `test_a_dev_keycloak_token_is_accepted` passes: a `raindeer-dev` password-grant token for `aino.testi` is accepted over HTTP (`register_user` then `update_preferences`), and the ID token from the same response is refused with 401. `just token aino.testi` prints a token with `aud: raindeer-api`, `azp: raindeer-dev` and a 300 s lifetime (claims checked, token not printed). Test users' `sub` values changed with the re-import.
+- Evidence: (a) `tests/security/test_auth.py` runs PyJWT's real JWKS client against a local stub JWKS HTTP server (`tests/auth_support.py`): valid token; `test_claims_are_checked` (issuer, audience, missing claims), `test_times_beyond_the_leeway_are_rejected` / `_within_the_leeway_are_accepted` (±35 s out, ±25 s in), `test_unknown_kids_dont_refetch_during_the_cooldown`, `test_alg_none_is_rejected_without_fetching_keys`, `test_hs256_signed_with_the_public_key_is_rejected`; over HTTP `test_an_invalid_token_is_401`. (b) `tests/commands/test_commands_auth.py::test_concurrent_first_requests_create_one_user_and_one_key`: real commits, a barrier in `register_user`'s lookup, one user, one `user_keys` row, one `register_user` event. (d) `test_auth_logs_hold_no_token_or_claim_values`: 7 rejections plus one success, stdout, stderr and caplog; exactly 7 `token_rejected` lines; no token, token segment, sub or aud/iss/kid sentinel. Mutation checks by hand: logging the token, leeway 0, no `alg` header check, chaining PyJWT's exception, no fetch pause and no signing-key check each failed at least one test. `just lint test` green: 557 backend tests with the stack up, including the `keycloak` test.
+- Implementation: `security/auth.py` `TokenValidator` (header `alg`/`kid` checked before any key lookup; `jwt.decode` with RS256 only, `require` exp/iss/aud/sub, 30 s leeway; non-empty `sub`); `_RealmKeys` subclasses `PyJWKClient` to pause fetching 5 s after a failure. PyJWT 2.15 already limits unknown-`kid` refetches (`cooldown_duration`, 30 s), so there is no own limiter. 401 `invalid_token` / `not_authenticated`, 503 `auth_unavailable`; details in the ADR-0010 amendment (owner-approved 503). `get_principal` validates in a worker thread, looks up by `keycloak_sub`, else dispatches `register_user` as `Actor.system("first_sign_in")` with a fresh key.
+- Settings: `RAINDEER_OIDC_ISSUER` (required by the API, no trailing slash), `RAINDEER_OIDC_AUDIENCE` (default `raindeer-api`), optional `RAINDEER_OIDC_JWKS_URL` for containers (parked item from 0.5). Not verified: fetching keys via `http://keycloak:8080` from a container.
+- Realm: audience mapper per client (access token only), not a realm client scope: a realm import that defines `clientScopes` drops Keycloak's built-in scopes. `raindeer-dev` is public with direct access grants only. `just token <user>` runs `infra/keycloak/dev_token.py` through `uv run --env-file`; only the token goes to stdout.
+- Outside the file list: `config.py`, `api/app.py`, `tests/auth_support.py`, `tests/commands/test_commands_auth.py` (HTTP tests need the command fixtures), `oidc_issuer` added to the app-building tests (`test_health.py`, `test_security_config.py`, `test_commands_api.py`), `.env.example`, ADR-0010 amendment, `pyproject.toml` (`pyjwt[crypto]` 2.15.1, `keycloak` marker).
+- Review (reviewer agent): no blockers. Fixed: non-JSON and non-signing key sets gave 500/401 instead of 503; no fast failure while Keycloak is down; token times computed at collection in two tests; trailing-slash issuer; 503 log line now carries a reason.
+- For 1.10: `get_principal` doesn't check the user's status; it relies on `delete_account` clearing `keycloak_sub` (the tombstone), so a deleted user's next sign-in creates a new, empty account.
 
 ## 1.6 Onboarding and fact commands
 Status: todo

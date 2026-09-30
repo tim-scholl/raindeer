@@ -16,6 +16,8 @@ from raindeer.config import Settings
 UNREACHABLE_DATABASE_URL = "postgresql://raindeer:unused@127.0.0.1:1/raindeer"
 # The API doesn't start without a master key; base64 of 32 fixed test bytes.
 TEST_MASTER_KEY = base64.b64encode(bytes(32)).decode()
+# Nor without an issuer; no token is validated here, so it is never contacted.
+TEST_ISSUER = "http://issuer.test/realms/raindeer"
 
 
 async def get_health(settings: Settings) -> httpx.Response:
@@ -32,7 +34,9 @@ async def test_health_ok_when_database_answers() -> None:
         pytest.skip("RAINDEER_TEST_DATABASE_URL is not set (see infra/compose/.env.example)")
 
     response = await get_health(
-        Settings(database_url=test_database_url, master_key=TEST_MASTER_KEY)
+        Settings(
+            database_url=test_database_url, master_key=TEST_MASTER_KEY, oidc_issuer=TEST_ISSUER
+        )
     )
 
     assert response.status_code == 200
@@ -43,7 +47,11 @@ async def test_health_503_when_database_is_down() -> None:
     started = time.monotonic()
 
     response = await get_health(
-        Settings(database_url=UNREACHABLE_DATABASE_URL, master_key=TEST_MASTER_KEY)
+        Settings(
+            database_url=UNREACHABLE_DATABASE_URL,
+            master_key=TEST_MASTER_KEY,
+            oidc_issuer=TEST_ISSUER,
+        )
     )
 
     assert response.status_code == 503
@@ -64,6 +72,7 @@ async def test_health_503_when_database_accepts_but_never_answers() -> None:
         database_url=f"postgresql://raindeer:unused@127.0.0.1:{port}/raindeer",
         database_connect_timeout=1,
         master_key=TEST_MASTER_KEY,
+        oidc_issuer=TEST_ISSUER,
     )
     started = time.monotonic()
 

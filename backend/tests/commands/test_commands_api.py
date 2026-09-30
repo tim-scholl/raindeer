@@ -1,6 +1,7 @@
 """POST /v1/commands/<name>: one typed route per user command, errors mapped as in ADR-0008.
 
-The principal is a test override until task 1.5; command services share the test connection.
+The principal is a test override (token validation: test_commands_auth.py); command services
+share the test connection.
 """
 
 import base64
@@ -33,7 +34,12 @@ TEST_MASTER_KEY = base64.b64encode(bytes(32)).decode()
 
 @pytest.fixture
 def app(services: CommandServices, migrated_database: str) -> FastAPI:
-    app = create_app(Settings(database_url=migrated_database, master_key=TEST_MASTER_KEY))
+    settings = Settings(
+        database_url=migrated_database,
+        master_key=TEST_MASTER_KEY,
+        oidc_issuer="http://issuer.test/realms/raindeer",
+    )
+    app = create_app(settings)
     app.dependency_overrides[get_command_services] = lambda: services
     return app
 

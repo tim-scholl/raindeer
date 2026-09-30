@@ -36,6 +36,11 @@ migrate:
 api:
     {{ uv_run }} uvicorn --factory raindeer.api.app:create_app --host 127.0.0.1 --port 8100 --reload
 
+# Print a dev access token for a test user of the local realm, e.g. `just token aino.testi`
+[working-directory('backend')]
+token user:
+    @{{ uv_run }} python ../infra/keycloak/dev_token.py {{ quote(user) }}
+
 # Run the background worker (Procrastinate)
 [working-directory('backend')]
 worker:

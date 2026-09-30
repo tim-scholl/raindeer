@@ -1,9 +1,9 @@
 # Status
 
-_Last updated: 2026-09-30 (task 1.4)_
+_Last updated: 2026-09-30 (task 1.5)_
 
 **Phase:** 1 — Domain core and command layer (in progress)
-**Next:** tasks 1.5 to 1.10 (in parallel; 1.5 Keycloak token validation first if done one at a time) (`docs/tasks/phase-1.md`)
+**Next:** tasks 1.6 to 1.10 (in parallel) (`docs/tasks/phase-1.md`)
 **Then:** 1.11 phase integration test and wrap-up
 **Branch:** `phase-1/domain-core`
 
@@ -43,7 +43,7 @@ Full list: `docs/owner-checklist.md`
 - Shared LiteLLM and Langfuse on a server, peers limited to the gateway port, one virtual key per developer (ADR-0012) — needed soon: two more developers join once the basis is in place. A shared Langfuse stores prompts, so until the data policy is decided it stays local or only placeholder calls go through the shared one.
 - Local OCR engine behind LiteLLM's `/v1/ocr` route: not verified; pass-through works but doesn't track cost (ADR-0012) — check in phase 2 or 3.
 - LiteLLM: switch prompt/response logging off explicitly (e.g. `turn_off_message_logging`) before real payloads flow through it (AGENTS rule 6) — phase 2. Its health check uses `/health/liveliness`, which doesn't check the database.
-- Keycloak issuer `http://localhost:8080` isn't reachable from inside containers: an API or worker in a container needs a separate internal JWKS URL — 1.5 (0.5 runs both on the host).
+- Keycloak issuer `http://localhost:8080` isn't reachable from inside containers: 1.5 added `RAINDEER_OIDC_JWKS_URL` for that, but fetching keys via `http://keycloak:8080` from a container is not verified — check when the API first runs in a container.
 - Transactional enqueue (ADR-0008): Procrastinate's async `PsycopgConnector` takes an external pool but not a connection; sharing the command transaction needs a custom connector (task 0.5 notes) — decide before phase 3.
 - Heartbeat jobs accumulate in `procrastinate_jobs` (one row a minute); schedule Procrastinate's `remove_old_jobs` or drop the heartbeat — phase 1 or 3.
 - From the 0.5 review: `configure_logging` in `create_app` replaces pytest's capture handlers, so `caplog` won't see records in API tests; `tests/test_worker.py` reads Procrastinate's internal `periodic_registry`.
@@ -56,6 +56,8 @@ Full list: `docs/owner-checklist.md`
 ## Session log
 
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.
+
+- 2026-09-30 — Task 1.5 Keycloak token validation, Opus 5.5. `security/auth.py`: RS256-only `TokenValidator` on PyJWT's JWKS client (header checked before any key lookup, iss/aud/exp/nbf with 30 s leeway, non-empty `sub`, 5 s fetch pause after a failure); `get_principal` validates, looks up by subject, else `register_user` as system `first_sign_in`. 401 `invalid_token`/`not_authenticated`, 503 when keys are unavailable (owner-approved, ADR-0010 amended); optional `RAINDEER_OIDC_JWKS_URL`. Realm: audience mapper on both clients, public `raindeer-dev` client; owner re-imported the realm (test users' `sub` changed). `just token <user>`. Tests with a stub JWKS server, a real race and log capture; `keycloak` test passes against the dev realm. Review: no blockers; 503 mapping, fetch pause and test timing fixed. `just lint test` green, 557 backend tests. Open: JWKS URL from a container not verified; 1.10 note on user status.
 
 - 2026-09-30 — Task 1.4 command framework, Opus 5.5. `commands/_framework`: registry with policy checks at registration, `CommandContext` (Helsinki `today`), dispatcher (one transaction, event last, replay or 409, retry once on a unique violation), propose helper and nested dispatch (owner: build now). `register_user` (system, idempotent per subject) and `update_preferences` (user). One typed route per user command under `/v1/commands/<name>` (owner's choice); `get_principal` returns 401 until 1.5. Owner approved: replay from another actor kind is 409. Review: no blockers; fixed `hide_parameters=True` on the engine (errors quoted wrapped keys into logs) and MRO error-status lookup. ADR-0008 amended. `just lint test` green, 498 backend tests. Open: follow-ups for 1.5, 1.7, 1.9, 1.10 in the task notes.
 
