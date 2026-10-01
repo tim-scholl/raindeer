@@ -2,7 +2,8 @@
 
 One route per command a user may call, each with its typed input model, so the OpenAPI schema
 (and the generated frontend client) knows every command's input. System-only and unknown
-commands have no route and get 404.
+commands have no route and get 404. `export_case_file` also returns the export bundle, read
+after the command has recorded the export (ADR-0008).
 """
 
 from collections.abc import Awaitable, Callable
@@ -29,6 +30,10 @@ from raindeer.commands._framework import (
     UnknownCommandError,
     dispatch,
 )
+from raindeer.queries._view import ViewNotFoundError, open_view
+from raindeer.queries.export import ExportResult, load_export
+
+EXPORT_COMMAND = "export_case_file"
 
 ERROR_STATUS: dict[type[CommandError], int] = {
     UnknownCommandError: status.HTTP_404_NOT_FOUND,
@@ -59,11 +64,12 @@ def build_router(registry: Registry) -> APIRouter:
     router = APIRouter(prefix="/v1/commands", tags=["commands"])
     for spec in registry:
         if spec.http_routable:
+            export = spec.name == EXPORT_COMMAND
             router.add_api_route(
                 f"/{spec.name}",
-                _endpoint(spec),
+                _export_endpoint(spec) if export else _endpoint(spec),
                 methods=["POST"],
-                response_model=CommandResult,
+                response_model=ExportResult if export else CommandResult,
                 name=spec.name,
                 operation_id=spec.name,
                 responses=_ERROR_RESPONSES,
@@ -80,24 +86,55 @@ def _endpoint(spec: CommandSpec[Any]) -> Callable[..., Awaitable[CommandResult]]
         principal: Annotated[Principal, Depends(get_principal)],
         services: Annotated[CommandServices, Depends(get_command_services)],
     ) -> CommandResult:
-        try:
-            return await dispatch(
-                services,
-                spec.name,
-                body,
-                actor=Actor.user(principal.user_id),
-                user_id=principal.user_id,
-                idempotency_key=idempotency_key,
-            )
-        except InvalidInputError as error:
-            # A handler found the input invalid against stored state (e.g. a value that doesn't
-            # fit the fact's key): the same body as a 422 from validating the request.
-            detail = [{"loc": ["body", *e["loc"]], "type": e["type"]} for e in error.errors]
-            raise HTTPException(error_status(error), detail=detail) from None
-        except CommandError as error:
-            raise HTTPException(error_status(error), detail=error.code) from None
+        return await _dispatch(spec, body, idempotency_key, principal, services)
 
     return run_command
+
+
+def _export_endpoint(spec: CommandSpec[Any]) -> Callable[..., Awaitable[ExportResult]]:
+    input_type = spec.input
+
+    async def export_case_file(
+        body: input_type,  # type: ignore[valid-type]  # the command's own input model
+        idempotency_key: Annotated[UUID, Header()],
+        principal: Annotated[Principal, Depends(get_principal)],
+        services: Annotated[CommandServices, Depends(get_command_services)],
+    ) -> ExportResult:
+        result = await _dispatch(spec, body, idempotency_key, principal, services)
+        # Also on a replay: the bundle is never stored, so it shows the case file as it is now.
+        try:
+            async with open_view(services, principal.user_id) as ctx:
+                bundle = await load_export(ctx, exported_at=services.clock.now())
+        except ViewNotFoundError:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, detail="not_found") from None
+        return ExportResult(event_id=result.event_id, replayed=result.replayed, bundle=bundle)
+
+    return export_case_file
+
+
+async def _dispatch(
+    spec: CommandSpec[Any],
+    body: Any,
+    idempotency_key: UUID,
+    principal: Principal,
+    services: CommandServices,
+) -> CommandResult:
+    try:
+        return await dispatch(
+            services,
+            spec.name,
+            body,
+            actor=Actor.user(principal.user_id),
+            user_id=principal.user_id,
+            idempotency_key=idempotency_key,
+        )
+    except InvalidInputError as error:
+        # A handler found the input invalid against stored state (e.g. a value that doesn't
+        # fit the fact's key): the same body as a 422 from validating the request.
+        detail = [{"loc": ["body", *e["loc"]], "type": e["type"]} for e in error.errors]
+        raise HTTPException(error_status(error), detail=detail) from None
+    except CommandError as error:
+        raise HTTPException(error_status(error), detail=error.code) from None
 
 
 async def request_validation_error(request: Request, error: Exception) -> JSONResponse:

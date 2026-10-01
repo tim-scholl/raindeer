@@ -147,6 +147,8 @@ async def _execute(
     else:
         assert call.user_id is not None  # checked in dispatch
         key = key or await _load_key(session, services.key_provider, call.user_id)
+        if key is None:
+            return await _replay_deletion(session, call)
         stored = await EventRepository(session, call.user_id).get_by_idempotency_key(
             spec.name, call.idempotency_key
         )
@@ -196,7 +198,8 @@ async def _execute(
         actor_kind=call.actor.kind,
         actor_id=call.actor.id,
         idempotency_key=call.idempotency_key,
-        payload_hash=event_payload_hash(ctx.data_key, payload),
+        # The deletion destroyed the key the hash would be checked with (ADR-0009).
+        payload_hash=None if spec.deletes_user else event_payload_hash(ctx.data_key, payload),
         correlation_id=call.correlation_id,
         result=tuple(refs),
         created_at=call.now,
@@ -271,12 +274,28 @@ def _check_user(spec: CommandSpec[Any], actor: Actor, user_id: UUID | None) -> N
         raise ValueError("a user actor can only act for its own user_id")
 
 
-async def _load_key(session: AsyncSession, provider: KeyProvider, user_id: UUID) -> DataKey:
+async def _load_key(session: AsyncSession, provider: KeyProvider, user_id: UUID) -> DataKey | None:
+    """The user's data key; None if there is no such user, or a deleted one (ADR-0009)."""
     wrapped = await UserKeyRepository(session).get(user_id)
     if wrapped is None:
-        # No key: no such user, or a deleted one (ADR-0009).
-        raise ObjectNotFoundError(f"no user {user_id}")
+        return None
     return provider.unwrap(wrapped.wrapped, wrapped.key_version, user_id)
+
+
+async def _replay_deletion(session: AsyncSession, call: _Call) -> CommandResult:
+    """A user without a key can only replay the deletion itself, from the tombstone's event.
+
+    There is no key to check the payload hash with; the input is always the same confirmation.
+    Anything else is a 404, like an unknown user.
+    """
+    assert call.user_id is not None
+    if call.spec.deletes_user:
+        stored = await EventRepository(session, call.user_id).get_by_idempotency_key(
+            call.spec.name, call.idempotency_key
+        )
+        if stored is not None and stored.actor_kind is call.actor.kind:
+            return CommandResult(event_id=stored.id, replayed=True, objects=stored.result)
+    raise ObjectNotFoundError(f"no user {call.user_id}")
 
 
 async def _replay_user_creation(

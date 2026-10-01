@@ -68,9 +68,9 @@ class AnswerOnboarding(CommandInput):
     handles_proposals=True,
 )
 async def answer_onboarding(ctx: CommandContext, input: AnswerOnboarding) -> Sequence[ResultRef]:
+    await lock_case_file(ctx)
     if ctx.proposing:
         return await _propose(ctx, input)
-    await lock_case_file(ctx)
     facts = FactRepository(ctx.session, ctx.cipher)
     refs: list[ResultRef] = []
     for answer in input.answers:

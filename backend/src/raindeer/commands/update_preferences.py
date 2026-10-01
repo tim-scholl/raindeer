@@ -10,6 +10,7 @@ from raindeer.db.repositories import NotFoundError, UserRepository
 from raindeer.domain.actors import ActorKind
 from raindeer.domain.kinds import Locale
 from raindeer.domain.refs import ObjectType, ResultRef
+from raindeer.domain.statuses import UserStatus
 
 
 class UpdatePreferences(CommandInput):
@@ -29,7 +30,7 @@ class UpdatePreferences(CommandInput):
 async def update_preferences(ctx: CommandContext, input: UpdatePreferences) -> Sequence[ResultRef]:
     users = UserRepository(ctx.session)
     user = await users.get_for_update(ctx.user_id)
-    if user is None:
+    if user is None or user.status is not UserStatus.ACTIVE:
         raise NotFoundError(f"no user {ctx.user_id}")
     updated = user.evolve(**input.model_dump(exclude_none=True), updated_at=ctx.now)
     await users.update(updated)

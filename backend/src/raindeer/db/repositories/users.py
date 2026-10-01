@@ -4,6 +4,7 @@ They have no field cipher: `register_user` creates the key, and the tombstone's
 `delete_account` event is written after the key is gone (ADR-0009).
 """
 
+import builtins
 from typing import Any
 from uuid import UUID
 
@@ -14,6 +15,7 @@ from raindeer.db.codec import to_json_value
 from raindeer.db.models import Base
 from raindeer.db.repositories._base import NotFoundError, plain
 from raindeer.domain.models import Event, User
+from raindeer.domain.refs import ObjectType
 from raindeer.security.keys import WrappedDataKey
 
 _users = Base.metadata.tables["users"]
@@ -46,6 +48,18 @@ class UserRepository:
         # FOR NO KEY UPDATE: holders exclude each other, but inserts of rows that reference the
         # user (which take a key-share lock on it) neither wait for this lock nor block it.
         statement = select(_users).where(_users.c.id == id).with_for_update(key_share=True)
+        return await self._one(statement)
+
+    async def get_for_key_update(self, id: UUID) -> User | None:
+        """Like `get_for_update`, but FOR UPDATE: also waits for transactions that inserted a
+        row referencing the user (their foreign key check holds FOR KEY SHARE on it)."""
+        statement = select(_users).where(_users.c.id == id).with_for_update()
+        return await self._one(statement)
+
+    async def get_for_share(self, id: UUID) -> User | None:
+        """Like `get`; this user's commands wait for the transaction to end (FOR SHARE conflicts
+        with their user lock), so later reads see no command half-applied."""
+        statement = select(_users).where(_users.c.id == id).with_for_update(read=True)
         return await self._one(statement)
 
     async def get_by_keycloak_sub(self, keycloak_sub: str) -> User | None:
@@ -109,8 +123,14 @@ class EventRepository:
 
     async def list(self) -> list[Event]:
         """This user's events in creation order."""
-        result = await self._session.execute(self._select().order_by(_events.c.id))
-        return [Event.model_validate(dict(row)) for row in result.mappings()]
+        return await self._all(self._select().order_by(_events.c.id))
+
+    # `builtins.list`: inside the class, `list` is the method above.
+    async def list_about(self, type: ObjectType, id: UUID) -> builtins.list[Event]:
+        """This user's events whose result lists the object, in creation order."""
+        about = {"type": type.value, "id": str(id)}
+        statement = self._select().where(_events.c.result.contains([about]))
+        return await self._all(statement.order_by(_events.c.id))
 
     def _select(self) -> Select[Any]:
         return select(_events).where(_events.c.user_id == self._user_id)
@@ -118,3 +138,7 @@ class EventRepository:
     async def _one(self, statement: Select[Any]) -> Event | None:
         row = (await self._session.execute(statement)).mappings().one_or_none()
         return None if row is None else Event.model_validate(dict(row))
+
+    async def _all(self, statement: Select[Any]) -> builtins.list[Event]:
+        result = await self._session.execute(statement)
+        return [Event.model_validate(dict(row)) for row in result.mappings()]

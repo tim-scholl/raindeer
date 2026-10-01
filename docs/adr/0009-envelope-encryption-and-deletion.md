@@ -2,7 +2,8 @@
 
 - Status: Accepted
 - Date: 2026-09-28
-- Amended: 2026-09-29 (field key derived from the DEK; more encrypted columns; see Amendments)
+- Amended: 2026-09-29 (field key derived from the DEK; more encrypted columns), 2026-10-01
+  (deletion and export details); see Amendments
 
 ## Context
 
@@ -105,3 +106,18 @@ kinds and codes, dates and timestamps, references to other objects, and system m
 versions, model aliases, MIME types, hashes, statute references, recurrence rules); anything
 holding the user's values or free text is encrypted. A nullable encrypted column stores SQL
 `NULL` for `None` (presence is not hidden).
+
+**2026-10-01 — deletion and export details (owner-approved, task 1.10).**
+- Deletion reads its tables from the metadata: every table with a `user_id` column. Case
+  tables go first, rows that reference others before the rows they reference; then `events`,
+  then `user_keys`. A new case table is deleted without being listed; a test fails while the
+  export doesn't cover it.
+- The tombstone's `origin_event_id` is NULL: the `register_user` event is gone, and the
+  deletion event didn't create the user.
+- Over HTTP, a retried `delete_account` that arrives after the first one committed carries the
+  same token. The subject is cleared, so the request registers a new, empty user and the retry
+  deletes that one: a second tombstone, no data. Accepted; the frontend signs out after
+  deletion (phase 8).
+- The export bundle leaves out the wrapped data key, the Keycloak subject, and the events'
+  payload hashes and idempotency keys (integrity data, meaningless without the key). Schema
+  version `1`.

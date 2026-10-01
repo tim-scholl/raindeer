@@ -7,6 +7,7 @@ tasks and agents may not.
 
 from raindeer.db.repositories._base import CaseRepository, NotFoundError
 from raindeer.db.repositories.case_file import (
+    CASE_REPOSITORIES,
     BenefitRepository,
     ChatMessageRepository,
     CitationRepository,
@@ -24,6 +25,7 @@ from raindeer.db.repositories.case_file import (
 from raindeer.db.repositories.users import EventRepository, UserKeyRepository, UserRepository
 
 __all__ = [
+    "CASE_REPOSITORIES",
     "BenefitRepository",
     "CaseRepository",
     "ChatMessageRepository",

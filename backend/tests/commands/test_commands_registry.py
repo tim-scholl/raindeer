@@ -28,9 +28,11 @@ EXPECTED_POLICIES: dict[str, tuple[frozenset[ActorKind], AgentMode]] = {
     "confirm_fact": (frozenset({USER}), AgentMode.FORBIDDEN),
     "correct_fact": (frozenset({USER}), AgentMode.FORBIDDEN),
     "create_draft": (frozenset({USER, AGENT}), AgentMode.DIRECT),
+    "delete_account": (frozenset({USER}), AgentMode.FORBIDDEN),
     "dismiss_deadline": (frozenset({USER, AGENT}), AgentMode.PROPOSE),
     "dismiss_fact": (frozenset({USER}), AgentMode.FORBIDDEN),
     "dismiss_finding": (frozenset({USER}), AgentMode.FORBIDDEN),
+    "export_case_file": (frozenset({USER}), AgentMode.FORBIDDEN),
     "register_user": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
     "track_deadline": (frozenset({USER, AGENT}), AgentMode.PROPOSE),
     "update_draft_fields": (frozenset({USER, AGENT}), AgentMode.DIRECT),
@@ -119,6 +121,16 @@ def test_existing_user_only_on_system_only_commands() -> None:
         Registry().command("thing", input=Empty, actors={USER, SYSTEM}, existing_user=_no_user)(
             _handler
         )
+
+
+@pytest.mark.parametrize("actors", [{USER, SYSTEM}, {SYSTEM}])
+def test_deletes_user_only_on_user_only_commands(actors: set[ActorKind]) -> None:
+    with pytest.raises(ValueError, match="deletes_user"):
+        Registry().command("thing", input=Empty, actors=actors, deletes_user=True)(_handler)
+
+
+def test_only_delete_account_deletes_the_user() -> None:
+    assert [spec.name for spec in registry if spec.deletes_user] == ["delete_account"]
 
 
 def test_input_must_be_a_command_input() -> None:

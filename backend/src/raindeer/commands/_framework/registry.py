@@ -56,6 +56,9 @@ class CommandSpec[I: CommandInput]:
     # Set only on `register_user`: the command runs before the user and its key exist, and is
     # idempotent per what this lookup finds instead of per idempotency key.
     existing_user: UserLookup[I] | None = None
+    # Set only on `delete_account`: the handler destroys the user's key, so the event gets no
+    # payload hash, and a replay is answered from the tombstone's event (ADR-0009).
+    deletes_user: bool = False
 
     def __post_init__(self) -> None:
         if not _NAME.fullmatch(self.name):
@@ -76,6 +79,8 @@ class CommandSpec[I: CommandInput]:
             raise ValueError(f"{self.name}: handles_proposals needs agent_mode propose")
         if self.existing_user is not None and self.actors != {ActorKind.SYSTEM}:
             raise ValueError(f"{self.name}: existing_user is only for system-only commands")
+        if self.deletes_user and self.actors != {ActorKind.USER}:
+            raise ValueError(f"{self.name}: deletes_user is only for user-only commands")
 
     def permits(self, kind: ActorKind) -> bool:
         return kind in self.actors
@@ -115,6 +120,7 @@ class Registry:
         agent_mode: AgentMode = AgentMode.FORBIDDEN,
         handles_proposals: bool = False,
         existing_user: UserLookup[I] | None = None,
+        deletes_user: bool = False,
     ) -> Callable[[Handler[I]], Handler[I]]:
         """Decorator that registers the handler under `name`."""
 
@@ -128,6 +134,7 @@ class Registry:
                     agent_mode=agent_mode,
                     handles_proposals=handles_proposals,
                     existing_user=existing_user,
+                    deletes_user=deletes_user,
                 )
             )
             return handler

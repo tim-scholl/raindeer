@@ -1,0 +1,122 @@
+"""GET /v1/provenance/{type}/{id}: where an object comes from.
+
+Each step shows the event that created the object, every event whose result lists it (the
+commands that created or changed it), and for a fact where its value comes from. A fact's chain
+continues through `supersedes_id` to the facts it replaced, newest first.
+"""
+
+from enum import StrEnum
+from typing import Protocol
+from uuid import UUID
+
+from pydantic import AwareDatetime
+
+from raindeer.db.repositories import CASE_REPOSITORIES, EventRepository
+from raindeer.domain.actors import ActorKind
+from raindeer.domain.fact_keys import ProvenanceKind
+from raindeer.domain.models import Event, Fact
+from raindeer.domain.refs import ObjectType
+from raindeer.queries._view import ViewContext, ViewModel, ViewNotFoundError
+
+
+class FactSource(StrEnum):
+    """Where a fact's value comes from, as far as its origin event tells."""
+
+    ONBOARDING_ANSWER = "onboarding_answer"
+    CORRECTION = "correction"
+    UNKNOWN = "unknown"
+
+
+# A user-stated fact's source, by the command that created it. Facts from documents get their
+# own source with intake (phase 3); until then anything else is unknown.
+_USER_FACT_SOURCES = {
+    "answer_onboarding": FactSource.ONBOARDING_ANSWER,
+    "correct_fact": FactSource.CORRECTION,
+}
+
+
+class _Stored(Protocol):
+    """A case object: every `CaseObject` subclass declares its own status enum."""
+
+    @property
+    def id(self) -> UUID: ...
+    @property
+    def origin_event_id(self) -> UUID: ...
+    @property
+    def status(self) -> StrEnum: ...
+
+
+class ProvenanceEvent(ViewModel):
+    event_id: UUID
+    command: str
+    actor_kind: ActorKind
+    # The agent's or system job's name; None when the user acted.
+    actor_name: str | None
+    created_at: AwareDatetime
+
+
+class ProvenanceStep(ViewModel):
+    type: ObjectType
+    id: UUID
+    status: str
+    # Facts only.
+    source: FactSource | None
+    origin: ProvenanceEvent
+    # Oldest first. Empty when no command listed the object (e.g. intake rows before phase 3).
+    history: list[ProvenanceEvent]
+
+
+class ProvenanceView(ViewModel):
+    """The object first, then (facts only) each earlier fact it replaced."""
+
+    chain: list[ProvenanceStep]
+
+
+async def load_provenance(ctx: ViewContext, type: ObjectType, id: UUID) -> ProvenanceView:
+    repository = CASE_REPOSITORIES.get(type)
+    obj = None if repository is None else await ctx.repo(repository).get(id)
+    if obj is None:
+        raise ViewNotFoundError(f"no {type.value} {id}")
+    chain = [await _step(ctx, type, obj)]
+    seen = {obj.id}
+    while isinstance(obj, Fact) and obj.supersedes_id is not None:
+        earlier = await ctx.repo(CASE_REPOSITORIES[ObjectType.FACT]).get(obj.supersedes_id)
+        # The foreign key keeps the earlier fact; `seen` only guards against a cycle.
+        if earlier is None or earlier.id in seen:
+            break
+        seen.add(earlier.id)
+        chain.append(await _step(ctx, type, earlier))
+        obj = earlier
+    return ProvenanceView(chain=chain)
+
+
+async def _step(ctx: ViewContext, type: ObjectType, obj: _Stored) -> ProvenanceStep:
+    events = EventRepository(ctx.session, ctx.cipher.user_id)
+    origin = await events.get(obj.origin_event_id)
+    if origin is None:
+        # The deferred foreign key makes every committed row's origin exist.
+        raise RuntimeError(f"{type.value} {obj.id} has no origin event")
+    return ProvenanceStep(
+        type=type,
+        id=obj.id,
+        status=obj.status.value,
+        source=_fact_source(obj, origin) if isinstance(obj, Fact) else None,
+        origin=_event(origin),
+        history=[_event(event) for event in await events.list_about(type, obj.id)],
+    )
+
+
+def _fact_source(fact: Fact, origin: Event) -> FactSource:
+    if fact.source_type is not ProvenanceKind.USER:
+        return FactSource.UNKNOWN
+    return _USER_FACT_SOURCES.get(origin.command, FactSource.UNKNOWN)
+
+
+def _event(event: Event) -> ProvenanceEvent:
+    return ProvenanceEvent(
+        event_id=event.id,
+        command=event.command,
+        actor_kind=event.actor_kind,
+        actor_name=None if event.actor_kind is ActorKind.USER else event.actor_id,
+        created_at=event.created_at,
+    )

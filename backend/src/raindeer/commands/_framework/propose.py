@@ -5,6 +5,7 @@ from collections.abc import Mapping, Sequence
 from pydantic import JsonValue
 
 from raindeer.commands._framework.context import CommandContext
+from raindeer.commands._framework.locks import lock_user
 from raindeer.commands._framework.registry import CommandInput
 from raindeer.db.repositories import FindingRepository
 from raindeer.domain.actors import ActorKind
@@ -29,6 +30,8 @@ async def record_proposal(
     """
     if ctx.actor.kind is not ActorKind.AGENT:
         raise RuntimeError("only an agent's call records a proposal")
+    # Like every write; without it a proposal could land after delete_account.
+    await lock_user(ctx.session, ctx.user_id)
     data = input.model_dump(mode="json") if isinstance(input, CommandInput) else dict(input)
     finding = Finding(
         id=new_id(),

@@ -27,7 +27,7 @@ LIST_PATHS = [
     "/v1/file",
     "/v1/catalog",
 ]
-DETAIL_PATHS = ["/v1/documents/{id}", "/v1/decisions/{id}"]
+DETAIL_PATHS = ["/v1/documents/{id}", "/v1/decisions/{id}", "/v1/provenance/fact/{id}"]
 
 EMPTY = {
     "/v1/now": {
@@ -204,7 +204,12 @@ def _view_components(app: FastAPI) -> tuple[dict[str, Any], set[str]]:
 def test_every_view_route_has_a_typed_response_model(app: FastAPI) -> None:
     schema = app.openapi()
     paths = {path for path, _ in _view_operations(schema)}
-    assert paths == {*LIST_PATHS, "/v1/documents/{document_id}", "/v1/decisions/{decision_id}"}
+    assert paths == {
+        *LIST_PATHS,
+        "/v1/documents/{document_id}",
+        "/v1/decisions/{decision_id}",
+        "/v1/provenance/{object_type}/{object_id}",
+    }
     for path, operation in _view_operations(schema):
         body = operation["responses"]["200"]["content"]["application/json"]["schema"]
         assert set(body) == {"$ref"}, path

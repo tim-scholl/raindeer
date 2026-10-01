@@ -12,6 +12,7 @@ from uuid import UUID
 
 import pytest
 from command_support import (
+    NOW,
     TEST_PROVIDER,
     Committed,
     fake_registry,
@@ -25,6 +26,7 @@ from command_support import (
     seed_fact,
     seed_finding,
     seed_proposal,
+    user_key,
 )
 from sqlalchemy import text
 
@@ -34,15 +36,21 @@ from raindeer.commands._framework import (
     CommandContext,
     CommandResult,
     CommandServices,
+    ObjectNotFoundError,
     Registry,
     TransitionNotAllowedError,
     dispatch,
 )
-from raindeer.db.repositories import UserKeyRepository, UserRepository
-from raindeer.domain.findings import AgentProposalPayload
+from raindeer.db.repositories import FindingRepository, UserKeyRepository, UserRepository
+from raindeer.domain.actors import ActorKind
+from raindeer.domain.findings import AgentProposalPayload, Severity
 from raindeer.domain.ids import new_id
+from raindeer.domain.models import Finding
 from raindeer.domain.refs import ObjectRef, ObjectType, ResultRef
-from raindeer.domain.statuses import FactStatus, FindingStatus
+from raindeer.domain.statuses import DeadlineStatus, FactStatus, FindingStatus
+from raindeer.queries._view import open_view
+from raindeer.queries.export import ExportBundle, load_export
+from raindeer.security.crypto import FieldCipher
 
 TIMEOUT = 10
 
@@ -361,3 +369,205 @@ async def test_draft_commands_lock_the_draft(committed: Committed, command: str)
     _, draft_id, run = await _draft_command(committed, command)
     lock = "SELECT id FROM drafts WHERE id = :id FOR KEY SHARE"
     await _waits_for(committed.services, lock, {"id": draft_id}, run)
+
+
+# Every command a user or an agent can call, with what it needs seeded. A new command fails
+# `test_every_command_path_takes_the_user_lock` until it is listed here.
+async def _command_input(services: CommandServices, user_id: UUID, name: str) -> dict[str, Any]:
+    answers = {
+        "answers": [
+            {"key": "housing.rent_monthly", "value": {"type": "money", "value": {"cents": 1}}}
+        ]
+    }
+    match name:
+        case "accept_finding" | "dismiss_finding":
+            fact = await seed_fact(services, user_id)
+            return {"finding_id": str((await seed_proposal(services, user_id, fact.id)).id)}
+        case "confirm_fact" | "dismiss_fact":
+            return {"fact_id": str((await seed_fact(services, user_id)).id)}
+        case "correct_fact":
+            fact = await seed_fact(services, user_id)
+            return {"fact_id": str(fact.id), "value": {"type": "money", "value": {"cents": 2}}}
+        case "track_deadline" | "dismiss_deadline":
+            return {"deadline_id": str((await seed_deadline(services, user_id)).id)}
+        case "complete_deadline":
+            deadline = await seed_deadline(services, user_id, DeadlineStatus.TRACKED)
+            return {"deadline_id": str(deadline.id)}
+        case "create_draft":
+            return {"type": "data_request"}
+        case "update_draft_fields":
+            draft = await seed_draft(services, user_id)
+            return {"draft_id": str(draft.id), "fields": {"reason": "TEST text"}}
+        case "advance_draft_status":
+            return {"draft_id": str((await seed_draft(services, user_id)).id), "status": "ready"}
+        case "answer_onboarding":
+            return answers
+        case "update_preferences":
+            return {"locale": "en"}
+        case "export_case_file":
+            return {}
+        case "delete_account":
+            return {"confirm": True}
+    raise AssertionError(f"no input for {name}: add it here")
+
+
+_COMMAND_PATHS = [
+    (spec.name, kind)
+    for spec in registry
+    for kind in sorted(spec.actors)
+    if kind is not ActorKind.SYSTEM
+]
+
+
+@pytest.mark.parametrize(("command", "kind"), _COMMAND_PATHS)
+async def test_every_command_path_takes_the_user_lock(
+    committed: Committed, command: str, kind: ActorKind
+) -> None:
+    # Also an agent's proposal: without the lock it could write after delete_account.
+    services = committed.services
+    user_id = await register(services)
+    committed.user_ids.append(user_id)
+    input = await _command_input(services, user_id, command)
+    actor = Actor.user(user_id) if kind is ActorKind.USER else Actor.agent("test_agent")
+
+    def run() -> Any:
+        return dispatch(
+            services, command, input, actor=actor, user_id=user_id, idempotency_key=new_id()
+        )
+
+    lock = "SELECT id FROM users WHERE id = :id FOR NO KEY UPDATE"
+    await _waits_for(services, lock, {"id": user_id}, run)
+
+
+# An agent's proposal writes new rows, so only the user lock and its status check stop it:
+# answer_onboarding adds a fact, the dispatcher's generic propose path (here the fake
+# note_proposed) a finding.
+_AGENT_PROPOSALS = [
+    (
+        "answer_onboarding",
+        {
+            "answers": [
+                {"key": "housing.rent_monthly", "value": {"type": "money", "value": {"cents": 1}}}
+            ]
+        },
+    ),
+    ("note_proposed", {"text": "TEST note"}),
+]
+
+
+@pytest.mark.parametrize(("command", "input"), _AGENT_PROPOSALS)
+async def test_a_proposal_waiting_for_a_deletion_writes_nothing(
+    committed: Committed, command: str, input: dict[str, Any]
+) -> None:
+    # The agent's call loads the key before the deletion commits, then waits for the user
+    # lock; once it gets it, the user is a tombstone and the call is refused.
+    services = committed.services
+    user_id = await register(services)
+    committed.user_ids.append(user_id)
+    deleted, release = asyncio.Event(), asyncio.Event()
+    deletion_spec = registry.get("delete_account")
+
+    async def held_deletion(ctx: CommandContext, input: Any) -> Sequence[ResultRef]:
+        refs = await deletion_spec.handler(ctx, input)
+        deleted.set()
+        await release.wait()
+        return refs
+
+    racing = Registry()
+    for spec in registry:
+        racing.add(
+            dataclasses.replace(spec, handler=held_deletion) if spec is deletion_spec else spec
+        )
+    if command not in {spec.name for spec in registry}:
+        racing.add(fake_registry.get(command))
+    racing_services = dataclasses.replace(services, registry=racing)
+
+    def run(name: str, input: dict[str, Any], actor: Actor) -> Any:
+        return dispatch(
+            racing_services, name, input, actor=actor, user_id=user_id, idempotency_key=new_id()
+        )
+
+    async with asyncio.timeout(TIMEOUT):
+        deletion = asyncio.create_task(
+            run("delete_account", {"confirm": True}, Actor.user(user_id))
+        )
+        await deleted.wait()
+        proposal = asyncio.create_task(run(command, input, Actor.agent("test_agent")))
+        done, _ = await asyncio.wait({proposal}, timeout=0.5)
+        assert not done, "the proposal didn't wait for the deletion"
+        release.set()
+        await deletion
+        with pytest.raises(ObjectNotFoundError):
+            await proposal
+
+    assert [event.command for event in await read_events(services, user_id)] == ["delete_account"]
+    async with services.session_factory() as session:
+        for table in ("findings", "facts"):
+            rows = await session.execute(
+                text(f"SELECT count(*) FROM {table} WHERE user_id = :id"), {"id": user_id}
+            )
+            assert rows.scalar_one() == 0
+
+
+async def test_the_export_read_waits_for_a_running_command(committed: Committed) -> None:
+    # The bundle is read after the export command, outside its transaction: FOR SHARE on the
+    # user makes it wait for a command that holds the user lock, so it never shows one half-way.
+    services = committed.services
+    user_id = await register(services)
+    committed.user_ids.append(user_id)
+
+    async def read() -> ExportBundle:
+        async with open_view(services, user_id) as ctx:
+            return await load_export(ctx, exported_at=NOW)
+
+    lock = "SELECT id FROM users WHERE id = :id FOR NO KEY UPDATE"
+    await _waits_for(services, lock, {"id": user_id}, read)
+
+
+async def test_deletion_waits_for_a_row_being_inserted(committed: Committed) -> None:
+    # A transaction that inserted a row referencing the user holds FOR KEY SHARE on the user
+    # until it ends. The deletion must wait for it and then delete that row too, not delete
+    # around it and fail on (or leave) the row once it commits.
+    services = committed.services
+    user_id = await register(services)
+    committed.user_ids.append(user_id)
+
+    async with services.session_factory() as holder, holder.begin():
+        user = await UserRepository(holder).get(user_id)
+        assert user is not None and user.origin_event_id is not None
+        cipher = FieldCipher(await user_key(holder, user_id), user_id)
+        payload = AgentProposalPayload(agent="test_agent", command="note", input={})
+        await FindingRepository(holder, cipher).add(
+            Finding(
+                id=new_id(),
+                user_id=user_id,
+                origin_event_id=user.origin_event_id,
+                created_at=NOW,
+                updated_at=NOW,
+                kind=payload.kind,
+                severity=Severity.INFO,
+                payload=payload,
+                status=FindingStatus.NEW,
+            )
+        )
+        deletion = asyncio.create_task(
+            dispatch(
+                services,
+                "delete_account",
+                {"confirm": True},
+                actor=Actor.user(user_id),
+                user_id=user_id,
+                idempotency_key=new_id(),
+            )
+        )
+        done, _ = await asyncio.wait({deletion}, timeout=0.5)
+        assert not done, "the deletion didn't wait for the inserting transaction"
+    async with asyncio.timeout(TIMEOUT):
+        await deletion
+
+    assert [event.command for event in await read_events(services, user_id)] == ["delete_account"]
+    async with services.session_factory() as session:
+        rows = await session.execute(
+            text("SELECT count(*) FROM findings WHERE user_id = :id"), {"id": user_id}
+        )
+        assert rows.scalar_one() == 0

@@ -3,7 +3,8 @@
 - Status: Accepted
 - Date: 2026-09-28
 - Amended: 2026-09-29 (one route per command; handler result shape), 2026-09-30 (fact commands
-  and their proposals; deadline and finding commands; draft commands); see Amendments
+  and their proposals; deadline and finding commands; draft commands), 2026-10-01 (export,
+  deletion and the user lock); see Amendments
 
 ## Context
 
@@ -181,3 +182,25 @@ dispatcher runs; 422 bodies list only location and error type, never the submitt
   command's time (never earlier than the draft's last change). `reply_due` stays empty until
   the deadline engine computes it (phase 4).
 - All three take the user lock first, then the draft row.
+
+**2026-10-01 — export, deletion and the user lock (owner-approved, task 1.10).**
+- Every write to a case file takes the user lock first, an agent's proposal too:
+  `record_proposal` takes it, and `answer_onboarding` takes it before its proposing branch.
+  The lock refuses a user that is no longer active (404), so a command that loaded the key just
+  before `delete_account` committed can't write to the tombstone. A dispatcher-level lock was
+  considered and dropped: it would make the handler-level concurrency tests impossible to set up.
+- `delete_account` takes the user lock as `FOR UPDATE` from the start, not `FOR NO KEY UPDATE`:
+  it also waits for any transaction that inserted a row referencing the user (its foreign key
+  check holds `FOR KEY SHARE`), so the deletes see that row once committed, and the lock isn't
+  upgraded half-way when the tombstone's `keycloak_sub` (a unique column) is cleared.
+- `delete_account` is the one command with `deletes_user` on its spec (user only). Its event has
+  no payload hash. Once the key is gone, a call with the same idempotency key replays the
+  tombstone's event without a hash check (the input is always `confirm: true`); any other call
+  for the deleted user is a 404. A concurrent duplicate deletion gets a 404 instead of a
+  replay, like the other concurrent duplicates of transition commands (STATUS.md, before 1.11).
+- `export_case_file` records the export under the user lock; its result lists no objects. The
+  route then reads the bundle in a second transaction that takes `FOR SHARE` on the user row,
+  so it waits for a running command of that user and shows none half-way. The bundle includes
+  the export's own event. A replay writes no event and returns a bundle of the case file as it
+  is then; the bundle is never stored.
+

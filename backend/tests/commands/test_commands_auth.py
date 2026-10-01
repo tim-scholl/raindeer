@@ -181,6 +181,32 @@ async def test_later_requests_reuse_the_user(
     assert commands == ["register_user", "update_preferences", "update_preferences"]
 
 
+async def test_after_deletion_the_same_login_gets_a_new_empty_user(
+    client: httpx.AsyncClient, services: CommandServices
+) -> None:
+    # delete_account clears the tombstone's subject (ADR-0009), so the next request with the
+    # same token registers a new user instead of reaching the deleted one.
+    sub = _new_sub()
+    headers = {
+        "Authorization": f"Bearer {signed_token(KEY, sub=sub)}",
+        "Idempotency-Key": str(new_id()),
+    }
+    deleted = await client.post(
+        "/v1/commands/delete_account", json={"confirm": True}, headers=headers
+    )
+    assert deleted.status_code == 200
+    old_id = UUID(deleted.json()["objects"][0]["id"])
+
+    file = await client.get("/v1/file", headers={"Authorization": headers["Authorization"]})
+
+    assert file.status_code == 200
+    assert file.json() == {"facts": []}
+    new_user_id = await _user_id(services, sub)
+    assert new_user_id != old_id
+    assert [e.command for e in await read_events(services, new_user_id)] == ["register_user"]
+    assert [e.command for e in await read_events(services, old_id)] == ["delete_account"]
+
+
 def _racing_registration() -> Registry:
     """The app's registry, but both first `register_user` lookups wait for each other."""
     barrier = asyncio.Barrier(2)

@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from raindeer.api.deps import Principal, get_command_services, get_principal
 from raindeer.commands._framework import CommandServices
+from raindeer.domain.refs import ObjectType
 from raindeer.queries._view import ViewContext, ViewNotFoundError, open_view
 from raindeer.queries.benefits import BenefitsView, load_benefits
 from raindeer.queries.catalog import CatalogView
@@ -26,6 +27,7 @@ from raindeer.queries.documents import (
 from raindeer.queries.drafts import DraftsView, load_drafts
 from raindeer.queries.file import FileView, load_file
 from raindeer.queries.now import NowView, load_now
+from raindeer.queries.provenance import ProvenanceView, load_provenance
 from raindeer.queries.scenarios import ScenariosView, load_scenarios
 from raindeer.queries.timeline import TimelineView, load_timeline
 
@@ -108,6 +110,18 @@ async def list_drafts(principal: Signed_in, services: Services) -> DraftsView:
 async def get_file(principal: Signed_in, services: Services) -> FileView:
     async with _view(services, principal) as ctx:
         return await load_file(ctx)
+
+
+@router.get(
+    "/provenance/{object_type}/{object_id}",
+    operation_id="get_provenance",
+    responses=_DETAIL_RESPONSES,
+)
+async def get_provenance(
+    object_type: ObjectType, object_id: UUID, principal: Signed_in, services: Services
+) -> ProvenanceView:
+    async with _view(services, principal) as ctx:
+        return await load_provenance(ctx, object_type, object_id)
 
 
 @router.get("/catalog", operation_id="get_catalog")

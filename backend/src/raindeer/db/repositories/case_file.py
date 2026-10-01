@@ -1,7 +1,9 @@
 """One repository per case table. The encrypted columns are listed per repository and must
 match the `bytes` columns in `db.models.case_file` (tested)."""
 
+from collections.abc import Mapping
 from types import MappingProxyType
+from typing import Any
 
 from raindeer.db.codec import to_json_value
 from raindeer.db.models import Base
@@ -21,7 +23,7 @@ from raindeer.domain.models import (
     Obligation,
     Scenario,
 )
-from raindeer.domain.refs import ObjectRef
+from raindeer.domain.refs import ObjectRef, ObjectType
 from raindeer.domain.statuses import FactStatus, FindingStatus
 
 _tables = Base.metadata.tables
@@ -136,3 +138,23 @@ class ChatMessageRepository(CaseRepository[ChatMessage]):
     model = ChatMessage
     encrypted_columns = frozenset({"content", "tool_calls"})
     ref_columns = MappingProxyType({"context_object": "context_object"})
+
+
+# The repository of each case object type: export reads every one, provenance looks objects up.
+CASE_REPOSITORIES: Mapping[ObjectType, type[CaseRepository[Any]]] = MappingProxyType(
+    {
+        ObjectType.DOCUMENT: DocumentRepository,
+        ObjectType.EXTRACTION: ExtractionRepository,
+        ObjectType.FACT: FactRepository,
+        ObjectType.DECISION: DecisionRepository,
+        ObjectType.BENEFIT: BenefitRepository,
+        ObjectType.DEADLINE: DeadlineRepository,
+        ObjectType.OBLIGATION: ObligationRepository,
+        ObjectType.FINDING: FindingRepository,
+        ObjectType.SCENARIO: ScenarioRepository,
+        ObjectType.DRAFT: DraftRepository,
+        ObjectType.CITATION: CitationRepository,
+        ObjectType.NOTIFICATION: NotificationRepository,
+        ObjectType.CHAT_MESSAGE: ChatMessageRepository,
+    }
+)
