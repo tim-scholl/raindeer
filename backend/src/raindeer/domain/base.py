@@ -14,7 +14,11 @@ class DomainModel(BaseModel):
     by Pydantic; treat them as read-only too.
     """
 
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    # Serialized output always has every field, so response schemas mark defaulted ones
+    # (e.g. a payload's `kind`) required; request schemas are unchanged.
+    model_config = ConfigDict(
+        frozen=True, extra="forbid", json_schema_serialization_defaults_required=True
+    )
 
     def evolve(self, **changes: Any) -> Self:
         """A validated copy with `changes` applied."""

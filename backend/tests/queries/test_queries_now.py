@@ -1,0 +1,321 @@
+"""GET /v1/now: inbox, coming up, benefit summary and drafts needing action."""
+
+from collections.abc import Callable
+from datetime import date, timedelta
+from typing import Any
+from uuid import UUID
+
+import httpx
+import pytest
+from query_support import NOW, TODAY, Seeder, register, seed_case
+
+from raindeer.commands._framework import CommandServices
+from raindeer.domain.findings import (
+    AgentProposalPayload,
+    DeadlineFoundPayload,
+    PossibleEntitlementPayload,
+    Severity,
+)
+from raindeer.domain.ids import new_id
+from raindeer.domain.kinds import BenefitCode
+from raindeer.domain.models import Finding
+from raindeer.domain.refs import ObjectRef, ObjectType
+from raindeer.domain.statuses import (
+    BenefitStatus,
+    DeadlineStatus,
+    DraftStatus,
+    FindingStatus,
+    ObligationStatus,
+)
+from raindeer.domain.values import Money
+from raindeer.queries.now import COMING_UP_LIMIT
+
+
+async def _now(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> tuple[Seeder, Callable[[], Any]]:
+    user_id = await register(services)
+    sign_in(user_id)
+
+    async def get() -> Any:
+        response = await client.get("/v1/now")
+        assert response.status_code == 200
+        return response.json()
+
+    return Seeder(services, user_id), get
+
+
+def _entitlement() -> PossibleEntitlementPayload:
+    return PossibleEntitlementPayload(
+        benefit_code=BenefitCode.TOIMEENTULOTUKI, rules_version="rules-v0"
+    )
+
+
+async def test_a_seeded_case_file(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    user_id = await register(services)
+    case = await seed_case(services, user_id, "TEST-marker")
+    sign_in(user_id)
+    body = (await client.get("/v1/now")).json()
+
+    assert body["today"] == TODAY.isoformat()
+    assert {f["id"] for f in body["findings"]} == {str(f.id) for f in case.findings}
+    assert body["open_deadline_count"] == 1
+    assert [e["kind"] for e in body["coming_up"]] == ["obligation", "deadline", "draft_reply"]
+    assert [b["benefit_code"] for b in body["benefits"]] == ["yleistuki", "housing_allowance"]
+    assert body["expected_monthly_total"] == {
+        "value": {"cents": 83_300 + 41_200, "currency": "EUR"},
+        "provenance": "calculated",
+    }
+    assert [d["id"] for d in body["drafts_needing_action"]] == [str(case.drafts[0].id)]
+
+
+async def test_the_inbox_holds_new_findings_most_severe_first_then_newest(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed, get = await _now(services, sign_in, client)
+    old_info = await seed.finding(_entitlement())
+    urgent = await seed.finding(_entitlement(), severity=Severity.URGENT)
+    new_info = await seed.finding(_entitlement())
+    attention = await seed.finding(_entitlement(), severity=Severity.ATTENTION)
+    await seed.finding(_entitlement(), FindingStatus.ACCEPTED)
+    await seed.finding(_entitlement(), FindingStatus.DISMISSED)
+
+    findings = (await get())["findings"]
+
+    assert [f["id"] for f in findings] == [
+        str(urgent.id),
+        str(attention.id),
+        str(new_info.id),
+        str(old_info.id),
+    ]
+    assert all(f["actions"] == ["accept_finding", "dismiss_finding"] for f in findings)
+
+
+async def _seed_deadline_found(seed: Seeder, deadline_id: UUID) -> Finding:
+    """A "deadline found" card that lists its deadline, as phase 4 must (task 1.7 notes)."""
+    ref = ObjectRef(type=ObjectType.DEADLINE, id=deadline_id)
+    payload = DeadlineFoundPayload(deadline=ref, due_date=date(2026, 10, 23))
+    return await seed.finding(payload, related_objects=(ref,))
+
+
+async def test_a_deadline_found_card_tracks_or_dismisses_its_deadline(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed, get = await _now(services, sign_in, client)
+    deadline = await seed.deadline(DeadlineStatus.PROPOSED)
+    await _seed_deadline_found(seed, deadline.id)
+
+    (card,) = (await get())["findings"]
+
+    assert card["actions"] == ["track_deadline", "dismiss_deadline"]
+    assert card["actions_on"] == {"type": "deadline", "id": str(deadline.id)}
+
+    # Following the card's action clears it (task 1.7), so the deadline is now coming up.
+    result = await client.post(
+        "/v1/commands/track_deadline",
+        json={"deadline_id": card["actions_on"]["id"]},
+        headers={"Idempotency-Key": str(new_id())},
+    )
+    assert result.status_code == 200
+    body = await get()
+    assert body["findings"] == []
+    assert [e["id"] for e in body["coming_up"]] == [str(deadline.id)]
+
+
+@pytest.mark.parametrize("status", [DeadlineStatus.TRACKED, DeadlineStatus.DISMISSED, None])
+async def test_a_deadline_found_card_without_a_proposed_deadline_is_cleared_as_a_finding(
+    services: CommandServices,
+    sign_in: Callable[[UUID], None],
+    client: httpx.AsyncClient,
+    status: DeadlineStatus | None,
+) -> None:
+    # A card left over after its deadline was resolved, or about a deadline that isn't there.
+    seed, get = await _now(services, sign_in, client)
+    deadline_id = new_id() if status is None else (await seed.deadline(status)).id
+    finding = await _seed_deadline_found(seed, deadline_id)
+
+    (card,) = (await get())["findings"]
+
+    assert card["actions"] == ["accept_finding", "dismiss_finding"]
+    assert card["actions_on"] == {"type": "finding", "id": str(finding.id)}
+
+
+async def test_an_agent_proposal_is_shown_without_its_stored_input(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed, get = await _now(services, sign_in, client)
+    await seed.finding(
+        AgentProposalPayload(
+            agent="test_agent", command="confirm_fact", input={"fact_id": "TEST-input"}
+        )
+    )
+
+    (finding,) = (await get())["findings"]
+
+    assert finding["kind"] == "agent_proposal"
+    assert finding["payload"] == {
+        "kind": "agent_proposal",
+        "agent": "test_agent",
+        "command": "confirm_fact",
+    }
+    assert "TEST-input" not in str(finding)
+
+
+async def test_a_findings_text_and_payload_are_passed_on(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed, get = await _now(services, sign_in, client)
+    finding = await seed.finding(
+        PossibleEntitlementPayload(
+            benefit_code=BenefitCode.TOIMEENTULOTUKI,
+            estimated_monthly=Money(cents=18_000),
+            rules_version="rules-v0",
+        ),
+        title="TEST title",
+        body="TEST body",
+    )
+
+    (item,) = (await get())["findings"]
+
+    assert item == {
+        "id": str(finding.id),
+        "kind": "possible_entitlement",
+        "severity": "info",
+        "payload": {
+            "kind": "possible_entitlement",
+            "benefit_code": "toimeentulotuki",
+            "estimated_monthly": {"cents": 18_000, "currency": "EUR"},
+            "rules_version": "rules-v0",
+        },
+        "title": "TEST title",
+        "body": "TEST body",
+        "related_objects": [],
+        "created_at": NOW.isoformat().replace("+00:00", "Z"),
+        "actions": ["accept_finding", "dismiss_finding"],
+        "actions_on": {"type": "finding", "id": str(finding.id)},
+    }
+
+
+async def test_coming_up_holds_tracked_deadlines_obligations_and_awaited_replies(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed, get = await _now(services, sign_in, client)
+    yesterday, tomorrow = TODAY - timedelta(days=1), TODAY + timedelta(days=1)
+    overdue = await seed.deadline(DeadlineStatus.TRACKED, due_date=yesterday)
+    tracked = await seed.deadline(DeadlineStatus.TRACKED, due_date=TODAY + timedelta(days=20))
+    for status in (DeadlineStatus.PROPOSED, DeadlineStatus.DONE, DeadlineStatus.MISSED):
+        await seed.deadline(status, due_date=tomorrow)
+    await seed.deadline(DeadlineStatus.DISMISSED, due_date=tomorrow)
+    obligation = await seed.obligation(next_due=TODAY)
+    await seed.obligation(next_due=yesterday)
+    await seed.obligation(next_due=tomorrow, status=ObligationStatus.ENDED)
+    await seed.obligation(next_due=None)
+    submitted = await seed.draft(DraftStatus.SUBMITTED, reply_due=tomorrow)
+    awaiting = await seed.draft(DraftStatus.AWAITING, reply_due=TODAY + timedelta(days=5))
+    await seed.draft(DraftStatus.AWAITING, reply_due=yesterday)
+    await seed.draft(DraftStatus.ANSWERED, reply_due=tomorrow)
+
+    body = await get()
+
+    assert [e["id"] for e in body["coming_up"]] == [
+        str(overdue.id),
+        str(obligation.id),
+        str(submitted.id),
+        str(awaiting.id),
+        str(tracked.id),
+    ]
+    assert body["coming_up"][0]["due"] == {
+        "value": yesterday.isoformat(),
+        "provenance": "calculated",
+        "days_remaining": -1,
+    }
+    assert body["open_deadline_count"] == 2
+
+
+async def test_coming_up_is_capped_but_the_deadline_count_is_not(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed, get = await _now(services, sign_in, client)
+    count = COMING_UP_LIMIT + 2
+    deadlines = [
+        await seed.deadline(DeadlineStatus.TRACKED, due_date=TODAY + timedelta(days=n))
+        for n in range(count)
+    ]
+
+    body = await get()
+
+    assert [e["id"] for e in body["coming_up"]] == [str(d.id) for d in deadlines[:COMING_UP_LIMIT]]
+    assert body["open_deadline_count"] == count
+
+
+async def test_benefit_summary_and_expected_total(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed, get = await _now(services, sign_in, client)
+    await seed.benefit(benefit_code=BenefitCode.YLEISTUKI, amount_monthly=Money(cents=83_300))
+    await seed.benefit(
+        benefit_code=BenefitCode.HOUSING_ALLOWANCE,
+        status=BenefitStatus.CHANGED,
+        amount_monthly=Money(cents=41_200),
+    )
+    await seed.benefit(
+        benefit_code=BenefitCode.TOIMEENTULOTUKI,
+        status=BenefitStatus.MAYBE_ELIGIBLE,
+        amount_monthly=Money(cents=18_000),
+    )
+    await seed.benefit(
+        benefit_code=BenefitCode.OTHER, status=BenefitStatus.ENDED, amount_monthly=None
+    )
+
+    body = await get()
+
+    def amount(cents: int, provenance: str) -> dict[str, Any]:
+        return {"value": {"cents": cents, "currency": "EUR"}, "provenance": provenance}
+
+    assert [(b["benefit_code"], b["status"], b["amount_monthly"]) for b in body["benefits"]] == [
+        ("yleistuki", "paid", amount(83_300, "calculated")),
+        ("housing_allowance", "changed", amount(41_200, "calculated")),
+        ("toimeentulotuki", "maybe_eligible", amount(18_000, "estimated")),
+        ("other", "ended", None),
+    ]
+    # Maybe-eligible and ended benefits aren't expected income.
+    assert body["expected_monthly_total"]["value"]["cents"] == 124_500
+
+
+async def test_no_expected_total_without_a_paid_amount(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed, get = await _now(services, sign_in, client)
+    await seed.benefit(amount_monthly=None)
+    await seed.benefit(status=BenefitStatus.MAYBE_ELIGIBLE, amount_monthly=Money(cents=100))
+
+    assert (await get())["expected_monthly_total"] is None
+
+
+async def test_drafts_needing_action_are_drafting_and_ready_ones(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed, get = await _now(services, sign_in, client)
+    drafting = await seed.draft(DraftStatus.DRAFTING)
+    ready = await seed.draft(DraftStatus.READY, updated_at=NOW + timedelta(minutes=1))
+    for status in (DraftStatus.SUBMITTED, DraftStatus.AWAITING, DraftStatus.ANSWERED):
+        await seed.draft(status)
+
+    drafts = (await get())["drafts_needing_action"]
+
+    assert drafts == [
+        {
+            "id": str(ready.id),
+            "type": "reconsideration_request",
+            "status": "ready",
+            "updated_at": (NOW + timedelta(minutes=1)).isoformat().replace("+00:00", "Z"),
+        },
+        {
+            "id": str(drafting.id),
+            "type": "reconsideration_request",
+            "status": "drafting",
+            "updated_at": NOW.isoformat().replace("+00:00", "Z"),
+        },
+    ]

@@ -1,0 +1,83 @@
+"""GET /v1/decisions/{id}: one decision as read from its document, its deadlines and the
+verified citations about it.
+
+Only verified citations are shown: every claim shown to users must pass the verifier
+(AGENTS.md rule 7). Decisions arrive with intake in phase 3.
+"""
+
+from datetime import date
+from uuid import UUID
+
+from raindeer.db.repositories import CitationRepository, DecisionRepository
+from raindeer.domain.fact_keys import ProvenanceKind
+from raindeer.domain.kinds import Authority, BenefitCode, DeliveryMethod
+from raindeer.domain.models import AppealInstructions
+from raindeer.domain.refs import ObjectType
+from raindeer.domain.statuses import CitationStatus, DecisionStatus
+from raindeer.domain.values import DatePeriod, Money
+from raindeer.queries._items import DeadlineEntry, deadline_entry, entry_order, shown_deadlines
+from raindeer.queries._view import Sourced, ViewContext, ViewModel, ViewNotFoundError
+
+_DOCUMENT = ProvenanceKind.DOCUMENT
+
+
+class CitationItem(ViewModel):
+    id: UUID
+    section_version_id: UUID
+    claim: str
+
+
+class DecisionDetail(ViewModel):
+    id: UUID
+    document_id: UUID
+    authority: Authority
+    benefit: BenefitCode
+    decision_date: Sourced[date]
+    sent_date: Sourced[date] | None
+    delivery_method: DeliveryMethod | None
+    period: Sourced[DatePeriod] | None
+    amount: Sourced[Money] | None
+    legal_basis: list[str]
+    appeal: AppealInstructions | None
+    status: DecisionStatus
+    deadlines: list[DeadlineEntry]
+    citations: list[CitationItem]
+
+
+async def load_decision(ctx: ViewContext, decision_id: UUID) -> DecisionDetail:
+    decision = await ctx.repo(DecisionRepository).get(decision_id)
+    if decision is None:
+        raise ViewNotFoundError(f"no decision {decision_id} for this user")
+    deadlines = [
+        deadline_entry(ctx, d)
+        for d in await shown_deadlines(ctx)
+        if d.source_decision_id == decision_id
+    ]
+    citations = [
+        CitationItem(id=c.id, section_version_id=c.section_version_id, claim=c.claim)
+        for c in await ctx.repo(CitationRepository).list(status=CitationStatus.VERIFIED)
+        if c.owner.type is ObjectType.DECISION and c.owner.id == decision_id
+    ]
+    sent_date = period = amount = None
+    if decision.sent_date is not None:
+        sent_date = Sourced[date](value=decision.sent_date, provenance=_DOCUMENT)
+    if decision.period is not None:
+        period = Sourced[DatePeriod](value=decision.period, provenance=_DOCUMENT)
+    if decision.amount is not None:
+        amount = Sourced[Money](value=decision.amount, provenance=_DOCUMENT)
+    return DecisionDetail(
+        id=decision.id,
+        document_id=decision.document_id,
+        authority=decision.authority,
+        benefit=decision.benefit,
+        decision_date=Sourced[date](value=decision.decision_date, provenance=_DOCUMENT),
+        sent_date=sent_date,
+        delivery_method=decision.delivery_method,
+        period=period,
+        amount=amount,
+        legal_basis=list(decision.legal_basis),
+        appeal=decision.appeal,
+        status=decision.status,
+        deadlines=sorted(deadlines, key=entry_order),
+        citations=citations,
+    )

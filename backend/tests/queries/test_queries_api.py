@@ -1,0 +1,235 @@
+"""Every view endpoint: authentication, an empty case file, isolation between users, and typed
+response schemas."""
+
+from collections.abc import Callable, Iterator
+from typing import Any
+from uuid import UUID
+
+import httpx
+import pytest
+from fastapi import FastAPI
+from pydantic import BaseModel
+from query_support import TODAY, register, seed_case
+
+from raindeer.api.deps import get_principal
+from raindeer.commands import registry
+from raindeer.commands._framework import CommandServices
+from raindeer.domain.ids import new_id
+from raindeer.queries._view import UserAction
+
+LIST_PATHS = [
+    "/v1/now",
+    "/v1/benefits",
+    "/v1/timeline",
+    "/v1/documents",
+    "/v1/scenarios",
+    "/v1/drafts",
+    "/v1/file",
+    "/v1/catalog",
+]
+DETAIL_PATHS = ["/v1/documents/{id}", "/v1/decisions/{id}"]
+
+EMPTY = {
+    "/v1/now": {
+        "today": TODAY.isoformat(),
+        "findings": [],
+        "open_deadline_count": 0,
+        "coming_up": [],
+        "benefits": [],
+        "expected_monthly_total": None,
+        "drafts_needing_action": [],
+    },
+    "/v1/benefits": {"benefits": []},
+    "/v1/timeline": {"today": TODAY.isoformat(), "entries": []},
+    "/v1/documents": {"documents": []},
+    "/v1/scenarios": {"scenarios": []},
+    "/v1/drafts": {"drafts": []},
+    "/v1/file": {"facts": []},
+}
+
+
+@pytest.mark.parametrize("path", [*LIST_PATHS, *DETAIL_PATHS])
+async def test_a_request_without_a_principal_is_401(
+    app: FastAPI, client: httpx.AsyncClient, path: str
+) -> None:
+    app.dependency_overrides.pop(get_principal, None)
+    response = await client.get(path.format(id=new_id()))
+    assert response.status_code == 401
+    assert response.json() == {"detail": "not_authenticated"}
+
+
+@pytest.mark.parametrize("path", sorted(EMPTY))
+async def test_an_empty_case_file(
+    services: CommandServices,
+    sign_in: Callable[[UUID], None],
+    client: httpx.AsyncClient,
+    path: str,
+) -> None:
+    sign_in(await register(services))
+    response = await client.get(path)
+    assert response.status_code == 200
+    assert response.json() == EMPTY[path]
+
+
+@pytest.mark.parametrize("path", DETAIL_PATHS)
+async def test_an_unknown_id_is_404(
+    services: CommandServices,
+    sign_in: Callable[[UUID], None],
+    client: httpx.AsyncClient,
+    path: str,
+) -> None:
+    sign_in(await register(services))
+    response = await client.get(path.format(id=new_id()))
+    assert response.status_code == 404
+    assert response.json() == {"detail": "not_found"}
+
+
+async def test_a_user_without_a_key_is_404(
+    sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    # A deleted user has no key (ADR-0009); its views are gone.
+    sign_in(new_id())
+    response = await client.get("/v1/now")
+    assert response.status_code == 404
+
+
+async def test_another_users_data_never_appears(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    user_a, user_b = await register(services), await register(services)
+    case_a = await seed_case(services, user_a, "TEST-marker-user-a")
+    case_b = await seed_case(services, user_b, "TEST-marker-user-b")
+    sign_in(user_a)
+
+    bodies = [(await client.get(path)).text for path in LIST_PATHS]
+    bodies.append((await client.get(f"/v1/documents/{case_a.document.id}")).text)
+    bodies.append((await client.get(f"/v1/decisions/{case_a.decision.id}")).text)
+    text = "\n".join(bodies)
+
+    # The check would pass trivially if user A's own data didn't show.
+    assert "TEST-marker-user-a" in text
+    assert str(case_a.drafts[0].id) in text
+    assert "TEST-marker-user-b" not in text
+    for object_id in case_b.ids() | {user_b}:
+        assert str(object_id) not in text
+
+    for path, object_id in [
+        ("/v1/documents/{id}", case_b.document.id),
+        ("/v1/decisions/{id}", case_b.decision.id),
+    ]:
+        response = await client.get(path.format(id=object_id))
+        assert response.status_code == 404
+        assert response.json() == {"detail": "not_found"}
+
+
+# --- Response schemas ----------------------------------------------------------------------
+
+
+def _view_operations(schema: dict[str, Any]) -> Iterator[tuple[str, dict[str, Any]]]:
+    for path, item in schema["paths"].items():
+        if path.startswith("/v1/") and "get" in item:
+            yield path, item["get"]
+
+
+def _reachable(schema: dict[str, Any], node: Any, seen: set[str]) -> None:
+    """Component names reachable from `node`, collected into `seen`."""
+    if isinstance(node, dict):
+        ref = node.get("$ref")
+        if isinstance(ref, str):
+            name = ref.rsplit("/", 1)[-1]
+            if name not in seen:
+                seen.add(name)
+                _reachable(schema, schema["components"]["schemas"][name], seen)
+        for value in node.values():
+            _reachable(schema, value, seen)
+    elif isinstance(node, list):
+        for value in node:
+            _reachable(schema, value, seen)
+
+
+# Keys that describe a schema without constraining it; a schema of only these accepts anything
+# (Pydantic writes `x: Any` as `{"title": "X"}`).
+_ANNOTATIONS = {"title", "description", "default", "examples"}
+
+
+def _untyped(node: dict[str, Any], where: str) -> Iterator[str]:
+    """Places in a schema that accept any JSON value: a schema of annotations only,
+    `additionalProperties: true`, or an object with neither properties nor typed additional
+    properties. Walks subschemas only, not values such as `default`."""
+    if set(node) <= _ANNOTATIONS or node.get("additionalProperties") is True:
+        yield where
+    if node.get("type") == "object" and not (
+        "properties" in node or isinstance(node.get("additionalProperties"), dict)
+    ):
+        yield where
+    for name, subschema in node.get("properties", {}).items():
+        yield from _untyped(subschema, f"{where}.{name}")
+    for key in ("items", "additionalProperties"):
+        if isinstance(node.get(key), dict):
+            yield from _untyped(node[key], f"{where}.{key}")
+    for key in ("anyOf", "oneOf", "allOf", "prefixItems"):
+        for index, subschema in enumerate(node.get(key, [])):
+            yield from _untyped(subschema, f"{where}.{key}[{index}]")
+
+
+class _Loose(BaseModel):
+    a: Any
+    b: object
+    c: dict[str, Any]
+    d: list[Any]
+    e: Any | None
+    f: dict  # type: ignore[type-arg]
+
+
+class _Strict(BaseModel):
+    a: dict[str, str]
+    b: list[int] | None
+    c: tuple[int, str]
+
+
+def test_the_untyped_check_finds_every_way_to_accept_anything() -> None:
+    loose = list(_untyped(_Loose.model_json_schema(), "_Loose"))
+    assert {place.split(".")[1] for place in loose} == set("abcdef")
+    assert list(_untyped(_Strict.model_json_schema(), "_Strict")) == []
+
+
+def _view_components(app: FastAPI) -> tuple[dict[str, Any], set[str]]:
+    schema = app.openapi()
+    names: set[str] = set()
+    for _, operation in _view_operations(schema):
+        _reachable(schema, operation["responses"]["200"], names)
+    return schema, names
+
+
+def test_every_view_route_has_a_typed_response_model(app: FastAPI) -> None:
+    schema = app.openapi()
+    paths = {path for path, _ in _view_operations(schema)}
+    assert paths == {*LIST_PATHS, "/v1/documents/{document_id}", "/v1/decisions/{decision_id}"}
+    for path, operation in _view_operations(schema):
+        body = operation["responses"]["200"]["content"]["application/json"]["schema"]
+        assert set(body) == {"$ref"}, path
+
+
+def test_no_view_schema_accepts_untyped_values(app: FastAPI) -> None:
+    schema, names = _view_components(app)
+    assert {"NowView", "FindingItem", "DraftItem", "FactItem", "CatalogView"} <= names
+    problems = [
+        place
+        for name in sorted(names)
+        for place in _untyped(schema["components"]["schemas"][name], name)
+    ]
+    assert problems == []
+
+
+def test_every_field_of_a_view_schema_is_required(app: FastAPI) -> None:
+    # Clients can rely on every field being present, also the discriminator `kind`.
+    schema, names = _view_components(app)
+    for name in names:
+        component = schema["components"]["schemas"][name]
+        if "properties" in component:
+            assert set(component.get("required", [])) == set(component["properties"]), name
+
+
+def test_every_offered_action_is_a_routable_user_command() -> None:
+    routable = {spec.name for spec in registry if spec.http_routable}
+    assert {action.value for action in UserAction} <= routable

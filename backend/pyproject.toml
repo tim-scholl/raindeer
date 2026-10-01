@@ -28,6 +28,7 @@ dev = [
     "pytest>=9.1.1",
     "pytest-asyncio>=1.4.0",
     "ruff>=0.16.9",
+    "types-pyyaml>=6.0.12.20260906",
 ]
 
 [tool.ruff]
@@ -51,6 +52,7 @@ module = [
     "raindeer.domain.*",
     "raindeer.engines.*",
     "raindeer.commands.*",
+    "raindeer.queries.*",
     "raindeer.security.*",
 ]
 disallow_any_generics = true
