@@ -253,6 +253,7 @@ Notes:
 - For 1.8: `touched_at` and `lock_case_file` are in `commands/_case.py`.
 - For 1.9: a proposed fact or deadline can exist without an inbox finding (after `dismiss_finding`), so `/v1/file` and the timeline must offer confirm/dismiss and track/dismiss on the object itself. The "deadline found" card's buttons call `track_deadline` and `dismiss_deadline`. The prototype's "Undo" on a tracked or dismissed deadline has no lifecycle path.
 - For phase 4: `deadline_found` findings must list the deadline in `related_objects`; the system command that marks a deadline missed must take the user lock and clear the inbox like `_clear_inbox`; dismissing or completing a deadline should cancel its scheduled notifications.
+- Owner review (2026-10-01): the deadline and finding rules and their consequences listed in `STATUS.md` (inbox clearing, completing clears every open track/dismiss finding, no date logic, no "Undo" path) are approved as they are.
 
 ## 1.8 Draft commands
 Status: done
@@ -280,6 +281,7 @@ Notes:
 - Review (reviewer agent): no blockers. Fixed: lock tests (the three single-lock mutations), stale `lock_case_file` docstring, a test that relied on a seeded draft without saying so. Not fixed: the merged field map is unbounded across calls (below); `create_draft` decrypts the source object only to check that it exists (an owner-scoped `exists(id)` would avoid it; not urgent).
 - For phase 7: per-type field validation comes with `docs/catalog/drafts/<type>.yaml`; until then any identifier is accepted as a field name. The merged map has no cap across calls (50 fields × 10,000 characters per call, repeatable, also by an agent in `direct` mode) — the cap is a product rule for the owner. Field texts an agent writes are free text: the catalog or the drafter must make sure no amount or date shown to the user comes from a model (AGENTS.md rule 1). An edit doesn't invalidate a generated `body`; decide whether it should. OpenAPI describes `UpdateDraftFields.fields` with `patternProperties`: check the phase 8 client generator handles it.
 - For 1.9: `/v1/drafts` shows `submitted_at` as the time the user marked the draft submitted, not a confirmed delivery. For 1.10: a draft's `source_object` is a type and id without a foreign key (it can point to eight tables), so deletion order doesn't depend on it.
+- Owner review (2026-10-01): the draft rules listed in `STATUS.md` (per-call limits of 1 to 50 fields, 64-character names, 10,000-character texts; every accepted edit of a `ready` draft returns it to `drafting`; `submitted_at` as marked by the user; no dedupe) are approved. The total cap across calls stays open (`STATUS.md`, Later).
 
 ## 1.9 View query endpoints
 Status: done
@@ -307,6 +309,7 @@ Notes:
 - Review (reviewer agent): no blockers. Fixed: the untyped-schema check missed `Any`/`object` fields (test strengthened, with a self-test); the "deadline found" card offered `accept_finding`, which only marks it accepted (now `actions_on` the deadline); inbox order by `(created_at, id)`; `show_if` codes checked against the registry. Not fixed: views read at READ COMMITTED, so a command committing between two reads of one view can show half its change (e.g. `/v1/now` may miss a deadline tracked in between, in neither inbox nor coming up). REPEATABLE READ can't be set inside the tests' shared savepoint transaction; parked in `STATUS.md`. Also noted for later: OpenAPI names (`Sourced_date_`, `-Input`/`-Output`) for the phase 8 client; `CaseRepository._to_model` would put decrypted values into a `ValidationError` text if a stored row ever failed validation (predates 1.9, parked).
 - For 1.10: provenance (`/v1/provenance/{type}/{id}`) is separate; `/v1/file` shows only open facts and `supersedes_id`, so history is the provenance endpoint's. Add the router next to `queries.router` in `api/app.py`.
 - For 1.11: generate and commit `backend/openapi.json` once 1.10's routes exist; the 1.9 tests already check the view schemas.
+- Owner review (2026-10-01): the provenance rules are approved: a fact's value carries the fact's `source_type`; a decision's dates, period and amount are `document`; benefit amounts and periods are `calculated`, or `estimated` for `maybe_eligible`; deadline due dates, obligations' next dates and drafts' reply dates are `calculated`; a draft's `submitted_at` is `user`; finding payloads are passed on unwrapped; a decision's `appeal` and `legal_basis` have no badge of their own. The `/v1/now` rules and the other view choices are still under review in `STATUS.md`.
 
 ## 1.10 Provenance, export and account deletion
 Status: todo
