@@ -24,6 +24,8 @@ class FactSource(StrEnum):
 
     ONBOARDING_ANSWER = "onboarding_answer"
     CORRECTION = "correction"
+    # An agent stated the value; the user may have confirmed it since (owner, 2026-10-01).
+    AGENT_PROPOSAL = "agent_proposal"
     UNKNOWN = "unknown"
 
 
@@ -109,6 +111,8 @@ async def _step(ctx: ViewContext, type: ObjectType, obj: _Stored) -> ProvenanceS
 def _fact_source(fact: Fact, origin: Event) -> FactSource:
     if fact.source_type is not ProvenanceKind.USER:
         return FactSource.UNKNOWN
+    if origin.actor_kind is ActorKind.AGENT:
+        return FactSource.AGENT_PROPOSAL
     return _USER_FACT_SOURCES.get(origin.command, FactSource.UNKNOWN)
 
 

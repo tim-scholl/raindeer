@@ -146,7 +146,8 @@ async def test_a_confirmed_agent_proposed_fact(
             "type": "fact",
             "id": str(fact_id),
             "status": "confirmed",
-            "source": "onboarding_answer",
+            # The user confirmed it, but the value is the agent's, not the user's answer.
+            "source": "agent_proposal",
             "origin": agent_answer,
             "history": [agent_answer, _event(confirmed, "confirm_fact", "user", None)],
         }
@@ -171,7 +172,7 @@ async def test_a_proposal_accepted_from_the_inbox(
         ("confirm_fact", "user"),
     ]
     assert step["history"][1]["event_id"] == str(accepted.event_id)
-    assert step["status"] == "confirmed"
+    assert (step["status"], step["source"]) == ("confirmed", "agent_proposal")
 
 
 async def test_a_repeated_answer_chains_to_the_earlier_one(
@@ -259,3 +260,22 @@ async def test_unknown_or_unsupported_object_is_not_found(
 async def test_type_must_be_an_object_type(user_id: UUID, client: httpx.AsyncClient) -> None:
     response = await client.get(f"/v1/provenance/widget/{new_id()}")
     assert response.status_code == 422
+
+
+async def test_a_corrected_agent_proposal(
+    services: CommandServices, user_id: UUID, client: httpx.AsyncClient
+) -> None:
+    proposed = await _answer(services, user_id, 78_000, Actor.agent("test_agent"))
+    proposed_id = _created(proposed, ObjectType.FACT, "proposed")
+    corrected = await _run(
+        services, user_id, "correct_fact", {"fact_id": str(proposed_id), "value": _money(80_000)}
+    )
+
+    chain = (await _provenance(client, "fact", _created(corrected, ObjectType.FACT, "confirmed")))[
+        "chain"
+    ]
+
+    assert [(step["status"], step["source"]) for step in chain] == [
+        ("confirmed", "correction"),
+        ("superseded", "agent_proposal"),
+    ]

@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-10-01 (task 1.10 done)_
+_Last updated: 2026-10-01 (task 1.10 done; owner decided the agent-proposal provenance source)_
 
 **Phase:** 1 — Domain core and command layer (in progress)
 **Next:** task 1.11 phase integration test and wrap-up (`docs/tasks/phase-1.md`); fix the concurrent-duplicate 409 below first
@@ -33,8 +33,6 @@ Full list: `docs/owner-checklist.md`
 - Status transitions the plan leaves open (task 1.1 notes): confirmed facts can only be superseded; tracked deadlines can be dismissed; failed documents can be retried; drafts only move one step at a time.
 - Onboarding spec v1 (`docs/catalog/onboarding.yaml`, task 1.6): 13 questions in five sections, drafted by the agent, not derived from law or Kela guidance. Check: the English working texts (the household hint repeats the registry's "live and share costs" wording; "children" and "recently" are left undefined on purpose); which questions are required (skippable now: utilities, situation since, both expense questions); the two conditions (rent is not asked for `owner_occupied`, the expense amount only after a kind); and that income is not asked at all (`income.*` keys are in the registry but not in the task's five sections). Open points: the utilities question says "on top of the rent" but is also shown to owner-occupiers; a skipped or no-longer-shown question can't retract an earlier answer (rent stays confirmed after the housing type changes to `owner_occupied`).
 - Fact rules chosen in task 1.6 where the plan is silent: a key has at most one confirmed fact (phase 6 life events with validity periods may need more); a user's new answer also supersedes open proposals for that key; a superseded fact's `valid_to` is today in Helsinki, or its own earlier `valid_to`, or its `valid_from` if it hadn't started; a corrected fact keeps the old `valid_from`; facts an agent proposes through `answer_onboarding` carry provenance `user`. Consequences to check: answering again with unchanged values still creates a new fact and dismisses pending proposals for those keys, including ones the user hasn't looked at (the UI should send only changed answers); correcting a proposed fact makes the new fact point to the proposal, so the previously confirmed fact is superseded with nothing pointing to it.
-
-- Provenance source of an agent-proposed fact (task 1.10): a fact an agent proposed through `answer_onboarding` and the user confirmed shows `source: onboarding_answer` in `/v1/provenance`, like the user's own answer (consistent with the 1.6 rule that such facts carry provenance `user`); the origin event shows the agent as actor. The reviewer suggests a separate source (e.g. `agent_proposal`) so the UI doesn't present it as "your answer". Owner decides; changing it is one line in `queries/provenance.py` plus its test.
 
 ## Later / parked ideas
 
