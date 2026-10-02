@@ -1,6 +1,6 @@
 # ADR-0013: LLM client over LiteLLM, record-and-replay fixtures and the OCR alias
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-10-02
 - Amends: ADR-0004 (alias list)
 
@@ -64,8 +64,8 @@ offline. Changing a prompt, schema or request shape invalidates its cassettes, a
 live models re-records them. The miss error says which cassette, so a stale fixture shows up as a
 named failure, never a silent pass. Phase 2 adds the `openai` dependency; it's also what Pydantic
 AI's OpenAI provider uses. Rerank stays unverified until phase 5, and the smoke report lists it
-as not mapped. On acceptance, the plan's model-role table and ADR-0004's alias list gain
-`raindeer-ocr`.
+as not mapped. The plan's model-role table gains `raindeer-ocr`; ADR-0004 stays as written and is
+amended by this ADR, as with ADR-0012.
 
 ## Alternatives considered
 

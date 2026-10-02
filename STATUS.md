@@ -1,9 +1,9 @@
 # Status
 
-_Last updated: 2026-10-02 (phase 2 planned: 7 tasks, ADR-0013 and ADR-0014 proposed)_
+_Last updated: 2026-10-02 (phase 2 planned: 7 tasks; ADR-0013 and ADR-0014 accepted)_
 
 **Phase:** 2 — Model gateway (planned in `docs/tasks/phase-2.md`; phase 1 merged to `main` in PR #3)
-**Next:** owner accepts ADR-0013 and ADR-0014, then tasks 2.1–2.4 (in parallel; 2.1 on the owner's machine)
+**Next:** tasks 2.1–2.4 (in parallel; 2.1 on the owner's machine, after `OLLAMA_API_BASE` and `MISTRAL_API_KEY` are in `.env`)
 **Then:** 2.5 and 2.6 in parallel, then 2.7 (live smoke run, model per alias)
 **Branch:** `phase-2/model-gateway`
 
@@ -18,7 +18,7 @@ _Last updated: 2026-10-02 (phase 2 planned: 7 tasks, ADR-0013 and ADR-0014 propo
 - [x] Review and accept or amend ADR-0012 (model gateway: swappable providers, relocatable instance) — accepted 2026-09-29
 - [ ] Before the two other developers join: `/end-session` adjusted to the multi-developer workflow (`docs/workflow-README.md`). The shared LiteLLM and Langfuse are deferred until the team switches to hosted providers (2026-10-02, ADR-0012 amendment; owner checklist, "Shared gateway")
 - [x] Fill in `docs/local-environment.md` — before phase 2 (Unraid host and model tag per alias; the gateway stays `http://localhost:4000`) — done 2026-10-02; rerank unmapped until phase 5
-- [ ] Review and accept or amend ADR-0013 (LLM client, record-and-replay, `raindeer-ocr` alias) and ADR-0014 (tracing in the app, content opt-in, versioned prompts) — before tasks 2.2–2.5
+- [x] Review and accept or amend ADR-0013 (LLM client, record-and-replay, `raindeer-ocr` alias) and ADR-0014 (tracing in the app, content opt-in, versioned prompts) — accepted 2026-10-02
 - [ ] Set `OLLAMA_API_BASE` (the Ollama container's address) and `MISTRAL_API_KEY` in `infra/compose/.env` — before task 2.1
 - [ ] Be present for the live calls in tasks 2.1 and 2.7 (only your machine reaches the models); in 2.7, rate the Finnish samples and pick a model per alias
 - [x] Require the CI checks `backend` and `frontend` in `main`'s branch protection (task 0.6) — set up 2026-09-29; confirmed enforced on PR #3 (2026-10-02: shown as required, merge blocked until they passed)
@@ -72,7 +72,7 @@ Full list: `docs/owner-checklist.md`
 
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.
 
-- 2026-10-02 — Phase 2 planning (`/plan-phase 2`), Opus 5.5. Wrote `docs/tasks/phase-2.md` (7 tasks: 2.1 LiteLLM mapping, 2.2 client, 2.3 record-and-replay, 2.4 prompt registry in parallel; 2.5 tracing and 2.6 smoke suite in parallel; 2.7 live run and model choice). Proposed ADR-0013 (openai-SDK client over LiteLLM, HTTP-level cassettes, new `raindeer-ocr` alias) and ADR-0014 (app-side Langfuse spans, content opt-in, versioned prompts with a lock file). Owner decided: the other developers replay fixtures only in phase 2 (live calls and recording on the owner's machine); `openai` and `langfuse` dependencies approved; tracing in the app with content off by default; the OCR route check and the rerank client (hand-written fixture until phase 5) are in phase 2. Proposal dedupe and the `accept_finding` 409 moved to phase 3. Open: ADR-0013 and ADR-0014 acceptance.
+- 2026-10-02 — Phase 2 planning (`/plan-phase 2`), Opus 5.5. Wrote `docs/tasks/phase-2.md` (7 tasks: 2.1 LiteLLM mapping, 2.2 client, 2.3 record-and-replay, 2.4 prompt registry in parallel; 2.5 tracing and 2.6 smoke suite in parallel; 2.7 live run and model choice). Proposed ADR-0013 (openai-SDK client over LiteLLM, HTTP-level cassettes, new `raindeer-ocr` alias) and ADR-0014 (app-side Langfuse spans, content opt-in, versioned prompts with a lock file). Owner decided: the other developers replay fixtures only in phase 2 (live calls and recording on the owner's machine); `openai` and `langfuse` dependencies approved; tracing in the app with content off by default; the OCR route check and the rerank client (hand-written fixture until phase 5) are in phase 2. Proposal dedupe and the `accept_finding` 409 moved to phase 3. Owner accepted ADR-0013 and ADR-0014 the same day; `raindeer-ocr` added to the plan's model-role table.
 
 - 2026-10-02 — Phase 1 merged, phase 2 decisions, Opus 5.5. Owner merged PR #3 (phase 1) into `main`. Decided by the owner with the other developers and recorded as an ADR-0012 amendment: interim data policy (only synthetic test data to hosted providers or shared services; full policy before any real person's data), phase 2 on local models (owner's aliases on Unraid, reachable from the owner's machine only, no peer access), hosted providers and the shared gateway later. Plan, owner checklist and parked items updated. Open for phase 2 planning: what the other developers' aliases map to for live calls.
 

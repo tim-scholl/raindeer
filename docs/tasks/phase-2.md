@@ -16,7 +16,7 @@ Phase done when:
 - [ ] A call through the client shows up in the local Langfuse with alias and prompt version (read back through its API). With content tracing off, neither Langfuse nor the app or LiteLLM logs contain the prompt text
 - [ ] A synthetic page through LiteLLM's `/v1/ocr` returns its text, or the failure and its cause are recorded and ADR-0012's open question is updated
 - [ ] The owner has picked a model per alias (rerank deferred to phase 5), recorded in `infra/litellm/config.dev.yaml`, `docs/local-environment.md` and the 2.7 Notes
-- [ ] ADR-0013 and ADR-0014 accepted by the owner
+- [x] ADR-0013 and ADR-0014 accepted by the owner (2026-10-02)
 - [ ] `just lint test` and CI green; mypy strict passes for `raindeer.llm` and `raindeer.prompts`
 
 Who runs what (ADR-0013): only the owner's machine reaches the models. 2.1 and 2.7 need the

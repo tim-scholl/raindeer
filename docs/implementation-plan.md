@@ -92,6 +92,7 @@ Code never names a model. It calls a role alias on LiteLLM, and the alias maps t
 | `raindeer-small` | Routing, classification, PII assistance | A small Gemma model or a small hosted model | Fast, cheap |
 | `raindeer-embed` | Embeddings for corpus and user documents | A local embedding model (e.g. BGE-M3) or a hosted embedding API | Fixed dimension; store model name with every vector; switching means re-embedding |
 | `raindeer-rerank` | Reranking search results | A vLLM reranker or a hosted rerank API | Rerank or score endpoint |
+| `raindeer-ocr` | OCR through LiteLLM's `/v1/ocr` route, called by the `OcrProvider` (ADR-0013) | A hosted OCR model, e.g. Mistral OCR | Page images or PDFs in, text out |
 
 OCR is not a chat call. It runs behind an `OcrProvider` interface: a local OCR engine over HTTP, or a hosted OCR model through LiteLLM's `/v1/ocr` route (ADR-0012).
 

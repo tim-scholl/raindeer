@@ -1,6 +1,6 @@
 # ADR-0014: Model call tracing in the app, content opt-in, and versioned prompts
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-10-02
 
 ## Context
