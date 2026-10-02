@@ -18,7 +18,7 @@ _Last updated: 2026-10-02 (phase 1 merged; interim data policy decided, phase 2 
 - [x] Review and accept or amend ADR-0012 (model gateway: swappable providers, relocatable instance) — accepted 2026-09-29
 - [ ] Before the two other developers join: `/end-session` adjusted to the multi-developer workflow (`docs/workflow-README.md`). The shared LiteLLM and Langfuse are deferred until the team switches to hosted providers (2026-10-02, ADR-0012 amendment; owner checklist, "Shared gateway")
 - [ ] Fill in `docs/local-environment.md` — before phase 2 (Unraid host and model tag per alias; the gateway stays `http://localhost:4000`)
-- [x] Require the CI checks `backend` and `frontend` in `main`'s branch protection (task 0.6) — set up 2026-09-29; the first pull request shows whether they're enforced
+- [x] Require the CI checks `backend` and `frontend` in `main`'s branch protection (task 0.6) — set up 2026-09-29; confirmed enforced on PR #3 (2026-10-02: shown as required, merge blocked until they passed)
 - [x] Run `just migrate` on the dev database: migration 0003 (`facts.supersedes_id`, task 1.6) — done by the owner 2026-09-30
 
 Full list: `docs/owner-checklist.md`
