@@ -1,0 +1,6123 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "rAIndeer API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Get Health",
+        "operationId": "get_health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthStatus"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/commands/accept_finding": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Accept Finding",
+        "operationId": "accept_finding",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptFinding"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Actor not permitted"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "409": {
+            "description": "Invalid transition or idempotency conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/commands/advance_draft_status": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Advance Draft Status",
+        "operationId": "advance_draft_status",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdvanceDraftStatus"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Actor not permitted"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "409": {
+            "description": "Invalid transition or idempotency conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/commands/answer_onboarding": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Answer Onboarding",
+        "operationId": "answer_onboarding",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerOnboarding"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Actor not permitted"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "409": {
+            "description": "Invalid transition or idempotency conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/commands/complete_deadline": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Complete Deadline",
+        "operationId": "complete_deadline",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteDeadline"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Actor not permitted"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "409": {
+            "description": "Invalid transition or idempotency conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/commands/confirm_fact": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Confirm Fact",
+        "operationId": "confirm_fact",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmFact"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Actor not permitted"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "409": {
+            "description": "Invalid transition or idempotency conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/commands/correct_fact": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Correct Fact",
+        "operationId": "correct_fact",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectFact"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Actor not permitted"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "409": {
+            "description": "Invalid transition or idempotency conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/commands/create_draft": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Create Draft",
+        "operationId": "create_draft",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDraft"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Actor not permitted"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "409": {
+            "description": "Invalid transition or idempotency conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/commands/delete_account": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Delete Account",
+        "operationId": "delete_account",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccount"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Actor not permitted"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "409": {
+            "description": "Invalid transition or idempotency conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/commands/dismiss_deadline": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Dismiss Deadline",
+        "operationId": "dismiss_deadline",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DismissDeadline"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Actor not permitted"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "409": {
+            "description": "Invalid transition or idempotency conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/commands/dismiss_fact": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Dismiss Fact",
+        "operationId": "dismiss_fact",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DismissFact"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Actor not permitted"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "409": {
+            "description": "Invalid transition or idempotency conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/commands/dismiss_finding": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Dismiss Finding",
+        "operationId": "dismiss_finding",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DismissFinding"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Actor not permitted"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "409": {
+            "description": "Invalid transition or idempotency conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/commands/export_case_file": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Export Case File",
+        "operationId": "export_case_file",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportCaseFile"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Actor not permitted"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "409": {
+            "description": "Invalid transition or idempotency conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/commands/track_deadline": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Track Deadline",
+        "operationId": "track_deadline",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrackDeadline"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Actor not permitted"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "409": {
+            "description": "Invalid transition or idempotency conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/commands/update_draft_fields": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Update Draft Fields",
+        "operationId": "update_draft_fields",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDraftFields"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Actor not permitted"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "409": {
+            "description": "Invalid transition or idempotency conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/commands/update_preferences": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Update Preferences",
+        "operationId": "update_preferences",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePreferences"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Actor not permitted"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "409": {
+            "description": "Invalid transition or idempotency conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/now": {
+      "get": {
+        "tags": [
+          "views"
+        ],
+        "summary": "Get Now",
+        "operationId": "get_now",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NowView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/benefits": {
+      "get": {
+        "tags": [
+          "views"
+        ],
+        "summary": "Get Benefits",
+        "operationId": "get_benefits",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BenefitsView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/timeline": {
+      "get": {
+        "tags": [
+          "views"
+        ],
+        "summary": "Get Timeline",
+        "operationId": "get_timeline",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/documents": {
+      "get": {
+        "tags": [
+          "views"
+        ],
+        "summary": "List Documents",
+        "operationId": "list_documents",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentsView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/documents/{document_id}": {
+      "get": {
+        "tags": [
+          "views"
+        ],
+        "summary": "Get Document",
+        "operationId": "get_document",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/decisions/{decision_id}": {
+      "get": {
+        "tags": [
+          "views"
+        ],
+        "summary": "Get Decision",
+        "operationId": "get_decision",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "decision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Decision Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/scenarios": {
+      "get": {
+        "tags": [
+          "views"
+        ],
+        "summary": "List Scenarios",
+        "operationId": "list_scenarios",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenariosView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/drafts": {
+      "get": {
+        "tags": [
+          "views"
+        ],
+        "summary": "List Drafts",
+        "operationId": "list_drafts",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftsView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/file": {
+      "get": {
+        "tags": [
+          "views"
+        ],
+        "summary": "Get File",
+        "operationId": "get_file",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/provenance/{object_type}/{object_id}": {
+      "get": {
+        "tags": [
+          "views"
+        ],
+        "summary": "Get Provenance",
+        "operationId": "get_provenance",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "object_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ObjectType"
+            }
+          },
+          {
+            "name": "object_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Object Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProvenanceView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/catalog": {
+      "get": {
+        "tags": [
+          "views"
+        ],
+        "summary": "Get Catalog",
+        "operationId": "get_catalog",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AcceptFinding": {
+        "properties": {
+          "finding_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Finding Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "finding_id"
+        ],
+        "title": "AcceptFinding"
+      },
+      "ActorKind": {
+        "type": "string",
+        "enum": [
+          "user",
+          "agent",
+          "system"
+        ],
+        "title": "ActorKind"
+      },
+      "AdvanceDraftStatus": {
+        "properties": {
+          "draft_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Draft Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DraftStatus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft_id",
+          "status"
+        ],
+        "title": "AdvanceDraftStatus"
+      },
+      "AgentProposalPayload": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "agent_proposal",
+            "title": "Kind",
+            "default": "agent_proposal"
+          },
+          "agent": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Agent"
+          },
+          "command": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Command"
+          },
+          "input": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Input"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "agent",
+          "command",
+          "input"
+        ],
+        "title": "AgentProposalPayload",
+        "description": "A command an agent proposed; `accept_finding` dispatches it as the user (ADR-0008)."
+      },
+      "AgentProposalView": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "agent_proposal",
+            "title": "Kind"
+          },
+          "agent": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Agent"
+          },
+          "command": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Command"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "agent",
+          "command"
+        ],
+        "title": "AgentProposalView",
+        "description": "An agent's proposal without the stored command input; the object it is about is in the\nfinding's `related_objects`."
+      },
+      "AnswerOnboarding": {
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/OnboardingAnswer"
+            },
+            "type": "array",
+            "maxItems": 15,
+            "title": "Answers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "answers"
+        ],
+        "title": "AnswerOnboarding",
+        "description": "One or more answers; questions left out keep their earlier answer."
+      },
+      "AppealInstructions": {
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/AppealType"
+          },
+          "recipient": {
+            "type": "string",
+            "title": "Recipient"
+          },
+          "period_days": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Period Days"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "recipient",
+          "period_days"
+        ],
+        "title": "AppealInstructions"
+      },
+      "AppealType": {
+        "type": "string",
+        "enum": [
+          "reconsideration",
+          "appeal"
+        ],
+        "title": "AppealType"
+      },
+      "Authority": {
+        "type": "string",
+        "enum": [
+          "kela",
+          "employment_services",
+          "other"
+        ],
+        "title": "Authority"
+      },
+      "Benefit": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "origin_event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Origin Event Id"
+          },
+          "benefit_code": {
+            "$ref": "#/components/schemas/BenefitCode"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BenefitStatus"
+          },
+          "amount_monthly": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "period": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DatePeriod-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "basis": {
+            "items": {
+              "$ref": "#/components/schemas/ObjectRef"
+            },
+            "type": "array",
+            "title": "Basis",
+            "default": []
+          },
+          "rules_version": {
+            "type": "string",
+            "title": "Rules Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "updated_at",
+          "user_id",
+          "origin_event_id",
+          "benefit_code",
+          "status",
+          "amount_monthly",
+          "period",
+          "basis",
+          "rules_version"
+        ],
+        "title": "Benefit"
+      },
+      "BenefitCode": {
+        "type": "string",
+        "enum": [
+          "yleistuki",
+          "housing_allowance",
+          "toimeentulotuki",
+          "other"
+        ],
+        "title": "BenefitCode",
+        "description": "Benefits covered by the MVP; decisions about anything else use OTHER."
+      },
+      "BenefitItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "benefit_code": {
+            "$ref": "#/components/schemas/BenefitCode"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BenefitStatus"
+          },
+          "amount_monthly": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sourced_Money_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "period": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sourced_DatePeriod_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "basis": {
+            "items": {
+              "$ref": "#/components/schemas/ObjectRef"
+            },
+            "type": "array",
+            "title": "Basis"
+          },
+          "rules_version": {
+            "type": "string",
+            "title": "Rules Version"
+          },
+          "latest_decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecisionSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "benefit_code",
+          "status",
+          "amount_monthly",
+          "period",
+          "basis",
+          "rules_version",
+          "latest_decision",
+          "updated_at"
+        ],
+        "title": "BenefitItem"
+      },
+      "BenefitStatus": {
+        "type": "string",
+        "enum": [
+          "paid",
+          "changed",
+          "maybe_eligible",
+          "ended",
+          "not_relevant"
+        ],
+        "title": "BenefitStatus"
+      },
+      "BenefitSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "benefit_code": {
+            "$ref": "#/components/schemas/BenefitCode"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BenefitStatus"
+          },
+          "amount_monthly": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sourced_Money_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "benefit_code",
+          "status",
+          "amount_monthly"
+        ],
+        "title": "BenefitSummary"
+      },
+      "BenefitsView": {
+        "properties": {
+          "benefits": {
+            "items": {
+              "$ref": "#/components/schemas/BenefitItem"
+            },
+            "type": "array",
+            "title": "Benefits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "benefits"
+        ],
+        "title": "BenefitsView"
+      },
+      "BooleanValue-Input": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "boolean",
+            "title": "Type",
+            "default": "boolean"
+          },
+          "value": {
+            "type": "boolean",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "BooleanValue"
+      },
+      "BooleanValue-Output": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "boolean",
+            "title": "Type",
+            "default": "boolean"
+          },
+          "value": {
+            "type": "boolean",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "value"
+        ],
+        "title": "BooleanValue"
+      },
+      "CatalogView": {
+        "properties": {
+          "document_types": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentTypeEntry"
+            },
+            "type": "array",
+            "title": "Document Types"
+          },
+          "scenario_types": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioTypeEntry"
+            },
+            "type": "array",
+            "title": "Scenario Types"
+          },
+          "draft_types": {
+            "items": {
+              "$ref": "#/components/schemas/DraftTypeEntry"
+            },
+            "type": "array",
+            "title": "Draft Types"
+          },
+          "onboarding": {
+            "$ref": "#/components/schemas/OnboardingCatalog"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document_types",
+          "scenario_types",
+          "draft_types",
+          "onboarding"
+        ],
+        "title": "CatalogView"
+      },
+      "ChatMessage": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "origin_event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Origin Event Id"
+          },
+          "thread_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Thread Id"
+          },
+          "context_object": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObjectRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "role": {
+            "$ref": "#/components/schemas/ChatRole"
+          },
+          "content": {
+            "type": "string",
+            "title": "Content"
+          },
+          "tool_calls": {
+            "items": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/JsonValue"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Tool Calls",
+            "default": []
+          },
+          "status": {
+            "$ref": "#/components/schemas/ChatMessageStatus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "updated_at",
+          "user_id",
+          "origin_event_id",
+          "thread_id",
+          "context_object",
+          "role",
+          "content",
+          "tool_calls",
+          "status"
+        ],
+        "title": "ChatMessage"
+      },
+      "ChatMessageStatus": {
+        "type": "string",
+        "enum": [
+          "complete",
+          "failed"
+        ],
+        "title": "ChatMessageStatus"
+      },
+      "ChatRole": {
+        "type": "string",
+        "enum": [
+          "user",
+          "assistant",
+          "tool"
+        ],
+        "title": "ChatRole"
+      },
+      "Citation": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "origin_event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Origin Event Id"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/ObjectRef"
+          },
+          "section_version_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Section Version Id"
+          },
+          "claim": {
+            "type": "string",
+            "title": "Claim"
+          },
+          "verifier_alias": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^raindeer-[a-z]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verifier Alias"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CitationStatus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "updated_at",
+          "user_id",
+          "origin_event_id",
+          "owner",
+          "section_version_id",
+          "claim",
+          "verifier_alias",
+          "status"
+        ],
+        "title": "Citation"
+      },
+      "CitationItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "section_version_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Section Version Id"
+          },
+          "claim": {
+            "type": "string",
+            "title": "Claim"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "section_version_id",
+          "claim"
+        ],
+        "title": "CitationItem"
+      },
+      "CitationStatus": {
+        "type": "string",
+        "enum": [
+          "unverified",
+          "verified",
+          "rejected"
+        ],
+        "title": "CitationStatus"
+      },
+      "CodeValue-Input": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "code",
+            "title": "Type",
+            "default": "code"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_]*$",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "CodeValue"
+      },
+      "CodeValue-Output": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "code",
+            "title": "Type",
+            "default": "code"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_]*$",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "value"
+        ],
+        "title": "CodeValue"
+      },
+      "CommandResult": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Event Id"
+          },
+          "replayed": {
+            "type": "boolean",
+            "title": "Replayed"
+          },
+          "objects": {
+            "items": {
+              "$ref": "#/components/schemas/ResultRef"
+            },
+            "type": "array",
+            "title": "Objects"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_id",
+          "replayed",
+          "objects"
+        ],
+        "title": "CommandResult",
+        "description": "What a command returns: object references only, no personal values (ADR-0008)."
+      },
+      "CompleteDeadline": {
+        "properties": {
+          "deadline_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Deadline Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "deadline_id"
+        ],
+        "title": "CompleteDeadline"
+      },
+      "ConfirmFact": {
+        "properties": {
+          "fact_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Fact Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fact_id"
+        ],
+        "title": "ConfirmFact"
+      },
+      "CorrectFact": {
+        "properties": {
+          "fact_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Fact Id"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MoneyValue-Input"
+              },
+              {
+                "$ref": "#/components/schemas/IntegerValue-Input"
+              },
+              {
+                "$ref": "#/components/schemas/BooleanValue-Input"
+              },
+              {
+                "$ref": "#/components/schemas/DateValue-Input"
+              },
+              {
+                "$ref": "#/components/schemas/PeriodValue-Input"
+              },
+              {
+                "$ref": "#/components/schemas/CodeValue-Input"
+              }
+            ],
+            "title": "Value",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "boolean": "#/components/schemas/BooleanValue-Input",
+                "code": "#/components/schemas/CodeValue-Input",
+                "date": "#/components/schemas/DateValue-Input",
+                "integer": "#/components/schemas/IntegerValue-Input",
+                "money": "#/components/schemas/MoneyValue-Input",
+                "period": "#/components/schemas/PeriodValue-Input"
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fact_id",
+          "value"
+        ],
+        "title": "CorrectFact"
+      },
+      "CreateDraft": {
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/DraftType"
+          },
+          "source_object": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DraftSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "title": "CreateDraft"
+      },
+      "DatePeriod-Input": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start"
+        ],
+        "title": "DatePeriod",
+        "description": "Inclusive date range; `end=None` means open-ended."
+      },
+      "DatePeriod-Output": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "DatePeriod",
+        "description": "Inclusive date range; `end=None` means open-ended."
+      },
+      "DateValue-Input": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "date",
+            "title": "Type",
+            "default": "date"
+          },
+          "value": {
+            "type": "string",
+            "format": "date",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "DateValue"
+      },
+      "DateValue-Output": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "date",
+            "title": "Type",
+            "default": "date"
+          },
+          "value": {
+            "type": "string",
+            "format": "date",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "value"
+        ],
+        "title": "DateValue"
+      },
+      "Deadline": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "origin_event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Origin Event Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DeadlineKind"
+          },
+          "due_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Due Date"
+          },
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "rule_inputs": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Rule Inputs"
+          },
+          "source_decision_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Decision Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DeadlineStatus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "updated_at",
+          "user_id",
+          "origin_event_id",
+          "kind",
+          "due_date",
+          "rule_id",
+          "rule_inputs",
+          "source_decision_id",
+          "status"
+        ],
+        "title": "Deadline"
+      },
+      "DeadlineEntry": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "deadline",
+            "title": "Kind"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "deadline_kind": {
+            "$ref": "#/components/schemas/DeadlineKind"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DeadlineStatus"
+          },
+          "due": {
+            "$ref": "#/components/schemas/DueDate"
+          },
+          "source_decision_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Decision Id"
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/UserAction"
+            },
+            "type": "array",
+            "title": "Actions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "deadline_kind",
+          "status",
+          "due",
+          "source_decision_id",
+          "actions"
+        ],
+        "title": "DeadlineEntry"
+      },
+      "DeadlineFoundPayload": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "deadline_found",
+            "title": "Kind",
+            "default": "deadline_found"
+          },
+          "deadline": {
+            "$ref": "#/components/schemas/ObjectRef"
+          },
+          "due_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Due Date"
+          },
+          "source_decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObjectRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "deadline",
+          "due_date",
+          "source_decision"
+        ],
+        "title": "DeadlineFoundPayload"
+      },
+      "DeadlineKind": {
+        "type": "string",
+        "enum": [
+          "reconsideration_request",
+          "information_reply",
+          "change_report",
+          "other"
+        ],
+        "title": "DeadlineKind"
+      },
+      "DeadlineStatus": {
+        "type": "string",
+        "enum": [
+          "proposed",
+          "tracked",
+          "dismissed",
+          "done",
+          "missed"
+        ],
+        "title": "DeadlineStatus"
+      },
+      "Decision": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "origin_event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Origin Event Id"
+          },
+          "document_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Document Id"
+          },
+          "authority": {
+            "$ref": "#/components/schemas/Authority"
+          },
+          "benefit": {
+            "$ref": "#/components/schemas/BenefitCode"
+          },
+          "decision_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Decision Date"
+          },
+          "sent_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent Date"
+          },
+          "delivery_method": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeliveryMethod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "period": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DatePeriod-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "legal_basis": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Legal Basis",
+            "default": []
+          },
+          "appeal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AppealInstructions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/DecisionStatus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "updated_at",
+          "user_id",
+          "origin_event_id",
+          "document_id",
+          "authority",
+          "benefit",
+          "decision_date",
+          "sent_date",
+          "delivery_method",
+          "period",
+          "amount",
+          "legal_basis",
+          "appeal",
+          "status"
+        ],
+        "title": "Decision"
+      },
+      "DecisionDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "document_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Document Id"
+          },
+          "authority": {
+            "$ref": "#/components/schemas/Authority"
+          },
+          "benefit": {
+            "$ref": "#/components/schemas/BenefitCode"
+          },
+          "decision_date": {
+            "$ref": "#/components/schemas/Sourced_date_"
+          },
+          "sent_date": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sourced_date_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "delivery_method": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeliveryMethod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "period": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sourced_DatePeriod_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sourced_Money_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "legal_basis": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Legal Basis"
+          },
+          "appeal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AppealInstructions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/DecisionStatus"
+          },
+          "deadlines": {
+            "items": {
+              "$ref": "#/components/schemas/DeadlineEntry"
+            },
+            "type": "array",
+            "title": "Deadlines"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/CitationItem"
+            },
+            "type": "array",
+            "title": "Citations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "document_id",
+          "authority",
+          "benefit",
+          "decision_date",
+          "sent_date",
+          "delivery_method",
+          "period",
+          "amount",
+          "legal_basis",
+          "appeal",
+          "status",
+          "deadlines",
+          "citations"
+        ],
+        "title": "DecisionDetail"
+      },
+      "DecisionStatus": {
+        "type": "string",
+        "enum": [
+          "active",
+          "superseded"
+        ],
+        "title": "DecisionStatus"
+      },
+      "DecisionSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "document_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Document Id"
+          },
+          "authority": {
+            "$ref": "#/components/schemas/Authority"
+          },
+          "benefit": {
+            "$ref": "#/components/schemas/BenefitCode"
+          },
+          "decision_date": {
+            "$ref": "#/components/schemas/Sourced_date_"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DecisionStatus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "document_id",
+          "authority",
+          "benefit",
+          "decision_date",
+          "status"
+        ],
+        "title": "DecisionSummary"
+      },
+      "DeleteAccount": {
+        "properties": {
+          "confirm": {
+            "type": "boolean",
+            "const": true,
+            "title": "Confirm"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "confirm"
+        ],
+        "title": "DeleteAccount"
+      },
+      "DeliveryMethod": {
+        "type": "string",
+        "enum": [
+          "post",
+          "electronic",
+          "in_person"
+        ],
+        "title": "DeliveryMethod",
+        "description": "How a decision reached the user; the deadline engine needs it for service dates."
+      },
+      "DismissDeadline": {
+        "properties": {
+          "deadline_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Deadline Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "deadline_id"
+        ],
+        "title": "DismissDeadline"
+      },
+      "DismissFact": {
+        "properties": {
+          "fact_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Fact Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fact_id"
+        ],
+        "title": "DismissFact"
+      },
+      "DismissFinding": {
+        "properties": {
+          "finding_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Finding Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "finding_id"
+        ],
+        "title": "DismissFinding"
+      },
+      "Document": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "origin_event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Origin Event Id"
+          },
+          "type": {
+            "$ref": "#/components/schemas/DocumentType"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DocumentStatus"
+          },
+          "storage_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage Key"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256"
+          },
+          "mime": {
+            "type": "string",
+            "title": "Mime"
+          },
+          "pages": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pages"
+          },
+          "received_via": {
+            "$ref": "#/components/schemas/ReceivedVia"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "updated_at",
+          "user_id",
+          "origin_event_id",
+          "type",
+          "status",
+          "storage_key",
+          "sha256",
+          "mime",
+          "pages",
+          "received_via",
+          "received_at"
+        ],
+        "title": "Document"
+      },
+      "DocumentDetail": {
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/DocumentItem"
+          },
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/DecisionSummary"
+            },
+            "type": "array",
+            "title": "Decisions"
+          },
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/FactItem"
+            },
+            "type": "array",
+            "title": "Facts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document",
+          "decisions",
+          "facts"
+        ],
+        "title": "DocumentDetail"
+      },
+      "DocumentItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "type": {
+            "$ref": "#/components/schemas/DocumentType"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DocumentStatus"
+          },
+          "mime": {
+            "type": "string",
+            "title": "Mime"
+          },
+          "pages": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pages"
+          },
+          "received_via": {
+            "$ref": "#/components/schemas/ReceivedVia"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "status",
+          "mime",
+          "pages",
+          "received_via",
+          "received_at",
+          "created_at"
+        ],
+        "title": "DocumentItem"
+      },
+      "DocumentStatus": {
+        "type": "string",
+        "enum": [
+          "received",
+          "parsing",
+          "extracted",
+          "reviewed",
+          "failed"
+        ],
+        "title": "DocumentStatus"
+      },
+      "DocumentType": {
+        "type": "string",
+        "enum": [
+          "unclassified",
+          "kela_decision",
+          "incomes_register_extract",
+          "payslip",
+          "rental_agreement",
+          "employment_services_letter",
+          "invoice",
+          "receipt"
+        ],
+        "title": "DocumentType",
+        "description": "Documents v1 from the concept; UNCLASSIFIED until intake has classified the file."
+      },
+      "DocumentTypeEntry": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/DocumentType"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "DocumentTypeEntry"
+      },
+      "DocumentsView": {
+        "properties": {
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentItem"
+            },
+            "type": "array",
+            "title": "Documents"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "documents"
+        ],
+        "title": "DocumentsView"
+      },
+      "Draft": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "origin_event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Origin Event Id"
+          },
+          "type": {
+            "$ref": "#/components/schemas/DraftType"
+          },
+          "fields": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Fields"
+          },
+          "body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "translation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation"
+          },
+          "source_object": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObjectRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "reply_due": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply Due"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DraftStatus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "updated_at",
+          "user_id",
+          "origin_event_id",
+          "type",
+          "fields",
+          "body",
+          "translation",
+          "source_object",
+          "submitted_at",
+          "reply_due",
+          "status"
+        ],
+        "title": "Draft"
+      },
+      "DraftItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "type": {
+            "$ref": "#/components/schemas/DraftType"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DraftStatus"
+          },
+          "fields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Fields"
+          },
+          "body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "translation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation"
+          },
+          "source_object": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObjectRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sourced_AwareDatetime_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reply_due": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DueDate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_statuses": {
+            "items": {
+              "$ref": "#/components/schemas/DraftStatus"
+            },
+            "type": "array",
+            "title": "Next Statuses"
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/UserAction"
+            },
+            "type": "array",
+            "title": "Actions"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "status",
+          "fields",
+          "body",
+          "translation",
+          "source_object",
+          "submitted_at",
+          "reply_due",
+          "next_statuses",
+          "actions",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "DraftItem"
+      },
+      "DraftReplyEntry": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "draft_reply",
+            "title": "Kind"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "draft_type": {
+            "$ref": "#/components/schemas/DraftType"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DraftStatus"
+          },
+          "due": {
+            "$ref": "#/components/schemas/DueDate"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "draft_type",
+          "status",
+          "due"
+        ],
+        "title": "DraftReplyEntry",
+        "description": "The date a reply to a submitted draft is due; `id` is the draft's."
+      },
+      "DraftSource": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "document",
+              "decision",
+              "benefit",
+              "fact",
+              "deadline",
+              "obligation",
+              "finding",
+              "scenario"
+            ],
+            "title": "Type"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "id"
+        ],
+        "title": "DraftSource"
+      },
+      "DraftStatus": {
+        "type": "string",
+        "enum": [
+          "drafting",
+          "ready",
+          "submitted",
+          "awaiting",
+          "answered"
+        ],
+        "title": "DraftStatus"
+      },
+      "DraftSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "type": {
+            "$ref": "#/components/schemas/DraftType"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DraftStatus"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "status",
+          "updated_at"
+        ],
+        "title": "DraftSummary"
+      },
+      "DraftType": {
+        "type": "string",
+        "enum": [
+          "reconsideration_request",
+          "change_report",
+          "data_request",
+          "benefit_application_preparation",
+          "decision_grounds_request",
+          "information_request_reply"
+        ],
+        "title": "DraftType"
+      },
+      "DraftTypeEntry": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/DraftType"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "DraftTypeEntry"
+      },
+      "DraftsView": {
+        "properties": {
+          "drafts": {
+            "items": {
+              "$ref": "#/components/schemas/DraftItem"
+            },
+            "type": "array",
+            "title": "Drafts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "drafts"
+        ],
+        "title": "DraftsView"
+      },
+      "DueDate": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "date",
+            "title": "Value"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/ProvenanceKind"
+          },
+          "days_remaining": {
+            "type": "integer",
+            "title": "Days Remaining"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "provenance",
+          "days_remaining"
+        ],
+        "title": "DueDate",
+        "description": "A date something is due, with whole days from today in Helsinki; negative once past."
+      },
+      "ExportBundle": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "1",
+            "title": "Schema Version"
+          },
+          "exported_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Exported At"
+          },
+          "user": {
+            "$ref": "#/components/schemas/ExportedUser"
+          },
+          "objects": {
+            "$ref": "#/components/schemas/ExportedObjects"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/ExportedEvent"
+            },
+            "type": "array",
+            "title": "Events"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schema_version",
+          "exported_at",
+          "user",
+          "objects",
+          "events"
+        ],
+        "title": "ExportBundle"
+      },
+      "ExportCaseFile": {
+        "properties": {},
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ExportCaseFile"
+      },
+      "ExportResult": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Event Id"
+          },
+          "replayed": {
+            "type": "boolean",
+            "title": "Replayed"
+          },
+          "bundle": {
+            "$ref": "#/components/schemas/ExportBundle"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_id",
+          "replayed",
+          "bundle"
+        ],
+        "title": "ExportResult",
+        "description": "The response of `POST /v1/commands/export_case_file`: the command's result and the\nbundle (ADR-0008: the one command whose response carries values)."
+      },
+      "ExportedEvent": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "command": {
+            "type": "string",
+            "title": "Command"
+          },
+          "actor_kind": {
+            "$ref": "#/components/schemas/ActorKind"
+          },
+          "actor_id": {
+            "type": "string",
+            "title": "Actor Id"
+          },
+          "correlation_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Correlation Id"
+          },
+          "result": {
+            "items": {
+              "$ref": "#/components/schemas/ResultRef"
+            },
+            "type": "array",
+            "title": "Result"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "command",
+          "actor_kind",
+          "actor_id",
+          "correlation_id",
+          "result",
+          "created_at"
+        ],
+        "title": "ExportedEvent"
+      },
+      "ExportedObjects": {
+        "properties": {
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/Document"
+            },
+            "type": "array",
+            "title": "Documents"
+          },
+          "extractions": {
+            "items": {
+              "$ref": "#/components/schemas/Extraction"
+            },
+            "type": "array",
+            "title": "Extractions"
+          },
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/Fact"
+            },
+            "type": "array",
+            "title": "Facts"
+          },
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/Decision"
+            },
+            "type": "array",
+            "title": "Decisions"
+          },
+          "benefits": {
+            "items": {
+              "$ref": "#/components/schemas/Benefit"
+            },
+            "type": "array",
+            "title": "Benefits"
+          },
+          "deadlines": {
+            "items": {
+              "$ref": "#/components/schemas/Deadline"
+            },
+            "type": "array",
+            "title": "Deadlines"
+          },
+          "obligations": {
+            "items": {
+              "$ref": "#/components/schemas/Obligation"
+            },
+            "type": "array",
+            "title": "Obligations"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            },
+            "type": "array",
+            "title": "Findings"
+          },
+          "scenarios": {
+            "items": {
+              "$ref": "#/components/schemas/Scenario"
+            },
+            "type": "array",
+            "title": "Scenarios"
+          },
+          "drafts": {
+            "items": {
+              "$ref": "#/components/schemas/Draft"
+            },
+            "type": "array",
+            "title": "Drafts"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/Citation"
+            },
+            "type": "array",
+            "title": "Citations"
+          },
+          "notifications": {
+            "items": {
+              "$ref": "#/components/schemas/Notification"
+            },
+            "type": "array",
+            "title": "Notifications"
+          },
+          "chat_messages": {
+            "items": {
+              "$ref": "#/components/schemas/ChatMessage"
+            },
+            "type": "array",
+            "title": "Chat Messages"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "documents",
+          "extractions",
+          "facts",
+          "decisions",
+          "benefits",
+          "deadlines",
+          "obligations",
+          "findings",
+          "scenarios",
+          "drafts",
+          "citations",
+          "notifications",
+          "chat_messages"
+        ],
+        "title": "ExportedObjects",
+        "description": "One list per case table, named like the table."
+      },
+      "ExportedUser": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          },
+          "plain_language": {
+            "type": "boolean",
+            "title": "Plain Language"
+          },
+          "status": {
+            "$ref": "#/components/schemas/UserStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "locale",
+          "plain_language",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ExportedUser"
+      },
+      "Extraction": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "origin_event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Origin Event Id"
+          },
+          "document_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Document Id"
+          },
+          "schema_type": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Schema Type"
+          },
+          "schema_version": {
+            "type": "string",
+            "title": "Schema Version"
+          },
+          "payload": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Payload"
+          },
+          "model_alias": {
+            "type": "string",
+            "pattern": "^raindeer-[a-z]+$",
+            "title": "Model Alias"
+          },
+          "prompt_version": {
+            "type": "string",
+            "title": "Prompt Version"
+          },
+          "validation_errors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Validation Errors",
+            "default": []
+          },
+          "status": {
+            "$ref": "#/components/schemas/ExtractionStatus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "updated_at",
+          "user_id",
+          "origin_event_id",
+          "document_id",
+          "schema_type",
+          "schema_version",
+          "payload",
+          "model_alias",
+          "prompt_version",
+          "validation_errors",
+          "status"
+        ],
+        "title": "Extraction"
+      },
+      "ExtractionStatus": {
+        "type": "string",
+        "enum": [
+          "recorded"
+        ],
+        "title": "ExtractionStatus"
+      },
+      "Fact": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "origin_event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Origin Event Id"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MoneyValue-Output"
+              },
+              {
+                "$ref": "#/components/schemas/IntegerValue-Output"
+              },
+              {
+                "$ref": "#/components/schemas/BooleanValue-Output"
+              },
+              {
+                "$ref": "#/components/schemas/DateValue-Output"
+              },
+              {
+                "$ref": "#/components/schemas/PeriodValue-Output"
+              },
+              {
+                "$ref": "#/components/schemas/CodeValue-Output"
+              }
+            ],
+            "title": "Value",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "boolean": "#/components/schemas/BooleanValue-Output",
+                "code": "#/components/schemas/CodeValue-Output",
+                "date": "#/components/schemas/DateValue-Output",
+                "integer": "#/components/schemas/IntegerValue-Output",
+                "money": "#/components/schemas/MoneyValue-Output",
+                "period": "#/components/schemas/PeriodValue-Output"
+              }
+            }
+          },
+          "valid_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FactStatus"
+          },
+          "source_type": {
+            "$ref": "#/components/schemas/ProvenanceKind"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          },
+          "supersedes_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "updated_at",
+          "user_id",
+          "origin_event_id",
+          "key",
+          "value",
+          "valid_from",
+          "valid_to",
+          "status",
+          "source_type",
+          "source_id",
+          "supersedes_id"
+        ],
+        "title": "Fact"
+      },
+      "FactCategory": {
+        "type": "string",
+        "enum": [
+          "household",
+          "housing",
+          "income",
+          "situation",
+          "benefits",
+          "expenses"
+        ],
+        "title": "FactCategory"
+      },
+      "FactItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "category": {
+            "$ref": "#/components/schemas/FactCategory"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MoneyValue-Output"
+              },
+              {
+                "$ref": "#/components/schemas/IntegerValue-Output"
+              },
+              {
+                "$ref": "#/components/schemas/BooleanValue-Output"
+              },
+              {
+                "$ref": "#/components/schemas/DateValue-Output"
+              },
+              {
+                "$ref": "#/components/schemas/PeriodValue-Output"
+              },
+              {
+                "$ref": "#/components/schemas/CodeValue-Output"
+              }
+            ],
+            "title": "Value",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "boolean": "#/components/schemas/BooleanValue-Output",
+                "code": "#/components/schemas/CodeValue-Output",
+                "date": "#/components/schemas/DateValue-Output",
+                "integer": "#/components/schemas/IntegerValue-Output",
+                "money": "#/components/schemas/MoneyValue-Output",
+                "period": "#/components/schemas/PeriodValue-Output"
+              }
+            }
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Unit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/ProvenanceKind"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          },
+          "valid_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FactStatus"
+          },
+          "supersedes_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/UserAction"
+            },
+            "type": "array",
+            "title": "Actions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "key",
+          "category",
+          "value",
+          "unit",
+          "provenance",
+          "source_id",
+          "valid_from",
+          "valid_to",
+          "status",
+          "supersedes_id",
+          "created_at",
+          "updated_at",
+          "actions"
+        ],
+        "title": "FactItem"
+      },
+      "FactSource": {
+        "type": "string",
+        "enum": [
+          "onboarding_answer",
+          "correction",
+          "agent_proposal",
+          "unknown"
+        ],
+        "title": "FactSource",
+        "description": "Where a fact's value comes from, as far as its origin event tells."
+      },
+      "FactStatus": {
+        "type": "string",
+        "enum": [
+          "proposed",
+          "confirmed",
+          "dismissed",
+          "superseded"
+        ],
+        "title": "FactStatus"
+      },
+      "FactValueType": {
+        "type": "string",
+        "enum": [
+          "money",
+          "integer",
+          "boolean",
+          "date",
+          "period",
+          "code"
+        ],
+        "title": "FactValueType"
+      },
+      "FileView": {
+        "properties": {
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/FactItem"
+            },
+            "type": "array",
+            "title": "Facts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "facts"
+        ],
+        "title": "FileView"
+      },
+      "Finding": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "origin_event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Origin Event Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/FindingKind"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "payload": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NewDecisionPayload"
+              },
+              {
+                "$ref": "#/components/schemas/IncomeMismatchPayload"
+              },
+              {
+                "$ref": "#/components/schemas/DeadlineFoundPayload"
+              },
+              {
+                "$ref": "#/components/schemas/PossibleEntitlementPayload"
+              },
+              {
+                "$ref": "#/components/schemas/RuleChangePayload"
+              },
+              {
+                "$ref": "#/components/schemas/AgentProposalPayload"
+              }
+            ],
+            "title": "Payload",
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "agent_proposal": "#/components/schemas/AgentProposalPayload",
+                "deadline_found": "#/components/schemas/DeadlineFoundPayload",
+                "income_mismatch": "#/components/schemas/IncomeMismatchPayload",
+                "new_decision": "#/components/schemas/NewDecisionPayload",
+                "possible_entitlement": "#/components/schemas/PossibleEntitlementPayload",
+                "rule_change": "#/components/schemas/RuleChangePayload"
+              }
+            }
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "related_objects": {
+            "items": {
+              "$ref": "#/components/schemas/ObjectRef"
+            },
+            "type": "array",
+            "title": "Related Objects",
+            "default": []
+          },
+          "status": {
+            "$ref": "#/components/schemas/FindingStatus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "updated_at",
+          "user_id",
+          "origin_event_id",
+          "kind",
+          "severity",
+          "payload",
+          "title",
+          "body",
+          "related_objects",
+          "status"
+        ],
+        "title": "Finding"
+      },
+      "FindingItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/FindingKind"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "payload": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NewDecisionPayload"
+              },
+              {
+                "$ref": "#/components/schemas/IncomeMismatchPayload"
+              },
+              {
+                "$ref": "#/components/schemas/DeadlineFoundPayload"
+              },
+              {
+                "$ref": "#/components/schemas/PossibleEntitlementPayload"
+              },
+              {
+                "$ref": "#/components/schemas/RuleChangePayload"
+              },
+              {
+                "$ref": "#/components/schemas/AgentProposalView"
+              }
+            ],
+            "title": "Payload",
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "agent_proposal": "#/components/schemas/AgentProposalView",
+                "deadline_found": "#/components/schemas/DeadlineFoundPayload",
+                "income_mismatch": "#/components/schemas/IncomeMismatchPayload",
+                "new_decision": "#/components/schemas/NewDecisionPayload",
+                "possible_entitlement": "#/components/schemas/PossibleEntitlementPayload",
+                "rule_change": "#/components/schemas/RuleChangePayload"
+              }
+            }
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "related_objects": {
+            "items": {
+              "$ref": "#/components/schemas/ObjectRef"
+            },
+            "type": "array",
+            "title": "Related Objects"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/UserAction"
+            },
+            "type": "array",
+            "title": "Actions"
+          },
+          "actions_on": {
+            "$ref": "#/components/schemas/ObjectRef"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "severity",
+          "payload",
+          "title",
+          "body",
+          "related_objects",
+          "created_at",
+          "actions",
+          "actions_on"
+        ],
+        "title": "FindingItem"
+      },
+      "FindingKind": {
+        "type": "string",
+        "enum": [
+          "new_decision",
+          "income_mismatch",
+          "deadline_found",
+          "possible_entitlement",
+          "rule_change",
+          "agent_proposal"
+        ],
+        "title": "FindingKind"
+      },
+      "FindingStatus": {
+        "type": "string",
+        "enum": [
+          "new",
+          "accepted",
+          "dismissed"
+        ],
+        "title": "FindingStatus"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthStatus": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded"
+            ],
+            "title": "Status"
+          },
+          "database": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Database"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "database"
+        ],
+        "title": "HealthStatus"
+      },
+      "IncomeMismatchPayload": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "income_mismatch",
+            "title": "Kind",
+            "default": "income_mismatch"
+          },
+          "period": {
+            "$ref": "#/components/schemas/DatePeriod-Output"
+          },
+          "expected": {
+            "$ref": "#/components/schemas/Money-Output"
+          },
+          "expected_source": {
+            "$ref": "#/components/schemas/ObjectRef"
+          },
+          "observed": {
+            "$ref": "#/components/schemas/Money-Output"
+          },
+          "observed_source": {
+            "$ref": "#/components/schemas/ObjectRef"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "period",
+          "expected",
+          "expected_source",
+          "observed",
+          "observed_source"
+        ],
+        "title": "IncomeMismatchPayload"
+      },
+      "IntegerValue-Input": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "integer",
+            "title": "Type",
+            "default": "integer"
+          },
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "IntegerValue"
+      },
+      "IntegerValue-Output": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "integer",
+            "title": "Type",
+            "default": "integer"
+          },
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "value"
+        ],
+        "title": "IntegerValue"
+      },
+      "JsonValue": {},
+      "Locale": {
+        "type": "string",
+        "enum": [
+          "fi",
+          "sv",
+          "en"
+        ],
+        "title": "Locale"
+      },
+      "Money-Input": {
+        "properties": {
+          "cents": {
+            "type": "integer",
+            "title": "Cents"
+          },
+          "currency": {
+            "type": "string",
+            "const": "EUR",
+            "title": "Currency",
+            "default": "EUR"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cents"
+        ],
+        "title": "Money",
+        "description": "An amount in euro cents. Only integers: no floats or decimals anywhere near money."
+      },
+      "Money-Output": {
+        "properties": {
+          "cents": {
+            "type": "integer",
+            "title": "Cents"
+          },
+          "currency": {
+            "type": "string",
+            "const": "EUR",
+            "title": "Currency",
+            "default": "EUR"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cents",
+          "currency"
+        ],
+        "title": "Money",
+        "description": "An amount in euro cents. Only integers: no floats or decimals anywhere near money."
+      },
+      "MoneyValue-Input": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "money",
+            "title": "Type",
+            "default": "money"
+          },
+          "value": {
+            "$ref": "#/components/schemas/Money-Input"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "MoneyValue"
+      },
+      "MoneyValue-Output": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "money",
+            "title": "Type",
+            "default": "money"
+          },
+          "value": {
+            "$ref": "#/components/schemas/Money-Output"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "value"
+        ],
+        "title": "MoneyValue"
+      },
+      "NewDecisionPayload": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "new_decision",
+            "title": "Kind",
+            "default": "new_decision"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/ObjectRef"
+          },
+          "benefit_code": {
+            "$ref": "#/components/schemas/BenefitCode"
+          },
+          "amount_monthly": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "previous_amount_monthly": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "decision",
+          "benefit_code",
+          "amount_monthly",
+          "previous_amount_monthly"
+        ],
+        "title": "NewDecisionPayload"
+      },
+      "Notification": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "origin_event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Origin Event Id"
+          },
+          "object_ref": {
+            "$ref": "#/components/schemas/ObjectRef"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/NotificationChannel"
+          },
+          "send_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Send At"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At"
+          },
+          "status": {
+            "$ref": "#/components/schemas/NotificationStatus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "updated_at",
+          "user_id",
+          "origin_event_id",
+          "object_ref",
+          "channel",
+          "send_at",
+          "sent_at",
+          "status"
+        ],
+        "title": "Notification"
+      },
+      "NotificationChannel": {
+        "type": "string",
+        "enum": [
+          "in_app",
+          "push",
+          "sms",
+          "email"
+        ],
+        "title": "NotificationChannel"
+      },
+      "NotificationStatus": {
+        "type": "string",
+        "enum": [
+          "scheduled",
+          "sent",
+          "cancelled"
+        ],
+        "title": "NotificationStatus"
+      },
+      "NowView": {
+        "properties": {
+          "today": {
+            "type": "string",
+            "format": "date",
+            "title": "Today"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/FindingItem"
+            },
+            "type": "array",
+            "title": "Findings"
+          },
+          "open_deadline_count": {
+            "type": "integer",
+            "title": "Open Deadline Count"
+          },
+          "coming_up": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/DeadlineEntry"
+                },
+                {
+                  "$ref": "#/components/schemas/ObligationEntry"
+                },
+                {
+                  "$ref": "#/components/schemas/DraftReplyEntry"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "deadline": "#/components/schemas/DeadlineEntry",
+                  "draft_reply": "#/components/schemas/DraftReplyEntry",
+                  "obligation": "#/components/schemas/ObligationEntry"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Coming Up"
+          },
+          "benefits": {
+            "items": {
+              "$ref": "#/components/schemas/BenefitSummary"
+            },
+            "type": "array",
+            "title": "Benefits"
+          },
+          "expected_monthly_total": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sourced_Money_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "drafts_needing_action": {
+            "items": {
+              "$ref": "#/components/schemas/DraftSummary"
+            },
+            "type": "array",
+            "title": "Drafts Needing Action"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "today",
+          "findings",
+          "open_deadline_count",
+          "coming_up",
+          "benefits",
+          "expected_monthly_total",
+          "drafts_needing_action"
+        ],
+        "title": "NowView"
+      },
+      "ObjectRef": {
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/ObjectType"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "id"
+        ],
+        "title": "ObjectRef"
+      },
+      "ObjectType": {
+        "type": "string",
+        "enum": [
+          "user",
+          "document",
+          "extraction",
+          "fact",
+          "decision",
+          "benefit",
+          "deadline",
+          "obligation",
+          "finding",
+          "scenario",
+          "draft",
+          "citation",
+          "event",
+          "notification",
+          "chat_message"
+        ],
+        "title": "ObjectType"
+      },
+      "Obligation": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "origin_event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Origin Event Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ObligationKind"
+          },
+          "recurrence": {
+            "type": "string",
+            "pattern": "^FREQ=",
+            "title": "Recurrence"
+          },
+          "next_due": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Due"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObjectRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/ObligationStatus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "updated_at",
+          "user_id",
+          "origin_event_id",
+          "kind",
+          "recurrence",
+          "next_due",
+          "source",
+          "status"
+        ],
+        "title": "Obligation"
+      },
+      "ObligationEntry": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "obligation",
+            "title": "Kind"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "obligation_kind": {
+            "$ref": "#/components/schemas/ObligationKind"
+          },
+          "recurrence": {
+            "type": "string",
+            "title": "Recurrence"
+          },
+          "due": {
+            "$ref": "#/components/schemas/DueDate"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObjectRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "obligation_kind",
+          "recurrence",
+          "due",
+          "source"
+        ],
+        "title": "ObligationEntry"
+      },
+      "ObligationKind": {
+        "type": "string",
+        "enum": [
+          "job_applications",
+          "income_reporting",
+          "other"
+        ],
+        "title": "ObligationKind"
+      },
+      "ObligationStatus": {
+        "type": "string",
+        "enum": [
+          "active",
+          "ended"
+        ],
+        "title": "ObligationStatus"
+      },
+      "OnboardingAnswer": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MoneyValue-Input"
+              },
+              {
+                "$ref": "#/components/schemas/IntegerValue-Input"
+              },
+              {
+                "$ref": "#/components/schemas/BooleanValue-Input"
+              },
+              {
+                "$ref": "#/components/schemas/DateValue-Input"
+              },
+              {
+                "$ref": "#/components/schemas/PeriodValue-Input"
+              },
+              {
+                "$ref": "#/components/schemas/CodeValue-Input"
+              }
+            ],
+            "title": "Value",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "boolean": "#/components/schemas/BooleanValue-Input",
+                "code": "#/components/schemas/CodeValue-Input",
+                "date": "#/components/schemas/DateValue-Input",
+                "integer": "#/components/schemas/IntegerValue-Input",
+                "money": "#/components/schemas/MoneyValue-Input",
+                "period": "#/components/schemas/PeriodValue-Input"
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "value"
+        ],
+        "title": "OnboardingAnswer"
+      },
+      "OnboardingCatalog": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/OnboardingSection"
+            },
+            "type": "array",
+            "title": "Sections"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "sections"
+        ],
+        "title": "OnboardingCatalog"
+      },
+      "OnboardingQuestion": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "fact_key": {
+            "type": "string",
+            "title": "Fact Key"
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required"
+          },
+          "show_if": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ShowIfIn"
+              },
+              {
+                "$ref": "#/components/schemas/ShowIfAnswered"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Show If"
+          },
+          "value_type": {
+            "$ref": "#/components/schemas/FactValueType"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Unit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "codes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "fact_key",
+          "required",
+          "show_if",
+          "value_type",
+          "unit",
+          "codes"
+        ],
+        "title": "OnboardingQuestion"
+      },
+      "OnboardingSection": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/OnboardingQuestion"
+            },
+            "type": "array",
+            "title": "Questions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "questions"
+        ],
+        "title": "OnboardingSection"
+      },
+      "PeriodValue-Input": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "period",
+            "title": "Type",
+            "default": "period"
+          },
+          "value": {
+            "$ref": "#/components/schemas/DatePeriod-Input"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "PeriodValue"
+      },
+      "PeriodValue-Output": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "period",
+            "title": "Type",
+            "default": "period"
+          },
+          "value": {
+            "$ref": "#/components/schemas/DatePeriod-Output"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "value"
+        ],
+        "title": "PeriodValue"
+      },
+      "PossibleEntitlementPayload": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "possible_entitlement",
+            "title": "Kind",
+            "default": "possible_entitlement"
+          },
+          "benefit_code": {
+            "$ref": "#/components/schemas/BenefitCode"
+          },
+          "estimated_monthly": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rules_version": {
+            "type": "string",
+            "title": "Rules Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "benefit_code",
+          "estimated_monthly",
+          "rules_version"
+        ],
+        "title": "PossibleEntitlementPayload"
+      },
+      "ProvenanceEvent": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Event Id"
+          },
+          "command": {
+            "type": "string",
+            "title": "Command"
+          },
+          "actor_kind": {
+            "$ref": "#/components/schemas/ActorKind"
+          },
+          "actor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Name"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_id",
+          "command",
+          "actor_kind",
+          "actor_name",
+          "created_at"
+        ],
+        "title": "ProvenanceEvent"
+      },
+      "ProvenanceKind": {
+        "type": "string",
+        "enum": [
+          "document",
+          "calculated",
+          "estimated",
+          "user",
+          "unknown"
+        ],
+        "title": "ProvenanceKind",
+        "description": "Where a value comes from; shown as the provenance badge on every value."
+      },
+      "ProvenanceStep": {
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/ObjectType"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FactSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "origin": {
+            "$ref": "#/components/schemas/ProvenanceEvent"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/ProvenanceEvent"
+            },
+            "type": "array",
+            "title": "History"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "id",
+          "status",
+          "source",
+          "origin",
+          "history"
+        ],
+        "title": "ProvenanceStep"
+      },
+      "ProvenanceView": {
+        "properties": {
+          "chain": {
+            "items": {
+              "$ref": "#/components/schemas/ProvenanceStep"
+            },
+            "type": "array",
+            "title": "Chain"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "chain"
+        ],
+        "title": "ProvenanceView",
+        "description": "The object first, then (facts only) each earlier fact it replaced."
+      },
+      "ReceivedVia": {
+        "type": "string",
+        "enum": [
+          "upload",
+          "email"
+        ],
+        "title": "ReceivedVia"
+      },
+      "ResultRef": {
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/ObjectType"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "id",
+          "status"
+        ],
+        "title": "ResultRef",
+        "description": "An object a command created or changed, as stored in the event (ADR-0008)."
+      },
+      "RuleChangePayload": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "rule_change",
+            "title": "Kind",
+            "default": "rule_change"
+          },
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "rules_version": {
+            "type": "string",
+            "title": "Rules Version"
+          },
+          "effective_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Effective From"
+          },
+          "affected": {
+            "items": {
+              "$ref": "#/components/schemas/ObjectRef"
+            },
+            "type": "array",
+            "title": "Affected",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "rule_id",
+          "rules_version",
+          "effective_from",
+          "affected"
+        ],
+        "title": "RuleChangePayload"
+      },
+      "Scenario": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "origin_event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Origin Event Id"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ScenarioType"
+          },
+          "inputs": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Inputs"
+          },
+          "results": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Results"
+          },
+          "rules_version": {
+            "type": "string",
+            "title": "Rules Version"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ScenarioStatus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "updated_at",
+          "user_id",
+          "origin_event_id",
+          "type",
+          "inputs",
+          "results",
+          "rules_version",
+          "status"
+        ],
+        "title": "Scenario"
+      },
+      "ScenarioItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ScenarioType"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ScenarioStatus"
+          },
+          "rules_version": {
+            "type": "string",
+            "title": "Rules Version"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "status",
+          "rules_version",
+          "created_at"
+        ],
+        "title": "ScenarioItem"
+      },
+      "ScenarioStatus": {
+        "type": "string",
+        "enum": [
+          "saved",
+          "confirmed"
+        ],
+        "title": "ScenarioStatus"
+      },
+      "ScenarioType": {
+        "type": "string",
+        "enum": [
+          "take_job",
+          "job_ends",
+          "move_or_rent_change",
+          "household_change"
+        ],
+        "title": "ScenarioType",
+        "description": "Scenario types v1 from the concept."
+      },
+      "ScenarioTypeEntry": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ScenarioType"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "ScenarioTypeEntry"
+      },
+      "ScenariosView": {
+        "properties": {
+          "scenarios": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioItem"
+            },
+            "type": "array",
+            "title": "Scenarios"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scenarios"
+        ],
+        "title": "ScenariosView"
+      },
+      "Severity": {
+        "type": "string",
+        "enum": [
+          "info",
+          "attention",
+          "urgent"
+        ],
+        "title": "Severity",
+        "description": "Calm urgency: the channel escalates, not the tone."
+      },
+      "ShowIfAnswered": {
+        "properties": {
+          "fact_key": {
+            "type": "string",
+            "title": "Fact Key"
+          },
+          "answered": {
+            "type": "boolean",
+            "const": true,
+            "title": "Answered"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fact_key",
+          "answered"
+        ],
+        "title": "ShowIfAnswered",
+        "description": "Ask only if `fact_key` was answered."
+      },
+      "ShowIfIn": {
+        "properties": {
+          "fact_key": {
+            "type": "string",
+            "title": "Fact Key"
+          },
+          "in": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "In"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fact_key",
+          "in"
+        ],
+        "title": "ShowIfIn",
+        "description": "Ask only if the answer to `fact_key` is one of these codes."
+      },
+      "Sourced_AwareDatetime_": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Value"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/ProvenanceKind"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "provenance"
+        ],
+        "title": "Sourced[AwareDatetime]"
+      },
+      "Sourced_DatePeriod_": {
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/DatePeriod-Output"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/ProvenanceKind"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "provenance"
+        ],
+        "title": "Sourced[DatePeriod]"
+      },
+      "Sourced_Money_": {
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/Money-Output"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/ProvenanceKind"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "provenance"
+        ],
+        "title": "Sourced[Money]"
+      },
+      "Sourced_date_": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "date",
+            "title": "Value"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/ProvenanceKind"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "provenance"
+        ],
+        "title": "Sourced[date]"
+      },
+      "TimelineView": {
+        "properties": {
+          "today": {
+            "type": "string",
+            "format": "date",
+            "title": "Today"
+          },
+          "entries": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/DeadlineEntry"
+                },
+                {
+                  "$ref": "#/components/schemas/ObligationEntry"
+                },
+                {
+                  "$ref": "#/components/schemas/DraftReplyEntry"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "deadline": "#/components/schemas/DeadlineEntry",
+                  "draft_reply": "#/components/schemas/DraftReplyEntry",
+                  "obligation": "#/components/schemas/ObligationEntry"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Entries"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "today",
+          "entries"
+        ],
+        "title": "TimelineView"
+      },
+      "TrackDeadline": {
+        "properties": {
+          "deadline_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Deadline Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "deadline_id"
+        ],
+        "title": "TrackDeadline"
+      },
+      "Unit": {
+        "type": "string",
+        "enum": [
+          "eur",
+          "eur_per_month",
+          "persons"
+        ],
+        "title": "Unit"
+      },
+      "UpdateDraftFields": {
+        "properties": {
+          "draft_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Draft Id"
+          },
+          "fields": {
+            "patternProperties": {
+              "^[a-z][a-z0-9_]*$": {
+                "type": "string",
+                "maxLength": 10000
+              }
+            },
+            "propertyNames": {
+              "maxLength": 64
+            },
+            "type": "object",
+            "maxProperties": 50,
+            "minProperties": 1,
+            "title": "Fields"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft_id",
+          "fields"
+        ],
+        "title": "UpdateDraftFields",
+        "description": "Fields left out stay as they are; a field can be emptied but not removed."
+      },
+      "UpdatePreferences": {
+        "properties": {
+          "locale": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Locale"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plain_language": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plain Language"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "UpdatePreferences",
+        "description": "Fields left out stay as they are."
+      },
+      "UserAction": {
+        "type": "string",
+        "enum": [
+          "confirm_fact",
+          "correct_fact",
+          "dismiss_fact",
+          "track_deadline",
+          "dismiss_deadline",
+          "complete_deadline",
+          "accept_finding",
+          "dismiss_finding",
+          "update_draft_fields",
+          "advance_draft_status"
+        ],
+        "title": "UserAction",
+        "description": "User commands a view offers on an object; each is a routable command (tested)."
+      },
+      "UserStatus": {
+        "type": "string",
+        "enum": [
+          "active",
+          "deleted"
+        ],
+        "title": "UserStatus"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

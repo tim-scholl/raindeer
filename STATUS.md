@@ -1,9 +1,9 @@
 # Status
 
-_Last updated: 2026-10-02 (concurrent duplicates replay after a refusal)_
+_Last updated: 2026-10-02 (task 1.11 phase integration test, waiting for CI)_
 
 **Phase:** 1 — Domain core and command layer (in progress)
-**Next:** task 1.11 phase integration test and wrap-up (`docs/tasks/phase-1.md`)
+**Next:** task 1.11 wrap-up: owner reads the CI runs (phase branch green, throwaway branch `ci-check/stale-openapi` red), then the last criteria are ticked (`docs/tasks/phase-1.md`)
 **Then:** phase 1 pull request to `main`, then phase 2 planning (`/plan-phase 2`) once the hosted-provider data policy is decided
 **Branch:** `phase-1/domain-core`
 
@@ -38,7 +38,7 @@ Full list: `docs/owner-checklist.md`
 
 - View reads run at READ COMMITTED (task 1.9 review): a command committing between two reads of one view can show half its change, e.g. `/v1/now` may miss a deadline tracked in between (in neither inbox nor coming up) until the next refresh. REPEATABLE READ READ ONLY in `queries/_view.open_view` is the fix, but it can't be set inside the tests' shared savepoint transaction; needs a committed-connection test — phase 8 at the latest, when the UI relies on the views.
 - `CaseRepository._to_model` validates decrypted values; if a stored row ever failed validation, Pydantic's error text (with the input value) would reach the 500 traceback in the log (AGENTS rule 6). Re-raise without the input (task 1.9 review; predates 1.9, now reachable from the GET views too) — before real data, at the latest phase 9.
-- OpenAPI names for the phase 8 client: `Sourced_date_`, `Sourced_AwareDatetime_` and the `-Input`/`-Output` split of `Money`, `DatePeriod` and the fact value types (task 1.9) give awkward generated types; consider custom model titles when the client is generated (1.11 or phase 8).
+- OpenAPI names for the phase 8 client: `Sourced_date_`, `Sourced_AwareDatetime_` and the `-Input`/`-Output` split of `Money`, `DatePeriod` and the fact value types (task 1.9) give awkward generated types; consider custom model titles when the client is generated (phase 8; `backend/openapi.json` is committed as generated in 1.11).
 
 - `users.origin_event_id` has no index: `delete_account` deletes the user's events and each one's `ON DELETE SET NULL` scans `users` (task 1.10 review). Add the index in a migration (owner runs `just migrate`) — before real users, at the latest phase 9.
 - Draft fields have no total cap: `update_draft_fields` limits one call (50 fields, 10,000 characters each), but calls add up, also an agent's in `direct` mode (task 1.8 review). Owner picks the rule; at the latest with the phase 7 catalog specs, which also bring per-type field validation. Same phase: whether an edit invalidates a generated `body`, and that no amount or date in field text an agent wrote reaches the user unchecked (AGENTS.md rule 1).
@@ -68,6 +68,8 @@ Full list: `docs/owner-checklist.md`
 ## Session log
 
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.
+
+- 2026-10-02 — Task 1.11 phase integration test and wrap-up, Opus 5.5. `tests/integration/test_phase1_flow.py`: the phase flow over HTTP with signed tokens and real commits, one event per step with its actor (agent step in-process), export, deletion with ciphertexts readable before and not after; dump test over every `public` table, `bytea` decoded. `test_commands_matrix.py`: 404/403/replay for every user command from the registry. `just openapi` and committed `backend/openapi.json`, stale file fails `tests/test_openapi.py` (owner: no separate CI step). README "Calling the API". Manual `pg_dump` on the dev DB: no sentinels; test user deleted (owner-approved). Review: no blockers; positive decrypt control and wider dump added. `just lint test` green, 1213 backend tests. Open: owner reads the two CI runs (non-force pushes allowed this session).
 
 - 2026-10-02 — Framework fix before 1.11 (owner asked for it in the 1.10 session), Opus 5.5. Concurrent duplicates now replay: on `ObjectNotFoundError` or `TransitionNotAllowedError` the dispatcher looks the idempotency key up again in a fresh transaction and replays a matching event (another input under the key: 409 conflict; refused attempt's effects dropped). Covers the 9 transition commands and `delete_account`, which returned 409/404 before. Tests: concurrent duplicates of every user command (10 failed before the fix), effects dropped, conflict for another input. ADR-0008 amended. Review: no blockers; lookup narrowed to the two race refusals, payload passed in, conflict test added. Also in that session: owner decided an agent-proposed fact's provenance source is `agent_proposal`. `just lint test` green, 1172 backend tests.
 

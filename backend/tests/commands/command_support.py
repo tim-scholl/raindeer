@@ -528,3 +528,42 @@ async def parent(ctx: CommandContext, input: Note) -> Sequence[ResultRef]:
 async def agent_parent(ctx: CommandContext, input: Note) -> Sequence[ResultRef]:
     await ctx.dispatch_nested("note", {"text": input.text})
     return []
+
+
+async def command_input(services: CommandServices, user_id: UUID, name: str) -> dict[str, Any]:
+    """A valid input for the user command `name`, seeding the objects it acts on."""
+    answers = {
+        "answers": [
+            {"key": "housing.rent_monthly", "value": {"type": "money", "value": {"cents": 1}}}
+        ]
+    }
+    match name:
+        case "accept_finding" | "dismiss_finding":
+            fact = await seed_fact(services, user_id)
+            return {"finding_id": str((await seed_proposal(services, user_id, fact.id)).id)}
+        case "confirm_fact" | "dismiss_fact":
+            return {"fact_id": str((await seed_fact(services, user_id)).id)}
+        case "correct_fact":
+            fact = await seed_fact(services, user_id)
+            return {"fact_id": str(fact.id), "value": {"type": "money", "value": {"cents": 2}}}
+        case "track_deadline" | "dismiss_deadline":
+            return {"deadline_id": str((await seed_deadline(services, user_id)).id)}
+        case "complete_deadline":
+            deadline = await seed_deadline(services, user_id, DeadlineStatus.TRACKED)
+            return {"deadline_id": str(deadline.id)}
+        case "create_draft":
+            return {"type": "data_request"}
+        case "update_draft_fields":
+            draft = await seed_draft(services, user_id)
+            return {"draft_id": str(draft.id), "fields": {"reason": "TEST text"}}
+        case "advance_draft_status":
+            return {"draft_id": str((await seed_draft(services, user_id)).id), "status": "ready"}
+        case "answer_onboarding":
+            return answers
+        case "update_preferences":
+            return {"locale": "en"}
+        case "export_case_file":
+            return {}
+        case "delete_account":
+            return {"confirm": True}
+    raise AssertionError(f"no input for {name}: add it here")

@@ -8,11 +8,11 @@ Decisions: ADR-0002, ADR-0005, ADR-0006, ADR-0008 (commands), ADR-0009 (encrypti
 ADR-0010 (authentication), ADR-0011 (findings as kind + payload).
 
 Phase done when:
-- [ ] `tests/integration/test_phase1_flow.py` passes over HTTP with validated tokens: onboarding → agent-proposed fact → confirm and correct facts → create draft → fill fields → advance to answered. Every step writes exactly one event with the right actor
-- [ ] A dump of every case-file table contains none of the seeded sentinel strings (test), confirmed once with `pg_dump` on the dev stack (recorded in 1.11 Notes)
-- [ ] After `delete_account` the user's key row is gone, ciphertexts captured before deletion can't be decrypted, and only the tombstone user and its one deletion event remain
-- [ ] Every phase 1 command has tests for permissions (another user's object → 404; agent calling a user-only command → 403) and idempotency (replay returns the stored result without a new event)
-- [ ] All view endpoints appear with typed response models in the committed `backend/openapi.json`
+- [x] `tests/integration/test_phase1_flow.py` passes over HTTP with validated tokens: onboarding → agent-proposed fact → confirm and correct facts → create draft → fill fields → advance to answered. Every step writes exactly one event with the right actor
+- [x] A dump of every case-file table contains none of the seeded sentinel strings (test), confirmed once with `pg_dump` on the dev stack (recorded in 1.11 Notes)
+- [x] After `delete_account` the user's key row is gone, ciphertexts captured before deletion can't be decrypted, and only the tombstone user and its one deletion event remain
+- [x] Every phase 1 command has tests for permissions (another user's object → 404; agent calling a user-only command → 403) and idempotency (replay returns the stored result without a new event)
+- [x] All view endpoints appear with typed response models in the committed `backend/openapi.json`
 - [ ] `just lint test` and CI green; mypy strict passes for `domain` and `commands`
 - [x] ADR-0008, ADR-0009 and ADR-0010 accepted by the owner (2026-09-28)
 
@@ -343,7 +343,7 @@ Notes:
 - For 1.11: `openapi.json` now includes `ExportResult` and `ProvenanceView`; the integration test's export → delete steps can use `POST /v1/commands/export_case_file` and `delete_account` with `{"confirm": true}`.
 
 ## 1.11 Phase integration test and wrap-up
-Status: todo
+Status: in progress
 Depends on: 1.5, 1.6, 1.7, 1.8, 1.9, 1.10
 Suggested model: sonnet medium
 
@@ -355,7 +355,18 @@ Suggested model: sonnet medium
 Files: `backend/tests/integration/**`, `backend/openapi.json`, `justfile`, `.github/workflows/ci.yml`, `README.md`
 
 Done when:
-- [ ] Integration test and dump test pass in CI
-- [ ] Manual `pg_dump` check recorded in Notes
-- [ ] CI fails when `openapi.json` is stale (checked once, then reverted)
-- [ ] Every phase criterion ticked with evidence
+- [ ] Integration test and dump test pass in CI — pushed, waiting for the owner to read the run
+- [x] Manual `pg_dump` check recorded in Notes
+- [ ] CI fails when `openapi.json` is stale (checked once, then reverted) — throwaway branch pushed, waiting for the owner to read the run
+- [ ] Every phase criterion ticked with evidence — all but "CI green", which waits for the same run
+
+Notes:
+- Evidence for the phase criteria: (1) `tests/integration/test_phase1_flow.py::test_phase1_flow`: signed tokens served by the stub JWKS, real commits; sign-in → `register_user` (system `first_sign_in`), `answer_onboarding` (user), the agent's `answer_onboarding` (agent `intake_agent`; dispatched in-process, as agents have no HTTP route in phase 1), `confirm_fact`, `correct_fact`, `create_draft` (source: the corrected fact), `update_draft_fields`, four `advance_draft_status` steps to `answered`, `export_case_file`, `delete_account`; after every step exactly the expected events with actor kind and id. The views are checked along the way (`/v1/file`, `/v1/now` findings, `/v1/provenance` source `agent_proposal`, `/v1/drafts`). (2) `test_no_sentinel_in_a_dump_of_every_table`: `COPY … TO STDOUT` of every base table in `public` (app tables and Procrastinate's), the sentinel text and three sentinel amounts searched in the text and in every decoded `bytea` value, after checking that the decrypted export does contain them. (3) Same flow test: the eight captured ciphertexts (facts, draft fields, finding payload) decrypt with the user's key before deletion and not with the re-registered user's key after it; key row gone; tombstone (`deleted`, subject cleared) and the one `delete_account` event without payload hash are all that is left in any user-owned table. (4) `tests/commands/test_commands_matrix.py`, driven by the registry: another user's object → not found for every command that takes one (plus `create_draft` from another user's source), an agent on every user-only command → not permitted, a replay of every user command → stored result, no new event; HTTP status mapping in `test_commands_api.py::test_every_command_error_has_an_http_status`. (5) `backend/openapi.json` committed; `tests/test_openapi.py` fails while it is stale; `tests/queries/test_queries_api.py` checks the view schemas are typed. (6) `just lint test` green locally, 1213 backend tests; CI pending.
+- Manual `pg_dump` (2026-10-02, dev stack, migration 0003): `just api`, then as `aino.testi` via `just token` `answer_onboarding` (rent 8,164,273 cents), `create_draft`, `update_draft_fields` with `TEST-sentinel-d8v1`; all 200, and both values showed in `/v1/file` and `/v1/drafts`. `pg_dump -U raindeer raindeer` piped into a counting script (nothing else printed): 67,925 bytes, 21 `COPY` sections, 8 `bytea` values; both sentinels 0 times raw, 0 in text with `bytea` and uuids removed, 0 in decoded `bytea`. The API log of that run held neither. Then `delete_account` (200): the only user row left is the tombstone (`deleted`, subject cleared, one event, no key, facts or drafts).
+- Owner decisions (2026-10-02): non-force pushes allowed for this session; the manual check may write to the dev database, test user deleted afterwards; the stale check is a pytest test, no separate CI step.
+- `just openapi` runs `raindeer.api.openapi`: the app built from throwaway settings (random master key, placeholder issuer and database URL; the lifespan never runs, nothing connects). Output is `json.dumps(indent=2)` in FastAPI's order; identical across runs. The file is found from the source tree, like the catalog. Generated names (`Sourced_date_`, `-Input`/`-Output`) left as they are for phase 8 (parked in `STATUS.md`).
+- `command_input` (a valid input per user command, seeding what it acts on) moved from `test_commands_concurrency.py` to `command_support.py`, unchanged, for the matrix test.
+- Integration fixtures in `tests/integration/{conftest,integration_support}.py`: real commits on the test database; clean-up deletes the test's users by id and subject in `case_tables()` order.
+- Hand mutations, each failed a test, then reverted: ciphertext replaced by the plaintext inside the `bytea` (dump and flow tests); deletion keeping `user_keys` (flow test). OpenAPI file edited by hand: `test_committed_schema_is_up_to_date` failed with "run `just openapi`".
+- README: "6. Calling the API" (`just token`, `Idempotency-Key`, `/docs`, `just openapi`); the curl commands were run against the dev API.
+- Review (reviewer agent): no blockers. Fixed: the post-deletion decrypt check is no longer vacuous (positive control before deletion); dump covers every `public` table; finding payload captured too; stale comment and test name.

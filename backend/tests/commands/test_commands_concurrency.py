@@ -18,6 +18,7 @@ from command_support import (
     Committed,
     Note,
     _add_note,
+    command_input,
     fake_registry,
     read_drafts,
     read_events,
@@ -54,7 +55,7 @@ from raindeer.domain.findings import AgentProposalPayload, Severity
 from raindeer.domain.ids import new_id
 from raindeer.domain.models import Finding
 from raindeer.domain.refs import ObjectRef, ObjectType, ResultRef
-from raindeer.domain.statuses import DeadlineStatus, FactStatus, FindingStatus
+from raindeer.domain.statuses import FactStatus, FindingStatus
 from raindeer.queries._view import open_view
 from raindeer.queries.export import ExportBundle, load_export
 from raindeer.security.crypto import FieldCipher
@@ -378,46 +379,8 @@ async def test_draft_commands_lock_the_draft(committed: Committed, command: str)
     await _waits_for(committed.services, lock, {"id": draft_id}, run)
 
 
-# Every command a user or an agent can call, with what it needs seeded. A new command fails
-# `test_every_command_path_takes_the_user_lock` until it is listed here.
-async def _command_input(services: CommandServices, user_id: UUID, name: str) -> dict[str, Any]:
-    answers = {
-        "answers": [
-            {"key": "housing.rent_monthly", "value": {"type": "money", "value": {"cents": 1}}}
-        ]
-    }
-    match name:
-        case "accept_finding" | "dismiss_finding":
-            fact = await seed_fact(services, user_id)
-            return {"finding_id": str((await seed_proposal(services, user_id, fact.id)).id)}
-        case "confirm_fact" | "dismiss_fact":
-            return {"fact_id": str((await seed_fact(services, user_id)).id)}
-        case "correct_fact":
-            fact = await seed_fact(services, user_id)
-            return {"fact_id": str(fact.id), "value": {"type": "money", "value": {"cents": 2}}}
-        case "track_deadline" | "dismiss_deadline":
-            return {"deadline_id": str((await seed_deadline(services, user_id)).id)}
-        case "complete_deadline":
-            deadline = await seed_deadline(services, user_id, DeadlineStatus.TRACKED)
-            return {"deadline_id": str(deadline.id)}
-        case "create_draft":
-            return {"type": "data_request"}
-        case "update_draft_fields":
-            draft = await seed_draft(services, user_id)
-            return {"draft_id": str(draft.id), "fields": {"reason": "TEST text"}}
-        case "advance_draft_status":
-            return {"draft_id": str((await seed_draft(services, user_id)).id), "status": "ready"}
-        case "answer_onboarding":
-            return answers
-        case "update_preferences":
-            return {"locale": "en"}
-        case "export_case_file":
-            return {}
-        case "delete_account":
-            return {"confirm": True}
-    raise AssertionError(f"no input for {name}: add it here")
-
-
+# Every command a user or an agent can call. A new command fails
+# `test_every_command_path_takes_the_user_lock` until `command_support.command_input` seeds it.
 _COMMAND_PATHS = [
     (spec.name, kind)
     for spec in registry
@@ -434,7 +397,7 @@ async def test_every_command_path_takes_the_user_lock(
     services = committed.services
     user_id = await register(services)
     committed.user_ids.append(user_id)
-    input = await _command_input(services, user_id, command)
+    input = await command_input(services, user_id, command)
     actor = Actor.user(user_id) if kind is ActorKind.USER else Actor.agent("test_agent")
 
     def run() -> Any:
@@ -590,7 +553,7 @@ async def test_concurrent_duplicates_of_every_user_command_replay(
     services = committed.services
     user_id = await register(services)
     committed.user_ids.append(user_id)
-    input = await _command_input(services, user_id, command)
+    input = await command_input(services, user_id, command)
     # The whole registry, so a follow-up command (accept_finding's) is there too.
     held, _ = _with_barrier_in_handler(command, registry)
     racing = Registry()
