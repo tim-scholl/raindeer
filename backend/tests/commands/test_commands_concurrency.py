@@ -12,9 +12,12 @@ from uuid import UUID
 
 import pytest
 from command_support import (
+    EFFECTS,
     NOW,
     TEST_PROVIDER,
     Committed,
+    Note,
+    _add_note,
     fake_registry,
     read_drafts,
     read_events,
@@ -33,14 +36,18 @@ from sqlalchemy import text
 from raindeer.commands import registry
 from raindeer.commands._framework import (
     Actor,
+    AgentMode,
     CommandContext,
     CommandResult,
     CommandServices,
+    CommandSpec,
+    IdempotencyConflictError,
     ObjectNotFoundError,
     Registry,
     TransitionNotAllowedError,
     dispatch,
 )
+from raindeer.commands._framework.locks import lock_user
 from raindeer.db.repositories import FindingRepository, UserKeyRepository, UserRepository
 from raindeer.domain.actors import ActorKind
 from raindeer.domain.findings import AgentProposalPayload, Severity
@@ -571,3 +578,112 @@ async def test_deletion_waits_for_a_row_being_inserted(committed: Committed) -> 
             text("SELECT count(*) FROM findings WHERE user_id = :id"), {"id": user_id}
         )
         assert rows.scalar_one() == 0
+
+
+@pytest.mark.parametrize("command", [spec.name for spec in registry if spec.http_routable])
+async def test_concurrent_duplicates_of_every_user_command_replay(
+    committed: Committed, command: str
+) -> None:
+    # Both requests pass the key lookup before either writes. The second waits for the user
+    # lock, then finds its object already changed (a transition: 409, a deleted user: 404) or
+    # loses on the event's unique key; either way it must return the first one's result.
+    services = committed.services
+    user_id = await register(services)
+    committed.user_ids.append(user_id)
+    input = await _command_input(services, user_id, command)
+    # The whole registry, so a follow-up command (accept_finding's) is there too.
+    held, _ = _with_barrier_in_handler(command, registry)
+    racing = Registry()
+    for spec in registry:
+        racing.add(held.get(command) if spec.name == command else spec)
+
+    results = await _twice(
+        dataclasses.replace(services, registry=racing),
+        command,
+        input,
+        actor=Actor.user(user_id),
+        user_id=user_id,
+        idempotency_key=new_id(),
+    )
+
+    _one_replayed(results)
+    events = [event.command for event in await read_events(services, user_id)]
+    assert events.count(command) == 1
+
+
+async def test_a_duplicate_replayed_after_refusal_runs_no_effects(committed: Committed) -> None:
+    # The refused attempt registered an after-commit effect before it was refused; it was
+    # rolled back, so only the winner's effect may run.
+    services = committed.services
+    user_id = await register(services)
+    committed.user_ids.append(user_id)
+    barrier = asyncio.Barrier(2)
+
+    async def note_once(ctx: CommandContext, input: Note) -> Sequence[ResultRef]:
+        await barrier.wait()
+        await lock_user(ctx.session, ctx.user_id)
+
+        async def effect() -> None:
+            EFFECTS.append(input.text)
+
+        ctx.after_commit(effect)
+        if await FindingRepository(ctx.session, ctx.cipher).list():
+            raise TransitionNotAllowedError("already noted")
+        return [await _add_note(ctx, input.text)]
+
+    racing = Registry()
+    racing.add(
+        CommandSpec(
+            name="note_once",
+            input=Note,
+            handler=note_once,
+            actors=frozenset({ActorKind.USER}),
+            agent_mode=AgentMode.FORBIDDEN,
+        )
+    )
+
+    results = await _twice(
+        dataclasses.replace(services, registry=racing),
+        "note_once",
+        {"text": "once"},
+        actor=Actor.user(user_id),
+        user_id=user_id,
+        idempotency_key=new_id(),
+    )
+
+    _one_replayed(results)
+    assert EFFECTS == ["once"]
+
+
+async def test_a_racing_call_with_the_same_key_and_another_input_conflicts(
+    committed: Committed,
+) -> None:
+    # The loser waits for the user lock, finds the fact already superseded, and the second
+    # lookup finds the winner's event with another payload hash: a conflict, not a replay.
+    services = committed.services
+    user_id = await register(services)
+    committed.user_ids.append(user_id)
+    fact = await seed_fact(services, user_id)
+    held, _ = _with_barrier_in_handler("correct_fact", registry)
+    racing = dataclasses.replace(services, registry=held)
+    key = new_id()
+
+    def correct(cents: int) -> Any:
+        return dispatch(
+            racing,
+            "correct_fact",
+            {"fact_id": str(fact.id), "value": {"type": "money", "value": {"cents": cents}}},
+            actor=Actor.user(user_id),
+            user_id=user_id,
+            idempotency_key=key,
+        )
+
+    async with asyncio.timeout(TIMEOUT):
+        outcomes = await asyncio.gather(correct(2), correct(3), return_exceptions=True)
+
+    refused = [outcome for outcome in outcomes if isinstance(outcome, BaseException)]
+    assert [type(error) for error in refused] == [IdempotencyConflictError]
+    (applied,) = [outcome for outcome in outcomes if isinstance(outcome, CommandResult)]
+    assert applied.replayed is False
+    commands = [event.command for event in await read_events(services, user_id)]
+    assert commands == ["register_user", "correct_fact"]

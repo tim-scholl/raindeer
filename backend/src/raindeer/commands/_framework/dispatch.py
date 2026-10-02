@@ -1,7 +1,9 @@
 """The dispatcher: validate → authorise → idempotency → handler → event → commit → effects.
 
-One transaction per command (ADR-0008). A concurrent duplicate loses on a unique constraint,
-is rolled back and retried once; the retry finds the winner's event and replays it.
+One transaction per command (ADR-0008). A concurrent duplicate either loses on a unique
+constraint, is rolled back and retried once, and the retry replays the winner's event; or it
+waits for the user lock and is refused because the winner already changed the object (or
+deleted the user), and a second lookup of the key replays the winner's event.
 """
 
 import hmac
@@ -118,6 +120,15 @@ async def dispatch(
                 logger.info("command_duplicate_retried", command=name)
                 continue
             raise
+        except (ObjectNotFoundError, TransitionNotAllowedError):
+            # The refusals a duplicate that lost the race gets; other refusals don't depend on
+            # what a concurrent call committed, so they stand without a second lookup.
+            replayed = await _replay_after_refusal(services, call)
+            if replayed is None:
+                raise
+            logger.info("command_duplicate_replayed_after_refusal", command=name)
+            # The refused attempt was rolled back: its effects must not run.
+            result, effects = replayed, []
         await _run_effects(name, effects)
         logger.info(
             "command_dispatched",
@@ -138,7 +149,7 @@ async def _execute(
     key: DataKey | None,
 ) -> CommandResult:
     spec = call.spec
-    payload = canonical_json(call.input.model_dump(mode="json"))
+    payload = _payload(call)
 
     if spec.existing_user is not None:
         found = await spec.existing_user(session, call.input)
@@ -148,20 +159,13 @@ async def _execute(
         assert call.user_id is not None  # checked in dispatch
         key = key or await _load_key(session, services.key_provider, call.user_id)
         if key is None:
-            return await _replay_deletion(session, call)
-        stored = await EventRepository(session, call.user_id).get_by_idempotency_key(
-            spec.name, call.idempotency_key
-        )
+            deletion = await _stored_deletion(session, call)
+            if deletion is None:
+                raise ObjectNotFoundError(f"no user {call.user_id}")
+            return deletion
+        stored = await _stored_result(session, call, key, payload)
         if stored is not None:
-            expected = event_payload_hash(key, payload)
-            # Another actor kind means another effect (an agent's call may only have proposed).
-            if (
-                stored.actor_kind is not call.actor.kind
-                or stored.payload_hash is None
-                or not hmac.compare_digest(stored.payload_hash, expected)
-            ):
-                raise IdempotencyConflictError(f"idempotency key reused for {spec.name}")
-            return CommandResult(event_id=stored.id, replayed=True, objects=stored.result)
+            return stored
 
     ctx = CommandContext(
         actor=call.actor,
@@ -282,20 +286,68 @@ async def _load_key(session: AsyncSession, provider: KeyProvider, user_id: UUID)
     return provider.unwrap(wrapped.wrapped, wrapped.key_version, user_id)
 
 
-async def _replay_deletion(session: AsyncSession, call: _Call) -> CommandResult:
+def _payload(call: _Call) -> bytes:
+    """The canonical JSON input the event's payload hash is computed over."""
+    return canonical_json(call.input.model_dump(mode="json"))
+
+
+async def _stored_result(
+    session: AsyncSession, call: _Call, key: DataKey, payload: bytes
+) -> CommandResult | None:
+    """The stored result of an earlier call with this key, None if there was none.
+
+    The same key with another input, or from another actor kind, is a conflict: another actor
+    kind means another effect (an agent's call may only have proposed).
+    """
+    assert call.user_id is not None
+    stored = await EventRepository(session, call.user_id).get_by_idempotency_key(
+        call.spec.name, call.idempotency_key
+    )
+    if stored is None:
+        return None
+    expected = event_payload_hash(key, payload)
+    if (
+        stored.actor_kind is not call.actor.kind
+        or stored.payload_hash is None
+        or not hmac.compare_digest(stored.payload_hash, expected)
+    ):
+        raise IdempotencyConflictError(f"idempotency key reused for {call.spec.name}")
+    return CommandResult(event_id=stored.id, replayed=True, objects=stored.result)
+
+
+async def _stored_deletion(session: AsyncSession, call: _Call) -> CommandResult | None:
     """A user without a key can only replay the deletion itself, from the tombstone's event.
 
     There is no key to check the payload hash with; the input is always the same confirmation.
-    Anything else is a 404, like an unknown user.
+    None for anything else: the caller answers 404, like for an unknown user.
     """
     assert call.user_id is not None
-    if call.spec.deletes_user:
-        stored = await EventRepository(session, call.user_id).get_by_idempotency_key(
-            call.spec.name, call.idempotency_key
-        )
-        if stored is not None and stored.actor_kind is call.actor.kind:
-            return CommandResult(event_id=stored.id, replayed=True, objects=stored.result)
-    raise ObjectNotFoundError(f"no user {call.user_id}")
+    if not call.spec.deletes_user:
+        return None
+    stored = await EventRepository(session, call.user_id).get_by_idempotency_key(
+        call.spec.name, call.idempotency_key
+    )
+    if stored is None or stored.actor_kind is not call.actor.kind:
+        return None
+    return CommandResult(event_id=stored.id, replayed=True, objects=stored.result)
+
+
+async def _replay_after_refusal(services: CommandServices, call: _Call) -> CommandResult | None:
+    """After a refusal, look the key up again in a fresh transaction (ADR-0008).
+
+    A concurrent duplicate passes the first lookup before the other call commits, then waits
+    for the user lock and finds its object already changed (409) or its user deleted (404).
+    By then the other call's event is committed, and this lookup sees it. None if there is no
+    such event, so the refusal stands.
+    """
+    if call.spec.existing_user is not None:
+        return None
+    assert call.user_id is not None
+    async with services.session_factory() as session, session.begin():
+        key = await _load_key(session, services.key_provider, call.user_id)
+        if key is None:
+            return await _stored_deletion(session, call)
+        return await _stored_result(session, call, key, _payload(call))
 
 
 async def _replay_user_creation(

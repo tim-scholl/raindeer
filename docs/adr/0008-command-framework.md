@@ -4,7 +4,8 @@
 - Date: 2026-09-28
 - Amended: 2026-09-29 (one route per command; handler result shape), 2026-09-30 (fact commands
   and their proposals; deadline and finding commands; draft commands), 2026-10-01 (export,
-  deletion and the user lock); see Amendments
+  deletion and the user lock), 2026-10-02 (concurrent duplicates after a refusal); see
+  Amendments
 
 ## Context
 
@@ -115,6 +116,7 @@ dispatcher runs; 422 bodies list only location and error type, never the submitt
   a user reusing that key must not get it back as if the change had been applied.
 - A concurrent duplicate is recognised by any unique violation: the transaction is rolled back
   and retried once, and the retry finds the winner's event and replays it (or fails again).
+  A duplicate that is refused instead is covered by the 2026-10-02 amendment.
 - `register_user` is idempotent per Keycloak subject rather than per idempotency key: a known
   subject returns the user's origin event with `replayed: true`.
 - An agent calling a `propose` command gets an `agent_proposal` finding with the command and its
@@ -196,11 +198,26 @@ dispatcher runs; 422 bodies list only location and error type, never the submitt
 - `delete_account` is the one command with `deletes_user` on its spec (user only). Its event has
   no payload hash. Once the key is gone, a call with the same idempotency key replays the
   tombstone's event without a hash check (the input is always `confirm: true`); any other call
-  for the deleted user is a 404. A concurrent duplicate deletion gets a 404 instead of a
-  replay, like the other concurrent duplicates of transition commands (STATUS.md, before 1.11).
+  for the deleted user is a 404. A concurrent duplicate deletion is replayed too (2026-10-02
+  amendment).
 - `export_case_file` records the export under the user lock; its result lists no objects. The
   route then reads the bundle in a second transaction that takes `FOR SHARE` on the user row,
   so it waits for a running command of that user and shows none half-way. The bundle includes
   the export's own event. A replay writes no event and returns a bundle of the case file as it
   is then; the bundle is never stored.
+
+**2026-10-02 — concurrent duplicates after a refusal (owner-approved, before task 1.11).**
+- Two identical calls with the same key can both pass the key lookup before either commits.
+  The loser then waits for the user lock and is refused: its object was already changed (409,
+  every status transition) or its user deleted (404, `delete_account`). It used to return that
+  refusal instead of the stored result.
+- Now the dispatcher, on `ObjectNotFoundError` or `TransitionNotAllowedError`, looks the key up
+  again in a fresh transaction, which sees the winner's committed event: same command, actor
+  kind and payload hash is a replay; another input or actor kind under that key is an
+  idempotency conflict (409); no event means the refusal stands. For a deleted user the lookup
+  goes through the tombstone replay. Other refusals don't depend on a concurrent call and
+  stand without a second lookup; `register_user` keeps its own path (lookup by subject and the
+  unique-violation retry).
+- The refused attempt was rolled back, so its after-commit effects are dropped; only the
+  winner's run.
 
