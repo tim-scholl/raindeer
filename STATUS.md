@@ -1,10 +1,10 @@
 # Status
 
-_Last updated: 2026-10-02 (phase 1 merged; interim data policy decided, phase 2 on local models)_
+_Last updated: 2026-10-02 (phase 2 planned: 7 tasks, ADR-0013 and ADR-0014 proposed)_
 
-**Phase:** 2 — Model gateway (planning next; phase 1 merged to `main` in PR #3)
-**Next:** phase 2 planning (`/plan-phase 2`), under the interim data policy (ADR-0012 amendment 2026-10-02)
-**Then:** phase 2 tasks, as planned
+**Phase:** 2 — Model gateway (planned in `docs/tasks/phase-2.md`; phase 1 merged to `main` in PR #3)
+**Next:** owner accepts ADR-0013 and ADR-0014, then tasks 2.1–2.4 (in parallel; 2.1 on the owner's machine)
+**Then:** 2.5 and 2.6 in parallel, then 2.7 (live smoke run, model per alias)
 **Branch:** `phase-2/model-gateway`
 
 ## Owner actions needed
@@ -17,7 +17,10 @@ _Last updated: 2026-10-02 (phase 1 merged; interim data policy decided, phase 2 
 - [x] Review and accept or amend ADR-0008, ADR-0009, ADR-0010 — before task 1.1
 - [x] Review and accept or amend ADR-0012 (model gateway: swappable providers, relocatable instance) — accepted 2026-09-29
 - [ ] Before the two other developers join: `/end-session` adjusted to the multi-developer workflow (`docs/workflow-README.md`). The shared LiteLLM and Langfuse are deferred until the team switches to hosted providers (2026-10-02, ADR-0012 amendment; owner checklist, "Shared gateway")
-- [ ] Fill in `docs/local-environment.md` — before phase 2 (Unraid host and model tag per alias; the gateway stays `http://localhost:4000`)
+- [x] Fill in `docs/local-environment.md` — before phase 2 (Unraid host and model tag per alias; the gateway stays `http://localhost:4000`) — done 2026-10-02; rerank unmapped until phase 5
+- [ ] Review and accept or amend ADR-0013 (LLM client, record-and-replay, `raindeer-ocr` alias) and ADR-0014 (tracing in the app, content opt-in, versioned prompts) — before tasks 2.2–2.5
+- [ ] Set `OLLAMA_API_BASE` (the Ollama container's address) and `MISTRAL_API_KEY` in `infra/compose/.env` — before task 2.1
+- [ ] Be present for the live calls in tasks 2.1 and 2.7 (only your machine reaches the models); in 2.7, rate the Finnish samples and pick a model per alias
 - [x] Require the CI checks `backend` and `frontend` in `main`'s branch protection (task 0.6) — set up 2026-09-29; confirmed enforced on PR #3 (2026-10-02: shown as required, merge blocked until they passed)
 - [x] Run `just migrate` on the dev database: migration 0003 (`facts.supersedes_id`, task 1.6) — done by the owner 2026-09-30
 
@@ -42,8 +45,8 @@ Full list: `docs/owner-checklist.md`
 
 - `users.origin_event_id` has no index: `delete_account` deletes the user's events and each one's `ON DELETE SET NULL` scans `users` (task 1.10 review). Add the index in a migration (owner runs `just migrate`) — before real users, at the latest phase 9.
 - Draft fields have no total cap: `update_draft_fields` limits one call (50 fields, 10,000 characters each), but calls add up, also an agent's in `direct` mode (task 1.8 review). Owner picks the rule; at the latest with the phase 7 catalog specs, which also bring per-type field validation. Same phase: whether an edit invalidates a generated `body`, and that no amount or date in field text an agent wrote reaches the user unchecked (AGENTS.md rule 1).
-- `accept_finding` on a proposal that no longer fits its command returns the follow-up's error (422 with a location outside the request, 404 `unknown_command` or 403); map these to one 409 once command inputs start to change (task 1.7 review) — phase 2 or 3.
-- An agent proposing the same fact key again adds another proposed fact and finding each time; nothing dedupes (task 1.6 review) — decide in phase 2 or 3. The same holds for repeated proposals to track or dismiss one deadline (1.7).
+- `accept_finding` on a proposal that no longer fits its command returns the follow-up's error (422 with a location outside the request, 404 `unknown_command` or 403); map these to one 409 once command inputs start to change (task 1.7 review) — phase 3 (moved there in phase 2 planning).
+- An agent proposing the same fact key again adds another proposed fact and finding each time; nothing dedupes (task 1.6 review) — decide in phase 3, where extractions start proposing in bulk (moved in phase 2 planning). The same holds for repeated proposals to track or dismiss one deadline (1.7).
 - Backups vs. key destruction: a backup still holds the wrapped data key, so it can decrypt deleted users' data. Pick a separate key store or post-restore deletion replay before staging (ADR-0009, phase 9).
 - Worker has no key provider yet; add `EnvKeyProvider.from_settings()` at worker startup when jobs touch the case file (phase 3, task 1.2 notes). `KeyProvider` is synchronous; a cloud KMS (phase 9) may want an async interface.
 - Transactional job enqueue (Procrastinate in the command transaction) or an outbox over `events` — decide before phase 3 relies on after-commit effects (ADR-0008).
@@ -52,22 +55,24 @@ Full list: `docs/owner-checklist.md`
 - Deleting the Keycloak account together with `delete_account` — phase 8 or 9.
 - Postgres row-level security as a second layer under the repositories' user scoping — phase 9.
 - Shared LiteLLM and Langfuse on a server, peers limited to the gateway port, one virtual key per developer (ADR-0012) — deferred (2026-10-02): phase 2 runs on each developer's local models, the owner's on Unraid, which peers can't reach; revisit when the team switches to hosted providers. Until the full data policy, only placeholder or synthetic calls go through a shared instance.
-- Local OCR engine behind LiteLLM's `/v1/ocr` route: not verified; pass-through works but doesn't track cost (ADR-0012) — check in phase 2 or 3.
-- LiteLLM: switch prompt/response logging off explicitly (e.g. `turn_off_message_logging`) before real payloads flow through it (AGENTS rule 6) — phase 2. Its health check uses `/health/liveliness`, which doesn't check the database.
+- Local OCR engine behind LiteLLM's `/v1/ocr` route: not verified; pass-through works but doesn't track cost (ADR-0012) — phase 3, with the `OcrProvider`. Hosted Mistral OCR through `/v1/ocr` is checked in task 2.1.
+- LiteLLM: switch prompt/response logging off explicitly (e.g. `turn_off_message_logging`) before real payloads flow through it (AGENTS rule 6) — task 2.5 (ADR-0014). Its health check uses `/health/liveliness`, which doesn't check the database.
 - The API reads the catalog (`docs/catalog/onboarding.yaml`) from the repository checkout, located from `queries/catalog.py` (task 1.9, owner-approved for now); an API image without the repo needs the catalog shipped with it (package data or a mounted path) — decide when the API first runs in a container, together with the JWKS item below.
 - Keycloak issuer `http://localhost:8080` isn't reachable from inside containers: 1.5 added `RAINDEER_OIDC_JWKS_URL` for that, but fetching keys via `http://keycloak:8080` from a container is not verified — check when the API first runs in a container.
 - Transactional enqueue (ADR-0008): Procrastinate's async `PsycopgConnector` takes an external pool but not a connection; sharing the command transaction needs a custom connector (task 0.5 notes) — decide before phase 3.
 - Heartbeat jobs accumulate in `procrastinate_jobs` (one row a minute); schedule Procrastinate's `remove_old_jobs` or drop the heartbeat — phase 1 or 3.
 - From the 0.5 review: `configure_logging` in `create_app` replaces pytest's capture handlers, so `caplog` won't see records in API tests; `tests/test_worker.py` reads Procrastinate's internal `periodic_registry`.
 - Postgres `max_connections` is pinned to 100 (task 0.4: initdb once fell back to 20, cause unknown). Langfuse web and worker, Keycloak, LiteLLM and later the API and worker all pool connections; check the peak in phase 1 and raise the limit or cap pools if needed.
-- Langfuse traces hold raw prompts; `infra/litellm/entrypoint.sh` could refuse a non-local `LANGFUSE_HOST` unless explicitly allowed — decide with the data policy (phase 2). The app should trace with Langfuse Python SDK >= 4.7 or OTLP: v4 rejects the legacy ingestion API.
+- Langfuse traces hold raw prompts; `infra/litellm/entrypoint.sh` could refuse a non-local `LANGFUSE_HOST` unless explicitly allowed — not needed while LiteLLM's traces carry no text (ADR-0014, task 2.5); the app refuses content tracing to a non-local host. The app should trace with Langfuse Python SDK >= 4.7 or OTLP: v4 rejects the legacy ingestion API.
 - On Linux hosts `data/clickhouse` is created as root and ClickHouse (uid 101) can't write; the README troubleshooting gives a `chown` hint, untested — check when a peer on Linux first runs `just up-full`.
-- `infra/litellm/open_webui_key.py` (0.4 end-of-session review): rotating `OPEN_WEBUI_LITELLM_KEY` leaves the old key valid, and `/key/generate` may fail on the duplicate alias `open-webui` (not checked); fix by deleting other keys with that alias before generating. Manual procedure is in `.env.example`. Nits: dedupe the alias list (phase 2 load balancing repeats `model_name`), catch `URLError`, `if __name__ == "__main__"`. Since 0.6, `just lint-infra` runs Ruff on it (and ShellCheck on the shell scripts), but not mypy: it imports `yaml`, which only the LiteLLM image has — phase 2.
+- `infra/litellm/open_webui_key.py` (0.4 end-of-session review): rotating `OPEN_WEBUI_LITELLM_KEY` leaves the old key valid, and `/key/generate` may fail on the duplicate alias `open-webui` (not checked); fix by deleting other keys with that alias before generating. Manual procedure is in `.env.example`. Nits: dedupe the alias list (phase 2 load balancing repeats `model_name`), catch `URLError`, `if __name__ == "__main__"`. Since 0.6, `just lint-infra` runs Ruff on it (and ShellCheck on the shell scripts), but not mypy: it imports `yaml`, which only the LiteLLM image has — task 2.1 (dedupe, `URLError`, main guard, mypy).
 - From the 0.6 review: `cancel-in-progress` also applies to `main`, so two quick merges cancel the first run (use `${{ github.ref != 'refs/heads/main' }}`); PR branches run CI twice (push and pull request) — revisit when runner minutes matter; `cache-dependency-glob: uv.lock` may resolve from the repo root and match nothing (then `**/uv.lock`) — check setup-uv's cache log line on the next phase-branch run, along with the pnpm cache hit. No Dependabot, so the SHA-pinned actions are only upgraded by hand.
 
 ## Session log
 
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.
+
+- 2026-10-02 — Phase 2 planning (`/plan-phase 2`), Opus 5.5. Wrote `docs/tasks/phase-2.md` (7 tasks: 2.1 LiteLLM mapping, 2.2 client, 2.3 record-and-replay, 2.4 prompt registry in parallel; 2.5 tracing and 2.6 smoke suite in parallel; 2.7 live run and model choice). Proposed ADR-0013 (openai-SDK client over LiteLLM, HTTP-level cassettes, new `raindeer-ocr` alias) and ADR-0014 (app-side Langfuse spans, content opt-in, versioned prompts with a lock file). Owner decided: the other developers replay fixtures only in phase 2 (live calls and recording on the owner's machine); `openai` and `langfuse` dependencies approved; tracing in the app with content off by default; the OCR route check and the rerank client (hand-written fixture until phase 5) are in phase 2. Proposal dedupe and the `accept_finding` 409 moved to phase 3. Open: ADR-0013 and ADR-0014 acceptance.
 
 - 2026-10-02 — Phase 1 merged, phase 2 decisions, Opus 5.5. Owner merged PR #3 (phase 1) into `main`. Decided by the owner with the other developers and recorded as an ADR-0012 amendment: interim data policy (only synthetic test data to hosted providers or shared services; full policy before any real person's data), phase 2 on local models (owner's aliases on Unraid, reachable from the owner's machine only, no peer access), hosted providers and the shared gateway later. Plan, owner checklist and parked items updated. Open for phase 2 planning: what the other developers' aliases map to for live calls.
 

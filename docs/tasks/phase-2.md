@@ -1,0 +1,220 @@
+# Phase 2 — Model gateway
+
+Goal: every model call goes through one typed client over the LiteLLM role aliases and is traced
+with its alias and prompt version. A smoke suite shows, for each alias, what its model can do.
+Tests and CI run on recorded fixtures and never call a model. The owner picks a model per alias
+from the smoke report.
+Spec: `docs/implementation-plan.md` → Model roles and local setup, Phase 2.
+Decisions: ADR-0004, ADR-0006, ADR-0012 (with the 2026-10-02 amendment), ADR-0013 (client,
+record-and-replay, OCR alias), ADR-0014 (tracing, prompt versions).
+Environment: `docs/local-environment.md` (the owner's aliases on Ollama on Unraid, Mistral OCR).
+
+Phase done when:
+- [ ] `just smoke-models` against the owner's gateway writes a report: every alias and check is marked pass, fail or skipped, with the reason. The live report is committed under `evals/reports/`
+- [ ] `just test` runs every smoke case from recorded fixtures without network access. A test shows that any request not answered from a fixture fails under pytest
+- [ ] The client covers chat, structured output (Pydantic validation plus one retry), embeddings and rerank, through role aliases only. A test finds no alias string outside `llm/aliases.py` and no model or provider name in `backend/src`
+- [ ] A call through the client shows up in the local Langfuse with alias and prompt version (read back through its API). With content tracing off, neither Langfuse nor the app or LiteLLM logs contain the prompt text
+- [ ] A synthetic page through LiteLLM's `/v1/ocr` returns its text, or the failure and its cause are recorded and ADR-0012's open question is updated
+- [ ] The owner has picked a model per alias (rerank deferred to phase 5), recorded in `infra/litellm/config.dev.yaml`, `docs/local-environment.md` and the 2.7 Notes
+- [ ] ADR-0013 and ADR-0014 accepted by the owner
+- [ ] `just lint test` and CI green; mypy strict passes for `raindeer.llm` and `raindeer.prompts`
+
+Who runs what (ADR-0013): only the owner's machine reaches the models. 2.1 and 2.7 need the
+owner's machine and the owner present for live calls. 2.2–2.6 need no models: the other
+developers can take them, testing against fakes and recorded fixtures.
+
+Not in this phase:
+- the `OcrProvider` interface, PII redaction and extraction prompts → phase 3;
+- the reranker mapping and a live rerank check → phase 5;
+- agents and Pydantic AI → phase 7;
+- shared gateway and Langfuse → when the team switches to hosted providers (ADR-0012 amendment);
+- per-developer alias configs → when a peer has models of their own (ADR-0013);
+- the parked command-layer items (proposal dedupe, `accept_finding` 409 mapping) → phase 3, where proposals start arriving in bulk.
+
+Order: 2.1, 2.2, 2.3 and 2.4 in parallel → 2.5 and 2.6 in parallel → 2.7.
+2.2 and 2.3 both add settings to `config.py` and fixtures to `tests/conftest.py`. 2.5 and 2.6 both
+touch the justfile. Expect trivial merge conflicts there.
+
+---
+
+## 2.1 LiteLLM dev mapping and reachability
+Status: todo
+Depends on: phase 1 done; owner: `OLLAMA_API_BASE` and `MISTRAL_API_KEY` set in `infra/compose/.env`, owner present for live calls
+Suggested model: sonnet high
+Parallel: yes (with 2.2–2.4)
+
+- `infra/litellm/config.dev.yaml`: replace the placeholders with the tags from `docs/local-environment.md`. Set `num_ctx` per alias, the same 32768 for the four aliases on the main model, so Ollama loads it once. Rerank stays a placeholder.
+- Add the `raindeer-ocr` alias for Mistral OCR on `/v1/ocr` (ADR-0013). Take the model name from LiteLLM's docs for the pinned version, `v1.103.0`.
+- Check whether the Qwen models answer with a thinking block that breaks JSON output or wastes the context. If they do, switch thinking off per alias in the config and record how.
+- Create a synthetic test page image under `evals/fixtures/smoke/`, made from a fictional, TEST-marked text kept next to it. Use no new project dependency, and record how it was made. 2.1 uses it for the vision and OCR checks; 2.6 reuses it.
+- Parked phase 2 items for `infra/litellm/open_webui_key.py`:
+  - dedupe the alias list;
+  - catch `URLError`;
+  - add an `if __name__ == "__main__"` guard;
+  - run mypy on it in `just lint-infra` (`types-pyyaml` is a dev dependency since 1.9).
+
+Files: `infra/litellm/config.dev.yaml`, `infra/litellm/open_webui_key.py`, `infra/compose/.env.example` (comments only), `justfile` (`lint-infra`), `evals/fixtures/smoke/*`, `docs/local-environment.md`
+
+Done when:
+- [ ] `/v1/models` lists the nine aliases. Through `localhost:4000` with synthetic prompts, one chat call to each of the six chat aliases, one image call to `raindeer-vision` and one embedding call succeed. Commands and the response shapes (not the texts) are in Notes
+- [ ] The LiteLLM container reaches the Ollama container at its VLAN address (recorded)
+- [ ] After calls to extract, vision, explain and draft, `ollama ps` shows the main model loaded once with context 32768. If not, the fallback (custom tags with `num_ctx` in the Modelfile) is in place and recorded
+- [ ] A call with a JSON-schema `response_format` to `raindeer-extract` returns schema-valid JSON
+- [ ] A `/v1/ocr` call with the test page returns its text, or the failure, its cause and the next step are recorded (and ADR-0012's open question updated)
+- [ ] `just lint` green, including mypy on `infra/litellm/*.py`
+- [ ] Owner checklist "one chat, one embedding and one rerank call succeed" updated (rerank: not mapped until phase 5)
+
+Notes:
+
+## 2.2 LLM client
+Status: todo
+Depends on: phase 1 done; owner: ADR-0013 accepted, `openai` dependency approved (done in planning, 2026-10-02)
+Suggested model: opus high
+Parallel: yes (with 2.1, 2.3, 2.4)
+
+- Settings: `llm_base_url`, `llm_api_key` (`SecretStr`, empty means unset, like the master key) and timeouts, read from the existing `RAINDEER_LLM_*` variables. Add the `openai` dependency with the version pinned and recorded.
+- `llm/aliases.py`: the `Alias` enum, the only place in code that holds `raindeer-*` names.
+- `llm/client.py`: `LlmClient` over the async `openai` client, which takes an injected `httpx` transport and has the SDK's own retries off. Methods:
+  - `chat`: messages, optional tools; returns text or tool calls;
+  - `structured`: an output model; JSON-schema `response_format`, Pydantic validation, one retry carrying the validation errors;
+  - `embed`: vectors plus the reported model;
+  - `rerank`: LiteLLM's rerank route.
+
+  Every method takes a `CallContext` (prompt name and version, optional correlation id), which 2.5 traces. Results carry alias, reported model, usage and latency.
+- Errors (ADR-0013): `ModelUnavailableError`, retried with bounded backoff; `ModelRequestError`; `StructuredOutputError`. No prompt or response text in messages, reprs or logs.
+- Unit tests on `httpx.MockTransport` fakes. Rerank's fixture is written by hand from LiteLLM's documented response, which is not verified live (recorded in Notes). Add `raindeer.llm.*` to the mypy strict overrides.
+
+Files: `backend/src/raindeer/llm/**`, `backend/src/raindeer/config.py`, `backend/pyproject.toml`, `backend/uv.lock`, `backend/tests/llm/**`
+
+Done when:
+- [ ] Test: no `raindeer-` alias string in `backend/src` outside `llm/aliases.py`, and no model or provider name (a list kept in the test) anywhere in `backend/src`
+- [ ] Structured output tests:
+  - valid first answer → one request;
+  - invalid, then valid → two requests, the second carrying the validation errors;
+  - invalid twice → `StructuredOutputError`, whose message and repr contain no model text
+- [ ] Connection errors, timeouts and 5xx raise `ModelUnavailableError` after the configured retries, and a 4xx raises `ModelRequestError` at once (tests)
+- [ ] `chat` with tools returns typed tool calls, `embed` returns one vector per input in order, and `rerank` returns scores mapped back to the input indices (tests)
+- [ ] A test captures the client's log output while calls with a sentinel prompt succeed, fail and retry, and finds no sentinel
+- [ ] `uv run mypy src` passes with `raindeer.llm.*` under the strict overrides; `just lint test` green
+
+Notes:
+
+## 2.3 Record-and-replay transport
+Status: todo
+Depends on: phase 1 done; owner: ADR-0013 accepted
+Suggested model: sonnet high
+Parallel: yes (with 2.1, 2.2, 2.4)
+
+- `llm/replay.py`: an `httpx` async transport with the modes `live`, `record` and `replay` (ADR-0013). Requests match on method, path and canonical JSON body, ignoring headers. Cassettes are JSON files of request hash, request body (or only its hash above a size limit) and response. They never store `Authorization` or other auth headers.
+- `CassetteMissError` names the cassette and the request hash, and gives the re-record command.
+- A settings value or a factory picks the mode. Default `live`, so a forgotten setting can't fake answers in the running app.
+- `tests/conftest.py`: every test gets replay mode, and any request not answered from a cassette fails the test, so no test reaches the network.
+- Contract with 2.2: the client accepts any `httpx.AsyncBaseTransport`. 2.3 doesn't import the client; its tests drive the transport with plain `httpx`.
+
+Files: `backend/src/raindeer/llm/replay.py`, `backend/src/raindeer/config.py`, `backend/tests/conftest.py`, `backend/tests/llm/test_replay.py`
+
+Done when:
+- [ ] Record against an in-process fake server, then replay with the server stopped, gives identical responses (test)
+- [ ] A changed body raises `CassetteMissError` naming the cassette. Changed headers (user agent, retry count) still match (tests)
+- [ ] A recorded cassette contains no `Authorization` header and no API key value (test with a sentinel key)
+- [ ] Under pytest, a request without a cassette fails the test, even when a server would answer it (test)
+- [ ] Cassette files are deterministic: recording the same calls twice gives byte-identical files (test)
+- [ ] `just lint test` green
+
+Notes:
+
+## 2.4 Prompt registry
+Status: todo
+Depends on: phase 1 done; owner: ADR-0014 accepted
+Suggested model: sonnet medium
+Parallel: yes (with 2.1–2.3)
+
+- Prompt file format (ADR-0014): one file per name and version, holding the alias, the system text and a user template with named placeholders, rendered without a template engine. The loader takes a root directory, so smoke and test prompts reuse it.
+- `prompts/` loader: `load(name, version)` returns a `Prompt` with name, version, alias and `render(**values)`. Missing or unknown placeholders raise.
+- `prompts/versions.lock` with name, version and SHA-256 per file. `just prompts-lock` adds new versions and never rewrites a recorded hash. A test fails when a recorded file changes, or a file isn't locked.
+- No product prompts yet; tests use their own prompt directory. Add `raindeer.prompts.*` to the mypy strict overrides.
+
+Files: `backend/src/raindeer/prompts/**`, `backend/tests/prompts/**`, `justfile`, `backend/pyproject.toml` (mypy overrides)
+
+Done when:
+- [ ] Tests: load and render; missing placeholder; unknown placeholder; unknown name or version; values containing braces render literally
+- [ ] Lock test fails for a changed file, an unlocked file and a locked file that's gone; `just prompts-lock` adds a new version and refuses to rewrite a changed one (tests)
+- [ ] The prompt's alias is an `Alias` value (2.2's enum, or a string checked against it if 2.2 isn't merged yet; reconciled in 2.5)
+- [ ] `uv run mypy src` passes with `raindeer.prompts.*` strict; `just lint test` green
+
+Notes:
+
+## 2.5 Model call tracing
+Status: todo
+Depends on: 2.2, 2.4; owner: ADR-0014 accepted, `langfuse` dependency approved (done in planning, 2026-10-02)
+Suggested model: opus high
+Parallel: yes (with 2.6)
+
+- Add the `langfuse` dependency (>= 4.7, pinned and recorded). The `llm` client creates one observation per call: alias, reported model, prompt name and version, usage, latency, retry count, outcome and correlation id. A structured-output retry is a second generation under the same parent.
+- `RAINDEER_LLM_TRACE_CONTENT` (default off) adds input and output. The app refuses to start with it on when `LANGFUSE_HOST` isn't local; define "local" (loopback or the compose service name) and test it. With empty keys, nothing is sent or printed.
+- Check that only the client's spans are exported: no stray OpenTelemetry instrumentation of `httpx` or the database, and nothing printed to stdout.
+- `infra/litellm/config.dev.yaml`: `turn_off_message_logging` for LiteLLM's callback. Also check whether LiteLLM stores prompts anywhere else (spend logs) and record it.
+- Tests use an in-memory exporter. The live check runs against `just up-full`; replayed calls are enough, so no models are needed.
+
+Files: `backend/src/raindeer/llm/tracing.py`, `backend/src/raindeer/llm/client.py`, `backend/src/raindeer/config.py`, `backend/pyproject.toml`, `backend/uv.lock`, `infra/litellm/config.dev.yaml`, `infra/compose/.env.example`, `backend/tests/llm/**`
+
+Done when:
+- [ ] Tests with an in-memory exporter:
+  - each client method creates one observation with alias, prompt name, prompt version and outcome;
+  - a structured retry gives two generations under one parent;
+  - a failed call is recorded with its error class and no text
+- [ ] With content off, no sentinel prompt or response text appears in any exported span (test). With content on, it does
+- [ ] Settings refuse content tracing with a non-local Langfuse host (test). Empty keys: no export and nothing on stdout (test)
+- [ ] Live, against the local Langfuse: one replayed call per method is readable through `/api/public/v2/observations` with alias and prompt version and without content. LiteLLM's trace of a live call (owner's machine, or recorded in 2.7) has no message text
+- [ ] `just lint test` green
+
+Notes:
+
+## 2.6 Smoke suite and replay tests
+Status: todo
+Depends on: 2.2, 2.3, 2.4
+Suggested model: sonnet high
+Parallel: yes (with 2.5)
+
+- Cases per alias, from the plan's "Needs" column. Each case is marked required for its alias's role or informational:
+  - chat aliases: JSON-schema adherence (synthetic Kela-style text → small nested schema, first try and after the retry), tool calling (one typed tool, exactly one valid call), a Finnish sample (answer in Finnish by a stopword check; output kept for owner rating), long context (a needle in synthetic filler at about 75% of the alias's context);
+  - `raindeer-vision`: reads a code printed on the test page;
+  - `raindeer-embed`: dimension equals the configured one; same input twice gives the same vector; a Finnish paraphrase scores closer than an unrelated sentence;
+  - `raindeer-ocr`: the test page's text comes back with its code;
+  - `raindeer-rerank`: skipped as "not mapped" until phase 5.
+- Suite config (expected context, embedding dimension, mapped or not per alias) and the smoke prompts live under `evals/smoke/`, loaded with 2.4's loader. Inputs are synthetic and marked TEST.
+- `just smoke-models [--record] [--alias <name>]` runs live against `RAINDEER_LLM_BASE_URL`. The report goes to `evals/reports/smoke-models-<date>.{md,json}`: alias × check, pass/fail/skip with reason, latency, retry count, error class kept separate from wrong answers, and the Finnish outputs for owner rating. The JSON report never holds secrets.
+- Pytest replays every case from cassettes under `evals/fixtures/llm/smoke/`. Until 2.7 records real ones, the replay tests run on cassettes written by hand from the fakes. Mark them clearly; 2.7 replaces them.
+- `just lint` covers the runner wherever it lives (`evals/runners/` per the plan's layout, or a backend module); the choice goes in Notes.
+
+Files: `evals/smoke/**`, `evals/runners/**` (or `backend/src/raindeer/llm/smoke/`), `evals/fixtures/llm/smoke/**`, `backend/tests/llm/test_smoke_*.py`, `justfile`, `README.md` (how to run and re-record)
+
+Done when:
+- [ ] Every alias has its cases. Required and informational checks are listed per alias in the suite config and the report
+- [ ] `just smoke-models` replaces the placeholder recipe. Against an unreachable gateway it reports every case as an error (unavailable), not a failure, and exits non-zero
+- [ ] With the gateway stopped, `just test` passes every smoke case from cassettes. Deleting one cassette makes its case fail with the re-record hint (checked once, reverted)
+- [ ] The report renders pass, fail, skip and error rows from a fixture run (test on the report builder)
+- [ ] `just lint test` green
+
+Notes:
+
+## 2.7 Live smoke run, model choice and phase wrap-up
+Status: todo
+Depends on: 2.1, 2.5, 2.6; owner: present for the live run, `just up-full` running
+Suggested model: sonnet medium
+
+- Run `just smoke-models --record` on the owner's machine. Commit the report and the recorded cassettes, which replace 2.6's hand-written ones. Check the cassettes hold only the synthetic inputs and no keys.
+- The owner rates the Finnish samples and picks a model per alias from the report. Rerank waits for phase 5; changed tags mean a re-run of the affected aliases. Record the choice in `config.dev.yaml`, `docs/local-environment.md` and the plan's "Decisions you make along the way".
+- Read one live call's trace in the local Langfuse back through the API. Check that the app log, the LiteLLM log and LiteLLM's trace hold no prompt text with content tracing off.
+- README: running the smoke suite, re-recording fixtures, turning content tracing on locally. Tick the phase criteria with evidence; update `STATUS.md`, the owner checklist and ADR-0012's open questions (OCR).
+
+Files: `evals/reports/smoke-models-*`, `evals/fixtures/llm/smoke/**`, `infra/litellm/config.dev.yaml`, `docs/local-environment.md`, `docs/implementation-plan.md` (decision ticked), `docs/owner-checklist.md`, `README.md`, `STATUS.md`
+
+Done when:
+- [ ] Live report committed; every alias and check is pass, fail, skip or error, with a reason
+- [ ] Recorded cassettes committed; `just test` and CI pass on them with no network
+- [ ] Model per alias recorded in the three places above, with the owner's Finnish ratings in Notes
+- [ ] Live trace check and log check recorded in Notes
+- [ ] Every phase criterion ticked with evidence
+
+Notes:
