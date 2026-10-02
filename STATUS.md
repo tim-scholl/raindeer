@@ -1,10 +1,10 @@
 # Status
 
-_Last updated: 2026-10-02 (task 1.11 phase integration test, waiting for CI)_
+_Last updated: 2026-10-02 (task 1.11 done, phase 1 criteria met)_
 
-**Phase:** 1 — Domain core and command layer (in progress)
-**Next:** task 1.11 wrap-up: owner reads the CI runs (phase branch green, throwaway branch `ci-check/stale-openapi` red), then the last criteria are ticked (`docs/tasks/phase-1.md`)
-**Then:** phase 1 pull request to `main`, then phase 2 planning (`/plan-phase 2`) once the hosted-provider data policy is decided
+**Phase:** 1 — Domain core and command layer (all criteria met; pull request to `main` next)
+**Next:** phase 1 pull request to `main` (first PR: also shows whether the required `backend` and `frontend` checks are enforced)
+**Then:** phase 2 planning (`/plan-phase 2`) once the hosted-provider data policy is decided
 **Branch:** `phase-1/domain-core`
 
 ## Owner actions needed
@@ -69,7 +69,7 @@ Full list: `docs/owner-checklist.md`
 
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.
 
-- 2026-10-02 — Task 1.11 phase integration test and wrap-up, Opus 5.5. `tests/integration/test_phase1_flow.py`: the phase flow over HTTP with signed tokens and real commits, one event per step with its actor (agent step in-process), export, deletion with ciphertexts readable before and not after; dump test over every `public` table, `bytea` decoded. `test_commands_matrix.py`: 404/403/replay for every user command from the registry. `just openapi` and committed `backend/openapi.json`, stale file fails `tests/test_openapi.py` (owner: no separate CI step). README "Calling the API". Manual `pg_dump` on the dev DB: no sentinels; test user deleted (owner-approved). Review: no blockers; positive decrypt control and wider dump added. `just lint test` green, 1213 backend tests. Open: owner reads the two CI runs (non-force pushes allowed this session).
+- 2026-10-02 — Task 1.11 phase integration test and wrap-up, Opus 5.5. `tests/integration/test_phase1_flow.py`: the phase flow over HTTP with signed tokens and real commits, one event per step with its actor (agent step in-process), export, deletion with ciphertexts readable before and not after; dump test over every `public` table, `bytea` decoded. `test_commands_matrix.py`: 404/403/replay for every user command from the registry. `just openapi` and committed `backend/openapi.json`, stale file fails `tests/test_openapi.py` (owner: no separate CI step). README "Calling the API". Manual `pg_dump` on the dev DB: no sentinels; test user deleted (owner-approved). Review: no blockers; positive decrypt control and wider dump added. `just lint test` green, 1213 backend tests. CI (owner read the runs): `10c895d` green, 1212 passed and the `keycloak` test skipped; the throwaway stale-schema branch failed as intended and was deleted.
 
 - 2026-10-02 — Framework fix before 1.11 (owner asked for it in the 1.10 session), Opus 5.5. Concurrent duplicates now replay: on `ObjectNotFoundError` or `TransitionNotAllowedError` the dispatcher looks the idempotency key up again in a fresh transaction and replays a matching event (another input under the key: 409 conflict; refused attempt's effects dropped). Covers the 9 transition commands and `delete_account`, which returned 409/404 before. Tests: concurrent duplicates of every user command (10 failed before the fix), effects dropped, conflict for another input. ADR-0008 amended. Review: no blockers; lookup narrowed to the two race refusals, payload passed in, conflict test added. Also in that session: owner decided an agent-proposed fact's provenance source is `agent_proposal`. `just lint test` green, 1172 backend tests.
 
