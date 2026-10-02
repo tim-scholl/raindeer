@@ -38,7 +38,7 @@ touch the justfile. Expect trivial merge conflicts there.
 ---
 
 ## 2.1 LiteLLM dev mapping and reachability
-Status: todo
+Status: done
 Depends on: phase 1 done; owner: `OLLAMA_API_BASE` and `MISTRAL_API_KEY` set in `infra/compose/.env`, owner present for live calls
 Suggested model: sonnet high
 Parallel: yes (with 2.2–2.4)
@@ -56,15 +56,62 @@ Parallel: yes (with 2.2–2.4)
 Files: `infra/litellm/config.dev.yaml`, `infra/litellm/open_webui_key.py`, `infra/compose/.env.example` (comments only), `justfile` (`lint-infra`), `evals/fixtures/smoke/*`, `docs/local-environment.md`
 
 Done when:
-- [ ] `/v1/models` lists the nine aliases. Through `localhost:4000` with synthetic prompts, one chat call to each of the six chat aliases, one image call to `raindeer-vision` and one embedding call succeed. Commands and the response shapes (not the texts) are in Notes
-- [ ] The LiteLLM container reaches the Ollama container at its VLAN address (recorded)
-- [ ] After calls to extract, vision, explain and draft, `ollama ps` shows the main model loaded once with context 32768. If not, the fallback (custom tags with `num_ctx` in the Modelfile) is in place and recorded
-- [ ] A call with a JSON-schema `response_format` to `raindeer-extract` returns schema-valid JSON
-- [ ] A `/v1/ocr` call with the test page returns its text, or the failure, its cause and the next step are recorded (and ADR-0012's open question updated)
-- [ ] `just lint` green, including mypy on `infra/litellm/*.py`
-- [ ] Owner checklist "one chat, one embedding and one rerank call succeed" updated (rerank: not mapped until phase 5)
+- [x] `/v1/models` lists the nine aliases. Through `localhost:4000` with synthetic prompts, one chat call to each of the six chat aliases, one image call to `raindeer-vision` and one embedding call succeed. Commands and the response shapes (not the texts) are in Notes
+- [x] The LiteLLM container reaches the Ollama container at its VLAN address (recorded)
+- [x] After calls to extract, vision, explain and draft, `ollama ps` shows the main model loaded once with context 32768. If not, the fallback (custom tags with `num_ctx` in the Modelfile) is in place and recorded
+- [x] A call with a JSON-schema `response_format` to `raindeer-extract` returns schema-valid JSON
+- [x] A `/v1/ocr` call with the test page returns its text, or the failure, its cause and the next step are recorded (and ADR-0012's open question updated)
+- [x] `just lint` green, including mypy on `infra/litellm/*.py`
+- [x] Owner checklist "one chat, one embedding and one rerank call succeed" updated (rerank: not mapped until phase 5)
 
 Notes:
+- Live checks 2026-10-02 from the dev machine against `http://localhost:4000`, master key, with a
+  throwaway stdlib script (not committed; 2.6 builds the real smoke suite). Requests, all with
+  synthetic TEST prompts:
+  - `GET /v1/models` → 200, `data[].id` = the nine aliases (`raindeer-ocr` included).
+  - `POST /v1/chat/completions` `{"model": "raindeer-<alias>", "messages": [{"role": "user", "content": "<one Finnish sentence>"}]}`
+    for extract, vision, explain, draft, verify, small → 200 each; `choices[0].message` has `role`,
+    `content`; `finish_reason` `stop`; `usage.prompt_tokens`/`completion_tokens` set. Latency with
+    the model loaded 1.4–3 s on the main model, 12 s verify, 9 s small (first load longer).
+  - Image: same route, `raindeer-vision`, `content` = `[{"type": "text", …}, {"type": "image_url", "image_url": {"url": "data:image/png;base64,…"}}]`
+    with `evals/fixtures/smoke/test-page.png` → 200, same shape, about 2100 prompt tokens; it read the
+    page's first line correctly.
+  - `POST /v1/embeddings` `{"model": "raindeer-embed", "input": ["…"]}` → 200; keys `data`, `model`,
+    `object`, `usage`; one vector of 1024 dimensions.
+  - JSON schema: `raindeer-extract` with `response_format: {"type": "json_schema", "json_schema": {"name": …, "schema": {…}, "strict": true}}`
+    (four required fields, `additionalProperties: false`) and the test page text → 200; `content` is
+    JSON with exactly the four fields and the right types (checked by the script). LiteLLM passes
+    the schema on as Ollama's `format`.
+  - `POST /v1/ocr` `{"model": "raindeer-ocr", "document": {"type": "image_url", "image_url": "data:image/png;base64,…"}}`
+    → 200 in 5 s; keys `content`, `document_annotation`, `keyValuePairs`, `model`, `object`, `pages`,
+    `tables`, `usage_info`; one page with `markdown` matching `test-page.txt` line for line;
+    `usage_info.pages_processed` 1. ADR-0012's open question on local OCR is untouched (hosted works).
+- Reachability: from inside the `litellm` container, `$OLLAMA_API_BASE/api/version` and `/api/tags`
+  answered (`http://192.168.70.40:11434`, Ollama 0.33.3; all mapped tags installed).
+- Context: `num_ctx` in `litellm_params` reaches Ollama's `options` (read in LiteLLM v1.103.0's
+  `llms/ollama/chat/transformation.py` and `llms/ollama/completion/handler.py`). After extract,
+  vision, explain and draft, `OLLAMA_HOST=http://192.168.70.40:11434 ollama ps` showed `qwen3.8:27b`
+  once, context 32768, 100% GPU. No fallback tags needed.
+- Thinking: with thinking on, every chat alias (the Qwen models and Gemma on verify) returned a
+  separate `reasoning_content` block, outside `content`, so JSON was not broken but tokens and time
+  were wasted (`raindeer-small`: 6449 completion tokens, 140 s for one sentence). `think: false` per
+  chat alias in `config.dev.yaml` (LiteLLM's `ollama_chat` sends it as Ollama's top-level `think`)
+  removed it on all six; small then took 9 s.
+- Memory: after the verify and small calls, `ollama ps` no longer listed `gemma4:12b`, and during
+  the first run `qwen3.5:4b` ran 33% on CPU. Main, verify, small and embed may not fit in the 32 GB
+  together with their caches; for the 2.7 smoke run to check (recorded in `docs/local-environment.md`).
+- OCR model name: `mistral/mistral-ocr-latest`, from LiteLLM v1.103.0's model table (mode `ocr`,
+  `/v1/ocr`). The proxy's JSON API takes `image_url`/`document_url` documents, including data URIs;
+  `type: file` is refused there.
+- Test page: the first render with `sips` had a transparent background, which the vision model saw
+  as black ("the image is empty"). Rendered again with Quick Look (`qlmanage`), which gives an opaque
+  white page; how is in `evals/fixtures/smoke/README.md`.
+- `open_webui_key.py`: the environment is read in `main()`, so the module imports without it;
+  an unreachable gateway, timeout or dropped connection (`OSError`) exits with the cause. mypy runs with `--strict` on `infra/litellm`.
+- Owner checklist item left unticked with a note: chat and embedding succeeded, rerank is not mapped
+  until phase 5.
+
+---
 
 ## 2.2 LLM client
 Status: todo

@@ -1,9 +1,9 @@
 # Status
 
-_Last updated: 2026-10-02 (phase 2 planned: 7 tasks; ADR-0013 and ADR-0014 accepted)_
+_Last updated: 2026-10-02 (task 2.1 done: aliases mapped and reachable, OCR verified)_
 
 **Phase:** 2 — Model gateway (planned in `docs/tasks/phase-2.md`; phase 1 merged to `main` in PR #3)
-**Next:** tasks 2.1–2.4 (in parallel; 2.1 on the owner's machine, after `OLLAMA_API_BASE` and `MISTRAL_API_KEY` are in `.env`)
+**Next:** tasks 2.2–2.4 (in parallel; no models needed). 2.1 done 2026-10-02
 **Then:** 2.5 and 2.6 in parallel, then 2.7 (live smoke run, model per alias)
 **Branch:** `phase-2/model-gateway`
 
@@ -19,7 +19,7 @@ _Last updated: 2026-10-02 (phase 2 planned: 7 tasks; ADR-0013 and ADR-0014 accep
 - [ ] Before the two other developers join: `/end-session` adjusted to the multi-developer workflow (`docs/workflow-README.md`). The shared LiteLLM and Langfuse are deferred until the team switches to hosted providers (2026-10-02, ADR-0012 amendment; owner checklist, "Shared gateway")
 - [x] Fill in `docs/local-environment.md` — before phase 2 (Unraid host and model tag per alias; the gateway stays `http://localhost:4000`) — done 2026-10-02; rerank unmapped until phase 5
 - [x] Review and accept or amend ADR-0013 (LLM client, record-and-replay, `raindeer-ocr` alias) and ADR-0014 (tracing in the app, content opt-in, versioned prompts) — accepted 2026-10-02
-- [ ] Set `OLLAMA_API_BASE` (the Ollama container's address) and `MISTRAL_API_KEY` in `infra/compose/.env` — before task 2.1
+- [x] Set `OLLAMA_API_BASE` (the Ollama container's address) and `MISTRAL_API_KEY` in `infra/compose/.env` — before task 2.1 (both set; checked from the LiteLLM container in 2.1, 2026-10-02)
 - [ ] Be present for the live calls in tasks 2.1 and 2.7 (only your machine reaches the models); in 2.7, rate the Finnish samples and pick a model per alias
 - [x] Require the CI checks `backend` and `frontend` in `main`'s branch protection (task 0.6) — set up 2026-09-29; confirmed enforced on PR #3 (2026-10-02: shown as required, merge blocked until they passed)
 - [x] Run `just migrate` on the dev database: migration 0003 (`facts.supersedes_id`, task 1.6) — done by the owner 2026-09-30
@@ -65,12 +65,14 @@ Full list: `docs/owner-checklist.md`
 - Postgres `max_connections` is pinned to 100 (task 0.4: initdb once fell back to 20, cause unknown). Langfuse web and worker, Keycloak, LiteLLM and later the API and worker all pool connections; check the peak in phase 1 and raise the limit or cap pools if needed.
 - Langfuse traces hold raw prompts; `infra/litellm/entrypoint.sh` could refuse a non-local `LANGFUSE_HOST` unless explicitly allowed — not needed while LiteLLM's traces carry no text (ADR-0014, task 2.5); the app refuses content tracing to a non-local host. The app should trace with Langfuse Python SDK >= 4.7 or OTLP: v4 rejects the legacy ingestion API.
 - On Linux hosts `data/clickhouse` is created as root and ClickHouse (uid 101) can't write; the README troubleshooting gives a `chown` hint, untested — check when a peer on Linux first runs `just up-full`.
-- `infra/litellm/open_webui_key.py` (0.4 end-of-session review): rotating `OPEN_WEBUI_LITELLM_KEY` leaves the old key valid, and `/key/generate` may fail on the duplicate alias `open-webui` (not checked); fix by deleting other keys with that alias before generating. Manual procedure is in `.env.example`. Nits: dedupe the alias list (phase 2 load balancing repeats `model_name`), catch `URLError`, `if __name__ == "__main__"`. Since 0.6, `just lint-infra` runs Ruff on it (and ShellCheck on the shell scripts), but not mypy: it imports `yaml`, which only the LiteLLM image has — task 2.1 (dedupe, `URLError`, main guard, mypy).
+- `infra/litellm/open_webui_key.py` (0.4 end-of-session review): rotating `OPEN_WEBUI_LITELLM_KEY` leaves the old key valid, and `/key/generate` may fail on the duplicate alias `open-webui` (not checked); fix by deleting other keys with that alias before generating. Manual procedure is in `.env.example`. The nits (dedupe, `URLError`, main guard, mypy in `just lint-infra`) were fixed in task 2.1.
 - From the 0.6 review: `cancel-in-progress` also applies to `main`, so two quick merges cancel the first run (use `${{ github.ref != 'refs/heads/main' }}`); PR branches run CI twice (push and pull request) — revisit when runner minutes matter; `cache-dependency-glob: uv.lock` may resolve from the repo root and match nothing (then `**/uv.lock`) — check setup-uv's cache log line on the next phase-branch run, along with the pnpm cache hit. No Dependabot, so the SHA-pinned actions are only upgraded by hand.
 
 ## Session log
 
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.
+
+- 2026-10-02 — Task 2.1 LiteLLM dev mapping and reachability, Opus 5.5. `config.dev.yaml` maps the aliases to the owner's Ollama tags with `num_ctx` per alias (32768 on the four main-model aliases) and `think: false` on the six chat aliases (thinking cost up to 6449 tokens and 140 s per answer), plus `raindeer-ocr` = `mistral/mistral-ocr-latest`. Live through `localhost:4000`: nine aliases listed; six chat calls, one image, one embedding (1024 dims), a strict JSON-schema extract and `/v1/ocr` on the new TEST page all succeeded; `ollama ps` showed the main model once at 32768; LiteLLM reaches Ollama at its VLAN address. TEST page in `evals/fixtures/smoke/` (`cupsfilter` + Quick Look; `sips` gave a transparent page the vision model read as black). `open_webui_key.py` nits fixed, mypy `--strict` in `lint-infra`. Review: README recipe was stale (fixed), `OSError` adopted. `just lint test` green, 1213 backend tests. Open for 2.7: `gemma4:12b` (verify) was unloaded once small and embed loaded; check whether main, verify, small and embed fit together.
 
 - 2026-10-02 — Phase 2 planning (`/plan-phase 2`), Opus 5.5. Wrote `docs/tasks/phase-2.md` (7 tasks: 2.1 LiteLLM mapping, 2.2 client, 2.3 record-and-replay, 2.4 prompt registry in parallel; 2.5 tracing and 2.6 smoke suite in parallel; 2.7 live run and model choice). Proposed ADR-0013 (openai-SDK client over LiteLLM, HTTP-level cassettes, new `raindeer-ocr` alias) and ADR-0014 (app-side Langfuse spans, content opt-in, versioned prompts with a lock file). Owner decided: the other developers replay fixtures only in phase 2 (live calls and recording on the owner's machine); `openai` and `langfuse` dependencies approved; tracing in the app with content off by default; the OCR route check and the rerank client (hand-written fixture until phase 5) are in phase 2. Proposal dedupe and the `accept_finding` 409 moved to phase 3. Owner accepted ADR-0013 and ADR-0014 the same day; `raindeer-ocr` added to the plan's model-role table.
 

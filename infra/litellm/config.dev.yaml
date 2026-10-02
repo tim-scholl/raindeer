@@ -1,9 +1,15 @@
-# Development mapping of role aliases to models (ADR-0004, ADR-0012).
+# Development mapping of role aliases to models (ADR-0004, ADR-0012, ADR-0013).
 # Code only knows the raindeer-* aliases. Hosts and API keys come from the environment (infra/compose/.env).
 # Langfuse tracing is not configured here: infra/litellm/entrypoint.sh adds the callback when its keys are set.
 #
-# The PLACEHOLDER models are replaced in phase 2, once a provider and model is chosen per alias
-# (docs/local-environment.md). Until then /v1/models lists the aliases, but calls to them fail.
+# Dev and test phase only: local models on the owner's Ollama (docs/local-environment.md). The end of
+# phase 2 picks a model per alias from the smoke report. Rerank stays a placeholder until phase 5.
+#
+# num_ctx is sent per request (ollama_chat/ and ollama/ put it into Ollama's "options"). The owner's
+# Ollama defaults to a much larger context, and a request with a different context reloads the model,
+# so the four aliases on the main model must all ask for the same value.
+# think: false switches the models' thinking off (ollama_chat/ sends it as Ollama's "think" field); with
+# it on, every chat alias spent most of its tokens and time on a reasoning block (task 2.1).
 #
 # A hosted alias uses the provider's prefix and key instead of api_base, for example:
 #   - model_name: raindeer-explain
@@ -14,32 +20,45 @@
 model_list:
   - model_name: raindeer-extract
     litellm_params:
-      model: ollama_chat/PLACEHOLDER-extract
+      model: ollama_chat/qwen3.8:27b
       api_base: os.environ/OLLAMA_API_BASE
+      num_ctx: 32768
+      think: false
   - model_name: raindeer-vision
     litellm_params:
-      model: ollama_chat/PLACEHOLDER-vision
+      model: ollama_chat/qwen3.8:27b
       api_base: os.environ/OLLAMA_API_BASE
+      num_ctx: 32768
+      think: false
   - model_name: raindeer-explain
     litellm_params:
-      model: ollama_chat/PLACEHOLDER-explain
+      model: ollama_chat/qwen3.8:27b
       api_base: os.environ/OLLAMA_API_BASE
+      num_ctx: 32768
+      think: false
   - model_name: raindeer-draft
     litellm_params:
-      model: ollama_chat/PLACEHOLDER-draft
+      model: ollama_chat/qwen3.8:27b
       api_base: os.environ/OLLAMA_API_BASE
+      num_ctx: 32768
+      think: false
   - model_name: raindeer-verify
     litellm_params:
-      model: ollama_chat/PLACEHOLDER-verify
+      model: ollama_chat/gemma4:12b
       api_base: os.environ/OLLAMA_API_BASE
+      num_ctx: 16384
+      think: false
   - model_name: raindeer-small
     litellm_params:
-      model: ollama_chat/PLACEHOLDER-small
+      model: ollama_chat/qwen3.5:4b
       api_base: os.environ/OLLAMA_API_BASE
+      num_ctx: 8192
+      think: false
   - model_name: raindeer-embed
     litellm_params:
-      model: ollama/PLACEHOLDER-embed
+      model: ollama/bge-m3
       api_base: os.environ/OLLAMA_API_BASE
+      num_ctx: 8192
     model_info:
       mode: embedding
   - model_name: raindeer-rerank
@@ -48,6 +67,14 @@ model_list:
       api_base: os.environ/VLLM_API_BASE
     model_info:
       mode: rerank
+  # Hosted OCR behind LiteLLM's /v1/ocr route (ADR-0013). Synthetic documents only until the data
+  # policy is decided (ADR-0012 amendment). Model name from LiteLLM v1.103.0's model price table.
+  - model_name: raindeer-ocr
+    litellm_params:
+      model: mistral/mistral-ocr-latest
+      api_key: os.environ/MISTRAL_API_KEY
+    model_info:
+      mode: ocr
 
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY
