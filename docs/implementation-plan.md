@@ -169,7 +169,7 @@ Langfuse is the heaviest service because it needs ClickHouse and Redis. It is th
 
 ### Shared gateway and tracing (later)
 
-LiteLLM and Langfuse start in each developer's compose stack. Once real model calls happen or the other developers join, whichever is first, they move to one shared server (ADR-0012):
+LiteLLM and Langfuse start in each developer's compose stack, and stay there through phase 2: it runs on local models, the owner's on Unraid (ADR-0012, amended 2026-10-02). When the team switches to hosted providers, they may move to one shared server:
 
 - The app reaches the gateway through `RAINDEER_LLM_BASE_URL` and `RAINDEER_LLM_API_KEY`, and Langfuse through its host and key variables. Moving to the shared instances changes these values, not code.
 - Peers can reach the LiteLLM port and nothing else on that host. The exposure (Tailscale sidecar, Tailscale on the host with tight access rules, or a Cloudflare Tunnel) is chosen at setup. ADR-0012 lists the trade-offs.
@@ -332,7 +332,8 @@ These are the steps a coding agent can't or shouldn't do for you: accounts, hard
 
 ### Model providers
 
-- [ ] Decide the data policy for hosted providers (ADR-0012's open question) before phase 2 planning.
+- [x] Interim data policy for phase 2 (2026-10-02, ADR-0012 amendment): only synthetic test data goes to hosted providers or shared services.
+- [ ] Full data policy for hosted providers (ADR-0012's open question) before any real person's data goes to one.
 - [ ] For each role alias, choose a provider (local or hosted) and write down the model or tag, context length and notes.
 - [ ] Local models on Unraid: configure Ollama (`OLLAMA_CONTEXT_LENGTH`, e.g. 32768, `OLLAMA_KEEP_ALIVE`, `OLLAMA_MAX_LOADED_MODELS`); note the reranker's and OCR engine's model, port and endpoint; give Unraid a stable hostname.
 - [ ] Hosted providers: create the accounts; keep API keys in `.env` only; note each provider's region, retention and training terms.
@@ -545,6 +546,6 @@ Export both docs as Markdown (Claude can do the export for you), then commit the
 | Rules engine choice | OpenFisca adds structure but also learning cost | Time-boxed spike in phase 6, decided in an ADR |
 | Delivery rules per channel | Deemed-receipt rules differ for letters, e-services and Suomi.fi Messages | A sourced rules table, reviewed by a lawyer before staging |
 | Home-server availability | Unraid restarts or VRAM limits stall intake | Retries and a visible "processing delayed" state; record-and-replay in CI |
-| Hosted model providers | Document text leaves your hardware; region, retention and training terms differ per provider | Data policy per alias before phase 2 (ADR-0012); PII redaction; synthetic data only until decided |
+| Hosted model providers | Document text leaves your hardware; region, retention and training terms differ per provider | Synthetic data only to hosted providers and shared services until the full data policy per alias is decided (ADR-0012, interim rule 2026-10-02); PII redaction |
 | Scope creep | New benefits and draft types dilute quality | Catalog specs are the only way in; each needs tests before it ships |
 | Legal and privacy | Special-category data, AI Act transparency | DPIA inputs in phase 9; no real users before legal review |

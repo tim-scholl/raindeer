@@ -1,11 +1,11 @@
 # Status
 
-_Last updated: 2026-10-02 (task 1.11 done, phase 1 criteria met)_
+_Last updated: 2026-10-02 (phase 1 merged; interim data policy decided, phase 2 on local models)_
 
-**Phase:** 1 — Domain core and command layer (all criteria met; pull request to `main` next)
-**Next:** phase 1 pull request to `main` (first PR: also shows whether the required `backend` and `frontend` checks are enforced)
-**Then:** phase 2 planning (`/plan-phase 2`) once the hosted-provider data policy is decided
-**Branch:** `phase-1/domain-core`
+**Phase:** 2 — Model gateway (planning next; phase 1 merged to `main` in PR #3)
+**Next:** phase 2 planning (`/plan-phase 2`), under the interim data policy (ADR-0012 amendment 2026-10-02)
+**Then:** phase 2 tasks, as planned
+**Branch:** `phase-2/model-gateway`
 
 ## Owner actions needed
 
@@ -16,8 +16,8 @@ _Last updated: 2026-10-02 (task 1.11 done, phase 1 criteria met)_
 - [x] Log in once to Langfuse (http://localhost:3000) and Open WebUI (http://localhost:3001) in a browser with the accounts from `.env`
 - [x] Review and accept or amend ADR-0008, ADR-0009, ADR-0010 — before task 1.1
 - [x] Review and accept or amend ADR-0012 (model gateway: swappable providers, relocatable instance) — accepted 2026-09-29
-- [ ] Before the two other developers join: shared LiteLLM (and Langfuse) set up per ADR-0012 with one virtual key each (owner checklist, "Shared gateway"); `/end-session` adjusted to the multi-developer workflow (`docs/workflow-README.md`)
-- [ ] Fill in `docs/local-environment.md` — before phase 2 (provider and model per alias, gateway URL)
+- [ ] Before the two other developers join: `/end-session` adjusted to the multi-developer workflow (`docs/workflow-README.md`). The shared LiteLLM and Langfuse are deferred until the team switches to hosted providers (2026-10-02, ADR-0012 amendment; owner checklist, "Shared gateway")
+- [ ] Fill in `docs/local-environment.md` — before phase 2 (Unraid host and model tag per alias; the gateway stays `http://localhost:4000`)
 - [x] Require the CI checks `backend` and `frontend` in `main`'s branch protection (task 0.6) — set up 2026-09-29; the first pull request shows whether they're enforced
 - [x] Run `just migrate` on the dev database: migration 0003 (`facts.supersedes_id`, task 1.6) — done by the owner 2026-09-30
 
@@ -25,7 +25,7 @@ Full list: `docs/owner-checklist.md`
 
 ## Decisions needed
 
-- Data policy for hosted model providers (ADR-0012, open question; owner decides with the other two developers): which aliases may send which data to which provider (region, retention, training terms); how AGENTS.md rule 6 reads when the gateway or a provider is off the dev machine; whether a shared gateway or Langfuse may store prompt content; whether third-party TLS termination (Cloudflare Tunnel) is acceptable. Before phase 2 planning. Until then both Langfuse hosts stay local: traces hold raw prompts (`.env.example`, task 0.4).
+- Full data policy for hosted model providers (ADR-0012, open question; owner with the other two developers): which aliases may send which data to which provider (region, retention, training terms); how AGENTS.md rule 6 reads when the gateway or a provider is off the dev machine; whether a shared gateway or Langfuse may store prompt content; whether third-party TLS termination (Cloudflare Tunnel) is acceptable. Needed before any real person's data goes to a hosted provider or shared service, not before phase 2: the interim rule (2026-10-02) sends only synthetic test data there, and phase 2 runs on local models. Langfuse stays local (traces hold raw prompts, `.env.example`, task 0.4).
 
 ## Needs owner review
 
@@ -51,7 +51,7 @@ Full list: `docs/owner-checklist.md`
 - Undo for agent actions that execute directly (e.g. a `discard_draft` command) — phase 7 or 8.
 - Deleting the Keycloak account together with `delete_account` — phase 8 or 9.
 - Postgres row-level security as a second layer under the repositories' user scoping — phase 9.
-- Shared LiteLLM and Langfuse on a server, peers limited to the gateway port, one virtual key per developer (ADR-0012) — needed soon: two more developers join once the basis is in place. A shared Langfuse stores prompts, so until the data policy is decided it stays local or only placeholder calls go through the shared one.
+- Shared LiteLLM and Langfuse on a server, peers limited to the gateway port, one virtual key per developer (ADR-0012) — deferred (2026-10-02): phase 2 runs on each developer's local models, the owner's on Unraid, which peers can't reach; revisit when the team switches to hosted providers. Until the full data policy, only placeholder or synthetic calls go through a shared instance.
 - Local OCR engine behind LiteLLM's `/v1/ocr` route: not verified; pass-through works but doesn't track cost (ADR-0012) — check in phase 2 or 3.
 - LiteLLM: switch prompt/response logging off explicitly (e.g. `turn_off_message_logging`) before real payloads flow through it (AGENTS rule 6) — phase 2. Its health check uses `/health/liveliness`, which doesn't check the database.
 - The API reads the catalog (`docs/catalog/onboarding.yaml`) from the repository checkout, located from `queries/catalog.py` (task 1.9, owner-approved for now); an API image without the repo needs the catalog shipped with it (package data or a mounted path) — decide when the API first runs in a container, together with the JWKS item below.
@@ -68,6 +68,8 @@ Full list: `docs/owner-checklist.md`
 ## Session log
 
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.
+
+- 2026-10-02 — Phase 1 merged, phase 2 decisions, Opus 5.5. Owner merged PR #3 (phase 1) into `main`. Decided by the owner with the other developers and recorded as an ADR-0012 amendment: interim data policy (only synthetic test data to hosted providers or shared services; full policy before any real person's data), phase 2 on local models (owner's aliases on Unraid, reachable from the owner's machine only, no peer access), hosted providers and the shared gateway later. Plan, owner checklist and parked items updated. Open for phase 2 planning: what the other developers' aliases map to for live calls.
 
 - 2026-10-02 — Task 1.11 phase integration test and wrap-up, Opus 5.5. `tests/integration/test_phase1_flow.py`: the phase flow over HTTP with signed tokens and real commits, one event per step with its actor (agent step in-process), export, deletion with ciphertexts readable before and not after; dump test over every `public` table, `bytea` decoded. `test_commands_matrix.py`: 404/403/replay for every user command from the registry. `just openapi` and committed `backend/openapi.json`, stale file fails `tests/test_openapi.py` (owner: no separate CI step). README "Calling the API". Manual `pg_dump` on the dev DB: no sentinels; test user deleted (owner-approved). Review: no blockers; positive decrypt control and wider dump added. `just lint test` green, 1213 backend tests. CI (owner read the runs): `10c895d` green, 1212 passed and the `keycloak` test skipped; the throwaway stale-schema branch failed as intended and was deleted.
 
