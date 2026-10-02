@@ -98,8 +98,13 @@ Notes:
   chat alias in `config.dev.yaml` (LiteLLM's `ollama_chat` sends it as Ollama's top-level `think`)
   removed it on all six; small then took 9 s.
 - Memory: after the verify and small calls, `ollama ps` no longer listed `gemma4:12b`, and during
-  the first run `qwen3.5:4b` ran 33% on CPU. Main, verify, small and embed may not fit in the 32 GB
-  together with their caches; for the 2.7 smoke run to check (recorded in `docs/local-environment.md`).
+  the first run `qwen3.5:4b` ran 33% on CPU. Confirmed 2026-10-03 with explain, verify, small and
+  embed called in parallel while the owner watched VRAM and the Ollama processes: Ollama loaded them
+  one after another, loading `gemma4:12b` unloaded `bge-m3`, and `qwen3.5:4b`, loaded last, ran
+  33%/67% CPU/GPU; all four calls returned 200. The four don't fit on the 32 GB GPU together with
+  their caches (recorded in `docs/local-environment.md`). Remark (owner, not decided): once testing
+  with artificial documents needs app-level speed (user tests, demos), a low-cost hosted Mistral
+  model for some aliases could take load off the GPU; synthetic data only under the interim policy.
 - OCR model name: `mistral/mistral-ocr-latest`, from LiteLLM v1.103.0's model table (mode `ocr`,
   `/v1/ocr`). The proxy's JSON API takes `image_url`/`document_url` documents, including data URIs;
   `type: file` is refused there.
