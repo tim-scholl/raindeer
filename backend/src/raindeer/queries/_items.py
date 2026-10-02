@@ -1,0 +1,189 @@
+"""Items that several views show: facts, timeline entries and decision summaries.
+
+The provenance of each shown value is set here (rules from task 1.9, under owner review in
+STATUS.md): a fact's value has the fact's `source_type`; a decision's dates and amounts come
+from the `document`; deadlines, obligations' next dates and drafts' reply dates are
+`calculated` by the engines.
+
+View models declare no defaults: OpenAPI then marks every field required, also `kind`.
+"""
+
+from datetime import date
+from typing import Annotated, Literal
+from uuid import UUID
+
+from pydantic import AwareDatetime, Field
+
+from raindeer.db.repositories import DeadlineRepository, FactRepository
+from raindeer.domain.drafts import DraftType
+from raindeer.domain.fact_keys import FACT_KEYS, FactCategory, ProvenanceKind, Unit, fact_key
+from raindeer.domain.kinds import Authority, BenefitCode, DeadlineKind, ObligationKind
+from raindeer.domain.models import Deadline, Decision, Draft, Fact, Obligation
+from raindeer.domain.refs import ObjectRef
+from raindeer.domain.statuses import DeadlineStatus, DecisionStatus, DraftStatus, FactStatus
+from raindeer.domain.values import FactValue
+from raindeer.queries._view import (
+    DueDate,
+    Sourced,
+    UserAction,
+    ViewContext,
+    ViewModel,
+    deadline_actions,
+    fact_actions,
+)
+
+_FACT_KEY_ORDER = {key: index for index, key in enumerate(FACT_KEYS)}
+
+
+class FactItem(ViewModel):
+    id: UUID
+    key: str
+    category: FactCategory
+    value: FactValue
+    unit: Unit | None
+    # Proposed facts carry the provenance of their source too, also an agent's proposal
+    # (`user`, task 1.6); the UI tells them apart by `status`.
+    provenance: ProvenanceKind
+    source_id: UUID | None
+    valid_from: date | None
+    valid_to: date | None
+    status: FactStatus
+    supersedes_id: UUID | None
+    created_at: AwareDatetime
+    updated_at: AwareDatetime
+    actions: list[UserAction]
+
+
+def fact_item(fact: Fact) -> FactItem:
+    spec = fact_key(fact.key)
+    return FactItem(
+        id=fact.id,
+        key=fact.key,
+        category=spec.category,
+        value=fact.value,
+        unit=spec.unit,
+        provenance=fact.source_type,
+        source_id=fact.source_id,
+        valid_from=fact.valid_from,
+        valid_to=fact.valid_to,
+        status=fact.status,
+        supersedes_id=fact.supersedes_id,
+        created_at=fact.created_at,
+        updated_at=fact.updated_at,
+        actions=fact_actions(fact.status),
+    )
+
+
+async def open_facts(ctx: ViewContext) -> list[Fact]:
+    """Proposed and confirmed facts in registry order, then oldest first."""
+    repo = ctx.repo(FactRepository)
+    facts = [
+        *await repo.list(status=FactStatus.PROPOSED),
+        *await repo.list(status=FactStatus.CONFIRMED),
+    ]
+    return sorted(facts, key=lambda fact: (_FACT_KEY_ORDER[fact.key], fact.id))
+
+
+class DeadlineEntry(ViewModel):
+    kind: Literal["deadline"]
+    id: UUID
+    deadline_kind: DeadlineKind
+    status: DeadlineStatus
+    due: DueDate
+    source_decision_id: UUID | None
+    actions: list[UserAction]
+
+
+class ObligationEntry(ViewModel):
+    kind: Literal["obligation"]
+    id: UUID
+    obligation_kind: ObligationKind
+    # iCalendar RRULE, e.g. "FREQ=MONTHLY;BYMONTHDAY=1".
+    recurrence: str
+    due: DueDate
+    source: ObjectRef | None
+
+
+class DraftReplyEntry(ViewModel):
+    """The date a reply to a submitted draft is due; `id` is the draft's."""
+
+    kind: Literal["draft_reply"]
+    id: UUID
+    draft_type: DraftType
+    status: DraftStatus
+    due: DueDate
+
+
+TimelineEntry = Annotated[
+    DeadlineEntry | ObligationEntry | DraftReplyEntry, Field(discriminator="kind")
+]
+
+_KIND_ORDER = {"deadline": 0, "obligation": 1, "draft_reply": 2}
+
+
+def entry_order(entry: DeadlineEntry | ObligationEntry | DraftReplyEntry) -> tuple[date, int, UUID]:
+    return (entry.due.value, _KIND_ORDER[entry.kind], entry.id)
+
+
+def deadline_entry(ctx: ViewContext, deadline: Deadline) -> DeadlineEntry:
+    return DeadlineEntry(
+        kind="deadline",
+        id=deadline.id,
+        deadline_kind=deadline.kind,
+        status=deadline.status,
+        due=ctx.due(deadline.due_date, ProvenanceKind.CALCULATED),
+        source_decision_id=deadline.source_decision_id,
+        actions=deadline_actions(deadline.status),
+    )
+
+
+def obligation_entry(ctx: ViewContext, obligation: Obligation, next_due: date) -> ObligationEntry:
+    return ObligationEntry(
+        kind="obligation",
+        id=obligation.id,
+        obligation_kind=obligation.kind,
+        recurrence=obligation.recurrence,
+        due=ctx.due(next_due, ProvenanceKind.CALCULATED),
+        source=obligation.source,
+    )
+
+
+def draft_reply_entry(ctx: ViewContext, draft: Draft, reply_due: date) -> DraftReplyEntry:
+    return DraftReplyEntry(
+        kind="draft_reply",
+        id=draft.id,
+        draft_type=draft.type,
+        status=draft.status,
+        due=ctx.due(reply_due, ProvenanceKind.CALCULATED),
+    )
+
+
+# A dismissed deadline is gone from the user's view: "You won't be reminded."
+_SHOWN_DEADLINES = frozenset(set(DeadlineStatus) - {DeadlineStatus.DISMISSED})
+
+
+async def shown_deadlines(ctx: ViewContext) -> list[Deadline]:
+    deadlines = await ctx.repo(DeadlineRepository).list()
+    return [deadline for deadline in deadlines if deadline.status in _SHOWN_DEADLINES]
+
+
+class DecisionSummary(ViewModel):
+    id: UUID
+    document_id: UUID
+    authority: Authority
+    benefit: BenefitCode
+    decision_date: Sourced[date]
+    status: DecisionStatus
+
+
+def decision_summary(decision: Decision) -> DecisionSummary:
+    return DecisionSummary(
+        id=decision.id,
+        document_id=decision.document_id,
+        authority=decision.authority,
+        benefit=decision.benefit,
+        decision_date=Sourced[date](
+            value=decision.decision_date, provenance=ProvenanceKind.DOCUMENT
+        ),
+        status=decision.status,
+    )

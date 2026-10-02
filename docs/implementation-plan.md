@@ -251,7 +251,7 @@ The tables map one-to-one to the object model in the concept doc. Every user-own
 | `user_keys` | wrapped\_dek, key\_version | Per-user data key, wrapped by the master key |
 | `documents` | type, status, storage\_key, sha256, mime, pages, received\_via, received\_at | Status: received → parsing → extracted → reviewed, or failed |
 | `extractions` | document\_id, schema\_type, schema\_version, payload†, model\_alias, prompt\_version, validation\_errors | Raw structured output, kept for audit and evals |
-| `facts` | key, value†, valid\_from, valid\_to, status, source\_type, source\_id | Keys like `housing.rent_monthly`; status proposed → confirmed, dismissed or superseded |
+| `facts` | key, value†, valid\_from, valid\_to, status, source\_type, source\_id, supersedes\_id | Keys like `housing.rent_monthly`; status proposed → confirmed, dismissed or superseded; `supersedes_id` points to the fact this one replaced |
 | `decisions` | document\_id, authority, benefit, decision\_date, sent\_date, delivery\_method, period, amount†, legal\_basis, appeal | Appeal holds type, recipient and period in days |
 | `benefits` | benefit\_code, status, amount\_monthly†, period, basis, rules\_version | Recomputed when facts or decisions change |
 | `deadlines` | kind, due\_date, rule\_id, rule\_inputs, source\_decision\_id | Status proposed → tracked, dismissed, done or missed |
@@ -296,7 +296,7 @@ All writes go through commands; all reads go through query endpoints shaped for 
 | --- | --- | --- |
 | `register_document` | User, system | Stores the file encrypted, enqueues intake |
 | `record_extraction` | System | Saves extraction; creates proposed facts, a decision and findings |
-| `answer_onboarding` | User | Creates facts with source "onboarding" |
+| `answer_onboarding` | User (agent may propose) | Creates confirmed facts marked as told by the user; repeated answers supersede earlier ones |
 | `confirm_fact`, `correct_fact`, `dismiss_fact` | User | Resolves proposed facts; triggers recomputation |
 | `track_deadline`, `dismiss_deadline` | User (agent may propose) | Turns a proposed deadline into a tracked one |
 | `accept_finding`, `dismiss_finding` | User | Clears the findings inbox |
@@ -417,6 +417,7 @@ The coding agent works through these in order, in small pull requests. Each phas
 - Versions, sections and reference edges; full-text index and embeddings.
 - `get_section`, `search_corpus` (hybrid plus rerank) and `expand`; the parameter table, seeded by hand and marked reviewed.
 - Retrieval eval: 30 questions mapped to the correct sections.
+- Add the foreign key from `citations.section_version_id` to the corpus version table (task 1.3 left it out because the corpus tables didn't exist yet).
 
 **Done when:** recall@5 is at least 0.9, and `get_section` returns the right version for past dates.
 

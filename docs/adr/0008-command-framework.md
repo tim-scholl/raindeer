@@ -2,6 +2,10 @@
 
 - Status: Accepted
 - Date: 2026-09-28
+- Amended: 2026-09-29 (one route per command; handler result shape), 2026-09-30 (fact commands
+  and their proposals; deadline and finding commands; draft commands), 2026-10-01 (export,
+  deletion and the user lock), 2026-10-02 (concurrent duplicates after a refusal); see
+  Amendments
 
 ## Context
 
@@ -92,3 +96,128 @@ this. The event table grows with every action and is deleted per user on account
 - Optimistic locking with a version column on every row: more work for the UI, little gain with
   one user per case file; row locks in the handler cover concurrent requests.
 - Plain SHA-256 payload hash: brute-forceable for low-entropy personal inputs.
+
+## Amendments
+
+**2026-09-29 — one HTTP route per user command (owner-approved, task 1.4).** The endpoint is
+still `POST /v1/commands/<name>`, but each command a user may call gets its own route with its
+input model as the typed request body, so the committed OpenAPI schema and the generated frontend
+client know every command's input. Commands a user may not call (system-only) get no route, so
+they return 404 like unknown names. Invalid input is rejected by FastAPI with 422 before the
+dispatcher runs; 422 bodies list only location and error type, never the submitted value.
+
+**2026-09-29 — implementation details (task 1.4).**
+- A handler returns the object references it created or changed; the dispatcher builds the
+  `CommandResult` and the event. The event id is taken before the handler runs, so created
+  objects can set `origin_event_id` to it; events therefore sort by the start of their command
+  (a nested command's event sorts after its parent's).
+- A replay must also come from the same actor kind as the stored event; otherwise it is an
+  idempotency conflict (409). An agent's call to a `propose` command only records a proposal, so
+  a user reusing that key must not get it back as if the change had been applied.
+- A concurrent duplicate is recognised by any unique violation: the transaction is rolled back
+  and retried once, and the retry finds the winner's event and replays it (or fails again).
+  A duplicate that is refused instead is covered by the 2026-10-02 amendment.
+- `register_user` is idempotent per Keycloak subject rather than per idempotency key: a known
+  subject returns the user's origin event with `replayed: true`.
+- An agent calling a `propose` command gets an `agent_proposal` finding with the command and its
+  input, and the handler doesn't run, unless the command declares that it handles proposals
+  itself (e.g. by creating `proposed` objects plus the finding).
+- A nested command's idempotency key is `uuid5(parent_key, command_name)`; only user commands
+  may dispatch nested commands.
+
+**2026-09-30 — fact commands and their proposals (owner-approved, task 1.6).**
+- An agent's `answer_onboarding` creates one `proposed` fact and one `agent_proposal` finding per
+  answer; each finding's follow-up command is `confirm_fact` for its fact, because accepting a
+  finding runs one command.
+- A user can also resolve a proposed fact directly (`confirm_fact`, `correct_fact`,
+  `dismiss_fact`, or a new answer for the same key). That command then closes the open
+  proposals to confirm that fact in its own event: accepted on confirmation, dismissed
+  otherwise. So the inbox never offers a proposal whose fact is already resolved.
+- A key has at most one confirmed fact. A command that confirms a fact supersedes the key's
+  previous confirmed one, and the new fact's `supersedes_id` points to the fact it replaced.
+  The fact commands lock the user row first (`FOR NO KEY UPDATE`), so they run one after the
+  other per user. A command's timestamp is taken before it waits for that lock, so a row it
+  then changes may be newer: `updated_at` never moves backwards.
+- A handler may refuse input that only stored state can judge (a corrected value that doesn't
+  fit the fact's key) with `InvalidInputError`. Over HTTP it gets the same 422 body as request
+  validation: location and error type, prefixed with `body`.
+
+**2026-09-30 — deadline and finding commands (owner-approved, task 1.7).**
+- The finding commands only say what happens to the finding. `accept_finding` marks it
+  accepted and, for an `agent_proposal`, runs the proposed command; no other kind has a
+  follow-up command. `dismiss_finding` marks it dismissed and changes nothing else: a proposed
+  fact or deadline it was about stays proposed. The buttons on a "deadline found" card call
+  `track_deadline` and `dismiss_deadline`, not the finding commands.
+- A deadline command the user calls (`track_deadline`, `dismiss_deadline`,
+  `complete_deadline`) closes the inbox findings that asked the user to resolve that deadline,
+  in its own event: the `deadline_found` finding (which asks for tracking) and agent proposals
+  to track or dismiss it. A finding that asked for the command the user ran is accepted, the
+  others are dismissed. The findings are found through `related_objects`, so whatever creates
+  them must list the deadline there. A later system command that resolves a deadline (marking
+  it missed, phase 4) has to clear the inbox the same way.
+- An agent's `track_deadline` or `dismiss_deadline` is checked like the user's call (the
+  deadline exists and can make that step) before the proposal is recorded, with the deadline
+  as the related object. `complete_deadline` is user only.
+- `accept_finding` marks the finding accepted before it dispatches the follow-up command, so
+  the finding appears once, in the parent's result, followed by the objects the follow-up
+  changed. A refused follow-up (object gone, step no longer allowed, a command the user may
+  not call) refuses the whole command: nothing is written and the finding stays in the inbox.
+- Lock order for every command that changes existing rows: the user row first
+  (`lock_case_file`), then the object, then its findings. Commands that start from the finding
+  and commands that start from the object would otherwise deadlock.
+
+**2026-09-30 — draft commands (owner-approved, task 1.8).**
+- `create_draft` and `update_draft_fields` are `direct`: an agent's call runs as called, its
+  event carries the agent as actor, and no finding is created. `advance_draft_status` is user
+  only; an agent can't propose a step either.
+- A draft's source object is optional. It is a document, decision, benefit, fact, deadline,
+  obligation, finding or scenario, and must be the user's own (404 otherwise); any other
+  object type is invalid input. Which source a draft type needs is left to the catalog specs
+  (phase 7).
+- `update_draft_fields` merges a map of field names (lowercase identifiers) to text. A field
+  can be set to empty text but not removed. It is allowed in `drafting` and `ready`; every
+  accepted edit of a `ready` draft returns it to `drafting`, also when an agent makes it. A
+  refused map is reported as a whole (`fields`), because a per-entry location would quote a
+  name the client chose.
+- `advance_draft_status` names the target status and takes one lifecycle step, including
+  `ready` back to `drafting`. `submitted_at` is set on the step to `submitted`, from the
+  command's time (never earlier than the draft's last change). `reply_due` stays empty until
+  the deadline engine computes it (phase 4).
+- All three take the user lock first, then the draft row.
+
+**2026-10-01 — export, deletion and the user lock (owner-approved, task 1.10).**
+- Every write to a case file takes the user lock first, an agent's proposal too:
+  `record_proposal` takes it, and `answer_onboarding` takes it before its proposing branch.
+  The lock refuses a user that is no longer active (404), so a command that loaded the key just
+  before `delete_account` committed can't write to the tombstone. A dispatcher-level lock was
+  considered and dropped: it would make the handler-level concurrency tests impossible to set up.
+- `delete_account` takes the user lock as `FOR UPDATE` from the start, not `FOR NO KEY UPDATE`:
+  it also waits for any transaction that inserted a row referencing the user (its foreign key
+  check holds `FOR KEY SHARE`), so the deletes see that row once committed, and the lock isn't
+  upgraded half-way when the tombstone's `keycloak_sub` (a unique column) is cleared.
+- `delete_account` is the one command with `deletes_user` on its spec (user only). Its event has
+  no payload hash. Once the key is gone, a call with the same idempotency key replays the
+  tombstone's event without a hash check (the input is always `confirm: true`); any other call
+  for the deleted user is a 404. A concurrent duplicate deletion is replayed too (2026-10-02
+  amendment).
+- `export_case_file` records the export under the user lock; its result lists no objects. The
+  route then reads the bundle in a second transaction that takes `FOR SHARE` on the user row,
+  so it waits for a running command of that user and shows none half-way. The bundle includes
+  the export's own event. A replay writes no event and returns a bundle of the case file as it
+  is then; the bundle is never stored.
+
+**2026-10-02 — concurrent duplicates after a refusal (owner-approved, before task 1.11).**
+- Two identical calls with the same key can both pass the key lookup before either commits.
+  The loser then waits for the user lock and is refused: its object was already changed (409,
+  every status transition) or its user deleted (404, `delete_account`). It used to return that
+  refusal instead of the stored result.
+- Now the dispatcher, on `ObjectNotFoundError` or `TransitionNotAllowedError`, looks the key up
+  again in a fresh transaction, which sees the winner's committed event: same command, actor
+  kind and payload hash is a replay; another input or actor kind under that key is an
+  idempotency conflict (409); no event means the refusal stands. For a deleted user the lookup
+  goes through the tombstone replay. Other refusals don't depend on a concurrent call and
+  stand without a second lookup; `register_user` keeps its own path (lookup by subject and the
+  unique-violation retry).
+- The refused attempt was rolled back, so its after-commit effects are dropped; only the
+  winner's run.
+

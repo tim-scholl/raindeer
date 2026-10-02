@@ -1,0 +1,225 @@
+"""export_case_file: the event records the export; the bundle is only in the HTTP response.
+
+Every case table is covered by tests/db/test_db_user_tables.py; these tests check the command,
+the route and what the bundle leaves out.
+"""
+
+import base64
+from collections.abc import AsyncIterator
+from typing import Any
+from uuid import UUID
+
+import httpx
+import pytest
+from command_support import (
+    NOW,
+    SENTINEL,
+    read_events,
+    read_user,
+    register,
+    seed_deadline,
+    seed_fact,
+)
+from fastapi import FastAPI
+
+from raindeer.api.app import create_app
+from raindeer.api.deps import Principal, get_command_services, get_principal
+from raindeer.commands._framework import (
+    Actor,
+    ActorNotPermittedError,
+    CommandServices,
+    InvalidInputError,
+    dispatch,
+)
+from raindeer.config import Settings
+from raindeer.domain.actors import ActorKind
+from raindeer.domain.ids import new_id
+from raindeer.domain.statuses import FactStatus
+
+
+@pytest.fixture
+def app(services: CommandServices, migrated_database: str) -> FastAPI:
+    settings = Settings(
+        database_url=migrated_database,
+        master_key=base64.b64encode(bytes(32)).decode(),
+        oidc_issuer="http://issuer.test/realms/raindeer",
+    )
+    app = create_app(settings)
+    app.dependency_overrides[get_command_services] = lambda: services
+    return app
+
+
+@pytest.fixture
+async def client(app: FastAPI) -> AsyncIterator[httpx.AsyncClient]:
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        yield client
+
+
+async def _signed_in(services: CommandServices, app: FastAPI) -> UUID:
+    user_id = await register(services)
+    app.dependency_overrides[get_principal] = lambda: Principal(user_id=user_id)
+    return user_id
+
+
+async def _export(client: httpx.AsyncClient, key: UUID | None = None) -> httpx.Response:
+    headers = {"Idempotency-Key": str(key or new_id())}
+    return await client.post("/v1/commands/export_case_file", json={}, headers=headers)
+
+
+async def test_bundle_holds_the_decrypted_case_file(
+    services: CommandServices, app: FastAPI, client: httpx.AsyncClient
+) -> None:
+    user_id = await _signed_in(services, app)
+    fact = await seed_fact(services, user_id, FactStatus.CONFIRMED)
+    deadline = await seed_deadline(services, user_id)
+
+    response = await _export(client)
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["replayed"] is False
+    bundle = body["bundle"]
+    assert bundle["schema_version"] == "1"
+    assert bundle["exported_at"] == NOW.isoformat().replace("+00:00", "Z")
+    assert bundle["user"] == {
+        "id": str(user_id),
+        "locale": "fi",
+        "plain_language": False,
+        "status": "active",
+        "created_at": "2026-09-29T10:00:00Z",
+        "updated_at": "2026-09-29T10:00:00Z",
+    }
+    (exported_fact,) = bundle["objects"]["facts"]
+    assert exported_fact["id"] == str(fact.id)
+    assert exported_fact["value"] == {
+        "type": "money",
+        "value": {"cents": 78_000, "currency": "EUR"},
+    }
+    (exported_deadline,) = bundle["objects"]["deadlines"]
+    assert exported_deadline["rule_inputs"]["note"] == SENTINEL
+    assert exported_deadline["id"] == str(deadline.id)
+    assert bundle["objects"]["drafts"] == []
+    # Read after the command committed, so the export's own event is in it.
+    events = [event["command"] for event in bundle["events"]]
+    assert events == ["register_user", "export_case_file"]
+    assert bundle["events"][-1]["id"] == body["event_id"]
+
+
+async def test_bundle_leaves_out_keys_hashes_and_the_subject(
+    services: CommandServices, app: FastAPI, client: httpx.AsyncClient
+) -> None:
+    user_id = await _signed_in(services, app)
+    user = await read_user(services, user_id)
+    assert user is not None and user.keycloak_sub is not None
+
+    response = await _export(client)
+
+    events = response.json()["bundle"]["events"]
+    fields = {"id", "command", "actor_kind", "actor_id", "correlation_id", "result", "created_at"}
+    assert [set(event) for event in events] == [fields, fields]
+    assert user.keycloak_sub not in response.text
+    for word in ("wrapped", "payload_hash", "idempotency_key", "keycloak_sub"):
+        assert word not in response.text
+
+
+async def test_event_records_the_export_without_values(
+    services: CommandServices, app: FastAPI, client: httpx.AsyncClient
+) -> None:
+    user_id = await _signed_in(services, app)
+    await seed_fact(services, user_id)
+
+    response = await _export(client)
+
+    events = await read_events(services, user_id)
+    assert [e.command for e in events] == ["register_user", "export_case_file"]
+    assert str(events[-1].id) == response.json()["event_id"]
+    assert (events[-1].actor_kind, events[-1].actor_id) == (ActorKind.USER, str(user_id))
+    assert events[-1].result == ()
+
+
+async def test_replay_writes_no_event_and_returns_a_current_bundle(
+    services: CommandServices, app: FastAPI, client: httpx.AsyncClient
+) -> None:
+    user_id = await _signed_in(services, app)
+    key = new_id()
+    first = (await _export(client, key)).json()
+    fact = await seed_fact(services, user_id)
+
+    again = (await _export(client, key)).json()
+
+    assert again["event_id"] == first["event_id"]
+    assert (first["replayed"], again["replayed"]) == (False, True)
+    assert [f["id"] for f in again["bundle"]["objects"]["facts"]] == [str(fact.id)]
+    assert len(await read_events(services, user_id)) == 2
+
+
+async def test_input_takes_no_fields(
+    services: CommandServices, app: FastAPI, client: httpx.AsyncClient
+) -> None:
+    await _signed_in(services, app)
+    headers = {"Idempotency-Key": str(new_id())}
+    response = await client.post(
+        "/v1/commands/export_case_file", json={"tables": ["facts"]}, headers=headers
+    )
+    assert response.status_code == 422
+
+
+async def test_needs_an_idempotency_key(
+    services: CommandServices, app: FastAPI, client: httpx.AsyncClient
+) -> None:
+    await _signed_in(services, app)
+    response = await client.post("/v1/commands/export_case_file", json={})
+    assert response.status_code == 422
+
+
+async def test_a_deleted_user_gets_404(
+    services: CommandServices, app: FastAPI, client: httpx.AsyncClient
+) -> None:
+    user_id = await _signed_in(services, app)
+    await dispatch(
+        services,
+        "delete_account",
+        {"confirm": True},
+        actor=Actor.user(user_id),
+        user_id=user_id,
+        idempotency_key=new_id(),
+    )
+    response = await _export(client)
+    assert response.status_code == 404
+    assert response.json() == {"detail": "not_found"}
+
+
+def test_route_has_a_typed_response(app: FastAPI) -> None:
+    operation = app.openapi()["paths"]["/v1/commands/export_case_file"]["post"]
+    schema = operation["responses"]["200"]["content"]["application/json"]["schema"]
+    assert schema == {"$ref": "#/components/schemas/ExportResult"}
+
+
+@pytest.mark.parametrize("actor", [Actor.agent("test_agent"), Actor.system("test_job")])
+async def test_only_the_user_exports(services: CommandServices, actor: Actor) -> None:
+    user_id = await register(services)
+    with pytest.raises(ActorNotPermittedError):
+        await dispatch(
+            services,
+            "export_case_file",
+            {},
+            actor=actor,
+            user_id=user_id,
+            idempotency_key=new_id(),
+        )
+    assert len(await read_events(services, user_id)) == 1
+
+
+async def test_dispatch_refuses_unknown_fields(services: CommandServices) -> None:
+    user_id = await register(services)
+    input: dict[str, Any] = {"everything": True}
+    with pytest.raises(InvalidInputError):
+        await dispatch(
+            services,
+            "export_case_file",
+            input,
+            actor=Actor.user(user_id),
+            user_id=user_id,
+            idempotency_key=new_id(),
+        )

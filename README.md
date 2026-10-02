@@ -125,6 +125,30 @@ logs a `worker_heartbeat` line once a minute.
 The full port list is in `docs/local-environment.md`. `just` with no arguments lists every command;
 `just lint test` runs all checks.
 
+### 6. Calling the API
+
+Every route except `/health` needs a Keycloak access token. `just token <user>` prints one for a
+test user of the local realm (password grant of the dev-only `raindeer-dev` client); it lasts five
+minutes. The first call with a new user registers it.
+
+```sh
+TOKEN=$(just token aino.testi)
+curl http://127.0.0.1:8100/v1/now -H "Authorization: Bearer $TOKEN"
+```
+
+Writes go through `POST /v1/commands/<name>` and need an `Idempotency-Key` header with a new UUID
+per action; sending the same key again replays the stored result instead of running it twice.
+
+```sh
+curl -X POST http://127.0.0.1:8100/v1/commands/update_preferences \
+  -H "Authorization: Bearer $TOKEN" -H "Idempotency-Key: $(uuidgen)" \
+  -H "Content-Type: application/json" -d '{"locale": "en"}'
+```
+
+Every route with its typed input and response is in `backend/openapi.json`, or interactively at
+http://127.0.0.1:8100/docs while `just api` runs. After changing a route or model, run
+`just openapi`: the tests fail while the committed file is stale.
+
 ### Troubleshooting
 
 - A port is already taken: another local service uses it. Stop it; the ports are fixed in

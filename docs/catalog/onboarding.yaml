@@ -1,0 +1,94 @@
+# Onboarding interview (product concept, user flow step 2): one question per screen.
+# Draft for owner review (STATUS.md, "Needs owner review"); not derived from law or Kela guidance.
+#
+# Every question maps to one key of the fact key registry (backend/src/raindeer/domain/fact_keys.py).
+# The registry owns each key's value type, unit and allowed codes; they are not repeated here.
+# The answers are sent with the `answer_onboarding` command, which accepts any registered key and
+# does not enforce `required` or `show_if`: those only steer the interview.
+#
+# Fields per question:
+#   id        stable identifier; the i18n files key the question's texts by it (phase 8)
+#   fact_key  the fact the answer becomes
+#   required  false: the screen offers "skip"
+#   show_if   ask only if an earlier answer matches: `in` (one of these codes) or `answered: true`
+#   text_en   working text for review only; the UI reads fi, sv and en from the i18n files
+#   help_en   optional working text for the hint under the question
+
+type: onboarding
+version: 1
+
+sections:
+  - id: household
+    questions:
+      - id: household_adults
+        fact_key: household.adults
+        required: true
+        text_en: How many adults live in your household, including you?
+        help_en: Count the people who live with you and share costs with you.
+      - id: household_children
+        fact_key: household.children
+        required: true
+        text_en: How many children live in your household?
+
+  - id: housing
+    questions:
+      - id: housing_type
+        fact_key: housing.type
+        required: true
+        text_en: What kind of home do you live in?
+      - id: housing_rent
+        fact_key: housing.rent_monthly
+        required: true
+        show_if:
+          fact_key: housing.type
+          in: [rental, right_of_occupancy, subtenant, other]
+        text_en: How much do you pay in rent per month?
+      - id: housing_utilities
+        fact_key: housing.utilities_monthly
+        required: false
+        text_en: How much do you pay per month for water, heating and similar charges on top of the rent?
+        help_en: Leave this out if these are included in your rent.
+      - id: housing_municipality
+        fact_key: housing.municipality
+        required: true
+        text_en: Which municipality do you live in?
+
+  - id: situation
+    questions:
+      - id: situation_main
+        fact_key: situation.main
+        required: true
+        text_en: What is your main situation right now?
+      - id: situation_since
+        fact_key: situation.since
+        required: false
+        text_en: Since when?
+
+  - id: benefits
+    questions:
+      - id: benefits_yleistuki
+        fact_key: benefits.receives_yleistuki
+        required: true
+        text_en: Do you currently receive yleistuki?
+      - id: benefits_housing_allowance
+        fact_key: benefits.receives_housing_allowance
+        required: true
+        text_en: Do you currently receive housing allowance?
+      - id: benefits_toimeentulotuki
+        fact_key: benefits.receives_toimeentulotuki
+        required: true
+        text_en: Do you currently receive toimeentulotuki?
+
+  - id: expenses
+    questions:
+      - id: expenses_kind
+        fact_key: expenses.large_recent_kind
+        required: false
+        text_en: Have you recently had a large one-off expense? If so, what kind?
+      - id: expenses_amount
+        fact_key: expenses.large_recent_amount
+        required: false
+        show_if:
+          fact_key: expenses.large_recent_kind
+          answered: true
+        text_en: How much was it?

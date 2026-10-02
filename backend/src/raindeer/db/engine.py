@@ -21,6 +21,9 @@ def create_engine(settings: Settings) -> AsyncEngine:
     return create_async_engine(
         settings.sqlalchemy_url,
         pool_pre_ping=True,
+        # Errors would otherwise quote statement parameters (ciphertexts, wrapped keys,
+        # subjects) and end up in logged tracebacks (AGENTS rule 6).
+        hide_parameters=True,
         connect_args={"connect_timeout": settings.database_connect_timeout},
     )
 

@@ -1,0 +1,151 @@
+"""What every read model shares: the per-request context, provenance-tagged values, due dates
+with days remaining, and the user commands an object offers in its current status."""
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from dataclasses import dataclass
+from datetime import date
+from enum import StrEnum
+from typing import Any
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from raindeer.commands._framework import HELSINKI, CommandServices
+from raindeer.db.repositories import CaseRepository, UserKeyRepository
+from raindeer.domain.fact_keys import ProvenanceKind
+from raindeer.domain.lifecycles import (
+    DEADLINE_LIFECYCLE,
+    DRAFT_LIFECYCLE,
+    FACT_LIFECYCLE,
+    FINDING_LIFECYCLE,
+)
+from raindeer.domain.statuses import DeadlineStatus, DraftStatus, FactStatus, FindingStatus
+from raindeer.security.crypto import FieldCipher
+
+
+class ViewNotFoundError(LookupError):
+    """No such object for this user; another user's object looks exactly the same."""
+
+
+class ViewModel(BaseModel):
+    """A response model. Typed all the way down: no `dict[str, Any]` or bare JSON values."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class Sourced[T](ViewModel):
+    """A value shown to the user, with where it comes from (the provenance badge)."""
+
+    value: T
+    provenance: ProvenanceKind
+
+
+class DueDate(ViewModel):
+    """A date something is due, with whole days from today in Helsinki; negative once past."""
+
+    value: date
+    provenance: ProvenanceKind
+    days_remaining: int
+
+
+class UserAction(StrEnum):
+    """User commands a view offers on an object; each is a routable command (tested)."""
+
+    CONFIRM_FACT = "confirm_fact"
+    CORRECT_FACT = "correct_fact"
+    DISMISS_FACT = "dismiss_fact"
+    TRACK_DEADLINE = "track_deadline"
+    DISMISS_DEADLINE = "dismiss_deadline"
+    COMPLETE_DEADLINE = "complete_deadline"
+    ACCEPT_FINDING = "accept_finding"
+    DISMISS_FINDING = "dismiss_finding"
+    UPDATE_DRAFT_FIELDS = "update_draft_fields"
+    ADVANCE_DRAFT_STATUS = "advance_draft_status"
+
+
+@dataclass(frozen=True, slots=True)
+class ViewContext:
+    """One request's reads, bound to one user's key and to today's Helsinki date."""
+
+    session: AsyncSession
+    cipher: FieldCipher
+    today: date
+
+    def repo[R: CaseRepository[Any]](self, repository: type[R]) -> R:
+        return repository(self.session, self.cipher)
+
+    def due(self, day: date, provenance: ProvenanceKind) -> DueDate:
+        return DueDate(value=day, provenance=provenance, days_remaining=(day - self.today).days)
+
+
+@asynccontextmanager
+async def open_view(services: CommandServices, user_id: UUID) -> AsyncIterator[ViewContext]:
+    """A transaction for `user_id`'s reads. Raises ViewNotFoundError if the user has no key
+    (deleted, ADR-0009).
+
+    It runs at the database default, READ COMMITTED: each SELECT sees its own snapshot, so a
+    command committing between two reads of one view can show half of its change (parked in
+    STATUS.md)."""
+    async with services.session_factory() as session, session.begin():
+        wrapped = await UserKeyRepository(session).get(user_id)
+        if wrapped is None:
+            raise ViewNotFoundError(f"no user {user_id}")
+        key = services.key_provider.unwrap(wrapped.wrapped, wrapped.key_version, user_id)
+        today = services.clock.now().astimezone(HELSINKI).date()
+        yield ViewContext(session=session, cipher=FieldCipher(key, user_id), today=today)
+
+
+# Actions follow the lifecycles, which the commands check too; a test dispatches every listed
+# action and every refused one per status, so the two can't drift apart.
+
+
+def fact_actions(status: FactStatus) -> list[UserAction]:
+    actions = []
+    if FACT_LIFECYCLE.can_transition(status, FactStatus.CONFIRMED):
+        actions.append(UserAction.CONFIRM_FACT)
+    # correct_fact supersedes the fact it corrects.
+    if FACT_LIFECYCLE.can_transition(status, FactStatus.SUPERSEDED):
+        actions.append(UserAction.CORRECT_FACT)
+    if FACT_LIFECYCLE.can_transition(status, FactStatus.DISMISSED):
+        actions.append(UserAction.DISMISS_FACT)
+    return actions
+
+
+def deadline_actions(status: DeadlineStatus) -> list[UserAction]:
+    actions = []
+    if DEADLINE_LIFECYCLE.can_transition(status, DeadlineStatus.TRACKED):
+        actions.append(UserAction.TRACK_DEADLINE)
+    if DEADLINE_LIFECYCLE.can_transition(status, DeadlineStatus.DONE):
+        actions.append(UserAction.COMPLETE_DEADLINE)
+    if DEADLINE_LIFECYCLE.can_transition(status, DeadlineStatus.DISMISSED):
+        actions.append(UserAction.DISMISS_DEADLINE)
+    return actions
+
+
+def finding_actions(status: FindingStatus) -> list[UserAction]:
+    actions = []
+    if FINDING_LIFECYCLE.can_transition(status, FindingStatus.ACCEPTED):
+        actions.append(UserAction.ACCEPT_FINDING)
+    if FINDING_LIFECYCLE.can_transition(status, FindingStatus.DISMISSED):
+        actions.append(UserAction.DISMISS_FINDING)
+    return actions
+
+
+def draft_next_statuses(status: DraftStatus) -> list[DraftStatus]:
+    """Targets `advance_draft_status` accepts, in lifecycle order."""
+    allowed = DRAFT_LIFECYCLE.allowed(status)
+    return [target for target in DraftStatus if target in allowed]
+
+
+def draft_actions(status: DraftStatus) -> list[UserAction]:
+    actions = []
+    # update_draft_fields edits a drafting draft, or returns a ready one to drafting.
+    if status is DraftStatus.DRAFTING or DRAFT_LIFECYCLE.can_transition(
+        status, DraftStatus.DRAFTING
+    ):
+        actions.append(UserAction.UPDATE_DRAFT_FIELDS)
+    if draft_next_statuses(status):
+        actions.append(UserAction.ADVANCE_DRAFT_STATUS)
+    return actions

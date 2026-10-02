@@ -1,0 +1,278 @@
+"""The case file's objects, one model per object in the concept's object model.
+
+Models hold plaintext values; encryption of the † columns happens in repositories (ADR-0009).
+"""
+
+from datetime import date
+from typing import Annotated, Self
+from uuid import UUID
+
+from pydantic import (
+    AwareDatetime,
+    ConfigDict,
+    Field,
+    JsonValue,
+    StringConstraints,
+    model_validator,
+)
+
+from raindeer.domain.actors import ActorKind
+from raindeer.domain.base import CaseObject, DomainModel, Timestamped
+from raindeer.domain.drafts import DraftType
+from raindeer.domain.fact_keys import ProvenanceKind, validate_fact_value
+from raindeer.domain.findings import FindingKind, FindingPayload, Identifier, Severity
+from raindeer.domain.kinds import (
+    AppealType,
+    Authority,
+    BenefitCode,
+    ChatRole,
+    DeadlineKind,
+    DeliveryMethod,
+    DocumentType,
+    Locale,
+    NotificationChannel,
+    ObligationKind,
+    ReceivedVia,
+    ScenarioType,
+)
+from raindeer.domain.refs import ObjectRef, ResultRef
+from raindeer.domain.statuses import (
+    BenefitStatus,
+    ChatMessageStatus,
+    CitationStatus,
+    DeadlineStatus,
+    DecisionStatus,
+    DocumentStatus,
+    DraftStatus,
+    ExtractionStatus,
+    FactStatus,
+    FindingStatus,
+    NotificationStatus,
+    ObligationStatus,
+    ScenarioStatus,
+    UserStatus,
+)
+from raindeer.domain.values import DatePeriod, FactValue, Money
+
+# LiteLLM role alias (AGENTS.md rule 4); never a provider model name.
+RoleAlias = Annotated[str, StringConstraints(pattern=r"^raindeer-[a-z]+$")]
+Sha256Hex = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
+# HMAC-SHA256 of the canonical command input, keyed from the user's data key (ADR-0008).
+PayloadHash = Annotated[bytes, Field(min_length=32, max_length=32)]
+
+
+class User(Timestamped):
+    # keycloak_sub and the preferences are None exactly on a deleted user (ADR-0009 tombstone).
+    keycloak_sub: str | None
+    locale: Locale | None
+    plain_language: bool | None
+    status: UserStatus
+    deleted_at: AwareDatetime | None = None
+    # None once delete_account has removed the register_user event.
+    origin_event_id: UUID | None
+
+    @model_validator(mode="after")
+    def _tombstone(self) -> Self:
+        deleted = self.status is UserStatus.DELETED
+        if deleted != (self.deleted_at is not None):
+            raise ValueError("deleted_at must be set exactly when the user is deleted")
+        kept = [self.keycloak_sub, self.locale, self.plain_language]
+        if deleted and any(value is not None for value in kept):
+            raise ValueError("a deleted user keeps no keycloak_sub or preferences")
+        if not deleted and any(value is None for value in kept):
+            raise ValueError("a user that is not deleted needs keycloak_sub and preferences")
+        return self
+
+
+class Document(CaseObject):
+    type: DocumentType
+    status: DocumentStatus
+    storage_key: str | None = None
+    sha256: Sha256Hex
+    mime: str
+    pages: Annotated[int, Field(ge=1)] | None = None
+    received_via: ReceivedVia
+    received_at: AwareDatetime
+
+
+class Extraction(CaseObject):
+    document_id: UUID
+    schema_type: Identifier
+    schema_version: str
+    payload: dict[str, JsonValue]
+    model_alias: RoleAlias
+    prompt_version: str
+    validation_errors: tuple[str, ...] = ()
+    status: ExtractionStatus
+
+
+class Fact(CaseObject):
+    key: str
+    value: FactValue
+    valid_from: date | None = None
+    valid_to: date | None = None
+    status: FactStatus
+    source_type: ProvenanceKind
+    # The document, extraction or scenario the value came from, if any.
+    source_id: UUID | None = None
+    # The earlier fact this one replaced: the corrected fact, or the key's previous confirmed one.
+    supersedes_id: UUID | None = None
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        validate_fact_value(self.key, self.value)
+        if self.valid_from and self.valid_to and self.valid_to < self.valid_from:
+            raise ValueError("valid_to is before valid_from")
+        if self.source_type is ProvenanceKind.DOCUMENT and self.source_id is None:
+            raise ValueError("a fact from a document needs a source_id")
+        if self.supersedes_id == self.id:
+            raise ValueError("a fact can't supersede itself")
+        return self
+
+
+class AppealInstructions(DomainModel):
+    type: AppealType
+    recipient: str
+    period_days: Annotated[int, Field(ge=1)]
+
+
+class Decision(CaseObject):
+    document_id: UUID
+    authority: Authority
+    benefit: BenefitCode
+    decision_date: date
+    sent_date: date | None = None
+    delivery_method: DeliveryMethod | None = None
+    period: DatePeriod | None = None
+    amount: Money | None = None
+    legal_basis: tuple[str, ...] = ()
+    appeal: AppealInstructions | None = None
+    status: DecisionStatus
+
+
+class Benefit(CaseObject):
+    benefit_code: BenefitCode
+    status: BenefitStatus
+    amount_monthly: Money | None = None
+    period: DatePeriod | None = None
+    # Facts and decisions the rules engine used.
+    basis: tuple[ObjectRef, ...] = ()
+    rules_version: str
+
+
+class Deadline(CaseObject):
+    kind: DeadlineKind
+    due_date: date
+    rule_id: str
+    rule_inputs: dict[str, JsonValue]
+    source_decision_id: UUID | None = None
+    status: DeadlineStatus
+
+
+class Obligation(CaseObject):
+    kind: ObligationKind
+    # iCalendar RRULE, e.g. "FREQ=MONTHLY;BYMONTHDAY=1".
+    recurrence: Annotated[str, StringConstraints(pattern=r"^FREQ=")]
+    next_due: date | None = None
+    source: ObjectRef | None = None
+    status: ObligationStatus
+
+
+class Finding(CaseObject):
+    kind: FindingKind
+    severity: Severity
+    payload: FindingPayload
+    # Model-written text only; system findings render from kind + payload (ADR-0011).
+    title: str | None = None
+    body: str | None = None
+    related_objects: tuple[ObjectRef, ...] = ()
+    status: FindingStatus
+
+    @model_validator(mode="after")
+    def _payload_matches_kind(self) -> Self:
+        if self.payload.kind is not self.kind:
+            raise ValueError(f"payload of kind {self.payload.kind} on a {self.kind} finding")
+        return self
+
+
+class Scenario(CaseObject):
+    type: ScenarioType
+    inputs: dict[str, JsonValue]
+    results: dict[str, JsonValue] | None = None
+    rules_version: str
+    status: ScenarioStatus
+
+
+_SUBMITTED_OR_LATER = {DraftStatus.SUBMITTED, DraftStatus.AWAITING, DraftStatus.ANSWERED}
+
+
+class Draft(CaseObject):
+    type: DraftType
+    fields: dict[str, JsonValue] = Field(default_factory=dict)
+    body: str | None = None
+    translation: str | None = None
+    source_object: ObjectRef | None = None
+    submitted_at: AwareDatetime | None = None
+    reply_due: date | None = None
+    status: DraftStatus
+
+    @model_validator(mode="after")
+    def _submitted_at_matches_status(self) -> Self:
+        if (self.status in _SUBMITTED_OR_LATER) != (self.submitted_at is not None):
+            raise ValueError("submitted_at must be set exactly from status submitted on")
+        return self
+
+
+class Citation(CaseObject):
+    owner: ObjectRef
+    section_version_id: UUID
+    claim: str
+    verifier_alias: RoleAlias | None = None
+    status: CitationStatus
+
+    @property
+    def verified(self) -> bool:
+        return self.status is CitationStatus.VERIFIED
+
+
+class Event(DomainModel):
+    """Append-only record of one command. Has no status and is never updated."""
+
+    # The HMAC is raw bytes; JSON would otherwise try to write it as UTF-8.
+    model_config = ConfigDict(ser_json_bytes="base64", val_json_bytes="base64")
+
+    id: UUID
+    user_id: UUID
+    command: Identifier
+    actor_kind: ActorKind
+    # User id, agent name or job name.
+    actor_id: Annotated[str, StringConstraints(min_length=1)]
+    idempotency_key: UUID | None
+    # None only for the tombstone's delete_account event (ADR-0009).
+    payload_hash: PayloadHash | None
+    correlation_id: UUID
+    result: tuple[ResultRef, ...] = ()
+    created_at: AwareDatetime
+
+
+class Notification(CaseObject):
+    object_ref: ObjectRef
+    channel: NotificationChannel
+    send_at: AwareDatetime
+    sent_at: AwareDatetime | None = None
+    status: NotificationStatus
+
+    @model_validator(mode="after")
+    def _sent_at_matches_status(self) -> Self:
+        if (self.status is NotificationStatus.SENT) != (self.sent_at is not None):
+            raise ValueError("sent_at must be set exactly when the notification is sent")
+        return self
+
+
+class ChatMessage(CaseObject):
+    thread_id: UUID
+    context_object: ObjectRef | None = None
+    role: ChatRole
+    content: str
+    tool_calls: tuple[dict[str, JsonValue], ...] = ()
+    status: ChatMessageStatus

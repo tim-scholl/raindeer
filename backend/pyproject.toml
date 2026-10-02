@@ -5,10 +5,13 @@ description = "rAIndeer backend: case file, commands, engines and agents"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "alembic>=1.20.0",
+    "cryptography>=50.0.1",
     "fastapi>=0.141.1",
     "procrastinate>=3.10.0,<3.11",
     "psycopg[binary,pool]>=3.3.6",
     "pydantic-settings>=2.15.0",
+    "pyjwt[crypto]>=2.15.1",
+    "pyyaml>=6.0.3",
     "sqlalchemy[asyncio]>=2.1.1",
     "structlog>=26.1.0",
     "uvicorn[standard]>=0.54.0",
@@ -25,6 +28,7 @@ dev = [
     "pytest>=9.1.1",
     "pytest-asyncio>=1.4.0",
     "ruff>=0.16.9",
+    "types-pyyaml>=6.0.12.20260906",
 ]
 
 [tool.ruff]
@@ -44,7 +48,13 @@ check_untyped_defs = true
 
 # `strict` cannot be set per module, so these mirror its flags for the pure core.
 [[tool.mypy.overrides]]
-module = ["raindeer.domain.*", "raindeer.engines.*", "raindeer.commands.*"]
+module = [
+    "raindeer.domain.*",
+    "raindeer.engines.*",
+    "raindeer.commands.*",
+    "raindeer.queries.*",
+    "raindeer.security.*",
+]
 disallow_any_generics = true
 disallow_subclassing_any = true
 disallow_untyped_calls = true
@@ -61,3 +71,6 @@ extra_checks = true
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "keycloak: needs the dev Keycloak (just up); skipped when it isn't reachable",
+]

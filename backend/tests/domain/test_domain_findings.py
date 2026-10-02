@@ -1,0 +1,87 @@
+"""Finding kinds with one typed payload each (ADR-0011), including agent proposals (ADR-0008)."""
+
+from datetime import date
+from typing import get_args
+
+import pytest
+from pydantic import TypeAdapter, ValidationError
+
+from raindeer.domain.findings import (
+    FINDING_PAYLOAD_TYPES,
+    AgentProposalPayload,
+    DeadlineFoundPayload,
+    FindingKind,
+    FindingPayload,
+    Severity,
+)
+from raindeer.domain.ids import new_id
+from raindeer.domain.refs import ObjectRef, ObjectType
+
+PAYLOAD = TypeAdapter[FindingPayload](FindingPayload)
+
+
+def test_every_kind_has_exactly_one_payload_model() -> None:
+    assert set(FINDING_PAYLOAD_TYPES) == set(FindingKind)
+    models = list(FINDING_PAYLOAD_TYPES.values())
+    assert len(models) == len(set(models))
+    for kind, model in FINDING_PAYLOAD_TYPES.items():
+        assert get_args(model.model_fields["kind"].annotation) == (kind,)
+
+
+def test_kinds_named_in_the_concept() -> None:
+    assert {k.value for k in FindingKind} == {
+        "new_decision",
+        "income_mismatch",
+        "deadline_found",
+        "possible_entitlement",
+        "rule_change",
+        "agent_proposal",
+    }
+
+
+def test_severity_levels() -> None:
+    assert [s.value for s in Severity] == ["info", "attention", "urgent"]
+
+
+def test_payload_union_dispatches_on_kind() -> None:
+    deadline_id = new_id()
+    parsed = PAYLOAD.validate_python(
+        {
+            "kind": "deadline_found",
+            "deadline": {"type": "deadline", "id": str(deadline_id)},
+            "due_date": "2026-10-23",
+        }
+    )
+    assert isinstance(parsed, DeadlineFoundPayload)
+    assert parsed.due_date == date(2026, 10, 23)
+    assert parsed.deadline == ObjectRef(type=ObjectType.DEADLINE, id=deadline_id)
+
+
+def test_agent_proposal_holds_the_follow_up_command() -> None:
+    fact_id = new_id()
+    payload = AgentProposalPayload(
+        agent="caseworker",
+        command="confirm_fact",
+        input={"fact_id": str(fact_id)},
+    )
+    round_tripped = PAYLOAD.validate_json(PAYLOAD.dump_json(payload))
+    assert round_tripped == payload
+
+
+@pytest.mark.parametrize("command", ["Confirm-Fact", "", "confirm fact", "1confirm"])
+def test_agent_proposal_command_must_be_a_command_name(command: str) -> None:
+    with pytest.raises(ValidationError):
+        AgentProposalPayload(agent="caseworker", command=command, input={})
+
+
+def test_payload_rejects_fields_of_another_kind() -> None:
+    with pytest.raises(ValidationError):
+        PAYLOAD.validate_python(
+            {
+                "kind": "agent_proposal",
+                "agent": "a",
+                "command": "track_deadline",
+                "input": {},
+                "due_date": "2026-10-23",
+            }
+        )

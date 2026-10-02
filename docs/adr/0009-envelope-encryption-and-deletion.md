@@ -2,6 +2,8 @@
 
 - Status: Accepted
 - Date: 2026-09-28
+- Amended: 2026-09-29 (field key derived from the DEK; more encrypted columns), 2026-10-01
+  (deletion and export details); see Amendments
 
 ## Context
 
@@ -23,7 +25,8 @@ where encryption happens, what deletion removes) must be fixed before the schema
 - `key_version` allows re-wrapping under a new master key; no rotation command in the MVP.
 
 **Field encryption.**
-- AES-256-GCM, 12-byte random nonce per encryption.
+- AES-256-GCM, 12-byte random nonce per encryption. The AES key is derived from the DEK
+  (amended 2026-09-29, see Amendments).
 - Associated data binds the ciphertext to its place:
   `raindeer/v1/{table}/{column}/{row_id}/{user_id}`. A ciphertext copied to another row, column
   or user fails to decrypt.
@@ -73,3 +76,48 @@ Decide before staging (phase 9); until then only synthetic and the owner's own d
 - One shared data key: simpler, but deletion could no longer destroy one user's data.
 - Master key as a file (the plan's wording): equivalent in dev; the `.env` variable matches the
   owner checklist and keeps secrets in one place.
+
+## Amendments
+
+**2026-09-29 — field key derived from the DEK (owner-approved, task 1.2 review).** The DEK is
+never used directly by a cipher or MAC; it only feeds HKDF-SHA256 (no salt, 32-byte output), with
+one info label per purpose:
+- field encryption: `raindeer/field/v1` (AES-256-GCM key of `FieldCipher`);
+- event payload hashes: `raindeer/event-hash/v1` (unchanged).
+
+Before this, the DEK was the AES-GCM key and also the HKDF input for the HMAC key: no known
+practical attack, but one key in two primitives falls outside both primitives' security proofs.
+Later uses (files in phase 3) get their own label. The stored byte format, the associated data and
+the wrapping of the DEK are unchanged. Made before any data was stored, so no re-encryption.
+
+**2026-09-29 — columns with personal values are encrypted even without † (owner-approved, task
+1.3).** The plan's † list misses columns that hold amounts, dates or free text from the case
+file. These are encrypted too:
+- `findings.payload` (amounts; an `agent_proposal` holds the whole proposed command input) and
+  `findings.title` (model-written text, like `body`);
+- `deadlines.rule_inputs` (dates and amounts taken from decisions);
+- `chat_messages.tool_calls` (tool arguments);
+- `extractions.validation_errors` (messages may quote extracted values).
+
+`findings.kind`, `findings.severity` and all object references stay plaintext, and so do
+`decisions.legal_basis` and `decisions.appeal` (statute references and the authority's appeal
+instructions, not the user's values). Rule for later tables: plaintext only for ids, statuses,
+kinds and codes, dates and timestamps, references to other objects, and system metadata (rule ids,
+versions, model aliases, MIME types, hashes, statute references, recurrence rules); anything
+holding the user's values or free text is encrypted. A nullable encrypted column stores SQL
+`NULL` for `None` (presence is not hidden).
+
+**2026-10-01 — deletion and export details (owner-approved, task 1.10).**
+- Deletion reads its tables from the metadata: every table with a `user_id` column. Case
+  tables go first, rows that reference others before the rows they reference; then `events`,
+  then `user_keys`. A new case table is deleted without being listed; a test fails while the
+  export doesn't cover it.
+- The tombstone's `origin_event_id` is NULL: the `register_user` event is gone, and the
+  deletion event didn't create the user.
+- Over HTTP, a retried `delete_account` that arrives after the first one committed carries the
+  same token. The subject is cleared, so the request registers a new, empty user and the retry
+  deletes that one: a second tombstone, no data. Accepted; the frontend signs out after
+  deletion (phase 8).
+- The export bundle leaves out the wrapped data key, the Keycloak subject, and the events'
+  payload hashes and idempotency keys (integrity data, meaningless without the key). Schema
+  version `1`.

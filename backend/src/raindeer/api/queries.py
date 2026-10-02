@@ -1,0 +1,131 @@
+"""GET /v1/<view>: view-shaped reads for the signed-in user (implementation plan, Endpoints).
+
+Each request reads in one transaction with the user's key; another user's object is a 404,
+the same as a missing one.
+"""
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from typing import Annotated, Any
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+
+from raindeer.api.deps import Principal, get_command_services, get_principal
+from raindeer.commands._framework import CommandServices
+from raindeer.domain.refs import ObjectType
+from raindeer.queries._view import ViewContext, ViewNotFoundError, open_view
+from raindeer.queries.benefits import BenefitsView, load_benefits
+from raindeer.queries.catalog import CatalogView
+from raindeer.queries.decisions import DecisionDetail, load_decision
+from raindeer.queries.documents import (
+    DocumentDetail,
+    DocumentsView,
+    load_document,
+    load_documents,
+)
+from raindeer.queries.drafts import DraftsView, load_drafts
+from raindeer.queries.file import FileView, load_file
+from raindeer.queries.now import NowView, load_now
+from raindeer.queries.provenance import ProvenanceView, load_provenance
+from raindeer.queries.scenarios import ScenariosView, load_scenarios
+from raindeer.queries.timeline import TimelineView, load_timeline
+
+_RESPONSES: dict[int | str, dict[str, Any]] = {
+    status.HTTP_401_UNAUTHORIZED: {"description": "Not authenticated"},
+}
+_DETAIL_RESPONSES: dict[int | str, dict[str, Any]] = {
+    **_RESPONSES,
+    status.HTTP_404_NOT_FOUND: {"description": "Object missing or owned by another user"},
+}
+
+router = APIRouter(prefix="/v1", tags=["views"], responses=_RESPONSES)
+
+Signed_in = Annotated[Principal, Depends(get_principal)]
+Services = Annotated[CommandServices, Depends(get_command_services)]
+
+
+@asynccontextmanager
+async def _view(services: CommandServices, principal: Principal) -> AsyncIterator[ViewContext]:
+    try:
+        async with open_view(services, principal.user_id) as ctx:
+            yield ctx
+    except ViewNotFoundError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="not_found") from None
+
+
+@router.get("/now", operation_id="get_now")
+async def get_now(principal: Signed_in, services: Services) -> NowView:
+    async with _view(services, principal) as ctx:
+        return await load_now(ctx)
+
+
+@router.get("/benefits", operation_id="get_benefits")
+async def get_benefits(principal: Signed_in, services: Services) -> BenefitsView:
+    async with _view(services, principal) as ctx:
+        return await load_benefits(ctx)
+
+
+@router.get("/timeline", operation_id="get_timeline")
+async def get_timeline(principal: Signed_in, services: Services) -> TimelineView:
+    async with _view(services, principal) as ctx:
+        return await load_timeline(ctx)
+
+
+@router.get("/documents", operation_id="list_documents")
+async def list_documents(principal: Signed_in, services: Services) -> DocumentsView:
+    async with _view(services, principal) as ctx:
+        return await load_documents(ctx)
+
+
+@router.get("/documents/{document_id}", operation_id="get_document", responses=_DETAIL_RESPONSES)
+async def get_document(
+    document_id: UUID, principal: Signed_in, services: Services
+) -> DocumentDetail:
+    async with _view(services, principal) as ctx:
+        return await load_document(ctx, document_id)
+
+
+@router.get("/decisions/{decision_id}", operation_id="get_decision", responses=_DETAIL_RESPONSES)
+async def get_decision(
+    decision_id: UUID, principal: Signed_in, services: Services
+) -> DecisionDetail:
+    async with _view(services, principal) as ctx:
+        return await load_decision(ctx, decision_id)
+
+
+@router.get("/scenarios", operation_id="list_scenarios")
+async def list_scenarios(principal: Signed_in, services: Services) -> ScenariosView:
+    async with _view(services, principal) as ctx:
+        return await load_scenarios(ctx)
+
+
+@router.get("/drafts", operation_id="list_drafts")
+async def list_drafts(principal: Signed_in, services: Services) -> DraftsView:
+    async with _view(services, principal) as ctx:
+        return await load_drafts(ctx)
+
+
+@router.get("/file", operation_id="get_file")
+async def get_file(principal: Signed_in, services: Services) -> FileView:
+    async with _view(services, principal) as ctx:
+        return await load_file(ctx)
+
+
+@router.get(
+    "/provenance/{object_type}/{object_id}",
+    operation_id="get_provenance",
+    responses=_DETAIL_RESPONSES,
+)
+async def get_provenance(
+    object_type: ObjectType, object_id: UUID, principal: Signed_in, services: Services
+) -> ProvenanceView:
+    async with _view(services, principal) as ctx:
+        return await load_provenance(ctx, object_type, object_id)
+
+
+@router.get("/catalog", operation_id="get_catalog")
+async def get_catalog(_: Signed_in, request: Request) -> CatalogView:
+    # Loaded and checked once at startup (create_app).
+    catalog: CatalogView = request.app.state.catalog
+    return catalog

@@ -1,0 +1,112 @@
+"""Finding kinds and their typed payloads (ADR-0011).
+
+Titles and bodies of system findings are rendered from kind + payload through i18n; amounts and
+dates in a payload come from engines. Adding a kind means a payload model here and strings in
+all three i18n files.
+"""
+
+from datetime import date
+from enum import StrEnum
+from types import MappingProxyType
+from typing import Annotated, Literal, get_args
+
+from pydantic import BaseModel, Field, JsonValue, StringConstraints
+
+from raindeer.domain.base import DomainModel
+from raindeer.domain.kinds import BenefitCode
+from raindeer.domain.refs import ObjectRef
+from raindeer.domain.values import DatePeriod, Money
+
+
+class FindingKind(StrEnum):
+    NEW_DECISION = "new_decision"
+    INCOME_MISMATCH = "income_mismatch"
+    DEADLINE_FOUND = "deadline_found"
+    POSSIBLE_ENTITLEMENT = "possible_entitlement"
+    RULE_CHANGE = "rule_change"
+    AGENT_PROPOSAL = "agent_proposal"
+
+
+class Severity(StrEnum):
+    """Calm urgency: the channel escalates, not the tone."""
+
+    INFO = "info"
+    ATTENTION = "attention"
+    URGENT = "urgent"
+
+
+Identifier = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]*$", max_length=64)]
+
+
+class NewDecisionPayload(DomainModel):
+    kind: Literal[FindingKind.NEW_DECISION] = FindingKind.NEW_DECISION
+    decision: ObjectRef
+    benefit_code: BenefitCode
+    amount_monthly: Money | None = None
+    previous_amount_monthly: Money | None = None
+
+
+class IncomeMismatchPayload(DomainModel):
+    kind: Literal[FindingKind.INCOME_MISMATCH] = FindingKind.INCOME_MISMATCH
+    period: DatePeriod
+    expected: Money
+    expected_source: ObjectRef
+    observed: Money
+    observed_source: ObjectRef
+
+
+class DeadlineFoundPayload(DomainModel):
+    kind: Literal[FindingKind.DEADLINE_FOUND] = FindingKind.DEADLINE_FOUND
+    deadline: ObjectRef
+    # Snapshot at the time of the finding; the deadline itself holds the current date.
+    due_date: date
+    source_decision: ObjectRef | None = None
+
+
+class PossibleEntitlementPayload(DomainModel):
+    kind: Literal[FindingKind.POSSIBLE_ENTITLEMENT] = FindingKind.POSSIBLE_ENTITLEMENT
+    benefit_code: BenefitCode
+    estimated_monthly: Money | None = None
+    rules_version: str
+
+
+class RuleChangePayload(DomainModel):
+    kind: Literal[FindingKind.RULE_CHANGE] = FindingKind.RULE_CHANGE
+    rule_id: str
+    rules_version: str
+    effective_from: date
+    affected: tuple[ObjectRef, ...] = ()
+
+
+class AgentProposalPayload(DomainModel):
+    """A command an agent proposed; `accept_finding` dispatches it as the user (ADR-0008)."""
+
+    kind: Literal[FindingKind.AGENT_PROPOSAL] = FindingKind.AGENT_PROPOSAL
+    agent: Identifier
+    command: Identifier
+    input: dict[str, JsonValue]
+
+
+_PAYLOAD_MODELS = (
+    NewDecisionPayload
+    | IncomeMismatchPayload
+    | DeadlineFoundPayload
+    | PossibleEntitlementPayload
+    | RuleChangePayload
+    | AgentProposalPayload
+)
+
+FindingPayload = Annotated[_PAYLOAD_MODELS, Field(discriminator="kind")]
+
+
+def _payload_types() -> dict[FindingKind, type[BaseModel]]:
+    types: dict[FindingKind, type[BaseModel]] = {}
+    for model in get_args(_PAYLOAD_MODELS):
+        (kind,) = get_args(model.model_fields["kind"].annotation)
+        types[kind] = model
+    return types
+
+
+FINDING_PAYLOAD_TYPES: MappingProxyType[FindingKind, type[BaseModel]] = MappingProxyType(
+    _payload_types()
+)

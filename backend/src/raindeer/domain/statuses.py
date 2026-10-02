@@ -1,0 +1,94 @@
+"""Status enums for every case-file object.
+
+Statuses for documents, facts, deadlines, findings, scenarios and drafts come from the
+implementation plan's data model; benefit statuses from the concept's object model. The rest
+are the smallest set the objects need (task 1.1 notes).
+"""
+
+from enum import StrEnum
+
+
+class UserStatus(StrEnum):
+    ACTIVE = "active"
+    DELETED = "deleted"  # tombstone after delete_account (ADR-0009)
+
+
+class DocumentStatus(StrEnum):
+    RECEIVED = "received"
+    PARSING = "parsing"
+    EXTRACTED = "extracted"
+    REVIEWED = "reviewed"
+    FAILED = "failed"
+
+
+class ExtractionStatus(StrEnum):
+    RECORDED = "recorded"
+
+
+class FactStatus(StrEnum):
+    PROPOSED = "proposed"
+    CONFIRMED = "confirmed"
+    DISMISSED = "dismissed"
+    SUPERSEDED = "superseded"
+
+
+class DecisionStatus(StrEnum):
+    ACTIVE = "active"
+    SUPERSEDED = "superseded"  # a later decision replaced it
+
+
+class BenefitStatus(StrEnum):
+    PAID = "paid"
+    CHANGED = "changed"
+    MAYBE_ELIGIBLE = "maybe_eligible"
+    ENDED = "ended"
+    NOT_RELEVANT = "not_relevant"
+
+
+class DeadlineStatus(StrEnum):
+    PROPOSED = "proposed"
+    TRACKED = "tracked"
+    DISMISSED = "dismissed"
+    DONE = "done"
+    MISSED = "missed"
+
+
+class ObligationStatus(StrEnum):
+    ACTIVE = "active"
+    ENDED = "ended"
+
+
+class FindingStatus(StrEnum):
+    NEW = "new"
+    ACCEPTED = "accepted"
+    DISMISSED = "dismissed"
+
+
+class ScenarioStatus(StrEnum):
+    SAVED = "saved"
+    CONFIRMED = "confirmed"
+
+
+class DraftStatus(StrEnum):
+    DRAFTING = "drafting"
+    READY = "ready"
+    SUBMITTED = "submitted"
+    AWAITING = "awaiting"
+    ANSWERED = "answered"
+
+
+class CitationStatus(StrEnum):
+    UNVERIFIED = "unverified"
+    VERIFIED = "verified"
+    REJECTED = "rejected"
+
+
+class NotificationStatus(StrEnum):
+    SCHEDULED = "scheduled"
+    SENT = "sent"
+    CANCELLED = "cancelled"
+
+
+class ChatMessageStatus(StrEnum):
+    COMPLETE = "complete"
+    FAILED = "failed"  # a streamed reply that ended with an error
