@@ -1,0 +1,416 @@
+"""`LlmClient`: chat, structured output, embeddings and rerank over the LiteLLM role aliases
+(ADR-0013).
+
+One `openai` SDK client with its own retries off, on one `httpx2` client whose transport is
+injected (live, or the record-and-replay transport of task 2.3). Errors are raised outside the
+SDK's exception handlers, so they carry neither its message nor its exception as context: both
+can quote prompt or response text.
+"""
+
+import asyncio
+import json
+import time
+from collections.abc import Awaitable, Callable, Sequence
+from functools import partial
+from types import TracebackType
+from typing import Self
+
+import httpx2
+import structlog
+from openai import APIConnectionError, APIStatusError, AsyncOpenAI, omit
+from openai.types.chat import (
+    ChatCompletion,
+    ChatCompletionFunctionToolParam,
+    ChatCompletionMessage,
+    ChatCompletionMessageParam,
+)
+from openai.types.completion_usage import CompletionUsage
+from openai.types.create_embedding_response import CreateEmbeddingResponse
+from openai.types.shared_params import ResponseFormatJSONSchema
+from pydantic import BaseModel, SecretStr, ValidationError
+
+from raindeer.config import Settings
+from raindeer.llm.aliases import Alias
+from raindeer.llm.errors import (
+    LlmConfigMissingError,
+    ModelRequestError,
+    ModelUnavailableError,
+    StructuredOutputError,
+)
+from raindeer.llm.types import (
+    CallContext,
+    ChatResult,
+    EmbedResult,
+    Message,
+    RerankHit,
+    RerankResult,
+    StructuredResult,
+    ToolCall,
+    ToolSpec,
+    Usage,
+)
+
+logger = structlog.get_logger(__name__)
+
+# 408 and 429 count as unavailable too: a timeout and a temporary limit, both worth a retry
+# (task 2.2 Notes, reading ADR-0013's "timeouts").
+_TRANSIENT_4XX = frozenset({408, 429})
+
+# Sent after an answer fails validation; the error list leaves out the answer's values.
+_CORRECTION = (
+    "Your previous answer did not match the required JSON schema. Validation errors:\n"
+    "{errors}\n"
+    "Answer again with only a JSON object that matches the schema."
+)
+
+type Sleep = Callable[[float], Awaitable[None]]
+
+
+class _RerankItem(BaseModel):
+    index: int
+    relevance_score: float
+
+
+class _RerankResponse(BaseModel):
+    # LiteLLM's documented rerank answer; `model` only if the gateway reports one.
+    model: str | None = None
+    results: list[_RerankItem]
+
+
+class LlmClient:
+    def __init__(
+        self,
+        *,
+        base_url: str,
+        api_key: SecretStr,
+        transport: httpx2.AsyncBaseTransport | None = None,
+        connect_timeout_seconds: float = 5.0,
+        timeout_seconds: float = 120.0,
+        max_retries: int = 2,
+        retry_backoff_seconds: float = 1.0,
+        sleep: Sleep = asyncio.sleep,
+    ) -> None:
+        timeout = httpx2.Timeout(timeout_seconds, connect=connect_timeout_seconds)
+        self._http = httpx2.AsyncClient(transport=transport, timeout=timeout)
+        self._openai = AsyncOpenAI(
+            base_url=base_url.rstrip("/") + "/v1",
+            api_key=api_key.get_secret_value(),
+            timeout=timeout,
+            max_retries=0,
+            http_client=self._http,
+        )
+        self._max_retries = max_retries
+        self._retry_backoff_seconds = retry_backoff_seconds
+        self._sleep = sleep
+
+    @classmethod
+    def from_settings(
+        cls, settings: Settings, *, transport: httpx2.AsyncBaseTransport | None = None
+    ) -> Self:
+        if settings.llm_base_url is None:
+            raise LlmConfigMissingError(
+                "RAINDEER_LLM_BASE_URL is not set (ADR-0012; see infra/compose/.env.example)"
+            )
+        if settings.llm_api_key is None:
+            raise LlmConfigMissingError(
+                "RAINDEER_LLM_API_KEY is not set (ADR-0012; see infra/compose/.env.example)"
+            )
+        return cls(
+            base_url=settings.llm_base_url,
+            api_key=settings.llm_api_key,
+            transport=transport,
+            connect_timeout_seconds=settings.llm_connect_timeout_seconds,
+            timeout_seconds=settings.llm_timeout_seconds,
+            max_retries=settings.llm_max_retries,
+            retry_backoff_seconds=settings.llm_retry_backoff_seconds,
+        )
+
+    async def aclose(self) -> None:
+        await self._http.aclose()
+
+    async def __aenter__(self) -> Self:
+        return self
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> None:
+        await self.aclose()
+
+    async def chat(
+        self,
+        alias: Alias,
+        messages: Sequence[Message],
+        ctx: CallContext,
+        *,
+        tools: Sequence[ToolSpec] = (),
+    ) -> ChatResult:
+        """One completion; returns the text, the tool calls, or both."""
+        started = time.perf_counter()
+        tool_params = [_tool_param(tool) for tool in tools]
+        completion, attempts = await self._send(
+            alias,
+            ctx,
+            lambda: self._openai.chat.completions.create(
+                model=alias.value,
+                messages=[_message_param(m) for m in messages],
+                tools=tool_params or omit,
+            ),
+            ChatCompletion,
+        )
+        message = _first_message(alias, completion)
+        tool_calls = tuple(
+            ToolCall(id=call.id, name=call.function.name, arguments=call.function.arguments)
+            for call in message.tool_calls or ()
+            if call.type == "function"
+        )
+        return ChatResult(
+            alias=alias,
+            model=completion.model,
+            usage=_usage(completion.usage),
+            latency_seconds=time.perf_counter() - started,
+            attempts=attempts,
+            text=message.content,
+            tool_calls=tool_calls,
+        )
+
+    async def structured[T: BaseModel](
+        self,
+        alias: Alias,
+        messages: Sequence[Message],
+        output: type[T],
+        ctx: CallContext,
+    ) -> StructuredResult[T]:
+        """An answer validated against `output`. An invalid answer is sent back once with its
+        validation errors; a second invalid answer raises `StructuredOutputError`."""
+        started = time.perf_counter()
+        response_format: ResponseFormatJSONSchema = {
+            "type": "json_schema",
+            "json_schema": {"name": output.__name__, "schema": output.model_json_schema()},
+        }
+        conversation = list(messages)
+        attempts = 0
+        usage: Usage | None = None
+        error_types: tuple[str, ...] = ()
+        for answer_number in (1, 2):
+            completion, sent = await self._send(
+                alias,
+                ctx,
+                partial(
+                    self._openai.chat.completions.create,
+                    model=alias.value,
+                    messages=[_message_param(m) for m in conversation],
+                    response_format=response_format,
+                ),
+                ChatCompletion,
+            )
+            attempts += sent
+            usage = _add_usage(usage, _usage(completion.usage))
+            content = _first_message(alias, completion).content or ""
+            try:
+                parsed = output.model_validate_json(content)
+            except ValidationError as error:
+                errors = error.errors(include_url=False, include_context=False, include_input=False)
+                error_types = tuple(dict.fromkeys(e["type"] for e in errors))
+                correction = _CORRECTION.format(errors=json.dumps(errors, ensure_ascii=False))
+                conversation += [Message("assistant", content), Message("user", correction)]
+                logger.warning(
+                    "llm.invalid_output",
+                    alias=alias.value,
+                    prompt=ctx.prompt_name,
+                    prompt_version=ctx.prompt_version,
+                    correlation_id=ctx.correlation_id,
+                    answer=answer_number,
+                    error_types=list(error_types),
+                )
+                continue
+            return StructuredResult(
+                alias=alias,
+                model=completion.model,
+                usage=usage,
+                latency_seconds=time.perf_counter() - started,
+                attempts=attempts,
+                output=parsed,
+                repaired=answer_number > 1,
+            )
+        raise StructuredOutputError(
+            alias, output_model=output.__name__, answers=2, error_types=error_types
+        )
+
+    async def embed(self, alias: Alias, inputs: Sequence[str], ctx: CallContext) -> EmbedResult:
+        """One vector per input, in input order."""
+        started = time.perf_counter()
+        response, attempts = await self._send(
+            alias,
+            ctx,
+            lambda: self._openai.embeddings.create(
+                model=alias.value, input=list(inputs), encoding_format="float"
+            ),
+            CreateEmbeddingResponse,
+        )
+        by_index = {item.index: item.embedding for item in response.data}
+        if len(response.data) != len(inputs) or sorted(by_index) != list(range(len(inputs))):
+            raise ModelRequestError(
+                alias, status_code=None, reason="embedding count does not match the inputs"
+            )
+        return EmbedResult(
+            alias=alias,
+            model=response.model,
+            # Typed as always present, but the SDK doesn't check that the gateway sent it.
+            usage=(
+                Usage(prompt_tokens=response.usage.prompt_tokens, completion_tokens=None)
+                if response.usage is not None
+                else None
+            ),
+            latency_seconds=time.perf_counter() - started,
+            attempts=attempts,
+            vectors=[by_index[i] for i in range(len(inputs))],
+        )
+
+    async def rerank(
+        self,
+        alias: Alias,
+        query: str,
+        documents: Sequence[str],
+        ctx: CallContext,
+        *,
+        top_n: int | None = None,
+    ) -> RerankResult:
+        """Scores for `documents` against `query` through LiteLLM's rerank route, best first,
+        each pointing back to its input index. Built on a hand-written fixture; not yet
+        verified against a live reranker (phase 5)."""
+        started = time.perf_counter()
+        body: dict[str, object] = {
+            "model": alias.value,
+            "query": query,
+            "documents": list(documents),
+        }
+        if top_n is not None:
+            body["top_n"] = top_n
+        response, attempts = await self._send(
+            alias,
+            ctx,
+            lambda: self._openai.post("/rerank", cast_to=httpx2.Response, body=body),
+            httpx2.Response,
+        )
+        try:
+            parsed: _RerankResponse | None = _RerankResponse.model_validate_json(response.content)
+        except ValidationError:
+            parsed = None
+        indices = [r.index for r in parsed.results] if parsed is not None else []
+        if (
+            parsed is None
+            or any(not 0 <= index < len(documents) for index in indices)
+            or len(set(indices)) != len(indices)
+        ):
+            raise ModelRequestError(
+                alias, status_code=response.status_code, reason="unexpected rerank response"
+            )
+        ranked = sorted(parsed.results, key=lambda r: r.relevance_score, reverse=True)
+        return RerankResult(
+            alias=alias,
+            model=parsed.model,
+            usage=None,
+            latency_seconds=time.perf_counter() - started,
+            attempts=attempts,
+            hits=tuple(RerankHit(index=r.index, score=r.relevance_score) for r in ranked),
+        )
+
+    async def _send[R](
+        self,
+        alias: Alias,
+        ctx: CallContext,
+        call: Callable[[], Awaitable[object]],
+        expected: type[R],
+    ) -> tuple[R, int]:
+        """Run `call`, retrying an unavailable model with doubling backoff. Returns the result
+        and the number of requests sent.
+
+        The SDK doesn't validate a 200 answer: a non-JSON body comes back as a string, and an
+        invalid JSON body raises a `ValueError` that quotes it. Both become `ModelRequestError`.
+        """
+        log = logger.bind(
+            alias=alias.value,
+            prompt=ctx.prompt_name,
+            prompt_version=ctx.prompt_version,
+            correlation_id=ctx.correlation_id,
+        )
+        attempt = 0
+        while True:
+            attempt += 1
+            failure: tuple[int | None, str] | None = None
+            result: object = None
+            try:
+                result = await call()
+            except APIStatusError as error:
+                failure = (error.status_code, f"status {error.status_code}")
+            except APIConnectionError as error:  # includes APITimeoutError
+                failure = (None, type(error).__name__)
+            except ValueError:
+                pass  # `result` stays None and fails the type check below
+            if failure is None:
+                if isinstance(result, expected):
+                    return result, attempt
+                log.warning("llm.request_failed", attempt=attempt, reason="unexpected response")
+                raise ModelRequestError(alias, status_code=None, reason="unexpected response")
+            status, reason = failure
+            log = log.bind(attempt=attempt, reason=reason)
+            if status is not None and status < 500 and status not in _TRANSIENT_4XX:
+                log.warning("llm.request_failed")
+                raise ModelRequestError(alias, status_code=status, reason=reason)
+            if attempt > self._max_retries:
+                log.warning("llm.unavailable")
+                raise ModelUnavailableError(alias, attempts=attempt, reason=reason)
+            delay = self._retry_backoff_seconds * 2 ** (attempt - 1)
+            log.warning("llm.retry", delay_seconds=delay)
+            await self._sleep(delay)
+
+
+def _message_param(message: Message) -> ChatCompletionMessageParam:
+    match message.role:
+        case "system":
+            return {"role": "system", "content": message.content}
+        case "user":
+            return {"role": "user", "content": message.content}
+        case "assistant":
+            return {"role": "assistant", "content": message.content}
+
+
+def _tool_param(tool: ToolSpec) -> ChatCompletionFunctionToolParam:
+    return {
+        "type": "function",
+        "function": {
+            "name": tool.name,
+            "description": tool.description,
+            "parameters": tool.parameters.model_json_schema(),
+        },
+    }
+
+
+def _first_message(alias: Alias, completion: ChatCompletion) -> ChatCompletionMessage:
+    # The SDK builds the response without validating it, so `message` can be missing.
+    message = completion.choices[0].message if completion.choices else None
+    if message is None:
+        raise ModelRequestError(alias, status_code=None, reason="no message in the response")
+    return message
+
+
+def _usage(usage: CompletionUsage | None) -> Usage | None:
+    if usage is None:
+        return None
+    return Usage(prompt_tokens=usage.prompt_tokens, completion_tokens=usage.completion_tokens)
+
+
+def _add_usage(total: Usage | None, more: Usage | None) -> Usage | None:
+    if total is None or more is None:
+        return more or total
+
+    def add(a: int | None, b: int | None) -> int | None:
+        return None if a is None or b is None else a + b
+
+    return Usage(
+        prompt_tokens=add(total.prompt_tokens, more.prompt_tokens),
+        completion_tokens=add(total.completion_tokens, more.completion_tokens),
+    )

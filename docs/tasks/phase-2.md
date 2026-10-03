@@ -119,14 +119,14 @@ Notes:
 ---
 
 ## 2.2 LLM client
-Status: todo
+Status: done (2026-10-03)
 Depends on: phase 1 done; owner: ADR-0013 accepted, `openai` dependency approved (done in planning, 2026-10-02)
 Suggested model: opus high
 Parallel: yes (with 2.1, 2.3, 2.4)
 
 - Settings: `llm_base_url`, `llm_api_key` (`SecretStr`, empty means unset, like the master key) and timeouts, read from the existing `RAINDEER_LLM_*` variables. Add the `openai` dependency with the version pinned and recorded.
 - `llm/aliases.py`: the `Alias` enum, the only place in code that holds `raindeer-*` names.
-- `llm/client.py`: `LlmClient` over the async `openai` client, which takes an injected `httpx` transport and has the SDK's own retries off. Methods:
+- `llm/client.py`: `LlmClient` over the async `openai` client, which takes an injected `httpx2` transport (ADR-0013 amendment 2026-10-03) and has the SDK's own retries off. Methods:
   - `chat`: messages, optional tools; returns text or tool calls;
   - `structured`: an output model; JSON-schema `response_format`, Pydantic validation, one retry carrying the validation errors;
   - `embed`: vectors plus the reported model;
@@ -134,22 +134,37 @@ Parallel: yes (with 2.1, 2.3, 2.4)
 
   Every method takes a `CallContext` (prompt name and version, optional correlation id), which 2.5 traces. Results carry alias, reported model, usage and latency.
 - Errors (ADR-0013): `ModelUnavailableError`, retried with bounded backoff; `ModelRequestError`; `StructuredOutputError`. No prompt or response text in messages, reprs or logs.
-- Unit tests on `httpx.MockTransport` fakes. Rerank's fixture is written by hand from LiteLLM's documented response, which is not verified live (recorded in Notes). Add `raindeer.llm.*` to the mypy strict overrides.
+- Unit tests on `httpx2.MockTransport` fakes. Rerank's fixture is written by hand from LiteLLM's documented response, which is not verified live (recorded in Notes). Add `raindeer.llm.*` to the mypy strict overrides.
 
 Files: `backend/src/raindeer/llm/**`, `backend/src/raindeer/config.py`, `backend/pyproject.toml`, `backend/uv.lock`, `backend/tests/llm/**`
 
 Done when:
-- [ ] Test: no `raindeer-` alias string in `backend/src` outside `llm/aliases.py`, and no model or provider name (a list kept in the test) anywhere in `backend/src`
-- [ ] Structured output tests:
+- [x] Test: no `raindeer-` alias string in `backend/src` outside `llm/aliases.py`, and no model or provider name (a list kept in the test) anywhere in `backend/src` — `tests/llm/test_no_model_names.py` (it caught a provider name in a draft comment)
+- [x] Structured output tests (`tests/llm/test_structured.py`):
   - valid first answer → one request;
   - invalid, then valid → two requests, the second carrying the validation errors;
   - invalid twice → `StructuredOutputError`, whose message and repr contain no model text
-- [ ] Connection errors, timeouts and 5xx raise `ModelUnavailableError` after the configured retries, and a 4xx raises `ModelRequestError` at once (tests)
-- [ ] `chat` with tools returns typed tool calls, `embed` returns one vector per input in order, and `rerank` returns scores mapped back to the input indices (tests)
-- [ ] A test captures the client's log output while calls with a sentinel prompt succeed, fail and retry, and finds no sentinel
-- [ ] `uv run mypy src` passes with `raindeer.llm.*` under the strict overrides; `just lint test` green
+- [x] Connection errors, timeouts and 5xx raise `ModelUnavailableError` after the configured retries, and a 4xx raises `ModelRequestError` at once (tests) — `tests/llm/test_errors_and_retries.py`; 408 and 429 count as unavailable (Notes)
+- [x] `chat` with tools returns typed tool calls, `embed` returns one vector per input in order, and `rerank` returns scores mapped back to the input indices (tests) — `tests/llm/test_chat_embed_rerank.py`
+- [x] A test captures the client's log output while calls with a sentinel prompt succeed, fail and retry, and finds no sentinel — `tests/llm/test_no_text_in_logs.py` (the app's JSON logging at DEBUG)
+- [x] `uv run mypy src` passes with `raindeer.llm.*` under the strict overrides; `just lint test` green — 2026-10-03: mypy "no issues found in 106 source files", `just lint test` exit 0, 1255 passed
 
 Notes:
+- Dependencies (2026-10-03): `openai>=3.24.0,<3.25` (3.24.0 locked) and `httpx2>=2.13.1,<3` (2.13.1 locked; imported directly by the client). `openai` 3.x is built on `httpx2`, not `httpx`: the owner chose 3.x with `httpx2` over staying on 2.54 with `httpx` (ADR-0013 amendment 2026-10-03; 2.3's contract updated). `httpx` stays a dev dependency.
+- 408 and 429 count as `ModelUnavailableError` and are retried, like connection errors, timeouts and 5xx (owner, 2026-10-03). Reading of ADR-0013: 408 is a timeout; 429 is a temporary limit, mostly from hosted providers. Every other 4xx is a `ModelRequestError` at once.
+- The client needs `RAINDEER_LLM_BASE_URL` (without `/v1`; the client appends it) and `RAINDEER_LLM_API_KEY`: `LlmClient.from_settings` raises `LlmConfigMissingError` without them. `openai` 3 refuses an empty key ("Missing credentials"), so replay runs (2.3, 2.6) pass a dummy key; 2.3's cassettes never store it. New settings with defaults: `llm_connect_timeout_seconds` 5, `llm_timeout_seconds` 120, `llm_max_retries` 2, `llm_retry_backoff_seconds` 1 (doubling).
+- Rerank calls `/v1/rerank` through the SDK's generic `post`. Its fixture (`backend/tests/llm/fixtures/rerank_response.json`) is hand-written from LiteLLM's documented response and not verified live; that LiteLLM serves the route under `/v1` and whether it reports a model are unverified too (phase 5). `RerankResult.model` and `usage` are `None` unless the gateway reports them.
+- Structured output sends `response_format` `json_schema` without `strict`, so the smoke suite sees what each model does. The retry sends the invalid answer back with a fixed correction message (a constant in `client.py`, not a versioned prompt) listing Pydantic's errors without input values. `StructuredOutputError` holds the output model's name, the answer count and the error types only.
+- Errors are raised outside the SDK's exception handlers, so neither `__cause__` nor `__context__` carries the SDK's exception, whose message quotes the response body. Results and messages leave text fields out of their reprs.
+- `openai` 3 logs no request or response bodies (its debug lines name the method only), so `log.py` needed no change. The log test runs the app's JSON logging at DEBUG and checks that the client, the SDK and `httpx2` all logged.
+- Embeddings are requested with `encoding_format: "float"`; the SDK otherwise asks for base64.
+- Latency is wall-clock time for the whole call, including retries and backoff; `attempts` counts HTTP requests (2.5 traces each one).
+- Review (reviewer subagent, 2026-10-03): nothing blocking. Fixed: a malformed 200 answer (HTML or other non-JSON, invalid JSON, a choice without a message) escaped as a raw `AttributeError` or `JSONDecodeError`, whose `.doc` holds the body. `_send` now checks the result type and raises `ModelRequestError` outside the handler. Embed and rerank also reject duplicate indices, a missing embedding `usage` gives `usage=None`, and `llm_max_retries` must be >= 0.
+- Follow-ups from the review, not done here:
+  - 2.5: `ModelRequestError` doesn't carry `attempts`, so a 503 then a 400 loses the retry count that tracing needs.
+  - Later, when hosted providers come: the backoff doubles with no cap and ignores a 429's `Retry-After`. Harmless at the defaults (2 retries: 1 s, then 2 s).
+  - `httpcore2` logs full response headers at DEBUG on live calls; `MockTransport` bypasses it, so the log test doesn't cover it. They are headers, not bodies, so no rule 6 breach. Consider capping the `httpcore2` logger at INFO in `log.py` (2.5 or 2.7).
+  - The structured-output correction message is unversioned model-facing text (owner review in STATUS.md; move it into the 2.4 registry in 2.5 if wanted).
 
 ## 2.3 Record-and-replay transport
 Status: todo
@@ -157,11 +172,11 @@ Depends on: phase 1 done; owner: ADR-0013 accepted
 Suggested model: sonnet high
 Parallel: yes (with 2.1, 2.2, 2.4)
 
-- `llm/replay.py`: an `httpx` async transport with the modes `live`, `record` and `replay` (ADR-0013). Requests match on method, path and canonical JSON body, ignoring headers. Cassettes are JSON files of request hash, request body (or only its hash above a size limit) and response. They never store `Authorization` or other auth headers.
+- `llm/replay.py`: an `httpx2` async transport (ADR-0013 amendment 2026-10-03) with the modes `live`, `record` and `replay` (ADR-0013). Requests match on method, path and canonical JSON body, ignoring headers. Cassettes are JSON files of request hash, request body (or only its hash above a size limit) and response. They never store `Authorization` or other auth headers.
 - `CassetteMissError` names the cassette and the request hash, and gives the re-record command.
 - A settings value or a factory picks the mode. Default `live`, so a forgotten setting can't fake answers in the running app.
 - `tests/conftest.py`: every test gets replay mode, and any request not answered from a cassette fails the test, so no test reaches the network.
-- Contract with 2.2: the client accepts any `httpx.AsyncBaseTransport`. 2.3 doesn't import the client; its tests drive the transport with plain `httpx`.
+- Contract with 2.2: the client accepts any `httpx2.AsyncBaseTransport` (`openai` 3.x is built on `httpx2`; ADR-0013 amendment 2026-10-03). 2.3 doesn't import the client; its tests drive the transport with plain `httpx2`. A transport passed to the client explicitly (2.2's tests) is left alone by the replay fixture.
 
 Files: `backend/src/raindeer/llm/replay.py`, `backend/src/raindeer/config.py`, `backend/tests/conftest.py`, `backend/tests/llm/test_replay.py`
 
@@ -204,7 +219,7 @@ Parallel: yes (with 2.6)
 
 - Add the `langfuse` dependency (>= 4.7, pinned and recorded). The `llm` client creates one observation per call: alias, reported model, prompt name and version, usage, latency, retry count, outcome and correlation id. A structured-output retry is a second generation under the same parent.
 - `RAINDEER_LLM_TRACE_CONTENT` (default off) adds input and output. The app refuses to start with it on when `LANGFUSE_HOST` isn't local; define "local" (loopback or the compose service name) and test it. With empty keys, nothing is sent or printed.
-- Check that only the client's spans are exported: no stray OpenTelemetry instrumentation of `httpx` or the database, and nothing printed to stdout.
+- Check that only the client's spans are exported: no stray OpenTelemetry instrumentation of `httpx`, `httpx2` or the database, and nothing printed to stdout.
 - `infra/litellm/config.dev.yaml`: `turn_off_message_logging` for LiteLLM's callback. Also check whether LiteLLM stores prompts anywhere else (spend logs) and record it.
 - Tests use an in-memory exporter. The live check runs against `just up-full`; replayed calls are enough, so no models are needed.
 

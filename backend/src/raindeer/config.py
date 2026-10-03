@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from raindeer.security.keys import decode_master_key
@@ -33,8 +33,21 @@ class Settings(BaseSettings):
     # Only needed where the issuer URL isn't reachable, e.g. from a container; tokens must
     # still carry `oidc_issuer`. Defaults to Keycloak's certs endpoint under the issuer.
     oidc_jwks_url: str | None = None
+    # LiteLLM gateway (ADR-0012, ADR-0013), without `/v1`. Both optional here so the API and
+    # migrations start without them; `LlmClient.from_settings` refuses to build without them.
+    llm_base_url: str | None = None
+    llm_api_key: SecretStr | None = None
+    # Seconds. Local models on Unraid answer slowly, so the read timeout is generous.
+    llm_connect_timeout_seconds: float = 5.0
+    llm_timeout_seconds: float = 120.0
+    # Retries of an unavailable model (connection error, timeout, 408, 429, 5xx); the backoff
+    # doubles from this base on each retry.
+    llm_max_retries: int = Field(default=2, ge=0)
+    llm_retry_backoff_seconds: float = 1.0
 
-    @field_validator("master_key", "oidc_issuer", "oidc_jwks_url", mode="before")
+    @field_validator(
+        "master_key", "oidc_issuer", "oidc_jwks_url", "llm_base_url", "llm_api_key", mode="before"
+    )
     @classmethod
     def _empty_is_unset(cls, value: object) -> object:
         # `RAINDEER_MASTER_KEY=` with no value, as in .env.example, means not set.

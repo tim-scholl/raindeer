@@ -77,3 +77,14 @@ amended by this ADR, as with ADR-0012.
   (user agent, retry count) unless configured around it. A transport is small and also covers the
   live smoke runs outside pytest.
 - Per-developer configs now: no peer has reachable models in phase 2, so the files would be untested.
+
+## Amendments
+
+**2026-10-03 — `httpx2` instead of `httpx` (owner, task 2.2).** `openai` 3.x, the current major
+version (3.24), is built on `httpx2`, pydantic's successor to `httpx`, and its `http_client` takes
+an `httpx2.AsyncClient`. An `httpx` transport doesn't fit it. Where this ADR says `httpx` for the
+client and the record-and-replay transport, read `httpx2`: the client takes an
+`httpx2.AsyncBaseTransport`, and task 2.3's transport is one. Pydantic AI's OpenAI provider
+(phase 7) resolves to `openai` 3.24 and `httpx2` too, so it can share the transport as decided.
+Langfuse 4.16 still uses `httpx`, which stays a dependency for it and for the API's tests.
+Staying on `openai` 2.x with `httpx` was the alternative; phase 7 would then have ported both.
