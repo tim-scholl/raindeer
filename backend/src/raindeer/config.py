@@ -8,6 +8,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from raindeer.security.keys import decode_master_key
 
+# Record-and-replay modes of the model gateway transport (ADR-0013, `raindeer.llm.replay`).
+LlmReplayMode = Literal["live", "record", "replay"]
+
 
 class Settings(BaseSettings):
     """Settings shared by the API, the worker and migrations.
@@ -44,6 +47,9 @@ class Settings(BaseSettings):
     # doubles from this base on each retry.
     llm_max_retries: int = Field(default=2, ge=0)
     llm_retry_backoff_seconds: float = 1.0
+    # Live by default, so a forgotten setting can't fake model answers in the running app.
+    # Tests force replay (tests/conftest.py).
+    llm_replay_mode: LlmReplayMode = "live"
 
     @field_validator(
         "master_key", "oidc_issuer", "oidc_jwks_url", "llm_base_url", "llm_api_key", mode="before"

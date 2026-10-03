@@ -1,9 +1,9 @@
 # Status
 
-_Last updated: 2026-10-03 (task 2.2 done: LLM client on openai 3 / httpx2)_
+_Last updated: 2026-10-03 (task 2.3 done: record-and-replay transport)_
 
 **Phase:** 2 — Model gateway (planned in `docs/tasks/phase-2.md`; phase 1 merged to `main` in PR #3)
-**Next:** tasks 2.3 and 2.4 (in parallel; no models needed). 2.1 done 2026-10-02, 2.2 done 2026-10-03. 2.3's transport is `httpx2`, not `httpx` (ADR-0013 amendment 2026-10-03)
+**Next:** task 2.4 (prompt registry; no models needed). 2.1 done 2026-10-02, 2.2 and 2.3 done 2026-10-03
 **Then:** 2.5 and 2.6 in parallel, then 2.7 (live smoke run, model per alias)
 **Branch:** `phase-2/model-gateway`
 
@@ -73,6 +73,7 @@ Full list: `docs/owner-checklist.md`
 
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.
 
+- 2026-10-03 — Task 2.3 Record-and-replay transport, Opus 5.5. `llm/replay.py`: `ReplayTransport` (`live`, `record`, `replay`) on `httpx2`, matching on method, path and canonical JSON body; deterministic cassettes without headers or keys; bodies over 64 KiB stored as hashes; `CassetteMissError` names cassette, hash and re-record hint, and deliberately isn't a `ValueError` or `httpx2.RequestError`, so it passes through the SDK and client unchanged. `RAINDEER_LLM_REPLAY_MODE` (default `live`). `tests/conftest.py`: every test in replay mode, real `httpx2` transports fail the test. 19 tests. Reviewer: nothing blocking; an unreadable cassette now raises a named miss instead of reaching the client as a `ValueError` (fixed). `just lint test` green, 1274 passed. Open for 2.6: wire `transport_from_settings` into the smoke runner with its re-record command.
 - 2026-10-03 — Task 2.2 LLM client, Opus 5.5 (effort low). `raindeer.llm`: `Alias` enum (9 aliases), errors, result types and `LlmClient` (chat with tools, structured output with one validation retry, embed, rerank via `/v1/rerank`) over `openai` 3.24 with SDK retries off; `RAINDEER_LLM_*` settings; mypy strict for `raindeer.llm.*`. Found that `openai` 3 is built on `httpx2`: owner chose 3.x + `httpx2` (ADR-0013 amendment, 2.3 contract updated). Owner: 408 and 429 are retried as unavailable. 42 tests on `httpx2.MockTransport` (no names in src, structured retry, retries, malformed answers, sentinel log check at DEBUG). Reviewer: nothing blocking; malformed-response mapping and duplicate-index checks fixed. Open: correction message under owner review; review follow-ups in the 2.2 Notes (attempts on `ModelRequestError` for 2.5, backoff cap, `httpcore2` DEBUG headers). Rerank not verified live (phase 5).
 - 2026-10-02 — Task 2.1 LiteLLM dev mapping and reachability, Opus 5.5. `config.dev.yaml` maps the aliases to the owner's Ollama tags with `num_ctx` per alias (32768 on the four main-model aliases) and `think: false` on the six chat aliases (thinking cost up to 6449 tokens and 140 s per answer), plus `raindeer-ocr` = `mistral/mistral-ocr-latest`. Live through `localhost:4000`: nine aliases listed; six chat calls, one image, one embedding (1024 dims), a strict JSON-schema extract and `/v1/ocr` on the new TEST page all succeeded; `ollama ps` showed the main model once at 32768; LiteLLM reaches Ollama at its VLAN address. TEST page in `evals/fixtures/smoke/` (`cupsfilter` + Quick Look; `sips` gave a transparent page the vision model read as black). `open_webui_key.py` nits fixed, mypy `--strict` in `lint-infra`. Review: README recipe was stale (fixed), `OSError` adopted. `just lint test` green, 1213 backend tests. Follow-up 2026-10-03: a parallel call to main, verify, small and embed, watched live by the owner, confirmed the four don't fit on the GPU together (embed unloaded, small partly on CPU); owner remark, not decided: a low-cost hosted Mistral model for some aliases once tests and demos need app-level speed.
 

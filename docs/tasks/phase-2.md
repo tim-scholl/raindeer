@@ -167,7 +167,7 @@ Notes:
   - The structured-output correction message is unversioned model-facing text (owner review in STATUS.md; move it into the 2.4 registry in 2.5 if wanted).
 
 ## 2.3 Record-and-replay transport
-Status: todo
+Status: done (2026-10-03)
 Depends on: phase 1 done; owner: ADR-0013 accepted
 Suggested model: sonnet high
 Parallel: yes (with 2.1, 2.2, 2.4)
@@ -181,14 +181,20 @@ Parallel: yes (with 2.1, 2.2, 2.4)
 Files: `backend/src/raindeer/llm/replay.py`, `backend/src/raindeer/config.py`, `backend/tests/conftest.py`, `backend/tests/llm/test_replay.py`
 
 Done when:
-- [ ] Record against an in-process fake server, then replay with the server stopped, gives identical responses (test)
-- [ ] A changed body raises `CassetteMissError` naming the cassette. Changed headers (user agent, retry count) still match (tests)
-- [ ] A recorded cassette contains no `Authorization` header and no API key value (test with a sentinel key)
-- [ ] Under pytest, a request without a cassette fails the test, even when a server would answer it (test)
-- [ ] Cassette files are deterministic: recording the same calls twice gives byte-identical files (test)
-- [ ] `just lint test` green
+- [x] Record against an in-process fake server, then replay with the server stopped, gives identical responses (test) — `test_record_then_replay_with_the_server_stopped_gives_identical_responses` (a 503-then-200 sequence included)
+- [x] A changed body raises `CassetteMissError` naming the cassette. Changed headers (user agent, retry count) still match (tests) — key order in the JSON body doesn't matter either
+- [x] A recorded cassette contains no `Authorization` header and no API key value (test with a sentinel key) — the sentinel is also sent as `x-api-key` and echoed in a response header
+- [x] Under pytest, a request without a cassette fails the test, even when a server would answer it (test) — a real loopback server, sync and async `httpx2` clients, no request reaches it; replay mode never asks its inner transport
+- [x] Cassette files are deterministic: recording the same calls twice gives byte-identical files (test) — also in reverse call order
+- [x] `just lint test` green — 2026-10-03: exit 0, 1274 passed, mypy "no issues found in 107 source files"
 
 Notes:
+- API: `ReplayTransport(mode, cassette, *, inner=None, rerecord_hint=...)` and `transport_from_settings(settings, cassette)` in `llm/replay.py`; mode from `RAINDEER_LLM_REPLAY_MODE` (`live`, `record`, `replay`; default `live`). The client is unchanged: 2.6's runner builds its transport with `transport_from_settings` and passes it to `LlmClient`, with its own `rerecord_hint` (e.g. the `just smoke-models --record` command).
+- `CassetteMissError` subclasses `Exception` only. `openai` 3 wraps only `httpx2.RequestError`, `ssl.SSLError` and `anyio.EndOfStream` into `APIConnectionError` (`openai/_httpx2.py`), and the client catches `ValueError`; either base would hide the cassette name behind `ModelUnavailableError` or `ModelRequestError`. The reviewer confirmed a miss passes through `LlmClient.embed` unchanged, without retries. An unreadable cassette (invalid JSON, merge markers, unknown format, an entry without responses) is a miss with reason "unreadable cassette" for the same reason (review finding, fixed).
+- Cassette format 1: `{"format": 1, "interactions": [...]}`, sorted by request hash; each has `hash`, `method`, `path`, `body` (or `body_sha256` above 64 KiB of canonical JSON, or for a non-JSON body) and `responses` (status, `content_type`, `json` or `text`). No headers are stored apart from the response content type. Hash: SHA-256 of method, path and canonical JSON body (sorted keys, compact). The host and query string aren't matched (the client's routes have none).
+- A request recorded more than once (retries) replays its answers in order, then repeats the last one. Record mode starts an empty cassette, rewrites it whole after each answer (temp file and rename) and answers from the stored form, so a recording run sees what a replay will. One transport records one cassette at a time.
+- `tests/conftest.py`: an autouse fixture sets replay mode, clears the `get_settings` cache and patches `httpx2.HTTPTransport` and `httpx2.AsyncHTTPTransport` to `pytest.fail` (a `BaseException`, so neither the SDK nor the client can swallow it). Explicit transports (`MockTransport`, a replay transport) aren't patched, so 2.2's tests run unchanged.
+- Embedding vectors take one line per float in a cassette (`indent=2`). Readable and diffable, but large for 1024-dim vectors; revisit in 2.6 if the files get unwieldy.
 
 ## 2.4 Prompt registry
 Status: todo
