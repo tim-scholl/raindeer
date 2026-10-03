@@ -32,10 +32,14 @@ class ModelUnavailableError(LlmError):
 class ModelRequestError(LlmError):
     """The gateway rejected the request (other 4xx), or answered in an unexpected shape."""
 
-    def __init__(self, alias: Alias, *, status_code: int | None, reason: str) -> None:
+    def __init__(
+        self, alias: Alias, *, status_code: int | None, reason: str, attempts: int
+    ) -> None:
         super().__init__(alias, f"request failed ({reason})")
         self.status_code = status_code
         self.reason = reason
+        # Requests sent, including retries of an unavailable model before the rejection.
+        self.attempts = attempts
 
 
 class StructuredOutputError(LlmError):

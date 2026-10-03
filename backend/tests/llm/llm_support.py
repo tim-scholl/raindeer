@@ -1,14 +1,18 @@
 """Scripted gateway fakes for the LLM client tests: no network, every request recorded."""
 
 import json
+import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import httpx2
+from opentelemetry.sdk.trace import ReadableSpan
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from pydantic import SecretStr
 
 from raindeer.llm.client import LlmClient
+from raindeer.llm.tracing import ModelTracer
 from raindeer.llm.types import CallContext
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -59,7 +63,11 @@ class SleepRecorder:
 
 
 def make_client(
-    gateway: ScriptedGateway, *, max_retries: int = 2, sleep: SleepRecorder | None = None
+    gateway: ScriptedGateway,
+    *,
+    max_retries: int = 2,
+    sleep: SleepRecorder | None = None,
+    tracer: ModelTracer | None = None,
 ) -> LlmClient:
     return LlmClient(
         base_url="http://gateway.test",
@@ -68,7 +76,51 @@ def make_client(
         max_retries=max_retries,
         retry_backoff_seconds=0.5,
         sleep=sleep or SleepRecorder(),
+        tracer=tracer,
     )
+
+
+@dataclass
+class Traced:
+    """A tracer that exports to memory instead of Langfuse."""
+
+    tracer: ModelTracer
+    exporter: InMemorySpanExporter
+
+    def spans(self) -> list[ReadableSpan]:
+        self.tracer.flush()
+        return list(self.exporter.get_finished_spans())
+
+
+def make_tracer(*, content: bool = False) -> Traced:
+    exporter = InMemorySpanExporter()
+    # The SDK keeps one setup per public key for the whole process, so each tracer gets its own.
+    tracer = ModelTracer.create(
+        host="http://localhost:3000",
+        public_key=SecretStr(f"pk-lf-test-{uuid.uuid4().hex}"),
+        secret_key=SecretStr("sk-lf-test-not-a-secret"),
+        content=content,
+        span_exporter=exporter,
+    )
+    return Traced(tracer, exporter)
+
+
+METADATA = "langfuse.observation.metadata."
+
+
+def metadata(span: ReadableSpan, key: str) -> object:
+    return (span.attributes or {}).get(METADATA + key)
+
+
+def attribute(span: ReadableSpan, key: str) -> object:
+    return (span.attributes or {}).get(key)
+
+
+def span_text(span: ReadableSpan) -> str:
+    """Everything a span carries that could hold text: name, attributes, events, status."""
+    parts = [span.name, repr(dict(span.attributes or {})), repr(span.status.description)]
+    parts += [repr((event.name, dict(event.attributes or {}))) for event in span.events]
+    return "\n".join(parts)
 
 
 def chat_response(

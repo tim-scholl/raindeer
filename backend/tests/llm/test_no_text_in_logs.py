@@ -98,3 +98,9 @@ async def test_no_sentinel_in_logs(json_log: io.StringIO) -> None:
     captured = logged + "".join(repr(e) + str(e) for e in errors)
     assert PROMPT_SENTINEL not in captured
     assert ANSWER_SENTINEL not in captured
+
+
+def test_chatty_loggers_stay_above_debug(json_log: io.StringIO) -> None:
+    # httpcore2 logs response headers and Langfuse full spans at DEBUG (task 2.5).
+    assert logging.getLogger("httpcore2").getEffectiveLevel() == logging.INFO
+    assert logging.getLogger("langfuse").getEffectiveLevel() == logging.WARNING

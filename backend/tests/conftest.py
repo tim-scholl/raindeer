@@ -40,11 +40,18 @@ async def _refuse_network_async(transport: object, request: httpx2.Request) -> N
 
 @pytest.fixture(autouse=True)
 def _llm_replay_only(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """Replay mode for every test; real `httpx2` transports refuse to send.
+    """Replay mode and no Langfuse keys for every test; real `httpx2` transports refuse to send.
 
     Transports passed in explicitly (`MockTransport` fakes, a replay transport) are left alone.
     """
     monkeypatch.setenv("RAINDEER_LLM_REPLAY_MODE", "replay")
+    # `just test` loads infra/compose/.env, which holds the local Langfuse keys: without these
+    # lines a client built from settings would send spans there (ADR-0014). Tests that trace
+    # use an in-memory exporter (tests/llm/llm_support.py). The SDK reads other LANGFUSE_*
+    # variables too (sample rate, debug), so all of them go.
+    for name in [n for n in os.environ if n.startswith("LANGFUSE_")]:
+        monkeypatch.delenv(name)
+    monkeypatch.delenv("RAINDEER_LLM_TRACE_CONTENT", raising=False)
     monkeypatch.setattr(httpx2.HTTPTransport, "handle_request", _refuse_network)
     monkeypatch.setattr(httpx2.AsyncHTTPTransport, "handle_async_request", _refuse_network_async)
     # Settings cached before the variable was set would still say live.

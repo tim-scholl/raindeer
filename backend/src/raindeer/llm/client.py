@@ -37,6 +37,7 @@ from raindeer.llm.errors import (
     ModelUnavailableError,
     StructuredOutputError,
 )
+from raindeer.llm.tracing import ModelTracer
 from raindeer.llm.types import (
     CallContext,
     ChatResult,
@@ -62,6 +63,9 @@ _CORRECTION = (
     "{errors}\n"
     "Answer again with only a JSON object that matches the schema."
 )
+# Recorded on the retry's trace, so a trace shows which correction text it used. A new
+# wording gets a new version (task 2.5).
+_CORRECTION_VERSION = "c1"
 
 type Sleep = Callable[[float], Awaitable[None]]
 
@@ -89,6 +93,7 @@ class LlmClient:
         max_retries: int = 2,
         retry_backoff_seconds: float = 1.0,
         sleep: Sleep = asyncio.sleep,
+        tracer: ModelTracer | None = None,
     ) -> None:
         timeout = httpx2.Timeout(timeout_seconds, connect=connect_timeout_seconds)
         self._http = httpx2.AsyncClient(transport=transport, timeout=timeout)
@@ -102,6 +107,7 @@ class LlmClient:
         self._max_retries = max_retries
         self._retry_backoff_seconds = retry_backoff_seconds
         self._sleep = sleep
+        self._tracer = tracer or ModelTracer.disabled()
 
     @classmethod
     def from_settings(
@@ -123,6 +129,7 @@ class LlmClient:
             timeout_seconds=settings.llm_timeout_seconds,
             max_retries=settings.llm_max_retries,
             retry_backoff_seconds=settings.llm_retry_backoff_seconds,
+            tracer=ModelTracer.from_settings(settings),
         )
 
     async def aclose(self) -> None:
@@ -150,26 +157,44 @@ class LlmClient:
         """One completion; returns the text, the tool calls, or both."""
         started = time.perf_counter()
         tool_params = [_tool_param(tool) for tool in tools]
-        completion, attempts = await self._send(
+        with self._tracer.observe(
+            "llm.chat",
+            "generation",
             alias,
             ctx,
-            lambda: self._openai.chat.completions.create(
-                model=alias.value,
-                messages=[_message_param(m) for m in messages],
-                tools=tool_params or omit,
-            ),
-            ChatCompletion,
-        )
-        message = _first_message(alias, completion)
-        tool_calls = tuple(
-            ToolCall(id=call.id, name=call.function.name, arguments=call.function.arguments)
-            for call in message.tool_calls or ()
-            if call.type == "function"
-        )
+            input=_traced_messages(messages),
+            metadata={"tools": [tool.name for tool in tools]} if tools else None,
+        ) as observation:
+            completion, attempts = await self._send(
+                alias,
+                ctx,
+                lambda: self._openai.chat.completions.create(
+                    model=alias.value,
+                    messages=[_message_param(m) for m in messages],
+                    tools=tool_params or omit,
+                ),
+                ChatCompletion,
+            )
+            message = _first_message(alias, completion, attempts=attempts)
+            tool_calls = tuple(
+                ToolCall(id=call.id, name=call.function.name, arguments=call.function.arguments)
+                for call in message.tool_calls or ()
+                if call.type == "function"
+            )
+            usage = _usage(completion.usage)
+            observation.finish(
+                attempts=attempts,
+                model=completion.model,
+                usage=usage,
+                output={
+                    "text": message.content,
+                    "tool_calls": [{"name": c.name, "arguments": c.arguments} for c in tool_calls],
+                },
+            )
         return ChatResult(
             alias=alias,
             model=completion.model,
-            usage=_usage(completion.usage),
+            usage=usage,
             latency_seconds=time.perf_counter() - started,
             attempts=attempts,
             text=message.content,
@@ -194,76 +219,134 @@ class LlmClient:
         attempts = 0
         usage: Usage | None = None
         error_types: tuple[str, ...] = ()
-        for answer_number in (1, 2):
-            completion, sent = await self._send(
-                alias,
-                ctx,
-                partial(
-                    self._openai.chat.completions.create,
-                    model=alias.value,
-                    messages=[_message_param(m) for m in conversation],
-                    response_format=response_format,
-                ),
-                ChatCompletion,
-            )
-            attempts += sent
-            usage = _add_usage(usage, _usage(completion.usage))
-            content = _first_message(alias, completion).content or ""
-            try:
-                parsed = output.model_validate_json(content)
-            except ValidationError as error:
-                errors = error.errors(include_url=False, include_context=False, include_input=False)
-                error_types = tuple(dict.fromkeys(e["type"] for e in errors))
-                correction = _CORRECTION.format(errors=json.dumps(errors, ensure_ascii=False))
-                conversation += [Message("assistant", content), Message("user", correction)]
-                logger.warning(
-                    "llm.invalid_output",
-                    alias=alias.value,
-                    prompt=ctx.prompt_name,
-                    prompt_version=ctx.prompt_version,
-                    correlation_id=ctx.correlation_id,
-                    answer=answer_number,
-                    error_types=list(error_types),
+        # One generation per answer under one parent, so a retry shows up as the second.
+        with self._tracer.observe(
+            "llm.structured",
+            "span",
+            alias,
+            ctx,
+            input=_traced_messages(messages),
+            metadata={"output_model": output.__name__},
+        ) as parent:
+            for answer_number in (1, 2):
+                with self._tracer.observe(
+                    "llm.structured.answer",
+                    "generation",
+                    alias,
+                    ctx,
+                    parent=parent,
+                    input=_traced_messages(conversation),
+                    metadata=(
+                        {"answer": answer_number, "correction_version": _CORRECTION_VERSION}
+                        if answer_number > 1
+                        else {"answer": answer_number}
+                    ),
+                ) as generation:
+                    completion, sent = await self._send(
+                        alias,
+                        ctx,
+                        partial(
+                            self._openai.chat.completions.create,
+                            model=alias.value,
+                            messages=[_message_param(m) for m in conversation],
+                            response_format=response_format,
+                        ),
+                        ChatCompletion,
+                    )
+                    attempts += sent
+                    answer_usage = _usage(completion.usage)
+                    usage = _add_usage(usage, answer_usage)
+                    content = _first_message(alias, completion, attempts=sent).content or ""
+                    try:
+                        parsed = output.model_validate_json(content)
+                    except ValidationError as error:
+                        errors = error.errors(
+                            include_url=False, include_context=False, include_input=False
+                        )
+                        error_types = tuple(dict.fromkeys(e["type"] for e in errors))
+                        correction = _CORRECTION.format(
+                            errors=json.dumps(errors, ensure_ascii=False)
+                        )
+                        conversation += [Message("assistant", content), Message("user", correction)]
+                        logger.warning(
+                            "llm.invalid_output",
+                            alias=alias.value,
+                            prompt=ctx.prompt_name,
+                            prompt_version=ctx.prompt_version,
+                            correlation_id=ctx.correlation_id,
+                            answer=answer_number,
+                            error_types=list(error_types),
+                        )
+                        generation.finish(
+                            attempts=sent,
+                            outcome="invalid_output",
+                            model=completion.model,
+                            usage=answer_usage,
+                            output=content,
+                            metadata={"error_types": list(error_types)},
+                        )
+                        continue
+                    generation.finish(
+                        attempts=sent, model=completion.model, usage=answer_usage, output=content
+                    )
+                parent.finish(
+                    attempts=attempts,
+                    output=parsed.model_dump(mode="json"),
+                    metadata={"answers": answer_number, "repaired": answer_number > 1},
                 )
-                continue
-            return StructuredResult(
-                alias=alias,
-                model=completion.model,
-                usage=usage,
-                latency_seconds=time.perf_counter() - started,
-                attempts=attempts,
-                output=parsed,
-                repaired=answer_number > 1,
+                return StructuredResult(
+                    alias=alias,
+                    model=completion.model,
+                    usage=usage,
+                    latency_seconds=time.perf_counter() - started,
+                    attempts=attempts,
+                    output=parsed,
+                    repaired=answer_number > 1,
+                )
+            # The total is known here; `fail` then adds the error class.
+            parent.finish(attempts=attempts, outcome="invalid_output", metadata={"answers": 2})
+            raise StructuredOutputError(
+                alias, output_model=output.__name__, answers=2, error_types=error_types
             )
-        raise StructuredOutputError(
-            alias, output_model=output.__name__, answers=2, error_types=error_types
-        )
 
     async def embed(self, alias: Alias, inputs: Sequence[str], ctx: CallContext) -> EmbedResult:
         """One vector per input, in input order."""
         started = time.perf_counter()
-        response, attempts = await self._send(
+        with self._tracer.observe(
+            "llm.embed",
+            "embedding",
             alias,
             ctx,
-            lambda: self._openai.embeddings.create(
-                model=alias.value, input=list(inputs), encoding_format="float"
-            ),
-            CreateEmbeddingResponse,
-        )
-        by_index = {item.index: item.embedding for item in response.data}
-        if len(response.data) != len(inputs) or sorted(by_index) != list(range(len(inputs))):
-            raise ModelRequestError(
-                alias, status_code=None, reason="embedding count does not match the inputs"
+            input=list(inputs),
+            metadata={"input_count": len(inputs)},
+        ) as observation:
+            response, attempts = await self._send(
+                alias,
+                ctx,
+                lambda: self._openai.embeddings.create(
+                    model=alias.value, input=list(inputs), encoding_format="float"
+                ),
+                CreateEmbeddingResponse,
             )
-        return EmbedResult(
-            alias=alias,
-            model=response.model,
+            by_index = {item.index: item.embedding for item in response.data}
+            if len(response.data) != len(inputs) or sorted(by_index) != list(range(len(inputs))):
+                raise ModelRequestError(
+                    alias,
+                    status_code=None,
+                    reason="embedding count does not match the inputs",
+                    attempts=attempts,
+                )
             # Typed as always present, but the SDK doesn't check that the gateway sent it.
-            usage=(
+            usage = (
                 Usage(prompt_tokens=response.usage.prompt_tokens, completion_tokens=None)
                 if response.usage is not None
                 else None
-            ),
+            )
+            observation.finish(attempts=attempts, model=response.model, usage=usage)
+        return EmbedResult(
+            alias=alias,
+            model=response.model,
+            usage=usage,
             latency_seconds=time.perf_counter() - started,
             attempts=attempts,
             vectors=[by_index[i] for i in range(len(inputs))],
@@ -289,33 +372,52 @@ class LlmClient:
         }
         if top_n is not None:
             body["top_n"] = top_n
-        response, attempts = await self._send(
+        with self._tracer.observe(
+            "llm.rerank",
+            "span",
             alias,
             ctx,
-            lambda: self._openai.post("/rerank", cast_to=httpx2.Response, body=body),
-            httpx2.Response,
-        )
-        try:
-            parsed: _RerankResponse | None = _RerankResponse.model_validate_json(response.content)
-        except ValidationError:
-            parsed = None
-        indices = [r.index for r in parsed.results] if parsed is not None else []
-        if (
-            parsed is None
-            or any(not 0 <= index < len(documents) for index in indices)
-            or len(set(indices)) != len(indices)
-        ):
-            raise ModelRequestError(
-                alias, status_code=response.status_code, reason="unexpected rerank response"
+            input={"query": query, "documents": list(documents)},
+            metadata={"document_count": len(documents)},
+        ) as observation:
+            response, attempts = await self._send(
+                alias,
+                ctx,
+                lambda: self._openai.post("/rerank", cast_to=httpx2.Response, body=body),
+                httpx2.Response,
             )
-        ranked = sorted(parsed.results, key=lambda r: r.relevance_score, reverse=True)
+            try:
+                parsed: _RerankResponse | None = _RerankResponse.model_validate_json(
+                    response.content
+                )
+            except ValidationError:
+                parsed = None
+            indices = [r.index for r in parsed.results] if parsed is not None else []
+            if (
+                parsed is None
+                or any(not 0 <= index < len(documents) for index in indices)
+                or len(set(indices)) != len(indices)
+            ):
+                raise ModelRequestError(
+                    alias,
+                    status_code=response.status_code,
+                    reason="unexpected rerank response",
+                    attempts=attempts,
+                )
+            ranked = sorted(parsed.results, key=lambda r: r.relevance_score, reverse=True)
+            hits = tuple(RerankHit(index=r.index, score=r.relevance_score) for r in ranked)
+            observation.finish(
+                attempts=attempts,
+                model=parsed.model,
+                output=[{"index": hit.index, "score": hit.score} for hit in hits],
+            )
         return RerankResult(
             alias=alias,
             model=parsed.model,
             usage=None,
             latency_seconds=time.perf_counter() - started,
             attempts=attempts,
-            hits=tuple(RerankHit(index=r.index, score=r.relevance_score) for r in ranked),
+            hits=hits,
         )
 
     async def _send[R](
@@ -354,12 +456,14 @@ class LlmClient:
                 if isinstance(result, expected):
                     return result, attempt
                 log.warning("llm.request_failed", attempt=attempt, reason="unexpected response")
-                raise ModelRequestError(alias, status_code=None, reason="unexpected response")
+                raise ModelRequestError(
+                    alias, status_code=None, reason="unexpected response", attempts=attempt
+                )
             status, reason = failure
             log = log.bind(attempt=attempt, reason=reason)
             if status is not None and status < 500 and status not in _TRANSIENT_4XX:
                 log.warning("llm.request_failed")
-                raise ModelRequestError(alias, status_code=status, reason=reason)
+                raise ModelRequestError(alias, status_code=status, reason=reason, attempts=attempt)
             if attempt > self._max_retries:
                 log.warning("llm.unavailable")
                 raise ModelUnavailableError(alias, attempts=attempt, reason=reason)
@@ -389,12 +493,21 @@ def _tool_param(tool: ToolSpec) -> ChatCompletionFunctionToolParam:
     }
 
 
-def _first_message(alias: Alias, completion: ChatCompletion) -> ChatCompletionMessage:
+def _first_message(
+    alias: Alias, completion: ChatCompletion, *, attempts: int
+) -> ChatCompletionMessage:
     # The SDK builds the response without validating it, so `message` can be missing.
     message = completion.choices[0].message if completion.choices else None
     if message is None:
-        raise ModelRequestError(alias, status_code=None, reason="no message in the response")
+        raise ModelRequestError(
+            alias, status_code=None, reason="no message in the response", attempts=attempts
+        )
     return message
+
+
+def _traced_messages(messages: Sequence[Message]) -> list[dict[str, str]]:
+    # Only recorded with content tracing on (ModelTracer).
+    return [{"role": m.role, "content": m.content} for m in messages]
 
 
 def _usage(usage: CompletionUsage | None) -> Usage | None:

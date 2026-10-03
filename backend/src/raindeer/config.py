@@ -1,15 +1,38 @@
 """Application settings, read from RAINDEER_* environment variables."""
 
+import ipaddress
 from functools import lru_cache
-from typing import Literal
+from typing import Literal, Self
+from urllib.parse import urlsplit
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from raindeer.security.keys import decode_master_key
 
 # Record-and-replay modes of the model gateway transport (ADR-0013, `raindeer.llm.replay`).
 LlmReplayMode = Literal["live", "record", "replay"]
+
+# The Langfuse service in infra/compose/docker-compose.yml, as other containers reach it.
+LANGFUSE_COMPOSE_SERVICE = "langfuse-web"
+
+
+def is_local_langfuse_host(url: str) -> bool:
+    """True for an http(s) URL on this machine: `localhost`, a loopback address, or the compose
+    service name. Traces with prompt text may only go there (ADR-0014)."""
+    try:
+        parts = urlsplit(url)
+        host = (parts.hostname or "").lower()
+    except ValueError:  # e.g. an unclosed IPv6 bracket
+        return False
+    if parts.scheme not in ("http", "https") or not host:
+        return False
+    if host in ("localhost", LANGFUSE_COMPOSE_SERVICE):
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
 
 
 class Settings(BaseSettings):
@@ -50,9 +73,28 @@ class Settings(BaseSettings):
     # Live by default, so a forgotten setting can't fake model answers in the running app.
     # Tests force replay (tests/conftest.py).
     llm_replay_mode: LlmReplayMode = "live"
+    # Prompt and response text in traces (ADR-0014). Off by default; only with a local Langfuse.
+    llm_trace_content: bool = False
+    # Langfuse (ADR-0014): the same variables LiteLLM reads, so without the RAINDEER_ prefix.
+    # Empty keys mean no tracing.
+    langfuse_host: str | None = Field(default=None, validation_alias="LANGFUSE_HOST")
+    langfuse_public_key: SecretStr | None = Field(
+        default=None, validation_alias="LANGFUSE_PUBLIC_KEY"
+    )
+    langfuse_secret_key: SecretStr | None = Field(
+        default=None, validation_alias="LANGFUSE_SECRET_KEY"
+    )
 
     @field_validator(
-        "master_key", "oidc_issuer", "oidc_jwks_url", "llm_base_url", "llm_api_key", mode="before"
+        "master_key",
+        "oidc_issuer",
+        "oidc_jwks_url",
+        "llm_base_url",
+        "llm_api_key",
+        "langfuse_host",
+        "langfuse_public_key",
+        "langfuse_secret_key",
+        mode="before",
     )
     @classmethod
     def _empty_is_unset(cls, value: object) -> object:
@@ -66,6 +108,42 @@ class Settings(BaseSettings):
         if value is not None and value.endswith("/"):
             raise ValueError("must not end with a trailing slash")
         return value
+
+    @field_validator("langfuse_host")
+    @classmethod
+    def _langfuse_host_is_an_http_url(cls, value: str | None) -> str | None:
+        # The SDK treats an empty or odd base URL as unset and falls back to Langfuse Cloud.
+        if value is None:
+            return None
+        value = value.rstrip("/")
+        try:
+            parts = urlsplit(value)
+            valid = parts.scheme in ("http", "https") and bool(parts.hostname)
+        except ValueError:  # e.g. an unclosed IPv6 bracket
+            valid = False
+        if not valid:
+            raise ValueError("must be an http(s) URL with a host, e.g. http://localhost:3000")
+        return value
+
+    @model_validator(mode="after")
+    def _langfuse_tracing_is_complete_and_local(self) -> Self:
+        keys = (self.langfuse_public_key, self.langfuse_secret_key)
+        if any(key is None for key in keys) and any(key is not None for key in keys):
+            raise ValueError("set both LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY, or neither")
+        # The SDK's own fallback for a missing host is Langfuse Cloud.
+        if keys[0] is not None and self.langfuse_host is None:
+            raise ValueError("LANGFUSE_HOST must be set when the Langfuse keys are")
+        if (
+            self.llm_trace_content
+            and self.langfuse_host is not None
+            and not is_local_langfuse_host(self.langfuse_host)
+        ):
+            raise ValueError(
+                "RAINDEER_LLM_TRACE_CONTENT needs a local LANGFUSE_HOST (localhost, a loopback "
+                f"address or {LANGFUSE_COMPOSE_SERVICE}); traces would carry prompt text off "
+                "this machine (ADR-0014)"
+            )
+        return self
 
     @field_validator("master_key")
     @classmethod
