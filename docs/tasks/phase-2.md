@@ -164,7 +164,7 @@ Notes:
   - 2.5: `ModelRequestError` doesn't carry `attempts`, so a 503 then a 400 loses the retry count that tracing needs.
   - Later, when hosted providers come: the backoff doubles with no cap and ignores a 429's `Retry-After`. Harmless at the defaults (2 retries: 1 s, then 2 s).
   - `httpcore2` logs full response headers at DEBUG on live calls; `MockTransport` bypasses it, so the log test doesn't cover it. They are headers, not bodies, so no rule 6 breach. Consider capping the `httpcore2` logger at INFO in `log.py` (2.5 or 2.7).
-  - The structured-output correction message is unversioned model-facing text (owner review in STATUS.md; move it into the 2.4 registry in 2.5 if wanted).
+  - The structured-output correction message: owner accepted the wording and keeping it a constant in `client.py`, outside the prompt registry (2026-10-03, during 2.4). 2.5 adds a `_CORRECTION_VERSION` next to it and records it on the retry generation.
 
 ## 2.3 Record-and-replay transport
 Status: done (2026-10-03)
@@ -197,7 +197,7 @@ Notes:
 - Embedding vectors take one line per float in a cassette (`indent=2`). Readable and diffable, but large for 1024-dim vectors; revisit in 2.6 if the files get unwieldy.
 
 ## 2.4 Prompt registry
-Status: todo
+Status: done (2026-10-03)
 Depends on: phase 1 done; owner: ADR-0014 accepted
 Suggested model: sonnet medium
 Parallel: yes (with 2.1–2.3)
@@ -210,12 +210,20 @@ Parallel: yes (with 2.1–2.3)
 Files: `backend/src/raindeer/prompts/**`, `backend/tests/prompts/**`, `justfile`, `backend/pyproject.toml` (mypy overrides)
 
 Done when:
-- [ ] Tests: load and render; missing placeholder; unknown placeholder; unknown name or version; values containing braces render literally
-- [ ] Lock test fails for a changed file, an unlocked file and a locked file that's gone; `just prompts-lock` adds a new version and refuses to rewrite a changed one (tests)
-- [ ] The prompt's alias is an `Alias` value (2.2's enum, or a string checked against it if 2.2 isn't merged yet; reconciled in 2.5)
-- [ ] `uv run mypy src` passes with `raindeer.prompts.*` strict; `just lint test` green
+- [x] Tests: load and render; missing placeholder; unknown placeholder; unknown name or version; values containing braces render literally — `tests/prompts/test_prompts_registry.py`
+- [x] Lock test fails for a changed file, an unlocked file and a locked file that's gone; `just prompts-lock` adds a new version and refuses to rewrite a changed one (tests) — `tests/prompts/test_prompts_lock.py`; also checked by hand with a throwaway prompt in the real directory (locked, then changed: exit 1, nothing written; removed afterwards)
+- [x] The prompt's alias is an `Alias` value (2.2's enum, or a string checked against it if 2.2 isn't merged yet; reconciled in 2.5) — 2.2 was merged, so the loader maps the file's role to `Alias` directly; nothing to reconcile in 2.5
+- [x] `uv run mypy src` passes with `raindeer.prompts.*` strict; `just lint test` green — 2026-10-03, after the review fixes: exit 0, mypy "no issues found in 109 source files", 1340 passed
 
 Notes:
+- API (`prompts/registry.py`): `load(name, version, *, root=PROMPTS_DIR) -> Prompt`; `Prompt` has `name`, `version`, `alias`, `placeholders`, `render(**values: str) -> [system Message, user Message]` and `context(correlation_id=None) -> CallContext`. Errors: `PromptNotFoundError`, `PromptFormatError`, `PromptRenderError` (names placeholders, never values), all under `PromptError`. The text fields are left out of the repr.
+- File format: `<root>/<name>/<version>.yaml` with `role`, `system` and `user`, and no other keys. Name `[a-z][a-z0-9_]*` and version `v1`, `v2`, … (owner, 2026-10-03) come from the path and are checked before it is built. `{snake_case}` is a placeholder; `{{` and `}}` are literal braces; any other brace is a format error at load time. The system text takes no placeholders. Values must be strings, so callers format numbers themselves (engines compute, AGENTS rule 1). Rendering is one regex pass, so braces inside a value stay as they are.
+- The file names the role (`role: extract`), not the alias string (owner, 2026-10-03). `tests/llm/test_no_model_names.py` scans every file under `backend/src` for `raindeer-*` strings, so a product prompt naming the alias would fail it; alias strings stay in `llm/aliases.py`. The role is the lower-case `Alias` member name; ADR-0014's "holds the alias" is read as met by the role.
+- Lock (`prompts/lock.py`, `versions.lock`): sorted `<name> <version> <sha256>` lines with a header. The hash is over the file bytes with CRLF normalised to LF, so a Windows checkout with `autocrlf` still matches. `check_lock` reports changed, unlocked and gone versions, YAML files not at `<name>/<version>.yaml`, and files that don't load. `update_lock` (`just prompts-lock`) writes nothing while any problem other than "not in the lock file" stands, never drops or rewrites a recorded line, and doesn't touch the file when nothing is new. A file that doesn't load can't be locked.
+- `versions.lock` holds only its header: there are no product prompts yet. `tests/prompts/test_prompts_lock.py::test_product_prompts_are_locked` guards the real directory.
+- Not done (owner, 2026-10-03): `load` doesn't check the hash against the lock at runtime; the test is the guard. Whether `uv_build` packages the YAML files into a wheel is unverified; the API runs from the source tree for now.
+- Owner review of the 2.2 correction message, settled during this session: wording accepted; it stays a constant in `client.py`, not a registry prompt (the registry imports `Alias` and `Message` from `llm`, so the client loading a prompt would point `llm` and `prompts` at each other). 2.5 adds a version tag for it (2.5 bullets).
+- Review (reviewer subagent, 2026-10-03): nothing blocking. Fixed, with tests: a file that isn't UTF-8 or a directory named `v1.yaml` crashed `load` and `check_lock` with a raw traceback (now `PromptFormatError` or `PromptNotFoundError`; `check_lock` skips directories); a placeholder named `self` couldn't be rendered (`render(self, /, **values)`); load errors quoted the file's text (YAML errors now give the line and problem, Pydantic errors leave out input values); a duplicate YAML key silently kept the last value (a `SafeLoader` subclass rejects it); the lock is written through a temp file and rename. Left as is: `update_lock` rewrites the file from its header, so a hand-written comment is lost when a version is added (the header says the file is written by `just prompts-lock`).
 
 ## 2.5 Model call tracing
 Status: todo
@@ -228,6 +236,7 @@ Parallel: yes (with 2.6)
 - Check that only the client's spans are exported: no stray OpenTelemetry instrumentation of `httpx`, `httpx2` or the database, and nothing printed to stdout.
 - `infra/litellm/config.dev.yaml`: `turn_off_message_logging` for LiteLLM's callback. Also check whether LiteLLM stores prompts anywhere else (spend logs) and record it.
 - Tests use an in-memory exporter. The live check runs against `just up-full`; replayed calls are enough, so no models are needed.
+- The structured-output correction text stays a constant in `client.py` (owner, 2026-10-03). Add `_CORRECTION_VERSION = "c1"` next to it and record it on the retry generation, so a trace shows which correction text a retry used.
 
 Files: `backend/src/raindeer/llm/tracing.py`, `backend/src/raindeer/llm/client.py`, `backend/src/raindeer/config.py`, `backend/pyproject.toml`, `backend/uv.lock`, `infra/litellm/config.dev.yaml`, `infra/compose/.env.example`, `backend/tests/llm/**`
 

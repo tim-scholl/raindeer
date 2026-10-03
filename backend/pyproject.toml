@@ -57,6 +57,7 @@ module = [
     "raindeer.queries.*",
     "raindeer.security.*",
     "raindeer.llm.*",
+    "raindeer.prompts.*",
 ]
 disallow_any_generics = true
 disallow_subclassing_any = true

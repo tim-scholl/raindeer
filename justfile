@@ -41,6 +41,11 @@ api:
 openapi:
     uv run python -m raindeer.api.openapi
 
+# Record new prompt versions in versions.lock; refuses while a recorded version changed or is gone
+[working-directory('backend')]
+prompts-lock:
+    uv run python -m raindeer.prompts.lock
+
 # Print a dev access token for a test user of the local realm, e.g. `just token aino.testi`
 [working-directory('backend')]
 token user:
