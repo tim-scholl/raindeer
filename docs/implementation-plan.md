@@ -388,7 +388,7 @@ The coding agent works through these in order, in small pull requests. Each phas
 
 ### Phase 2 — Model gateway
 
-- LiteLLM dev config with the role aliases; a client for chat, structured output (Pydantic validation plus one retry), embeddings and rerank.
+- LiteLLM dev config with the role aliases; a client for chat (with image input), structured output (Pydantic validation plus one retry), embeddings, rerank and OCR calls (ADR-0013 amendment 2026-10-04).
 - Langfuse tracing with alias and prompt version on every call.
 - A smoke suite per alias: JSON-schema adherence, tool calling, a Finnish sample, a long-context check.
 - Record-and-replay fixtures so CI never calls live models.

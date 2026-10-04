@@ -88,3 +88,14 @@ client and the record-and-replay transport, read `httpx2`: the client takes an
 (phase 7) resolves to `openai` 3.24 and `httpx2` too, so it can share the transport as decided.
 Langfuse 4.16 still uses `httpx`, which stays a dependency for it and for the API's tests.
 Staying on `openai` 2.x with `httpx` was the alternative; phase 7 would then have ported both.
+
+**2026-10-04 — Image input and an OCR call in the client (owner, task 2.6).** Planning the smoke
+suite showed that the client takes text-only messages and has no OCR call, so the vision and OCR
+checks would have bypassed it, untraced, and phase 3 would have replaced their requests. The client
+gains image parts on messages (sent as `image_url` data URIs) and `LlmClient.ocr`, which calls
+`raindeer-ocr` on `/v1/ocr` with the same retries, errors and tracing as the other methods. The
+`OcrProvider` interface stays in phase 3: it wraps `LlmClient.ocr` for the hosted provider and
+calls a local engine directly. Its open points (splitting PDFs into pages, a local engine, the
+fallback to vision, sending page images under the data policy) stay with phase 3. Image and
+document bytes are never written to traces, with content tracing on or off; ADR-0014's content
+opt-in covers text only.

@@ -19,6 +19,10 @@ Read only what the current task needs. The specs are long; don't load them whole
 
 1. One task per session. Start with `/start-session`, finish with `/end-session`.
 2. Plan before code: restate the task, list files, describe the approach and tests, then wait for approval.
+   The plan, the ADRs, the phase goals and the task order are the guideline, not fixed. When a task
+   shows that something would work better another way or in another order (a split, a reorder, a
+   changed criterion, an ADR amendment), recommend it in the plan with the reason and the docs to
+   update. The owner decides; nothing deviates without approval.
 3. Write tests first for `domain/`, `engines/` and `commands/`.
 4. Before finishing: checks green, `/review` run on the diff, task file and `STATUS.md` updated, one commit.
 5. Running low on context or time: stop at a clean point, commit with a `wip:` prefix, and write exactly what remains in `STATUS.md`.
