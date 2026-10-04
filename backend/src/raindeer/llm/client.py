@@ -1,5 +1,5 @@
-"""`LlmClient`: chat, structured output, embeddings and rerank over the LiteLLM role aliases
-(ADR-0013).
+"""`LlmClient`: chat, structured output, embeddings, rerank and OCR over the LiteLLM role
+aliases (ADR-0013).
 
 One `openai` SDK client with its own retries off, on one `httpx2` client whose transport is
 injected (live, or the record-and-replay transport of task 2.3). Errors are raised outside the
@@ -8,6 +8,7 @@ can quote prompt or response text.
 """
 
 import asyncio
+import base64
 import json
 import time
 from collections.abc import Awaitable, Callable, Sequence
@@ -20,6 +21,8 @@ import structlog
 from openai import APIConnectionError, APIStatusError, AsyncOpenAI, omit
 from openai.types.chat import (
     ChatCompletion,
+    ChatCompletionContentPartImageParam,
+    ChatCompletionContentPartParam,
     ChatCompletionFunctionToolParam,
     ChatCompletionMessage,
     ChatCompletionMessageParam,
@@ -42,7 +45,11 @@ from raindeer.llm.types import (
     CallContext,
     ChatResult,
     EmbedResult,
+    ImagePart,
     Message,
+    OcrPage,
+    OcrResult,
+    PdfDocument,
     RerankHit,
     RerankResult,
     StructuredResult,
@@ -79,6 +86,22 @@ class _RerankResponse(BaseModel):
     # LiteLLM's documented rerank answer; `model` only if the gateway reports one.
     model: str | None = None
     results: list[_RerankItem]
+
+
+class _OcrPage(BaseModel):
+    index: int
+    markdown: str
+
+
+class _OcrUsage(BaseModel):
+    pages_processed: int | None = None
+
+
+class _OcrResponse(BaseModel):
+    # The fields of LiteLLM's `OCRResponse` (v1.103.0) that the client reads.
+    model: str | None = None
+    pages: list[_OcrPage]
+    usage_info: _OcrUsage | None = None
 
 
 class LlmClient:
@@ -163,7 +186,7 @@ class LlmClient:
             alias,
             ctx,
             input=_traced_messages(messages),
-            metadata={"tools": [tool.name for tool in tools]} if tools else None,
+            metadata=_image_count(messages) | ({"tools": [t.name for t in tools]} if tools else {}),
         ) as observation:
             completion, attempts = await self._send(
                 alias,
@@ -226,7 +249,7 @@ class LlmClient:
             alias,
             ctx,
             input=_traced_messages(messages),
-            metadata={"output_model": output.__name__},
+            metadata={"output_model": output.__name__} | _image_count(messages),
         ) as parent:
             for answer_number in (1, 2):
                 with self._tracer.observe(
@@ -420,6 +443,77 @@ class LlmClient:
             hits=hits,
         )
 
+    async def ocr(
+        self, alias: Alias, document: ImagePart | PdfDocument, ctx: CallContext
+    ) -> OcrResult:
+        """The text of a page image or PDF through LiteLLM's `/v1/ocr` route, as Markdown per
+        page in page order. Phase 3's `OcrProvider` wraps this for a hosted OCR model."""
+        started = time.perf_counter()
+        if isinstance(document, ImagePart):
+            media_type: str = document.media_type
+            url = _data_uri(media_type, document.data)
+            document_param = {"type": "image_url", "image_url": url}
+        else:
+            media_type = "application/pdf"
+            url = _data_uri(media_type, document.data)
+            document_param = {"type": "document_url", "document_url": url}
+        # Without it the answer may carry the page's embedded images as base64, which nothing
+        # reads and every cassette would store.
+        body: dict[str, object] = {
+            "model": alias.value,
+            "document": document_param,
+            "include_image_base64": False,
+        }
+        described = {"media_type": media_type, "bytes": len(document.data)}
+        with self._tracer.observe(
+            "llm.ocr",
+            "generation",
+            alias,
+            ctx,
+            input={"document": described},
+            metadata={"media_type": media_type, "document_bytes": len(document.data)},
+        ) as observation:
+            response, attempts = await self._send(
+                alias,
+                ctx,
+                lambda: self._openai.post("/ocr", cast_to=httpx2.Response, body=body),
+                httpx2.Response,
+            )
+            try:
+                parsed: _OcrResponse | None = _OcrResponse.model_validate_json(response.content)
+            except ValidationError:
+                parsed = None
+            indices = [page.index for page in parsed.pages] if parsed is not None else []
+            # A blank page still comes back as a page with empty text, so no pages is malformed.
+            if parsed is None or not indices or len(set(indices)) != len(indices):
+                raise ModelRequestError(
+                    alias,
+                    status_code=response.status_code,
+                    reason="unexpected OCR response",
+                    attempts=attempts,
+                )
+            pages = tuple(
+                OcrPage(index=page.index, markdown=page.markdown)
+                for page in sorted(parsed.pages, key=lambda page: page.index)
+            )
+            pages_processed = parsed.usage_info.pages_processed if parsed.usage_info else None
+            observation.finish(
+                attempts=attempts,
+                model=parsed.model,
+                output=[page.markdown for page in pages],
+                metadata={"page_count": len(pages)}
+                | ({"pages_processed": pages_processed} if pages_processed is not None else {}),
+            )
+        return OcrResult(
+            alias=alias,
+            model=parsed.model,
+            usage=None,
+            latency_seconds=time.perf_counter() - started,
+            attempts=attempts,
+            pages=pages,
+            pages_processed=pages_processed,
+        )
+
     async def _send[R](
         self,
         alias: Alias,
@@ -476,10 +570,24 @@ def _message_param(message: Message) -> ChatCompletionMessageParam:
     match message.role:
         case "system":
             return {"role": "system", "content": message.content}
+        case "user" if message.images:
+            parts: list[ChatCompletionContentPartParam] = [
+                {"type": "text", "text": message.content},
+                *(_image_param(image) for image in message.images),
+            ]
+            return {"role": "user", "content": parts}
         case "user":
             return {"role": "user", "content": message.content}
         case "assistant":
             return {"role": "assistant", "content": message.content}
+
+
+def _image_param(image: ImagePart) -> ChatCompletionContentPartImageParam:
+    return {"type": "image_url", "image_url": {"url": _data_uri(image.media_type, image.data)}}
+
+
+def _data_uri(media_type: str, data: bytes) -> str:
+    return f"data:{media_type};base64,{base64.b64encode(data).decode('ascii')}"
 
 
 def _tool_param(tool: ToolSpec) -> ChatCompletionFunctionToolParam:
@@ -505,9 +613,24 @@ def _first_message(
     return message
 
 
-def _traced_messages(messages: Sequence[Message]) -> list[dict[str, str]]:
-    # Only recorded with content tracing on (ModelTracer).
-    return [{"role": m.role, "content": m.content} for m in messages]
+def _traced_messages(messages: Sequence[Message]) -> list[dict[str, object]]:
+    # Only recorded with content tracing on (ModelTracer). Images by type and size, never their
+    # bytes: content tracing covers text only (ADR-0013 amendment 2026-10-04).
+    traced: list[dict[str, object]] = []
+    for message in messages:
+        entry: dict[str, object] = {"role": message.role, "content": message.content}
+        if message.images:
+            entry["images"] = [
+                {"media_type": image.media_type, "bytes": len(image.data)}
+                for image in message.images
+            ]
+        traced.append(entry)
+    return traced
+
+
+def _image_count(messages: Sequence[Message]) -> dict[str, object]:
+    count = sum(len(message.images) for message in messages)
+    return {"image_count": count} if count else {}
 
 
 def _usage(usage: CompletionUsage | None) -> Usage | None:

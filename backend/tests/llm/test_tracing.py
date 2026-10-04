@@ -1,6 +1,7 @@
 """Model call tracing (ADR-0014, task 2.5): one observation per call with alias, prompt and
 outcome; text only with content tracing on; only the client's spans exported."""
 
+import base64
 import importlib.metadata
 import io
 import json
@@ -31,26 +32,43 @@ from pydantic import BaseModel
 
 from raindeer.llm.aliases import Alias
 from raindeer.llm.errors import ModelRequestError, ModelUnavailableError, StructuredOutputError
-from raindeer.llm.types import Message
+from raindeer.llm.types import ImagePart, Message, PdfDocument
 from raindeer.log import configure_logging
 
 PROMPT_SENTINEL = "SENTINEL-prompt-3e7a"
 ANSWER_SENTINEL = "SENTINEL-answer-c41f"
 MESSAGES = [Message("system", f"TEST {PROMPT_SENTINEL}"), Message("user", PROMPT_SENTINEL)]
+IMAGE_BYTES = b"TEST image SENTINEL-image-58d1"
+IMAGE = ImagePart("image/png", IMAGE_BYTES)
+IMAGE_MESSAGES = [Message("user", PROMPT_SENTINEL, images=(IMAGE,))]
+
+
+def _no_image_bytes(exported: str) -> None:
+    assert "SENTINEL-image-58d1" not in exported
+    assert base64.b64encode(IMAGE_BYTES).decode() not in exported
+    assert "base64," not in exported
+    # The Langfuse SDK swaps a data URI in input or output for this reference and uploads the
+    # bytes as media, so a leak may show up only as the reference.
+    assert "@@@langfuseMedia" not in exported
 
 
 class Answer(BaseModel):
     text: str
 
 
-def _refuse_httpx(transport: object, request: httpx.Request) -> httpx.Response:
-    # The Langfuse SDK talks to its API through `httpx`; a test tracer must never need it.
-    pytest.fail(f"{request.method} {request.url} would reach Langfuse")
-
-
 @pytest.fixture
 def make_traced(monkeypatch: pytest.MonkeyPatch) -> Iterator[Callable[..., Traced]]:
-    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", _refuse_httpx)
+    # The Langfuse SDK talks to its API through `httpx` (media uploads, for one); a test tracer
+    # must never need it. The request is refused with a 403, on which the SDK gives up at once,
+    # and the test fails below. `pytest.fail` in the SDK's upload thread would kill the thread
+    # without marking its job done, so `flush` and `shutdown` would wait forever (task 2.6).
+    attempted: list[str] = []
+
+    def refuse_httpx(transport: object, request: httpx.Request) -> httpx.Response:
+        attempted.append(f"{request.method} {request.url}")
+        return httpx.Response(403, request=request)
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", refuse_httpx)
     created: list[Traced] = []
 
     def make(*, content: bool = False) -> Traced:
@@ -61,6 +79,7 @@ def make_traced(monkeypatch: pytest.MonkeyPatch) -> Iterator[Callable[..., Trace
     yield make
     for traced in created:
         traced.tracer.shutdown()
+    assert attempted == [], f"would reach Langfuse: {attempted}"
 
 
 @pytest.fixture
@@ -126,6 +145,50 @@ async def test_rerank_creates_one_span(traced: Traced) -> None:
     assert metadata(span, "document_count") == 3
     # Langfuse drops `model` on spans, so the reported model goes into the metadata.
     assert metadata(span, "reported_model") == "test-rerank-model"
+
+
+async def test_image_chat_records_the_image_count(traced: Traced) -> None:
+    gateway = ScriptedGateway([chat_response("TEST answer")])
+    async with make_client(gateway, tracer=traced.tracer) as client:
+        await client.chat(Alias.VISION, IMAGE_MESSAGES, CTX)
+
+    (span,) = traced.spans()
+    assert span.name == "llm.chat"
+    _common(span, Alias.VISION)
+    assert metadata(span, "image_count") == 1
+    _no_image_bytes(span_text(span))
+
+
+async def test_ocr_creates_one_generation(traced: Traced) -> None:
+    gateway = ScriptedGateway([error_response(503), fixture_response("ocr_response.json")])
+    async with make_client(gateway, tracer=traced.tracer) as client:
+        await client.ocr(Alias.OCR, PdfDocument(IMAGE_BYTES), CTX)
+
+    (span,) = traced.spans()
+    assert span.name == "llm.ocr"
+    assert attribute(span, "langfuse.observation.type") == "generation"
+    _common(span, Alias.OCR)
+    assert metadata(span, "outcome") == "ok"
+    assert metadata(span, "attempts") == 2
+    assert metadata(span, "media_type") == "application/pdf"
+    assert metadata(span, "document_bytes") == len(IMAGE_BYTES)
+    assert metadata(span, "page_count") == 2
+    assert metadata(span, "pages_processed") == 2
+    assert attribute(span, "langfuse.observation.model.name") == "test-ocr-model"
+    _no_image_bytes(span_text(span))
+
+
+async def test_failed_ocr_is_recorded_with_its_error_class(traced: Traced) -> None:
+    gateway = ScriptedGateway([httpx2.Response(200, text=f"<html>{ANSWER_SENTINEL}</html>")])
+    async with make_client(gateway, tracer=traced.tracer) as client:
+        with pytest.raises(ModelRequestError):
+            await client.ocr(Alias.OCR, IMAGE, CTX)
+
+    (span,) = traced.spans()
+    assert metadata(span, "outcome") == "request_error"
+    assert metadata(span, "error_class") == "ModelRequestError"
+    assert ANSWER_SENTINEL not in span_text(span)
+    _no_image_bytes(span_text(span))
 
 
 async def test_structured_first_answer_valid_gives_one_generation_under_the_parent(
@@ -251,31 +314,41 @@ async def test_unexpected_exception_is_recorded_by_class_only(traced: Traced) ->
 
 
 async def _call_every_method(traced: Traced) -> list[ReadableSpan]:
-    """Chat, structured with a retry, embed and rerank, each with sentinels in and out."""
+    """Chat, image chat, structured with a retry, image structured, embed, rerank and OCR, each
+    with sentinels in and out."""
+    ocr_answer = json.loads((FIXTURES / "ocr_response.json").read_text())
+    ocr_answer["pages"][0]["markdown"] = ANSWER_SENTINEL
     gateway = ScriptedGateway(
         [
             chat_response(ANSWER_SENTINEL),
+            chat_response(ANSWER_SENTINEL),
             chat_response(f"{{'text': {ANSWER_SENTINEL}"),
+            chat_response(f'{{"text": "{ANSWER_SENTINEL}"}}'),
             chat_response(f'{{"text": "{ANSWER_SENTINEL}"}}'),
             embedding_response({0: [0.1, 0.2]}),
             fixture_response("rerank_response.json"),
+            httpx2.Response(200, json=ocr_answer),
         ]
     )
     async with make_client(gateway, tracer=traced.tracer) as client:
         await client.chat(Alias.EXPLAIN, MESSAGES, CTX)
+        await client.chat(Alias.VISION, IMAGE_MESSAGES, CTX)
         await client.structured(Alias.EXTRACT, MESSAGES, Answer, CTX)
+        await client.structured(Alias.VISION, IMAGE_MESSAGES, Answer, CTX)
         await client.embed(Alias.EMBED, [PROMPT_SENTINEL], CTX)
         await client.rerank(Alias.RERANK, PROMPT_SENTINEL, ["TEST a", "TEST b", "TEST c"], CTX)
+        await client.ocr(Alias.OCR, IMAGE, CTX)
     return traced.spans()
 
 
 async def test_content_off_keeps_text_out_of_every_span(traced: Traced) -> None:
     spans = await _call_every_method(traced)
 
-    assert len(spans) == 6
+    assert len(spans) == 10
     exported = "".join(span_text(s) for s in spans)
     assert PROMPT_SENTINEL not in exported
     assert ANSWER_SENTINEL not in exported
+    _no_image_bytes(exported)
     assert not any(attribute(s, "langfuse.observation.input") for s in spans)
     assert not any(attribute(s, "langfuse.observation.output") for s in spans)
 
@@ -283,13 +356,28 @@ async def test_content_off_keeps_text_out_of_every_span(traced: Traced) -> None:
 async def test_content_on_records_input_and_output(make_traced: Callable[..., Traced]) -> None:
     spans = await _call_every_method(make_traced(content=True))
 
-    by_name = {s.name: s for s in spans if s.name != "llm.structured.answer"}
-    for name in ("llm.chat", "llm.structured", "llm.embed", "llm.rerank"):
-        assert PROMPT_SENTINEL in str(attribute(by_name[name], "langfuse.observation.input"))
-    for name in ("llm.chat", "llm.structured"):
-        assert ANSWER_SENTINEL in str(attribute(by_name[name], "langfuse.observation.output"))
+    by_name = {s.name: s for s in spans if s.name in ("llm.embed", "llm.rerank", "llm.ocr")}
+    chats = [s for s in spans if s.name == "llm.chat"]
+    parents = [s for s in spans if s.name == "llm.structured"]
     answers = [s for s in spans if s.name == "llm.structured.answer"]
-    assert all(ANSWER_SENTINEL in str(attribute(a, "langfuse.observation.output")) for a in answers)
+    for span in [*chats, *parents, *answers, by_name["llm.embed"], by_name["llm.rerank"]]:
+        assert PROMPT_SENTINEL in str(attribute(span, "langfuse.observation.input"))
+    for span in [*chats, *parents, *answers, by_name["llm.ocr"]]:
+        assert ANSWER_SENTINEL in str(attribute(span, "langfuse.observation.output"))
+    # Images and documents are described, never sent along, even with content on.
+    described = [{"media_type": "image/png", "bytes": len(IMAGE_BYTES)}]
+    with_images = [
+        s
+        for s in [*chats, *parents, *answers]
+        if "images" in str(attribute(s, "langfuse.observation.input"))
+    ]
+    assert {s.name for s in with_images} == {"llm.chat", "llm.structured", "llm.structured.answer"}
+    for span in with_images:
+        traced_input = json.loads(str(attribute(span, "langfuse.observation.input")))
+        assert traced_input[0]["images"] == described
+    ocr_input = json.loads(str(attribute(by_name["llm.ocr"], "langfuse.observation.input")))
+    assert ocr_input == {"document": {"media_type": "image/png", "bytes": len(IMAGE_BYTES)}}
+    _no_image_bytes("".join(span_text(s) for s in spans))
 
 
 async def test_only_the_clients_spans_are_exported(make_traced: Callable[..., Traced]) -> None:

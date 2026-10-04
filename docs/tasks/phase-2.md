@@ -273,7 +273,7 @@ Notes:
 - Review (reviewer subagent, 2026-10-03): nothing blocking. Fixed, with tests: rerank traces lacked the reported model (`reported_model`); the global-provider test couldn't fail (now checked by mutation); `LANGFUSE_HOST=/` passed validation; the failed structured parent lacked total attempts; `is_local_langfuse_host` raised on an unclosed IPv6 bracket; the conftest now clears all `LANGFUSE_*` variables; stdout checked with tracing on.
 
 ## 2.6 Image input and OCR in the client
-Status: todo
+Status: done (2026-10-04)
 Depends on: 2.2, 2.5
 Suggested model: opus high
 Parallel: no (2.7 builds on it)
@@ -287,13 +287,21 @@ Parallel: no (2.7 builds on it)
 Files: `backend/src/raindeer/llm/types.py`, `backend/src/raindeer/llm/client.py`, `backend/src/raindeer/llm/tracing.py`, `backend/tests/llm/**`
 
 Done when:
-- [ ] `chat` and `structured` with an image part send the text and one `image_url` data URI part with the right media type; a text-only request body is unchanged (tests)
-- [ ] `ocr` returns the page texts in order and the pages processed. Connection errors, timeouts and 5xx raise `ModelUnavailableError` after the retries, a 4xx raises `ModelRequestError` at once, and a malformed 200 answer raises `ModelRequestError` without its body (tests)
-- [ ] An image `chat` and an `ocr` call each create one observation. No image bytes or base64 appear in any exported span, with content on or off; the OCR text appears only with content on (tests)
-- [ ] The log test covers an image `chat` and `ocr` with a sentinel and finds none
-- [ ] `uv run mypy src` passes; `just lint test` green
+- [x] `chat` and `structured` with an image part send the text and one `image_url` data URI part with the right media type; a text-only request body is unchanged (tests) — `tests/llm/test_images.py`
+- [x] `ocr` returns the page texts in order and the pages processed. Connection errors, timeouts and 5xx raise `ModelUnavailableError` after the retries, a 4xx raises `ModelRequestError` at once, and a malformed 200 answer raises `ModelRequestError` without its body (tests) — `tests/llm/test_ocr.py`
+- [x] An image `chat` and an `ocr` call each create one observation. No image bytes or base64 appear in any exported span, with content on or off; the OCR text appears only with content on (tests) — `tests/llm/test_tracing.py`, including image `structured` (parent and answer)
+- [x] The log test covers an image `chat` and `ocr` with a sentinel and finds none — `test_no_image_document_or_ocr_text_in_logs`
+- [x] `uv run mypy src` passes; `just lint test` green — 2026-10-04: exit 0, mypy "no issues found in 110 source files", 1416 passed
 
 Notes:
+- API: `ImagePart(media_type, data)` (`image/png`, `image/jpeg`) and `PdfDocument(data)` in `llm/types.py`; `Message(..., images=(ImagePart, ...))`, allowed on user messages only (`ValueError` otherwise, as the chat format takes images there only). `LlmClient.ocr(alias, document, ctx) -> OcrResult` with `pages: tuple[OcrPage(index, markdown), ...]` in page order and `pages_processed`; `usage` is `None` (OCR reports pages, not tokens). Bytes and page text are left out of the reprs.
+- Request shapes, checked in LiteLLM v1.103.0's source in the pinned image: an image message sends `content` as `[text part, image_url part per image]`, the order verified live in 2.1; a text-only message still sends `content` as a string (test pins the body). OCR posts `{"model", "document", "include_image_base64": false}` to `/v1/ocr`; the document is `{"type": "image_url", "image_url": "data:image/…;base64,…"}` or `{"type": "document_url", "document_url": "data:application/pdf;base64,…"}`, the same shape LiteLLM builds itself from a file upload (`ocr/main.py`). `include_image_base64` is optional and LiteLLM sets no default; sent as false so a page's embedded images never come back in the answer or into cassettes. The answer is parsed with the fields of LiteLLM's `OCRResponse` (`pages[].index`, `pages[].markdown`, `model`, `usage_info.pages_processed`); a non-JSON answer, no `pages`, a page without `markdown` or a duplicate index is a `ModelRequestError` ("unexpected OCR response"). The fixture `tests/llm/fixtures/ocr_response.json` is hand-written from that type and 2.1's live keys.
+- Tracing: `llm.ocr` is a generation (so Langfuse keeps `model`) with `media_type`, `document_bytes`, `page_count` and `pages_processed`; with content on, input is `{"document": {"media_type", "bytes"}}` and output the page texts. An image chat records `image_count`; with content on, each image appears in the traced input as `{"media_type", "bytes"}`. `tracing.py` needed no change.
+- Found (Langfuse 4.16 source, `_task_manager/media_manager.py`): the SDK replaces any base64 data URI in an observation's input or output with a `@@@langfuseMedia:…@@@` reference and uploads the bytes through Langfuse's media API. Keeping bytes out of traces is therefore also what keeps them from being uploaded; the tracing tests check for the reference too. A hand mutation that put the data URI into the traced input first hung the test run: 2.5's fixture refused Langfuse requests with `pytest.fail`, a `BaseException` that kills the SDK's upload thread without marking its job done, so `flush` and `shutdown` waited forever. The fixture now answers such a request with a 403 (the SDK gives up at once) and fails the test in its teardown, naming the request.
+- Mutations, each run by hand and reverted, each failed a test: data URI in the traced chat input, data URI in the traced OCR input, `include_image_base64` dropped, duplicate page check dropped.
+- 2.7 gets an informational OCR check on the test page as a PDF (owner, 2026-10-04): the PDF data URI path is covered by fakes only.
+- `image_count` is recorded on the `llm.structured` parent, not on its answer generations; with content on, each answer's traced input describes the images like the parent's.
+- Review (reviewer subagent, 2026-10-04): nothing blocking. Fixed, with tests: an answer with an empty page list passed as an `OcrResult` without pages (a blank page still comes back as a page, so it is now a `ModelRequestError`); image `structured` had no content-on tracing test (added to the every-method run, which now checks parent and answer inputs describe the images). Not verified live: whether LiteLLM passes `include_image_base64` on to the provider; only `pages[].markdown` is read either way, and 2.8 checks the recorded cassettes for `image_base64`.
 
 ## 2.7 Smoke suite and replay tests
 Status: todo
@@ -305,7 +313,7 @@ Parallel: no
   - chat aliases: JSON-schema adherence (synthetic Kela-style text → small nested schema, first try and after the retry), tool calling (one typed tool, exactly one valid call), a Finnish sample (answer in Finnish by a stopword check; output kept for owner rating), long context (a needle in synthetic filler at about 75% of the alias's context);
   - `raindeer-vision`: reads a code printed on the test page, through `chat` with an image part (2.6);
   - `raindeer-embed`: dimension equals the configured one; same input twice gives the same vector; a Finnish paraphrase scores closer than an unrelated sentence;
-  - `raindeer-ocr`: the test page's text comes back with its code, through `LlmClient.ocr` (2.6);
+  - `raindeer-ocr`: the test page's text comes back with its code, through `LlmClient.ocr` (2.6); informational: the same page as a PDF (`PdfDocument`, made with the `cupsfilter` step in `evals/fixtures/smoke/README.md`), because 2.6 covers the PDF path with fakes only;
   - `raindeer-rerank`: skipped as "not mapped" until phase 5.
 - Suite config (expected context, embedding dimension, mapped or not per alias) and the smoke prompts live under `evals/smoke/`, loaded with 2.4's loader. Inputs are synthetic and marked TEST.
 - `just smoke-models [--record] [--alias <name>]` runs live against `RAINDEER_LLM_BASE_URL`. The report goes to `evals/reports/smoke-models-<date>.{md,json}`: alias × check, pass/fail/skip with reason, latency, retry count, error class kept separate from wrong answers, and the Finnish outputs for owner rating. The JSON report never holds secrets.
@@ -335,7 +343,7 @@ Notes:
     | verify | JSON schema (it returns a verdict) | the rest; "a different family" isn't a smoke check |
     | small | JSON schema (routing, classification) | the rest; latency shown |
     | embed | dimension, same vector twice, paraphrase closer | — |
-    | ocr | text and code | — |
+    | ocr | text and code (page image) | the same page as a PDF (added 2026-10-04 in 2.6) |
     | rerank | skipped as "not mapped" until phase 5 | — |
 
 ## 2.8 Live smoke run, model choice and phase wrap-up
@@ -343,7 +351,7 @@ Status: todo
 Depends on: 2.1, 2.5, 2.7; owner: present for the live run, `just up-full` running
 Suggested model: sonnet medium
 
-- Run `just smoke-models --record` on the owner's machine. Commit the report and the recorded cassettes, which replace 2.7's hand-written ones. Check the cassettes hold only the synthetic inputs and no keys.
+- Run `just smoke-models --record` on the owner's machine. Commit the report and the recorded cassettes, which replace 2.7's hand-written ones. Check the cassettes hold only the synthetic inputs and no keys, and that the OCR cassettes hold no `image_base64` (2.6 sends `include_image_base64: false`; whether LiteLLM passes it on is unverified).
 - The owner rates the Finnish samples and picks a model per alias from the report. Rerank waits for phase 5; changed tags mean a re-run of the affected aliases. Record the choice in `config.dev.yaml`, `docs/local-environment.md` and the plan's "Decisions you make along the way".
 - Read one live call's trace in the local Langfuse back through the API. Check that the app log, the LiteLLM log and LiteLLM's trace hold no prompt text with content tracing off.
 - README: running the smoke suite, re-recording fixtures, turning content tracing on locally. Tick the phase criteria with evidence; update `STATUS.md`, the owner checklist and ADR-0012's open questions (OCR).

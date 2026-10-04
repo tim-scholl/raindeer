@@ -21,10 +21,34 @@ class CallContext:
     correlation_id: str | None = None
 
 
+type ImageMediaType = Literal["image/png", "image/jpeg"]
+
+
+@dataclass(frozen=True)
+class ImagePart:
+    """An image sent with a user message or to OCR, as a base64 data URI (task 2.6)."""
+
+    media_type: ImageMediaType
+    data: bytes = field(repr=False)
+
+
+@dataclass(frozen=True)
+class PdfDocument:
+    """A PDF sent to OCR, as a base64 data URI (task 2.6)."""
+
+    data: bytes = field(repr=False)
+
+
 @dataclass(frozen=True)
 class Message:
     role: Literal["system", "user", "assistant"]
     content: str = field(repr=False)
+    # Sent after the text. The chat format takes images in user messages only.
+    images: tuple[ImagePart, ...] = ()
+
+    def __post_init__(self) -> None:
+        if self.images and self.role != "user":
+            raise ValueError(f"images can only go with a user message, not a {self.role} message")
 
 
 @dataclass(frozen=True)
@@ -91,3 +115,16 @@ class RerankHit:
 class RerankResult(CallResult):
     # Ordered by score, best first; `index` points into the documents passed in.
     hits: tuple[RerankHit, ...]
+
+
+@dataclass(frozen=True)
+class OcrPage:
+    index: int
+    markdown: str = field(repr=False)
+
+
+@dataclass(frozen=True)
+class OcrResult(CallResult):
+    # In page order. `usage` stays None: OCR reports pages, not tokens.
+    pages: tuple[OcrPage, ...]
+    pages_processed: int | None

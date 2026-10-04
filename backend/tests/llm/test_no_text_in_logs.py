@@ -1,6 +1,7 @@
 """No prompt or response text reaches the logs, at DEBUG, on success, failure and retry
 (ADR-0013, AGENTS rule 6)."""
 
+import base64
 import io
 import logging
 from collections.abc import Iterator
@@ -19,7 +20,7 @@ from pydantic import BaseModel
 
 from raindeer.llm.aliases import Alias
 from raindeer.llm.errors import ModelRequestError, ModelUnavailableError, StructuredOutputError
-from raindeer.llm.types import Message
+from raindeer.llm.types import ImagePart, Message, PdfDocument
 from raindeer.log import configure_logging
 
 PROMPT_SENTINEL = "SENTINEL-prompt-91b2"
@@ -98,6 +99,47 @@ async def test_no_sentinel_in_logs(json_log: io.StringIO) -> None:
     captured = logged + "".join(repr(e) + str(e) for e in errors)
     assert PROMPT_SENTINEL not in captured
     assert ANSWER_SENTINEL not in captured
+
+
+async def test_no_image_document_or_ocr_text_in_logs(json_log: io.StringIO) -> None:
+    image_bytes = f"TEST image {PROMPT_SENTINEL}".encode()
+    pdf_bytes = f"TEST pdf {PROMPT_SENTINEL}".encode()
+    ocr_answer = {"model": "test-ocr-model", "pages": [{"index": 0, "markdown": ANSWER_SENTINEL}]}
+    gateway = ScriptedGateway(
+        [
+            # image chat: unavailable, then an answer
+            error_response(503, message=f"overloaded {PROMPT_SENTINEL}"),
+            chat_response(ANSWER_SENTINEL),
+            # ocr: a timeout, then an answer
+            httpx2.ReadTimeout(PROMPT_SENTINEL),
+            httpx2.Response(200, json=ocr_answer),
+            # ocr: rejected, with the document echoed in the error body
+            error_response(400, message=f"bad document: {PROMPT_SENTINEL}"),
+            # ocr: malformed, quoting the page text
+            httpx2.Response(200, json={"pages": [{"index": 0, "text": ANSWER_SENTINEL}]}),
+        ]
+    )
+    image_message = Message("user", PROMPT_SENTINEL, images=(ImagePart("image/png", image_bytes),))
+    async with make_client(gateway) as client:
+        await client.chat(Alias.VISION, [image_message], CTX)
+        await client.ocr(Alias.OCR, ImagePart("image/jpeg", image_bytes), CTX)
+        with pytest.raises(ModelRequestError) as rejected:
+            await client.ocr(Alias.OCR, PdfDocument(pdf_bytes), CTX)
+        with pytest.raises(ModelRequestError) as malformed:
+            await client.ocr(Alias.OCR, PdfDocument(pdf_bytes), CTX)
+    errors = [caught.value for caught in (rejected, malformed)]
+
+    assert gateway.replies == []
+    logged = json_log.getvalue()
+    for logger_name in ("raindeer.llm.client", "openai._base_client", "httpx2"):
+        assert f'"logger": "{logger_name}"' in logged
+    assert '"event": "llm.retry"' in logged
+    captured = logged + "".join(repr(e) + str(e) for e in errors)
+    assert PROMPT_SENTINEL not in captured
+    assert ANSWER_SENTINEL not in captured
+    for data in (image_bytes, pdf_bytes):
+        assert base64.b64encode(data).decode() not in captured
+    assert "base64," not in captured
 
 
 def test_chatty_loggers_stay_above_debug(json_log: io.StringIO) -> None:
