@@ -1,0 +1,10 @@
+role: extract
+system: |
+  You answer questions about long documents. Answer with only what is asked.
+user: |
+  The following TEST text is fictional filler. One sentence in it gives a verification code
+  (tarkistuskoodi).
+
+  {filler}
+
+  What is the verification code given in the text above? Answer with the code only.

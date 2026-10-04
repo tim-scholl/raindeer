@@ -134,8 +134,14 @@ class LlmClient:
 
     @classmethod
     def from_settings(
-        cls, settings: Settings, *, transport: httpx2.AsyncBaseTransport | None = None
+        cls,
+        settings: Settings,
+        *,
+        transport: httpx2.AsyncBaseTransport | None = None,
+        tracer: ModelTracer | None = None,
     ) -> Self:
+        """A client configured from settings. Pass `tracer` to share one between clients;
+        otherwise each builds its own from the settings."""
         if settings.llm_base_url is None:
             raise LlmConfigMissingError(
                 "RAINDEER_LLM_BASE_URL is not set (ADR-0012; see infra/compose/.env.example)"
@@ -152,7 +158,7 @@ class LlmClient:
             timeout_seconds=settings.llm_timeout_seconds,
             max_retries=settings.llm_max_retries,
             retry_backoff_seconds=settings.llm_retry_backoff_seconds,
-            tracer=ModelTracer.from_settings(settings),
+            tracer=tracer if tracer is not None else ModelTracer.from_settings(settings),
         )
 
     async def aclose(self) -> None:

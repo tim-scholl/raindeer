@@ -149,6 +149,29 @@ Every route with its typed input and response is in `backend/openapi.json`, or i
 http://127.0.0.1:8100/docs while `just api` runs. After changing a route or model, run
 `just openapi`: the tests fail while the committed file is stale.
 
+### 7. Model smoke suite
+
+`just smoke-models` checks what each role alias's model can do (JSON schema, tool calling,
+Finnish, long context, vision, embeddings, OCR) through the LiteLLM gateway at
+`RAINDEER_LLM_BASE_URL`, with synthetic TEST inputs only. Only the owner's machine reaches the
+models (ADR-0012). The report goes to `evals/reports/smoke-models-<date>.{md,json}` (a run limited
+with `--alias` adds the roles to the name; a later run on the same day replaces the file); the exit
+code is 1 when a required check failed or errored. The suite, its prompts and which checks are
+required per alias are in `evals/smoke/`. Every case retries like any model call, so against an
+unreachable gateway a full run takes about 1.5 minutes before it reports every case as an error.
+
+```sh
+just smoke-models                          # every alias, live
+just smoke-models --alias explain          # one alias (repeatable)
+just smoke-models --record --alias vision  # live, and re-record that alias's cassettes
+```
+
+`just test` replays every smoke case from the cassettes in `evals/fixtures/llm/smoke/` without
+network access and checks it gives the outcome recorded with it. A case without a cassette fails
+and prints the `--record` command for its alias; re-record after changing a smoke prompt, the
+suite inputs or the test page. Until task 2.8 those cassettes are placeholders written from a fake
+gateway (README in that directory).
+
 ### Troubleshooting
 
 - A port is already taken: another local service uses it. Stop it; the ports are fixed in

@@ -1,0 +1,59 @@
+# Model smoke suite (task 2.7). TEST: every input is synthetic and fictional.
+#
+# Keys under `aliases` are role names (the lower-case `Alias` member), never the alias strings.
+# Required and informational checks per role: owner, 2026-10-04 (docs/tasks/phase-2.md, 2.7 Notes).
+# `context` must equal the alias's num_ctx in infra/litellm/config.dev.yaml (a test compares them).
+# The test page (evals/fixtures/smoke/test-page.*) is read from its own files, code line included.
+version: v1
+
+long_context:
+  # Share of the alias's context the prompt is sized to fill.
+  fill: 0.75
+  # Characters per token assumed when sizing the filler. A cautious estimate (Finnish compounds
+  # and numbers take more tokens than English): too high overflows the context and cuts off the
+  # needle. The report shows the prompt tokens the gateway counted, so a live run can correct it.
+  chars_per_token: 2.5
+  # Where the needle sits in the filler (0 = start). Early, so a prompt cut at the start loses it.
+  needle_at: 0.1
+
+aliases:
+  extract:
+    context: 32768
+    required: [json_schema, long_context]
+    informational: [tool_call, finnish]
+  vision:
+    context: 32768
+    required: [vision_code]
+    informational: [json_schema, tool_call, finnish, long_context]
+  explain:
+    context: 32768
+    required: [finnish, tool_call]
+    informational: [json_schema, long_context]
+  draft:
+    context: 32768
+    required: [finnish]
+    informational: [json_schema, tool_call, long_context]
+  verify:
+    context: 16384
+    required: [json_schema]
+    informational: [tool_call, finnish, long_context]
+  small:
+    context: 8192
+    required: [json_schema]
+    informational: [tool_call, finnish, long_context]
+  embed:
+    dimension: 1024
+    required: [embed_dimension, embed_same_vector, embed_paraphrase]
+  ocr:
+    required: [ocr_image]
+    informational: [ocr_pdf]
+  rerank:
+    skip: not mapped until phase 5
+
+inputs:
+  # The code hidden in the long-context filler; random, so a model can't guess it.
+  needle_code: TEST-NH6M-R4UC
+  # The paraphrase must score closer to the anchor than the unrelated sentence.
+  embed_anchor: Asumistukea maksetaan joka kuukausi vuokran maksamiseen. (TEST)
+  embed_paraphrase: Vuokran maksuun saa asumistukea kuukausittain. (TEST)
+  embed_unrelated: Kissa nukkuu aurinkoisella ikkunalaudalla koko iltapäivän. (TEST)

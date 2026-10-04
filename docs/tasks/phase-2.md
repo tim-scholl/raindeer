@@ -304,7 +304,7 @@ Notes:
 - Review (reviewer subagent, 2026-10-04): nothing blocking. Fixed, with tests: an answer with an empty page list passed as an `OcrResult` without pages (a blank page still comes back as a page, so it is now a `ModelRequestError`); image `structured` had no content-on tracing test (added to the every-method run, which now checks parent and answer inputs describe the images). Not verified live: whether LiteLLM passes `include_image_base64` on to the provider; only `pages[].markdown` is read either way, and 2.8 checks the recorded cassettes for `image_base64`.
 
 ## 2.7 Smoke suite and replay tests
-Status: todo
+Status: done (2026-10-05)
 Depends on: 2.2, 2.3, 2.4, 2.6
 Suggested model: sonnet high
 Parallel: no
@@ -323,11 +323,11 @@ Parallel: no
 Files: `evals/smoke/**`, `evals/runners/**` (or `backend/src/raindeer/llm/smoke/`), `evals/fixtures/llm/smoke/**`, `evals/fixtures/smoke/*` (code line), `backend/tests/llm/test_smoke_*.py`, `justfile`, `README.md` (how to run and re-record)
 
 Done when:
-- [ ] Every alias has its cases. Required and informational checks are listed per alias in the suite config and the report
-- [ ] `just smoke-models` replaces the placeholder recipe. Against an unreachable gateway it reports every case as an error (unavailable), not a failure, and exits non-zero
-- [ ] With the gateway stopped, `just test` passes every smoke case from cassettes. Deleting one cassette makes its case fail with the re-record hint (checked once, reverted)
-- [ ] The report renders pass, fail, skip and error rows from a fixture run (test on the report builder)
-- [ ] `just lint test` green
+- [x] Every alias has its cases. Required and informational checks are listed per alias in the suite config and the report — `evals/smoke/suite.yaml`; `test_every_alias_has_the_owners_required_and_informational_checks` pins the owner's table; the report has a Level column and a per-level summary
+- [x] `just smoke-models` replaces the placeholder recipe. Against an unreachable gateway it reports every case as an error (unavailable), not a failure, and exits non-zero — run 2026-10-05 against `http://127.0.0.1:9` without `.env`: 30 × `error (ModelUnavailableError)`, rerank skipped, exit 1, about 91 s; also `test_an_unreachable_gateway_makes_every_case_an_error_and_the_run_fail`
+- [x] With the gateway stopped, `just test` passes every smoke case from cassettes. Deleting one cassette makes its case fail with the re-record hint (checked once, reverted) — the conftest refuses every real transport, so no smoke test can reach the gateway either way (LiteLLM was running; nothing was sent). Checked 2026-10-05: with `explain/finnish.json` deleted, `explain-finnish` failed with `CassetteMissError: …/explain/finnish.json: cassette file not found … To re-record: just smoke-models --record --alias explain`; restored. Each case must reproduce its recorded outcome (Notes)
+- [x] The report renders pass, fail, skip and error rows from a fixture run (test on the report builder) — `tests/llm/test_smoke_report.py`
+- [x] `just lint test` green — 2026-10-05: exit 0, mypy "no issues found in 117 source files", 1517 passed
 
 Notes:
 - Planning decisions (owner, 2026-10-04, while planning this task as 2.6):
@@ -345,6 +345,23 @@ Notes:
     | embed | dimension, same vector twice, paraphrase closer | — |
     | ocr | text and code (page image) | the same page as a PDF (added 2026-10-04 in 2.6) |
     | rerank | skipped as "not mapped" until phase 5 | — |
+- Runner location: `backend/src/raindeer/llm/smoke/` (`suite`, `checks`, `runner`, `report`, `cli`; `python -m raindeer.llm.smoke`), not `evals/runners/`. `lint-backend` covers it with Ruff and mypy strict (`raindeer.llm.*`); from `evals/` mypy couldn't follow the `raindeer` imports (no `py.typed`, 2.5 Notes). Config, prompts and fixtures stay under `evals/`. Phase 3's `just eval` runners face the same choice.
+- Suite (`evals/smoke/suite.yaml`): roles, not alias strings, as in the prompt files. `context` per chat alias must equal `num_ctx` in `infra/litellm/config.dev.yaml` (test). The test page's code is read from `test-page.txt` (`TEST-Z8JF-JZ33`); the long-context needle (`TEST-NH6M-R4UC`) and the embedding sentences are in the suite. The smoke prompts (`evals/smoke/prompts/smoke_*/v1.yaml`) load with 2.4's loader; their `role` is nominal, as the runner passes the alias per call (owner, 2026-10-05). No `versions.lock` for them: a changed prompt changes its request bodies, so its cassettes miss until re-recorded (owner, 2026-10-05).
+- Checks (`checks.py`), each a pass or fail on the answer; model call errors become error rows with their class:
+  - `json_schema`: `structured` into a small nested model (decision, amount, period, household size, appeal days); pass on the first answer or after the retry (the reason says which); still invalid after the retry is a fail, not an error.
+  - `tool_call`: exactly one call to `record_appeal_facts` with arguments valid for its model.
+  - `finnish`: at least 3 Finnish stopwords and at least twice as many as English ones (`on` counts as neither); the answer is kept in the report for rating either way. One Finnish explanation prompt for every chat alias, draft included.
+  - `long_context`: deterministic numbered Finnish filler sized to `fill` 0.75 × context × `chars_per_token`, the needle at 10% of it, the question after it. `chars_per_token` is 2.5, a cautious estimate (review: Finnish compounds and numbers likely take more tokens than 1 per 3 chars; too high overflows the context and cuts off the needle). The reason shows the prompt tokens the gateway counted against the context and adds "likely overflowed" at 95% or more, so 2.8 can correct the estimate. Inference, not verified: the server cuts an over-long prompt at its start, which is why the needle sits early.
+  - `vision_code`: `chat` with the PNG as an image part; `ocr_image` and `ocr_pdf`: the code plus at least 90% of the page's distinct words. Codes match ignoring case, whitespace and the kind of dash.
+  - Embeddings: dimension 1024; the same input twice differs by at most 1e-6 per value; cosine to the paraphrase above cosine to the unrelated sentence.
+- Pydantic puts a model's docstring into its JSON schema, which the model sees; the schema and tool models carry comments instead.
+- Runner: a fresh client and cassette per case (`<role>/<check>.json`), cases in sequence (GPU, 2.1 Notes). `CassetteMissError` isn't an `LlmError`, so it propagates and fails a test with its hint rather than becoming a row. Attempts are the HTTP requests; retries are the requests beyond those the case meant to send (a repaired structured answer means two). Known gap (review nit, left): when a structured correction request itself fails, the first answer's attempt isn't counted. Exit code 1 when a required check failed or errored; informational ones don't count; 2 for bad usage or a missing `RAINDEER_LLM_BASE_URL`/`RAINDEER_LLM_API_KEY`.
+- Report: `evals/reports/smoke-models-<Helsinki date>[-<roles>].{md,json}`; a second run the same day replaces it. The JSON has the gateway's host and port only (`gateway_label` drops credentials, path and query), no key; answers only for the Finnish check and for failed checks (cut to 500 chars). `LlmClient.from_settings` gained an optional `tracer`, so the CLI shares one tracer across the per-case clients and shuts it down at the end.
+- Recorded outcomes (owner, 2026-10-05, from the review): record mode also writes `evals/fixtures/llm/smoke/outcomes.json` (role/check → pass, fail or error; `--alias` merges). The replay test asserts each case reproduces its recorded outcome, and the CLI test derives the expected exit code from it, so 2.8's real recordings, informational fails included, replay green without editing tests. Checked by hand: flipping one entry to `fail` failed that case and the CLI test.
+- Placeholder cassettes: written through the real runner in record mode from a fake gateway (`backend/tests/llm/smoke_fake_gateway.py`, run from `backend/` with `uv run python tests/llm/smoke_fake_gateway.py`) whose answers pass every check and name the model `TEST-placeholder-not-a-live-recording`. Recorded with an `sk-` key, which the key test looks for. 30 cassettes, 376 KB, mostly embedding vectors at one value per line; recording twice gives identical bytes. README in `evals/fixtures/llm/smoke/`.
+- For 2.8: the OCR cassettes contain `include_image_base64` as the request's own `false`; the `image_base64` check must look at the recorded responses. Re-rendering the test page or the PDF changes their bytes and needs a re-record of `vision` and `ocr` (`evals/fixtures/smoke/README.md`). The fake's `prompt_tokens` is characters / 3, so the placeholders' long-context share (63%) says nothing about the real tokenizer.
+- Test page: `Tarkistuskoodi: TEST-Z8JF-JZ33` added; PNG and PDF rendered again with the steps in the fixtures README (2026-10-05); the PDF is committed for `ocr_pdf`, and its metadata holds only creation time and the macOS version.
+- Review (reviewer subagent, 2026-10-05): nothing blocking. Done: recorded outcomes instead of "every case passes" (owner decision above); the overflow note and `chars_per_token` 2.5; an `sk-` key for the placeholders; `CassetteMissError` imported in the replay test; README lines on the slow unreachable run and same-day overwrite. Left: the structured attempt count above.
 
 ## 2.8 Live smoke run, model choice and phase wrap-up
 Status: todo
@@ -366,3 +383,4 @@ Done when:
 - [ ] Every phase criterion ticked with evidence
 
 Notes:
+- From 2.7 (2026-10-05): `--record` also rewrites `evals/fixtures/llm/smoke/outcomes.json`; commit it with the cassettes, as the replay test checks every case against it. Check `image_base64` in the OCR cassettes' recorded responses only (the request carries `include_image_base64: false`). The long-context reasons give the real prompt tokens: adjust `chars_per_token` in `evals/smoke/suite.yaml` if the share is far from 75% or "likely overflowed" appears, then re-record those cases.

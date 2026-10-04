@@ -1,0 +1,6 @@
+role: vision
+system: |
+  You read page images. Answer with only what is asked.
+user: |
+  The image shows a TEST document page with fictional data. What is the code on the line that
+  starts with "Tarkistuskoodi"? Answer with the code only.

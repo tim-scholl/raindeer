@@ -1,0 +1,112 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You extract facts from Finnish documents into JSON. Answer with only a JSON object that\nmatches the required schema. Write dates as YYYY-MM-DD and amounts as numbers in euros.\n",
+            "role": "system"
+          },
+          {
+            "content": "Extract the decision's facts from this TEST document (fictional data):\n\nTESTIASIAKIRJA - TEST DOCUMENT - EI OIKEA PÄÄTÖS\nKaikki tiedot ovat keksittyjä. All data is fictional.\n\nPäätös asumistuesta (TEST)\n\nHakija: Testi Henkilö\nOsoite: Kuvitteellinen katu 1 A 2, 00000 Testikaupunki\nPäätöksen päivämäärä: 15.09.2026\n\nAsumistuki: 312,40 euroa kuukaudessa\nTukijakso: 01.10.2026 - 30.09.2027\nHuomioitu vuokra: 780,00 euroa kuukaudessa\nRuokakunnan koko: 1\nTarkistuskoodi: TEST-Z8JF-JZ33\n\nMuutoksenhaku: Voit hakea muutosta 30 päivän kuluessa\npäätöksen tiedoksisaannista.\n\nTESTIASIAKIRJA - TEST DOCUMENT\n\n",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-small",
+        "response_format": {
+          "json_schema": {
+            "name": "SmokeDecision",
+            "schema": {
+              "$defs": {
+                "SmokePeriod": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "end": {
+                      "format": "date",
+                      "title": "End",
+                      "type": "string"
+                    },
+                    "start": {
+                      "format": "date",
+                      "title": "Start",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "start",
+                    "end"
+                  ],
+                  "title": "SmokePeriod",
+                  "type": "object"
+                }
+              },
+              "additionalProperties": false,
+              "properties": {
+                "appeal_days": {
+                  "title": "Appeal Days",
+                  "type": "integer"
+                },
+                "benefit": {
+                  "title": "Benefit",
+                  "type": "string"
+                },
+                "household_size": {
+                  "title": "Household Size",
+                  "type": "integer"
+                },
+                "monthly_amount_eur": {
+                  "title": "Monthly Amount Eur",
+                  "type": "number"
+                },
+                "period": {
+                  "$ref": "#/$defs/SmokePeriod"
+                }
+              },
+              "required": [
+                "benefit",
+                "monthly_amount_eur",
+                "period",
+                "household_size",
+                "appeal_days"
+              ],
+              "title": "SmokeDecision",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        }
+      },
+      "hash": "07bdd56b750a9e7fad1f009f3225485f9a64f4db6d2fc27e24b774298964564e",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\"benefit\": \"asumistuki\", \"monthly_amount_eur\": 312.4, \"period\": {\"start\": \"2026-10-01\", \"end\": \"2027-09-30\"}, \"household_size\": 1, \"appeal_days\": 30}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1790000000,
+            "id": "chatcmpl-placeholder",
+            "model": "TEST-placeholder-not-a-live-recording",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 20,
+              "prompt_tokens": 258,
+              "total_tokens": 278
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

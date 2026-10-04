@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "18eb130c0310bcbcf951438dd866e53adac2bf7594c503cf67bdc7cf76db036c",
+      "hash": "89195f2d9057ed4950d3b26ae6b760b4cc658163da2dcb4fad46c9678cf3b472",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "model": "TEST-placeholder-not-a-live-recording",
+            "object": "ocr",
+            "pages": [
+              {
+                "index": 0,
+                "markdown": "TESTIASIAKIRJA - TEST DOCUMENT - EI OIKEA PÄÄTÖS\nKaikki tiedot ovat keksittyjä. All data is fictional.\n\nPäätös asumistuesta (TEST)\n\nHakija: Testi Henkilö\nOsoite: Kuvitteellinen katu 1 A 2, 00000 Testikaupunki\nPäätöksen päivämäärä: 15.09.2026\n\nAsumistuki: 312,40 euroa kuukaudessa\nTukijakso: 01.10.2026 - 30.09.2027\nHuomioitu vuokra: 780,00 euroa kuukaudessa\nRuokakunnan koko: 1\nTarkistuskoodi: TEST-Z8JF-JZ33\n\nMuutoksenhaku: Voit hakea muutosta 30 päivän kuluessa\npäätöksen tiedoksisaannista.\n\nTESTIASIAKIRJA - TEST DOCUMENT\n"
+              }
+            ],
+            "usage_info": {
+              "pages_processed": 1
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

@@ -98,6 +98,8 @@ test-frontend:
 eval:
     @echo "eval: not available until phase 3"
 
-# Run the smoke suite against each model alias
-smoke-models:
-    @echo "smoke-models: not available until phase 2"
+# Run the smoke suite against the gateway and write evals/reports/smoke-models-<date>.{md,json};
+# `--record` re-records the cassettes, `--alias extract` limits the run (repeatable)
+[working-directory('backend')]
+smoke-models *args:
+    {{ uv_run }} python -m raindeer.llm.smoke {{ args }}

@@ -1,0 +1,9 @@
+role: explain
+system: |
+  You read Finnish benefit decisions and record facts with the tools you are given. Call the
+  tool exactly once. Write dates as YYYY-MM-DD.
+user: |
+  Record the appeal facts of this TEST decision (fictional data) with the tool
+  record_appeal_facts:
+
+  {document_text}
