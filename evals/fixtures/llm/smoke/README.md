@@ -19,8 +19,8 @@ the owner's machine and commit the cassettes with `outcomes.json`:
 just smoke-models --record --alias vision
 ```
 
-Task 2.7's placeholders came from a fake gateway (`backend/tests/llm/smoke_fake_gateway.py`). Don't
-run it now: it overwrites every live cassette and `outcomes.json` with placeholders.
+Task 2.7's placeholders came from a fake gateway script, deleted in 2.8 once the live recordings
+replaced them (it would have overwritten them).
 
 ## What a cassette holds
 
