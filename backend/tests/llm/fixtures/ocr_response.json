@@ -1,0 +1,24 @@
+{
+  "_comment": "TEST. Hand-written from LiteLLM v1.103.0's OCRResponse type (llms/base_llm/ocr/transformation.py) and the top-level keys of the live answer in task 2.1; the page texts are made up (task 2.6).",
+  "pages": [
+    {
+      "index": 0,
+      "markdown": "TESTIASIAKIRJA - TEST DOCUMENT\n\nPäätös asumistuesta (TEST)",
+      "images": [],
+      "dimensions": {"dpi": 200, "height": 2200, "width": 1700}
+    },
+    {
+      "index": 1,
+      "markdown": "Muutoksenhaku (TEST)",
+      "images": [],
+      "dimensions": {"dpi": 200, "height": 2200, "width": 1700}
+    }
+  ],
+  "model": "test-ocr-model",
+  "document_annotation": null,
+  "usage_info": {"pages_processed": 2, "doc_size_bytes": 1024},
+  "content": null,
+  "tables": null,
+  "keyValuePairs": null,
+  "object": "ocr"
+}

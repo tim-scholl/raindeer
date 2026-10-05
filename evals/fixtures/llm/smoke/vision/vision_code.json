@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "820191af3f0385c4f935a14146174be9b0aac45a3b3e4b5331b295f79a7a1393",
+      "hash": "334ffb45b55f54eeeff0f5316f2c4e917ed557a5cd3824193670af26cc411711",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST-Z8JF-JZ33",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1791190679,
+            "id": "chatcmpl-e64d2eef-8dc6-4e39-b20b-7f64e74a363c",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 10,
+              "prompt_tokens": 2147,
+              "total_tokens": 2157
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

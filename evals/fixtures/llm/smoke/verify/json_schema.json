@@ -1,0 +1,112 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You extract facts from Finnish documents into JSON. Answer with only a JSON object that\nmatches the required schema. Write dates as YYYY-MM-DD and amounts as numbers in euros.\n",
+            "role": "system"
+          },
+          {
+            "content": "Extract the decision's facts from this TEST document (fictional data):\n\nTESTIASIAKIRJA - TEST DOCUMENT - EI OIKEA PÄÄTÖS\nKaikki tiedot ovat keksittyjä. All data is fictional.\n\nPäätös asumistuesta (TEST)\n\nHakija: Testi Henkilö\nOsoite: Kuvitteellinen katu 1 A 2, 00000 Testikaupunki\nPäätöksen päivämäärä: 15.09.2026\n\nAsumistuki: 312,40 euroa kuukaudessa\nTukijakso: 01.10.2026 - 30.09.2027\nHuomioitu vuokra: 780,00 euroa kuukaudessa\nRuokakunnan koko: 1\nTarkistuskoodi: TEST-Z8JF-JZ33\n\nMuutoksenhaku: Voit hakea muutosta 30 päivän kuluessa\npäätöksen tiedoksisaannista.\n\nTESTIASIAKIRJA - TEST DOCUMENT\n\n",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-verify",
+        "response_format": {
+          "json_schema": {
+            "name": "SmokeDecision",
+            "schema": {
+              "$defs": {
+                "SmokePeriod": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "end": {
+                      "format": "date",
+                      "title": "End",
+                      "type": "string"
+                    },
+                    "start": {
+                      "format": "date",
+                      "title": "Start",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "start",
+                    "end"
+                  ],
+                  "title": "SmokePeriod",
+                  "type": "object"
+                }
+              },
+              "additionalProperties": false,
+              "properties": {
+                "appeal_days": {
+                  "title": "Appeal Days",
+                  "type": "integer"
+                },
+                "benefit": {
+                  "title": "Benefit",
+                  "type": "string"
+                },
+                "household_size": {
+                  "title": "Household Size",
+                  "type": "integer"
+                },
+                "monthly_amount_eur": {
+                  "title": "Monthly Amount Eur",
+                  "type": "number"
+                },
+                "period": {
+                  "$ref": "#/$defs/SmokePeriod"
+                }
+              },
+              "required": [
+                "benefit",
+                "monthly_amount_eur",
+                "period",
+                "household_size",
+                "appeal_days"
+              ],
+              "title": "SmokeDecision",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        }
+      },
+      "hash": "c9bb92f9dd8ebca6c776e971cb629e7e2ddacdfc30fabd88a095510484a50695",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"benefit\": \"Asumistuki\",\n  \"monthly_amount_eur\": 312.40,\n  \"period\": {\n    \"start\": \"2026-10-01\",\n    \"end\": \"2027-09-30\"\n  },\n  \"household_size\": 1,\n  \"appeal_days\": 30\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1791190705,
+            "id": "chatcmpl-39b42854-a5d3-4d6c-9f47-9c191bb110b8",
+            "model": "raindeer-verify",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 101,
+              "prompt_tokens": 317,
+              "total_tokens": 418
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

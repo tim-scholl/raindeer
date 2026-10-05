@@ -53,3 +53,9 @@ def configure_logging(level: str = "INFO") -> None:
     # of the logs (AGENTS rule 6). Failures still log arguments at ERROR, so job arguments
     # must be ids only (see raindeer.worker.tasks).
     logging.getLogger("procrastinate").setLevel(max(logging.WARNING, root.level))
+
+    # httpcore2 logs full response headers at DEBUG (task 2.2 review). The Langfuse SDK logs
+    # every span in full at DEBUG, prompt text included when content tracing is on (ADR-0014);
+    # WARNING is its own default.
+    logging.getLogger("httpcore2").setLevel(max(logging.INFO, root.level))
+    logging.getLogger("langfuse").setLevel(max(logging.WARNING, root.level))

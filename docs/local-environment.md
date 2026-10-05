@@ -7,34 +7,62 @@ Replace every `<…>` placeholder. Leave a row as `<…>` if it isn't set up yet
 
 | What | Value |
 | --- | --- |
-| Unraid hostname (if it hosts models) | `<unraid-host>` |
-| Dev machine runs the compose stack? | `<yes / no — if no, which host>` |
+| Unraid hostname (if it hosts models) | not recorded: the app never talks to the Unraid host itself, only to the Ollama container below |
+| Dev machine runs the compose stack? | `yes` |
+| Ollama container on Unraid (own IP address in a VLAN the Unraid host is connected to, not the host's address) | native API `http://192.168.70.40:11434` (LiteLLM `ollama_chat/`, which can send a context per request); OpenAI-compatible `http://192.168.70.40:11434/v1`. Reachable from the owner's dev machine only, no peer access (ADR-0012 amendment 2026-10-02). Reached from the LiteLLM container at this address (task 2.1, 2026-10-02: `/api/version` answered 0.33.3). |
 
 ## Gateway and tracing (ADR-0012)
 
 | What | Value |
 | --- | --- |
 | LiteLLM gateway the app uses | `http://localhost:4000` (local compose) or `<shared gateway URL>` |
-| Langfuse host | `<local compose, shared URL, or Langfuse Cloud EU>` |
+| Langfuse host | local compose (`http://localhost:3000`); traces hold raw prompts, so it stays local until the full data policy |
 
 ## Models (per alias)
 
+Dev and test phase only (decided 2026-10-02): local models on the owner's Unraid server, one 32 GB
+GPU. Chosen for fit and speed. Other developers replay recorded fixtures; they map the aliases to
+models of their own once they have some (ADR-0013).
+
+**Picked at the end of phase 2 (owner, 2026-10-05, task 2.8):** every tag below stays as it is,
+from the live smoke report `evals/reports/smoke-models-2026-10-05.md` (every check passed; rerank
+not mapped until phase 5). The owner's Finnish ratings: explain, draft and verify 9/10, small 8/10,
+extract and vision 7/10 (they added facts that aren't in the document). This is an MVP mapping to
+save cost and let the developers test through real use; any alias may move to a stronger model
+later, especially for Finnish. A changed tag means a smoke run and a re-record of that alias.
+
 | LiteLLM alias | Provider (local / hosted) | Model or tag | Context length | Notes (speed, cost, tool calling, JSON schema) |
 | --- | --- | --- | --- | --- |
-| `raindeer-extract` | `<provider>` | `<model>` | `<32768>` | |
-| `raindeer-vision` | `<provider>` | `<model>` | | |
-| `raindeer-explain` | `<provider>` | `<model>` | | |
-| `raindeer-draft` | `<provider>` | `<model>` | | |
-| `raindeer-verify` | `<provider>` | `<model, different family from explain/draft>` | | |
-| `raindeer-small` | `<provider>` | `<model>` | | |
-| `raindeer-embed` | `<provider>` | `<model>` | dimension: `<1024>` | switching means re-embedding |
-| `raindeer-rerank` | `<provider>` | `<model>` | | |
+| `raindeer-extract` | local, Ollama on Unraid | `qwen3.8:27b` | 32768 | Main model, shared by extract, vision, explain and draft so Ollama loads it once. All four must request the same context, or Ollama reloads it. |
+| `raindeer-vision` | local, Ollama on Unraid | `qwen3.8:27b` | 32768 | Same tag as extract; Ollama ships it with vision (owner, 2026-10-02). Fallback: `qwen3-vl:8b-instruct` (not installed). |
+| `raindeer-explain` | local, Ollama on Unraid | `qwen3.8:27b` | 32768 | Main model. Finnish quality to be checked in the phase 2 smoke suite. |
+| `raindeer-draft` | local, Ollama on Unraid | `qwen3.8:27b` | 32768 | Main model. |
+| `raindeer-verify` | local, Ollama on Unraid | `gemma4:12b` | 16384 | Different family from explain and draft, as the plan requires. Main, verify, small and embed don't fit on the GPU together (task 2.1, confirmed 2026-10-03 with four parallel calls while the owner watched VRAM and the Ollama processes live): Ollama loads them one after another, loading verify unloaded bge-m3, and small, loaded last, ran 33%/67% CPU/GPU. All calls still succeeded. Remark (owner, not decided): once testing with artificial documents needs app-level speed (user tests, demos), a low-cost hosted Mistral model for one or more aliases could take load off the GPU; synthetic data only under the interim policy. |
+| `raindeer-small` | local, Ollama on Unraid | `qwen3.5:4b` | 8192 | Stays loaded next to the main model. |
+| `raindeer-embed` | local, Ollama on Unraid | `bge-m3` | 8192; dimension: `1024` | switching means re-embedding. LiteLLM drops the client's `encoding_format` for this alias (`additional_drop_params`): v1.103.0 answers it with a 400 for `ollama/` (task 2.8) |
+| `raindeer-rerank` | `<not mapped>` | `<none>` | | Not needed before phase 5 (corpus search). Then possibly `bge-reranker-v2-m3` on xinference, which doesn't free VRAM on its own. |
+
+Ollama settings on Unraid (owner, 2026-10-02): `OLLAMA_CONTEXT_LENGTH=262144`, kept for the
+owner's other tools. A request that sets no context gets it, which for the main model would not
+fit with the others, so the LiteLLM config sets `num_ctx` per alias over the native API (expected
+verified in task 2.1: after calls to extract, vision, explain and draft, `ollama ps` showed
+`qwen3.8:27b` loaded once with context 32768; no custom tags needed),
+`OLLAMA_KV_CACHE_TYPE=q8_0`, `OLLAMA_FLASH_ATTENTION=1`, `OLLAMA_NUM_PARALLEL=1`, keep-alive 15
+minutes. The same Ollama also serves the owner's Open WebUI: a load there with another context
+reloads the model for rAIndeer. Weights loaded together: intake (main, small, embed) about 21.6 GB,
+agents (main, verify, small, embed) about 29.2 GB, plus the context caches; Ollama unloads idle
+models when a load doesn't fit.
+
+Thinking is off for every chat alias (`think: false` in `infra/litellm/config.dev.yaml`, sent as
+Ollama's `think` field; task 2.1). With it on, all six chat aliases answered with a separate thinking
+block (`reasoning_content`, not inside `content`, so JSON output stayed intact), which cost tokens
+and time: `raindeer-small` spent 6449 tokens and 140 s on a one-sentence answer, 9 s without.
 
 ## OCR
 
 | Provider (local / hosted) | Endpoint or gateway route | Model / engine | Notes |
 | --- | --- | --- | --- |
-| `<provider>` | `http://<unraid-host>:<port>/<path>` or LiteLLM `/v1/ocr` | `<engine>` | input: `<PDF / image>`, output: `<text / JSON / Markdown>` |
+| hosted, Mistral OCR API | LiteLLM `/v1/ocr`, alias `raindeer-ocr` (verified in task 2.1 with the synthetic test page) | `mistral/mistral-ocr-latest` (LiteLLM v1.103.0's model table) | Synthetic documents only (interim data policy); owner has a zero-data-retention agreement; about $4 per 1000 pages; API key in `.env` only. Local alternative: `glm-ocr` on Ollama (not installed). |
 
 ## Compose stack ports
 

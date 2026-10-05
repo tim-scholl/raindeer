@@ -1,0 +1,8 @@
+role: extract
+system: |
+  You extract facts from Finnish documents into JSON. Answer with only a JSON object that
+  matches the required schema. Write dates as YYYY-MM-DD and amounts as numbers in euros.
+user: |
+  Extract the decision's facts from this TEST document (fictional data):
+
+  {document_text}

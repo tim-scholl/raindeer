@@ -1,0 +1,50 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "Olet avulias assistentti, joka selittää viranomaisten päätöksiä selkeällä suomen kielellä.\nVastaa aina suomeksi.\n",
+            "role": "system"
+          },
+          {
+            "content": "Selitä alla oleva päätös selkeällä suomella kolmella tai neljällä virkkeellä: mitä\npäätettiin, mille ajalle ja miten päätökseen voi hakea muutosta. Päätös on keksitty\ntestiasiakirja.\n\nTESTIASIAKIRJA - TEST DOCUMENT - EI OIKEA PÄÄTÖS\nKaikki tiedot ovat keksittyjä. All data is fictional.\n\nPäätös asumistuesta (TEST)\n\nHakija: Testi Henkilö\nOsoite: Kuvitteellinen katu 1 A 2, 00000 Testikaupunki\nPäätöksen päivämäärä: 15.09.2026\n\nAsumistuki: 312,40 euroa kuukaudessa\nTukijakso: 01.10.2026 - 30.09.2027\nHuomioitu vuokra: 780,00 euroa kuukaudessa\nRuokakunnan koko: 1\nTarkistuskoodi: TEST-Z8JF-JZ33\n\nMuutoksenhaku: Voit hakea muutosta 30 päivän kuluessa\npäätöksen tiedoksisaannista.\n\nTESTIASIAKIRJA - TEST DOCUMENT\n\n",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-extract"
+      },
+      "hash": "ef0c5c0db5371155cdc9f82369aef7a8697509d716cc507559027f8a45c8a39d",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "Asumistukihakemukseen myönnettiin 312,40 euroa kuukaudessa. Tuki on voimassa kymmenen vuoden ajan alkavaan 1. lokakuuta 2026 ja päättyy 30. syyskuuta 2027. Mikäli päätökseen ei ole tyytyväinen, muutosvoimaa voi hakea 30 päivän kuluessa päätöksen tiedoksisaannista.",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1791190669,
+            "id": "chatcmpl-27a5e616-a6b9-4b77-b466-7e2b4565094a",
+            "model": "raindeer-extract",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 110,
+              "prompt_tokens": 358,
+              "total_tokens": 468
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

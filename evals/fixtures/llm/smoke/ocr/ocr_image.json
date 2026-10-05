@@ -1,0 +1,104 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "18eb130c0310bcbcf951438dd866e53adac2bf7594c503cf67bdc7cf76db036c",
+      "hash": "89195f2d9057ed4950d3b26ae6b760b4cc658163da2dcb4fad46c9678cf3b472",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 830,
+                    "bottom_right_y": 92,
+                    "confidence_scores": null,
+                    "content": "TESTIASIAKIRJA - TEST DOCUMENT - EI OIKEA PÄÄTÖS\nKaikki tiedot ovat keksittyjä. All data is fictional.",
+                    "top_left_x": 27,
+                    "top_left_y": 31,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 426,
+                    "bottom_right_y": 144,
+                    "confidence_scores": null,
+                    "content": "Päätös asumistuesta (TEST)",
+                    "top_left_x": 29,
+                    "top_left_y": 109,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 846,
+                    "bottom_right_y": 243,
+                    "confidence_scores": null,
+                    "content": "Hakija: Testi Henkilö\nOsoite: Kuvitteellinen katu 1 A 2, 00000 Testikaupunki\nPäätöksen päivämäärä: 15.09.2026",
+                    "top_left_x": 27,
+                    "top_left_y": 160,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 667,
+                    "bottom_right_y": 390,
+                    "confidence_scores": null,
+                    "content": "Asumistuki: 312,40 euroa kuukaudessa\nTukijakso: 01.10.2026 - 30.09.2027\nHuomioitu vuokra: 780,00 euroa kuukaudessa\nRuokakunnan koko: 1\nTarkistuskoodi: TEST-Z8JF-JZ33",
+                    "top_left_x": 27,
+                    "top_left_y": 261,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 835,
+                    "bottom_right_y": 467,
+                    "confidence_scores": null,
+                    "content": "Muutoksenhaku: Voit hakea muutosta 30 päivän kuluessa\npäätöksen tiedoksisaannista.",
+                    "top_left_x": 27,
+                    "top_left_y": 410,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 489,
+                    "bottom_right_y": 515,
+                    "confidence_scores": null,
+                    "content": "TESTIASIAKIRJA - TEST DOCUMENT",
+                    "top_left_x": 29,
+                    "top_left_y": 484,
+                    "type": "text"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 1650,
+                  "width": 1275
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TESTIASIAKIRJA - TEST DOCUMENT - EI OIKEA PÄÄTÖS\nKaikki tiedot ovat keksittyjä. All data is fictional.\n\nPäätös asumistuesta (TEST)\n\nHakija: Testi Henkilö\nOsoite: Kuvitteellinen katu 1 A 2, 00000 Testikaupunki\nPäätöksen päivämäärä: 15.09.2026\n\nAsumistuki: 312,40 euroa kuukaudessa\nTukijakso: 01.10.2026 - 30.09.2027\nHuomioitu vuokra: 780,00 euroa kuukaudessa\nRuokakunnan koko: 1\nTarkistuskoodi: TEST-Z8JF-JZ33\n\nMuutoksenhaku: Voit hakea muutosta 30 päivän kuluessa\npäätöksen tiedoksisaannista.\n\nTESTIASIAKIRJA - TEST DOCUMENT",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 121462,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

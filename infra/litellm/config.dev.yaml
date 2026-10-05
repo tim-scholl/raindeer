@@ -1,9 +1,17 @@
-# Development mapping of role aliases to models (ADR-0004, ADR-0012).
+# Development mapping of role aliases to models (ADR-0004, ADR-0012, ADR-0013).
 # Code only knows the raindeer-* aliases. Hosts and API keys come from the environment (infra/compose/.env).
 # Langfuse tracing is not configured here: infra/litellm/entrypoint.sh adds the callback when its keys are set.
 #
-# The PLACEHOLDER models are replaced in phase 2, once a provider and model is chosen per alias
-# (docs/local-environment.md). Until then /v1/models lists the aliases, but calls to them fail.
+# Dev and test phase only: local models on the owner's Ollama (docs/local-environment.md). The owner
+# kept this mapping at the end of phase 2 (task 2.8, 2026-10-05, from evals/reports/smoke-models-2026-10-05):
+# an MVP choice to save cost; any alias may move to a stronger model later, Finnish especially.
+# Rerank stays a placeholder until phase 5.
+#
+# num_ctx is sent per request (ollama_chat/ and ollama/ put it into Ollama's "options"). The owner's
+# Ollama defaults to a much larger context, and a request with a different context reloads the model,
+# so the four aliases on the main model must all ask for the same value.
+# think: false switches the models' thinking off (ollama_chat/ sends it as Ollama's "think" field); with
+# it on, every chat alias spent most of its tokens and time on a reasoning block (task 2.1).
 #
 # A hosted alias uses the provider's prefix and key instead of api_base, for example:
 #   - model_name: raindeer-explain
@@ -14,32 +22,48 @@
 model_list:
   - model_name: raindeer-extract
     litellm_params:
-      model: ollama_chat/PLACEHOLDER-extract
+      model: ollama_chat/qwen3.8:27b
       api_base: os.environ/OLLAMA_API_BASE
+      num_ctx: 32768
+      think: false
   - model_name: raindeer-vision
     litellm_params:
-      model: ollama_chat/PLACEHOLDER-vision
+      model: ollama_chat/qwen3.8:27b
       api_base: os.environ/OLLAMA_API_BASE
+      num_ctx: 32768
+      think: false
   - model_name: raindeer-explain
     litellm_params:
-      model: ollama_chat/PLACEHOLDER-explain
+      model: ollama_chat/qwen3.8:27b
       api_base: os.environ/OLLAMA_API_BASE
+      num_ctx: 32768
+      think: false
   - model_name: raindeer-draft
     litellm_params:
-      model: ollama_chat/PLACEHOLDER-draft
+      model: ollama_chat/qwen3.8:27b
       api_base: os.environ/OLLAMA_API_BASE
+      num_ctx: 32768
+      think: false
   - model_name: raindeer-verify
     litellm_params:
-      model: ollama_chat/PLACEHOLDER-verify
+      model: ollama_chat/gemma4:12b
       api_base: os.environ/OLLAMA_API_BASE
+      num_ctx: 16384
+      think: false
   - model_name: raindeer-small
     litellm_params:
-      model: ollama_chat/PLACEHOLDER-small
+      model: ollama_chat/qwen3.5:4b
       api_base: os.environ/OLLAMA_API_BASE
+      num_ctx: 8192
+      think: false
   - model_name: raindeer-embed
     litellm_params:
-      model: ollama/PLACEHOLDER-embed
+      model: ollama/bge-m3
       api_base: os.environ/OLLAMA_API_BASE
+      num_ctx: 8192
+      # The client asks for floats explicitly (the openai SDK would ask for base64); v1.103.0 rejects
+      # any encoding_format for ollama/ with a 400, so drop just that parameter (task 2.8).
+      additional_drop_params: ["encoding_format"]
     model_info:
       mode: embedding
   - model_name: raindeer-rerank
@@ -48,6 +72,23 @@ model_list:
       api_base: os.environ/VLLM_API_BASE
     model_info:
       mode: rerank
+  # Hosted OCR behind LiteLLM's /v1/ocr route (ADR-0013). Synthetic documents only until the data
+  # policy is decided (ADR-0012 amendment). Model name from LiteLLM v1.103.0's model price table.
+  - model_name: raindeer-ocr
+    litellm_params:
+      model: mistral/mistral-ocr-latest
+      api_key: os.environ/MISTRAL_API_KEY
+    model_info:
+      mode: ocr
+
+# Traces keep metadata, usage and cost but no message text (ADR-0014). In v1.103.0 this forces the
+# langfuse_otel callback to "no content", and a request can't opt back in unless its key's or team's
+# metadata says `allow_client_message_redaction_opt_out` (task 2.5).
+litellm_settings:
+  turn_off_message_logging: true
 
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY
+  # Spend logs in LiteLLM's database hold request and response bodies only when this (or the env
+  # variable STORE_PROMPTS_IN_SPEND_LOGS) is true. False is the default; stated here so it stays so.
+  store_prompts_in_spend_logs: false

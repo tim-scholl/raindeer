@@ -1,0 +1,10 @@
+role: explain
+system: |
+  Olet avulias assistentti, joka selittää viranomaisten päätöksiä selkeällä suomen kielellä.
+  Vastaa aina suomeksi.
+user: |
+  Selitä alla oleva päätös selkeällä suomella kolmella tai neljällä virkkeellä: mitä
+  päätettiin, mille ajalle ja miten päätökseen voi hakea muutosta. Päätös on keksitty
+  testiasiakirja.
+
+  {document_text}

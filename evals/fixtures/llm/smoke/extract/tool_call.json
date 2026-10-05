@@ -1,0 +1,89 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You read Finnish benefit decisions and record facts with the tools you are given. Call the\ntool exactly once. Write dates as YYYY-MM-DD.\n",
+            "role": "system"
+          },
+          {
+            "content": "Record the appeal facts of this TEST decision (fictional data) with the tool\nrecord_appeal_facts:\n\nTESTIASIAKIRJA - TEST DOCUMENT - EI OIKEA PÄÄTÖS\nKaikki tiedot ovat keksittyjä. All data is fictional.\n\nPäätös asumistuesta (TEST)\n\nHakija: Testi Henkilö\nOsoite: Kuvitteellinen katu 1 A 2, 00000 Testikaupunki\nPäätöksen päivämäärä: 15.09.2026\n\nAsumistuki: 312,40 euroa kuukaudessa\nTukijakso: 01.10.2026 - 30.09.2027\nHuomioitu vuokra: 780,00 euroa kuukaudessa\nRuokakunnan koko: 1\nTarkistuskoodi: TEST-Z8JF-JZ33\n\nMuutoksenhaku: Voit hakea muutosta 30 päivän kuluessa\npäätöksen tiedoksisaannista.\n\nTESTIASIAKIRJA - TEST DOCUMENT\n\n",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-extract",
+        "tools": [
+          {
+            "function": {
+              "description": "Record the decision's date and how many days the appeal window lasts.",
+              "name": "record_appeal_facts",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "appeal_days": {
+                    "title": "Appeal Days",
+                    "type": "integer"
+                  },
+                  "decision_date": {
+                    "format": "date",
+                    "title": "Decision Date",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "decision_date",
+                  "appeal_days"
+                ],
+                "title": "AppealFacts",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          }
+        ]
+      },
+      "hash": "1b648e5e8f808e951f2dcf398ec2894abab30865be5ca5d44abb839f13644237",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "tool_calls",
+                "index": 0,
+                "message": {
+                  "content": "",
+                  "role": "assistant",
+                  "tool_calls": [
+                    {
+                      "function": {
+                        "arguments": "{\"decision_date\": \"2026-09-15\", \"appeal_days\": 30}",
+                        "name": "record_appeal_facts"
+                      },
+                      "id": "call_os1jvcpt",
+                      "type": "function"
+                    }
+                  ]
+                }
+              }
+            ],
+            "created": 1791190667,
+            "id": "chatcmpl-3ce345a5-259f-4f37-919c-91570fad1a8a",
+            "model": "raindeer-extract",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 56,
+              "prompt_tokens": 596,
+              "total_tokens": 652
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

@@ -41,6 +41,11 @@ api:
 openapi:
     uv run python -m raindeer.api.openapi
 
+# Record new prompt versions in versions.lock; refuses while a recorded version changed or is gone
+[working-directory('backend')]
+prompts-lock:
+    uv run python -m raindeer.prompts.lock
+
 # Print a dev access token for a test user of the local realm, e.g. `just token aino.testi`
 [working-directory('backend')]
 token user:
@@ -68,11 +73,12 @@ lint-frontend:
     pnpm typecheck
     pnpm format:check
 
-# Run Ruff on the Python scripts in infra/ and ShellCheck on every tracked shell script
+# Run Ruff and mypy on the Python scripts in infra/ and ShellCheck on every tracked shell script
 [working-directory('backend')]
 lint-infra:
     uv run ruff check --config pyproject.toml ../infra
     uv run ruff format --check --config pyproject.toml ../infra
+    uv run mypy --strict ../infra/litellm
     docker run --rm -v {{ quote(justfile_directory()) }}:/mnt:ro -w /mnt {{ shellcheck_image }} $(git -C .. ls-files '*.sh')
 
 # Run backend and frontend tests
@@ -92,6 +98,8 @@ test-frontend:
 eval:
     @echo "eval: not available until phase 3"
 
-# Run the smoke suite against each model alias
-smoke-models:
-    @echo "smoke-models: not available until phase 2"
+# Run the smoke suite against the gateway and write evals/reports/smoke-models-<date>.{md,json};
+# `--record` re-records the cassettes, `--alias extract` limits the run (repeatable)
+[working-directory('backend')]
+smoke-models *args:
+    {{ uv_run }} python -m raindeer.llm.smoke {{ args }}

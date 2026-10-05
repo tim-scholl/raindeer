@@ -1,0 +1,50 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "Olet avulias assistentti, joka selittää viranomaisten päätöksiä selkeällä suomen kielellä.\nVastaa aina suomeksi.\n",
+            "role": "system"
+          },
+          {
+            "content": "Selitä alla oleva päätös selkeällä suomella kolmella tai neljällä virkkeellä: mitä\npäätettiin, mille ajalle ja miten päätökseen voi hakea muutosta. Päätös on keksitty\ntestiasiakirja.\n\nTESTIASIAKIRJA - TEST DOCUMENT - EI OIKEA PÄÄTÖS\nKaikki tiedot ovat keksittyjä. All data is fictional.\n\nPäätös asumistuesta (TEST)\n\nHakija: Testi Henkilö\nOsoite: Kuvitteellinen katu 1 A 2, 00000 Testikaupunki\nPäätöksen päivämäärä: 15.09.2026\n\nAsumistuki: 312,40 euroa kuukaudessa\nTukijakso: 01.10.2026 - 30.09.2027\nHuomioitu vuokra: 780,00 euroa kuukaudessa\nRuokakunnan koko: 1\nTarkistuskoodi: TEST-Z8JF-JZ33\n\nMuutoksenhaku: Voit hakea muutosta 30 päivän kuluessa\npäätöksen tiedoksisaannista.\n\nTESTIASIAKIRJA - TEST DOCUMENT\n\n",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-vision"
+      },
+      "hash": "ddd1df34d3307c1e6304660d89a9a9d3271f236c9316dde104176b7cd5eeaf83",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "Asumistukea myönnettiin testihakijalle 312,40 euroa kuukaudessa kymmenen vuoden alkuvuodesta, ja tukijakso ulottuu ajalle 1. lokakuuta 2026 alkaen 30. syyskuuta 2027 loppuun. Päätös perustuu yhden hengen ruokakuntaan ja huomioituihin 780 euron kuukausivuokraan, vaikka asiakirja onkin nimenomaisesti merkitty keksityksi testidokumengiksi. Jos päätökseen ei tyydy, siihen voi hakea muutosta kirjallisesti tai sähköisesti 30 päivän kuluessa siitä, kun päätös on tullut tiedoksisaantiasiakkaalle. Muistathan, että kyseessä on vain esimerkki, eikä se ole virallinen viranomaispäätös.",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1791190677,
+            "id": "chatcmpl-e25c6bff-cf0c-48a2-b197-f1aa37c7f2b4",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 209,
+              "prompt_tokens": 358,
+              "total_tokens": 567
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

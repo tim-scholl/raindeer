@@ -65,8 +65,14 @@ is first.
   Whether a shared gateway and a shared Langfuse may store prompt and response content, and who
   can see it. Whether a transport that terminates TLS at a third party (Cloudflare Tunnel) is
   acceptable for document text.
+  Interim answer for phase 2: see the 2026-10-02 amendment.
 - **Local OCR behind `/v1/ocr`.** Not verified whether a local OCR engine can be registered there.
   LiteLLM's pass-through routes would work but don't track cost.
+  Update 2026-10-05 (task 2.8): the hosted route works. Mistral OCR through `/v1/ocr` and the
+  `raindeer-ocr` alias returned the synthetic test page's text and check code, as an image and as a
+  PDF, through `LlmClient.ocr` (smoke report `evals/reports/smoke-models-2026-10-05`, word recall
+  1.00 for both). A local engine there is still not verified; it moves to phase 3 with the
+  `OcrProvider`.
 
 ## Consequences
 
@@ -86,3 +92,23 @@ them. Traces hold prompt content, so their visibility has to be decided too.
   servers, configs drift, and there is no central view of usage.
 - **A Tailscale subnet router for the Docker network:** shared tailnets don't receive subnet
   routes, and it would expose every container on that network.
+
+## Amendments
+
+**2026-10-02 — interim data policy and where phase 2 runs (owner, agreed with the other
+developers).**
+- Interim data policy: only synthetic test data goes to hosted providers or shared services
+  (a shared gateway or a shared Langfuse). Synthetic means realistic but tied to no real person
+  (AGENTS.md rule 5). The owner works only with such data when first using and testing the app.
+  The full policy (providers per alias, rule 6 off the dev machine, prompt storage and its
+  visibility, third-party TLS) is needed before any real person's data goes to a hosted provider
+  or a shared service.
+- Phase 2 runs on local models to save on hosted tokens. Each developer's gateway stays in their
+  own compose stack. The owner's aliases map to models on the owner's Unraid server, reachable
+  from the owner's machine only; the other developers get no access to it.
+- Hosted providers come later, when the app is tested with larger, more capable models. Switching
+  is the configuration change this ADR describes, gated by the smoke suite and the evals.
+- The shared gateway and Langfuse are no longer due when real calls start or the developers join
+  (Context). They come with hosted providers, if the team still wants them then.
+- Open for phase 2 planning: what the other developers' aliases map to for live calls. Tests and
+  CI use record-and-replay fixtures and never call a model.
