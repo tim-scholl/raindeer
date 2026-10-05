@@ -32,14 +32,14 @@
                 }
               }
             ],
-            "created": 1790000000,
-            "id": "chatcmpl-placeholder",
-            "model": "TEST-placeholder-not-a-live-recording",
+            "created": 1791190711,
+            "id": "chatcmpl-618e0153-2731-43bd-a77a-ca075ca15f3c",
+            "model": "raindeer-verify",
             "object": "chat.completion",
             "usage": {
-              "completion_tokens": 20,
-              "prompt_tokens": 10350,
-              "total_tokens": 10370
+              "completion_tokens": 10,
+              "prompt_tokens": 11143,
+              "total_tokens": 11153
             }
           },
           "status": 200

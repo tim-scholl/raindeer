@@ -68,6 +68,11 @@ is first.
   Interim answer for phase 2: see the 2026-10-02 amendment.
 - **Local OCR behind `/v1/ocr`.** Not verified whether a local OCR engine can be registered there.
   LiteLLM's pass-through routes would work but don't track cost.
+  Update 2026-10-05 (task 2.8): the hosted route works. Mistral OCR through `/v1/ocr` and the
+  `raindeer-ocr` alias returned the synthetic test page's text and check code, as an image and as a
+  PDF, through `LlmClient.ocr` (smoke report `evals/reports/smoke-models-2026-10-05`, word recall
+  1.00 for both). A local engine there is still not verified; it moves to phase 3 with the
+  `OcrProvider`.
 
 ## Consequences
 

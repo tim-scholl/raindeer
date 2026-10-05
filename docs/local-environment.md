@@ -21,9 +21,15 @@ Replace every `<…>` placeholder. Leave a row as `<…>` if it isn't set up yet
 ## Models (per alias)
 
 Dev and test phase only (decided 2026-10-02): local models on the owner's Unraid server, one 32 GB
-GPU. Chosen for fit and speed, not as the final mapping; the end of phase 2 picks per alias from
-the smoke report. Other developers map the aliases to models they can reach themselves (open for
-phase 2 planning).
+GPU. Chosen for fit and speed. Other developers replay recorded fixtures; they map the aliases to
+models of their own once they have some (ADR-0013).
+
+**Picked at the end of phase 2 (owner, 2026-10-05, task 2.8):** every tag below stays as it is,
+from the live smoke report `evals/reports/smoke-models-2026-10-05.md` (every check passed; rerank
+not mapped until phase 5). The owner's Finnish ratings: explain, draft and verify 9/10, small 8/10,
+extract and vision 7/10 (they added facts that aren't in the document). This is an MVP mapping to
+save cost and let the developers test through real use; any alias may move to a stronger model
+later, especially for Finnish. A changed tag means a smoke run and a re-record of that alias.
 
 | LiteLLM alias | Provider (local / hosted) | Model or tag | Context length | Notes (speed, cost, tool calling, JSON schema) |
 | --- | --- | --- | --- | --- |
@@ -33,7 +39,7 @@ phase 2 planning).
 | `raindeer-draft` | local, Ollama on Unraid | `qwen3.8:27b` | 32768 | Main model. |
 | `raindeer-verify` | local, Ollama on Unraid | `gemma4:12b` | 16384 | Different family from explain and draft, as the plan requires. Main, verify, small and embed don't fit on the GPU together (task 2.1, confirmed 2026-10-03 with four parallel calls while the owner watched VRAM and the Ollama processes live): Ollama loads them one after another, loading verify unloaded bge-m3, and small, loaded last, ran 33%/67% CPU/GPU. All calls still succeeded. Remark (owner, not decided): once testing with artificial documents needs app-level speed (user tests, demos), a low-cost hosted Mistral model for one or more aliases could take load off the GPU; synthetic data only under the interim policy. |
 | `raindeer-small` | local, Ollama on Unraid | `qwen3.5:4b` | 8192 | Stays loaded next to the main model. |
-| `raindeer-embed` | local, Ollama on Unraid | `bge-m3` | 8192; dimension: `1024` | switching means re-embedding |
+| `raindeer-embed` | local, Ollama on Unraid | `bge-m3` | 8192; dimension: `1024` | switching means re-embedding. LiteLLM drops the client's `encoding_format` for this alias (`additional_drop_params`): v1.103.0 answers it with a 400 for `ollama/` (task 2.8) |
 | `raindeer-rerank` | `<not mapped>` | `<none>` | | Not needed before phase 5 (corpus search). Then possibly `bge-reranker-v2-m3` on xinference, which doesn't free VRAM on its own. |
 
 Ollama settings on Unraid (owner, 2026-10-02): `OLLAMA_CONTEXT_LENGTH=262144`, kept for the

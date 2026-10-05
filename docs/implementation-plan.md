@@ -361,7 +361,7 @@ These are the steps a coding agent can't or shouldn't do for you: accounts, hard
 
 ### Decisions you make along the way
 
-- [ ] End of phase 2: model per alias, based on the smoke and quality tests.
+- [x] End of phase 2: model per alias, based on the smoke and quality tests. Decided 2026-10-05: the dev mapping in `docs/local-environment.md` stays (task 2.8), as an MVP choice that can move to stronger models later.
 - [ ] End of phase 6 spike: OpenFisca or plain Python rules.
 - [ ] Before staging: cloud provider, FTN broker test account, domain, DPIA and legal review.
 

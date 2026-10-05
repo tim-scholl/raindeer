@@ -56,7 +56,7 @@
                 "finish_reason": "tool_calls",
                 "index": 0,
                 "message": {
-                  "content": null,
+                  "content": "",
                   "role": "assistant",
                   "tool_calls": [
                     {
@@ -64,21 +64,21 @@
                         "arguments": "{\"decision_date\": \"2026-09-15\", \"appeal_days\": 30}",
                         "name": "record_appeal_facts"
                       },
-                      "id": "call_placeholder",
+                      "id": "call_xj9vndoq",
                       "type": "function"
                     }
                   ]
                 }
               }
             ],
-            "created": 1790000000,
-            "id": "chatcmpl-placeholder",
-            "model": "TEST-placeholder-not-a-live-recording",
+            "created": 1791190682,
+            "id": "chatcmpl-b497696b-d4c0-4502-8cf4-fc606320d21e",
+            "model": "raindeer-explain",
             "object": "chat.completion",
             "usage": {
-              "completion_tokens": 20,
-              "prompt_tokens": 254,
-              "total_tokens": 274
+              "completion_tokens": 56,
+              "prompt_tokens": 596,
+              "total_tokens": 652
             }
           },
           "status": 200

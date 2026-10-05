@@ -2,8 +2,10 @@
 # Code only knows the raindeer-* aliases. Hosts and API keys come from the environment (infra/compose/.env).
 # Langfuse tracing is not configured here: infra/litellm/entrypoint.sh adds the callback when its keys are set.
 #
-# Dev and test phase only: local models on the owner's Ollama (docs/local-environment.md). The end of
-# phase 2 picks a model per alias from the smoke report. Rerank stays a placeholder until phase 5.
+# Dev and test phase only: local models on the owner's Ollama (docs/local-environment.md). The owner
+# kept this mapping at the end of phase 2 (task 2.8, 2026-10-05, from evals/reports/smoke-models-2026-10-05):
+# an MVP choice to save cost; any alias may move to a stronger model later, Finnish especially.
+# Rerank stays a placeholder until phase 5.
 #
 # num_ctx is sent per request (ollama_chat/ and ollama/ put it into Ollama's "options"). The owner's
 # Ollama defaults to a much larger context, and a request with a different context reloads the model,
@@ -59,6 +61,9 @@ model_list:
       model: ollama/bge-m3
       api_base: os.environ/OLLAMA_API_BASE
       num_ctx: 8192
+      # The client asks for floats explicitly (the openai SDK would ask for base64); v1.103.0 rejects
+      # any encoding_format for ollama/ with a 400, so drop just that parameter (task 2.8).
+      additional_drop_params: ["encoding_format"]
     model_info:
       mode: embedding
   - model_name: raindeer-rerank

@@ -1,8 +1,8 @@
 """Every smoke case replays from its cassette with no network and reproduces the outcome it
 had when recorded (`outcomes.json`), fails and errors included (task 2.7, ADR-0013).
 
-Until task 2.8 records the live cassettes, `evals/fixtures/llm/smoke/` holds placeholders
-written from the fake gateway in `smoke_fake_gateway.py` (see the README there).
+The cassettes in `evals/fixtures/llm/smoke/` are live recordings from task 2.8 (see the README
+there).
 """
 
 import json
@@ -111,7 +111,7 @@ def test_no_recorded_outcomes_reads_as_empty(tmp_path: Path) -> None:
 
 
 def test_no_cassette_holds_the_api_key_or_an_auth_header() -> None:
-    # The placeholders were recorded with an `sk-` key (smoke_fake_gateway.py), like LiteLLM's.
+    # Recorded with LiteLLM's `sk-` master key (task 2.8); 2.7's placeholders used an `sk-` key too.
     for path in CASSETTES_DIR.rglob("*.json"):
         text = path.read_text(encoding="utf-8").lower()
         assert "authorization" not in text, path

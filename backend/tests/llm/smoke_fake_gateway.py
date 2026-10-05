@@ -2,10 +2,10 @@
 
 Task 2.7 has no models, so `evals/fixtures/llm/smoke/` holds cassettes recorded from this fake
 through the real runner in record mode, with `outcomes.json` as `just smoke-models --record`
-writes it. Their answers say `TEST-placeholder-not-a-live-recording` as the model. Task 2.8
-replaces them with `just smoke-models --record` against the gateway.
+writes it. Their answers say `TEST-placeholder-not-a-live-recording` as the model.
 
-To write them again (after a smoke prompt, the suite inputs or the test page changed), from
+Task 2.8 replaced them with live recordings. Running this script now overwrites those with
+placeholders; re-record with `just smoke-models --record` on the owner's machine instead. From
 backend/:
 
     uv run python tests/llm/smoke_fake_gateway.py

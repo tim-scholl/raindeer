@@ -89,19 +89,19 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\"benefit\": \"asumistuki\", \"monthly_amount_eur\": 312.4, \"period\": {\"start\": \"2026-10-01\", \"end\": \"2027-09-30\"}, \"household_size\": 1, \"appeal_days\": 30}",
+                  "content": "{\n  \"benefit\": \"asumistuki\",\n  \"monthly_amount_eur\": 312.4,\n  \"period\": {\n    \"start\": \"2026-10-01\",\n    \"end\": \"2027-09-30\"\n  },\n  \"household_size\": 1,\n  \"appeal_days\": 30\n}",
                   "role": "assistant"
                 }
               }
             ],
-            "created": 1790000000,
-            "id": "chatcmpl-placeholder",
-            "model": "TEST-placeholder-not-a-live-recording",
+            "created": 1791190672,
+            "id": "chatcmpl-b3b3763f-4c3e-478a-8ba0-2b56e26c1be6",
+            "model": "raindeer-vision",
             "object": "chat.completion",
             "usage": {
-              "completion_tokens": 20,
-              "prompt_tokens": 258,
-              "total_tokens": 278
+              "completion_tokens": 95,
+              "prompt_tokens": 310,
+              "total_tokens": 405
             }
           },
           "status": 200

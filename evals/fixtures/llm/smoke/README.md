@@ -7,26 +7,20 @@ and checks it reproduces that outcome (`backend/tests/llm/test_smoke_replay.py`)
 with failed or errored checks still replays green, and a code change that flips a verdict shows
 up. `--record --alias <role>` replaces that alias's entries and keeps the others.
 
-## Placeholders until task 2.8
+## Live recordings
 
-**These cassettes are not live recordings.** Task 2.7 had no models, so they were recorded through
-the real smoke runner from a fake gateway (`backend/tests/llm/smoke_fake_gateway.py`) whose
-answers pass every check, so `outcomes.json` lists every case as a pass. Every answer names the
-model `TEST-placeholder-not-a-live-recording`. They show that the suite, the client and the
-replay transport fit together, not what any model can do.
-
-Task 2.8 replaces them with live recordings:
+Recorded 2026-10-05 (task 2.8) against the owner's gateway with the mapping in
+`docs/local-environment.md`; the run's report is `evals/reports/smoke-models-2026-10-05.md`. The
+answers name the alias as the model (LiteLLM reports it so), not the Ollama tag. After a change to a
+smoke prompt, the suite inputs, the test page or an alias's model, re-record the affected aliases on
+the owner's machine and commit the cassettes with `outcomes.json`:
 
 ```sh
-just smoke-models --record
+just smoke-models --record --alias vision
 ```
 
-Until then, after a change to a smoke prompt, the suite inputs or the test page, write the
-placeholders again from `backend/`:
-
-```sh
-uv run python tests/llm/smoke_fake_gateway.py
-```
+Task 2.7's placeholders came from a fake gateway (`backend/tests/llm/smoke_fake_gateway.py`). Don't
+run it now: it overwrites every live cassette and `outcomes.json` with placeholders.
 
 ## What a cassette holds
 

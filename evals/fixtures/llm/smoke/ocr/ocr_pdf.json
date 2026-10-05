@@ -17,16 +17,90 @@
         {
           "content_type": "application/json",
           "json": {
-            "model": "TEST-placeholder-not-a-live-recording",
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
             "object": "ocr",
             "pages": [
               {
+                "blocks": [
+                  {
+                    "bottom_right_x": 516,
+                    "bottom_right_y": 57,
+                    "confidence_scores": null,
+                    "content": "TESTIASIAKIRJA - TEST DOCUMENT - EI OIKEA PÄÄTÖS\nKaikki tiedot ovat keksittyjä. All data is fictional.",
+                    "top_left_x": 17,
+                    "top_left_y": 20,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 266,
+                    "bottom_right_y": 87,
+                    "confidence_scores": null,
+                    "content": "Päätös asumistuesta (TEST)",
+                    "top_left_x": 17,
+                    "top_left_y": 68,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 527,
+                    "bottom_right_y": 150,
+                    "confidence_scores": null,
+                    "content": "Hakija: Testi Henkilö\nOsoite: Kuvitteellinen katu 1 A 2, 00000 Testikaupunki\nPäätöksen päivämäärä: 15.09.2026",
+                    "top_left_x": 17,
+                    "top_left_y": 99,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 416,
+                    "bottom_right_y": 242,
+                    "confidence_scores": null,
+                    "content": "Asumistuki: 312,40 euroa kuukaudessa\nTukijakso: 01.10.2026 - 30.09.2027\nHuomioitu vuokra: 780,00 euroa kuukaudessa\nRuokakunnan koko: 1\nTarkistuskoodi: TEST-Z8JF-JZ33",
+                    "top_left_x": 17,
+                    "top_left_y": 161,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 518,
+                    "bottom_right_y": 288,
+                    "confidence_scores": null,
+                    "content": "Muutoksenhaku: Voit hakea muutosta 30 päivän kuluessa\npäätöksen tiedoksisaannista.",
+                    "top_left_x": 17,
+                    "top_left_y": 254,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 303,
+                    "bottom_right_y": 318,
+                    "confidence_scores": null,
+                    "content": "TESTIASIAKIRJA - TEST DOCUMENT",
+                    "top_left_x": 17,
+                    "top_left_y": 300,
+                    "type": "text"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 93,
+                  "height": 1023,
+                  "width": 791
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
                 "index": 0,
-                "markdown": "TESTIASIAKIRJA - TEST DOCUMENT - EI OIKEA PÄÄTÖS\nKaikki tiedot ovat keksittyjä. All data is fictional.\n\nPäätös asumistuesta (TEST)\n\nHakija: Testi Henkilö\nOsoite: Kuvitteellinen katu 1 A 2, 00000 Testikaupunki\nPäätöksen päivämäärä: 15.09.2026\n\nAsumistuki: 312,40 euroa kuukaudessa\nTukijakso: 01.10.2026 - 30.09.2027\nHuomioitu vuokra: 780,00 euroa kuukaudessa\nRuokakunnan koko: 1\nTarkistuskoodi: TEST-Z8JF-JZ33\n\nMuutoksenhaku: Voit hakea muutosta 30 päivän kuluessa\npäätöksen tiedoksisaannista.\n\nTESTIASIAKIRJA - TEST DOCUMENT\n"
+                "markdown": "TESTIASIAKIRJA - TEST DOCUMENT - EI OIKEA PÄÄTÖS\nKaikki tiedot ovat keksittyjä. All data is fictional.\n\nPäätös asumistuesta (TEST)\n\nHakija: Testi Henkilö\nOsoite: Kuvitteellinen katu 1 A 2, 00000 Testikaupunki\nPäätöksen päivämäärä: 15.09.2026\n\nAsumistuki: 312,40 euroa kuukaudessa\nTukijakso: 01.10.2026 - 30.09.2027\nHuomioitu vuokra: 780,00 euroa kuukaudessa\nRuokakunnan koko: 1\nTarkistuskoodi: TEST-Z8JF-JZ33\n\nMuutoksenhaku: Voit hakea muutosta 30 päivän kuluessa\npäätöksen tiedoksisaannista.\n\nTESTIASIAKIRJA - TEST DOCUMENT",
+                "tables": []
               }
             ],
+            "tables": null,
             "usage_info": {
-              "pages_processed": 1
+              "credits": null,
+              "doc_size_bytes": 19754,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
             }
           },
           "status": 200

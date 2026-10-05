@@ -56,29 +56,29 @@
                 "finish_reason": "tool_calls",
                 "index": 0,
                 "message": {
-                  "content": null,
+                  "content": "",
                   "role": "assistant",
                   "tool_calls": [
                     {
                       "function": {
-                        "arguments": "{\"decision_date\": \"2026-09-15\", \"appeal_days\": 30}",
+                        "arguments": "{\"appeal_days\": 30, \"decision_date\": \"2026-09-15\"}",
                         "name": "record_appeal_facts"
                       },
-                      "id": "call_placeholder",
+                      "id": "call_tp5il7de",
                       "type": "function"
                     }
                   ]
                 }
               }
             ],
-            "created": 1790000000,
-            "id": "chatcmpl-placeholder",
-            "model": "TEST-placeholder-not-a-live-recording",
+            "created": 1791190706,
+            "id": "chatcmpl-dbde5920-ee7d-4776-8b7a-958c63db971a",
+            "model": "raindeer-verify",
             "object": "chat.completion",
             "usage": {
-              "completion_tokens": 20,
-              "prompt_tokens": 254,
-              "total_tokens": 274
+              "completion_tokens": 35,
+              "prompt_tokens": 393,
+              "total_tokens": 428
             }
           },
           "status": 200

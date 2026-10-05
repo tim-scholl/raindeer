@@ -33,8 +33,9 @@ Plan each phase with `/plan-phase N` (runs on Opus) before starting its tasks.
 
 ## Quick start
 
-Everything runs on your machine; all ports are bound to `127.0.0.1`. Models are placeholders
-until phase 2, so LiteLLM lists its aliases but can't answer yet.
+Everything runs on your machine; all ports are bound to `127.0.0.1`. The model aliases map to the
+owner's local models and hosted Mistral OCR (`docs/local-environment.md`), which only the owner's
+machine reaches; other developers replay recorded fixtures or map the aliases to models of their own.
 
 ### 1. Prerequisites
 
@@ -169,8 +170,23 @@ just smoke-models --record --alias vision  # live, and re-record that alias's ca
 `just test` replays every smoke case from the cassettes in `evals/fixtures/llm/smoke/` without
 network access and checks it gives the outcome recorded with it. A case without a cassette fails
 and prints the `--record` command for its alias; re-record after changing a smoke prompt, the
-suite inputs or the test page. Until task 2.8 those cassettes are placeholders written from a fake
-gateway (README in that directory).
+suite inputs or the test page. The cassettes are live recordings from the owner's models (task
+2.8); `--record` also rewrites `outcomes.json` next to them, so commit both together. Only the
+owner's machine can re-record (README in that directory).
+
+### 8. Model call tracing
+
+With `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` set and `just up-full` running, every model
+call through the client shows up in the local Langfuse (http://localhost:3000) with its alias,
+prompt name and version, usage, latency and outcome, but without prompt or answer text. LiteLLM's
+own traces there show `redacted-by-litellm`; tool calls keep only the tool name (ADR-0014).
+
+To see the text while debugging locally, set `RAINDEER_LLM_TRACE_CONTENT=true` in
+`infra/compose/.env` and restart the API or script. The app refuses to start with it on and a
+non-local `LANGFUSE_HOST` (local means `localhost`, a loopback address or `langfuse-web`). Synthetic data only;
+switch it back off afterwards. Image and document bytes are never traced. This changes only the
+app's traces: LiteLLM keeps its traces and logs free of text either way
+(`turn_off_message_logging` in `infra/litellm/config.dev.yaml`).
 
 ### Troubleshooting
 

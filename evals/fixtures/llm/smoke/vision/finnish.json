@@ -27,19 +27,19 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "Sinulle on myönnetty asumistukea 312,40 euroa kuukaudessa ajalle 1.10.2026-30.9.2027. Tuessa on otettu huomioon vuokra 780,00 euroa kuukaudessa. Jos et ole tyytyväinen päätökseen, voit hakea siihen muutosta 30 päivän kuluessa siitä, kun olet saanut sen tiedoksi. (TEST: paikkamerkkivastaus, ei mallin tuottama.)",
+                  "content": "Asumistukea myönnettiin testihakijalle 312,40 euroa kuukaudessa kymmenen vuoden alkuvuodesta, ja tukijakso ulottuu ajalle 1. lokakuuta 2026 alkaen 30. syyskuuta 2027 loppuun. Päätös perustuu yhden hengen ruokakuntaan ja huomioituihin 780 euron kuukausivuokraan, vaikka asiakirja onkin nimenomaisesti merkitty keksityksi testidokumengiksi. Jos päätökseen ei tyydy, siihen voi hakea muutosta kirjallisesti tai sähköisesti 30 päivän kuluessa siitä, kun päätös on tullut tiedoksisaantiasiakkaalle. Muistathan, että kyseessä on vain esimerkki, eikä se ole virallinen viranomaispäätös.",
                   "role": "assistant"
                 }
               }
             ],
-            "created": 1790000000,
-            "id": "chatcmpl-placeholder",
-            "model": "TEST-placeholder-not-a-live-recording",
+            "created": 1791190677,
+            "id": "chatcmpl-e25c6bff-cf0c-48a2-b197-f1aa37c7f2b4",
+            "model": "raindeer-vision",
             "object": "chat.completion",
             "usage": {
-              "completion_tokens": 20,
-              "prompt_tokens": 274,
-              "total_tokens": 294
+              "completion_tokens": 209,
+              "prompt_tokens": 358,
+              "total_tokens": 567
             }
           },
           "status": 200

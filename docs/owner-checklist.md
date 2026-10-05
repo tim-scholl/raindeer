@@ -25,7 +25,7 @@ Tick items here so agents can see what's available. Never paste secrets into thi
 - [x] ADR-0013 (LLM client, record-and-replay, `raindeer-ocr`) and ADR-0014 (tracing, prompt versions) reviewed and accepted (2026-10-02)
 - [ ] If local on Unraid: Ollama configured (`OLLAMA_CONTEXT_LENGTH`, e.g. 32768, `OLLAMA_KEEP_ALIVE`, `OLLAMA_MAX_LOADED_MODELS`); reranker and OCR engine endpoints recorded and tested once; stable hostname
 - [ ] If hosted: accounts created, API keys in `.env` only, each provider's region, retention and training terms noted
-- [ ] From the dev machine, through LiteLLM: one chat, one embedding and one rerank call succeed — chat (all six chat aliases), image and embedding succeeded 2026-10-02 (task 2.1); rerank open: not mapped until phase 5
+- [ ] From the dev machine, through LiteLLM: one chat, one embedding and one rerank call succeed — chat (all six chat aliases), image and embedding succeeded 2026-10-02 (task 2.1); the client's embedding call needed `additional_drop_params` for `encoding_format` (task 2.8); rerank open: not mapped until phase 5
 
 ## Shared gateway (when the team switches to hosted providers; not for phase 2, ADR-0012 amendment 2026-10-02)
 
@@ -52,6 +52,6 @@ Tick items here so agents can see what's available. Never paste secrets into thi
 
 ## Decisions along the way
 
-- [ ] End of phase 2: model per alias, from the smoke and quality tests
+- [x] End of phase 2: model per alias, from the smoke and quality tests — 2026-10-05 (task 2.8): the dev mapping in `docs/local-environment.md` stays, as an MVP choice
 - [ ] End of the phase 6 spike: OpenFisca or plain Python rules
 - [ ] Before staging: cloud provider, FTN broker test account, domain, DPIA, legal review
