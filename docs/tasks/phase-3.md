@@ -1,0 +1,380 @@
+# Phase 3 — Document intake
+
+Goal: a user uploads a document; it is stored encrypted, parsed, classified and extracted to its
+type's schema, checked by deterministic rules, and turned into proposed facts, a proposed decision
+and an inbox card. The user reviews it in one step. Confirmed income is cross-checked against the
+decision. An eval measures field accuracy on a synthetic golden set and compares the text, OCR and
+vision paths.
+Spec: `docs/implementation-plan.md` → Phase 3, Data model v1, Command layer; `docs/product-concept.md`
+→ User flow (step 3, first Now view), Document understanding.
+Decisions: ADR-0006, ADR-0007, ADR-0008, ADR-0009, ADR-0011, ADR-0012, ADR-0013, ADR-0014,
+ADR-0015 (storage, jobs, parsing), ADR-0016 (extraction, validation, review), ADR-0017 (PII
+redaction, model egress).
+Branch: `phase-3/document-intake`, from `main` after the phase 2 PR is merged.
+
+Phase done when:
+- [ ] Every golden document, as a born-digital PDF and as a scan, uploaded through `POST /v1/uploads`, ends `extracted` with an extraction, proposed facts, a proposed decision (Kela decisions) and a `document_review` finding; the out-of-scope ones end `failed` with their reason code. Shown by an integration test on recorded fixtures
+- [ ] `just eval extraction` on the golden set, report committed under `evals/reports/`. The thresholds below were proposed in planning and must be confirmed by the owner before 3.14:
+  - classification accuracy ≥ 0.95 over all renderings, out-of-scope documents included;
+  - critical fields (dates, amounts, appeal type, recipient and period) correct ≥ 0.95 on born-digital PDFs and ≥ 0.90 on scans with the default image path;
+  - zero critical fields proposed with a wrong value: each one is correct or marked `needs_review`
+- [ ] The report compares the text-layer, OCR + text (hosted and vision transcription) and direct vision paths on the scans, and the owner has picked the default image path (recorded in ADR-0015 and `docs/local-environment.md`)
+- [ ] No value a model read becomes a confirmed fact, an active decision or a cross-check finding without `review_document` or a fact command by the user (tests)
+- [ ] Stored objects hold no plaintext (sentinel test), the object key holds only ids, and `delete_account` removes the user's files; a database dump holds no plain SHA-256 of a file
+- [ ] No henkilötunnus, IBAN, phone number or email address from a golden document appears in any recorded model request (test over every cassette); the client refuses unredacted text and any image for an external alias (tests)
+- [ ] The income cross-check adds an `income_mismatch` finding for the golden mismatch case and none for the consistent case, after review only
+- [ ] ADR-0015, ADR-0016 and ADR-0017 accepted; `just lint test` and CI green; mypy strict covers `raindeer.intake.*`, `raindeer.storage.*` and `raindeer.evals.*`
+
+Who runs what (ADR-0013): only the owner's machine reaches the models. 3.7, 3.8, 3.9 and 3.14 need
+the owner present for live calls and recordings. The other tasks need no models and can be taken
+by the other developers, on fakes and recorded fixtures.
+
+Not in this phase:
+- deadlines from the extracted appeal instructions and sending date → phase 4 (phase 3 extracts and stores the inputs);
+- benefit amounts and the "maybe eligible" card → phase 6;
+- employment services letters and receipts: classified, not extracted (ADR-0016) → their specs come with obligations (phase 4) or later;
+- email intake (`received_via=email`), HEIC images, malware scanning, retention of orphaned objects → phase 8 or 9;
+- the parked agent-proposal items (duplicate proposals for one fact key, `accept_finding` 409 mapping) → phase 7, when agents start proposing. Phase 3's proposals come from the system, and duplicates are handled by the file hash and the finding rule in ADR-0016;
+- Docling → only by a new ADR, if the eval shows layout or table errors (ADR-0015).
+
+Order: 3.1, 3.4 and 3.5 in parallel → 3.2 → 3.3, 3.6, 3.10, 3.12 and 3.13 (engine) in parallel →
+3.7 → 3.8 → 3.9 → 3.11 → 3.14 → 3.15.
+3.2, 3.5 and 3.6 all touch `config.py` or `pyproject.toml`; expect trivial merge conflicts there.
+
+---
+
+## 3.1 Domain and schema changes for intake
+Status: todo
+Depends on: phase 2 merged; owner: ADR-0015 and ADR-0016 accepted
+Suggested model: opus high
+
+- Decisions: statuses `proposed` and `dismissed` with the ADR-0016 lifecycle; `income_basis_monthly` (`Money`, encrypted column); `corrected_fields` (plaintext field names).
+- Documents: `failure_reason` code (plaintext, the ADR-0015 list), set exactly when `failed`; lifecycle `failed` → `received` for a retry (replaces `failed` → `parsing`); unique `(user_id, sha256)`.
+- Extractions: `parse_path` (plaintext code); `validation_errors` becomes a typed tuple of field issues (field name, reason code), no values.
+- Findings: kind `document_review` with its payload (document, document type, values to check, values missing), and its i18n strings in all three frontend files.
+- Fact registry: a `periodic` flag on keys (`income.*`); for periodic keys the one-confirmed-fact rule applies per key and calendar month. Change `_facts.supersede_open` and its tests first. Migration 0004; repositories, export bundle and the views (`/v1/documents`, `/v1/decisions/{id}`, `/v1/benefits`) follow the new fields; proposed and dismissed decisions don't count as active anywhere.
+
+Files: `backend/src/raindeer/domain/**`, `backend/src/raindeer/db/**` (migration `0004_intake.py`), `backend/src/raindeer/commands/_facts.py`, `backend/src/raindeer/queries/**`, `frontend/src/**/i18n*` (finding strings), `backend/openapi.json`, tests
+
+Done when:
+- [ ] Lifecycle tables for decisions and documents tested pair by pair, including `failed` → `received`
+- [ ] Tests: two confirmed income facts for different months coexist; a new one for the same month supersedes only that month's; a non-periodic key keeps one confirmed fact
+- [ ] Migration 0004 up, down and up on a fresh database; the encrypted columns are `bytea`; the metadata-driven export and deletion tests cover the new columns without being listed
+- [ ] A decision in `proposed` or `dismissed` appears in neither `/v1/benefits` nor the Now view's totals (tests)
+- [ ] `just lint test` green; `backend/openapi.json` regenerated; owner ran `just migrate` on the dev database
+
+Notes:
+
+---
+
+## 3.2 Document catalog specs and extraction schemas
+Status: todo
+Depends on: 3.1
+Suggested model: opus high
+Parallel: yes (with 3.4, 3.5)
+
+- `docs/catalog/documents/<type>.yaml` for `kela_decision`, `incomes_register_extract`, `payslip`, `rental_agreement`, `invoice`: description and classification hints, fields with `critical`, the fact key each feeds and how its validity is set, named validation rules with their bounds, golden case ids (filled in 3.3).
+- `domain/extraction/<type>.py`: one frozen output model per type, `Money` in cents and ISO dates; the Kela decision covers authority, benefit, decision and sending date, delivery method, period, amount, income basis, legal basis and appeal instructions (type, recipient, period in days).
+- A loader and a test that each spec and its model list the same fields, every mapped fact key is registered with a matching value type, and every named rule exists (rules themselves come in 3.6).
+- Spec fields stay inside what the fact registry and `Decision` can hold; anything else is listed in Notes for owner review, not added silently.
+
+Files: `docs/catalog/documents/*.yaml`, `docs/catalog/README.md`, `backend/src/raindeer/domain/extraction/**`, `backend/src/raindeer/intake/catalog.py`, tests
+
+Done when:
+- [ ] Five specs and five models; the spec-model agreement test passes and fails on a hand mutation (a field removed from one side)
+- [ ] The JSON schema of each model is accepted by the client's structured-output call (test against a fake, as in 2.2)
+- [ ] The specs' field lists, critical flags, fact mappings and rule bounds are listed under "Needs owner review" in `STATUS.md`
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## 3.3 Synthetic document generator and golden set
+Status: todo
+Depends on: 3.2; owner: `reportlab` approved as a dev dependency (ADR-0015)
+Suggested model: sonnet high
+
+- One YAML source per document under `evals/documents/sources/`: the values (the golden truth, in the 3.2 schema's shape), the layout data and every PII value placed (names, addresses, identity codes from the test range 900–999, IBANs). Every page carries a visible TEST mark.
+- A generator (`python -m raindeer.evals.documents`, `just documents`) renders each source to a born-digital PDF with reportlab and to a scan: rasterised, slightly rotated, noise and JPEG artefacts, with Pillow. Deterministic: same source, same bytes. Golden extraction files under `evals/golden/extraction/` are derived from the sources, never hand-copied.
+- Set: 15–20 documents over the five types, built around the Aleksi story (a revised housing allowance decision, a yleistuki decision, an Incomes Register extract that disagrees with one decision's income basis, a payslip, the rental agreement, a dental invoice), plus one consistent cross-check case, one employment services letter and one receipt (out of scope, for classification), and one unrelated document.
+- Hard cases on purpose: an amount split over a line break, a decision with two periods, a payslip whose net doesn't follow from a misprint, a missing sending date.
+
+Files: `evals/documents/**`, `evals/golden/extraction/**`, `backend/src/raindeer/evals/documents/**`, `justfile`, `backend/pyproject.toml`, tests
+
+Done when:
+- [ ] `just documents` regenerates every PDF and scan byte for byte (test runs the generator twice into a temp directory and compares hashes)
+- [ ] A test checks every golden file validates against its type's model, and every source's PII list is non-empty and found in the rendered PDF's text layer
+- [ ] Every page of every rendering carries the TEST mark (test on the text layer; scans by their source)
+- [ ] Owner has compared the layouts with real documents of each type and noted changes (Notes); `docs/owner-checklist.md` test data item updated
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## 3.4 Encrypted document storage
+Status: todo
+Depends on: phase 2 merged; owner: ADR-0015 accepted, `boto3` approved
+Suggested model: opus high
+Parallel: yes (with 3.1–3.3, 3.5)
+
+- SeaweedFS entrypoint creates the `documents` bucket; settings for endpoint, keys and bucket from the existing `RAINDEER_S3_*` variables.
+- `storage/`: `DocumentStore` interface, S3 implementation on `boto3` (in a thread, path-style), in-memory fake. Object keys from ids only.
+- `security/crypto.py`: file encryption with the HKDF label `raindeer/file/v1` and the ADR-0015 associated data; keyed file hash with `raindeer/file-hash/v1`.
+- ADR-0009 gets a dated amendment for files once the owner has accepted ADR-0015.
+
+Files: `infra/compose/seaweedfs/entrypoint.sh`, `infra/compose/.env.example`, `backend/src/raindeer/storage/**`, `backend/src/raindeer/security/crypto.py`, `backend/src/raindeer/config.py`, `backend/pyproject.toml`, `docs/adr/0009-*.md`, tests
+
+Done when:
+- [ ] Round-trip test; a ciphertext moved to another document id or user fails to decrypt; a ciphertext made with the field key fails as a file and the reverse
+- [ ] Sentinel test against the dev SeaweedFS (marked like the `keycloak` test, skipped when unreachable): the stored object contains no plaintext, its key no name
+- [ ] The keyed hash differs between users for the same file and is stable for one user
+- [ ] `just up` from a clean SeaweedFS data directory creates both buckets (checked by the owner or with a throwaway data directory)
+- [ ] `just lint test` green; `raindeer.storage.*` under mypy strict
+
+Notes:
+
+---
+
+## 3.5 PII redaction and the model egress guard
+Status: todo
+Depends on: phase 2 merged; owner: ADR-0017 accepted, `presidio-analyzer` and a Finnish spaCy model approved
+Suggested model: opus high
+Parallel: yes (with 3.1–3.4)
+
+- `security/pii.py`: deterministic recognizers for henkilötunnus (checksum, every century sign including the 2023 additions), IBAN (mod 97), Finnish phone numbers and email addresses; a `RedactedText` type returned only by the redactor.
+- Name and street-address redaction through Presidio with a Finnish spaCy model, keeping postal code and municipality. Check the model's install path with uv (wheel URL or package) and record it.
+- Settings `RAINDEER_LLM_EXTERNAL_ALIASES` (default `raindeer-ocr`) and `RAINDEER_SYNTHETIC_DATA_ONLY`. `LlmClient` raises `EgressRefusedError` for text that isn't fully redacted, and for any image or document, sent to an external alias without synthetic mode. No content in the error.
+- Test that every alias in `infra/litellm/config.*.yaml` whose provider prefix isn't local is in the default list.
+
+Files: `backend/src/raindeer/security/pii.py`, `backend/src/raindeer/llm/client.py`, `backend/src/raindeer/llm/errors.py`, `backend/src/raindeer/config.py`, `infra/compose/.env.example`, `backend/pyproject.toml`, tests
+
+Done when:
+- [ ] Table tests: valid identity codes with each century sign are redacted, ones with a wrong checksum are not; valid IBANs are, mod-97 failures are not; phone and email formats as listed in the test
+- [ ] Tests: the client refuses plain text, image and document calls to an external alias, and allows them to a local alias; synthetic mode allows images
+- [ ] The config-versus-setting test fails when an external alias is removed from the default
+- [ ] Redaction recall on the 3.3 sources is measured in 3.14; here, a test on hand-written Finnish samples finds every placed name and street address
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## 3.6 Validation rules and the grounding check
+Status: todo
+Depends on: 3.2
+Suggested model: opus high
+Parallel: yes (with 3.3–3.5, 3.10)
+
+- `intake/validation.py`, pure (no I/O, no models), tests first: the named rules from the specs (date range, period order, sending date not before decision date, amount bounds, sums to the cent) and the grounding check.
+- Grounding: normalise Finnish formats (`1 234,56 €`, `1234,56`, `23.10.2026`, `23.10.26`, month names) and find each critical value in the document text; report the field as `needs_review` with a reason code when it isn't there.
+- Output: per field `ok` or `needs_review` (reason code), plus the payload with failed fields removed. Nothing in the result or its errors quotes a value.
+
+Files: `backend/src/raindeer/intake/validation.py`, tests
+
+Done when:
+- [ ] At least 40 table cases over the five types, including an amount split over a line break, a date in two formats, an invented amount and an invented date (both `needs_review`)
+- [ ] Property test (Hypothesis): any amount formatted the Finnish way and placed in random text is found; an amount not in the text is never reported as grounded
+- [ ] `raindeer.intake.*` under mypy strict; `just lint test` green
+
+Notes:
+
+---
+
+## 3.7 Parsing and the OCR provider
+Status: todo
+Depends on: 3.3, 3.5; owner: `pypdfium2` and `Pillow` approved; present for the live OCR and transcription recordings
+Suggested model: opus medium
+
+- `intake/parsing.py`: text layer per page with pypdfium2; image-page threshold set from the golden PDFs and scans; page rendering to PNG; image normalisation (EXIF orientation, longest edge capped).
+- `intake/ocr.py`: the `OcrProvider` protocol, `VisionTranscription` (`raindeer-vision`, prompt `transcribe_page/v1`) and `HostedOcr` (`LlmClient.ocr`); setting `RAINDEER_INTAKE_OCR`.
+- Record cassettes for both providers on the golden scans (synthetic mode). Check with a page that has an embedded image whether LiteLLM forwards `include_image_base64: false` (parked from phase 2).
+- Update ADR-0012's open question on a local engine behind `/v1/ocr` (not pursued, ADR-0015).
+
+Files: `backend/src/raindeer/intake/parsing.py`, `backend/src/raindeer/intake/ocr.py`, `backend/src/raindeer/prompts/transcribe_page/v1.yaml`, `backend/src/raindeer/prompts/versions.lock`, `evals/fixtures/llm/intake/**`, `backend/pyproject.toml`, `docs/adr/0012-*.md`, tests
+
+Done when:
+- [ ] Every golden PDF's text layer contains its source's values; every scan is detected as image pages
+- [ ] Both providers return text for each golden scan from cassettes; word recall per scan in the test output; no `image_base64` in any OCR cassette
+- [ ] Encrypted and over-long PDFs and a corrupt file raise typed errors the job maps to `unreadable` (tests)
+- [ ] Startup refuses `RAINDEER_INTAKE_OCR=hosted` without `RAINDEER_SYNTHETIC_DATA_ONLY=true` (test, ADR-0017)
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## 3.8 Classification and text-path extraction
+Status: todo
+Depends on: 3.2, 3.3, 3.5, 3.6, 3.7; owner: present for prompt iteration and recordings
+Suggested model: opus high
+
+- `intake/classify.py`: prompt `classify/v1` on `raindeer-small` over the redacted text of the first pages, with the specs' hints; `other` and the two out-of-scope types map to their failure reasons.
+- `intake/extract.py`: prompt `extract_<type>/v1` per type on `raindeer-extract`, structured output with the 3.2 model, then 3.6's validation. Returns the payload, field issues, alias, prompt version and parse path.
+- Iterate the prompts on the golden PDFs with the owner; record cassettes of the final versions. Prompt changes after recording mean a new version and a re-record (ADR-0014).
+
+Files: `backend/src/raindeer/intake/classify.py`, `backend/src/raindeer/intake/extract.py`, `backend/src/raindeer/prompts/{classify,extract_*}/v1.yaml`, `backend/src/raindeer/prompts/versions.lock`, `evals/fixtures/llm/intake/**`, tests
+
+Done when:
+- [ ] From cassettes: every golden PDF is classified as its type, and each out-of-scope document gets its reason
+- [ ] From cassettes: every golden PDF extracts to a valid payload; field results printed per document in the test output (the measured accuracy is 3.14's)
+- [ ] A test fails if a request in the extraction cassettes contains an identity code, IBAN, phone number or email address
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## 3.9 Vision-path extraction
+Status: todo
+Depends on: 3.8; owner: present for recordings
+Suggested model: opus medium
+
+- Prompts `extract_<type>_vision/v1` on `raindeer-vision` with page images; classification of image documents with `raindeer-vision`.
+- Path choice per document: text layer when every page has one; otherwise the configured OCR provider + text extraction, or direct vision, chosen by a setting so 3.14 can compare all three. Grounding on the vision path checks against the OCR text.
+- Record cassettes on the golden scans for each path.
+
+Files: `backend/src/raindeer/intake/extract.py`, `backend/src/raindeer/intake/classify.py`, `backend/src/raindeer/prompts/extract_*_vision/v1.yaml`, `backend/src/raindeer/prompts/versions.lock`, `evals/fixtures/llm/intake/**`, tests
+
+Done when:
+- [ ] From cassettes: each golden scan runs through each path to a valid payload or a typed failure
+- [ ] A vision answer with a value absent from the OCR text marks that field `needs_review` (test)
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## 3.10 Upload and `register_document`
+Status: todo
+Depends on: 3.1, 3.4; owner: `python-multipart` approved
+Suggested model: sonnet high
+Parallel: yes (with 3.6–3.9)
+
+- `POST /v1/uploads` (multipart, user): the ADR-0015 limits by leading bytes, page count from pypdfium2, keyed hash; store the encrypted object, then dispatch `register_document`; delete the object if the command fails.
+- `register_document` (user, system): creates the document `received`, or replays the existing document for the same keyed hash. The after-commit enqueue comes with the job in 3.11.
+- `GET /v1/documents/{id}/file`: decrypts and streams the user's own file.
+- `export_case_file` bundle version 2 includes each file, base64-encoded (the owner may pick a zip instead; record the choice). `delete_account` deletes the user's objects after commit (ADR-0009).
+
+Files: `backend/src/raindeer/api/uploads.py`, `backend/src/raindeer/api/queries.py`, `backend/src/raindeer/commands/register_document.py`, `backend/src/raindeer/commands/delete_account.py`, `backend/src/raindeer/commands/export_case_file.py`, `backend/src/raindeer/queries/export.py`, `backend/pyproject.toml`, `backend/openapi.json`, tests
+
+Done when:
+- [ ] Tests: a PDF named `.png`, a 21 MB file, a 31-page PDF, an encrypted PDF and an HEIC file are refused with their status codes, and nothing is stored
+- [ ] The same file twice gives one document; another user's identical file gives a separate one
+- [ ] A command failure after the object was stored leaves no object (test with the fake store)
+- [ ] Export round-trip returns the original bytes; after `delete_account` the store holds no object under the user's prefix
+- [ ] 404 for another user's file; `test_commands_matrix.py` covers `register_document`
+- [ ] `just lint test` green; `backend/openapi.json` regenerated
+
+Notes:
+
+---
+
+## 3.11 Intake job and `record_extraction`
+Status: todo
+Depends on: 3.7, 3.8, 3.9, 3.10
+Suggested model: opus high
+
+- Worker: key provider at startup (parked since 1.2); `intake_document(document_id, user_id)` with a queueing lock; after-commit enqueue in `register_document` and the new `retry_document` (user; `failed` → `received`); the sweeper (ADR-0015); `remove_old_jobs` for finished jobs, heartbeats included (parked since 0.5).
+- System commands `start_document_intake`, `fail_document` (reason code) and `record_extraction` (ADR-0016: extraction, proposed facts, proposed decision, `document_review` finding, document `extracted`).
+- Retries on `ModelUnavailableError` with backoff, then `models_unavailable`; views show a document `parsing` for more than 10 minutes as delayed.
+- The job never writes to the database except through these commands; its logs carry ids and reason codes only.
+
+Files: `backend/src/raindeer/worker/**`, `backend/src/raindeer/intake/pipeline.py`, `backend/src/raindeer/commands/{start_document_intake,fail_document,record_extraction,retry_document}.py`, `backend/src/raindeer/queries/{documents,now}.py`, tests
+
+Done when:
+- [ ] Job test from cassettes: a golden decision ends `extracted` with one extraction, the expected proposed facts, a proposed decision and one `document_review` finding; every step has its event with the system actor
+- [ ] A field marked `needs_review` creates no fact and leaves its decision field empty (test)
+- [ ] Running the job twice, or after a sweep, creates nothing twice (test); a document lost from the queue is picked up by the sweeper (test with a fake clock)
+- [ ] An unavailable model leaves the document `parsing`, then `failed` with `models_unavailable` after the retries; `retry_document` brings it back (tests)
+- [ ] A log capture over a full job finds no sentinel value from the document
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## 3.12 `review_document`
+Status: todo
+Depends on: 3.1, 3.2
+Suggested model: opus high
+Parallel: yes (with 3.6–3.11; tests build proposed objects through repositories until 3.11 lands)
+
+- `review_document` (user only): per proposed fact confirm, correct or dismiss; values for `needs_review` fields (provenance user); the decision confirmed with field corrections or dismissed; every proposed value must be answered. Applies the fact rules, records `corrected_fields`, accepts the `document_review` finding, moves the document to `reviewed`.
+- A confirmed decision supersedes the active decision it revises and adds a `new_decision` finding (ADR-0016).
+- System findings rule: no second open finding of the same kind for the same related objects.
+- Provenance (`/v1/provenance`) shows document values as `document` with the document as source, and corrected values as told by the user.
+
+Files: `backend/src/raindeer/commands/review_document.py`, `backend/src/raindeer/commands/_facts.py`, `backend/src/raindeer/commands/_findings.py`, `backend/src/raindeer/queries/{provenance,documents,decisions}.py`, `backend/openapi.json`, tests
+
+Done when:
+- [ ] Tests: full review; a partial review is refused with nothing written; a corrected decision field shows as user-provided; a dismissed decision stays out of every view
+- [ ] Revising decision: the old one `superseded`, one `new_decision` finding with both amounts
+- [ ] Agent call refused (403); `test_commands_matrix.py` covers it; concurrent duplicate replays
+- [ ] `just lint test` green; `backend/openapi.json` regenerated
+
+Notes:
+
+---
+
+## 3.13 Income cross-check
+Status: todo
+Depends on: 3.1 (engine); 3.12 (wiring)
+Suggested model: opus high
+Parallel: yes (engine with 3.6–3.11)
+
+- `engines/crosscheck/`: pure; a decision's income basis against the confirmed income facts for the months of its period; a tolerance parameter with its source noted, marked for owner review (the plan and the concept give no number).
+- After-commit job from `review_document` and from fact commands on income keys; system command `record_crosscheck` adds `income_mismatch` findings under the no-duplicate rule.
+
+Files: `backend/src/raindeer/engines/crosscheck/**`, `backend/src/raindeer/commands/record_crosscheck.py`, `backend/src/raindeer/worker/tasks.py`, tests
+
+Done when:
+- [ ] Table tests (≥ 15): within tolerance, above, month missing, several months, a decision without income basis, a period crossing a year
+- [ ] End to end on the golden Aleksi documents (built through repositories): one `income_mismatch` finding after review, none for the consistent case, none before review
+- [ ] Tolerance and month attribution listed under "Needs owner review"
+- [ ] `just lint test` green; `raindeer.engines.*` stays pure (existing purity test)
+
+Notes:
+
+---
+
+## 3.14 Extraction eval
+Status: todo
+Depends on: 3.8, 3.9, 3.11; owner: thresholds confirmed (phase criteria), present for the live run
+Suggested model: opus high
+
+- `raindeer.evals.extraction` with `just eval [suite]`, per the 2.7 pattern (code in `backend/src`, config under `evals/extraction/`): runs every golden rendering through the pipeline's stages (no database), per path.
+- Metrics per type, field and path: correct, `needs_review`, wrong, missing; critical fields separately; classification accuracy; redaction recall per PII category from the 3.3 sources; latency.
+- Report `evals/reports/eval-extraction-<date>.{md,json}`; exit 1 when a confirmed threshold fails. Record mode writes outcomes that replay must reproduce (2.7 decision); a replay test runs in `just test`.
+- Live run with the owner; prompt fixes become new versions and a re-record. The owner picks the default image path from the comparison.
+
+Files: `backend/src/raindeer/evals/extraction/**`, `evals/extraction/**`, `evals/reports/**`, `evals/fixtures/llm/extraction/**`, `justfile`, prompts if changed, `docs/adr/0015-*.md`, `docs/local-environment.md`, tests
+
+Done when:
+- [ ] Live report committed; every confirmed threshold passes, or the task stays open with the failing fields listed
+- [ ] Zero wrong critical fields in the report
+- [ ] Replay of the recorded run reproduces its outcomes in `just test`
+- [ ] Default image path recorded (ADR-0015 note, `docs/local-environment.md`)
+- [ ] The eval-runner subagent runs `just eval extraction` and reports against this baseline
+
+Notes:
+
+---
+
+## 3.15 Phase integration test and wrap-up
+Status: todo
+Depends on: 3.1–3.14
+Suggested model: opus high
+
+- `tests/integration/test_phase3_flow.py`: over HTTP with signed tokens and real commits, on cassettes: upload the Aleksi documents → worker runs the jobs → views show proposed values and the inbox cards → `review_document` for each → cross-check finding → export holds the files → `delete_account` leaves no objects.
+- Check every phase criterion with evidence; README sections for upload and `just eval`; plan, owner checklist and catalog README updated.
+
+Files: `backend/tests/integration/test_phase3_flow.py`, `README.md`, `docs/implementation-plan.md`, `docs/owner-checklist.md`, `docs/tasks/phase-3.md`, `STATUS.md`
+
+Done when:
+- [ ] The flow test passes; every step leaves its event with the right actor
+- [ ] Every phase criterion ticked with evidence, or left open with the reason
+- [ ] CI green on the phase branch (owner reads the run)
+
+Notes:
