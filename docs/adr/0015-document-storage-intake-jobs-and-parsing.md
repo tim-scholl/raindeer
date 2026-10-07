@@ -1,7 +1,7 @@
 # ADR-0015: Document storage, intake jobs and parsing
 
-- Status: Proposed
-- Date: 2026-10-06
+- Status: Accepted
+- Date: 2026-10-06 (accepted 2026-10-07)
 - Amends: ADR-0008 (after-commit enqueue), ADR-0009 (files), the plan's stack table (document parsing)
 
 ## Context
@@ -86,8 +86,9 @@ nothing else. Parsed text is not stored; a retry parses again.
     mapping);
   - `HostedOcr`: `LlmClient.ocr` on `raindeer-ocr`.
 
-  The setting `RAINDEER_INTAKE_OCR` selects one: `vision` (default) or `hosted`. `hosted` is
-  restricted by ADR-0017.
+  The setting `RAINDEER_INTAKE_OCR` selects one: `hosted` (default) or `vision`. Hosted Mistral
+  OCR is an approved route for any data (ADR-0017, owner 2026-10-07). The eval (task 3.14)
+  confirms or changes the default image path.
 - Docling is not added. If the eval shows layout or table errors the text layer can't fix, it
   can come in behind the same parser interface, by a new ADR. PyMuPDF is not used (AGPL-3.0).
 - A local OCR engine behind LiteLLM's `/v1/ocr` is not pursued; local OCR goes through the vision

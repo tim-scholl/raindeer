@@ -1,11 +1,11 @@
 # Status
 
-_Last updated: 2026-10-06 (phase 3 planned: `docs/tasks/phase-3.md`, ADR-0015–0017 proposed)_
+_Last updated: 2026-10-07 (phase 2 merged in PR #4; phase 3 planned, ADR-0015–0017 accepted)_
 
-**Phase:** 2 — Model gateway (planned in `docs/tasks/phase-2.md`; phase 1 merged to `main` in PR #3)
-**Next:** owner pushes `phase-2/model-gateway`, checks CI is green and merges the phase 2 PR; reviews ADR-0015–0017 and approves the phase 3 dependencies. Then task 3.1 on `phase-3/document-intake` (3.4 and 3.5 can start in parallel). Phase 3 planned 2026-10-06 (15 tasks)
-**Then:** phase 3 — Document intake (`docs/tasks/phase-3.md`)
-**Branch:** `phase-2/model-gateway`
+**Phase:** 3 — Document intake (planned in `docs/tasks/phase-3.md`; phase 2 merged to `main` in PR #4)
+**Next:** task 3.1 (`/start-session`); 3.4 and 3.5 can start in parallel. Phase 3 planned 2026-10-06 (15 tasks); ADRs, dependencies and thresholds approved 2026-10-07
+**Then:** phase 4 — Deadline engine
+**Branch:** `phase-3/document-intake`
 
 ## Owner actions needed
 
@@ -21,12 +21,12 @@ _Last updated: 2026-10-06 (phase 3 planned: `docs/tasks/phase-3.md`, ADR-0015–
 - [x] Review and accept or amend ADR-0013 (LLM client, record-and-replay, `raindeer-ocr` alias) and ADR-0014 (tracing in the app, content opt-in, versioned prompts) — accepted 2026-10-02
 - [x] Set `OLLAMA_API_BASE` (the Ollama container's address) and `MISTRAL_API_KEY` in `infra/compose/.env` — before task 2.1 (both set; checked from the LiteLLM container in 2.1, 2026-10-02)
 - [x] Be present for the live calls in tasks 2.1 and 2.8 (only your machine reaches the models); in 2.8, rate the Finnish samples and pick a model per alias — done 2026-10-05: every tag stays (MVP mapping)
-- [ ] Push `phase-2/model-gateway`, confirm CI `backend` and `frontend` are green on the live cassettes (not verified in 2.8), and open the phase 2 PR
+- [x] Push `phase-2/model-gateway`, confirm CI `backend` and `frontend` are green on the live cassettes (not verified in 2.8), and open the phase 2 PR — CI green, merged in PR #4 (owner, 2026-10-07)
 - [x] Require the CI checks `backend` and `frontend` in `main`'s branch protection (task 0.6) — set up 2026-09-29; confirmed enforced on PR #3 (2026-10-02: shown as required, merge blocked until they passed)
 - [x] Run `just migrate` on the dev database: migration 0003 (`facts.supersedes_id`, task 1.6) — done by the owner 2026-09-30
-- [ ] Review and accept or amend ADR-0015 (document storage, intake jobs, parsing), ADR-0016 (extraction, validation, document review) and ADR-0017 (PII redaction, model egress) — before task 3.1 (3.4 needs 0015, 3.5 needs 0017)
-- [ ] Approve the phase 3 dependencies (ADR-0015, ADR-0017): runtime `pypdfium2`, `Pillow`, `boto3`, `python-multipart`, `presidio-analyzer` with a Finnish spaCy model; dev `reportlab`. Versions are pinned in the tasks that add them
-- [ ] Confirm or change the phase 3 accuracy thresholds (`docs/tasks/phase-3.md`, phase criteria) — before task 3.14
+- [x] Review and accept or amend ADR-0015 (document storage, intake jobs, parsing), ADR-0016 (extraction, validation, document review) and ADR-0017 (PII redaction, model egress) — before task 3.1 (3.4 needs 0015, 3.5 needs 0017) — accepted 2026-10-07; ADR-0017 with the approved Mistral OCR route
+- [x] Approve the phase 3 dependencies (ADR-0015, ADR-0017): runtime `pypdfium2`, `Pillow`, `boto3`, `python-multipart`, `presidio-analyzer` with a Finnish spaCy model; dev `reportlab`. Versions are pinned in the tasks that add them — approved 2026-10-07
+- [x] Confirm or change the phase 3 accuracy thresholds (`docs/tasks/phase-3.md`, phase criteria) — before task 3.14; confirmed unchanged 2026-10-07
 - [ ] Phase 3 test documents: compare the generated layouts with real documents of each type (task 3.3). Replaces the hand-built set in the owner checklist (owner decision 2026-10-06)
 - [ ] Be present for the live calls and recordings in tasks 3.7, 3.8, 3.9 and 3.14; run `just migrate` after 3.1 (migration 0004)
 
@@ -34,8 +34,7 @@ Full list: `docs/owner-checklist.md`
 
 ## Decisions needed
 
-- Phase 3 accuracy thresholds (proposed in planning, owner confirms before 3.14): classification ≥ 0.95; critical fields correct ≥ 0.95 on born-digital PDFs and ≥ 0.90 on scans; zero critical fields proposed with a wrong value.
-- Full data policy for hosted model providers (ADR-0012, open question; owner with the other two developers): which aliases may send which data to which provider (region, retention, training terms); how AGENTS.md rule 6 reads when the gateway or a provider is off the dev machine; whether a shared gateway or Langfuse may store prompt content; whether third-party TLS termination (Cloudflare Tunnel) is acceptable. Needed before any real person's data goes to a hosted provider or shared service, not before phase 2: the interim rule (2026-10-02) sends only synthetic test data there, and phase 2 runs on local models. Langfuse stays local (traces hold raw prompts, `.env.example`, task 0.4).
+- Full data policy for hosted model providers (ADR-0012, open question; owner with the other two developers): which aliases may send which data to which provider (region, retention, training terms); how AGENTS.md rule 6 reads when the gateway or a provider is off the dev machine; whether a shared gateway or Langfuse may store prompt content; whether third-party TLS termination (Cloudflare Tunnel) is acceptable. Needed before any real person's data goes to a hosted provider or shared service, not before phase 2: the interim rule (2026-10-02) sends only synthetic test data there, and phase 2 runs on local models. Decided so far (2026-10-07): `raindeer-ocr` on Mistral OCR (zero data retention) is approved for any data (ADR-0012 amendment, ADR-0017). Langfuse stays local (traces hold raw prompts, `.env.example`, task 0.4).
 
 ## Needs owner review
 
@@ -79,6 +78,7 @@ Full list: `docs/owner-checklist.md`
 
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.
 
+- 2026-10-07 — Phase 3 planning follow-up, Opus 5.5. Phase 2 merged in PR #4 (owner; CI green). The unpushed plan commit moved from local `main` to the new branch `phase-3/document-intake`. Owner accepted ADR-0015–0017, approved the dependencies and confirmed the thresholds. Changed with the acceptance: hosted Mistral OCR is approved as a data-safe route for any data (zero data retention; ADR-0012 amendment). ADR-0017 gains approved external routes (a constant in `llm/aliases.py`, pinned to the provider by a config test), ADR-0015's `RAINDEER_INTAKE_OCR` defaults to `hosted` until the 3.14 eval picks the image path; tasks 3.5 and 3.7 and `docs/local-environment.md` updated. Testing stays on synthetic documents.
 - 2026-10-06 — Phase 3 planning (`/plan-phase 3`), Opus 5.5. Wrote `docs/tasks/phase-3.md` (15 tasks: domain changes, catalog specs, synthetic document generator, storage, PII redaction, validation, parsing and OCR, text and vision extraction, upload, intake job, `review_document`, income cross-check, eval, wrap-up). Proposed ADR-0015 (storage, file encryption, after-commit enqueue with a status sweeper, pypdfium2 + `OcrProvider`), ADR-0016 (deterministic validation and grounding instead of model confidence, proposed decisions, `review_document`, periodic income facts, cross-check on confirmed values) and ADR-0017 (always-on redaction of identifiers, names and addresses for external aliases, no images to external aliases outside synthetic mode). Owner decided: an agent-built generator for the test documents (owner reviews layouts), pypdfium2 plus `OcrProvider` over Docling and PyMuPDF (AGPL-3.0), one `review_document` command, extraction for five types (employment services letters and receipts classified only). Found: no test documents yet, `Decision` had no proposed status or income basis, one-confirmed-fact-per-key blocks monthly income. Parked agent-proposal items moved to phase 7. Open: ADR acceptance, dependency approval, thresholds.
 
 - 2026-10-05 — Task 2.8 Live smoke run, model choice and phase wrap-up, Opus 5.5. Owner present, `just up-full`. First `--record` run: embed failed with 400, as LiteLLM v1.103.0 rejects the client's `encoding_format: "float"` for `ollama/`; fixed in `config.dev.yaml` with `additional_drop_params: ["encoding_format"]` on `raindeer-embed` (client unchanged). Second run recorded and committed: 30 pass, rerank skipped, exit 0; live cassettes replace 2.7's placeholders, no keys in them, no `image_base64` in the OCR answers. Long context at 68%, `chars_per_token` unchanged. Owner rated the Finnish samples (explain, draft, verify 9/10, small 8, extract and vision 7: invented facts) and kept every tag as the MVP mapping. Live trace and log check: 68 observations with alias and prompt version, 0 prompt markers in Langfuse, LiteLLM's log and the app's output. README sections 7 and 8, ADR-0012 OCR question, plan and checklist updated. Phase 2 criteria ticked except CI (pending the owner's push). Reviewer: nothing blocking; CI ticks removed and stale README and local-environment lines fixed.

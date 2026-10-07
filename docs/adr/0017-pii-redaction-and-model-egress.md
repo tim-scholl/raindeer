@@ -1,7 +1,7 @@
 # ADR-0017: PII redaction and model egress
 
-- Status: Proposed
-- Date: 2026-10-06
+- Status: Accepted
+- Date: 2026-10-06 (accepted 2026-10-07 with the approved OCR route below)
 - Refines: AGENTS.md rule 6 for phase 3; ADR-0012 (interim data policy)
 
 ## Context
@@ -25,6 +25,14 @@ on their own network. External means any hosted provider or shared service. The 
 alias whose provider isn't on a local allowlist (`ollama/`, `ollama_chat/`, `hosted_vllm/`) is
 missing from that default.
 
+**Approved external routes.** The owner may approve an external alias as data-safe for its
+provider; it may then receive unredacted content, page images and documents included. Approved:
+`raindeer-ocr` on Mistral OCR, which runs under a zero-data-retention agreement (owner,
+2026-10-07). The approval names the provider, not only the alias: the approved set is a constant
+in `llm/aliases.py`, changed only by a reviewed commit that cites this ADR, and a test fails when
+an approved alias is mapped to another provider in `infra/litellm/config.*.yaml`. The rules below
+apply to external aliases that aren't approved.
+
 **Always redacted before a model call in intake.** Henkilötunnus (checksum, every century sign),
 IBAN (mod 97), Finnish phone numbers and email addresses are replaced by typed placeholders
 (`[HETU]`, `[IBAN]`, …) with deterministic recognizers. No extraction schema needs them.
@@ -36,10 +44,10 @@ text to an external alias unless it went through this redaction, marked by the c
 by a flag the caller sets.
 
 **Images.** Page images can't be redacted in this phase. The client refuses to send an image or a
-document to an external alias unless the setting `RAINDEER_SYNTHETIC_DATA_ONLY=true` declares that
-the instance holds only synthetic data (default `false`). `RAINDEER_INTAKE_OCR=hosted` (ADR-0015)
-is refused at startup without it. The eval runner sets both; the owner's own documents never run
-with it.
+document to an external alias that isn't approved unless the setting
+`RAINDEER_SYNTHETIC_DATA_ONLY=true` declares that the instance holds only synthetic data (default
+`false`). Hosted OCR (`RAINDEER_INTAKE_OCR=hosted`, ADR-0015) needs no such setting, as its route
+is approved. Phase 3 runs on synthetic data anyway.
 
 **Measured, not assumed.** The generator of the synthetic documents knows every name, address,
 identity code and IBAN it placed. The extraction eval reports redaction recall per category; a
@@ -50,8 +58,8 @@ documents only (ADR-0013).
 
 ## Consequences
 
-Phase 3 runs entirely locally for real documents, and hosted OCR stays available for synthetic
-runs and the eval. Moving a text alias to a hosted provider is a configuration change plus
+Phase 3 sends nothing unredacted off the local environment except page images and documents to
+the approved OCR route. Moving a text alias to a hosted provider is a configuration change plus
 listing it as external; names and addresses are then redacted on the way out, which may cost
 extraction accuracy (landlord names, for example), so the eval runs again. Presidio and a spaCy
 model add install weight, used only on the external path in this phase.

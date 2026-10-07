@@ -112,3 +112,9 @@ developers).**
   (Context). They come with hosted providers, if the team still wants them then.
 - Open for phase 2 planning: what the other developers' aliases map to for live calls. Tests and
   CI use record-and-replay fixtures and never call a model.
+
+**2026-10-07 — Mistral OCR approved for any data (owner, phase 3 planning).** `raindeer-ocr` on
+Mistral OCR runs under a zero-data-retention agreement and is approved as a data-safe route for any
+document, not only synthetic ones. It is the first part of the full data policy; every other alias
+and provider stays under the interim rule. ADR-0017 records how the app enforces the approval.
+Testing in phase 3 still uses synthetic documents only.

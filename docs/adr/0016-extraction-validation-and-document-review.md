@@ -1,7 +1,7 @@
 # ADR-0016: Extraction, validation and document review
 
-- Status: Proposed
-- Date: 2026-10-06
+- Status: Accepted
+- Date: 2026-10-06 (accepted 2026-10-07)
 - Amends: ADR-0008 (one confirmed fact per key, for periodic keys; new commands), the plan's data
   model (decisions, documents, extractions)
 

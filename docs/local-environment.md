@@ -62,7 +62,7 @@ and time: `raindeer-small` spent 6449 tokens and 140 s on a one-sentence answer,
 
 | Provider (local / hosted) | Endpoint or gateway route | Model / engine | Notes |
 | --- | --- | --- | --- |
-| hosted, Mistral OCR API | LiteLLM `/v1/ocr`, alias `raindeer-ocr` (verified in task 2.1 with the synthetic test page) | `mistral/mistral-ocr-latest` (LiteLLM v1.103.0's model table) | Synthetic documents only (interim data policy); owner has a zero-data-retention agreement; about $4 per 1000 pages; API key in `.env` only. Local alternative: `glm-ocr` on Ollama (not installed). |
+| hosted, Mistral OCR API | LiteLLM `/v1/ocr`, alias `raindeer-ocr` (verified in task 2.1 with the synthetic test page) | `mistral/mistral-ocr-latest` (LiteLLM v1.103.0's model table) | Approved for any data (owner 2026-10-07; ADR-0012 amendment, ADR-0017): zero-data-retention agreement with Mistral; about $4 per 1000 pages; API key in `.env` only. Local alternative: `glm-ocr` on Ollama (not installed). |
 
 ## Compose stack ports
 

@@ -10,20 +10,21 @@ Spec: `docs/implementation-plan.md` → Phase 3, Data model v1, Command layer; `
 Decisions: ADR-0006, ADR-0007, ADR-0008, ADR-0009, ADR-0011, ADR-0012, ADR-0013, ADR-0014,
 ADR-0015 (storage, jobs, parsing), ADR-0016 (extraction, validation, review), ADR-0017 (PII
 redaction, model egress).
-Branch: `phase-3/document-intake`, from `main` after the phase 2 PR is merged.
+Branch: `phase-3/document-intake`, from `main` after the phase 2 merge (PR #4).
 
 Phase done when:
 - [ ] Every golden document, as a born-digital PDF and as a scan, uploaded through `POST /v1/uploads`, ends `extracted` with an extraction, proposed facts, a proposed decision (Kela decisions) and a `document_review` finding; the out-of-scope ones end `failed` with their reason code. Shown by an integration test on recorded fixtures
-- [ ] `just eval extraction` on the golden set, report committed under `evals/reports/`. The thresholds below were proposed in planning and must be confirmed by the owner before 3.14:
+- [ ] `just eval extraction` on the golden set, report committed under `evals/reports/`, meeting the thresholds the owner confirmed on 2026-10-07:
   - classification accuracy ≥ 0.95 over all renderings, out-of-scope documents included;
   - critical fields (dates, amounts, appeal type, recipient and period) correct ≥ 0.95 on born-digital PDFs and ≥ 0.90 on scans with the default image path;
   - zero critical fields proposed with a wrong value: each one is correct or marked `needs_review`
 - [ ] The report compares the text-layer, OCR + text (hosted and vision transcription) and direct vision paths on the scans, and the owner has picked the default image path (recorded in ADR-0015 and `docs/local-environment.md`)
 - [ ] No value a model read becomes a confirmed fact, an active decision or a cross-check finding without `review_document` or a fact command by the user (tests)
 - [ ] Stored objects hold no plaintext (sentinel test), the object key holds only ids, and `delete_account` removes the user's files; a database dump holds no plain SHA-256 of a file
-- [ ] No henkilötunnus, IBAN, phone number or email address from a golden document appears in any recorded model request (test over every cassette); the client refuses unredacted text and any image for an external alias (tests)
+- [ ] No henkilötunnus, IBAN, phone number or email address from a golden document appears in any recorded model request (test over every cassette); the client refuses unredacted text and any image for an external alias that isn't approved (tests)
 - [ ] The income cross-check adds an `income_mismatch` finding for the golden mismatch case and none for the consistent case, after review only
-- [ ] ADR-0015, ADR-0016 and ADR-0017 accepted; `just lint test` and CI green; mypy strict covers `raindeer.intake.*`, `raindeer.storage.*` and `raindeer.evals.*`
+- [x] ADR-0015, ADR-0016 and ADR-0017 accepted by the owner (2026-10-07)
+- [ ] `just lint test` and CI green; mypy strict covers `raindeer.intake.*`, `raindeer.storage.*` and `raindeer.evals.*`
 
 Who runs what (ADR-0013): only the owner's machine reaches the models. 3.7, 3.8, 3.9 and 3.14 need
 the owner present for live calls and recordings. The other tasks need no models and can be taken
@@ -45,7 +46,7 @@ Order: 3.1, 3.4 and 3.5 in parallel → 3.2 → 3.3, 3.6, 3.10, 3.12 and 3.13 (e
 
 ## 3.1 Domain and schema changes for intake
 Status: todo
-Depends on: phase 2 merged; owner: ADR-0015 and ADR-0016 accepted
+Depends on: phase 2 merged; owner: ADR-0015 and ADR-0016 accepted (done 2026-10-07)
 Suggested model: opus high
 
 - Decisions: statuses `proposed` and `dismissed` with the ADR-0016 lifecycle; `income_basis_monthly` (`Money`, encrypted column); `corrected_fields` (plaintext field names).
@@ -92,7 +93,7 @@ Notes:
 
 ## 3.3 Synthetic document generator and golden set
 Status: todo
-Depends on: 3.2; owner: `reportlab` approved as a dev dependency (ADR-0015)
+Depends on: 3.2; owner: `reportlab` approved as a dev dependency (ADR-0015; done 2026-10-07)
 Suggested model: sonnet high
 
 - One YAML source per document under `evals/documents/sources/`: the values (the golden truth, in the 3.2 schema's shape), the layout data and every PII value placed (names, addresses, identity codes from the test range 900–999, IBANs). Every page carries a visible TEST mark.
@@ -115,7 +116,7 @@ Notes:
 
 ## 3.4 Encrypted document storage
 Status: todo
-Depends on: phase 2 merged; owner: ADR-0015 accepted, `boto3` approved
+Depends on: phase 2 merged; owner: ADR-0015 accepted and `boto3` approved (both done 2026-10-07)
 Suggested model: opus high
 Parallel: yes (with 3.1–3.3, 3.5)
 
@@ -139,21 +140,21 @@ Notes:
 
 ## 3.5 PII redaction and the model egress guard
 Status: todo
-Depends on: phase 2 merged; owner: ADR-0017 accepted, `presidio-analyzer` and a Finnish spaCy model approved
+Depends on: phase 2 merged; owner: ADR-0017 accepted, `presidio-analyzer` and a Finnish spaCy model approved (both done 2026-10-07)
 Suggested model: opus high
 Parallel: yes (with 3.1–3.4)
 
 - `security/pii.py`: deterministic recognizers for henkilötunnus (checksum, every century sign including the 2023 additions), IBAN (mod 97), Finnish phone numbers and email addresses; a `RedactedText` type returned only by the redactor.
 - Name and street-address redaction through Presidio with a Finnish spaCy model, keeping postal code and municipality. Check the model's install path with uv (wheel URL or package) and record it.
-- Settings `RAINDEER_LLM_EXTERNAL_ALIASES` (default `raindeer-ocr`) and `RAINDEER_SYNTHETIC_DATA_ONLY`. `LlmClient` raises `EgressRefusedError` for text that isn't fully redacted, and for any image or document, sent to an external alias without synthetic mode. No content in the error.
-- Test that every alias in `infra/litellm/config.*.yaml` whose provider prefix isn't local is in the default list.
+- Settings `RAINDEER_LLM_EXTERNAL_ALIASES` (default `raindeer-ocr`) and `RAINDEER_SYNTHETIC_DATA_ONLY`; the approved external aliases as a constant in `llm/aliases.py` (`raindeer-ocr`, ADR-0017). `LlmClient` raises `EgressRefusedError` for text that isn't fully redacted, and for any image or document, sent to an external alias that isn't approved, without synthetic mode. No content in the error.
+- Test that every alias in `infra/litellm/config.*.yaml` whose provider prefix isn't local is in the default list, and that each approved alias still maps to the approved provider (the provider name lives in the test, not in `backend/src`).
 
 Files: `backend/src/raindeer/security/pii.py`, `backend/src/raindeer/llm/client.py`, `backend/src/raindeer/llm/errors.py`, `backend/src/raindeer/config.py`, `infra/compose/.env.example`, `backend/pyproject.toml`, tests
 
 Done when:
 - [ ] Table tests: valid identity codes with each century sign are redacted, ones with a wrong checksum are not; valid IBANs are, mod-97 failures are not; phone and email formats as listed in the test
-- [ ] Tests: the client refuses plain text, image and document calls to an external alias, and allows them to a local alias; synthetic mode allows images
-- [ ] The config-versus-setting test fails when an external alias is removed from the default
+- [ ] Tests: the client refuses plain text, image and document calls to an external alias that isn't approved, and allows them to a local alias and to the approved OCR alias; synthetic mode allows images
+- [ ] The config-versus-setting test fails when an external alias is removed from the default, and when the approved OCR alias is remapped to another provider
 - [ ] Redaction recall on the 3.3 sources is measured in 3.14; here, a test on hand-written Finnish samples finds every placed name and street address
 - [ ] `just lint test` green
 
@@ -184,12 +185,12 @@ Notes:
 
 ## 3.7 Parsing and the OCR provider
 Status: todo
-Depends on: 3.3, 3.5; owner: `pypdfium2` and `Pillow` approved; present for the live OCR and transcription recordings
+Depends on: 3.3, 3.5; owner: `pypdfium2` and `Pillow` approved (done 2026-10-07); present for the live OCR and transcription recordings
 Suggested model: opus medium
 
 - `intake/parsing.py`: text layer per page with pypdfium2; image-page threshold set from the golden PDFs and scans; page rendering to PNG; image normalisation (EXIF orientation, longest edge capped).
-- `intake/ocr.py`: the `OcrProvider` protocol, `VisionTranscription` (`raindeer-vision`, prompt `transcribe_page/v1`) and `HostedOcr` (`LlmClient.ocr`); setting `RAINDEER_INTAKE_OCR`.
-- Record cassettes for both providers on the golden scans (synthetic mode). Check with a page that has an embedded image whether LiteLLM forwards `include_image_base64: false` (parked from phase 2).
+- `intake/ocr.py`: the `OcrProvider` protocol, `VisionTranscription` (`raindeer-vision`, prompt `transcribe_page/v1`) and `HostedOcr` (`LlmClient.ocr`); setting `RAINDEER_INTAKE_OCR` (default `hosted`, ADR-0015).
+- Record cassettes for both providers on the golden scans. Check with a page that has an embedded image whether LiteLLM forwards `include_image_base64: false` (parked from phase 2).
 - Update ADR-0012's open question on a local engine behind `/v1/ocr` (not pursued, ADR-0015).
 
 Files: `backend/src/raindeer/intake/parsing.py`, `backend/src/raindeer/intake/ocr.py`, `backend/src/raindeer/prompts/transcribe_page/v1.yaml`, `backend/src/raindeer/prompts/versions.lock`, `evals/fixtures/llm/intake/**`, `backend/pyproject.toml`, `docs/adr/0012-*.md`, tests
@@ -198,7 +199,6 @@ Done when:
 - [ ] Every golden PDF's text layer contains its source's values; every scan is detected as image pages
 - [ ] Both providers return text for each golden scan from cassettes; word recall per scan in the test output; no `image_base64` in any OCR cassette
 - [ ] Encrypted and over-long PDFs and a corrupt file raise typed errors the job maps to `unreadable` (tests)
-- [ ] Startup refuses `RAINDEER_INTAKE_OCR=hosted` without `RAINDEER_SYNTHETIC_DATA_ONLY=true` (test, ADR-0017)
 - [ ] `just lint test` green
 
 Notes:
@@ -248,7 +248,7 @@ Notes:
 
 ## 3.10 Upload and `register_document`
 Status: todo
-Depends on: 3.1, 3.4; owner: `python-multipart` approved
+Depends on: 3.1, 3.4; owner: `python-multipart` approved (done 2026-10-07)
 Suggested model: sonnet high
 Parallel: yes (with 3.6–3.9)
 
@@ -341,7 +341,7 @@ Notes:
 
 ## 3.14 Extraction eval
 Status: todo
-Depends on: 3.8, 3.9, 3.11; owner: thresholds confirmed (phase criteria), present for the live run
+Depends on: 3.8, 3.9, 3.11; owner: thresholds confirmed (done 2026-10-07), present for the live run
 Suggested model: opus high
 
 - `raindeer.evals.extraction` with `just eval [suite]`, per the 2.7 pattern (code in `backend/src`, config under `evals/extraction/`): runs every golden rendering through the pipeline's stages (no database), per path.
