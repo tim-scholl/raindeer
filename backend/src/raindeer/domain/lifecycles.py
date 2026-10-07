@@ -6,6 +6,7 @@ from types import MappingProxyType
 
 from raindeer.domain.statuses import (
     DeadlineStatus,
+    DecisionStatus,
     DocumentStatus,
     DraftStatus,
     FactStatus,
@@ -119,8 +120,21 @@ DOCUMENT_LIFECYCLE = Lifecycle(
         _DO.PARSING: frozenset({_DO.EXTRACTED, _DO.FAILED}),
         _DO.EXTRACTED: frozenset({_DO.REVIEWED, _DO.FAILED}),
         _DO.REVIEWED: frozenset(),
-        # A failed document can be parsed again.
-        _DO.FAILED: frozenset({_DO.PARSING}),
+        # A retry queues the document again (ADR-0015).
+        _DO.FAILED: frozenset({_DO.RECEIVED}),
+    },
+)
+
+_DE = DecisionStatus
+DECISION_LIFECYCLE = Lifecycle(
+    "decision",
+    DecisionStatus,
+    {
+        # Only the user's review makes a decision read from a document active (ADR-0016).
+        _DE.PROPOSED: frozenset({_DE.ACTIVE, _DE.DISMISSED}),
+        _DE.ACTIVE: frozenset({_DE.SUPERSEDED}),
+        _DE.DISMISSED: frozenset(),
+        _DE.SUPERSEDED: frozenset(),
     },
 )
 

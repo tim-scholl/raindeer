@@ -1,6 +1,7 @@
 """Seeding for the view tests: rows written through the repositories, as commands, intake and
 the engines will leave them. All values are test values, not real rules or amounts."""
 
+import secrets
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from typing import Any
@@ -132,7 +133,8 @@ class Seeder:
             "type": DocumentType.KELA_DECISION,
             "status": DocumentStatus.EXTRACTED,
             "storage_key": "TEST/storage-key",
-            "sha256": "ab" * 32,
+            # Unique per user (ADR-0015).
+            "sha256": secrets.token_hex(32),
             "mime": "application/pdf",
             "pages": 2,
             "received_via": ReceivedVia.UPLOAD,

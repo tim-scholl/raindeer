@@ -447,6 +447,7 @@ The coding agent works through these in order, in small pull requests. Each phas
 - Generated API client; login with Keycloak (OIDC with PKCE).
 - Onboarding, upload and fact review, Now, Benefits, Timeline, decision detail, What if, Drafts, Your file with provenance.
 - Chat panel with assistant-ui rendering the typed object cards; PWA; mobile layouts following the prototype.
+- i18n files (fi, sv, en) with the strings of every finding kind, `document_review` included (ADR-0011; deferred from task 3.1, where no i18n files existed yet).
 - Playwright end-to-end test of the Aleksi story; axe accessibility checks.
 
 **Done when:** the Aleksi story passes end to end on synthetic documents with no serious accessibility violations.

@@ -34,7 +34,7 @@ from raindeer.domain.statuses import UserStatus
 from raindeer.queries._view import ViewContext, ViewModel, ViewNotFoundError
 
 # Changes whenever a field is added, removed or changes meaning.
-EXPORT_SCHEMA_VERSION: Literal["1"] = "1"
+EXPORT_SCHEMA_VERSION: Literal["2"] = "2"
 
 
 class ExportedUser(ViewModel):
@@ -76,7 +76,7 @@ class ExportedObjects(ViewModel):
 
 
 class ExportBundle(ViewModel):
-    schema_version: Literal["1"]
+    schema_version: Literal["2"]
     exported_at: AwareDatetime
     user: ExportedUser
     objects: ExportedObjects

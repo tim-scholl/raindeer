@@ -45,7 +45,7 @@ Order: 3.1, 3.4 and 3.5 in parallel → 3.2 → 3.3, 3.6, 3.10, 3.12 and 3.13 (e
 ---
 
 ## 3.1 Domain and schema changes for intake
-Status: todo
+Status: done, pending the owner's `just migrate` (last criterion)
 Depends on: phase 2 merged; owner: ADR-0015 and ADR-0016 accepted (done 2026-10-07)
 Suggested model: opus high
 
@@ -58,13 +58,22 @@ Suggested model: opus high
 Files: `backend/src/raindeer/domain/**`, `backend/src/raindeer/db/**` (migration `0004_intake.py`), `backend/src/raindeer/commands/_facts.py`, `backend/src/raindeer/queries/**`, `frontend/src/**/i18n*` (finding strings), `backend/openapi.json`, tests
 
 Done when:
-- [ ] Lifecycle tables for decisions and documents tested pair by pair, including `failed` → `received`
-- [ ] Tests: two confirmed income facts for different months coexist; a new one for the same month supersedes only that month's; a non-periodic key keeps one confirmed fact
-- [ ] Migration 0004 up, down and up on a fresh database; the encrypted columns are `bytea`; the metadata-driven export and deletion tests cover the new columns without being listed
-- [ ] A decision in `proposed` or `dismissed` appears in neither `/v1/benefits` nor the Now view's totals (tests)
-- [ ] `just lint test` green; `backend/openapi.json` regenerated; owner ran `just migrate` on the dev database
+- [x] Lifecycle tables for decisions and documents tested pair by pair, including `failed` → `received`
+- [x] Tests: two confirmed income facts for different months coexist; a new one for the same month supersedes only that month's; a non-periodic key keeps one confirmed fact
+- [x] Migration 0004 up, down and up on a fresh database; the encrypted columns are `bytea`; the metadata-driven export and deletion tests cover the new columns without being listed
+- [x] A decision in `proposed` or `dismissed` appears in neither `/v1/benefits` nor the Now view's totals (tests)
+- [ ] `just lint test` green; `backend/openapi.json` regenerated; owner ran `just migrate` on the dev database — lint, tests and schema done 2026-10-07; `just migrate` on the dev database is the owner's
 
 Notes:
+- Finding strings deferred (owner, 2026-10-07): the frontend has no i18n files yet and none of the six earlier kinds have strings. Strings for every finding kind, `document_review` included, move to phase 8 (`docs/implementation-plan.md`, Phase 8). No frontend change in 3.1.
+- Periodic facts (owner, 2026-10-07): a fact of a periodic key needs `valid_from` and `valid_to` in one calendar month (not necessarily the whole month); its month is `valid_from`'s (`fact_month`). `supersede_open` takes that month and leaves other months alone. A superseded periodic fact keeps its validity instead of ending today. `correct_fact` keeps the old fact's month. `answer_onboarding` refuses periodic keys (422): an answer has no month, and the onboarding spec doesn't ask for income.
+- `validation_errors` holds `FieldIssue(field, reason)`; both are snake_case identifiers until 3.6 defines the reason codes.
+- `corrected_fields` is a tuple of `DecisionField` names (plaintext JSONB), unique, and empty while a decision is `proposed`. A corrected field shows provenance `user` in `/v1/decisions/{id}` and in the decision summaries (`decision_date`).
+- Views: `/v1/documents` shows `failure_reason`; the document detail hides dismissed decisions (like dismissed deadlines) and shows proposed ones; `/v1/decisions/{id}` still returns a dismissed or proposed decision with its status. The Now card of a `document_review` finding offers no actions and points at the document; 3.12 adds the review action and decides whether `accept_finding`/`dismiss_finding` refuse this kind.
+- The export bundle's `schema_version` is now `"2"` (new fields).
+- Unique `(user_id, sha256)` tested in `test_a_file_hash_is_unique_per_user`. `supersede_open` raises when `month` doesn't match the key's periodic flag.
+- Before `just migrate`: an income fact stored without a month (possible only through `answer_onboarding` before 3.1; the onboarding spec never asked for income) would no longer load. None is expected on the dev database; not checked by the agent.
+- Migration 0004 adds `extractions.parse_path NOT NULL` and unique `(user_id, sha256)` without a backfill (no intake has run). `decisions.corrected_fields` gets `[]` for existing rows. Test fixtures now give each document its own hash.
 
 ---
 

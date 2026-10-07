@@ -10,11 +10,13 @@ from raindeer.domain.findings import (
     FINDING_PAYLOAD_TYPES,
     AgentProposalPayload,
     DeadlineFoundPayload,
+    DocumentReviewPayload,
     FindingKind,
     FindingPayload,
     Severity,
 )
 from raindeer.domain.ids import new_id
+from raindeer.domain.kinds import DocumentType
 from raindeer.domain.refs import ObjectRef, ObjectType
 
 PAYLOAD = TypeAdapter[FindingPayload](FindingPayload)
@@ -36,6 +38,7 @@ def test_kinds_named_in_the_concept() -> None:
         "possible_entitlement",
         "rule_change",
         "agent_proposal",
+        "document_review",
     }
 
 
@@ -84,4 +87,22 @@ def test_payload_rejects_fields_of_another_kind() -> None:
                 "input": {},
                 "due_date": "2026-10-23",
             }
+        )
+
+
+def test_document_review_counts_values_without_holding_them() -> None:
+    document = ObjectRef(type=ObjectType.DOCUMENT, id=new_id())
+    payload = DocumentReviewPayload(
+        document=document,
+        document_type=DocumentType.PAYSLIP,
+        values_to_check=5,
+        values_missing=1,
+    )
+    assert PAYLOAD.validate_json(PAYLOAD.dump_json(payload)) == payload
+    with pytest.raises(ValidationError):
+        DocumentReviewPayload(
+            document=document,
+            document_type=DocumentType.PAYSLIP,
+            values_to_check=-1,
+            values_missing=0,
         )

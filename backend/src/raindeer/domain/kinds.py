@@ -34,6 +34,30 @@ class DocumentType(StrEnum):
     RECEIPT = "receipt"
 
 
+class ParsePath(StrEnum):
+    """How an extraction got the document's content (ADR-0016)."""
+
+    TEXT_LAYER = "text_layer"
+    OCR_HOSTED = "ocr_hosted"
+    OCR_VISION = "ocr_vision"
+    VISION = "vision"
+
+
+class DecisionField(StrEnum):
+    """Decision fields a user can correct in a document review (ADR-0016)."""
+
+    AUTHORITY = "authority"
+    BENEFIT = "benefit"
+    DECISION_DATE = "decision_date"
+    SENT_DATE = "sent_date"
+    DELIVERY_METHOD = "delivery_method"
+    PERIOD = "period"
+    AMOUNT = "amount"
+    INCOME_BASIS_MONTHLY = "income_basis_monthly"
+    LEGAL_BASIS = "legal_basis"
+    APPEAL = "appeal"
+
+
 class ReceivedVia(StrEnum):
     UPLOAD = "upload"
     EMAIL = "email"

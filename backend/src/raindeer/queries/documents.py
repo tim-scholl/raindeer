@@ -12,7 +12,7 @@ from raindeer.db.repositories import DecisionRepository, DocumentRepository
 from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.kinds import DocumentType, ReceivedVia
 from raindeer.domain.models import Document
-from raindeer.domain.statuses import DocumentStatus
+from raindeer.domain.statuses import DecisionStatus, DocumentFailureReason, DocumentStatus
 from raindeer.queries._items import (
     DecisionSummary,
     FactItem,
@@ -32,6 +32,8 @@ class DocumentItem(ViewModel):
     received_via: ReceivedVia
     received_at: AwareDatetime
     created_at: AwareDatetime
+    # Why intake gave up; set exactly when the status is failed.
+    failure_reason: DocumentFailureReason | None
 
 
 class DocumentsView(ViewModel):
@@ -55,6 +57,7 @@ def _document_item(document: Document) -> DocumentItem:
         received_via=document.received_via,
         received_at=document.received_at,
         created_at=document.created_at,
+        failure_reason=document.failure_reason,
     )
 
 
@@ -69,8 +72,11 @@ async def load_document(ctx: ViewContext, document_id: UUID) -> DocumentDetail:
     document = await ctx.repo(DocumentRepository).get(document_id)
     if document is None:
         raise ViewNotFoundError(f"no document {document_id} for this user")
+    # A dismissed decision is gone from the user's view; a proposed one awaits the review.
     decisions = [
-        d for d in await ctx.repo(DecisionRepository).list() if d.document_id == document_id
+        d
+        for d in await ctx.repo(DecisionRepository).list()
+        if d.document_id == document_id and d.status is not DecisionStatus.DISMISSED
     ]
     facts = [
         f

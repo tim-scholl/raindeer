@@ -13,7 +13,7 @@ from typing import Annotated, Literal, get_args
 from pydantic import BaseModel, Field, JsonValue, StringConstraints
 
 from raindeer.domain.base import DomainModel
-from raindeer.domain.kinds import BenefitCode
+from raindeer.domain.kinds import BenefitCode, DocumentType
 from raindeer.domain.refs import ObjectRef
 from raindeer.domain.values import DatePeriod, Money
 
@@ -25,6 +25,7 @@ class FindingKind(StrEnum):
     POSSIBLE_ENTITLEMENT = "possible_entitlement"
     RULE_CHANGE = "rule_change"
     AGENT_PROPOSAL = "agent_proposal"
+    DOCUMENT_REVIEW = "document_review"
 
 
 class Severity(StrEnum):
@@ -87,6 +88,18 @@ class AgentProposalPayload(DomainModel):
     input: dict[str, JsonValue]
 
 
+class DocumentReviewPayload(DomainModel):
+    """Asks the user to check what was read from a document; counts only, no values (ADR-0016)."""
+
+    kind: Literal[FindingKind.DOCUMENT_REVIEW] = FindingKind.DOCUMENT_REVIEW
+    document: ObjectRef
+    document_type: DocumentType
+    # Proposed values to confirm, correct or dismiss.
+    values_to_check: Annotated[int, Field(ge=0)]
+    # Fields marked needs_review: the user is asked to fill them in.
+    values_missing: Annotated[int, Field(ge=0)]
+
+
 _PAYLOAD_MODELS = (
     NewDecisionPayload
     | IncomeMismatchPayload
@@ -94,6 +107,7 @@ _PAYLOAD_MODELS = (
     | PossibleEntitlementPayload
     | RuleChangePayload
     | AgentProposalPayload
+    | DocumentReviewPayload
 )
 
 FindingPayload = Annotated[_PAYLOAD_MODELS, Field(discriminator="kind")]

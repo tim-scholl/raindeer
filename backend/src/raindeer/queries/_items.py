@@ -17,7 +17,13 @@ from pydantic import AwareDatetime, Field
 from raindeer.db.repositories import DeadlineRepository, FactRepository
 from raindeer.domain.drafts import DraftType
 from raindeer.domain.fact_keys import FACT_KEYS, FactCategory, ProvenanceKind, Unit, fact_key
-from raindeer.domain.kinds import Authority, BenefitCode, DeadlineKind, ObligationKind
+from raindeer.domain.kinds import (
+    Authority,
+    BenefitCode,
+    DeadlineKind,
+    DecisionField,
+    ObligationKind,
+)
 from raindeer.domain.models import Deadline, Decision, Draft, Fact, Obligation
 from raindeer.domain.refs import ObjectRef
 from raindeer.domain.statuses import DeadlineStatus, DecisionStatus, DraftStatus, FactStatus
@@ -176,6 +182,13 @@ class DecisionSummary(ViewModel):
     status: DecisionStatus
 
 
+def decision_provenance(decision: Decision, field: DecisionField) -> ProvenanceKind:
+    """A value the user corrected in the review is told by the user, not read (ADR-0016)."""
+    if field in decision.corrected_fields:
+        return ProvenanceKind.USER
+    return ProvenanceKind.DOCUMENT
+
+
 def decision_summary(decision: Decision) -> DecisionSummary:
     return DecisionSummary(
         id=decision.id,
@@ -183,7 +196,8 @@ def decision_summary(decision: Decision) -> DecisionSummary:
         authority=decision.authority,
         benefit=decision.benefit,
         decision_date=Sourced[date](
-            value=decision.decision_date, provenance=ProvenanceKind.DOCUMENT
+            value=decision.decision_date,
+            provenance=decision_provenance(decision, DecisionField.DECISION_DATE),
         ),
         status=decision.status,
     )

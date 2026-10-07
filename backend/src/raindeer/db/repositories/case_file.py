@@ -61,8 +61,8 @@ class FactRepository(CaseRepository[Fact]):
 class DecisionRepository(CaseRepository[Decision]):
     table = _tables["decisions"]
     model = Decision
-    encrypted_columns = frozenset({"amount"})
-    json_columns = frozenset({"legal_basis", "appeal"})
+    encrypted_columns = frozenset({"amount", "income_basis_monthly"})
+    json_columns = frozenset({"legal_basis", "appeal", "corrected_fields"})
     period_columns = MappingProxyType({"period": "period"})
 
 

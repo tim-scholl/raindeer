@@ -21,6 +21,16 @@ class DocumentStatus(StrEnum):
     FAILED = "failed"
 
 
+class DocumentFailureReason(StrEnum):
+    """Why intake gave up on a document (ADR-0015); set exactly when it is `failed`."""
+
+    UNREADABLE = "unreadable"
+    NOT_RECOGNIZED = "not_recognized"
+    UNSUPPORTED_TYPE = "unsupported_type"
+    EXTRACTION_FAILED = "extraction_failed"
+    MODELS_UNAVAILABLE = "models_unavailable"
+
+
 class ExtractionStatus(StrEnum):
     RECORDED = "recorded"
 
@@ -33,7 +43,9 @@ class FactStatus(StrEnum):
 
 
 class DecisionStatus(StrEnum):
+    PROPOSED = "proposed"  # read from a document, not yet reviewed (ADR-0016)
     ACTIVE = "active"
+    DISMISSED = "dismissed"
     SUPERSEDED = "superseded"  # a later decision replaced it
 
 

@@ -18,6 +18,7 @@ from raindeer.commands._facts import (
 from raindeer.commands._framework import CommandContext, CommandInput, command
 from raindeer.db.repositories import FactRepository
 from raindeer.domain.actors import ActorKind
+from raindeer.domain.fact_keys import fact_month
 from raindeer.domain.lifecycles import FACT_LIFECYCLE
 from raindeer.domain.refs import ResultRef
 from raindeer.domain.statuses import FactStatus, FindingStatus
@@ -32,7 +33,8 @@ async def confirm_fact(ctx: CommandContext, input: ConfirmFact) -> Sequence[Resu
     await lock_case_file(ctx)
     fact = await load_fact(ctx, input.fact_id)
     status = FACT_LIFECYCLE.transition(fact.status, FactStatus.CONFIRMED)
-    replaced, refs = await supersede_open(ctx, fact.key, proposals=False)
+    month = fact_month(fact.key, fact.valid_from)
+    replaced, refs = await supersede_open(ctx, fact.key, month=month, proposals=False)
     confirmed = fact.evolve(
         status=status,
         # Nothing replaced: a pointer the proposed fact already had stays.

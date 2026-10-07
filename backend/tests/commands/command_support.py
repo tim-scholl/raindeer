@@ -3,6 +3,7 @@
 The fake commands live in their own registry, so they never become HTTP routes.
 """
 
+import secrets
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
@@ -326,7 +327,8 @@ async def _seed_document(services: CommandServices, user_id: UUID) -> Document:
         Document,
         type=DocumentType.KELA_DECISION,
         status=DocumentStatus.RECEIVED,
-        sha256="ab" * 32,
+        # Unique per user (ADR-0015).
+        sha256=secrets.token_hex(32),
         mime="application/pdf",
         received_via=ReceivedVia.UPLOAD,
         received_at=NOW,

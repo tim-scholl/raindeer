@@ -24,7 +24,7 @@ from raindeer.commands._framework import (
 )
 from raindeer.db.repositories import FactRepository
 from raindeer.domain.actors import ActorKind
-from raindeer.domain.fact_keys import FactValueError, validate_fact_value
+from raindeer.domain.fact_keys import FactValueError, fact_month, validate_fact_value
 from raindeer.domain.refs import ResultRef
 from raindeer.domain.statuses import FactStatus
 from raindeer.domain.values import FactValue
@@ -49,13 +49,16 @@ async def correct_fact(ctx: CommandContext, input: CorrectFact) -> Sequence[Resu
         ) from None
     refs = await supersede(ctx, old)
     # Correcting a proposed fact confirms the new value, which replaces the confirmed one.
-    _, others = await supersede_open(ctx, old.key, proposals=False)
+    month = fact_month(old.key, old.valid_from)
+    _, others = await supersede_open(ctx, old.key, month=month, proposals=False)
     corrected = new_user_fact(
         ctx,
         old.key,
         input.value,
         FactStatus.CONFIRMED,
         valid_from=old.valid_from,
+        # A periodic value keeps its month.
+        valid_to=old.valid_to if month is not None else None,
         supersedes_id=old.id,
     )
     await FactRepository(ctx.session, ctx.cipher).add(corrected)

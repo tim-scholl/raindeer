@@ -6,13 +6,18 @@ from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
-from case_samples import make_event, make_extraction, make_fact, seed_owner
+from case_samples import make_document, make_event, make_extraction, make_fact, seed_owner
 from sqlalchemy import Connection, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
 
 from raindeer.db.models import Base, include_in_migrations
-from raindeer.db.repositories import EventRepository, ExtractionRepository, FactRepository
+from raindeer.db.repositories import (
+    DocumentRepository,
+    EventRepository,
+    ExtractionRepository,
+    FactRepository,
+)
 from raindeer.domain.ids import new_id
 
 CASE_FILE_TABLES = set(Base.metadata.tables)
@@ -144,3 +149,21 @@ async def test_superseded_fact_must_exist(session: AsyncSession) -> None:
             await FactRepository(session, owner.cipher).add(
                 make_fact(owner).evolve(supersedes_id=new_id())
             )
+
+
+async def test_a_file_hash_is_unique_per_user(session: AsyncSession) -> None:
+    # A repeated upload returns the existing document (ADR-0015); another user's same file is
+    # a separate document.
+    user_a = await seed_owner(session)
+    user_b = await seed_owner(session)
+    document = make_document(user_a)
+    await DocumentRepository(session, user_a.cipher).add(document)
+
+    with pytest.raises(IntegrityError):
+        async with session.begin_nested():
+            await DocumentRepository(session, user_a.cipher).add(
+                make_document(user_a).evolve(sha256=document.sha256)
+            )
+    await DocumentRepository(session, user_b.cipher).add(
+        make_document(user_b).evolve(sha256=document.sha256)
+    )

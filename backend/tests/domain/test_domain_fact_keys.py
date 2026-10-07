@@ -12,6 +12,7 @@ from raindeer.domain.fact_keys import (
     ProvenanceKind,
     Unit,
     fact_key,
+    fact_month,
     validate_fact_value,
 )
 from raindeer.domain.values import (
@@ -109,3 +110,18 @@ def test_provenance_kinds() -> None:
         "user",
         "unknown",
     }
+
+
+def test_income_keys_are_periodic_and_only_they() -> None:
+    periodic = {spec.key for spec in FACT_KEYS.values() if spec.periodic}
+    income = {spec.key for spec in FACT_KEYS.values() if spec.category is FactCategory.INCOME}
+    assert periodic == income
+    assert periodic == {"income.earned_monthly_gross", "income.other_monthly"}
+
+
+def test_fact_month_is_the_first_day_for_periodic_keys() -> None:
+    assert fact_month("income.other_monthly", date(2026, 8, 17)) == date(2026, 8, 1)
+    assert fact_month("housing.rent_monthly", date(2026, 8, 17)) is None
+    assert fact_month("housing.rent_monthly", None) is None
+    with pytest.raises(FactValueError, match="needs a month"):
+        fact_month("income.other_monthly", None)

@@ -19,10 +19,20 @@ from raindeer.domain.findings import (
     Severity,
 )
 from raindeer.domain.ids import new_id
+from raindeer.domain.kinds import (
+    Authority,
+    BenefitCode,
+    DecisionField,
+    DocumentType,
+    ParsePath,
+    ReceivedVia,
+)
 from raindeer.domain.refs import ObjectRef, ObjectType, ResultRef
 from raindeer.domain.statuses import (
     BenefitStatus,
     DeadlineStatus,
+    DecisionStatus,
+    DocumentFailureReason,
     DocumentStatus,
     DraftStatus,
     FactStatus,
@@ -62,6 +72,8 @@ PLAN_STATUSES: dict[type[StrEnum], set[str]] = {
     ScenarioStatus: {"saved", "confirmed"},
     DraftStatus: {"drafting", "ready", "submitted", "awaiting", "answered"},
     BenefitStatus: {"paid", "changed", "maybe_eligible", "ended", "not_relevant"},
+    # ADR-0016: decisions read from a document start proposed.
+    DecisionStatus: {"proposed", "active", "dismissed", "superseded"},
 }
 
 
@@ -348,8 +360,143 @@ def test_extraction_model_alias_is_a_role_alias() -> None:
         schema_version="1",
         payload={},
         prompt_version="extract-kela-decision@1",
+        parse_path=ParsePath.TEXT_LAYER,
         status="recorded",
     )
     models.Extraction(**base, model_alias="raindeer-extract")
     with pytest.raises(ValidationError):
         models.Extraction(**base, model_alias="gpt-5")
+
+
+def make_document(**overrides: Any) -> models.Document:
+    fields = shared(
+        type=DocumentType.KELA_DECISION,
+        status=DocumentStatus.RECEIVED,
+        sha256="ab" * 32,
+        mime="application/pdf",
+        received_via=ReceivedVia.UPLOAD,
+        received_at=NOW,
+    )
+    fields.update(overrides)
+    return models.Document(**fields)
+
+
+def test_failure_reasons_from_adr_0015() -> None:
+    assert {r.value for r in DocumentFailureReason} == {
+        "unreadable",
+        "not_recognized",
+        "unsupported_type",
+        "extraction_failed",
+        "models_unavailable",
+    }
+
+
+@pytest.mark.parametrize("status", list(DocumentStatus))
+def test_document_failure_reason_set_exactly_when_failed(status: DocumentStatus) -> None:
+    failed = status is DocumentStatus.FAILED
+    reason = DocumentFailureReason.UNREADABLE
+    document = make_document(status=status, failure_reason=reason if failed else None)
+    assert document.failure_reason == (reason if failed else None)
+    with pytest.raises(ValidationError, match="failure_reason"):
+        make_document(status=status, failure_reason=None if failed else reason)
+
+
+def make_income_fact(**overrides: Any) -> models.Fact:
+    fields: dict[str, Any] = {
+        "key": "income.earned_monthly_gross",
+        "value": MoneyValue(value=Money(cents=120_000)),
+        "valid_from": date(2026, 8, 1),
+        "valid_to": date(2026, 8, 31),
+    }
+    fields.update(overrides)
+    return make_fact(**fields)
+
+
+def test_periodic_fact_belongs_to_one_month() -> None:
+    assert make_income_fact().valid_to == date(2026, 8, 31)
+    # Part of a month is still one month.
+    make_income_fact(valid_from=date(2026, 8, 10), valid_to=date(2026, 8, 10))
+    with pytest.raises(ValidationError, match="one calendar month"):
+        make_income_fact(valid_to=date(2026, 9, 1))
+    with pytest.raises(ValidationError, match="one calendar month"):
+        make_income_fact(valid_from=date(2025, 8, 1))
+    with pytest.raises(ValidationError, match="one calendar month"):
+        make_income_fact(valid_from=None)
+    with pytest.raises(ValidationError, match="one calendar month"):
+        make_income_fact(valid_to=None)
+
+
+def test_non_periodic_fact_needs_no_validity() -> None:
+    assert make_fact().valid_from is None
+
+
+def make_extraction(**overrides: Any) -> models.Extraction:
+    fields = shared(
+        document_id=new_id(),
+        schema_type="kela_decision",
+        schema_version="1",
+        payload={},
+        model_alias="raindeer-extract",
+        prompt_version="extract-kela-decision@1",
+        parse_path=ParsePath.TEXT_LAYER,
+        status="recorded",
+    )
+    fields.update(overrides)
+    return models.Extraction(**fields)
+
+
+def test_parse_paths_from_adr_0016() -> None:
+    assert {p.value for p in ParsePath} == {"text_layer", "ocr_hosted", "ocr_vision", "vision"}
+    with pytest.raises(ValidationError, match="parse_path"):
+        make_extraction(parse_path=None)
+
+
+def test_validation_errors_name_fields_and_reasons_only() -> None:
+    issue = models.FieldIssue(field="decision_date", reason="not_grounded")
+    extraction = make_extraction(validation_errors=(issue,))
+    assert models.Extraction.model_validate_json(extraction.model_dump_json()) == extraction
+    with pytest.raises(ValidationError):
+        make_extraction(validation_errors=("decision_date is 2026-13-01",))
+    with pytest.raises(ValidationError, match="extra"):
+        models.FieldIssue.model_validate(
+            {"field": "amount", "reason": "out_of_bounds", "value": "TEST"}
+        )
+
+
+def make_decision(**overrides: Any) -> models.Decision:
+    fields = shared(
+        document_id=new_id(),
+        authority=Authority.KELA,
+        benefit=BenefitCode.HOUSING_ALLOWANCE,
+        decision_date=date(2026, 9, 16),
+        status=DecisionStatus.ACTIVE,
+    )
+    fields.update(overrides)
+    return models.Decision(**fields)
+
+
+def test_decision_income_basis_and_corrected_fields() -> None:
+    decision = make_decision(
+        income_basis_monthly=Money(cents=50_000),
+        corrected_fields=(DecisionField.DECISION_DATE, DecisionField.INCOME_BASIS_MONTHLY),
+    )
+    assert decision.income_basis_monthly == Money(cents=50_000)
+    assert make_decision().corrected_fields == ()
+
+
+def test_decision_fields_are_decision_attributes() -> None:
+    for field in DecisionField:
+        assert field.value in models.Decision.model_fields, field
+
+
+def test_corrected_fields_are_unique_and_unknown_names_rejected() -> None:
+    with pytest.raises(ValidationError, match="more than once"):
+        make_decision(corrected_fields=(DecisionField.AMOUNT, DecisionField.AMOUNT))
+    with pytest.raises(ValidationError):
+        make_decision(corrected_fields=("status",))
+
+
+def test_proposed_decision_has_no_corrections_yet() -> None:
+    make_decision(status=DecisionStatus.PROPOSED)
+    with pytest.raises(ValidationError, match="corrected_fields"):
+        make_decision(status=DecisionStatus.PROPOSED, corrected_fields=(DecisionField.AMOUNT,))

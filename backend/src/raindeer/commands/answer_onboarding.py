@@ -26,7 +26,7 @@ from raindeer.commands._framework import (
 )
 from raindeer.db.repositories import FactRepository
 from raindeer.domain.actors import ActorKind
-from raindeer.domain.fact_keys import FACT_KEYS, validate_fact_value
+from raindeer.domain.fact_keys import FACT_KEYS, fact_key, validate_fact_value
 from raindeer.domain.refs import ObjectRef, ObjectType, ResultRef
 from raindeer.domain.statuses import FactStatus
 from raindeer.domain.values import FactValue
@@ -40,6 +40,9 @@ class OnboardingAnswer(CommandInput):
     @model_validator(mode="after")
     def _value_fits_the_key(self) -> Self:
         validate_fact_value(self.key, self.value)
+        if fact_key(self.key).periodic:
+            # A monthly value needs its month, which an onboarding answer doesn't carry.
+            raise ValueError(f"{self.key} can't be answered in onboarding")
         return self
 
 
@@ -74,7 +77,7 @@ async def answer_onboarding(ctx: CommandContext, input: AnswerOnboarding) -> Seq
     facts = FactRepository(ctx.session, ctx.cipher)
     refs: list[ResultRef] = []
     for answer in input.answers:
-        replaced, superseded = await supersede_open(ctx, answer.key, proposals=True)
+        replaced, superseded = await supersede_open(ctx, answer.key, month=None, proposals=True)
         fact = new_user_fact(
             ctx, answer.key, answer.value, FactStatus.CONFIRMED, supersedes_id=replaced
         )

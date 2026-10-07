@@ -13,16 +13,18 @@ from raindeer.commands._framework import CommandServices
 from raindeer.domain.findings import (
     AgentProposalPayload,
     DeadlineFoundPayload,
+    DocumentReviewPayload,
     PossibleEntitlementPayload,
     Severity,
 )
 from raindeer.domain.ids import new_id
-from raindeer.domain.kinds import BenefitCode
+from raindeer.domain.kinds import BenefitCode, DocumentType
 from raindeer.domain.models import Finding
 from raindeer.domain.refs import ObjectRef, ObjectType
 from raindeer.domain.statuses import (
     BenefitStatus,
     DeadlineStatus,
+    DecisionStatus,
     DraftStatus,
     FindingStatus,
     ObligationStatus,
@@ -282,6 +284,53 @@ async def test_benefit_summary_and_expected_total(
     ]
     # Maybe-eligible and ended benefits aren't expected income.
     assert body["expected_monthly_total"]["value"]["cents"] == 124_500
+
+
+async def test_unreviewed_and_dismissed_decisions_leave_the_totals_alone(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed, get = await _now(services, sign_in, client)
+    await seed.benefit(benefit_code=BenefitCode.YLEISTUKI, amount_monthly=Money(cents=83_300))
+    document = await seed.document()
+    for status in (DecisionStatus.PROPOSED, DecisionStatus.DISMISSED):
+        await seed.decision(
+            document.id,
+            benefit=BenefitCode.HOUSING_ALLOWANCE,
+            amount=Money(cents=99_900),
+            status=status,
+        )
+
+    body = await get()
+
+    assert [b["benefit_code"] for b in body["benefits"]] == ["yleistuki"]
+    assert body["expected_monthly_total"]["value"]["cents"] == 83_300
+
+
+async def test_a_document_review_card_points_at_its_document(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed, get = await _now(services, sign_in, client)
+    document = ObjectRef(type=ObjectType.DOCUMENT, id=new_id())
+    payload = DocumentReviewPayload(
+        document=document,
+        document_type=DocumentType.KELA_DECISION,
+        values_to_check=7,
+        values_missing=2,
+    )
+    await seed.finding(payload, related_objects=(document,))
+
+    (card,) = (await get())["findings"]
+
+    assert card["payload"] == {
+        "kind": "document_review",
+        "document": {"type": "document", "id": str(document.id)},
+        "document_type": "kela_decision",
+        "values_to_check": 7,
+        "values_missing": 2,
+    }
+    # Only review_document (task 3.12) resolves it: no accept or dismiss on the card.
+    assert card["actions"] == []
+    assert card["actions_on"] == {"type": "document", "id": str(document.id)}
 
 
 async def test_no_expected_total_without_a_paid_amount(

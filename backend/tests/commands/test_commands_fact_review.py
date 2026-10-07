@@ -316,6 +316,98 @@ async def test_confirming_keeps_an_earlier_pointer_when_nothing_is_replaced(
     assert (confirmed.status, confirmed.supersedes_id) == (FactStatus.CONFIRMED, earlier.id)
 
 
+# --- Periodic keys: one confirmed fact per key and month (ADR-0016) --------------------------
+
+INCOME = "income.earned_monthly_gross"
+AUGUST = {"valid_from": date(2026, 8, 1), "valid_to": date(2026, 8, 31)}
+SEPTEMBER = {"valid_from": date(2026, 9, 1), "valid_to": date(2026, 9, 30)}
+NEW_INCOME = {"type": "money", "value": {"cents": 130_000}}
+
+
+async def _seed_income(
+    services: CommandServices, user_id: UUID, status: FactStatus, month: dict[str, date]
+) -> Fact:
+    return await seed_fact(
+        services,
+        user_id,
+        status,
+        key=INCOME,
+        value=MoneyValue(value=Money(cents=120_000)),
+        source_type=ProvenanceKind.DOCUMENT,
+        source_id=new_id(),
+        **month,
+    )
+
+
+async def test_confirmed_incomes_for_different_months_coexist(services: CommandServices) -> None:
+    user_id = await register(services)
+    august = await _seed_income(services, user_id, FactStatus.CONFIRMED, AUGUST)
+    september = await _seed_income(services, user_id, FactStatus.PROPOSED, SEPTEMBER)
+    services.clock.value = LATER  # type: ignore[attr-defined]
+
+    result = await _run(services, "confirm_fact", user_id, september.id)
+
+    confirmed = september.evolve(status=FactStatus.CONFIRMED, updated_at=LATER)
+    assert await read_facts(services, user_id) == [august, confirmed]
+    assert result.objects == (_fact_ref(confirmed),)
+
+
+async def test_confirming_replaces_only_the_same_months_income(services: CommandServices) -> None:
+    user_id = await register(services)
+    august = await _seed_income(services, user_id, FactStatus.CONFIRMED, AUGUST)
+    september = await _seed_income(services, user_id, FactStatus.CONFIRMED, SEPTEMBER)
+    proposed = await _seed_income(services, user_id, FactStatus.PROPOSED, AUGUST)
+    services.clock.value = LATER  # type: ignore[attr-defined]
+
+    result = await _run(services, "confirm_fact", user_id, proposed.id)
+
+    # A month's income stays that month's: superseding keeps its validity.
+    replaced = august.evolve(status=FactStatus.SUPERSEDED, updated_at=LATER)
+    confirmed = proposed.evolve(
+        status=FactStatus.CONFIRMED, supersedes_id=august.id, updated_at=LATER
+    )
+    assert await read_facts(services, user_id) == [replaced, september, confirmed]
+    assert result.objects == (_fact_ref(replaced), _fact_ref(confirmed))
+
+
+async def test_correcting_an_income_keeps_its_month(services: CommandServices) -> None:
+    user_id = await register(services)
+    august = await _seed_income(services, user_id, FactStatus.CONFIRMED, AUGUST)
+    september = await _seed_income(services, user_id, FactStatus.CONFIRMED, SEPTEMBER)
+    services.clock.value = LATER  # type: ignore[attr-defined]
+
+    result = await _run(services, "correct_fact", user_id, august.id, value=NEW_INCOME)
+
+    superseded, kept, corrected = await read_facts(services, user_id)
+    assert superseded == august.evolve(status=FactStatus.SUPERSEDED, updated_at=LATER)
+    assert kept == september
+    assert (corrected.valid_from, corrected.valid_to) == (date(2026, 8, 1), date(2026, 8, 31))
+    assert corrected.value == MoneyValue(value=Money(cents=130_000))
+    assert (corrected.status, corrected.supersedes_id) == (FactStatus.CONFIRMED, august.id)
+    assert result.objects == (_fact_ref(superseded), _fact_ref(corrected))
+
+
+async def test_correcting_a_proposed_income_replaces_that_months_confirmed_one(
+    services: CommandServices,
+) -> None:
+    user_id = await register(services)
+    august = await _seed_income(services, user_id, FactStatus.CONFIRMED, AUGUST)
+    september = await _seed_income(services, user_id, FactStatus.CONFIRMED, SEPTEMBER)
+    proposed = await _seed_income(services, user_id, FactStatus.PROPOSED, SEPTEMBER)
+
+    await _run(services, "correct_fact", user_id, proposed.id, value=NEW_INCOME)
+
+    facts = {fact.id: fact for fact in await read_facts(services, user_id)}
+    assert facts[august.id] == august
+    assert facts[september.id].status is FactStatus.SUPERSEDED
+    assert facts[proposed.id].status is FactStatus.SUPERSEDED
+    confirmed = [fact for fact in facts.values() if fact.status is FactStatus.CONFIRMED]
+    assert sorted(fact.valid_from for fact in confirmed if fact.valid_from) == [
+        date(2026, 8, 1),
+        date(2026, 9, 1),
+    ]
+
+
 # --- correct_fact ---------------------------------------------------------------------------
 
 

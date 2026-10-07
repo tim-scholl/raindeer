@@ -5,6 +5,7 @@ Fact is built. The list is a draft for owner review (STATUS.md), not a legal rul
 """
 
 from dataclasses import dataclass
+from datetime import date
 from enum import StrEnum
 from types import MappingProxyType
 
@@ -53,6 +54,8 @@ class FactKeySpec:
     unit: Unit | None = None
     # Allowed codes for CODE keys; None means any well-formed code (e.g. a municipality number).
     codes: frozenset[str] | None = None
+    # The value belongs to one calendar month: one confirmed fact per key and month (ADR-0016).
+    periodic: bool = False
 
 
 def _spec(
@@ -60,9 +63,12 @@ def _spec(
     value_type: FactValueType,
     unit: Unit | None = None,
     codes: set[str] | None = None,
+    *,
+    periodic: bool = False,
 ) -> FactKeySpec:
     category = FactCategory(key.split(".", 1)[0])
-    return FactKeySpec(key, category, value_type, unit, frozenset(codes) if codes else None)
+    frozen_codes = frozenset(codes) if codes else None
+    return FactKeySpec(key, category, value_type, unit, frozen_codes, periodic)
 
 
 _M, _I, _B, _D, _C = (
@@ -89,8 +95,8 @@ _SPECS = [
     # Statistics Finland municipality number (three digits).
     _spec("housing.municipality", _C),
     # Income
-    _spec("income.earned_monthly_gross", _M, Unit.EUR_PER_MONTH),
-    _spec("income.other_monthly", _M, Unit.EUR_PER_MONTH),
+    _spec("income.earned_monthly_gross", _M, Unit.EUR_PER_MONTH, periodic=True),
+    _spec("income.other_monthly", _M, Unit.EUR_PER_MONTH, periodic=True),
     # Main situation
     _spec(
         "situation.main",
@@ -115,6 +121,15 @@ def fact_key(key: str) -> FactKeySpec:
         return FACT_KEYS[key]
     except KeyError:
         raise FactValueError(f"unknown fact key {key!r}") from None
+
+
+def fact_month(key: str, valid_from: date | None) -> date | None:
+    """The month a periodic key's fact belongs to, as its first day; None for other keys."""
+    if not fact_key(key).periodic:
+        return None
+    if valid_from is None:
+        raise FactValueError(f"{key} needs a month")
+    return valid_from.replace(day=1)
 
 
 def validate_fact_value(key: str, value: FactValue) -> None:

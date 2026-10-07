@@ -275,6 +275,8 @@ async def test_user_answer_replaces_open_proposals_and_clears_their_findings(
         {"answers": [{"key": RENT, "value": 78_000}]},
         {"answers": [{"key": RENT, "value": money(1)}, {"key": RENT, "value": money(2)}]},
         {"answers": [{"key": RENT, "value": money(1), "valid_from": "2026-01-01"}]},
+        # A monthly income needs its month, which onboarding doesn't ask (ADR-0016).
+        {"answers": [{"key": "income.other_monthly", "value": money(1)}]},
         {"answers": [{"key": RENT, "value": money(1)}], "note": "x"},
     ],
 )

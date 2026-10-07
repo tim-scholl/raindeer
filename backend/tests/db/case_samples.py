@@ -4,6 +4,7 @@ Every value that ends up in an encrypted column contains SENTINEL or SENTINEL_CE
 row tests can check that neither appears anywhere in plaintext.
 """
 
+import secrets
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
@@ -44,11 +45,13 @@ from raindeer.domain.kinds import (
     BenefitCode,
     ChatRole,
     DeadlineKind,
+    DecisionField,
     DeliveryMethod,
     DocumentType,
     Locale,
     NotificationChannel,
     ObligationKind,
+    ParsePath,
     ReceivedVia,
     ScenarioType,
 )
@@ -141,7 +144,8 @@ def make_document(owner: Owner) -> models.Document:
         type=DocumentType.KELA_DECISION,
         status=DocumentStatus.RECEIVED,
         storage_key=None,
-        sha256="ab" * 32,
+        # Unique per user (ADR-0015), and seed_owner adds a second document.
+        sha256=secrets.token_hex(32),
         mime="application/pdf",
         pages=2,
         received_via=ReceivedVia.UPLOAD,
@@ -158,7 +162,8 @@ def make_extraction(owner: Owner) -> models.Extraction:
         payload={"applicant": SENTINEL, "amount_cents": SENTINEL_CENTS},
         model_alias="raindeer-extract",
         prompt_version="extract-v1",
-        validation_errors=(f"unexpected value {SENTINEL}",),
+        parse_path=ParsePath.TEXT_LAYER,
+        validation_errors=(models.FieldIssue(field="amount_cents", reason="not_grounded"),),
         status=ExtractionStatus.RECORDED,
     )
 
@@ -191,6 +196,8 @@ def make_decision(owner: Owner) -> models.Decision:
         appeal=models.AppealInstructions(
             type=AppealType.RECONSIDERATION, recipient="Kela", period_days=30
         ),
+        income_basis_monthly=SENTINEL_MONEY,
+        corrected_fields=(DecisionField.AMOUNT,),
         status=DecisionStatus.ACTIVE,
     )
 

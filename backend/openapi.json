@@ -2744,6 +2744,24 @@
               }
             ]
           },
+          "income_basis_monthly": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "corrected_fields": {
+            "items": {
+              "$ref": "#/components/schemas/DecisionField"
+            },
+            "type": "array",
+            "title": "Corrected Fields",
+            "default": []
+          },
           "status": {
             "$ref": "#/components/schemas/DecisionStatus"
           }
@@ -2766,6 +2784,8 @@
           "amount",
           "legal_basis",
           "appeal",
+          "income_basis_monthly",
+          "corrected_fields",
           "status"
         ],
         "title": "Decision"
@@ -2848,6 +2868,23 @@
               }
             ]
           },
+          "income_basis_monthly": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sourced_Money_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "corrected_fields": {
+            "items": {
+              "$ref": "#/components/schemas/DecisionField"
+            },
+            "type": "array",
+            "title": "Corrected Fields"
+          },
           "status": {
             "$ref": "#/components/schemas/DecisionStatus"
           },
@@ -2880,16 +2917,37 @@
           "amount",
           "legal_basis",
           "appeal",
+          "income_basis_monthly",
+          "corrected_fields",
           "status",
           "deadlines",
           "citations"
         ],
         "title": "DecisionDetail"
       },
+      "DecisionField": {
+        "type": "string",
+        "enum": [
+          "authority",
+          "benefit",
+          "decision_date",
+          "sent_date",
+          "delivery_method",
+          "period",
+          "amount",
+          "income_basis_monthly",
+          "legal_basis",
+          "appeal"
+        ],
+        "title": "DecisionField",
+        "description": "Decision fields a user can correct in a document review (ADR-0016)."
+      },
       "DecisionStatus": {
         "type": "string",
         "enum": [
+          "proposed",
           "active",
+          "dismissed",
           "superseded"
         ],
         "title": "DecisionStatus"
@@ -3073,6 +3131,16 @@
             "type": "string",
             "format": "date-time",
             "title": "Received At"
+          },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentFailureReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -3090,7 +3158,8 @@
           "mime",
           "pages",
           "received_via",
-          "received_at"
+          "received_at",
+          "failure_reason"
         ],
         "title": "Document"
       },
@@ -3122,6 +3191,18 @@
           "facts"
         ],
         "title": "DocumentDetail"
+      },
+      "DocumentFailureReason": {
+        "type": "string",
+        "enum": [
+          "unreadable",
+          "not_recognized",
+          "unsupported_type",
+          "extraction_failed",
+          "models_unavailable"
+        ],
+        "title": "DocumentFailureReason",
+        "description": "Why intake gave up on a document (ADR-0015); set exactly when it is `failed`."
       },
       "DocumentItem": {
         "properties": {
@@ -3163,6 +3244,16 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentFailureReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -3175,9 +3266,47 @@
           "pages",
           "received_via",
           "received_at",
-          "created_at"
+          "created_at",
+          "failure_reason"
         ],
         "title": "DocumentItem"
+      },
+      "DocumentReviewPayload": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "document_review",
+            "title": "Kind",
+            "default": "document_review"
+          },
+          "document": {
+            "$ref": "#/components/schemas/ObjectRef"
+          },
+          "document_type": {
+            "$ref": "#/components/schemas/DocumentType"
+          },
+          "values_to_check": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Values To Check"
+          },
+          "values_missing": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Values Missing"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "document",
+          "document_type",
+          "values_to_check",
+          "values_missing"
+        ],
+        "title": "DocumentReviewPayload",
+        "description": "Asks the user to check what was read from a document; counts only, no values (ADR-0016)."
       },
       "DocumentStatus": {
         "type": "string",
@@ -3642,7 +3771,7 @@
         "properties": {
           "schema_version": {
             "type": "string",
-            "const": "1",
+            "const": "2",
             "title": "Schema Version"
           },
           "exported_at": {
@@ -3967,9 +4096,12 @@
             "type": "string",
             "title": "Prompt Version"
           },
+          "parse_path": {
+            "$ref": "#/components/schemas/ParsePath"
+          },
           "validation_errors": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/FieldIssue"
             },
             "type": "array",
             "title": "Validation Errors",
@@ -3993,6 +4125,7 @@
           "payload",
           "model_alias",
           "prompt_version",
+          "parse_path",
           "validation_errors",
           "status"
         ],
@@ -4339,6 +4472,30 @@
         ],
         "title": "FactValueType"
       },
+      "FieldIssue": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Field"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "reason"
+        ],
+        "title": "FieldIssue",
+        "description": "A field that failed a validation check: its name and the reason code, never its value."
+      },
       "FileView": {
         "properties": {
           "facts": {
@@ -4408,6 +4565,9 @@
               },
               {
                 "$ref": "#/components/schemas/AgentProposalPayload"
+              },
+              {
+                "$ref": "#/components/schemas/DocumentReviewPayload"
               }
             ],
             "title": "Payload",
@@ -4416,6 +4576,7 @@
               "mapping": {
                 "agent_proposal": "#/components/schemas/AgentProposalPayload",
                 "deadline_found": "#/components/schemas/DeadlineFoundPayload",
+                "document_review": "#/components/schemas/DocumentReviewPayload",
                 "income_mismatch": "#/components/schemas/IncomeMismatchPayload",
                 "new_decision": "#/components/schemas/NewDecisionPayload",
                 "possible_entitlement": "#/components/schemas/PossibleEntitlementPayload",
@@ -4507,6 +4668,9 @@
               },
               {
                 "$ref": "#/components/schemas/AgentProposalView"
+              },
+              {
+                "$ref": "#/components/schemas/DocumentReviewPayload"
               }
             ],
             "title": "Payload",
@@ -4515,6 +4679,7 @@
               "mapping": {
                 "agent_proposal": "#/components/schemas/AgentProposalView",
                 "deadline_found": "#/components/schemas/DeadlineFoundPayload",
+                "document_review": "#/components/schemas/DocumentReviewPayload",
                 "income_mismatch": "#/components/schemas/IncomeMismatchPayload",
                 "new_decision": "#/components/schemas/NewDecisionPayload",
                 "possible_entitlement": "#/components/schemas/PossibleEntitlementPayload",
@@ -4591,7 +4756,8 @@
           "deadline_found",
           "possible_entitlement",
           "rule_change",
-          "agent_proposal"
+          "agent_proposal",
+          "document_review"
         ],
         "title": "FindingKind"
       },
@@ -5368,6 +5534,17 @@
           "questions"
         ],
         "title": "OnboardingSection"
+      },
+      "ParsePath": {
+        "type": "string",
+        "enum": [
+          "text_layer",
+          "ocr_hosted",
+          "ocr_vision",
+          "vision"
+        ],
+        "title": "ParsePath",
+        "description": "How an extraction got the document's content (ADR-0016)."
       },
       "PeriodValue-Input": {
         "properties": {
