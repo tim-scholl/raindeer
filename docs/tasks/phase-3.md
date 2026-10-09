@@ -106,6 +106,7 @@ Notes:
 - `Decision` can't hold every extraction outcome: `authority`, `benefit` and `decision_date` are required on `Decision`, `AppealInstructions` needs all three parts, `DatePeriod.start` is required; the extraction allows null for each (a `needs_review` field leaves the decision's field empty, ADR-0016). Decide in 3.11 whether a proposed decision allows these nulls, or such a row stays out of the decision until the review fills it. Listed for owner review.
 - `Money.currency` has a default, so it isn't `required` in the JSON schema; the client sends no `strict: true` (`llm/client.py`), so this only matters if strict mode is switched on.
 - `GET /v1/catalog` still returns no document types (not in this task's files); serving the specs is open for 3.10 or phase 8.
+- Follow-up (owner, 2026-10-09): `delivery_method` and `benefit` are critical (phase 4's service date, superseding); `in_person` gained terms (`henkilökohtaisesti`, `personligen`, the agent's choice). Yleistuki has no Swedish term (unknown), so a Swedish decision's benefit goes to review. Empty required `Decision` fields: proposed decisions may lack them, confirming requires them (task 3.12, migration 0005); 3.11 depends on 3.12.
 - `raindeer.intake.*` added to the mypy strict overrides now (a phase criterion). Test samples in `backend/tests/intake/samples/` are hand-written TEST values, not the golden set (3.3).
 
 ---
@@ -292,7 +293,7 @@ Notes:
 
 ## 3.11 Intake job and `record_extraction`
 Status: todo
-Depends on: 3.7, 3.8, 3.9, 3.10
+Depends on: 3.7, 3.8, 3.9, 3.10, 3.12 (nullable decision fields)
 Suggested model: opus high
 
 - Worker: key provider at startup (parked since 1.2); `intake_document(document_id, user_id)` with a queueing lock; after-commit enqueue in `register_document` and the new `retry_document` (user; `failed` → `received`); the sweeper (ADR-0015); `remove_old_jobs` for finished jobs, heartbeats included (parked since 0.5).
@@ -304,7 +305,7 @@ Files: `backend/src/raindeer/worker/**`, `backend/src/raindeer/intake/pipeline.p
 
 Done when:
 - [ ] Job test from cassettes: a golden decision ends `extracted` with one extraction, the expected proposed facts, a proposed decision per period row (the two-period decision gives two) and one `document_review` finding; every step has its event with the system actor
-- [ ] A field marked `needs_review` creates no fact and leaves its decision field empty (test)
+- [ ] A field marked `needs_review` creates no fact and leaves its decision field empty, including `decision_date`, `benefit`, a period without start and an incomplete appeal (tests)
 - [ ] Running the job twice, or after a sweep, creates nothing twice (test); a document lost from the queue is picked up by the sweeper (test with a fake clock)
 - [ ] An unavailable model leaves the document `parsing`, then `failed` with `models_unavailable` after the retries; `retry_document` brings it back (tests)
 - [ ] A log capture over a full job finds no sentinel value from the document
@@ -322,14 +323,16 @@ Parallel: yes (with 3.6–3.11; tests build proposed objects through repositorie
 
 - `review_document` (user only): per proposed fact confirm, correct or dismiss; values for `needs_review` fields (provenance user); each of the document's decisions (one per period) confirmed with field corrections or dismissed; every proposed value must be answered. Applies the fact rules, records `corrected_fields`, accepts the `document_review` finding, moves the document to `reviewed`.
 - A confirmed decision supersedes the active decision it revises and adds a `new_decision` finding (ADR-0016).
+- Incomplete proposed decisions (owner, 2026-10-09, from 3.2): `Decision.authority`, `benefit` and `decision_date` become nullable; a domain validator requires all three once a decision is `active` or `superseded`. `appeal` and `period` stay all-or-nothing: empty on a proposed decision when any part is missing (the extraction payload keeps what was read, for prefilling). Migration 0005 drops `NOT NULL` on the three columns. Confirming a decision with an empty required field is refused unless the review supplies the value.
 - System findings rule: no second open finding of the same kind for the same related objects.
 - Provenance (`/v1/provenance`) shows document values as `document` with the document as source, and corrected values as told by the user.
 
-Files: `backend/src/raindeer/commands/review_document.py`, `backend/src/raindeer/commands/_facts.py`, `backend/src/raindeer/commands/_findings.py`, `backend/src/raindeer/queries/{provenance,documents,decisions}.py`, `backend/openapi.json`, tests
+Files: `backend/src/raindeer/domain/models.py`, `backend/src/raindeer/db/**` (migration `0005_incomplete_decisions.py`), `backend/src/raindeer/commands/review_document.py`, `backend/src/raindeer/commands/_facts.py`, `backend/src/raindeer/commands/_findings.py`, `backend/src/raindeer/queries/{provenance,documents,decisions}.py`, `backend/openapi.json`, tests
 
 Done when:
 - [ ] Tests: full review; a partial review is refused with nothing written; a corrected decision field shows as user-provided; a dismissed decision stays out of every view
 - [ ] Revising decision: the old one `superseded`, one `new_decision` finding with both amounts
+- [ ] A proposed decision without `decision_date`, `benefit` or `authority` is stored; an active one without them is refused by the domain (lifecycle tests); a review that confirms it without supplying the value is refused with nothing written; migration 0005 up, down and up; owner ran `just migrate`
 - [ ] Agent call refused (403); `test_commands_matrix.py` covers it; concurrent duplicate replays
 - [ ] `just lint test` green; `backend/openapi.json` regenerated
 
