@@ -24,8 +24,11 @@ fields:
 
   - name: benefit
     type: code
+    # Critical: superseding matches decisions by benefit (owner, 2026-10-09).
+    critical: true
     description: The benefit the decision is about.
     codes:
+      # The Swedish term isn't known yet; a Swedish decision's benefit then goes to review.
       yleistuki: [yleistuki]
       housing_allowance: [asumistuki, asumistuen, bostadsbidrag]
       toimeentulotuki: [toimeentulotuki, toimeentulotuen, utkomststöd]
@@ -43,11 +46,13 @@ fields:
 
   - name: delivery_method
     type: code
-    description: How the decision was delivered, if the letter says so.
+    # Critical: phase 4 computes the service date from it (owner, 2026-10-09).
+    critical: true
+    description: How the decision was delivered; null when the letter doesn't say.
     codes:
       post: [postitse, posti, per post]
       electronic: [sähköisesti, OmaKela, elektroniskt]
-      in_person: []
+      in_person: [henkilökohtaisesti, personligen]
 
   - name: legal_basis
     type: text_list

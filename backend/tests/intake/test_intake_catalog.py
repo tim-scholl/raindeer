@@ -370,3 +370,11 @@ def test_the_loader_refuses_a_spec_of_another_type(tmp_path: Path) -> None:
     _write_specs(tmp_path, raws)
     with pytest.raises(DocumentSpecError, match="invoice"):
         load_document_specs(tmp_path)
+
+
+def test_kela_fields_behind_deadlines_and_superseding_are_critical() -> None:
+    # Owner, 2026-10-09: phase 4 computes service dates from the delivery method, and
+    # superseding matches decisions by benefit; a model's guess must not reach either.
+    fields = load_document_specs()[DocumentType.KELA_DECISION].flat_fields()
+    assert fields["delivery_method"].critical
+    assert fields["benefit"].critical
