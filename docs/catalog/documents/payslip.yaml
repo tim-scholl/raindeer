@@ -1,0 +1,69 @@
+# Payslip. Draft for owner review (STATUS.md).
+# Format: docs/catalog/README.md. Model: backend/src/raindeer/domain/extraction/payslip.py.
+
+type: payslip
+version: 1
+description: >
+  A payslip (palkkalaskelma) for one pay period: gross pay, the deductions withheld and the
+  net pay, with the pay period and payment date.
+
+hints:
+  fi: [palkkalaskelma, palkkakuitti, bruttopalkka, nettopalkka, ennakonpidätys, maksupäivä]
+  sv: [lönespecifikation, bruttolön, nettolön, förskottsinnehållning]
+
+fields:
+  - name: employer
+    type: text
+    description: The employer, as printed.
+
+  - name: pay_period
+    type: period
+    critical: true
+    description: The pay period (palkkakausi).
+
+  - name: payment_date
+    type: date
+    critical: true
+    description: The date the pay is paid (maksupäivä).
+
+  - name: gross
+    type: money
+    critical: true
+    description: Gross pay for the period, before deductions.
+    facts:
+      # Payment month, as the Incomes Register reports; for owner review (ADR-0016).
+      - key: income.earned_monthly_gross
+        month_of: payment_date
+
+  - name: deductions
+    type: list
+    description: Every amount withheld from the gross pay, in the order printed.
+    fields:
+      - name: kind
+        type: code
+        description: What the deduction is.
+        codes:
+          withholding_tax: [ennakonpidätys, förskottsinnehållning]
+          pension: [työeläkemaksu, TyEL, arbetspensionsavgift]
+          unemployment_insurance: [työttömyysvakuutusmaksu, arbetslöshetsförsäkringspremie]
+          health_insurance: [sairausvakuutuksen päivärahamaksu, päivärahamaksu, sjukförsäkringens dagpenningspremie]
+          other: []
+      - name: amount
+        type: money
+        critical: true
+        description: The amount withheld, as a positive number.
+
+  - name: net
+    type: money
+    critical: true
+    description: Net pay, the amount paid out.
+
+rules:
+  - {rule: period_order, field: pay_period}
+  - {rule: date_range, field: payment_date, max_years_back: 3, max_days_ahead: 14}
+  - {rule: amount_range, field: gross, min_cents: 1, max_cents: 2000000}
+  - {rule: amount_range, field: "deductions[].amount", min_cents: 0, max_cents: 1000000}
+  - {rule: amount_range, field: net, min_cents: 0, max_cents: 2000000}
+  - {rule: sum_equals, total: net, plus: [gross], minus: ["deductions[].amount"]}
+
+golden_cases: []

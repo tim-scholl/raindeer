@@ -1,0 +1,7 @@
+{
+  "issuer": "TEST Hammasklinikka Oy",
+  "invoice_date": "2026-09-02",
+  "due_date": "2026-09-30",
+  "amount_due": {"cents": 34500},
+  "category": "dental"
+}

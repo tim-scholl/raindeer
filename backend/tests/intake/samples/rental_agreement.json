@@ -1,0 +1,9 @@
+{
+  "signed_date": "2025-12-10",
+  "start_date": "2026-01-01",
+  "end_date": null,
+  "rent_monthly": {"cents": 65000},
+  "utilities_monthly": {"cents": 2500},
+  "deposit": {"cents": 130000},
+  "municipality": "Tampere"
+}

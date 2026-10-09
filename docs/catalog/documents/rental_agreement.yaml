@@ -1,0 +1,66 @@
+# Rental agreement. Draft for owner review (STATUS.md).
+# Format: docs/catalog/README.md. Model: backend/src/raindeer/domain/extraction/rental_agreement.py.
+
+type: rental_agreement
+version: 1
+description: >
+  A residential rental agreement (vuokrasopimus): when it starts and ends, the monthly rent,
+  fixed monthly charges on top of the rent, the deposit and the municipality of the home.
+
+hints:
+  fi: [vuokrasopimus, huoneenvuokrasopimus, vuokranantaja, vuokralainen, vuokravakuus]
+  sv: [hyresavtal, hyresvärd, hyresgäst, hyresgaranti]
+
+fields:
+  - name: signed_date
+    type: date
+    description: The date the agreement was signed.
+
+  - name: start_date
+    type: date
+    critical: true
+    description: The date the tenancy starts.
+
+  - name: end_date
+    type: date
+    critical: true
+    description: The date a fixed-term tenancy ends; null for an agreement until further notice.
+
+  - name: rent_monthly
+    type: money
+    critical: true
+    description: The monthly rent.
+    facts:
+      - key: housing.rent_monthly
+        valid_from: start_date
+        valid_to: end_date
+
+  - name: utilities_monthly
+    type: money
+    critical: true
+    description: >
+      Fixed monthly charges on top of the rent (water, heating and similar), summed for the
+      household; null when they are included in the rent or charged by use.
+    facts:
+      - key: housing.utilities_monthly
+        valid_from: start_date
+        valid_to: end_date
+
+  - name: deposit
+    type: money
+    critical: true
+    description: The security deposit; null when there is none.
+
+  - name: municipality
+    type: text
+    description: The municipality the home is in, as printed (no street address).
+
+rules:
+  - {rule: date_range, field: signed_date, max_years_back: 30, max_days_ahead: 0}
+  - {rule: date_range, field: start_date, max_years_back: 30, max_days_ahead: 365}
+  - {rule: date_order, earlier: start_date, later: end_date}
+  - {rule: amount_range, field: rent_monthly, min_cents: 1000, max_cents: 500000}
+  - {rule: amount_range, field: utilities_monthly, min_cents: 0, max_cents: 50000}
+  - {rule: amount_range, field: deposit, min_cents: 0, max_cents: 1500000}
+
+golden_cases: []

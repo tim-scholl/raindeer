@@ -124,3 +124,15 @@ Agents can't review documents until a later ADR gives them a propose mode for it
 - Income history as one fact per key with a list of months: breaks the fact model's one value per
   validity period.
 - Cross-checking proposed values: earlier cards, but built on unreviewed model output.
+
+## Amendments
+
+**2026-10-09 — One proposed decision per period (owner, task 3.2).** A Kela decision, a revised
+housing allowance decision in particular, often lists several periods with their own amounts,
+and `Decision` holds one period and one amount. The Kela decision schema holds the shared fields
+(authority, benefit, dates, delivery method, legal basis, appeal instructions) and a list
+`periods` of rows (period, amount, income basis). `record_extraction` creates one proposed
+decision per row, each with the shared fields; where this ADR says "a decision with status
+`proposed`", read one per row. `review_document` confirms or dismisses each of them. The
+alternative was one period per decision, which would have lost the earlier periods of a
+two-period decision.

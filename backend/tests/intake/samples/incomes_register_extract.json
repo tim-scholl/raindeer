@@ -1,0 +1,19 @@
+{
+  "reporting_period": {"start": "2026-06-01", "end": "2026-08-31"},
+  "entries": [
+    {
+      "payer": "TEST Oy",
+      "income_type": "wages",
+      "payment_date": "2026-07-15",
+      "earning_period": {"start": "2026-06-01", "end": "2026-06-30"},
+      "gross": {"cents": 120000}
+    },
+    {
+      "payer": "Kela",
+      "income_type": "benefit",
+      "payment_date": "2026-08-04",
+      "earning_period": null,
+      "gross": {"cents": 35000}
+    }
+  ]
+}

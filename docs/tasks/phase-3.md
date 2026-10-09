@@ -13,7 +13,7 @@ redaction, model egress).
 Branch: `phase-3/document-intake`, from `main` after the phase 2 merge (PR #4).
 
 Phase done when:
-- [ ] Every golden document, as a born-digital PDF and as a scan, uploaded through `POST /v1/uploads`, ends `extracted` with an extraction, proposed facts, a proposed decision (Kela decisions) and a `document_review` finding; the out-of-scope ones end `failed` with their reason code. Shown by an integration test on recorded fixtures
+- [ ] Every golden document, as a born-digital PDF and as a scan, uploaded through `POST /v1/uploads`, ends `extracted` with an extraction, proposed facts, proposed decisions (Kela decisions, one per period) and a `document_review` finding; the out-of-scope ones end `failed` with their reason code. Shown by an integration test on recorded fixtures
 - [ ] `just eval extraction` on the golden set, report committed under `evals/reports/`, meeting the thresholds the owner confirmed on 2026-10-07:
   - classification accuracy ≥ 0.95 over all renderings, out-of-scope documents included;
   - critical fields (dates, amounts, appeal type, recipient and period) correct ≥ 0.95 on born-digital PDFs and ≥ 0.90 on scans with the default image path;
@@ -78,7 +78,7 @@ Notes:
 ---
 
 ## 3.2 Document catalog specs and extraction schemas
-Status: todo
+Status: done
 Depends on: 3.1
 Suggested model: opus high
 Parallel: yes (with 3.4, 3.5)
@@ -91,12 +91,22 @@ Parallel: yes (with 3.4, 3.5)
 Files: `docs/catalog/documents/*.yaml`, `docs/catalog/README.md`, `backend/src/raindeer/domain/extraction/**`, `backend/src/raindeer/intake/catalog.py`, tests
 
 Done when:
-- [ ] Five specs and five models; the spec-model agreement test passes and fails on a hand mutation (a field removed from one side)
-- [ ] The JSON schema of each model is accepted by the client's structured-output call (test against a fake, as in 2.2)
-- [ ] The specs' field lists, critical flags, fact mappings and rule bounds are listed under "Needs owner review" in `STATUS.md`
-- [ ] `just lint test` green
+- [x] Five specs and five models; the spec-model agreement test passes and fails on a hand mutation (a field removed from one side)
+- [x] The JSON schema of each model is accepted by the client's structured-output call (test against a fake, as in 2.2)
+- [x] The specs' field lists, critical flags, fact mappings and rule bounds are listed under "Needs owner review" in `STATUS.md`
+- [x] `just lint test` green
 
 Notes:
+- Two periods (owner, 2026-10-09): the Kela decision schema has the shared `Decision` fields plus `periods[]` rows (period, amount, income basis); 3.11 creates one proposed decision per row, 3.12 reviews each. ADR-0016 amendment; 3.11, 3.12 and the phase criterion updated. A test checks shared plus row fields equal `DecisionField`.
+- Model shape: every leaf required and nullable (null when the document lacks the value), lists and objects required and not nullable, `extra="forbid"`. `ExtractedPeriod` has no order check, so a reversed period fails one field (`period_order`), not the whole answer; an open-ended period and an unstated end are both `end: null`.
+- Rule kinds are a closed set in `domain/extraction/rules.py` (`date_range`, `date_order`, `date_within`, `period_order`, `amount_range`, `integer_range`, `sum_equals`); 3.6 implements one check per kind. `date_range` counts from the day the document was received (3.6 to confirm). A rule may not mix two lists.
+- Grounding terms for codes live in the specs (`codes: {code: [terms]}`); `other` has none. How terms match (case-insensitive substring, stems) is 3.6's to decide.
+- The loader checks (`intake/catalog.py`, `spec_problems`): field tree and codes against the model; repeated names; facts against the registry (value type, codes, periodic key ⇔ `month_of`, validity fields are dates of the same list item, list fields only `aggregate: sum` per month); several facts from one field need disjoint `where` filters; every value that feeds a fact, its validity dates and its filter field are critical; rule fields exist with the right kind.
+- From the review: `income_type` and invoice `category` made critical (they pick the fact or are its value). 3.11 must mark an entry's amount `needs_review` when its `income_type` is null or fails, or the amount drops out of the monthly sum.
+- `Decision` can't hold every extraction outcome: `authority`, `benefit` and `decision_date` are required on `Decision`, `AppealInstructions` needs all three parts, `DatePeriod.start` is required; the extraction allows null for each (a `needs_review` field leaves the decision's field empty, ADR-0016). Decide in 3.11 whether a proposed decision allows these nulls, or such a row stays out of the decision until the review fills it. Listed for owner review.
+- `Money.currency` has a default, so it isn't `required` in the JSON schema; the client sends no `strict: true` (`llm/client.py`), so this only matters if strict mode is switched on.
+- `GET /v1/catalog` still returns no document types (not in this task's files); serving the specs is open for 3.10 or phase 8.
+- `raindeer.intake.*` added to the mypy strict overrides now (a phase criterion). Test samples in `backend/tests/intake/samples/` are hand-written TEST values, not the golden set (3.3).
 
 ---
 
@@ -286,14 +296,14 @@ Depends on: 3.7, 3.8, 3.9, 3.10
 Suggested model: opus high
 
 - Worker: key provider at startup (parked since 1.2); `intake_document(document_id, user_id)` with a queueing lock; after-commit enqueue in `register_document` and the new `retry_document` (user; `failed` → `received`); the sweeper (ADR-0015); `remove_old_jobs` for finished jobs, heartbeats included (parked since 0.5).
-- System commands `start_document_intake`, `fail_document` (reason code) and `record_extraction` (ADR-0016: extraction, proposed facts, proposed decision, `document_review` finding, document `extracted`).
+- System commands `start_document_intake`, `fail_document` (reason code) and `record_extraction` (ADR-0016: extraction, proposed facts, one proposed decision per period row of a Kela decision (ADR-0016 amendment 2026-10-09), `document_review` finding, document `extracted`).
 - Retries on `ModelUnavailableError` with backoff, then `models_unavailable`; views show a document `parsing` for more than 10 minutes as delayed.
 - The job never writes to the database except through these commands; its logs carry ids and reason codes only.
 
 Files: `backend/src/raindeer/worker/**`, `backend/src/raindeer/intake/pipeline.py`, `backend/src/raindeer/commands/{start_document_intake,fail_document,record_extraction,retry_document}.py`, `backend/src/raindeer/queries/{documents,now}.py`, tests
 
 Done when:
-- [ ] Job test from cassettes: a golden decision ends `extracted` with one extraction, the expected proposed facts, a proposed decision and one `document_review` finding; every step has its event with the system actor
+- [ ] Job test from cassettes: a golden decision ends `extracted` with one extraction, the expected proposed facts, a proposed decision per period row (the two-period decision gives two) and one `document_review` finding; every step has its event with the system actor
 - [ ] A field marked `needs_review` creates no fact and leaves its decision field empty (test)
 - [ ] Running the job twice, or after a sweep, creates nothing twice (test); a document lost from the queue is picked up by the sweeper (test with a fake clock)
 - [ ] An unavailable model leaves the document `parsing`, then `failed` with `models_unavailable` after the retries; `retry_document` brings it back (tests)
@@ -310,7 +320,7 @@ Depends on: 3.1, 3.2
 Suggested model: opus high
 Parallel: yes (with 3.6–3.11; tests build proposed objects through repositories until 3.11 lands)
 
-- `review_document` (user only): per proposed fact confirm, correct or dismiss; values for `needs_review` fields (provenance user); the decision confirmed with field corrections or dismissed; every proposed value must be answered. Applies the fact rules, records `corrected_fields`, accepts the `document_review` finding, moves the document to `reviewed`.
+- `review_document` (user only): per proposed fact confirm, correct or dismiss; values for `needs_review` fields (provenance user); each of the document's decisions (one per period) confirmed with field corrections or dismissed; every proposed value must be answered. Applies the fact rules, records `corrected_fields`, accepts the `document_review` finding, moves the document to `reviewed`.
 - A confirmed decision supersedes the active decision it revises and adds a `new_decision` finding (ADR-0016).
 - System findings rule: no second open finding of the same kind for the same related objects.
 - Provenance (`/v1/provenance`) shows document values as `document` with the document as source, and corrected values as told by the user.
