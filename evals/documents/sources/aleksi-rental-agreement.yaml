@@ -1,0 +1,43 @@
+# TEST document source (task 3.3). Synthetic: every person, identity code and IBAN is fictional.
+# The concept's flat: 780 € a month in Tampere, until further notice.
+id: aleksi-rental-agreement
+type: rental_agreement
+persona: aleksi
+language: fi
+received: 2026-04-20
+
+parties:
+  landlord:
+    name: Marjatta Koskinen
+    street: Satakunnankatu 22 A 5
+    postal_city: 33210 Tampere
+    hetu: 170364-9717
+    phone: 040 916 7788
+    email: marjatta.koskinen@example.com
+    iban: FI07 9710 0056 7890 15
+  tenant:
+    name: Aleksi Niemelä
+    street: Kalevantie 41 B 23
+    postal_city: 33100 Tampere
+    hetu: 140392-937D
+    phone: 040 912 3456
+    email: aleksi.niemela@example.com
+
+layout:
+  apartment: "1h + kk + kph, 34,5 m², 3. kerros"
+  utilities_label: Vesimaksu (kiinteä)
+  rent_due: Kuukauden 2. päivään mennessä vuokranantajan tilille
+  terms:
+    - Vuokralaisen irtisanomisaika on yksi kalenterikuukausi.
+    - Vuokraa tarkistetaan kerran vuodessa toukokuun alusta.
+    - Huoneistossa ei saa tupakoida. Vuokralaisella on oltava kotivakuutus.
+  signed_place: Tampereella
+
+values:
+  signed_date: 2026-04-20
+  start_date: 2026-05-01
+  end_date: null
+  rent_monthly: {cents: 78000}
+  utilities_monthly: {cents: 2500}
+  deposit: {cents: 156000}
+  municipality: Tampere

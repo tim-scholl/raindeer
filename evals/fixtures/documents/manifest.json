@@ -1,0 +1,221 @@
+{
+  "documents": {
+    "aleksi-dental-invoice": {
+      "pdf": {
+        "file": "aleksi-dental-invoice.pdf",
+        "sha256": "0d5b4aa9258a31cff43d75919fa2343c7a3d83d3d73ffb4280362038a819189d"
+      },
+      "scan": {
+        "file": "aleksi-dental-invoice.scan.pdf",
+        "sha256": "e219d4ca117f1be1813c024748e55e48224b62bc21039682ab1784e15f9a3e57"
+      },
+      "source_sha256": "86891f83aca2d6812241aa5a17723d7c7fbd24b96f849902ef736627dc77d213"
+    },
+    "aleksi-employment-services-letter": {
+      "pdf": {
+        "file": "aleksi-employment-services-letter.pdf",
+        "sha256": "c1d0012be8a0bfb8a55da8f401a5dbba68ed8d7ff5594fba78575f50a8890324"
+      },
+      "scan": {
+        "file": "aleksi-employment-services-letter.scan.pdf",
+        "sha256": "177a6fd73dac2b87a9a43e579ad3a5e91cf9d9372c01e085199fa6b2db2ff2c2"
+      },
+      "source_sha256": "cd4d53af4949a930f0a0c8d227d6bbc39510ab462e691cb7646867fba71fc63e"
+    },
+    "aleksi-grocery-receipt": {
+      "pdf": {
+        "file": "aleksi-grocery-receipt.pdf",
+        "sha256": "b51a1f2d648b781f3a9d016e36aed80e439c31c714704ac6fd171e3421c561f0"
+      },
+      "scan": {
+        "file": "aleksi-grocery-receipt.scan.pdf",
+        "sha256": "cac69c12191f04a81dbc70a13f1a078e06210d02cb81daf7e84e2aa5d19ea7ae"
+      },
+      "source_sha256": "32158bf7ede8ee77b8955a78e814f73bfbc556da07efc66e22d54ea914ef0fc4"
+    },
+    "aleksi-housing-allowance-revised": {
+      "pdf": {
+        "file": "aleksi-housing-allowance-revised.pdf",
+        "sha256": "424df685437b08eadc119ff3a0509dda8e90fef7b28e8cb34ca599438a96f5e6"
+      },
+      "scan": {
+        "file": "aleksi-housing-allowance-revised.scan.pdf",
+        "sha256": "1e907fd6009441b5257161284aedf32ed34fbd00d9f48226991861f8aead38f4"
+      },
+      "source_sha256": "3dcf689f1283c562b19452d016ce08260f0dc95ba5d8822bc2727c1ab989b003"
+    },
+    "aleksi-incomes-register": {
+      "pdf": {
+        "file": "aleksi-incomes-register.pdf",
+        "sha256": "9097c673e43d28200c64d9457636bf9cc8f40d87770fc4884fda49a2b8ebdf79"
+      },
+      "scan": {
+        "file": "aleksi-incomes-register.scan.pdf",
+        "sha256": "6de24fa868bdbf6b7fb98a04f2f5c3e189267b8b362371e2648bcb9872b95c62"
+      },
+      "source_sha256": "4f3412bc286111cd3be4587be3580dd76960c317e7b70936e117d5af1da60211"
+    },
+    "aleksi-payslip-2026-08": {
+      "pdf": {
+        "file": "aleksi-payslip-2026-08.pdf",
+        "sha256": "922ff968ff65daed09094ff2bc2be02c3d43ed3ed951154d09698fb5fd98f16f"
+      },
+      "scan": {
+        "file": "aleksi-payslip-2026-08.scan.pdf",
+        "sha256": "31c75ffa0afdd4bc37377e305dfdcd3e15fece8a51d90dc859e35142ffe66123"
+      },
+      "source_sha256": "55fb38036c87f69aed33bed2d0af3087f9095e1c3d96e0155d26e5a723ea246c"
+    },
+    "aleksi-payslip-2026-09": {
+      "pdf": {
+        "file": "aleksi-payslip-2026-09.pdf",
+        "sha256": "445f98071a8c4575d1cdd51b79f5cba510a17e41b357cfbcde3eddb897bd95c1"
+      },
+      "scan": {
+        "file": "aleksi-payslip-2026-09.scan.pdf",
+        "sha256": "fc9dc643e5b7e2398c8a8946fb1ab8a7f168a2399247be188d067326649a95d5"
+      },
+      "source_sha256": "1e47ce15614b82129ffe8670b52929ce9044dcba614f01f5d0c3c3d323b2781a"
+    },
+    "aleksi-rental-agreement": {
+      "pdf": {
+        "file": "aleksi-rental-agreement.pdf",
+        "sha256": "f4f64b6504791b3173e4af528d116fb7f3730b786b1a635a96c7ab03793fde62"
+      },
+      "scan": {
+        "file": "aleksi-rental-agreement.scan.pdf",
+        "sha256": "f7ba556ae6bd81f7dfd140b814def5e60efb40bdb695aeb823023e47fafd9e35"
+      },
+      "source_sha256": "45de9aca0c4209a93330f7f1e31be4f7a0e425c7de28553d6593a21c05444cec"
+    },
+    "aleksi-yleistuki": {
+      "pdf": {
+        "file": "aleksi-yleistuki.pdf",
+        "sha256": "85d1add756bbaf826cb2f211e233041837c226ff7328cb93295e5c2279ed4fab"
+      },
+      "scan": {
+        "file": "aleksi-yleistuki.scan.pdf",
+        "sha256": "1265cc68e245edc1797ad0427b6b71a0c1d5a4ec684d89e7c1942048001740a4"
+      },
+      "source_sha256": "d1f3c8e63a1a5113875a0f5876b31557b986cbb5f681199ece3dc91172311768"
+    },
+    "jari-health-invoice": {
+      "pdf": {
+        "file": "jari-health-invoice.pdf",
+        "sha256": "81cbcb3ccd104613251cd695114fd1fa6c2411cd4b40f9e421585fa76c168060"
+      },
+      "scan": {
+        "file": "jari-health-invoice.scan.pdf",
+        "sha256": "08c0900ccdb7991f03cf0319a609dab2579e68fdd1743cfd69ff2be83551aa1b"
+      },
+      "source_sha256": "f1908ce4e8ea53d220e338022540df3fdce4dbc76a4aca37a02745cf08dba984"
+    },
+    "jari-incomes-register": {
+      "pdf": {
+        "file": "jari-incomes-register.pdf",
+        "sha256": "84977db7b9d734e498de1bcfdcbc206426b4220bd2b27ae7a1fb5c2064a1ab22"
+      },
+      "scan": {
+        "file": "jari-incomes-register.scan.pdf",
+        "sha256": "81381e0ba31bd6a8e0b9c50489ecea307722d018926261964861d990ab3b3045"
+      },
+      "source_sha256": "64822fb588d0788edb6d092dd4934e48c7016cfe16a96f3edaf92016ae10496f"
+    },
+    "jari-payslip-misprint": {
+      "pdf": {
+        "file": "jari-payslip-misprint.pdf",
+        "sha256": "ede4152c6faade2c7b89a78a56c16adf3186fb5e669a9d53a8c817f1e4c52686"
+      },
+      "scan": {
+        "file": "jari-payslip-misprint.scan.pdf",
+        "sha256": "d0168ea37f496daa8c7f7b1c238e937ef54cc1921ef307dff70baafd16e87608"
+      },
+      "source_sha256": "7b102d75c49f4445f11ffc0afa905739f6e0486ee78ba8314af19e2cdfc984fe"
+    },
+    "jari-toimeentulotuki": {
+      "pdf": {
+        "file": "jari-toimeentulotuki.pdf",
+        "sha256": "de3d0cc8425d6b6a4d331d5d7ce0702642a55b4ca41a089fe63542cf65c1df59"
+      },
+      "scan": {
+        "file": "jari-toimeentulotuki.scan.pdf",
+        "sha256": "3fc95516f4e9cbdb44b4af6e9f2aa33242e4b2ee907198877d60a9f15897cbaa"
+      },
+      "source_sha256": "5ae51bac730344307c9317043cbdab425b538537a009328a3bd28d56262ec0e3"
+    },
+    "jari-water-invoice": {
+      "pdf": {
+        "file": "jari-water-invoice.pdf",
+        "sha256": "206a2a5a8591671c6e2604cf4fe6016a5c7b4c50878056895522f9bf91ca49b8"
+      },
+      "scan": {
+        "file": "jari-water-invoice.scan.pdf",
+        "sha256": "34c494b071333f97c11396429488fdef1c9171f5bf8d782ff9c226ccf70e1c99"
+      },
+      "source_sha256": "1d46d2e946882fad3b730a563e09602235af1aacaad9daac40b19058d85fadda"
+    },
+    "mikael-bostadsbidrag": {
+      "pdf": {
+        "file": "mikael-bostadsbidrag.pdf",
+        "sha256": "9819307547f59193e5985ce9d5b6bd95b5cc98c10fc43a55b3f92dbc89ddb942"
+      },
+      "scan": {
+        "file": "mikael-bostadsbidrag.scan.pdf",
+        "sha256": "dcec515e58dfaa45bbcbc556e16cd1c958c2b4508a440661219b56f6f8bb2d56"
+      },
+      "source_sha256": "617785469935576c40bdafd3ddc5d140c3955d4a8adf4c9576d42a301aba7d19"
+    },
+    "mikael-rental-agreement": {
+      "pdf": {
+        "file": "mikael-rental-agreement.pdf",
+        "sha256": "7b2f072fea99ac22aaac9aa2301b969c1fa77c653d1e67bf20bcaf25dc981e05"
+      },
+      "scan": {
+        "file": "mikael-rental-agreement.scan.pdf",
+        "sha256": "d7d4444300c433581b7c0c460fbf4be103e3a4b22c7a79a7d02695b5d66491f5"
+      },
+      "source_sha256": "a7a09c25bedf6ec20525999d97139bd46e361b228698a4c811ecb0e20275400e"
+    },
+    "sanna-gym-newsletter": {
+      "pdf": {
+        "file": "sanna-gym-newsletter.pdf",
+        "sha256": "e5940bf18f70222127b8d0d4a7aeede2590c42747c64531f6bffe85d3969070c"
+      },
+      "scan": {
+        "file": "sanna-gym-newsletter.scan.pdf",
+        "sha256": "84a74c4764645c830774a187ffd430ecb42f012bf9ccec9b3068943b7216242d"
+      },
+      "source_sha256": "c592f5ee4e1fc1fc629924147d03277cd84d4279eb16d5622c7d3e22982d8f52"
+    },
+    "sanna-housing-allowance": {
+      "pdf": {
+        "file": "sanna-housing-allowance.pdf",
+        "sha256": "39ff99e35212f5e93a7f4abd3a75903c44a279a5c0045c8d0ff3450e4747701e"
+      },
+      "scan": {
+        "file": "sanna-housing-allowance.scan.pdf",
+        "sha256": "145c87e598ce2c7730d7e11037c332b6682a921cbdc94a2e29c14dcd8a01b687"
+      },
+      "source_sha256": "2c2957de82be69b092f78ce3ad591e075c9b8e847d1e3816d72be219ae64bed9"
+    },
+    "sanna-incomes-register": {
+      "pdf": {
+        "file": "sanna-incomes-register.pdf",
+        "sha256": "d37b8ae8860566bfb9eed039fe108115f3759c7cf9aa28f99d2aa258eccca78a"
+      },
+      "scan": {
+        "file": "sanna-incomes-register.scan.pdf",
+        "sha256": "69ce7ac5b23f8c3c9d9907092da740216f5cccde87499858466464cac5c215fc"
+      },
+      "source_sha256": "0b4eb048508e6c09d1d674d19f33ea14c998035f6359df4424af93c1ffbee7dc"
+    }
+  },
+  "scan": {
+    "dpi": 150,
+    "jpeg_quality": 55,
+    "max_rotation_degrees": 1.2,
+    "noise_amplitude": 28,
+    "paper_white": 238,
+    "version": 1
+  }
+}

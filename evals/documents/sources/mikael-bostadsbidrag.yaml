@@ -1,0 +1,44 @@
+# TEST document source (task 3.3). Synthetic: every person, identity code and IBAN is fictional.
+# Swedish decision with an open-ended period (end: null).
+id: mikael-bostadsbidrag
+type: kela_decision
+persona: mikael
+language: sv
+received: 2026-06-16
+
+parties:
+  recipient:
+    name: Mikael Lindqvist
+    street: Handelsesplanaden 18 B 9
+    postal_city: 65100 Vasa
+    hetu: 051179-958C
+
+layout:
+  title: Allmänt bostadsbidrag
+  subtitle: Beslut om beviljande
+  reference: TEST-BB-2026-061137
+  summary: Du har beviljats allmänt bostadsbidrag på basis av din ansökan.
+  amount_heading: Bostadsbidrag per månad
+  reasoning:
+    - >-
+      Bostadsbidragets belopp påverkas av hushållets inkomster, boendeutgifter, hushållets
+      storlek och bostadens kommun.
+    - Som boendeutgift har hyran beaktats. Vatten och värme ingår i hyran.
+  contact: Mer information finns på fpa.fi och i MittFPA.
+
+values:
+  authority: kela
+  benefit: housing_allowance
+  decision_date: 2026-06-11
+  sent_date: 2026-06-12
+  delivery_method: post
+  legal_basis:
+    - Lagen om allmänt bostadsbidrag (938/2014) 7 §
+  appeal:
+    type: reconsideration
+    recipient: FPA, PB 10, 00056 FPA
+    period_days: 30
+  periods:
+    - period: {start: 2026-07-01, end: null}
+      amount: {cents: 29600}
+      income_basis_monthly: {cents: 215000}

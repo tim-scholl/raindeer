@@ -95,7 +95,7 @@ nothing else. Parsed text is not stored; a retry parses again.
   alias (ADR-0012's open question).
 
 **New dependencies.** Runtime: `pypdfium2`, `Pillow`, `boto3`, `python-multipart` (FastAPI's
-form parsing). Dev only: `reportlab`, to render the synthetic test documents. Versions are pinned
+form parsing). Dev only: `reportlab` (with its stubs `types-reportlab`, owner 2026-10-11), to render the synthetic test documents. Versions are pinned
 and recorded in the tasks that add them.
 
 ## Consequences

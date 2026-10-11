@@ -94,6 +94,11 @@ test-backend:
 test-frontend:
     pnpm test
 
+# Regenerate the synthetic test documents (PDF and scan) and golden files from evals/documents/sources
+[working-directory('backend')]
+documents:
+    uv run python -m raindeer.evals.documents
+
 # Run the evaluation suites
 eval:
     @echo "eval: not available until phase 3"

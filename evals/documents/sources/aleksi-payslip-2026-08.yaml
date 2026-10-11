@@ -1,0 +1,41 @@
+# TEST document source (task 3.3). Synthetic: every person, identity code and IBAN is fictional.
+# July's pay, paid in August; the gross matches the August income basis of the revised
+# housing allowance decision. Deduction rates are illustrative, not 2026's.
+id: aleksi-payslip-2026-08
+type: payslip
+persona: aleksi
+language: fi
+received: 2026-08-14
+
+parties:
+  employer:
+    name: Varastopalvelu Kide Oy
+    organisation: true
+    street: Teollisuuskatu 14
+    postal_city: 33540 Tampere
+    phone: 03 920 1100
+  employee:
+    name: Aleksi Niemelä
+    street: Kalevantie 41 B 23
+    postal_city: 33100 Tampere
+    hetu: 140392-937D
+    iban: FI76 9710 0012 3456 71
+
+layout:
+  earnings:
+    - {label: Tuntipalkka, basis: "60,0 h × 13,50 €", amount: {cents: 81000}}
+    - {label: Iltalisä, basis: "38,0 h × 2,50 €", amount: {cents: 9500}}
+  deduction_bases: ["18,5 %", "7,15 %", "0,89 %", "0,84 %"]
+  tax_card: "Muutosverokortti 2026, 18,5 %"
+
+values:
+  employer: Varastopalvelu Kide Oy
+  pay_period: {start: 2026-07-01, end: 2026-07-31}
+  payment_date: 2026-08-14
+  gross: {cents: 90500}
+  deductions:
+    - {kind: withholding_tax, amount: {cents: 16743}}
+    - {kind: pension, amount: {cents: 6471}}
+    - {kind: unemployment_insurance, amount: {cents: 805}}
+    - {kind: health_insurance, amount: {cents: 760}}
+  net: {cents: 65721}

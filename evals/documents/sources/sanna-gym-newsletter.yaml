@@ -1,0 +1,40 @@
+# TEST document source (task 3.3). Synthetic: every person, identity code and IBAN is fictional.
+# Unrelated: none of the catalog's types, so intake should end it as not recognized.
+id: sanna-gym-newsletter
+type: null
+persona: sanna
+language: fi
+received: 2026-09-02
+
+parties:
+  sender:
+    name: Kuntokeskus Aurajoki
+    organisation: true
+    street: Linnankatu 50
+    postal_city: 20100 Turku
+  recipient:
+    name: Sanna Heikkilä
+    street: Puistokatu 7 A 4
+    postal_city: 20100 Turku
+  contact:
+    name: Sanna Heikkilä
+    phone: 050 913 2468
+    email: sanna.heikkila@example.com
+
+layout:
+  date_line: Syyskuu 2026
+  title: Jäsentiedote syksy 2026
+  paragraphs:
+    - >-
+      Syksyn ryhmäliikuntakausi alkaa maanantaina 7.9. Uusina tunteina ohjelmassa ovat
+      kahvakuula ja venyttely.
+    - Kuntosali on avoinna arkisin klo 6–22 ja viikonloppuisin klo 8–20.
+    - Tarkista alla olevat jäsentietosi ja ilmoita muutoksista vastaanottoon.
+  table:
+    header: [Tunti, Päivä, Aika]
+    rows:
+      - [Kahvakuula, Maanantai, "17.30"]
+      - [Venyttely, Keskiviikko, "18.00"]
+      - [Spinning, Lauantai, "10.00"]
+  contact_heading: Jäsentietosi
+  closing: [Liikunnallista syksyä!, Kuntokeskus Aurajoki]

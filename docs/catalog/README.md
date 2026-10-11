@@ -35,7 +35,8 @@ rule kinds.
 - `rules`: plausibility rules by kind (`domain/extraction/rules.py`): `date_range`,
   `date_order`, `date_within`, `period_order`, `amount_range`, `integer_range`, `sum_equals`.
   Paths are dotted, with `[]` after a list (`entries[].gross`)
-- `golden_cases`: ids of the golden documents of this type (`evals/golden/extraction/`)
+- `golden_cases`: ids of the golden documents of this type (`evals/golden/extraction/`),
+  generated with their PDFs and scans from `evals/documents/sources/` by `just documents`
 
 Every model field is required and nullable: the model answers null for a value the document
 lacks. Models return values only, no confidence.

@@ -1,0 +1,30 @@
+{
+  "id": "sanna-gym-newsletter",
+  "type": null,
+  "persona": "sanna",
+  "language": "fi",
+  "received": "2026-09-02",
+  "expected_failure": "not_recognized",
+  "hard_cases": [],
+  "renderings": {
+    "pdf": "sanna-gym-newsletter.pdf",
+    "scan": "sanna-gym-newsletter.scan.pdf"
+  },
+  "pii": {
+    "name": [
+      "Sanna Heikkilä"
+    ],
+    "address": [
+      "Puistokatu 7 A 4"
+    ],
+    "hetu": [],
+    "iban": [],
+    "phone": [
+      "050 913 2468"
+    ],
+    "email": [
+      "sanna.heikkila@example.com"
+    ]
+  },
+  "extraction": null
+}

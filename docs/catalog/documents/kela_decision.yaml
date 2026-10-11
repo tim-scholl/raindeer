@@ -106,4 +106,9 @@ rules:
   - {rule: amount_range, field: "periods[].amount", min_cents: 0, max_cents: 500000}
   - {rule: amount_range, field: "periods[].income_basis_monthly", min_cents: 0, max_cents: 1500000}
 
-golden_cases: []
+golden_cases:
+  - aleksi-housing-allowance-revised
+  - aleksi-yleistuki
+  - jari-toimeentulotuki
+  - mikael-bostadsbidrag
+  - sanna-housing-allowance

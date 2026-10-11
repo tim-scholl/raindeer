@@ -1,0 +1,58 @@
+{
+  "id": "mikael-bostadsbidrag",
+  "type": "kela_decision",
+  "persona": "mikael",
+  "language": "sv",
+  "received": "2026-06-16",
+  "expected_failure": null,
+  "hard_cases": [],
+  "renderings": {
+    "pdf": "mikael-bostadsbidrag.pdf",
+    "scan": "mikael-bostadsbidrag.scan.pdf"
+  },
+  "pii": {
+    "name": [
+      "Mikael Lindqvist"
+    ],
+    "address": [
+      "Handelsesplanaden 18 B 9"
+    ],
+    "hetu": [
+      "051179-958C"
+    ],
+    "iban": [],
+    "phone": [],
+    "email": []
+  },
+  "extraction": {
+    "authority": "kela",
+    "benefit": "housing_allowance",
+    "decision_date": "2026-06-11",
+    "sent_date": "2026-06-12",
+    "delivery_method": "post",
+    "legal_basis": [
+      "Lagen om allmänt bostadsbidrag (938/2014) 7 §"
+    ],
+    "appeal": {
+      "type": "reconsideration",
+      "recipient": "FPA, PB 10, 00056 FPA",
+      "period_days": 30
+    },
+    "periods": [
+      {
+        "period": {
+          "start": "2026-07-01",
+          "end": null
+        },
+        "amount": {
+          "cents": 29600,
+          "currency": "EUR"
+        },
+        "income_basis_monthly": {
+          "cents": 215000,
+          "currency": "EUR"
+        }
+      }
+    ]
+  }
+}

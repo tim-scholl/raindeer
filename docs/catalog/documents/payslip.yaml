@@ -66,4 +66,7 @@ rules:
   - {rule: amount_range, field: net, min_cents: 0, max_cents: 2000000}
   - {rule: sum_equals, total: net, plus: [gross], minus: ["deductions[].amount"]}
 
-golden_cases: []
+golden_cases:
+  - aleksi-payslip-2026-08
+  - aleksi-payslip-2026-09
+  - jari-payslip-misprint

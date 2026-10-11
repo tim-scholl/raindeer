@@ -1,0 +1,48 @@
+# TEST document source (task 3.3). Synthetic: every person, identity code and IBAN is fictional.
+# Yleistuki decision without a sending date (hard case) and without an income basis; the amount
+# is per day (Decision.amount has no unit, STATUS.md "Needs owner review").
+id: aleksi-yleistuki
+type: kela_decision
+persona: aleksi
+language: fi
+received: 2026-05-12
+hard_cases: [missing_sent_date]
+
+parties:
+  recipient:
+    name: Aleksi Niemelä
+    street: Kalevantie 41 B 23
+    postal_city: 33100 Tampere
+    hetu: 140392-937D
+
+layout:
+  title: Yleistuki
+  subtitle: Myönteinen päätös
+  reference: TEST-YT-2026-050811
+  summary: Sinulle on myönnetty yleistukea hakemuksesi perusteella.
+  amount_heading: Yleistuki päivältä
+  reasoning:
+    - >-
+      Ansiopäivärahaoikeutesi on päättynyt huhtikuussa 2026. Täytät yleistuen saamisen
+      edellytykset, koska olet ilmoittautunut työnhakijaksi.
+    - >-
+      Osa-aikatyön palkka sovitellaan yleistukeen. Ilmoita palkkasi OmaKelassa tai
+      tulorekisterin kautta.
+  contact: Lisätietoja saat osoitteesta kela.fi ja OmaKelasta.
+
+values:
+  authority: kela
+  benefit: yleistuki
+  decision_date: 2026-05-08
+  sent_date: null
+  delivery_method: post
+  legal_basis:
+    - Laki yleistuesta 2 luku 5 §
+  appeal:
+    type: reconsideration
+    recipient: Kela, PL 10, 00056 KELA
+    period_days: 30
+  periods:
+    - period: {start: 2026-05-01, end: null}
+      amount: {cents: 3721}
+      income_basis_monthly: null

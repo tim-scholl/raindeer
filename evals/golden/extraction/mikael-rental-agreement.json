@@ -1,0 +1,50 @@
+{
+  "id": "mikael-rental-agreement",
+  "type": "rental_agreement",
+  "persona": "mikael",
+  "language": "fi",
+  "received": "2026-02-10",
+  "expected_failure": null,
+  "hard_cases": [],
+  "renderings": {
+    "pdf": "mikael-rental-agreement.pdf",
+    "scan": "mikael-rental-agreement.scan.pdf"
+  },
+  "pii": {
+    "name": [
+      "Börje Holm",
+      "Mikael Lindqvist"
+    ],
+    "address": [
+      "Koulukatu 30 A 2",
+      "Kauppapuistikko 18 B 9"
+    ],
+    "hetu": [
+      "280455-9836",
+      "051179-958C"
+    ],
+    "iban": [
+      "FI10 9710 0067 8901 26"
+    ],
+    "phone": [
+      "050 917 2233",
+      "044 914 1357"
+    ],
+    "email": [
+      "borje.holm@example.com",
+      "mikael.lindqvist@example.com"
+    ]
+  },
+  "extraction": {
+    "signed_date": "2026-02-10",
+    "start_date": "2026-03-01",
+    "end_date": "2027-02-28",
+    "rent_monthly": {
+      "cents": 64000,
+      "currency": "EUR"
+    },
+    "utilities_monthly": null,
+    "deposit": null,
+    "municipality": "Vaasa"
+  }
+}

@@ -1,0 +1,59 @@
+# TEST document source (task 3.3). Synthetic: every person, identity code and IBAN is fictional.
+# Three months with benefit, wage and other income; two entries print no earning period.
+id: jari-incomes-register
+type: incomes_register_extract
+persona: jari
+language: fi
+received: 2026-10-03
+
+parties:
+  person:
+    name: Jari Salonen
+    hetu: 090201A927K
+
+layout:
+  printed: 2026-10-03
+  income_labels:
+    - "Yleistuki, etuus"
+    - "Yleistuki, etuus"
+    - Tuntipalkka
+    - "Yleistuki, etuus"
+    - Tuntipalkka
+    - Muu tulo (korvaus)
+  note: >-
+    Ote sisältää tulorekisteriin ilmoitetut tiedot. Tiedot voivat muuttua, jos maksaja korjaa
+    ilmoitustaan.
+
+values:
+  reporting_period: {start: 2026-07-01, end: 2026-09-30}
+  entries:
+    - payer: Kansaneläkelaitos
+      income_type: benefit
+      payment_date: 2026-07-03
+      earning_period: {start: 2026-06-01, end: 2026-06-30}
+      gross: {cents: 64000}
+    - payer: Kansaneläkelaitos
+      income_type: benefit
+      payment_date: 2026-08-04
+      earning_period: {start: 2026-07-01, end: 2026-07-31}
+      gross: {cents: 66240}
+    - payer: Ravintola Kalliola Oy
+      income_type: wages
+      payment_date: 2026-08-20
+      earning_period: {start: 2026-08-01, end: 2026-08-15}
+      gross: {cents: 38400}
+    - payer: Kansaneläkelaitos
+      income_type: benefit
+      payment_date: 2026-09-03
+      earning_period: {start: 2026-08-01, end: 2026-08-31}
+      gross: {cents: 40120}
+    - payer: Ravintola Kalliola Oy
+      income_type: wages
+      payment_date: 2026-09-18
+      earning_period: null
+      gross: {cents: 51200}
+    - payer: Vakuutusosakeyhtiö Esimerkki
+      income_type: other
+      payment_date: 2026-09-25
+      earning_period: null
+      gross: {cents: 15000}

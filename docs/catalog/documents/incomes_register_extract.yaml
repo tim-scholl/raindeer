@@ -62,4 +62,7 @@ rules:
   - {rule: period_order, field: "entries[].earning_period"}
   - {rule: amount_range, field: "entries[].gross", min_cents: 1, max_cents: 5000000}
 
-golden_cases: []
+golden_cases:
+  - aleksi-incomes-register
+  - jari-incomes-register
+  - sanna-incomes-register

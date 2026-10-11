@@ -1,0 +1,34 @@
+# TEST document source (task 3.3). Synthetic: every person, identity code and IBAN is fictional.
+# September incomes: wages agree with aleksi-payslip-2026-09; together they disagree with the
+# income basis of aleksi-housing-allowance-revised (the golden income mismatch).
+id: aleksi-incomes-register
+type: incomes_register_extract
+persona: aleksi
+language: fi
+received: 2026-10-02
+
+parties:
+  person:
+    name: Aleksi Niemelä
+    hetu: 140392-937D
+
+layout:
+  printed: 2026-10-02
+  income_labels: ["Yleistuki, etuus", Aikapalkka]
+  note: >-
+    Ote sisältää tulorekisteriin ilmoitetut tiedot. Tiedot voivat muuttua, jos maksaja korjaa
+    ilmoitustaan.
+
+values:
+  reporting_period: {start: 2026-09-01, end: 2026-09-30}
+  entries:
+    - payer: Kansaneläkelaitos
+      income_type: benefit
+      payment_date: 2026-09-03
+      earning_period: {start: 2026-08-01, end: 2026-08-31}
+      gross: {cents: 59760}
+    - payer: Varastopalvelu Kide Oy
+      income_type: wages
+      payment_date: 2026-09-15
+      earning_period: {start: 2026-08-01, end: 2026-08-31}
+      gross: {cents: 81250}

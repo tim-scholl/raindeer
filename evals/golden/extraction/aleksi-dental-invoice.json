@@ -1,0 +1,43 @@
+{
+  "id": "aleksi-dental-invoice",
+  "type": "invoice",
+  "persona": "aleksi",
+  "language": "fi",
+  "received": "2026-09-24",
+  "expected_failure": null,
+  "hard_cases": [
+    "amount_line_break"
+  ],
+  "renderings": {
+    "pdf": "aleksi-dental-invoice.pdf",
+    "scan": "aleksi-dental-invoice.scan.pdf"
+  },
+  "pii": {
+    "name": [
+      "Aleksi Niemelä"
+    ],
+    "address": [
+      "Kalevantie 41 B 23"
+    ],
+    "hetu": [],
+    "iban": [
+      "FI66 9710 0078 9012 37"
+    ],
+    "phone": [
+      "03 919 2000"
+    ],
+    "email": [
+      "laskutus@example.net"
+    ]
+  },
+  "extraction": {
+    "issuer": "Hammaslääkäriasema Lumikallio Oy",
+    "invoice_date": "2026-09-22",
+    "due_date": "2026-10-13",
+    "amount_due": {
+      "cents": 124560,
+      "currency": "EUR"
+    },
+    "category": "dental"
+  }
+}

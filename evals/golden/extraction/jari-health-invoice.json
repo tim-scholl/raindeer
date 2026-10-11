@@ -1,0 +1,41 @@
+{
+  "id": "jari-health-invoice",
+  "type": "invoice",
+  "persona": "jari",
+  "language": "fi",
+  "received": "2026-08-29",
+  "expected_failure": null,
+  "hard_cases": [],
+  "renderings": {
+    "pdf": "jari-health-invoice.pdf",
+    "scan": "jari-health-invoice.scan.pdf"
+  },
+  "pii": {
+    "name": [
+      "Jari Salonen"
+    ],
+    "address": [
+      "Siltasaarenkatu 9 C 41"
+    ],
+    "hetu": [],
+    "iban": [
+      "FI70 9710 0089 0123 48"
+    ],
+    "phone": [
+      "09 922 4400"
+    ],
+    "email": [
+      "laskut@example.net"
+    ]
+  },
+  "extraction": {
+    "issuer": "Lääkäriasema Kivijärvi Oy",
+    "invoice_date": "2026-08-27",
+    "due_date": "2026-09-17",
+    "amount_due": {
+      "cents": 16850,
+      "currency": "EUR"
+    },
+    "category": "health_care"
+  }
+}

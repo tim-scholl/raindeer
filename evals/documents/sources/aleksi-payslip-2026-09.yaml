@@ -1,0 +1,41 @@
+# TEST document source (task 3.3). Synthetic: every person, identity code and IBAN is fictional.
+# August's pay, paid in September: lower than the decision's estimate (the concept's "September
+# pay lower than estimated"). Gross agrees with aleksi-incomes-register.
+id: aleksi-payslip-2026-09
+type: payslip
+persona: aleksi
+language: fi
+received: 2026-09-15
+
+parties:
+  employer:
+    name: Varastopalvelu Kide Oy
+    organisation: true
+    street: Teollisuuskatu 14
+    postal_city: 33540 Tampere
+    phone: 03 920 1100
+  employee:
+    name: Aleksi Niemelä
+    street: Kalevantie 41 B 23
+    postal_city: 33100 Tampere
+    hetu: 140392-937D
+    iban: FI76 9710 0012 3456 71
+
+layout:
+  earnings:
+    - {label: Tuntipalkka, basis: "58,0 h × 13,50 €", amount: {cents: 78300}}
+    - {label: Iltalisä, basis: "11,8 h × 2,50 €", amount: {cents: 2950}}
+  deduction_bases: ["18,5 %", "7,15 %", "0,89 %", "0,84 %"]
+  tax_card: "Muutosverokortti 2026, 18,5 %"
+
+values:
+  employer: Varastopalvelu Kide Oy
+  pay_period: {start: 2026-08-01, end: 2026-08-31}
+  payment_date: 2026-09-15
+  gross: {cents: 81250}
+  deductions:
+    - {kind: withholding_tax, amount: {cents: 15031}}
+    - {kind: pension, amount: {cents: 5809}}
+    - {kind: unemployment_insurance, amount: {cents: 723}}
+    - {kind: health_insurance, amount: {cents: 683}}
+  net: {cents: 59004}

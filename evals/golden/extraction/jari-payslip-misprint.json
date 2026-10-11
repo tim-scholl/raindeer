@@ -1,0 +1,79 @@
+{
+  "id": "jari-payslip-misprint",
+  "type": "payslip",
+  "persona": "jari",
+  "language": "fi",
+  "received": "2026-09-18",
+  "expected_failure": null,
+  "hard_cases": [
+    "net_misprint"
+  ],
+  "renderings": {
+    "pdf": "jari-payslip-misprint.pdf",
+    "scan": "jari-payslip-misprint.scan.pdf"
+  },
+  "pii": {
+    "name": [
+      "Jari Salonen"
+    ],
+    "address": [
+      "Siltasaarenkatu 9 C 41"
+    ],
+    "hetu": [
+      "090201A927K"
+    ],
+    "iban": [
+      "FI19 9710 0045 6789 04"
+    ],
+    "phone": [
+      "09 921 3300"
+    ],
+    "email": []
+  },
+  "extraction": {
+    "employer": "Ravintola Kalliola Oy",
+    "pay_period": {
+      "start": "2026-09-01",
+      "end": "2026-09-15"
+    },
+    "payment_date": "2026-09-18",
+    "gross": {
+      "cents": 51200,
+      "currency": "EUR"
+    },
+    "deductions": [
+      {
+        "kind": "withholding_tax",
+        "amount": {
+          "cents": 7680,
+          "currency": "EUR"
+        }
+      },
+      {
+        "kind": "pension",
+        "amount": {
+          "cents": 3661,
+          "currency": "EUR"
+        }
+      },
+      {
+        "kind": "unemployment_insurance",
+        "amount": {
+          "cents": 456,
+          "currency": "EUR"
+        }
+      },
+      {
+        "kind": "health_insurance",
+        "amount": {
+          "cents": 430,
+          "currency": "EUR"
+        }
+      }
+    ],
+    "net": {
+      "cents": 39873,
+      "currency": "EUR"
+    }
+  }
+}

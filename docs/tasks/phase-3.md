@@ -112,7 +112,7 @@ Notes:
 ---
 
 ## 3.3 Synthetic document generator and golden set
-Status: todo
+Status: in progress
 Depends on: 3.2; owner: `reportlab` approved as a dev dependency (ADR-0015; done 2026-10-07)
 Suggested model: sonnet high
 
@@ -124,13 +124,23 @@ Suggested model: sonnet high
 Files: `evals/documents/**`, `evals/golden/extraction/**`, `backend/src/raindeer/evals/documents/**`, `justfile`, `backend/pyproject.toml`, tests
 
 Done when:
-- [ ] `just documents` regenerates every PDF and scan byte for byte (test runs the generator twice into a temp directory and compares hashes)
-- [ ] A test checks every golden file validates against its type's model, and every source's PII list is non-empty and found in the rendered PDF's text layer
-- [ ] Every page of every rendering carries the TEST mark (test on the text layer; scans by their source)
-- [ ] Owner has compared the layouts with real documents of each type and noted changes (Notes); `docs/owner-checklist.md` test data item updated
-- [ ] `just lint test` green
+- [x] `just documents` regenerates every PDF and scan byte for byte (test runs the generator twice into a temp directory and compares hashes)
+- [x] A test checks every golden file validates against its type's model, and every source's PII list is non-empty and found in the rendered PDF's text layer
+- [x] Every page of every rendering carries the TEST mark (test on the text layer; scans by their source)
+- [ ] Owner has compared the layouts with real documents of each type and noted changes (Notes); `docs/owner-checklist.md` test data item updated (checklist updated 2026-10-11; the comparison is open)
+- [x] `just lint test` green
 
 Notes:
+- Built (2026-10-11): `raindeer.evals.documents` (sources, renderers per type on reportlab platypus, scan, golden, generator, `__main__`), `just documents`, 19 sources in `evals/documents/sources/`, renderings in `evals/fixtures/documents/` (AGENTS rule 5) with `manifest.json`, golden files in `evals/golden/extraction/`, `golden_cases` filled in the five specs. Tests: `tests/evals/test_eval_documents.py`, `test_eval_identifiers.py`.
+- Owner decisions (2026-10-11): renderings are committed (later cassettes hash the image bytes); `pypdfium2` and `Pillow` come in now as runtime dependencies (approved; 3.7 uses them), `reportlab` and `types-reportlab` (newly approved) as dev dependencies, all capped at the minor version because the bytes depend on them; phone numbers and email addresses are placed and listed as PII too (ADR-0017). The 3.2 specs are approved for the current state, not final.
+- Set: personas `aleksi` (revised housing allowance with two periods, yleistuki without sending date, Incomes Register extract, two payslips, rental agreement, dental invoice with the total split over a line break, employment services letter, receipt), `sanna` (the consistent cross-check case and the unrelated gym newsletter), `mikael` (Swedish bostadsbidrag decision with an open-ended period, fixed-term rental agreement with charges included and no deposit), `jari` (toimeentulotuki without delivery method, an extract with benefit, wage and other income, the payslip misprint, health care and water invoices). Every extracted type has 2–5 documents.
+- Cross-check story for 3.13: Aleksi's revised decision assumes 1 650,00 € a month from September; his September income is 812,50 € wages (extract and payslip agree) plus 597,60 € yleistuki, a mismatch either way. Its August row (905,00 €) equals the August payslip. Sanna's basis 1 240,00 € equals her two September wage entries; she has no benefit income. Jari's decision covers October, after his extract ends. Golden files carry `persona` so later tasks group a user's documents.
+- Golden file: id, type (`null` for the unrelated document), persona, language, received date (the date rules count from it, 3.6), `expected_failure` (`unsupported_type` for the letter and the receipt, `not_recognized` for the unrelated one; an assumption for 3.8's classifier), hard cases, rendering file names, PII per category, extraction in the model's JSON form. The golden value is what is printed: the misprinted net stays, `sum_equals` should send it to review.
+- Renderers print every golden value from `values`, and every person and identifier from `parties`; tests check every golden value, grounding term and PII value against the PDF text layer. Organisations' names and streets aren't PII (ADR-0017 redacts person names and street addresses); their IBANs, phones and emails are. The reverse holds too: a test scans every text layer for henkilötunnus, IBAN, email and phone shapes and fails on any value the source doesn't list.
+- Scan: pypdfium2 at 150 dpi greyscale, rotation within ±1.2°, blur, paper tone, seeded speckle, JPEG quality 55, one image per page in an image-only PDF (no text layer). Uploaded images (JPEG, PNG, EXIF) aren't in the golden set; 3.7 and 3.10 test them on their own. Renderings total about 6 MB.
+- Determinism: reportlab runs with `invariant` and uncompressed page streams (no dependence on the zlib build), noise comes from `random.Random` seeded with the id and page. A fresh PDF must equal the committed one on any platform; scans are compared between two runs on one machine and, committed, by their manifest hash; the manifest also records the scan parameters, so a change to `scan.py` without `just documents` fails. A stale rendering or golden file fails the tests with "run `just documents`". Not verified in CI yet (the PDF comparison is expected to hold on Linux; inference).
+- Reviewer (2026-10-11): nothing blocking. Fixed: TEST-mark test asserts the footer per page (TEST-prefixed ids in the body made it weak), uncompressed PDFs, scan parameters in the manifest, the reverse PII scan, an end-only period prints `… asti` / `t.o.m. …`, a payslip basis count check, DVV's published hetu example in the tests. Left: mypy isn't run on tests (repo convention); `format_date`/`format_money` keep an unused `language` parameter so every formatter has one signature.
+- For owner review (also in `STATUS.md`): layouts and texts are the agent's approximation from memory; statute references, the appeal recipient `Kela, PL 10, 00056 KELA` and the deduction rates are illustrative, not checked; IBANs pass mod 97 but fail the account number's national (Luhn) check digit, which should keep them from being real accounts (tested); phone numbers sit in live mobile and landline ranges, and whether a range is reserved for fiction isn't known. Company names are invented and may match real companies; business ids are `TEST-000000N`.
 
 ---
 

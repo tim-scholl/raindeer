@@ -52,4 +52,7 @@ rules:
   - {rule: date_order, earlier: invoice_date, later: due_date}
   - {rule: amount_range, field: amount_due, min_cents: 1, max_cents: 2000000}
 
-golden_cases: []
+golden_cases:
+  - aleksi-dental-invoice
+  - jari-health-invoice
+  - jari-water-invoice

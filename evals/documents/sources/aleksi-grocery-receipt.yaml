@@ -1,0 +1,30 @@
+# TEST document source (task 3.3). Synthetic: every person, identity code and IBAN is fictional.
+# Out of scope: classified as a receipt, not extracted (ADR-0016).
+id: aleksi-grocery-receipt
+type: receipt
+persona: aleksi
+language: fi
+received: 2026-10-03
+
+parties:
+  shop:
+    name: Lähikauppa Kalevanpuisto
+    organisation: true
+    street: Kalevantie 30
+    postal_city: 33100 Tampere
+  customer:
+    name: Aleksi Niemelä
+
+layout:
+  business_id: TEST-0000002
+  timestamp: 3.10.2026 klo 17.42
+  items:
+    - [Ruisleipä, "2,49"]
+    - [Maito 1 l, "1,15"]
+    - [Kahvi 500 g, "6,99"]
+    - ["Banaani 1,02 kg", "2,03"]
+    - [Kaurahiutale, "1,89"]
+  total: "14,55"
+  payment: ["KORTTIMAKSU 14,55", "Kortti **** 4821", "ALV 14 % sisältyy hintaan"]
+  loyalty_label: Kanta-asiakas
+  footer: KIITOS KÄYNNISTÄ!
