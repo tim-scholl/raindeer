@@ -8,17 +8,20 @@ dependencies = [
     "boto3>=1.43.111,<1.44",
     "cryptography>=50.0.1",
     "fastapi>=0.141.1",
+    "fi-core-news-lg",
     "httpx2>=2.13.1,<3",
     "langfuse>=4.16.0,<4.17",
     "openai>=3.24.0,<3.25",
     "opentelemetry-sdk>=1.45.0,<1.46",
     "pillow>=12.3.0,<12.4",
+    "presidio-analyzer>=2.2.364,<2.3",
     "procrastinate>=3.10.0,<3.11",
     "psycopg[binary,pool]>=3.3.6",
     "pydantic-settings>=2.15.0",
     "pyjwt[crypto]>=2.15.1",
     "pypdfium2>=5.14.0,<5.15",
     "pyyaml>=6.0.3",
+    "spacy>=3.8,<3.9",
     "sqlalchemy[asyncio]>=2.1.1",
     "structlog>=26.1.0",
     "uvicorn[standard]>=0.54.0",
@@ -100,3 +103,9 @@ markers = [
     "keycloak: needs the dev Keycloak (just up); skipped when it isn't reachable",
     "seaweedfs: needs the dev SeaweedFS (just up); skipped when it isn't reachable",
 ]
+
+# spaCy models aren't on PyPI; this one is the release wheel, pinned by URL and by its hash in
+# uv.lock (task 3.5, ADR-0017). fi_core_news_lg: the smallest Finnish pipeline that found every
+# name in the redaction samples. The 3.8.x models need spacy 3.8.
+[tool.uv.sources]
+fi-core-news-lg = { url = "https://github.com/explosion/spacy-models/releases/download/fi_core_news_lg-3.8.0/fi_core_news_lg-3.8.0-py3-none-any.whl" }

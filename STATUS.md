@@ -1,9 +1,9 @@
 # Status
 
-_Last updated: 2026-10-12 (task 3.4 done: encrypted document storage; 3.1 closed after the owner's `just migrate`; 3.3 open for the owner's layout comparison)_
+_Last updated: 2026-10-12 (task 3.5 done: PII redaction and the model egress guard; 3.4 done; 3.3 open for the owner's layout comparison)_
 
 **Phase:** 3 — Document intake (planned in `docs/tasks/phase-3.md`; phase 2 merged to `main` in PR #4)
-**Next:** owner compares the 3.3 layouts with real documents (`evals/fixtures/documents/`, task 3.3 notes) to close 3.3; meanwhile 3.5, 3.6, 3.10 (3.4 done 2026-10-12), 3.12 or 3.13 (`/start-session`). 3.1 closed 2026-10-12 (owner ran `just migrate`, dev database at 0004).
+**Next:** owner compares the 3.3 layouts with real documents (`evals/fixtures/documents/`, task 3.3 notes) to close 3.3; meanwhile 3.6, 3.10, 3.12 or 3.13 (`/start-session`; 3.4 and 3.5 done 2026-10-12). 3.1 closed 2026-10-12 (owner ran `just migrate`, dev database at 0004).
 **Then:** phase 4 — Deadline engine
 **Branch:** `phase-3/document-intake`
 
@@ -58,6 +58,12 @@ Full list: `docs/owner-checklist.md`
 
 - Document storage (task 3.4; details in the task notes): SeaweedFS removes empty folders on its own, a few minutes after the last object goes, so a deleted user's `users/{id}/` folder name and timestamps stay visible for that long; a folder left by a failed upload (no object ever stored) isn't removed at all. Decide: the phase 9 retention job, or an explicit folder removal in `delete_account` (3.10).
 
+- PII redaction and egress (task 3.5; details in the task notes). Check:
+  - the spaCy model `fi_core_news_lg` (230 MB wheel, 261 MB installed; the smaller ones missed names in the samples) for CI time and future images;
+  - over-redaction: an organisation name can lose words that read as a first name ("Kiinteistö Oy Hervannan Helmi"), and the always-on phone pattern may take a space-separated date ("01 09 2026") or a reference number with leading zeros ("0024 1170 0035"), on local calls too;
+  - under-redaction: streets without a suffix ("Esplanadi 5"), Swedish names (Finnish model). 3.14 measures recall per category;
+  - the config test counts an alias as local by its LiteLLM prefix (`ollama/`, `ollama_chat/`, `hosted_vllm/`). An Ollama cloud model tag, or `hosted_vllm/` with a hosted `api_base`, would pass as local. Decide whether ADR-0017 needs a stricter rule (reject cloud tags, require the local `*_API_BASE` variables).
+
 ## Later / parked ideas
 
 - View reads run at READ COMMITTED (task 1.9 review): a command committing between two reads of one view can show half its change, e.g. `/v1/now` may miss a deadline tracked in between (in neither inbox nor coming up) until the next refresh. REPEATABLE READ READ ONLY in `queries/_view.open_view` is the fix, but it can't be set inside the tests' shared savepoint transaction; needs a committed-connection test — phase 8 at the latest, when the UI relies on the views.
@@ -93,6 +99,7 @@ Full list: `docs/owner-checklist.md`
 
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.
 
+- 2026-10-12 — Task 3.5 PII redaction and the model egress guard, Opus 5.5 (effort low). `security/pii.py`: `redact_identifiers` (henkilötunnus with every century sign, IBAN mod 97, Finnish phone, email) and `redact` → `RedactedText` (plus names via Presidio and `fi_core_news_lg`, street addresses by pattern; postal code and municipality kept). `LlmClient` refuses unredacted text, images and documents to external aliases that aren't approved (`EgressRefusedError`, before tracing); settings `RAINDEER_LLM_EXTERNAL_ALIASES` (default `raindeer-ocr`) and `RAINDEER_SYNTHETIC_DATA_ONLY`; approved set in `llm/aliases.py`; config test against `infra/litellm`. Dependencies `presidio-analyzer` 2.2.364, `spacy` 3.8.16, the model by wheel URL. Reviewer: one blocking leak fixed (a second phone number or IBAN right after the first), five more items fixed. `just lint test` green (1903 backend). Open: owner review of the model size, over- and under-redaction and the local-prefix rule.
 - 2026-10-12 — Task 3.4 Encrypted document storage, Opus 5.5 (effort low). `FileCipher` (HKDF `raindeer/file/v1`, associated data `raindeer/v1/file/{document_id}/{user_id}`, field byte format) and `file_hash` (hex HMAC, `raindeer/file-hash/v1`) in `security/crypto.py`; `raindeer.storage` with the `DocumentStore` protocol, id-only keys, an in-memory fake and `S3DocumentStore` on `boto3` 1.43 (thread, path-style, error mapping; no stubs, owner); `RAINDEER_S3_*` settings; entrypoint creates `documents`. Found: SeaweedFS's default 8 volumes were all Langfuse's, so `documents` writes failed with 500; `-volume.max=64` fixes it (dev SeaweedFS restarted twice). Checked with a throwaway SeaweedFS on a clean data directory. ADR-0009 amended for files. Reviewer: nothing blocking; `delete_user` progress check added. `just lint test` green (1752 backend). Open: empty-folder cleanup for owner review; wiring into uploads and `delete_account` is 3.10.
 - 2026-10-11 — Task 3.3 (in progress), Opus 5.5. Owner approved the 3.2 specs for the current state (not final), `types-reportlab`, committed renderings and phone and email as PII. `raindeer.evals.documents` renders 19 YAML sources (four personas, all four hard cases, the Aleksi mismatch and Sanna's consistent case) to PDFs (reportlab, invariant, uncompressed) and seeded scans (pypdfium2, Pillow) in `evals/fixtures/documents/`, golden files in `evals/golden/extraction/`, `golden_cases` in the specs; `just documents`. Tests check determinism, staleness, golden derivation, every golden value, grounding term and PII value in the text layer and no unlisted identifier, the TEST footer per page. Reviewer: nothing blocking, seven items fixed. `just lint test` green (1705 backend). Open: owner compares the layouts with real documents; CI not yet run on the committed PDFs.
 - 2026-10-09 — Task 3.2 follow-up, Opus 5.5. Owner made Kela `delivery_method` and `benefit` critical (`in_person` gained grounding terms; guard test) and chose incomplete proposed decisions: `authority`, `benefit` and `decision_date` nullable while proposed, required once active, migration 0005 — added to task 3.12; 3.11 now depends on 3.12. `just lint test` green.

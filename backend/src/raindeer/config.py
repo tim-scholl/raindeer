@@ -2,12 +2,13 @@
 
 import ipaddress
 from functools import lru_cache
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, field_validator, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
+from raindeer.llm.aliases import DEFAULT_EXTERNAL_ALIASES, Alias
 from raindeer.security.keys import decode_master_key
 
 # Record-and-replay modes of the model gateway transport (ADR-0013, `raindeer.llm.replay`).
@@ -75,6 +76,13 @@ class Settings(BaseSettings):
     llm_replay_mode: LlmReplayMode = "live"
     # Prompt and response text in traces (ADR-0014). Off by default; only with a local Langfuse.
     llm_trace_content: bool = False
+    # Aliases whose provider is external (ADR-0017), comma-separated. Text to one of them must be
+    # redacted, and images or documents are refused, unless the alias is approved
+    # (`APPROVED_EXTERNAL_ALIASES`). Empty means none.
+    llm_external_aliases: Annotated[frozenset[Alias], NoDecode] = DEFAULT_EXTERNAL_ALIASES
+    # Declares that this instance holds only synthetic data (ADR-0017): images and documents may
+    # then go to any external alias. Off by default.
+    synthetic_data_only: bool = False
     # Object storage for document files (ADR-0007, ADR-0015). Optional here so migrations and the
     # API start without them; `S3DocumentStore.from_settings` refuses to build without them.
     s3_endpoint: str | None = None
@@ -112,6 +120,13 @@ class Settings(BaseSettings):
     def _empty_is_unset(cls, value: object) -> object:
         # `RAINDEER_MASTER_KEY=` with no value, as in .env.example, means not set.
         return None if value == "" else value
+
+    @field_validator("llm_external_aliases", mode="before")
+    @classmethod
+    def _comma_separated_aliases(cls, value: object) -> object:
+        if isinstance(value, str):
+            return frozenset(part.strip() for part in value.split(",") if part.strip())
+        return value
 
     @field_validator("oidc_issuer")
     @classmethod

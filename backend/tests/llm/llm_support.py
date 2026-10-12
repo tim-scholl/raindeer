@@ -11,6 +11,7 @@ from opentelemetry.sdk.trace import ReadableSpan
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from pydantic import SecretStr
 
+from raindeer.llm.aliases import DEFAULT_EXTERNAL_ALIASES, Alias
 from raindeer.llm.client import LlmClient
 from raindeer.llm.tracing import ModelTracer
 from raindeer.llm.types import CallContext
@@ -68,6 +69,8 @@ def make_client(
     max_retries: int = 2,
     sleep: SleepRecorder | None = None,
     tracer: ModelTracer | None = None,
+    external_aliases: frozenset[Alias] = DEFAULT_EXTERNAL_ALIASES,
+    synthetic_data_only: bool = False,
 ) -> LlmClient:
     return LlmClient(
         base_url="http://gateway.test",
@@ -77,6 +80,8 @@ def make_client(
         retry_backoff_seconds=0.5,
         sleep=sleep or SleepRecorder(),
         tracer=tracer,
+        external_aliases=external_aliases,
+        synthetic_data_only=synthetic_data_only,
     )
 
 
