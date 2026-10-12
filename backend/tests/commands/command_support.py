@@ -568,4 +568,11 @@ async def command_input(services: CommandServices, user_id: UUID, name: str) -> 
             return {}
         case "delete_account":
             return {"confirm": True}
+        case "register_document":
+            return {
+                "document_id": str(new_id()),
+                "sha256": secrets.token_hex(32),
+                "mime": "application/pdf",
+                "pages": 1,
+            }
     raise AssertionError(f"no input for {name}: add it here")

@@ -1,9 +1,11 @@
-"""GET /v1/documents and /v1/documents/{id}: the user's documents, and what was read from one.
+"""GET /v1/documents, /v1/documents/{id} and its file: the user's documents, what was read
+from one, and the original file.
 
 Storage key and checksum stay internal. Documents arrive with intake in phase 3; until then the
 list is empty.
 """
 
+from dataclasses import dataclass
 from uuid import UUID
 
 from pydantic import AwareDatetime
@@ -21,6 +23,7 @@ from raindeer.queries._items import (
     open_facts,
 )
 from raindeer.queries._view import ViewContext, ViewModel, ViewNotFoundError
+from raindeer.storage import DocumentStore, ObjectNotFoundError
 
 
 class DocumentItem(ViewModel):
@@ -88,3 +91,37 @@ async def load_document(ctx: ViewContext, document_id: UUID) -> DocumentDetail:
         decisions=[decision_summary(d) for d in decisions],
         facts=[fact_item(f) for f in facts],
     )
+
+
+@dataclass(frozen=True, slots=True)
+class DocumentFile:
+    """A document's original file, decrypted. Sent as the file itself, never in a view model."""
+
+    document_id: UUID
+    mime: str
+    data: bytes
+
+
+async def load_document_file(
+    ctx: ViewContext, store: DocumentStore, document_id: UUID
+) -> DocumentFile:
+    """Raises ViewNotFoundError for another user's document or a missing object, and the
+    store's `StorageError` when it can't be reached."""
+    document = await ctx.repo(DocumentRepository).get(document_id)
+    if document is None:
+        raise ViewNotFoundError(f"no document {document_id}")
+    data = await read_document_file(ctx, store, document)
+    if data is None:
+        raise ViewNotFoundError(f"no stored file for document {document_id}")
+    return DocumentFile(document_id=document.id, mime=document.mime, data=data)
+
+
+async def read_document_file(
+    ctx: ViewContext, store: DocumentStore, document: Document
+) -> bytes | None:
+    """The decrypted file, or None when its object is gone."""
+    try:
+        blob = await store.get(ctx.files.user_id, document.id)
+    except ObjectNotFoundError:
+        return None
+    return ctx.files.decrypt(document.id, blob)

@@ -9,7 +9,8 @@ from contextlib import asynccontextmanager
 from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+import structlog
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 
 from raindeer.api.deps import Principal, get_command_services, get_principal
 from raindeer.commands._framework import CommandServices
@@ -22,6 +23,7 @@ from raindeer.queries.documents import (
     DocumentDetail,
     DocumentsView,
     load_document,
+    load_document_file,
     load_documents,
 )
 from raindeer.queries.drafts import DraftsView, load_drafts
@@ -30,6 +32,9 @@ from raindeer.queries.now import NowView, load_now
 from raindeer.queries.provenance import ProvenanceView, load_provenance
 from raindeer.queries.scenarios import ScenariosView, load_scenarios
 from raindeer.queries.timeline import TimelineView, load_timeline
+from raindeer.storage import StorageError
+
+logger = structlog.get_logger(__name__)
 
 _RESPONSES: dict[int | str, dict[str, Any]] = {
     status.HTTP_401_UNAUTHORIZED: {"description": "Not authenticated"},
@@ -84,6 +89,49 @@ async def get_document(
 ) -> DocumentDetail:
     async with _view(services, principal) as ctx:
         return await load_document(ctx, document_id)
+
+
+_FILE_EXTENSIONS = {"application/pdf": ".pdf", "image/jpeg": ".jpg", "image/png": ".png"}
+
+
+@router.get(
+    "/documents/{document_id}/file",
+    operation_id="get_document_file",
+    response_class=Response,
+    responses={
+        **_DETAIL_RESPONSES,
+        status.HTTP_200_OK: {
+            "description": "The original file",
+            "content": {
+                mime: {"schema": {"type": "string", "format": "binary"}}
+                for mime in _FILE_EXTENSIONS
+            },
+        },
+        status.HTTP_503_SERVICE_UNAVAILABLE: {"description": "storage_unavailable"},
+    },
+)
+async def get_document_file(
+    document_id: UUID, principal: Signed_in, services: Services
+) -> Response:
+    try:
+        async with _view(services, principal) as ctx:
+            file = await load_document_file(ctx, services.document_store, document_id)
+    except StorageError as error:
+        logger.warning("document_file_unavailable", error=type(error).__name__)
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, detail="storage_unavailable"
+        ) from None
+    # The original name isn't stored (ADR-0015); the download is named by the id.
+    name = f"document-{file.document_id}{_FILE_EXTENSIONS.get(file.mime, '')}"
+    return Response(
+        content=file.data,
+        media_type=file.mime,
+        headers={
+            "Content-Disposition": f'attachment; filename="{name}"',
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
 
 
 @router.get("/decisions/{decision_id}", operation_id="get_decision", responses=_DETAIL_RESPONSES)

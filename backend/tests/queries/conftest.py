@@ -21,6 +21,7 @@ from raindeer.api.deps import Principal, get_command_services, get_principal
 from raindeer.commands import registry
 from raindeer.commands._framework import CommandServices
 from raindeer.config import Settings
+from raindeer.storage.memory import InMemoryDocumentStore
 
 
 @pytest.fixture
@@ -36,7 +37,11 @@ async def services(
         bind=db_connection, join_transaction_mode="create_savepoint", expire_on_commit=False
     )
     yield CommandServices(
-        session_factory=factory, key_provider=TEST_PROVIDER, clock=clock, registry=registry
+        session_factory=factory,
+        key_provider=TEST_PROVIDER,
+        document_store=InMemoryDocumentStore(),
+        clock=clock,
+        registry=registry,
     )
     await db_connection.execute(text("SET CONSTRAINTS ALL IMMEDIATE"))
 

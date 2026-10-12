@@ -22,7 +22,8 @@ from raindeer.domain.lifecycles import (
     FINDING_LIFECYCLE,
 )
 from raindeer.domain.statuses import DeadlineStatus, DraftStatus, FactStatus, FindingStatus
-from raindeer.security.crypto import FieldCipher
+from raindeer.security.crypto import FieldCipher, FileCipher
+from raindeer.security.keys import DataKey, KeyProvider
 
 
 class ViewNotFoundError(LookupError):
@@ -71,6 +72,8 @@ class ViewContext:
 
     session: AsyncSession
     cipher: FieldCipher
+    # Stored document files (ADR-0015); the bytes come from the document store.
+    files: FileCipher
     today: date
 
     def repo[R: CaseRepository[Any]](self, repository: type[R]) -> R:
@@ -89,12 +92,22 @@ async def open_view(services: CommandServices, user_id: UUID) -> AsyncIterator[V
     command committing between two reads of one view can show half of its change (parked in
     STATUS.md)."""
     async with services.session_factory() as session, session.begin():
-        wrapped = await UserKeyRepository(session).get(user_id)
-        if wrapped is None:
-            raise ViewNotFoundError(f"no user {user_id}")
-        key = services.key_provider.unwrap(wrapped.wrapped, wrapped.key_version, user_id)
+        key = await load_data_key(session, services.key_provider, user_id)
         today = services.clock.now().astimezone(HELSINKI).date()
-        yield ViewContext(session=session, cipher=FieldCipher(key, user_id), today=today)
+        yield ViewContext(
+            session=session,
+            cipher=FieldCipher(key, user_id),
+            files=FileCipher(key, user_id),
+            today=today,
+        )
+
+
+async def load_data_key(session: AsyncSession, provider: KeyProvider, user_id: UUID) -> DataKey:
+    """The user's data key. Raises ViewNotFoundError if the user has none (deleted, ADR-0009)."""
+    wrapped = await UserKeyRepository(session).get(user_id)
+    if wrapped is None:
+        raise ViewNotFoundError(f"no user {user_id}")
+    return provider.unwrap(wrapped.wrapped, wrapped.key_version, user_id)
 
 
 # Actions follow the lifecycles, which the commands check too; a test dispatches every listed

@@ -22,6 +22,7 @@ from raindeer.commands._framework import CommandServices
 from raindeer.config import Settings
 from raindeer.db.repositories.deletion import case_tables
 from raindeer.domain.ids import new_id
+from raindeer.storage.memory import InMemoryDocumentStore
 
 
 @pytest.fixture
@@ -43,6 +44,7 @@ async def api(migrated_database: str, stub: JwksStub) -> AsyncIterator[Api]:
     services = CommandServices(
         session_factory=async_sessionmaker(engine, expire_on_commit=False),
         key_provider=app.state.key_provider,
+        document_store=InMemoryDocumentStore(),
         registry=registry,
     )
     # The app's lifespan builds the same services; ASGITransport doesn't run lifespans.

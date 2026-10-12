@@ -3,6 +3,7 @@
 Every table is covered by tests/db/test_db_user_tables.py; these tests check the command itself.
 """
 
+import secrets
 from uuid import UUID
 
 import pytest
@@ -31,6 +32,8 @@ from raindeer.domain.actors import ActorKind
 from raindeer.domain.ids import new_id
 from raindeer.domain.refs import ObjectType, ResultRef
 from raindeer.domain.statuses import UserStatus
+from raindeer.storage import StorageUnavailableError, document_key, user_prefix
+from raindeer.storage.memory import InMemoryDocumentStore
 
 
 async def _delete(
@@ -203,3 +206,71 @@ async def test_the_same_subject_registers_a_new_empty_user(services: CommandServ
     assert [event.command for event in await read_events(services, new_user_id)] == [
         "register_user"
     ]
+
+
+def _store(services: CommandServices) -> InMemoryDocumentStore:
+    assert isinstance(services.document_store, InMemoryDocumentStore)
+    return services.document_store
+
+
+async def _with_file(services: CommandServices, user_id: UUID) -> UUID:
+    """A registered document with a stored object, as the upload route leaves them."""
+    document_id = new_id()
+    await _store(services).put(user_id, document_id, b"TEST ciphertext")
+    await dispatch(
+        services,
+        "register_document",
+        {
+            "document_id": str(document_id),
+            "sha256": secrets.token_hex(32),
+            "mime": "application/pdf",
+            "pages": 1,
+        },
+        actor=Actor.user(user_id),
+        user_id=user_id,
+        idempotency_key=new_id(),
+    )
+    return document_id
+
+
+async def test_deletes_the_users_files_after_commit(services: CommandServices) -> None:
+    user_id = await _seeded_user(services)
+    other_id = await _seeded_user(services)
+    await _with_file(services, user_id)
+    await _with_file(services, user_id)
+    kept = await _with_file(services, other_id)
+
+    await _delete(services, user_id)
+
+    assert not [key for key in _store(services).objects if key.startswith(user_prefix(user_id))]
+    assert list(_store(services).objects) == [document_key(other_id, kept)]
+
+
+async def test_a_failing_file_deletion_still_deletes_the_account(
+    services: CommandServices, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The files are unreadable without the key; the retention job (phase 9) removes them.
+    user_id = await _seeded_user(services)
+    document_id = await _with_file(services, user_id)
+
+    async def unavailable(user: UUID) -> int:
+        raise StorageUnavailableError("TEST")
+
+    monkeypatch.setattr(_store(services), "delete_user", unavailable)
+
+    result = await _delete(services, user_id)
+
+    assert result.objects[0].status == UserStatus.DELETED.value
+    async with services.session_factory() as session:
+        assert await UserKeyRepository(session).get(user_id) is None
+    assert list(_store(services).objects) == [document_key(user_id, document_id)]
+
+
+async def test_a_refused_deletion_keeps_the_files(services: CommandServices) -> None:
+    user_id = await _seeded_user(services)
+    document_id = await _with_file(services, user_id)
+
+    with pytest.raises(ActorNotPermittedError):
+        await _delete(services, user_id, actor=Actor.agent("test_agent"))
+
+    assert list(_store(services).objects) == [document_key(user_id, document_id)]

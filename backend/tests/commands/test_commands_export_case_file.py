@@ -35,6 +35,10 @@ from raindeer.config import Settings
 from raindeer.domain.actors import ActorKind
 from raindeer.domain.ids import new_id
 from raindeer.domain.statuses import FactStatus
+from raindeer.storage import StorageUnavailableError
+from raindeer.storage.memory import InMemoryDocumentStore
+
+PNG = b"\x89PNG\r\n\x1a\n"
 
 
 @pytest.fixture
@@ -100,6 +104,7 @@ async def test_bundle_holds_the_decrypted_case_file(
     assert exported_deadline["rule_inputs"]["note"] == SENTINEL
     assert exported_deadline["id"] == str(deadline.id)
     assert bundle["objects"]["drafts"] == []
+    assert bundle["files"] == []
     # Read after the command committed, so the export's own event is in it.
     events = [event["command"] for event in bundle["events"]]
     assert events == ["register_user", "export_case_file"]
@@ -223,3 +228,64 @@ async def test_dispatch_refuses_unknown_fields(services: CommandServices) -> Non
             user_id=user_id,
             idempotency_key=new_id(),
         )
+
+
+def _store(services: CommandServices) -> InMemoryDocumentStore:
+    assert isinstance(services.document_store, InMemoryDocumentStore)
+    return services.document_store
+
+
+async def _upload(client: httpx.AsyncClient, data: bytes) -> UUID:
+    files = {"file": ("TEST.png", data, "image/png")}
+    response = await client.post("/v1/uploads", files=files)
+    assert response.status_code == 200
+    (ref,) = response.json()["objects"]
+    return UUID(ref["id"])
+
+
+async def test_bundle_holds_each_original_file(
+    services: CommandServices, app: FastAPI, client: httpx.AsyncClient
+) -> None:
+    await _signed_in(services, app)
+    first = PNG + SENTINEL.encode()
+    second = PNG + b"TEST second file"
+    first_id = await _upload(client, first)
+    second_id = await _upload(client, second)
+
+    bundle = (await _export(client)).json()["bundle"]
+
+    assert [d["id"] for d in bundle["objects"]["documents"]] == [str(first_id), str(second_id)]
+    assert [
+        (f["document_id"], f["mime"], base64.b64decode(f["data"])) for f in bundle["files"]
+    ] == [(str(first_id), "image/png", first), (str(second_id), "image/png", second)]
+
+
+async def test_a_missing_object_is_exported_as_null(
+    services: CommandServices, app: FastAPI, client: httpx.AsyncClient
+) -> None:
+    user_id = await _signed_in(services, app)
+    document_id = await _upload(client, PNG + b"TEST")
+    await _store(services).delete(user_id, document_id)
+
+    bundle = (await _export(client)).json()["bundle"]
+
+    assert bundle["files"] == [{"document_id": str(document_id), "mime": "image/png", "data": None}]
+
+
+async def test_an_unavailable_store_is_503(
+    services: CommandServices,
+    app: FastAPI,
+    client: httpx.AsyncClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    await _signed_in(services, app)
+    await _upload(client, PNG + b"TEST")
+
+    async def unavailable(*args: object) -> bytes:
+        raise StorageUnavailableError("TEST")
+
+    monkeypatch.setattr(_store(services), "get", unavailable)
+
+    response = await _export(client)
+
+    assert (response.status_code, response.json()) == (503, {"detail": "storage_unavailable"})

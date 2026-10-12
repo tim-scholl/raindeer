@@ -1253,6 +1253,76 @@
         }
       }
     },
+    "/v1/documents/{document_id}/file": {
+      "get": {
+        "tags": [
+          "views"
+        ],
+        "summary": "Get Document File",
+        "operationId": "get_document_file",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The original file",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "503": {
+            "description": "storage_unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/decisions/{decision_id}": {
       "get": {
         "tags": [
@@ -1476,6 +1546,69 @@
           },
           "401": {
             "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/uploads": {
+      "post": {
+        "tags": [
+          "uploads"
+        ],
+        "summary": "Upload Document",
+        "operationId": "upload_document",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "404": {
+            "description": "No such user (deleted)"
+          },
+          "413": {
+            "description": "file_too_large"
+          },
+          "415": {
+            "description": "unsupported_type"
+          },
+          "422": {
+            "description": "invalid_form, one_file_required, too_many_pages, encrypted_pdf or unreadable_pdf"
+          },
+          "503": {
+            "description": "storage_unavailable"
           }
         },
         "security": [
@@ -3791,6 +3924,13 @@
             },
             "type": "array",
             "title": "Events"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/ExportedFile"
+            },
+            "type": "array",
+            "title": "Files"
           }
         },
         "additionalProperties": false,
@@ -3800,7 +3940,8 @@
           "exported_at",
           "user",
           "objects",
-          "events"
+          "events",
+          "files"
         ],
         "title": "ExportBundle"
       },
@@ -3883,6 +4024,39 @@
           "created_at"
         ],
         "title": "ExportedEvent"
+      },
+      "ExportedFile": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Document Id"
+          },
+          "mime": {
+            "type": "string",
+            "title": "Mime"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document_id",
+          "mime",
+          "data"
+        ],
+        "title": "ExportedFile",
+        "description": "A document's original file. `data` is the file base64-encoded, null when its object is\ngone from the store."
       },
       "ExportedObjects": {
         "properties": {
@@ -6223,6 +6397,40 @@
         "type": "object",
         "title": "UpdatePreferences",
         "description": "Fields left out stay as they are."
+      },
+      "UploadResult": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Event Id"
+          },
+          "replayed": {
+            "type": "boolean",
+            "title": "Replayed"
+          },
+          "objects": {
+            "items": {
+              "$ref": "#/components/schemas/ResultRef"
+            },
+            "type": "array",
+            "title": "Objects"
+          },
+          "duplicate": {
+            "type": "boolean",
+            "title": "Duplicate"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_id",
+          "replayed",
+          "objects",
+          "duplicate"
+        ],
+        "title": "UploadResult",
+        "description": "`register_document`'s result; `duplicate` when the user had already uploaded the file."
       },
       "UserAction": {
         "type": "string",

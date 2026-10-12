@@ -33,6 +33,10 @@ class DocumentRepository(CaseRepository[Document]):
     table = _tables["documents"]
     model = Document
 
+    async def get_by_sha256(self, sha256: str) -> Document | None:
+        """This user's document with this keyed file hash (unique per user, ADR-0015)."""
+        return await self._one(self._select().where(self.table.c.sha256 == sha256))
+
 
 class ExtractionRepository(CaseRepository[Extraction]):
     table = _tables["extractions"]

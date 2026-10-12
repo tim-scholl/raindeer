@@ -5,10 +5,12 @@ half-applied. Left out: the wrapped data key, the Keycloak subject, and the even
 hashes and idempotency keys (internal integrity data, meaningless without the key).
 """
 
+import base64
 from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
+import structlog
 from pydantic import AwareDatetime
 
 from raindeer.db.repositories import CASE_REPOSITORIES, EventRepository, UserRepository
@@ -32,6 +34,10 @@ from raindeer.domain.models import (
 from raindeer.domain.refs import ResultRef
 from raindeer.domain.statuses import UserStatus
 from raindeer.queries._view import ViewContext, ViewModel, ViewNotFoundError
+from raindeer.queries.documents import read_document_file
+from raindeer.storage import DocumentStore
+
+logger = structlog.get_logger(__name__)
 
 # Changes whenever a field is added, removed or changes meaning.
 EXPORT_SCHEMA_VERSION: Literal["2"] = "2"
@@ -75,12 +81,24 @@ class ExportedObjects(ViewModel):
     chat_messages: list[ChatMessage]
 
 
+class ExportedFile(ViewModel):
+    """A document's original file. `data` is the file base64-encoded, null when its object is
+    gone from the store."""
+
+    document_id: UUID
+    mime: str
+    data: str | None
+
+
 class ExportBundle(ViewModel):
     schema_version: Literal["2"]
     exported_at: AwareDatetime
     user: ExportedUser
     objects: ExportedObjects
     events: list[ExportedEvent]
+    # One per document, in the order of `objects.documents` (owner, 2026-10-13: base64 in the
+    # JSON bundle, not a zip).
+    files: list[ExportedFile]
 
 
 class ExportResult(ViewModel):
@@ -96,7 +114,10 @@ class ExportResult(ViewModel):
 EXPORTED_TABLES = frozenset({*ExportedObjects.model_fields, "events"})
 
 
-async def load_export(ctx: ViewContext, exported_at: datetime) -> ExportBundle:
+async def load_export(
+    ctx: ViewContext, exported_at: datetime, store: DocumentStore
+) -> ExportBundle:
+    """Raises the store's `StorageError` when a file can't be read."""
     user_id = ctx.cipher.user_id
     user = await UserRepository(ctx.session).get_for_share(user_id)
     if user is None or user.locale is None or user.plain_language is None:
@@ -107,6 +128,8 @@ async def load_export(ctx: ViewContext, exported_at: datetime) -> ExportBundle:
         for repository in CASE_REPOSITORIES.values()
     }
     events = await EventRepository(ctx.session, user_id).list()
+    exported = ExportedObjects.model_validate(objects)
+    files = [await _exported_file(ctx, store, document) for document in exported.documents]
     return ExportBundle(
         schema_version=EXPORT_SCHEMA_VERSION,
         exported_at=exported_at,
@@ -118,7 +141,7 @@ async def load_export(ctx: ViewContext, exported_at: datetime) -> ExportBundle:
             created_at=user.created_at,
             updated_at=user.updated_at,
         ),
-        objects=ExportedObjects.model_validate(objects),
+        objects=exported,
         events=[
             ExportedEvent(
                 id=event.id,
@@ -131,4 +154,18 @@ async def load_export(ctx: ViewContext, exported_at: datetime) -> ExportBundle:
             )
             for event in events
         ],
+        files=files,
+    )
+
+
+async def _exported_file(
+    ctx: ViewContext, store: DocumentStore, document: Document
+) -> ExportedFile:
+    data = await read_document_file(ctx, store, document)
+    if data is None:
+        logger.warning("export_file_missing", document_id=str(document.id))
+    return ExportedFile(
+        document_id=document.id,
+        mime=document.mime,
+        data=None if data is None else base64.b64encode(data).decode("ascii"),
     )

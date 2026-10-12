@@ -27,7 +27,7 @@ from command_support import (
 from fastapi import FastAPI
 
 from raindeer.api.app import create_app
-from raindeer.api.commands import ERROR_STATUS, error_status
+from raindeer.api.commands import ERROR_STATUS, OWN_ROUTE_COMMANDS, error_status
 from raindeer.api.deps import Principal, get_command_services, get_principal
 from raindeer.commands import registry
 from raindeer.commands._framework import (
@@ -169,7 +169,11 @@ async def test_without_a_principal_the_request_is_401(client: httpx.AsyncClient)
 def test_openapi_has_a_typed_route_per_user_command(app: FastAPI) -> None:
     schema = app.openapi()
     command_paths = {path for path in schema["paths"] if path.startswith("/v1/commands/")}
-    assert command_paths == {f"/v1/commands/{spec.name}" for spec in registry if spec.http_routable}
+    assert command_paths == {
+        f"/v1/commands/{spec.name}"
+        for spec in registry
+        if spec.http_routable and spec.name not in OWN_ROUTE_COMMANDS
+    }
     assert "/v1/commands/update_preferences" in command_paths
     operation = schema["paths"]["/v1/commands/update_preferences"]["post"]
     assert operation["operationId"] == "update_preferences"

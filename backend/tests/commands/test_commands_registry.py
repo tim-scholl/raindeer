@@ -33,6 +33,7 @@ EXPECTED_POLICIES: dict[str, tuple[frozenset[ActorKind], AgentMode]] = {
     "dismiss_fact": (frozenset({USER}), AgentMode.FORBIDDEN),
     "dismiss_finding": (frozenset({USER}), AgentMode.FORBIDDEN),
     "export_case_file": (frozenset({USER}), AgentMode.FORBIDDEN),
+    "register_document": (frozenset({USER, SYSTEM}), AgentMode.FORBIDDEN),
     "register_user": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
     "track_deadline": (frozenset({USER, AGENT}), AgentMode.PROPOSE),
     "update_draft_fields": (frozenset({USER, AGENT}), AgentMode.DIRECT),

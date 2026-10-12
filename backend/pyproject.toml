@@ -20,6 +20,7 @@ dependencies = [
     "pydantic-settings>=2.15.0",
     "pyjwt[crypto]>=2.15.1",
     "pypdfium2>=5.14.0,<5.15",
+    "python-multipart>=0.0.32,<0.1",
     "pyyaml>=6.0.3",
     "spacy>=3.8,<3.9",
     "sqlalchemy[asyncio]>=2.1.1",
@@ -87,7 +88,7 @@ extra_checks = true
 
 # pypdfium2 ships no type information (task 3.3).
 [[tool.mypy.overrides]]
-module = ["pypdfium2"]
+module = ["pypdfium2", "pypdfium2.raw"]
 ignore_missing_imports = true
 
 # boto3 ships no type information and stubs aren't a dependency (task 3.4); its untyped values

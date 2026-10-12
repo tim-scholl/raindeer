@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection, async_sessionmaker, create_a
 from raindeer.commands import registry
 from raindeer.commands._framework import CommandServices
 from raindeer.config import Settings
+from raindeer.storage.memory import InMemoryDocumentStore
 
 
 @pytest.fixture(autouse=True)
@@ -42,7 +43,11 @@ async def services(db_connection: AsyncConnection) -> AsyncIterator[CommandServi
         bind=db_connection, join_transaction_mode="create_savepoint", expire_on_commit=False
     )
     yield CommandServices(
-        session_factory=factory, key_provider=TEST_PROVIDER, clock=FixedClock(), registry=registry
+        session_factory=factory,
+        key_provider=TEST_PROVIDER,
+        document_store=InMemoryDocumentStore(),
+        clock=FixedClock(),
+        registry=registry,
     )
     # Nothing really commits, so check the deferred foreign keys here (see tests/conftest.py).
     await db_connection.execute(text("SET CONSTRAINTS ALL IMMEDIATE"))
@@ -58,7 +63,11 @@ async def committed(migrated_database: str) -> AsyncIterator[Committed]:
     engine = create_async_engine(Settings(database_url=migrated_database).sqlalchemy_url)
     factory = async_sessionmaker(engine, expire_on_commit=False)
     services = CommandServices(
-        session_factory=factory, key_provider=TEST_PROVIDER, clock=FixedClock(), registry=registry
+        session_factory=factory,
+        key_provider=TEST_PROVIDER,
+        document_store=InMemoryDocumentStore(),
+        clock=FixedClock(),
+        registry=registry,
     )
     committed = Committed(services)
     try:
@@ -69,7 +78,15 @@ async def committed(migrated_database: str) -> AsyncIterator[Committed]:
             users = "SELECT id FROM users WHERE id = ANY(:ids) OR keycloak_sub = ANY(:subs)"
             params = {"ids": committed.user_ids, "subs": committed.keycloak_subs}
             # Deleting events sets users.origin_event_id to NULL (ADR-0009 deletion order).
-            for table in ("findings", "facts", "deadlines", "drafts", "events", "user_keys"):
+            for table in (
+                "findings",
+                "facts",
+                "deadlines",
+                "drafts",
+                "documents",
+                "events",
+                "user_keys",
+            ):
                 await connection.execute(
                     text(f"DELETE FROM {table} WHERE user_id IN ({users})"), params
                 )

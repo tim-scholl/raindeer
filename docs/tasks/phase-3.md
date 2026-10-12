@@ -303,7 +303,7 @@ Notes:
 ---
 
 ## 3.10 Upload and `register_document`
-Status: todo
+Status: done
 Depends on: 3.1, 3.4; owner: `python-multipart` approved (done 2026-10-07)
 Suggested model: sonnet high
 Parallel: yes (with 3.6–3.9)
@@ -316,14 +316,24 @@ Parallel: yes (with 3.6–3.9)
 Files: `backend/src/raindeer/api/uploads.py`, `backend/src/raindeer/api/queries.py`, `backend/src/raindeer/commands/register_document.py`, `backend/src/raindeer/commands/delete_account.py`, `backend/src/raindeer/commands/export_case_file.py`, `backend/src/raindeer/queries/export.py`, `backend/pyproject.toml`, `backend/openapi.json`, tests
 
 Done when:
-- [ ] Tests: a PDF named `.png`, a 21 MB file, a 31-page PDF, an encrypted PDF and an HEIC file are refused with their status codes, and nothing is stored
-- [ ] The same file twice gives one document; another user's identical file gives a separate one
-- [ ] A command failure after the object was stored leaves no object (test with the fake store)
-- [ ] Export round-trip returns the original bytes; after `delete_account` the store holds no object under the user's prefix
-- [ ] 404 for another user's file; `test_commands_matrix.py` covers `register_document`
-- [ ] `just lint test` green; `backend/openapi.json` regenerated
+- [x] Tests: a text file named `.pdf`, a 21 MB file, a 31-page PDF, an encrypted PDF and an HEIC file are refused with their status codes, and nothing is stored; a PDF named `.png` is stored as `application/pdf` (type by leading bytes, ADR-0015; owner 2026-10-13) (`tests/commands/test_commands_uploads.py`: `test_refused_files_store_nothing`, `test_a_pdf_named_png_is_stored_as_a_pdf`)
+- [x] The same file twice gives one document; another user's identical file gives a separate one (route and command tests, concurrent uploads included)
+- [x] A command failure after the object was stored leaves no object (test with the fake store): `test_a_failing_command_leaves_no_object`, `test_a_refused_command_leaves_no_object`
+- [x] Export round-trip returns the original bytes; after `delete_account` the store holds no object under the user's prefix (`test_bundle_holds_each_original_file`, `test_deletes_the_users_files_after_commit`; also live against the dev SeaweedFS, below)
+- [x] 404 for another user's file; `test_commands_matrix.py` covers `register_document` (permissions, replay; its input names the id it creates, so a taken id is tested in `test_commands_register_document.py`)
+- [x] `just lint test` green; `backend/openapi.json` regenerated (2079 backend tests, 2026-10-13)
 
 Notes:
+- Owner decisions (2026-10-13): the type comes from the leading bytes only, so a PDF named `.png` is stored as a PDF (criterion amended); export files go base64 into the JSON bundle, not a zip (schema version stays `"2"`, set in 3.1 on this unreleased branch); a repeated upload writes a `register_document` event whose result is the existing document, and the route answers `duplicate: true`; SeaweedFS's empty-folder cleanup (3.4) goes to the phase 9 retention job.
+- Built: `POST /v1/uploads` (`api/uploads.py`) reads the body itself with a cap (20 MiB file plus 64 KiB of multipart framing, also checked against `Content-Length` first) and parses it with `python-multipart`'s low-level parser in memory: Starlette's form parser spools files over 1 MB to a plaintext temporary file. Exactly one part named `file`; its name and declared type are ignored. Then leading bytes (PDF, JPEG, PNG), page count and encryption by pypdfium2 (open password and owner-only password both refused), keyed hash and encryption in the thread pool, `put`, `register_document`. Refusals: 413 `file_too_large`, 415 `unsupported_type`, 422 `invalid_form`, `one_file_required`, `too_many_pages`, `encrypted_pdf`, `unreadable_pdf`; 503 `storage_unavailable`; logs carry the reason code only (log capture test). Images count as one page and are checked by their leading bytes only; a corrupt image or a decompression bomb fails in intake (3.7).
+- `register_document` (user, system; not on `/v1/commands/`, `OWN_ROUTE_COMMANDS`): takes the user lock, returns the existing document for the same keyed hash, else creates it `received`, `unclassified`, `received_via=upload`, with `storage_key`, `mime` and `pages`. A taken `document_id` is an integrity error (ids come from the route). `DocumentRepository.get_by_sha256`.
+- `CommandServices.document_store` (required) and `ctx.document_store`; the app builds `S3DocumentStore.from_settings` in its lifespan (missing S3 settings stop the API at startup; `just openapi` and test apps need none) and closes it on shutdown. `delete_account` calls `delete_user` after commit; a failure is logged and leaves unreadable objects.
+- `GET /v1/documents/{id}/file`: the stored type, `attachment` named `document-{id}.pdf|.jpg|.png`, `no-store`, `nosniff`; 404 for another user's document or a missing object, 503 when the store is down. `ViewContext.files` (`FileCipher`) and `load_data_key` in `queries/_view.py`; `read_document_file` in `queries/documents.py` is shared with the export.
+- Export: `files` per document (`document_id`, `mime`, `data` base64 or null when the object is gone); 503 when the store is down.
+- PDFium isn't thread-safe: the upload holds a module lock (`api/uploads.py`) around it. 3.7's parser and `evals/documents` use pypdfium2 too; move the lock to a module they share when intake parses in the same process.
+- Dependency: `python-multipart>=0.0.32,<0.1` (resolved 0.0.32; ships `py.typed`). mypy ignores `pypdfium2.raw` like `pypdfium2`.
+- Live check (2026-10-13, dev stack, a `TEST-` user): the app's lifespan built the S3 store; upload 200, the same file again `duplicate: true`, one object under the id-only key with no plaintext, download returned the original bytes, export held one file, after `delete_account` no object under the prefix. The user's tombstone stays in the dev database.
+- Reviewer (2026-10-13): one blocking item, fixed: a test file name held a checksum-valid identity code outside the 900-999 test range. Also fixed: one copy less of the body, hash and encryption off the event loop, a log capture test, a docstring line on duplicate events. Parked (`STATUS.md`): the export's memory and the user lock it holds while reading files; no bound on concurrent uploads (about 60 MB each at peak).
 
 ---
 
