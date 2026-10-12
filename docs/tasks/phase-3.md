@@ -45,7 +45,7 @@ Order: 3.1, 3.4 and 3.5 in parallel → 3.2 → 3.3, 3.6, 3.10, 3.12 and 3.13 (e
 ---
 
 ## 3.1 Domain and schema changes for intake
-Status: done, pending the owner's `just migrate` (last criterion)
+Status: done
 Depends on: phase 2 merged; owner: ADR-0015 and ADR-0016 accepted (done 2026-10-07)
 Suggested model: opus high
 
@@ -62,7 +62,7 @@ Done when:
 - [x] Tests: two confirmed income facts for different months coexist; a new one for the same month supersedes only that month's; a non-periodic key keeps one confirmed fact
 - [x] Migration 0004 up, down and up on a fresh database; the encrypted columns are `bytea`; the metadata-driven export and deletion tests cover the new columns without being listed
 - [x] A decision in `proposed` or `dismissed` appears in neither `/v1/benefits` nor the Now view's totals (tests)
-- [ ] `just lint test` green; `backend/openapi.json` regenerated; owner ran `just migrate` on the dev database — lint, tests and schema done 2026-10-07; `just migrate` on the dev database is the owner's
+- [x] `just lint test` green; `backend/openapi.json` regenerated; owner ran `just migrate` on the dev database — lint, tests and schema done 2026-10-07; owner ran `just migrate` 2026-10-12 (`alembic current`: `0004 (head)`)
 
 Notes:
 - Finding strings deferred (owner, 2026-10-07): the frontend has no i18n files yet and none of the six earlier kinds have strings. Strings for every finding kind, `document_review` included, move to phase 8 (`docs/implementation-plan.md`, Phase 8). No frontend change in 3.1.
@@ -170,8 +170,8 @@ Notes:
 - Dependency: `boto3>=1.43.111,<1.44` (resolved 1.43.111, with `botocore` 1.43.111, `s3transfer` 0.19.2, `jmespath` 1.1.0). No type stubs (owner, 2026-10-12): mypy ignores missing imports for `boto3` and `botocore.*`; the untyped values stay inside `storage/s3.py`. boto3's default request checksums work with SeaweedFS 4.47 (`DeleteObjects` included), so no checksum setting.
 - Errors: `NoSuchKey` → `ObjectNotFoundError`; connection errors, timeouts and 5xx after boto3's retries (standard mode, 3 attempts) → `StorageUnavailableError`; anything else (`AccessDenied`, `NoSuchBucket`) → plain `StorageError`, so a missing bucket never reads as a missing document. Messages carry codes and type names only.
 - `delete_user` lists from the start on every page (no continuation token over deleted keys), deletes in batches of up to 1000, raises on any per-key error, and raises when the store still lists keys it reported deleted (review).
-- SeaweedFS deviation: `entrypoint.sh` now runs `weed server -volume.max=64`. With the default of 8, Langfuse's collection held all 8 volumes on the dev instance and every write to `documents` failed with 500 ("No writable volumes and no free volumes left"); a fresh stack races the same way. Volumes aren't preallocated, so unused slots cost no disk. The dev SeaweedFS was restarted twice by the agent (data kept); an empty test folder from the failed run was removed with `fs.rm`.
-- Existing stacks: `just up` doesn't recreate a running container when only the mounted entrypoint changes; run `docker compose -f infra/compose/docker-compose.yml restart seaweedfs` once. The live tests fail with that hint on `NoSuchBucket`.
+- SeaweedFS deviation (approved by the owner 2026-10-12): `entrypoint.sh` now runs `weed server -volume.max=64`. With the default of 8, Langfuse's collection held all 8 volumes on the dev instance and every write to `documents` failed with 500 ("No writable volumes and no free volumes left"); a fresh stack races the same way. Volumes aren't preallocated, so unused slots cost no disk. The dev SeaweedFS was restarted twice by the agent (data kept); an empty test folder from the failed run was removed with `fs.rm`.
+- Existing stacks: `just up` doesn't recreate a running container when only the mounted entrypoint changes; `docker compose -f infra/compose/docker-compose.yml restart seaweedfs` once. The owner's is the only stack and was restarted (owner, 2026-10-12). The live tests fail with that hint on `NoSuchBucket`.
 - The live tests write to the dev `documents` bucket under fresh user ids and delete them afterwards. The unreachable-endpoint test takes about 5 s (boto3 retries against a closed port).
 - For owner review (also in `STATUS.md`): SeaweedFS removes empty folders on its own, a few minutes after the last object goes, so a deleted user's `users/{id}/` folder name and timestamps stay visible for that long; a folder left by a failed upload (no object ever stored) isn't removed at all. Candidates: the phase 9 retention job, or an explicit folder removal in `delete_account` (3.10).
 - Reviewer (2026-10-12): nothing blocking. Fixed: the `delete_user` progress check, the raw client closed in the sentinel test, a `delete_user` count assertion there. Left: `_require_uuids` exists in both `security/crypto.py` and `storage/__init__.py` (a private helper; sharing it would couple the packages).

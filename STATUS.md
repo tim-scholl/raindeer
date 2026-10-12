@@ -1,9 +1,9 @@
 # Status
 
-_Last updated: 2026-10-12 (task 3.4 done: encrypted document storage; 3.3 open for the owner's layout comparison; 3.1 pending the owner's `just migrate` for migration 0004)_
+_Last updated: 2026-10-12 (task 3.4 done: encrypted document storage; 3.1 closed after the owner's `just migrate`; 3.3 open for the owner's layout comparison)_
 
 **Phase:** 3 — Document intake (planned in `docs/tasks/phase-3.md`; phase 2 merged to `main` in PR #4)
-**Next:** owner compares the 3.3 layouts with real documents (`evals/fixtures/documents/`, task 3.3 notes) to close 3.3; meanwhile 3.5, 3.6, 3.10 (3.4 done 2026-10-12), 3.12 or 3.13 (`/start-session`). 3.1 done 2026-10-07; owner runs `just migrate` (migration 0004). Any stack started before 3.4: `docker compose -f infra/compose/docker-compose.yml restart seaweedfs` once (new bucket and volume limit; the owner's dev instance is done)
+**Next:** owner compares the 3.3 layouts with real documents (`evals/fixtures/documents/`, task 3.3 notes) to close 3.3; meanwhile 3.5, 3.6, 3.10 (3.4 done 2026-10-12), 3.12 or 3.13 (`/start-session`). 3.1 closed 2026-10-12 (owner ran `just migrate`, dev database at 0004).
 **Then:** phase 4 — Deadline engine
 **Branch:** `phase-3/document-intake`
 
@@ -28,7 +28,7 @@ _Last updated: 2026-10-12 (task 3.4 done: encrypted document storage; 3.3 open f
 - [x] Approve the phase 3 dependencies (ADR-0015, ADR-0017): runtime `pypdfium2`, `Pillow`, `boto3`, `python-multipart`, `presidio-analyzer` with a Finnish spaCy model; dev `reportlab` and its stubs `types-reportlab` (owner, 2026-10-11, task 3.3). Versions are pinned in the tasks that add them — approved 2026-10-07
 - [x] Confirm or change the phase 3 accuracy thresholds (`docs/tasks/phase-3.md`, phase criteria) — before task 3.14; confirmed unchanged 2026-10-07
 - [ ] Phase 3 test documents: compare the generated layouts with real documents of each type (task 3.3) — generated 2026-10-11: PDFs and scans in `evals/fixtures/documents/`, sources in `evals/documents/sources/`; note changes in task 3.3. Replaces the hand-built set in the owner checklist (owner decision 2026-10-06)
-- [ ] Be present for the live calls and recordings in tasks 3.7, 3.8, 3.9 and 3.14; run `just migrate` after 3.1 (migration 0004) and after 3.12 (migration 0005)
+- [ ] Be present for the live calls and recordings in tasks 3.7, 3.8, 3.9 and 3.14; run `just migrate` after 3.12 (migration 0005); after 3.1 (migration 0004) done 2026-10-12
 
 Full list: `docs/owner-checklist.md`
 
@@ -56,7 +56,7 @@ Full list: `docs/owner-checklist.md`
 
 - Synthetic test documents v1 (task 3.3; details in the task notes): 19 documents for four personas, drafted by the agent. Check: layouts and texts against real documents (approximated from memory); statute references, the appeal recipient `Kela, PL 10, 00056 KELA` and the payslip deduction rates are illustrative and unchecked; IBANs pass mod 97 but fail the national (Luhn) check digit, which should keep them from being real accounts; phone numbers sit in live mobile and landline ranges (is a range reserved for fiction? not known); company names are invented and may match real companies. Assumptions for later tasks: an unrelated document is classified to no type and fails `not_recognized`, the two out-of-scope ones `unsupported_type` (3.8); the cross-check story (Aleksi's September mismatch, Sanna's consistent case) is built to hold whether 3.13 compares wages only or all income.
 
-- Document storage (task 3.4; details in the task notes): SeaweedFS removes empty folders on its own, a few minutes after the last object goes, so a deleted user's `users/{id}/` folder name and timestamps stay visible for that long; a folder left by a failed upload (no object ever stored) isn't removed at all. Decide: the phase 9 retention job, or an explicit folder removal in `delete_account` (3.10). Also the agent's choice: `weed server -volume.max=64` (the default 8 was used up by Langfuse, so `documents` couldn't be written).
+- Document storage (task 3.4; details in the task notes): SeaweedFS removes empty folders on its own, a few minutes after the last object goes, so a deleted user's `users/{id}/` folder name and timestamps stay visible for that long; a folder left by a failed upload (no object ever stored) isn't removed at all. Decide: the phase 9 retention job, or an explicit folder removal in `delete_account` (3.10).
 
 ## Later / parked ideas
 
