@@ -50,7 +50,8 @@ fields:
     critical: true
     description: How the decision was delivered; null when the letter doesn't say.
     codes:
-      post: [postitse, posti, per post]
+      # Not `posti`: as a word start it grounds on every postal address (owner, 2026-10-12, task 3.6).
+      post: [postitse, per post]
       electronic: [sähköisesti, OmaKela, elektroniskt]
       in_person: [henkilökohtaisesti, personligen]
 

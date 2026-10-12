@@ -212,7 +212,7 @@ Notes:
 ---
 
 ## 3.6 Validation rules and the grounding check
-Status: todo
+Status: done
 Depends on: 3.2
 Suggested model: opus high
 Parallel: yes (with 3.3–3.5, 3.10)
@@ -224,11 +224,18 @@ Parallel: yes (with 3.3–3.5, 3.10)
 Files: `backend/src/raindeer/intake/validation.py`, tests
 
 Done when:
-- [ ] At least 40 table cases over the five types, including an amount split over a line break, a date in two formats, an invented amount and an invented date (both `needs_review`)
-- [ ] Property test (Hypothesis): any amount formatted the Finnish way and placed in random text is found; an amount not in the text is never reported as grounded
-- [ ] `raindeer.intake.*` under mypy strict; `just lint test` green
+- [x] At least 40 table cases over the five types, including an amount split over a line break, a date in two formats, an invented amount and an invented date (both `needs_review`)
+- [x] Property test (Hypothesis): any amount formatted the Finnish way and placed in random text is found; an amount not in the text is never reported as grounded
+- [x] `raindeer.intake.*` under mypy strict; `just lint test` green
 
 Notes:
+- 67 table cases, 22 amount and 14 date parsing cases, two Hypothesis properties (also run at 10,000 examples). `hypothesis` 6.169 added as a dev dependency (owner, 2026-10-12).
+- `validate_extraction(spec, extraction, text, received_on)`: the extraction is already schema-valid (`LlmClient.structured`); `received_on` is the Helsinki date the document was received, `date_range` counts from it. Result: `fields` (every leaf by indexed path, `periods[1].amount`, with reason codes) and `payload` (the extraction with every `needs_review` field null, kept out of `repr`). Errors name paths and types only.
+- Reason codes: `missing` (a critical value is null, an empty period or a blank string), `not_in_text`, `out_of_range`, `date_order`, `outside_period`, `period_order`, `sum_mismatch`. A failed rule marks every field it reads (`date_within` also marks the reporting period); a rule is skipped when a value it reads is null. A legitimately absent critical value (an agreement until further notice, no deposit, no sending date) is `missing` too; 3.12 decides how the review shows it.
+- Grounding (owner, 2026-10-12): whitespace collapsed, soft and line-end hyphens joined. Amounts: `1 234,56`, `1234,56`, `1.234,56`, split by a line break inside the thousands or after the comma; whole euros only with `€`, `e`, `eur`, `euroa` or `,-`; no decimal point; not a percentage or hours; a number inside a longer thousands group isn't found on its own, and a number just before one is read as part of it. Dates: `d.m.yyyy` (spaces allowed), `d.m.yy` (20yy), ISO, Finnish and Swedish month names, a period's yearless start (`1.8.–31.8.2026`, `1.–31.8.2026`, across a year end). Codes: each term at a word start, any ending, case-insensitive; a code without terms (`other`) needs none. Integers: standalone, not part of a date, amount or range. Critical text (`appeal.recipient`): case-insensitive substring.
+- `posti` dropped from the Kela `post` terms (owner, 2026-10-12): as a word start it grounded on every postal address.
+- Reviewer: one blocking item fixed (a blank text value counted as grounded), three false groundings fixed (`9, 10` read as an amount, percentages and hours, the day of a date as a number of days), two nits taken (a lone `E`, spaced dates with a two-digit year).
+- Open for the owner: an extraction with an empty `periods` or `entries` list passes as all `ok` (lists aren't checked); 3.11 or the spec could send it to review.
 
 ---
 
@@ -341,6 +348,7 @@ Done when:
 - [ ] `just lint test` green
 
 Notes:
+- From 3.6 (owner, 2026-10-12): `FieldIssue.field` (`domain/models.py`) is an `Identifier` and can't hold the paths validation reports (`appeal.type`, `periods[0].amount`); widen it here before `record_extraction` stores the field issues.
 
 ---
 
