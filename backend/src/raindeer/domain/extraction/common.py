@@ -28,6 +28,14 @@ FieldPath = Annotated[
     str,
     StringConstraints(pattern=r"^[a-z][a-z0-9_]*(\[\])?(\.[a-z][a-z0-9_]*(\[\])?)*$"),
 ]
+# One value of an extraction: list items by index (`entries[2].gross`), as validation reports it.
+IndexedFieldPath = Annotated[
+    str,
+    StringConstraints(
+        pattern=r"^[a-z][a-z0-9_]*(\[[0-9]+\])?(\.[a-z][a-z0-9_]*(\[[0-9]+\])?)*$",
+        max_length=200,
+    ),
+]
 
 
 class ExtractedPeriod(DomainModel):

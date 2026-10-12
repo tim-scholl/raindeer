@@ -35,6 +35,8 @@ EXPECTED_POLICIES: dict[str, tuple[frozenset[ActorKind], AgentMode]] = {
     "export_case_file": (frozenset({USER}), AgentMode.FORBIDDEN),
     "register_document": (frozenset({USER, SYSTEM}), AgentMode.FORBIDDEN),
     "register_user": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
+    # Agents can't review documents until an ADR gives them a propose mode (ADR-0016).
+    "review_document": (frozenset({USER}), AgentMode.FORBIDDEN),
     "track_deadline": (frozenset({USER, AGENT}), AgentMode.PROPOSE),
     "update_draft_fields": (frozenset({USER, AGENT}), AgentMode.DIRECT),
     "update_preferences": (frozenset({USER}), AgentMode.FORBIDDEN),

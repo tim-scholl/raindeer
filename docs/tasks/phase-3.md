@@ -69,7 +69,7 @@ Notes:
 - Periodic facts (owner, 2026-10-07): a fact of a periodic key needs `valid_from` and `valid_to` in one calendar month (not necessarily the whole month); its month is `valid_from`'s (`fact_month`). `supersede_open` takes that month and leaves other months alone. A superseded periodic fact keeps its validity instead of ending today. `correct_fact` keeps the old fact's month. `answer_onboarding` refuses periodic keys (422): an answer has no month, and the onboarding spec doesn't ask for income.
 - `validation_errors` holds `FieldIssue(field, reason)`; both are snake_case identifiers until 3.6 defines the reason codes.
 - `corrected_fields` is a tuple of `DecisionField` names (plaintext JSONB), unique, and empty while a decision is `proposed`. A corrected field shows provenance `user` in `/v1/decisions/{id}` and in the decision summaries (`decision_date`).
-- Views: `/v1/documents` shows `failure_reason`; the document detail hides dismissed decisions (like dismissed deadlines) and shows proposed ones; `/v1/decisions/{id}` still returns a dismissed or proposed decision with its status. The Now card of a `document_review` finding offers no actions and points at the document; 3.12 adds the review action and decides whether `accept_finding`/`dismiss_finding` refuse this kind.
+- Views: `/v1/documents` shows `failure_reason`; the document detail hides dismissed decisions (like dismissed deadlines) and shows proposed ones; `/v1/decisions/{id}` returns a proposed decision with its status (a dismissed one is a 404 since 3.12). The Now card of a `document_review` finding offers no actions and points at the document; since 3.12 `accept_finding`/`dismiss_finding` refuse this kind (409).
 - The export bundle's `schema_version` is now `"2"` (new fields).
 - Unique `(user_id, sha256)` tested in `test_a_file_hash_is_unique_per_user`. `supersede_open` raises when `month` doesn't match the key's periodic flag.
 - Before `just migrate`: an income fact stored without a month (possible only through `answer_onboarding` before 3.1; the onboarding spec never asked for income) would no longer load. None is expected on the dev database; not checked by the agent.
@@ -358,12 +358,13 @@ Done when:
 - [ ] `just lint test` green
 
 Notes:
-- From 3.6 (owner, 2026-10-12): `FieldIssue.field` (`domain/models.py`) is an `Identifier` and can't hold the paths validation reports (`appeal.type`, `periods[0].amount`); widen it here before `record_extraction` stores the field issues.
+- From 3.6 (owner, 2026-10-12): `FieldIssue.field` (`domain/models.py`) is an `Identifier` and can't hold the paths validation reports (`appeal.type`, `periods[0].amount`); widen it here before `record_extraction` stores the field issues. Done in 3.12 (`IndexedFieldPath`).
+- From 3.12: `record_extraction` stores validation's payload (`ValidationResult.payload`: failed fields null, the rest as read) and one `FieldIssue` per field and reason; `intake.facts.plan_stored` and the review read them back that way. Its proposed facts are `plan_facts(...).proposed` (source `document`, the document as `source_id`); `DocumentReviewPayload.values_missing` is `len(plan.missing)`. `schema_version` isn't checked on read yet. A re-extraction (retry) must dismiss or replace the earlier extraction's proposed facts and decisions: the review takes every proposed fact of the document but only the latest extraction's missing values.
 
 ---
 
 ## 3.12 `review_document`
-Status: todo
+Status: in progress — everything done except the owner's `just migrate` (migration 0005)
 Depends on: 3.1, 3.2
 Suggested model: opus high
 Parallel: yes (with 3.6–3.11; tests build proposed objects through repositories until 3.11 lands)
@@ -377,13 +378,25 @@ Parallel: yes (with 3.6–3.11; tests build proposed objects through repositorie
 Files: `backend/src/raindeer/domain/models.py`, `backend/src/raindeer/db/**` (migration `0005_incomplete_decisions.py`), `backend/src/raindeer/commands/review_document.py`, `backend/src/raindeer/commands/_facts.py`, `backend/src/raindeer/commands/_findings.py`, `backend/src/raindeer/queries/{provenance,documents,decisions}.py`, `backend/openapi.json`, tests
 
 Done when:
-- [ ] Tests: full review; a partial review is refused with nothing written; a corrected decision field shows as user-provided; a dismissed decision stays out of every view
-- [ ] Revising decision: the old one `superseded`, one `new_decision` finding with both amounts
-- [ ] A proposed decision without `decision_date`, `benefit` or `authority` is stored; an active one without them is refused by the domain (lifecycle tests); a review that confirms it without supplying the value is refused with nothing written; migration 0005 up, down and up; owner ran `just migrate`
-- [ ] Agent call refused (403); `test_commands_matrix.py` covers it; concurrent duplicate replays
-- [ ] `just lint test` green; `backend/openapi.json` regenerated
+- [x] Tests: full review; a partial review is refused with nothing written; a corrected decision field shows as user-provided; a dismissed decision stays out of every view (`test_a_full_review_of_facts`, `test_a_partial_review_is_refused_with_nothing_written`, `test_a_corrected_decision_field_is_the_users`, `test_a_value_corrected_in_a_review_is_told_by_the_user`; dismissed: hidden in the document detail since 3.1, 404 from `/v1/decisions/{id}` in `test_a_dismissed_decision_is_not_found`; benefits and Now count active ones only)
+- [x] Revising decision: the old one `superseded`, one `new_decision` finding with both amounts (`test_a_revising_decision_supersedes_the_active_one`)
+- [ ] A proposed decision without `decision_date`, `benefit` or `authority` is stored; an active one without them is refused by the domain (lifecycle tests); a review that confirms it without supplying the value is refused with nothing written; migration 0005 up, down and up; owner ran `just migrate` — all but `just migrate` done (`test_an_incomplete_decision_is_stored_and_confirmed_only_with_the_value`, `test_an_active_or_superseded_decision_needs_every_required_field`, `test_incomplete_decisions_migration_down_and_up`)
+- [x] Agent call refused (403); `test_commands_matrix.py` covers it; concurrent duplicate replays (`command_input` covers `review_document`, so the matrix and `test_concurrent_duplicates_of_every_user_command_replay` run it)
+- [x] `just lint test` green; `backend/openapi.json` regenerated (2188 backend tests, 2026-10-13)
 
 Notes:
+- Owner decisions (2026-10-13): missing values come from a pure `intake/facts.py` (`plan_facts`, option A): from the spec's fact mappings it derives the facts to propose and the *missing values* (fact key, indexed field path, validity, `validity_known`) the review must answer. `FieldIssue.field` widened here (from 3.11). The assumptions below were approved; the ones marked (review) are in `STATUS.md`.
+- Input: `document_id`; `facts` (`fact_id`, `confirm` | `correct` with `value` | `dismiss`); `missing` (`key`, `field`, `value` or null to skip, `valid_from`/`valid_to` only when the validity is unknown; a monthly key takes any day of its month); `decisions` (`decision_id`, `confirm` with `corrections` | `dismiss`). A correction is `{field, value}` per `DecisionField`, so a correction to null differs from none; `authority`, `benefit` and `decision_date` can't be cleared. Each object answered once.
+- Refusals (422 `invalid_input`, `loc` and `type` only): `unanswered`, `not_in_review`, `value_error`, `validity_required`, `unexpected_validity`, `required_field_missing`, `month_taken`. A document not `extracted` is 409.
+- `corrected_fields` lists a field only when its value changes; a fact corrected to the same value still becomes the user's (as `correct_fact`).
+- Proposed facts the user resolved with the single fact commands before the review need no answer.
+- Superseding (review): same benefit, overlapping periods (open end runs on), both periods known, `other` never, rows of one document never each other. All overlapping active decisions are superseded; one `new_decision` finding per document (severity attention, review) with the latest-starting row's amount and the latest-starting superseded decision's amount. An older letter reviewed after a newer overlapping one is superseded at once, without a finding.
+- Missing values (review): a `valid_to` field that is only `missing` is open-ended (rental "until further notice"); any other failed validity, month or `where` field turns the fact into a missing value. A list entry that failed makes its month's total missing; an undated entry is its own missing value, answered with a month and that month's total. That total may not share a key and month with another value the review keeps (`month_taken`, reviewer's blocking item): the user adds it to the month's value instead.
+- `accept_finding` and `dismiss_finding` refuse a `document_review` finding (409); only the review clears it.
+- Provenance: `FactSource.document` (with the document as `source_object`) and `document_review` for facts the review created; decisions name their document as `source_object`. Provenance still traces a dismissed decision.
+- Document detail: `missing_values` while the document is `extracted`. Decision views show the three nullable fields as null on a proposed decision.
+- Shared: `confirm`, `correct` and `dismiss` moved into `commands/_facts.py` (the fact commands use them); `add_system_finding` (`commands/_findings.py`) applies the no-duplicate rule; `document_specs()` caches the specs.
+- Reviewer (2026-10-13): one blocking item, fixed (`month_taken`). Also fixed: one finding per document with the amounts in force last; card actions refused; a stored payload that doesn't fit raises without values; failed validity fields give no hint; duplicate slots raise; one `REQUIRED_IN_FORCE`. Moved to 3.11 notes: the stored payload contract and re-extraction. Not changed: `document_specs()` reads the YAML on first use in the request path (small, once per process).
 
 ---
 

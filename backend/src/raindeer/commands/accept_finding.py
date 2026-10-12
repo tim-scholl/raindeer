@@ -9,7 +9,12 @@ from collections.abc import Sequence
 from uuid import UUID
 
 from raindeer.commands._case import lock_case_file
-from raindeer.commands._findings import finding_ref, load_finding, resolve_finding
+from raindeer.commands._findings import (
+    check_user_may_resolve,
+    finding_ref,
+    load_finding,
+    resolve_finding,
+)
 from raindeer.commands._framework import CommandContext, CommandInput, command
 from raindeer.domain.actors import ActorKind
 from raindeer.domain.findings import AgentProposalPayload
@@ -27,6 +32,7 @@ async def accept_finding(ctx: CommandContext, input: AcceptFinding) -> Sequence[
     # locking the finding first could deadlock with a command that starts from the object.
     await lock_case_file(ctx)
     finding = await load_finding(ctx, input.finding_id)
+    check_user_may_resolve(finding, FindingStatus.ACCEPTED)
     accepted = await resolve_finding(ctx, finding, FindingStatus.ACCEPTED)
     refs = [finding_ref(accepted)]
     payload = finding.payload

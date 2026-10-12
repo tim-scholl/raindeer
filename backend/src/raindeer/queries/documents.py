@@ -6,15 +6,22 @@ list is empty.
 """
 
 from dataclasses import dataclass
+from datetime import date
 from uuid import UUID
 
 from pydantic import AwareDatetime
 
-from raindeer.db.repositories import DecisionRepository, DocumentRepository
+from raindeer.db.repositories import (
+    DecisionRepository,
+    DocumentRepository,
+    ExtractionRepository,
+)
 from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.kinds import DocumentType, ReceivedVia
 from raindeer.domain.models import Document
 from raindeer.domain.statuses import DecisionStatus, DocumentFailureReason, DocumentStatus
+from raindeer.intake.catalog import document_specs
+from raindeer.intake.facts import plan_stored
 from raindeer.queries._items import (
     DecisionSummary,
     FactItem,
@@ -43,11 +50,25 @@ class DocumentsView(ViewModel):
     documents: list[DocumentItem]
 
 
+class MissingValueItem(ViewModel):
+    """A value the review asks for: `review_document` answers it by `key` and `field`."""
+
+    key: str
+    field: str
+    # As the document gives it; when `validity_known` is false the user gives it (for a
+    # monthly key, the month) and these are only a hint.
+    valid_from: date | None
+    valid_to: date | None
+    validity_known: bool
+
+
 class DocumentDetail(ViewModel):
     document: DocumentItem
     decisions: list[DecisionSummary]
     # Open facts read from this document.
     facts: list[FactItem]
+    # Values the extraction couldn't propose; only while the document awaits its review.
+    missing_values: list[MissingValueItem]
 
 
 def _document_item(document: Document) -> DocumentItem:
@@ -90,7 +111,26 @@ async def load_document(ctx: ViewContext, document_id: UUID) -> DocumentDetail:
         document=_document_item(document),
         decisions=[decision_summary(d) for d in decisions],
         facts=[fact_item(f) for f in facts],
+        missing_values=await _missing_values(ctx, document),
     )
+
+
+async def _missing_values(ctx: ViewContext, document: Document) -> list[MissingValueItem]:
+    if document.status is not DocumentStatus.EXTRACTED:
+        return []
+    extraction = await ctx.repo(ExtractionRepository).latest_for_document(document.id)
+    if extraction is None:
+        return []
+    return [
+        MissingValueItem(
+            key=slot.key,
+            field=slot.field,
+            valid_from=slot.valid_from,
+            valid_to=slot.valid_to,
+            validity_known=slot.validity_known,
+        )
+        for slot in plan_stored(extraction, document_specs()).missing
+    ]
 
 
 @dataclass(frozen=True, slots=True)

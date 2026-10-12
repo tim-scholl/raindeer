@@ -176,9 +176,10 @@ async def shown_deadlines(ctx: ViewContext) -> list[Deadline]:
 class DecisionSummary(ViewModel):
     id: UUID
     document_id: UUID
-    authority: Authority
-    benefit: BenefitCode
-    decision_date: Sourced[date]
+    # Empty only on a proposed decision whose value the review asks for (ADR-0016).
+    authority: Authority | None
+    benefit: BenefitCode | None
+    decision_date: Sourced[date] | None
     status: DecisionStatus
 
 
@@ -189,15 +190,21 @@ def decision_provenance(decision: Decision, field: DecisionField) -> ProvenanceK
     return ProvenanceKind.DOCUMENT
 
 
+def decision_date(decision: Decision) -> Sourced[date] | None:
+    if decision.decision_date is None:
+        return None
+    return Sourced[date](
+        value=decision.decision_date,
+        provenance=decision_provenance(decision, DecisionField.DECISION_DATE),
+    )
+
+
 def decision_summary(decision: Decision) -> DecisionSummary:
     return DecisionSummary(
         id=decision.id,
         document_id=decision.document_id,
         authority=decision.authority,
         benefit=decision.benefit,
-        decision_date=Sourced[date](
-            value=decision.decision_date,
-            provenance=decision_provenance(decision, DecisionField.DECISION_DATE),
-        ),
+        decision_date=decision_date(decision),
         status=decision.status,
     )

@@ -1,9 +1,9 @@
 # Status
 
-_Last updated: 2026-10-13 (task 3.10 done: upload, `register_document`, file download, files in export and deletion; 3.3 open for the owner's layout comparison)_
+_Last updated: 2026-10-13 (task 3.12 `review_document` built, waiting for the owner's `just migrate` (0005); 3.3 open for the owner's layout comparison)_
 
 **Phase:** 3 — Document intake (planned in `docs/tasks/phase-3.md`; phase 2 merged to `main` in PR #4)
-**Next:** owner compares the 3.3 layouts with real documents (`evals/fixtures/documents/`, task 3.3 notes) to close 3.3; meanwhile 3.12 or 3.13 (`/start-session`; 3.10 done 2026-10-13; 3.4, 3.5 and 3.6 done 2026-10-12). 3.1 closed 2026-10-12 (owner ran `just migrate`, dev database at 0004).
+**Next:** owner runs `just migrate` (migration 0005) to close 3.12 and compares the 3.3 layouts with real documents (`evals/fixtures/documents/`, task 3.3 notes) to close 3.3; meanwhile 3.13 (`/start-session`; 3.12 built 2026-10-13, 3.10 done 2026-10-13; 3.4, 3.5 and 3.6 done 2026-10-12). 3.1 closed 2026-10-12 (owner ran `just migrate`, dev database at 0004).
 **Then:** phase 4 — Deadline engine
 **Branch:** `phase-3/document-intake`
 
@@ -28,7 +28,7 @@ _Last updated: 2026-10-13 (task 3.10 done: upload, `register_document`, file dow
 - [x] Approve the phase 3 dependencies (ADR-0015, ADR-0017): runtime `pypdfium2`, `Pillow`, `boto3`, `python-multipart`, `presidio-analyzer` with a Finnish spaCy model; dev `reportlab` and its stubs `types-reportlab` (owner, 2026-10-11, task 3.3). Versions are pinned in the tasks that add them — approved 2026-10-07
 - [x] Confirm or change the phase 3 accuracy thresholds (`docs/tasks/phase-3.md`, phase criteria) — before task 3.14; confirmed unchanged 2026-10-07
 - [ ] Phase 3 test documents: compare the generated layouts with real documents of each type (task 3.3) — generated 2026-10-11: PDFs and scans in `evals/fixtures/documents/`, sources in `evals/documents/sources/`; note changes in task 3.3. Replaces the hand-built set in the owner checklist (owner decision 2026-10-06)
-- [ ] Be present for the live calls and recordings in tasks 3.7, 3.8, 3.9 and 3.14; run `just migrate` after 3.12 (migration 0005); after 3.1 (migration 0004) done 2026-10-12
+- [ ] Be present for the live calls and recordings in tasks 3.7, 3.8, 3.9 and 3.14; run `just migrate` after 3.12 (migration 0005, ready 2026-10-13); after 3.1 (migration 0004) done 2026-10-12
 
 Full list: `docs/owner-checklist.md`
 
@@ -65,6 +65,14 @@ Full list: `docs/owner-checklist.md`
   - over-redaction: an organisation name can lose words that read as a first name ("Kiinteistö Oy Hervannan Helmi"), and the always-on phone pattern may take a space-separated date ("01 09 2026") or a reference number with leading zeros ("0024 1170 0035"), on local calls too;
   - under-redaction: streets without a suffix ("Esplanadi 5"), Swedish names (Finnish model). 3.14 measures recall per category;
   - the config test counts an alias as local by its LiteLLM prefix (`ollama/`, `ollama_chat/`, `hosted_vllm/`). An Ollama cloud model tag, or `hosted_vllm/` with a hosted `api_base`, would pass as local. Decide whether ADR-0017 needs a stricter rule (reject cloud tags, require the local `*_API_BASE` variables).
+
+- Review rules chosen in task 3.12 (`docs/tasks/phase-3.md`, 3.12 notes). Check:
+  - superseding: a confirmed decision supersedes active ones for the same benefit whose periods overlap (an open end runs on); `other` benefits and decisions without a period supersede nothing; an older letter reviewed after a newer overlapping one is superseded at once, without a finding;
+  - the `new_decision` finding: one per document, severity `attention`, with the amount of the new decision's latest-starting row and of the latest-starting superseded decision (a yleistuki amount is per day; see the 3.2 gaps);
+  - missing values: an empty `valid_to` field that validation marks only `missing` counts as open-ended, so a rental agreement "until further notice" proposes its rent; an undated Incomes Register entry is asked for with its month and that month's total, which may not share a month with another value the review keeps (the user adds the entry to that month's value instead);
+  - a missing value may be skipped (no fact); a decision's empty `authority`, `benefit` or `decision_date` must be given to confirm it;
+  - `accept_finding` and `dismiss_finding` refuse a `document_review` card: only the review clears it, so a user who doesn't want a document's values dismisses each of them in the review;
+  - `/v1/decisions/{id}` answers 404 for a dismissed decision; provenance still traces it.
 
 ## Later / parked ideas
 
@@ -105,6 +113,7 @@ Full list: `docs/owner-checklist.md`
 
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.
 
+- 2026-10-13 — Task 3.12 `review_document`, Opus 5.5 (effort low). Owner chose option A: `intake/facts.py` (pure) derives proposed facts and the missing values the review must answer from the spec's fact mappings (also for 3.11); `FieldIssue.field` widened to indexed paths. `review_document` (user only): every proposed fact, missing value and proposed decision answered or nothing is written; decisions confirmed with typed corrections or dismissed, overlapping active decisions superseded with one `new_decision` finding; `add_system_finding` (no duplicates); review card accepted, document `reviewed`. Decision `authority`, `benefit`, `decision_date` nullable while proposed (migration 0005). Views: `missing_values`, nullable decision fields, dismissed decision 404, provenance `document` and `document_review` with `source_object`. Reviewer: one blocking item (an undated value could overwrite a confirmed month), fixed with `month_taken`; card actions now refused. `just lint test` green. Open: owner `just migrate` (0005), rules under "Needs owner review".
 - 2026-10-13 — Task 3.10 Upload and `register_document`, Opus 5.5 (effort low). `POST /v1/uploads` reads and parses the multipart body in memory with a cap (Starlette would spool plaintext over 1 MB to disk; `python-multipart` 0.0.32 added), types by leading bytes, page count and encryption by pypdfium2 under a lock, keyed hash, encrypted `put`, then `register_document` (user, system; user lock, the same hash returns the existing document, the route deletes its object and answers `duplicate`). `GET /v1/documents/{id}/file`; export `files` (base64, owner); `delete_account` deletes the user's objects after commit; `CommandServices.document_store`, S3 store built in the app lifespan. Owner: type by bytes only (criterion amended), base64 export, folder cleanup in phase 9. Live check against the dev stack passed. Reviewer: one blocking item fixed (a real-range identity code in a test name), three more fixed. `just lint test` green (2079 backend). Open: export memory and lock, upload concurrency (parked); PDFium lock to share in 3.7.
 - 2026-10-12 — Task 3.6 Validation rules and the grounding check, Opus 5.5 (effort low). `intake/validation.py` (pure): the seven rule kinds from the specs, per list item, and grounding of every critical value after normalising Finnish and Swedish amount and date formats; per-field reason codes and the payload with failed fields null; nothing quotes a value. 67 table cases and two Hypothesis properties; `hypothesis` 6.169 added (owner). Owner: `posti` dropped from the Kela post terms; `FieldIssue.field` widened in 3.11 (note added). Reviewer: one blocking item (blank text grounded) and three false groundings fixed. `just lint test` green (2015 backend). Open: the review items under "Needs owner review".
 - 2026-10-12 — Task 3.5 PII redaction and the model egress guard, Opus 5.5 (effort low). `security/pii.py`: `redact_identifiers` (henkilötunnus with every century sign, IBAN mod 97, Finnish phone, email) and `redact` → `RedactedText` (plus names via Presidio and `fi_core_news_lg`, street addresses by pattern; postal code and municipality kept). `LlmClient` refuses unredacted text, images and documents to external aliases that aren't approved (`EgressRefusedError`, before tracing); settings `RAINDEER_LLM_EXTERNAL_ALIASES` (default `raindeer-ocr`) and `RAINDEER_SYNTHETIC_DATA_ONLY`; approved set in `llm/aliases.py`; config test against `infra/litellm`. Dependencies `presidio-analyzer` 2.2.364, `spacy` 3.8.16, the model by wheel URL. Reviewer: one blocking leak fixed (a second phone number or IBAN right after the first), five more items fixed. `just lint test` green (1903 backend). Open: owner review of the model size, over- and under-redaction and the local-prefix rule.

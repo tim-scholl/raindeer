@@ -10,7 +10,9 @@ import types
 from dataclasses import dataclass
 from datetime import date
 from enum import StrEnum
+from functools import cache
 from pathlib import Path
+from types import MappingProxyType
 from typing import Literal, Self, Union, get_args, get_origin
 
 import yaml
@@ -349,3 +351,9 @@ def load_document_specs(directory: Path | None = None) -> dict[DocumentType, Doc
             raise DocumentSpecError(f"{path.name}: " + "; ".join(problems))
         specs[document_type] = spec
     return specs
+
+
+@cache
+def document_specs() -> MappingProxyType[DocumentType, DocumentSpec]:
+    """The checked specs from `docs/catalog/documents`, read once per process."""
+    return MappingProxyType(load_document_specs())

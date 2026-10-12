@@ -873,6 +873,76 @@
         }
       }
     },
+    "/v1/commands/review_document": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Review Document",
+        "operationId": "review_document",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewDocument"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Actor not permitted"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "409": {
+            "description": "Invalid transition or idempotency conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/commands/track_deadline": {
       "post": {
         "tags": [
@@ -1733,6 +1803,32 @@
         "title": "AgentProposalView",
         "description": "An agent's proposal without the stored command input; the object it is about is in the\nfinding's `related_objects`."
       },
+      "AmountCorrection": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "const": "amount",
+            "title": "Field"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "value"
+        ],
+        "title": "AmountCorrection"
+      },
       "AnswerOnboarding": {
         "properties": {
           "answers": {
@@ -1751,6 +1847,32 @@
         ],
         "title": "AnswerOnboarding",
         "description": "One or more answers; questions left out keep their earlier answer."
+      },
+      "AppealCorrection": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "const": "appeal",
+            "title": "Field"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AppealInstructions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "value"
+        ],
+        "title": "AppealCorrection"
       },
       "AppealInstructions": {
         "properties": {
@@ -1792,6 +1914,25 @@
           "other"
         ],
         "title": "Authority"
+      },
+      "AuthorityCorrection": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "const": "authority",
+            "title": "Field"
+          },
+          "value": {
+            "$ref": "#/components/schemas/Authority"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "value"
+        ],
+        "title": "AuthorityCorrection"
       },
       "Benefit": {
         "properties": {
@@ -1886,6 +2027,25 @@
         ],
         "title": "BenefitCode",
         "description": "Benefits covered by the MVP; decisions about anything else use OTHER."
+      },
+      "BenefitCorrection": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "const": "benefit",
+            "title": "Field"
+          },
+          "value": {
+            "$ref": "#/components/schemas/BenefitCode"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "value"
+        ],
+        "title": "BenefitCorrection"
       },
       "BenefitItem": {
         "properties": {
@@ -2807,14 +2967,35 @@
             "title": "Document Id"
           },
           "authority": {
-            "$ref": "#/components/schemas/Authority"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Authority"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "benefit": {
-            "$ref": "#/components/schemas/BenefitCode"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BenefitCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "decision_date": {
-            "type": "string",
-            "format": "date",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Decision Date"
           },
           "sent_date": {
@@ -2923,6 +3104,108 @@
         ],
         "title": "Decision"
       },
+      "DecisionAction": {
+        "type": "string",
+        "enum": [
+          "confirm",
+          "dismiss"
+        ],
+        "title": "DecisionAction"
+      },
+      "DecisionAnswer": {
+        "properties": {
+          "decision_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Decision Id"
+          },
+          "action": {
+            "$ref": "#/components/schemas/DecisionAction"
+          },
+          "corrections": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/AuthorityCorrection"
+                },
+                {
+                  "$ref": "#/components/schemas/BenefitCorrection"
+                },
+                {
+                  "$ref": "#/components/schemas/DecisionDateCorrection"
+                },
+                {
+                  "$ref": "#/components/schemas/SentDateCorrection"
+                },
+                {
+                  "$ref": "#/components/schemas/DeliveryMethodCorrection"
+                },
+                {
+                  "$ref": "#/components/schemas/PeriodCorrection"
+                },
+                {
+                  "$ref": "#/components/schemas/AmountCorrection"
+                },
+                {
+                  "$ref": "#/components/schemas/IncomeBasisCorrection"
+                },
+                {
+                  "$ref": "#/components/schemas/LegalBasisCorrection"
+                },
+                {
+                  "$ref": "#/components/schemas/AppealCorrection"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "field",
+                "mapping": {
+                  "amount": "#/components/schemas/AmountCorrection",
+                  "appeal": "#/components/schemas/AppealCorrection",
+                  "authority": "#/components/schemas/AuthorityCorrection",
+                  "benefit": "#/components/schemas/BenefitCorrection",
+                  "decision_date": "#/components/schemas/DecisionDateCorrection",
+                  "delivery_method": "#/components/schemas/DeliveryMethodCorrection",
+                  "income_basis_monthly": "#/components/schemas/IncomeBasisCorrection",
+                  "legal_basis": "#/components/schemas/LegalBasisCorrection",
+                  "period": "#/components/schemas/PeriodCorrection",
+                  "sent_date": "#/components/schemas/SentDateCorrection"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Corrections",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decision_id",
+          "action"
+        ],
+        "title": "DecisionAnswer"
+      },
+      "DecisionDateCorrection": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "const": "decision_date",
+            "title": "Field"
+          },
+          "value": {
+            "type": "string",
+            "format": "date",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "value"
+        ],
+        "title": "DecisionDateCorrection"
+      },
       "DecisionDetail": {
         "properties": {
           "id": {
@@ -2936,13 +3219,34 @@
             "title": "Document Id"
           },
           "authority": {
-            "$ref": "#/components/schemas/Authority"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Authority"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "benefit": {
-            "$ref": "#/components/schemas/BenefitCode"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BenefitCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "decision_date": {
-            "$ref": "#/components/schemas/Sourced_date_"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sourced_date_"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "sent_date": {
             "anyOf": [
@@ -3098,13 +3402,34 @@
             "title": "Document Id"
           },
           "authority": {
-            "$ref": "#/components/schemas/Authority"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Authority"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "benefit": {
-            "$ref": "#/components/schemas/BenefitCode"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BenefitCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "decision_date": {
-            "$ref": "#/components/schemas/Sourced_date_"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sourced_date_"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "status": {
             "$ref": "#/components/schemas/DecisionStatus"
@@ -3146,6 +3471,32 @@
         ],
         "title": "DeliveryMethod",
         "description": "How a decision reached the user; the deadline engine needs it for service dates."
+      },
+      "DeliveryMethodCorrection": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "const": "delivery_method",
+            "title": "Field"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeliveryMethod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "value"
+        ],
+        "title": "DeliveryMethodCorrection"
       },
       "DismissDeadline": {
         "properties": {
@@ -3314,6 +3665,13 @@
             },
             "type": "array",
             "title": "Facts"
+          },
+          "missing_values": {
+            "items": {
+              "$ref": "#/components/schemas/MissingValueItem"
+            },
+            "type": "array",
+            "title": "Missing Values"
           }
         },
         "additionalProperties": false,
@@ -3321,7 +3679,8 @@
         "required": [
           "document",
           "decisions",
-          "facts"
+          "facts",
+          "missing_values"
         ],
         "title": "DocumentDetail"
       },
@@ -4451,6 +4810,75 @@
         ],
         "title": "Fact"
       },
+      "FactAction": {
+        "type": "string",
+        "enum": [
+          "confirm",
+          "correct",
+          "dismiss"
+        ],
+        "title": "FactAction"
+      },
+      "FactAnswer": {
+        "properties": {
+          "fact_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Fact Id"
+          },
+          "action": {
+            "$ref": "#/components/schemas/FactAction"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/MoneyValue-Input"
+                  },
+                  {
+                    "$ref": "#/components/schemas/IntegerValue-Input"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BooleanValue-Input"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DateValue-Input"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PeriodValue-Input"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CodeValue-Input"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "type",
+                  "mapping": {
+                    "boolean": "#/components/schemas/BooleanValue-Input",
+                    "code": "#/components/schemas/CodeValue-Input",
+                    "date": "#/components/schemas/DateValue-Input",
+                    "integer": "#/components/schemas/IntegerValue-Input",
+                    "money": "#/components/schemas/MoneyValue-Input",
+                    "period": "#/components/schemas/PeriodValue-Input"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fact_id",
+          "action"
+        ],
+        "title": "FactAnswer"
+      },
       "FactCategory": {
         "type": "string",
         "enum": [
@@ -4618,6 +5046,8 @@
         "enum": [
           "onboarding_answer",
           "correction",
+          "document",
+          "document_review",
           "agent_proposal",
           "unknown"
         ],
@@ -4650,8 +5080,8 @@
         "properties": {
           "field": {
             "type": "string",
-            "maxLength": 64,
-            "pattern": "^[a-z][a-z0-9_]*$",
+            "maxLength": 200,
+            "pattern": "^[a-z][a-z0-9_]*(\\[[0-9]+\\])?(\\.[a-z][a-z0-9_]*(\\[[0-9]+\\])?)*$",
             "title": "Field"
           },
           "reason": {
@@ -4668,7 +5098,7 @@
           "reason"
         ],
         "title": "FieldIssue",
-        "description": "A field that failed a validation check: its name and the reason code, never its value."
+        "description": "A field that failed a validation check: its path and the reason code, never its value."
       },
       "FileView": {
         "properties": {
@@ -4983,6 +5413,32 @@
         ],
         "title": "HealthStatus"
       },
+      "IncomeBasisCorrection": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "const": "income_basis_monthly",
+            "title": "Field"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "value"
+        ],
+        "title": "IncomeBasisCorrection"
+      },
       "IncomeMismatchPayload": {
         "properties": {
           "kind": {
@@ -5061,6 +5517,29 @@
         "title": "IntegerValue"
       },
       "JsonValue": {},
+      "LegalBasisCorrection": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "const": "legal_basis",
+            "title": "Field"
+          },
+          "value": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "value"
+        ],
+        "title": "LegalBasisCorrection"
+      },
       "Locale": {
         "type": "string",
         "enum": [
@@ -5069,6 +5548,146 @@
           "en"
         ],
         "title": "Locale"
+      },
+      "MissingAnswer": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Key"
+          },
+          "field": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^[a-z][a-z0-9_]*(\\[[0-9]+\\])?(\\.[a-z][a-z0-9_]*(\\[[0-9]+\\])?)*$",
+            "title": "Field"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/MoneyValue-Input"
+                  },
+                  {
+                    "$ref": "#/components/schemas/IntegerValue-Input"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BooleanValue-Input"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DateValue-Input"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PeriodValue-Input"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CodeValue-Input"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "type",
+                  "mapping": {
+                    "boolean": "#/components/schemas/BooleanValue-Input",
+                    "code": "#/components/schemas/CodeValue-Input",
+                    "date": "#/components/schemas/DateValue-Input",
+                    "integer": "#/components/schemas/IntegerValue-Input",
+                    "money": "#/components/schemas/MoneyValue-Input",
+                    "period": "#/components/schemas/PeriodValue-Input"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "valid_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "field",
+          "value"
+        ],
+        "title": "MissingAnswer",
+        "description": "A value the review asks for, named by its fact key and the field it would come from."
+      },
+      "MissingValueItem": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "valid_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          },
+          "validity_known": {
+            "type": "boolean",
+            "title": "Validity Known"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "field",
+          "valid_from",
+          "valid_to",
+          "validity_known"
+        ],
+        "title": "MissingValueItem",
+        "description": "A value the review asks for: `review_document` answers it by `key` and `field`."
       },
       "Money-Input": {
         "properties": {
@@ -5720,6 +6339,32 @@
         "title": "ParsePath",
         "description": "How an extraction got the document's content (ADR-0016)."
       },
+      "PeriodCorrection": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "const": "period",
+            "title": "Field"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DatePeriod-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "value"
+        ],
+        "title": "PeriodCorrection"
+      },
       "PeriodValue-Input": {
         "properties": {
           "type": {
@@ -5873,6 +6518,16 @@
               }
             ]
           },
+          "source_object": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObjectRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "origin": {
             "$ref": "#/components/schemas/ProvenanceEvent"
           },
@@ -5891,6 +6546,7 @@
           "id",
           "status",
           "source",
+          "source_object",
           "origin",
           "history"
         ],
@@ -5946,6 +6602,45 @@
         ],
         "title": "ResultRef",
         "description": "An object a command created or changed, as stored in the event (ADR-0008)."
+      },
+      "ReviewDocument": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Document Id"
+          },
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/FactAnswer"
+            },
+            "type": "array",
+            "title": "Facts",
+            "default": []
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/MissingAnswer"
+            },
+            "type": "array",
+            "title": "Missing",
+            "default": []
+          },
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/DecisionAnswer"
+            },
+            "type": "array",
+            "title": "Decisions",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document_id"
+        ],
+        "title": "ReviewDocument"
       },
       "RuleChangePayload": {
         "properties": {
@@ -6145,6 +6840,34 @@
           "scenarios"
         ],
         "title": "ScenariosView"
+      },
+      "SentDateCorrection": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "const": "sent_date",
+            "title": "Field"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "value"
+        ],
+        "title": "SentDateCorrection"
       },
       "Severity": {
         "type": "string",

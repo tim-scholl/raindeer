@@ -12,7 +12,7 @@ from uuid import UUID
 from raindeer.commands._case import touched_at
 from raindeer.commands._framework import CommandContext
 from raindeer.db.repositories import FactRepository, FindingRepository, NotFoundError
-from raindeer.domain.fact_keys import ProvenanceKind, fact_key, fact_month
+from raindeer.domain.fact_keys import ProvenanceKind, fact_key, fact_month, validate_fact_value
 from raindeer.domain.findings import AgentProposalPayload
 from raindeer.domain.ids import new_id
 from raindeer.domain.lifecycles import FACT_LIFECYCLE, FINDING_LIFECYCLE
@@ -133,6 +133,56 @@ async def close_proposals(
         )
         await findings.update(closed)
         refs.append(ResultRef(type=ObjectType.FINDING, id=closed.id, status=closed.status.value))
+    return refs
+
+
+async def confirm(ctx: CommandContext, fact: Fact) -> list[ResultRef]:
+    """Confirm a locked proposed fact; it supersedes the key's confirmed fact for its month."""
+    status = FACT_LIFECYCLE.transition(fact.status, FactStatus.CONFIRMED)
+    month = fact_month(fact.key, fact.valid_from)
+    replaced, refs = await supersede_open(ctx, fact.key, month=month, proposals=False)
+    confirmed = fact.evolve(
+        status=status,
+        # Nothing replaced: a pointer the proposed fact already had stays.
+        supersedes_id=replaced or fact.supersedes_id,
+        updated_at=touched_at(ctx, fact),
+    )
+    await FactRepository(ctx.session, ctx.cipher).update(confirmed)
+    refs.append(fact_ref(confirmed))
+    refs += await close_proposals(ctx, fact.id, FindingStatus.ACCEPTED)
+    return refs
+
+
+async def correct(ctx: CommandContext, old: Fact, value: FactValue) -> list[ResultRef]:
+    """Replace a locked fact's value with the user's: the old fact is superseded, and a new
+    confirmed one carries the user as its source. Raises FactValueError for a value that
+    doesn't fit the key."""
+    validate_fact_value(old.key, value)
+    refs = await supersede(ctx, old)
+    # Correcting a proposed fact confirms the new value, which replaces the confirmed one.
+    month = fact_month(old.key, old.valid_from)
+    _, others = await supersede_open(ctx, old.key, month=month, proposals=False)
+    corrected = new_user_fact(
+        ctx,
+        old.key,
+        value,
+        FactStatus.CONFIRMED,
+        valid_from=old.valid_from,
+        # A periodic value keeps its month.
+        valid_to=old.valid_to if month is not None else None,
+        supersedes_id=old.id,
+    )
+    await FactRepository(ctx.session, ctx.cipher).add(corrected)
+    return [*refs, *others, fact_ref(corrected)]
+
+
+async def dismiss(ctx: CommandContext, fact: Fact) -> list[ResultRef]:
+    """Dismiss a locked proposed fact; an agent's proposal to confirm it leaves the inbox."""
+    status = FACT_LIFECYCLE.transition(fact.status, FactStatus.DISMISSED)
+    dismissed = fact.evolve(status=status, updated_at=touched_at(ctx, fact))
+    await FactRepository(ctx.session, ctx.cipher).update(dismissed)
+    refs = [fact_ref(dismissed)]
+    refs += await close_proposals(ctx, fact.id, FindingStatus.DISMISSED)
     return refs
 
 

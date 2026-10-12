@@ -19,6 +19,7 @@ from pydantic import (
 from raindeer.domain.actors import ActorKind
 from raindeer.domain.base import CaseObject, DomainModel, Timestamped
 from raindeer.domain.drafts import DraftType
+from raindeer.domain.extraction.common import IndexedFieldPath
 from raindeer.domain.fact_keys import ProvenanceKind, fact_key, validate_fact_value
 from raindeer.domain.findings import FindingKind, FindingPayload, Identifier, Severity
 from raindeer.domain.kinds import (
@@ -106,9 +107,9 @@ class Document(CaseObject):
 
 
 class FieldIssue(DomainModel):
-    """A field that failed a validation check: its name and the reason code, never its value."""
+    """A field that failed a validation check: its path and the reason code, never its value."""
 
-    field: Identifier
+    field: IndexedFieldPath
     reason: Identifier
 
 
@@ -162,11 +163,17 @@ class AppealInstructions(DomainModel):
     period_days: Annotated[int, Field(ge=1)]
 
 
+# A decision in force needs these; a proposed one may lack them until the review supplies them
+# (owner, 2026-10-09, task 3.12).
+REQUIRED_IN_FORCE = ("authority", "benefit", "decision_date")
+_IN_FORCE = {DecisionStatus.ACTIVE, DecisionStatus.SUPERSEDED}
+
+
 class Decision(CaseObject):
     document_id: UUID
-    authority: Authority
-    benefit: BenefitCode
-    decision_date: date
+    authority: Authority | None
+    benefit: BenefitCode | None
+    decision_date: date | None
     sent_date: date | None = None
     delivery_method: DeliveryMethod | None = None
     period: DatePeriod | None = None
@@ -185,6 +192,14 @@ class Decision(CaseObject):
             raise ValueError("a field is listed in corrected_fields more than once")
         if self.status is DecisionStatus.PROPOSED and self.corrected_fields:
             raise ValueError("a proposed decision has no corrected_fields before its review")
+        return self
+
+    @model_validator(mode="after")
+    def _complete_in_force(self) -> Self:
+        if self.status in _IN_FORCE:
+            missing = [name for name in REQUIRED_IN_FORCE if getattr(self, name) is None]
+            if missing:
+                raise ValueError(f"a decision in force needs {', '.join(missing)}")
         return self
 
 

@@ -4,10 +4,13 @@ match the `bytes` columns in `db.models.case_file` (tested)."""
 from collections.abc import Mapping
 from types import MappingProxyType
 from typing import Any
+from uuid import UUID
 
 from raindeer.db.codec import to_json_value
 from raindeer.db.models import Base
 from raindeer.db.repositories._base import CaseRepository
+from raindeer.domain.fact_keys import ProvenanceKind
+from raindeer.domain.findings import FindingKind
 from raindeer.domain.models import (
     Benefit,
     ChatMessage,
@@ -24,7 +27,7 @@ from raindeer.domain.models import (
     Scenario,
 )
 from raindeer.domain.refs import ObjectRef, ObjectType
-from raindeer.domain.statuses import FactStatus, FindingStatus
+from raindeer.domain.statuses import DecisionStatus, FactStatus, FindingStatus
 
 _tables = Base.metadata.tables
 
@@ -42,6 +45,16 @@ class ExtractionRepository(CaseRepository[Extraction]):
     table = _tables["extractions"]
     model = Extraction
     encrypted_columns = frozenset({"payload", "validation_errors"})
+
+    async def latest_for_document(self, document_id: UUID) -> Extraction | None:
+        """The document's most recent extraction (a retried intake records another)."""
+        statement = (
+            self._select()
+            .where(self.table.c.document_id == document_id)
+            .order_by(self.table.c.id.desc())
+            .limit(1)
+        )
+        return await self._one(statement)
 
 
 class FactRepository(CaseRepository[Fact]):
@@ -61,6 +74,21 @@ class FactRepository(CaseRepository[Fact]):
         result = await self._session.execute(statement)
         return [self._to_model(dict(row)) for row in result.mappings()]
 
+    async def list_proposed_from_document_for_update(self, document_id: UUID) -> list[Fact]:
+        """The proposed facts read from this document, in creation order, locked."""
+        statement = (
+            self._select()
+            .where(
+                self.table.c.status == FactStatus.PROPOSED.value,
+                self.table.c.source_type == ProvenanceKind.DOCUMENT.value,
+                self.table.c.source_id == document_id,
+            )
+            .order_by(self.table.c.id)
+            .with_for_update()
+        )
+        result = await self._session.execute(statement)
+        return [self._to_model(dict(row)) for row in result.mappings()]
+
 
 class DecisionRepository(CaseRepository[Decision]):
     table = _tables["decisions"]
@@ -68,6 +96,31 @@ class DecisionRepository(CaseRepository[Decision]):
     encrypted_columns = frozenset({"amount", "income_basis_monthly"})
     json_columns = frozenset({"legal_basis", "appeal", "corrected_fields"})
     period_columns = MappingProxyType({"period": "period"})
+
+    async def list_proposed_for_document_for_update(self, document_id: UUID) -> list[Decision]:
+        """The document's proposed decisions (one per period row), in creation order, locked."""
+        statement = (
+            self._select()
+            .where(
+                self.table.c.document_id == document_id,
+                self.table.c.status == DecisionStatus.PROPOSED.value,
+            )
+            .order_by(self.table.c.id)
+            .with_for_update()
+        )
+        result = await self._session.execute(statement)
+        return [self._to_model(dict(row)) for row in result.mappings()]
+
+    async def list_active_for_update(self) -> list[Decision]:
+        """The user's active decisions in creation order, locked."""
+        statement = (
+            self._select()
+            .where(self.table.c.status == DecisionStatus.ACTIVE.value)
+            .order_by(self.table.c.id)
+            .with_for_update()
+        )
+        result = await self._session.execute(statement)
+        return [self._to_model(dict(row)) for row in result.mappings()]
 
 
 class BenefitRepository(CaseRepository[Benefit]):
@@ -103,6 +156,20 @@ class FindingRepository(CaseRepository[Finding]):
             .where(
                 self.table.c.status == FindingStatus.NEW.value,
                 self.table.c.related_objects.contains([to_json_value(about)]),
+            )
+            .order_by(self.table.c.id)
+            .with_for_update()
+        )
+        result = await self._session.execute(statement)
+        return [self._to_model(dict(row)) for row in result.mappings()]
+
+    async def list_new_of_kind_for_update(self, kind: FindingKind) -> list[Finding]:
+        """Findings of `kind` still in the inbox, in creation order, locked."""
+        statement = (
+            self._select()
+            .where(
+                self.table.c.status == FindingStatus.NEW.value,
+                self.table.c.kind == kind.value,
             )
             .order_by(self.table.c.id)
             .with_for_update()

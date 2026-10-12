@@ -31,6 +31,7 @@ from raindeer.db.repositories import (
     DocumentRepository,
     DraftRepository,
     EventRepository,
+    ExtractionRepository,
     FactRepository,
     FindingRepository,
     NotFoundError,
@@ -42,9 +43,11 @@ from raindeer.db.repositories import (
 from raindeer.domain.actors import ActorKind
 from raindeer.domain.base import CaseObject
 from raindeer.domain.drafts import DraftType
+from raindeer.domain.extraction.kela_decision import KelaDecisionExtraction
 from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.findings import (
     AgentProposalPayload,
+    DocumentReviewPayload,
     FindingKind,
     PossibleEntitlementPayload,
     Severity,
@@ -56,6 +59,7 @@ from raindeer.domain.kinds import (
     DeadlineKind,
     DocumentType,
     ObligationKind,
+    ParsePath,
     ReceivedVia,
     ScenarioType,
 )
@@ -67,7 +71,9 @@ from raindeer.domain.models import (
     Document,
     Draft,
     Event,
+    Extraction,
     Fact,
+    FieldIssue,
     Finding,
     Obligation,
     Scenario,
@@ -80,12 +86,15 @@ from raindeer.domain.statuses import (
     DecisionStatus,
     DocumentStatus,
     DraftStatus,
+    ExtractionStatus,
     FactStatus,
     FindingStatus,
     ObligationStatus,
     ScenarioStatus,
 )
-from raindeer.domain.values import Money, MoneyValue
+from raindeer.domain.values import DatePeriod, Money, MoneyValue
+from raindeer.intake.catalog import document_specs
+from raindeer.intake.facts import plan_stored
 from raindeer.security.crypto import FieldCipher
 from raindeer.security.keys import DataKey, EnvKeyProvider
 
@@ -399,6 +408,212 @@ async def seed_source(services: CommandServices, user_id: UUID, type: ObjectType
     return ObjectRef(type=type, id=obj.id)
 
 
+# --- Documents to review --------------------------------------------------------------------
+
+# TEST payloads as `record_extraction` stores them: a field that failed validation is null.
+REGISTER_PAYLOAD: dict[str, Any] = {
+    "reporting_period": {"start": "2026-07-01", "end": "2026-09-30"},
+    "entries": [
+        {
+            "payer": "TEST Oy",
+            "income_type": "wages",
+            "payment_date": "2026-07-15",
+            "earning_period": None,
+            "gross": {"cents": 120_000},
+        },
+        {
+            "payer": "TEST Kela",
+            "income_type": "benefit",
+            "payment_date": "2026-08-04",
+            "earning_period": None,
+            "gross": {"cents": 35_000},
+        },
+        {
+            "payer": "TEST Oy",
+            "income_type": "wages",
+            "payment_date": "2026-08-15",
+            "earning_period": None,
+            "gross": None,
+        },
+        {
+            "payer": "TEST Kela",
+            "income_type": "benefit",
+            "payment_date": "2026-09-04",
+            "earning_period": None,
+            "gross": {"cents": 10_000},
+        },
+    ],
+}
+REGISTER_ISSUES = (("entries[2].gross", "not_in_text"),)
+KELA_PAYLOAD: dict[str, Any] = {
+    "authority": "kela",
+    "benefit": "housing_allowance",
+    "decision_date": "2026-09-14",
+    "sent_date": "2026-09-15",
+    "delivery_method": "post",
+    "legal_basis": ["TEST 938/2014, 10 §"],
+    "appeal": {"type": "reconsideration", "recipient": "TEST Kela", "period_days": 30},
+    "periods": [
+        {
+            "period": {"start": "2026-08-01", "end": "2026-09-30"},
+            "amount": {"cents": 41_230},
+            "income_basis_monthly": {"cents": 0},
+        },
+        {
+            "period": {"start": "2026-10-01", "end": None},
+            "amount": {"cents": 28_815},
+            "income_basis_monthly": {"cents": 120_000},
+        },
+    ],
+}
+
+
+@dataclass(frozen=True)
+class SeededReview:
+    document: Document
+    extraction: Extraction
+    facts: list[Fact]
+    decisions: list[Decision]
+    finding: Finding
+
+
+def _kela_decisions(document_id: UUID, extraction: KelaDecisionExtraction) -> list[dict[str, Any]]:
+    """One proposed decision per period row, as `record_extraction` builds them (ADR-0016)."""
+    appeal = extraction.appeal
+    complete_appeal = None not in (appeal.type, appeal.recipient, appeal.period_days)
+    shared: dict[str, Any] = {
+        "document_id": document_id,
+        "authority": extraction.authority,
+        "benefit": extraction.benefit,
+        "decision_date": extraction.decision_date,
+        "sent_date": extraction.sent_date,
+        "delivery_method": extraction.delivery_method,
+        "legal_basis": extraction.legal_basis,
+        "appeal": appeal.model_dump() if complete_appeal else None,
+        "status": DecisionStatus.PROPOSED,
+    }
+    rows = []
+    for row in extraction.periods:
+        period = None
+        if row.period is not None and row.period.start is not None:
+            period = DatePeriod(start=row.period.start, end=row.period.end)
+        rows.append(
+            {
+                **shared,
+                "period": period,
+                "amount": row.amount,
+                "income_basis_monthly": row.income_basis_monthly,
+            }
+        )
+    return rows
+
+
+async def seed_review(
+    services: CommandServices,
+    user_id: UUID,
+    type: DocumentType = DocumentType.INCOMES_REGISTER_EXTRACT,
+    payload: dict[str, Any] | None = None,
+    issues: Sequence[tuple[str, str]] | None = None,
+) -> SeededReview:
+    """An `extracted` document with what `record_extraction` (task 3.11) will leave: the
+    extraction, proposed facts or decisions, and the `document_review` finding."""
+    if payload is None:
+        payload = KELA_PAYLOAD if type is DocumentType.KELA_DECISION else REGISTER_PAYLOAD
+    if issues is None:
+        issues = () if type is DocumentType.KELA_DECISION else REGISTER_ISSUES
+    document = await _add(
+        services,
+        user_id,
+        DocumentRepository,
+        Document,
+        type=type,
+        status=DocumentStatus.EXTRACTED,
+        sha256=secrets.token_hex(32),
+        mime="application/pdf",
+        pages=1,
+        received_via=ReceivedVia.UPLOAD,
+        received_at=NOW,
+    )
+    extraction = await _add(
+        services,
+        user_id,
+        ExtractionRepository,
+        Extraction,
+        document_id=document.id,
+        schema_type=type.value,
+        schema_version="1",
+        payload=payload,
+        model_alias="raindeer-extract",
+        prompt_version=f"extract_{type.value}@1",
+        parse_path=ParsePath.TEXT_LAYER,
+        validation_errors=tuple(FieldIssue(field=f, reason=r) for f, r in issues),
+        status=ExtractionStatus.RECORDED,
+    )
+    facts = [
+        await seed_fact(
+            services,
+            user_id,
+            key=fact.key,
+            value=fact.value,
+            valid_from=fact.valid_from,
+            valid_to=fact.valid_to,
+            source_type=ProvenanceKind.DOCUMENT,
+            source_id=document.id,
+        )
+        for fact in plan_stored(extraction, document_specs()).proposed
+    ]
+    decisions = []
+    if type is DocumentType.KELA_DECISION:
+        model = KelaDecisionExtraction.model_validate(payload)
+        for values in _kela_decisions(document.id, model):
+            decisions.append(await _add(services, user_id, DecisionRepository, Decision, **values))
+    plan = plan_stored(extraction, document_specs())
+    document_ref = ObjectRef(type=ObjectType.DOCUMENT, id=document.id)
+    review = DocumentReviewPayload(
+        document=document_ref,
+        document_type=type,
+        values_to_check=len(facts) + len(decisions),
+        values_missing=len(plan.missing),
+    )
+    finding = await seed_finding(services, user_id, review, related=(document_ref,))
+    return SeededReview(document, extraction, facts, decisions, finding)
+
+
+async def read_decisions(services: CommandServices, user_id: UUID) -> list[Decision]:
+    async with services.session_factory() as session:
+        cipher = FieldCipher(await user_key(session, user_id), user_id)
+        return await DecisionRepository(session, cipher).list()
+
+
+async def read_documents(services: CommandServices, user_id: UUID) -> list[Document]:
+    async with services.session_factory() as session:
+        cipher = FieldCipher(await user_key(session, user_id), user_id)
+        return await DocumentRepository(session, cipher).list()
+
+
+async def seed_decision(services: CommandServices, user_id: UUID, **fields: Any) -> Decision:
+    """A decision of a document of its own; active and complete unless `fields` say otherwise."""
+    document = await _seed_document(services, user_id)
+    values: dict[str, Any] = {
+        "authority": Authority.KELA,
+        "benefit": BenefitCode.HOUSING_ALLOWANCE,
+        "decision_date": date(2026, 5, 4),
+        "status": DecisionStatus.ACTIVE,
+        **fields,
+    }
+    return await _add(
+        services, user_id, DecisionRepository, Decision, document_id=document.id, **values
+    )
+
+
+async def set_document_status(
+    services: CommandServices, user_id: UUID, document: Document, status: DocumentStatus
+) -> None:
+    async with services.session_factory() as session, session.begin():
+        cipher = FieldCipher(await user_key(session, user_id), user_id)
+        await DocumentRepository(session, cipher).update(document.evolve(status=status))
+
+
 # --- Fake commands -------------------------------------------------------------------------
 
 fake_registry = Registry()
@@ -568,6 +783,10 @@ async def command_input(services: CommandServices, user_id: UUID, name: str) -> 
             return {}
         case "delete_account":
             return {"confirm": True}
+        case "review_document":
+            seeded = await seed_review(services, user_id, DocumentType.KELA_DECISION)
+            decisions = [{"decision_id": str(d.id), "action": "confirm"} for d in seeded.decisions]
+            return {"document_id": str(seeded.document.id), "decisions": decisions}
         case "register_document":
             return {
                 "document_id": str(new_id()),

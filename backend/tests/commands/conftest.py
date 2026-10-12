@@ -83,6 +83,8 @@ async def committed(migrated_database: str) -> AsyncIterator[Committed]:
                 "facts",
                 "deadlines",
                 "drafts",
+                "decisions",
+                "extractions",
                 "documents",
                 "events",
                 "user_keys",

@@ -80,9 +80,10 @@ class DecisionRow(CaseTable, Base):
     )
 
     document_id: Mapped[UUID]
-    authority: Mapped[str]
-    benefit: Mapped[str]
-    decision_date: Mapped[date]
+    # Empty on a proposed decision when the field went to review (migration 0005).
+    authority: Mapped[str | None]
+    benefit: Mapped[str | None]
+    decision_date: Mapped[date | None]
     sent_date: Mapped[date | None]
     delivery_method: Mapped[str | None]
     period_start: Mapped[date | None]

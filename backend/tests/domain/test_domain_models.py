@@ -463,6 +463,18 @@ def test_validation_errors_name_fields_and_reasons_only() -> None:
         )
 
 
+@pytest.mark.parametrize("path", ["decision_date", "appeal.type", "periods[0].amount"])
+def test_a_field_issue_names_a_value_by_its_indexed_path(path: str) -> None:
+    # Validation reports list items by index (intake/validation.py).
+    assert models.FieldIssue(field=path, reason="missing").field == path
+
+
+@pytest.mark.parametrize("path", ["periods[].amount", "Periods[0]", "a..b", "x[0", "x y"])
+def test_a_field_issue_path_is_well_formed(path: str) -> None:
+    with pytest.raises(ValidationError):
+        models.FieldIssue(field=path, reason="missing")
+
+
 def make_decision(**overrides: Any) -> models.Decision:
     fields = shared(
         document_id=new_id(),
@@ -500,3 +512,32 @@ def test_proposed_decision_has_no_corrections_yet() -> None:
     make_decision(status=DecisionStatus.PROPOSED)
     with pytest.raises(ValidationError, match="corrected_fields"):
         make_decision(status=DecisionStatus.PROPOSED, corrected_fields=(DecisionField.AMOUNT,))
+
+
+REQUIRED_ONCE_IN_FORCE = ("authority", "benefit", "decision_date")
+
+
+@pytest.mark.parametrize("field", REQUIRED_ONCE_IN_FORCE)
+@pytest.mark.parametrize("status", [DecisionStatus.PROPOSED, DecisionStatus.DISMISSED])
+def test_a_proposed_or_dismissed_decision_may_lack_a_required_field(
+    field: str, status: DecisionStatus
+) -> None:
+    # A field marked needs_review stays empty until the review supplies it (owner, 2026-10-09).
+    assert getattr(make_decision(status=status, **{field: None}), field) is None
+
+
+@pytest.mark.parametrize("field", REQUIRED_ONCE_IN_FORCE)
+@pytest.mark.parametrize("status", [DecisionStatus.ACTIVE, DecisionStatus.SUPERSEDED])
+def test_an_active_or_superseded_decision_needs_every_required_field(
+    field: str, status: DecisionStatus
+) -> None:
+    with pytest.raises(ValidationError, match=field):
+        make_decision(status=status, **{field: None})
+
+
+def test_confirming_an_incomplete_decision_is_refused() -> None:
+    proposed = make_decision(status=DecisionStatus.PROPOSED, decision_date=None)
+    with pytest.raises(ValidationError, match="decision_date"):
+        proposed.evolve(status=DecisionStatus.ACTIVE)
+    active = proposed.evolve(status=DecisionStatus.ACTIVE, decision_date=date(2026, 9, 16))
+    assert active.decision_date == date(2026, 9, 16)

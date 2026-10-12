@@ -250,3 +250,80 @@ async def test_scenarios_newest_first_without_inputs_or_results(
             },
         ]
     }
+
+
+PAYSLIP_PAYLOAD = {
+    "employer": "TEST Oy",
+    "pay_period": {"start": "2026-08-01", "end": "2026-08-31"},
+    "payment_date": None,
+    "gross": {"cents": 120_000},
+    "deductions": [],
+    "net": {"cents": 120_000},
+}
+
+
+async def test_a_document_awaiting_review_lists_the_values_to_ask_for(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed = await _seeder(services, sign_in)
+    document = await seed.document(type=DocumentType.PAYSLIP)
+    await seed.extraction(
+        document.id, DocumentType.PAYSLIP, PAYSLIP_PAYLOAD, (("payment_date", "not_in_text"),)
+    )
+
+    body = (await client.get(f"/v1/documents/{document.id}")).json()
+
+    # Names and validity only: what the review must answer, never a value read.
+    assert body["missing_values"] == [
+        {
+            "key": "income.earned_monthly_gross",
+            "field": "gross",
+            "valid_from": None,
+            "valid_to": None,
+            "validity_known": False,
+        }
+    ]
+
+
+async def test_a_reviewed_document_asks_for_nothing(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed = await _seeder(services, sign_in)
+    document = await seed.document(type=DocumentType.PAYSLIP, status=DocumentStatus.REVIEWED)
+    await seed.extraction(
+        document.id, DocumentType.PAYSLIP, PAYSLIP_PAYLOAD, (("payment_date", "not_in_text"),)
+    )
+    without_extraction = await seed.document(status=DocumentStatus.RECEIVED)
+
+    for id in (document.id, without_extraction.id):
+        assert (await client.get(f"/v1/documents/{id}")).json()["missing_values"] == []
+
+
+async def test_a_proposed_decision_shows_the_values_it_lacks_as_empty(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed = await _seeder(services, sign_in)
+    document = await seed.document()
+    decision = await seed.decision(
+        document.id,
+        status=DecisionStatus.PROPOSED,
+        authority=None,
+        benefit=None,
+        decision_date=None,
+    )
+
+    body = (await client.get(f"/v1/decisions/{decision.id}")).json()
+    (summary,) = (await client.get(f"/v1/documents/{document.id}")).json()["decisions"]
+
+    for view in (body, summary):
+        assert (view["authority"], view["benefit"], view["decision_date"]) == (None, None, None)
+
+
+async def test_a_dismissed_decision_is_not_found(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed = await _seeder(services, sign_in)
+    document = await seed.document()
+    decision = await seed.decision(document.id, status=DecisionStatus.DISMISSED)
+
+    assert (await client.get(f"/v1/decisions/{decision.id}")).status_code == 404

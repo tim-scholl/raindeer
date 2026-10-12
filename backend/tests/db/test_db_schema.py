@@ -55,6 +55,33 @@ def test_downgrade_to_the_baseline_and_upgrade_again(
     assert _public_tables(migrated_database) >= CASE_FILE_TABLES
 
 
+def _nullable_decision_columns(database_url: str) -> set[str]:
+    with psycopg.connect(database_url) as connection:
+        rows = connection.execute(
+            "SELECT column_name FROM information_schema.columns WHERE table_name = 'decisions'"
+            " AND column_name IN ('authority', 'benefit', 'decision_date')"
+            " AND is_nullable = 'YES'"
+        ).fetchall()
+    return {row[0] for row in rows}
+
+
+def test_incomplete_decisions_migration_down_and_up(
+    migrated_database: str, alembic_config: Config
+) -> None:
+    command.downgrade(alembic_config, "0004")
+    try:
+        after_downgrade = _nullable_decision_columns(migrated_database)
+    finally:
+        command.upgrade(alembic_config, "head")
+
+    assert after_downgrade == set()
+    assert _nullable_decision_columns(migrated_database) == {
+        "authority",
+        "benefit",
+        "decision_date",
+    }
+
+
 async def test_migration_matches_the_models(db_connection: AsyncConnection) -> None:
     def diff(connection: Connection) -> list[object]:
         context = MigrationContext.configure(

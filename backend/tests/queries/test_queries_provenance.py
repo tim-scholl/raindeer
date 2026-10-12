@@ -2,7 +2,7 @@
 it, and for a fact the chain of facts it replaced. Facts are made by the real commands."""
 
 from collections.abc import Callable
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import Any
 from uuid import UUID
 
@@ -11,9 +11,12 @@ import pytest
 from query_support import NOW, FixedClock, Seeder, register
 
 from raindeer.commands._framework import Actor, CommandResult, CommandServices, dispatch
+from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.ids import new_id
+from raindeer.domain.kinds import DocumentType
 from raindeer.domain.refs import ObjectType
-from raindeer.domain.statuses import FactStatus
+from raindeer.domain.statuses import DecisionStatus, FactStatus
+from raindeer.domain.values import Money, MoneyValue
 
 RENT = "housing.rent_monthly"
 
@@ -90,6 +93,7 @@ async def test_an_onboarding_answer(
                 "id": str(fact_id),
                 "status": "confirmed",
                 "source": "onboarding_answer",
+                "source_object": None,
                 "origin": origin,
                 "history": [origin],
             }
@@ -117,6 +121,7 @@ async def test_a_corrected_fact(
             "id": str(new_id_),
             "status": "confirmed",
             "source": "correction",
+            "source_object": None,
             "origin": correction,
             "history": [correction],
         },
@@ -125,6 +130,7 @@ async def test_a_corrected_fact(
             "id": str(old_id),
             "status": "superseded",
             "source": "onboarding_answer",
+            "source_object": None,
             "origin": answer,
             "history": [answer, correction],
         },
@@ -148,6 +154,7 @@ async def test_a_confirmed_agent_proposed_fact(
             "status": "confirmed",
             # The user confirmed it, but the value is the agent's, not the user's answer.
             "source": "agent_proposal",
+            "source_object": None,
             "origin": agent_answer,
             "history": [agent_answer, _event(confirmed, "confirm_fact", "user", None)],
         }
@@ -226,6 +233,7 @@ async def test_an_object_other_than_a_fact(
                 "id": str(draft_id),
                 "status": "drafting",
                 "source": None,
+                "source_object": None,
                 "origin": origin,
                 "history": [origin],
             }
@@ -279,3 +287,77 @@ async def test_a_corrected_agent_proposal(
         ("confirmed", "correction"),
         ("superseded", "agent_proposal"),
     ]
+
+
+async def test_a_fact_read_from_a_document(
+    services: CommandServices, user_id: UUID, client: httpx.AsyncClient
+) -> None:
+    seed = Seeder(services, user_id)
+    document = await seed.document()
+    fact = await seed.fact(
+        FactStatus.PROPOSED, source_type=ProvenanceKind.DOCUMENT, source_id=document.id
+    )
+
+    (step,) = (await _provenance(client, "fact", fact.id))["chain"]
+
+    assert step["source"] == "document"
+    assert step["source_object"] == {"type": "document", "id": str(document.id)}
+
+
+PAYSLIP_PAYLOAD = {
+    "employer": "TEST Oy",
+    "pay_period": {"start": "2026-08-01", "end": "2026-08-31"},
+    "payment_date": "2026-09-15",
+    "gross": {"cents": 120_000},
+    "deductions": [],
+    "net": {"cents": 120_000},
+}
+
+
+async def test_a_value_corrected_in_a_review_is_told_by_the_user(
+    services: CommandServices, user_id: UUID, client: httpx.AsyncClient
+) -> None:
+    seed = Seeder(services, user_id)
+    document = await seed.document(type=DocumentType.PAYSLIP)
+    await seed.extraction(document.id, DocumentType.PAYSLIP, PAYSLIP_PAYLOAD)
+    read = await seed.fact(
+        FactStatus.PROPOSED,
+        key="income.earned_monthly_gross",
+        value=MoneyValue(value=Money(cents=120_000)),
+        valid_from=date(2026, 9, 1),
+        valid_to=date(2026, 9, 30),
+        source_type=ProvenanceKind.DOCUMENT,
+        source_id=document.id,
+    )
+    reviewed = await _run(
+        services,
+        user_id,
+        "review_document",
+        {
+            "document_id": str(document.id),
+            "facts": [{"fact_id": str(read.id), "action": "correct", "value": _money(121_000)}],
+        },
+    )
+    corrected_id = _created(reviewed, ObjectType.FACT, "confirmed")
+
+    told, earlier = (await _provenance(client, "fact", corrected_id))["chain"]
+
+    assert (told["source"], told["source_object"]) == ("document_review", None)
+    assert told["origin"] == _event(reviewed, "review_document", "user", None)
+    assert (earlier["id"], earlier["source"]) == (str(read.id), "document")
+    assert earlier["source_object"] == {"type": "document", "id": str(document.id)}
+
+
+async def test_a_decision_comes_from_its_document(
+    services: CommandServices, user_id: UUID, client: httpx.AsyncClient
+) -> None:
+    seed = Seeder(services, user_id)
+    document = await seed.document()
+    decision = await seed.decision(document.id, status=DecisionStatus.PROPOSED)
+
+    (step,) = (await _provenance(client, "decision", decision.id))["chain"]
+
+    assert (step["source"], step["source_object"]) == (
+        None,
+        {"type": "document", "id": str(document.id)},
+    )

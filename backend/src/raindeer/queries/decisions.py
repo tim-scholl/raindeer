@@ -17,6 +17,7 @@ from raindeer.domain.values import DatePeriod, Money
 from raindeer.queries._items import (
     DeadlineEntry,
     deadline_entry,
+    decision_date,
     decision_provenance,
     entry_order,
     shown_deadlines,
@@ -33,9 +34,10 @@ class CitationItem(ViewModel):
 class DecisionDetail(ViewModel):
     id: UUID
     document_id: UUID
-    authority: Authority
-    benefit: BenefitCode
-    decision_date: Sourced[date]
+    # Empty only on a proposed decision whose value the review asks for (ADR-0016).
+    authority: Authority | None
+    benefit: BenefitCode | None
+    decision_date: Sourced[date] | None
     sent_date: Sourced[date] | None
     delivery_method: DeliveryMethod | None
     period: Sourced[DatePeriod] | None
@@ -52,7 +54,8 @@ class DecisionDetail(ViewModel):
 
 async def load_decision(ctx: ViewContext, decision_id: UUID) -> DecisionDetail:
     decision = await ctx.repo(DecisionRepository).get(decision_id)
-    if decision is None:
+    # A dismissed decision is gone from every view (task 3.12); provenance still traces it.
+    if decision is None or decision.status is DecisionStatus.DISMISSED:
         raise ViewNotFoundError(f"no decision {decision_id} for this user")
     deadlines = [
         deadline_entry(ctx, d)
@@ -88,10 +91,7 @@ async def load_decision(ctx: ViewContext, decision_id: UUID) -> DecisionDetail:
         document_id=decision.document_id,
         authority=decision.authority,
         benefit=decision.benefit,
-        decision_date=Sourced[date](
-            value=decision.decision_date,
-            provenance=decision_provenance(decision, DecisionField.DECISION_DATE),
-        ),
+        decision_date=decision_date(decision),
         sent_date=sent_date,
         delivery_method=decision.delivery_method,
         period=period,
