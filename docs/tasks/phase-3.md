@@ -145,7 +145,7 @@ Notes:
 ---
 
 ## 3.4 Encrypted document storage
-Status: todo
+Status: done
 Depends on: phase 2 merged; owner: ADR-0015 accepted and `boto3` approved (both done 2026-10-07)
 Suggested model: opus high
 Parallel: yes (with 3.1–3.3, 3.5)
@@ -158,13 +158,23 @@ Parallel: yes (with 3.1–3.3, 3.5)
 Files: `infra/compose/seaweedfs/entrypoint.sh`, `infra/compose/.env.example`, `backend/src/raindeer/storage/**`, `backend/src/raindeer/security/crypto.py`, `backend/src/raindeer/config.py`, `backend/pyproject.toml`, `docs/adr/0009-*.md`, tests
 
 Done when:
-- [ ] Round-trip test; a ciphertext moved to another document id or user fails to decrypt; a ciphertext made with the field key fails as a file and the reverse
-- [ ] Sentinel test against the dev SeaweedFS (marked like the `keycloak` test, skipped when unreachable): the stored object contains no plaintext, its key no name
-- [ ] The keyed hash differs between users for the same file and is stable for one user
-- [ ] `just up` from a clean SeaweedFS data directory creates both buckets (checked by the owner or with a throwaway data directory)
-- [ ] `just lint test` green; `raindeer.storage.*` under mypy strict
+- [x] Round-trip test; a ciphertext moved to another document id or user fails to decrypt; a ciphertext made with the field key fails as a file and the reverse (`tests/security/test_security_crypto.py`: `test_file_round_trip`, `test_file_moved_to_another_document_raises`, `test_file_moved_to_another_user_raises`, `test_field_ciphertext_fails_as_a_file_and_the_reverse`, `test_file_key_is_neither_the_data_key_nor_the_field_key`)
+- [x] Sentinel test against the dev SeaweedFS (marked like the `keycloak` test, skipped when unreachable): the stored object contains no plaintext, its key no name (`tests/storage/test_storage_sentinel.py`, marker `seaweedfs`; passed against the dev instance 2026-10-12)
+- [x] The keyed hash differs between users for the same file and is stable for one user (`test_file_hash_is_hex_hmac_stable_for_one_user`, `test_file_hash_differs_between_users_for_the_same_file`)
+- [x] `just up` from a clean SeaweedFS data directory creates both buckets (checked by the owner or with a throwaway data directory) — checked twice by the agent with a throwaway container on a temporary data directory (same image and entrypoint): both buckets exist, the `langfuse` identity is refused on `documents`, and with `-volume.max=64` both buckets take writes in either order
+- [x] `just lint test` green; `raindeer.storage.*` under mypy strict (1752 backend tests passed, 2026-10-12)
 
 Notes:
+- Built (2026-10-12): `security/crypto.py` gains `FileCipher` (by document id) and `file_hash` (lowercase hex, fits `Sha256Hex`); `FieldCipher` and `FileCipher` share private `_seal`/`_open`, the field byte format and messages unchanged except the `TypeError` text (now one id per message). `raindeer.storage`: `DocumentStore` protocol, `document_key`/`user_prefix` (UUID objects only), `StorageError` with `ObjectNotFoundError` and `StorageUnavailableError`; `storage/memory.py` (`InMemoryDocumentStore`, inspectable `objects`); `storage/s3.py` (`S3DocumentStore.from_settings`, `StorageConfigMissingError`, `close()`). Settings `s3_endpoint`, `s3_access_key`, `s3_secret_key` (optional like the LLM settings), `s3_bucket` (`documents`), `s3_region` (`us-east-1`, signing only). Tests: `tests/storage/` (contract tests over the fake and live S3, sentinel, S3 configuration and error mapping on a stub client).
+- The store doesn't encrypt: callers store `FileCipher` output. Not wired into the API or `delete_account` yet (3.10).
+- Dependency: `boto3>=1.43.111,<1.44` (resolved 1.43.111, with `botocore` 1.43.111, `s3transfer` 0.19.2, `jmespath` 1.1.0). No type stubs (owner, 2026-10-12): mypy ignores missing imports for `boto3` and `botocore.*`; the untyped values stay inside `storage/s3.py`. boto3's default request checksums work with SeaweedFS 4.47 (`DeleteObjects` included), so no checksum setting.
+- Errors: `NoSuchKey` → `ObjectNotFoundError`; connection errors, timeouts and 5xx after boto3's retries (standard mode, 3 attempts) → `StorageUnavailableError`; anything else (`AccessDenied`, `NoSuchBucket`) → plain `StorageError`, so a missing bucket never reads as a missing document. Messages carry codes and type names only.
+- `delete_user` lists from the start on every page (no continuation token over deleted keys), deletes in batches of up to 1000, raises on any per-key error, and raises when the store still lists keys it reported deleted (review).
+- SeaweedFS deviation: `entrypoint.sh` now runs `weed server -volume.max=64`. With the default of 8, Langfuse's collection held all 8 volumes on the dev instance and every write to `documents` failed with 500 ("No writable volumes and no free volumes left"); a fresh stack races the same way. Volumes aren't preallocated, so unused slots cost no disk. The dev SeaweedFS was restarted twice by the agent (data kept); an empty test folder from the failed run was removed with `fs.rm`.
+- Existing stacks: `just up` doesn't recreate a running container when only the mounted entrypoint changes; run `docker compose -f infra/compose/docker-compose.yml restart seaweedfs` once. The live tests fail with that hint on `NoSuchBucket`.
+- The live tests write to the dev `documents` bucket under fresh user ids and delete them afterwards. The unreachable-endpoint test takes about 5 s (boto3 retries against a closed port).
+- For owner review (also in `STATUS.md`): SeaweedFS removes empty folders on its own, a few minutes after the last object goes, so a deleted user's `users/{id}/` folder name and timestamps stay visible for that long; a folder left by a failed upload (no object ever stored) isn't removed at all. Candidates: the phase 9 retention job, or an explicit folder removal in `delete_account` (3.10).
+- Reviewer (2026-10-12): nothing blocking. Fixed: the `delete_user` progress check, the raw client closed in the sentinel test, a `delete_user` count assertion there. Left: `_require_uuids` exists in both `security/crypto.py` and `storage/__init__.py` (a private helper; sharing it would couple the packages).
 
 ---
 

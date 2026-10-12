@@ -36,7 +36,10 @@ EOF
 
 # Master, volume and filer have no authentication, so they listen on loopback only; the S3 gateway
 # is the one component reachable from the network. Iceberg and Lance endpoints are not used.
-weed server -dir=/data -ip=127.0.0.1 -ip.bind=127.0.0.1 \
+# Each bucket is a collection that grabs several volumes on its first write; the default of 8
+# volumes left none for `documents` once Langfuse had written. Volumes aren't preallocated, so
+# unused slots cost no disk.
+weed server -dir=/data -ip=127.0.0.1 -ip.bind=127.0.0.1 -volume.max=64 \
   -s3 -s3.ip.bind=0.0.0.0 -s3.port=8333 -s3.config=/tmp/s3.json \
   -s3.port.iceberg=0 -s3.port.lance=0 &
 server=$!
@@ -61,6 +64,8 @@ until wget -q -O /dev/null http://127.0.0.1:8333/healthz; do
   sleep 1
 done
 ensure_bucket langfuse langfuse
+# Encrypted document files (ADR-0015); only the raindeer identity (Admin) uses it.
+ensure_bucket documents raindeer
 touch /tmp/buckets-ready
 
 # wait returns early when the trap fires; then wait again until the server has exited.

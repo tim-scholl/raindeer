@@ -75,6 +75,15 @@ class Settings(BaseSettings):
     llm_replay_mode: LlmReplayMode = "live"
     # Prompt and response text in traces (ADR-0014). Off by default; only with a local Langfuse.
     llm_trace_content: bool = False
+    # Object storage for document files (ADR-0007, ADR-0015). Optional here so migrations and the
+    # API start without them; `S3DocumentStore.from_settings` refuses to build without them.
+    s3_endpoint: str | None = None
+    s3_access_key: SecretStr | None = None
+    s3_secret_key: SecretStr | None = None
+    # Created by infra/compose/seaweedfs/entrypoint.sh.
+    s3_bucket: str = "documents"
+    # SeaweedFS ignores the region, but boto3 needs one to sign requests.
+    s3_region: str = "us-east-1"
     # Langfuse (ADR-0014): the same variables LiteLLM reads, so without the RAINDEER_ prefix.
     # Empty keys mean no tracing.
     langfuse_host: str | None = Field(default=None, validation_alias="LANGFUSE_HOST")
@@ -91,6 +100,9 @@ class Settings(BaseSettings):
         "oidc_jwks_url",
         "llm_base_url",
         "llm_api_key",
+        "s3_endpoint",
+        "s3_access_key",
+        "s3_secret_key",
         "langfuse_host",
         "langfuse_public_key",
         "langfuse_secret_key",

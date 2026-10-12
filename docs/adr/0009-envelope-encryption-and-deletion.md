@@ -3,7 +3,7 @@
 - Status: Accepted
 - Date: 2026-09-28
 - Amended: 2026-09-29 (field key derived from the DEK; more encrypted columns), 2026-10-01
-  (deletion and export details); see Amendments
+  (deletion and export details), 2026-10-12 (files); see Amendments
 
 ## Context
 
@@ -121,3 +121,17 @@ holding the user's values or free text is encrypted. A nullable encrypted column
 - The export bundle leaves out the wrapped data key, the Keycloak subject, and the events'
   payload hashes and idempotency keys (integrity data, meaningless without the key). Schema
   version `1`.
+
+**2026-10-12 — files (ADR-0015, accepted by the owner 2026-10-07; task 3.4).** Document files
+take the first option under "Files (phase 3)": their key is derived from the DEK, and no per-file
+key is stored.
+- File encryption: AES-256-GCM over the whole file with the key from HKDF info `raindeer/file/v1`;
+  associated data `raindeer/v1/file/{document_id}/{user_id}`; the field byte format (version
+  byte, nonce, ciphertext with tag). A file moved to another document or user fails to decrypt,
+  and so does a field ciphertext read as a file, or the reverse (other key, other associated data).
+- File hash: `documents.sha256` holds the hex HMAC-SHA256 of the plaintext file, key from HKDF
+  info `raindeer/file-hash/v1`, not a plain SHA-256.
+- Object keys are `users/{user_id}/documents/{document_id}`: ids only, no file name or content
+  type. Destroying the DEK makes every stored file unreadable; `delete_account` deletes the
+  objects under `users/{user_id}/` after commit (task 3.10), and if that fails they stay
+  unreadable.
