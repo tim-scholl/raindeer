@@ -5,7 +5,9 @@
   "language": "fi",
   "received": "2026-10-02",
   "expected_failure": null,
-  "hard_cases": [],
+  "hard_cases": [
+    "period_line_break"
+  ],
   "renderings": {
     "pdf": "jari-toimeentulotuki.pdf",
     "scan": "jari-toimeentulotuki.scan.pdf"

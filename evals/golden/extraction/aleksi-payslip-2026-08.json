@@ -50,7 +50,7 @@
       {
         "kind": "pension",
         "amount": {
-          "cents": 6471,
+          "cents": 6607,
           "currency": "EUR"
         }
       },
@@ -64,13 +64,13 @@
       {
         "kind": "health_insurance",
         "amount": {
-          "cents": 760,
+          "cents": 796,
           "currency": "EUR"
         }
       }
     ],
     "net": {
-      "cents": 65721,
+      "cents": 65549,
       "currency": "EUR"
     }
   }

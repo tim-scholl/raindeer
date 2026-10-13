@@ -5,7 +5,9 @@
   "language": "fi",
   "received": "2026-09-15",
   "expected_failure": null,
-  "hard_cases": [],
+  "hard_cases": [
+    "ytd_totals"
+  ],
   "renderings": {
     "pdf": "aleksi-payslip-2026-09.pdf",
     "scan": "aleksi-payslip-2026-09.scan.pdf"
@@ -50,7 +52,7 @@
       {
         "kind": "pension",
         "amount": {
-          "cents": 5809,
+          "cents": 5931,
           "currency": "EUR"
         }
       },
@@ -64,13 +66,13 @@
       {
         "kind": "health_insurance",
         "amount": {
-          "cents": 683,
+          "cents": 715,
           "currency": "EUR"
         }
       }
     ],
     "net": {
-      "cents": 59004,
+      "cents": 58850,
       "currency": "EUR"
     }
   }

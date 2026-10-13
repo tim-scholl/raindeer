@@ -1,10 +1,12 @@
 # TEST document source (task 3.3). Synthetic: every person, identity code and IBAN is fictional.
-# The concept's flat: 780 € a month in Tampere, until further notice.
+# The concept's flat: 780 € a month in Tampere, until further notice. Clause style (task 3.3a)
+# with an index clause whose first review (1.5.2027) sits next to the start date (1.5.2026).
 id: aleksi-rental-agreement
 type: rental_agreement
 persona: aleksi
 language: fi
 received: 2026-04-20
+hard_cases: [review_date]
 
 parties:
   landlord:
@@ -24,13 +26,24 @@ parties:
     email: aleksi.niemela@example.com
 
 layout:
-  apartment: "1h + kk + kph, 34,5 m², 3. kerros"
+  style: clause
+  contract_number: TEST-VS-2026-0420
+  rent_review:
+    clause: >-
+      Vuokraa tarkistetaan kerran vuodessa toukokuun 1. päivästä alkaen elinkustannusindeksin
+      muutoksen mukaisesti. Vuokranantaja ilmoittaa uuden vuokran kirjallisesti viimeistään
+      kaksi kuukautta ennen muutosta.
+    first: 2027-05-01
+  apartment: "Yksiö 1h + kk + kph, 34,5 m², 3. kerros. Huoneistossa asuu 1 henkilö"
   utilities_label: Vesimaksu (kiinteä)
-  rent_due: Kuukauden 2. päivään mennessä vuokranantajan tilille
+  rent_due: Kuukausittain etukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille
   terms:
-    - Vuokralaisen irtisanomisaika on yksi kalenterikuukausi.
-    - Vuokraa tarkistetaan kerran vuodessa toukokuun alusta.
+    - >-
+      Vuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan
+      irtisanomisaika on kolme (3) kuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja
+      muutoin kuusi (6) kuukautta.
     - Huoneistossa ei saa tupakoida. Vuokralaisella on oltava kotivakuutus.
+    - Muilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).
   signed_place: Tampereella
 
 values:

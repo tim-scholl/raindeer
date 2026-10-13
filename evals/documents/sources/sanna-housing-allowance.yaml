@@ -17,14 +17,21 @@ parties:
 layout:
   title: Yleinen asumistuki
   subtitle: Myönteinen päätös
+  unit: Asumisen tuet
   reference: TEST-AT-2026-090422
+  application_received: 2026-08-21
+  automated: true
   summary: Sinulle on myönnetty yleistä asumistukea hakemuksesi perusteella.
   amount_heading: Asumistuki kuukaudessa
   reasoning:
     - >-
       Asumistuen määrään vaikuttavat ruokakunnan tulot, asumismenot, ruokakunnan koko ja
-      asunnon sijaintikunta.
+      asunnon sijaintikunta. Ruokakuntaasi kuuluu yksi henkilö.
+    - Asumismenoina on otettu huomioon vuokra 690,00 € kuukaudessa.
     - Tulona on huomioitu ilmoittamasi ansiotulot kahdelta työnantajalta.
+    - >-
+      Ilmoita Kelalle, jos tulosi muuttuvat yli 400,00 € kuukaudessa tai jos asumismenosi
+      muuttuvat.
   contact: Lisätietoja saat osoitteesta kela.fi ja OmaKelasta.
 
 values:

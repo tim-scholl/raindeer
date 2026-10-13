@@ -11,6 +11,8 @@ Language = Literal["fi", "sv"]
 # Periods, headings and empty cells use an en dash, as Finnish typography does.
 EN_DASH = "\u2013"
 MISSING = EN_DASH
+# The other period separator in use: `1.9.2026 - 30.4.2027` (payslips, some Kela letters).
+SPACED_HYPHEN = " - "
 
 _FROM = {"fi": "{date} alkaen", "sv": "fr.o.m. {date}"}
 _UNTIL = {"fi": "{date} asti", "sv": "t.o.m. {date}"}
@@ -31,10 +33,10 @@ def format_money(value: Money, language: Language) -> str:
     return f"{format_amount(value)} €"
 
 
-def format_period(value: ExtractedPeriod, language: Language) -> str:
+def format_period(value: ExtractedPeriod, language: Language, separator: str = EN_DASH) -> str:
     start, end = value.start, value.end
     if start is not None and end is not None:
-        return f"{format_date(start, language)}{EN_DASH}{format_date(end, language)}"
+        return f"{format_date(start, language)}{separator}{format_date(end, language)}"
     if start is not None:
         return _FROM[language].format(date=format_date(start, language))
     if end is not None:

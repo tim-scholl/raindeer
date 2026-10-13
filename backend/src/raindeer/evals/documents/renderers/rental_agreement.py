@@ -1,15 +1,24 @@
 """Rental agreement for a dwelling: parties, the flat, term, rent, charges, deposit, signatures.
 
-The tenant's address is the rented flat, so the flat's street comes from the tenant party
-(every PII value comes from `parties`).
+Two styles, as both exist (owner, task 3.3a): a form with label and value rows, and numbered
+clauses after the co-developer's reference lease. The tenant's address is the rented flat, so
+the flat's street comes from the tenant party (every PII value comes from `parties`).
 """
+
+from datetime import date
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 from reportlab.lib.units import mm
 from reportlab.platypus import Flowable
 
 from raindeer.domain.extraction.rental_agreement import RentalAgreementExtraction
-from raindeer.evals.documents.formatting import MISSING, format_date, format_money
+from raindeer.evals.documents.formatting import (
+    MISSING,
+    SPACED_HYPHEN,
+    format_date,
+    format_money,
+)
 from raindeer.evals.documents.layout import (
     HEADING,
     SMALL,
@@ -22,14 +31,27 @@ from raindeer.evals.documents.layout import (
     space,
     text,
 )
-from raindeer.evals.documents.sources import Party, Source, SourceError
+from raindeer.evals.documents.sources import HardCase, Party, Source, SourceError
 
 _CONTACT_LABELS = {"phone": "Puh.", "email": "Sähköposti", "iban": "Tilinumero"}
+
+
+class RentReview(BaseModel):
+    """An index clause; its first review date sits next to the start date (`review_date`)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    clause: str
+    first: date
 
 
 class RentalAgreementLayout(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
+    style: Literal["form", "clause"] = "form"
+    # Clause style only.
+    contract_number: str | None = None
+    rent_review: RentReview | None = None
     apartment: str
     utilities_label: str
     # Printed instead of an amount when `utilities_monthly` is null.
@@ -50,6 +72,12 @@ def render(source: Source) -> Document:
         raise SourceError(f"{source.id}: the tenant's address is the flat")
     if values.utilities_monthly is None and layout.utilities_note is None:
         raise SourceError(f"{source.id}: utilities_note is needed without utilities")
+    if (layout.rent_review is not None) != (HardCase.REVIEW_DATE in source.hard_cases):
+        raise SourceError(f"{source.id}: a rent review comes exactly with review_date")
+    if layout.style == "clause":
+        return _render_clauses(source, values, layout, landlord, tenant)
+    if layout.contract_number is not None or layout.rent_review is not None:
+        raise SourceError(f"{source.id}: contract number and rent review are clause style only")
 
     term = []
     if values.start_date is not None:
@@ -108,6 +136,106 @@ def render(source: Source) -> Document:
         ),
     ]
     return Document(flowables=flowables, language="fi", title=source.id)
+
+
+def _render_clauses(
+    source: Source,
+    values: RentalAgreementExtraction,
+    layout: RentalAgreementLayout,
+    landlord: Party,
+    tenant: Party,
+) -> Document:
+    """Numbered clauses in running text, as in the reference lease."""
+    if values.municipality is None or values.municipality not in (tenant.postal_city or ""):
+        raise SourceError(f"{source.id}: clause style prints the municipality in the address")
+    review = layout.rent_review
+    if review is not None and values.start_date is not None and review.first <= values.start_date:
+        raise SourceError(f"{source.id}: the first rent review comes after the start")
+
+    start = format_date(values.start_date, "fi") if values.start_date else MISSING
+    if values.end_date is None:
+        term = f"Sopimus on voimassa toistaiseksi {start} alkaen."
+    else:
+        end = format_date(values.end_date, "fi")
+        term = f"Sopimus on määräaikainen ja voimassa ajalla {start}{SPACED_HYPHEN}{end}."
+
+    rent = format_money(values.rent_monthly, "fi") if values.rent_monthly else MISSING
+    payment = [f"Vuokra on {rent} kuukaudessa."]
+    if values.utilities_monthly is not None:
+        utilities = format_money(values.utilities_monthly, "fi")
+        payment.append(f"{layout.utilities_label}: {utilities} kuukaudessa.")
+    elif layout.utilities_note is not None:
+        payment.append(f"{layout.utilities_label}: {layout.utilities_note.lower()}.")
+    account = f" {landlord.iban}" if landlord.iban else ""
+    payment.append(f"Vuokra maksetaan {layout.rent_due[0].lower()}{layout.rent_due[1:]}{account}.")
+
+    if values.deposit is not None:
+        deposit = (
+            f"Vuokralainen maksaa vakuutena {format_money(values.deposit, 'fi')} ennen avainten "
+            "luovutusta. Vakuus palautetaan, kun vuokrasuhde on päättynyt ja vuokralaisen "
+            "velvoitteet on täytetty."
+        )
+    else:
+        deposit = "Vakuutta ei peritä."
+
+    clauses: list[tuple[str, list[str]]] = [
+        (
+            "Sopijapuolet",
+            [
+                f"Vuokranantaja: {_party_sentence(landlord)}",
+                f"Vuokralainen: {_party_sentence(tenant, with_address=False)}",
+            ],
+        ),
+        (
+            "Vuokrakohde",
+            [f"Osoite: {tenant.street}, {tenant.postal_city}. {layout.apartment}."],
+        ),
+        ("Sopimuksen voimassaolo", [term]),
+        ("Vuokra ja sen maksaminen", [" ".join(payment)]),
+    ]
+    if review is not None:
+        first = format_date(review.first, "fi")
+        clauses.append(
+            ("Vuokran tarkistaminen", [f"{review.clause} Ensimmäinen tarkistus tehdään {first}."])
+        )
+    clauses += [("Vakuus", [deposit]), ("Muut ehdot", layout.terms)]
+
+    signed = format_date(values.signed_date, "fi") if values.signed_date else "____________"
+    flowables: list[Flowable] = [text("VUOKRASOPIMUS ASUINHUONEISTOSTA", TITLE)]
+    if layout.contract_number is not None:
+        flowables.append(text(f"Sopimusnumero {layout.contract_number}"))
+    for number, (heading, paragraphs) in enumerate(clauses, start=1):
+        flowables.append(text(f"{number}. {heading}", HEADING))
+        flowables += [text(paragraph) for paragraph in paragraphs]
+    flowables += [
+        text(f"{len(clauses) + 1}. Allekirjoitukset", HEADING),
+        text(
+            "Tätä sopimusta on tehty kaksi samasanaista kappaletta, yksi kummallekin "
+            "sopijapuolelle."
+        ),
+        text(f"{layout.signed_place} {signed}"),
+        space(10),
+        columns(
+            [lines(["________________________", landlord.name]), text("Vuokranantaja", SMALL)],
+            [lines(["________________________", tenant.name]), text("Vuokralainen", SMALL)],
+            (85 * mm, 85 * mm),
+        ),
+    ]
+    return Document(flowables=flowables, language="fi", title=source.id)
+
+
+def _party_sentence(party: Party, *, with_address: bool = True) -> str:
+    """One party in running text; the IBAN goes into the payment clause instead."""
+    parts = [party.name]
+    if party.hetu:
+        parts.append(f"henkilötunnus {party.hetu}")
+    if with_address and party.street and party.postal_city:
+        parts.append(f"{party.street}, {party.postal_city}")
+    if party.phone:
+        parts.append(f"puh. {party.phone}")
+    if party.email:
+        parts.append(f"sähköposti {party.email}")
+    return ", ".join(parts) + "."
 
 
 def _party_lines(party: Party, *, with_address: bool = True) -> list[str]:

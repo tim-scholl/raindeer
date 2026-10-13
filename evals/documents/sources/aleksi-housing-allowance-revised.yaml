@@ -19,7 +19,11 @@ parties:
 layout:
   title: Yleinen asumistuki
   subtitle: Tarkistuspäätös
+  unit: Asumisen tuet
   reference: TEST-AT-2026-091504
+  application_received: 2026-09-08
+  period_separator: hyphen
+  automated: true
   summary: >-
     Olemme tarkistaneet yleisen asumistukesi, koska tulosi ovat muuttuneet. Asumistuen määrä
     muuttuu alla olevan taulukon mukaisesti.
@@ -27,11 +31,19 @@ layout:
   reasoning:
     - >-
       Asumistuen määrään vaikuttavat ruokakunnan tulot, asumismenot, ruokakunnan koko ja
-      asunnon sijaintikunta.
-    - Asumismenoina on otettu huomioon vuokra 780,00 € ja vesimaksu 25,00 € kuukaudessa.
+      asunnon sijaintikunta. Ruokakuntaasi kuuluu yksi henkilö.
+    - >-
+      Asumismenoina on otettu huomioon vuokra 780,00 € ja vesimaksu 25,00 € kuukaudessa,
+      yhteensä 805,00 € kuukaudessa.
     - >-
       Elokuun tulona on huomioitu toteutunut palkkasi. Syyskuusta alkaen tulona on huomioitu
       ilmoittamasi arvio ansiotuloistasi.
+    - >-
+      Ennen tätä päätöstä sinulle maksettiin asumistukea 468,00 € kuukaudessa. Elokuulta
+      liikaa maksettu tuki vähennetään seuraavasta maksusta.
+    - >-
+      Ilmoita Kelalle, jos tulosi muuttuvat yli 400,00 € kuukaudessa tai jos asumismenosi
+      muuttuvat.
   contact: Lisätietoja saat osoitteesta kela.fi ja OmaKelasta.
 
 values:

@@ -43,7 +43,7 @@ endobj
 endobj
 8 0 obj
 <<
-/Length 5917
+/Length 9604
 >>
 stream
 1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
@@ -54,12 +54,12 @@ BT 1 0 0 1 56.69291 813.5433 Tm (TEST \226 SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA
 BT 1 0 0 1 491.8952 28.34646 Tm (TEST \267 sivu 1) Tj T* ET
 Q
 q
-1 0 0 1 56.69291 718.1969 cm
+1 0 0 1 56.69291 708.1969 cm
 q
 0 0 0 rg
 BT /F1 10 Tf 12 TL ET
 q
-1 0 0 1 0 37 cm
+1 0 0 1 0 47 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 3 Tm /F2 18 Tf 21 TL (Varastopalvelu Kide Oy) Tj T* ET
@@ -68,30 +68,37 @@ Q
 q
 1 0 0 1 0 3 cm
 q
-BT 1 0 0 1 0 22 Tm 10 TL /F1 8 Tf 0 0 0 rg (Teollisuuskatu 14) Tj  T* (33540 Tampere) Tj  T* (Puh. 03 920 1100) Tj T* ET
+BT 1 0 0 1 0 32 Tm 10 TL /F1 8 Tf 0 0 0 rg (Y-tunnus TEST-0000005) Tj  T* (Teollisuuskatu 14) Tj  T* (33540 Tampere) Tj  T* (Puh. 03 920 1100) Tj T* ET
 Q
 Q
 q
-1 0 0 1 311.811 41 cm
+1 0 0 1 311.811 51 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 3 Tm /F2 14 Tf 17 TL (PALKKALASKELMA) Tj T* ET
 Q
 Q
 q
+1 0 0 1 311.811 30.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Maksup\344iv\344 14.8.2026) Tj T* ET
+Q
+Q
+q
 Q
 Q
 Q
 q
-1 0 0 1 62.69291 695.5197 cm
+1 0 0 1 62.69291 685.5197 cm
 Q
 q
-1 0 0 1 56.69291 617.0197 cm
+1 0 0 1 56.69291 563.5197 cm
 q
 0 0 0 rg
 BT /F1 10 Tf 12 TL ET
 q
-1 0 0 1 0 38 cm
+1 0 0 1 0 81.5 cm
 q
 BT 1 0 0 1 0 28 Tm 12.5 TL /F1 9.5 Tf 0 0 0 rg (Aleksi Niemel\344) Tj  T* (Kalevantie 41 B 23) Tj  T* (33100 Tampere) Tj T* ET
 Q
@@ -102,17 +109,59 @@ q
 0 0 0 rg
 BT /F1 10 Tf 12 TL ET
 q
-1 0 0 1 0 59 cm
+1 0 0 1 0 102.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL (Ty\366ntekij\344) Tj T* ET
+Q
+Q
+q
+1 0 0 1 79.37008 102.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Aleksi Niemel\344) Tj T* ET
+Q
+Q
+q
+1 0 0 1 0 88 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL (Henkil\366tunnus) Tj T* ET
 Q
 Q
 q
-1 0 0 1 79.37008 59 cm
+1 0 0 1 79.37008 88 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (140392-937D) Tj T* ET
+Q
+Q
+q
+1 0 0 1 0 73.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL (Teht\344v\344) Tj T* ET
+Q
+Q
+q
+1 0 0 1 79.37008 73.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Varastoty\366ntekij\344, osa-aikainen) Tj T* ET
+Q
+Q
+q
+1 0 0 1 0 59 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL (Ty\366suhde) Tj T* ET
+Q
+Q
+q
+1 0 0 1 79.37008 59 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (M\344\344r\344aikainen 1.7.2026 - 31.12.2026) Tj T* ET
 Q
 Q
 q
@@ -126,7 +175,7 @@ q
 1 0 0 1 79.37008 44.5 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (1.7.2026\22631.7.2026) Tj T* ET
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (1.7.2026 - 31.7.2026) Tj T* ET
 Q
 Q
 q
@@ -180,10 +229,14 @@ Q
 Q
 Q
 q
-1 0 0 1 62.69291 594.3425 cm
+1 0 0 1 62.69291 542.5197 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2.5 Tm /F2 10.5 Tf 13 TL (Palkanosat) Tj T* ET
+Q
 Q
 q
-1 0 0 1 62.69291 520.3425 cm
+1 0 0 1 62.69291 464.5197 cm
 q
 0 0 0 rg
 BT /F1 10 Tf 12 TL ET
@@ -195,17 +248,24 @@ BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL (Palkkalaji) Tj T* ET
 Q
 Q
 q
-1 0 0 1 218.8504 58.5 cm
+1 0 0 1 194.7559 58.5 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL (Peruste) Tj T* ET
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL 64.92295 0 Td (M\344\344r\344) Tj T* -64.92295 0 Td ET
 Q
 Q
 q
-1 0 0 1 363.4173 58.5 cm
+1 0 0 1 291.1339 58.5 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL 89.01744 0 Td (M\344\344r\344) Tj T* -89.01744 0 Td ET
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL 33.77245 0 Td (Yksikk\366hinta) Tj T* -33.77245 0 Td ET
+Q
+Q
+q
+1 0 0 1 387.5118 58.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL 50.14095 0 Td (Yhteens\344) Tj T* -50.14095 0 Td ET
 Q
 Q
 q
@@ -216,17 +276,24 @@ BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Tuntipalkka) Tj T* ET
 Q
 Q
 q
-1 0 0 1 218.8504 40 cm
+1 0 0 1 194.7559 40 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (60,0 h \327 13,50 \200) Tj T* ET
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 60.68595 0 Td (60,00 h) Tj T* -60.68595 0 Td ET
 Q
 Q
 q
-1 0 0 1 363.4173 40 cm
+1 0 0 1 291.1339 40 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 79.49844 0 Td (810,00 \200) Tj T* -79.49844 0 Td ET
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 60.68595 0 Td (13,50 \200) Tj T* -60.68595 0 Td ET
+Q
+Q
+q
+1 0 0 1 387.5118 40 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 55.40395 0 Td (810,00 \200) Tj T* -55.40395 0 Td ET
 Q
 Q
 q
@@ -237,34 +304,44 @@ BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Iltalis\344) Tj T* ET
 Q
 Q
 q
-1 0 0 1 218.8504 21.5 cm
+1 0 0 1 194.7559 21.5 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (38,0 h \327 2,50 \200) Tj T* ET
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 60.68595 0 Td (38,00 h) Tj T* -60.68595 0 Td ET
 Q
 Q
 q
-1 0 0 1 363.4173 21.5 cm
+1 0 0 1 291.1339 21.5 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 84.78044 0 Td (95,00 \200) Tj T* -84.78044 0 Td ET
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 65.96795 0 Td (2,50 \200) Tj T* -65.96795 0 Td ET
+Q
+Q
+q
+1 0 0 1 387.5118 21.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 60.68595 0 Td (95,00 \200) Tj T* -60.68595 0 Td ET
 Q
 Q
 q
 1 0 0 1 2 3 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Bruttopalkka yhteens\344) Tj T* ET
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Bruttopalkka) Tj T* ET
 Q
 Q
 q
-1 0 0 1 218.8504 15.5 cm
+1 0 0 1 194.7559 15.5 cm
 Q
 q
-1 0 0 1 363.4173 3 cm
+1 0 0 1 291.1339 15.5 cm
+Q
+q
+1 0 0 1 387.5118 3 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 79.49844 0 Td (905,00 \200) Tj T* -79.49844 0 Td ET
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 55.40395 0 Td (905,00 \200) Tj T* -55.40395 0 Td ET
 Q
 Q
 q
@@ -282,116 +359,175 @@ Q
 Q
 Q
 q
-1 0 0 1 62.69291 509.0039 cm
+1 0 0 1 62.69291 443.5197 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2.5 Tm /F2 10.5 Tf 13 TL (V\344hennykset) Tj T* ET
+Q
 Q
 q
-1 0 0 1 62.69291 416.5039 cm
+1 0 0 1 62.69291 328.5197 cm
 q
 0 0 0 rg
 BT /F1 10 Tf 12 TL ET
 q
-1 0 0 1 2 77 cm
+1 0 0 1 2 95.5 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL (V\344hennys) Tj T* ET
 Q
 Q
 q
-1 0 0 1 218.8504 77 cm
+1 0 0 1 218.8504 95.5 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL (Peruste) Tj T* ET
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL 57.53195 0 Td (Peruste) Tj T* -57.53195 0 Td ET
 Q
 Q
 q
-1 0 0 1 363.4173 77 cm
+1 0 0 1 315.2283 95.5 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL 89.01744 0 Td (M\344\344r\344) Tj T* -89.01744 0 Td ET
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL 59.83796 0 Td (%) Tj T* -59.83796 0 Td ET
 Q
 Q
 q
-1 0 0 1 2 58.5 cm
+1 0 0 1 387.5118 95.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL 50.14095 0 Td (Yhteens\344) Tj T* -50.14095 0 Td ET
+Q
+Q
+q
+1 0 0 1 2 77 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Ennakonpid\344tys) Tj T* ET
 Q
 Q
 q
+1 0 0 1 218.8504 77 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 63.32695 0 Td (905,00) Tj T* -63.32695 0 Td ET
+Q
+Q
+q
+1 0 0 1 315.2283 77 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 33.42796 0 Td (18,50 %) Tj T* -33.42796 0 Td ET
+Q
+Q
+q
+1 0 0 1 387.5118 77 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 55.40395 0 Td (167,43 \200) Tj T* -55.40395 0 Td ET
+Q
+Q
+q
+1 0 0 1 2 58.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Ty\366ntekij\344n el\344kevakuutusmaksu \(TyEL\)) Tj T* ET
+Q
+Q
+q
 1 0 0 1 218.8504 58.5 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (18,5 %) Tj T* ET
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 63.32695 0 Td (905,00) Tj T* -63.32695 0 Td ET
 Q
 Q
 q
-1 0 0 1 363.4173 58.5 cm
+1 0 0 1 315.2283 58.5 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 79.49844 0 Td (167,43 \200) Tj T* -79.49844 0 Td ET
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 38.70996 0 Td (7,30 %) Tj T* -38.70996 0 Td ET
+Q
+Q
+q
+1 0 0 1 387.5118 58.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 60.68595 0 Td (66,07 \200) Tj T* -60.68595 0 Td ET
 Q
 Q
 q
 1 0 0 1 2 40 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Ty\366el\344kemaksu \(TyEL\)) Tj T* ET
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Ty\366tt\366myysvakuutusmaksu) Tj T* ET
 Q
 Q
 q
 1 0 0 1 218.8504 40 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (7,15 %) Tj T* ET
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 63.32695 0 Td (905,00) Tj T* -63.32695 0 Td ET
 Q
 Q
 q
-1 0 0 1 363.4173 40 cm
+1 0 0 1 315.2283 40 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 84.78044 0 Td (64,71 \200) Tj T* -84.78044 0 Td ET
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 38.70996 0 Td (0,89 %) Tj T* -38.70996 0 Td ET
+Q
+Q
+q
+1 0 0 1 387.5118 40 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 65.96795 0 Td (8,05 \200) Tj T* -65.96795 0 Td ET
 Q
 Q
 q
 1 0 0 1 2 21.5 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Ty\366tt\366myysvakuutusmaksu) Tj T* ET
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Sairausvakuutuksen p\344iv\344rahamaksu) Tj T* ET
 Q
 Q
 q
 1 0 0 1 218.8504 21.5 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (0,89 %) Tj T* ET
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 63.32695 0 Td (905,00) Tj T* -63.32695 0 Td ET
 Q
 Q
 q
-1 0 0 1 363.4173 21.5 cm
+1 0 0 1 315.2283 21.5 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 90.06244 0 Td (8,05 \200) Tj T* -90.06244 0 Td ET
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 38.70996 0 Td (0,88 %) Tj T* -38.70996 0 Td ET
+Q
+Q
+q
+1 0 0 1 387.5118 21.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 65.96795 0 Td (7,96 \200) Tj T* -65.96795 0 Td ET
 Q
 Q
 q
 1 0 0 1 2 3 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Sairausvakuutuksen p\344iv\344rahamaksu) Tj T* ET
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (V\344hennykset yhteens\344) Tj T* ET
 Q
 Q
 q
-1 0 0 1 218.8504 3 cm
+1 0 0 1 218.8504 15.5 cm
+Q
+q
+1 0 0 1 315.2283 15.5 cm
+Q
+q
+1 0 0 1 387.5118 3 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (0,84 %) Tj T* ET
-Q
-Q
-q
-1 0 0 1 363.4173 3 cm
-q
-0 0 0 rg
-BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 90.06244 0 Td (7,60 \200) Tj T* -90.06244 0 Td ET
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 55.40395 0 Td (249,51 \200) Tj T* -55.40395 0 Td ET
 Q
 Q
 q
@@ -399,9 +535,10 @@ q
 1 j
 0 0 0 RG
 .8 w
-n 0 74 m 481.8898 74 l S
+n 0 92.5 m 481.8898 92.5 l S
 .6 .6 .6 RG
 .3 w
+n 0 74 m 481.8898 74 l S
 n 0 55.5 m 481.8898 55.5 l S
 n 0 37 m 481.8898 37 l S
 n 0 18.5 m 481.8898 18.5 l S
@@ -410,39 +547,105 @@ Q
 Q
 Q
 q
-1 0 0 1 62.69291 405.1654 cm
+1 0 0 1 62.69291 317.1811 cm
 Q
 q
-1 0 0 1 62.69291 390.6654 cm
+1 0 0 1 62.69291 304.6811 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL (Maksetaan tilille \(nettopalkka\) 655,49 \200) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 283.6811 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2.5 Tm /F2 10.5 Tf 13 TL (Kertym\344t t\344lt\344 ty\366nantajalta 1.1.2026 - 14.8.2026) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 205.6811 cm
 q
 0 0 0 rg
 BT /F1 10 Tf 12 TL ET
 q
-1 0 0 1 0 1 cm
+1 0 0 1 2 58.5 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL (Nettopalkka) Tj T* ET
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL (Kertym\344) Tj T* ET
 Q
 Q
 q
-1 0 0 1 113.3858 1 cm
-q
-0 0 0 rg
-BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (657,21 \200) Tj T* ET
-Q
-Q
-q
-Q
-Q
-Q
-q
-1 0 0 1 62.69291 373.6575 cm
-Q
-q
-1 0 0 1 62.69291 361.1575 cm
+1 0 0 1 218.8504 58.5 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL (Maksetaan tilille palkanmaksup\344iv\344n\344.) Tj T* ET
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL 50.14095 0 Td (Yhteens\344) Tj T* -50.14095 0 Td ET
+Q
+Q
+q
+1 0 0 1 2 40 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Bruttopalkka) Tj T* ET
+Q
+Q
+q
+1 0 0 1 218.8504 40 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 55.40395 0 Td (905,00 \200) Tj T* -55.40395 0 Td ET
+Q
+Q
+q
+1 0 0 1 2 21.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Ennakonpid\344tys) Tj T* ET
+Q
+Q
+q
+1 0 0 1 218.8504 21.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 55.40395 0 Td (167,43 \200) Tj T* -55.40395 0 Td ET
+Q
+Q
+q
+1 0 0 1 2 3 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Tehdyt tunnit) Tj T* ET
+Q
+Q
+q
+1 0 0 1 218.8504 3 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 60.68595 0 Td (60,00 h) Tj T* -60.68595 0 Td ET
+Q
+Q
+q
+1 J
+1 j
+0 0 0 RG
+.8 w
+n 0 55.5 m 313.2283 55.5 l S
+.6 .6 .6 RG
+.3 w
+n 0 37 m 313.2283 37 l S
+n 0 18.5 m 313.2283 18.5 l S
+n 0 0 m 313.2283 0 l S
+Q
+Q
+Q
+q
+1 0 0 1 62.69291 188.6732 cm
+Q
+q
+1 0 0 1 62.69291 178.6732 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Palkkatiedot on ilmoitettu tulorekisteriin.) Tj T* ET
 Q
 Q
  
@@ -470,5 +673,5 @@ trailer
 /Size 9
 >>
 startxref
-6928
+10615
 %%EOF

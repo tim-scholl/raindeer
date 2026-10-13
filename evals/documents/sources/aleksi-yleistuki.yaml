@@ -18,13 +18,18 @@ parties:
 layout:
   title: Yleistuki
   subtitle: Myönteinen päätös
+  unit: Työttömyysturva
   reference: TEST-YT-2026-050811
+  application_received: 2026-04-27
   summary: Sinulle on myönnetty yleistukea hakemuksesi perusteella.
   amount_heading: Yleistuki päivältä
   reasoning:
     - >-
       Ansiopäivärahaoikeutesi on päättynyt huhtikuussa 2026. Täytät yleistuen saamisen
       edellytykset, koska olet ilmoittautunut työnhakijaksi.
+    - >-
+      Yleistukea maksetaan enintään viideltä päivältä kalenteriviikossa. Tuki maksetaan
+      tilillesi jälkikäteen neljän viikon jaksoissa.
     - >-
       Osa-aikatyön palkka sovitellaan yleistukeen. Ilmoita palkkasi OmaKelassa tai
       tulorekisterin kautta.

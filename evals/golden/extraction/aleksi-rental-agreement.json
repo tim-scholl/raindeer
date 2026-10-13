@@ -5,7 +5,9 @@
   "language": "fi",
   "received": "2026-04-20",
   "expected_failure": null,
-  "hard_cases": [],
+  "hard_cases": [
+    "review_date"
+  ],
   "renderings": {
     "pdf": "aleksi-rental-agreement.pdf",
     "scan": "aleksi-rental-agreement.scan.pdf"

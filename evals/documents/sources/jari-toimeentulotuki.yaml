@@ -6,6 +6,7 @@ type: kela_decision
 persona: jari
 language: fi
 received: 2026-10-02
+hard_cases: [period_line_break]
 
 parties:
   recipient:
@@ -16,15 +17,24 @@ parties:
 
 layout:
   title: Perustoimeentulotuki
-  subtitle: Päätös
+  subtitle: Myönteinen päätös
+  unit: Toimeentulotuki
   reference: TEST-TO-2026-092858
+  application_received: 2026-09-22
+  period_separator: hyphen
   summary: Sinulle on myönnetty perustoimeentulotukea lokakuulle 2026.
   amount_heading: Myönnetty tuki
   reasoning:
     - >-
-      Perustoimeentulotuki on laskettu menojesi ja tulojesi erotuksena. Tuloina on huomioitu
-      palkka ja yleistuki.
-    - Menoina on huomioitu perusosa, asumismenot ja terveydenhuoltomenot.
+      Perustoimeentulotuki on laskettu menojesi ja tulojesi erotuksena.
+    - >-
+      Menoina on huomioitu perusosa 580,00 €, vuokra 662,00 € ja terveydenhuoltomenot
+      50,45 €. Menot ovat yhteensä 1 292,45 €.
+    - >-
+      Tuloina on huomioitu arvioitu palkka 512,00 € ja yleistuki 468,00 €.
+    - >-
+      Ilmoita Kelalle, jos tulosi tai menosi muuttuvat. Liitä hakemukseen palkkalaskelmat ja
+      tiliotteet.
   contact: Lisätietoja saat osoitteesta kela.fi ja OmaKelasta.
 
 values:

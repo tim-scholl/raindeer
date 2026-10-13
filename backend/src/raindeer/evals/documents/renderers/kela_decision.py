@@ -1,8 +1,13 @@
 """Kela decision letter: letterhead, decision box, periods table, reasoning, appeal page.
 
-The layout approximates OmaKela decision letters from memory; the owner compares it with real
-ones (task 3.3). Every value of the golden extraction is printed from `values`.
+The layout follows the co-developer's reference letters (task 3.3a): sender with its unit,
+"Päätöksen tunniste", an applicant block, and an appeal section with the channels, the service
+rule and the next step. Every value of the golden extraction is printed from `values`. The
+appeal texts are illustrative, not checked against Kela's.
 """
+
+from datetime import date
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 from reportlab.lib.units import mm
@@ -13,6 +18,7 @@ from raindeer.domain.kinds import AppealType, Authority, DeliveryMethod
 from raindeer.evals.documents.formatting import (
     EN_DASH,
     MISSING,
+    SPACED_HYPHEN,
     Language,
     format_date,
     format_money,
@@ -33,7 +39,7 @@ from raindeer.evals.documents.layout import (
     space,
     text,
 )
-from raindeer.evals.documents.sources import Source, SourceError
+from raindeer.evals.documents.sources import HardCase, Source, SourceError
 
 
 class KelaDecisionLayout(BaseModel):
@@ -42,7 +48,13 @@ class KelaDecisionLayout(BaseModel):
     # Names the benefit; must contain one of its grounding terms (checked by the tests).
     title: str
     subtitle: str | None = None
+    # The sender's unit, printed under the letterhead.
+    unit: str
     reference: str
+    application_received: date | None = None
+    period_separator: Literal["dash", "hyphen"] = "dash"
+    # Prints "Tämä päätös on tehty automaattisesti." at the end.
+    automated: bool = False
     summary: str
     amount_heading: str
     reasoning: list[str]
@@ -59,29 +71,33 @@ _LABELS: dict[Language, dict[str, str]] = {
         "decision": "PÄÄTÖS",
         "decision_date": "Päätöspäivä",
         "sent_date": "Lähetyspäivä",
-        "reference": "Asiakirjan tunniste",
+        "reference": "Päätöksen tunniste",
+        "applicant": "Hakija",
         "hetu": "Henkilötunnus",
+        "application_received": "Hakemus saapunut",
         "decision_heading": "Päätös",
         "period": "Ajanjakso",
         "income": "Huomioitu tulo kuukaudessa",
         "reasoning": "Perustelut",
         "legal_basis": "Sovelletut säännökset",
         "appeal_title": "MUUTOKSENHAKUOHJE",
-        "appeal_recipient": "Toimitusosoite:",
+        "automated": "Tämä päätös on tehty automaattisesti.",
     },
     "sv": {
         "decision": "BESLUT",
         "decision_date": "Beslutsdatum",
         "sent_date": "Avsändningsdatum",
-        "reference": "Dokumentnummer",
+        "reference": "Beslutets identifierare",
+        "applicant": "Sökande",
         "hetu": "Personbeteckning",
+        "application_received": "Ansökan inkommen",
         "decision_heading": "Beslut",
         "period": "Period",
         "income": "Beaktad inkomst per månad",
         "reasoning": "Motivering",
         "legal_basis": "Tillämpade bestämmelser",
         "appeal_title": "ANVISNING OM ÄNDRINGSSÖKANDE",
-        "appeal_recipient": "Adress:",
+        "automated": "Detta beslut har fattats automatiskt.",
     },
 }
 
@@ -123,6 +139,79 @@ _APPEAL: dict[Language, dict[AppealType, str]] = {
 }
 
 
+# When the letter counts as received; only for the delivery methods the letter names.
+_SERVICE_RULE: dict[Language, dict[DeliveryMethod, str]] = {
+    "fi": {
+        DeliveryMethod.POST: (
+            "Ellei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen "
+            "tiedoksi seitsemäntenä päivänä sen lähettämisestä."
+        ),
+        DeliveryMethod.ELECTRONIC: (
+            "Ellei muuta näytetä, katsotaan, että olet saanut sähköisesti lähetetyn päätöksen "
+            "tiedoksi kolmantena päivänä sen lähettämisestä."
+        ),
+    },
+    "sv": {
+        DeliveryMethod.POST: (
+            "Om inte något annat visas anses du ha fått del av ett beslut som skickats per post "
+            "den sjunde dagen efter att det skickades."
+        ),
+        DeliveryMethod.ELECTRONIC: (
+            "Om inte något annat visas anses du ha fått del av ett elektroniskt skickat beslut "
+            "den tredje dagen efter att det skickades."
+        ),
+    },
+}
+
+# Where to send it; the recipient (a golden value) follows on its own line.
+_CHANNELS: dict[Language, dict[AppealType, str]] = {
+    "fi": {
+        AppealType.RECONSIDERATION: (
+            "Voit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:"
+        ),
+        AppealType.APPEAL: "Voit tehdä valituksen OmaKelassa tai kirjallisesti osoitteeseen:",
+    },
+    "sv": {
+        AppealType.RECONSIDERATION: (
+            "Du kan begära omprövning i MittFPA eller skriftligen på adressen:"
+        ),
+        AppealType.APPEAL: "Du kan anföra besvär i MittFPA eller skriftligen på adressen:",
+    },
+}
+
+_CONTENT: dict[Language, dict[AppealType, str]] = {
+    "fi": {
+        AppealType.RECONSIDERATION: (
+            "Kerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella."
+        ),
+        AppealType.APPEAL: (
+            "Kerro, mihin päätökseen haet muutosta, millaista muutosta vaadit ja millä perusteella."
+        ),
+    },
+    "sv": {
+        AppealType.RECONSIDERATION: (
+            "Ange vilket beslut du begär omprövning av, vilken ändring du kräver och på vilka "
+            "grunder."
+        ),
+        AppealType.APPEAL: (
+            "Ange vilket beslut du söker ändring i, vilken ändring du kräver och på vilka grunder."
+        ),
+    },
+}
+
+# What follows a reconsideration request; an appeal has no next step in the letter.
+_NEXT_STEP: dict[Language, str] = {
+    "fi": (
+        "Kela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. "
+        "Ohje valituksen tekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä."
+    ),
+    "sv": (
+        "FPA ger ett beslut med anledning av begäran om omprövning. I det beslutet får ändring "
+        "sökas genom besvär. Anvisning om besvär ges i samband med beslutet om omprövning."
+    ),
+}
+
+
 def render(source: Source) -> Document:
     values = KelaDecisionExtraction.model_validate(source.values)
     layout = KelaDecisionLayout.model_validate(source.layout)
@@ -139,15 +228,20 @@ def render(source: Source) -> Document:
     if values.sent_date is not None:
         box.append((labels["sent_date"], format_date(values.sent_date, language)))
     box.append((labels["reference"], layout.reference))
+
+    applicant = [(labels["applicant"], recipient.name)]
     if recipient.hetu:
-        box.append((labels["hetu"], recipient.hetu))
+        applicant.append((labels["hetu"], recipient.hetu))
+    if layout.application_received is not None:
+        received = format_date(layout.application_received, language)
+        applicant.append((labels["application_received"], received))
 
     logo, long_name = _LETTERHEAD[language]
     flowables: list[Flowable] = [
         columns(
-            [text(logo, LOGO), text(long_name, SMALL)],
-            [text(labels["decision"], TITLE), key_values(box, (37 * mm, 43 * mm))],
-            (90 * mm, 80 * mm),
+            [text(logo, LOGO), lines([long_name, layout.unit], SMALL)],
+            [text(labels["decision"], TITLE), key_values(box, (45 * mm, 45 * mm))],
+            (80 * mm, 90 * mm),
         ),
         space(8),
         lines(address_lines(recipient)),
@@ -156,10 +250,15 @@ def render(source: Source) -> Document:
     ]
     if layout.subtitle:
         flowables.append(text(layout.subtitle, BOLD))
+    split = HardCase.PERIOD_LINE_BREAK in source.hard_cases
+    if split and not any(r.period and r.period.start and r.period.end for r in values.periods):
+        raise SourceError(f"{source.id}: period_line_break needs a period with both dates")
     flowables += [
+        key_values(applicant, (40 * mm, 130 * mm)),
+        space(3),
         text(layout.summary),
         text(labels["decision_heading"], HEADING),
-        _periods_table(values, layout, language, width),
+        _periods_table(values, layout, language, width, split=split),
         text(labels["reasoning"], HEADING),
         *[text(paragraph) for paragraph in layout.reasoning],
     ]
@@ -172,20 +271,37 @@ def render(source: Source) -> Document:
         flowables += [space(3), text(_DELIVERY[language][values.delivery_method])]
     flowables += [space(3), text(layout.contact, SMALL)]
     flowables += _appeal_page(values, language)
+    if layout.automated:
+        flowables += [space(4), text(labels["automated"], BOLD)]
     return Document(flowables=flowables, language=language, title=source.id)
 
 
 def _periods_table(
-    values: KelaDecisionExtraction, layout: KelaDecisionLayout, language: Language, width: float
+    values: KelaDecisionExtraction,
+    layout: KelaDecisionLayout,
+    language: Language,
+    width: float,
+    *,
+    split: bool,
 ) -> Flowable:
+    """The periods; with `split`, the first closed period wraps after its separator."""
+    separator = SPACED_HYPHEN if layout.period_separator == "hyphen" else EN_DASH
     with_income = any(row.income_basis_monthly is not None for row in values.periods)
     header = [_LABELS[language]["period"], layout.amount_heading]
     if with_income:
         header.append(_LABELS[language]["income"])
-    rows = []
+    rows: list[list[str | Flowable]] = []
     for row in values.periods:
-        cells = [
-            format_period(row.period, language) if row.period else MISSING,
+        period: str | Flowable = MISSING
+        if row.period is not None:
+            period = format_period(row.period, language, separator)
+            if split and row.period.start is not None and row.period.end is not None:
+                start = format_date(row.period.start, language)
+                end = format_date(row.period.end, language)
+                period = lines([f"{start}{separator.rstrip()}", end])
+                split = False
+        cells: list[str | Flowable] = [
+            period,
             format_money(row.amount, language) if row.amount else MISSING,
         ]
         if with_income:
@@ -201,11 +317,19 @@ def _appeal_page(values: KelaDecisionExtraction, language: Language) -> list[Flo
     if appeal.type is None or appeal.period_days is None or appeal.recipient is None:
         return []
     labels = _LABELS[language]
-    return [
+    flowables: list[Flowable] = [
         PageBreak(),
         text(labels["appeal_title"], TITLE),
         text(_APPEAL[language][appeal.type].format(days=appeal.period_days)),
-        space(2),
-        text(labels["appeal_recipient"], BOLD),
-        text(appeal.recipient),
     ]
+    if values.delivery_method in _SERVICE_RULE[language]:
+        flowables.append(text(_SERVICE_RULE[language][values.delivery_method]))
+    flowables += [
+        space(2),
+        text(_CHANNELS[language][appeal.type]),
+        text(appeal.recipient, BOLD),
+        text(_CONTENT[language][appeal.type]),
+    ]
+    if appeal.type is AppealType.RECONSIDERATION:
+        flowables.append(text(_NEXT_STEP[language]))
+    return flowables

@@ -26,12 +26,18 @@ class SourceError(ValueError):
 
 
 class HardCase(StrEnum):
-    """Difficulties built in on purpose (task 3.3)."""
+    """Difficulties built in on purpose (task 3.3, the restyle's in task 3.3a)."""
 
     TWO_PERIODS = "two_periods"
     MISSING_SENT_DATE = "missing_sent_date"
     NET_MISPRINT = "net_misprint"
     AMOUNT_LINE_BREAK = "amount_line_break"
+    # A payslip's year-to-date gross next to, and different from, the month's.
+    YTD_TOTALS = "ytd_totals"
+    # A lease's first rent review date next to its start date.
+    REVIEW_DATE = "review_date"
+    # A decision period whose end date wraps to the next line.
+    PERIOD_LINE_BREAK = "period_line_break"
 
 
 class PiiCategory(StrEnum):

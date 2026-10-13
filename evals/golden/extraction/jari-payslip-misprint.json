@@ -6,7 +6,8 @@
   "received": "2026-09-18",
   "expected_failure": null,
   "hard_cases": [
-    "net_misprint"
+    "net_misprint",
+    "ytd_totals"
   ],
   "renderings": {
     "pdf": "jari-payslip-misprint.pdf",
@@ -52,7 +53,7 @@
       {
         "kind": "pension",
         "amount": {
-          "cents": 3661,
+          "cents": 3738,
           "currency": "EUR"
         }
       },
@@ -66,13 +67,13 @@
       {
         "kind": "health_insurance",
         "amount": {
-          "cents": 430,
+          "cents": 451,
           "currency": "EUR"
         }
       }
     ],
     "net": {
-      "cents": 39873,
+      "cents": 38857,
       "currency": "EUR"
     }
   }

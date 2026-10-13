@@ -39,8 +39,8 @@ Not in this phase:
 - Docling → only by a new ADR, if the eval shows layout or table errors (ADR-0015).
 
 Order: 3.1, 3.4 and 3.5 in parallel → 3.2 → 3.3, 3.6, 3.10, 3.12 and 3.13 (engine) in parallel →
-3.3a → 3.3b → 3.7 → 3.8 → 3.9 → 3.11 → 3.14 → 3.15. (3.3a and 3.3b added 2026-10-13: the golden documents
-follow the co-developer's reference set before any recording.)
+3.3a → 3.3b → 3.3c → 3.7 → 3.8 → 3.9 → 3.11 → 3.14 → 3.15. (3.3a and 3.3b added 2026-10-13: the golden documents
+follow the co-developer's reference set before any recording; 3.3c split from 3.3a the same day.)
 3.2, 3.5 and 3.6 all touch `config.py` or `pyproject.toml`; expect trivial merge conflicts there.
 
 ---
@@ -147,26 +147,32 @@ Notes:
 ---
 
 ## 3.3a Restyle the golden documents after the reference set
-Status: todo
-Depends on: 3.3; owner: the Incomes Register structure from the owner's own extract (before the register renderer changes)
+Status: in progress
+Depends on: 3.3
 Suggested model: sonnet high
 
 - Payslip renderer after the reference (`student-demo-2`, payslips 05–14): employer business id, role and contract term, deduction rows with base, rate and amount, deductions total, "Maksetaan tilille (nettopalkka)", a year-to-date block, the Incomes Register footer. Keep the daily allowance fee line (owner, 2026-10-13); employee TyEL 7,30 %. At least one payslip's year-to-date gross differs from the month's (hard case `ytd_totals`).
 - Kela decision renderer after the reference letters (03, 15): sender with unit line, "Päätöksen tunniste", applicant block, longer reasoning with more amounts, full appeal section (channels, the service rule, the next step) and "Tämä päätös on tehty automaattisesti". Decision date and sending date stay printed (owner, 2026-10-13); some periods print as `d.m.yyyy - d.m.yyyy`, one splits over a line break.
 - Leases: a clause-style variant next to the form style (owner: both exist); one golden lease moves to it, with an index clause naming a first review date (hard case `review_date`).
-- Incomes Register extract after the owner's own extract.
-- Golden values unchanged unless the layout adds a value; Aleksi's and Sanna's cross-check values stay (3.13 tests).
+- Golden values unchanged unless the layout adds a value or a rate changes (TyEL 7,30 %, daily allowance fee 0,88 %: pension, fee and net recomputed, owner 2026-10-13); gross pay and Aleksi's and Sanna's cross-check values stay (3.13 tests).
+- The Incomes Register extract moved to 3.3c (owner, 2026-10-13).
 
 Files: `backend/src/raindeer/evals/documents/**`, `evals/documents/sources/**`, `evals/fixtures/documents/**`, `evals/golden/extraction/**`, tests
 
 Done when:
-- [ ] `just documents` regenerates everything; the 3.3 tests pass unchanged (determinism, golden values and PII in the text layer, TEST mark, no unlisted identifier)
-- [ ] Sources list the new hard cases `ytd_totals` and `review_date`; at least one period in each of the two formats
-- [ ] `test_commands_record_crosscheck.py` passes unchanged
+- [x] `just documents` regenerates everything; the 3.3 tests pass unchanged (determinism, golden values and PII in the text layer, TEST mark, no unlisted identifier) — `test_eval_documents.py` unmodified, 51 passed in `tests/evals`
+- [x] Sources list the new hard cases `ytd_totals` and `review_date`; at least one period in each of the two formats — `test_eval_document_layouts.py` (`test_year_to_date_totals_differ_from_the_month_only_when_tagged`, `test_a_review_date_is_what_it_claims`, `test_kela_periods_print_in_both_formats`)
+- [x] `test_commands_record_crosscheck.py` passes unchanged — 20 passed against the test database
 - [ ] The owner or the co-developer compared the restyled PDFs with the reference; changes noted
-- [ ] `just lint test` green
+- [x] `just lint test` green — 2257 backend tests
 
 Notes:
+- Built (2026-10-13): payslips with business id (`layout.business_id`, `TEST-0000005`/`6`), role, contract term, earnings with quantity and unit price, deductions with base, rate and amount (rates in the layout; the renderer checks each amount is the rate of the gross, rounded half up), "Vähennykset yhteensä", "Maksetaan tilille (nettopalkka)", "Kertymät tältä työnantajalta" and the Incomes Register line; pay periods print `d.m.yyyy - d.m.yyyy`. Kela letters with the unit line, "Päätöksen tunniste" (sv "Beslutets identifierare", the agent's wording), an applicant block (Hakija, Henkilötunnus, Hakemus saapunut), longer reasoning, and an appeal section with the service rule (only when the letter names the delivery method), the channels, the recipient and the next step; `automated` prints "Tämä päätös on tehty automaattisesti." (Aleksi's revised and Sanna's decisions). Leases: `style: clause` renders numbered clauses after reference 01 (Aleksi's lease, with the index clause, first review 1.5.2027). Tests: `tests/evals/test_eval_document_layouts.py`.
+- Golden values: pension, daily allowance fee and net recomputed on the three payslips at TyEL 7,30 % and 0,88 % (owner, 2026-10-13); gross unchanged. Jari's misprint is now 388,57 € printed against 388,75 €. No other golden value changed.
+- Hard cases: `ytd_totals` on aleksi-payslip-2026-09 (1 717,50 € since July) and jari-payslip-misprint (896,00 €, his August payment in jari-incomes-register); `review_date` on aleksi-rental-agreement; `period_line_break`, added by the agent, on jari-toimeentulotuki (the period cell wraps after the hyphen). Periods: Aleksi's revised and Jari's letters use the hyphen, Sanna's the en dash.
+- Incomes Register restyle split into 3.3c (owner, 2026-10-13); 3.7 and 3.8 depend on it.
+- Reviewer (2026-10-13): nothing blocking. Fixed: deduction rates print with `%` (3.6's amount pattern skips them), a service-rule test, phrase checks ignore line wraps, an unchecked 300 € protected-amount claim dropped from the yleistuki letter (may have been abolished in 2024; inference), an accidental wrap of a reasoning total. Left for the owner (`STATUS.md`): the reference texts put "valittamalla"/"besvär" in every reconsideration letter and "OmaKelassa" in every Finnish letter, so grounding no longer tells appeal type or delivery method apart on them; 3.14 relies on field accuracy there, 3.6 could weigh context-aware terms.
+- For owner review: the appeal texts (3rd day after electronic sending, 7th after post), the 400 € income-change reporting threshold, the overpayment set-off sentence, five days a week of yleistuki in four-week payments, perusosa 580,00 €, the landlord's 3/6-month notice and the Swedish wordings are illustrative, not checked. The daily allowance fee threshold (17 255 € a year) now shows: the year-to-date blocks (896–1 717,50 €) sit far below it with the fee still withheld.
 
 ---
 
@@ -185,6 +191,26 @@ Files: `backend/src/raindeer/evals/documents/**`, `evals/documents/sources/**`, 
 Done when:
 - [ ] The new sources render to PDFs and scans; their golden files validate; the 3.3 tests cover them
 - [ ] The specs' `golden_cases` list the new in-scope documents; each draft and offer and each tax card or contract carries its expected failure
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## 3.3c Incomes Register extract after the owner's own extract
+Status: todo
+Depends on: 3.3b; owner: the Incomes Register structure from the owner's own extract (ordered 2026-10-13)
+Suggested model: sonnet high
+
+- Incomes Register extract renderer after the owner's own extract (split from 3.3a, owner 2026-10-13); every register source, the student's from 3.3b included, renders with it.
+- Golden values unchanged unless the layout adds a value; the cross-check values stay (3.13 tests).
+- Before 3.7: no cassette is recorded against the old register layout.
+
+Files: `backend/src/raindeer/evals/documents/**`, `evals/documents/sources/**`, `evals/fixtures/documents/**`, `evals/golden/extraction/**`, tests
+
+Done when:
+- [ ] `just documents` regenerates everything; the 3.3 tests and `test_commands_record_crosscheck.py` pass unchanged
+- [ ] The owner compared the restyled extracts with their own; changes noted
 - [ ] `just lint test` green
 
 Notes:
@@ -288,7 +314,7 @@ Notes:
 
 ## 3.7 Parsing and the OCR provider
 Status: todo
-Depends on: 3.3, 3.3a, 3.3b (recordings run on the final golden scans), 3.5; owner: `pypdfium2` and `Pillow` approved (done 2026-10-07); present for the live OCR and transcription recordings
+Depends on: 3.3, 3.3a, 3.3b, 3.3c (recordings run on the final golden scans), 3.5; owner: `pypdfium2` and `Pillow` approved (done 2026-10-07); present for the live OCR and transcription recordings
 Suggested model: opus medium
 
 - `intake/parsing.py`: text layer per page with pypdfium2; image-page threshold set from the golden PDFs and scans; page rendering to PNG; image normalisation (EXIF orientation, longest edge capped).
@@ -310,7 +336,7 @@ Notes:
 
 ## 3.8 Classification and text-path extraction
 Status: todo
-Depends on: 3.2, 3.3, 3.3a, 3.3b, 3.5, 3.6, 3.7; owner: present for prompt iteration and recordings
+Depends on: 3.2, 3.3, 3.3a, 3.3b, 3.3c, 3.5, 3.6, 3.7; owner: present for prompt iteration and recordings
 Suggested model: opus high
 
 - `intake/classify.py`: prompt `classify/v1` on `raindeer-small` over the redacted text of the first pages, with the specs' hints; `other` and the two out-of-scope types map to their failure reasons. An unsigned draft or an offer (a draft lease, a job offer with a draft contract) ends `unsupported_type` whatever its type (owner, 2026-10-13; ADR-0016 amendment).

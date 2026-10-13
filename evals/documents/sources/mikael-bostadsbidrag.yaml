@@ -16,14 +16,22 @@ parties:
 layout:
   title: Allmänt bostadsbidrag
   subtitle: Beslut om beviljande
+  unit: Boendestöd
   reference: TEST-BB-2026-061137
+  application_received: 2026-05-29
   summary: Du har beviljats allmänt bostadsbidrag på basis av din ansökan.
   amount_heading: Bostadsbidrag per månad
   reasoning:
     - >-
       Bostadsbidragets belopp påverkas av hushållets inkomster, boendeutgifter, hushållets
-      storlek och bostadens kommun.
-    - Som boendeutgift har hyran beaktats. Vatten och värme ingår i hyran.
+      storlek och bostadens kommun. Hushållet består av en person.
+    - >-
+      Som boendeutgift har hyran 640,00 € per månad beaktats. Vatten och värme ingår i
+      hyran.
+    - Som inkomst har dina förvärvsinkomster beaktats.
+    - >-
+      Meddela FPA om dina inkomster ändras med mer än 400,00 € per månad eller om dina
+      boendeutgifter ändras.
   contact: Mer information finns på fpa.fi och i MittFPA.
 
 values:
