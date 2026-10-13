@@ -33,6 +33,8 @@ EXPECTED_POLICIES: dict[str, tuple[frozenset[ActorKind], AgentMode]] = {
     "dismiss_fact": (frozenset({USER}), AgentMode.FORBIDDEN),
     "dismiss_finding": (frozenset({USER}), AgentMode.FORBIDDEN),
     "export_case_file": (frozenset({USER}), AgentMode.FORBIDDEN),
+    # The cross-check job only (ADR-0016).
+    "record_crosscheck": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
     "register_document": (frozenset({USER, SYSTEM}), AgentMode.FORBIDDEN),
     "register_user": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
     # Agents can't review documents until an ADR gives them a propose mode (ADR-0016).

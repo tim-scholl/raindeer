@@ -342,7 +342,7 @@ Status: todo
 Depends on: 3.7, 3.8, 3.9, 3.10, 3.12 (nullable decision fields)
 Suggested model: opus high
 
-- Worker: key provider at startup (parked since 1.2); `intake_document(document_id, user_id)` with a queueing lock; after-commit enqueue in `register_document` and the new `retry_document` (user; `failed` → `received`); the sweeper (ADR-0015); `remove_old_jobs` for finished jobs, heartbeats included (parked since 0.5).
+- Worker: `intake_document(document_id, user_id)` with a queueing lock; after-commit enqueue in `register_document` and the new `retry_document` (user; `failed` → `received`); the sweeper (ADR-0015); `remove_old_jobs` for finished jobs, heartbeats included (parked since 0.5). The key provider at startup and the after-commit enqueue were built in 3.13: use `ctx.defer_after_commit` and the worker's `CommandServices` (task 3.13 notes).
 - System commands `start_document_intake`, `fail_document` (reason code) and `record_extraction` (ADR-0016: extraction, proposed facts, one proposed decision per period row of a Kela decision (ADR-0016 amendment 2026-10-09), `document_review` finding, document `extracted`).
 - Retries on `ModelUnavailableError` with backoff, then `models_unavailable`; views show a document `parsing` for more than 10 minutes as delayed.
 - The job never writes to the database except through these commands; its logs carry ids and reason codes only.
@@ -401,7 +401,7 @@ Notes:
 ---
 
 ## 3.13 Income cross-check
-Status: todo
+Status: done (2026-10-13)
 Depends on: 3.1 (engine); 3.12 (wiring)
 Suggested model: opus high
 Parallel: yes (engine with 3.6–3.11)
@@ -409,15 +409,22 @@ Parallel: yes (engine with 3.6–3.11)
 - `engines/crosscheck/`: pure; a decision's income basis against the confirmed income facts for the months of its period; a tolerance parameter with its source noted, marked for owner review (the plan and the concept give no number).
 - After-commit job from `review_document` and from fact commands on income keys; system command `record_crosscheck` adds `income_mismatch` findings under the no-duplicate rule.
 
-Files: `backend/src/raindeer/engines/crosscheck/**`, `backend/src/raindeer/commands/record_crosscheck.py`, `backend/src/raindeer/worker/tasks.py`, tests
+Files: `backend/src/raindeer/engines/crosscheck/**`, `backend/src/raindeer/commands/record_crosscheck.py`, `backend/src/raindeer/worker/tasks.py`, tests. Beyond the list (approved plan; plumbing 3.11 needed too): `commands/_crosscheck.py`, `commands/_framework/{jobs,context,dispatch}.py`, `commands/{confirm_fact,correct_fact,review_document}.py`, `domain/findings.py`, `db/repositories/case_file.py`, `worker/{app,queue,__main__}.py`, `api/app.py`, `backend/openapi.json`
 
 Done when:
-- [ ] Table tests (≥ 15): within tolerance, above, month missing, several months, a decision without income basis, a period crossing a year
-- [ ] End to end on the golden Aleksi documents (built through repositories): one `income_mismatch` finding after review, none for the consistent case, none before review
-- [ ] Tolerance and month attribution listed under "Needs owner review"
-- [ ] `just lint test` green; `raindeer.engines.*` stays pure (existing purity test)
+- [x] Table tests (≥ 15): within tolerance, above, month missing, several months, a decision without income basis, a period crossing a year (`tests/engines/test_engines_crosscheck.py`: 23 cases, plus the tolerance parameter and the one-fact-per-month guard)
+- [x] End to end on the golden Aleksi documents (built through repositories): one `income_mismatch` finding after review, none for the consistent case, none before review (`test_aleksis_september_income_mismatches_after_review_only`, `test_sannas_consistent_income_adds_no_finding`)
+- [x] Tolerance and month attribution listed under "Needs owner review"
+- [x] `just lint test` green; `raindeer.engines.*` stays pure (the purity test covered `domain/` only; it now covers `engines/` too)
 
 Notes:
+- Owner decisions (2026-10-13): all gross income is compared (`income.earned_monthly_gross` + `income.other_monthly` per month), so `IncomeMismatchPayload.observed_source` became `observed_sources` (no rows stored yet); tolerance 50 €/month, strictly more is a mismatch, no legal source (the Kela revision threshold is a phase 6 question); `record_crosscheck` dismisses its own open findings that no longer hold (ADR-0016 amendment 2026-10-13).
+- Engine rules (review): active decisions with an income basis and a period only; every month the period touches, even in part, an open end runs on; a month without any confirmed income fact is skipped, not zero, and within a compared month a key without a fact counts as zero; an income's month is its fact's month (the payment date, 3.2 specs). Two confirmed facts for one key and month raise (the fact commands prevent it).
+- `record_crosscheck` (system only, actor `crosscheck`, no input): one finding per decision and month, severity `attention`, related objects the decision and the facts behind the observed amount. A mismatch whose objects and month were already accepted or dismissed isn't raised again (agent's addition: the no-duplicate rule looks at open findings only, so a dismissed card would come back on the next run).
+- Job `raindeer.worker.crosscheck(user_id)`: queueing lock per user, retried 4 times over about a minute, fresh idempotency key per run, a deleted user skipped. Asked for after commit by `review_document` (when it confirms a decision or answers an income value), `confirm_fact` and `correct_fact` on income keys, including `confirm_fact` nested in `accept_finding`. No sweeper: a lost enqueue or a run that fails for good waits for the next change.
+- Plumbing for 3.11: `CommandServices.jobs` (`JobQueue`: `InMemoryJobQueue` in tests, `ProcrastinateJobQueue` in the API and the worker), `CommandContext.defer_after_commit`; the API opens its Procrastinate app on the first job (its pool waits for the database on open, and the API must start without it); the worker builds `CommandServices` (key provider, storage, session factory) and passes them to tasks in `additional_context` under `SERVICES`. Live check: `just worker` starts against the dev stack with the cross-check task registered.
+- Known limit (3.2 gap): two payslips paid in one month supersede each other, so the check sees only the one confirmed last.
+- Reviewer (2026-10-13): one blocking item (these notes and the owner review entries), done. Also done: job retry, lazy-open tests, accepted-mismatch and agent-proposal tests, the 3.11 hand-over, the ADR amendment. Not changed: `add_system_finding` reloads the open findings per mismatch (small); effects run before the response, so the API's first job after startup waits for the queue pool to open.
 
 ---
 

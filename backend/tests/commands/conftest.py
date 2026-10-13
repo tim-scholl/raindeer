@@ -15,7 +15,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection, async_sessionmaker, create_async_engine
 
 from raindeer.commands import registry
-from raindeer.commands._framework import CommandServices
+from raindeer.commands._framework import CommandServices, InMemoryJobQueue
 from raindeer.config import Settings
 from raindeer.storage.memory import InMemoryDocumentStore
 
@@ -46,6 +46,7 @@ async def services(db_connection: AsyncConnection) -> AsyncIterator[CommandServi
         session_factory=factory,
         key_provider=TEST_PROVIDER,
         document_store=InMemoryDocumentStore(),
+        jobs=InMemoryJobQueue(),
         clock=FixedClock(),
         registry=registry,
     )
@@ -66,6 +67,7 @@ async def committed(migrated_database: str) -> AsyncIterator[Committed]:
         session_factory=factory,
         key_provider=TEST_PROVIDER,
         document_store=InMemoryDocumentStore(),
+        jobs=InMemoryJobQueue(),
         clock=FixedClock(),
         registry=registry,
     )

@@ -8,6 +8,7 @@ from collections.abc import Sequence
 from uuid import UUID
 
 from raindeer.commands._case import lock_case_file
+from raindeer.commands._crosscheck import is_income_key, request_crosscheck
 from raindeer.commands._facts import confirm, load_fact, request_recomputation
 from raindeer.commands._framework import CommandContext, CommandInput, command
 from raindeer.domain.actors import ActorKind
@@ -21,6 +22,9 @@ class ConfirmFact(CommandInput):
 @command("confirm_fact", input=ConfirmFact, actors={ActorKind.USER})
 async def confirm_fact(ctx: CommandContext, input: ConfirmFact) -> Sequence[ResultRef]:
     await lock_case_file(ctx)
-    refs = await confirm(ctx, await load_fact(ctx, input.fact_id))
+    fact = await load_fact(ctx, input.fact_id)
+    refs = await confirm(ctx, fact)
     request_recomputation(ctx)
+    if is_income_key(fact.key):
+        request_crosscheck(ctx)
     return refs

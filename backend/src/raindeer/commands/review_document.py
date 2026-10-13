@@ -20,6 +20,7 @@ from uuid import UUID
 from pydantic import Field, model_validator
 
 from raindeer.commands._case import lock_case_file, touched_at
+from raindeer.commands._crosscheck import is_income_key, request_crosscheck
 from raindeer.commands._facts import (
     confirm,
     correct,
@@ -258,6 +259,9 @@ async def review_document(ctx: CommandContext, input: ReviewDocument) -> Sequenc
     refs.append(ResultRef(type=ObjectType.DOCUMENT, id=done.id, status=done.status.value))
     if facts or input.missing:
         request_recomputation(ctx)
+    income = [f.key for f in facts] + [a.key for a in input.missing]
+    if confirmed or any(is_income_key(key) for key in income):
+        request_crosscheck(ctx)
     return refs
 
 

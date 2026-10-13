@@ -35,6 +35,7 @@ from raindeer.commands._framework.errors import (
     ObjectNotFoundError,
     TransitionNotAllowedError,
 )
+from raindeer.commands._framework.jobs import JobQueue
 from raindeer.commands._framework.propose import record_proposal
 from raindeer.commands._framework.registry import (
     AgentMode,
@@ -71,6 +72,8 @@ class CommandServices:
     key_provider: KeyProvider
     # Document files (ADR-0015); commands only remove objects, after commit.
     document_store: DocumentStore
+    # Worker jobs commands ask for after commit (ADR-0015).
+    jobs: JobQueue
     clock: Clock = field(default_factory=SystemClock)
     registry: Registry = default_registry
 
@@ -177,6 +180,7 @@ async def _execute(
         session=session,
         key_provider=services.key_provider,
         document_store=services.document_store,
+        jobs=services.jobs,
         event_id=new_id(),
         correlation_id=call.correlation_id,
         idempotency_key=call.idempotency_key,

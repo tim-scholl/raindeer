@@ -53,7 +53,8 @@ class IncomeMismatchPayload(DomainModel):
     expected: Money
     expected_source: ObjectRef
     observed: Money
-    observed_source: ObjectRef
+    # The month's income facts that add up to `observed` (earned and other, task 3.13).
+    observed_sources: Annotated[tuple[ObjectRef, ...], Field(min_length=1)]
 
 
 class DeadlineFoundPayload(DomainModel):

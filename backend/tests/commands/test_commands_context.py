@@ -18,6 +18,7 @@ def _today(now: datetime) -> date:
         session=None,  # type: ignore[arg-type]
         key_provider=None,  # type: ignore[arg-type]
         document_store=None,  # type: ignore[arg-type]
+        jobs=None,  # type: ignore[arg-type]
         event_id=new_id(),
         correlation_id=new_id(),
         idempotency_key=new_id(),

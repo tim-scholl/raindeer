@@ -5459,8 +5459,13 @@
           "observed": {
             "$ref": "#/components/schemas/Money-Output"
           },
-          "observed_source": {
-            "$ref": "#/components/schemas/ObjectRef"
+          "observed_sources": {
+            "items": {
+              "$ref": "#/components/schemas/ObjectRef"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Observed Sources"
           }
         },
         "additionalProperties": false,
@@ -5471,7 +5476,7 @@
           "expected",
           "expected_source",
           "observed",
-          "observed_source"
+          "observed_sources"
         ],
         "title": "IncomeMismatchPayload"
       },

@@ -8,6 +8,7 @@ from collections.abc import Sequence
 from uuid import UUID
 
 from raindeer.commands._case import lock_case_file
+from raindeer.commands._crosscheck import is_income_key, request_crosscheck
 from raindeer.commands._facts import correct, load_fact, request_recomputation
 from raindeer.commands._framework import (
     CommandContext,
@@ -39,4 +40,6 @@ async def correct_fact(ctx: CommandContext, input: CorrectFact) -> Sequence[Resu
             "correct_fact", [{"loc": ["value"], "type": "value_error"}]
         ) from None
     request_recomputation(ctx)
+    if is_income_key(old.key):
+        request_crosscheck(ctx)
     return refs

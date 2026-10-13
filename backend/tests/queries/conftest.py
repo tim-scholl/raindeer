@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection, async_sessionmaker
 from raindeer.api.app import create_app
 from raindeer.api.deps import Principal, get_command_services, get_principal
 from raindeer.commands import registry
-from raindeer.commands._framework import CommandServices
+from raindeer.commands._framework import CommandServices, InMemoryJobQueue
 from raindeer.config import Settings
 from raindeer.storage.memory import InMemoryDocumentStore
 
@@ -40,6 +40,7 @@ async def services(
         session_factory=factory,
         key_provider=TEST_PROVIDER,
         document_store=InMemoryDocumentStore(),
+        jobs=InMemoryJobQueue(),
         clock=clock,
         registry=registry,
     )

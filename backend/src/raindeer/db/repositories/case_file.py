@@ -163,6 +163,12 @@ class FindingRepository(CaseRepository[Finding]):
         result = await self._session.execute(statement)
         return [self._to_model(dict(row)) for row in result.mappings()]
 
+    async def list_of_kind(self, kind: FindingKind) -> list[Finding]:
+        """Findings of `kind` in any status, in creation order."""
+        statement = self._select().where(self.table.c.kind == kind.value).order_by(self.table.c.id)
+        result = await self._session.execute(statement)
+        return [self._to_model(dict(row)) for row in result.mappings()]
+
     async def list_new_of_kind_for_update(self, kind: FindingKind) -> list[Finding]:
         """Findings of `kind` still in the inbox, in creation order, locked."""
         statement = (

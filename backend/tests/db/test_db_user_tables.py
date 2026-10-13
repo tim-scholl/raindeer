@@ -23,7 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection, async_sessionmaker
 from user_tables import missing_from_deletion, missing_from_export, user_owned_tables
 
 from raindeer.commands import registry
-from raindeer.commands._framework import Actor, CommandServices, dispatch
+from raindeer.commands._framework import Actor, CommandServices, InMemoryJobQueue, dispatch
 from raindeer.db.models import Base
 from raindeer.db.repositories import UserKeyRepository, UserRepository
 from raindeer.db.repositories.deletion import case_tables
@@ -48,6 +48,7 @@ async def services(db_connection: AsyncConnection) -> AsyncIterator[CommandServi
         session_factory=factory,
         key_provider=TEST_PROVIDER,
         document_store=InMemoryDocumentStore(),
+        jobs=InMemoryJobQueue(),
         clock=Clock(),
         registry=registry,
     )

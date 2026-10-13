@@ -18,7 +18,7 @@ from auth_support import ISSUER, JwksStub, jwks_server, public_jwk
 from raindeer.api.app import create_app
 from raindeer.api.deps import get_command_services
 from raindeer.commands import registry
-from raindeer.commands._framework import CommandServices
+from raindeer.commands._framework import CommandServices, InMemoryJobQueue
 from raindeer.config import Settings
 from raindeer.db.repositories.deletion import case_tables
 from raindeer.domain.ids import new_id
@@ -45,6 +45,7 @@ async def api(migrated_database: str, stub: JwksStub) -> AsyncIterator[Api]:
         session_factory=async_sessionmaker(engine, expire_on_commit=False),
         key_provider=app.state.key_provider,
         document_store=InMemoryDocumentStore(),
+        jobs=InMemoryJobQueue(),
         registry=registry,
     )
     # The app's lifespan builds the same services; ASGITransport doesn't run lifespans.

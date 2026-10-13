@@ -16,6 +16,8 @@ from raindeer.queries.catalog import load_catalog
 from raindeer.security.auth import TokenValidator
 from raindeer.security.keys import EnvKeyProvider, KeyProvider
 from raindeer.storage.s3 import S3DocumentStore
+from raindeer.worker.app import create_queue_app
+from raindeer.worker.queue import ProcrastinateJobQueue
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -34,16 +36,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         # Here, not eagerly: `just openapi` and the tests build apps without S3 settings. A
         # missing setting still stops the API at startup.
         document_store = S3DocumentStore.from_settings(settings)
+        jobs = ProcrastinateJobQueue(create_queue_app(settings), open_lazily=True)
         app.state.engine = engine
         app.state.session_factory = create_session_factory(engine)
         app.state.command_services = CommandServices(
             session_factory=app.state.session_factory,
             key_provider=key_provider,
             document_store=document_store,
+            jobs=jobs,
         )
         try:
             yield
         finally:
+            await jobs.close()
             document_store.close()
             await engine.dispose()
 

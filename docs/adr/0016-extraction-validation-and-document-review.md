@@ -136,3 +136,12 @@ decision per row, each with the shared fields; where this ADR says "a decision w
 `proposed`", read one per row. `review_document` confirms or dismisses each of them. The
 alternative was one period per decision, which would have lost the earlier periods of a
 two-period decision.
+
+**2026-10-13 — Cross-check findings follow the confirmed state (owner, task 3.13).** The
+cross-check compares all gross income (earned and other) with the decision's income basis, so an
+`income_mismatch` finding names every fact behind the observed amount (`observed_sources`). Each
+run of `record_crosscheck` recomputes from the confirmed state: an open `income_mismatch` finding
+that no longer holds (a corrected fact, a superseded decision, income now within the tolerance)
+is dismissed by the system. A mismatch whose related objects and month were already accepted or
+dismissed is not raised again: the no-duplicate rule above looks at open findings only, so a card
+the user dismissed would otherwise come back on the next run (agent's addition, owner review).
