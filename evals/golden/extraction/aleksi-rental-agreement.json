@@ -5,6 +5,7 @@
   "language": "fi",
   "received": "2026-04-20",
   "expected_failure": null,
+  "draft": false,
   "hard_cases": [
     "review_date"
   ],

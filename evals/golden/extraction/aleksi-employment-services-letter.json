@@ -5,6 +5,7 @@
   "language": "fi",
   "received": "2026-10-01",
   "expected_failure": "unsupported_type",
+  "draft": false,
   "hard_cases": [],
   "renderings": {
     "pdf": "aleksi-employment-services-letter.pdf",

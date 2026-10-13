@@ -5,6 +5,7 @@
   "language": "fi",
   "received": "2026-09-10",
   "expected_failure": null,
+  "draft": false,
   "hard_cases": [],
   "renderings": {
     "pdf": "sanna-housing-allowance.pdf",

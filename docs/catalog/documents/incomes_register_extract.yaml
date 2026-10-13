@@ -64,5 +64,6 @@ rules:
 
 golden_cases:
   - aleksi-incomes-register
+  - iida-incomes-register
   - jari-incomes-register
   - sanna-incomes-register

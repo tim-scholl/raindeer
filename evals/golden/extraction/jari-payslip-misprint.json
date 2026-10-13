@@ -5,6 +5,7 @@
   "language": "fi",
   "received": "2026-09-18",
   "expected_failure": null,
+  "draft": false,
   "hard_cases": [
     "net_misprint",
     "ytd_totals"

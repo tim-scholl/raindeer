@@ -99,6 +99,105 @@
       },
       "source_sha256": "496ba5348cc7915a40931ee3187e0124841f81617077a7ce37c6df1de53c613c"
     },
+    "iida-employment-contract": {
+      "pdf": {
+        "file": "iida-employment-contract.pdf",
+        "sha256": "a602f0fa67e9e22cebaa81daa1e08da6e8cdd4484f935276168554ce92b358bf"
+      },
+      "scan": {
+        "file": "iida-employment-contract.scan.pdf",
+        "sha256": "995018cd51aeb32c52598cbf851f6ffc413c03ca8ca7dc6ebc6db19fd2a70192"
+      },
+      "source_sha256": "9db62b5edaf5d8a8d7c064aaa2a6b863a212b57ce9c32b8572cae5e164c81b95"
+    },
+    "iida-incomes-register": {
+      "pdf": {
+        "file": "iida-incomes-register.pdf",
+        "sha256": "0c0333f30c6888f05dea69ad2b9f9a349404a1093beb1b0200218722219c6ce7"
+      },
+      "scan": {
+        "file": "iida-incomes-register.scan.pdf",
+        "sha256": "4dcae37bb81798e31d38fb5352f2ee67b0b26cbace43368ac02f7718d5a07fcf"
+      },
+      "source_sha256": "c51c1c78349a84819cfaf02fa262ca266081b3f6cbd80fa96f401478b90a82df"
+    },
+    "iida-job-offer": {
+      "pdf": {
+        "file": "iida-job-offer.pdf",
+        "sha256": "bfd8a9665cdd66fef4da478bebce4660357d9a765a8cedde5847710c2aa42790"
+      },
+      "scan": {
+        "file": "iida-job-offer.scan.pdf",
+        "sha256": "66ca46d88d275d142225288024539a5f9664bb47cc0ef66f08d19014e2a54601"
+      },
+      "source_sha256": "77e4589ff1af7521cd2ec9b8f4ac5f7b7b6942ddf09d53c65376c1881c62313c"
+    },
+    "iida-payslip-2026-04": {
+      "pdf": {
+        "file": "iida-payslip-2026-04.pdf",
+        "sha256": "da9130001674478f48a536d1fbad8dc93fd9b9cde6d664e0af11f041895839b6"
+      },
+      "scan": {
+        "file": "iida-payslip-2026-04.scan.pdf",
+        "sha256": "8a9f8145bb9b19824a8da4e2185634b49ff3d211325e0dd6d906ac926d08bac7"
+      },
+      "source_sha256": "564676d3744e21a0232ab3304ae5d23866f19bb042d554d0f2370cf7c5dda023"
+    },
+    "iida-payslip-2026-08": {
+      "pdf": {
+        "file": "iida-payslip-2026-08.pdf",
+        "sha256": "4637acbe5f841c77388c0d8d13fe125ea24170d9364c95541fffa13bf75935be"
+      },
+      "scan": {
+        "file": "iida-payslip-2026-08.scan.pdf",
+        "sha256": "cd0334a07e32908db494db8c0885e85aa6b950ea5cafb7c156dc6b78787505fa"
+      },
+      "source_sha256": "feb7d9b453e10f151385710e6f4272bc0e5bf26bda2038f1b20133b878b9a568"
+    },
+    "iida-rental-agreement": {
+      "pdf": {
+        "file": "iida-rental-agreement.pdf",
+        "sha256": "e156f0b8b0ff13c41e720e54e882967aa7df3387d876f050fe810dd1337d2f72"
+      },
+      "scan": {
+        "file": "iida-rental-agreement.scan.pdf",
+        "sha256": "a10b34c6a2aae214182ecf68ba0e2a4fc31274fd1e5452ae09f39460d409f8da"
+      },
+      "source_sha256": "98fa4100fb59b4c108f2b6a39ca421cf15c8784e237198c56f6b7ca1eaae2f31"
+    },
+    "iida-rental-offer": {
+      "pdf": {
+        "file": "iida-rental-offer.pdf",
+        "sha256": "54983fa98f3ecbc0e738364a993a04c96ac23b349b43da16964da139f5f88611"
+      },
+      "scan": {
+        "file": "iida-rental-offer.scan.pdf",
+        "sha256": "93df726af6c6a1ece5e1e89b6d30d3bddab056457f83b0754650fbbd0bf45fce"
+      },
+      "source_sha256": "ff75cd9a23795209153816d87679f96dbea8a101dd9d8f7b5e494700d6bb8057"
+    },
+    "iida-tax-card-2026": {
+      "pdf": {
+        "file": "iida-tax-card-2026.pdf",
+        "sha256": "a94a9f4e9abdd9dd3f329e54c5cd930dd5c531dee2920a51576a7dabbef7f428"
+      },
+      "scan": {
+        "file": "iida-tax-card-2026.scan.pdf",
+        "sha256": "07390ab7fc27e03486f02a3f9d8498d05a3ef1875ea0fa49110a4d6f379453ab"
+      },
+      "source_sha256": "2d3991a63055e2f537edd26c2e22797a3b9ecbd5ff959da7007e21b2331509e9"
+    },
+    "iida-tax-card-revised": {
+      "pdf": {
+        "file": "iida-tax-card-revised.pdf",
+        "sha256": "ec67561211ec65b02246378d4ad42c9f20c8dba6a0b775e04dc4f98cec19c2c7"
+      },
+      "scan": {
+        "file": "iida-tax-card-revised.scan.pdf",
+        "sha256": "4ab798c947b30be739ee30b359c8d01e5ec072d7381c6da3384f20b88c6678ff"
+      },
+      "source_sha256": "3a04b4b15a45926724ae359a898ac9fbd57754d291a24a1217e7e1c4329a2142"
+    },
     "jari-health-invoice": {
       "pdf": {
         "file": "jari-health-invoice.pdf",

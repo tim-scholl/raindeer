@@ -69,4 +69,6 @@ rules:
 golden_cases:
   - aleksi-payslip-2026-08
   - aleksi-payslip-2026-09
+  - iida-payslip-2026-04
+  - iida-payslip-2026-08
   - jari-payslip-misprint

@@ -177,7 +177,7 @@ Notes:
 ---
 
 ## 3.3b Student persona in the golden set
-Status: todo
+Status: done
 Depends on: 3.3a
 Suggested model: sonnet high
 
@@ -189,11 +189,18 @@ Suggested model: sonnet high
 Files: `backend/src/raindeer/evals/documents/**`, `evals/documents/sources/**`, `evals/fixtures/documents/**`, `evals/golden/extraction/**`, `docs/catalog/documents/*.yaml` (golden cases), tests
 
 Done when:
-- [ ] The new sources render to PDFs and scans; their golden files validate; the 3.3 tests cover them
-- [ ] The specs' `golden_cases` list the new in-scope documents; each draft and offer and each tax card or contract carries its expected failure
-- [ ] `just lint test` green
+- [x] The new sources render to PDFs and scans; their golden files validate; the 3.3 tests cover them — 28 sources in the manifest, the 3.3 tests iterate every source; the 19 existing PDFs and scans unchanged byte for byte
+- [x] The specs' `golden_cases` list the new in-scope documents; each draft and offer and each tax card or contract carries its expected failure — `test_spec_golden_cases_list_the_golden_files_of_their_type`, `test_a_draft_has_no_extraction`, `test_tax_cards_and_contracts_are_not_recognized`
+- [x] `just lint test` green — 2270 backend tests
 
 Notes:
+- Built (2026-10-13): persona `iida` after `student-demo-2`. In scope: `iida-rental-agreement` (clause style, ref 01), `iida-payslip-2026-04` (bookshop, hourly, basic tax card, ref 08), `iida-payslip-2026-08` (Datatiimi, monthly, April tax card, ref 14), `iida-incomes-register` (8 wage and 10 benefit entries, 1.1.–28.9.2026; wages 18 400 €, benefits 2 876,90 €, ref 16; current register layout until 3.3c). Out of scope: `iida-tax-card-2026` (ref 02) and `iida-tax-card-revised` (14.4.2026, ref 10; owner) and `iida-employment-contract` (ref 04) end `not_recognized`; `iida-job-offer` (ref 17) and `iida-rental-offer` (ref 18) end `unsupported_type`. Both payslips are `ytd_totals`.
+- Sources: `template` (`tax_card`, `employment_contract`, `offer`) picks the renderer before the type; `draft: true` exactly for an offer. A draft keeps its type (the draft lease `rental_agreement`, the draft contract `null`) and, for the lease, its values to print them; it has no golden extraction. Golden files gained `draft` (all 28; owner, 2026-10-13). The 3.3 set test allows up to 30 documents, keeps exactly one unrelated document, and requires a draft lease and a draft contract; type-based checks skip drafts. New renderers `tax_card.py`, `employment_contract.py`, `offer.py`; the clause-style lease prints an optional landlord business id and a draft marking. Tests: `tests/evals/test_eval_document_student.py`.
+- Owner decisions (2026-10-13): Iida's payslips keep the daily allowance fee line at 0,88 % as in 3.3a, so the net is 1 446,88 € and 2 667,90 € (reference 1 460,96 € and 2 694,30 €), gross as the reference.
+- Deviations from the reference: business ids `TEST-0000007`–`TEST-0000011` and organisation names without "(TEST)", as in the rest of the set; "Kela (TEST)" is "Kansaneläkelaitos" and benefit labels read "Opintoraha, etuus" (the spec's grounding term for benefit, as in Aleksi's extract); the offers greet "Hei," (a lone given name would be unlisted PII); the signatory and the recruiter have invented names (listed as PII); "Et ole kirkon jäsen" is left out of the tax cards; the draft lease's rent review stays in its terms (no `review_date`, which is for golden leases).
+- Reviewer (2026-10-13): blocking "Hei Iida," on both offers (the given name wasn't in the PII list) fixed; fixed the template-rule tests (they failed on the values before reaching the rule), the exactly-one-unrelated-document check, a comment. Left: the tax card's basis rows aren't checked to add up (a nit).
+- For 3.8 and 3.14: a draft's golden `type` is what the draft would be, and `draft: true` says it must not be extracted. The classifier needs a draft signal next to the type, and 3.14 should score both, so an extracted draft lease doesn't count as a correct classification.
+- For owner review (also in `STATUS.md`): the tax cards' texts and figures (the made-up 9 500 € limit, "noin 21/290 euroa", 5 917,52 € paid and 29,60 € withheld by 14.4.) and the contract and offer wordings come from the reference, unchecked.
 
 ---
 
@@ -352,6 +359,7 @@ Done when:
 - [ ] `just lint test` green
 
 Notes:
+- From 3.3b: drafts (`draft: true` in the golden file) keep the type they would have (`iida-rental-offer` is `rental_agreement`) and must end `unsupported_type`; the classifier needs a draft signal next to the type, and "classified as its type" for a draft means type and draft flag both right.
 
 ---
 

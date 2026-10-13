@@ -50,7 +50,8 @@ def texts(sources: list[Source]) -> dict[str, str]:
 
 
 def _of_type(sources: list[Source], document_type: DocumentType) -> list[Source]:
-    found = [s for s in sources if s.type is document_type]
+    # A draft (task 3.3b) prints its type's values, but in the offer's layout.
+    found = [s for s in sources if s.type is document_type and not s.draft]
     assert found, document_type
     return found
 

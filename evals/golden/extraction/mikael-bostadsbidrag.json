@@ -5,6 +5,7 @@
   "language": "sv",
   "received": "2026-06-16",
   "expected_failure": null,
+  "draft": false,
   "hard_cases": [],
   "renderings": {
     "pdf": "mikael-bostadsbidrag.pdf",

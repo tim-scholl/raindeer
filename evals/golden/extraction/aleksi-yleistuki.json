@@ -5,6 +5,7 @@
   "language": "fi",
   "received": "2026-05-12",
   "expected_failure": null,
+  "draft": false,
   "hard_cases": [
     "missing_sent_date"
   ],

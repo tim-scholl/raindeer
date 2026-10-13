@@ -65,4 +65,5 @@ rules:
 
 golden_cases:
   - aleksi-rental-agreement
+  - iida-rental-agreement
   - mikael-rental-agreement

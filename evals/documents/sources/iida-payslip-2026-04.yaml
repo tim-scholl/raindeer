@@ -1,0 +1,51 @@
+# TEST document source (task 3.3b). Synthetic: every person, identity code and IBAN is fictional.
+# The student's hourly pay from the bookshop after reference student-demo-2/08, on the basic tax
+# card. The daily allowance fee line follows 3.3a (owner, 2026-10-13), so the net differs from
+# the reference's; gross agrees with iida-incomes-register.
+id: iida-payslip-2026-04
+type: payslip
+persona: iida
+language: fi
+received: 2026-04-30
+hard_cases: [ytd_totals]
+
+parties:
+  employer:
+    name: Kirjakauppa Esimerkki Oy
+    organisation: true
+    street: Kirjakuja 4
+    postal_city: 00100 Helsinki
+  employee:
+    name: Iida Testilä
+    street: Opiskelijakatu 5 B 18
+    postal_city: 00560 Helsinki
+    hetu: 150503A927C
+    iban: FI84 9999 0000 5555 66
+
+layout:
+  business_id: TEST-0000007
+  role: Myyjä, osa-aikainen
+  contract: Määräaikainen 2.1.2026 - 30.4.2026
+  earnings:
+    - {label: Tuntipalkka, quantity: "100,00 h", unit_price: "16,00 €", amount: {cents: 160000}}
+  deduction_rates: ["0.50", "7.30", "0.89", "0.88"]
+  tax_card: "Perusprosentti 0,5 %, tuloraja 9 500,00 euroa"
+  # January to April (hard case ytd_totals).
+  year_to_date:
+    start: 2026-01-01
+    end: 2026-04-30
+    gross: {cents: 640000}
+    withholding: {cents: 3200}
+    hours: "400,00 h"
+
+values:
+  employer: Kirjakauppa Esimerkki Oy
+  pay_period: {start: 2026-04-01, end: 2026-04-30}
+  payment_date: 2026-04-30
+  gross: {cents: 160000}
+  deductions:
+    - {kind: withholding_tax, amount: {cents: 800}}
+    - {kind: pension, amount: {cents: 11680}}
+    - {kind: unemployment_insurance, amount: {cents: 1424}}
+    - {kind: health_insurance, amount: {cents: 1408}}
+  net: {cents: 144688}

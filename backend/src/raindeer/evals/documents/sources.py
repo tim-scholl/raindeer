@@ -40,6 +40,15 @@ class HardCase(StrEnum):
     PERIOD_LINE_BREAK = "period_line_break"
 
 
+class Template(StrEnum):
+    """Renderers for documents the catalog's renderers don't cover (task 3.3b)."""
+
+    TAX_CARD = "tax_card"
+    EMPLOYMENT_CONTRACT = "employment_contract"
+    # An offer letter with an unsigned draft lease or contract attached.
+    OFFER = "offer"
+
+
 class PiiCategory(StrEnum):
     """The categories ADR-0017 redacts; postal code and municipality are kept, so not listed."""
 
@@ -94,6 +103,10 @@ class Source(_Source):
     # Per-type layout data, checked by the type's renderer.
     layout: dict[str, Any]
     values: dict[str, Any] | None = None
+    # An unsigned draft or an offer: not in force, so never extracted (ADR-0016, 2026-10-13).
+    # A draft lease keeps its values to print them; they aren't golden.
+    draft: bool = False
+    template: Template | None = None
     # Of the file's bytes; set by `read`, so renderings can be traced to the source they came from.
     sha256: str
 
@@ -106,6 +119,13 @@ class Source(_Source):
             raise ValueError("values are required exactly for the extracted types")
         if model is not None:
             model.model_validate(self.values)
+        if (self.template is Template.OFFER) != self.draft:
+            raise ValueError("an offer carries a draft, and only an offer is a draft")
+        if self.template is Template.OFFER:
+            if self.type not in (DocumentType.RENTAL_AGREEMENT, None):
+                raise ValueError("a draft is a lease (rental_agreement) or a contract (null)")
+        elif self.template is not None and self.type is not None:
+            raise ValueError("a template renders a document of no catalog type")
         return self
 
     @classmethod
@@ -121,8 +141,9 @@ class Source(_Source):
             raise SourceError(f"{path.name}: {error}") from error
 
     def extraction(self) -> DomainModel | None:
-        """The golden values as the type's extraction model; None for out-of-scope documents."""
-        if self.type is None or self.values is None:
+        """The golden values as the type's extraction model; None for out-of-scope documents
+        and drafts."""
+        if self.type is None or self.values is None or self.draft:
             return None
         model = EXTRACTION_MODELS.get(self.type)
         return model.model_validate(self.values) if model is not None else None

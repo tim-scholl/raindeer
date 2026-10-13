@@ -1,0 +1,78 @@
+{
+  "id": "iida-payslip-2026-04",
+  "type": "payslip",
+  "persona": "iida",
+  "language": "fi",
+  "received": "2026-04-30",
+  "expected_failure": null,
+  "draft": false,
+  "hard_cases": [
+    "ytd_totals"
+  ],
+  "renderings": {
+    "pdf": "iida-payslip-2026-04.pdf",
+    "scan": "iida-payslip-2026-04.scan.pdf"
+  },
+  "pii": {
+    "name": [
+      "Iida Testilä"
+    ],
+    "address": [
+      "Opiskelijakatu 5 B 18"
+    ],
+    "hetu": [
+      "150503A927C"
+    ],
+    "iban": [
+      "FI84 9999 0000 5555 66"
+    ],
+    "phone": [],
+    "email": []
+  },
+  "extraction": {
+    "employer": "Kirjakauppa Esimerkki Oy",
+    "pay_period": {
+      "start": "2026-04-01",
+      "end": "2026-04-30"
+    },
+    "payment_date": "2026-04-30",
+    "gross": {
+      "cents": 160000,
+      "currency": "EUR"
+    },
+    "deductions": [
+      {
+        "kind": "withholding_tax",
+        "amount": {
+          "cents": 800,
+          "currency": "EUR"
+        }
+      },
+      {
+        "kind": "pension",
+        "amount": {
+          "cents": 11680,
+          "currency": "EUR"
+        }
+      },
+      {
+        "kind": "unemployment_insurance",
+        "amount": {
+          "cents": 1424,
+          "currency": "EUR"
+        }
+      },
+      {
+        "kind": "health_insurance",
+        "amount": {
+          "cents": 1408,
+          "currency": "EUR"
+        }
+      }
+    ],
+    "net": {
+      "cents": 144688,
+      "currency": "EUR"
+    }
+  }
+}

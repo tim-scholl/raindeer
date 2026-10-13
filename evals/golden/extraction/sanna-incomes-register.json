@@ -5,6 +5,7 @@
   "language": "fi",
   "received": "2026-10-05",
   "expected_failure": null,
+  "draft": false,
   "hard_cases": [],
   "renderings": {
     "pdf": "sanna-incomes-register.pdf",

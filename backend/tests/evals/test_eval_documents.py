@@ -122,7 +122,7 @@ def test_source_ids_match_file_names() -> None:
 
 def test_golden_extractions_validate_against_their_models() -> None:
     for golden in load_golden(GOLDEN_DIR).values():
-        if golden.type in EXTRACTION_MODELS:
+        if golden.type in EXTRACTION_MODELS and not golden.draft:
             assert golden.extraction is not None, golden.id
             assert golden.expected_failure is None, golden.id
             EXTRACTION_MODELS[golden.type].model_validate(golden.extraction)
@@ -133,20 +133,29 @@ def test_golden_extractions_validate_against_their_models() -> None:
 
 def test_out_of_scope_documents_expect_their_failure_reason() -> None:
     for golden in load_golden(GOLDEN_DIR).values():
-        if golden.type is None:
+        # Drafts and offers end unsupported_type whatever their type (ADR-0016, 2026-10-13).
+        if golden.draft:
+            assert golden.expected_failure is DocumentFailureReason.UNSUPPORTED_TYPE
+            assert golden.extraction is None, golden.id
+        elif golden.type is None:
             assert golden.expected_failure is DocumentFailureReason.NOT_RECOGNIZED
         elif golden.type in OUT_OF_SCOPE:
             assert golden.expected_failure is DocumentFailureReason.UNSUPPORTED_TYPE
 
 
 def test_the_set_covers_the_task(sources: list[Source]) -> None:
-    assert 15 <= len(sources) <= 20
-    types = Counter(s.type for s in sources)
+    # 3.3's 15-20 documents plus the student persona of task 3.3b.
+    assert 15 <= len(sources) <= 30
+    types = Counter(s.type for s in sources if not s.draft)
     for document_type in EXTRACTION_MODELS:
         assert types[document_type] >= 2, document_type
     for document_type in OUT_OF_SCOPE:
         assert types[document_type] == 1, document_type
-    assert types[None] == 1
+    # One unrelated document; tax cards and contracts (templates) are not recognized too.
+    assert sum(1 for s in sources if s.type is None and s.template is None) == 1
+    assert types[None] >= 1
+    # A draft lease and a draft contract, the latter of no catalog type.
+    assert {s.type for s in sources if s.draft} == {DocumentType.RENTAL_AGREEMENT, None}
     assert {s.language for s in sources} == {"fi", "sv"}
     assert set(HardCase) <= {case for s in sources for case in s.hard_cases}
 
@@ -154,7 +163,7 @@ def test_the_set_covers_the_task(sources: list[Source]) -> None:
 def test_spec_golden_cases_list_the_golden_files_of_their_type() -> None:
     golden = load_golden(GOLDEN_DIR).values()
     for document_type, spec in load_document_specs().items():
-        expected = sorted(g.id for g in golden if g.type is document_type)
+        expected = sorted(g.id for g in golden if g.type is document_type and not g.draft)
         assert list(spec.golden_cases) == expected, document_type
 
 

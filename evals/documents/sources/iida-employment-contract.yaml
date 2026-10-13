@@ -1,0 +1,50 @@
+# TEST document source (task 3.3b). Synthetic: every person, identity code and IBAN is fictional.
+# Out of scope: an employment contract is no catalog type, so it ends not_recognized. After
+# reference student-demo-2/04, the bookshop job behind iida-payslip-2026-04.
+id: iida-employment-contract
+type: null
+persona: iida
+language: fi
+received: 2025-12-15
+template: employment_contract
+
+parties:
+  employer:
+    name: Kirjakauppa Esimerkki Oy
+    organisation: true
+    street: Kirjakuja 4
+    postal_city: 00100 Helsinki
+  employee:
+    name: Iida Testilä
+    street: Opiskelijakatu 5 B 18
+    postal_city: 00560 Helsinki
+    hetu: 150503A927C
+  signatory:
+    name: Hanna Kivelä
+
+layout:
+  contract_number: TEST-TS-2025-1215
+  business_id: TEST-0000007
+  clauses:
+    - heading: Työsuhteen kesto
+      text: >-
+        Työsuhde on määräaikainen ajalle 2.1.2026 - 30.4.2026. Määräaikaisuuden peruste on
+        työntekijän oma toive opintojen ohella tehtävästä työstä kevätlukukauden ajan.
+    - heading: Työtehtävät
+      text: Myyjä, osa-aikainen. Työpaikka on työnantajan myymälä Helsingissä.
+    - heading: Työaika
+      text: >-
+        Työaika on vaihteleva, vähintään 15 ja enintään 30 tuntia viikossa. Työvuorot sovitaan
+        työntekijän opintojen mukaan.
+    - heading: Palkka
+      text: >-
+        Tuntipalkka on 16,00 euroa. Palkkakausi on kalenterikuukausi, ja palkka maksetaan
+        kuukauden viimeisenä pankkipäivänä tehtyjen tuntien mukaan.
+    - heading: Vuosiloma
+      text: Vuosiloma ja lomakorvaus määräytyvät vuosilomalain mukaan.
+    - heading: Muut ehdot
+      text: >-
+        Työntekijä toimittaa verokortin työnantajalle ennen ensimmäistä palkanmaksua. Muilta
+        osin noudatetaan työsopimuslakia (55/2001).
+  signed_place: Helsingissä
+  signed: 2025-12-15

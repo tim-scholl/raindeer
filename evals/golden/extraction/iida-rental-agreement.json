@@ -1,0 +1,45 @@
+{
+  "id": "iida-rental-agreement",
+  "type": "rental_agreement",
+  "persona": "iida",
+  "language": "fi",
+  "received": "2024-06-21",
+  "expected_failure": null,
+  "draft": false,
+  "hard_cases": [],
+  "renderings": {
+    "pdf": "iida-rental-agreement.pdf",
+    "scan": "iida-rental-agreement.scan.pdf"
+  },
+  "pii": {
+    "name": [
+      "Iida Testilä"
+    ],
+    "address": [
+      "Opiskelijakatu 5 B 18"
+    ],
+    "hetu": [
+      "150503A927C"
+    ],
+    "iban": [
+      "FI46 9999 0000 3333 44"
+    ],
+    "phone": [],
+    "email": []
+  },
+  "extraction": {
+    "signed_date": "2024-06-21",
+    "start_date": "2024-08-01",
+    "end_date": null,
+    "rent_monthly": {
+      "cents": 50000,
+      "currency": "EUR"
+    },
+    "utilities_monthly": null,
+    "deposit": {
+      "cents": 50000,
+      "currency": "EUR"
+    },
+    "municipality": "Helsinki"
+  }
+}

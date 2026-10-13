@@ -1,0 +1,70 @@
+# TEST document source (task 3.3b). Synthetic: every person, identity code and IBAN is fictional.
+# Out of scope: a job offer with an unsigned draft contract ends unsupported_type (ADR-0016,
+# 2026-10-13). After reference student-demo-2/17.
+id: iida-job-offer
+type: null
+persona: iida
+language: fi
+received: 2026-09-24
+template: offer
+draft: true
+
+parties:
+  employer:
+    name: Koodipaja Oy
+    organisation: true
+    street: Koodikuja 2
+    postal_city: 00150 Helsinki
+  employee:
+    name: Iida Testilä
+    street: Opiskelijakatu 5 B 18
+    postal_city: 00560 Helsinki
+    hetu: 150503A927C
+  contact:
+    name: Noora Kallio
+
+layout:
+  title: TYÖTARJOUS
+  date: 2026-09-24
+  business_id: TEST-0000010
+  subject: "Työtarjous: osa-aikainen ohjelmistokehittäjä"
+  body:
+    - >-
+      Hei, kiitos haastattelusta. Tarjoamme sinulle osa-aikaista, toistaiseksi voimassa
+      olevaa työtä ohjelmistokehittäjänä 1.10.2026 alkaen.
+  terms:
+    - [Tuntipalkka, "20,00 euroa"]
+    - [Työaika, "Vaihteleva, 10-25 tuntia viikossa opintojesi mukaan"]
+    - [Palkanmaksu, "Kerran kuukaudessa, kuukauden viimeisenä pankkipäivänä"]
+    - [Koeaika, 3 kuukautta]
+  after:
+    - >-
+      Vastaathan tarjoukseen viimeistään 2.10.2026. Jos hyväksyt tarjouksen, toimita meille
+      verokorttisi ennen ensimmäistä palkanmaksua.
+    - Sopimusluonnos on seuraavalla sivulla.
+  closing: [Ystävällisin terveisin, Koodipaja Oy]
+  draft:
+    contract_number: TEST-TS-2026-0925
+    business_id: TEST-0000010
+    clauses:
+      - heading: Työsuhteen kesto
+        text: Työsuhde on voimassa toistaiseksi 1.10.2026 alkaen. Koeaika on kolme (3) kuukautta.
+      - heading: Työtehtävät
+        text: >-
+          Ohjelmistokehittäjä (osa-aikainen). Työ tehdään työnantajan toimistossa tai etänä
+          erikseen sovittavalla tavalla.
+      - heading: Työaika
+        text: >-
+          Työaika on vaihteleva, vähintään 10 ja enintään 25 tuntia viikossa. Työvuorot sovitaan
+          työntekijän opintojen mukaan viimeistään viikkoa etukäteen.
+      - heading: Palkka
+        text: >-
+          Tuntipalkka on 20,00 euroa. Palkkakausi on kalenterikuukausi, ja palkka maksetaan
+          kuukauden viimeisenä pankkipäivänä tehtyjen tuntien mukaan.
+      - heading: Vuosiloma
+        text: Vuosiloma ja lomakorvaus määräytyvät vuosilomalain mukaan.
+      - heading: Muut ehdot
+        text: >-
+          Työntekijä toimittaa verokortin työnantajalle ennen ensimmäistä palkanmaksua. Muilta
+          osin noudatetaan työsopimuslakia (55/2001).
+    signed_place: Helsingissä

@@ -29,6 +29,9 @@ _HEADER = {
 }
 # Tests look for the footer on every page.
 FOOTER = {"fi": "TEST · sivu {page}", "sv": "TEST · sida {page}"}
+# An unsigned draft attached to an offer (task 3.3b): title suffix and the note under it.
+DRAFT_TITLE = f" {EN_DASH} LUONNOS"
+DRAFT_NOTE = f"LUONNOS {EN_DASH} EI ALLEKIRJOITETTU."
 _MARK_COLOR = colors.HexColor("#B00020")
 _RULE_COLOR = colors.HexColor("#999999")
 

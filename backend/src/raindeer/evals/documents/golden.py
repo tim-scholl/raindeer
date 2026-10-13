@@ -33,6 +33,8 @@ class GoldenDocument(_Golden):
     received: date
     # Where intake should stop: None for the extracted types (ADR-0015, ADR-0016).
     expected_failure: DocumentFailureReason | None
+    # An unsigned draft or an offer: classified, never extracted (ADR-0016, 2026-10-13).
+    draft: bool
     hard_cases: tuple[HardCase, ...]
     renderings: Renderings
     pii: dict[PiiCategory, tuple[str, ...]]
@@ -44,7 +46,11 @@ def renderings_of(document_id: str) -> Renderings:
     return Renderings(pdf=f"{document_id}.pdf", scan=f"{document_id}.scan.pdf")
 
 
-def _expected_failure(document_type: DocumentType | None) -> DocumentFailureReason | None:
+def _expected_failure(
+    document_type: DocumentType | None, draft: bool
+) -> DocumentFailureReason | None:
+    if draft:
+        return DocumentFailureReason.UNSUPPORTED_TYPE
     if document_type is None:
         return DocumentFailureReason.NOT_RECOGNIZED
     if document_type not in EXTRACTION_MODELS:
@@ -60,7 +66,8 @@ def golden_from_source(source: Source) -> GoldenDocument:
         persona=source.persona,
         language=source.language,
         received=source.received,
-        expected_failure=_expected_failure(source.type),
+        expected_failure=_expected_failure(source.type, source.draft),
+        draft=source.draft,
         hard_cases=source.hard_cases,
         renderings=renderings_of(source.id),
         pii=source.pii(),

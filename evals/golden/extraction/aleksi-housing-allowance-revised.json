@@ -5,6 +5,7 @@
   "language": "fi",
   "received": "2026-09-17",
   "expected_failure": null,
+  "draft": false,
   "hard_cases": [
     "two_periods"
   ],

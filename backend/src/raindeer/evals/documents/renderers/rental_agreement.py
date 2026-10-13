@@ -2,11 +2,12 @@
 
 Two styles, as both exist (owner, task 3.3a): a form with label and value rows, and numbered
 clauses after the co-developer's reference lease. The tenant's address is the rented flat, so
-the flat's street comes from the tenant party (every PII value comes from `parties`).
+the flat's street comes from the tenant party (every PII value comes from `parties`). A draft
+lease attached to a rental offer (task 3.3b) is clause style, marked and unsigned.
 """
 
 from datetime import date
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict
 from reportlab.lib.units import mm
@@ -20,6 +21,8 @@ from raindeer.evals.documents.formatting import (
     format_money,
 )
 from raindeer.evals.documents.layout import (
+    DRAFT_NOTE,
+    DRAFT_TITLE,
     HEADING,
     SMALL,
     TITLE,
@@ -51,6 +54,7 @@ class RentalAgreementLayout(BaseModel):
     style: Literal["form", "clause"] = "form"
     # Clause style only.
     contract_number: str | None = None
+    landlord_business_id: str | None = None
     rent_review: RentReview | None = None
     apartment: str
     utilities_label: str
@@ -62,22 +66,20 @@ class RentalAgreementLayout(BaseModel):
 
 
 def render(source: Source) -> Document:
-    if source.language != "fi":
-        raise SourceError(f"{source.id}: rental agreements are rendered in Finnish only")
-    values = RentalAgreementExtraction.model_validate(source.values)
-    layout = RentalAgreementLayout.model_validate(source.layout)
+    values, layout = _checked(source, source.layout)
     landlord = source.party("landlord")
     tenant = source.party("tenant")
-    if not tenant.street or not tenant.postal_city:
-        raise SourceError(f"{source.id}: the tenant's address is the flat")
-    if values.utilities_monthly is None and layout.utilities_note is None:
-        raise SourceError(f"{source.id}: utilities_note is needed without utilities")
-    if (layout.rent_review is not None) != (HardCase.REVIEW_DATE in source.hard_cases):
-        raise SourceError(f"{source.id}: a rent review comes exactly with review_date")
     if layout.style == "clause":
-        return _render_clauses(source, values, layout, landlord, tenant)
-    if layout.contract_number is not None or layout.rent_review is not None:
-        raise SourceError(f"{source.id}: contract number and rent review are clause style only")
+        clauses = _clause_flowables(source, values, layout, draft=False)
+        return Document(flowables=clauses, language="fi", title=source.id)
+    if (
+        layout.contract_number is not None
+        or layout.rent_review is not None
+        or layout.landlord_business_id is not None
+    ):
+        raise SourceError(
+            f"{source.id}: contract number, business id and rent review are clause style only"
+        )
 
     term = []
     if values.start_date is not None:
@@ -138,14 +140,41 @@ def render(source: Source) -> Document:
     return Document(flowables=flowables, language="fi", title=source.id)
 
 
-def _render_clauses(
+def draft_flowables(source: Source, layout_data: dict[str, Any]) -> list[Flowable]:
+    """The draft lease a rental offer carries: clause style, marked, without a signing date."""
+    values, layout = _checked(source, layout_data)
+    if layout.style != "clause" or values.signed_date is not None:
+        raise SourceError(f"{source.id}: a draft lease is clause style and unsigned")
+    return _clause_flowables(source, values, layout, draft=True)
+
+
+def _checked(
+    source: Source, layout_data: dict[str, Any]
+) -> tuple[RentalAgreementExtraction, RentalAgreementLayout]:
+    if source.language != "fi":
+        raise SourceError(f"{source.id}: rental agreements are rendered in Finnish only")
+    values = RentalAgreementExtraction.model_validate(source.values)
+    layout = RentalAgreementLayout.model_validate(layout_data)
+    tenant = source.party("tenant")
+    if not tenant.street or not tenant.postal_city:
+        raise SourceError(f"{source.id}: the tenant's address is the flat")
+    if values.utilities_monthly is None and layout.utilities_note is None:
+        raise SourceError(f"{source.id}: utilities_note is needed without utilities")
+    if (layout.rent_review is not None) != (HardCase.REVIEW_DATE in source.hard_cases):
+        raise SourceError(f"{source.id}: a rent review comes exactly with review_date")
+    return values, layout
+
+
+def _clause_flowables(
     source: Source,
     values: RentalAgreementExtraction,
     layout: RentalAgreementLayout,
-    landlord: Party,
-    tenant: Party,
-) -> Document:
+    *,
+    draft: bool,
+) -> list[Flowable]:
     """Numbered clauses in running text, as in the reference lease."""
+    landlord = source.party("landlord")
+    tenant = source.party("tenant")
     if values.municipality is None or values.municipality not in (tenant.postal_city or ""):
         raise SourceError(f"{source.id}: clause style prints the municipality in the address")
     review = layout.rent_review
@@ -182,8 +211,8 @@ def _render_clauses(
         (
             "Sopijapuolet",
             [
-                f"Vuokranantaja: {_party_sentence(landlord)}",
-                f"Vuokralainen: {_party_sentence(tenant, with_address=False)}",
+                f"Vuokranantaja: {_party_sentence(landlord, layout.landlord_business_id)}",
+                f"Vuokralainen: {_party_sentence(tenant, None, with_address=False)}",
             ],
         ),
         (
@@ -201,9 +230,14 @@ def _render_clauses(
     clauses += [("Vakuus", [deposit]), ("Muut ehdot", layout.terms)]
 
     signed = format_date(values.signed_date, "fi") if values.signed_date else "____________"
-    flowables: list[Flowable] = [text("VUOKRASOPIMUS ASUINHUONEISTOSTA", TITLE)]
+    title = "VUOKRASOPIMUS ASUINHUONEISTOSTA" + (DRAFT_TITLE if draft else "")
+    flowables: list[Flowable] = [text(title, TITLE)]
     if layout.contract_number is not None:
         flowables.append(text(f"Sopimusnumero {layout.contract_number}"))
+    if draft:
+        flowables.append(
+            text(f"{DRAFT_NOTE} Sopimus syntyy, kun molemmat osapuolet ovat allekirjoittaneet sen.")
+        )
     for number, (heading, paragraphs) in enumerate(clauses, start=1):
         flowables.append(text(f"{number}. {heading}", HEADING))
         flowables += [text(paragraph) for paragraph in paragraphs]
@@ -221,12 +255,14 @@ def _render_clauses(
             (85 * mm, 85 * mm),
         ),
     ]
-    return Document(flowables=flowables, language="fi", title=source.id)
+    return flowables
 
 
-def _party_sentence(party: Party, *, with_address: bool = True) -> str:
+def _party_sentence(party: Party, business_id: str | None, *, with_address: bool = True) -> str:
     """One party in running text; the IBAN goes into the payment clause instead."""
     parts = [party.name]
+    if business_id:
+        parts.append(f"Y-tunnus {business_id}")
     if party.hetu:
         parts.append(f"henkilötunnus {party.hetu}")
     if with_address and party.street and party.postal_city:

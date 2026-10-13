@@ -1,0 +1,30 @@
+{
+  "id": "iida-job-offer",
+  "type": null,
+  "persona": "iida",
+  "language": "fi",
+  "received": "2026-09-24",
+  "expected_failure": "unsupported_type",
+  "draft": true,
+  "hard_cases": [],
+  "renderings": {
+    "pdf": "iida-job-offer.pdf",
+    "scan": "iida-job-offer.scan.pdf"
+  },
+  "pii": {
+    "name": [
+      "Iida Testilä",
+      "Noora Kallio"
+    ],
+    "address": [
+      "Opiskelijakatu 5 B 18"
+    ],
+    "hetu": [
+      "150503A927C"
+    ],
+    "iban": [],
+    "phone": [],
+    "email": []
+  },
+  "extraction": null
+}

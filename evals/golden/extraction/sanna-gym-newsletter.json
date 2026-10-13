@@ -5,6 +5,7 @@
   "language": "fi",
   "received": "2026-09-02",
   "expected_failure": "not_recognized",
+  "draft": false,
   "hard_cases": [],
   "renderings": {
     "pdf": "sanna-gym-newsletter.pdf",
