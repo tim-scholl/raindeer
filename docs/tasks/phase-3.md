@@ -411,7 +411,7 @@ Notes:
 ---
 
 ## 3.12 `review_document`
-Status: in progress — everything done except the owner's `just migrate` (migration 0005)
+Status: done (owner ran `just migrate`, migration 0005, 2026-10-13)
 Depends on: 3.1, 3.2
 Suggested model: opus high
 Parallel: yes (with 3.6–3.11; tests build proposed objects through repositories until 3.11 lands)
@@ -427,7 +427,7 @@ Files: `backend/src/raindeer/domain/models.py`, `backend/src/raindeer/db/**` (mi
 Done when:
 - [x] Tests: full review; a partial review is refused with nothing written; a corrected decision field shows as user-provided; a dismissed decision stays out of every view (`test_a_full_review_of_facts`, `test_a_partial_review_is_refused_with_nothing_written`, `test_a_corrected_decision_field_is_the_users`, `test_a_value_corrected_in_a_review_is_told_by_the_user`; dismissed: hidden in the document detail since 3.1, 404 from `/v1/decisions/{id}` in `test_a_dismissed_decision_is_not_found`; benefits and Now count active ones only)
 - [x] Revising decision: the old one `superseded`, one `new_decision` finding with both amounts (`test_a_revising_decision_supersedes_the_active_one`)
-- [ ] A proposed decision without `decision_date`, `benefit` or `authority` is stored; an active one without them is refused by the domain (lifecycle tests); a review that confirms it without supplying the value is refused with nothing written; migration 0005 up, down and up; owner ran `just migrate` — all but `just migrate` done (`test_an_incomplete_decision_is_stored_and_confirmed_only_with_the_value`, `test_an_active_or_superseded_decision_needs_every_required_field`, `test_incomplete_decisions_migration_down_and_up`)
+- [x] A proposed decision without `decision_date`, `benefit` or `authority` is stored; an active one without them is refused by the domain (lifecycle tests); a review that confirms it without supplying the value is refused with nothing written; migration 0005 up, down and up; owner ran `just migrate` — owner ran it 2026-10-13 (`test_an_incomplete_decision_is_stored_and_confirmed_only_with_the_value`, `test_an_active_or_superseded_decision_needs_every_required_field`, `test_incomplete_decisions_migration_down_and_up`)
 - [x] Agent call refused (403); `test_commands_matrix.py` covers it; concurrent duplicate replays (`command_input` covers `review_document`, so the matrix and `test_concurrent_duplicates_of_every_user_command_replay` run it)
 - [x] `just lint test` green; `backend/openapi.json` regenerated (2188 backend tests, 2026-10-13)
 
