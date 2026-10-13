@@ -145,3 +145,10 @@ that no longer holds (a corrected fact, a superseded decision, income now within
 is dismissed by the system. A mismatch whose related objects and month were already accepted or
 dismissed is not raised again: the no-duplicate rule above looks at open findings only, so a card
 the user dismissed would otherwise come back on the next run (agent's addition, owner review).
+
+**2026-10-13 — Unsigned drafts and offers (owner, task 3.3 follow-up).** A rental offer with a draft
+lease, or a job offer with a draft contract, is not in force, so nothing in it may become a proposed
+fact. The classifier recognises a draft or an offer whatever its document type, and the document ends
+`failed` with `unsupported_type` (ADR-0015), like the out-of-scope types. The alternatives were a
+draft flag that extracts without proposing facts, or a normal extraction left to the user's review;
+both are open again in phase 6 (rules and scenarios), when a scenario could use an offer's terms.

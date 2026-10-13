@@ -39,7 +39,8 @@ Not in this phase:
 - Docling → only by a new ADR, if the eval shows layout or table errors (ADR-0015).
 
 Order: 3.1, 3.4 and 3.5 in parallel → 3.2 → 3.3, 3.6, 3.10, 3.12 and 3.13 (engine) in parallel →
-3.7 → 3.8 → 3.9 → 3.11 → 3.14 → 3.15.
+3.3a → 3.3b → 3.7 → 3.8 → 3.9 → 3.11 → 3.14 → 3.15. (3.3a and 3.3b added 2026-10-13: the golden documents
+follow the co-developer's reference set before any recording.)
 3.2, 3.5 and 3.6 all touch `config.py` or `pyproject.toml`; expect trivial merge conflicts there.
 
 ---
@@ -127,7 +128,7 @@ Done when:
 - [x] `just documents` regenerates every PDF and scan byte for byte (test runs the generator twice into a temp directory and compares hashes)
 - [x] A test checks every golden file validates against its type's model, and every source's PII list is non-empty and found in the rendered PDF's text layer
 - [x] Every page of every rendering carries the TEST mark (test on the text layer; scans by their source)
-- [ ] Owner has compared the layouts with real documents of each type and noted changes (Notes); `docs/owner-checklist.md` test data item updated (checklist updated 2026-10-11; the comparison is open)
+- [ ] Owner has compared the layouts with real documents of each type and noted changes (Notes); `docs/owner-checklist.md` test data item updated (checklist updated 2026-10-11; compared 2026-10-13 except the Incomes Register extract, which waits for the owner's own extract; changes go into 3.3a)
 - [x] `just lint test` green
 
 Notes:
@@ -140,7 +141,53 @@ Notes:
 - Scan: pypdfium2 at 150 dpi greyscale, rotation within ±1.2°, blur, paper tone, seeded speckle, JPEG quality 55, one image per page in an image-only PDF (no text layer). Uploaded images (JPEG, PNG, EXIF) aren't in the golden set; 3.7 and 3.10 test them on their own. Renderings total about 6 MB.
 - Determinism: reportlab runs with `invariant` and uncompressed page streams (no dependence on the zlib build), noise comes from `random.Random` seeded with the id and page. A fresh PDF must equal the committed one on any platform; scans are compared between two runs on one machine and, committed, by their manifest hash; the manifest also records the scan parameters, so a change to `scan.py` without `just documents` fails. A stale rendering or golden file fails the tests with "run `just documents`". Not verified in CI yet (the PDF comparison is expected to hold on Linux; inference).
 - Reviewer (2026-10-11): nothing blocking. Fixed: TEST-mark test asserts the footer per page (TEST-prefixed ids in the body made it weak), uncompressed PDFs, scan parameters in the manifest, the reverse PII scan, an end-only period prints `… asti` / `t.o.m. …`, a payslip basis count check, DVV's published hetu example in the tests. Left: mypy isn't run on tests (repo convention); `format_date`/`format_money` keep an unused `language` parameter so every formatter has one signature.
+- Layout comparison (owner, 2026-10-13): a Finnish co-developer wrote student demo documents (`evals/fixtures/documents/student-demo*/` on branch `demo-docs`); the agent compared them with this set (shared page "Golden Set Realism Check"). Owner answers: real payslips show the daily allowance fee as its own deduction (keep it and the spec's `health_insurance` code), employee TyEL is 7,30 % (ours 7,15 %); Kela decisions print both the decision date and the sending date; form-style and clause-style leases both exist. The Incomes Register structure waits for the owner's own extract (ordered 2026-10-13). Decided: the demo-docs documents are the reference for realism and are ported into this generator (3.3a, 3.3b), not imported as PDFs; the general documents (newsletter, receipt, invoices) stay. Unsigned drafts and offers end `unsupported_type` (ADR-0016 amendment 2026-10-13). Study grant decisions and the student persona's benefit rules are parked until after phase 3.
 - For owner review (also in `STATUS.md`): layouts and texts are the agent's approximation from memory; statute references, the appeal recipient `Kela, PL 10, 00056 KELA` and the deduction rates are illustrative, not checked; IBANs pass mod 97 but fail the account number's national (Luhn) check digit, which should keep them from being real accounts (tested); phone numbers sit in live mobile and landline ranges, and whether a range is reserved for fiction isn't known. Company names are invented and may match real companies; business ids are `TEST-000000N`.
+
+---
+
+## 3.3a Restyle the golden documents after the reference set
+Status: todo
+Depends on: 3.3; owner: the Incomes Register structure from the owner's own extract (before the register renderer changes)
+Suggested model: sonnet high
+
+- Payslip renderer after the reference (`student-demo-2`, payslips 05–14): employer business id, role and contract term, deduction rows with base, rate and amount, deductions total, "Maksetaan tilille (nettopalkka)", a year-to-date block, the Incomes Register footer. Keep the daily allowance fee line (owner, 2026-10-13); employee TyEL 7,30 %. At least one payslip's year-to-date gross differs from the month's (hard case `ytd_totals`).
+- Kela decision renderer after the reference letters (03, 15): sender with unit line, "Päätöksen tunniste", applicant block, longer reasoning with more amounts, full appeal section (channels, the service rule, the next step) and "Tämä päätös on tehty automaattisesti". Decision date and sending date stay printed (owner, 2026-10-13); some periods print as `d.m.yyyy - d.m.yyyy`, one splits over a line break.
+- Leases: a clause-style variant next to the form style (owner: both exist); one golden lease moves to it, with an index clause naming a first review date (hard case `review_date`).
+- Incomes Register extract after the owner's own extract.
+- Golden values unchanged unless the layout adds a value; Aleksi's and Sanna's cross-check values stay (3.13 tests).
+
+Files: `backend/src/raindeer/evals/documents/**`, `evals/documents/sources/**`, `evals/fixtures/documents/**`, `evals/golden/extraction/**`, tests
+
+Done when:
+- [ ] `just documents` regenerates everything; the 3.3 tests pass unchanged (determinism, golden values and PII in the text layer, TEST mark, no unlisted identifier)
+- [ ] Sources list the new hard cases `ytd_totals` and `review_date`; at least one period in each of the two formats
+- [ ] `test_commands_record_crosscheck.py` passes unchanged
+- [ ] The owner or the co-developer compared the restyled PDFs with the reference; changes noted
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## 3.3b Student persona in the golden set
+Status: todo
+Depends on: 3.3a
+Suggested model: sonnet high
+
+- Persona from `student-demo-2` (reference on branch `demo-docs`) as YAML sources rendered by this generator: the current lease (clause style), one hourly and one monthly payslip from the two employers, the Incomes Register extract (two employers and benefits).
+- Out-of-scope documents for classification: the basic and a revised tax card and an employment contract (`expected_failure: not_recognized`, no document type); the rental offer with its draft lease and the job offer with its draft contract (`unsupported_type`, owner 2026-10-13).
+- New renderers: tax card, employment contract, offer letter with a draft attached.
+- Study grant decisions stay out (parked until after phase 3, owner 2026-10-13). Names, identity codes and IBANs follow the 3.3 rules (test range, PII listed per source).
+
+Files: `backend/src/raindeer/evals/documents/**`, `evals/documents/sources/**`, `evals/fixtures/documents/**`, `evals/golden/extraction/**`, `docs/catalog/documents/*.yaml` (golden cases), tests
+
+Done when:
+- [ ] The new sources render to PDFs and scans; their golden files validate; the 3.3 tests cover them
+- [ ] The specs' `golden_cases` list the new in-scope documents; each draft and offer and each tax card or contract carries its expected failure
+- [ ] `just lint test` green
+
+Notes:
 
 ---
 
@@ -241,7 +288,7 @@ Notes:
 
 ## 3.7 Parsing and the OCR provider
 Status: todo
-Depends on: 3.3, 3.5; owner: `pypdfium2` and `Pillow` approved (done 2026-10-07); present for the live OCR and transcription recordings
+Depends on: 3.3, 3.3a, 3.3b (recordings run on the final golden scans), 3.5; owner: `pypdfium2` and `Pillow` approved (done 2026-10-07); present for the live OCR and transcription recordings
 Suggested model: opus medium
 
 - `intake/parsing.py`: text layer per page with pypdfium2; image-page threshold set from the golden PDFs and scans; page rendering to PNG; image normalisation (EXIF orientation, longest edge capped).
@@ -263,10 +310,10 @@ Notes:
 
 ## 3.8 Classification and text-path extraction
 Status: todo
-Depends on: 3.2, 3.3, 3.5, 3.6, 3.7; owner: present for prompt iteration and recordings
+Depends on: 3.2, 3.3, 3.3a, 3.3b, 3.5, 3.6, 3.7; owner: present for prompt iteration and recordings
 Suggested model: opus high
 
-- `intake/classify.py`: prompt `classify/v1` on `raindeer-small` over the redacted text of the first pages, with the specs' hints; `other` and the two out-of-scope types map to their failure reasons.
+- `intake/classify.py`: prompt `classify/v1` on `raindeer-small` over the redacted text of the first pages, with the specs' hints; `other` and the two out-of-scope types map to their failure reasons. An unsigned draft or an offer (a draft lease, a job offer with a draft contract) ends `unsupported_type` whatever its type (owner, 2026-10-13; ADR-0016 amendment).
 - `intake/extract.py`: prompt `extract_<type>/v1` per type on `raindeer-extract`, structured output with the 3.2 model, then 3.6's validation. Returns the payload, field issues, alias, prompt version and parse path.
 - Iterate the prompts on the golden PDFs with the owner; record cassettes of the final versions. Prompt changes after recording mean a new version and a re-record (ADR-0014).
 
