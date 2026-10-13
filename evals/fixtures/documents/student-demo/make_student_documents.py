@@ -23,9 +23,14 @@ from reportlab.lib.enums import TA_RIGHT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
+from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import (
+    BaseDocTemplate,
+    Frame,
     KeepTogether,
+    NextPageTemplate,
     PageBreak,
+    PageTemplate,
     Paragraph,
     SimpleDocTemplate,
     Spacer,
@@ -849,6 +854,256 @@ def part_time_offer():
           t("Työtarjous", "Job offer"), "TEST-TS-2026-0924", story)
 
 
+# --- Incomes Register report (layout of the real "Raportti tulonsaajalle", ../register.pdf) -----------
+REG_BLUE = colors.Color(52 / 255, 79 / 255, 121 / 255)
+REG_GREY = colors.Color(148 / 255, 148 / 255, 148 / 255)
+REG_TEXT = colors.Color(60 / 255, 60 / 255, 61 / 255)
+REG_BAR = colors.Color(137 / 255, 196 / 255, 221 / 255)
+REG_HEADER_BG = colors.Color(230 / 255, 235 / 255, 240 / 255)
+REG_STRIPE = colors.Color(245 / 255, 247 / 255, 248 / 255)
+REG_BOX = colors.Color(229 / 255, 234 / 255, 239 / 255)
+REG_DARK = colors.Color(51 / 255, 78 / 255, 119 / 255)
+REG_MID = colors.Color(128 / 255, 142 / 255, 171 / 255)
+REG_LEFT, REG_RIGHT = 27.0, 568.0  # table edges on A4, in points
+
+REG_CELL = ParagraphStyle("reg_cell", fontName="Helvetica", fontSize=9, leading=10.6, textColor=REG_TEXT)
+REG_CELL_RIGHT = ParagraphStyle("reg_cell_right", REG_CELL, alignment=TA_RIGHT)
+REG_MONTH = ParagraphStyle("reg_month", REG_CELL, fontName="Helvetica-Bold", textColor=REG_BLUE)
+REG_HEAD = ParagraphStyle("reg_head", REG_CELL, fontName="Helvetica-Bold", fontSize=11, leading=13, textColor=REG_BLUE)
+REG_HEAD_RIGHT = ParagraphStyle("reg_head_right", REG_HEAD, alignment=TA_RIGHT)
+REG_TITLE = ParagraphStyle("reg_title", fontName="Helvetica-Bold", fontSize=15, leading=18, textColor=REG_BLUE)
+REG_PAYER = ParagraphStyle("reg_payer", fontName="Helvetica-Bold", fontSize=12.5, leading=15, textColor=REG_BLUE,
+                           spaceBefore=15)
+
+
+def _month_name(payday):
+    month = int(payday.split(".")[1])
+    return t(["Tammikuu", "Helmikuu", "Maaliskuu", "Huhtikuu", "Toukokuu", "Kesäkuu", "Heinäkuu", "Elokuu",
+              "Syyskuu", "Lokakuu", "Marraskuu", "Joulukuu"],
+             ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+              "November", "December"])[month - 1] + " 2026"
+
+
+def _income_types():
+    return t(["Suoritukset yhteensä",
+              "Työeläkevakuutusmaksun perusteena olevat tulot",
+              "Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot",
+              "Työttömyysvakuutusmaksun perusteena olevat tulot",
+              "Sairausvakuutusmaksun perusteena olevat tulot",
+              "Työntekijän työeläkevakuutusmaksut",
+              "Työntekijän työttömyysvakuutusmaksut",
+              "Ennakonpidätykset"],
+             ["Payments in total",
+              "Income subject to earnings-related pension insurance contribution",
+              "Income subject to accident and occupational disease insurance contribution",
+              "Income subject to unemployment insurance contribution",
+              "Income subject to health insurance contribution",
+              "Employee's earnings-related pension insurance contributions",
+              "Employee's unemployment insurance contributions",
+              "Tax withheld"])
+
+
+def _wage_items(gross, tax):
+    """The 8 income-type rows of one wage payment."""
+    return list(zip(_income_types(), [gross] * 5 + [round(gross * TYEL, 2), round(gross * TVM, 2), tax]))
+
+
+# Kela's spring payments (paid on the 1st or the next banking day) and the months they are for.
+SPRING_GRANT_PAYMENTS = [("2.1.2026", "1.1.2026–31.1.2026"), ("2.2.2026", "1.2.2026–28.2.2026"),
+                         ("2.3.2026", "1.3.2026–31.3.2026"), ("1.4.2026", "1.4.2026–30.4.2026")]
+
+
+def _study_grant_items(period, grant, supplement, tax):
+    """One Kela payment: the study grant, the tax-free housing supplement and the tax withheld."""
+    return [(t(f"Opintoraha, ajalle {period}", f"Study grant, for {period}"), grant),
+            (t(f"Opintotuen asumislisä, ajalle {period}", f"Housing supplement, for {period}"), supplement),
+            (t("Ennakonpidätykset", "Tax withheld"), tax)]
+
+
+def _register_table(payments):
+    """One payer's payments: per month a heading row, each payment's rows and the month's total rows."""
+    rows = [[para(t("Maksupäivä", "Payment date"), REG_HEAD), para(t("Tulon tai maksun tyyppi",
+             "Type of income or payment"), REG_HEAD), para(t("Summa", "Amount"), REG_HEAD_RIGHT)]]
+    kinds = ["header"]
+    for payday, items in payments:  # one payment a month in these cases
+        rows.append([para(_month_name(payday), REG_MONTH), "", ""])
+        kinds.append("month")
+        for first in (payday, t("Kuukausi yhteensä", "Month total")):
+            for i, (label, amount) in enumerate(items):
+                rows.append([para(first if i == 0 else "", REG_CELL), para(label, REG_CELL),
+                             para(eur(amount), REG_CELL_RIGHT)])
+                kinds.append("last" if i == len(items) - 1 else "row")
+    style = [
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 7),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 7),
+        ("RIGHTPADDING", (1, 0), (1, -1), 25),
+        ("BACKGROUND", (0, 0), (-1, 0), REG_HEADER_BG),
+        ("TOPPADDING", (0, 0), (-1, 0), 8),
+        ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
+    ]
+    padding = {"month": (6.5, 0.5), "row": (1.3, 1.3), "last": (1.3, 4.0)}
+    for r, kind in enumerate(kinds[1:], start=1):
+        top, bottom = padding[kind]
+        style += [("TOPPADDING", (0, r), (-1, r), top), ("BOTTOMPADDING", (0, r), (-1, r), bottom)]
+        if (r - 1) % 2 == 1:  # stripes alternate over every body row, the month headings included
+            style.append(("BACKGROUND", (0, r), (-1, r), REG_STRIPE))
+    table_ = Table(rows, colWidths=[134, 294, 113], repeatRows=1, hAlign="LEFT")
+    table_.setStyle(TableStyle(style))
+    return table_
+
+
+class _RegisterCanvas(Canvas):
+    """Writes "n(N)" on every page after the cover once the page count is known."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._page_states = []
+
+    def showPage(self):
+        self._page_states.append(dict(self.__dict__))
+        self._startPage()
+
+    def save(self):
+        total = len(self._page_states) - 1
+        for number, state in enumerate(self._page_states):
+            self.__dict__.update(state)
+            if number:
+                self.setFont("Helvetica", 9.5)
+                self.setFillColor(REG_GREY)
+                self.drawRightString(564, HEIGHT - 67.5, f"{number}({total})")
+            super().showPage()
+        super().save()
+
+
+def _register_marks(c, footer_id):
+    """Bottom chevron bar, TEST footer and watermark, shared by every page."""
+    c.saveState()
+    c.setFillColor(REG_BOX)
+    c.rect(REG_LEFT, 27, REG_RIGHT - REG_LEFT, 5, stroke=0, fill=1)
+    for color, points in [(REG_DARK, [(25.6, 32), (46.2, 32), (50.4, 27), (25.6, 27)]),
+                          (REG_MID, [(55.4, 32), (77.8, 32), (77.8, 27), (55.4, 27)]),
+                          (REG_MID, [(86.6, 32), (118.6, 32), (114.3, 27), (83.8, 27)])]:
+        path = c.beginPath()
+        path.moveTo(*points[0])
+        for point in points[1:]:
+            path.lineTo(*point)
+        path.close()
+        c.setFillColor(color)
+        c.drawPath(path, stroke=0, fill=1)
+    c.setFillColor(colors.HexColor("#B00020"))
+    c.setFont("Helvetica-Bold", 6.5)
+    c.drawString(REG_LEFT, 14, t("TESTIASIAKIRJA - TEST DOCUMENT - EI OIKEA ASIAKIRJA. Kaikki tiedot ovat keksittyjä.",
+                                 "TEST DOCUMENT - NOT A REAL DOCUMENT - UNOFFICIAL ENGLISH TRANSLATION. "
+                                 "All data is fictional.") + f"  {footer_id}")
+    c.setFillColor(colors.black)
+    c.setFillAlpha(0.06)
+    c.setFont("Helvetica-Bold", 120)
+    c.translate(WIDTH / 2, HEIGHT / 2)
+    c.rotate(35)
+    c.drawCentredString(0, -40, "TEST")
+    c.restoreState()
+
+
+def _register_header(c, lines):
+    c.setFillColor(REG_BAR)
+    c.rect(27, HEIGHT - 56.8, 7, 31.2, stroke=0, fill=1)
+    c.setFillColor(REG_BLUE)
+    c.setFont("Helvetica-Bold", 11.5)
+    baselines = [38.5] if len(lines) == 1 else [37.5, 52.5]
+    for line, baseline in zip(lines, baselines):
+        c.drawString(40, HEIGHT - baseline, line)
+
+
+def incomes_register_report(filename_fi, filename_en, footer_id, *, created_date, created_time, period, payers,
+                            benefits=()):
+    period_dash = period.replace("-", "–")
+
+    def cover(c, doc):
+        c.saveState()
+        _register_header(c, t(["Raportti", "tulonsaajalle"], ["Report for the", "income earner"]))
+        c.setFillColor(REG_GREY)
+        c.setFont("Helvetica", 9.5)
+        c.drawRightString(563, HEIGHT - 35.5, created_date)
+        c.drawRightString(563, HEIGHT - 48, t(f"klo {created_time}", f"at {created_time}"))
+        c.saveState()  # the wordmark's horizontal scale must not leak into later text
+        text = c.beginText()
+        text.setFont("Helvetica-Bold", 44)
+        text.setHorizScale(72)
+        wordmark = t("TULOREKISTERI", "INCOMES REGISTER")
+        width = c.stringWidth(wordmark, "Helvetica-Bold", 44) * 0.72
+        text.setTextOrigin(WIDTH / 2 - width / 2, HEIGHT - 452)
+        text.setFillColor(REG_BLUE)
+        text.textOut(wordmark)
+        c.drawText(text)
+        c.restoreState()
+        c.setFillColor(REG_BLUE)
+        c.setFont("Helvetica-Bold", 17)
+        c.drawCentredString(WIDTH / 2, HEIGHT - 534, t("TULOREKISTERIOTE", "INCOMES REGISTER EXTRACT"))
+        c.setFillColor(REG_BOX)
+        c.rect(25.6, 27, 541, HEIGHT - 612 - 27, stroke=0, fill=1)
+        fields = t([("Tulonsaaja:", STUDENT), ("Tunniste", HETU), ("Maakoodi:", "FI Suomi"),
+                    ("Tunnisteen tyyppi:", "Henkilötunnus (suomalainen)"), ("Aikaväli:", period_dash)],
+                   [("Income earner:", STUDENT), ("Identifier", HETU), ("Country code:", "FI Finland"),
+                    ("Identifier type:", "Personal identity code (Finnish)"), ("Period:", period_dash)])
+        c.setFillColor(REG_BLUE)
+        for i, (label, value) in enumerate(fields):
+            label_w = c.stringWidth(label + " ", "Helvetica-Bold", 11)
+            x = WIDTH / 2 - (label_w + c.stringWidth(value, "Helvetica", 11)) / 2
+            y = HEIGHT - 647.5 - i * 28.4
+            c.setFont("Helvetica-Bold", 11)
+            c.drawString(x, y, label + " ")
+            c.setFont("Helvetica", 11)
+            c.drawString(x + label_w, y, value)
+        c.restoreState()
+        _register_marks(c, footer_id)
+
+    def content(c, doc):
+        c.saveState()
+        _register_header(c, [t("Tulorekisteriote", "Incomes Register extract")])
+        c.setFillColor(REG_GREY)
+        c.setFont("Helvetica", 10)
+        c.drawRightString(564, HEIGHT - 37, f"{t('Aikaväli', 'Period')}: {period}")
+        c.restoreState()
+        _register_marks(c, footer_id)
+
+    out_dir = OUT / "en" if LANG == "en" else OUT
+    filename = t(filename_fi, filename_en)
+    doc = BaseDocTemplate(
+        str(out_dir / filename), pagesize=A4, leftMargin=0, rightMargin=0, topMargin=0, bottomMargin=0,
+        title=t("Tulorekisteriote", "Incomes Register extract") + " (TEST)",
+        author="rAIndeer synthetic test fixture", subject="TEST DOCUMENT - all data is fictional",
+        creator=f"evals/fixtures/documents/{OUT.name}/make_student_documents.py", invariant=1,
+    )
+    frame = Frame(REG_LEFT, 36, REG_RIGHT - REG_LEFT, HEIGHT - 84 - 36, leftPadding=0, rightPadding=0,
+                  topPadding=0, bottomPadding=0)
+    doc.addPageTemplates([PageTemplate("cover", [frame], onPage=cover),
+                          PageTemplate("content", [frame], onPage=content)])
+    story = [NextPageTemplate("content"), PageBreak(), para(t("Maksetut palkat", "Wages paid"), REG_TITLE)]
+    for name, business_id, payments in payers:
+        story += [para(f"{t('Maksaja', 'Payer')}: {name}, {business_id}", REG_PAYER), Spacer(1, 16.5),
+                  _register_table(payments)]
+    if benefits:  # the section's layout is assumed: the template only shows wages (README)
+        story += [PageBreak(), para(t("Maksetut etuudet", "Benefits paid"), REG_TITLE),
+                  para(f"{t('Maksaja', 'Payer')}: Kela (TEST)", REG_PAYER), Spacer(1, 16.5),
+                  _register_table(benefits)]
+    doc.build(story, canvasmaker=_RegisterCanvas)
+    print(f"wrote {'en/' if LANG == 'en' else ''}{filename}")
+
+
+def register_report():
+    tax = round(SUMMER_SALARY * SUMMER_CARD["base"] / 100, 2)
+    incomes_register_report(
+        "10b-tulorekisteriote-raportti-2026-01-08.pdf", "10b-incomes-register-report-2026-01-08.pdf",
+        "TEST-TR-20260928-R", created_date="28.9.2026", created_time="9.15", period="1.1.2026-31.8.2026",
+        payers=[(SUMMER_EMPLOYER, SUMMER_EMPLOYER_ID,
+                 [(payday, _wage_items(SUMMER_SALARY, tax)) for _, payday, _ in SUMMER_PAYDAYS])],
+        # The spring grant was paid under the basic 2026 card at 0,0 % (no tax withheld).
+        benefits=[(payday, _study_grant_items(period, STUDY_GRANT, housing_supplement(500.00), 0.0))
+                  for payday, period in SPRING_GRANT_PAYMENTS],
+    )
+
+
 def print_derivation():
     print(f"Summer tax card: tax {SUMMER_CARD['tax']:.2f} on {4 * SUMMER_SALARY + GRANT_2026:.2f} -> "
           f"base {SUMMER_CARD['base']} %, limit {SUMMER_CARD['limit']}, extra {SUMMER_CARD['extra']} %")
@@ -871,6 +1126,7 @@ def render(lang):
         summer_payslip(i, month, payday, period)
     study_grant_decision_autumn()
     incomes_register_extract()
+    register_report()
     part_time_offer()
     new_lease_draft()
     new_tax_card()

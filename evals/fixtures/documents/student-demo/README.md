@@ -34,6 +34,7 @@ Already received by the demo date:
 | 05–08 | `05-…08-palkkalaskelma-2026-0X.pdf` | Payslips May–August | 3 000,00 € gross; tax 15,00 (0,5 %), TyEL 219,00 (7,30 %), unemployment insurance 26,70 (0,89 %); net 2 739,30 € |
 | 09 | `09-kela-opintotukipaatos-2026-08-12.pdf` | Kela study grant decision, autumn | Sent to OmaKela 12.8.2026; 1.9.–31.12.2026; same amounts; 2026 income limit with 8 support months: **22 364 €** |
 | 10 | `10-tulorekisteriote-2026-01-09.pdf` | Incomes Register extract 1.1.–28.9.2026 | Wages 4 × 3 000 = 12 000 €; opintoraha and housing supplement for 1–4 and 9/2026 |
+| 10b | `10b-tulorekisteriote-raportti-2026-01-08.pdf` | Incomes Register report in the layout of the real "Raportti tulonsaajalle" (`../register.pdf`), 1.1.–31.8.2026 (cover + 3 pages) | Payer Datatiimi Oy; one payment a month 29.5–31.8, each with the 8 income-type rows and a month total: 3 000,00, TyEL 219,00, unemployment insurance 26,70, tax 15,00. No wages in January–April in this case. "Maksetut etuudet": Kela's spring payments 2.1., 2.2., 2.3. and 1.4. (opintoraha 279,38, tax 0,00; asumislisä 296,00); the layout of this section is assumed, the template only shows wages |
 
 Arriving now (the demo's decision points):
 
