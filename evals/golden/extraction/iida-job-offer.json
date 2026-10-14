@@ -9,7 +9,9 @@
   "hard_cases": [],
   "renderings": {
     "pdf": "iida-job-offer.pdf",
-    "scan": "iida-job-offer.scan.pdf"
+    "scan": "iida-job-offer.scan.pdf",
+    "restyled": null,
+    "restyled_scan": null
   },
   "pii": {
     "name": [

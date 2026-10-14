@@ -11,7 +11,9 @@
   ],
   "renderings": {
     "pdf": "aleksi-payslip-2026-09.pdf",
-    "scan": "aleksi-payslip-2026-09.scan.pdf"
+    "scan": "aleksi-payslip-2026-09.scan.pdf",
+    "restyled": null,
+    "restyled_scan": null
   },
   "pii": {
     "name": [

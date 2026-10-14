@@ -11,7 +11,9 @@
   ],
   "renderings": {
     "pdf": "iida-incomes-register.pdf",
-    "scan": "iida-incomes-register.scan.pdf"
+    "scan": "iida-incomes-register.scan.pdf",
+    "restyled": "iida-incomes-register.restyled.pdf",
+    "restyled_scan": "iida-incomes-register.restyled.scan.pdf"
   },
   "pii": {
     "name": [

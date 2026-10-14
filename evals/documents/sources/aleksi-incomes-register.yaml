@@ -7,6 +7,8 @@ type: incomes_register_extract
 persona: aleksi
 language: fi
 received: 2026-10-02
+# Also rendered in the second design (task 3.3d).
+restyled: true
 
 parties:
   person:

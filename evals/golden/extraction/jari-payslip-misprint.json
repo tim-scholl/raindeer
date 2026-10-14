@@ -12,7 +12,9 @@
   ],
   "renderings": {
     "pdf": "jari-payslip-misprint.pdf",
-    "scan": "jari-payslip-misprint.scan.pdf"
+    "scan": "jari-payslip-misprint.scan.pdf",
+    "restyled": null,
+    "restyled_scan": null
   },
   "pii": {
     "name": [

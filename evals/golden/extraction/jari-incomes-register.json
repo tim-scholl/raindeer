@@ -9,7 +9,9 @@
   "hard_cases": [],
   "renderings": {
     "pdf": "jari-incomes-register.pdf",
-    "scan": "jari-incomes-register.scan.pdf"
+    "scan": "jari-incomes-register.scan.pdf",
+    "restyled": "jari-incomes-register.restyled.pdf",
+    "restyled_scan": "jari-incomes-register.restyled.scan.pdf"
   },
   "pii": {
     "name": [

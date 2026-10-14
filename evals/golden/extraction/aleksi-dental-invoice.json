@@ -11,7 +11,9 @@
   ],
   "renderings": {
     "pdf": "aleksi-dental-invoice.pdf",
-    "scan": "aleksi-dental-invoice.scan.pdf"
+    "scan": "aleksi-dental-invoice.scan.pdf",
+    "restyled": null,
+    "restyled_scan": null
   },
   "pii": {
     "name": [

@@ -5,6 +5,8 @@ type: incomes_register_extract
 persona: sanna
 language: fi
 received: 2026-10-05
+# Also rendered in the second design (task 3.3d).
+restyled: true
 
 parties:
   person:

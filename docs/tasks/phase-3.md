@@ -13,7 +13,7 @@ redaction, model egress).
 Branch: `phase-3/document-intake`, from `main` after the phase 2 merge (PR #4).
 
 Phase done when:
-- [ ] Every golden document, as a born-digital PDF and as a scan, uploaded through `POST /v1/uploads`, ends `extracted` with an extraction, proposed facts, proposed decisions (Kela decisions, one per period) and a `document_review` finding; the out-of-scope ones end `failed` with their reason code. Shown by an integration test on recorded fixtures
+- [ ] Every golden document, as a born-digital PDF and as a scan (the register extracts also in their second design, 3.3d), uploaded through `POST /v1/uploads`, ends `extracted` with an extraction, proposed facts, proposed decisions (Kela decisions, one per period) and a `document_review` finding; the out-of-scope ones end `failed` with their reason code. Shown by an integration test on recorded fixtures
 - [ ] `just eval extraction` on the golden set, report committed under `evals/reports/`, meeting the thresholds the owner confirmed on 2026-10-07:
   - classification accuracy ≥ 0.95 over all renderings, out-of-scope documents included;
   - critical fields (dates, amounts, appeal type, recipient and period) correct ≥ 0.95 on born-digital PDFs and ≥ 0.90 on scans with the default image path;
@@ -39,8 +39,8 @@ Not in this phase:
 - Docling → only by a new ADR, if the eval shows layout or table errors (ADR-0015).
 
 Order: 3.1, 3.4 and 3.5 in parallel → 3.2 → 3.3, 3.6, 3.10, 3.12 and 3.13 (engine) in parallel →
-3.3a → 3.3b → 3.3c → 3.7 → 3.8 → 3.9 → 3.11 → 3.14 → 3.15. (3.3a and 3.3b added 2026-10-13: the golden documents
-follow the co-developer's reference set before any recording; 3.3c split from 3.3a the same day.)
+3.3a → 3.3b → 3.3c → 3.3d → 3.7 → 3.8 → 3.9 → 3.11 → 3.14 → 3.15. (3.3a and 3.3b added 2026-10-13: the golden documents
+follow the co-developer's reference set before any recording; 3.3c split from 3.3a the same day; 3.3d added 2026-10-14.)
 3.2, 3.5 and 3.6 all touch `config.py` or `pyproject.toml`; expect trivial merge conflicts there.
 
 ---
@@ -231,6 +231,30 @@ Notes:
 
 ---
 
+## 3.3d The register extracts in a second design
+Status: done
+Depends on: 3.3c
+Suggested model: sonnet high
+
+- A second rendering of every Incomes Register source in the co-developer's visual style (`10b`, `16b` on `demo-docs`): blue headings with an accent bar, a centred cover with a grey box of bold labels, shaded table heads and month rows, striped payment rows, a diagonal TEST watermark, the running head split left and right, `n(m)` page numbers from page 2, the footer band. Our TEST header and footer stay. Same golden values; the eval measures whether extraction survives a redesign (owner, 2026-10-14).
+- `<id>.restyled.pdf` and `<id>.restyled.scan.pdf`; a source opts in with `restyled: true` (register sources only); golden `renderings` gain `restyled` and `restyled_scan` (null elsewhere); the manifest records them.
+- Every existing rendering stays byte for byte.
+
+Files: `backend/src/raindeer/evals/documents/**`, `evals/documents/sources/*-incomes-register.yaml`, `evals/fixtures/documents/**`, `evals/golden/extraction/**`, tests
+
+Done when:
+- [x] `just documents` regenerates everything; the existing PDFs and scans are unchanged; the 3.3 tests pass unchanged — only `manifest.json` and the golden files (two null fields each, the registers' file names) changed besides the 8 new renderings; `test_eval_documents.py` untouched
+- [x] The restyled PDFs pass the plain ones' text-layer checks (golden values, PII listed and found, no unlisted identifier, TEST mark per page, running head, deductions) and task 3.6's validation grounds every golden value on both designs — `test_eval_document_register.py` runs its text-layer tests on both designs (`design` fixture); `tests/evals` 103 passed
+- [x] `just lint test` green — 2309 backend tests
+
+Notes:
+- Owner decisions (2026-10-14): all four register sources; restyled scans too; the restyled renderings count toward 3.14's thresholds.
+- Built (2026-10-14): `render_restyled` in `renderers/incomes_register_extract.py` (the plain path draws exactly as before), `RESTYLED` dispatch in `renderers/__init__.py`, `Source.restyled` (register sources only), golden `renderings.restyled`/`restyled_scan`, manifest entries `restyled`/`restyled_scan`; scans seeded with `<id>.restyled`. `Document.decorate` in `layout.py` draws behind each page with its number and the page count; a decorated document is laid out twice (the first pass, on a deep copy of the flowables, counts the pages), the others once as before. The second design: blue headings and payer lines, an accent bar beside the cover title and the running head, a centred cover (34 pt title) with the fields in a grey box, shaded table heads and month rows, striped payment rows, a diagonal light TEST watermark, "Tulorekisteriote" left and "Aikaväli: …" right, `n(m)` from page 2 (the cover not counted), the three-block footer band. Our TEST header and footer stay. Same words as the plain design (tested word by word); the 8 new renderings add 3,5 MB (scans are about as large as the plain design's), the fixtures 16 MB in all.
+- Tests: the register tests that read a text layer run on both designs; new: every register source has a second design and only those, the flag is refused on another type, committed second-design files match the manifest and a fresh render, same words in both designs, `n(m)` page numbers, restyled scans are one image per page, and the 3.3 text-layer checks (TEST footer, PII printed and listed, golden values printed) for both designs.
+- Reviewer (2026-10-14): nothing blocking. Fixed: the same-words test checks both directions (the restyled design may add only page numbers, the watermark and a table head repeated where a table breaks at another row: Iida's does once), separate errors for a type without a second design and a source not marked restyled (tested), the generator asserts the restyled files instead of skipping them silently. Left: the 3.3 PII patterns are copied into the register test, not shared, because sharing them means editing `test_eval_documents.py`, which this task keeps unchanged.
+
+---
+
 ## 3.4 Encrypted document storage
 Status: done
 Depends on: phase 2 merged; owner: ADR-0015 accepted and `boto3` approved (both done 2026-10-07)
@@ -328,7 +352,7 @@ Notes:
 
 ## 3.7 Parsing and the OCR provider
 Status: todo
-Depends on: 3.3, 3.3a, 3.3b, 3.3c (recordings run on the final golden scans), 3.5; owner: `pypdfium2` and `Pillow` approved (done 2026-10-07); present for the live OCR and transcription recordings
+Depends on: 3.3, 3.3a, 3.3b, 3.3c, 3.3d (recordings run on the final golden scans, the restyled ones included), 3.5; owner: `pypdfium2` and `Pillow` approved (done 2026-10-07); present for the live OCR and transcription recordings
 Suggested model: opus medium
 
 - `intake/parsing.py`: text layer per page with pypdfium2; image-page threshold set from the golden PDFs and scans; page rendering to PNG; image normalisation (EXIF orientation, longest edge capped).
@@ -377,7 +401,7 @@ Suggested model: opus medium
 
 - Prompts `extract_<type>_vision/v1` on `raindeer-vision` with page images; classification of image documents with `raindeer-vision`.
 - Path choice per document: text layer when every page has one; otherwise the configured OCR provider + text extraction, or direct vision, chosen by a setting so 3.14 can compare all three. Grounding on the vision path checks against the OCR text.
-- Record cassettes on the golden scans for each path.
+- Record cassettes on the golden scans for each path, the restyled register scans included (3.3d).
 
 Files: `backend/src/raindeer/intake/extract.py`, `backend/src/raindeer/intake/classify.py`, `backend/src/raindeer/prompts/extract_*_vision/v1.yaml`, `backend/src/raindeer/prompts/versions.lock`, `evals/fixtures/llm/intake/**`, tests
 
@@ -523,6 +547,7 @@ Suggested model: opus high
 
 - `raindeer.evals.extraction` with `just eval [suite]`, per the 2.7 pattern (code in `backend/src`, config under `evals/extraction/`): runs every golden rendering through the pipeline's stages (no database), per path.
 - Metrics per type, field and path: correct, `needs_review`, wrong, missing; critical fields separately; classification accuracy; redaction recall per PII category from the 3.3 sources; latency.
+- Design comparison (3.3d): the register extracts' accuracy per design (plain, restyled) on the same golden values, PDF and scan side by side. The restyled renderings count toward the thresholds (owner, 2026-10-14).
 - Report `evals/reports/eval-extraction-<date>.{md,json}`; exit 1 when a confirmed threshold fails. Record mode writes outcomes that replay must reproduce (2.7 decision); a replay test runs in `just test`.
 - Live run with the owner; prompt fixes become new versions and a re-record. The owner picks the default image path from the comparison.
 

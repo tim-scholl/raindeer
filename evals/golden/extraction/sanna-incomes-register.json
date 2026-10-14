@@ -9,7 +9,9 @@
   "hard_cases": [],
   "renderings": {
     "pdf": "sanna-incomes-register.pdf",
-    "scan": "sanna-incomes-register.scan.pdf"
+    "scan": "sanna-incomes-register.scan.pdf",
+    "restyled": "sanna-incomes-register.restyled.pdf",
+    "restyled_scan": "sanna-incomes-register.restyled.scan.pdf"
   },
   "pii": {
     "name": [

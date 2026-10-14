@@ -9,7 +9,9 @@
   "hard_cases": [],
   "renderings": {
     "pdf": "iida-tax-card-2026.pdf",
-    "scan": "iida-tax-card-2026.scan.pdf"
+    "scan": "iida-tax-card-2026.scan.pdf",
+    "restyled": null,
+    "restyled_scan": null
   },
   "pii": {
     "name": [

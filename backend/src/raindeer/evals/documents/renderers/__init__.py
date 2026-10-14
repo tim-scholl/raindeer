@@ -1,5 +1,6 @@
 """One renderer per document type; out-of-scope types share generic layouts. A source's
-template (tax card, contract, offer with a draft; task 3.3b) wins over its type."""
+template (tax card, contract, offer with a draft; task 3.3b) wins over its type. A restyled
+source (task 3.3d) also has a second design."""
 
 from collections.abc import Callable
 
@@ -41,9 +42,22 @@ TEMPLATES: dict[Template, Renderer] = {
 }
 
 
-def render(source: Source) -> Document:
-    if source.template is not None:
-        renderer: Renderer | None = TEMPLATES[source.template]
+# Second designs with the same values (task 3.3d).
+RESTYLED: dict[DocumentType, Renderer] = {
+    DocumentType.INCOMES_REGISTER_EXTRACT: incomes_register_extract.render_restyled,
+}
+
+
+def render(source: Source, restyled: bool = False) -> Document:
+    if restyled:
+        second = RESTYLED.get(source.type) if source.type is not None else None
+        if second is None:
+            raise SourceError(f"{source.id}: no second design for {source.type}")
+        if not source.restyled:
+            raise SourceError(f"{source.id}: not marked restyled")
+        renderer: Renderer | None = second
+    elif source.template is not None:
+        renderer = TEMPLATES[source.template]
     else:
         renderer = RENDERERS.get(source.type)
     if renderer is None:

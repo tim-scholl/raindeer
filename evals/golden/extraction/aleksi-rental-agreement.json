@@ -11,7 +11,9 @@
   ],
   "renderings": {
     "pdf": "aleksi-rental-agreement.pdf",
-    "scan": "aleksi-rental-agreement.scan.pdf"
+    "scan": "aleksi-rental-agreement.scan.pdf",
+    "restyled": null,
+    "restyled_scan": null
   },
   "pii": {
     "name": [

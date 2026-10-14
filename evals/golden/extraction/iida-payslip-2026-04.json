@@ -11,7 +11,9 @@
   ],
   "renderings": {
     "pdf": "iida-payslip-2026-04.pdf",
-    "scan": "iida-payslip-2026-04.scan.pdf"
+    "scan": "iida-payslip-2026-04.scan.pdf",
+    "restyled": null,
+    "restyled_scan": null
   },
   "pii": {
     "name": [

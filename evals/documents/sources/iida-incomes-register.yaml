@@ -9,6 +9,8 @@ persona: iida
 language: fi
 received: 2026-09-28
 hard_cases: [register_month_total]
+# Also rendered in the second design (task 3.3d).
+restyled: true
 
 parties:
   person:

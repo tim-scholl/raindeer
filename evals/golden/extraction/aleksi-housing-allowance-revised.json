@@ -11,7 +11,9 @@
   ],
   "renderings": {
     "pdf": "aleksi-housing-allowance-revised.pdf",
-    "scan": "aleksi-housing-allowance-revised.scan.pdf"
+    "scan": "aleksi-housing-allowance-revised.scan.pdf",
+    "restyled": null,
+    "restyled_scan": null
   },
   "pii": {
     "name": [

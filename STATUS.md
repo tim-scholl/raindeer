@@ -1,9 +1,9 @@
 # Status
 
-_Last updated: 2026-10-14 (task 3.3c closed; 3.3d planned: the register extracts in a second design)_
+_Last updated: 2026-10-14 (task 3.3d done: the register extracts in a second design)_
 
 **Phase:** 3 — Document intake (planned in `docs/tasks/phase-3.md`; phase 2 merged to `main` in PR #4)
-**Next:** 3.3d (the register extracts in a second design, after the co-developer's reports); then 3.7 with the owner present for live calls (`/start-session`; 3.3 and 3.3a closed 2026-10-14, 3.3b done 2026-10-13, 3.13 done 2026-10-13, 3.12 closed 2026-10-13 (owner ran `just migrate`, dev database at 0005), 3.10 done 2026-10-13; 3.4, 3.5 and 3.6 done 2026-10-12). 3.1 closed 2026-10-12 (owner ran `just migrate`, dev database at 0004).
+**Next:** 3.7 with the owner present for live calls (`/start-session`; 3.3 and 3.3a closed 2026-10-14, 3.3b done 2026-10-13, 3.13 done 2026-10-13, 3.12 closed 2026-10-13 (owner ran `just migrate`, dev database at 0005), 3.10 done 2026-10-13; 3.4, 3.5 and 3.6 done 2026-10-12). 3.1 closed 2026-10-12 (owner ran `just migrate`, dev database at 0004).
 **Then:** phase 4 — Deadline engine
 **Branch:** `phase-3/document-intake`
 
@@ -27,7 +27,7 @@ _Last updated: 2026-10-14 (task 3.3c closed; 3.3d planned: the register extracts
 - [x] Review and accept or amend ADR-0015 (document storage, intake jobs, parsing), ADR-0016 (extraction, validation, document review) and ADR-0017 (PII redaction, model egress) — before task 3.1 (3.4 needs 0015, 3.5 needs 0017) — accepted 2026-10-07; ADR-0017 with the approved Mistral OCR route
 - [x] Approve the phase 3 dependencies (ADR-0015, ADR-0017): runtime `pypdfium2`, `Pillow`, `boto3`, `python-multipart`, `presidio-analyzer` with a Finnish spaCy model; dev `reportlab` and its stubs `types-reportlab` (owner, 2026-10-11, task 3.3). Versions are pinned in the tasks that add them — approved 2026-10-07
 - [x] Confirm or change the phase 3 accuracy thresholds (`docs/tasks/phase-3.md`, phase criteria) — before task 3.14; confirmed unchanged 2026-10-07
-- [ ] Phase 3 test documents: compare the generated layouts with real documents of each type (task 3.3) — compared 2026-10-13 with the co-developer's reference set (branch `demo-docs`) and the owner's answers (task 3.3 notes); restyled PDFs approved 2026-10-14 (3.3a, 3.3b); Incomes Register extracts restyled after the co-developer's reports on the official template; compared by the owner 2026-10-14 (3.3c closed); a second design follows in 3.3d
+- [ ] Phase 3 test documents: compare the generated layouts with real documents of each type (task 3.3) — compared 2026-10-13 with the co-developer's reference set (branch `demo-docs`) and the owner's answers (task 3.3 notes); restyled PDFs approved 2026-10-14 (3.3a, 3.3b); Incomes Register extracts restyled after the co-developer's reports on the official template; compared by the owner 2026-10-14 (3.3c closed); a second design added in 3.3d
 - [ ] Be present for the live calls and recordings in tasks 3.7, 3.8, 3.9 and 3.14; `just migrate` after 3.12 (migration 0005) done 2026-10-13; after 3.1 (migration 0004) done 2026-10-12
 
 Full list: `docs/owner-checklist.md`
@@ -125,6 +125,7 @@ Full list: `docs/owner-checklist.md`
 
 ## Session log
 
+- 2026-10-14 — Task 3.3d The register extracts in a second design (done), Opus 5.5 (effort low). Owner: all four register sources, restyled scans too, the restyled renderings count toward 3.14's thresholds. `render_restyled` after the co-developer's visual style (blue headings, centred cover with a grey box, shaded heads and month rows, striped rows, TEST watermark, `n(m)` page numbers, footer band), same words as the plain design; `<id>.restyled.pdf` and `.restyled.scan.pdf`, golden `renderings.restyled`/`restyled_scan`; `Document.decorate` with a two-pass build for decorated documents only. Existing renderings byte for byte. 3.7, 3.9, 3.14 and the phase criterion mention the second design. Reviewer: nothing blocking, two should-fix items (one fixed, one left: shared PII patterns would edit the 3.3 tests) and four nits fixed. `just lint test` green (2309 backend).
 - 2026-10-14 — Task 3.3c closed: the owner compared the extracts with the co-developer's (the design differs); the agent's row-by-row check found the same content, and 3.6's validation grounds every value on the co-developer's 10b and 16b. Owner: a second design in the golden set (3.3d) to measure whether extraction survives a redesign.
 - 2026-10-14 — Task 3.3c Incomes Register extract after the official template (built), Opus 5.5 (effort low). Reference: the co-developer's `10b`/`16b` on `demo-docs`. Owner: wage entries lose `earning_period`, Iida's March pay split in two (hard case `register_month_total`), entries in the printed order, amounts without the euro sign (the 3.3 golden-value test accepts bare amounts for this type), spec terms "palkat" and "etuudet", a third section for other income (assumed), Iida's period kept to 28.9. Renderer rewritten (cover, running head, per payer and month, eight rows per wage payment, month totals); only the four register renderings changed. New `test_eval_document_register.py`. Reviewer: nothing blocking, two should-fix items (payslip test checks the register, negative tests for the renderer's guards) and two nits fixed. `just lint test` green (2288 backend). `test_commands_record_crosscheck.py` 20 passed against the test database (owner's run too). The `raindeer` database password was rotated by the owner after the agent printed `.env`'s test database URL in a search. Open: the owner's comparison.
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.

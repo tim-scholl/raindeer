@@ -9,7 +9,9 @@
   "hard_cases": [],
   "renderings": {
     "pdf": "aleksi-employment-services-letter.pdf",
-    "scan": "aleksi-employment-services-letter.scan.pdf"
+    "scan": "aleksi-employment-services-letter.scan.pdf",
+    "restyled": null,
+    "restyled_scan": null
   },
   "pii": {
     "name": [

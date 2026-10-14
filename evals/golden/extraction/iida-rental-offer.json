@@ -9,7 +9,9 @@
   "hard_cases": [],
   "renderings": {
     "pdf": "iida-rental-offer.pdf",
-    "scan": "iida-rental-offer.scan.pdf"
+    "scan": "iida-rental-offer.scan.pdf",
+    "restyled": null,
+    "restyled_scan": null
   },
   "pii": {
     "name": [

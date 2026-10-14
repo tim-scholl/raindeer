@@ -11,7 +11,9 @@
   ],
   "renderings": {
     "pdf": "aleksi-yleistuki.pdf",
-    "scan": "aleksi-yleistuki.scan.pdf"
+    "scan": "aleksi-yleistuki.scan.pdf",
+    "restyled": null,
+    "restyled_scan": null
   },
   "pii": {
     "name": [

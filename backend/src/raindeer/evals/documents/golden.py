@@ -23,6 +23,9 @@ class Renderings(_Golden):
 
     pdf: str
     scan: str
+    # The second design with the same values (task 3.3d); register extracts only.
+    restyled: str | None = None
+    restyled_scan: str | None = None
 
 
 class GoldenDocument(_Golden):
@@ -42,8 +45,15 @@ class GoldenDocument(_Golden):
     extraction: dict[str, Any] | None
 
 
-def renderings_of(document_id: str) -> Renderings:
-    return Renderings(pdf=f"{document_id}.pdf", scan=f"{document_id}.scan.pdf")
+def renderings_of(document_id: str, restyled: bool = False) -> Renderings:
+    if not restyled:
+        return Renderings(pdf=f"{document_id}.pdf", scan=f"{document_id}.scan.pdf")
+    return Renderings(
+        pdf=f"{document_id}.pdf",
+        scan=f"{document_id}.scan.pdf",
+        restyled=f"{document_id}.restyled.pdf",
+        restyled_scan=f"{document_id}.restyled.scan.pdf",
+    )
 
 
 def _expected_failure(
@@ -69,7 +79,7 @@ def golden_from_source(source: Source) -> GoldenDocument:
         expected_failure=_expected_failure(source.type, source.draft),
         draft=source.draft,
         hard_cases=source.hard_cases,
-        renderings=renderings_of(source.id),
+        renderings=renderings_of(source.id, source.restyled),
         pii=source.pii(),
         extraction=extraction.model_dump(mode="json") if extraction is not None else None,
     )

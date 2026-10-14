@@ -9,7 +9,9 @@
   "hard_cases": [],
   "renderings": {
     "pdf": "sanna-housing-allowance.pdf",
-    "scan": "sanna-housing-allowance.scan.pdf"
+    "scan": "sanna-housing-allowance.scan.pdf",
+    "restyled": null,
+    "restyled_scan": null
   },
   "pii": {
     "name": [

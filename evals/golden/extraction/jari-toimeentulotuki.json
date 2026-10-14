@@ -11,7 +11,9 @@
   ],
   "renderings": {
     "pdf": "jari-toimeentulotuki.pdf",
-    "scan": "jari-toimeentulotuki.scan.pdf"
+    "scan": "jari-toimeentulotuki.scan.pdf",
+    "restyled": null,
+    "restyled_scan": null
   },
   "pii": {
     "name": [

@@ -9,7 +9,9 @@
   "hard_cases": [],
   "renderings": {
     "pdf": "jari-health-invoice.pdf",
-    "scan": "jari-health-invoice.scan.pdf"
+    "scan": "jari-health-invoice.scan.pdf",
+    "restyled": null,
+    "restyled_scan": null
   },
   "pii": {
     "name": [

@@ -9,7 +9,9 @@
   "hard_cases": [],
   "renderings": {
     "pdf": "sanna-gym-newsletter.pdf",
-    "scan": "sanna-gym-newsletter.scan.pdf"
+    "scan": "sanna-gym-newsletter.scan.pdf",
+    "restyled": null,
+    "restyled_scan": null
   },
   "pii": {
     "name": [

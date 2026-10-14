@@ -9,7 +9,9 @@
   "hard_cases": [],
   "renderings": {
     "pdf": "aleksi-incomes-register.pdf",
-    "scan": "aleksi-incomes-register.scan.pdf"
+    "scan": "aleksi-incomes-register.scan.pdf",
+    "restyled": "aleksi-incomes-register.restyled.pdf",
+    "restyled_scan": "aleksi-incomes-register.restyled.scan.pdf"
   },
   "pii": {
     "name": [

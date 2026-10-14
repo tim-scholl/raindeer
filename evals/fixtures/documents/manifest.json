@@ -49,11 +49,19 @@
         "file": "aleksi-incomes-register.pdf",
         "sha256": "b70315680eb9f665b78f1c99453097c496e073cc35c0b215591ee66762d78b0e"
       },
+      "restyled": {
+        "file": "aleksi-incomes-register.restyled.pdf",
+        "sha256": "f26eda2040ef4d412f953c5ce0e292da6bd4f6ab7dacac6e68453d934e16ccc3"
+      },
+      "restyled_scan": {
+        "file": "aleksi-incomes-register.restyled.scan.pdf",
+        "sha256": "255e737fe55ddd6720f83e96809c95d3e6dba4643256793e6faf51afdb33fb9c"
+      },
       "scan": {
         "file": "aleksi-incomes-register.scan.pdf",
         "sha256": "b63abfc7be512a4256d341762c1db543480804cd9c63d7b55fedb8e58a7bb073"
       },
-      "source_sha256": "e67c30cb76fe7904d2768643975097d39c2a4eb23c2ed789c4316212fedf7af4"
+      "source_sha256": "289d31c6f54eccadaf534d267a338fe8faaff28a9961813ba3d250950cd0aa17"
     },
     "aleksi-payslip-2026-08": {
       "pdf": {
@@ -115,11 +123,19 @@
         "file": "iida-incomes-register.pdf",
         "sha256": "ac896890772eeddba3f7639b27efb07c7c7b1eddbcbeb8466463ceedcb91cc63"
       },
+      "restyled": {
+        "file": "iida-incomes-register.restyled.pdf",
+        "sha256": "2a08501e0b3a52353e4882c1f944f702d0a37ed1161ba59e2a7f60600ef5f3e0"
+      },
+      "restyled_scan": {
+        "file": "iida-incomes-register.restyled.scan.pdf",
+        "sha256": "96dd7405fe2854fed8c83b9ecec7f612b9f09a3dfdf6d8985b626fab29350b65"
+      },
       "scan": {
         "file": "iida-incomes-register.scan.pdf",
         "sha256": "135240d10bc3a7450ac0290efd0e24a402626b515fb286109adb3ac1ebbf66f4"
       },
-      "source_sha256": "926d74d3f7700d00c7a0880d124a2b6679de76ef1fd4e555cc97ce3f244fddf8"
+      "source_sha256": "eee1fc09e0b7a6fe331e60d1efe121c3862e2c4b4928780cf72b2805396b49a1"
     },
     "iida-job-offer": {
       "pdf": {
@@ -214,11 +230,19 @@
         "file": "jari-incomes-register.pdf",
         "sha256": "7fb646ff9c8d15da0a27a206e5ef292754f6d2d4e956c79a7d544df8409dbfd2"
       },
+      "restyled": {
+        "file": "jari-incomes-register.restyled.pdf",
+        "sha256": "9845bdccdba8556e6144349ded9cd9c1f636820beb12f8c9706521f37556f88c"
+      },
+      "restyled_scan": {
+        "file": "jari-incomes-register.restyled.scan.pdf",
+        "sha256": "909d27d532ce44aa42c4ac2991485ba832b531ce9766a28bfe274d44a75c7026"
+      },
       "scan": {
         "file": "jari-incomes-register.scan.pdf",
         "sha256": "53dd99cb5544ee75ad68d7d994a5a1aeb3528b4c2c389aac2124d74905cffa4f"
       },
-      "source_sha256": "09d9e13d04db02f2b34a79741be713f3516d17725f58fb45e9f9cfa41db1422c"
+      "source_sha256": "404cd2953018f5133f86fa87977e7ff7b82e683230e10d761af0c6164c65032d"
     },
     "jari-payslip-misprint": {
       "pdf": {
@@ -302,11 +326,19 @@
         "file": "sanna-incomes-register.pdf",
         "sha256": "20033b9faddeee2a7e2ab5db4308454349faa98be3425c292564b650f568ba0c"
       },
+      "restyled": {
+        "file": "sanna-incomes-register.restyled.pdf",
+        "sha256": "1b18ae018202dd96ce5c6186371e29764b2ffea544efcc4a6d8e521e6ce4ae25"
+      },
+      "restyled_scan": {
+        "file": "sanna-incomes-register.restyled.scan.pdf",
+        "sha256": "553e49a74ff97c0f285f1886ba9c019da7c7e03ef378b80171d2d90a866b4cdd"
+      },
       "scan": {
         "file": "sanna-incomes-register.scan.pdf",
         "sha256": "e5a80cd7174fa9d8175fcc0c84d7f201685b348b87a7d4575da14a98f5e8d8cf"
       },
-      "source_sha256": "f495c901d7b754f10d5d4a839ad43b85903940b58b505ed8be1a4f0eaf1368d1"
+      "source_sha256": "7da7d9558f43f104e839d6950a16caa9f346e7a04bdbab58e45b2071162798a5"
     }
   },
   "scan": {

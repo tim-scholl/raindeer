@@ -5,7 +5,8 @@ file is embedded. `invariant` drops reportlab's timestamps and random document i
 page streams stay uncompressed, so the bytes don't depend on the platform's zlib build.
 """
 
-from collections.abc import Sequence
+import copy
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from io import BytesIO
 from xml.sax.saxutils import escape
@@ -71,6 +72,9 @@ A4_PAGE = PageSetup()
 RECEIPT_PAGE = PageSetup(size=(80 * mm, 190 * mm), margin=6 * mm, mark_size=5.5)
 
 
+PageDecorator = Callable[[Canvas, PageSetup, int, int], None]
+
+
 @dataclass
 class Document:
     """What a renderer returns: flowables on a page setup."""
@@ -81,11 +85,23 @@ class Document:
     title: str = ""
     # A line under the TEST header from the second page on (the register's "Aikaväli" head).
     running_head: str | None = None
+    # Draws behind each page's content, after the TEST mark: (canvas, page, number, page count).
+    # A decorated document is laid out twice, the first time to count its pages (task 3.3d).
+    decorate: PageDecorator | None = None
 
 
 def build_pdf(document: Document) -> bytes:
     """Lay out the flowables; header and footer carry the TEST mark on every page."""
+    if document.decorate is None:
+        return _build(document, document.flowables, 0)[0]
+    _, count = _build(document, copy.deepcopy(document.flowables), 0)
+    return _build(document, document.flowables, count)[0]
+
+
+def _build(document: Document, flowables: list[Flowable], page_count: int) -> tuple[bytes, int]:
+    """The PDF and its page count. `page_count` is what the decorator is told."""
     page = document.page
+    pages = [0]
     header = _HEADER[document.language]
     footer = FOOTER[document.language]
 
@@ -103,6 +119,11 @@ def build_pdf(document: Document) -> bytes:
             canvas.setFont("Helvetica", 8)
             canvas.drawString(page.margin, height - page.margin * 0.8, document.running_head)
         canvas.restoreState()
+        pages[0] = canvas.getPageNumber()
+        if document.decorate is not None:
+            canvas.saveState()
+            document.decorate(canvas, page, canvas.getPageNumber(), page_count)
+            canvas.restoreState()
 
     buffer = BytesIO()
     template = SimpleDocTemplate(
@@ -117,8 +138,8 @@ def build_pdf(document: Document) -> bytes:
         invariant=1,
         pageCompression=0,
     )
-    template.build(document.flowables, onFirstPage=mark, onLaterPages=mark)
-    return buffer.getvalue()
+    template.build(flowables, onFirstPage=mark, onLaterPages=mark)
+    return buffer.getvalue(), pages[0]
 
 
 def text(value: str, style: ParagraphStyle = BODY) -> Paragraph:

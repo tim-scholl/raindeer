@@ -6,6 +6,8 @@ type: incomes_register_extract
 persona: jari
 language: fi
 received: 2026-10-03
+# Also rendered in the second design (task 3.3d).
+restyled: true
 
 parties:
   person:

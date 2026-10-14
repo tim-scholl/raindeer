@@ -109,6 +109,9 @@ class Source(_Source):
     # A draft lease keeps its values to print them; they aren't golden.
     draft: bool = False
     template: Template | None = None
+    # Also rendered in a second design with the same values (task 3.3d), so the eval can tell
+    # whether extraction survives a redesign.
+    restyled: bool = False
     # Of the file's bytes; set by `read`, so renderings can be traced to the source they came from.
     sha256: str
 
@@ -128,6 +131,8 @@ class Source(_Source):
                 raise ValueError("a draft is a lease (rental_agreement) or a contract (null)")
         elif self.template is not None and self.type is not None:
             raise ValueError("a template renders a document of no catalog type")
+        if self.restyled and self.type is not DocumentType.INCOMES_REGISTER_EXTRACT:
+            raise ValueError("only an Incomes Register extract has a second design")
         return self
 
     @classmethod
