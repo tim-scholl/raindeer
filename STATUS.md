@@ -1,9 +1,9 @@
 # Status
 
-_Last updated: 2026-10-14 (task 3.3c built: Incomes Register extracts after the official template; open: the owner's comparison and the cross-check tests on the test database)_
+_Last updated: 2026-10-14 (task 3.3c built: Incomes Register extracts after the official template; open: the owner's comparison)_
 
 **Phase:** 3 — Document intake (planned in `docs/tasks/phase-3.md`; phase 2 merged to `main` in PR #4)
-**Next:** close 3.3c (owner: compare the restyled register extracts with a real one; run `test_commands_record_crosscheck.py` against the test database, skipped in the agent's shell); then 3.7 with the owner present for live calls (`/start-session`; 3.3 and 3.3a closed 2026-10-14, 3.3b done 2026-10-13, 3.13 done 2026-10-13, 3.12 closed 2026-10-13 (owner ran `just migrate`, dev database at 0005), 3.10 done 2026-10-13; 3.4, 3.5 and 3.6 done 2026-10-12). 3.1 closed 2026-10-12 (owner ran `just migrate`, dev database at 0004).
+**Next:** close 3.3c (owner: compare the restyled register extracts with a real one); then 3.7 with the owner present for live calls (`/start-session`; 3.3 and 3.3a closed 2026-10-14, 3.3b done 2026-10-13, 3.13 done 2026-10-13, 3.12 closed 2026-10-13 (owner ran `just migrate`, dev database at 0005), 3.10 done 2026-10-13; 3.4, 3.5 and 3.6 done 2026-10-12). 3.1 closed 2026-10-12 (owner ran `just migrate`, dev database at 0004).
 **Then:** phase 4 — Deadline engine
 **Branch:** `phase-3/document-intake`
 
@@ -125,7 +125,7 @@ Full list: `docs/owner-checklist.md`
 
 ## Session log
 
-- 2026-10-14 — Task 3.3c Incomes Register extract after the official template (in progress), Opus 5.5 (effort low). Reference: the co-developer's `10b`/`16b` on `demo-docs`. Owner: wage entries lose `earning_period`, Iida's March pay split in two (hard case `register_month_total`), entries in the printed order, amounts without the euro sign (the 3.3 golden-value test accepts bare amounts for this type), spec terms "palkat" and "etuudet", a third section for other income (assumed), Iida's period kept to 28.9. Renderer rewritten (cover, running head, per payer and month, eight rows per wage payment, month totals); only the four register renderings changed. New `test_eval_document_register.py`. Reviewer: nothing blocking, two should-fix items (payslip test checks the register, negative tests for the renderer's guards) and two nits fixed. `just lint test` green (2288 backend). Open: the owner's comparison; `test_commands_record_crosscheck.py` skipped locally (no test database URL in the agent's shell).
+- 2026-10-14 — Task 3.3c Incomes Register extract after the official template (in progress), Opus 5.5 (effort low). Reference: the co-developer's `10b`/`16b` on `demo-docs`. Owner: wage entries lose `earning_period`, Iida's March pay split in two (hard case `register_month_total`), entries in the printed order, amounts without the euro sign (the 3.3 golden-value test accepts bare amounts for this type), spec terms "palkat" and "etuudet", a third section for other income (assumed), Iida's period kept to 28.9. Renderer rewritten (cover, running head, per payer and month, eight rows per wage payment, month totals); only the four register renderings changed. New `test_eval_document_register.py`. Reviewer: nothing blocking, two should-fix items (payslip test checks the register, negative tests for the renderer's guards) and two nits fixed. `just lint test` green (2288 backend). `test_commands_record_crosscheck.py` 20 passed against the test database (owner's run too). The `raindeer` database password was rotated by the owner after the agent printed `.env`'s test database URL in a search. Open: the owner's comparison.
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.
 
 - 2026-10-14 — Tasks 3.3 and 3.3a closed (owner approved the renderings in `evals/fixtures/documents`; the Incomes Register structure is 3.3c's), Opus 5.5. Looked at the co-developer's Incomes Register reports after the official "Raportti tulonsaajalle" template (`student-demo/10b`, `student-demo-2/16b` on `demo-docs`) for 3.3c; findings in the conversation, the plan comes with 3.3c's session.

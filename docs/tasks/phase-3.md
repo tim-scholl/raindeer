@@ -205,7 +205,7 @@ Notes:
 ---
 
 ## 3.3c Incomes Register extract after the official template
-Status: in progress (built 2026-10-14; open: the owner's comparison, `test_commands_record_crosscheck.py` against the test database)
+Status: in progress (built 2026-10-14; open: the owner's comparison)
 Depends on: 3.3b; reference: the co-developer's reports after the official "Raportti tulonsaajalle" template (`student-demo/10b`, `student-demo-2/16b` on `demo-docs`, 2026-10-14; was: the owner's own extract)
 Suggested model: sonnet high
 
@@ -216,7 +216,7 @@ Suggested model: sonnet high
 Files: `backend/src/raindeer/evals/documents/**`, `evals/documents/sources/**`, `evals/fixtures/documents/**`, `evals/golden/extraction/**`, `docs/catalog/documents/incomes_register_extract.yaml`, tests
 
 Done when:
-- [ ] `just documents` regenerates everything; the 3.3 tests and `test_commands_record_crosscheck.py` pass unchanged — regenerated, only the four register renderings, the manifest and their golden files changed; `tests/evals` 82 passed; `test_eval_documents.py` changed in one place, approved (bare amounts for the register); `test_commands_record_crosscheck.py` skipped locally (no test database URL in the agent's shell), not verified
+- [x] `just documents` regenerates everything; the 3.3 tests and `test_commands_record_crosscheck.py` pass unchanged — regenerated, only the four register renderings, the manifest and their golden files changed; `tests/evals` 82 passed; `test_eval_documents.py` changed in one place, approved (bare amounts for the register); `test_commands_record_crosscheck.py` 20 passed against the test database (`just test` loads `infra/compose/.env`; confirmed by the owner's run 2026-10-14)
 - [ ] The owner compared the restyled extracts with a real one (their own extract, or the co-developer against the template); changes noted
 - [x] `just lint test` green — 2288 backend tests
 
