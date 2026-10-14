@@ -147,7 +147,7 @@ Notes:
 ---
 
 ## 3.3a Restyle the golden documents after the reference set
-Status: in progress
+Status: done (owner approved the renderings 2026-10-14)
 Depends on: 3.3
 Suggested model: sonnet high
 
@@ -163,7 +163,7 @@ Done when:
 - [x] `just documents` regenerates everything; the 3.3 tests pass unchanged (determinism, golden values and PII in the text layer, TEST mark, no unlisted identifier) — `test_eval_documents.py` unmodified, 51 passed in `tests/evals`
 - [x] Sources list the new hard cases `ytd_totals` and `review_date`; at least one period in each of the two formats — `test_eval_document_layouts.py` (`test_year_to_date_totals_differ_from_the_month_only_when_tagged`, `test_a_review_date_is_what_it_claims`, `test_kela_periods_print_in_both_formats`)
 - [x] `test_commands_record_crosscheck.py` passes unchanged — 20 passed against the test database
-- [ ] The owner or the co-developer compared the restyled PDFs with the reference; changes noted
+- [x] The owner or the co-developer compared the restyled PDFs with the reference; changes noted — owner, 2026-10-14: the documents in `evals/fixtures/documents` approved, no changes
 - [x] `just lint test` green — 2257 backend tests
 
 Notes:
