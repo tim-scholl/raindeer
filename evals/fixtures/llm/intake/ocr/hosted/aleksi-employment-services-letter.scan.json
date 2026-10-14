@@ -1,0 +1,239 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "8398d5f99481f764cf1879700be8cdf16506d574dd0d5ce3b1604453f74a149b",
+      "hash": "8dc742f734feff75afed5b0d0bd641532f99a325dc4bf4255ac58e16bd1aa93d",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 810,
+                    "bottom_right_y": 84,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 166,
+                    "top_left_y": 47,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 800,
+                    "bottom_right_y": 246,
+                    "confidence_scores": null,
+                    "content": "# Pirkanmaan työllisyysalue",
+                    "top_left_x": 164,
+                    "top_left_y": 180,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1237,
+                    "bottom_right_y": 220,
+                    "confidence_scores": null,
+                    "content": "1.10.2026",
+                    "top_left_x": 1111,
+                    "top_left_y": 187,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 336,
+                    "bottom_right_y": 272,
+                    "confidence_scores": null,
+                    "content": "Kelloportinkatu 1",
+                    "top_left_x": 162,
+                    "top_left_y": 243,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 329,
+                    "bottom_right_y": 302,
+                    "confidence_scores": null,
+                    "content": "33100 Tampere",
+                    "top_left_x": 162,
+                    "top_left_y": 272,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 363,
+                    "bottom_right_y": 403,
+                    "confidence_scores": null,
+                    "content": "Aleksi Niemelä",
+                    "top_left_x": 177,
+                    "top_left_y": 372,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 407,
+                    "bottom_right_y": 438,
+                    "confidence_scores": null,
+                    "content": "Kalevantie 41 B 23",
+                    "top_left_x": 180,
+                    "top_left_y": 407,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 371,
+                    "bottom_right_y": 475,
+                    "confidence_scores": null,
+                    "content": "33100 Tampere",
+                    "top_left_x": 180,
+                    "top_left_y": 443,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 728,
+                    "bottom_right_y": 623,
+                    "confidence_scores": null,
+                    "content": "## Kutsu työnhakukeskusteluun",
+                    "top_left_x": 175,
+                    "top_left_y": 569,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1435,
+                    "bottom_right_y": 716,
+                    "confidence_scores": null,
+                    "content": "Sinulle on varattu aika työnhakukeskusteluun. Keskustelussa käymme läpi työnhakusi tilanteen ja sovimme seuraavista toimista.",
+                    "top_left_x": 172,
+                    "top_left_y": 635,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 563,
+                    "bottom_right_y": 752,
+                    "confidence_scores": null,
+                    "content": "Aika: tiistai 13.10.2026 klo 10.00",
+                    "top_left_x": 174,
+                    "top_left_y": 714,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 626,
+                    "bottom_right_y": 798,
+                    "confidence_scores": null,
+                    "content": "Paikka: puhelinaika, soitamme sinulle.",
+                    "top_left_x": 174,
+                    "top_left_y": 761,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1070,
+                    "bottom_right_y": 852,
+                    "confidence_scores": null,
+                    "content": "Jos aika ei sovi, ilmoita siitä yhteyshenkilölle viimeistään edellisenä päivänä.",
+                    "top_left_x": 172,
+                    "top_left_y": 808,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 359,
+                    "bottom_right_y": 887,
+                    "confidence_scores": null,
+                    "content": "### Yhteyshenkilö",
+                    "top_left_x": 172,
+                    "top_left_y": 852,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 325,
+                    "bottom_right_y": 930,
+                    "confidence_scores": null,
+                    "content": "Riikka Laine",
+                    "top_left_x": 172,
+                    "top_left_y": 899,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 402,
+                    "bottom_right_y": 965,
+                    "confidence_scores": null,
+                    "content": "Puh. 040 918 4455",
+                    "top_left_x": 174,
+                    "top_left_y": 934,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 613,
+                    "bottom_right_y": 1009,
+                    "confidence_scores": null,
+                    "content": "Sähköposti riikka.laine@example.org",
+                    "top_left_x": 174,
+                    "top_left_y": 969,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 416,
+                    "bottom_right_y": 1093,
+                    "confidence_scores": null,
+                    "content": "Ystävällisin terveisin",
+                    "top_left_x": 169,
+                    "top_left_y": 1061,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 480,
+                    "bottom_right_y": 1133,
+                    "confidence_scores": null,
+                    "content": "Pirkanmaan työllisyysalue",
+                    "top_left_x": 172,
+                    "top_left_y": 1098,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 382,
+                    "bottom_right_y": 1166,
+                    "confidence_scores": null,
+                    "content": "Työllisyyspalvelut",
+                    "top_left_x": 172,
+                    "top_left_y": 1133,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1485,
+                    "bottom_right_y": 2273,
+                    "confidence_scores": null,
+                    "content": "TEST - sivu 1",
+                    "top_left_x": 1348,
+                    "top_left_y": 2245,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Pirkanmaan työllisyysalue\n\n1.10.2026\n\nKelloportinkatu 1\n\n33100 Tampere\n\nAleksi Niemelä\n\nKalevantie 41 B 23\n\n33100 Tampere\n\n## Kutsu työnhakukeskusteluun\n\nSinulle on varattu aika työnhakukeskusteluun. Keskustelussa käymme läpi työnhakusi tilanteen ja sovimme seuraavista toimista.\n\nAika: tiistai 13.10.2026 klo 10.00\n\nPaikka: puhelinaika, soitamme sinulle.\n\nJos aika ei sovi, ilmoita siitä yhteyshenkilölle viimeistään edellisenä päivänä.\n\n### Yhteyshenkilö\n\nRiikka Laine\n\nPuh. 040 918 4455\n\nSähköposti riikka.laine@example.org\n\nYstävällisin terveisin\n\nPirkanmaan työllisyysalue\n\nTyöllisyyspalvelut\n\nTEST - sivu 1",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1731141,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

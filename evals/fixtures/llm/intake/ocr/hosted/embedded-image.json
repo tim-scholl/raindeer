@@ -1,0 +1,105 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "document": {
+          "document_url": "data:application/pdf;base64,JVBERi0xLjMKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUgo+PgplbmRvYmoKMiAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYSAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjEgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iagozIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YyIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNCAwIG9iago8PAovQml0c1BlckNvbXBvbmVudCA4IC9Db2xvclNwYWNlIC9EZXZpY2VSR0IgL0ZpbHRlciBbIC9BU0NJSTg1RGVjb2RlIC9GbGF0ZURlY29kZSBdIC9IZWlnaHQgNDAwIC9MZW5ndGggMzkyNCAvU3VidHlwZSAvSW1hZ2UgCiAgL1R5cGUgL1hPYmplY3QgL1dpZHRoIDY0MAo+PgpzdHJlYW0KR2IiME9dcmBSJ1B0IlZwN10tK0VPWFxiOEVNR1o2RiFzdGEpdFtPNituMSJPS0AvTDZtYSRgXD1oMCZvNWJUQ0pcJWhuPz9mKGhgenp6enp6enp6enp6enp6enp6IS5eUjleT1E2ZjBFOEVbRSlaMzRYcklQWkI3Ky0yS2JzZj1EYCMnbSRpcD1kRS1ZRyNKOzROVVgyNGohOnU1RmwjMmlBTGNEaVB1OlFzc0FKY1UrXF1XKkZpXnNoQCFRIWFUYC1JOFVuIjdSXmE0XU4+TFZvYlxfXyNRU2xTa0JAb2krX2FZOGheNkBQOic3WyFJMSVxTlkyYzkiNkYrRD9OP1pFY186T0VuMixEJSxvRDAxYVxzVighJ0YqNzYyXnVGQyU7TyUwRT1uNGtPL2NLPHJoL21vKEg/VHJYJldmOGZrXzRhUFImTGtLJ11KKlZpbj5uLjltOVhzU1cxITFrPiVoOjpSPiFsMyImQHM6WkNdKV8/U28kVWZCcltuMmBZV1F1LlFHM24wWTo9SkdRMCMxT15vUFRzR0BnVTkhOlowQl5nMT1IN0tDKW1dUGM+Zl5DXklMLWEyOnRqX2s6O01vakZrKFxwXSluNE44U2gqcTxAXl1qXF8rK01DXiIjbEtobTRSc3IhajpcQ25ibERjOT1VYjBDTmtvVSdRPilNYlBTKDQ9KWZtPWZCc2k0Lkd1RCEpSUVnNT8xT3JNOUUmNl9tUGpbJEAuclxOXTlpSC9KQydlSTxGUFVfN0Qib2FdbiI4O2lbX2pYLjUwRGdqUjM4QnBPVm44MFE1KmxGdGBaPCFKYyhZXihTWW5qQC1cSXI0UldFXipMRSpiWVI9aF05aUgvSjI9cERdSU0tJGpbSGVKcjRSVV9MPmpgInIkWDVQXiNcVmM5SC90cCJTNW8qWyFUcFAkXmMiLl1JTS1MSC11JStJa1AzTmlWNiMhSC11JStJa1RhJy0wOC04bnRPcjVyYSpDbGIyWSJnTy1MT0s/TG1nbF4vMUQsJCVCMW1CX1JcKShbcmFBZzhaamEsWm9IUUBJaEszMFJxNldGcjBzSSFNPl9BPEooJCFuKE0oLjAqUV9tPzwlYSY1TkgrXk11OUUlJidKSDRfNiE0MWgqcTxAXnJQTFJRIWYlZTpZWVIoRFprR1E/O0Q8dXBbWW4kP2lFTzFIZmBZPkAsQC4ibUo/QjQhcXRgWDwrNUxeSlwvNWNGYiJtYytzaVYjYVcjRzhxPEokTW5pMDVxbiEsaiJiND0tYmhOVHJyTCYlcjhGNFpZayRoMSNVS2JEVUJqSkJKY3IqPWoxYjlKRk9Ic1JsK1gzIl1PcGwycTdmOSpmT1Q5VCo8Q0BXL0FJTy5lSGVgOEMjLWZySV5OcjFKWlQ/OWZOQWJrWl1APHFPSyxDXikvUG0/YVJuaSxSR28nZnBOclgtRmo6WVQxOTA/KHVtbUNSdUonbkBDZjdEIz5tZWJGWVdKKVVpYFFcWHFBbyFkV11uZCgrK240ZTlWcGopRT9sN1k4KT9FUkBtXkYmRTRWYmhkIloxOzs5VCk7PC5RVFUpYCRQL0sibDtjcSFiSWNoPCdPUSpGXU1NQ2NeRzs7TDE/cE1UNmxyNWdhUFdGXEdvWGQ+PzxjOV1CP0ssJipJL2pKKExDKzVUZFMjalQsaTIqYD47aVYqWygjbEovcm5mYD47aU1oQXEnMEloMDFATy9EXWgkY21ELC5mViFOT2szTldpUCttMG4xND1EXzJeWFFpWDw1WnBPc1hgR0pdaj9SIzNRUDg9Z1Jpal4vQldudT0vbT5bMVNLNHNwO01HWjEyOG5WLDAvLEpuKlNoW19nPmM3MUpQOXFEa1owRTZwXlBXKVpoaTxvLWpuP3FnP01HOzUkOlI5JVEkMkplYTUzN0onYXRwbChyOU5AVUEvQ2dbWTYvRnU/USgiL11DO2lrLXVgKWBeJSJbRyRhMWAiIVUmUU8qUGRtIydxZ2hBSkgtNEZPJD9eLUl0biRNT2AqRWJQQ0picjAvJnJEWHNzQishRkFrbG5tIz5zSTAuJ1FJK3UyaXIqJz5MKT5VKEwwRFFDbG4saS84a0RvLSUoPnVwdCVIbTBNRF0lRFVvJyw5b2pCaltYPzAkcGdsY0huVko7X1UrUlRHYyhnQW1TKjpHZjcsczIiZj4tPTpBVixRSEh1L2c7QkpTZ09MIiFIUnVNbzFcdEglb0NAYSkiSzBXMyVRLlhwZXVWTCE2PS9hJFU7Y2UhYW8zR1suI1VBRlQ7aWwjOFZiQV5DYyIiUTEkM2hiTzVWbTlCOi4kbiEuNWheYUo1MiQ2UEpoJWAkLUdxWyZtXWhcIVo5aktmLyItLDFkVzomLzI2Zj8vIj1pOmxmNUtLOGpWIVc1blxPImAwIzE0VUouV3NDKjcoQzBHKEkhTU9jbVhVKTlCK1FRZ29gPEMnWTkuIjhJWWtrOGpKKXQzT2wlRCFOZHEhIiYlSikrL2NfZDE5Ky5mdS9jX2QxOSsuZnUvY19kMTkrLmZ1L2NfZDE5Ky5mdS9jX2QxOSsuZnUvY19kMTkrLmZ1L2NfZDE5Ky5mdS9jX2QxOSsuZnUvY19kMTkrLmZ1L2NfZDE5Ky5mdS9jX2QxOSsuZnUvY19kMTkrLmZ1L2NfZDE5Ky5mdS9jX2QxOSsuZnUvY19kMTkrLmZ1L2NfZDE5Ky5mdS9jX2QxOSsuZnUvY19kMTkrLmZ1L2NfZDE5Ky5mdS9jX2QxOSsuZnUvY19kMTkrLmZ1L2NfZDE5Ky5mdS9jX2QxOSsuZnUvY19kMTkrLmZ1L2NfZDE5Ky5mdS9jX2QxOSsuZnUvY19kMTkrLmZ1L2NfZDE5Ky5mdS9jX2QxOSsuZnUvY19kMTkrLmZ1L2NfZDE5Ky5mdS9jX2QxOSsuZnUvY19kMTkrLmZ1L2NfZDE5Ky5mdS9jX2QxOSsuZnUvY19kMTkrLmZ1L2NfZDE5Ky5mdS9jX2QxOSsuZnUvY19kMTkrLmZ1L2NfZDE5Ky5mdS9jX2QxOSsuZnUvY19kMTkrLmZ1L2NfZDE5Ky5mdS9jX2QxOSsuZnUvY19kMTkrLmZ1L2NfZDE5Ky5mdS9jX2QxOSsuZnUvY19kMTkrLmZ1L2NfZDE5Ky5mdS9jX2QxOSsuZnUvY19kMTkrLmZ1L2NfZDE5Ky5mdS9jX2QxOSsuZnUvY19kMTkrLmZ1L2NfZDE5Ky5mdS9jX2QxOSsuZnUvY19kMTkrLmZ1L2NfZDE5Ky5mdS9jX2QxOSsuZnUvY19kMTkrLmZ1L2NfZDE5Ky5mdS9jX2QxOSsuZnUvY19kMTkrLmZ1L2NfZDE5Nyw9S3JxTls0YjVbbCZhbVQ6PT4vJUEhamRqcloqVml0QDlacmRyWWU3PT1dLUcmdUo4K2ktKmdWIk5JczlzdCFBSCo0ZztFTCxsTDBjMi9jX2QxOTcnZHQ9b0kwPWhaXmcmSHRhLDc0MC0rWG8iK21oUTdxVzZIIlplbzd0KTZTZSswPXUvRlRcPm1gPWh1P3M6Ok9MWlApV2hdO011ISkxUyZwOTszOXFSW3VlJFwyc2VkTjRddTxlIz5TRzYnQkw/ZVdFZ2NLYWtZciU3dUhqXCdyJmhIQmc1T2wkPlhbIVpRdWI8KWM+NDdddWBSJEtEbUA8bE1ZRz1SKXUhN1VNODRZNicncnBJa3IhYW8zR1sibWI2ZV9fREM+bFtSQVFoSVlyWmhoOVleQyxSK3E5Zz1NRz8wMztqRUNWWS9SUjVMbyQ2T2hOcjFMMFZXQ0h0PVBkM1poMyRSdV5wSksnJidJJjheSDsidSExOScqbTl0OVFvbGlvVChCRHFUViotQnVYVCVZL21mSG0jXjlpW1dTXmxVPHEtPHRvYkVxcSxdWC5JSCxKT1Y6QyYtMHVRP1FBWkdOPHJLMEotWWNfdCkrPG11STt1ITJlak5IV10tLXJTPFVuImkuS21CYi9CS1gxcGFlXSlcNGEwQzwxbkJEJEk9SU1XIjVudGVLI24jWk5WYVI5MTw+LyVBIWpkanJaKlZpdEA5WnJkclllNz09XS1HJnVKOCtpLSpnViJOSXM5c3QhQUgqNGc7RUwsbEwwYzIvY19kMTk3J2R0PW9JMD1oWl5nJkh0YSw3NDAtK1hvIittaFE3cVc2SCJaZW83dCk2U2UrMD11L0ZUXD5tYD1odT9zOjpPTFpQKVdoXTtNdSEpMVMmcDk7MzlxUlt1ZSRcMnNlZE40XXU8ZSM+U0c2J0JMP2VXRWdjS2FrWXIlN3VIalwnciZoSEJnNU9sJD5YWyFaUXViPCljPjQ3XXVgUiRLRG1APGxNWUc9Uil1ITdVTTg0WTYnJ3JwSWtyIWFvM0dbIm1iNmVfX0RDPmxbUkFRaElZclpoaDlZXkMsUitxOWc9TUc/MDM7akVDVlkvUlI1TG8kNk9oTnIxTDBWV0NIdD1QZDNaaDMkUnVecEpLJyYnSSY4Xkg7InUhMTknKm05dDlRb2xpb1QoQkRxVFYqLUJ1WFQlWS9tZkhtI145aVtXU15sVTxxLTx0b2JFcXEsXVguSUgsSk9WOkMmLTB1UT9RQVpHTjxySz9mYzUrcXFwbUFxOWc9TUc/MDQmU3VLRjNKOCtpLVNmW1U6WmhoPCw5X0RaazlacmRyb1dacjxlX2RLQVdwXiFzPi8lQUFMVjwsV3JiYWt0STI7bjRudGVLNGx1Y3Q2R08oW15dKVw0YTBDQSI0WTwvZiI+TC06KyJpLkttQmhvN2RoLSdeNEhEXk5rITJlak5IWz0/MWNLYWxMMVkkW00wSi1ZY2UmLEw5PGUlVE1XUC9hakMmLTJLKnFtMU9xUmNEb29qJVBrYkVxcXBZaCxHcmhsVU9rbWZIbSNeOWplbl4kYCEkREVVcEgoQkRxVFYqLiEuRl9DQWtsXkAlTSExOScqbUhKJl80MC0sI2NXJmQqXnBKSyc6Q2hnLj1vSTAmVllWbkZWV0NIdEhKJVEvbEwzOltlVFYkSi9SUjVcX2Q3T2ZKJSkjS14nZkkqcTlraVVwOkBVLF1DZWtqPmxbUkFRaEwnVWY6Q0lMWF80WyYhYW8zR1smOFxtbV0/RCo0XT9iRiE3VU04NFsmLlNCRCRLN1JIaEJhenp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6ISElUURxTEBrSTpVXn4+ZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8Ci9Db250ZW50cyA5IDAgUiAvTWVkaWFCb3ggWyAwIDAgNTk1LjI3NTYgODQxLjg4OTggXSAvUGFyZW50IDggMCBSIC9SZXNvdXJjZXMgPDwKL0ZvbnQgMSAwIFIgL1Byb2NTZXQgWyAvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQyAvSW1hZ2VJIF0gL1hPYmplY3QgPDwKL0Zvcm1Yb2IuMDI2NGJkNDRmMjlkMTI4MDM1ZTRiZjgwOTAxOTliOWQgNCAwIFIKPj4KPj4gL1JvdGF0ZSAwIC9UcmFucyA8PAoKPj4gCiAgL1R5cGUgL1BhZ2UKPj4KZW5kb2JqCjYgMCBvYmoKPDwKL1BhZ2VNb2RlIC9Vc2VOb25lIC9QYWdlcyA4IDAgUiAvVHlwZSAvQ2F0YWxvZwo+PgplbmRvYmoKNyAwIG9iago8PAovQXV0aG9yIChhbm9ueW1vdXMpIC9DcmVhdGlvbkRhdGUgKEQ6MjAwMDAxMDEwMDAwMDArMDAnMDAnKSAvQ3JlYXRvciAoYW5vbnltb3VzKSAvS2V5d29yZHMgKCkgL01vZERhdGUgKEQ6MjAwMDAxMDEwMDAwMDArMDAnMDAnKSAvUHJvZHVjZXIgKFJlcG9ydExhYiBQREYgTGlicmFyeSAtIFwob3BlbnNvdXJjZVwpKSAKICAvU3ViamVjdCAodW5zcGVjaWZpZWQpIC9UaXRsZSAodW50aXRsZWQpIC9UcmFwcGVkIC9GYWxzZQo+PgplbmRvYmoKOCAwIG9iago8PAovQ291bnQgMSAvS2lkcyBbIDUgMCBSIF0gL1R5cGUgL1BhZ2VzCj4+CmVuZG9iago5IDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDM3NAo+PgpzdHJlYW0KR2Fybzw6SjhTWihsLlNZJ1lnQ1ZiYFhnSyspZlxIMFcsQ2QiOnIsP0NDPTpvIzFtdFRcJG1zLEZiMGJRX2ZMKFprNyVPXCpaTzdVIVppVmE5KldCWiRTWGpMaj4uUyIpYFMnMSJzK0csaVUhV08zUGxYWTsldU5eJ2xOKUEucCdpOVEpbidVOkM2STkiM2BdYisick9SM0lzOlhoWXQqdVNTVzlCczEqRG9FTmUsXEpuaiNOW1orM0ZbQy8xSUQoO1NsM3JqREZHdGtNRFxoI18vYzg0ZGg9LHRnSVBcajQ9VSExXEw0ODQwVXEqR1c8YFpTM049I1ZRImhKJDFFNlVuZEM6TldOK0UjJmpfVEAyVF5MTS0oaW50bycsWD9MSm4ta0FfNyN1VTFPQG0kTGIvL04iNGQ/cTQhOj8pYihsYjM2J29FRGtAaDAiLUBobnJLcFpxYFxvQ3RJSjdbRHFoUF1BYGQ2UEFxbl0rLlcoVTpCfj5lbmRzdHJlYW0KZW5kb2JqCnhyZWYKMCAxMAowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwNjEgMDAwMDAgbiAKMDAwMDAwMDEwMiAwMDAwMCBuIAowMDAwMDAwMjA5IDAwMDAwIG4gCjAwMDAwMDAzMjEgMDAwMDAgbiAKMDAwMDAwNDQzNiAwMDAwMCBuIAowMDAwMDA0NzAyIDAwMDAwIG4gCjAwMDAwMDQ3NzAgMDAwMDAgbiAKMDAwMDAwNTAzMSAwMDAwMCBuIAowMDAwMDA1MDkwIDAwMDAwIG4gCnRyYWlsZXIKPDwKL0lEIApbPDFjMTc4MTk4ZmJkZmE1MWIyNTk5NWQ4OWQ0MTAyMDQzPjwxYzE3ODE5OGZiZGZhNTFiMjU5OTVkODlkNDEwMjA0Mz5dCiUgUmVwb3J0TGFiIGdlbmVyYXRlZCBQREYgZG9jdW1lbnQgLS0gZGlnZXN0IChvcGVuc291cmNlKQoKL0luZm8gNyAwIFIKL1Jvb3QgNiAwIFIKL1NpemUgMTAKPj4Kc3RhcnR4cmVmCjU1NTQKJSVFT0YK",
+          "type": "document_url"
+        },
+        "include_image_base64": false,
+        "model": "raindeer-ocr"
+      },
+      "hash": "1492ec9a7a4665bd253fb4bd4d80fbca81ed21cc932a8f60be147c58b053cee1",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 433,
+                    "bottom_right_y": 114,
+                    "confidence_scores": null,
+                    "content": "# TESTIASIAKIRJA - TEST DOCUMENT",
+                    "top_left_x": 83,
+                    "top_left_y": 91,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 406,
+                    "bottom_right_y": 163,
+                    "confidence_scores": null,
+                    "content": "Kuva asunnosta vuokrailmoitusta varten. Kaikki tiedot ovat keksittyjä. All data is fictional.",
+                    "top_left_x": 83,
+                    "top_left_y": 125,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 634,
+                    "bottom_right_y": 569,
+                    "confidence_scores": null,
+                    "content": "![img-0.jpeg](img-0.jpeg)",
+                    "image_id": "img-0.jpeg",
+                    "top_left_x": 86,
+                    "top_left_y": 205,
+                    "type": "image"
+                  },
+                  {
+                    "bottom_right_x": 322,
+                    "bottom_right_y": 609,
+                    "confidence_scores": null,
+                    "content": "Kuvateksti: omakotitalo kesällä (TEST).",
+                    "top_left_x": 83,
+                    "top_left_y": 589,
+                    "type": "text"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 87,
+                  "height": 1018,
+                  "width": 720
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [
+                  {
+                    "bbox": null,
+                    "bottom_right_x": 634,
+                    "bottom_right_y": 569,
+                    "id": "img-0.jpeg",
+                    "image_annotation": null,
+                    "image_base64": null,
+                    "top_left_x": 86,
+                    "top_left_y": 205
+                  }
+                ],
+                "index": 0,
+                "markdown": "# TESTIASIAKIRJA - TEST DOCUMENT\n\nKuva asunnosta vuokrailmoitusta varten. Kaikki tiedot ovat keksittyjä. All data is fictional.\n\n![img-0.jpeg](img-0.jpeg)\n\nKuvateksti: omakotitalo kesällä (TEST).",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 5967,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "f9aec02d97d4284bb8c601a13701c867bfe2ddb0e49b3a441f66c8299047f0d9",
+      "hash": "5920021bc8e426172df4dd9ee970ff5a0ca1a23278cbab581bfb73f0eedcb218",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKoodipaja Oy\nY-tunnus TEST-0000010\nKoodikuja 2\n00150 Helsinki\n\nTYÖTARJOUS\n24.9.2026\n\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\n\nTyötarjous: osa-aikainen ohjelmistokehittäjä\nHei, kiitos haastattelusta. Tarjoamme sinulle osa-aikaista, toistaiseksi voimassa olevaa työtä\nohjelmistokehittäjänä 1.10.2026 alkaen.\n\nTuntipalkka        20,00 euroa\nTyöaika            Vaihteleva, 10-25 tuntia viikossa opintojesi mukaan\nPalkanmaksu        Kerran kuukaudessa, kuukauden viimeisenä pankkipäivänä\nKoeaika            3 kuukautta\n\nVastaathan tarjoukseen viimeistään 2.10.2026. Jos hyväksyt tarjouksen, toimita meille verokorttisi ennen\nensimmäistä palkanmaksua.\nSopimusluonnos on seuraavalla sivulla.\n\nYstävällisin terveisin\nNoora Kallio\nKoodipaja Oy\n\nTEST - sivu 1",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1791990491,
+            "id": "chatcmpl-53e6daa7-d621-47e7-95c1-6aaa90411553",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 346,
+              "prompt_tokens": 3988,
+              "total_tokens": 4334
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "a8dde6f8c520c58dc74b0a04e01ac5c9a8e456ce35650858005365f0bd5a8f1c",
+      "hash": "ddee07c582daedf631d38b74379b053bcdb5f3c157de69a9cc62ac910bbe788c",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTYÖSOPIMUS – LUONNOS\nLUONNOS – EI ALLEKIRJOITETTU. TEST-TS-2026-0925\n\n1. Sopijapuolet\nTyönantaja: Koodipaja Oy, Y-tunnus TEST-0000010, Koodikuja 2, 00150 Helsinki.\nTyöntekijä: Iida Testilä, henkilötunnus 150503A927C, Opiskelijakatu 5 B 18, 00560 Helsinki.\n\n2. Työsuhteen kesto\nTyösuhde on voimassa toistaiseksi 1.10.2026 alkaen. Koeaika on kolme (3) kuukautta.\n\n3. Työtehtävät\nOhjelmistokehittäjä (osa-aikainen). Työ tehdään työnantajan toimistossa tai etänä erikseen sovittavalla tavalla.\n\n4. Työaika\nTyöaika on vaihteleva, vähintään 10 ja enintään 25 tuntia viikossa. Työvuorot sovitaan työntekijän opintojen mukaan viimeistään viikkoa etukäteen.\n\n5. Palkka\nTuntipalkka on 20,00 euroa. Palkkakausi on kalenterikuuukausi, ja palkka maksetaan kuukauden viimeisenä pankkipäivänä tehtyjen tuntiien mukaan.\n\n6. Vuosiloma\nVuosiloma ja lomakorvaus määräytyvät vuosilomalain mukaan.\n\n7. Muut ehdot\nTyöntekijä toimittaa verokortin työnantajalle ennen ensimmäistä palkanmaksua. Muilta osin noudatetaan työ sopimuslakia (55/2001).\n\n8. Allekirjoitukset\nHelsingissä _______________\n\n_____________________________________                 ____________________________________\nTyönantaja, Koodipaja Oy                                    Työntekijä\n\nTEST · sivu 2",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1791990507,
+            "id": "chatcmpl-ad1427e0-fc56-420a-80d6-6ff8043700a0",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 512,
+              "prompt_tokens": 3988,
+              "total_tokens": 4500
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

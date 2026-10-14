@@ -1,0 +1,447 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "5f6a35ef4f9500c13066c653b9a336edea6f87c5413c308c5784a7637e4d7286",
+      "hash": "20c58f5a11ce875f603a9b04666055d1b7e130258b2514f702bb8c19195342be",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 785,
+                    "bottom_right_y": 89,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 144,
+                    "top_left_y": 56,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 258,
+                    "bottom_right_y": 241,
+                    "confidence_scores": null,
+                    "content": "# Kela",
+                    "top_left_x": 146,
+                    "top_left_y": 194,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 333,
+                    "bottom_right_y": 283,
+                    "confidence_scores": null,
+                    "content": "Kansaneläkelaitos",
+                    "top_left_x": 146,
+                    "top_left_y": 258,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 295,
+                    "bottom_right_y": 309,
+                    "confidence_scores": null,
+                    "content": "Asumisen tuet",
+                    "top_left_x": 146,
+                    "top_left_y": 286,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 944,
+                    "bottom_right_y": 227,
+                    "confidence_scores": null,
+                    "content": "# PÄÄTÖS",
+                    "top_left_x": 775,
+                    "top_left_y": 178,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1240,
+                    "bottom_right_y": 288,
+                    "confidence_scores": null,
+                    "content": "Päätöspäivä 4.9.2026",
+                    "top_left_x": 775,
+                    "top_left_y": 253,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1240,
+                    "bottom_right_y": 328,
+                    "confidence_scores": null,
+                    "content": "Lähetyspäivä 4.9.2026",
+                    "top_left_x": 777,
+                    "top_left_y": 293,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1412,
+                    "bottom_right_y": 365,
+                    "confidence_scores": null,
+                    "content": "Päätöksen tunniste TEST-AT-2026-090422",
+                    "top_left_x": 777,
+                    "top_left_y": 330,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 348,
+                    "bottom_right_y": 480,
+                    "confidence_scores": null,
+                    "content": "Sanna Heikkilä",
+                    "top_left_x": 162,
+                    "top_left_y": 450,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 363,
+                    "bottom_right_y": 515,
+                    "confidence_scores": null,
+                    "content": "Puistokatu 7 A 4",
+                    "top_left_x": 166,
+                    "top_left_y": 485,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 320,
+                    "bottom_right_y": 548,
+                    "confidence_scores": null,
+                    "content": "20100 Turku",
+                    "top_left_x": 166,
+                    "top_left_y": 520,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 525,
+                    "bottom_right_y": 688,
+                    "confidence_scores": null,
+                    "content": "# Yleinen asumistuki",
+                    "top_left_x": 164,
+                    "top_left_y": 644,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 412,
+                    "bottom_right_y": 747,
+                    "confidence_scores": null,
+                    "content": "# Myönteinen päätös",
+                    "top_left_x": 166,
+                    "top_left_y": 709,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 664,
+                    "bottom_right_y": 794,
+                    "confidence_scores": null,
+                    "content": "Hakija Sanna Heikkilä",
+                    "top_left_x": 166,
+                    "top_left_y": 759,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 646,
+                    "bottom_right_y": 831,
+                    "confidence_scores": null,
+                    "content": "Henkilötunnus 220788-9462",
+                    "top_left_x": 167,
+                    "top_left_y": 798,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 606,
+                    "bottom_right_y": 873,
+                    "confidence_scores": null,
+                    "content": "Hakemus saapunut 21.8.2026",
+                    "top_left_x": 167,
+                    "top_left_y": 838,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 960,
+                    "bottom_right_y": 937,
+                    "confidence_scores": null,
+                    "content": "Sinulle on myönnetty yleistä asumistukea hakemuksesi perusteella.",
+                    "top_left_x": 166,
+                    "top_left_y": 897,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 270,
+                    "bottom_right_y": 993,
+                    "confidence_scores": null,
+                    "content": "# Päätös",
+                    "top_left_x": 167,
+                    "top_left_y": 960,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1515,
+                    "bottom_right_y": 1110,
+                    "confidence_scores": null,
+                    "content": "|  Ajanjakso | Asumistuki kuukaudessa | Huomioitu tulo kuukaudessa  |\n| --- | --- | --- |\n|  1.9.2026–31.8.2027 | 318,00 € | 1 240,00 €  |",
+                    "table_id": null,
+                    "top_left_x": 167,
+                    "top_left_y": 1004,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 320,
+                    "bottom_right_y": 1166,
+                    "confidence_scores": null,
+                    "content": "# Perustelut",
+                    "top_left_x": 169,
+                    "top_left_y": 1133,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1467,
+                    "bottom_right_y": 1248,
+                    "confidence_scores": null,
+                    "content": "Asumistuen määrään vaikuttavat ruokakunnan tulot, asumismenot, ruokakunnan koko ja asunnon sijaintikunta.\nRuokakuntaasi kuuluu yksi henkilö.",
+                    "top_left_x": 167,
+                    "top_left_y": 1168,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 964,
+                    "bottom_right_y": 1292,
+                    "confidence_scores": null,
+                    "content": "Asumismenoina on otettu huomioon vuokra 690,00 € kuukaudessa.",
+                    "top_left_x": 169,
+                    "top_left_y": 1255,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 955,
+                    "bottom_right_y": 1339,
+                    "confidence_scores": null,
+                    "content": "Tulona on huomioitu ilmoittamasi ansiotulot kahdelta työnantajalta.",
+                    "top_left_x": 169,
+                    "top_left_y": 1299,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1268,
+                    "bottom_right_y": 1386,
+                    "confidence_scores": null,
+                    "content": "Ilmoita Kelalle, jos tulosi muuttuvat yli 400,00 € kuukaudessa tai jos asumismenosi muuttuvat.",
+                    "top_left_x": 169,
+                    "top_left_y": 1344,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 488,
+                    "bottom_right_y": 1442,
+                    "confidence_scores": null,
+                    "content": "# Sovelletut säännökset",
+                    "top_left_x": 171,
+                    "top_left_y": 1407,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 702,
+                    "bottom_right_y": 1491,
+                    "confidence_scores": null,
+                    "content": "– Laki yleisestä asumistuesta (938/2014) 7 §",
+                    "top_left_x": 171,
+                    "top_left_y": 1452,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 593,
+                    "bottom_right_y": 1559,
+                    "confidence_scores": null,
+                    "content": "Päätös on lähetetty sinulle postitse.",
+                    "top_left_x": 171,
+                    "top_left_y": 1522,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 662,
+                    "bottom_right_y": 1625,
+                    "confidence_scores": null,
+                    "content": "Lisätietoja saat osoitteesta kela.fi ja OmaKelasta.",
+                    "top_left_x": 171,
+                    "top_left_y": 1590,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1507,
+                    "bottom_right_y": 2259,
+                    "confidence_scores": null,
+                    "content": "TEST · sivu 1",
+                    "top_left_x": 1371,
+                    "top_left_y": 2234,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Kela\n\nKansaneläkelaitos\n\nAsumisen tuet\n\n# PÄÄTÖS\n\nPäätöspäivä 4.9.2026\n\nLähetyspäivä 4.9.2026\n\nPäätöksen tunniste TEST-AT-2026-090422\n\nSanna Heikkilä\n\nPuistokatu 7 A 4\n\n20100 Turku\n\n# Yleinen asumistuki\n\n# Myönteinen päätös\n\nHakija Sanna Heikkilä\n\nHenkilötunnus 220788-9462\n\nHakemus saapunut 21.8.2026\n\nSinulle on myönnetty yleistä asumistukea hakemuksesi perusteella.\n\n# Päätös\n\n|  Ajanjakso | Asumistuki kuukaudessa | Huomioitu tulo kuukaudessa  |\n| --- | --- | --- |\n|  1.9.2026–31.8.2027 | 318,00 € | 1 240,00 €  |\n\n# Perustelut\n\nAsumistuen määrään vaikuttavat ruokakunnan tulot, asumismenot, ruokakunnan koko ja asunnon sijaintikunta.\nRuokakuntaasi kuuluu yksi henkilö.\n\nAsumismenoina on otettu huomioon vuokra 690,00 € kuukaudessa.\n\nTulona on huomioitu ilmoittamasi ansiotulot kahdelta työnantajalta.\n\nIlmoita Kelalle, jos tulosi muuttuvat yli 400,00 € kuukaudessa tai jos asumismenosi muuttuvat.\n\n# Sovelletut säännökset\n\n– Laki yleisestä asumistuesta (938/2014) 7 §\n\nPäätös on lähetetty sinulle postitse.\n\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\nTEST · sivu 1",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1790732,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "2be9ea495f91f2d2dad7f4eb42fee7fd984dddca9087470905d2a6236de619d0",
+      "hash": "24e5afca52e55fd31ec51ba32d85a081314f766909f259c185269fbc1d4b10b9",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 811,
+                    "bottom_right_y": 82,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 169,
+                    "top_left_y": 47,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 662,
+                    "bottom_right_y": 215,
+                    "confidence_scores": null,
+                    "content": "# MUUTOKSENHAKUOHJE",
+                    "top_left_x": 184,
+                    "top_left_y": 169,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1492,
+                    "bottom_right_y": 323,
+                    "confidence_scores": null,
+                    "content": "Jos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on tehtävä 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.",
+                    "top_left_x": 179,
+                    "top_left_y": 234,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1457,
+                    "bottom_right_y": 400,
+                    "confidence_scores": null,
+                    "content": "Ellei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen tiedoksi seitsemäntenä päivänä sen lähettämisestä.",
+                    "top_left_x": 179,
+                    "top_left_y": 316,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1030,
+                    "bottom_right_y": 457,
+                    "confidence_scores": null,
+                    "content": "Voit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:",
+                    "top_left_x": 177,
+                    "top_left_y": 412,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 497,
+                    "bottom_right_y": 494,
+                    "confidence_scores": null,
+                    "content": "Kela, PL 10, 00056 KELA",
+                    "top_left_x": 177,
+                    "top_left_y": 459,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1171,
+                    "bottom_right_y": 550,
+                    "confidence_scores": null,
+                    "content": "Kerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.",
+                    "top_left_x": 175,
+                    "top_left_y": 503,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1351,
+                    "bottom_right_y": 635,
+                    "confidence_scores": null,
+                    "content": "Kela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. Ohje valituksen tekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.",
+                    "top_left_x": 174,
+                    "top_left_y": 550,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 662,
+                    "bottom_right_y": 700,
+                    "confidence_scores": null,
+                    "content": "Tämä päätös on tehty automaattisesti.",
+                    "top_left_x": 175,
+                    "top_left_y": 660,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1483,
+                    "bottom_right_y": 2273,
+                    "confidence_scores": null,
+                    "content": "TEST · sivu 2",
+                    "top_left_x": 1346,
+                    "top_left_y": 2248,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# MUUTOKSENHAKUOHJE\n\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on tehtävä 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\n\nEllei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen tiedoksi seitsemäntenä päivänä sen lähettämisestä.\n\nVoit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:\n\nKela, PL 10, 00056 KELA\n\nKerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.\n\nKela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. Ohje valituksen tekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.\n\nTämä päätös on tehty automaattisesti.\n\nTEST · sivu 2",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1739072,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

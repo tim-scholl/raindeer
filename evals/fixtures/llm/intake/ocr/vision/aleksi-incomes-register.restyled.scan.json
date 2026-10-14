@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "7c294e505cecec4fe36249bfe912c2434dc3601a4f59da908f2be0dcfe6ee5b7",
+      "hash": "66b740a9e6b5f1b9dae760f8a561dda5e9dcfc818122518cb58489685e86bafc",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRaportti tuloonsaajalle\n2.10.2026\nklo 10.41\n\nTULOREKISTERI\n\nTULOREKISTERIOTE\n\nTuloonsaaja: Aleksi Niemelä\nTunniste 140392-937D\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.9.2026-30.9.2026\n\nTEST · sivu 1",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1791990196,
+            "id": "chatcmpl-68dc388e-5e18-42bb-8f7a-8ae4a12d3ed3",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 156,
+              "prompt_tokens": 3988,
+              "total_tokens": 4144
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "9dab81c5c2d98d6f88e45ec80344078c91c54463e0a69b716ce0f04c007a7728",
+      "hash": "cde2b27e14090ee0350a5400740df271242ef57ff61ca9f1437024b393c39571",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTulorekisteriote\nAikaväli: 1.9.2026-30.9.2026\n1(1)\n\nMaksetut palkat\n\nMaksaja: Varastopalvelu Kide Oy, TEST-0000005\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 |  |  |\n| 15.9.2026 | Suoritukset yhteensä | 812,50 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työntekijän työeläkevakuutusmaksut | 59,31 |\n|  | Työntekijän työttömyysvakuutusmaksut | 7,23 |\n|  | Ennakonpidätykset | 150,31 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 812,50 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työntekijän työeläkevakuutusmaksut | 59,31 |\n|  | Työntekijän työttömyysvakuutusmaksut | 7,23 |\n|  | Ennakonpidätykset | 150,31 |\n\nMaksetut etuudet\n\nMaksaja: Kansaneläkelaitos\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 |  |  |\n| 3.9.2026 | Yleistuki, ajalle 1.8.2026-31.8.2026 | 597,60 |\n|  | Ennakonpidätykset | 110,56 |\n| Kuukausi yhteensä | Yleistuki, ajalle 1.8.2026-31.8.2026 | 597,60 |\n|  | Ennakonpidätykset | 110,56 |\n\nTEST · sivu 2",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1791990210,
+            "id": "chatcmpl-a3167add-bc45-479c-8a09-398713acba62",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 779,
+              "prompt_tokens": 3988,
+              "total_tokens": 4767
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

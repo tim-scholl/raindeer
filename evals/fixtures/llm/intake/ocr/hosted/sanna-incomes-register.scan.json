@@ -1,0 +1,277 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "15e32ecf4312b4ab1b8ecb7b9f3e7becd6326ba0da1653cae99e0badc5ac22f9",
+      "hash": "81bfbea0ca1a15c668a3d4adaf313bb4d792f33802436ac7e424cfa37152e4a1",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 801,
+                    "bottom_right_y": 82,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 157,
+                    "top_left_y": 54,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 565,
+                    "bottom_right_y": 229,
+                    "confidence_scores": null,
+                    "content": "# Raportti tulonsaajalle",
+                    "top_left_x": 157,
+                    "top_left_y": 183,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1505,
+                    "bottom_right_y": 218,
+                    "confidence_scores": null,
+                    "content": "5.10.2026",
+                    "top_left_x": 1379,
+                    "top_left_y": 187,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1505,
+                    "bottom_right_y": 251,
+                    "confidence_scores": null,
+                    "content": "klo 8.52",
+                    "top_left_x": 1404,
+                    "top_left_y": 222,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 588,
+                    "bottom_right_y": 410,
+                    "confidence_scores": null,
+                    "content": "# TULOREKISTERI",
+                    "top_left_x": 174,
+                    "top_left_y": 358,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 478,
+                    "bottom_right_y": 510,
+                    "confidence_scores": null,
+                    "content": "# TULOREKISTERIOTE",
+                    "top_left_x": 172,
+                    "top_left_y": 475,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 502,
+                    "bottom_right_y": 555,
+                    "confidence_scores": null,
+                    "content": "Tulonsaaja: Sanna Heikkilä",
+                    "top_left_x": 172,
+                    "top_left_y": 524,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 445,
+                    "bottom_right_y": 588,
+                    "confidence_scores": null,
+                    "content": "Tunniste 220788-9462",
+                    "top_left_x": 174,
+                    "top_left_y": 560,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 414,
+                    "bottom_right_y": 623,
+                    "confidence_scores": null,
+                    "content": "Maakoodi: FI Suomi",
+                    "top_left_x": 174,
+                    "top_left_y": 595,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 743,
+                    "bottom_right_y": 663,
+                    "confidence_scores": null,
+                    "content": "Tunnisteen tyyppi: Henkilötunnus (suomalainen)",
+                    "top_left_x": 174,
+                    "top_left_y": 630,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 520,
+                    "bottom_right_y": 693,
+                    "confidence_scores": null,
+                    "content": "Aikaväli: 1.9.2026–30.9.2026",
+                    "top_left_x": 174,
+                    "top_left_y": 665,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1493,
+                    "bottom_right_y": 2266,
+                    "confidence_scores": null,
+                    "content": "TEST · sivu 1",
+                    "top_left_x": 1356,
+                    "top_left_y": 2243,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Raportti tulonsaajalle\n\n5.10.2026\n\nklo 8.52\n\n# TULOREKISTERI\n\n# TULOREKISTERIOTE\n\nTulonsaaja: Sanna Heikkilä\n\nTunniste 220788-9462\n\nMaakoodi: FI Suomi\n\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\n\nAikaväli: 1.9.2026–30.9.2026\n\nTEST · sivu 1",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1681615,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "b3c4228d7a755525c63d8c9aa79005d3543b5d7576e9b80020fb10c73e651f8c",
+      "hash": "a808caed72b98f6f669a01d6beb129c3040250d9f87a031b028b111902fa7356",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 783,
+                    "bottom_right_y": 89,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 142,
+                    "top_left_y": 56,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 591,
+                    "bottom_right_y": 136,
+                    "confidence_scores": null,
+                    "content": "Tulorekisteriote Aikaväli: 1.9.2026-30.9.2026",
+                    "top_left_x": 144,
+                    "top_left_y": 103,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 389,
+                    "bottom_right_y": 218,
+                    "confidence_scores": null,
+                    "content": "# Maksetut palkat",
+                    "top_left_x": 161,
+                    "top_left_y": 178,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 773,
+                    "bottom_right_y": 262,
+                    "confidence_scores": null,
+                    "content": "Maksaja: Kirjapaino Aaltonen Oy, TEST-0000012",
+                    "top_left_x": 161,
+                    "top_left_y": 222,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1515,
+                    "bottom_right_y": 965,
+                    "confidence_scores": null,
+                    "content": "|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  **Syyskuu 2026**  |   |   |\n|  10.9.2026 | Suoritukset yhteensä | 740,00  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 740,00  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 740,00  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 740,00  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 740,00  |\n|   | Työntekijän työeläkevakuutusmaksut | 54,02  |\n|   | Työntekijän työttömyysvakuutusmaksut | 6,59  |\n|   | Ennakonpidätykset | 159,10  |\n|  Kuukausi yhteensä | Suoritukset yhteensä | 740,00  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 740,00  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 740,00  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 740,00  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 740,00  |\n|   | Työntekijän työeläkevakuutusmaksut | 54,02  |\n|   | Työntekijän työttömyysvakuutusmaksut | 6,59  |\n|   | Ennakonpidätykset | 159,10  |",
+                    "table_id": null,
+                    "top_left_x": 161,
+                    "top_left_y": 260,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 803,
+                    "bottom_right_y": 1035,
+                    "confidence_scores": null,
+                    "content": "Maksaja: Siivouspalvelu Kirkas Oy, TEST-0000013",
+                    "top_left_x": 167,
+                    "top_left_y": 993,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1522,
+                    "bottom_right_y": 1735,
+                    "confidence_scores": null,
+                    "content": "|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  **Syyskuu 2026**  |   |   |\n|  25.9.2026 | Suoritukset yhteensä | 500,00  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 500,00  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 500,00  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 500,00  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 500,00  |\n|   | Työntekijän työeläkevakuutusmaksut | 36,50  |\n|   | Työntekijän työttömyysvakuutusmaksut | 4,45  |\n|   | Ennakonpidätykset | 60,00  |\n|  Kuukausi yhteensä | Suoritukset yhteensä | 500,00  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 500,00  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 500,00  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 500,00  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 500,00  |\n|   | Työntekijän työeläkevakuutusmaksut | 36,50  |\n|   | Työntekijän työttömyysvakuutusmaksut | 4,45  |\n|   | Ennakonpidätykset | 60,00  |",
+                    "table_id": null,
+                    "top_left_x": 167,
+                    "top_left_y": 1033,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 1510,
+                    "bottom_right_y": 2259,
+                    "confidence_scores": null,
+                    "content": "TEST · sivu 2",
+                    "top_left_x": 1373,
+                    "top_left_y": 2234,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTulorekisteriote Aikaväli: 1.9.2026-30.9.2026\n\n# Maksetut palkat\n\nMaksaja: Kirjapaino Aaltonen Oy, TEST-0000012\n\n|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  **Syyskuu 2026**  |   |   |\n|  10.9.2026 | Suoritukset yhteensä | 740,00  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 740,00  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 740,00  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 740,00  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 740,00  |\n|   | Työntekijän työeläkevakuutusmaksut | 54,02  |\n|   | Työntekijän työttömyysvakuutusmaksut | 6,59  |\n|   | Ennakonpidätykset | 159,10  |\n|  Kuukausi yhteensä | Suoritukset yhteensä | 740,00  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 740,00  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 740,00  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 740,00  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 740,00  |\n|   | Työntekijän työeläkevakuutusmaksut | 54,02  |\n|   | Työntekijän työttömyysvakuutusmaksut | 6,59  |\n|   | Ennakonpidätykset | 159,10  |\n\nMaksaja: Siivouspalvelu Kirkas Oy, TEST-0000013\n\n|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  **Syyskuu 2026**  |   |   |\n|  25.9.2026 | Suoritukset yhteensä | 500,00  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 500,00  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 500,00  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 500,00  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 500,00  |\n|   | Työntekijän työeläkevakuutusmaksut | 36,50  |\n|   | Työntekijän työttömyysvakuutusmaksut | 4,45  |\n|   | Ennakonpidätykset | 60,00  |\n|  Kuukausi yhteensä | Suoritukset yhteensä | 500,00  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 500,00  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 500,00  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 500,00  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 500,00  |\n|   | Työntekijän työeläkevakuutusmaksut | 36,50  |\n|   | Työntekijän työttömyysvakuutusmaksut | 4,45  |\n|   | Ennakonpidätykset | 60,00  |\n\nTEST · sivu 2",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1864631,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

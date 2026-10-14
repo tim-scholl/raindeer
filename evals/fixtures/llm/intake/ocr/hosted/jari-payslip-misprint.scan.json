@@ -1,0 +1,305 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "3bf6374f5f3a28fdc7ebe4f2ba8061c063ab7b73373e7dcef307a28ef9f6d011",
+      "hash": "145494e5d2769c9df06a6ad37f306734a57db22f5e4ad6f319f7288f567d2557",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 806,
+                    "bottom_right_y": 82,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 164,
+                    "top_left_y": 49,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 669,
+                    "bottom_right_y": 243,
+                    "confidence_scores": null,
+                    "content": "# Ravintola Kalliola Oy",
+                    "top_left_x": 162,
+                    "top_left_y": 180,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 416,
+                    "bottom_right_y": 274,
+                    "confidence_scores": null,
+                    "content": "Y-tunnus TEST-0000006",
+                    "top_left_x": 162,
+                    "top_left_y": 243,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 331,
+                    "bottom_right_y": 300,
+                    "confidence_scores": null,
+                    "content": "Helsinginkatu 21",
+                    "top_left_x": 162,
+                    "top_left_y": 274,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 315,
+                    "bottom_right_y": 328,
+                    "confidence_scores": null,
+                    "content": "00510 Helsinki",
+                    "top_left_x": 162,
+                    "top_left_y": 302,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 344,
+                    "bottom_right_y": 356,
+                    "confidence_scores": null,
+                    "content": "Puh. 09 921 3300",
+                    "top_left_x": 162,
+                    "top_left_y": 330,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1416,
+                    "bottom_right_y": 232,
+                    "confidence_scores": null,
+                    "content": "# PALKKALASKELMA",
+                    "top_left_x": 1030,
+                    "top_left_y": 187,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1301,
+                    "bottom_right_y": 290,
+                    "confidence_scores": null,
+                    "content": "Maksupäivä 18.9.2026",
+                    "top_left_x": 1028,
+                    "top_left_y": 255,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 315,
+                    "bottom_right_y": 468,
+                    "confidence_scores": null,
+                    "content": "Jari Salonen",
+                    "top_left_x": 159,
+                    "top_left_y": 435,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 432,
+                    "bottom_right_y": 503,
+                    "confidence_scores": null,
+                    "content": "Siltasaarenkatu 9 C 41",
+                    "top_left_x": 161,
+                    "top_left_y": 473,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 341,
+                    "bottom_right_y": 539,
+                    "confidence_scores": null,
+                    "content": "00530 Helsinki",
+                    "top_left_x": 161,
+                    "top_left_y": 506,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1166,
+                    "bottom_right_y": 485,
+                    "confidence_scores": null,
+                    "content": "Työntekijä Jari Salonen",
+                    "top_left_x": 790,
+                    "top_left_y": 445,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1185,
+                    "bottom_right_y": 520,
+                    "confidence_scores": null,
+                    "content": "Henkilötunnus 090201A927K",
+                    "top_left_x": 790,
+                    "top_left_y": 487,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1305,
+                    "bottom_right_y": 564,
+                    "confidence_scores": null,
+                    "content": "Tehtävä Tarjoilija, tuntipalkkainen",
+                    "top_left_x": 790,
+                    "top_left_y": 527,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1454,
+                    "bottom_right_y": 639,
+                    "confidence_scores": null,
+                    "content": "Työsuhde Toistaiseksi voimassa oleva 1.8.2026 alkaen",
+                    "top_left_x": 788,
+                    "top_left_y": 567,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1260,
+                    "bottom_right_y": 677,
+                    "confidence_scores": null,
+                    "content": "Palkkakausi 1.9.2026 - 15.9.2026",
+                    "top_left_x": 788,
+                    "top_left_y": 642,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1134,
+                    "bottom_right_y": 716,
+                    "confidence_scores": null,
+                    "content": "Maksupäivä 18.9.2026",
+                    "top_left_x": 788,
+                    "top_left_y": 681,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1301,
+                    "bottom_right_y": 759,
+                    "confidence_scores": null,
+                    "content": "Tilinumero FI19 9710 0045 6789 04",
+                    "top_left_x": 788,
+                    "top_left_y": 721,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1291,
+                    "bottom_right_y": 798,
+                    "confidence_scores": null,
+                    "content": "Verokortti Verokortti 2026, 15,0 %",
+                    "top_left_x": 786,
+                    "top_left_y": 761,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 334,
+                    "bottom_right_y": 859,
+                    "confidence_scores": null,
+                    "content": "Palkanosat",
+                    "top_left_x": 174,
+                    "top_left_y": 824,
+                    "type": "caption"
+                  },
+                  {
+                    "bottom_right_x": 1520,
+                    "bottom_right_y": 1042,
+                    "confidence_scores": null,
+                    "content": "|  Palkkalaji | Määrä | Yksikköhinta | Yhteensä  |\n| --- | --- | --- | --- |\n|  Tuntipalkka | 40,00 h | 12,80 € | 512,00 €  |\n|  Bruttopalkka |  |  | 512,00 €  |",
+                    "table_id": null,
+                    "top_left_x": 169,
+                    "top_left_y": 873,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 358,
+                    "bottom_right_y": 1086,
+                    "confidence_scores": null,
+                    "content": "Vähennykset",
+                    "top_left_x": 171,
+                    "top_left_y": 1047,
+                    "type": "caption"
+                  },
+                  {
+                    "bottom_right_x": 1518,
+                    "bottom_right_y": 1419,
+                    "confidence_scores": null,
+                    "content": "|  Vähennys | Peruste | % | Yhteensä  |\n| --- | --- | --- | --- |\n|  Ennakonpidätys | 512,00 | 15,00 % | 76,80 €  |\n|  Työntekijän eläkevakuutusmaksu (TyEL) | 512,00 | 7,30 % | 37,38 €  |\n|  Työttömyysvakuutusmaksu | 512,00 | 0,89 % | 4,56 €  |\n|  Sairausvakuutuksen päivärahamaksu | 512,00 | 0,88 % | 4,51 €  |\n|  Vähennykset yhteensä |  |  | 123,25 €  |",
+                    "table_id": null,
+                    "top_left_x": 166,
+                    "top_left_y": 1098,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 659,
+                    "bottom_right_y": 1473,
+                    "confidence_scores": null,
+                    "content": "Maksetaan tilille (nettopalkka) 388,57 €",
+                    "top_left_x": 166,
+                    "top_left_y": 1433,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 833,
+                    "bottom_right_y": 1534,
+                    "confidence_scores": null,
+                    "content": "Kertymät tältä työnantajalta 1.1.2026 - 18.9.2026",
+                    "top_left_x": 166,
+                    "top_left_y": 1491,
+                    "type": "caption"
+                  },
+                  {
+                    "bottom_right_x": 1045,
+                    "bottom_right_y": 1758,
+                    "confidence_scores": null,
+                    "content": "|  Kertymä | Yhteensä  |\n| --- | --- |\n|  Bruttopalkka | 896,00 €  |\n|  Ennakonpidätys | 134,40 €  |\n|  Tehdyt tunnit | 70,00 h  |",
+                    "table_id": null,
+                    "top_left_x": 162,
+                    "top_left_y": 1543,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 558,
+                    "bottom_right_y": 1822,
+                    "confidence_scores": null,
+                    "content": "Palkkatiedot on ilmoitettu tulorekisteriin.",
+                    "top_left_x": 162,
+                    "top_left_y": 1791,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1487,
+                    "bottom_right_y": 2271,
+                    "confidence_scores": null,
+                    "content": "TEST - sivu 1",
+                    "top_left_x": 1351,
+                    "top_left_y": 2245,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Ravintola Kalliola Oy\n\nY-tunnus TEST-0000006\n\nHelsinginkatu 21\n\n00510 Helsinki\n\nPuh. 09 921 3300\n\n# PALKKALASKELMA\n\nMaksupäivä 18.9.2026\n\nJari Salonen\n\nSiltasaarenkatu 9 C 41\n\n00530 Helsinki\n\nTyöntekijä Jari Salonen\n\nHenkilötunnus 090201A927K\n\nTehtävä Tarjoilija, tuntipalkkainen\n\nTyösuhde Toistaiseksi voimassa oleva 1.8.2026 alkaen\n\nPalkkakausi 1.9.2026 - 15.9.2026\n\nMaksupäivä 18.9.2026\n\nTilinumero FI19 9710 0045 6789 04\n\nVerokortti Verokortti 2026, 15,0 %\n\nPalkanosat\n\n|  Palkkalaji | Määrä | Yksikköhinta | Yhteensä  |\n| --- | --- | --- | --- |\n|  Tuntipalkka | 40,00 h | 12,80 € | 512,00 €  |\n|  Bruttopalkka |  |  | 512,00 €  |\n\nVähennykset\n\n|  Vähennys | Peruste | % | Yhteensä  |\n| --- | --- | --- | --- |\n|  Ennakonpidätys | 512,00 | 15,00 % | 76,80 €  |\n|  Työntekijän eläkevakuutusmaksu (TyEL) | 512,00 | 7,30 % | 37,38 €  |\n|  Työttömyysvakuutusmaksu | 512,00 | 0,89 % | 4,56 €  |\n|  Sairausvakuutuksen päivärahamaksu | 512,00 | 0,88 % | 4,51 €  |\n|  Vähennykset yhteensä |  |  | 123,25 €  |\n\nMaksetaan tilille (nettopalkka) 388,57 €\n\nKertymät tältä työnantajalta 1.1.2026 - 18.9.2026\n\n|  Kertymä | Yhteensä  |\n| --- | --- |\n|  Bruttopalkka | 896,00 €  |\n|  Ennakonpidätys | 134,40 €  |\n|  Tehdyt tunnit | 70,00 h  |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST - sivu 1",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1817008,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "e3ebdabd222cf03a9fd1ff0fb57315f63ae35b5352dfd299f03b70d8735e5b1b",
+      "hash": "8a00f50a86a31b706df009083cbe6f3fd7d30500990202e658986c4dcfc88c78",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRaportti tulonsaajalle\n5.10.2026\nklo 8.52\n\nTEST\n\nTULOReKISTERI\n\nTULOREKISTERIOTE\n\nTulonsaaja: Sanna Heikkilä\n\nTunniste 220788-9462\n\nMaakoodi: FI Suomi\n\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\n\nAikaväli: 1.9.2026–30.9.2026\n\nTEST · sivu 1",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1791990866,
+            "id": "chatcmpl-18543975-b878-4826-82bc-51608d21d130",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 158,
+              "prompt_tokens": 3988,
+              "total_tokens": 4146
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "7dde3dabe9c4b7b0e161c712621c2dde2ddc23a43e3f2e7d85f7dfd2234a40bd",
+      "hash": "d028101b1190029fde98e781a504f2832a2c638226e92b06a80c05e99fa7cb19",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTulorekisteriote\nAikaväli: 1.9.2026-30.9.2026\n1(1)\n\nMaksetut palkat\nMaksaja: Kirjapaino Aaltonen Oy, TEST-0000012\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 |  |  |\n| 10.9.2026 | Suoritukset yhteensä | 740,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 740,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 740,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 740,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 740,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 54,02 |\n|  | Työntekijän työttömyysvakuutusmaksut | 6,59 |\n|  | Ennakonpidätykset | 159,10 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 740,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 740,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 740,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 740,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 740,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 54,02 |\n|  | Työntekijän työttömyysvakuutusmaksut | 6,59 |\n|  | Ennakonpidätykset | 159,10 |\n\nMaksaja: Siivouspalvelu Kirkas Oy, TEST-0000013\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 |  |  |\n| 25.9.2026 | Suoritukset yhteensä | 500,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 500,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 500,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 500,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 500,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 36,50 |\n|  | Työntekijän työttömyysvakuutusmaksut | 4,45 |\n|  | Ennakonpidätykset | 60,00 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 500,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 500,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 500,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 500,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 500,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 36,50 |\n|  | Työntekijän työttömyysvakuutusmaksut | 4,45 |\n|  | Ennakonpidätykset | 60,00 |\n\nTEST · sivu 2",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1791990883,
+            "id": "chatcmpl-f03231e5-2c46-4f6c-a491-6a0c36ded7e5",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 1093,
+              "prompt_tokens": 3988,
+              "total_tokens": 5081
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

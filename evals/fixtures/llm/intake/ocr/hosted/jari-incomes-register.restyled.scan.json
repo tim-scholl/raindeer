@@ -1,0 +1,432 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "139babd91f90c1660885cea456e875140b31503b0b0ef4f1be6bfc1f82b99956",
+      "hash": "079cbd2d41d5ea18580eecb4c8f56900430d73759d11bb4be3cd025f3f7ab30f",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 801,
+                    "bottom_right_y": 82,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 157,
+                    "top_left_y": 54,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 406,
+                    "bottom_right_y": 126,
+                    "confidence_scores": null,
+                    "content": "# Tulorekisteriote",
+                    "top_left_x": 190,
+                    "top_left_y": 96,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1503,
+                    "bottom_right_y": 131,
+                    "confidence_scores": null,
+                    "content": "Aikaväli: 1.7.2026-30.9.2026",
+                    "top_left_x": 1180,
+                    "top_left_y": 103,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 1503,
+                    "bottom_right_y": 171,
+                    "confidence_scores": null,
+                    "content": "2(2)",
+                    "top_left_x": 1459,
+                    "top_left_y": 143,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 1520,
+                    "bottom_right_y": 539,
+                    "confidence_scores": null,
+                    "content": "|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  Kuukausi yhteensä | Ennakonpidätykset | 99,36  |\n|   |  Yleistuki, ajalle 1.7.2026–31.7.2026 | 662,40  |\n|   |  Ennakonpidätykset | 99,36  |\n|  Syyskuu 2026  |   |   |\n|  3.9.2026 | Yleistuki, ajalle 1.8.2026–31.8.2026 | 401,20  |\n|   |  Ennakonpidätykset | 60,18  |\n|  Kuukausi yhteensä | Yleistuki, ajalle 1.8.2026–31.8.2026 | 401,20  |\n|   |  Ennakonpidätykset | 60,18  |",
+                    "table_id": null,
+                    "top_left_x": 177,
+                    "top_left_y": 173,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 551,
+                    "bottom_right_y": 632,
+                    "confidence_scores": null,
+                    "content": "# Muut maksetut tulot",
+                    "top_left_x": 172,
+                    "top_left_y": 592,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 992,
+                    "bottom_right_y": 688,
+                    "confidence_scores": null,
+                    "content": "Maksaja: Vakuutusosakeyhtiö Esimerkki, TEST-0000014",
+                    "top_left_x": 172,
+                    "top_left_y": 651,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1520,
+                    "bottom_right_y": 953,
+                    "confidence_scores": null,
+                    "content": "|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  Syyskuu 2026  |   |   |\n|  25.9.2026 | Vakuutuskorvaus | 150,00  |\n|   |  Ennakonpidätykset | 0,00  |\n|  Kuukausi yhteensä | Vakuutuskorvaus | 150,00  |\n|   |  Ennakonpidätykset | 0,00  |",
+                    "table_id": null,
+                    "top_left_x": 172,
+                    "top_left_y": 698,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 1493,
+                    "bottom_right_y": 2266,
+                    "confidence_scores": null,
+                    "content": "TEST · sivu 3",
+                    "top_left_x": 1356,
+                    "top_left_y": 2243,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Tulorekisteriote\n\nAikaväli: 1.7.2026-30.9.2026\n\n2(2)\n\n|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  Kuukausi yhteensä | Ennakonpidätykset | 99,36  |\n|   |  Yleistuki, ajalle 1.7.2026–31.7.2026 | 662,40  |\n|   |  Ennakonpidätykset | 99,36  |\n|  Syyskuu 2026  |   |   |\n|  3.9.2026 | Yleistuki, ajalle 1.8.2026–31.8.2026 | 401,20  |\n|   |  Ennakonpidätykset | 60,18  |\n|  Kuukausi yhteensä | Yleistuki, ajalle 1.8.2026–31.8.2026 | 401,20  |\n|   |  Ennakonpidätykset | 60,18  |\n\n# Muut maksetut tulot\n\nMaksaja: Vakuutusosakeyhtiö Esimerkki, TEST-0000014\n\n|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  Syyskuu 2026  |   |   |\n|  25.9.2026 | Vakuutuskorvaus | 150,00  |\n|   |  Ennakonpidätykset | 0,00  |\n|  Kuukausi yhteensä | Vakuutuskorvaus | 150,00  |\n|   |  Ennakonpidätykset | 0,00  |\n\nTEST · sivu 3",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1729566,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "6c6c52ead20eb9b830419e19d40138c3bb1cefe02a731aef579c14c49c385e96",
+      "hash": "328ec4056367af58afdc7bc4e36c5b350a6a6bd7b1ba1e12172516f4428abf77",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 801,
+                    "bottom_right_y": 82,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 157,
+                    "top_left_y": 54,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 502,
+                    "bottom_right_y": 220,
+                    "confidence_scores": null,
+                    "content": "Raportti tulonsaajalle",
+                    "top_left_x": 180,
+                    "top_left_y": 183,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 1505,
+                    "bottom_right_y": 218,
+                    "confidence_scores": null,
+                    "content": "3.10.2026",
+                    "top_left_x": 1379,
+                    "top_left_y": 187,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 1503,
+                    "bottom_right_y": 251,
+                    "confidence_scores": null,
+                    "content": "klo 14.07",
+                    "top_left_x": 1387,
+                    "top_left_y": 222,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 1210,
+                    "bottom_right_y": 1035,
+                    "confidence_scores": null,
+                    "content": "# TULOREKISTERI",
+                    "top_left_x": 445,
+                    "top_left_y": 946,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1056,
+                    "bottom_right_y": 1203,
+                    "confidence_scores": null,
+                    "content": "# TULOREKISTERIOTE",
+                    "top_left_x": 598,
+                    "top_left_y": 1157,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 985,
+                    "bottom_right_y": 1489,
+                    "confidence_scores": null,
+                    "content": "Tulonsaaja: Jari Salonen",
+                    "top_left_x": 666,
+                    "top_left_y": 1454,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 974,
+                    "bottom_right_y": 1557,
+                    "confidence_scores": null,
+                    "content": "Tunniste 090201A927K",
+                    "top_left_x": 677,
+                    "top_left_y": 1527,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 954,
+                    "bottom_right_y": 1632,
+                    "confidence_scores": null,
+                    "content": "Maakoodi: FI Suomi",
+                    "top_left_x": 695,
+                    "top_left_y": 1601,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1134,
+                    "bottom_right_y": 1709,
+                    "confidence_scores": null,
+                    "content": "Tunnisteen tyyppi: Henkilötunnus (suomalainen)",
+                    "top_left_x": 513,
+                    "top_left_y": 1672,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1002,
+                    "bottom_right_y": 1775,
+                    "confidence_scores": null,
+                    "content": "Aikaväli: 1.7.2026–30.9.2026",
+                    "top_left_x": 642,
+                    "top_left_y": 1744,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1493,
+                    "bottom_right_y": 2266,
+                    "confidence_scores": null,
+                    "content": "TEST · sivu 1",
+                    "top_left_x": 1356,
+                    "top_left_y": 2243,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRaportti tulonsaajalle\n\n3.10.2026\n\nklo 14.07\n\n# TULOREKISTERI\n\n# TULOREKISTERIOTE\n\nTulonsaaja: Jari Salonen\n\nTunniste 090201A927K\n\nMaakoodi: FI Suomi\n\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\n\nAikaväli: 1.7.2026–30.9.2026\n\nTEST · sivu 1",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1684196,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "daf17be265de23ac8a7b10ba9a2b92cbb299e66a80bd9e11369f68871e3eec64",
+      "hash": "a194877aa56ef7b9ba4fc091507ef51efb591fa22709cdbcb48f5165c4ea86c1",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 772,
+                    "bottom_right_y": 96,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 129,
+                    "top_left_y": 56,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 379,
+                    "bottom_right_y": 143,
+                    "confidence_scores": null,
+                    "content": "Tulorekisteriote",
+                    "top_left_x": 164,
+                    "top_left_y": 108,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 1477,
+                    "bottom_right_y": 122,
+                    "confidence_scores": null,
+                    "content": "Aikaväli: 1.7.2026-30.9.2026",
+                    "top_left_x": 1152,
+                    "top_left_y": 87,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 1477,
+                    "bottom_right_y": 155,
+                    "confidence_scores": null,
+                    "content": "1(2)",
+                    "top_left_x": 1434,
+                    "top_left_y": 126,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 452,
+                    "bottom_right_y": 236,
+                    "confidence_scores": null,
+                    "content": "# Maksetut palkat",
+                    "top_left_x": 149,
+                    "top_left_y": 185,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 825,
+                    "bottom_right_y": 286,
+                    "confidence_scores": null,
+                    "content": "Maksaja: Ravintola Kalliola Oy, TEST-0000006",
+                    "top_left_x": 151,
+                    "top_left_y": 236,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1527,
+                    "bottom_right_y": 1681,
+                    "confidence_scores": null,
+                    "content": "|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  Elokuu 2026  |   |   |\n|  20.8.2026 | Suoritukset yhteensä | 384,00  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 384,00  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 384,00  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 384,00  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 384,00  |\n|   | Työntekijän työeläkevakuutusmaksut | 28,03  |\n|   | Työntekijän työttömyysvakuutusmaksut | 3,42  |\n|   | Ennakonpidätykset | 57,60  |\n|  Kuukausi yhteensä | Suoritukset yhteensä | 384,00  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 384,00  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 384,00  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 384,00  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 384,00  |\n|   | Työntekijän työeläkevakuutusmaksut | 28,03  |\n|   | Työntekijän työttömyysvakuutusmaksut | 3,42  |\n|   | Ennakonpidätykset | 57,60  |\n|  Syyskuu 2026  |   |   |\n|  18.9.2026 | Suoritukset yhteensä | 512,00  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 512,00  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 512,00  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 512,00  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 512,00  |\n|   | Työntekijän työeläkevakuutusmaksut | 37,38  |\n|   | Työntekijän työttömyysvakuutusmaksut | 4,56  |\n|   | Ennakonpidätykset | 76,80  |\n|  Kuukausi yhteensä | Suoritukset yhteensä | 512,00  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 512,00  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 512,00  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 512,00  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 512,00  |\n|   | Työntekijän työeläkevakuutusmaksut | 37,38  |\n|   | Työntekijän työttömyysvakuutusmaksut | 4,56  |\n|   | Ennakonpidätykset | 76,80  |",
+                    "table_id": null,
+                    "top_left_x": 152,
+                    "top_left_y": 269,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 510,
+                    "bottom_right_y": 1775,
+                    "confidence_scores": null,
+                    "content": "# Maksetut etuudet",
+                    "top_left_x": 180,
+                    "top_left_y": 1728,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 593,
+                    "bottom_right_y": 1829,
+                    "confidence_scores": null,
+                    "content": "Maksaja: Kansaneläkelaitos",
+                    "top_left_x": 182,
+                    "top_left_y": 1784,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1536,
+                    "bottom_right_y": 2177,
+                    "confidence_scores": null,
+                    "content": "|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  Heinäkuu 2026  |   |   |\n|  3.7.2026 | Yleistuki, ajalle 1.6.2026–30.6.2026 | 640,00  |\n|   | Ennakonpidätykset | 96,00  |\n|  Kuukausi yhteensä | Yleistuki, ajalle 1.6.2026–30.6.2026 | 640,00  |\n|   | Ennakonpidätykset | 96,00  |\n|  Elokuu 2026  |   |   |\n|  4.8.2026 | Yleistuki, ajalle 1.7.2026–31.7.2026 | 662,40  |",
+                    "table_id": null,
+                    "top_left_x": 182,
+                    "top_left_y": 1812,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 1522,
+                    "bottom_right_y": 2252,
+                    "confidence_scores": null,
+                    "content": "TEST - sivu 2",
+                    "top_left_x": 1384,
+                    "top_left_y": 2224,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTulorekisteriote\n\nAikaväli: 1.7.2026-30.9.2026\n\n1(2)\n\n# Maksetut palkat\n\nMaksaja: Ravintola Kalliola Oy, TEST-0000006\n\n|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  Elokuu 2026  |   |   |\n|  20.8.2026 | Suoritukset yhteensä | 384,00  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 384,00  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 384,00  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 384,00  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 384,00  |\n|   | Työntekijän työeläkevakuutusmaksut | 28,03  |\n|   | Työntekijän työttömyysvakuutusmaksut | 3,42  |\n|   | Ennakonpidätykset | 57,60  |\n|  Kuukausi yhteensä | Suoritukset yhteensä | 384,00  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 384,00  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 384,00  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 384,00  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 384,00  |\n|   | Työntekijän työeläkevakuutusmaksut | 28,03  |\n|   | Työntekijän työttömyysvakuutusmaksut | 3,42  |\n|   | Ennakonpidätykset | 57,60  |\n|  Syyskuu 2026  |   |   |\n|  18.9.2026 | Suoritukset yhteensä | 512,00  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 512,00  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 512,00  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 512,00  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 512,00  |\n|   | Työntekijän työeläkevakuutusmaksut | 37,38  |\n|   | Työntekijän työttömyysvakuutusmaksut | 4,56  |\n|   | Ennakonpidätykset | 76,80  |\n|  Kuukausi yhteensä | Suoritukset yhteensä | 512,00  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 512,00  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 512,00  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 512,00  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 512,00  |\n|   | Työntekijän työeläkevakuutusmaksut | 37,38  |\n|   | Työntekijän työttömyysvakuutusmaksut | 4,56  |\n|   | Ennakonpidätykset | 76,80  |\n\n# Maksetut etuudet\n\nMaksaja: Kansaneläkelaitos\n\n|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  Heinäkuu 2026  |   |   |\n|  3.7.2026 | Yleistuki, ajalle 1.6.2026–30.6.2026 | 640,00  |\n|   | Ennakonpidätykset | 96,00  |\n|  Kuukausi yhteensä | Yleistuki, ajalle 1.6.2026–30.6.2026 | 640,00  |\n|   | Ennakonpidätykset | 96,00  |\n|  Elokuu 2026  |   |   |\n|  4.8.2026 | Yleistuki, ajalle 1.7.2026–31.7.2026 | 662,40  |\n\nTEST - sivu 2",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1900842,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

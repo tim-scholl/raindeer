@@ -1,0 +1,231 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "10d310c07cfed4ca4b31367239d804ca438cca776339e4c9b67eb5a0076fa09c",
+      "hash": "a017cac26f3d0e788ec33349929e5c6ef30b15e9264b4346a5033a11ebc9d410",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 806,
+                    "bottom_right_y": 82,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 164,
+                    "top_left_y": 49,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 699,
+                    "bottom_right_y": 243,
+                    "confidence_scores": null,
+                    "content": "# Kuntokeskus Aurajoki",
+                    "top_left_x": 162,
+                    "top_left_y": 180,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1283,
+                    "bottom_right_y": 222,
+                    "confidence_scores": null,
+                    "content": "Syyskuu 2026",
+                    "top_left_x": 1108,
+                    "top_left_y": 187,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 311,
+                    "bottom_right_y": 272,
+                    "confidence_scores": null,
+                    "content": "Linnankatu 50",
+                    "top_left_x": 161,
+                    "top_left_y": 246,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 295,
+                    "bottom_right_y": 300,
+                    "confidence_scores": null,
+                    "content": "20100 Turku",
+                    "top_left_x": 161,
+                    "top_left_y": 274,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 363,
+                    "bottom_right_y": 405,
+                    "confidence_scores": null,
+                    "content": "Sanna Heikkilä",
+                    "top_left_x": 175,
+                    "top_left_y": 372,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 377,
+                    "bottom_right_y": 440,
+                    "confidence_scores": null,
+                    "content": "Puistokatu 7 A 4",
+                    "top_left_x": 179,
+                    "top_left_y": 407,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 333,
+                    "bottom_right_y": 473,
+                    "confidence_scores": null,
+                    "content": "20100 Turku",
+                    "top_left_x": 179,
+                    "top_left_y": 443,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 637,
+                    "bottom_right_y": 623,
+                    "confidence_scores": null,
+                    "content": "## Jäsentiedote syksy 2026",
+                    "top_left_x": 174,
+                    "top_left_y": 569,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1449,
+                    "bottom_right_y": 686,
+                    "confidence_scores": null,
+                    "content": "Syksyn ryhmäliikuntakausi alkaa maanantaina 7.9. Uusina tunteina ohjelmassa ovat kahvakuula ja venyttely.",
+                    "top_left_x": 171,
+                    "top_left_y": 637,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 939,
+                    "bottom_right_y": 723,
+                    "confidence_scores": null,
+                    "content": "Kuntosali on avoinna arkisin klo 6–22 ja viikonloppuisin klo 8–20.",
+                    "top_left_x": 172,
+                    "top_left_y": 681,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 980,
+                    "bottom_right_y": 768,
+                    "confidence_scores": null,
+                    "content": "Tarkista alla olevat jäsentietosi ja ilmoita muutoksista vastaanottoon.",
+                    "top_left_x": 172,
+                    "top_left_y": 728,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1522,
+                    "bottom_right_y": 1014,
+                    "confidence_scores": null,
+                    "content": "|  Tunti | Päivä | Aika  |\n| --- | --- | --- |\n|  Kahvakuula | Maanantai | 17.30  |\n|  Venyttely | Keskiviikko | 18.00  |\n|  Spinning | Lauantai | 10.00  |",
+                    "table_id": null,
+                    "top_left_x": 171,
+                    "top_left_y": 796,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 331,
+                    "bottom_right_y": 1058,
+                    "confidence_scores": null,
+                    "content": "### Jäsentietosi",
+                    "top_left_x": 169,
+                    "top_left_y": 1026,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 354,
+                    "bottom_right_y": 1105,
+                    "confidence_scores": null,
+                    "content": "Sanna Heikkilä",
+                    "top_left_x": 169,
+                    "top_left_y": 1072,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 401,
+                    "bottom_right_y": 1140,
+                    "confidence_scores": null,
+                    "content": "Puh. 050 913 2468",
+                    "top_left_x": 172,
+                    "top_left_y": 1107,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 666,
+                    "bottom_right_y": 1180,
+                    "confidence_scores": null,
+                    "content": "Sähköposti sanna.heikkila@example.com",
+                    "top_left_x": 172,
+                    "top_left_y": 1143,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 422,
+                    "bottom_right_y": 1271,
+                    "confidence_scores": null,
+                    "content": "Liikunnallista syksyä!",
+                    "top_left_x": 166,
+                    "top_left_y": 1236,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 429,
+                    "bottom_right_y": 1306,
+                    "confidence_scores": null,
+                    "content": "Kuntokeskus Aurajoki",
+                    "top_left_x": 169,
+                    "top_left_y": 1271,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1487,
+                    "bottom_right_y": 2271,
+                    "confidence_scores": null,
+                    "content": "TEST - sivu 1",
+                    "top_left_x": 1351,
+                    "top_left_y": 2245,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Kuntokeskus Aurajoki\n\nSyyskuu 2026\n\nLinnankatu 50\n\n20100 Turku\n\nSanna Heikkilä\n\nPuistokatu 7 A 4\n\n20100 Turku\n\n## Jäsentiedote syksy 2026\n\nSyksyn ryhmäliikuntakausi alkaa maanantaina 7.9. Uusina tunteina ohjelmassa ovat kahvakuula ja venyttely.\n\nKuntosali on avoinna arkisin klo 6–22 ja viikonloppuisin klo 8–20.\n\nTarkista alla olevat jäsentietosi ja ilmoita muutoksista vastaanottoon.\n\n|  Tunti | Päivä | Aika  |\n| --- | --- | --- |\n|  Kahvakuula | Maanantai | 17.30  |\n|  Venyttely | Keskiviikko | 18.00  |\n|  Spinning | Lauantai | 10.00  |\n\n### Jäsentietosi\n\nSanna Heikkilä\n\nPuh. 050 913 2468\n\nSähköposti sanna.heikkila@example.com\n\nLiikunnallista syksyä!\n\nKuntokeskus Aurajoki\n\nTEST - sivu 1",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1739269,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

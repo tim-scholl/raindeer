@@ -1,2 +1,3 @@
 # Prompt versions and the SHA-256 of each file (ADR-0014). Written by `just prompts-lock`.
 # A recorded line never changes: a changed prompt is a new version.
+transcribe_page v1 fd0abb118b664859cc5234eadba3dd79f7bcc055debb9b433fd7e0bb366a843c

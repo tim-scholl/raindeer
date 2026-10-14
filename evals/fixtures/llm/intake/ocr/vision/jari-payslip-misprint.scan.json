@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "6ea5991ab6a0d2c34d9be9924a2de672e8f06769b5e844f56965b74124158950",
+      "hash": "a8fec07340513741cc675e314f2385aaf7c9010d46d1614b9c2ee90aaab7370a",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRavintola Kalliola Oy\nY-tunnus TEST-0000006\nHelsinginkatu 21\n00510 Helsinki\nPuh. 09 921 3300\n\nPALKKALASKELMA\nMaksupäivä 18.9.2026\n\nJari Salonen\nSiltasaarenkatu 9 C 41\n00530 Helsinki\n\nTyöntekijä\nJari Salonen\nHenkilötunnus\n090201A927K\nTehtävä\nTarjoilija, tunteipalkkainen\nTyösuhde\nToistaiseksi voimassa oleva 1.8.2026\nalkaen\nPalkkakausi\n1.9.2026 - 15.9.2026\nMaksupäivä\n18.9.2026\nTilinumero\nFI19 9710 0045 6789 04\nVerokortti\nVerokortti 2026, 15,0 %\n\nPalkanosat\n\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n| --- | --- | --- | --- |\n| Tunteipalkka | 40,00 h | 12,80 € | 512,00 € |\n| Bruttopalkka |  |  | 512,00 € |\n\nVähennykset\n\n| Vähennys | Peruste | % | Yhteensä |\n| --- | --- | --- | --- |\n| Ennakonpidätys | 512,00 | 15,00 % | 76,80 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 512,00 | 7,30 % | 37,38 € |\n| Työttömyysvakuutusmaksu | 512,00 | 0,89 % | 4,56 € |\n| Sairausvakuutuksen päivärahamaksu | 512,00 | 0,88 % | 4,51 € |\n| Vähennykset yhteensä |  |  | 123,25 € |\n\nMaksetaan tilille (nettopalkka) 388,57 €\n\nKertymät tältä työnantajalta 1.1.2026 - 18.9.2026\n\n| Kertymä | Yhteensä |\n| --- | --- |\n| Bruttupalkka | 896,00 € |\n| Ennakonpidätys | 134,40 € |\n| Tehdyt tunnit | 70,00 h |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1791990749,
+            "id": "chatcmpl-91e29f90-69b6-4a21-8018-cd27c70af21a",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 725,
+              "prompt_tokens": 3988,
+              "total_tokens": 4713
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

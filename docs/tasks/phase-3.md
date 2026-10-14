@@ -351,7 +351,7 @@ Notes:
 ---
 
 ## 3.7 Parsing and the OCR provider
-Status: todo
+Status: done
 Depends on: 3.3, 3.3a, 3.3b, 3.3c, 3.3d (recordings run on the final golden scans, the restyled ones included), 3.5; owner: `pypdfium2` and `Pillow` approved (done 2026-10-07); present for the live OCR and transcription recordings
 Suggested model: opus medium
 
@@ -363,13 +363,18 @@ Suggested model: opus medium
 Files: `backend/src/raindeer/intake/parsing.py`, `backend/src/raindeer/intake/ocr.py`, `backend/src/raindeer/prompts/transcribe_page/v1.yaml`, `backend/src/raindeer/prompts/versions.lock`, `evals/fixtures/llm/intake/**`, `backend/pyproject.toml`, `docs/adr/0012-*.md`, tests
 
 Done when:
-- [ ] Every golden PDF's text layer contains its source's values; every scan is detected as image pages
-- [ ] Both providers return text for each golden scan from cassettes; word recall per scan in the test output; no `image_base64` in any OCR cassette
-- [ ] Encrypted and over-long PDFs and a corrupt file raise typed errors the job maps to `unreadable` (tests)
-- [ ] `just lint test` green
+- [x] Every golden PDF's text layer contains its source's values; every scan is detected as image pages
+- [x] Both providers return text for each golden scan from cassettes; word recall per scan in the test output; no `image_base64` in any OCR cassette
+- [x] Encrypted and over-long PDFs and a corrupt file raise typed errors the job maps to `unreadable` (tests)
+- [x] `just lint test` green
 
 Notes:
-
+- Done 2026-10-14 (owner present for the recordings). Plan approved as proposed: image page below 50 non-whitespace characters (golden: born-digital pages 252 and up, scan pages 0); greyscale PNG at 200 DPI, longest edge at most 2400 px; hosted OCR per page image, not per PDF (same input as vision); word recall printed, no pass mark (3.14 measures accuracy); hosted calls traced as `hosted_ocr`/`v1`. `pyproject.toml` unchanged: pypdfium2 and Pillow were pinned in 3.3 and 3.10.
+- Cassettes match on the request body, so page PNGs must be byte-identical in CI. Checked in Docker (linux/amd64, same pypdfium2 5.14.0 and Pillow 12.3.0) against macOS arm64: scan pages decode to the same pixels; PNG level 9, JPEG q90, uncompressed PNG and the scanner's embedded JPEG give the same bytes; PNG levels 1, 3 and 6 (Pillow's default) don't; born-digital pages differ in pixels (font rasterisation). PNG level 9 chosen; `evals/fixtures/llm/intake/ocr/pages.json` pins every scan page's SHA-256, and a test fails with that cause if a dependency changes the bytes.
+- Recorded with `just record-ocr` on 32 scans (57 pages), both designs of the register extracts: word recall against the born-digital twin, hosted 0.986–1.000 (mean 0.997), vision 0.888–1.000 (mean 0.977; lowest `sanna-incomes-register.scan` 0.888, `iida-payslip-2026-04.scan` 0.912). Vision took about 30 s a page. The first vision attempts failed on the owner's VPN, not on the model.
+- `include_image_base64: false` is forwarded by LiteLLM: on `evals/fixtures/smoke/ocr-embedded-image.pdf` Mistral listed the picture with `image_base64: null`. ADR-0012's local OCR question closed (not pursued, ADR-0015).
+- `evals/documents/text.page_texts` now reads through `intake.parsing`, so 3.3's golden-value tests check intake's parser; `PDFIUM_LOCK` moved to `intake.parsing` and uploads use it. Uploads still repeat the PDF checks of `parsing._open_pdf` (reviewer nit, left).
+- Reviewer: nothing blocking; fixed the bitmap closed outside the PDFium lock, ICC profiles kept on uploaded images, a test that compared a constant with itself, malformed EXIF and zero-size pages as untyped errors, and `--missing` re-recording the embedded-image page. Left: a cut-off vision answer can't be detected (`ChatResult` has no `finish_reason`), noted in 3.9.
 ---
 
 ## 3.8 Classification and text-path extraction
@@ -411,6 +416,8 @@ Done when:
 - [ ] `just lint test` green
 
 Notes:
+- From 3.7: `VisionTranscription` can't tell a transcription cut off at the model's output limit from a complete one: `ChatResult` has no `finish_reason`. Expose it in the client and fail or flag a page that ended on `length` before vision answers count in 3.14 (reviewer, 3.7).
+- From 3.7: cassettes match on the request body, page images included. Scan pages render to the same PNG bytes on macOS arm64 and Linux x86_64 (PNG level 9; checked in Docker, pinned by `evals/fixtures/llm/intake/ocr/pages.json`), but born-digital pages don't (font rasterisation differs). Record direct vision on scans only; a vision cassette on a born-digital page would miss in CI.
 
 ---
 
@@ -472,6 +479,7 @@ Done when:
 Notes:
 - From 3.6 (owner, 2026-10-12): `FieldIssue.field` (`domain/models.py`) is an `Identifier` and can't hold the paths validation reports (`appeal.type`, `periods[0].amount`); widen it here before `record_extraction` stores the field issues. Done in 3.12 (`IndexedFieldPath`).
 - From 3.12: `record_extraction` stores validation's payload (`ValidationResult.payload`: failed fields null, the rest as read) and one `FieldIssue` per field and reason; `intake.facts.plan_stored` and the review read them back that way. Its proposed facts are `plan_facts(...).proposed` (source `document`, the document as `source_id`); `DocumentReviewPayload.values_missing` is `len(plan.missing)`. `schema_version` isn't checked on read yet. A re-extraction (retry) must dismiss or replace the earlier extraction's proposed facts and decisions: the review takes every proposed fact of the document but only the latest extraction's missing values.
+- From 3.7: `intake.parsing` is synchronous and holds `PDFIUM_LOCK`; run `parse` and `page_images` off the event loop. Its `UnreadableDocumentError`s (`failure_reason`) map to `fail_document(unreadable)`. A vision transcription of a full page took about 30 s on the dev mapping (recording run, 2026-10-14), inside the client's 120 s timeout.
 
 ---
 

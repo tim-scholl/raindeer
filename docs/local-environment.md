@@ -63,6 +63,10 @@ and time: `raindeer-small` spent 6449 tokens and 140 s on a one-sentence answer,
 | Provider (local / hosted) | Endpoint or gateway route | Model / engine | Notes |
 | --- | --- | --- | --- |
 | hosted, Mistral OCR API | LiteLLM `/v1/ocr`, alias `raindeer-ocr` (verified in task 2.1 with the synthetic test page) | `mistral/mistral-ocr-latest` (LiteLLM v1.103.0's model table) | Approved for any data (owner 2026-10-07; ADR-0012 amendment, ADR-0017): zero-data-retention agreement with Mistral; about $4 per 1000 pages; API key in `.env` only. Local alternative: `glm-ocr` on Ollama (not installed). |
+| local, vision transcription | LiteLLM chat route, alias `raindeer-vision`, prompt `transcribe_page` | the vision alias's tag (above) | ADR-0015. Pages go as greyscale PNGs at 200 DPI, longest edge at most 2400 px. |
+
+`RAINDEER_INTAKE_OCR` picks the provider for image pages: `hosted` (default) or `vision`
+(ADR-0015; task 3.14's eval confirms or changes the default).
 
 ## Compose stack ports
 

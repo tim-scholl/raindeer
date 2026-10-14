@@ -9,7 +9,6 @@ to a temporary file on disk, in plaintext. Here the file stays in memory, and th
 soon as the body is larger than any accepted upload.
 """
 
-import threading
 from typing import Annotated, Any, Final
 from uuid import UUID
 
@@ -32,6 +31,7 @@ from raindeer.commands._framework import (
 )
 from raindeer.commands.register_document import MAX_PAGES, DocumentMime
 from raindeer.domain.ids import new_id
+from raindeer.intake.parsing import PDFIUM_LOCK
 from raindeer.queries._view import ViewNotFoundError, load_data_key
 from raindeer.security.crypto import FileCipher, file_hash
 from raindeer.security.keys import DataKey
@@ -49,9 +49,6 @@ _SIGNATURES: Final[tuple[tuple[bytes, DocumentMime], ...]] = (
     (b"\xff\xd8\xff", "image/jpeg"),
     (b"\x89PNG\r\n\x1a\n", "image/png"),
 )
-
-# PDFium is not thread-safe; uploads inspect PDFs in the thread pool one at a time.
-_PDFIUM_LOCK = threading.Lock()
 
 
 class UploadResult(CommandResult):
@@ -219,7 +216,8 @@ def _detect_type(data: bytes) -> DocumentMime:
 
 def _pdf_pages(data: bytes) -> int:
     """The page count; refuses encrypted PDFs (open or permissions password) and broken ones."""
-    with _PDFIUM_LOCK:
+    # PDFium is not thread-safe; uploads inspect PDFs in the thread pool one at a time.
+    with PDFIUM_LOCK:
         try:
             pdf = pypdfium2.PdfDocument(data)
         except pypdfium2.PdfiumError as error:

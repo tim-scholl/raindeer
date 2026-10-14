@@ -1,0 +1,186 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "fc1bfa8de706043a7740af3b36ac208e560448d4b471687f403321fee6c502f5",
+      "hash": "17273c3311897b4e0c4c4083b404348a8b909b3e18af201adc82e3ecc2a22c37",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 499,
+                    "bottom_right_y": 33,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 28,
+                    "top_left_y": 3,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 387,
+                    "bottom_right_y": 105,
+                    "confidence_scores": null,
+                    "content": "# Lähikauppa Kalevanpuisto",
+                    "top_left_x": 47,
+                    "top_left_y": 64,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 189,
+                    "bottom_right_y": 141,
+                    "confidence_scores": null,
+                    "content": "Kalevantie 30",
+                    "top_left_x": 47,
+                    "top_left_y": 114,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 211,
+                    "bottom_right_y": 171,
+                    "confidence_scores": null,
+                    "content": "33100 Tampere",
+                    "top_left_x": 48,
+                    "top_left_y": 141,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 300,
+                    "bottom_right_y": 198,
+                    "confidence_scores": null,
+                    "content": "Y-tunnus TEST-0000002",
+                    "top_left_x": 49,
+                    "top_left_y": 168,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 251,
+                    "bottom_right_y": 259,
+                    "confidence_scores": null,
+                    "content": "3.10.2026 klo 17.42",
+                    "top_left_x": 50,
+                    "top_left_y": 231,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 598,
+                    "bottom_right_y": 556,
+                    "confidence_scores": null,
+                    "content": "|  Tuote | EUR  |\n| --- | --- |\n|  Ruisleipä | 2,49  |\n|  Maito 1 l | 1,15  |\n|  Kahvi 500 g | 6,99  |\n|  Banaani 1,02 kg | 2,03  |\n|  Kaurahiutale | 1,89  |",
+                    "table_id": null,
+                    "top_left_x": 51,
+                    "top_left_y": 285,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 191,
+                    "bottom_right_y": 610,
+                    "confidence_scores": null,
+                    "content": "# YHTEENSÄ",
+                    "top_left_x": 40,
+                    "top_left_y": 575,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 583,
+                    "bottom_right_y": 601,
+                    "confidence_scores": null,
+                    "content": "14,55",
+                    "top_left_x": 512,
+                    "top_left_y": 569,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 287,
+                    "bottom_right_y": 664,
+                    "confidence_scores": null,
+                    "content": "KORTTIMAKSU 14,55",
+                    "top_left_x": 57,
+                    "top_left_y": 634,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 211,
+                    "bottom_right_y": 691,
+                    "confidence_scores": null,
+                    "content": "Kortti *** 4821",
+                    "top_left_x": 58,
+                    "top_left_y": 664,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 322,
+                    "bottom_right_y": 722,
+                    "confidence_scores": null,
+                    "content": "ALV 14 % sisältyy hintaan",
+                    "top_left_x": 59,
+                    "top_left_y": 689,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 359,
+                    "bottom_right_y": 775,
+                    "confidence_scores": null,
+                    "content": "Kanta-asiakas Aleksi Niemelä",
+                    "top_left_x": 60,
+                    "top_left_y": 743,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 279,
+                    "bottom_right_y": 836,
+                    "confidence_scores": null,
+                    "content": "KIITOS KÄYNNISTÄ!",
+                    "top_left_x": 61,
+                    "top_left_y": 806,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 599,
+                    "bottom_right_y": 1472,
+                    "confidence_scores": null,
+                    "content": "TEST · sivu 1",
+                    "top_left_x": 500,
+                    "top_left_y": 1452,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 1497,
+                  "width": 630
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Lähikauppa Kalevanpuisto\n\nKalevantie 30\n\n33100 Tampere\n\nY-tunnus TEST-0000002\n\n3.10.2026 klo 17.42\n\n|  Tuote | EUR  |\n| --- | --- |\n|  Ruisleipä | 2,49  |\n|  Maito 1 l | 1,15  |\n|  Kahvi 500 g | 6,99  |\n|  Banaani 1,02 kg | 2,03  |\n|  Kaurahiutale | 1,89  |\n\n# YHTEENSÄ\n\n14,55\n\nKORTTIMAKSU 14,55\n\nKortti *** 4821\n\nALV 14 % sisältyy hintaan\n\nKanta-asiakas Aleksi Niemelä\n\nKIITOS KÄYNNISTÄ!\n\nTEST · sivu 1",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 445881,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

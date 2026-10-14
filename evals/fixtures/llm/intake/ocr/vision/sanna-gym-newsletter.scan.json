@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "20bf61e52622f00ea83a0fe3780acb7ecac81eb2cc37a4963ebe66ab4a07645d",
+      "hash": "6f70585c195d15a614c2c65a1de61254e770ee21ce7044f586725a21ead92ccf",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKuntokeskus Aurajoki\n\nLinnankatu 50\n20100 Turku\n\nSyykuu 2026\n\nSanna Heikkilä\nPuistokatu 7 A 4\n20100 Turku\n\nJäsentiedote syksy 2026\n\nSyksyn ryhmäliikuntakausi alkaa maanantaina 7.9. Uusina tunteina ohjelmassa ovat kahvakuula ja venyttely.\nKuntosali on avoinna arksin klo 6-22 ja viikonloppuisin klo 8-20.\nTarkista alla olevat jäsentietosi ja ilmoita muutoksista vastaanottoon.\n\nTunti\nPäivä\nAika\n\nKahvakuula\nMaanantai\n17.30\n\nVenyttely\nKeskiviikko\n18.00\n\nSpinning\nLauantai\n10.00\n\nJäsentietosi\n\nSanna Heikkilä\nPuh. 050 913 2468\nSähköposti sanna.heikkila@example.com\n\nLiikunnallista syksyä!\nKuntokeskus Aurajoki\n\nTEST · sivu 1",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1791990832,
+            "id": "chatcmpl-1be617bd-a5a5-4edd-9b4f-962495ac2aec",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 312,
+              "prompt_tokens": 3988,
+              "total_tokens": 4300
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

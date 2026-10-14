@@ -1,0 +1,464 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "52bfec2e329276bf35be2e9fb611e9123cd563d45bfdb196aa4c13b26af86547",
+      "hash": "1644d4dfb78b58909cab9d0b742353a76a054337b9a12e4297b4228091900cbd",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 786,
+                    "bottom_right_y": 89,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 144,
+                    "top_left_y": 56,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 962,
+                    "bottom_right_y": 225,
+                    "confidence_scores": null,
+                    "content": "# VEROKORTTI PALKANMAKSAJALLE 2026",
+                    "top_left_x": 159,
+                    "top_left_y": 176,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1171,
+                    "bottom_right_y": 283,
+                    "confidence_scores": null,
+                    "content": "Anna tämä sivu palkanmaksajallesi. Palkanmaksaja ei tarvitse verokortin muita sivuja.",
+                    "top_left_x": 159,
+                    "top_left_y": 241,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 892,
+                    "bottom_right_y": 328,
+                    "confidence_scores": null,
+                    "content": "Nimi lida Testilä",
+                    "top_left_x": 161,
+                    "top_left_y": 290,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 930,
+                    "bottom_right_y": 368,
+                    "confidence_scores": null,
+                    "content": "Henkilötunnus 150503A927C",
+                    "top_left_x": 164,
+                    "top_left_y": 332,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 829,
+                    "bottom_right_y": 410,
+                    "confidence_scores": null,
+                    "content": "Ennakonpidätysprosentti (perusprosentti) 0,5 %",
+                    "top_left_x": 164,
+                    "top_left_y": 372,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 939,
+                    "bottom_right_y": 452,
+                    "confidence_scores": null,
+                    "content": "Tuloraja 1.1.2026 - 31.12.2026 9 500,00 euroa",
+                    "top_left_x": 164,
+                    "top_left_y": 414,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 844,
+                    "bottom_right_y": 489,
+                    "confidence_scores": null,
+                    "content": "Lisäprosentti 20,0 %",
+                    "top_left_x": 164,
+                    "top_left_y": 454,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1007,
+                    "bottom_right_y": 529,
+                    "confidence_scores": null,
+                    "content": "Voimassa 1.1.2026 - 31.1.2027",
+                    "top_left_x": 164,
+                    "top_left_y": 494,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1419,
+                    "bottom_right_y": 637,
+                    "confidence_scores": null,
+                    "content": "Palkanmaksaja: pidätä veroa perusprosentin mukaan, kunnes tulorajaan asti maksetut tulot ylittyvät, ja sen jälkeen lisäprosentin mukaan.",
+                    "top_left_x": 161,
+                    "top_left_y": 560,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1508,
+                    "bottom_right_y": 2259,
+                    "confidence_scores": null,
+                    "content": "TEST · sivu 2",
+                    "top_left_x": 1371,
+                    "top_left_y": 2234,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# VEROKORTTI PALKANMAKSAJALLE 2026\n\nAnna tämä sivu palkanmaksajallesi. Palkanmaksaja ei tarvitse verokortin muita sivuja.\n\nNimi lida Testilä\n\nHenkilötunnus 150503A927C\n\nEnnakonpidätysprosentti (perusprosentti) 0,5 %\n\nTuloraja 1.1.2026 - 31.12.2026 9 500,00 euroa\n\nLisäprosentti 20,0 %\n\nVoimassa 1.1.2026 - 31.1.2027\n\nPalkanmaksaja: pidätä veroa perusprosentin mukaan, kunnes tulorajaan asti maksetut tulot ylittyvät, ja sen jälkeen lisäprosentin mukaan.\n\nTEST · sivu 2",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1710460,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "6cbf85adc4edf042d040baffc0dc4507a70cd512fa01e3ae182cb284310abca6",
+      "hash": "497fb280891c97f6b3ad1f4774681ee170d977a4932506dc1b7296527e91dbcd",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 786,
+                    "bottom_right_y": 89,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 144,
+                    "top_left_y": 56,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 442,
+                    "bottom_right_y": 243,
+                    "confidence_scores": null,
+                    "content": "# Verohallinto",
+                    "top_left_x": 144,
+                    "top_left_y": 192,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 225,
+                    "bottom_right_y": 283,
+                    "confidence_scores": null,
+                    "content": "PL 999",
+                    "top_left_x": 144,
+                    "top_left_y": 258,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 397,
+                    "bottom_right_y": 311,
+                    "confidence_scores": null,
+                    "content": "00000 TESTIKAUPUNKI",
+                    "top_left_x": 144,
+                    "top_left_y": 283,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1373,
+                    "bottom_right_y": 225,
+                    "confidence_scores": null,
+                    "content": "# VEROKORTTI 2026",
+                    "top_left_x": 1010,
+                    "top_left_y": 180,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1152,
+                    "bottom_right_y": 281,
+                    "confidence_scores": null,
+                    "content": "22.11.2025",
+                    "top_left_x": 1010,
+                    "top_left_y": 251,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1199,
+                    "bottom_right_y": 328,
+                    "confidence_scores": null,
+                    "content": "Perusverokortti",
+                    "top_left_x": 1012,
+                    "top_left_y": 295,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 300,
+                    "bottom_right_y": 440,
+                    "confidence_scores": null,
+                    "content": "Iida Testilä",
+                    "top_left_x": 162,
+                    "top_left_y": 410,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 419,
+                    "bottom_right_y": 475,
+                    "confidence_scores": null,
+                    "content": "Opiskelijakatu 5 B 18",
+                    "top_left_x": 166,
+                    "top_left_y": 443,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 344,
+                    "bottom_right_y": 508,
+                    "confidence_scores": null,
+                    "content": "00560 Helsinki",
+                    "top_left_x": 166,
+                    "top_left_y": 478,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 680,
+                    "bottom_right_y": 646,
+                    "confidence_scores": null,
+                    "content": "## Verokortti palkkaa ja etuuksia varten",
+                    "top_left_x": 162,
+                    "top_left_y": 606,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1479,
+                    "bottom_right_y": 723,
+                    "confidence_scores": null,
+                    "content": "Tämä on vuoden 2026 verokorttisi. Se on laskettu vuoden 2024 verotuksessa vahvistettujen tulojesi perusteella. Jos tulosi vuonna 2026 ovat suuremmat, tee uusi verokortti OmaVerossa.",
+                    "top_left_x": 162,
+                    "top_left_y": 646,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 894,
+                    "bottom_right_y": 773,
+                    "confidence_scores": null,
+                    "content": "Nimi Iida Testilä",
+                    "top_left_x": 164,
+                    "top_left_y": 733,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 934,
+                    "bottom_right_y": 812,
+                    "confidence_scores": null,
+                    "content": "Henkilötunnus 150503A927C",
+                    "top_left_x": 167,
+                    "top_left_y": 775,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 859,
+                    "bottom_right_y": 852,
+                    "confidence_scores": null,
+                    "content": "Kotikunta 2026 Helsinki",
+                    "top_left_x": 167,
+                    "top_left_y": 815,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 338,
+                    "bottom_right_y": 913,
+                    "confidence_scores": null,
+                    "content": "### Verokorttisi",
+                    "top_left_x": 166,
+                    "top_left_y": 880,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 834,
+                    "bottom_right_y": 965,
+                    "confidence_scores": null,
+                    "content": "Ennakonpidätysprosentti (perusprosentti) 0,5 %",
+                    "top_left_x": 166,
+                    "top_left_y": 925,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 944,
+                    "bottom_right_y": 1002,
+                    "confidence_scores": null,
+                    "content": "Tuloraja 1.1.2026 - 31.12.2026 9 500,00 euroa",
+                    "top_left_x": 169,
+                    "top_left_y": 965,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 849,
+                    "bottom_right_y": 1042,
+                    "confidence_scores": null,
+                    "content": "Lisäprosentti 20,0 %",
+                    "top_left_x": 169,
+                    "top_left_y": 1007,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1010,
+                    "bottom_right_y": 1082,
+                    "confidence_scores": null,
+                    "content": "Voimassa 1.1.2026 - 31.1.2027",
+                    "top_left_x": 169,
+                    "top_left_y": 1044,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1422,
+                    "bottom_right_y": 1208,
+                    "confidence_scores": null,
+                    "content": "Perusprosentin mukaan pidätetään veroa tuloista siihen asti, kunnes tulosi ylittävät tulorajan. Tulorajan ylittävästä osasta pidätetään veroa lisäprosentin mukaan. Tuloraja koskee kaikkia tuloja, jotka saat vuoden aikana kaikilta maksajilta.",
+                    "top_left_x": 166,
+                    "top_left_y": 1096,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 714,
+                    "bottom_right_y": 1269,
+                    "confidence_scores": null,
+                    "content": "### Verokortin laskennassa käytetyt tiedot",
+                    "top_left_x": 167,
+                    "top_left_y": 1227,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 247,
+                    "bottom_right_y": 1316,
+                    "confidence_scores": null,
+                    "content": "Tieto",
+                    "top_left_x": 175,
+                    "top_left_y": 1285,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1512,
+                    "bottom_right_y": 1309,
+                    "confidence_scores": null,
+                    "content": "Euroa",
+                    "top_left_x": 1429,
+                    "top_left_y": 1278,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 974,
+                    "bottom_right_y": 1370,
+                    "confidence_scores": null,
+                    "content": "Vuoden 2024 verotuksen ansiotulot, tarkistettu vuoden 2026 tasoon",
+                    "top_left_x": 174,
+                    "top_left_y": 1330,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1512,
+                    "bottom_right_y": 1360,
+                    "confidence_scores": null,
+                    "content": "9 500,00",
+                    "top_left_x": 1401,
+                    "top_left_y": 1328,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 690,
+                    "bottom_right_y": 1428,
+                    "confidence_scores": null,
+                    "content": "Verokortti on voimassa vuoden 2026 alusta.",
+                    "top_left_x": 169,
+                    "top_left_y": 1393,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1477,
+                    "bottom_right_y": 1545,
+                    "confidence_scores": null,
+                    "content": "Arvioidut verot vuodelta 2026 yhteensä noin 21 euroa. Laskelmassa on otettu huomioon Helsingin tuloveroprosentti 5,30 % ja automaattiset vähennykset. Palkastasi pidätetään lisäksi työntekijän työeläkemaksu ja työttömyysvakuutusmaksu; ne eivät sisälly ennakonpidätysprosenttiin.",
+                    "top_left_x": 167,
+                    "top_left_y": 1433,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 914,
+                    "bottom_right_y": 1590,
+                    "confidence_scores": null,
+                    "content": "Jos tulosi muuttuvat, voit tehdä uuden verokortin OmaVerossa.",
+                    "top_left_x": 171,
+                    "top_left_y": 1552,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1507,
+                    "bottom_right_y": 2259,
+                    "confidence_scores": null,
+                    "content": "TEST · sivu 1",
+                    "top_left_x": 1371,
+                    "top_left_y": 2234,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Verohallinto\n\nPL 999\n\n00000 TESTIKAUPUNKI\n\n# VEROKORTTI 2026\n\n22.11.2025\n\nPerusverokortti\n\nIida Testilä\n\nOpiskelijakatu 5 B 18\n\n00560 Helsinki\n\n## Verokortti palkkaa ja etuuksia varten\n\nTämä on vuoden 2026 verokorttisi. Se on laskettu vuoden 2024 verotuksessa vahvistettujen tulojesi perusteella. Jos tulosi vuonna 2026 ovat suuremmat, tee uusi verokortti OmaVerossa.\n\nNimi Iida Testilä\n\nHenkilötunnus 150503A927C\n\nKotikunta 2026 Helsinki\n\n### Verokorttisi\n\nEnnakonpidätysprosentti (perusprosentti) 0,5 %\n\nTuloraja 1.1.2026 - 31.12.2026 9 500,00 euroa\n\nLisäprosentti 20,0 %\n\nVoimassa 1.1.2026 - 31.1.2027\n\nPerusprosentin mukaan pidätetään veroa tuloista siihen asti, kunnes tulosi ylittävät tulorajan. Tulorajan ylittävästä osasta pidätetään veroa lisäprosentin mukaan. Tuloraja koskee kaikkia tuloja, jotka saat vuoden aikana kaikilta maksajilta.\n\n### Verokortin laskennassa käytetyt tiedot\n\nTieto\n\nEuroa\n\nVuoden 2024 verotuksen ansiotulot, tarkistettu vuoden 2026 tasoon\n\n9 500,00\n\nVerokortti on voimassa vuoden 2026 alusta.\n\nArvioidut verot vuodelta 2026 yhteensä noin 21 euroa. Laskelmassa on otettu huomioon Helsingin tuloveroprosentti 5,30 % ja automaattiset vähennykset. Palkastasi pidätetään lisäksi työntekijän työeläkemaksu ja työttömyysvakuutusmaksu; ne eivät sisälly ennakonpidätysprosenttiin.\n\nJos tulosi muuttuvat, voit tehdä uuden verokortin OmaVerossa.\n\nTEST · sivu 1",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1829199,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

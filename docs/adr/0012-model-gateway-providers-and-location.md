@@ -73,6 +73,12 @@ is first.
   PDF, through `LlmClient.ocr` (smoke report `evals/reports/smoke-models-2026-10-05`, word recall
   1.00 for both). A local engine there is still not verified; it moves to phase 3 with the
   `OcrProvider`.
+  Closed 2026-10-14 (task 3.7): not pursued. Local OCR goes through the vision alias
+  (`VisionTranscription`, prompt `transcribe_page`), hosted OCR through `/v1/ocr`
+  (`HostedOcr`); `RAINDEER_INTAKE_OCR` picks one (ADR-0015). LiteLLM forwards
+  `include_image_base64: false` to Mistral: on a TEST page with an embedded picture, Mistral
+  listed the picture with `image_base64: null` (cassette
+  `evals/fixtures/llm/intake/ocr/hosted/embedded-image.json`).
 
 ## Consequences
 

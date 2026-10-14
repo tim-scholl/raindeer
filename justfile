@@ -99,6 +99,12 @@ test-frontend:
 documents:
     uv run python -m raindeer.evals.documents
 
+# Record the OCR cassettes on the golden scans against the gateway (owner's machine);
+# `--provider vision`, `--document ID` and `--missing` limit the run
+[working-directory('backend')]
+record-ocr *args:
+    {{ uv_run }} python -m raindeer.evals.ocr {{ args }}
+
 # Run the evaluation suites
 eval:
     @echo "eval: not available until phase 3"

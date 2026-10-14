@@ -1,0 +1,275 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "4d14a1f48db478b7da5c83d02f2cee2932ed2602f0e6b08671fb29a50dc96a6f",
+      "hash": "1e9f339a1127384b5c3be7435457483b6be846daa97f4be19a8806c3e9bc0127",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 781,
+                    "bottom_right_y": 91,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 139,
+                    "top_left_y": 56,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 426,
+                    "bottom_right_y": 227,
+                    "confidence_scores": null,
+                    "content": "# TYÖSOPIMUS",
+                    "top_left_x": 157,
+                    "top_left_y": 178,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 411,
+                    "bottom_right_y": 281,
+                    "confidence_scores": null,
+                    "content": "TEST-TS-2025-1215",
+                    "top_left_x": 157,
+                    "top_left_y": 248,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 377,
+                    "bottom_right_y": 347,
+                    "confidence_scores": null,
+                    "content": "# 1. Sopijapuolet",
+                    "top_left_x": 159,
+                    "top_left_y": 307,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1252,
+                    "bottom_right_y": 391,
+                    "confidence_scores": null,
+                    "content": "Työnantaja: Kirjakauppa Esimerkki Oy, Y-tunnus TEST-0000007, Kirjakuja 4, 00100 Helsinki.",
+                    "top_left_x": 157,
+                    "top_left_y": 342,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1240,
+                    "bottom_right_y": 435,
+                    "confidence_scores": null,
+                    "content": "Työntekijä: Iida Testilä, henkilötunnus 150503A927C, Opiskelijakatu 5 B 18, 00560 Helsinki.",
+                    "top_left_x": 157,
+                    "top_left_y": 389,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 450,
+                    "bottom_right_y": 496,
+                    "confidence_scores": null,
+                    "content": "# 2. Työsuhteen kesto",
+                    "top_left_x": 159,
+                    "top_left_y": 457,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1440,
+                    "bottom_right_y": 576,
+                    "confidence_scores": null,
+                    "content": "Työsuhde on määräaikainen ajalle 2.1.2026 - 30.4.2026. Määräaikaisuuden peruste on työntekijän oma toive opintojen ohella tehtävästä työstä kevätlukukauden ajan.",
+                    "top_left_x": 157,
+                    "top_left_y": 489,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 369,
+                    "bottom_right_y": 635,
+                    "confidence_scores": null,
+                    "content": "# 3. Työtehtävät",
+                    "top_left_x": 161,
+                    "top_left_y": 597,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 980,
+                    "bottom_right_y": 679,
+                    "confidence_scores": null,
+                    "content": "Myyjä, osa-aikainen. Työpaikka on työnantajan myymälä Helsingissä.",
+                    "top_left_x": 161,
+                    "top_left_y": 635,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 313,
+                    "bottom_right_y": 738,
+                    "confidence_scores": null,
+                    "content": "# 4. Työaika",
+                    "top_left_x": 162,
+                    "top_left_y": 700,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1426,
+                    "bottom_right_y": 815,
+                    "confidence_scores": null,
+                    "content": "Työaika on vaihteleva, vähintään 15 ja enintään 30 tuntia viikossa. Työvuorot sovitaan työntekijän opintojen mukaan.",
+                    "top_left_x": 161,
+                    "top_left_y": 733,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 298,
+                    "bottom_right_y": 873,
+                    "confidence_scores": null,
+                    "content": "# 5. Palkka",
+                    "top_left_x": 164,
+                    "top_left_y": 841,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1421,
+                    "bottom_right_y": 958,
+                    "confidence_scores": null,
+                    "content": "Tuntipalkka on 16,00 euroa. Palkkakausi on kalenterikuukausi, ja palkka maksetaan kuukauden viimeisenä pankkipäivänä tehtyjen tuntien mukaan.",
+                    "top_left_x": 162,
+                    "top_left_y": 873,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 356,
+                    "bottom_right_y": 1014,
+                    "confidence_scores": null,
+                    "content": "# 6. Vuosiloma",
+                    "top_left_x": 166,
+                    "top_left_y": 979,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 909,
+                    "bottom_right_y": 1061,
+                    "confidence_scores": null,
+                    "content": "Vuosiloma ja lomakorvaus määräytyvät vuosilomalain mukaan.",
+                    "top_left_x": 166,
+                    "top_left_y": 1018,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 368,
+                    "bottom_right_y": 1119,
+                    "confidence_scores": null,
+                    "content": "# 7. Muut ehdot",
+                    "top_left_x": 167,
+                    "top_left_y": 1084,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1391,
+                    "bottom_right_y": 1201,
+                    "confidence_scores": null,
+                    "content": "Työntekijä toimittaa verokortin työnantajalle ennen ensimmäistä palkanmaksua. Muilta osin noudatetaan työsopimuslakia (55/2001).",
+                    "top_left_x": 166,
+                    "top_left_y": 1117,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 422,
+                    "bottom_right_y": 1260,
+                    "confidence_scores": null,
+                    "content": "# 8. Allekirjoitukset",
+                    "top_left_x": 169,
+                    "top_left_y": 1222,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 454,
+                    "bottom_right_y": 1304,
+                    "confidence_scores": null,
+                    "content": "Helsingissä 15.12.2025",
+                    "top_left_x": 169,
+                    "top_left_y": 1267,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 321,
+                    "bottom_right_y": 1468,
+                    "confidence_scores": null,
+                    "content": "Hanna Kivelä",
+                    "top_left_x": 154,
+                    "top_left_y": 1438,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 541,
+                    "bottom_right_y": 1515,
+                    "confidence_scores": null,
+                    "content": "Työnantaja, Kirjakauppa Esimerkki Oy",
+                    "top_left_x": 154,
+                    "top_left_y": 1477,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 960,
+                    "bottom_right_y": 1461,
+                    "confidence_scores": null,
+                    "content": "Iida Testilä",
+                    "top_left_x": 826,
+                    "top_left_y": 1428,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 934,
+                    "bottom_right_y": 1505,
+                    "confidence_scores": null,
+                    "content": "Työntekijä",
+                    "top_left_x": 828,
+                    "top_left_y": 1473,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1512,
+                    "bottom_right_y": 2257,
+                    "confidence_scores": null,
+                    "content": "TEST · sivu 1",
+                    "top_left_x": 1376,
+                    "top_left_y": 2229,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# TYÖSOPIMUS\n\nTEST-TS-2025-1215\n\n# 1. Sopijapuolet\n\nTyönantaja: Kirjakauppa Esimerkki Oy, Y-tunnus TEST-0000007, Kirjakuja 4, 00100 Helsinki.\n\nTyöntekijä: Iida Testilä, henkilötunnus 150503A927C, Opiskelijakatu 5 B 18, 00560 Helsinki.\n\n# 2. Työsuhteen kesto\n\nTyösuhde on määräaikainen ajalle 2.1.2026 - 30.4.2026. Määräaikaisuuden peruste on työntekijän oma toive opintojen ohella tehtävästä työstä kevätlukukauden ajan.\n\n# 3. Työtehtävät\n\nMyyjä, osa-aikainen. Työpaikka on työnantajan myymälä Helsingissä.\n\n# 4. Työaika\n\nTyöaika on vaihteleva, vähintään 15 ja enintään 30 tuntia viikossa. Työvuorot sovitaan työntekijän opintojen mukaan.\n\n# 5. Palkka\n\nTuntipalkka on 16,00 euroa. Palkkakausi on kalenterikuukausi, ja palkka maksetaan kuukauden viimeisenä pankkipäivänä tehtyjen tuntien mukaan.\n\n# 6. Vuosiloma\n\nVuosiloma ja lomakorvaus määräytyvät vuosilomalain mukaan.\n\n# 7. Muut ehdot\n\nTyöntekijä toimittaa verokortin työnantajalle ennen ensimmäistä palkanmaksua. Muilta osin noudatetaan työsopimuslakia (55/2001).\n\n# 8. Allekirjoitukset\n\nHelsingissä 15.12.2025\n\nHanna Kivelä\n\nTyönantaja, Kirjakauppa Esimerkki Oy\n\nIida Testilä\n\nTyöntekijä\n\nTEST · sivu 1",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1798440,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

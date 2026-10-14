@@ -1,0 +1,305 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "53a163516ef712a958f424335817b591d5cca516c5a4c6567440763070fa9839",
+      "hash": "a1b8adba055c5ce49dfc34b53b5e1f780b63b7cb5bc906f337436210dd109a3f",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 780,
+                    "bottom_right_y": 91,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 137,
+                    "top_left_y": 56,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 707,
+                    "bottom_right_y": 255,
+                    "confidence_scores": null,
+                    "content": "# Varastopalvelu Kide Oy",
+                    "top_left_x": 137,
+                    "top_left_y": 190,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 392,
+                    "bottom_right_y": 288,
+                    "confidence_scores": null,
+                    "content": "Y-tunnus TEST-0000005",
+                    "top_left_x": 139,
+                    "top_left_y": 258,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 321,
+                    "bottom_right_y": 314,
+                    "confidence_scores": null,
+                    "content": "Teollisuuskatu 14",
+                    "top_left_x": 142,
+                    "top_left_y": 288,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 305,
+                    "bottom_right_y": 344,
+                    "confidence_scores": null,
+                    "content": "33540 Tampere",
+                    "top_left_x": 142,
+                    "top_left_y": 316,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 325,
+                    "bottom_right_y": 370,
+                    "confidence_scores": null,
+                    "content": "Puh. 03 920 1100",
+                    "top_left_x": 144,
+                    "top_left_y": 344,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1392,
+                    "bottom_right_y": 225,
+                    "confidence_scores": null,
+                    "content": "# PALKKALASKELMA",
+                    "top_left_x": 1007,
+                    "top_left_y": 178,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1280,
+                    "bottom_right_y": 283,
+                    "confidence_scores": null,
+                    "content": "Maksupäivä 14.8.2026",
+                    "top_left_x": 1007,
+                    "top_left_y": 246,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 325,
+                    "bottom_right_y": 482,
+                    "confidence_scores": null,
+                    "content": "Aleksi Niemelä",
+                    "top_left_x": 141,
+                    "top_left_y": 450,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 371,
+                    "bottom_right_y": 517,
+                    "confidence_scores": null,
+                    "content": "Kalevantie 41 B 23",
+                    "top_left_x": 146,
+                    "top_left_y": 485,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 338,
+                    "bottom_right_y": 555,
+                    "confidence_scores": null,
+                    "content": "33100 Tampere",
+                    "top_left_x": 146,
+                    "top_left_y": 520,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1176,
+                    "bottom_right_y": 480,
+                    "confidence_scores": null,
+                    "content": "Työntekijä Aleksi Niemelä",
+                    "top_left_x": 773,
+                    "top_left_y": 443,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1161,
+                    "bottom_right_y": 517,
+                    "confidence_scores": null,
+                    "content": "Henkilötunnus 140392-937D",
+                    "top_left_x": 775,
+                    "top_left_y": 480,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1369,
+                    "bottom_right_y": 560,
+                    "confidence_scores": null,
+                    "content": "Tehtävä Varastotyöntekijä, osa-aikainen",
+                    "top_left_x": 775,
+                    "top_left_y": 517,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1442,
+                    "bottom_right_y": 602,
+                    "confidence_scores": null,
+                    "content": "Työsuhde Määräaikainen 1.7.2026 - 31.12.2026",
+                    "top_left_x": 775,
+                    "top_left_y": 557,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1247,
+                    "bottom_right_y": 639,
+                    "confidence_scores": null,
+                    "content": "Palkkakausi 1.7.2026 - 31.7.2026",
+                    "top_left_x": 777,
+                    "top_left_y": 602,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1123,
+                    "bottom_right_y": 681,
+                    "confidence_scores": null,
+                    "content": "Maksupäivä 14.8.2026",
+                    "top_left_x": 777,
+                    "top_left_y": 644,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1290,
+                    "bottom_right_y": 719,
+                    "confidence_scores": null,
+                    "content": "Tilinumero FI76 9710 0012 3456 71",
+                    "top_left_x": 777,
+                    "top_left_y": 681,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1361,
+                    "bottom_right_y": 761,
+                    "confidence_scores": null,
+                    "content": "Verokortti Muutosverokortti 2026, 18,5 %",
+                    "top_left_x": 778,
+                    "top_left_y": 721,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 328,
+                    "bottom_right_y": 838,
+                    "confidence_scores": null,
+                    "content": "Palkanosat",
+                    "top_left_x": 166,
+                    "top_left_y": 803,
+                    "type": "caption"
+                  },
+                  {
+                    "bottom_right_x": 1517,
+                    "bottom_right_y": 1061,
+                    "confidence_scores": null,
+                    "content": "|  Palkkalaji | Määrä | Yksikköhinta | Yhteensä  |\n| --- | --- | --- | --- |\n|  Tuntipalkka | 60,00 h | 13,50 € | 810,00 €  |\n|  Iltalisä | 38,00 h | 2,50 € | 95,00 €  |\n|  Bruttopalkka |  |  | 905,00 €  |",
+                    "table_id": null,
+                    "top_left_x": 164,
+                    "top_left_y": 838,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 356,
+                    "bottom_right_y": 1117,
+                    "confidence_scores": null,
+                    "content": "Vähennykset",
+                    "top_left_x": 169,
+                    "top_left_y": 1077,
+                    "type": "caption"
+                  },
+                  {
+                    "bottom_right_x": 1522,
+                    "bottom_right_y": 1438,
+                    "confidence_scores": null,
+                    "content": "|  Vähennys | Peruste | % | Yhteensä  |\n| --- | --- | --- | --- |\n|  Ennakonpidätys | 905,00 | 18,50 % | 167,43 €  |\n|  Työntekijän eläkevakuutusmaksu (TyEL) | 905,00 | 7,30 % | 66,07 €  |\n|  Työttömyysvakuutusmaksu | 905,00 | 0,89 % | 8,05 €  |\n|  Sairausvakuutuksen päivärahamaksu | 905,00 | 0,88 % | 7,96 €  |\n|  Vähennykset yhteensä |  |  | 249,51 €  |",
+                    "table_id": null,
+                    "top_left_x": 167,
+                    "top_left_y": 1114,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 666,
+                    "bottom_right_y": 1501,
+                    "confidence_scores": null,
+                    "content": "Maksetaan tilille (nettopalkka) 655,49 €",
+                    "top_left_x": 172,
+                    "top_left_y": 1459,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 843,
+                    "bottom_right_y": 1562,
+                    "confidence_scores": null,
+                    "content": "Kertymät tältä työnantajalta 1.1.2026 - 14.8.2026",
+                    "top_left_x": 174,
+                    "top_left_y": 1515,
+                    "type": "caption"
+                  },
+                  {
+                    "bottom_right_x": 1056,
+                    "bottom_right_y": 1779,
+                    "confidence_scores": null,
+                    "content": "|  Kertymä | Yhteensä  |\n| --- | --- |\n|  Bruttopalkka | 905,00 €  |\n|  Ennakonpidätys | 167,43 €  |\n|  Tehdyt tunnit | 60,00 h  |",
+                    "table_id": null,
+                    "top_left_x": 174,
+                    "top_left_y": 1564,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 575,
+                    "bottom_right_y": 1852,
+                    "confidence_scores": null,
+                    "content": "Palkkatiedot on ilmoitettu tulorekisteriin.",
+                    "top_left_x": 177,
+                    "top_left_y": 1817,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1513,
+                    "bottom_right_y": 2257,
+                    "confidence_scores": null,
+                    "content": "TEST · sivu 1",
+                    "top_left_x": 1376,
+                    "top_left_y": 2229,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Varastopalvelu Kide Oy\n\nY-tunnus TEST-0000005\n\nTeollisuuskatu 14\n\n33540 Tampere\n\nPuh. 03 920 1100\n\n# PALKKALASKELMA\n\nMaksupäivä 14.8.2026\n\nAleksi Niemelä\n\nKalevantie 41 B 23\n\n33100 Tampere\n\nTyöntekijä Aleksi Niemelä\n\nHenkilötunnus 140392-937D\n\nTehtävä Varastotyöntekijä, osa-aikainen\n\nTyösuhde Määräaikainen 1.7.2026 - 31.12.2026\n\nPalkkakausi 1.7.2026 - 31.7.2026\n\nMaksupäivä 14.8.2026\n\nTilinumero FI76 9710 0012 3456 71\n\nVerokortti Muutosverokortti 2026, 18,5 %\n\nPalkanosat\n\n|  Palkkalaji | Määrä | Yksikköhinta | Yhteensä  |\n| --- | --- | --- | --- |\n|  Tuntipalkka | 60,00 h | 13,50 € | 810,00 €  |\n|  Iltalisä | 38,00 h | 2,50 € | 95,00 €  |\n|  Bruttopalkka |  |  | 905,00 €  |\n\nVähennykset\n\n|  Vähennys | Peruste | % | Yhteensä  |\n| --- | --- | --- | --- |\n|  Ennakonpidätys | 905,00 | 18,50 % | 167,43 €  |\n|  Työntekijän eläkevakuutusmaksu (TyEL) | 905,00 | 7,30 % | 66,07 €  |\n|  Työttömyysvakuutusmaksu | 905,00 | 0,89 % | 8,05 €  |\n|  Sairausvakuutuksen päivärahamaksu | 905,00 | 0,88 % | 7,96 €  |\n|  Vähennykset yhteensä |  |  | 249,51 €  |\n\nMaksetaan tilille (nettopalkka) 655,49 €\n\nKertymät tältä työnantajalta 1.1.2026 - 14.8.2026\n\n|  Kertymä | Yhteensä  |\n| --- | --- |\n|  Bruttopalkka | 905,00 €  |\n|  Ennakonpidätys | 167,43 €  |\n|  Tehdyt tunnit | 60,00 h  |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1825046,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

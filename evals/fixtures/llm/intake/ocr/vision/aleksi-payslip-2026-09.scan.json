@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "ddb96ecbbcd26289a6c642c802dd4185d19cfe5555919f8231ca95e229efed90",
+      "hash": "e5eb08ceb81ab3b6c75a075fef73d1995da564d4cbc9d26e14bb1edaf64bd312",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVarastopalvelu Kide Oy\nY-tunnus TEST-0000005\nTeollisuuskatu 14\n33540 Tampere\nPuh. 03 920 1100\n\nPALKKALASKELMA\nMaksupäivä 15.9.2026\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nTyöntekijä         Aleksi Niemelä\nHenkilötunnus      140392-937D\nTehtävä            Varastotyöntekijä, osa-aikainen\nTyösuhte           Määräaikainen 1.7.2026 - 31.12.2026\nPalkkakausi        1.8.2026 - 31.8.2026\nMaksupäivä         15.9.2026\nTilinumero         FI76 9710 0012 3456 71\nVerokortti         Muutosverokortti 2026, 18,5 %\n\nPalkanosat\n\nPalkkalaji                                  Määrä       Yksikköhinta      Yhteensä\nTuntipalkka                                 58,00 h     13,50 €           783,00 €\nIltalisiä                                   11,80 h     2,50 €            29,50 €\nBruttopalkka                                              812,50 €\n\nVähennykset\n\nVähennys                                            Peruste         %           Yhteensä\nEnnakonpidätys                                      812,50          18,50 %     150,31 €\nTyöntekijän eläkevakuutusmaksu (TyEL)              812,50          7,30 %      59,31 €\nTyöttömyysvakuutusmaksu                             812,50          0,89 %      7,23 €\nSairausvakuutuksen päivärahamaksu                   812,50          0,88 %      7,15 €\nVähennykset yhteensä                                              224,00 €\n\nMaksetaan tilille (nettopalkka) 588,50 €\n\nKertymät tältä työnantajalta 1.1.2026 - 15.9.2026\n\nKertymä                       Yhteensä\nBruttopalkka                  1 717,50 €\nEnnakonpidätys                317,74 €\nTehdyt tunnit                 118,00 h\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1791990249,
+            "id": "chatcmpl-8d240a72-f456-48f5-8901-e22f145caf26",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 711,
+              "prompt_tokens": 3988,
+              "total_tokens": 4699
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

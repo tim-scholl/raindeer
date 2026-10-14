@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "15362dcf716148251a84a5073796cba1a74bd5283601f7ff50653a7281a949a7",
+      "hash": "0e0ff88d2d9499fd21768c9c2cdeab884b7422cbe0827e42971cdb6a80ddb489",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVerohallinto\nPL 999\n00000 TESTIKAUPUNKI\n\nVEROKORTTI 2026\n14.4.2026\nMuutosverokortti\n\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\n\nVerokortti palkkaa ja etuuksia varten\nOlet tehnyt uuden verokortin OmaVerossa 14.4.2026, koska arvioit tulojesi kasvavan kesätyön vuoksi.\n\nNimi                                                        Iida Testilä\nHenkilötunnus                                            150503A927C\nKotikunta 2026                                           Helsinki\n\nVerokorttisi\nEnnakonpidätysprosentti (perusprosentti)            2,0 %\nTuloraja 1.1.2026 - 31.12.2026                       20 700,00 euroa\nLisäprosentti                                        20,0 %\nVoimassa                                            14.4.2026 - 31.1.2027\n\nPerusprosentin mukaan pidätetään veroa tuloista siihen asti, kunnes tulosi ylittävät tulorajan. Tulorajan ylittävästä osasta pidätetään veroa lisäprosentin mukaan. Tuloraja koskee kaikkia tuloja, jotka saat vuoden aikana kaikilta maksajilta.\n\nVerokortin laskennassa käytetyt tiedot\n\n| Tieto                                                              | Euroa    |\n|--------------------------------------------------------------------|----------|\n| Arvioidut palkkatulot 1-4/2026 (osa-aikatyö)                      | 6 400,00 |\n| Arvioidut palkkatulot 5-8/2026 (kesätyö)                          | 12 000,00 |\n| Arvioidut etuudet 2026 (opintoraha)                                | 2 235,04 |\n| Arvioidut tulot yhteensä                                          | 20 635,04 |\n\nTuloja maksettu 1.1.-14.4.2026: 5 917,52 euroa, josta pidätetty veroa 29,60 euroa. Uusi perusprosentti on laskettu niin, että jo pidätetty vero otetaan huomioon.\n\nArvioidut verot vuodelta 2026 yhteensä noin 290 euroa. Laskelmassa on otettu huomioon Helsingin tuloeroprocentti 5,30 % ja automaattiset vähennykset. Palkastasi pidätetään lisäksi työntekijän työeläkemaksu ja työttömyysvakuutusmaksu; ne eivät sisälly ennakonpidätysprosenttiin.\n\nJos tulosi muuttuvat, voit tehdä uuden verokortin OmaVerossa.\n\nTEST · sivu 1",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1791990628,
+            "id": "chatcmpl-e119e3be-b84c-4cf4-8793-c8aa29c6e5fa",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 746,
+              "prompt_tokens": 3988,
+              "total_tokens": 4734
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "e24fee837fe89465b7d271466779a9e69d6d9518e4b3d3809a7ba7deaebd7a8c",
+      "hash": "b57d7386a5bc30490b78638e0cdc4b998d60d203e044c06ab454b1adf68ec009",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST – SYNTTEETTINEN TESTIASIACIRJA, EI OIKEA ASIAKIRJA\n\nVEROKORTTI PALKANMAKSAJALLE 2026\n\nAnna tämä sivu palkanmaksajallesi. Palkanmaksaja ei tarvitse verokortin muita sivuja.\n\nNimi\nIida Testilä\n\nHenkilötunnus\n150503A927C\n\nEnnakonpidätysprosentti (perusprosentti)\n2,0 %\n\nTuloraja 1.1.2026 - 31.12.2026\n20 700,00 euroa\n\nLisäprosentti\n20,0 %\n\nVoimassa\n14.4.2026 - 31.1.2027\n\nPalkanmaksaja: pidätä veroa perusprosentin mukaan, kunnes tulorajaan asti maksetut tulot ylittyvät, ja sen jälkeen lisäprosentin mukaan.\n\nTEST · sivu 2",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1791990639,
+            "id": "chatcmpl-d15d6c5f-a95b-4286-a7e0-26675d3ca977",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 245,
+              "prompt_tokens": 3988,
+              "total_tokens": 4233
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,257 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "1a1850a7e959184629a0c7beb73ee44c2c175d97ca40fade0b907ad9178cbb61",
+      "hash": "c1d715657d53c90cb6d93f73cd45358ab70c1d5e1b4a968dc25fbcf144b94354",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 777,
+                    "bottom_right_y": 94,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 134,
+                    "top_left_y": 56,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 679,
+                    "bottom_right_y": 255,
+                    "confidence_scores": null,
+                    "content": "# Asunto Oy Sillankorva",
+                    "top_left_x": 136,
+                    "top_left_y": 190,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 318,
+                    "bottom_right_y": 290,
+                    "confidence_scores": null,
+                    "content": "Siltasaarenkatu 9",
+                    "top_left_x": 137,
+                    "top_left_y": 260,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 291,
+                    "bottom_right_y": 316,
+                    "confidence_scores": null,
+                    "content": "00530 Helsinki",
+                    "top_left_x": 139,
+                    "top_left_y": 290,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 391,
+                    "bottom_right_y": 344,
+                    "confidence_scores": null,
+                    "content": "Y-tunnus TEST-0000004",
+                    "top_left_x": 139,
+                    "top_left_y": 316,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 500,
+                    "bottom_right_y": 375,
+                    "confidence_scores": null,
+                    "content": "Sähköposti isannointi@example.org",
+                    "top_left_x": 139,
+                    "top_left_y": 342,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 985,
+                    "bottom_right_y": 225,
+                    "confidence_scores": null,
+                    "content": "# LASKU",
+                    "top_left_x": 846,
+                    "top_left_y": 183,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1257,
+                    "bottom_right_y": 288,
+                    "confidence_scores": null,
+                    "content": "Laskun päivämäärä 5.9.2026",
+                    "top_left_x": 846,
+                    "top_left_y": 248,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1356,
+                    "bottom_right_y": 325,
+                    "confidence_scores": null,
+                    "content": "Laskun numero TEST-2026-0907",
+                    "top_left_x": 848,
+                    "top_left_y": 288,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1272,
+                    "bottom_right_y": 365,
+                    "confidence_scores": null,
+                    "content": "Eräpäivä 30.9.2026",
+                    "top_left_x": 848,
+                    "top_left_y": 328,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1306,
+                    "bottom_right_y": 405,
+                    "confidence_scores": null,
+                    "content": "Viitenumero 20260 90741",
+                    "top_left_x": 849,
+                    "top_left_y": 368,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1442,
+                    "bottom_right_y": 450,
+                    "confidence_scores": null,
+                    "content": "Saajan tilinumero FI39 9710 0090 1234 59",
+                    "top_left_x": 849,
+                    "top_left_y": 407,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 313,
+                    "bottom_right_y": 550,
+                    "confidence_scores": null,
+                    "content": "Jari Salonen",
+                    "top_left_x": 157,
+                    "top_left_y": 517,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 430,
+                    "bottom_right_y": 585,
+                    "confidence_scores": null,
+                    "content": "Siltasaarenkatu 9 C 41",
+                    "top_left_x": 161,
+                    "top_left_y": 553,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 339,
+                    "bottom_right_y": 620,
+                    "confidence_scores": null,
+                    "content": "00530 Helsinki",
+                    "top_left_x": 161,
+                    "top_left_y": 588,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 265,
+                    "bottom_right_y": 756,
+                    "confidence_scores": null,
+                    "content": "Erittely",
+                    "top_left_x": 167,
+                    "top_left_y": 721,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1502,
+                    "bottom_right_y": 733,
+                    "confidence_scores": null,
+                    "content": "Summa",
+                    "top_left_x": 1401,
+                    "top_left_y": 702,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 649,
+                    "bottom_right_y": 805,
+                    "confidence_scores": null,
+                    "content": "Vesimaksun tasauslasku 1.1.–30.6.2026",
+                    "top_left_x": 167,
+                    "top_left_y": 766,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1503,
+                    "bottom_right_y": 784,
+                    "confidence_scores": null,
+                    "content": "186,40 €",
+                    "top_left_x": 1396,
+                    "top_left_y": 752,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 419,
+                    "bottom_right_y": 890,
+                    "confidence_scores": null,
+                    "content": "Maksettava yhteensä",
+                    "top_left_x": 147,
+                    "top_left_y": 852,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1495,
+                    "bottom_right_y": 869,
+                    "confidence_scores": null,
+                    "content": "186,40 €",
+                    "top_left_x": 1386,
+                    "top_left_y": 836,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 808,
+                    "bottom_right_y": 974,
+                    "confidence_scores": null,
+                    "content": "Vesimaksu tasataan kahdesti vuodessa mittarilukemien mukaan.",
+                    "top_left_x": 164,
+                    "top_left_y": 937,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1517,
+                    "bottom_right_y": 2255,
+                    "confidence_scores": null,
+                    "content": "TEST · sivu 1",
+                    "top_left_x": 1381,
+                    "top_left_y": 2227,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Asunto Oy Sillankorva\n\nSiltasaarenkatu 9\n\n00530 Helsinki\n\nY-tunnus TEST-0000004\n\nSähköposti isannointi@example.org\n\n# LASKU\n\nLaskun päivämäärä 5.9.2026\n\nLaskun numero TEST-2026-0907\n\nEräpäivä 30.9.2026\n\nViitenumero 20260 90741\n\nSaajan tilinumero FI39 9710 0090 1234 59\n\nJari Salonen\n\nSiltasaarenkatu 9 C 41\n\n00530 Helsinki\n\nErittely\n\nSumma\n\nVesimaksun tasauslasku 1.1.–30.6.2026\n\n186,40 €\n\nMaksettava yhteensä\n\n186,40 €\n\nVesimaksu tasataan kahdesti vuodessa mittarilukemien mukaan.\n\nTEST · sivu 1",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1717507,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}
