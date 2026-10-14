@@ -113,7 +113,7 @@ Notes:
 ---
 
 ## 3.3 Synthetic document generator and golden set
-Status: in progress
+Status: done (owner approved the renderings 2026-10-14; the Incomes Register structure moved to 3.3c)
 Depends on: 3.2; owner: `reportlab` approved as a dev dependency (ADR-0015; done 2026-10-07)
 Suggested model: sonnet high
 
@@ -128,7 +128,7 @@ Done when:
 - [x] `just documents` regenerates every PDF and scan byte for byte (test runs the generator twice into a temp directory and compares hashes)
 - [x] A test checks every golden file validates against its type's model, and every source's PII list is non-empty and found in the rendered PDF's text layer
 - [x] Every page of every rendering carries the TEST mark (test on the text layer; scans by their source)
-- [ ] Owner has compared the layouts with real documents of each type and noted changes (Notes); `docs/owner-checklist.md` test data item updated (checklist updated 2026-10-11; compared 2026-10-13 except the Incomes Register extract, which waits for the owner's own extract; changes go into 3.3a)
+- [x] Owner has compared the layouts with real documents of each type and noted changes (Notes); `docs/owner-checklist.md` test data item updated (checklist updated 2026-10-11; compared 2026-10-13, changes went into 3.3a and 3.3b; renderings approved 2026-10-14; the Incomes Register extract is 3.3c's criterion)
 - [x] `just lint test` green
 
 Notes:
