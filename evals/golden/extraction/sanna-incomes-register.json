@@ -33,10 +33,7 @@
         "payer": "Kirjapaino Aaltonen Oy",
         "income_type": "wages",
         "payment_date": "2026-09-10",
-        "earning_period": {
-          "start": "2026-08-01",
-          "end": "2026-08-31"
-        },
+        "earning_period": null,
         "gross": {
           "cents": 74000,
           "currency": "EUR"
@@ -46,10 +43,7 @@
         "payer": "Siivouspalvelu Kirkas Oy",
         "income_type": "wages",
         "payment_date": "2026-09-25",
-        "earning_period": {
-          "start": "2026-09-01",
-          "end": "2026-09-15"
-        },
+        "earning_period": null,
         "gross": {
           "cents": 50000,
           "currency": "EUR"

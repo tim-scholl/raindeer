@@ -204,23 +204,29 @@ Notes:
 
 ---
 
-## 3.3c Incomes Register extract after the owner's own extract
-Status: todo
-Depends on: 3.3b; owner: the Incomes Register structure from the owner's own extract (ordered 2026-10-13)
+## 3.3c Incomes Register extract after the official template
+Status: in progress (built 2026-10-14; open: the owner's comparison, `test_commands_record_crosscheck.py` against the test database)
+Depends on: 3.3b; reference: the co-developer's reports after the official "Raportti tulonsaajalle" template (`student-demo/10b`, `student-demo-2/16b` on `demo-docs`, 2026-10-14; was: the owner's own extract)
 Suggested model: sonnet high
 
-- Incomes Register extract renderer after the owner's own extract (split from 3.3a, owner 2026-10-13); every register source, the student's from 3.3b included, renders with it.
+- Incomes Register extract renderer after the official template (split from 3.3a, owner 2026-10-13); every register source, the student's from 3.3b included, renders with it.
 - Golden values unchanged unless the layout adds a value; the cross-check values stay (3.13 tests).
 - Before 3.7: no cassette is recorded against the old register layout.
 
-Files: `backend/src/raindeer/evals/documents/**`, `evals/documents/sources/**`, `evals/fixtures/documents/**`, `evals/golden/extraction/**`, tests
+Files: `backend/src/raindeer/evals/documents/**`, `evals/documents/sources/**`, `evals/fixtures/documents/**`, `evals/golden/extraction/**`, `docs/catalog/documents/incomes_register_extract.yaml`, tests
 
 Done when:
-- [ ] `just documents` regenerates everything; the 3.3 tests and `test_commands_record_crosscheck.py` pass unchanged
-- [ ] The owner compared the restyled extracts with their own; changes noted
-- [ ] `just lint test` green
+- [ ] `just documents` regenerates everything; the 3.3 tests and `test_commands_record_crosscheck.py` pass unchanged — regenerated, only the four register renderings, the manifest and their golden files changed; `tests/evals` 82 passed; `test_eval_documents.py` changed in one place, approved (bare amounts for the register); `test_commands_record_crosscheck.py` skipped locally (no test database URL in the agent's shell), not verified
+- [ ] The owner compared the restyled extracts with a real one (their own extract, or the co-developer against the template); changes noted
+- [x] `just lint test` green — 2288 backend tests
 
 Notes:
+- Reference findings (2026-10-14, the previous session's comparison of `10b`/`16b` with our layout; owner answers the same day): (1) wages print no earning period, so golden wage entries carry `earning_period: null`; nothing downstream needs it (optional, not critical; facts and the cross-check use the payment date). (2) The section headings "Maksetut palkat" and "Maksetut etuudet" contain no grounding term, so the spec's codes gain "palkat" and "etuudet" (approved spec change). (3) Each wage amount prints about ten times per payment (five rows and the month total); new hard case `register_month_total`: Iida's March bookshop pay comes in two payments (13.3. 760,00 €, 31.3. 920,00 €), so the month total 1 680,00 € is neither; her totals, payslips and facts are unchanged. (4) The benefits section is the co-developer's assumption (the template shows wages only). (5) The template has no section for other income; ours is "Muut maksetut tulot" with the benefit rows' shape, assumed (owner). (6) Iida's period stays 1.1.–28.9.2026 with the September study grant (16b ends 31.8.). (7) Amounts print without the euro sign, as in the template; the 3.3 golden-value test accepts bare amounts for this type only (owner). (8) The deduction rows need layout data, below.
+- Built (2026-10-14): `renderers/incomes_register_extract.py` rewritten: cover (Raportti tulonsaajalle, printed date and time, Tulonsaaja, Tunniste, Maakoodi, Tunnisteen tyyppi, Aikaväli with an en dash), then wages, benefits and other income, each per payer ("Maksaja: name, business id") and month; a wage payment prints the template's eight rows, a benefit its label with "ajalle" and the earning period, then the tax withheld; every month ends with "Kuukausi yhteensä". `Document.running_head` in `layout.py` prints "Tulorekisteriote Aikaväli: d.m.yyyy-d.m.yyyy" from page 2 (unset for the other renderers: their bytes are unchanged). Layout data per source: `printed_time`, `payers` (business id, withholding rate on wages) and one `entries` item per golden entry (label and tax withheld for benefits and other income; empty for wages). The renderer refuses entries out of the printed order (wages, benefits, other; by payer, then date), so golden entries are listed as printed: Aleksi's and Jari's were reordered. Tests: `tests/evals/test_eval_document_register.py` (cover, running head, wage rows and their deductions, benefit rows, payer headings, order, the hard case, and task 3.6's validation grounding every golden value on each text layer; it fails without the new terms).
+- Deductions: employee TyEL 7,30 % and unemployment insurance 0,89 % of the gross (as the payslips; 16b agrees), withholding at the payer's rate, which equals its payslips' (Kide 18,50 %, Kirjakauppa Esimerkki 0,50 %, Datatiimi 2,00 %, Kalliola 15,00 %; tested). Made up: Sanna's employers' rates (21,50 %, 12,00 %) and business ids `TEST-0000012`/`13`, the insurer's `TEST-0000014`; Kela's tax on yleistuki at the person's payslip rate (Aleksi 110,56 €, Jari 96,00/99,36/60,18 €), on Iida's study grant 1,40 € (16b), none on the housing supplement and the insurance compensation. Jari's other income is labelled "Vakuutuskorvaus" (was "Muu tulo (korvaus)").
+- Deviations from the reference: our TEST header and footer replace its banner, and the footer's page number its "1(3)"; payer names without "(TEST)" and `TEST-` business ids as in the rest of the set; Kela prints as "Kansaneläkelaitos".
+- Reviewer (2026-10-14): nothing blocking. Fixed: the payslip test now checks the register itself (the wage entry, the rates and the printed tax for the four payslips paid within an extract's period), negative tests for every renderer guard, a payer layout no entry uses is refused, the tax withheld stays last in a month total. Left: the classification hints "ansaintajakso" and "tulotiedot" are no longer printed (the type still has "tulorekisteri" and "tulorekisteriote"; adding "Raportti tulonsaajalle" is a spec change for 3.8); a month heading can end a page with its rows on the next (cosmetic); the employee rates are written in the renderer and the tests (as in 3.3a).
+- For owner review (also in `STATUS.md`): the benefits and other income sections (assumed), the made-up tax rates and amounts above.
 
 ---
 

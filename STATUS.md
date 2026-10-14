@@ -1,9 +1,9 @@
 # Status
 
-_Last updated: 2026-10-14 (tasks 3.3 and 3.3a closed: the owner approved the renderings; register reports for 3.3c on `demo-docs`)_
+_Last updated: 2026-10-14 (task 3.3c built: Incomes Register extracts after the official template; open: the owner's comparison and the cross-check tests on the test database)_
 
 **Phase:** 3 — Document intake (planned in `docs/tasks/phase-3.md`; phase 2 merged to `main` in PR #4)
-**Next:** 3.3c (Incomes Register extract after the official template; the co-developer's reports `10b`/`16b` are on `demo-docs`, 2026-10-14); then 3.7 with the owner present for live calls (`/start-session`; 3.3 and 3.3a closed 2026-10-14, 3.3b done 2026-10-13, 3.13 done 2026-10-13, 3.12 closed 2026-10-13 (owner ran `just migrate`, dev database at 0005), 3.10 done 2026-10-13; 3.4, 3.5 and 3.6 done 2026-10-12). 3.1 closed 2026-10-12 (owner ran `just migrate`, dev database at 0004).
+**Next:** close 3.3c (owner: compare the restyled register extracts with a real one; run `test_commands_record_crosscheck.py` against the test database, skipped in the agent's shell); then 3.7 with the owner present for live calls (`/start-session`; 3.3 and 3.3a closed 2026-10-14, 3.3b done 2026-10-13, 3.13 done 2026-10-13, 3.12 closed 2026-10-13 (owner ran `just migrate`, dev database at 0005), 3.10 done 2026-10-13; 3.4, 3.5 and 3.6 done 2026-10-12). 3.1 closed 2026-10-12 (owner ran `just migrate`, dev database at 0004).
 **Then:** phase 4 — Deadline engine
 **Branch:** `phase-3/document-intake`
 
@@ -27,7 +27,7 @@ _Last updated: 2026-10-14 (tasks 3.3 and 3.3a closed: the owner approved the ren
 - [x] Review and accept or amend ADR-0015 (document storage, intake jobs, parsing), ADR-0016 (extraction, validation, document review) and ADR-0017 (PII redaction, model egress) — before task 3.1 (3.4 needs 0015, 3.5 needs 0017) — accepted 2026-10-07; ADR-0017 with the approved Mistral OCR route
 - [x] Approve the phase 3 dependencies (ADR-0015, ADR-0017): runtime `pypdfium2`, `Pillow`, `boto3`, `python-multipart`, `presidio-analyzer` with a Finnish spaCy model; dev `reportlab` and its stubs `types-reportlab` (owner, 2026-10-11, task 3.3). Versions are pinned in the tasks that add them — approved 2026-10-07
 - [x] Confirm or change the phase 3 accuracy thresholds (`docs/tasks/phase-3.md`, phase criteria) — before task 3.14; confirmed unchanged 2026-10-07
-- [ ] Phase 3 test documents: compare the generated layouts with real documents of each type (task 3.3) — compared 2026-10-13 with the co-developer's reference set (branch `demo-docs`) and the owner's answers (task 3.3 notes); restyled PDFs approved 2026-10-14 (3.3a, 3.3b); open: the Incomes Register structure (task 3.3c; the co-developer's reports after the official template on `demo-docs`, 2026-10-14)
+- [ ] Phase 3 test documents: compare the generated layouts with real documents of each type (task 3.3) — compared 2026-10-13 with the co-developer's reference set (branch `demo-docs`) and the owner's answers (task 3.3 notes); restyled PDFs approved 2026-10-14 (3.3a, 3.3b); Incomes Register extracts restyled after the co-developer's reports on the official template (3.3c, 2026-10-14); open: compare them with a real extract
 - [ ] Be present for the live calls and recordings in tasks 3.7, 3.8, 3.9 and 3.14; `just migrate` after 3.12 (migration 0005) done 2026-10-13; after 3.1 (migration 0004) done 2026-10-12
 
 Full list: `docs/owner-checklist.md`
@@ -82,6 +82,7 @@ Full list: `docs/owner-checklist.md`
   - a mismatch the user accepted or dismissed is not raised again for the same decision, facts and month (agent's addition, ADR-0016 amendment 2026-10-13); a correction or a new fact for that month makes a new card;
   - two payslips paid in one month supersede each other (3.2 gap), so the check sees only the one confirmed last.
 - Restyled golden documents (task 3.3a, task notes). Illustrative, not checked against a primary source: the appeal texts (received on the 3rd day after electronic sending, the 7th after post; channels; the next step), the 400 € income-change reporting threshold, the overpayment set-off sentence, yleistuki paid for five days a week in four-week periods, perusosa 580,00 €, the landlord's 3/6-month notice, unemployment insurance 0,89 %, and the Swedish wordings ("Beslutets identifierare" and the appeal texts). A 300 € protected-amount claim was dropped from the yleistuki letter (may have been abolished in 2024; inference).
+- Incomes Register extracts after the official template (task 3.3c, task notes). Assumed, not from the template: the benefits section (the co-developer's layout: label, "ajalle" and the earning period, the tax withheld) and the section "Muut maksetut tulot" for other income (ours). Made up: Sanna's employers' withholding rates (21,50 %, 12,00 %), Kela's tax on yleistuki at the person's payslip rate, no tax on the housing supplement and the insurance compensation, the business ids `TEST-0000012`–`14`. Spec change (approved): the grounding terms "palkat" and "etuudet" (the section headings), which ground every wage or benefit entry on a page that has the section, whatever the entry's type.
 - Grounding on the restyled Kela letters (task 3.3a review): the reference wording puts "valittamalla"/"besvär" in every reconsideration letter and "OmaKelassa" in every Finnish letter, so grounding no longer catches a wrong appeal type (`appeal` instead of `reconsideration`) or a wrong delivery method (`electronic`) on them; 3.14 relies on field accuracy there. Decide whether 3.6 should weigh context-aware terms.
 
 ## Later / parked ideas
@@ -124,6 +125,7 @@ Full list: `docs/owner-checklist.md`
 
 ## Session log
 
+- 2026-10-14 — Task 3.3c Incomes Register extract after the official template (in progress), Opus 5.5 (effort low). Reference: the co-developer's `10b`/`16b` on `demo-docs`. Owner: wage entries lose `earning_period`, Iida's March pay split in two (hard case `register_month_total`), entries in the printed order, amounts without the euro sign (the 3.3 golden-value test accepts bare amounts for this type), spec terms "palkat" and "etuudet", a third section for other income (assumed), Iida's period kept to 28.9. Renderer rewritten (cover, running head, per payer and month, eight rows per wage payment, month totals); only the four register renderings changed. New `test_eval_document_register.py`. Reviewer: nothing blocking, two should-fix items (payslip test checks the register, negative tests for the renderer's guards) and two nits fixed. `just lint test` green (2288 backend). Open: the owner's comparison; `test_commands_record_crosscheck.py` skipped locally (no test database URL in the agent's shell).
 Newest first, 3–6 lines each: date, task, model and effort, what was done, anything left open.
 
 - 2026-10-14 — Tasks 3.3 and 3.3a closed (owner approved the renderings in `evals/fixtures/documents`; the Incomes Register structure is 3.3c's), Opus 5.5. Looked at the co-developer's Incomes Register reports after the official "Raportti tulonsaajalle" template (`student-demo/10b`, `student-demo-2/16b` on `demo-docs`) for 3.3c; findings in the conversation, the plan comes with 3.3c's session.

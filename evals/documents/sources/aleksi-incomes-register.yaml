@@ -1,6 +1,7 @@
 # TEST document source (task 3.3). Synthetic: every person, identity code and IBAN is fictional.
 # September incomes: wages agree with aleksi-payslip-2026-09; together they disagree with the
-# income basis of aleksi-housing-allowance-revised (the golden income mismatch).
+# income basis of aleksi-housing-allowance-revised (the golden income mismatch). Layout after the
+# official template (task 3.3c): wages first, without an earning period.
 id: aleksi-incomes-register
 type: incomes_register_extract
 persona: aleksi
@@ -14,21 +15,25 @@ parties:
 
 layout:
   printed: 2026-10-02
-  income_labels: ["Yleistuki, etuus", Aikapalkka]
-  note: >-
-    Ote sisältää tulorekisteriin ilmoitetut tiedot. Tiedot voivat muuttua, jos maksaja korjaa
-    ilmoitustaan.
+  printed_time: "10:41"
+  payers:
+    Varastopalvelu Kide Oy: {business_id: TEST-0000005, withholding_rate: "18.50"}
+    Kansaneläkelaitos: {}
+  # Wages print the template's rows; the yleistuki's tax at Aleksi's 18,5 % (illustrative).
+  entries:
+    - {}
+    - {label: Yleistuki, withholding: {cents: 11056}}
 
 values:
   reporting_period: {start: 2026-09-01, end: 2026-09-30}
   entries:
+    - payer: Varastopalvelu Kide Oy
+      income_type: wages
+      payment_date: 2026-09-15
+      earning_period: null
+      gross: {cents: 81250}
     - payer: Kansaneläkelaitos
       income_type: benefit
       payment_date: 2026-09-03
       earning_period: {start: 2026-08-01, end: 2026-08-31}
       gross: {cents: 59760}
-    - payer: Varastopalvelu Kide Oy
-      income_type: wages
-      payment_date: 2026-09-15
-      earning_period: {start: 2026-08-01, end: 2026-08-31}
-      gross: {cents: 81250}

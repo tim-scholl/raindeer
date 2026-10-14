@@ -38,6 +38,8 @@ class HardCase(StrEnum):
     REVIEW_DATE = "review_date"
     # A decision period whose end date wraps to the next line.
     PERIOD_LINE_BREAK = "period_line_break"
+    # Two wage payments from one payer in one month: the register's month total is neither.
+    REGISTER_MONTH_TOTAL = "register_month_total"
 
 
 class Template(StrEnum):

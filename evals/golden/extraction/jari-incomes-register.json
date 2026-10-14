@@ -30,6 +30,26 @@
     },
     "entries": [
       {
+        "payer": "Ravintola Kalliola Oy",
+        "income_type": "wages",
+        "payment_date": "2026-08-20",
+        "earning_period": null,
+        "gross": {
+          "cents": 38400,
+          "currency": "EUR"
+        }
+      },
+      {
+        "payer": "Ravintola Kalliola Oy",
+        "income_type": "wages",
+        "payment_date": "2026-09-18",
+        "earning_period": null,
+        "gross": {
+          "cents": 51200,
+          "currency": "EUR"
+        }
+      },
+      {
         "payer": "Kansaneläkelaitos",
         "income_type": "benefit",
         "payment_date": "2026-07-03",
@@ -56,19 +76,6 @@
         }
       },
       {
-        "payer": "Ravintola Kalliola Oy",
-        "income_type": "wages",
-        "payment_date": "2026-08-20",
-        "earning_period": {
-          "start": "2026-08-01",
-          "end": "2026-08-15"
-        },
-        "gross": {
-          "cents": 38400,
-          "currency": "EUR"
-        }
-      },
-      {
         "payer": "Kansaneläkelaitos",
         "income_type": "benefit",
         "payment_date": "2026-09-03",
@@ -78,16 +85,6 @@
         },
         "gross": {
           "cents": 40120,
-          "currency": "EUR"
-        }
-      },
-      {
-        "payer": "Ravintola Kalliola Oy",
-        "income_type": "wages",
-        "payment_date": "2026-09-18",
-        "earning_period": null,
-        "gross": {
-          "cents": 51200,
           "currency": "EUR"
         }
       },

@@ -79,6 +79,8 @@ class Document:
     page: PageSetup = A4_PAGE
     language: Language = "fi"
     title: str = ""
+    # A line under the TEST header from the second page on (the register's "Aikaväli" head).
+    running_head: str | None = None
 
 
 def build_pdf(document: Document) -> bytes:
@@ -96,6 +98,10 @@ def build_pdf(document: Document) -> bytes:
         canvas.drawRightString(
             width - page.margin, page.margin / 2, footer.format(page=canvas.getPageNumber())
         )
+        if document.running_head is not None and canvas.getPageNumber() > 1:
+            canvas.setFillColor(colors.black)
+            canvas.setFont("Helvetica", 8)
+            canvas.drawString(page.margin, height - page.margin * 0.8, document.running_head)
         canvas.restoreState()
 
     buffer = BytesIO()

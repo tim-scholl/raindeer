@@ -25,7 +25,7 @@ from raindeer.domain.extraction.payslip import PayslipExtraction
 from raindeer.domain.kinds import DocumentType
 from raindeer.domain.statuses import DocumentFailureReason
 from raindeer.domain.values import Money
-from raindeer.evals.documents.formatting import format_date, format_money
+from raindeer.evals.documents.formatting import format_amount, format_date, format_money
 from raindeer.evals.documents.generate import MANIFEST_NAME, generate
 from raindeer.evals.documents.golden import GoldenDocument, golden_from_source, load_golden
 from raindeer.evals.documents.identifiers import (
@@ -250,10 +250,12 @@ def test_every_scan_page_comes_from_a_marked_pdf_page(
 # --- Golden values in the rendering ----------------------------------------------------------
 
 
-def _printed_forms(value: Any, language: str) -> list[str]:
-    """How a golden leaf value appears in the rendering; codes are checked by their terms."""
+def _printed_forms(value: Any, language: str, bare_amounts: bool = False) -> list[str]:
+    """How a golden leaf value appears in the rendering; codes are checked by their terms.
+    `bare_amounts`: the document prints amounts without the euro sign (the Incomes Register
+    template, task 3.3c)."""
     if isinstance(value, Money):
-        return [format_money(value, language)]
+        return [format_amount(value) if bare_amounts else format_money(value, language)]
     if isinstance(value, ExtractedPeriod):
         return [format_date(d, language) for d in (value.start, value.end) if d is not None]
     if isinstance(value, date):
@@ -294,8 +296,9 @@ def test_every_golden_value_is_printed(
         if extraction is None:
             continue
         text = _squeeze(" ".join(pdf_texts[source.id]))
+        bare = source.type is DocumentType.INCOMES_REGISTER_EXTRACT
         for path, value in _leaves(extraction):
-            for form in _printed_forms(value, source.language):
+            for form in _printed_forms(value, source.language, bare):
                 assert _squeeze(form) in text, (source.id, path, form)
 
 

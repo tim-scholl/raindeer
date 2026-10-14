@@ -30,6 +30,16 @@
     },
     "entries": [
       {
+        "payer": "Varastopalvelu Kide Oy",
+        "income_type": "wages",
+        "payment_date": "2026-09-15",
+        "earning_period": null,
+        "gross": {
+          "cents": 81250,
+          "currency": "EUR"
+        }
+      },
+      {
         "payer": "Kansaneläkelaitos",
         "income_type": "benefit",
         "payment_date": "2026-09-03",
@@ -39,19 +49,6 @@
         },
         "gross": {
           "cents": 59760,
-          "currency": "EUR"
-        }
-      },
-      {
-        "payer": "Varastopalvelu Kide Oy",
-        "income_type": "wages",
-        "payment_date": "2026-09-15",
-        "earning_period": {
-          "start": "2026-08-01",
-          "end": "2026-08-31"
-        },
-        "gross": {
-          "cents": 81250,
           "currency": "EUR"
         }
       }

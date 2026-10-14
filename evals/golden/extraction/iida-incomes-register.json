@@ -6,7 +6,9 @@
   "received": "2026-09-28",
   "expected_failure": null,
   "draft": false,
-  "hard_cases": [],
+  "hard_cases": [
+    "register_month_total"
+  ],
   "renderings": {
     "pdf": "iida-incomes-register.pdf",
     "scan": "iida-incomes-register.scan.pdf"
@@ -33,10 +35,7 @@
         "payer": "Kirjakauppa Esimerkki Oy",
         "income_type": "wages",
         "payment_date": "2026-01-30",
-        "earning_period": {
-          "start": "2026-01-01",
-          "end": "2026-01-31"
-        },
+        "earning_period": null,
         "gross": {
           "cents": 152000,
           "currency": "EUR"
@@ -46,10 +45,7 @@
         "payer": "Kirjakauppa Esimerkki Oy",
         "income_type": "wages",
         "payment_date": "2026-02-27",
-        "earning_period": {
-          "start": "2026-02-01",
-          "end": "2026-02-28"
-        },
+        "earning_period": null,
         "gross": {
           "cents": 160000,
           "currency": "EUR"
@@ -58,13 +54,20 @@
       {
         "payer": "Kirjakauppa Esimerkki Oy",
         "income_type": "wages",
-        "payment_date": "2026-03-31",
-        "earning_period": {
-          "start": "2026-03-01",
-          "end": "2026-03-31"
-        },
+        "payment_date": "2026-03-13",
+        "earning_period": null,
         "gross": {
-          "cents": 168000,
+          "cents": 76000,
+          "currency": "EUR"
+        }
+      },
+      {
+        "payer": "Kirjakauppa Esimerkki Oy",
+        "income_type": "wages",
+        "payment_date": "2026-03-31",
+        "earning_period": null,
+        "gross": {
+          "cents": 92000,
           "currency": "EUR"
         }
       },
@@ -72,10 +75,7 @@
         "payer": "Kirjakauppa Esimerkki Oy",
         "income_type": "wages",
         "payment_date": "2026-04-30",
-        "earning_period": {
-          "start": "2026-04-01",
-          "end": "2026-04-30"
-        },
+        "earning_period": null,
         "gross": {
           "cents": 160000,
           "currency": "EUR"
@@ -85,10 +85,7 @@
         "payer": "Datatiimi Oy",
         "income_type": "wages",
         "payment_date": "2026-05-29",
-        "earning_period": {
-          "start": "2026-05-01",
-          "end": "2026-05-31"
-        },
+        "earning_period": null,
         "gross": {
           "cents": 300000,
           "currency": "EUR"
@@ -98,10 +95,7 @@
         "payer": "Datatiimi Oy",
         "income_type": "wages",
         "payment_date": "2026-06-30",
-        "earning_period": {
-          "start": "2026-06-01",
-          "end": "2026-06-30"
-        },
+        "earning_period": null,
         "gross": {
           "cents": 300000,
           "currency": "EUR"
@@ -111,10 +105,7 @@
         "payer": "Datatiimi Oy",
         "income_type": "wages",
         "payment_date": "2026-07-31",
-        "earning_period": {
-          "start": "2026-07-01",
-          "end": "2026-07-31"
-        },
+        "earning_period": null,
         "gross": {
           "cents": 300000,
           "currency": "EUR"
@@ -124,10 +115,7 @@
         "payer": "Datatiimi Oy",
         "income_type": "wages",
         "payment_date": "2026-08-31",
-        "earning_period": {
-          "start": "2026-08-01",
-          "end": "2026-08-31"
-        },
+        "earning_period": null,
         "gross": {
           "cents": 300000,
           "currency": "EUR"

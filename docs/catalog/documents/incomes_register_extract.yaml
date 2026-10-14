@@ -30,8 +30,9 @@ fields:
         critical: true
         description: Wages and salaries, a benefit, or anything else.
         codes:
-          wages: [palkka, aikapalkka, lön, tidlön]
-          benefit: [etuus, päiväraha, förmån, dagpenning]
+          # "palkat" and "etuudet": the register's section headings (task 3.3c, owner 2026-10-14).
+          wages: [palkka, palkat, aikapalkka, lön, tidlön]
+          benefit: [etuus, etuudet, päiväraha, förmån, dagpenning]
           other: []
       - name: payment_date
         type: date
