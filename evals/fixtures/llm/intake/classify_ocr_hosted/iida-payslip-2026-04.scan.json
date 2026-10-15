@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Kirjakauppa Esimerkki Oy\n\nY-tunnus TEST-0000007\n\nKirjakuja 4\n\n00100 Helsinki\n\n# PALKKALASKELMA\n\nMaksupäivä 30.4.2026\n\nIida Testilä\n\nOpiskelijakatu 5 B 18\n\n00560 Helsinki\n\nTyöntekijä\n\nIida Testilä\n\nHenkilötunnus\n\n[HETU]\n\nTehtävä\n\nMyyjä, osa-aikainen\n\nTyösuhde\n\nMääräaikainen 2.1.2026 - 30.4.2026\n\nPalkkakausi\n\n1.4.2026 - 30.4.2026\n\nMaksupäivä\n\n30.4.2026\n\nTilinumero\n\n[IBAN]\n\nVerokortti\n\nPerusprosentti 0,5 %, tuloraja 9 500,00 euroa\n\nPalkanosat\n\n|  Palkkalaji | Määrä | Yksikköhinta | Yhteensä  |\n| --- | --- | --- | --- |\n|  Tuntipalkka | 100,00 h | 16,00 € | 1 600,00 €  |\n|  Bruttopalkka |  |  | 1 600,00 €  |\n\nVähennykset\n\n|  Vähennys | Peruste | % | Yhteensä  |\n| --- | --- | --- | --- |\n|  Ennakonpidätys | 1 600,00 | 0,50 % | 8,00 €  |\n|  Työntekijän eläkevakuutusmaksu (TyEL) | 1 600,00 | 7,30 % | 116,80 €  |\n|  Työttömyysvakuutusmaksu | 1 600,00 | 0,89 % | 14,24 €  |\n|  Sairausvakuutuksen päivärahamaksu | 1 600,00 | 0,88 % | 14,08 €  |\n|  Vähennykset yhteensä |  |  | 153,12 €  |\n\nMaksetaan tilille (nettopalkka) 1 446,88 €\n\nKertymät tältä työnantajalta 1.1.2026 - 30.4.2026\n\n|  Kertymä | Yhteensä  |\n| --- | --- |\n|  Bruttopalkka | 6 400,00 €  |\n|  Ennakonpidätys | 32,00 €  |\n|  Tehdyt tunnit | 400,00 h  |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Kirjakauppa Esimerkki Oy\n\nY-tunnus TEST-0000007\n\nKirjakuja 4\n\n00100 Helsinki\n\n# PALKKALASKELMA\n\nMaksupäivä 30.4.2026\n\nIida Testilä\n\nOpiskelijakatu 5 B 18\n\n00560 Helsinki\n\nTyöntekijä\n\nHenkilötunnus\n\nTehtävä\n\nTyösuhde\n\nPalkkakausi\n\nMaksupäivä\n\nTilinumero\n\nVerokortti\n\nIida Testilä\n\n[HETU]\n\nMyyjä, osa-aikainen\n\nMääräaikainen 2.1.2026 - 30.4.2026\n\n1.4.2026 - 30.4.2026\n\n30.4.2026\n\n[IBAN]\n\nPerusprosentti 0,5 %, tuloraja 9 500,00 euroa\n\nPalkanosat\n\n|  Palkkalaji | Määrä | Yksikköhinta | Yhteensä  |\n| --- | --- | --- | --- |\n|  Tuntipalkka | 100,00 h | 16,00 € | 1 600,00 €  |\n|  Bruttopalkka |  |  | 1 600,00 €  |\n\nVähennykset\n\n|  Vähennys | Peruste | % | Yhteensä  |\n| --- | --- | --- | --- |\n|  Ennakonpidätys | 1 600,00 | 0,50 % | 8,00 €  |\n|  Työntekijän eläkevakuutusmaksu (TyEL) | 1 600,00 | 7,30 % | 116,80 €  |\n|  Työttömyysvakuutusmaksu | 1 600,00 | 0,89 % | 14,24 €  |\n|  Sairausvakuutuksen päivärahamaksu | 1 600,00 | 0,88 % | 14,08 €  |\n|  Vähennykset yhteensä |  |  | 153,12 €  |\n\nMaksetaan tilille (nettopalkka) 1 446,88 €\n\nKertymät tältä työnantajalta 1.1.2026 - 30.4.2026\n\n|  Kertymä | Yhteensä  |\n| --- | --- |\n|  Bruttopalkka | 6 400,00 €  |\n|  Ennakonpidätys | 32,00 €  |\n|  Tehdyt tunnit | 400,00 h  |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "b5509bb188a15c433cba9e06968459e165f5f854e5d5a3009892a9c0545098a3",
+      "hash": "5fde7c4ebef41e7478d3e5b3f0cc679a11ac5961b84e7250815a907caae98933",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -68,8 +68,8 @@
                 }
               }
             ],
-            "created": 1792081710,
-            "id": "chatcmpl-105685ce-8e82-40d0-85d1-e26af37b6258",
+            "created": 1792100095,
+            "id": "chatcmpl-2192aaac-fc37-4ee4-8968-cb796cd1662b",
             "model": "raindeer-small",
             "object": "chat.completion",
             "usage": {

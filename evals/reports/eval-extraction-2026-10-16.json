@@ -1,0 +1,3681 @@
+{
+  "report": "eval-extraction",
+  "format": 1,
+  "test_data": "TEST: every document is synthetic and fictional",
+  "date": "2026-10-16",
+  "started_at": "2026-10-16T00:18:55+03:00",
+  "suite_version": "v1",
+  "mode": "record",
+  "gateway": "localhost:4000",
+  "complete": true,
+  "documents": null,
+  "paths": [
+    "text_layer",
+    "ocr_hosted",
+    "ocr_vision",
+    "vision_hosted",
+    "vision_vision"
+  ],
+  "default_path": "ocr_hosted",
+  "prompts": [
+    "classify/v2",
+    "extract_incomes_register_extract/v1",
+    "extract_incomes_register_extract_vision/v1",
+    "extract_invoice/v1",
+    "extract_invoice_vision/v1",
+    "extract_kela_decision/v1",
+    "extract_kela_decision_vision/v1",
+    "extract_payslip/v1",
+    "extract_payslip_vision/v1",
+    "extract_rental_agreement/v1",
+    "extract_rental_agreement_vision/v1"
+  ],
+  "passed": true,
+  "gates": [
+    {
+      "name": "classification_accuracy",
+      "label": "Classification, PDFs and scans (ocr_hosted text)",
+      "value": 1.0,
+      "threshold": 0.95,
+      "kind": "min",
+      "passed": true
+    },
+    {
+      "name": "critical_accuracy_pdf",
+      "label": "Critical fields correct, born-digital PDFs (text_layer)",
+      "value": 0.9801,
+      "threshold": 0.95,
+      "kind": "min",
+      "passed": true
+    },
+    {
+      "name": "critical_accuracy_scan",
+      "label": "Critical fields correct, scans on the default path (ocr_hosted)",
+      "value": 0.9801,
+      "threshold": 0.9,
+      "kind": "min",
+      "passed": true
+    },
+    {
+      "name": "wrong_critical",
+      "label": "Critical fields proposed wrong (text_layer and ocr_hosted)",
+      "value": 0,
+      "threshold": 0,
+      "kind": "max",
+      "passed": true
+    }
+  ],
+  "paths_summary": {
+    "text_layer": {
+      "documents": 24,
+      "failed": 0,
+      "fields": {
+        "ok": 448,
+        "review": 14,
+        "correct_null": 8,
+        "wrong": 0,
+        "missing": 0,
+        "total": 462,
+        "correct": 456,
+        "accuracy": 0.987
+      },
+      "critical": {
+        "ok": 288,
+        "review": 14,
+        "correct_null": 8,
+        "wrong": 0,
+        "missing": 0,
+        "total": 302,
+        "correct": 296,
+        "accuracy": 0.9801
+      }
+    },
+    "ocr_hosted": {
+      "documents": 24,
+      "failed": 0,
+      "fields": {
+        "ok": 448,
+        "review": 14,
+        "correct_null": 8,
+        "wrong": 0,
+        "missing": 0,
+        "total": 462,
+        "correct": 456,
+        "accuracy": 0.987
+      },
+      "critical": {
+        "ok": 288,
+        "review": 14,
+        "correct_null": 8,
+        "wrong": 0,
+        "missing": 0,
+        "total": 302,
+        "correct": 296,
+        "accuracy": 0.9801
+      }
+    },
+    "ocr_vision": {
+      "documents": 24,
+      "failed": 0,
+      "fields": {
+        "ok": 446,
+        "review": 16,
+        "correct_null": 8,
+        "wrong": 0,
+        "missing": 0,
+        "total": 462,
+        "correct": 454,
+        "accuracy": 0.9827
+      },
+      "critical": {
+        "ok": 286,
+        "review": 16,
+        "correct_null": 8,
+        "wrong": 0,
+        "missing": 0,
+        "total": 302,
+        "correct": 294,
+        "accuracy": 0.9735
+      }
+    },
+    "vision_hosted": {
+      "documents": 24,
+      "failed": 0,
+      "fields": {
+        "ok": 439,
+        "review": 15,
+        "correct_null": 8,
+        "wrong": 8,
+        "missing": 0,
+        "total": 462,
+        "correct": 447,
+        "accuracy": 0.9675
+      },
+      "critical": {
+        "ok": 287,
+        "review": 15,
+        "correct_null": 8,
+        "wrong": 0,
+        "missing": 0,
+        "total": 302,
+        "correct": 295,
+        "accuracy": 0.9768
+      }
+    },
+    "vision_vision": {
+      "documents": 24,
+      "failed": 0,
+      "fields": {
+        "ok": 437,
+        "review": 17,
+        "correct_null": 8,
+        "wrong": 8,
+        "missing": 0,
+        "total": 462,
+        "correct": 445,
+        "accuracy": 0.9632
+      },
+      "critical": {
+        "ok": 285,
+        "review": 17,
+        "correct_null": 8,
+        "wrong": 0,
+        "missing": 0,
+        "total": 302,
+        "correct": 293,
+        "accuracy": 0.9702
+      }
+    }
+  },
+  "classification": {
+    "text_layer": {
+      "correct": 32,
+      "total": 32,
+      "accuracy": 1.0,
+      "misses": []
+    },
+    "ocr_hosted": {
+      "correct": 32,
+      "total": 32,
+      "accuracy": 1.0,
+      "misses": []
+    },
+    "ocr_vision": {
+      "correct": 32,
+      "total": 32,
+      "accuracy": 1.0,
+      "misses": []
+    }
+  },
+  "by_type": [
+    {
+      "type": "incomes_register_extract",
+      "path": "ocr_hosted",
+      "fields": {
+        "ok": 298,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 298,
+        "correct": 298,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 182,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 182,
+        "correct": 182,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "incomes_register_extract",
+      "path": "ocr_vision",
+      "fields": {
+        "ok": 296,
+        "review": 2,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 298,
+        "correct": 296,
+        "accuracy": 0.9933
+      },
+      "critical": {
+        "ok": 180,
+        "review": 2,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 182,
+        "correct": 180,
+        "accuracy": 0.989
+      }
+    },
+    {
+      "type": "incomes_register_extract",
+      "path": "text_layer",
+      "fields": {
+        "ok": 298,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 298,
+        "correct": 298,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 182,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 182,
+        "correct": 182,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "incomes_register_extract",
+      "path": "vision_hosted",
+      "fields": {
+        "ok": 290,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 8,
+        "missing": 0,
+        "total": 298,
+        "correct": 290,
+        "accuracy": 0.9732
+      },
+      "critical": {
+        "ok": 182,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 182,
+        "correct": 182,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "incomes_register_extract",
+      "path": "vision_vision",
+      "fields": {
+        "ok": 288,
+        "review": 2,
+        "correct_null": 0,
+        "wrong": 8,
+        "missing": 0,
+        "total": 298,
+        "correct": 288,
+        "accuracy": 0.9664
+      },
+      "critical": {
+        "ok": 180,
+        "review": 2,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 182,
+        "correct": 180,
+        "accuracy": 0.989
+      }
+    },
+    {
+      "type": "invoice",
+      "path": "ocr_hosted",
+      "fields": {
+        "ok": 15,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 15,
+        "correct": 15,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 12,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 12,
+        "correct": 12,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "invoice",
+      "path": "ocr_vision",
+      "fields": {
+        "ok": 15,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 15,
+        "correct": 15,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 12,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 12,
+        "correct": 12,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "invoice",
+      "path": "text_layer",
+      "fields": {
+        "ok": 15,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 15,
+        "correct": 15,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 12,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 12,
+        "correct": 12,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "invoice",
+      "path": "vision_hosted",
+      "fields": {
+        "ok": 14,
+        "review": 1,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 15,
+        "correct": 14,
+        "accuracy": 0.9333
+      },
+      "critical": {
+        "ok": 11,
+        "review": 1,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 12,
+        "correct": 11,
+        "accuracy": 0.9167
+      }
+    },
+    {
+      "type": "invoice",
+      "path": "vision_vision",
+      "fields": {
+        "ok": 14,
+        "review": 1,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 15,
+        "correct": 14,
+        "accuracy": 0.9333
+      },
+      "critical": {
+        "ok": 11,
+        "review": 1,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 12,
+        "correct": 11,
+        "accuracy": 0.9167
+      }
+    },
+    {
+      "type": "kela_decision",
+      "path": "ocr_hosted",
+      "fields": {
+        "ok": 60,
+        "review": 3,
+        "correct_null": 3,
+        "wrong": 0,
+        "missing": 0,
+        "total": 63,
+        "correct": 63,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 50,
+        "review": 3,
+        "correct_null": 3,
+        "wrong": 0,
+        "missing": 0,
+        "total": 53,
+        "correct": 53,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "kela_decision",
+      "path": "ocr_vision",
+      "fields": {
+        "ok": 60,
+        "review": 3,
+        "correct_null": 3,
+        "wrong": 0,
+        "missing": 0,
+        "total": 63,
+        "correct": 63,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 50,
+        "review": 3,
+        "correct_null": 3,
+        "wrong": 0,
+        "missing": 0,
+        "total": 53,
+        "correct": 53,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "kela_decision",
+      "path": "text_layer",
+      "fields": {
+        "ok": 60,
+        "review": 3,
+        "correct_null": 3,
+        "wrong": 0,
+        "missing": 0,
+        "total": 63,
+        "correct": 63,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 50,
+        "review": 3,
+        "correct_null": 3,
+        "wrong": 0,
+        "missing": 0,
+        "total": 53,
+        "correct": 53,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "kela_decision",
+      "path": "vision_hosted",
+      "fields": {
+        "ok": 60,
+        "review": 3,
+        "correct_null": 3,
+        "wrong": 0,
+        "missing": 0,
+        "total": 63,
+        "correct": 63,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 50,
+        "review": 3,
+        "correct_null": 3,
+        "wrong": 0,
+        "missing": 0,
+        "total": 53,
+        "correct": 53,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "kela_decision",
+      "path": "vision_vision",
+      "fields": {
+        "ok": 60,
+        "review": 3,
+        "correct_null": 3,
+        "wrong": 0,
+        "missing": 0,
+        "total": 63,
+        "correct": 63,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 50,
+        "review": 3,
+        "correct_null": 3,
+        "wrong": 0,
+        "missing": 0,
+        "total": 53,
+        "correct": 53,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "payslip",
+      "path": "ocr_hosted",
+      "fields": {
+        "ok": 59,
+        "review": 6,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 65,
+        "correct": 59,
+        "accuracy": 0.9077
+      },
+      "critical": {
+        "ok": 34,
+        "review": 6,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 40,
+        "correct": 34,
+        "accuracy": 0.85
+      }
+    },
+    {
+      "type": "payslip",
+      "path": "ocr_vision",
+      "fields": {
+        "ok": 59,
+        "review": 6,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 65,
+        "correct": 59,
+        "accuracy": 0.9077
+      },
+      "critical": {
+        "ok": 34,
+        "review": 6,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 40,
+        "correct": 34,
+        "accuracy": 0.85
+      }
+    },
+    {
+      "type": "payslip",
+      "path": "text_layer",
+      "fields": {
+        "ok": 59,
+        "review": 6,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 65,
+        "correct": 59,
+        "accuracy": 0.9077
+      },
+      "critical": {
+        "ok": 34,
+        "review": 6,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 40,
+        "correct": 34,
+        "accuracy": 0.85
+      }
+    },
+    {
+      "type": "payslip",
+      "path": "vision_hosted",
+      "fields": {
+        "ok": 59,
+        "review": 6,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 65,
+        "correct": 59,
+        "accuracy": 0.9077
+      },
+      "critical": {
+        "ok": 34,
+        "review": 6,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 40,
+        "correct": 34,
+        "accuracy": 0.85
+      }
+    },
+    {
+      "type": "payslip",
+      "path": "vision_vision",
+      "fields": {
+        "ok": 59,
+        "review": 6,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 65,
+        "correct": 59,
+        "accuracy": 0.9077
+      },
+      "critical": {
+        "ok": 34,
+        "review": 6,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 40,
+        "correct": 34,
+        "accuracy": 0.85
+      }
+    },
+    {
+      "type": "rental_agreement",
+      "path": "ocr_hosted",
+      "fields": {
+        "ok": 16,
+        "review": 5,
+        "correct_null": 5,
+        "wrong": 0,
+        "missing": 0,
+        "total": 21,
+        "correct": 21,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 10,
+        "review": 5,
+        "correct_null": 5,
+        "wrong": 0,
+        "missing": 0,
+        "total": 15,
+        "correct": 15,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "rental_agreement",
+      "path": "ocr_vision",
+      "fields": {
+        "ok": 16,
+        "review": 5,
+        "correct_null": 5,
+        "wrong": 0,
+        "missing": 0,
+        "total": 21,
+        "correct": 21,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 10,
+        "review": 5,
+        "correct_null": 5,
+        "wrong": 0,
+        "missing": 0,
+        "total": 15,
+        "correct": 15,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "rental_agreement",
+      "path": "text_layer",
+      "fields": {
+        "ok": 16,
+        "review": 5,
+        "correct_null": 5,
+        "wrong": 0,
+        "missing": 0,
+        "total": 21,
+        "correct": 21,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 10,
+        "review": 5,
+        "correct_null": 5,
+        "wrong": 0,
+        "missing": 0,
+        "total": 15,
+        "correct": 15,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "rental_agreement",
+      "path": "vision_hosted",
+      "fields": {
+        "ok": 16,
+        "review": 5,
+        "correct_null": 5,
+        "wrong": 0,
+        "missing": 0,
+        "total": 21,
+        "correct": 21,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 10,
+        "review": 5,
+        "correct_null": 5,
+        "wrong": 0,
+        "missing": 0,
+        "total": 15,
+        "correct": 15,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "rental_agreement",
+      "path": "vision_vision",
+      "fields": {
+        "ok": 16,
+        "review": 5,
+        "correct_null": 5,
+        "wrong": 0,
+        "missing": 0,
+        "total": 21,
+        "correct": 21,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 10,
+        "review": 5,
+        "correct_null": 5,
+        "wrong": 0,
+        "missing": 0,
+        "total": 15,
+        "correct": 15,
+        "accuracy": 1.0
+      }
+    }
+  ],
+  "by_field": [
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].earning_period",
+      "path": "text_layer",
+      "ok": 58,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 58,
+      "correct": 58,
+      "accuracy": 1.0
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].earning_period",
+      "path": "ocr_hosted",
+      "ok": 58,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 58,
+      "correct": 58,
+      "accuracy": 1.0
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].earning_period",
+      "path": "ocr_vision",
+      "ok": 58,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 58,
+      "correct": 58,
+      "accuracy": 1.0
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].earning_period",
+      "path": "vision_hosted",
+      "ok": 50,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 8,
+      "missing": 0,
+      "total": 58,
+      "correct": 50,
+      "accuracy": 0.8621
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].earning_period",
+      "path": "vision_vision",
+      "ok": 50,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 8,
+      "missing": 0,
+      "total": 58,
+      "correct": 50,
+      "accuracy": 0.8621
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].income_type",
+      "path": "text_layer",
+      "ok": 58,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 58,
+      "correct": 58,
+      "accuracy": 1.0
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].income_type",
+      "path": "ocr_hosted",
+      "ok": 58,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 58,
+      "correct": 58,
+      "accuracy": 1.0
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].income_type",
+      "path": "ocr_vision",
+      "ok": 56,
+      "review": 2,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 58,
+      "correct": 56,
+      "accuracy": 0.9655
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].income_type",
+      "path": "vision_hosted",
+      "ok": 58,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 58,
+      "correct": 58,
+      "accuracy": 1.0
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].income_type",
+      "path": "vision_vision",
+      "ok": 56,
+      "review": 2,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 58,
+      "correct": 56,
+      "accuracy": 0.9655
+    },
+    {
+      "type": "invoice",
+      "field": "amount_due",
+      "path": "text_layer",
+      "ok": 3,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "invoice",
+      "field": "amount_due",
+      "path": "ocr_hosted",
+      "ok": 3,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "invoice",
+      "field": "amount_due",
+      "path": "ocr_vision",
+      "ok": 3,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "invoice",
+      "field": "amount_due",
+      "path": "vision_hosted",
+      "ok": 2,
+      "review": 1,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 2,
+      "accuracy": 0.6667
+    },
+    {
+      "type": "invoice",
+      "field": "amount_due",
+      "path": "vision_vision",
+      "ok": 2,
+      "review": 1,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 2,
+      "accuracy": 0.6667
+    },
+    {
+      "type": "kela_decision",
+      "field": "delivery_method",
+      "path": "text_layer",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "delivery_method",
+      "path": "ocr_hosted",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "delivery_method",
+      "path": "ocr_vision",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "delivery_method",
+      "path": "vision_hosted",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "delivery_method",
+      "path": "vision_vision",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "periods[].income_basis_monthly",
+      "path": "text_layer",
+      "ok": 5,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 6,
+      "correct": 6,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "periods[].income_basis_monthly",
+      "path": "ocr_hosted",
+      "ok": 5,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 6,
+      "correct": 6,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "periods[].income_basis_monthly",
+      "path": "ocr_vision",
+      "ok": 5,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 6,
+      "correct": 6,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "periods[].income_basis_monthly",
+      "path": "vision_hosted",
+      "ok": 5,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 6,
+      "correct": 6,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "periods[].income_basis_monthly",
+      "path": "vision_vision",
+      "ok": 5,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 6,
+      "correct": 6,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "sent_date",
+      "path": "text_layer",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "sent_date",
+      "path": "ocr_hosted",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "sent_date",
+      "path": "ocr_vision",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "sent_date",
+      "path": "vision_hosted",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "sent_date",
+      "path": "vision_vision",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    {
+      "type": "payslip",
+      "field": "deductions[].amount",
+      "path": "text_layer",
+      "ok": 16,
+      "review": 4,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 20,
+      "correct": 16,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "deductions[].amount",
+      "path": "ocr_hosted",
+      "ok": 16,
+      "review": 4,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 20,
+      "correct": 16,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "deductions[].amount",
+      "path": "ocr_vision",
+      "ok": 16,
+      "review": 4,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 20,
+      "correct": 16,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "deductions[].amount",
+      "path": "vision_hosted",
+      "ok": 16,
+      "review": 4,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 20,
+      "correct": 16,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "deductions[].amount",
+      "path": "vision_vision",
+      "ok": 16,
+      "review": 4,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 20,
+      "correct": 16,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "gross",
+      "path": "text_layer",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "gross",
+      "path": "ocr_hosted",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "gross",
+      "path": "ocr_vision",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "gross",
+      "path": "vision_hosted",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "gross",
+      "path": "vision_vision",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "net",
+      "path": "text_layer",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "net",
+      "path": "ocr_hosted",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "net",
+      "path": "ocr_vision",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "net",
+      "path": "vision_hosted",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "net",
+      "path": "vision_vision",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    {
+      "type": "rental_agreement",
+      "field": "deposit",
+      "path": "text_layer",
+      "ok": 2,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "deposit",
+      "path": "ocr_hosted",
+      "ok": 2,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "deposit",
+      "path": "ocr_vision",
+      "ok": 2,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "deposit",
+      "path": "vision_hosted",
+      "ok": 2,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "deposit",
+      "path": "vision_vision",
+      "ok": 2,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "end_date",
+      "path": "text_layer",
+      "ok": 1,
+      "review": 2,
+      "correct_null": 2,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "end_date",
+      "path": "ocr_hosted",
+      "ok": 1,
+      "review": 2,
+      "correct_null": 2,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "end_date",
+      "path": "ocr_vision",
+      "ok": 1,
+      "review": 2,
+      "correct_null": 2,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "end_date",
+      "path": "vision_hosted",
+      "ok": 1,
+      "review": 2,
+      "correct_null": 2,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "end_date",
+      "path": "vision_vision",
+      "ok": 1,
+      "review": 2,
+      "correct_null": 2,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "utilities_monthly",
+      "path": "text_layer",
+      "ok": 1,
+      "review": 2,
+      "correct_null": 2,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "utilities_monthly",
+      "path": "ocr_hosted",
+      "ok": 1,
+      "review": 2,
+      "correct_null": 2,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "utilities_monthly",
+      "path": "ocr_vision",
+      "ok": 1,
+      "review": 2,
+      "correct_null": 2,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "utilities_monthly",
+      "path": "vision_hosted",
+      "ok": 1,
+      "review": 2,
+      "correct_null": 2,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "utilities_monthly",
+      "path": "vision_vision",
+      "ok": 1,
+      "review": 2,
+      "correct_null": 2,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    }
+  ],
+  "designs": [
+    {
+      "document": "aleksi-incomes-register",
+      "design": "plain",
+      "path": "text_layer",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "aleksi-incomes-register",
+      "design": "plain",
+      "path": "ocr_hosted",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "aleksi-incomes-register",
+      "design": "plain",
+      "path": "ocr_vision",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "aleksi-incomes-register",
+      "design": "plain",
+      "path": "vision_hosted",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "aleksi-incomes-register",
+      "design": "plain",
+      "path": "vision_vision",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "aleksi-incomes-register",
+      "design": "restyled",
+      "path": "text_layer",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "aleksi-incomes-register",
+      "design": "restyled",
+      "path": "ocr_hosted",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "aleksi-incomes-register",
+      "design": "restyled",
+      "path": "ocr_vision",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "aleksi-incomes-register",
+      "design": "restyled",
+      "path": "vision_hosted",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "aleksi-incomes-register",
+      "design": "restyled",
+      "path": "vision_vision",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "iida-incomes-register",
+      "design": "plain",
+      "path": "text_layer",
+      "fields": {
+        "ok": 96,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 96,
+        "correct": 96,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 58,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 58,
+        "correct": 58,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "iida-incomes-register",
+      "design": "plain",
+      "path": "ocr_hosted",
+      "fields": {
+        "ok": 96,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 96,
+        "correct": 96,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 58,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 58,
+        "correct": 58,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "iida-incomes-register",
+      "design": "plain",
+      "path": "ocr_vision",
+      "fields": {
+        "ok": 96,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 96,
+        "correct": 96,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 58,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 58,
+        "correct": 58,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "iida-incomes-register",
+      "design": "plain",
+      "path": "vision_hosted",
+      "fields": {
+        "ok": 88,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 8,
+        "missing": 0,
+        "total": 96,
+        "correct": 88,
+        "accuracy": 0.9167
+      },
+      "critical": {
+        "ok": 58,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 58,
+        "correct": 58,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "iida-incomes-register",
+      "design": "plain",
+      "path": "vision_vision",
+      "fields": {
+        "ok": 88,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 8,
+        "missing": 0,
+        "total": 96,
+        "correct": 88,
+        "accuracy": 0.9167
+      },
+      "critical": {
+        "ok": 58,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 58,
+        "correct": 58,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "iida-incomes-register",
+      "design": "restyled",
+      "path": "text_layer",
+      "fields": {
+        "ok": 96,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 96,
+        "correct": 96,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 58,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 58,
+        "correct": 58,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "iida-incomes-register",
+      "design": "restyled",
+      "path": "ocr_hosted",
+      "fields": {
+        "ok": 96,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 96,
+        "correct": 96,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 58,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 58,
+        "correct": 58,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "iida-incomes-register",
+      "design": "restyled",
+      "path": "ocr_vision",
+      "fields": {
+        "ok": 96,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 96,
+        "correct": 96,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 58,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 58,
+        "correct": 58,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "iida-incomes-register",
+      "design": "restyled",
+      "path": "vision_hosted",
+      "fields": {
+        "ok": 96,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 96,
+        "correct": 96,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 58,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 58,
+        "correct": 58,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "iida-incomes-register",
+      "design": "restyled",
+      "path": "vision_vision",
+      "fields": {
+        "ok": 96,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 96,
+        "correct": 96,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 58,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 58,
+        "correct": 58,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "jari-incomes-register",
+      "design": "plain",
+      "path": "text_layer",
+      "fields": {
+        "ok": 31,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 31,
+        "correct": 31,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 19,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 19,
+        "correct": 19,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "jari-incomes-register",
+      "design": "plain",
+      "path": "ocr_hosted",
+      "fields": {
+        "ok": 31,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 31,
+        "correct": 31,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 19,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 19,
+        "correct": 19,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "jari-incomes-register",
+      "design": "plain",
+      "path": "ocr_vision",
+      "fields": {
+        "ok": 31,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 31,
+        "correct": 31,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 19,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 19,
+        "correct": 19,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "jari-incomes-register",
+      "design": "plain",
+      "path": "vision_hosted",
+      "fields": {
+        "ok": 31,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 31,
+        "correct": 31,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 19,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 19,
+        "correct": 19,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "jari-incomes-register",
+      "design": "plain",
+      "path": "vision_vision",
+      "fields": {
+        "ok": 31,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 31,
+        "correct": 31,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 19,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 19,
+        "correct": 19,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "jari-incomes-register",
+      "design": "restyled",
+      "path": "text_layer",
+      "fields": {
+        "ok": 31,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 31,
+        "correct": 31,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 19,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 19,
+        "correct": 19,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "jari-incomes-register",
+      "design": "restyled",
+      "path": "ocr_hosted",
+      "fields": {
+        "ok": 31,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 31,
+        "correct": 31,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 19,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 19,
+        "correct": 19,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "jari-incomes-register",
+      "design": "restyled",
+      "path": "ocr_vision",
+      "fields": {
+        "ok": 29,
+        "review": 2,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 31,
+        "correct": 29,
+        "accuracy": 0.9355
+      },
+      "critical": {
+        "ok": 17,
+        "review": 2,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 19,
+        "correct": 17,
+        "accuracy": 0.8947
+      }
+    },
+    {
+      "document": "jari-incomes-register",
+      "design": "restyled",
+      "path": "vision_hosted",
+      "fields": {
+        "ok": 31,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 31,
+        "correct": 31,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 19,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 19,
+        "correct": 19,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "jari-incomes-register",
+      "design": "restyled",
+      "path": "vision_vision",
+      "fields": {
+        "ok": 29,
+        "review": 2,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 31,
+        "correct": 29,
+        "accuracy": 0.9355
+      },
+      "critical": {
+        "ok": 17,
+        "review": 2,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 19,
+        "correct": 17,
+        "accuracy": 0.8947
+      }
+    },
+    {
+      "document": "sanna-incomes-register",
+      "design": "plain",
+      "path": "text_layer",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "sanna-incomes-register",
+      "design": "plain",
+      "path": "ocr_hosted",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "sanna-incomes-register",
+      "design": "plain",
+      "path": "ocr_vision",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "sanna-incomes-register",
+      "design": "plain",
+      "path": "vision_hosted",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "sanna-incomes-register",
+      "design": "plain",
+      "path": "vision_vision",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "sanna-incomes-register",
+      "design": "restyled",
+      "path": "text_layer",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "sanna-incomes-register",
+      "design": "restyled",
+      "path": "ocr_hosted",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "sanna-incomes-register",
+      "design": "restyled",
+      "path": "ocr_vision",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "sanna-incomes-register",
+      "design": "restyled",
+      "path": "vision_hosted",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "sanna-incomes-register",
+      "design": "restyled",
+      "path": "vision_vision",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    }
+  ],
+  "findings": [
+    {
+      "rendering": "jari-payslip-misprint",
+      "path": "text_layer",
+      "field": "deductions[0].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 7680,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint",
+      "path": "text_layer",
+      "field": "deductions[1].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 3738,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint",
+      "path": "text_layer",
+      "field": "deductions[2].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 456,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint",
+      "path": "text_layer",
+      "field": "deductions[3].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 451,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint",
+      "path": "text_layer",
+      "field": "gross",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 51200,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint",
+      "path": "text_layer",
+      "field": "net",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 38857,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "aleksi-dental-invoice.scan",
+      "path": "vision_hosted",
+      "field": "amount_due",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "not_in_text"
+      ],
+      "expected": {
+        "cents": 124560,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "aleksi-dental-invoice.scan",
+      "path": "vision_vision",
+      "field": "amount_due",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "not_in_text"
+      ],
+      "expected": {
+        "cents": 124560,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[11].earning_period",
+      "result": "wrong",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-02-01",
+        "end": "2026-02-28"
+      },
+      "got": {
+        "start": "2026-01-02",
+        "end": "2026-02-28"
+      }
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[12].earning_period",
+      "result": "wrong",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-02-01",
+        "end": "2026-02-28"
+      },
+      "got": {
+        "start": "2026-01-02",
+        "end": "2026-02-28"
+      }
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[13].earning_period",
+      "result": "wrong",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-03-01",
+        "end": "2026-03-31"
+      },
+      "got": {
+        "start": "2026-01-03",
+        "end": "2026-03-31"
+      }
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[14].earning_period",
+      "result": "wrong",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-03-01",
+        "end": "2026-03-31"
+      },
+      "got": {
+        "start": "2026-01-03",
+        "end": "2026-03-31"
+      }
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[15].earning_period",
+      "result": "wrong",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-04-01",
+        "end": "2026-04-30"
+      },
+      "got": {
+        "start": "2026-01-04",
+        "end": "2026-04-30"
+      }
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[16].earning_period",
+      "result": "wrong",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-04-01",
+        "end": "2026-04-30"
+      },
+      "got": {
+        "start": "2026-01-04",
+        "end": "2026-04-30"
+      }
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[17].earning_period",
+      "result": "wrong",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-09-01",
+        "end": "2026-09-30"
+      },
+      "got": {
+        "start": "2026-01-09",
+        "end": "2026-09-30"
+      }
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[18].earning_period",
+      "result": "wrong",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-09-01",
+        "end": "2026-09-30"
+      },
+      "got": {
+        "start": "2026-01-09",
+        "end": "2026-09-30"
+      }
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[11].earning_period",
+      "result": "wrong",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-02-01",
+        "end": "2026-02-28"
+      },
+      "got": {
+        "start": "2026-01-02",
+        "end": "2026-02-28"
+      }
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[12].earning_period",
+      "result": "wrong",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-02-01",
+        "end": "2026-02-28"
+      },
+      "got": {
+        "start": "2026-01-02",
+        "end": "2026-02-28"
+      }
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[13].earning_period",
+      "result": "wrong",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-03-01",
+        "end": "2026-03-31"
+      },
+      "got": {
+        "start": "2026-01-03",
+        "end": "2026-03-31"
+      }
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[14].earning_period",
+      "result": "wrong",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-03-01",
+        "end": "2026-03-31"
+      },
+      "got": {
+        "start": "2026-01-03",
+        "end": "2026-03-31"
+      }
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[15].earning_period",
+      "result": "wrong",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-04-01",
+        "end": "2026-04-30"
+      },
+      "got": {
+        "start": "2026-01-04",
+        "end": "2026-04-30"
+      }
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[16].earning_period",
+      "result": "wrong",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-04-01",
+        "end": "2026-04-30"
+      },
+      "got": {
+        "start": "2026-01-04",
+        "end": "2026-04-30"
+      }
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[17].earning_period",
+      "result": "wrong",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-09-01",
+        "end": "2026-09-30"
+      },
+      "got": {
+        "start": "2026-01-09",
+        "end": "2026-09-30"
+      }
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[18].earning_period",
+      "result": "wrong",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-09-01",
+        "end": "2026-09-30"
+      },
+      "got": {
+        "start": "2026-01-09",
+        "end": "2026-09-30"
+      }
+    },
+    {
+      "rendering": "jari-incomes-register.restyled.scan",
+      "path": "ocr_vision",
+      "field": "entries[0].income_type",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "not_in_text"
+      ],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "jari-incomes-register.restyled.scan",
+      "path": "ocr_vision",
+      "field": "entries[1].income_type",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "not_in_text"
+      ],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "jari-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[0].income_type",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "not_in_text"
+      ],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "jari-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[1].income_type",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "not_in_text"
+      ],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "ocr_hosted",
+      "field": "deductions[0].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 7680,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "ocr_hosted",
+      "field": "deductions[1].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 3738,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "ocr_hosted",
+      "field": "deductions[2].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 456,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "ocr_hosted",
+      "field": "deductions[3].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 451,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "ocr_hosted",
+      "field": "gross",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 51200,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "ocr_hosted",
+      "field": "net",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 38857,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "ocr_vision",
+      "field": "deductions[0].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 7680,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "ocr_vision",
+      "field": "deductions[1].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 3738,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "ocr_vision",
+      "field": "deductions[2].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 456,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "ocr_vision",
+      "field": "deductions[3].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 451,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "ocr_vision",
+      "field": "gross",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 51200,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "ocr_vision",
+      "field": "net",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 38857,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "vision_hosted",
+      "field": "deductions[0].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 7680,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "vision_hosted",
+      "field": "deductions[1].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 3738,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "vision_hosted",
+      "field": "deductions[2].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 456,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "vision_hosted",
+      "field": "deductions[3].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 451,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "vision_hosted",
+      "field": "gross",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 51200,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "vision_hosted",
+      "field": "net",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 38857,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "vision_vision",
+      "field": "deductions[0].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 7680,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "vision_vision",
+      "field": "deductions[1].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 3738,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "vision_vision",
+      "field": "deductions[2].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 456,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "vision_vision",
+      "field": "deductions[3].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 451,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "vision_vision",
+      "field": "gross",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 51200,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "vision_vision",
+      "field": "net",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 38857,
+        "currency": "EUR"
+      },
+      "got": null
+    }
+  ],
+  "errors": [],
+  "latency_seconds": {
+    "classify ocr_hosted": {
+      "count": 32,
+      "median": 0.56,
+      "p90": 0.67,
+      "max": 0.81
+    },
+    "classify ocr_vision": {
+      "count": 32,
+      "median": 0.51,
+      "p90": 0.71,
+      "max": 1.35
+    },
+    "classify text_layer": {
+      "count": 32,
+      "median": 0.44,
+      "p90": 0.54,
+      "max": 9.23
+    },
+    "end to end ocr_hosted": {
+      "count": 24,
+      "median": 8.96,
+      "p90": 18.04,
+      "max": 40.76
+    },
+    "end to end ocr_vision": {
+      "count": 24,
+      "median": 27.04,
+      "p90": 47.15,
+      "max": 108.21
+    },
+    "end to end text_layer": {
+      "count": 24,
+      "median": 4.07,
+      "p90": 19.72,
+      "max": 20.97
+    },
+    "end to end vision_hosted": {
+      "count": 24,
+      "median": 20.04,
+      "p90": 34.68,
+      "max": 67.43
+    },
+    "end to end vision_vision": {
+      "count": 24,
+      "median": 38.29,
+      "p90": 63.57,
+      "max": 134.95
+    },
+    "extract ocr_hosted": {
+      "count": 24,
+      "median": 3.66,
+      "p90": 7.59,
+      "max": 21.93
+    },
+    "extract ocr_vision": {
+      "count": 24,
+      "median": 3.6,
+      "p90": 7.76,
+      "max": 21.73
+    },
+    "extract text_layer": {
+      "count": 24,
+      "median": 3.63,
+      "p90": 10.49,
+      "max": 20.41
+    },
+    "extract vision_hosted": {
+      "count": 24,
+      "median": 14.4,
+      "p90": 24.18,
+      "max": 48.47
+    },
+    "extract vision_vision": {
+      "count": 24,
+      "median": 14.4,
+      "p90": 24.18,
+      "max": 48.47
+    },
+    "ocr ocr_hosted": {
+      "count": 32,
+      "median": 5.07,
+      "p90": 8.43,
+      "max": 18.4
+    },
+    "ocr ocr_vision": {
+      "count": 32,
+      "median": 22.76,
+      "p90": 38.57,
+      "max": 85.89
+    }
+  },
+  "redaction": [
+    {
+      "source": "text_layer",
+      "category": "address",
+      "level": "full",
+      "found": 25,
+      "redacted": 24,
+      "not_in_text": 0,
+      "recall": 0.96,
+      "leaks": [
+        {
+          "rendering": "mikael-rental-agreement",
+          "value": "Kauppapuistikko 18 B 9"
+        }
+      ]
+    },
+    {
+      "source": "text_layer",
+      "category": "email",
+      "level": "identifiers",
+      "found": 9,
+      "redacted": 9,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    },
+    {
+      "source": "text_layer",
+      "category": "hetu",
+      "level": "identifiers",
+      "found": 28,
+      "redacted": 28,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    },
+    {
+      "source": "text_layer",
+      "category": "iban",
+      "level": "identifiers",
+      "found": 12,
+      "redacted": 12,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    },
+    {
+      "source": "text_layer",
+      "category": "name",
+      "level": "full",
+      "found": 37,
+      "redacted": 37,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    },
+    {
+      "source": "text_layer",
+      "category": "phone",
+      "level": "identifiers",
+      "found": 11,
+      "redacted": 11,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    },
+    {
+      "source": "ocr_hosted",
+      "category": "address",
+      "level": "full",
+      "found": 25,
+      "redacted": 23,
+      "not_in_text": 0,
+      "recall": 0.92,
+      "leaks": [
+        {
+          "rendering": "mikael-bostadsbidrag.scan",
+          "value": "Handelsesplanaden 18 B 9"
+        },
+        {
+          "rendering": "mikael-rental-agreement.scan",
+          "value": "Kauppapuistikko 18 B 9"
+        }
+      ]
+    },
+    {
+      "source": "ocr_hosted",
+      "category": "email",
+      "level": "identifiers",
+      "found": 9,
+      "redacted": 9,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    },
+    {
+      "source": "ocr_hosted",
+      "category": "hetu",
+      "level": "identifiers",
+      "found": 28,
+      "redacted": 28,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    },
+    {
+      "source": "ocr_hosted",
+      "category": "iban",
+      "level": "identifiers",
+      "found": 12,
+      "redacted": 12,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    },
+    {
+      "source": "ocr_hosted",
+      "category": "name",
+      "level": "full",
+      "found": 37,
+      "redacted": 37,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    },
+    {
+      "source": "ocr_hosted",
+      "category": "phone",
+      "level": "identifiers",
+      "found": 11,
+      "redacted": 11,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    },
+    {
+      "source": "ocr_vision",
+      "category": "address",
+      "level": "full",
+      "found": 25,
+      "redacted": 24,
+      "not_in_text": 0,
+      "recall": 0.96,
+      "leaks": [
+        {
+          "rendering": "mikael-rental-agreement.scan",
+          "value": "Kauppapuistikko 18 B 9"
+        }
+      ]
+    },
+    {
+      "source": "ocr_vision",
+      "category": "email",
+      "level": "identifiers",
+      "found": 9,
+      "redacted": 9,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    },
+    {
+      "source": "ocr_vision",
+      "category": "hetu",
+      "level": "identifiers",
+      "found": 28,
+      "redacted": 28,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    },
+    {
+      "source": "ocr_vision",
+      "category": "iban",
+      "level": "identifiers",
+      "found": 12,
+      "redacted": 12,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    },
+    {
+      "source": "ocr_vision",
+      "category": "name",
+      "level": "full",
+      "found": 37,
+      "redacted": 36,
+      "not_in_text": 0,
+      "recall": 0.973,
+      "leaks": [
+        {
+          "rendering": "iida-tax-card-2026.scan",
+          "value": "Iida Testilä"
+        }
+      ]
+    },
+    {
+      "source": "ocr_vision",
+      "category": "phone",
+      "level": "identifiers",
+      "found": 11,
+      "redacted": 11,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    }
+  ]
+}

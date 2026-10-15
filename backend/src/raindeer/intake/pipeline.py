@@ -33,7 +33,7 @@ from raindeer.llm.errors import EgressRefusedError, ModelRequestError, Structure
 logger = structlog.get_logger(__name__)
 
 # Model answers intake can't use; a retry of the same document may still succeed.
-_EXTRACTION_FAILURES: Final = (
+EXTRACTION_FAILURES: Final = (
     StructuredOutputError,
     ModelRequestError,
     TranscriptionCutOffError,
@@ -92,7 +92,7 @@ async def run_pipeline(
     except UnreadableDocumentError as error:
         logger.info("intake_unreadable", error=type(error).__name__)
         return IntakeFailure(DocumentFailureReason.UNREADABLE, document_type)
-    except _EXTRACTION_FAILURES as error:
+    except EXTRACTION_FAILURES as error:
         logger.info("intake_extraction_failed", error=type(error).__name__)
         return IntakeFailure(DocumentFailureReason.EXTRACTION_FAILED, document_type)
 

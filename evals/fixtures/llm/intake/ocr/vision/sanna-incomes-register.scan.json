@@ -15,19 +15,19 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTulorekisteriote Aikaväli: 1.9.2026-30.9.2026\n\nMaksetut palkat\nMaksaja: Kirjapaino Aaltonen Oy, TEST-0000012\n\nMaksupäivä    Tulon tai maksun tyyppi    Summa\nSyyskuu 2026\n10.9.2026    Suoritukset yhteensä    740,00\nTyöeläkevakautusmaksun perusteena olevat tulot    740,00\nTyötapaturma- ja ammattitautilakautusmaksun perusteena olevat tulot    740,00\nTyöttömyysetakelakutaksun perusteena olevat tulot    740,00\nSairastakelakutaksun perusteena olevat tulot    740,00\nTyöntekijän työeläketalakutaksut    54,02\nTyöntekijän työttömyysetakelakutaksut    6,59\nEnnakototaksukset    159,10\nKuukausi yhteensä    Suoritukset yhteensä    740,00\nTyöeläkevakautusmaksun perusteena olevat tulot    740,00\nTyötapaturma- ja ammattitautilakautusmaksun perusteena olevat tulot    740,00\nTyöttömyysetakelakutaksun perusteena olevat tulot    740,00\nSairastakelakutaksun perusteena olevat tulot    740,00\nTyöntekijän työeläketalakutaksut    54,02\nTyöntekijän työttömyysetakelakutaksut    6,59\nEnnakototaksukset    159,10\n\nMaksaja: Siivouspalvelu Kirkas Oy, TEST-0000013\n\nMaksupäivä    Tulon tai maksun tyyppi    Summa\nSyyskuu 2026\n25.9.2026    Suoritukset yhteensä    500,00\nTyöeläkevakautusmaksun perusteena olevat tulot    500,00\nTyötapaturma- ja ammattitautilakautusmaksun perusteena olevat tulot    500,00\nTyöttömyysetakelakutaksun perusteena olevat tulot    500,00\nSairastakelakutaksun perusteena olevat tulot    500,00\nTyöntekijän työeläketalakutaksut    36,50\nTyöntekijän työttömyysetakelakutaksut    4,45\nEnnakototaksukset    60,00\nKuukausi yhteensä    Suoritukset yhteensä    500,00\nTyöeläkevakautusmaksun perusteena olevat tulot    500,00\nTyötapaturma- ja ammattitautilakautusmaksun perusteena olevat tulot    500,00\nTyöttömyysetakelakutaksun perusteena olevat tulot    500,00\nSairastakelakutaksun perusteena olevat tulot    500,00\nTyöntekijän työeläketalakutaksut    36,50\nTyöntekijän työttömyysetakelakutaksut    4,45\nEnnakototaksukset    60,00\n\nTEST · sivu 2",
+                  "content": "TEST - SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTulorekisteriote Aikaväli: 1.9.2026-30.9.2026\n\nMaksitut palkat\nMaksaja: Kirjapaino Aaltonen Oy, TEST-0000012\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 |  |  |\n| 10.9.2026 | Suoritukset yhteensä | 740,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Työntekijän työeläkevakuutusmaksut | 54,02 |\n| | Työntekijän työttömyysvakuutusmaksut | 6,59 |\n| | Ennakonpidätykset | 159,10 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 740,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Työntekijän työeläkevakuutusmaksut | 54,02 |\n| | Työntekijän työttömyysvakuutusmaksut | 6,59 |\n| | Ennakonpidätykset | 159,10 |\n\nMaksaja: Siivouspalvelu Kirkas Oy, TEST-0000013\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 |  |  |\n| 25.9.2026 | Suoritukset yhteensä | 500,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Työntekijän työeläkevakuutusmaksut | 36,50 |\n| | Työntekijän työttömyysvakuutusmaksut | 4,45 |\n| | Ennakonpidätykset | 60,00 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 500,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Työntekijän työeläkevakuutusmaksut | 36,50 |\n| | Työntekijän työttömyysvakuutusmaksut | 4,45 |\n| | Ennakonpidätykset | 60,00 |\n\nTEST · sivu 2",
                   "role": "assistant"
                 }
               }
             ],
-            "created": 1791990907,
-            "id": "chatcmpl-7b7ed7c1-a717-4709-bfe9-75007215b0e5",
+            "created": 1792100848,
+            "id": "chatcmpl-8a123482-40c6-486d-b98a-c11ef510c5e2",
             "model": "raindeer-vision",
             "object": "chat.completion",
             "usage": {
-              "completion_tokens": 951,
+              "completion_tokens": 1059,
               "prompt_tokens": 3988,
-              "total_tokens": 4939
+              "total_tokens": 5047
             }
           },
           "status": 200
@@ -48,13 +48,13 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRaportti tulonsaajalle\n5.10.2026\nklo 8.52\n\nTULOReKISTERI\n\nTULOREKISTERIOTE\nTulonsaaja: Sanna Heikkilä\nTunniste 220788-9462\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.9.2026–30.9.2026\n\nTEST - sivu 1",
+                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRaportti tulonsaajalle\n5.10.2026\nklo 8.52\n\nTULOREKISTERI\n\nTULOREKISTERIOTE\nTulonsaaja: Sanna Heikkilä\nTunniste 220788-9462\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.9.2026–30.9.2026\n\nTEST - sivu 1",
                   "role": "assistant"
                 }
               }
             ],
-            "created": 1791990891,
-            "id": "chatcmpl-f6b34f97-98ce-4012-80a5-3bc43ca4bb1b",
+            "created": 1792100832,
+            "id": "chatcmpl-82c93921-b10f-49bc-8f9d-c6ebb3534be5",
             "model": "raindeer-vision",
             "object": "chat.completion",
             "usage": {

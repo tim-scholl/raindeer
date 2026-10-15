@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRavintola Kalliola Oy\nY-tunnus TEST-0000006\nHelsinginkatu 21\n00510 Helsinki\nPuh. [PHONE]\n\nPALKKALASKELMA\nMaksupäivä 18.9.2026\n\nJari Salonen\nSiltasaarenkatu 9 C 41\n00530 Helsinki\n\nTyöntekijä\nJari Salonen\nHenkilötunnus\n[HETU]\nTehtävä\nTarjoilija, tunteipalkkainen\nTyösuhde\nToistaiseksi voimassa oleva 1.8.2026\nalkaen\nPalkkakausi\n1.9.2026 - 15.9.2026\nMaksupäivä\n18.9.2026\nTilinumero\n[IBAN]\nVerokortti\nVerokortti 2026, 15,0 %\n\nPalkanosat\n\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n| --- | --- | --- | --- |\n| Tunteipalkka | 40,00 h | 12,80 € | 512,00 € |\n| Bruttopalkka |  |  | 512,00 € |\n\nVähennykset\n\n| Vähennys | Peruste | % | Yhteensä |\n| --- | --- | --- | --- |\n| Ennakonpidätys | 512,00 | 15,00 % | 76,80 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 512,00 | 7,30 % | 37,38 € |\n| Työttömyysvakuutusmaksu | 512,00 | 0,89 % | 4,56 € |\n| Sairausvakuutuksen päivärahamaksu | 512,00 | 0,88 % | 4,51 € |\n| Vähennykset yhteensä |  |  | 123,25 € |\n\nMaksetaan tilille (nettopalkka) 388,57 €\n\nKertymät tältä työnantajalta 1.1.2026 - 18.9.2026\n\n| Kertymä | Yhteensä |\n| --- | --- |\n| Bruttupalkka | 896,00 € |\n| Ennakonpidätys | 134,40 € |\n| Tehdyt tunnit | 70,00 h |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
+            "content": "Document text:\n\nTEST – SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Ravintola Kalliola Oy\n\nY-tunnus TEST-0000006\nHelsinginkatu 21\n00510 Helsinki\nPuh. [PHONE]\n\nJari Salonen\nSiltasaarenkatu 9 C 41\n00530 Helsinki\n\n# PALKKALASKELMA\n\nMaksupäivä 18.9.2026\n\n| | |\n|---|---|\n| Työntekijä | Jari Salonen |\n| Henkilötunnus | [HETU] |\n| Tehtävä | Tarjoilija, tunti palkkainen |\n| Työsuhde | Toistaiseksi voimassa oleva 1.8.2026 alkaen |\n| Palkkakausi | 1.9.2026 - 15.9.2026 |\n| Maksupäivä | 18.9.2026 |\n| Tilinumero | [IBAN] |\n| Verokortti | Verokortti 2026, 15,0 % |\n\n## Palkanosat\n\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n|---|---|---|---|\n| Tunti palkka | 40,00 h | 12,80 € | 512,00 € |\n| Bruttopalkka | | | 512,00 € |\n\n## Vähennykset\n\n| Vähennys | Peruste | % | Yhteensä |\n|---|---|---|---|\n| Ennakonpidätys | 512,00 | 15,00 % | 76,80 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 512,00 | 7,30 % | 37,38 € |\n| Työttömyysvakuutusmaksu | 512,00 | 0,89 % | 4,56 € |\n| Sairausvakuutuksen päivärahamaksu | 512,00 | 0,88 % | 4,51 € |\n| Vähennykset yhteensä | | | 123,25 € |\n\nMaksetaan tilille (nettopalkka) 388,57 €\n\n## Kertymät tältä työnantajalta 1.1.2026 - 18.9.2026\n\n| Kertymä | Yhteensä |\n|---|---|\n| Bruttopalkka | 896,00 € |\n| Ennakonpidätys | 134,40 € |\n| Tehdyt tunnit | 70,00 h |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "487093ce95ae4961dbc23158f5906b6be3f10b90e754307b817db91a3e29eb4d",
+      "hash": "325506f170ead80c814df1faed649ec9ebaba32e4c0785eb054a83437d8ecfc0",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -68,14 +68,14 @@
                 }
               }
             ],
-            "created": 1792081756,
-            "id": "chatcmpl-1babb035-02c8-45e5-ae64-3d2f004fb5cf",
+            "created": 1792100519,
+            "id": "chatcmpl-8c1f29d6-c7c7-4479-a54c-2e90f77819ac",
             "model": "raindeer-small",
             "object": "chat.completion",
             "usage": {
               "completion_tokens": 21,
-              "prompt_tokens": 1525,
-              "total_tokens": 1546
+              "prompt_tokens": 1550,
+              "total_tokens": 1571
             }
           },
           "status": 200

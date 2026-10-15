@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nHammaslääkäriasema\nLumikallio Oy\nHämeenkatu 18\n33200 Tampere\nY-tunnus TEST-0000001\nPuh. [PHONE]\nSähköposti [EMAIL]\n\nLASKU\nLaskun päivämäärä    22.9.2026\nLaskun numero        TEST-24117\nEräpäivä             13.10.2026\nViitenumero          24117 00035\nSaanajan tilinnumero [IBAN]\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nErittely\nHammaslääkärin tutkimus        62,00 €\nJuurihoito, poskihampaas (3 käyntiä)  948,00 €\nRöntgenkuvat                   85,60 €\nPaikkaus, 2 pintaa             150,00 €\nMaksettava yhteensä\n1\n245,60 €\n\nHammashoito. Kela-korvaus on vähennetty laskusta, jos se on ollut mahdollista. Huomautukset laskusta 14 päivän kuluessa.\n\nTEST · sivu 1\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nHammaslääkäriasema\nLumikallio Oy\nHämeenkatu 18\n33200 Tampere\nY-tunnus TEST-0000001\nPuh. [PHONE]\nSähköposti [EMAIL]\n\nLASKU\nLaskun päivämäärä 22.9.2026\nLaskun numero TEST-24117\nEräpäivä 13.10.2026\nViitenumero 24117 00035\nSaajan tilinumero [IBAN]\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\n| Erittely | Summa |\n| --- | --- |\n| Hammaslääkärin tutkimus | 62,00 € |\n| Juurihoito, poskihampas (3 käyntiä) | 948,00 € |\n| Röntgenkuvat | 85,60 € |\n| Paikkaus, 2 pintaa | 150,00 € |\n\nMaksettava yhteensä 1\n245,60 €\n\nHammashoito. Kela-korvaus on vähennetty laskusta, jos se on ollut mahdollista. Huomautukset laskusta 14 päivän kuluessa.\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "6089569cb61dcbaf06252b322017a510fa5b1cf25aef19a6ece9b8e733a888d4",
+      "hash": "300d0d9ca17878c2936afc8b222f7823c0231815f5f934bdc3cb3e73e6c1d5f0",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -68,14 +68,14 @@
                 }
               }
             ],
-            "created": 1792081729,
-            "id": "chatcmpl-884013b9-616b-4d48-987f-6f20a5977816",
+            "created": 1792099299,
+            "id": "chatcmpl-f4ca412d-2ebb-42bb-80be-0b9932e2fb4e",
             "model": "raindeer-small",
             "object": "chat.completion",
             "usage": {
               "completion_tokens": 19,
-              "prompt_tokens": 1176,
-              "total_tokens": 1195
+              "prompt_tokens": 1190,
+              "total_tokens": 1209
             }
           },
           "status": 200

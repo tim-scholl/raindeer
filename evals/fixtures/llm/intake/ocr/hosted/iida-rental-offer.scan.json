@@ -56,7 +56,7 @@
                   },
                   {
                     "bottom_right_x": 384,
-                    "bottom_right_y": 384,
+                    "bottom_right_y": 386,
                     "confidence_scores": null,
                     "content": "# 1. Sopijapuolet",
                     "top_left_x": 166,
@@ -370,7 +370,7 @@
                     "type": "text"
                   },
                   {
-                    "bottom_right_x": 1444,
+                    "bottom_right_x": 1445,
                     "bottom_right_y": 487,
                     "confidence_scores": null,
                     "content": "Hei, kiitos kiinnostuksestasi asuntoon Esimerkkitie 8 A 12. Tarjoamme asuntoa sinulle 1.11.2026 alkaen alla olevan sopimusluonnoksen ehdoin. Tarjous on voimassa 5.10.2026 asti. Vahvista vastaanotto vastaamalla tähän viestiin, niin lähetämme sopimuksen sähköisesti allekirjoitettavaksi.",

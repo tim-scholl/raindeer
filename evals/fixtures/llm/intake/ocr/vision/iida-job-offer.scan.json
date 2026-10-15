@@ -15,19 +15,19 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKoodipaja Oy\nY-tunnus TEST-0000010\nKoodikuja 2\n00150 Helsinki\n\nTYÖTARJOUS\n24.9.2026\n\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\n\nTyötarjous: osa-aikainen ohjelmistokehittäjä\nHei, kiitos haastattelusta. Tarjoamme sinulle osa-aikaista, toistaiseksi voimassa olevaa työtä\nohjelmistokehittäjänä 1.10.2026 alkaen.\n\nTuntipalkka        20,00 euroa\nTyöaika            Vaihteleva, 10-25 tuntia viikossa opintojesi mukaan\nPalkanmaksu        Kerran kuukaudessa, kuukauden viimeisenä pankkipäivänä\nKoeaika            3 kuukautta\n\nVastaathan tarjoukseen viimeistään 2.10.2026. Jos hyväksyt tarjouksen, toimita meille verokorttisi ennen\nensimmäistä palkanmaksua.\nSopimusluonnos on seuraavalla sivulla.\n\nYstävällisin terveisin\nNoora Kallio\nKoodipaja Oy\n\nTEST - sivu 1",
+                  "content": "TEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKoodipaja Oy\nY-tunnus TEST-0000010\nKoodikuja 2\n00150 Helsinki\n\nTYÖTARJOUS\n24.9.2026\n\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\n\nTyötarjous: osa-aikainen ohjelmistokehittäjä\nHei, kiitos haastattelusta. Tarjoamme sinulle osa-aikaista, toistaiseksi voimassa olevaa työtä\nohjelmistokehittäjänä 1.10.2026 alkaen.\n\nTuntipalkka     20,00 euroa\nTyöaika        Vaihteleva, 10-25 tuntia viikossa opintojesi mukaan\nPalkanmaksu    Kerran kuukaudessa, kuukauden viimeisenä pankkipäivänä\nKoeaika        3 kuukautta\n\nVastaathan tarjoukseen viimeistään 2.10.2026. Jos hyväksyt tarjouksen, toimita meille verokorttisi ennen\nensimmäistä palkanmaksua.\nSopimusluonnos on seuraavalla sivulla.\n\nYstävällisin terveisin\nNoora Kallio\nKoodipaja Oy\n\nTEST · sivu 1",
                   "role": "assistant"
                 }
               }
             ],
-            "created": 1791990491,
-            "id": "chatcmpl-53e6daa7-d621-47e7-95c1-6aaa90411553",
+            "created": 1792100076,
+            "id": "chatcmpl-48d286b9-fa12-4e6e-be25-eaf4b6f5e6f2",
             "model": "raindeer-vision",
             "object": "chat.completion",
             "usage": {
-              "completion_tokens": 346,
+              "completion_tokens": 345,
               "prompt_tokens": 3988,
-              "total_tokens": 4334
+              "total_tokens": 4333
             }
           },
           "status": 200
@@ -48,19 +48,19 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTYÖSOPIMUS – LUONNOS\nLUONNOS – EI ALLEKIRJOITETTU. TEST-TS-2026-0925\n\n1. Sopijapuolet\nTyönantaja: Koodipaja Oy, Y-tunnus TEST-0000010, Koodikuja 2, 00150 Helsinki.\nTyöntekijä: Iida Testilä, henkilötunnus 150503A927C, Opiskelijakatu 5 B 18, 00560 Helsinki.\n\n2. Työsuhteen kesto\nTyösuhde on voimassa toistaiseksi 1.10.2026 alkaen. Koeaika on kolme (3) kuukautta.\n\n3. Työtehtävät\nOhjelmistokehittäjä (osa-aikainen). Työ tehdään työnantajan toimistossa tai etänä erikseen sovittavalla tavalla.\n\n4. Työaika\nTyöaika on vaihteleva, vähintään 10 ja enintään 25 tuntia viikossa. Työvuorot sovitaan työntekijän opintojen mukaan viimeistään viikkoa etukäteen.\n\n5. Palkka\nTuntipalkka on 20,00 euroa. Palkkakausi on kalenterikuuukausi, ja palkka maksetaan kuukauden viimeisenä pankkipäivänä tehtyjen tuntiien mukaan.\n\n6. Vuosiloma\nVuosiloma ja lomakorvaus määräytyvät vuosilomalain mukaan.\n\n7. Muut ehdot\nTyöntekijä toimittaa verokortin työnantajalle ennen ensimmäistä palkanmaksua. Muilta osin noudatetaan työ sopimuslakia (55/2001).\n\n8. Allekirjoitukset\nHelsingissä _______________\n\n_____________________________________                 ____________________________________\nTyönantaja, Koodipaja Oy                                    Työntekijä\n\nTEST · sivu 2",
+                  "content": "TEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTYÖSOPIMUS – LUONNOS\nLUONNOS – EI ALLEKIRJOITETTU. TEST-TS-2026-0925\n\n1. Sopijapuolet\nTyönantaja: Koodipaja Oy, Y-tunnus TEST-0000010, Koodikuja 2, 00150 Helsinki.\nTyöntekijä: Iida Testilä, henkilötunnus 150503A927C, Opiskelijakatu 5 B 18, 00560 Helsinki.\n\n2. Työsuhteen kesto\nTyösuhde on voimassa toistaiseksi 1.10.2026 alkaen. Koeaika on kolme (3) kuukautta.\n\n3. Työtehtävät\nOhjelmistokehittäjä (osa-aikainen). Työ tehdään työnantajan toimistossa tai etänä erikseen sovittavalla tavalla.\n\n4. Työaika\nTyöaika on vaihteleva, vähintään 10 ja enintään 25 tuntia viikossa. Työvuorot sovitaan työntekijän opintojen mukaan viimeistään viikkoa etukäteen.\n\n5. Palkka\nTuntipalkka on 20,00 euroa. Palkkakausi on kalenterikuukausi, ja palkka maksetaan kuukauden viimeisenä pankkipäivänä tehtyjen tuntien mukaan.\n\n6. Vuosiloma\nVuosiloma ja lomakorvaua määrätyvät vuosilomalain mukaan.\n\n7. Muut ehdot\nTyöntekijä toimittaa verokortin työnantajalle ennen ensimmäistä palkanmaksua. Muilta osin noudatetaan työsopimuslakia (55/2001).\n\n8. Allekirjoitukset\nHelsingissä __________________\n\nTyönantaja, Koodipaja Oy                          Työntekijä\n\nTEST · sivu 2",
                   "role": "assistant"
                 }
               }
             ],
-            "created": 1791990507,
-            "id": "chatcmpl-ad1427e0-fc56-420a-80d6-6ff8043700a0",
+            "created": 1792100090,
+            "id": "chatcmpl-5dd58916-2624-4c60-bb47-fdf4393f7517",
             "model": "raindeer-vision",
             "object": "chat.completion",
             "usage": {
-              "completion_tokens": 512,
+              "completion_tokens": 506,
               "prompt_tokens": 3988,
-              "total_tokens": 4500
+              "total_tokens": 4494
             }
           },
           "status": 200

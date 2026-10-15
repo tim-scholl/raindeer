@@ -173,7 +173,7 @@
                   },
                   {
                     "bottom_right_x": 1517,
-                    "bottom_right_y": 1107,
+                    "bottom_right_y": 1110,
                     "confidence_scores": null,
                     "content": "|  Period | Bostadsbidrag per månad | Beaktad inkomst per månad  |\n| --- | --- | --- |\n|  fr.o.m. 1.7.2026 | 296,00 € | 2 150,00 €  |",
                     "table_id": null,
@@ -200,7 +200,7 @@
                     "type": "text"
                   },
                   {
-                    "bottom_right_x": 1233,
+                    "bottom_right_x": 1232,
                     "bottom_right_y": 1290,
                     "confidence_scores": null,
                     "content": "Som boendeutgift har hyran 640,00 € per månad beaktats. Vatten och värme ingår i hyran.",
@@ -214,7 +214,7 @@
                     "confidence_scores": null,
                     "content": "Som inkomst har dina förvärvsinkomster beaktats.",
                     "top_left_x": 167,
-                    "top_left_y": 1297,
+                    "top_left_y": 1299,
                     "type": "text"
                   },
                   {
@@ -237,7 +237,7 @@
                   },
                   {
                     "bottom_right_x": 760,
-                    "bottom_right_y": 1484,
+                    "bottom_right_y": 1487,
                     "confidence_scores": null,
                     "content": "– Lagen om allmänt bostadsbidrag (938/2014) 7 §",
                     "top_left_x": 167,
@@ -246,7 +246,7 @@
                   },
                   {
                     "bottom_right_x": 601,
-                    "bottom_right_y": 1552,
+                    "bottom_right_y": 1555,
                     "confidence_scores": null,
                     "content": "Beslutet har skickats till dig per post.",
                     "top_left_x": 167,
@@ -367,7 +367,7 @@
                     "confidence_scores": null,
                     "content": "**FPA, PB 10, 00056 FPA**",
                     "top_left_x": 162,
-                    "top_left_y": 471,
+                    "top_left_y": 468,
                     "type": "text"
                   },
                   {

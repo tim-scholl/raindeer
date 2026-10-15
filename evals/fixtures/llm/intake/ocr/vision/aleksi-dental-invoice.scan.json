@@ -15,19 +15,19 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nHammaslääkäriasema\nLumikallio Oy\nHämeenkatu 18\n33200 Tampere\nY-tunnus TEST-0000001\nPuh. 03 919 2000\nSähköposti laskutus@example.net\n\nLASKU\nLaskun päivämäärä    22.9.2026\nLaskun numero        TEST-24117\nEräpäivä             13.10.2026\nViitenumero          24117 00035\nSaanajan tilinnumero FI66 9710 0078 9012 37\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nErittely\nHammaslääkärin tutkimus        62,00 €\nJuurihoito, poskihampaas (3 käyntiä)  948,00 €\nRöntgenkuvat                   85,60 €\nPaikkaus, 2 pintaa             150,00 €\nMaksettava yhteensä\n1\n245,60 €\n\nHammashoito. Kela-korvaus on vähennetty laskusta, jos se on ollut mahdollista. Huomautukset laskusta 14 päivän kuluessa.\n\nTEST · sivu 1",
+                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nHammaslääkäriasema\nLumikallio Oy\nHämeenkatu 18\n33200 Tampere\nY-tunnus TEST-0000001\nPuh. 03 919 2000\nSähköposti laskutus@example.net\n\nLASKU\nLaskun päivämäärä 22.9.2026\nLaskun numero TEST-24117\nEräpäivä 13.10.2026\nViitenumero 24117 00035\nSaajan tilinumero FI66 9710 0078 9012 37\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\n| Erittely | Summa |\n| --- | --- |\n| Hammaslääkärin tutkimus | 62,00 € |\n| Juurihoito, poskihampas (3 käyntiä) | 948,00 € |\n| Röntgenkuvat | 85,60 € |\n| Paikkaus, 2 pintaa | 150,00 € |\n\nMaksettava yhteensä 1\n245,60 €\n\nHammashoito. Kela-korvaus on vähennetty laskusta, jos se on ollut mahdollista. Huomautukset laskusta 14 päivän kuluessa.\n\nTEST · sivu 1",
                   "role": "assistant"
                 }
               }
             ],
-            "created": 1791990148,
-            "id": "chatcmpl-6a79012e-ad14-4d05-abdb-6bc75979e747",
+            "created": 1792099299,
+            "id": "chatcmpl-a7270dd2-7748-45b9-9e3a-eb49aba1ccb5",
             "model": "raindeer-vision",
             "object": "chat.completion",
             "usage": {
-              "completion_tokens": 370,
+              "completion_tokens": 385,
               "prompt_tokens": 3988,
-              "total_tokens": 4358
+              "total_tokens": 4373
             }
           },
           "status": 200

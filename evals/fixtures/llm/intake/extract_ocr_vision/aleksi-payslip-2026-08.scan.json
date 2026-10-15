@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Payslip:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVarastopalvelu Kide Oy\nY-tunnus TEST-0000005\nTeollisuuskatu 14\n33540 Tampere\nPuh. [PHONE]\n\nALEKSI NIEMELÄ\nKalevantie 41 B 23\n33100 Tampere\n\nPALKKALASKELMA\nMakspäivä 14.8.2026\n\nTyöntekijä    Aleksi Niemelä\nHenkilötunnus [HETU]\nTehtävä      Varastotyöntekijä, osa-aikainen\nTyösuhde     Määräaikainen 1.7.2026 - 31.12.2026\nPalkkakausi  1.7.2026 - 31.7.2026\nMakspäivä    14.8.2026\nTilinnumero  [IBAN]\nVerokortti   Muutosverokortti 2026, 18,5 %\n\nPalkanosat\n\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n|---|---|---|---|\n| Tuntipalkka | 60,00 h | 13,50 € | 810,00 € |\n| Iltalisä | 38,00 h | 2,50 € | 95,00 € |\n| Bruttopalkka | | | 905,00 € |\n\nVähennykset\n\n| Vähennys | Peruste | % | Yhteensä |\n|---|---|---|---|\n| Ennakonpidäty | 905,00 | 18,50 % | 167,43 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 905,00 | 7,30 % | 66,07 € |\n| Työttömyysvakuutusmaksu | 905,00 | 0,89 % | 8,05 € |\n| Sairausvakuutuksen päivärahamaksu | 905,00 | 0,88 % | 7,96 € |\n| Vähennykset yhteensä | | | 249,51 € |\n\nMaksetaan tilille (nettopalkka) 655,49 €\n\nKertymät tältä työnantajalta 1.1.2026 - 14.8.2026\n\n| Kertymä | Yhteensä |\n|---|---|\n| Bruto­palkka | 905,00 € |\n| Ennakonpidäty | 167,43 € |\n| Tehdyt tunnityt | 60,00 h |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
+            "content": "Payslip:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVarastopalvelu Kide Oy\nY-tunnus TEST-0000005\nTeollisuuskatu 14\n33540 Tampere\nPuh. [PHONE]\n\nPALKKALASKELMA\nMaksupäivä 14.8.2026\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nTyöntekijä        Aleksi Niemelä\nHenkilötunnus     [HETU]\nTehtävä           Varastotyöntekijä, osa-aikainen\nTyösuhde          Määräaikainen 1.7.2026 - 31.12.2026\nPalkkakausi       1.7.2026 - 31.7.2026\nMaksupäivä        14.8.2026\nTilinumero        [IBAN]\nVerokortti        Muutosverokortti 2026, 18,5 %\n\nPalkanosat\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n|---|---|---|---|\n| Tuntipalkka | 60,00 h | 13,50 € | 810,00 € |\n| Ilタlisä | 38,00 h | 2,50 € | 95,00 € |\n| Bruttopalkka | | | 905,00 € |\n\nVähennykset\n| Vähennys | Peruste | % | Yhteensä |\n|---|---|---|---|\n| Ennakonpidätys | 905,00 | 18,50 % | 167,43 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 905,00 | 7,30 % | 66,07 € |\n| Työttömyysvakuutusmaksu | 905,00 | 0,89 % | 8,05 € |\n| Sairausvakuutuksen päivärahamaksu | 905,00 | 0,88 % | 7,96 € |\n| Vähennykset yhteensä | | | 249,51 € |\n\nMaksetaan tilille (nettopalikka) 655,49 €\n\nKertymät tältä työnantajalta 1.1.2026 - 14.8.2026\n| Kertymä | Yhteensä |\n|---|---|\n| Bruttopalkka | 905,00 € |\n| Ennakonpidätys | 167,43 € |\n| Tehdyt tunnit | 60,00 h |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -198,7 +198,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "01b930788934e01c12f1c98c04d272bd14f49ba4cc03833d275cc118e912d2dd",
+      "hash": "39da315b31ebb057ea72592af4d01db391e81ac0b7357beba909d834e627b19f",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -215,14 +215,14 @@
                 }
               }
             ],
-            "created": 1792081935,
-            "id": "chatcmpl-8805699e-0aca-46fd-b341-792fee2efeee",
+            "created": 1792099520,
+            "id": "chatcmpl-a30910a9-389b-4256-80b5-09b855d4365a",
             "model": "raindeer-extract",
             "object": "chat.completion",
             "usage": {
               "completion_tokens": 324,
-              "prompt_tokens": 1226,
-              "total_tokens": 1550
+              "prompt_tokens": 1223,
+              "total_tokens": 1547
             }
           },
           "status": 200

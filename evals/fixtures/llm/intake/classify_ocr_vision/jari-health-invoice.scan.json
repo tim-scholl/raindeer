@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nLääkäriasema Kivijärvi Oy\nMannerheimintie 140\n00270 Helsinki\nY-tunnus TEST-0000003\nPuh. [PHONE]\nSähköposti [EMAIL]\n\nLASKU\nLaskun päivämäärä    27.8.2026\nLaskun numero        TEST-80412\nEräpäivä             17.9.2026\nViitenumero          80412 00017\nSaajan tilinnumero   [IBAN]\n\nJari Salonen\nSiltaSaarenkatu 9 C 41\n00530 Helsinki\n\n| Erittely | Summa |\n|---|---|\n| Lääkärin vastaanotto, yleislääkäri 20 min | 89,00 € |\n| Laboratoriotutkimukset | 64,50 € |\n| Toimistomaksu | 15,00 € |\n\n| Maksettava yhteensä | 168,50 € |\n\nKela-korvaus on vähennetty laskusta. Huomautukset laskusta 14 päivän kuluessa.\n\nTEST - sivu 1\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nLääkäriasema Kivijärvi Oy\nMannerheimintie 140\n00270 Helsinki\nY-tunnus TEST-0000003\nPuh. [PHONE]\nSähköposti [EMAIL]\n\nLASKU\nLaskun päivämäärä 27.8.2026\nLaskun numero TEST-80412\nEräpäivä 17.9.2026\nViitenumero 80412 00017\nSaajan tilinumero [IBAN]\n\nJari Salonen\nSiltasaarenkatu 9 C 41\n00530 Helsinki\n\n| Erittely | Summa |\n|---|---|\n| Lääkärin vastaanotto, yleislääkäri 20 min | 89,00 € |\n| Laboratoriotutkimukset | 64,50 € |\n| Toimistomaksu | 15,00 € |\n\nMaksettava yhteensä 168,50 €\n\nKela-korvaus on vähennetty laskusta. Huomautukset laskusta 14 päivän kuluessa.\n\nTEST - sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "4bf482bf3a2d8af8db7d32d354fa419d6ac3414c37c02966ff54a3a2de985d14",
+      "hash": "58b2d04d0b60d1f3a73a4cbeaca8d459d4021df78f3c52f7fa2753322c463f96",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -68,14 +68,14 @@
                 }
               }
             ],
-            "created": 1792081752,
-            "id": "chatcmpl-10936d62-2fd6-41f0-b5fd-43fb3726042b",
+            "created": 1792100311,
+            "id": "chatcmpl-6a33a9c9-0278-42db-a7ca-dccaebe9afe1",
             "model": "raindeer-small",
             "object": "chat.completion",
             "usage": {
               "completion_tokens": 19,
-              "prompt_tokens": 1155,
-              "total_tokens": 1174
+              "prompt_tokens": 1148,
+              "total_tokens": 1167
             }
           },
           "status": 200

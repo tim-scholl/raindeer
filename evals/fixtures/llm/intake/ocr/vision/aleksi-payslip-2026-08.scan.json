@@ -15,19 +15,19 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVarastopalvelu Kide Oy\nY-tunnus TEST-0000005\nTeollisuuskatu 14\n33540 Tampere\nPuh. 03 920 1100\n\nALEKSI NIEMELÄ\nKalevantie 41 B 23\n33100 Tampere\n\nPALKKALASKELMA\nMakspäivä 14.8.2026\n\nTyöntekijä    Aleksi Niemelä\nHenkilötunnus 140392-937D\nTehtävä      Varastotyöntekijä, osa-aikainen\nTyösuhde     Määräaikainen 1.7.2026 - 31.12.2026\nPalkkakausi  1.7.2026 - 31.7.2026\nMakspäivä    14.8.2026\nTilinnumero  FI76 9710 0012 3456 71\nVerokortti   Muutosverokortti 2026, 18,5 %\n\nPalkanosat\n\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n|---|---|---|---|\n| Tuntipalkka | 60,00 h | 13,50 € | 810,00 € |\n| Iltalisä | 38,00 h | 2,50 € | 95,00 € |\n| Bruttopalkka | | | 905,00 € |\n\nVähennykset\n\n| Vähennys | Peruste | % | Yhteensä |\n|---|---|---|---|\n| Ennakonpidäty | 905,00 | 18,50 % | 167,43 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 905,00 | 7,30 % | 66,07 € |\n| Työttömyysvakuutusmaksu | 905,00 | 0,89 % | 8,05 € |\n| Sairausvakuutuksen päivärahamaksu | 905,00 | 0,88 % | 7,96 € |\n| Vähennykset yhteensä | | | 249,51 € |\n\nMaksetaan tilille (nettopalkka) 655,49 €\n\nKertymät tältä työnantajalta 1.1.2026 - 14.8.2026\n\n| Kertymä | Yhteensä |\n|---|---|\n| Bruto­palkka | 905,00 € |\n| Ennakonpidäty | 167,43 € |\n| Tehdyt tunnityt | 60,00 h |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1",
+                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVarastopalvelu Kide Oy\nY-tunnus TEST-0000005\nTeollisuuskatu 14\n33540 Tampere\nPuh. 03 920 1100\n\nPALKKALASKELMA\nMaksupäivä 14.8.2026\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nTyöntekijä        Aleksi Niemelä\nHenkilötunnus     140392-937D\nTehtävä           Varastotyöntekijä, osa-aikainen\nTyösuhde          Määräaikainen 1.7.2026 - 31.12.2026\nPalkkakausi       1.7.2026 - 31.7.2026\nMaksupäivä        14.8.2026\nTilinumero        FI76 9710 0012 3456 71\nVerokortti        Muutosverokortti 2026, 18,5 %\n\nPalkanosat\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n|---|---|---|---|\n| Tuntipalkka | 60,00 h | 13,50 € | 810,00 € |\n| Ilタlisä | 38,00 h | 2,50 € | 95,00 € |\n| Bruttopalkka | | | 905,00 € |\n\nVähennykset\n| Vähennys | Peruste | % | Yhteensä |\n|---|---|---|---|\n| Ennakonpidätys | 905,00 | 18,50 % | 167,43 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 905,00 | 7,30 % | 66,07 € |\n| Työttömyysvakuutusmaksu | 905,00 | 0,89 % | 8,05 € |\n| Sairausvakuutuksen päivärahamaksu | 905,00 | 0,88 % | 7,96 € |\n| Vähennykset yhteensä | | | 249,51 € |\n\nMaksetaan tilille (nettopalikka) 655,49 €\n\nKertymät tältä työnantajalta 1.1.2026 - 14.8.2026\n| Kertymä | Yhteensä |\n|---|---|\n| Bruttopalkka | 905,00 € |\n| Ennakonpidätys | 167,43 € |\n| Tehdyt tunnit | 60,00 h |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1",
                   "role": "assistant"
                 }
               }
             ],
-            "created": 1791990113,
-            "id": "chatcmpl-c7624961-19e0-41f4-b067-d937fade661c",
+            "created": 1792099512,
+            "id": "chatcmpl-2f52819b-9d73-41b0-9be8-34e4e176b4b7",
             "model": "raindeer-vision",
             "object": "chat.completion",
             "usage": {
-              "completion_tokens": 767,
+              "completion_tokens": 765,
               "prompt_tokens": 3988,
-              "total_tokens": 4755
+              "total_tokens": 4753
             }
           },
           "status": 200

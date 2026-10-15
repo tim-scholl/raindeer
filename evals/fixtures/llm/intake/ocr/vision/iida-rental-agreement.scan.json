@@ -15,19 +15,19 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# VUOKRASOPIMUS ASUINHUONEISTOSTA\nSopimusnumero TEST-VS-2024-0621\n\n## 1. Sopijapuolet\nVuokranantaja: Opiskelija-asunnot Esimerkki sr, Y-tunnus TEST-0000009, Esimerkkikatu 1, 00100 Helsinki.\nVuokralainen: Iida Testilä, henkilötunnus 150503A927C.\n\n## 2. Vuokarakohde\nOsoite: Opiskelijakatu 5 B 18, 00560 Helsinki. Opiskelija-asunto, yksiö 1 h + kk + kph, pinta-ala 24,5 m², 2. kerros. Huoneistossa asuu 1 henkilö.\n\n## 3. Sopimuksen voimaolo\nSopimus on voimassa toistaiseksi 1.8.2024 alkaen.\n\n## 4. Vuokra ja sen maksaminen\nVuokra on 500,00 € kuukaudessa. Vesi­maksu: sisältyy vuokraan. Vuokra maksetaan kuukausittain etukäteen viimeistään kuukauden 2. päivänä vuokranantajalle tilille FI46 9999 0000 3333 44.\n\n## 5. Vakuus\nVuokralainen maksaa vakuutena 500,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde on päättynyt ja vuokralaisen velvoitteet on täytetty.\n\n## 6. Muut ehdot\nVuokraa tarkistetaan kerran vuodessa elokuun 1. päivästä alkaen. Vuokranantaja ilmoittaa uuden vuokran kirjallisesti viimeistään kaksi kuukautta ennen muutosta.\n\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3) kuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta. Irtisanomisaika lasketaan sen kalenterikuukauden viimeisestä päivästä, jonka aikana irtisanominen on tapahtunut.\n\nAsunto on opiskelija-asunto. Vuokralaisen on opiskeltava päätoimisesti, ja hänen on toimitettava vuokranantajalle opiskelutodistus kerran lukuvuodessa.\n\nHuoneistossa tupakointi on kielletty. Vuokralaisella on oltava kotivakuutus.\n\nMuilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).\n\n## 7. Allekirjoitukset\nTätä sopimusta on tehty kaksi samansanaista kappaletta, yksi kummallekin sopijapuolelle.\n\nHelsingissä 21.6.2024\n\nOpiskelija-asunnot Esimerkki sr\nVuokranantaja\n\nIida Testilä\nVuokralainen\n\nTEST · sivu 1",
+                  "content": "TEST – SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVUOKRASOPIMUS ASUINHUONEISTOSTA\n\nSopimusnumero TEST-VS-2024-0621\n\n1. Sopijapuolet\nVuokranantaja: Opiskelija-asunnot Esimerkki sr, Y-tunnus TEST-0000009, Esimerkkikatu 1, 00100 Helsinki.\nVuokralainen: Iida Testilä, henkilötunnus 150503A927C.\n\n2. Vuokrakohte\nOsoite: Opiskelijakatu 5 B 18, 00560 Helsinki. Opiskelija-asunto, yksiö 1 h + kk + kph, pinta-ala 24,5 m², 2. kerros. Huoneistossa asuu 1 henkilö.\n\n3. Sopimuksen voimassaolo\nSopimus on voimassa toistaiseksi 1.8.2024 alkaen.\n\n4. Vuokra ja sen maksaminen\nVuokra on 500,00 € kuukaudessa. Vesimaksu: sisältyy vuokraan. Vuokra maksetaan kuukausittain etukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille FI46 9999 0000 3333 44.\n\n5. Vakuus\nVuokralainen maksaa vakuutena 500,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde on päättynyt ja vuokralaisen velvoitteet on täytetty.\n\n6. Muut ehdot\nVuokraa tarkistetaan kerran vuodessa elokuun 1. päivästä alkaen. Vuokranantaja ilmoittaa uuden vuokran kirjallisesti viimeistään kaksi kuukautta ennen muutosta.\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3) kuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta. Irtisanomisaika lasketaan sen kalenterikuukauden viimeisestä päivästä, jonka aikana irtisanominen on tapahtunut.\nAsunto on opiskelija-asunto. Vuokralaisen on opiskeltava päätoimisesti, ja hänen on toimitettava vuokranantajalle opiskelutodistus kerran lukuvuodessa.\nHuoneistossa tupakointi on kielletty. Vuokralaisella on oltava kotivakuutus.\nMuilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).\n\n7. Allekirjoitukset\nTätä sopimusta on tehty kaksi samasanaista kappaletta, yksi kummallekin sopijapuolelle.\nHelsingissä 21.6.2024\n\nOpiskelija-asunnot Esimerkki sr\nVuokranantaja\n\nIida Testilä\nVuokralainen\n\nTEST · sivu 1",
                   "role": "assistant"
                 }
               }
             ],
-            "created": 1791990557,
-            "id": "chatcmpl-db9632a4-4731-4629-b22d-55d82cf6860e",
+            "created": 1792100187,
+            "id": "chatcmpl-e9e6253b-ebe1-47ec-926a-b31ac0ac10b5",
             "model": "raindeer-vision",
             "object": "chat.completion",
             "usage": {
-              "completion_tokens": 791,
+              "completion_tokens": 774,
               "prompt_tokens": 3988,
-              "total_tokens": 4779
+              "total_tokens": 4762
             }
           },
           "status": 200

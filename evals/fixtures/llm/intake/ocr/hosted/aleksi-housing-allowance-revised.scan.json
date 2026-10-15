@@ -23,7 +23,7 @@
                     "bottom_right_y": 82,
                     "confidence_scores": null,
                     "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
-                    "top_left_x": 169,
+                    "top_left_x": 167,
                     "top_left_y": 47,
                     "type": "header"
                   },
@@ -163,7 +163,7 @@
                     "type": "text"
                   },
                   {
-                    "bottom_right_x": 1407,
+                    "bottom_right_x": 1409,
                     "bottom_right_y": 972,
                     "confidence_scores": null,
                     "content": "Olemme tarkistaneet yleisen asumistukesi, koska tulosi ovat muuttuneet. Asumistuen määrä muuttuu alla olevan taulukon mukaisesti.",
@@ -236,7 +236,7 @@
                     "type": "text"
                   },
                   {
-                    "bottom_right_x": 1260,
+                    "bottom_right_x": 1262,
                     "bottom_right_y": 1623,
                     "confidence_scores": null,
                     "content": "Ilmoita Kelalle, jos tulosi muuttuvat yli 400,00 € kuukaudessa tai jos asumismenosi muuttuvat.",
@@ -254,7 +254,7 @@
                     "type": "title"
                   },
                   {
-                    "bottom_right_x": 705,
+                    "bottom_right_x": 707,
                     "bottom_right_y": 1754,
                     "confidence_scores": null,
                     "content": "Laki yleisestä asumistuesta (938/2014) 17 §\nLaki yleisestä asumistuesta (938/2014) 22 §",

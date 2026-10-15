@@ -154,3 +154,13 @@ deletes the worker's row), so each sweep first puts the intake jobs of workers w
 heartbeat back in the queue (`get_stalled_jobs`, `retry_job`); that is how "a worker that died"
 above is recovered. Finished jobs, failed ones included, are deleted after 72 hours by
 a daily `remove_old_jobs`; they hold ids only.
+
+**2026-10-16 — The default image path stays hosted OCR + text (owner, task 3.14).** The extraction
+eval's live run (`evals/reports/eval-extraction-2026-10-16.md`, 24 golden scans with the register
+extracts' second design) compared the four image paths. Hosted OCR + text
+(`RAINDEER_INTAKE_OCR=hosted`, `RAINDEER_INTAKE_IMAGE_PATH=ocr`) matched the born-digital text layer
+(critical fields 296/302 correct, none wrong) and was the fastest (median 9 s per scan end to end).
+Vision transcription + text: 294/302, none wrong in this run but one swapped table amount in task
+3.9's recording, median 27 s. Direct vision: 295/302 (hosted OCR grounding) and 293/302 (vision
+transcription grounding), 8 wrong non-critical values on one register extract in both recordings,
+median 20 s and 38 s. Both defaults stay; the settings remain for a fully local deployment.

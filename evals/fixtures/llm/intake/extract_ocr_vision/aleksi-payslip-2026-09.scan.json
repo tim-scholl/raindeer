@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Payslip:\n\nTEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVarastopalvelu Kide Oy\nY-tunnus TEST-0000005\nTeollisuuskatu 14\n33540 Tampere\nPuh. [PHONE]\n\nPALKKALASKELMA\nMaksupäivä 15.9.2026\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nTyöntekijä         Aleksi Niemelä\nHenkilötunnus      [HETU]\nTehtävä            Varastotyöntekijä, osa-aikainen\nTyösuhte           Määräaikainen 1.7.2026 - 31.12.2026\nPalkkakausi        1.8.2026 - 31.8.2026\nMaksupäivä         15.9.2026\nTilinumero         [IBAN]\nVerokortti         Muutosverokortti 2026, 18,5 %\n\nPalkanosat\n\nPalkkalaji                                  Määrä       Yksikköhinta      Yhteensä\nTuntipalkka                                 58,00 h     13,50 €           783,00 €\nIltalisiä                                   11,80 h     2,50 €            29,50 €\nBruttopalkka                                              812,50 €\n\nVähennykset\n\nVähennys                                            Peruste         %           Yhteensä\nEnnakonpidätys                                      812,50          18,50 %     150,31 €\nTyöntekijän eläkevakuutusmaksu (TyEL)              812,50          7,30 %      59,31 €\nTyöttömyysvakuutusmaksu                             812,50          0,89 %      7,23 €\nSairausvakuutuksen päivärahamaksu                   812,50          0,88 %      7,15 €\nVähennykset yhteensä                                              224,00 €\n\nMaksetaan tilille (nettopalkka) 588,50 €\n\nKertymät tältä työnantajalta 1.1.2026 - 15.9.2026\n\nKertymä                       Yhteensä\nBruttopalkka                  1 717,50 €\nEnnakonpidätys                317,74 €\nTehdyt tunnit                 118,00 h\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
+            "content": "Payslip:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVarastopalvelu Kide Oy\nY-tunnus TEST-0000005\nTeollisuuskatu 14\n33540 Tampere\nPuh. [PHONE]\n\nPALKKALASKELMA\nMaksupäivä 15.9.2026\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nTyöntekijä             Aleksi Niemelä\nHenkilötunnus          [HETU]\nTehtävä                Varastotyöntekijä, osa-aikainen\nTyösuhte               Määräaikainen 1.7.2026 - 31.12.2026\nPalkkaus               1.8.2026 - 31.8.2026\nMaksupäivä             15.9.2026\nTilinnumero            [IBAN]\nVerokortti             Muutosverokortti 2026, 18,5 %\n\nPalkanosat\n| Palkkalaji            | Määrä    | Yksikköhinta | Yhteensä  |\n|-----------------------|----------|--------------|-----------|\n| Tuntipalkka           | 58,00 h  | 13,50 €      | 783,00 €  |\n| Iltalisä              | 11,80 h  | 2,50 €       | 29,50 €   |\n| Bruttompalkka         |          |              | 812,50 €  |\n\nVähennykset\n| Vähennys                                         | Peruste  | %      | Yhteensä  |\n|--------------------------------------------------|----------|--------|-----------|\n| Ennakonpidätys                                   | 812,50   | 18,50 % | 150,31 €  |\n| Työntekijän eläkevakuutusmaksu (TyEL)           | 812,50   | 7,30 %  | 59,31 €   |\n| Työttömyysvakuutusmaksu                          | 812,50   | 0,89 %  | 7,23 €    |\n| Sairausvakuutuksen päivärahamaksu                | 812,50   | 0,88 %  | 7,15 €    |\n| Vähennykset yhteensä                             |          |        | 224,00 €  |\n\nMaksetaan tilille (nettopalkka) 588,50 €\n\nKertymät tältä työnantajalta 1.1.2026 - 15.9.2026\n| Kertymä       | Yhteensä  |\n|---------------|-----------|\n| Bruttompalkka | 1 717,50 € |\n| Ennakonpidätys| 317,74 €  |\n| Tehdyt tunnit | 118,00 h  |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -198,7 +198,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "ad07dd4ddf01c681052617db1c1d90568948799e58a5986e3f7607b08e74e046",
+      "hash": "fea4f9d5bc3652c775c6184b8e2613d9bae3334640b2b6ec3cf8395a60d07b13",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -215,14 +215,14 @@
                 }
               }
             ],
-            "created": 1792081939,
-            "id": "chatcmpl-51c42f64-e0eb-483b-a2fb-d1087ea10566",
+            "created": 1792099559,
+            "id": "chatcmpl-265e7691-a604-494c-878d-0de6806a32b8",
             "model": "raindeer-extract",
             "object": "chat.completion",
             "usage": {
               "completion_tokens": 324,
-              "prompt_tokens": 1171,
-              "total_tokens": 1495
+              "prompt_tokens": 1269,
+              "total_tokens": 1593
             }
           },
           "status": 200

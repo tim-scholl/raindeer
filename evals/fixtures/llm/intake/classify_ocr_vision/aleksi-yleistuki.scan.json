@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKela\nKansaneläkelaitos\nTyöttömyysturva\n\nPÄÄTÖS\nPäätöspäivä\n8.5.2026\nPäätöksen tunnistete\nTEST-YT-2026-050811\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nYleistuki\n\nMyönteinen päätös\n\nHakija\nAleksi Niemelä\nHenkilötunnus\n[HETU]\nHakemus saapunut\n27.4.2026\n\nSinulle on myönnetty yleistukea hakemuksesi perusteella.\n\nPäätös\n\n| Ajanjakso | Yleistuki päivältä |\n|---|---|\n| 1.5.2026 alkaen | 37,21 € |\n\nPerustelut\nAnsiopäivärahaaoikeutesi on päättynyt huhtikuussa 2026. Täytät yleistuen saamisen edellytykset, koska olet ilmoittautunut työnhakijaksi.\nYleistukea maksetaan enintään viideltä päivältä kalenteriviikossa. Tuki maksetaan tilillesi jälkikäteen neljän viikon jaksoissa.\nOsa-aikatyön palkka sovitellaan yleistukeen. Ilmoita palkkasi OmaKelassa tai tuloarekisterin kautta.\n\nSovelletut säännökset\n– Laki yleistuesta 2 luku 5 §\n\nPäätös on lähetetty sinulle postitse.\n\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\nTEST · sivu 1\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nMUUTOKSENHAKUOHJE\n\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on tehtävä 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\nEllei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen tiedoksi seitsemäntenä päivänä sen lähettämisestä.\n\nVoit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:\nKela, PL 10, 00056 KELA\nKerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.\nKela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. Ohje valituksen tekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.\n\nTEST · sivu 2\n",
+            "content": "Document text:\n\nTEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKela\nKansaneläkelaitos\nTyöttömyysturva\n\nPÄÄTÖS\nPäätöspäivä\nPäätöksen tunniste\n8.5.2026\nTEST-YT-2026-050811\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nYleistuki\n\nMyönteinen päätös\nHakija\nHenkilötunnus\nHakemus saapunut\nAleksi Niemelä\n[HETU]\n27.4.2026\n\nSinulle on myönnetty yleistukea hakemuksesi perusteella.\n\nPäätös\nAjanjakso\nYleistuki päivältä\n1.5.2026 alkaen\n37,21 €\n\nPerustelut\nAnsiopäivärahaooikeutesi on päättynyt huhtikuussa 2026. Täytät yleistuen saamisen edellytykset, koska olet ilmoittautunut työnhakijaksi.\n\nYleistukea maksetaan enintään viideltä päivältä kalenteriviikossa. Tuki maksetaan tilillesi jälkikäteen neljän viikon jaksoissa.\n\nOsa-aikatyön palkka sovitellaan yleistukeen. Ilmoita palkkasi OmaKelassa tai tulorekisterin kautta.\n\nSovelletut säännökset\n- Laki yleistuesta 2 luku 5 §\n\nPäätös on lähetetty sinulle postitse.\n\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\nTEST · sivu 1\n\n---\n\nTEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nMUUTOKSENHAkuohje\n\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on tehtävä 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\nEllei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen tiedoksi seitsemäntenä päivänä sen lähettämisestä.\nVoit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:\nKela, PL 10, 00056 KELA\nKerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.\nKela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. Ohje valituksen tekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.\n\nTEST · sivu 2\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "7ddc910ed78f29ecc69e4368f97e07ea17001611fd82a323e512c32fc27de6b1",
+      "hash": "c07efd4f79284c7ca89db5b9bcebc010e61c9b33a988fdb4be6486c4ae0c74d4",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -68,14 +68,14 @@
                 }
               }
             ],
-            "created": 1792081738,
-            "id": "chatcmpl-2f95e411-e4c9-4c20-8175-0d79c55f06e7",
+            "created": 1792099632,
+            "id": "chatcmpl-062e948e-9e5d-4b86-bc6c-3613c2b4922b",
             "model": "raindeer-small",
             "object": "chat.completion",
             "usage": {
               "completion_tokens": 21,
-              "prompt_tokens": 1540,
-              "total_tokens": 1561
+              "prompt_tokens": 1525,
+              "total_tokens": 1546
             }
           },
           "status": 200

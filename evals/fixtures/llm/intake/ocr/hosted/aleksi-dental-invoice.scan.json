@@ -83,7 +83,7 @@
                   },
                   {
                     "bottom_right_x": 1003,
-                    "bottom_right_y": 227,
+                    "bottom_right_y": 225,
                     "confidence_scores": null,
                     "content": "# LASKU",
                     "top_left_x": 863,
@@ -164,7 +164,7 @@
                   },
                   {
                     "bottom_right_x": 1515,
-                    "bottom_right_y": 962,
+                    "bottom_right_y": 965,
                     "confidence_scores": null,
                     "content": "|  Erittely | Summa  |\n| --- | --- |\n|  Hammaslääkärin tutkimus | 62,00 €  |\n|  Juurihoito, poskihammas (3 käyntiä) | 948,00 €  |\n|  Röntgenkuvat | 85,60 €  |\n|  Paikkaus, 2 pintaa | 150,00 €  |",
                     "table_id": null,

@@ -66,10 +66,13 @@ and time: `raindeer-small` spent 6449 tokens and 140 s on a one-sentence answer,
 | local, vision transcription | LiteLLM chat route, alias `raindeer-vision`, prompt `transcribe_page` | the vision alias's tag (above) | ADR-0015. Pages go as greyscale PNGs at 200 DPI, longest edge at most 2400 px. |
 
 `RAINDEER_INTAKE_OCR` picks the provider for image pages: `hosted` (default) or `vision`
-(ADR-0015; task 3.14's eval confirms or changes the default). `RAINDEER_INTAKE_IMAGE_PATH` picks
+(ADR-0015). `RAINDEER_INTAKE_IMAGE_PATH` picks
 how a document with image pages is extracted: `ocr` (default) from the OCR text on
 `raindeer-extract`, or `vision` from the page images on `raindeer-vision`, grounded on the OCR
-text (ADR-0015 amendment 2026-10-15). A golden scan page costs the vision alias about 4,200
+text (ADR-0015 amendment 2026-10-15). Default image path: hosted OCR + text (both defaults),
+chosen by the owner from the extraction eval on 2026-10-16 (ADR-0015 amendment 2026-10-16).
+Median per golden scan end to end: 9 s on hosted OCR + text, 27 s on vision transcription + text
+(its OCR stage alone 23 s). A golden scan page costs the vision alias about 4,200
 prompt tokens (task 3.9).
 
 ## Compose stack ports

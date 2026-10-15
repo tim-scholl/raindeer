@@ -89,11 +89,11 @@ class Settings(BaseSettings):
     # then go to any external alias. Off by default.
     synthetic_data_only: bool = False
     # OCR for image pages (ADR-0015): `hosted` sends them to the OCR alias, `vision` has the
-    # vision alias transcribe them. The extraction eval (task 3.14) confirms the default.
+    # vision alias transcribe them. Default confirmed by the extraction eval (owner, 2026-10-16).
     intake_ocr: IntakeOcr = "hosted"
     # Extraction of a document with image pages (task 3.9): `ocr` extracts from its OCR text,
     # `vision` has the vision alias read the page images and grounds the answer on the OCR text.
-    # The extraction eval (task 3.14) confirms the default.
+    # Default confirmed by the extraction eval (owner, 2026-10-16).
     intake_image_path: IntakeImagePath = "ocr"
     # Object storage for document files (ADR-0007, ADR-0015). Optional here so migrations and the
     # API start without them; `S3DocumentStore.from_settings` refuses to build without them.

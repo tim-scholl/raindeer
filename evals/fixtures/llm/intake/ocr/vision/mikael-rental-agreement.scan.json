@@ -15,19 +15,19 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nASUINHUONEISTON VUOKRASOPIMUS\n\n1. Vuokranantaja\nBörje Holm\nHenkilötunnus 280455-9836\nKoulukatu 30 A 2\n65100 Vaasa\nPuh. 050 917 2233\nSähköposti borje.holm@example.com\nTilinumero FI10 9710 0067 8901 26\n\n2. Vuokralainen\nMikael Lindqvist\nHenkilötunnus 051179-958C\nPuh. 044 914 1357\nSähköposti mikael.lindqvist@example.com\n\n3. Vuokratettava huoneisto\n| | |\n|---|---|\n| Osoite | Kauppapuistikko 18 B 9, 65100 Vaasa |\n| Kunta | Vaasa |\n| Huoneisto | 2h + k, 48,0 m², 2. kerros |\n\n4. Vuokrasopimuksen voimassaolo\n| | |\n|---|---|\n| Vuokrasuhde alkaa | 1.3.2026 |\n| Sopimuksen laji | Määräaikainen vuokrasopimus |\n| Vuokrasuhde päättyy | 28.2.2027 |\n\n5. Vuokra, maksut ja vakuus\n| | |\n|---|---|\n| Vuokra | 640,00 € / kk |\n| Vesi ja lämmitys | Sisältyvät vuokraan |\n| Maksupäivä | Kuukauden 5. päivään mennessä vuokranantajan tilille |\n| Vuokravakuus | Ei vakuutta |\n\n6. Muut ehdot\nMääräaikainen sopimus päättyy ilman irtisanomista sopimuskauden lopussa.\nSähkö sopimus on vuokralaisen omissa nimissä.\n\nVaasassa 10.2.2026\n\nBörje Holm\nVuokranantaja\n\nMikael Lindqvist\nVuokralainen\n\nTEST - sivu 1",
+                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nASUINHUONEISTON VUOKRASOPIMUS\n\n1. Vuokranantaja\nBörje Holm\nHenkilötunnus 280455-9836\nKoulukatu 30 A 2\n65100 Vaasa\nPuh. 050 917 2233\nSähköposti borje.holm@example.com\nTilinumero FI10 9710 0067 8901 26\n\n2. Vuokralainen\nMikael Lindqvist\nHenkilötunnus 051179-958C\nPuh. 044 914 1357\nSähköposti mikael.lindqvist@example.com\n\n3. Vuokrattava huoneisto\nOsoite           Kauppapuistikko 18 B 9, 65100 Vaasa\nKunta            Vaasa\nHuoneisto        2h + k, 48,0 m², 2. kerros\n\n4. Vuokrasopimuksen voimassaolo\nVuokrasuhde alkaa   1.3.2026\nSopimuksen laji     Määräaikainen vuokrasopimus\nVuokrasuhde päättyy 28.2.2027\n\n5. Vuokra, maksut ja vakuus\nVuokra         640,00 € / kk\nVesi ja lämmitys Sisältyvät vuokraan\nMaksupäivä     Kuukauden 5. päivään mennessä vuokranantajalle\nVoukravakuus   Ei vakuutta\n\n6. Muut ehdot\nMääräaikainen sopimus päättyy ilman irtisanomista sopimusaikauden lopussa.\nSähkö sopimus on vuokralaisen omissa nimissä.\n\nVaasassa 10.2.2026\n\nBörje Holm\nVuokranantaja\n\nMikael Lindqvist\nVuokralainen\n\nTEST · sivu 1",
                   "role": "assistant"
                 }
               }
             ],
-            "created": 1791990821,
-            "id": "chatcmpl-2eece99c-c91a-4430-a08d-ef0a3e76b642",
+            "created": 1792100682,
+            "id": "chatcmpl-fa9ead61-e668-47ae-b63c-b4760d6dc8bd",
             "model": "raindeer-vision",
             "object": "chat.completion",
             "usage": {
-              "completion_tokens": 558,
+              "completion_tokens": 507,
               "prompt_tokens": 3988,
-              "total_tokens": 4546
+              "total_tokens": 4495
             }
           },
           "status": 200

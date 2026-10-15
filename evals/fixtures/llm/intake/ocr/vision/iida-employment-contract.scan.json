@@ -15,19 +15,19 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTYÖSOPIMUS\nTEST-TS-2025-1215\n\n1. Sopijapuolelet\nTyönantaja: Kirjakauppa Esimerkki Oy, Y-tunnus TEST-0000007, Kirjakuja 4, 00100 Helsinki.\nTyöntekijä: Iida Testilä, henkilötunnus 150503A927C, Opiskelijakatu 5 B 18, 00560 Helsinki.\n\n2. Työsuhteen kesto\nTyösuhde on määräaikainen ajalle 2.1.2026 - 30.4.2026. Määräraikaisuuden peruste on työntekijän oma toive opintojen ohella tehtävästä työstä kevätlukukauden ajan.\n\n3. Työtehtävät\nMyyjä, osa-aikainen. Työpaikka on työnantajan myymälä Helsingissä.\n\n4. Työaika\nTyöaika on vaihteleva, vähintään 15 ja enintään 30 tuntia viikossa. Työvuorot sovitaan työntekijän opintojen mukaan.\n\n5. Palkka\nTuntipalkka on 16,00 euroa. Palkkakausi on kalenterikuuikausi, ja palkka maksetaan kuukauden viimeisenä pankkipäivänä tehtyjen tuntien mukaan.\n\n6. Vuosiloma\nVuosiloma ja lomakorvaus määrätyvät vuosilomalain mukaan.\n\n7. Muut ehdot\nTyöntekijä toimittaa verokortin työnantajalle ennen ensimmäistä palkanmaksua. Muilta osin noudatetaan työsopimuslakia (55/2001).\n\n8. Allekirjoitukset\nHelsingissä 15.12.2025\n\nHanna Kivelä\nTyönantaja, Kirjakauppa Esimerkki Oy\n\nIida Testilä\nTyöntekijä\n\nTEST · sivu 1",
+                  "content": "TEST - SYNTIETIITINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# TYÖSOPIMUS\nTEST-TS-2025-1215\n\n## 1. Sopijapuolelet\nTyönantaja: Kirjakauppa Esimerkki Oy, Y-tunnus TEST-0000007, Kirjakuja 4, 00100 Helsinki.\nTyöntekijä: Iida Testilä, henkilötunnus 150503A927C, Opiskelijakatu 5 B 18, 00560 Helsinki.\n\n## 2. Työsuhteen kesto\nTyösuhte on määräaikainen ajalle 2.1.2026 - 30.4.2026. Määrääaikaisuuden peruste on työntekijän oma toive opintojen ohella tehtävästä työstä kevätlukukauden ajan.\n\n## 3. Työtehtävät\nMyyjä, osa-aikainen. Työpaikka on työnantajan myymälä Helsingissä.\n\n## 4. Työaika\nTyöaika on vaihteleva, vähintään 15 ja enintään 30 tuntia viikossa. Työvuorot sovitaan työntekijän opintojen mukaan.\n\n## 5. Palkka\nTuntipalkka on 16,00 euroa. Palkkakausi on kalenterikuukausi, ja palkka maksetaan kuukauden viimeisenä pankkipäivänä tehtyjen tuntien mukaan.\n\n## 6. Vuosiloma\nVuosiloma ja lomakorvaus määräytyvät vuosilomalain mukaan.\n\n## 7. Muut ehdot\nTyöntekijä toimittaa verokortin työnantajalle ennen ensimmäistä palkanmaksua. Muilta osin noudatetaan työsopimuslakia (55/2001).\n\n## 8. Allekirjoitukset\nHelsingissä 15.12.2025\n\nHanna Kivelä\nTyönantaja, Kirjakauppa Esimerkki Oy\n\nIida Testilä\nTyöntekijä\n\nTEST · sivu 1",
                   "role": "assistant"
                 }
               }
             ],
-            "created": 1791990305,
-            "id": "chatcmpl-924393e4-4a9c-4a42-9f8d-0e785699bd71",
+            "created": 1792099670,
+            "id": "chatcmpl-0d28386e-d09b-47c0-8a31-4179974758b4",
             "model": "raindeer-vision",
             "object": "chat.completion",
             "usage": {
-              "completion_tokens": 517,
+              "completion_tokens": 537,
               "prompt_tokens": 3988,
-              "total_tokens": 4505
+              "total_tokens": 4525
             }
           },
           "status": 200

@@ -20,8 +20,8 @@
                 }
               }
             ],
-            "created": 1792082379,
-            "id": "chatcmpl-2a98df92-e695-4762-9fcf-9a01f7592bfa",
+            "created": 1792100589,
+            "id": "chatcmpl-faf2d66c-9d97-4437-ab23-964ef260b25f",
             "model": "raindeer-vision",
             "object": "chat.completion",
             "usage": {

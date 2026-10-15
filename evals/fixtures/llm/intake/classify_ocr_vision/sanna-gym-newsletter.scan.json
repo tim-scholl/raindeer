@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKuntokeskus Aurajoki\n\nLinnankatu 50\n20100 Turku\n\nSyykuu 2026\n\nSanna Heikkilä\nPuistokatu 7 A 4\n20100 Turku\n\nJäsentiedote syksy 2026\n\nSyksyn ryhmäliikuntakausi alkaa maanantaina 7.9. Uusina tunteina ohjelmassa ovat kahvakuula ja venyttely.\nKuntosali on avoinna arksin klo 6-22 ja viikonloppuisin klo 8-20.\nTarkista alla olevat jäsentietosi ja ilmoita muutoksista vastaanottoon.\n\nTunti\nPäivä\nAika\n\nKahvakuula\nMaanantai\n17.30\n\nVenyttely\nKeskiviikko\n18.00\n\nSpinning\nLauantai\n10.00\n\nJäsentietosi\n\nSanna Heikkilä\nPuh. [PHONE]\nSähköposti [EMAIL]\n\nLiikunnallista syksyä!\nKuntokeskus Aurajoki\n\nTEST · sivu 1\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Kuntokeskus Aurajoki\n\nSyysskuu 2026\n\nLinnankatu 50\n20100 Turku\n\nSanna Heikkilä\nPuistokatu 7 A 4\n20100 Turku\n\n# Jäsentiedote syksy 2026\n\nSyksyn ryhmäliikuntakausi alkaa maanantaina 7.9. Uusina tunteina ohjelmassa ovat kahvakuula ja venyttely.\nKuntosali on avoinna arkisin klo 6–22 ja viikonloppuisin klo 8–20.\nTarkista alla olevat jäsentietosi ja ilmoita muutoksista vastaanottoon.\n\n| Tunti | Päivä | Aika |\n|---|---|---|\n| Kahvakuula | Maanantai | 17.30 |\n| Venyttely | Keskiviikko | 18.00 |\n| Spinning | Lauantai | 10.00 |\n\n**Jäsentietosi**\n\nSanna Heikkilä\nPuh. [PHONE]\nSähköposti [EMAIL]\n\nLiikunnallista syksyä!\nKuntokeskus Aurajoki\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "18f3824cd31670a06df6bb7dc183829c4af548d67e783f439ab6397daa2002b5",
+      "hash": "9bcd676a935aaccf0f737150f18fca1c26ea97d7afa92dce575581e6d8c7d0c0",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -68,14 +68,14 @@
                 }
               }
             ],
-            "created": 1792081761,
-            "id": "chatcmpl-89dcc921-7794-47b2-a0b4-5854d9090f62",
+            "created": 1792100708,
+            "id": "chatcmpl-d4ec9945-7a1f-46a7-916f-746b48d37e85",
             "model": "raindeer-small",
             "object": "chat.completion",
             "usage": {
               "completion_tokens": 19,
-              "prompt_tokens": 1133,
-              "total_tokens": 1152
+              "prompt_tokens": 1152,
+              "total_tokens": 1171
             }
           },
           "status": 200

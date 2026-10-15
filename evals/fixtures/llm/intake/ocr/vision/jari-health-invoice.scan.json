@@ -15,19 +15,19 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nLääkäriasema Kivijärvi Oy\nMannerheimintie 140\n00270 Helsinki\nY-tunnus TEST-0000003\nPuh. 09 922 4400\nSähköposti laskut@example.net\n\nLASKU\nLaskun päivämäärä    27.8.2026\nLaskun numero        TEST-80412\nEräpäivä             17.9.2026\nViitenumero          80412 00017\nSaajan tilinnumero   FI70 9710 0089 0123 48\n\nJari Salonen\nSiltaSaarenkatu 9 C 41\n00530 Helsinki\n\n| Erittely | Summa |\n|---|---|\n| Lääkärin vastaanotto, yleislääkäri 20 min | 89,00 € |\n| Laboratoriotutkimukset | 64,50 € |\n| Toimistomaksu | 15,00 € |\n\n| Maksettava yhteensä | 168,50 € |\n\nKela-korvaus on vähennetty laskusta. Huomautukset laskusta 14 päivän kuluessa.\n\nTEST - sivu 1",
+                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nLääkäriasema Kivijärvi Oy\nMannerheimintie 140\n00270 Helsinki\nY-tunnus TEST-0000003\nPuh. 09 922 4400\nSähköposti laskut@example.net\n\nLASKU\nLaskun päivämäärä 27.8.2026\nLaskun numero TEST-80412\nEräpäivä 17.9.2026\nViitenumero 80412 00017\nSaajan tilinumero FI70 9710 0089 0123 48\n\nJari Salonen\nSiltasaarenkatu 9 C 41\n00530 Helsinki\n\n| Erittely | Summa |\n|---|---|\n| Lääkärin vastaanotto, yleislääkäri 20 min | 89,00 € |\n| Laboratoriotutkimukset | 64,50 € |\n| Toimistomaksu | 15,00 € |\n\nMaksettava yhteensä 168,50 €\n\nKela-korvaus on vähennetty laskusta. Huomautukset laskusta 14 päivän kuluessa.\n\nTEST - sivu 1",
                   "role": "assistant"
                 }
               }
             ],
-            "created": 1791990652,
-            "id": "chatcmpl-281cac53-a298-4cdc-92c1-0ef86fed42df",
+            "created": 1792100311,
+            "id": "chatcmpl-f3eb21e7-5aaa-419c-99c7-d51afa645b67",
             "model": "raindeer-vision",
             "object": "chat.completion",
             "usage": {
-              "completion_tokens": 349,
+              "completion_tokens": 342,
               "prompt_tokens": 3988,
-              "total_tokens": 4337
+              "total_tokens": 4330
             }
           },
           "status": 200

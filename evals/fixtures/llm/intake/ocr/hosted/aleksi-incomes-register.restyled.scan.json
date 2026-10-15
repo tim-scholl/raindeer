@@ -23,7 +23,7 @@
                     "bottom_right_y": 89,
                     "confidence_scores": null,
                     "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
-                    "top_left_x": 139,
+                    "top_left_x": 141,
                     "top_left_y": 56,
                     "type": "header"
                   },
@@ -32,7 +32,7 @@
                     "bottom_right_y": 136,
                     "confidence_scores": null,
                     "content": "Tulorekisteriote",
-                    "top_left_x": 172,
+                    "top_left_x": 174,
                     "top_left_y": 103,
                     "type": "header"
                   },

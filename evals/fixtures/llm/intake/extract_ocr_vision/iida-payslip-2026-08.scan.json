@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Payslip:\n\nTEST – SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nDatatiimi Oy\nY-tunnus TEST-0000008\nDatakatu 3\n00180 Helsinki\n\nPALKKALASKELMA\nMaksupäivä 31.8.2026\n\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\n\nTyöntekijä\nHenkilötunnus\nTehtävä\nTyösuhde\nPalkkakausi\nMaksupäivä\nTilinnumero\nVerokortti\n\nIida Testilä\n[HETU]\nKesätyöntekijä, ohjelmistokehitys\nMääräaikainen 1.5.2026 - 31.8.2026\n1.8.2026 - 31.8.2026\n31.8.2026\n[IBAN]\nPerusprosentti 2,0 %, tuloja 20 700,00\neuroa\n\nPalkanosat\n\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n| --- | --- | --- | --- |\n| Kuukausipalkka | 1 kk | 3 000,00 € | 3 000,00 € |\n| Bruttopalkka | | | 3 000,00 € |\n\nVähennykset\n\n| Vähennys | Peruste | % | Yhteensä |\n| --- | --- | --- | --- |\n| Ennakonpidätys | 3 000,00 | 2,00 % | 60,00 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 3 000,00 | 7,30 % | 219,00 € |\n| Työttömyysvakuutusmaksu | 3 000,00 | 0,89 % | 26,70 € |\n| Sairausvakuutuksen päivärahamaksu | 3 000,00 | 0,88 % | 26,40 € |\n| Vähennykset yhteensä | | | 332,10 € |\n\nMaksetaan tilille (nettopalkka) 2 667,90 €\n\nKertymät tältä työnantajalta 1.1.2026 - 31.8.2026\n\n| Kertymä | Yhteensä |\n| --- | --- |\n| Bruttopalkka | 12 000,00 € |\n| Ennakonpidätys | 240,00 € |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
+            "content": "Payslip:\n\nTEST - SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nDatatiimi Oy\nY-tunnus TEST-0000008\nDatakatu 3\n00180 Helsinki\n\nPALKKALASKELMA\nMaksupäivä 31.8.2026\n\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\n\nTyöntekijä                          Iida Testilä\nHenkilötunnus                       [HETU]\nTehtävä                              Kesätyöntekijä, ohjelmistokehitys\nTyösuhde                             Määräaikainen 1.5.2026 - 31.8.2026\nPalkkakausi                          1.8.2026 - 31.8.2026\nMaksupäivä                           31.8.2026\nTilinumero                           [IBAN]\nVerokortti                           Perusprosentti 2,0 %, tuloaraja 20 700,00 euroa\n\nPalkanosat\n\n| Palkkalaji           |       |     | Yksikköhinta   |     | Yhteensä     |\n|----------------------|-------|-----|----------------|-----|--------------|\n| Kuukausipalkka       | 1     | kk  | 3 000,00 €     |     | 3 000,00 €   |\n| Bruttopalkka         |       |     |                |     | 3 000,00 €   |\n\nVähennykset\n\n| Vähennys                                        |     | Peruste |     | %     | Yhteensä |\n|-------------------------------------------------|-----|---------|-----|-------|----------|\n| Ennakonpidätyys                                 |     | 3 000,00|     | 2,00 %| 60,00 €  |\n| Työntekijän eläkevakuutusmaksu (TyEL)          |     | 3 000,00|     | 7,30 %| 219,00 € |\n| Työttömyysvakuutusmaksu                         |     | 3 000,00|     | 0,89 %| 26,70 €  |\n| Sairausvakuutuksen päivärahamaksu               |     | 3 000,00|     | 0,88 %| 26,40 €  |\n| Vähennykset yhteensä                            |     |         |     |       | 332,10 € |\n\nMaksetaan tilille (nettopalkka) 2 667,90 €\n\nKertymät tältä työnantajalta 1.1.2026 - 31.8.2026\n\n| Kertymä         | Yhteensä   |\n|-----------------|------------|\n| Bruttopalkka    | 12 000,00 €|\n| Ennakonpidätyys | 240,00 €   |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -198,7 +198,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "1cead7db312a6488bbac6acd04d4d3331379cf817e4da72eea7b0fd0357ab9ac",
+      "hash": "fe38a959736b540c4a3029d2e7e67abd6ee401c4a0b4e9f45915672d52cdddf7",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -215,14 +215,14 @@
                 }
               }
             ],
-            "created": 1792082001,
-            "id": "chatcmpl-09a53229-1ac2-4816-98bb-ecb99821423c",
+            "created": 1792100157,
+            "id": "chatcmpl-14d9998e-9989-4e07-9c2b-223deb78454f",
             "model": "raindeer-extract",
             "object": "chat.completion",
             "usage": {
               "completion_tokens": 324,
-              "prompt_tokens": 1185,
-              "total_tokens": 1509
+              "prompt_tokens": 1264,
+              "total_tokens": 1588
             }
           },
           "status": 200

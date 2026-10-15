@@ -16,17 +16,15 @@ import sys
 import time
 from collections.abc import Sequence
 from dataclasses import dataclass
-from enum import StrEnum
 from functools import cache
 from pathlib import Path
-from typing import Any, Final, Literal, get_args
+from typing import Final, Literal, get_args
 
 from raindeer.config import LlmReplayMode, Settings, get_settings
-from raindeer.domain.extraction.common import FieldKind
 from raindeer.domain.kinds import DocumentType, ParsePath
 from raindeer.evals.documents.golden import GoldenDocument, load_golden
 from raindeer.evals.documents.paths import FIXTURES_DIR, GOLDEN_DIR, REPO_DIR
-from raindeer.intake.catalog import FieldSpec, document_specs
+from raindeer.evals.extraction.scoring import FieldResult, classification_matches, field_outcomes
 from raindeer.intake.classify import Classification, classify
 from raindeer.intake.extract import TextExtraction, extract
 from raindeer.intake.parsing import parse
@@ -105,83 +103,8 @@ async def run_extract(settings: Settings, mode: LlmReplayMode, case: PdfCase) ->
 # --- Results -----------------------------------------------------------------------------------
 
 
-def classification_matches(case: PdfCase, result: Classification) -> bool:
-    """Type, draft flag and failure reason as the golden document has them."""
-    return (
-        result.document_type == case.golden.type
-        and result.draft == case.golden.draft
-        and result.failure == case.golden.expected_failure
-    )
-
-
-class FieldResult(StrEnum):
-    OK = "ok"
-    # Marked `needs_review` by validation: not proposed, the review asks for it.
-    REVIEW = "review"
-    # Proposed with a value other than the golden one: what the phase must never do.
-    WRONG = "wrong"
-
-
-@dataclass(frozen=True)
-class FieldOutcome:
-    path: str
-    result: FieldResult
-    critical: bool
-    expected: object
-    got: object
-
-
-def field_outcomes(case: PdfCase, extraction: TextExtraction) -> list[FieldOutcome]:
-    """Every leaf value of the golden extraction and of the answer, by indexed path."""
-    if case.golden.type is None or case.golden.extraction is None:
-        raise ValueError(f"{case.name} has no golden extraction")
-    spec = document_specs()[case.golden.type]
-    expected: dict[str, object] = {}
-    got: dict[str, object] = {}
-    _leaves(spec.fields, case.golden.extraction, "", expected)
-    _leaves(spec.fields, extraction.payload.model_dump(mode="json"), "", got)
-    review = {issue.field for issue in extraction.issues}
-    outcomes = []
-    for path in sorted(expected.keys() | got.keys() | review):
-        want, have = expected.get(path), got.get(path)
-        if path in review:
-            result = FieldResult.REVIEW
-        elif want == have:
-            result = FieldResult.OK
-        else:
-            result = FieldResult.WRONG
-        outcomes.append(FieldOutcome(path, result, _critical(spec.fields, path), want, have))
-    return outcomes
-
-
-def _leaves(
-    fields: Sequence[FieldSpec], data: dict[str, Any], prefix: str, out: dict[str, object]
-) -> None:
-    for field_spec in fields:
-        path = prefix + field_spec.name
-        value = data.get(field_spec.name)
-        if field_spec.type is FieldKind.OBJECT and field_spec.fields is not None:
-            _leaves(field_spec.fields, value or {}, f"{path}.", out)
-        elif field_spec.type is FieldKind.LIST and field_spec.fields is not None:
-            for index, item in enumerate(value or []):
-                _leaves(field_spec.fields, item, f"{path}[{index}].", out)
-        else:
-            out[path] = value
-
-
-def _critical(fields: Sequence[FieldSpec], path: str) -> bool:
-    """The `critical` flag of the field at an indexed path (`periods[1].amount`)."""
-    current: FieldSpec | None = None
-    level: Sequence[FieldSpec] = fields
-    for step in path.split("."):
-        name = step.split("[", 1)[0]
-        current = next(f for f in level if f.name == name)
-        level = current.fields or ()
-    return current is not None and current.critical
-
-
 def format_classification(case: PdfCase, result: Classification, seconds: float) -> str:
-    verdict = "ok  " if classification_matches(case, result) else "FAIL"
+    verdict = "ok  " if classification_matches(case.golden, result) else "FAIL"
     expected = f"{case.golden.type or 'other'}{' draft' if case.golden.draft else ''}"
     got = f"{result.document_type or 'other'}{' draft' if result.draft else ''}"
     failure = result.failure.value if result.failure else "-"
@@ -189,20 +112,19 @@ def format_classification(case: PdfCase, result: Classification, seconds: float)
 
 
 def format_extraction(case: PdfCase, extraction: TextExtraction, seconds: float) -> list[str]:
-    outcomes = field_outcomes(case, extraction)
+    payload = extraction.payload.model_dump(mode="json")
+    outcomes = field_outcomes(case.golden, payload, extraction.issues)
     counts = {result: sum(o.result is result for o in outcomes) for result in FieldResult}
     lines = [
         f"{case.name:42} ok {counts[FieldResult.OK]:3}  review {counts[FieldResult.REVIEW]:3}"
-        f"  wrong {counts[FieldResult.WRONG]:3}  {seconds:5.1f}s"
+        f"  wrong {counts[FieldResult.WRONG]:3}  missing {counts[FieldResult.MISSING]:3}"
+        f"  {seconds:5.1f}s"
     ]
-    reasons: dict[str, list[str]] = {}
-    for issue in extraction.issues:
-        reasons.setdefault(issue.field, []).append(issue.reason)
     for outcome in outcomes:
         if outcome.result is FieldResult.OK:
             continue
         mark = "!" if outcome.critical else " "
-        detail = f"({', '.join(reasons[outcome.path])})" if outcome.path in reasons else ""
+        detail = f"({', '.join(outcome.reasons)})" if outcome.reasons else ""
         lines.append(
             f"   {mark} {outcome.result.value:6} {outcome.path:32} {detail:15} "
             f"want {outcome.expected!r} got {outcome.got!r}"
@@ -256,7 +178,7 @@ async def _run(
             started = time.perf_counter()
             if stage == "classify":
                 result = await run_classify(settings, mode, case)
-                failures += not classification_matches(case, result)
+                failures += not classification_matches(case.golden, result)
                 print(format_classification(case, result, time.perf_counter() - started))
             else:
                 extraction = await run_extract(settings, mode, case)

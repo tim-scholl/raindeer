@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nPirkanmaan työllisyysalue\n1.10.2026\nKelloportinkatu 1\n33100 Tampere\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nKutsu työnhakukeskusteluun\nSinulle on varattu aika työnhakukeskusteluun. Keskustelussa käymme läpi työnhakusi tilanteen ja sovimme seuraavista toimista.\nAika: tiistai 13.10.2026 klo 10.00\nPaikka: puhelin aika, soitamme sinulle.\nJos aika ei sovi, ilmoita siitä yhteyshenkilölle viimeistään edellisenä päivänä.\nYhteyshenkilö\nRiikka Laine\nPuh. [PHONE]\nSähköposti [EMAIL]\n\nYstävällisin terveisin\nPirkanmaan työllisyysalue\nTyöllisyyspalvelut\n\nTEST · sivu 1\n",
+            "content": "Document text:\n\nTEST – SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nPirkanmaan työllisyysalue\n1.10.2026\nKellogrintinkatu 1\n33100 Tampere\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nKutsu työnhakukeskusteluun\n\nSinulle on varattu aika työnhakukeskusteluun. Keskustelussa käymme läpi työnhakusi tilanteen ja sovimme seuraavista toimista.\nAika: tiistai 13.10.2026 klo 10.00\nPaikka: puhelin aika, soitamme sinulle.\nJos aika ei sovi, ilmoita siitä yhteyshenkilölle viimeistään edellisänä päivänä.\nYhteyshenkilö\nRiikka Laine\nPuh. [PHONE]\nSähköposti [EMAIL]\n\nYstävällisin terveisin\nPirkanmaan työllisyysalue\nTyöllisyyspalvelut\n\nTEST - sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "1ffafad0f5d3d1a84f6cfac18cf03e501d80475492bf7a7127681a6ee1459d9a",
+      "hash": "ee528761a423ce72e10b632e9af24cab3accfb00c49c5421a95d9a8ce0af109a",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -68,14 +68,14 @@
                 }
               }
             ],
-            "created": 1792081730,
-            "id": "chatcmpl-809d2911-cac7-4214-888c-c76de9b4358b",
+            "created": 1792099324,
+            "id": "chatcmpl-de223874-3f66-42c3-a2b2-5de7e309ed7a",
             "model": "raindeer-small",
             "object": "chat.completion",
             "usage": {
               "completion_tokens": 21,
-              "prompt_tokens": 1099,
-              "total_tokens": 1120
+              "prompt_tokens": 1097,
+              "total_tokens": 1118
             }
           },
           "status": 200

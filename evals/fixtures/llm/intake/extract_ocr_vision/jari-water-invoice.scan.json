@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Invoice:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nAsunto Oy Sillankorva\nSiltasaarenkatu 9\n00530 Helsinki\nY-tunnus TEST-0000004\nSähköposti [EMAIL]\n\nLASKU\nLaskun päivämäärä 5.9.2026\nLaskun numero TEST-2026-0907\nEräpäivä 30.9.2026\nViitenumero 20260 90741\nSaajan tilinumero [IBAN]\n\nJari Salonen\nSiltasaarenkatu 9 C 41\n00530 Helsinki\n\n| Erittely | Summa |\n| Vesimaksun tasauslasku 1.1.-30.6.2026 | 186,40 € |\n\nMaksettava yhteensä 186,40 €\n\nVesimaksu tasataan kahdesti vuodessa mittarilukemien mukaan.\n\nTEST · sivu 1\n",
+            "content": "Invoice:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nAsunto Oy Sillankorva\nSiltasaarenkatu 9\n00530 Helsinki\nY-tunnus TEST-0000004\nSähköposti [EMAIL]\n\nLASKE\nLaskun päivämäärä      5.9.2026\nLaskun numero         TEST-2026-0907\nEräpäivä              30.9.2026\nViitenumero           20260 90741\nSaajan tilinumero     [IBAN]\n\nJari Salonen\nSiltasaarenkatu 9 C 41\n00530 Helsinki\n\nErittely                                  Summa\nVesimaksun tasoituslasku 1.1.–30.6.2026  186,40 €\n\nMaksettava yhteensä                        186,40 €\n\nVesimaksu tasataan kahdesti vuodessa mittarilukemien mukaan.\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -125,7 +125,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "95cf5fa5528fc1f6aff6fe15098cb98d552e522eab5d48c2d00be59822cec2e1",
+      "hash": "2f55e45113a72b6ea7ec09a5fa79cb1dffd3b1b18fee9a7036267beee0de0bef",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -142,14 +142,14 @@
                 }
               }
             ],
-            "created": 1792082033,
-            "id": "chatcmpl-40bd8a5d-563e-426e-a2ad-dce4ad8329cc",
+            "created": 1792100606,
+            "id": "chatcmpl-65691be0-71a5-4642-9e6e-ed2ba7123db5",
             "model": "raindeer-extract",
             "object": "chat.completion",
             "usage": {
               "completion_tokens": 93,
-              "prompt_tokens": 628,
-              "total_tokens": 721
+              "prompt_tokens": 631,
+              "total_tokens": 724
             }
           },
           "status": 200

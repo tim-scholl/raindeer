@@ -261,7 +261,7 @@
                     "confidence_scores": null,
                     "content": "Palkkatiedot on ilmoitettu tulorekisteriin.",
                     "top_left_x": 162,
-                    "top_left_y": 1791,
+                    "top_left_y": 1789,
                     "type": "text"
                   },
                   {
@@ -270,7 +270,7 @@
                     "confidence_scores": null,
                     "content": "TEST - sivu 1",
                     "top_left_x": 1351,
-                    "top_left_y": 2245,
+                    "top_left_y": 2243,
                     "type": "footer"
                   }
                 ],

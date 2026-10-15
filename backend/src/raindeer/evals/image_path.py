@@ -29,12 +29,12 @@ from raindeer.config import IntakeImagePath, IntakeOcr, LlmReplayMode, Settings,
 from raindeer.domain.kinds import DocumentType
 from raindeer.evals.documents.golden import load_golden
 from raindeer.evals.documents.paths import FIXTURES_DIR, GOLDEN_DIR
+from raindeer.evals.extraction.scoring import classification_matches
 from raindeer.evals.ocr import CASSETTES_DIR as OCR_CASSETTES_DIR
 from raindeer.evals.ocr import PROVIDERS, scan_cases
 from raindeer.evals.text_path import (
     CASSETTES_DIR,
     PdfCase,
-    classification_matches,
     format_classification,
     format_extraction,
 )
@@ -185,7 +185,7 @@ async def _run(
                     continue
                 started = time.perf_counter()
                 result = await run_classify(settings, mode, provider, case)
-                failures += not classification_matches(case, result)
+                failures += not classification_matches(case.golden, result)
                 line = format_classification(case, result, time.perf_counter() - started)
                 print(f"{classify_path(provider):10} {line}", flush=True)
     if "extract" in stages:

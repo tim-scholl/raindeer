@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVUOKRASOPIMUS ASUINHUONEISTOSTA\n\nSopimusnumero TEST-VS-2026-0420\n\n1. Sopijapuolet\nVuokranantaja: Marjatta Koskinen, henkilötunnus [HETU], Satakunnankatu 22 A 5, 33210 Tampere, puh. [PHONE], sähköposti [EMAIL].\nVuokralainen: Aleksi Niemelä, henkilötunnus [HETU], puh. [PHONE], sähköposti [EMAIL].\n\n2. Vuokrakohde\nOsoite: Kalevantie 41 B 23, 33100 Tampere. Yksiö 1h + kk + kph, 34,5 m², 3. kerros. Huoneistossa asuu 1 henkilö.\n\n3. Sopimuksen voimassaolo\nSopimus on voimassa toistaiseksi 1.5.2026 alkaen.\n\n4. Vuokra ja sen maksaminen\nVuokra on 780,00 € kuukaudessa. Vesimaksu (kiinteä): 25,00 € kuukaudessa. Vuokra maksetaan kuukausittain etukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille [IBAN].\n\n5. Vuokran tarkistaminen\nVuokraa tarkistetaan kerran vuodessa toukokuun 1. päivästä alkaen elinkustannusindeksin muutoksen mukaisesti. Vuokranantaja ilmoittaa uuden vuokran kirjallisesti viimeistään kaksi kuukautta ennen muutosta. Ensimmäinen tarkistus tehdään 1.5.2027.\n\n6. Vakuus\nVuokralainen maksaa vakuutena 1 560,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde on päätynyt ja vuokralaisen velvoitteet on täytetty.\n\n7. Muut ehdot\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3) kuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta.\nHuoneistossa ei saa tupakoida. Vuokralaisella on oltava kotivakuutus.\nMuilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).\n\n8. Allekirjoitukset\nTätä sopimusta on tehty kaksi samansanaista kappaletta, yksi kummallekin sopijapuolelle.\nTampereella 20.4.2026\n\nMarjatta Koskinen\nVuokranantaja\n\nAleksi Niemelä\nVuokralainen\n\nTEST · sivu 1\n",
+            "content": "Document text:\n\nTEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# VUOKRASOPIMUS ASUINHUONEISTOSTA\n\nSopimusnumero TEST-VS-2026-0420\n\n## 1. Sopijapuolet\n\nVuokranantaja: Marjatta Koskinen, henkilötunnus [HETU], Satakunnankatu 22 A 5, 33210 Tampere, puh. [PHONE], sähköposti [EMAIL].\n\nVuokralainen: Aleksi Niemelä, henkilötunnus [HETU], puh. [PHONE], sähköposti [EMAIL].\n\n## 2. Vuokrakohde\n\nOsoite: Kalevantie 41 B 23, 33100 Tampere. Yksiö 1h + Kk + kph, 34,5 m², 3. kerros. Huoneistossa asuu 1 henkilö.\n\n## 3. Sopimuksen voimassaolo\n\nSopimus on voimassa toistaiseksi 1.5.2026 alkaen.\n\n## 4. Vuokra ja sen maksaminen\n\nVuokra on 780,00 € kuukaudessa. Vesimaksu (kiinteä): 25,00 € kuukaudessa. Vuokra maksetaan kuukausittain etukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille [IBAN].\n\n## 5. Vuokran tarkistaminen\n\nVuokraa tarkistetaan kerran vuodessa toukokuun 1. päivästä alkaen elinkustannusindeksin muutoksen mukaisesti. Vuokranantaja ilmoittaa uuden vuokran kirjallisesti viimeistään kaksi kuukautta ennen muutosta. Ensimäinen tarkistus tehdään 1.5.2027.\n\n## 6. Vakuus\n\nVuokralainen maksaa vakuutena 1 560,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde on päättynyt ja vuokralaisen velvoitteet on täytetty.\n\n## 7. Muut ehdot\n\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3) kuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta.\n\nHuoneistossa ei saa tupakoida. Vuokralaisella on oltava kotivakuutus.\n\nMuilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).\n\n## 8. Allekirjoitukset\n\nTätä sopimusta on tehty kaksi samansanaista kappaletta, yksi kummallekin sopijapuolelle.\n\nTampereella 20.4.2026\n\nMarjatta Koskinen\nVuokranantaja\n\nAleksi Niemelä\nVuokralainen\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "892bd7f72c8bdb04723e88a3bc3dc4833a610b201c908caa9617027064d521be",
+      "hash": "6c434e549f33ebbb63c9a66b232825148ce21ea6bc0043af0695fd5701327bf6",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -68,14 +68,14 @@
                 }
               }
             ],
-            "created": 1792081737,
-            "id": "chatcmpl-8bed8ae9-12e7-44de-b728-890b343e1905",
+            "created": 1792099589,
+            "id": "chatcmpl-61775bc8-8760-4051-a7c3-fb4189d53f45",
             "model": "raindeer-small",
             "object": "chat.completion",
             "usage": {
               "completion_tokens": 22,
-              "prompt_tokens": 1549,
-              "total_tokens": 1571
+              "prompt_tokens": 1568,
+              "total_tokens": 1590
             }
           },
           "status": 200

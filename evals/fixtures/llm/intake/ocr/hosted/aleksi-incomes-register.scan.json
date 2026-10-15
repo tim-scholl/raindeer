@@ -93,8 +93,8 @@
                     "type": "table"
                   },
                   {
-                    "bottom_right_x": 1483,
-                    "bottom_right_y": 2276,
+                    "bottom_right_x": 1482,
+                    "bottom_right_y": 2273,
                     "confidence_scores": null,
                     "content": "TEST · sivu 2",
                     "top_left_x": 1344,
@@ -147,7 +147,7 @@
               {
                 "blocks": [
                   {
-                    "bottom_right_x": 810,
+                    "bottom_right_x": 808,
                     "bottom_right_y": 82,
                     "confidence_scores": null,
                     "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",

@@ -12,6 +12,7 @@ import pytest
 
 from raindeer.config import IntakeOcr, Settings
 from raindeer.domain.extraction import EXTRACTION_MODELS
+from raindeer.evals.extraction.scoring import classification_matches, field_outcomes
 from raindeer.evals.image_path import (
     IMAGE_PATHS,
     STAGES,
@@ -26,8 +27,6 @@ from raindeer.evals.ocr import PROVIDERS
 from raindeer.evals.text_path import (
     CASSETTES_DIR,
     PdfCase,
-    classification_matches,
-    field_outcomes,
     format_classification,
     format_extraction,
 )
@@ -85,7 +84,7 @@ async def test_every_scan_is_classified_as_its_type_from_its_ocr_text(
 
     with capsys.disabled():
         print(f"\n{provider:7} " + format_classification(case, result, 0.0))
-    assert classification_matches(case, result)
+    assert classification_matches(case.golden, result)
 
 
 @pytest.mark.parametrize("path", IMAGE_PATHS)
@@ -111,7 +110,9 @@ async def test_every_scan_gives_a_valid_payload_or_a_typed_failure(
             "\n"
             + "\n".join(f"{path:10} {line}" for line in format_extraction(case, extraction, 0.0))
         )
-    assert field_outcomes(case, extraction)
+    assert field_outcomes(
+        case.golden, extraction.payload.model_dump(mode="json"), extraction.issues
+    )
 
 
 @pytest.mark.parametrize("case", EXTRACTED, ids=lambda case: case.name)

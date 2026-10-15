@@ -74,7 +74,7 @@
                   },
                   {
                     "bottom_right_x": 598,
-                    "bottom_right_y": 556,
+                    "bottom_right_y": 557,
                     "confidence_scores": null,
                     "content": "|  Tuote | EUR  |\n| --- | --- |\n|  Ruisleipä | 2,49  |\n|  Maito 1 l | 1,15  |\n|  Kahvi 500 g | 6,99  |\n|  Banaani 1,02 kg | 2,03  |\n|  Kaurahiutale | 1,89  |",
                     "table_id": null,
@@ -83,7 +83,7 @@
                     "type": "table"
                   },
                   {
-                    "bottom_right_x": 191,
+                    "bottom_right_x": 190,
                     "bottom_right_y": 610,
                     "confidence_scores": null,
                     "content": "# YHTEENSÄ",
@@ -146,7 +146,7 @@
                     "type": "text"
                   },
                   {
-                    "bottom_right_x": 599,
+                    "bottom_right_x": 600,
                     "bottom_right_y": 1472,
                     "confidence_scores": null,
                     "content": "TEST · sivu 1",

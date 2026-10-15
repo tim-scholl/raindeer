@@ -1,0 +1,17 @@
+# Extraction eval (task 3.14). TEST: every document is synthetic and fictional.
+#
+# Thresholds confirmed by the owner on 2026-10-07 (docs/tasks/phase-3.md, phase criteria). They
+# apply to the born-digital PDFs on the text layer and to the scans on the default image path
+# (the code defaults of RAINDEER_INTAKE_OCR and RAINDEER_INTAKE_IMAGE_PATH); the other image
+# paths are reported, not gated. The register extracts' second design counts (owner, 2026-10-14).
+version: v1
+
+thresholds:
+  # Type, draft flag and failure reason right, over every PDF and every scan (classified from the
+  # default OCR provider's text), out-of-scope documents included.
+  classification_accuracy: 0.95
+  # Critical fields correct, a correct null included (scoring.py).
+  critical_accuracy_pdf: 0.95
+  critical_accuracy_scan: 0.90
+  # Critical fields proposed with a wrong value: each one is correct or marked needs_review.
+  wrong_critical: 0

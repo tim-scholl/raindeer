@@ -571,7 +571,7 @@ Notes:
 ---
 
 ## 3.14 Extraction eval
-Status: todo
+Status: done (2026-10-16)
 Depends on: 3.8, 3.9, 3.11; owner: thresholds confirmed (done 2026-10-07), present for the live run
 Suggested model: opus high
 
@@ -584,13 +584,21 @@ Suggested model: opus high
 Files: `backend/src/raindeer/evals/extraction/**`, `evals/extraction/**`, `evals/reports/**`, `evals/fixtures/llm/extraction/**`, `justfile`, prompts if changed, `docs/adr/0015-*.md`, `docs/local-environment.md`, tests
 
 Done when:
-- [ ] Live report committed; every confirmed threshold passes, or the task stays open with the failing fields listed
-- [ ] Zero wrong critical fields in the report
-- [ ] Replay of the recorded run reproduces its outcomes in `just test`
-- [ ] Default image path recorded (ADR-0015 note, `docs/local-environment.md`)
-- [ ] The eval-runner subagent runs `just eval extraction` and reports against this baseline
+- [x] Live report committed; every confirmed threshold passes, or the task stays open with the failing fields listed (`evals/reports/eval-extraction-2026-10-16.{md,json}`: classification 64/64, critical fields 296/302 = 0.980 on PDFs and on scans via hosted OCR)
+- [x] Zero wrong critical fields in the report (none on any of the five paths in this recording)
+- [x] Replay of the recorded run reproduces its outcomes in `just test` (`tests/evals/test_eval_extraction_replay.py` against `evals/fixtures/llm/intake/outcomes.json`; 2846 backend tests, 2026-10-16)
+- [x] Default image path recorded (ADR-0015 note, `docs/local-environment.md`): hosted OCR + text, both defaults unchanged (owner, 2026-10-16)
+- [x] The eval-runner subagent runs `just eval extraction` and reports against this baseline (2026-10-16: replay identical to the baseline in gates, path counts, classification and all 52 findings; verdict "no regressions")
 
 Notes:
+- Done 2026-10-16 (owner present for the live run). Plan approved as proposed, with the owner's answers: the record run re-records OCR too; a flagged null where the golden value is null (a correct null) counts as correct; no `extract_incomes_register_extract/v2` (3.9's finding 3), as the run showed no merged benefits.
+- Built: `raindeer.evals.extraction` (`scoring`, `suite`, `runner`, `outcomes`, `metrics`, `report`, `cli`) and `python -m raindeer.evals [suite]` behind `just eval [suite]`; config `evals/extraction/suite.yaml` (version, the confirmed thresholds). Field results `ok`, `review`, `wrong`, `missing`; scoring moved here from `evals.text_path` (its users now pass the golden document). Gates: classification over the PDFs and the scans' default OCR text, critical accuracy on the PDFs (text layer) and on the scans on the default image path (the settings' code defaults, not `.env`), wrong critical fields on both; the other paths are reported, not gated.
+- Deviation from the file list: no `evals/fixtures/llm/extraction/`; the eval reads and re-records the 3.7–3.9 cassettes under `evals/fixtures/llm/intake/` (same layout), with `outcomes.json` next to them. Modes: replay (default, any machine, no `.env` needed), `--record`, `--live` (records into a temporary directory). Only a full recording writes `eval-extraction-<date>.{md,json}`; replay, live and partial runs write `.local.` files, which git ignores (eval-runner agent updated). `intake.pipeline.EXTRACTION_FAILURES` made public: the eval counts the same typed failures as the job.
+- The runner calls the stages as `intake.paths` does (scans are all image pages), on page images rendered once per process (`evals.ocr.scan_pages`, shared with the OCR tests): a full replay went from 69 s to 22 s. A fifth path, direct vision grounded on vision transcription (3.9's finding 4), replays the one vision answer.
+- Live run 2026-10-16, every stage recorded, every cassette rewritten (OCR page hashes unchanged). Critical fields correct / wrong, median end to end per scan: text layer (PDFs) 296/302, 0, 4.1 s; hosted OCR + text 296/302, 0, 9.0 s; vision transcription + text 294/302, 0, 27.0 s; direct vision with hosted grounding 295/302, 0 (8 wrong non-critical), 20.0 s; with vision grounding 293/302, 0 (8 wrong), 38.3 s. The 6 critical fields not correct on the default path are the payslip misprint (`sum_mismatch`, by design). Classification 32/32 on each text. No typed failure. Owner picked hosted OCR + text (ADR-0015 amendment 2026-10-16).
+- 3.9's findings: (1) vision transcription did not swap the 640,00/96,00 row this time; it did in 3.9's recording, so the swap is intermittent; (2) direct vision gave the same 8 wrong `earning_period` starts on `iida-incomes-register.scan` as in 3.9's recording, so it is not a one-off; (3) no v2 (above); (4) measured as the fifth path.
+- Redaction recall: identifiers (`redact_identifiers`, intake) 1.000 in every category on every text. `redact` (external path only, ADR-0017): names 1.000 on the text layer and hosted OCR, 0.973 on vision transcription (`Iida Testilä`, `iida-tax-card-2026.scan`); addresses 0.920–0.960 (`Kauppapuistikko 18 B 9`, `Handelsesplanaden 18 B 9`: suffixes the street pattern lacks). No effect today, as intake's text aliases are local; logged in STATUS.md for the switch to a hosted alias.
+- Reviewer (2026-10-16): nothing blocking. Fixed: a correct null is now only a field flagged `missing` alone (it counted any flagged null; this run's 8 are all `missing`, numbers unchanged); the report's last column reads "Proposed" with a line that validation empties a flagged field (applied to the committed report by hand, the only edit to it; a replay gives the same text); tests for both critical-accuracy gates failing, a typed failure against the scan gate and exit 1; a replay that doesn't reproduce the recording exits 1; replay settings pin the external aliases to the code default; page rendering moved out of the OCR timer; a scan with a text-layer page is refused; the doc's latency figures named. Left: `outcomes.json` keeps results without reason codes (a format change for the next recording); the `wrong_critical` gate covers the text layer and the default path only, the other paths had none in this run (checked in the report).
 - From 3.9: four findings to measure or decide on are in 3.9's notes (vision transcription swapped a table row's amounts, direct vision varies between runs, the text register prompt's payment rule, grounding the vision path on either OCR text). `intake.paths` and `evals.image_path` already run each scan on each path from cassettes.
 
 ---

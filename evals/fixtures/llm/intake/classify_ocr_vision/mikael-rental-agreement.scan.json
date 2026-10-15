@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nASUINHUONEISTON VUOKRASOPIMUS\n\n1. Vuokranantaja\nBörje Holm\nHenkilötunnus [HETU]\nKoulukatu 30 A 2\n65100 Vaasa\nPuh. [PHONE]\nSähköposti [EMAIL]\nTilinumero [IBAN]\n\n2. Vuokralainen\nMikael Lindqvist\nHenkilötunnus [HETU]\nPuh. [PHONE]\nSähköposti [EMAIL]\n\n3. Vuokratettava huoneisto\n| | |\n|---|---|\n| Osoite | Kauppapuistikko 18 B 9, 65100 Vaasa |\n| Kunta | Vaasa |\n| Huoneisto | 2h + k, 48,0 m², 2. kerros |\n\n4. Vuokrasopimuksen voimassaolo\n| | |\n|---|---|\n| Vuokrasuhde alkaa | 1.3.2026 |\n| Sopimuksen laji | Määräaikainen vuokrasopimus |\n| Vuokrasuhde päättyy | 28.2.2027 |\n\n5. Vuokra, maksut ja vakuus\n| | |\n|---|---|\n| Vuokra | 640,00 € / kk |\n| Vesi ja lämmitys | Sisältyvät vuokraan |\n| Maksupäivä | Kuukauden 5. päivään mennessä vuokranantajan tilille |\n| Vuokravakuus | Ei vakuutta |\n\n6. Muut ehdot\nMääräaikainen sopimus päättyy ilman irtisanomista sopimuskauden lopussa.\nSähkö sopimus on vuokralaisen omissa nimissä.\n\nVaasassa 10.2.2026\n\nBörje Holm\nVuokranantaja\n\nMikael Lindqvist\nVuokralainen\n\nTEST - sivu 1\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nASUINHUONEISTON VUOKRASOPIMUS\n\n1. Vuokranantaja\nBörje Holm\nHenkilötunnus [HETU]\nKoulukatu 30 A 2\n65100 Vaasa\nPuh. [PHONE]\nSähköposti [EMAIL]\nTilinumero [IBAN]\n\n2. Vuokralainen\nMikael Lindqvist\nHenkilötunnus [HETU]\nPuh. [PHONE]\nSähköposti [EMAIL]\n\n3. Vuokrattava huoneisto\nOsoite           Kauppapuistikko 18 B 9, 65100 Vaasa\nKunta            Vaasa\nHuoneisto        2h + k, 48,0 m², 2. kerros\n\n4. Vuokrasopimuksen voimassaolo\nVuokrasuhde alkaa   1.3.2026\nSopimuksen laji     Määräaikainen vuokrasopimus\nVuokrasuhde päättyy 28.2.2027\n\n5. Vuokra, maksut ja vakuus\nVuokra         640,00 € / kk\nVesi ja lämmitys Sisältyvät vuokraan\nMaksupäivä     Kuukauden 5. päivään mennessä vuokranantajalle\nVoukravakuus   Ei vakuutta\n\n6. Muut ehdot\nMääräaikainen sopimus päättyy ilman irtisanomista sopimusaikauden lopussa.\nSähkö sopimus on vuokralaisen omissa nimissä.\n\nVaasassa 10.2.2026\n\nBörje Holm\nVuokranantaja\n\nMikael Lindqvist\nVuokralainen\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "384eed2ecc021ae16dc0dd16a1fba7da7cbf5ddba1f6f6398fd730240863494a",
+      "hash": "c63b3eea913981b3aac2625d4b7a632fc9f02ce76235f7591d3561c035556966",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -68,14 +68,14 @@
                 }
               }
             ],
-            "created": 1792081760,
-            "id": "chatcmpl-4c2e66fc-eeee-4623-9b7a-ccadf8e4c237",
+            "created": 1792100682,
+            "id": "chatcmpl-36b2e7a4-fe12-44d4-83a8-d13adcb0bb60",
             "model": "raindeer-small",
             "object": "chat.completion",
             "usage": {
               "completion_tokens": 22,
-              "prompt_tokens": 1332,
-              "total_tokens": 1354
+              "prompt_tokens": 1284,
+              "total_tokens": 1306
             }
           },
           "status": 200

@@ -15,13 +15,13 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRaportti tuloonsaajalle\n2.10.2026\nklo 10.41\n\nTULOREKISTERI\n\nTULOREKISTERIOTE\n\nTuloonsaaja: Aleksi Niemelä\nTunniste 140392-937D\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.9.2026-30.9.2026\n\nTEST · sivu 1",
+                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRaportti tuloonsaajalle\n2.10.2026\nklo 10.41\n\nTULOREKISTERI\nTULOREKISTERIOTE\n\nTulonsaaja: Aleksi Niemelä\nTunniste 140392-937D\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.9.2026–30.9.2026\n\nTEST · sivu 1",
                   "role": "assistant"
                 }
               }
             ],
-            "created": 1791990196,
-            "id": "chatcmpl-68dc388e-5e18-42bb-8f7a-8ae4a12d3ed3",
+            "created": 1792099403,
+            "id": "chatcmpl-c767767e-d6b2-4fab-9c39-5887d76d4462",
             "model": "raindeer-vision",
             "object": "chat.completion",
             "usage": {
@@ -48,19 +48,19 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTulorekisteriote\nAikaväli: 1.9.2026-30.9.2026\n1(1)\n\nMaksetut palkat\n\nMaksaja: Varastopalvelu Kide Oy, TEST-0000005\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 |  |  |\n| 15.9.2026 | Suoritukset yhteensä | 812,50 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työntekijän työeläkevakuutusmaksut | 59,31 |\n|  | Työntekijän työttömyysvakuutusmaksut | 7,23 |\n|  | Ennakonpidätykset | 150,31 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 812,50 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työntekijän työeläkevakuutusmaksut | 59,31 |\n|  | Työntekijän työttömyysvakuutusmaksut | 7,23 |\n|  | Ennakonpidätykset | 150,31 |\n\nMaksetut etuudet\n\nMaksaja: Kansaneläkelaitos\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 |  |  |\n| 3.9.2026 | Yleistuki, ajalle 1.8.2026-31.8.2026 | 597,60 |\n|  | Ennakonpidätykset | 110,56 |\n| Kuukausi yhteensä | Yleistuki, ajalle 1.8.2026-31.8.2026 | 597,60 |\n|  | Ennakonpidätykset | 110,56 |\n\nTEST · sivu 2",
+                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTulorekisteriote\n\nAikaväli: 1.9.2026-30.9.2026\n1(1)\n\nMaksetut palkat\n\nMaksaja: Varastopalvelu Kide Oy, TEST-0000005\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 |  |  |\n| 15.9.2026 | Suoritukset yhteensä | 812,50 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työntekijän työeläkevakuutusmaksut | 59,31 |\n|  | Työntekijän työttömyysvakuutusmaksut | 7,23 |\n|  | Ennakonpidätykset | 150,31 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 812,50 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työntekijän työeläkevakuutusmaksut | 59,31 |\n|  | Työntekijän työttömyysvakuutusmaksut | 7,23 |\n|  | Ennakonpidätykset | 150,31 |\n\nMaksetut etuudet\n\nMaksaja: Kansaneläkelaitos\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 |  |  |\n| 3.9.2026 | Yleistuki, ajalle 1.8.2026-31.8.2026 | 597,60 |\n|  | Ennakonpidätykset | 110,56 |\n| Kuukausi yhteensä | Yleistuki, ajalle 1.8.2026-31.8.2026 | 597,60 |\n|  | Ennakonpidätykset | 110,56 |\n\nTEST · sivu 2",
                   "role": "assistant"
                 }
               }
             ],
-            "created": 1791990210,
-            "id": "chatcmpl-a3167add-bc45-479c-8a09-398713acba62",
+            "created": 1792099417,
+            "id": "chatcmpl-a3b33b83-8251-408d-9db3-be9503bcc5eb",
             "model": "raindeer-vision",
             "object": "chat.completion",
             "usage": {
-              "completion_tokens": 779,
+              "completion_tokens": 784,
               "prompt_tokens": 3988,
-              "total_tokens": 4767
+              "total_tokens": 4772
             }
           },
           "status": 200

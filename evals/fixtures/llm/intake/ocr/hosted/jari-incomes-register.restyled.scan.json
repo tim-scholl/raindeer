@@ -162,7 +162,7 @@
                     "content": "Raportti tulonsaajalle",
                     "top_left_x": 180,
                     "top_left_y": 183,
-                    "type": "header"
+                    "type": "text"
                   },
                   {
                     "bottom_right_x": 1505,
@@ -171,7 +171,7 @@
                     "content": "3.10.2026",
                     "top_left_x": 1379,
                     "top_left_y": 187,
-                    "type": "header"
+                    "type": "text"
                   },
                   {
                     "bottom_right_x": 1503,
@@ -180,7 +180,7 @@
                     "content": "klo 14.07",
                     "top_left_x": 1387,
                     "top_left_y": 222,
-                    "type": "header"
+                    "type": "text"
                   },
                   {
                     "bottom_right_x": 1210,

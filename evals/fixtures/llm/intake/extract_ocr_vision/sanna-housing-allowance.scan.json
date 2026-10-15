@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Decision letter:\n\nTEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKela\nKansaneläkelaitos\nAsumisen tuet\n\nPÄÄTÖS\nPäätöspäivä                                    4.9.2026\nLähetyspäivä                                  4.9.2026\nPäätöksen tunnistee                            TEST-AT-2026-090422\n\nSanna Heikkilä\nPuistokatu 7 A 4\n20100 Turku\n\nYleinen asumistuki\nMyönteinen päätös\nHakija                                    Sanna Heikkilä\nHenkilötunnus                             [HETU]\nHakemus saapunut                            21.8.2026\nSinulle on myönnetty yleistä asumistukea hakemuksesi perusteella.\n\nPäätös\nAjanjakso                       Asumistuki kuukaudessa      Huomioitu tulo kuukaudessa\n1.9.2026–31.8.2027              318,00 €                    1 240,00 €\n\nPerustelut\nAsumistuen määrään vaikuttavat ruokakunnan tulot, asumismenot, ruokakunnan koko ja asunnon sijaintikunta.\nRuokakuntaasi kuuluu yksi henkilö.\nAsumismenoina on otettu huomioon vuokra 690,00 € kuukaudessa.\nTulona on huomioitu ilmoittamasi ansiotulot kahdelta työnantajalta.\nIlmoita Kelaalle, jos tulosi muuttuvat yli 400,00 € kuukaudessa tai jos asumismenosi muuttuvat.\n\nSovelletut säännökset\n- Laki yleisestä asumistuesta (938/2014) 7 §\n\nPäätös on lähetetty sinulle postitse.\n\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\nTEST - sivu 1\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nMUUTOKSENHAKUOHJE\n\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on tehtävä 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\nEllei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen tiedoksi seitsemäntenä päivänä sen lähettämisestä.\n\nVoit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:\nKela, PL 10, 00056 KELA\nKerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.\nKela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. Ohje valituksen tekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.\n\nTämä päätös on tehty automaattisesti.\n\nTEST · sivu 2\n",
+            "content": "Decision letter:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKela\nKansaneläkelaitos\nAsumisen tuet\n\nPÄÄTÖS\nPäätöspäivä    4.9.2026\nLähetyspäivä   4.9.2026\nPäätöksen tunnistete  TEST-AT-2026-090422\n\nSanna Heikkilä\nPuistokatu 7 A 4\n20100 Turku\n\nYleinen asumistuki\nMyönteinen päätös\n\nHakija                Sanna Heikkilä\nHenkilötunnus         [HETU]\nHakemus saapunut      21.8.2026\n\nSinulle on myönnetty yleistä asumistukea hakemuksesi perusteella.\n\nPäätös\n| Ajanjaksso | Asumistuki kuukaudessa | Huomioitu tulo kuukaudessa |\n|---|---|---|\n| 1.9.2026–31.8.2027 | 318,00 € | 1 240,00 € |\n\nPerustelut\nAsumistuen määrään vaikuttavat ruokakunnan tulot, asumismenot, ruokakunnan koko ja asunnon sijaintikunta.\nRuokakuntaasi kuuluu yksi henkilö.\nAsumismenoina on otettu huomioon vuokra 690,00 € kuukaudessa.\nTulonana on huomioitu ilmoittamasi ansiotulot kahdelta työnantajalta.\nIlmoita Kelaalle, jos tulosi muuttuvat yli 400,00 € kuukaudessa tai jos asumismenosi muuttuvat.\n\nSovelletut säännökset\n– Laki yleisestä asumistuesta (938/2014) 7 §\n\nPäätös on lähetetty sinulle postitse.\n\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\nTEST · sivu 1\n\n---\n\nTEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nMUUTOKSENHAKUOHJE\n\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on tehtävä 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\n\nEllei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen tiedoksi seitsemäntenä päivänä sen lähetttämisestä.\n\nVoit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:\n\nKela, PL 10, 00056 KELA\n\nKerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.\n\nKela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. Ohje valituksen tekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.\n\nTämä päätös on tehty automaattisesti.\n\nTEST · sivu 2\n",
             "role": "user"
           }
         ],
@@ -293,7 +293,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "b801fced7729ef286fdb0e14bd4db0502f4256327e4fb7a8d48d8a1b8e07b791",
+      "hash": "dcfa98aa85bdb16551d1ca70d7856703c98e9e52aa57e4d5189423cc04cb28f6",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -310,14 +310,14 @@
                 }
               }
             ],
-            "created": 1792082044,
-            "id": "chatcmpl-3b1a1a2f-4720-4402-84a1-ed82ea514cfe",
+            "created": 1792100745,
+            "id": "chatcmpl-116b9122-26a3-4ddc-acc7-82584d0d406c",
             "model": "raindeer-extract",
             "object": "chat.completion",
             "usage": {
               "completion_tokens": 276,
-              "prompt_tokens": 1425,
-              "total_tokens": 1701
+              "prompt_tokens": 1441,
+              "total_tokens": 1717
             }
           },
           "status": 200

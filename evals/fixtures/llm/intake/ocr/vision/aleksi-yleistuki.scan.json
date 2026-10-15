@@ -15,19 +15,19 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKela\nKansaneläkelaitos\nTyöttömyysturva\n\nPÄÄTÖS\nPäätöspäivä\n8.5.2026\nPäätöksen tunnistete\nTEST-YT-2026-050811\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nYleistuki\n\nMyönteinen päätös\n\nHakija\nAleksi Niemelä\nHenkilötunnus\n140392-937D\nHakemus saapunut\n27.4.2026\n\nSinulle on myönnetty yleistukea hakemuksesi perusteella.\n\nPäätös\n\n| Ajanjakso | Yleistuki päivältä |\n|---|---|\n| 1.5.2026 alkaen | 37,21 € |\n\nPerustelut\nAnsiopäivärahaaoikeutesi on päättynyt huhtikuussa 2026. Täytät yleistuen saamisen edellytykset, koska olet ilmoittautunut työnhakijaksi.\nYleistukea maksetaan enintään viideltä päivältä kalenteriviikossa. Tuki maksetaan tilillesi jälkikäteen neljän viikon jaksoissa.\nOsa-aikatyön palkka sovitellaan yleistukeen. Ilmoita palkkasi OmaKelassa tai tuloarekisterin kautta.\n\nSovelletut säännökset\n– Laki yleistuesta 2 luku 5 §\n\nPäätös on lähetetty sinulle postitse.\n\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\nTEST · sivu 1",
+                  "content": "TEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKela\nKansaneläkelaitos\nTyöttömyysturva\n\nPÄÄTÖS\nPäätöspäivä\nPäätöksen tunniste\n8.5.2026\nTEST-YT-2026-050811\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nYleistuki\n\nMyönteinen päätös\nHakija\nHenkilötunnus\nHakemus saapunut\nAleksi Niemelä\n140392-937D\n27.4.2026\n\nSinulle on myönnetty yleistukea hakemuksesi perusteella.\n\nPäätös\nAjanjakso\nYleistuki päivältä\n1.5.2026 alkaen\n37,21 €\n\nPerustelut\nAnsiopäivärahaooikeutesi on päättynyt huhtikuussa 2026. Täytät yleistuen saamisen edellytykset, koska olet ilmoittautunut työnhakijaksi.\n\nYleistukea maksetaan enintään viideltä päivältä kalenteriviikossa. Tuki maksetaan tilillesi jälkikäteen neljän viikon jaksoissa.\n\nOsa-aikatyön palkka sovitellaan yleistukeen. Ilmoita palkkasi OmaKelassa tai tulorekisterin kautta.\n\nSovelletut säännökset\n- Laki yleistuesta 2 luku 5 §\n\nPäätös on lähetetty sinulle postitse.\n\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\nTEST · sivu 1",
                   "role": "assistant"
                 }
               }
             ],
-            "created": 1791990280,
-            "id": "chatcmpl-91c3b8b5-513c-4de2-a859-75dce7404867",
+            "created": 1792099621,
+            "id": "chatcmpl-110eaf69-b53e-463a-9405-3a81a6fcec49",
             "model": "raindeer-vision",
             "object": "chat.completion",
             "usage": {
-              "completion_tokens": 444,
+              "completion_tokens": 430,
               "prompt_tokens": 3988,
-              "total_tokens": 4432
+              "total_tokens": 4418
             }
           },
           "status": 200
@@ -48,19 +48,19 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nMUUTOKSENHAKUOHJE\n\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on tehtävä 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\nEllei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen tiedoksi seitsemäntenä päivänä sen lähettämisestä.\n\nVoit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:\nKela, PL 10, 00056 KELA\nKerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.\nKela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. Ohje valituksen tekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.\n\nTEST · sivu 2",
+                  "content": "TEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nMUUTOKSENHAkuohje\n\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on tehtävä 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\nEllei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen tiedoksi seitsemäntenä päivänä sen lähettämisestä.\nVoit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:\nKela, PL 10, 00056 KELA\nKerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.\nKela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. Ohje valituksen tekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.\n\nTEST · sivu 2",
                   "role": "assistant"
                 }
               }
             ],
-            "created": 1791990291,
-            "id": "chatcmpl-591f3556-9d34-4df4-b2e8-e9a0c605fbd6",
+            "created": 1792099631,
+            "id": "chatcmpl-ba44cc29-1555-4084-be6c-05b82690c512",
             "model": "raindeer-vision",
             "object": "chat.completion",
             "usage": {
-              "completion_tokens": 270,
+              "completion_tokens": 267,
               "prompt_tokens": 3988,
-              "total_tokens": 4258
+              "total_tokens": 4255
             }
           },
           "status": 200

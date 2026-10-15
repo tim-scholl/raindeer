@@ -9,7 +9,9 @@ effort: medium
 Run `just eval <suite>` for the suite you're given (default: all). Don't change any files except
 writing the new report where the eval runner puts it.
 
-Compare with the latest baseline in `evals/reports/`:
+Compare with the latest baseline in `evals/reports/`: the newest committed report of the suite,
+without `.local.` in its name (replay, live and partial runs write `.local.` files, which git
+ignores). `just eval extraction` replays the recorded cassettes; never pass `--record` or `--live`.
 
 - Headline metrics per suite, new vs. baseline (e.g. field accuracy, recall@5, citation validity).
 - Every regression beyond the suite's tolerance, with the failing cases (case id, expected, got).

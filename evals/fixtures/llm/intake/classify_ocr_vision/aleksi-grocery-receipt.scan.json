@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nLähikauppa Kalevanpuisto\nKalevantie 30\n33100 Tampere\nY-tunnus TEST-0000002\n\n3.10.2026 klo 17.42\n\n| Tuote | EUR |\n| --- | --- |\n| Ruisleipä | 2,49 |\n| Maito 1 l | 1,15 |\n| Kahvi 500 g | 6,99 |\n| Banaani 1,02 kg | 2,03 |\n| Kaurahiutale | 1,89 |\n\nYHTEENSÄ 14,55\n\nKORTTIMAKSU 14,55\nKortti *** 4821\nALV 14 % sisältyy hintaan\n\nKanta-asiakas Aleksi Niemelä\n\nKIITOS KÄYNNISTÄ!\n\nTEST · sivu 1\n",
+            "content": "Document text:\n\nTEST - SYNTEETTIEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nLähikauppa Kalevanpuisto\n\nKalevantie 30\n\n33100 Tampere\n\nY-tunnus TEST-0000002\n\n3.10.2026 klo 17.42\n\n| Tuote | EUR |\n| --- | --- |\n| Ruisleipä | 2,49 |\n| Maito 1 l | 1,15 |\n| Kahvi 500 g | 6,99 |\n| Banaani 1,02 kg | 2,03 |\n| Kaurahiutale | 1,89 |\n\nYHTEENSÄ 14,55\n\nKORTTIMAKSU 14,55\n\nKortti *** 4821\n\nALV 14 % sisältyy hintaan\n\nKanta-asiakas Aleksi Niemelä\n\nKIITOS KÄYNNISTÄ!\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "261510fadad924972cbc5fef7454c33630c74f83e75529e3cdd00a5fdd1b9361",
+      "hash": "825b7b653856ce203d3c23e157e123a9763c8d67f78cbd93fc3feed8066c8741",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -68,14 +68,14 @@
                 }
               }
             ],
-            "created": 1792081731,
-            "id": "chatcmpl-8aa8bc93-e5fd-408a-b13e-8194e97ef462",
+            "created": 1792099331,
+            "id": "chatcmpl-5c8b3da3-f3a8-4f86-92bc-e32520d1ba4c",
             "model": "raindeer-small",
             "object": "chat.completion",
             "usage": {
               "completion_tokens": 19,
-              "prompt_tokens": 1081,
-              "total_tokens": 1100
+              "prompt_tokens": 1080,
+              "total_tokens": 1099
             }
           },
           "status": 200

@@ -204,7 +204,7 @@
                     "confidence_scores": null,
                     "content": "|  Palkkalaji | Määrä | Yksikköhinta | Yhteensä  |\n| --- | --- | --- | --- |\n|  Tuntipalkka | 58,00 h | 13,50 € | 783,00 €  |\n|  Iltalisä | 11,80 h | 2,50 € | 29,50 €  |\n|  Bruttopalkka |  |  | 812,50 €  |",
                     "table_id": null,
-                    "top_left_x": 169,
+                    "top_left_x": 171,
                     "top_left_y": 836,
                     "type": "table"
                   },
@@ -218,17 +218,17 @@
                     "type": "caption"
                   },
                   {
-                    "bottom_right_x": 1520,
+                    "bottom_right_x": 1518,
                     "bottom_right_y": 1440,
                     "confidence_scores": null,
                     "content": "|  Vähennys | Peruste | % | Yhteensä  |\n| --- | --- | --- | --- |\n|  Ennakonpidätys | 812,50 | 18,50 % | 150,31 €  |\n|  Työntekijän eläkevakuutusmaksu (TyEL) | 812,50 | 7,30 % | 59,31 €  |\n|  Työttömyysvakuutusmaksu | 812,50 | 0,89 % | 7,23 €  |\n|  Sairausvakuutuksen päivärahamaksu | 812,50 | 0,88 % | 7,15 €  |\n|  Vähennykset yhteensä |  |  | 224,00 €  |",
                     "table_id": null,
-                    "top_left_x": 164,
+                    "top_left_x": 166,
                     "top_left_y": 1112,
                     "type": "table"
                   },
                   {
-                    "bottom_right_x": 659,
+                    "bottom_right_x": 657,
                     "bottom_right_y": 1489,
                     "confidence_scores": null,
                     "content": "Maksetaan tilille (nettopalkka) 588,50 €",
@@ -237,7 +237,7 @@
                     "type": "text"
                   },
                   {
-                    "bottom_right_x": 833,
+                    "bottom_right_x": 831,
                     "bottom_right_y": 1552,
                     "confidence_scores": null,
                     "content": "Kertymät tältä työnantajalta 1.1.2026 - 15.9.2026",
@@ -256,7 +256,7 @@
                     "type": "table"
                   },
                   {
-                    "bottom_right_x": 556,
+                    "bottom_right_x": 555,
                     "bottom_right_y": 1838,
                     "confidence_scores": null,
                     "content": "Palkkatiedot on ilmoitettu tulorekisteriin.",

@@ -16,13 +16,12 @@ from raindeer.domain.extraction import EXTRACTION_MODELS
 from raindeer.evals.documents.golden import load_golden
 from raindeer.evals.documents.paths import GOLDEN_DIR
 from raindeer.evals.documents.sources import PiiCategory
+from raindeer.evals.extraction.scoring import classification_matches, field_outcomes
 from raindeer.evals.text_path import (
     CASSETTES_DIR,
     STAGES,
     PdfCase,
     cassette_path,
-    classification_matches,
-    field_outcomes,
     format_classification,
     format_extraction,
     pdf_cases,
@@ -69,7 +68,7 @@ async def test_every_golden_pdf_is_classified_as_its_type(
 
     with capsys.disabled():
         print("\n" + format_classification(case, result, 0.0))
-    assert classification_matches(case, result)
+    assert classification_matches(case.golden, result)
 
 
 @pytest.mark.parametrize("case", EXTRACTED, ids=lambda case: case.name)
@@ -83,7 +82,9 @@ async def test_every_extracted_pdf_gives_a_valid_payload(
     # Shown without -s: the field results per document (3.14 turns them into accuracy).
     with capsys.disabled():
         print("\n" + "\n".join(format_extraction(case, extraction, 0.0)))
-    assert field_outcomes(case, extraction)
+    assert field_outcomes(
+        case.golden, extraction.payload.model_dump(mode="json"), extraction.issues
+    )
 
 
 # Their requests carry page images and are kept as a hash only (`llm.replay`); what they may hold

@@ -118,9 +118,11 @@ record-text-path *args:
 record-image-path *args:
     {{ uv_run }} python -m raindeer.evals.image_path {{ args }}
 
-# Run the evaluation suites
-eval:
-    @echo "eval: not available until phase 3"
+# Run an evaluation suite (`extraction`; default: all) and write its report under evals/reports/;
+# replays the cassettes unless `--record` (rewrites them) or `--live` (writes none) calls the gateway
+[working-directory('backend')]
+eval suite="all" *args:
+    {{ uv_run }} python -m raindeer.evals {{ suite }} {{ args }}
 
 # Run the smoke suite against the gateway and write evals/reports/smoke-models-<date>.{md,json};
 # `--record` re-records the cassettes, `--alias extract` limits the run (repeatable)
