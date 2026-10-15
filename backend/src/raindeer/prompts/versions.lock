@@ -1,3 +1,9 @@
 # Prompt versions and the SHA-256 of each file (ADR-0014). Written by `just prompts-lock`.
 # A recorded line never changes: a changed prompt is a new version.
+classify v1 a16126d5d438aa929946a08b3615d923417d62839d2c5a40b4ac69d236603eed
+extract_incomes_register_extract v1 52b7613f3d69ece2ad0bfa2b433a1bc8df3410b10ec634a4a3d8d7e6995ab108
+extract_invoice v1 77513e58c9859b937ca1e631f463f7f66e1ef1fd0c3e560f2c2b2255d979d1df
+extract_kela_decision v1 3cbda8ac960c0e55abcf012c07061a7ab41c1ded317d8bc696d31c9bf0e41f37
+extract_payslip v1 587f05efe6f56910988d245d6c22427a3fb1a243f5736cf58916e3c92b96d389
+extract_rental_agreement v1 085d54dbb1eabb782ccb56c920a4a554cdb6a28718fcc7e39333c08a23dc7cd0
 transcribe_page v1 fd0abb118b664859cc5234eadba3dd79f7bcc055debb9b433fd7e0bb366a843c

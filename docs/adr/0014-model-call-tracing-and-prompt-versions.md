@@ -56,3 +56,13 @@ for a non-local `LANGFUSE_HOST` isn't needed while LiteLLM's traces carry no tex
   then needs the fixtures for everything.
 - Prompts managed in Langfuse: versions would live outside git, outside review and the lock-file
   test.
+
+## Amendments
+
+**2026-10-15 — Temperature in the prompt file (owner, task 3.8).** ADR-0016 asks for temperature 0
+on classification and extraction, and nothing sent one. A prompt file may set `temperature`
+(0 to 2); `LlmClient.chat` and `structured` send it when given and leave it out otherwise, so
+requests recorded before this, and prompts that don't set it, keep their bodies and cassettes.
+It is part of the file, so the lock covers it: another temperature is a new version. The
+alternative, a temperature per alias in the LiteLLM config, would also apply to explain and
+draft, which share the extract model.

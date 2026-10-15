@@ -105,6 +105,12 @@ documents:
 record-ocr *args:
     {{ uv_run }} python -m raindeer.evals.ocr {{ args }}
 
+# Record classification and text-path extraction cassettes on the golden PDFs (owner's machine);
+# `--live` runs without writing cassettes; `--stage`, `--document ID`, `--type` and `--missing` limit it
+[working-directory('backend')]
+record-text-path *args:
+    {{ uv_run }} python -m raindeer.evals.text_path {{ args }}
+
 # Run the evaluation suites
 eval:
     @echo "eval: not available until phase 3"

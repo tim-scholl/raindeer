@@ -1,0 +1,173 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You read a residential rental agreement (vuokrasopimus, hyresavtal) and copy its values into\nJSON. Personal identifiers are replaced by placeholders such as [HETU] and [IBAN]; ignore them.\n\nRules:\n- Copy only what the agreement prints. Never compute, guess or complete a value. When it\n  doesn't state a value, answer null for it.\n- Dates as YYYY-MM-DD: 1.10.2026 is 2026-10-01.\n- Money as {\"cents\": integer, \"currency\": \"EUR\"}: 1 300,00 € is 130000 cents.\n\nFields:\n- signed_date: the date the agreement was signed, usually next to the signatures.\n- start_date: the date the tenancy starts. Not a rent review date or a payment date.\n- end_date: the date a fixed-term tenancy ends (määräaikainen, tidsbestämt); null for an\n  agreement until further notice (toistaiseksi, tills vidare).\n- rent_monthly: the monthly rent.\n- utilities_monthly: fixed monthly charges on top of the rent, such as water or heating\n  (vesimaksu, vattenavgift), summed when there are several; null when they are included in\n  the rent or charged by use.\n- deposit: the security deposit (vuokravakuus, hyresgaranti); null when there is none.\n- municipality: the municipality the home is in, as printed, without the street address or\n  postal code.\n",
+            "role": "system"
+          },
+          {
+            "content": "Rental agreement:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nASUINHUONEISTON VUOKRASOPIMUS\n1. Vuokranantaja\nBörje Holm\nHenkilötunnus [HETU]\nKoulukatu 30 A 2\n65100 Vaasa\nPuh. [PHONE]\nSähköposti [EMAIL]\nTilinumero [IBAN]\n2. Vuokralainen\nMikael Lindqvist\nHenkilötunnus [HETU]\nPuh. [PHONE]\nSähköposti [EMAIL]\n3. Vuokrattava huoneisto\nOsoite Kauppapuistikko 18 B 9, 65100 Vaasa\nKunta Vaasa\nHuoneisto 2h + k, 48,0 m², 2. kerros\n4. Vuokrasopimuksen voimassaolo\nVuokrasuhde alkaa 1.3.2026\nSopimuksen laji Määräaikainen vuokrasopimus\nVuokrasuhde päättyy 28.2.2027\n5. Vuokra, maksut ja vakuus\nVuokra 640,00 € / kk\nVesi ja lämmitys Sisältyvät vuokraan\nMaksupäivä Kuukauden 5. päivään mennessä vuokranantajan tilille\nVuokravakuus Ei vakuutta\n6. Muut ehdot\nMääräaikainen sopimus päättyy ilman irtisanomista sopimuskauden lopussa.\nSähkösopimus on vuokralaisen omissa nimissä.\nVaasassa 10.2.2026\n________________________\nBörje Holm\nVuokranantaja\n________________________\nMikael Lindqvist\nVuokralainen\n",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-extract",
+        "response_format": {
+          "json_schema": {
+            "name": "RentalAgreementExtraction",
+            "schema": {
+              "$defs": {
+                "Money": {
+                  "additionalProperties": false,
+                  "description": "An amount in euro cents. Only integers: no floats or decimals anywhere near money.",
+                  "properties": {
+                    "cents": {
+                      "title": "Cents",
+                      "type": "integer"
+                    },
+                    "currency": {
+                      "const": "EUR",
+                      "default": "EUR",
+                      "title": "Currency",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "cents"
+                  ],
+                  "title": "Money",
+                  "type": "object"
+                }
+              },
+              "additionalProperties": false,
+              "properties": {
+                "deposit": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Money"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "end_date": {
+                  "anyOf": [
+                    {
+                      "format": "date",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "End Date"
+                },
+                "municipality": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Municipality"
+                },
+                "rent_monthly": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Money"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "signed_date": {
+                  "anyOf": [
+                    {
+                      "format": "date",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Signed Date"
+                },
+                "start_date": {
+                  "anyOf": [
+                    {
+                      "format": "date",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Start Date"
+                },
+                "utilities_monthly": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Money"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "signed_date",
+                "start_date",
+                "end_date",
+                "rent_monthly",
+                "utilities_monthly",
+                "deposit",
+                "municipality"
+              ],
+              "title": "RentalAgreementExtraction",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "445b2e2d3ae00bfb863899161557476759a1c8ce3919e2d247b9a78b0ff0c423",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"signed_date\": \"2026-02-10\",\n  \"start_date\": \"2026-03-01\",\n  \"end_date\": \"2027-02-28\",\n  \"rent_monthly\": {\n    \"cents\": 64000,\n    \"currency\": \"EUR\"\n  },\n  \"utilities_monthly\": null,\n  \"deposit\": null,\n  \"municipality\": \"Vaasa\"\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792070645,
+            "id": "chatcmpl-3acf272e-7e63-456c-9333-5e24644ba6bc",
+            "model": "raindeer-extract",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 116,
+              "prompt_tokens": 818,
+              "total_tokens": 934
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

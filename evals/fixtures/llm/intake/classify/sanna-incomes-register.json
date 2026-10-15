@@ -1,0 +1,86 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You sort Finnish and Swedish documents that a person has received. You get the text of the\nfirst pages of one document. Personal identifiers in it are replaced by placeholders such as\n[HETU], [IBAN], [PHONE] and [EMAIL].\n\nAnswer with JSON: \"document_type\" and \"draft\".\n\ndocument_type is one of:\n- kela_decision: a decision letter from Kela (FPA) on a benefit, such as yleistuki, general\n  housing allowance or basic social assistance (toimeentulotuki). Words: Kela,\n  Kansaneläkelaitos, päätös, muutoksenhakuohje, oikaisuvaatimus; FPA,\n  Folkpensionsanstalten, beslut, omprövning.\n- incomes_register_extract: an extract from the Incomes Register listing the income paid to\n  the person over a period. Words: tulorekisteri, tulorekisteriote, tulotiedot, maksupäivä,\n  ansaintajakso; inkomstregistret, inkomstuppgifter, betalningsdag, intjäningsperiod.\n- payslip: an employer's pay statement for one pay period. Words: palkkalaskelma,\n  palkkakuitti, bruttopalkka, nettopalkka, ennakonpidätys, maksupäivä; lönespecifikation,\n  bruttolön, nettolön, förskottsinnehållning.\n- rental_agreement: a residential lease. Words: vuokrasopimus, huoneenvuokrasopimus,\n  vuokranantaja, vuokralainen, vuokravakuus; hyresavtal, hyresvärd, hyresgäst, hyresgaranti.\n- employment_services_letter: a letter from the public employment services (työllisyyspalvelut,\n  TE-toimisto, työllisyysalue), such as an invitation to a job search discussion or a request\n  for information. A letter from an employer, a job offer included, is never one.\n- invoice: a bill the person has to pay, with a due date. Words: lasku, laskun päivämäärä,\n  eräpäivä, viitenumero, maksettava yhteensä; faktura, fakturadatum, förfallodag,\n  referensnummer, att betala.\n- receipt: a shop or card receipt for a purchase already paid (kuitti, kvitto).\n- other: anything else, for example a tax card, an employment contract (työsopimus,\n  arbetsavtal), signed or not, a newsletter or an advertisement.\n\nChoose by what the document is, not by what it mentions: a payslip that says its data went\nto the Incomes Register is a payslip, and a decision that mentions rent is a decision.\n\ndraft is true when the document is not in force yet: an offer, or an unsigned draft of an\nagreement (tarjous, luonnos, ei allekirjoitettu; anbud, utkast). A job offer or a rental offer\nwith a draft contract attached is a draft, whatever its type; give the type of the attached\ncontract, or other when no type above fits it. So a rental offer with a draft lease is\nrental_agreement and a draft, and a job offer (työtarjous) with a draft employment contract is\nother and a draft. Otherwise draft is false.\n",
+            "role": "system"
+          },
+          {
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nRaportti tulonsaajalle 5.10.2026\nklo 8.52\nTULOREKISTERI\nTULOREKISTERIOTE\nTulonsaaja: Sanna Heikkilä\nTunniste [HETU]\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.9.2026–30.9.2026\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 2\nTulorekisteriote Aikaväli: 1.9.2026-30.9.2026\nMaksetut palkat\nMaksaja: Kirjapaino Aaltonen Oy, TEST-0000012\nMaksupäivä Tulon tai maksun tyyppi Summa\nSyyskuu 2026\n10.9.2026 Suoritukset yhteensä 740,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 740,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 740,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 740,00\nSairausvakuutusmaksun perusteena olevat tulot 740,00\nTyöntekijän työeläkevakuutusmaksut 54,02\nTyöntekijän työttömyysvakuutusmaksut 6,59\nEnnakonpidätykset 159,10\nKuukausi yhteensä Suoritukset yhteensä 740,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 740,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 740,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 740,00\nSairausvakuutusmaksun perusteena olevat tulot 740,00\nTyöntekijän työeläkevakuutusmaksut 54,02\nTyöntekijän työttömyysvakuutusmaksut 6,59\nEnnakonpidätykset 159,10\nMaksaja: Siivouspalvelu Kirkas Oy, TEST-0000013\nMaksupäivä Tulon tai maksun tyyppi Summa\nSyyskuu 2026\n25.9.2026 Suoritukset yhteensä 500,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 500,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 500,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 500,00\nSairausvakuutusmaksun perusteena olevat tulot 500,00\nTyöntekijän työeläkevakuutusmaksut 36,50\nTyöntekijän työttömyysvakuutusmaksut 4,45\nEnnakonpidätykset 60,00\nKuukausi yhteensä Suoritukset yhteensä 500,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 500,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 500,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 500,00\nSairausvakuutusmaksun perusteena olevat tulot 500,00\nTyöntekijän työeläkevakuutusmaksut 36,50\nTyöntekijän työttömyysvakuutusmaksut 4,45\nEnnakonpidätykset 60,00\n",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-small",
+        "response_format": {
+          "json_schema": {
+            "name": "ClassifierAnswer",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "document_type": {
+                  "enum": [
+                    "kela_decision",
+                    "incomes_register_extract",
+                    "payslip",
+                    "rental_agreement",
+                    "employment_services_letter",
+                    "invoice",
+                    "receipt",
+                    "other"
+                  ],
+                  "title": "Document Type",
+                  "type": "string"
+                },
+                "draft": {
+                  "title": "Draft",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "document_type",
+                "draft"
+              ],
+              "title": "ClassifierAnswer",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "d093a03bcc555af4c47fb4507c30e63d7ec94ce6561ee53741acf52a67636c2b",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"document_type\": \"incomes_register_extract\",\n  \"draft\": false\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792070525,
+            "id": "chatcmpl-b3d4533e-4517-4b01-97f4-20b78665af99",
+            "model": "raindeer-small",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 22,
+              "prompt_tokens": 1824,
+              "total_tokens": 1846
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

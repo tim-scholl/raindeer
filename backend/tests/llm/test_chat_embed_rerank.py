@@ -44,6 +44,15 @@ async def test_chat_returns_text_with_metadata() -> None:
     assert body["model"] == "raindeer-explain"
     assert body["messages"] == [{"role": "user", "content": "TEST: moi"}]
     assert "tools" not in body
+    assert "temperature" not in body
+
+
+async def test_chat_sends_the_temperature_when_given() -> None:
+    gateway = ScriptedGateway([chat_response("Hei! TEST")])
+    async with make_client(gateway) as client:
+        await client.chat(Alias.EXPLAIN, [Message("user", "TEST: moi")], CTX, temperature=0)
+
+    assert gateway.requests[0].body["temperature"] == 0
 
 
 async def test_chat_with_tools_returns_typed_tool_calls() -> None:

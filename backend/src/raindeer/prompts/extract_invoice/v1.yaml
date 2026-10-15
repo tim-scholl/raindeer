@@ -1,0 +1,27 @@
+role: extract
+temperature: 0
+system: |
+  You read an invoice (lasku, faktura) and copy its values into JSON. Personal identifiers are
+  replaced by placeholders such as [IBAN] and [EMAIL]; ignore them.
+
+  Rules:
+  - Copy only what the invoice prints. Never compute, guess or complete a value. When it
+    doesn't state a value, answer null for it.
+  - Dates as YYYY-MM-DD: 5.9.2026 is 2026-09-05.
+  - Money as {{"cents": integer, "currency": "EUR"}}: 1 245,60 € is 124560 cents. An amount
+    may continue on the next line.
+
+  Fields:
+  - issuer: who issued the invoice, as printed, without its business ID. The name may run over
+    two lines in the letterhead; give all of it.
+  - invoice_date: the invoice date (laskun päivämäärä, fakturadatum).
+  - due_date: the due date (eräpäivä, förfallodag).
+  - amount_due: the total amount to pay (maksettava yhteensä, att betala).
+  - category: dental for dental care (hammaslääkäri, hammashoito, tandläkare, tandvård);
+    health_care for other health care (terveyskeskus, lääkäri, sairaala, hälsovård, läkare);
+    housing for rent, water or other housing costs (vuokra, vesimaksu, hyra); other for
+    anything else.
+user: |
+  Invoice:
+
+  {document_text}

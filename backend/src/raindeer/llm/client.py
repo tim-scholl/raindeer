@@ -18,7 +18,7 @@ from typing import Self
 
 import httpx2
 import structlog
-from openai import APIConnectionError, APIStatusError, AsyncOpenAI, omit
+from openai import APIConnectionError, APIStatusError, AsyncOpenAI, Omit, omit
 from openai.types.chat import (
     ChatCompletion,
     ChatCompletionContentPartImageParam,
@@ -190,6 +190,7 @@ class LlmClient:
         ctx: CallContext,
         *,
         tools: Sequence[ToolSpec] = (),
+        temperature: float | None = None,
     ) -> ChatResult:
         """One completion; returns the text, the tool calls, or both."""
         self._check_egress(alias, ctx, texts=_texts(messages), images=_images(messages))
@@ -210,6 +211,7 @@ class LlmClient:
                     model=alias.value,
                     messages=[_message_param(m) for m in messages],
                     tools=tool_params or omit,
+                    temperature=_or_omit(temperature),
                 ),
                 ChatCompletion,
             )
@@ -245,6 +247,8 @@ class LlmClient:
         messages: Sequence[Message],
         output: type[T],
         ctx: CallContext,
+        *,
+        temperature: float | None = None,
     ) -> StructuredResult[T]:
         """An answer validated against `output`. An invalid answer is sent back once with its
         validation errors; a second invalid answer raises `StructuredOutputError`."""
@@ -290,6 +294,7 @@ class LlmClient:
                             model=alias.value,
                             messages=[_message_param(m) for m in conversation],
                             response_format=response_format,
+                            temperature=_or_omit(temperature),
                         ),
                         ChatCompletion,
                     )
@@ -619,6 +624,11 @@ class LlmClient:
             delay = self._retry_backoff_seconds * 2 ** (attempt - 1)
             log.warning("llm.retry", delay_seconds=delay)
             await self._sleep(delay)
+
+
+def _or_omit(temperature: float | None) -> float | Omit:
+    # Left out when unset, so requests recorded before temperatures existed still match.
+    return omit if temperature is None else temperature
 
 
 def _texts(messages: Sequence[Message]) -> list[str]:

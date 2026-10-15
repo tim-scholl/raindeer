@@ -1,0 +1,86 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You sort Finnish and Swedish documents that a person has received. You get the text of the\nfirst pages of one document. Personal identifiers in it are replaced by placeholders such as\n[HETU], [IBAN], [PHONE] and [EMAIL].\n\nAnswer with JSON: \"document_type\" and \"draft\".\n\ndocument_type is one of:\n- kela_decision: a decision letter from Kela (FPA) on a benefit, such as yleistuki, general\n  housing allowance or basic social assistance (toimeentulotuki). Words: Kela,\n  Kansaneläkelaitos, päätös, muutoksenhakuohje, oikaisuvaatimus; FPA,\n  Folkpensionsanstalten, beslut, omprövning.\n- incomes_register_extract: an extract from the Incomes Register listing the income paid to\n  the person over a period. Words: tulorekisteri, tulorekisteriote, tulotiedot, maksupäivä,\n  ansaintajakso; inkomstregistret, inkomstuppgifter, betalningsdag, intjäningsperiod.\n- payslip: an employer's pay statement for one pay period. Words: palkkalaskelma,\n  palkkakuitti, bruttopalkka, nettopalkka, ennakonpidätys, maksupäivä; lönespecifikation,\n  bruttolön, nettolön, förskottsinnehållning.\n- rental_agreement: a residential lease. Words: vuokrasopimus, huoneenvuokrasopimus,\n  vuokranantaja, vuokralainen, vuokravakuus; hyresavtal, hyresvärd, hyresgäst, hyresgaranti.\n- employment_services_letter: a letter from the public employment services (työllisyyspalvelut,\n  TE-toimisto, työllisyysalue), such as an invitation to a job search discussion or a request\n  for information. A letter from an employer, a job offer included, is never one.\n- invoice: a bill the person has to pay, with a due date. Words: lasku, laskun päivämäärä,\n  eräpäivä, viitenumero, maksettava yhteensä; faktura, fakturadatum, förfallodag,\n  referensnummer, att betala.\n- receipt: a shop or card receipt for a purchase already paid (kuitti, kvitto).\n- other: anything else, for example a tax card, an employment contract (työsopimus,\n  arbetsavtal), signed or not, a newsletter or an advertisement.\n\nChoose by what the document is, not by what it mentions: a payslip that says its data went\nto the Incomes Register is a payslip, and a decision that mentions rent is a decision.\n\ndraft is true when the document is not in force yet: an offer, or an unsigned draft of an\nagreement (tarjous, luonnos, ei allekirjoitettu; anbud, utkast). A job offer or a rental offer\nwith a draft contract attached is a draft, whatever its type; give the type of the attached\ncontract, or other when no type above fits it. So a rental offer with a draft lease is\nrental_agreement and a draft, and a job offer (työtarjous) with a draft employment contract is\nother and a draft. Otherwise draft is false.\n",
+            "role": "system"
+          },
+          {
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nVUOKRASOPIMUS ASUINHUONEISTOSTA\nSopimusnumero TEST-VS-2026-0420\n1. Sopijapuolet\nVuokranantaja: Marjatta Koskinen, henkilötunnus [HETU], Satakunnankatu 22 A 5, 33210 Tampere, puh.\n[PHONE], sähköposti [EMAIL].\nVuokralainen: Aleksi Niemelä, henkilötunnus [HETU], puh. [PHONE], sähköposti\n[EMAIL].\n2. Vuokrakohde\nOsoite: Kalevantie 41 B 23, 33100 Tampere. Yksiö 1h + kk + kph, 34,5 m², 3. kerros. Huoneistossa asuu 1\nhenkilö.\n3. Sopimuksen voimassaolo\nSopimus on voimassa toistaiseksi 1.5.2026 alkaen.\n4. Vuokra ja sen maksaminen\nVuokra on 780,00 € kuukaudessa. Vesimaksu (kiinteä): 25,00 € kuukaudessa. Vuokra maksetaan kuukausittain\netukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille [IBAN].\n5. Vuokran tarkistaminen\nVuokraa tarkistetaan kerran vuodessa toukokuun 1. päivästä alkaen elinkustannusindeksin muutoksen\nmukaisesti. Vuokranantaja ilmoittaa uuden vuokran kirjallisesti viimeistään kaksi kuukautta ennen muutosta.\nEnsimmäinen tarkistus tehdään 1.5.2027.\n6. Vakuus\nVuokralainen maksaa vakuutena 1 560,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde\non päättynyt ja vuokralaisen velvoitteet on täytetty.\n7. Muut ehdot\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3)\nkuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta.\nHuoneistossa ei saa tupakoida. Vuokralaisella on oltava kotivakuutus.\nMuilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).\n8. Allekirjoitukset\nTätä sopimusta on tehty kaksi samasanaista kappaletta, yksi kummallekin sopijapuolelle.\nTampereella 20.4.2026\n________________________\nMarjatta Koskinen\nVuokranantaja\n________________________\nAleksi Niemelä\nVuokralainen\n",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-small",
+        "response_format": {
+          "json_schema": {
+            "name": "ClassifierAnswer",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "document_type": {
+                  "enum": [
+                    "kela_decision",
+                    "incomes_register_extract",
+                    "payslip",
+                    "rental_agreement",
+                    "employment_services_letter",
+                    "invoice",
+                    "receipt",
+                    "other"
+                  ],
+                  "title": "Document Type",
+                  "type": "string"
+                },
+                "draft": {
+                  "title": "Draft",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "document_type",
+                "draft"
+              ],
+              "title": "ClassifierAnswer",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "7e9d42966f8cc4b951cf82a1aedd17a9690034743409139d653d9489ece5f48d",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"document_type\": \"rental_agreement\",\n  \"draft\": false\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792070514,
+            "id": "chatcmpl-cd028277-e767-4901-b797-0cd0230be029",
+            "model": "raindeer-small",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 22,
+              "prompt_tokens": 1512,
+              "total_tokens": 1534
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

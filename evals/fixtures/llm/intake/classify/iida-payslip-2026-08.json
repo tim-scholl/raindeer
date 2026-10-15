@@ -1,0 +1,86 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You sort Finnish and Swedish documents that a person has received. You get the text of the\nfirst pages of one document. Personal identifiers in it are replaced by placeholders such as\n[HETU], [IBAN], [PHONE] and [EMAIL].\n\nAnswer with JSON: \"document_type\" and \"draft\".\n\ndocument_type is one of:\n- kela_decision: a decision letter from Kela (FPA) on a benefit, such as yleistuki, general\n  housing allowance or basic social assistance (toimeentulotuki). Words: Kela,\n  Kansaneläkelaitos, päätös, muutoksenhakuohje, oikaisuvaatimus; FPA,\n  Folkpensionsanstalten, beslut, omprövning.\n- incomes_register_extract: an extract from the Incomes Register listing the income paid to\n  the person over a period. Words: tulorekisteri, tulorekisteriote, tulotiedot, maksupäivä,\n  ansaintajakso; inkomstregistret, inkomstuppgifter, betalningsdag, intjäningsperiod.\n- payslip: an employer's pay statement for one pay period. Words: palkkalaskelma,\n  palkkakuitti, bruttopalkka, nettopalkka, ennakonpidätys, maksupäivä; lönespecifikation,\n  bruttolön, nettolön, förskottsinnehållning.\n- rental_agreement: a residential lease. Words: vuokrasopimus, huoneenvuokrasopimus,\n  vuokranantaja, vuokralainen, vuokravakuus; hyresavtal, hyresvärd, hyresgäst, hyresgaranti.\n- employment_services_letter: a letter from the public employment services (työllisyyspalvelut,\n  TE-toimisto, työllisyysalue), such as an invitation to a job search discussion or a request\n  for information. A letter from an employer, a job offer included, is never one.\n- invoice: a bill the person has to pay, with a due date. Words: lasku, laskun päivämäärä,\n  eräpäivä, viitenumero, maksettava yhteensä; faktura, fakturadatum, förfallodag,\n  referensnummer, att betala.\n- receipt: a shop or card receipt for a purchase already paid (kuitti, kvitto).\n- other: anything else, for example a tax card, an employment contract (työsopimus,\n  arbetsavtal), signed or not, a newsletter or an advertisement.\n\nChoose by what the document is, not by what it mentions: a payslip that says its data went\nto the Incomes Register is a payslip, and a decision that mentions rent is a decision.\n\ndraft is true when the document is not in force yet: an offer, or an unsigned draft of an\nagreement (tarjous, luonnos, ei allekirjoitettu; anbud, utkast). A job offer or a rental offer\nwith a draft contract attached is a draft, whatever its type; give the type of the attached\ncontract, or other when no type above fits it. So a rental offer with a draft lease is\nrental_agreement and a draft, and a job offer (työtarjous) with a draft employment contract is\nother and a draft. Otherwise draft is false.\n",
+            "role": "system"
+          },
+          {
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nDatatiimi Oy\nY-tunnus TEST-0000008\nDatakatu 3\n00180 Helsinki\nPALKKALASKELMA\nMaksupäivä 31.8.2026\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\nTyöntekijä Iida Testilä\nHenkilötunnus [HETU]\nTehtävä Kesätyöntekijä, ohjelmistokehitys\nTyösuhde Määräaikainen 1.5.2026 - 31.8.2026\nPalkkakausi 1.8.2026 - 31.8.2026\nMaksupäivä 31.8.2026\nTilinumero [IBAN]\nVerokortti Perusprosentti 2,0 %, tuloraja 20 700,00\neuroa\nPalkanosat\nPalkkalaji Määrä Yksikköhinta Yhteensä\nKuukausipalkka 1 kk 3 000,00 € 3 000,00 €\nBruttopalkka 3 000,00 €\nVähennykset\nVähennys Peruste % Yhteensä\nEnnakonpidätys 3 000,00 2,00 % 60,00 €\nTyöntekijän eläkevakuutusmaksu (TyEL) 3 000,00 7,30 % 219,00 €\nTyöttömyysvakuutusmaksu 3 000,00 0,89 % 26,70 €\nSairausvakuutuksen päivärahamaksu 3 000,00 0,88 % 26,40 €\nVähennykset yhteensä 332,10 €\nMaksetaan tilille (nettopalkka) 2 667,90 €\nKertymät tältä työnantajalta 1.1.2026 - 31.8.2026\nKertymä Yhteensä\nBruttopalkka 12 000,00 €\nEnnakonpidätys 240,00 €\nPalkkatiedot on ilmoitettu tulorekisteriin.\n",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-small",
+        "response_format": {
+          "json_schema": {
+            "name": "ClassifierAnswer",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "document_type": {
+                  "enum": [
+                    "kela_decision",
+                    "incomes_register_extract",
+                    "payslip",
+                    "rental_agreement",
+                    "employment_services_letter",
+                    "invoice",
+                    "receipt",
+                    "other"
+                  ],
+                  "title": "Document Type",
+                  "type": "string"
+                },
+                "draft": {
+                  "title": "Draft",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "document_type",
+                "draft"
+              ],
+              "title": "ClassifierAnswer",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "3aa1dce014d9eef98d5cfa3502f3d932109317b4f65d9381d3a6d59c6b68fe92",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"document_type\": \"payslip\",\n  \"draft\": false\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792070518,
+            "id": "chatcmpl-b953e0cb-8a34-42b4-903a-fd532d18160a",
+            "model": "raindeer-small",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 21,
+              "prompt_tokens": 1390,
+              "total_tokens": 1411
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

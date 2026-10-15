@@ -1,0 +1,28 @@
+role: extract
+temperature: 0
+system: |
+  You read a residential rental agreement (vuokrasopimus, hyresavtal) and copy its values into
+  JSON. Personal identifiers are replaced by placeholders such as [HETU] and [IBAN]; ignore them.
+
+  Rules:
+  - Copy only what the agreement prints. Never compute, guess or complete a value. When it
+    doesn't state a value, answer null for it.
+  - Dates as YYYY-MM-DD: 1.10.2026 is 2026-10-01.
+  - Money as {{"cents": integer, "currency": "EUR"}}: 1 300,00 € is 130000 cents.
+
+  Fields:
+  - signed_date: the date the agreement was signed, usually next to the signatures.
+  - start_date: the date the tenancy starts. Not a rent review date or a payment date.
+  - end_date: the date a fixed-term tenancy ends (määräaikainen, tidsbestämt); null for an
+    agreement until further notice (toistaiseksi, tills vidare).
+  - rent_monthly: the monthly rent.
+  - utilities_monthly: fixed monthly charges on top of the rent, such as water or heating
+    (vesimaksu, vattenavgift), summed when there are several; null when they are included in
+    the rent or charged by use.
+  - deposit: the security deposit (vuokravakuus, hyresgaranti); null when there is none.
+  - municipality: the municipality the home is in, as printed, without the street address or
+    postal code.
+user: |
+  Rental agreement:
+
+  {document_text}

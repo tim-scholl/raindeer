@@ -60,6 +60,13 @@ def test_context_carries_name_and_version(root: Path) -> None:
     assert prompt.context("job-1") == CallContext("rent", "v1", correlation_id="job-1")
 
 
+def test_temperature_is_unset_unless_the_file_gives_it(root: Path, tmp_path: Path) -> None:
+    write_prompt(tmp_path, "cold", "v1", "role: extract\ntemperature: 0\nsystem: S\nuser: U\n")
+
+    assert load("rent", "v1", root=root).temperature is None
+    assert load("cold", "v1", root=tmp_path).temperature == 0
+
+
 def test_missing_placeholder_raises(root: Path) -> None:
     prompt = load("rent", "v1", root=root)
 
@@ -139,6 +146,9 @@ def test_invalid_name_or_version_raises(root: Path, name: str, version: str) -> 
         ("role: extract\nsystem: 5\nuser: U\n", "system"),
         ("- role: extract\n", "mapping"),
         ("role: [extract\n", "not valid YAML"),
+        ("role: extract\nsystem: S\nuser: U\ntemperature: hot\n", "temperature"),
+        ("role: extract\nsystem: S\nuser: U\ntemperature: -0.5\n", "temperature"),
+        ("role: extract\nsystem: S\nuser: U\ntemperature: 2.5\n", "temperature"),
     ],
 )
 def test_malformed_file_raises(tmp_path: Path, text: str, reason: str) -> None:

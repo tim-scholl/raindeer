@@ -1,0 +1,220 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You read an extract from the Finnish Incomes Register (tulorekisteriote, utdrag ur\ninkomstregistret) and copy its values into JSON. Personal identifiers are replaced by\nplaceholders such as [HETU]; ignore them.\n\nRules:\n- Copy only what the extract prints. Never compute, guess or complete a value. When it\n  doesn't state a value, answer null for it.\n- Dates as YYYY-MM-DD: 20.8.2026 is 2026-08-20.\n- Money as {\"cents\": integer, \"currency\": \"EUR\"}: 1 384,00 is 138400 cents.\n\nFields:\n- reporting_period: start and end of the period the extract covers (aikaväli, tidsperiod).\n- entries: one item per payment, in the order printed. A payment is one payment date of one\n  payer. Skip the monthly totals (kuukausi yhteensä, månaden totalt) and the lines that only\n  repeat the amount as the basis of an insurance contribution, and skip the deductions\n  (ennakonpidätykset, työntekijän ... maksut).\n  - payer: who paid, as printed, without its business ID.\n  - income_type: wages for wages and salaries (palkka, palkat, aikapalkka, lön, tidlön);\n    benefit for a benefit (etuus, etuudet, päiväraha, yleistuki, förmån, dagpenning); other\n    for anything else.\n  - payment_date: the date it was paid (maksupäivä, betalningsdag).\n  - earning_period: the period the income was earned in (ansaintajakso, intjäningsperiod, or\n    \"ajalle\" / \"för perioden\" after a benefit), when printed for that payment; else null.\n  - gross: the payment's gross amount: for wages the total of the payment (suoritukset\n    yhteensä, prestationer totalt), for a benefit or other income the amount on its line.\n",
+            "role": "system"
+          },
+          {
+            "content": "Incomes Register extract:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nTEST\nRaportti tulonsaajalle 3.10.2026\nklo 14.07\nTULOREKISTERI\nTULOREKISTERIOTE\nTulonsaaja: Jari Salonen\nTunniste [HETU]\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.7.2026–30.9.2026\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 2\nTEST\nTulorekisteriote Aikaväli: 1.7.2026-30.9.2026\n1(2)\nMaksetut palkat\nMaksaja: Ravintola Kalliola Oy, TEST-0000006\nMaksupäivä Tulon tai maksun tyyppi Summa\nElokuu 2026\n20.8.2026 Suoritukset yhteensä 384,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 384,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 384,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 384,00\nSairausvakuutusmaksun perusteena olevat tulot 384,00\nTyöntekijän työeläkevakuutusmaksut 28,03\nTyöntekijän työttömyysvakuutusmaksut 3,42\nEnnakonpidätykset 57,60\nKuukausi yhteensä Suoritukset yhteensä 384,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 384,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 384,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 384,00\nSairausvakuutusmaksun perusteena olevat tulot 384,00\nTyöntekijän työeläkevakuutusmaksut 28,03\nTyöntekijän työttömyysvakuutusmaksut 3,42\nEnnakonpidätykset 57,60\nSyyskuu 2026\n18.9.2026 Suoritukset yhteensä 512,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 512,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 512,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 512,00\nSairausvakuutusmaksun perusteena olevat tulot 512,00\nTyöntekijän työeläkevakuutusmaksut 37,38\nTyöntekijän työttömyysvakuutusmaksut 4,56\nEnnakonpidätykset 76,80\nKuukausi yhteensä Suoritukset yhteensä 512,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 512,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 512,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 512,00\nSairausvakuutusmaksun perusteena olevat tulot 512,00\nTyöntekijän työeläkevakuutusmaksut 37,38\nTyöntekijän työttömyysvakuutusmaksut 4,56\nEnnakonpidätykset 76,80\nMaksetut etuudet\nMaksaja: Kansaneläkelaitos\nMaksupäivä Tulon tai maksun tyyppi Summa\nHeinäkuu 2026\n3.7.2026 Yleistuki, ajalle 1.6.2026–30.6.2026 640,00\nEnnakonpidätykset 96,00\nKuukausi yhteensä Yleistuki, ajalle 1.6.2026–30.6.2026 640,00\nEnnakonpidätykset 96,00\nElokuu 2026\n4.8.2026 Yleistuki, ajalle 1.7.2026–31.7.2026 662,40\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 3\nTEST\nTulorekisteriote Aikaväli: 1.7.2026-30.9.2026\n2(2)\nMaksupäivä Tulon tai maksun tyyppi Summa\nEnnakonpidätykset 99,36\nKuukausi yhteensä Yleistuki, ajalle 1.7.2026–31.7.2026 662,40\nEnnakonpidätykset 99,36\nSyyskuu 2026\n3.9.2026 Yleistuki, ajalle 1.8.2026–31.8.2026 401,20\nEnnakonpidätykset 60,18\nKuukausi yhteensä Yleistuki, ajalle 1.8.2026–31.8.2026 401,20\nEnnakonpidätykset 60,18\nMuut maksetut tulot\nMaksaja: Vakuutusosakeyhtiö Esimerkki, TEST-0000014\nMaksupäivä Tulon tai maksun tyyppi Summa\nSyyskuu 2026\n25.9.2026 Vakuutuskorvaus 150,00\nEnnakonpidätykset 0,00\nKuukausi yhteensä Vakuutuskorvaus 150,00\nEnnakonpidätykset 0,00\n",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-extract",
+        "response_format": {
+          "json_schema": {
+            "name": "IncomesRegisterExtraction",
+            "schema": {
+              "$defs": {
+                "ExtractedPeriod": {
+                  "additionalProperties": false,
+                  "description": "A period as printed; `end` is None when it is open-ended or not stated.\n\nUnlike DatePeriod, an end before the start parses: the `period_order` rule then marks this\none field for review instead of the whole answer failing validation.",
+                  "properties": {
+                    "end": {
+                      "anyOf": [
+                        {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "End"
+                    },
+                    "start": {
+                      "anyOf": [
+                        {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Start"
+                    }
+                  },
+                  "required": [
+                    "start",
+                    "end"
+                  ],
+                  "title": "ExtractedPeriod",
+                  "type": "object"
+                },
+                "IncomeType": {
+                  "enum": [
+                    "wages",
+                    "benefit",
+                    "other"
+                  ],
+                  "title": "IncomeType",
+                  "type": "string"
+                },
+                "IncomesRegisterEntry": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "earning_period": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/ExtractedPeriod"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "gross": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/Money"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "income_type": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/IncomeType"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "payer": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Payer"
+                    },
+                    "payment_date": {
+                      "anyOf": [
+                        {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Payment Date"
+                    }
+                  },
+                  "required": [
+                    "payer",
+                    "income_type",
+                    "payment_date",
+                    "earning_period",
+                    "gross"
+                  ],
+                  "title": "IncomesRegisterEntry",
+                  "type": "object"
+                },
+                "Money": {
+                  "additionalProperties": false,
+                  "description": "An amount in euro cents. Only integers: no floats or decimals anywhere near money.",
+                  "properties": {
+                    "cents": {
+                      "title": "Cents",
+                      "type": "integer"
+                    },
+                    "currency": {
+                      "const": "EUR",
+                      "default": "EUR",
+                      "title": "Currency",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "cents"
+                  ],
+                  "title": "Money",
+                  "type": "object"
+                }
+              },
+              "additionalProperties": false,
+              "properties": {
+                "entries": {
+                  "items": {
+                    "$ref": "#/$defs/IncomesRegisterEntry"
+                  },
+                  "title": "Entries",
+                  "type": "array"
+                },
+                "reporting_period": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/ExtractedPeriod"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "reporting_period",
+                "entries"
+              ],
+              "title": "IncomesRegisterExtraction",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "98abe8cebb971dc06d1d2dc4e2114fa0bd4851bc228cec201e9bbad2f3fcbac7",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"reporting_period\": {\n    \"start\": \"2026-07-01\",\n    \"end\": \"2026-09-30\"\n  },\n  \"entries\": [\n    {\n      \"payer\": \"Ravintola Kalliola Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-08-20\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 38400,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Ravintola Kalliola Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-09-18\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 51200,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-07-03\",\n      \"earning_period\": {\n        \"start\": \"2026-06-01\",\n        \"end\": \"2026-06-30\"\n      },\n      \"gross\": {\n        \"cents\": 64000,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-08-04\",\n      \"earning_period\": {\n        \"start\": \"2026-07-01\",\n        \"end\": \"2026-07-31\"\n      },\n      \"gross\": {\n        \"cents\": 66240,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-09-03\",\n      \"earning_period\": {\n        \"start\": \"2026-08-01\",\n        \"end\": \"2026-08-31\"\n      },\n      \"gross\": {\n        \"cents\": 40120,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Vakuutusosakeyhtiö Esimerkki\",\n      \"income_type\": \"other\",\n      \"payment_date\": \"2026-09-25\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 15000,\n        \"currency\": \"EUR\"\n      }\n    }\n  ]\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792070630,
+            "id": "chatcmpl-b3e2d3e3-2a50-4482-8979-8c914d6e6c4e",
+            "model": "raindeer-extract",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 681,
+              "prompt_tokens": 2116,
+              "total_tokens": 2797
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

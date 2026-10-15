@@ -378,7 +378,7 @@ Notes:
 ---
 
 ## 3.8 Classification and text-path extraction
-Status: todo
+Status: done
 Depends on: 3.2, 3.3, 3.3a, 3.3b, 3.3c, 3.5, 3.6, 3.7; owner: present for prompt iteration and recordings
 Suggested model: opus high
 
@@ -389,13 +389,19 @@ Suggested model: opus high
 Files: `backend/src/raindeer/intake/classify.py`, `backend/src/raindeer/intake/extract.py`, `backend/src/raindeer/prompts/{classify,extract_*}/v1.yaml`, `backend/src/raindeer/prompts/versions.lock`, `evals/fixtures/llm/intake/**`, tests
 
 Done when:
-- [ ] From cassettes: every golden PDF is classified as its type, and each out-of-scope document gets its reason
-- [ ] From cassettes: every golden PDF extracts to a valid payload; field results printed per document in the test output (the measured accuracy is 3.14's)
-- [ ] A test fails if a request in the extraction cassettes contains an identity code, IBAN, phone number or email address
-- [ ] `just lint test` green
+- [x] From cassettes: every golden PDF is classified as its type, and each out-of-scope document gets its reason (`test_every_golden_pdf_is_classified_as_its_type`, 32 PDFs with the 4 restyled; type, draft flag and failure reason)
+- [x] From cassettes: every golden PDF extracts to a valid payload; field results printed per document in the test output (the measured accuracy is 3.14's) (`test_every_extracted_pdf_gives_a_valid_payload`, 24 PDFs)
+- [x] A test fails if a request in the extraction cassettes contains an identity code, IBAN, phone number or email address (`test_no_request_holds_an_identifier` over the classify and extract cassettes, plus self-tests of the check)
+- [x] `just lint test` green (2518 backend tests, 2026-10-15)
 
 Notes:
 - From 3.3b: drafts (`draft: true` in the golden file) keep the type they would have (`iida-rental-offer` is `rental_agreement`) and must end `unsupported_type`; the classifier needs a draft signal next to the type, and "classified as its type" for a draft means type and draft flag both right.
+- Done 2026-10-15 (owner present for the live runs and recordings). Plan approved as proposed: `classify` sends pages 1–2, joined, identifiers redacted (`redact_identifiers`), then capped at 6000 characters (no golden PDF reaches it); the answer is `document_type` (seven types or `other`) and `draft`; `classification_failure` maps `other` to `not_recognized`, the two unextracted types and any draft to `unsupported_type`. `extract` sends the whole text, redacted, and grounds on that same text; it takes the parse path from the caller, so 3.9 can pass OCR text. Model errors pass through to the job (3.11). Hints and field guidance are written in the prompt files, not filled in from the specs; tests check that every spec hint is in `classify/v1` and every spec field is named in its `extract_<type>/v1`.
+- Owner-approved deviations: an optional `temperature` in prompt files, sent by `chat` and `structured` only when set (ADR-0016 asks for 0 and nothing sent it; ADR-0014 amendment 2026-10-15; touches `llm/client.py` and `prompts/registry.py`). Known gap left open: `Prompt.render` turns `RedactedText` into `str` and the system text is never `RedactedText`, so any prompt call to an external alias that isn't approved is refused (safe, and every text alias is local today); intake therefore uses `redact_identifiers` only (ADR-0017). Logged in STATUS.md.
+- Iteration (`just record-text-path --live`): classification 31/32 at first, `iida-job-offer` came back as `employment_services_letter` (draft, so the outcome was already right). Saying that employers' letters are never employment services letters and that employment contracts are `other` didn't help; naming the rental-offer and job-offer cases in the draft paragraph did (32/32 twice). Those examples mirror golden cases, so 3.14's classification figure may flatter real documents. Extraction: the dental invoice's issuer is printed over two lines and came back cut; one sentence fixed it. Final: 0 wrong values on all 24 PDFs in two live runs and the recording; the fields left for review are correct nulls that validation marks `missing` (by design, 3.6) and the payslip misprint (`sum_mismatch` on gross, deductions and net). About 0.5 s per classification and 2–20 s per extraction (the five-page register extract).
+- Recorded with `just record-text-path`: `evals/fixtures/llm/intake/classify/` (32) and `extract/` (24), every request at temperature 0 and without a retry. Born-digital PDFs only, as their text layer is the same on every platform. Prompts locked as v1.
+- For 3.14: a dense 30-page document may not fit `raindeer-extract`'s 32k-token context (longest golden PDF about 11k characters); there is no cap on the extraction text beyond the upload's page limit.
+- Reviewer: nothing blocking; fixed a cap-order test that passed either way, an unused `prompt` parameter, `--type other` in the recorder, a non-zero exit on wrong classifications, several reasons per field in the printout and the PII categories as enum members. Left: `classification_failure` repeats `golden._expected_failure` (the golden one is the independent expectation), and `classify` imports `model_text` from `intake.extract`.
 
 ---
 
