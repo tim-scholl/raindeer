@@ -129,7 +129,10 @@ def span_text(span: ReadableSpan) -> str:
 
 
 def chat_response(
-    content: str | None, *, tool_calls: list[dict[str, Any]] | None = None
+    content: str | None,
+    *,
+    tool_calls: list[dict[str, Any]] | None = None,
+    finish_reason: str | None = None,
 ) -> httpx2.Response:
     message: dict[str, Any] = {"role": "assistant", "content": content}
     if tool_calls is not None:
@@ -145,7 +148,7 @@ def chat_response(
                 {
                     "index": 0,
                     "message": message,
-                    "finish_reason": "tool_calls" if tool_calls else "stop",
+                    "finish_reason": finish_reason or ("tool_calls" if tool_calls else "stop"),
                 }
             ],
             "usage": {"prompt_tokens": 11, "completion_tokens": 7, "total_tokens": 18},

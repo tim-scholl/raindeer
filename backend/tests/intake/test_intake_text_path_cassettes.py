@@ -1,6 +1,7 @@
 """Classification and text-path extraction on the golden PDFs, from the cassettes that
 `just record-text-path` wrote (task 3.8). The measured accuracy is 3.14's; here every PDF must
-classify right and extract to a valid payload, and no request may carry an identifier.
+classify right and extract to a valid payload, and no request may carry an identifier: that
+check covers the image-path cassettes with text requests too (task 3.9).
 """
 
 import json
@@ -85,8 +86,18 @@ async def test_every_extracted_pdf_gives_a_valid_payload(
     assert field_outcomes(case, extraction)
 
 
+# Their requests carry page images and are kept as a hash only (`llm.replay`); what they may hold
+# is tested in tests/intake/test_intake_image_path_cassettes.py.
+IMAGE_REQUEST_DIRS = frozenset({"ocr", "extract_vision"})
+
+
 def _cassettes() -> list[Path]:
-    return sorted(path for stage in STAGES for path in (CASSETTES_DIR / stage).glob("*.json"))
+    """Every cassette of intake whose requests are text only."""
+    return sorted(
+        path
+        for path in CASSETTES_DIR.glob("*/*.json")
+        if path.parent.name not in IMAGE_REQUEST_DIRS
+    )
 
 
 def _strings(value: Any) -> Iterator[str]:

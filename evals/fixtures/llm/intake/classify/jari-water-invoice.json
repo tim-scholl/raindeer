@@ -5,7 +5,7 @@
       "body": {
         "messages": [
           {
-            "content": "You sort Finnish and Swedish documents that a person has received. You get the text of the\nfirst pages of one document. Personal identifiers in it are replaced by placeholders such as\n[HETU], [IBAN], [PHONE] and [EMAIL].\n\nAnswer with JSON: \"document_type\" and \"draft\".\n\ndocument_type is one of:\n- kela_decision: a decision letter from Kela (FPA) on a benefit, such as yleistuki, general\n  housing allowance or basic social assistance (toimeentulotuki). Words: Kela,\n  Kansaneläkelaitos, päätös, muutoksenhakuohje, oikaisuvaatimus; FPA,\n  Folkpensionsanstalten, beslut, omprövning.\n- incomes_register_extract: an extract from the Incomes Register listing the income paid to\n  the person over a period. Words: tulorekisteri, tulorekisteriote, tulotiedot, maksupäivä,\n  ansaintajakso; inkomstregistret, inkomstuppgifter, betalningsdag, intjäningsperiod.\n- payslip: an employer's pay statement for one pay period. Words: palkkalaskelma,\n  palkkakuitti, bruttopalkka, nettopalkka, ennakonpidätys, maksupäivä; lönespecifikation,\n  bruttolön, nettolön, förskottsinnehållning.\n- rental_agreement: a residential lease. Words: vuokrasopimus, huoneenvuokrasopimus,\n  vuokranantaja, vuokralainen, vuokravakuus; hyresavtal, hyresvärd, hyresgäst, hyresgaranti.\n- employment_services_letter: a letter from the public employment services (työllisyyspalvelut,\n  TE-toimisto, työllisyysalue), such as an invitation to a job search discussion or a request\n  for information. A letter from an employer, a job offer included, is never one.\n- invoice: a bill the person has to pay, with a due date. Words: lasku, laskun päivämäärä,\n  eräpäivä, viitenumero, maksettava yhteensä; faktura, fakturadatum, förfallodag,\n  referensnummer, att betala.\n- receipt: a shop or card receipt for a purchase already paid (kuitti, kvitto).\n- other: anything else, for example a tax card, an employment contract (työsopimus,\n  arbetsavtal), signed or not, a newsletter or an advertisement.\n\nChoose by what the document is, not by what it mentions: a payslip that says its data went\nto the Incomes Register is a payslip, and a decision that mentions rent is a decision.\n\ndraft is true when the document is not in force yet: an offer, or an unsigned draft of an\nagreement (tarjous, luonnos, ei allekirjoitettu; anbud, utkast). A job offer or a rental offer\nwith a draft contract attached is a draft, whatever its type; give the type of the attached\ncontract, or other when no type above fits it. So a rental offer with a draft lease is\nrental_agreement and a draft, and a job offer (työtarjous) with a draft employment contract is\nother and a draft. Otherwise draft is false.\n",
+            "content": "You sort Finnish and Swedish documents that a person has received. You get the text of the\nfirst pages of one document, from the file or read from a scan. Personal identifiers in it are\nreplaced by placeholders such as [HETU], [IBAN], [PHONE] and [EMAIL].\n\nAnswer with JSON: \"document_type\" and \"draft\".\n\ndocument_type is one of:\n- kela_decision: a decision letter from Kela (FPA) on a benefit, such as yleistuki, general\n  housing allowance or basic social assistance (toimeentulotuki). Words: Kela,\n  Kansaneläkelaitos, päätös, muutoksenhakuohje, oikaisuvaatimus; FPA,\n  Folkpensionsanstalten, beslut, omprövning.\n- incomes_register_extract: an extract from the Incomes Register listing the income paid to\n  the person over a period. Words: tulorekisteri, tulorekisteriote, tulotiedot, maksupäivä,\n  ansaintajakso; inkomstregistret, inkomstuppgifter, betalningsdag, intjäningsperiod.\n- payslip: an employer's pay statement for one pay period. Words: palkkalaskelma,\n  palkkakuitti, bruttopalkka, nettopalkka, ennakonpidätys, maksupäivä; lönespecifikation,\n  bruttolön, nettolön, förskottsinnehållning.\n- rental_agreement: a residential lease. Words: vuokrasopimus, huoneenvuokrasopimus,\n  vuokranantaja, vuokralainen, vuokravakuus; hyresavtal, hyresvärd, hyresgäst, hyresgaranti.\n- employment_services_letter: a letter from the public employment services (työllisyyspalvelut,\n  TE-toimisto, työllisyysalue), such as an invitation to a job search discussion or a request\n  for information. A letter from an employer, a job offer included, is never one.\n- invoice: a bill the person has to pay, with a due date. Words: lasku, laskun päivämäärä,\n  eräpäivä, viitenumero, maksettava yhteensä; faktura, fakturadatum, förfallodag,\n  referensnummer, att betala.\n- receipt: a shop or card receipt for a purchase already paid (kuitti, kvitto).\n- other: anything else, for example a tax card, an employment contract (työsopimus,\n  arbetsavtal), signed or not, a newsletter or an advertisement.\n\nChoose by what the document is, not by what it mentions: a payslip that says its data went\nto the Incomes Register is a payslip, and a decision that mentions rent is a decision.\n\ndraft is true only when the text itself says the document is not in force yet: it calls itself\nan offer or a draft, or says it is not signed (tarjous, luonnos, ei allekirjoitettu; anbud,\nutkast). A signature section with a place, a date and the parties' names is not a sign of a\ndraft, even when no signature or signature line shows in the text. A job offer or a rental\noffer with a draft contract attached is a draft, whatever its type; give the type of the\nattached contract, or other when no type above fits it. So a rental offer with a draft lease\nis rental_agreement and a draft, and a job offer (työtarjous) with a draft employment contract\nis other and a draft. Otherwise draft is false.\n",
             "role": "system"
           },
           {
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "5c2849e41af4ed8bb87eb0f3207da596764ebae6d6b9cc52e5c2bf7281933226",
+      "hash": "0dbefc5ca64a4b2c057c32d8cc342ade52d9b22925023239563bbb273a6e897a",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -68,14 +68,14 @@
                 }
               }
             ],
-            "created": 1792070522,
-            "id": "chatcmpl-38978823-d32d-46c6-91df-9358feda84a4",
+            "created": 1792081689,
+            "id": "chatcmpl-15bbc05f-9d4e-4b9f-b363-6457ad58a347",
             "model": "raindeer-small",
             "object": "chat.completion",
             "usage": {
               "completion_tokens": 19,
-              "prompt_tokens": 1038,
-              "total_tokens": 1057
+              "prompt_tokens": 1093,
+              "total_tokens": 1112
             }
           },
           "status": 200

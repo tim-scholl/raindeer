@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "efb7f605e104d43a71ebcda78d9a2bbd3d46282a84919d4c1670c200ad57fa53",
+      "hash": "9df49a67e190971dae6d1d99a5c2868b3931e895e458cc76dd990b5cf2b459de",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"authority\": \"kela\",\n  \"benefit\": \"housing_allowance\",\n  \"decision_date\": \"2026-09-04\",\n  \"sent_date\": \"2026-09-04\",\n  \"delivery_method\": \"post\",\n  \"legal_basis\": [\n    \"Laki yleisestä asumistuesta (938/2014) 7 §\"\n  ],\n  \"appeal\": {\n    \"type\": \"reconsideration\",\n    \"recipient\": \"Kela, PL 10, 00056 KELA\",\n    \"period_days\": 30\n  },\n  \"periods\": [\n    {\n      \"period\": {\n        \"start\": \"2026-09-01\",\n        \"end\": \"2027-08-31\"\n      },\n      \"amount\": {\n        \"cents\": 31800,\n        \"currency\": \"EUR\"\n      },\n      \"income_basis_monthly\": {\n        \"cents\": 124000,\n        \"currency\": \"EUR\"\n      }\n    }\n  ]\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792082427,
+            "id": "chatcmpl-7f7a51c5-2f4a-40a2-a988-02c18646203d",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 276,
+              "prompt_tokens": 8251,
+              "total_tokens": 8527
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

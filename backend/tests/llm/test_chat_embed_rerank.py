@@ -55,6 +55,23 @@ async def test_chat_sends_the_temperature_when_given() -> None:
     assert gateway.requests[0].body["temperature"] == 0
 
 
+async def test_chat_reports_why_the_answer_ended() -> None:
+    gateway = ScriptedGateway([chat_response("Hei! TEST")])
+    async with make_client(gateway) as client:
+        result = await client.chat(Alias.EXPLAIN, [Message("user", "TEST: moi")], CTX)
+
+    assert result.finish_reason == "stop"
+
+
+async def test_chat_reports_an_answer_cut_off_at_the_output_limit() -> None:
+    gateway = ScriptedGateway([chat_response("Hei! TE", finish_reason="length")])
+    async with make_client(gateway) as client:
+        result = await client.chat(Alias.EXPLAIN, [Message("user", "TEST: moi")], CTX)
+
+    assert result.finish_reason == "length"
+    assert result.text == "Hei! TE"
+
+
 async def test_chat_with_tools_returns_typed_tool_calls() -> None:
     gateway = ScriptedGateway(
         [

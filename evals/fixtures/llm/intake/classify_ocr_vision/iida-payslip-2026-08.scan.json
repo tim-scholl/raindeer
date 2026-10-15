@@ -1,0 +1,86 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You sort Finnish and Swedish documents that a person has received. You get the text of the\nfirst pages of one document, from the file or read from a scan. Personal identifiers in it are\nreplaced by placeholders such as [HETU], [IBAN], [PHONE] and [EMAIL].\n\nAnswer with JSON: \"document_type\" and \"draft\".\n\ndocument_type is one of:\n- kela_decision: a decision letter from Kela (FPA) on a benefit, such as yleistuki, general\n  housing allowance or basic social assistance (toimeentulotuki). Words: Kela,\n  Kansaneläkelaitos, päätös, muutoksenhakuohje, oikaisuvaatimus; FPA,\n  Folkpensionsanstalten, beslut, omprövning.\n- incomes_register_extract: an extract from the Incomes Register listing the income paid to\n  the person over a period. Words: tulorekisteri, tulorekisteriote, tulotiedot, maksupäivä,\n  ansaintajakso; inkomstregistret, inkomstuppgifter, betalningsdag, intjäningsperiod.\n- payslip: an employer's pay statement for one pay period. Words: palkkalaskelma,\n  palkkakuitti, bruttopalkka, nettopalkka, ennakonpidätys, maksupäivä; lönespecifikation,\n  bruttolön, nettolön, förskottsinnehållning.\n- rental_agreement: a residential lease. Words: vuokrasopimus, huoneenvuokrasopimus,\n  vuokranantaja, vuokralainen, vuokravakuus; hyresavtal, hyresvärd, hyresgäst, hyresgaranti.\n- employment_services_letter: a letter from the public employment services (työllisyyspalvelut,\n  TE-toimisto, työllisyysalue), such as an invitation to a job search discussion or a request\n  for information. A letter from an employer, a job offer included, is never one.\n- invoice: a bill the person has to pay, with a due date. Words: lasku, laskun päivämäärä,\n  eräpäivä, viitenumero, maksettava yhteensä; faktura, fakturadatum, förfallodag,\n  referensnummer, att betala.\n- receipt: a shop or card receipt for a purchase already paid (kuitti, kvitto).\n- other: anything else, for example a tax card, an employment contract (työsopimus,\n  arbetsavtal), signed or not, a newsletter or an advertisement.\n\nChoose by what the document is, not by what it mentions: a payslip that says its data went\nto the Incomes Register is a payslip, and a decision that mentions rent is a decision.\n\ndraft is true only when the text itself says the document is not in force yet: it calls itself\nan offer or a draft, or says it is not signed (tarjous, luonnos, ei allekirjoitettu; anbud,\nutkast). A signature section with a place, a date and the parties' names is not a sign of a\ndraft, even when no signature or signature line shows in the text. A job offer or a rental\noffer with a draft contract attached is a draft, whatever its type; give the type of the\nattached contract, or other when no type above fits it. So a rental offer with a draft lease\nis rental_agreement and a draft, and a job offer (työtarjous) with a draft employment contract\nis other and a draft. Otherwise draft is false.\n",
+            "role": "system"
+          },
+          {
+            "content": "Document text:\n\nTEST – SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nDatatiimi Oy\nY-tunnus TEST-0000008\nDatakatu 3\n00180 Helsinki\n\nPALKKALASKELMA\nMaksupäivä 31.8.2026\n\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\n\nTyöntekijä\nHenkilötunnus\nTehtävä\nTyösuhde\nPalkkakausi\nMaksupäivä\nTilinnumero\nVerokortti\n\nIida Testilä\n[HETU]\nKesätyöntekijä, ohjelmistokehitys\nMääräaikainen 1.5.2026 - 31.8.2026\n1.8.2026 - 31.8.2026\n31.8.2026\n[IBAN]\nPerusprosentti 2,0 %, tuloja 20 700,00\neuroa\n\nPalkanosat\n\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n| --- | --- | --- | --- |\n| Kuukausipalkka | 1 kk | 3 000,00 € | 3 000,00 € |\n| Bruttopalkka | | | 3 000,00 € |\n\nVähennykset\n\n| Vähennys | Peruste | % | Yhteensä |\n| --- | --- | --- | --- |\n| Ennakonpidätys | 3 000,00 | 2,00 % | 60,00 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 3 000,00 | 7,30 % | 219,00 € |\n| Työttömyysvakuutusmaksu | 3 000,00 | 0,89 % | 26,70 € |\n| Sairausvakuutuksen päivärahamaksu | 3 000,00 | 0,88 % | 26,40 € |\n| Vähennykset yhteensä | | | 332,10 € |\n\nMaksetaan tilille (nettopalkka) 2 667,90 €\n\nKertymät tältä työnantajalta 1.1.2026 - 31.8.2026\n\n| Kertymä | Yhteensä |\n| --- | --- |\n| Bruttopalkka | 12 000,00 € |\n| Ennakonpidätys | 240,00 € |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-small",
+        "response_format": {
+          "json_schema": {
+            "name": "ClassifierAnswer",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "document_type": {
+                  "enum": [
+                    "kela_decision",
+                    "incomes_register_extract",
+                    "payslip",
+                    "rental_agreement",
+                    "employment_services_letter",
+                    "invoice",
+                    "receipt",
+                    "other"
+                  ],
+                  "title": "Document Type",
+                  "type": "string"
+                },
+                "draft": {
+                  "title": "Draft",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "document_type",
+                "draft"
+              ],
+              "title": "ClassifierAnswer",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "9378cfe428cf158dc2fcb0c3903efbeb3ff01a56a0e7b9f19304a955ce6f6bce",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"document_type\": \"payslip\",\n  \"draft\": false\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792081746,
+            "id": "chatcmpl-fdd8e857-0279-4f91-a3a2-9d8f28e2c0d9",
+            "model": "raindeer-small",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 21,
+              "prompt_tokens": 1527,
+              "total_tokens": 1548
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You sort Finnish and Swedish documents that a person has received. You get the text of the\nfirst pages of one document, from the file or read from a scan. Personal identifiers in it are\nreplaced by placeholders such as [HETU], [IBAN], [PHONE] and [EMAIL].\n\nAnswer with JSON: \"document_type\" and \"draft\".\n\ndocument_type is one of:\n- kela_decision: a decision letter from Kela (FPA) on a benefit, such as yleistuki, general\n  housing allowance or basic social assistance (toimeentulotuki). Words: Kela,\n  Kansaneläkelaitos, päätös, muutoksenhakuohje, oikaisuvaatimus; FPA,\n  Folkpensionsanstalten, beslut, omprövning.\n- incomes_register_extract: an extract from the Incomes Register listing the income paid to\n  the person over a period. Words: tulorekisteri, tulorekisteriote, tulotiedot, maksupäivä,\n  ansaintajakso; inkomstregistret, inkomstuppgifter, betalningsdag, intjäningsperiod.\n- payslip: an employer's pay statement for one pay period. Words: palkkalaskelma,\n  palkkakuitti, bruttopalkka, nettopalkka, ennakonpidätys, maksupäivä; lönespecifikation,\n  bruttolön, nettolön, förskottsinnehållning.\n- rental_agreement: a residential lease. Words: vuokrasopimus, huoneenvuokrasopimus,\n  vuokranantaja, vuokralainen, vuokravakuus; hyresavtal, hyresvärd, hyresgäst, hyresgaranti.\n- employment_services_letter: a letter from the public employment services (työllisyyspalvelut,\n  TE-toimisto, työllisyysalue), such as an invitation to a job search discussion or a request\n  for information. A letter from an employer, a job offer included, is never one.\n- invoice: a bill the person has to pay, with a due date. Words: lasku, laskun päivämäärä,\n  eräpäivä, viitenumero, maksettava yhteensä; faktura, fakturadatum, förfallodag,\n  referensnummer, att betala.\n- receipt: a shop or card receipt for a purchase already paid (kuitti, kvitto).\n- other: anything else, for example a tax card, an employment contract (työsopimus,\n  arbetsavtal), signed or not, a newsletter or an advertisement.\n\nChoose by what the document is, not by what it mentions: a payslip that says its data went\nto the Incomes Register is a payslip, and a decision that mentions rent is a decision.\n\ndraft is true only when the text itself says the document is not in force yet: it calls itself\nan offer or a draft, or says it is not signed (tarjous, luonnos, ei allekirjoitettu; anbud,\nutkast). A signature section with a place, a date and the parties' names is not a sign of a\ndraft, even when no signature or signature line shows in the text. A job offer or a rental\noffer with a draft contract attached is a draft, whatever its type; give the type of the\nattached contract, or other when no type above fits it. So a rental offer with a draft lease\nis rental_agreement and a draft, and a job offer (työtarjous) with a draft employment contract\nis other and a draft. Otherwise draft is false.\n",
+            "role": "system"
+          },
+          {
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Asunto Oy Sillankorva\n\nSiltasaarenkatu 9\n\n00530 Helsinki\n\nY-tunnus TEST-0000004\n\nSähköposti [EMAIL]\n\n# LASKU\n\nLaskun päivämäärä 5.9.2026\n\nLaskun numero TEST-2026-0907\n\nEräpäivä 30.9.2026\n\nViitenumero 20260 90741\n\nSaajan tilinumero [IBAN]\n\nJari Salonen\n\nSiltasaarenkatu 9 C 41\n\n00530 Helsinki\n\nErittely\n\nSumma\n\nVesimaksun tasauslasku 1.1.–30.6.2026\n\n186,40 €\n\nMaksettava yhteensä\n\n186,40 €\n\nVesimaksu tasataan kahdesti vuodessa mittarilukemien mukaan.\n\nTEST · sivu 1\n",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-small",
+        "response_format": {
+          "json_schema": {
+            "name": "ClassifierAnswer",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "document_type": {
+                  "enum": [
+                    "kela_decision",
+                    "incomes_register_extract",
+                    "payslip",
+                    "rental_agreement",
+                    "employment_services_letter",
+                    "invoice",
+                    "receipt",
+                    "other"
+                  ],
+                  "title": "Document Type",
+                  "type": "string"
+                },
+                "draft": {
+                  "title": "Draft",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "document_type",
+                "draft"
+              ],
+              "title": "ClassifierAnswer",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "b88cac03dfce7d36008e0dcffc2e0cde7b9906a77a97f526dcabdf4bdb41c4d1",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"document_type\": \"invoice\",\n  \"draft\": false\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792081722,
+            "id": "chatcmpl-142117c0-c6e9-4b8a-a898-5a1bb4666733",
+            "model": "raindeer-small",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 19,
+              "prompt_tokens": 1096,
+              "total_tokens": 1115
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

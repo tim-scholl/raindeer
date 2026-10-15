@@ -1,0 +1,173 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You read a residential rental agreement (vuokrasopimus, hyresavtal) and copy its values into\nJSON. Personal identifiers are replaced by placeholders such as [HETU] and [IBAN]; ignore them.\n\nRules:\n- Copy only what the agreement prints. Never compute, guess or complete a value. When it\n  doesn't state a value, answer null for it.\n- Dates as YYYY-MM-DD: 1.10.2026 is 2026-10-01.\n- Money as {\"cents\": integer, \"currency\": \"EUR\"}: 1 300,00 € is 130000 cents.\n\nFields:\n- signed_date: the date the agreement was signed, usually next to the signatures.\n- start_date: the date the tenancy starts. Not a rent review date or a payment date.\n- end_date: the date a fixed-term tenancy ends (määräaikainen, tidsbestämt); null for an\n  agreement until further notice (toistaiseksi, tills vidare).\n- rent_monthly: the monthly rent.\n- utilities_monthly: fixed monthly charges on top of the rent, such as water or heating\n  (vesimaksu, vattenavgift), summed when there are several; null when they are included in\n  the rent or charged by use.\n- deposit: the security deposit (vuokravakuus, hyresgaranti); null when there is none.\n- municipality: the municipality the home is in, as printed, without the street address or\n  postal code.\n",
+            "role": "system"
+          },
+          {
+            "content": "Rental agreement:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# VUOKRASOPIMUS ASUINHUONEISTOSTA\n\nSopimusnumero TEST-VS-2024-0621\n\n# 1. Sopijapuolet\n\nVuokranantaja: Opiskelija-asunnot Esimerkki sr, Y-tunnus TEST-0000009, Esimerkkikatu 1, 00100 Helsinki.\n\nVuokralainen: Iida Testilä, henkilötunnus [HETU].\n\n# 2. Vuokrakohde\n\nOsoite: Opiskelijakatu 5 B 18, 00560 Helsinki. Opiskelija-asunto, yksiö 1 h + kk + kph, pinta-ala 24,5 m², 2. kerros. Huoneistossa asuu 1 henkilö.\n\n# 3. Sopimuksen voimassaolo\n\nSopimus on voimassa toistaiseksi 1.8.2024 alkaen.\n\n# 4. Vuokra ja sen maksaminen\n\nVuokra on 500,00 € kuukaudessa. Vesimaksu: sisältyy vuokraan. Vuokra maksetaan kuukausittain etukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille [IBAN].\n\n# 5. Vakuus\n\nVuokralainen maksaa vakuutena 500,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde on päättynyt ja vuokralaisen velvoitteet on täytetty.\n\n# 6. Muut ehdot\n\nVuokraa tarkistetaan kerran vuodessa elokuun 1. päivästä alkaen. Vuokranantaja ilmoittaa uuden vuokran kirjallisesti viimeistään kaksi kuukautta ennen muutosta.\n\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3) kuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta. Irtisanomisaika lasketaan sen kalenterikuukauden viimeisestä päivästä, jonka aikana irtisanominen on tapahtunut.\n\nAsunto on opiskelija-asunto. Vuokralaisen on opiskeltava päätoimisesti, ja hänen on toimitettava vuokranantajalle opiskelutodistus kerran lukuvuodessa.\n\nHuoneistossa tupakointi on kielletty. Vuokralaisella on oltava kotivakuutus.\n\nMuilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).\n\n# 7. Allekirjoitukset\n\nTätä sopimusta on tehty kaksi samasanaista kappaletta, yksi kummallekin sopijapuolelle.\n\nHelsingissä 21.6.2024\n\nOpiskelija-asunnot Esimerkki sr\n\nVuokranantaja\n\nIida Testilä\n\nVuokralainen\n\nTEST · sivu 1\n",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-extract",
+        "response_format": {
+          "json_schema": {
+            "name": "RentalAgreementExtraction",
+            "schema": {
+              "$defs": {
+                "Money": {
+                  "additionalProperties": false,
+                  "description": "An amount in euro cents. Only integers: no floats or decimals anywhere near money.",
+                  "properties": {
+                    "cents": {
+                      "title": "Cents",
+                      "type": "integer"
+                    },
+                    "currency": {
+                      "const": "EUR",
+                      "default": "EUR",
+                      "title": "Currency",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "cents"
+                  ],
+                  "title": "Money",
+                  "type": "object"
+                }
+              },
+              "additionalProperties": false,
+              "properties": {
+                "deposit": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Money"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "end_date": {
+                  "anyOf": [
+                    {
+                      "format": "date",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "End Date"
+                },
+                "municipality": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Municipality"
+                },
+                "rent_monthly": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Money"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "signed_date": {
+                  "anyOf": [
+                    {
+                      "format": "date",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Signed Date"
+                },
+                "start_date": {
+                  "anyOf": [
+                    {
+                      "format": "date",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Start Date"
+                },
+                "utilities_monthly": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Money"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "signed_date",
+                "start_date",
+                "end_date",
+                "rent_monthly",
+                "utilities_monthly",
+                "deposit",
+                "municipality"
+              ],
+              "title": "RentalAgreementExtraction",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "d706a64757524081f479b9e7bc55c50b82a1ab3f6ceb3fa83fd6b6fcb98dbba3",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"signed_date\": \"2024-06-21\",\n  \"start_date\": \"2024-08-01\",\n  \"end_date\": null,\n  \"rent_monthly\": {\n    \"cents\": 50000,\n    \"currency\": \"EUR\"\n  },\n  \"utilities_monthly\": null,\n  \"deposit\": {\n    \"cents\": 50000,\n    \"currency\": \"EUR\"\n  },\n  \"municipality\": \"Helsinki\"\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792081864,
+            "id": "chatcmpl-3c7076e7-1a97-438d-ba12-6eb1474f9c40",
+            "model": "raindeer-extract",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 128,
+              "prompt_tokens": 1134,
+              "total_tokens": 1262
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

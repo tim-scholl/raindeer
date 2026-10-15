@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "c246f08598dd89be4091627b68dcb4cc372431d486f53336849958ea1e2e5352",
+      "hash": "92cd684357aa4ec6756aad83ce8eb58dd7f0e7ef3d7673c9dc08c4c3d3a3ef45",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"issuer\": \"Asunto Oy Sillankorva\",\n  \"invoice_date\": \"2026-09-05\",\n  \"due_date\": \"2026-09-30\",\n  \"amount_due\": {\n    \"cents\": 18640,\n    \"currency\": \"EUR\"\n  },\n  \"category\": \"housing\"\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792082386,
+            "id": "chatcmpl-fa1d8e5c-33e9-4c5c-988f-6f87758000e3",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 93,
+              "prompt_tokens": 4183,
+              "total_tokens": 4276
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

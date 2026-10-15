@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "ed7d4d0226d949a4959bacc5c681990aca66510735d102984f864246d4226325",
+      "hash": "54527d2ff52c0489aacdf767c6f33dd0b93a0542b04bd0ea0591801325a40fdf",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"authority\": \"kela\",\n  \"benefit\": \"toimeentulotuki\",\n  \"decision_date\": \"2026-09-28\",\n  \"sent_date\": \"2026-09-29\",\n  \"delivery_method\": null,\n  \"legal_basis\": [\n    \"Laki toimeentulotuesta (1412/1997) 7 a §\",\n    \"Laki toimeentulotuesta (1412/1997) 11 §\"\n  ],\n  \"appeal\": {\n    \"type\": \"reconsideration\",\n    \"recipient\": \"Kela, PL 10, 00056 KELA\",\n    \"period_days\": 30\n  },\n  \"periods\": [\n    {\n      \"period\": {\n        \"start\": \"2026-10-01\",\n        \"end\": \"2026-10-31\"\n      },\n      \"amount\": {\n        \"cents\": 31245,\n        \"currency\": \"EUR\"\n      },\n      \"income_basis_monthly\": {\n        \"cents\": 98000,\n        \"currency\": \"EUR\"\n      }\n    }\n  ]\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792082379,
+            "id": "chatcmpl-2a98df92-e695-4762-9fcf-9a01f7592bfa",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 307,
+              "prompt_tokens": 8251,
+              "total_tokens": 8558
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

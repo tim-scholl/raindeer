@@ -1,7 +1,10 @@
-"""Text-path extraction (task 3.8): structured answer, validation, and what the model is sent."""
+"""Extraction (tasks 3.8, 3.9): structured answer, validation, and what the model is sent, on the
+text path and the vision path."""
 
+import base64
 import json
 from datetime import date
+from pathlib import Path
 from typing import Any
 
 import httpx2
@@ -14,7 +17,14 @@ from raindeer.domain.kinds import DocumentType, ParsePath
 from raindeer.domain.models import FieldIssue
 from raindeer.domain.values import Money
 from raindeer.intake.catalog import document_specs
-from raindeer.intake.extract import EXTRACT_VERSION, extract, extract_prompt
+from raindeer.intake.extract import (
+    EXTRACT_VERSION,
+    extract,
+    extract_prompt,
+    extract_vision,
+    vision_prompt,
+)
+from raindeer.intake.parsing import PageImage
 from raindeer.llm.aliases import Alias
 from raindeer.llm.client import LlmClient
 
@@ -26,6 +36,7 @@ LEASE_PAGES = [
     "Vuokra 650,00 € kuukaudessa. Vesimaksu 20,00 € kuukaudessa.\n"
     "Vuokravakuus 1 300,00 €. Kunta: Tampere.",
 ]
+PAGE_IMAGES = [PageImage(0, b"TEST png page 0"), PageImage(1, b"TEST png page 1")]
 # 900,00 € is in no page: the grounding check must catch it.
 LEASE_ANSWER: dict[str, Any] = {
     "signed_date": None,
@@ -102,6 +113,51 @@ async def test_the_parse_path_is_passed_through() -> None:
     assert result.parse_path is ParsePath.OCR_HOSTED
 
 
+@pytest.mark.parametrize("vision", [False, True])
+async def test_a_line_break_in_a_text_value_becomes_a_space(vision: bool) -> None:
+    gateway = Gateway(LEASE_ANSWER | {"municipality": "Tampere\n  TEST keskusta"})
+    async with gateway.client() as client:
+        if vision:
+            result = await extract_vision(
+                client,
+                DocumentType.RENTAL_AGREEMENT,
+                PAGE_IMAGES,
+                LEASE_PAGES,
+                received_on=RECEIVED,
+            )
+        else:
+            result = await extract(
+                client,
+                DocumentType.RENTAL_AGREEMENT,
+                LEASE_PAGES,
+                ParsePath.TEXT_LAYER,
+                received_on=RECEIVED,
+            )
+
+    assert result.payload.municipality == "Tampere TEST keskusta"
+    # Dates and amounts come through unchanged.
+    assert result.payload.start_date == date(2026, 10, 1)
+    assert result.payload.rent_monthly == Money(cents=65000)
+
+
+async def test_a_line_break_in_a_nested_text_value_becomes_a_space() -> None:
+    answer = json.loads(
+        (Path(__file__).parent / "samples" / "incomes_register_extract.json").read_text()
+    )
+    answer["entries"][0]["payer"] = "TEST\n  Oy"
+    gateway = Gateway(answer)
+    async with gateway.client() as client:
+        result = await extract(
+            client,
+            DocumentType.INCOMES_REGISTER_EXTRACT,
+            ["TEST Tulorekisteriote"],
+            ParsePath.TEXT_LAYER,
+            received_on=RECEIVED,
+        )
+
+    assert result.payload.entries[0].payer == "TEST Oy"
+
+
 async def test_extract_sends_every_page_redacted_at_temperature_zero() -> None:
     _, gateway = await run_lease()
 
@@ -144,4 +200,88 @@ def test_each_prompt_names_every_field_of_its_spec(document_type: DocumentType) 
     assert not unnamed
     assert prompt.version == EXTRACT_VERSION
     assert prompt.alias is Alias.EXTRACT
+    assert prompt.temperature == 0
+
+
+# --- Vision path (task 3.9) ---
+
+
+async def run_lease_vision(ocr_pages: list[str]) -> tuple[Any, Gateway]:
+    gateway = Gateway(LEASE_ANSWER)
+    async with gateway.client() as client:
+        result = await extract_vision(
+            client,
+            DocumentType.RENTAL_AGREEMENT,
+            PAGE_IMAGES,
+            ocr_pages,
+            received_on=RECEIVED,
+        )
+    return result, gateway
+
+
+async def test_a_vision_value_absent_from_the_ocr_text_needs_review() -> None:
+    result, _ = await run_lease_vision(LEASE_PAGES)
+
+    assert isinstance(result.payload, RentalAgreementExtraction)
+    assert result.payload.rent_monthly == Money(cents=65000)
+    assert result.payload.deposit is None
+    assert FieldIssue(field="deposit", reason="not_in_text") in result.issues
+    assert result.parse_path is ParsePath.VISION
+    assert result.alias is Alias.VISION
+    assert (result.prompt_name, result.prompt_version) == ("extract_rental_agreement_vision", "v1")
+
+
+async def test_a_vision_value_in_the_ocr_text_passes() -> None:
+    ocr_pages = [LEASE_PAGES[0], LEASE_PAGES[1].replace("1 300,00", "900,00")]
+    result, _ = await run_lease_vision(ocr_pages)
+
+    assert result.payload.deposit == Money(cents=90000)
+    assert FieldIssue(field="deposit", reason="not_in_text") not in result.issues
+
+
+async def test_vision_sends_the_page_images_and_only_the_prompt_text() -> None:
+    _, gateway = await run_lease_vision(LEASE_PAGES)
+
+    (request,) = gateway.requests
+    system, user = vision_prompt(DocumentType.RENTAL_AGREEMENT).render()
+    first, second = request["messages"]
+    assert first == {"role": "system", "content": system.content}
+    text_part, *image_parts = second["content"]
+    # No document text goes with the images: the OCR text is for grounding only.
+    assert text_part == {"type": "text", "text": user.content}
+    prefix = "data:image/png;base64,"
+    sent = [base64.b64decode(part["image_url"]["url"].removeprefix(prefix)) for part in image_parts]
+    assert sent == [page.data for page in PAGE_IMAGES]
+    assert request["model"] == Alias.VISION.value
+    assert request["temperature"] == 0
+    schema = request["response_format"]["json_schema"]["schema"]
+    assert schema == RentalAgreementExtraction.model_json_schema()
+
+
+async def test_vision_refuses_a_type_without_a_schema() -> None:
+    gateway = Gateway(LEASE_ANSWER)
+    async with gateway.client() as client:
+        with pytest.raises(ValueError, match="not extracted"):
+            await extract_vision(
+                client, DocumentType.RECEIPT, PAGE_IMAGES, LEASE_PAGES, received_on=RECEIVED
+            )
+
+    assert gateway.requests == []
+
+
+@pytest.mark.parametrize("document_type", list(EXTRACTION_MODELS))
+def test_each_vision_prompt_names_every_field_and_takes_no_text(
+    document_type: DocumentType,
+) -> None:
+    prompt = vision_prompt(document_type)
+    text = prompt.system + prompt.user_template
+    fields = document_specs()[document_type].flat_fields()
+    unnamed = [path for path in fields if path.rsplit(".", 1)[-1].removesuffix("[]") not in text]
+
+    assert not unnamed
+    # Vision requests are too large for the cassettes to keep their body, so the leak check
+    # relies on this: the only text sent is the fixed prompt (task 3.9).
+    assert prompt.placeholders == frozenset()
+    assert prompt.version == EXTRACT_VERSION
+    assert prompt.alias is Alias.VISION
     assert prompt.temperature == 0

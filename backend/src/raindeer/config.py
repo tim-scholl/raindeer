@@ -16,6 +16,8 @@ LlmReplayMode = Literal["live", "record", "replay"]
 
 # How intake turns image pages into text (ADR-0015, `raindeer.intake.ocr`).
 IntakeOcr = Literal["hosted", "vision"]
+# How intake extracts a document with image pages (ADR-0015, `raindeer.intake.paths`).
+IntakeImagePath = Literal["ocr", "vision"]
 
 # The Langfuse service in infra/compose/docker-compose.yml, as other containers reach it.
 LANGFUSE_COMPOSE_SERVICE = "langfuse-web"
@@ -89,6 +91,10 @@ class Settings(BaseSettings):
     # OCR for image pages (ADR-0015): `hosted` sends them to the OCR alias, `vision` has the
     # vision alias transcribe them. The extraction eval (task 3.14) confirms the default.
     intake_ocr: IntakeOcr = "hosted"
+    # Extraction of a document with image pages (task 3.9): `ocr` extracts from its OCR text,
+    # `vision` has the vision alias read the page images and grounds the answer on the OCR text.
+    # The extraction eval (task 3.14) confirms the default.
+    intake_image_path: IntakeImagePath = "ocr"
     # Object storage for document files (ADR-0007, ADR-0015). Optional here so migrations and the
     # API start without them; `S3DocumentStore.from_settings` refuses to build without them.
     s3_endpoint: str | None = None

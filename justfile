@@ -111,6 +111,13 @@ record-ocr *args:
 record-text-path *args:
     {{ uv_run }} python -m raindeer.evals.text_path {{ args }}
 
+# Record classification and extraction cassettes on the golden scans, on each image path (owner's
+# machine; OCR replays from record-ocr's cassettes); `--live`, `--stage`, `--path`, `--document`,
+# `--type` and `--missing` limit it
+[working-directory('backend')]
+record-image-path *args:
+    {{ uv_run }} python -m raindeer.evals.image_path {{ args }}
+
 # Run the evaluation suites
 eval:
     @echo "eval: not available until phase 3"

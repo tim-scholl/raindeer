@@ -1,0 +1,220 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You read an extract from the Finnish Incomes Register (tulorekisteriote, utdrag ur\ninkomstregistret) and copy its values into JSON. Personal identifiers are replaced by\nplaceholders such as [HETU]; ignore them.\n\nRules:\n- Copy only what the extract prints. Never compute, guess or complete a value. When it\n  doesn't state a value, answer null for it.\n- Dates as YYYY-MM-DD: 20.8.2026 is 2026-08-20.\n- Money as {\"cents\": integer, \"currency\": \"EUR\"}: 1 384,00 is 138400 cents.\n\nFields:\n- reporting_period: start and end of the period the extract covers (aikaväli, tidsperiod).\n- entries: one item per payment, in the order printed. A payment is one payment date of one\n  payer. Skip the monthly totals (kuukausi yhteensä, månaden totalt) and the lines that only\n  repeat the amount as the basis of an insurance contribution, and skip the deductions\n  (ennakonpidätykset, työntekijän ... maksut).\n  - payer: who paid, as printed, without its business ID.\n  - income_type: wages for wages and salaries (palkka, palkat, aikapalkka, lön, tidlön);\n    benefit for a benefit (etuus, etuudet, päiväraha, yleistuki, förmån, dagpenning); other\n    for anything else.\n  - payment_date: the date it was paid (maksupäivä, betalningsdag).\n  - earning_period: the period the income was earned in (ansaintajakso, intjäningsperiod, or\n    \"ajalle\" / \"för perioden\" after a benefit), when printed for that payment; else null.\n  - gross: the payment's gross amount: for wages the total of the payment (suoritukset\n    yhteensä, prestationer totalt), for a benefit or other income the amount on its line.\n",
+            "role": "system"
+          },
+          {
+            "content": "Incomes Register extract:\n\nTEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRaportti tulonsaajalle\n\n28.9.2026\nklo 10.02\n\nTULOREKISTERI\n\nTULOREKISTERIOTE\nTulonsaaja: Iida Testilä\nTunniste [HETU]\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.1.2026–28.9.2026\n\nTEST · sivu 1\n\n---\n\nTEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTulorekisteriote Aikaväli: 1.1.2026-28.9.2026\n\nMaksetut palkat\nMaksaja: Kirjakauppa Esimerkki Oy, TEST-0000007\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Tammikuu 2026 | | |\n| 30.1.2026 | Suoritukset yhteensä | 1 520,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 1 520,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 1 520,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 1 520,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 1 520,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 110,96 |\n|  | Työntekijän työttömyysvakuutusmaksut | 13,53 |\n|  | Ennakonpidätykset | 7,60 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 1 520,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 1 520,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 1 520,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 1 520,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 1 520,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 110,96 |\n|  | Työntekijän työttömyysvakuutusmaksut | 13,53 |\n|  | Ennakonpidätykset | 7,60 |\n| Helmikuu 2026 | | |\n| 27.2.2026 | Suoritukset yhteensä | 1 600,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 1 600,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 1 600,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 1 600,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 1 600,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 116,80 |\n|  | Työntekijän työttömyysvakuutusmaksut | 14,24 |\n|  | Ennakonpidätykset | 8,00 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 1 600,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 1 600,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 1 600,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 1 600,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 1 600,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 116,80 |\n|  | Työntekijän työttömyysvakuutusmaksut | 14,24 |\n|  | Ennakonpidätykset | 8,00 |\n| Maaliskuu 2026 | | |\n| 13.3.2026 | Suoritukset yhteensä | 760,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 760,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 760,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 760,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 760,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 55,48 |\n|  | Työntekijän työttömyysvakuutusmaksut | 6,76 |\n|  | Ennakonpidätykset | 3,80 |\n| 31.3.2026 | Suoritukset yhteensä | 920,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 920,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 920,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 920,00 |\n\nTEST · sivu 2\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTulorekisteriotse Aikaväli: 1.1.2026-28.9.2026\n\nMaksupäivä\nTulon tai maksun tyyppi\nSumma\nSairausvakuutusmaksun perusteena olevat tulot\n920,00\nTyöntekijän työeläkevakuutusmaksut\n67,16\nTyöntekijän työttömyysvakuutusmaksut\n8,19\nEnnakonpidätykset\n4,60\nKuukausi yhteensä\nSuoritukset yhteensä\n1 680,00\nTyöeläkevakuutusmaksun perusteena olevat tulot\n1 680,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot\n1 680,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot\n1 680,00\nSairausvakuutusmaksun perusteena olevat tulot\n1 680,00\nTyöntekijän työeläkevakuutusmaksut\n122,64\nTyöntekijän työttömyysvakuutusmaksut\n14,95\nEnnakonpidätykset\n8,40\nHuhtikuu 2026\n30.4.2026\nSuoritukset yhteensä\n1 600,00\nTyöeläkevakuutusmaksun perusteena olevat tulot\n1 600,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot\n1 600,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot\n1 600,00\nSairausvakuutusmaksun perusteena olevat tulot\n1 600,00\nTyöntekijän työeläkevakuutusmaksut\n116,80\nTyöntekijän työttömyysvakuutusmaksut\n14,24\nEnnakonpidätykset\n8,00\nKuukausi yhteensä\nSuoritukset yhteensä\n1 600,00\nTyöeläkevakuutusmaksun perusteena olevat tulot\n1 600,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot\n1 600,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot\n1 600,00\nSairausvakuutusmaksun perusteena olevat tulot\n1 600,00\nTyöntekijän työeläkevakuutusmaksut\n116,80\nTyöntekijän työttömyysvakuutusmaksut\n14,24\nEnnakonpidätykset\n8,00\nMaksaja: Datatiimi Oy, TEST-0000008\nMaksupäivä\nTulon tai maksun tyyppi\nSumma\nToukokuu 2026\n29.5.2026\nSuoritukset yhteensä\n3 000,00\nTyöeläkevakuutusmaksun perusteena olevat tulot\n3 000,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot\n3 000,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot\n3 000,00\nSairausvakuutusmaksun perusteena olevat tulot\n3 000,00\nTyöntekijän työeläkevakuutusmaksut\n219,00\nTyöntekijän työttömyysvakuutusmaksut\n26,70\nEnnakonpidätykset\n60,00\nKuukausi yhteensä\nSuoritukset yhteensä\n3 000,00\nTyöeläkevakuutusmaksun perusteena olevat tulot\n3 000,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot\n3 000,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot\n3 000,00\nSairausvakuutusmaksun perusteena olevat tulot\n3 000,00\nTyöntekijän työeläkevakuutusmaksut\n219,00\nTyöntekijän työttömyysvakuutusmaksut\n26,70\nEnnakonpidätykset\n60,00\nKesäkuu 2026\nTEST · sivu 3\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTulorekisteriote Aikaväli: 1.1.2026-28.9.2026\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| 30.6.2026 | Suoritukset yhteensä | 3 000,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Työntekijän työeläkevakuutusmaksut | 219,00 |\n| | Työntekijän työttömyysvakuutusmaksut | 26,70 |\n| | Ennakonpidätykset | 60,00 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 3 000,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Työntekijän työeläkevakuutusmaksut | 219,00 |\n| | Työntekijän työttömyysvakuutusmaksut | 26,70 |\n| | Ennakonpidätykset | 60,00 |\n\nHeinäkuu 2026\n\n| | | 3 000,00 |\n|---|---|---|\n| 31.7.2026 | Suoritukset yhteensä | 3 000,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Työntekijän työeläkevakuutusmaksut | 219,00 |\n| | Työntekijän työttömyysvakuutusmaksut | 26,70 |\n| | Ennakonpidätykset | 60,00 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 3 000,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Työntekijän työeläkevakuutusmaksut | 219,00 |\n| | Työntekijän työttömyysvakuutusmaksut | 26,70 |\n| | Ennakonpidätykset | 60,00 |\n\nElokuu 2026\n\n| | | 3 000,00 |\n|---|---|---|\n| 31.8.2026 | Suoritukset yhteensä | 3 000,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Työntekijän työeläkevakuutusmaksut | 219,00 |\n| | Työntekijän työttömyysvakuutusmaksut | 26,70 |\n| | Ennakonpidätykset | 60,00 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 3 000,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Työntekijän työeläkevakuutusmaksut | 219,00 |\n| | Työntekijän työttömyysvakuutusmaksut | 26,70 |\n| | Ennakonpidätykset | 60,00 |\n\nTEST - sivu 4\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTulorekisteriote Aikaväli: 1.1.2026-28.9.2026\n\nMaksetut etuudet\nMaksaja: Kansaneläkelaitos\n\nMaksupäivä\nTulon tai maksun tyyppi\nSumma\n\nTammikuu 2026\n2.1.2026\nOpintoraha, ajalle 1.1.2026-31.1.2026\n279,38\nOpintotuen asumislisä, ajalle 1.1.2026-31.1.2026\n296,00\nEnnakonpidätykset\n1,40\nKuukausi yhteensä\nOpintoraha, ajalle 1.1.2026-31.1.2026\n279,38\nOpintotuen asumislisä, ajalle 1.1.2026-31.1.2026\n296,00\nEnnakonpidätykset\n1,40\n\nHelmikuu 2026\n2.2.2026\nOpintoraha, ajalle 1.2.2026-28.2.2026\n279,38\nOpintotuen asumislisä, ajalle 1.2.2026-28.2.2026\n296,00\nEnnakonpidätykset\n1,40\nKuukausi yhteensä\nOpintoraha, ajalle 1.2.2026-28.2.2026\n279,38\nOpintotuen asumislisä, ajalle 1.2.2026-28.2.2026\n296,00\nEnnakonpidätykset\n1,40\n\nMaaliskuu 2026\n2.3.2026\nOpintoraha, ajalle 1.3.2026-31.3.2026\n279,38\nOpintotuen asumislisä, ajalle 1.3.2026-31.3.2026\n296,00\nEnnakonpidätykset\n1,40\nKuukausi yhteensä\nOpintoraha, ajalle 1.3.2026-31.3.2026\n279,38\nOpintotuen asumislisä, ajalle 1.3.2026-31.3.2026\n296,00\nEnnakonpidätykset\n1,40\n\nHuhtikuu 2026\n1.4.2026\nOpintoraha, ajalle 1.4.2026-30.4.2026\n279,38\nOpintotuen asumislisä, ajalle 1.4.2026-30.4.2026\n296,00\nEnnakonpidätykset\n1,40\nKuukausi yhteensä\nOpintoraha, ajalle 1.4.2026-30.4.2026\n279,38\nOpintotuen asumislisä, ajalle 1.4.2026-30.4.2026\n296,00\nEnnakonpidätykset\n1,40\n\nSyyskuu 2026\n1.9.2026\nOpintoraha, ajalle 1.9.2026-30.9.2026\n279,38\nOpintotuen asumislisä, ajalle 1.9.2026-30.9.2026\n296,00\nEnnakonpidätykset\n1,40\nKuukausi yhteensä\nOpintoraha, ajalle 1.9.2026-30.9.2026\n279,38\nOpintotuen asumislisä, ajalle 1.9.2026-30.9.2026\n296,00\nEnnakonpidätykset\n1,40\n\nTEST · sivu 5\n",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-extract",
+        "response_format": {
+          "json_schema": {
+            "name": "IncomesRegisterExtraction",
+            "schema": {
+              "$defs": {
+                "ExtractedPeriod": {
+                  "additionalProperties": false,
+                  "description": "A period as printed; `end` is None when it is open-ended or not stated.\n\nUnlike DatePeriod, an end before the start parses: the `period_order` rule then marks this\none field for review instead of the whole answer failing validation.",
+                  "properties": {
+                    "end": {
+                      "anyOf": [
+                        {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "End"
+                    },
+                    "start": {
+                      "anyOf": [
+                        {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Start"
+                    }
+                  },
+                  "required": [
+                    "start",
+                    "end"
+                  ],
+                  "title": "ExtractedPeriod",
+                  "type": "object"
+                },
+                "IncomeType": {
+                  "enum": [
+                    "wages",
+                    "benefit",
+                    "other"
+                  ],
+                  "title": "IncomeType",
+                  "type": "string"
+                },
+                "IncomesRegisterEntry": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "earning_period": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/ExtractedPeriod"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "gross": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/Money"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "income_type": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/IncomeType"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "payer": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Payer"
+                    },
+                    "payment_date": {
+                      "anyOf": [
+                        {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Payment Date"
+                    }
+                  },
+                  "required": [
+                    "payer",
+                    "income_type",
+                    "payment_date",
+                    "earning_period",
+                    "gross"
+                  ],
+                  "title": "IncomesRegisterEntry",
+                  "type": "object"
+                },
+                "Money": {
+                  "additionalProperties": false,
+                  "description": "An amount in euro cents. Only integers: no floats or decimals anywhere near money.",
+                  "properties": {
+                    "cents": {
+                      "title": "Cents",
+                      "type": "integer"
+                    },
+                    "currency": {
+                      "const": "EUR",
+                      "default": "EUR",
+                      "title": "Currency",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "cents"
+                  ],
+                  "title": "Money",
+                  "type": "object"
+                }
+              },
+              "additionalProperties": false,
+              "properties": {
+                "entries": {
+                  "items": {
+                    "$ref": "#/$defs/IncomesRegisterEntry"
+                  },
+                  "title": "Entries",
+                  "type": "array"
+                },
+                "reporting_period": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/ExtractedPeriod"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "reporting_period",
+                "entries"
+              ],
+              "title": "IncomesRegisterExtraction",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "3addea7b656e5105e9e0eadb7e8be5070eaf232fe4f58ed779242883ba87c060",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"reporting_period\": {\n    \"start\": \"2026-01-01\",\n    \"end\": \"2026-09-28\"\n  },\n  \"entries\": [\n    {\n      \"payer\": \"Kirjakauppa Esimerkki Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-01-30\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 152000,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kirjakauppa Esimerkki Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-02-27\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 160000,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kirjakauppa Esimerkki Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-03-13\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 76000,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kirjakauppa Esimerkki Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-03-31\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 92000,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kirjakauppa Esimerkki Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-04-30\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 160000,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Datatiimi Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-05-29\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 300000,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Datatiimi Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-06-30\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 300000,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Datatiimi Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-07-31\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 300000,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Datatiimi Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-08-31\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 300000,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-01-02\",\n      \"earning_period\": {\n        \"start\": \"2026-01-01\",\n        \"end\": \"2026-01-31\"\n      },\n      \"gross\": {\n        \"cents\": 27938,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-01-02\",\n      \"earning_period\": {\n        \"start\": \"2026-01-01\",\n        \"end\": \"2026-01-31\"\n      },\n      \"gross\": {\n        \"cents\": 29600,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-02-02\",\n      \"earning_period\": {\n        \"start\": \"2026-02-01\",\n        \"end\": \"2026-02-28\"\n      },\n      \"gross\": {\n        \"cents\": 27938,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-02-02\",\n      \"earning_period\": {\n        \"start\": \"2026-02-01\",\n        \"end\": \"2026-02-28\"\n      },\n      \"gross\": {\n        \"cents\": 29600,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-03-02\",\n      \"earning_period\": {\n        \"start\": \"2026-03-01\",\n        \"end\": \"2026-03-31\"\n      },\n      \"gross\": {\n        \"cents\": 27938,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-03-02\",\n      \"earning_period\": {\n        \"start\": \"2026-03-01\",\n        \"end\": \"2026-03-31\"\n      },\n      \"gross\": {\n        \"cents\": 29600,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-04-01\",\n      \"earning_period\": {\n        \"start\": \"2026-04-01\",\n        \"end\": \"2026-04-30\"\n      },\n      \"gross\": {\n        \"cents\": 27938,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-04-01\",\n      \"earning_period\": {\n        \"start\": \"2026-04-01\",\n        \"end\": \"2026-04-30\"\n      },\n      \"gross\": {\n        \"cents\": 29600,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-09-01\",\n      \"earning_period\": {\n        \"start\": \"2026-09-01\",\n        \"end\": \"2026-09-30\"\n      },\n      \"gross\": {\n        \"cents\": 27938,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-09-01\",\n      \"earning_period\": {\n        \"start\": \"2026-09-01\",\n        \"end\": \"2026-09-30\"\n      },\n      \"gross\": {\n        \"cents\": 29600,\n        \"currency\": \"EUR\"\n      }\n    }\n  ]\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792081992,
+            "id": "chatcmpl-9a8c0ced-2303-4856-9867-27650f3b3c73",
+            "model": "raindeer-extract",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 2038,
+              "prompt_tokens": 5853,
+              "total_tokens": 7891
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

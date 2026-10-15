@@ -1,0 +1,160 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You read an invoice (lasku, faktura) and copy its values into JSON. Personal identifiers are\nreplaced by placeholders such as [IBAN] and [EMAIL]; ignore them.\n\nRules:\n- Copy only what the invoice prints. Never compute, guess or complete a value. When it\n  doesn't state a value, answer null for it.\n- Dates as YYYY-MM-DD: 5.9.2026 is 2026-09-05.\n- Money as {\"cents\": integer, \"currency\": \"EUR\"}: 1 245,60 € is 124560 cents. An amount\n  may continue on the next line.\n\nFields:\n- issuer: who issued the invoice, as printed, without its business ID. The name may run over\n  two lines in the letterhead; give all of it.\n- invoice_date: the invoice date (laskun päivämäärä, fakturadatum).\n- due_date: the due date (eräpäivä, förfallodag).\n- amount_due: the total amount to pay (maksettava yhteensä, att betala).\n- category: dental for dental care (hammaslääkäri, hammashoito, tandläkare, tandvård);\n  health_care for other health care (terveyskeskus, lääkäri, sairaala, hälsovård, läkare);\n  housing for rent, water or other housing costs (vuokra, vesimaksu, hyra); other for\n  anything else.\n",
+            "role": "system"
+          },
+          {
+            "content": "Invoice:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nHammaslääkäriasema\nLumikallio Oy\nHämeenkatu 18\n33200 Tampere\nY-tunnus TEST-0000001\nPuh. [PHONE]\nSähköposti [EMAIL]\n\nLASKU\nLaskun päivämäärä    22.9.2026\nLaskun numero        TEST-24117\nEräpäivä             13.10.2026\nViitenumero          24117 00035\nSaanajan tilinnumero [IBAN]\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nErittely\nHammaslääkärin tutkimus        62,00 €\nJuurihoito, poskihampaas (3 käyntiä)  948,00 €\nRöntgenkuvat                   85,60 €\nPaikkaus, 2 pintaa             150,00 €\nMaksettava yhteensä\n1\n245,60 €\n\nHammashoito. Kela-korvaus on vähennetty laskusta, jos se on ollut mahdollista. Huomautukset laskusta 14 päivän kuluessa.\n\nTEST · sivu 1\n",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-extract",
+        "response_format": {
+          "json_schema": {
+            "name": "InvoiceExtraction",
+            "schema": {
+              "$defs": {
+                "InvoiceCategory": {
+                  "description": "The codes of the `expenses.large_recent_kind` fact key.",
+                  "enum": [
+                    "health_care",
+                    "dental",
+                    "housing",
+                    "other"
+                  ],
+                  "title": "InvoiceCategory",
+                  "type": "string"
+                },
+                "Money": {
+                  "additionalProperties": false,
+                  "description": "An amount in euro cents. Only integers: no floats or decimals anywhere near money.",
+                  "properties": {
+                    "cents": {
+                      "title": "Cents",
+                      "type": "integer"
+                    },
+                    "currency": {
+                      "const": "EUR",
+                      "default": "EUR",
+                      "title": "Currency",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "cents"
+                  ],
+                  "title": "Money",
+                  "type": "object"
+                }
+              },
+              "additionalProperties": false,
+              "properties": {
+                "amount_due": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Money"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "category": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/InvoiceCategory"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "due_date": {
+                  "anyOf": [
+                    {
+                      "format": "date",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Due Date"
+                },
+                "invoice_date": {
+                  "anyOf": [
+                    {
+                      "format": "date",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Invoice Date"
+                },
+                "issuer": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Issuer"
+                }
+              },
+              "required": [
+                "issuer",
+                "invoice_date",
+                "due_date",
+                "amount_due",
+                "category"
+              ],
+              "title": "InvoiceExtraction",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "8cd7e0459baeb5d42e8b3e04045649a9f83d15c1fac4f46b45e0ba2ad48c65a8",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"issuer\": \"Hammaslääkäriasema Lumikallio Oy\",\n  \"invoice_date\": \"2026-09-22\",\n  \"due_date\": \"2026-10-13\",\n  \"amount_due\": {\n    \"cents\": 124560,\n    \"currency\": \"EUR\"\n  },\n  \"category\": \"dental\"\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792081916,
+            "id": "chatcmpl-7f7c5197-b801-4f14-8a53-92169bf0720d",
+            "model": "raindeer-extract",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 99,
+              "prompt_tokens": 706,
+              "total_tokens": 805
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

@@ -239,6 +239,7 @@ class LlmClient:
             attempts=attempts,
             text=message.content,
             tool_calls=tool_calls,
+            finish_reason=completion.choices[0].finish_reason,
         )
 
     async def structured[T: BaseModel](

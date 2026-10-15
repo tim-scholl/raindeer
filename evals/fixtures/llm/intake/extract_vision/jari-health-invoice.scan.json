@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "0bc075ef58f8c2f9da5e479c79a15e4fa6db84addeb5a42672432a5602bb585c",
+      "hash": "f304d8a6d8513735cb9865b92a6092acdf084650673f63f5c9ad21ba2426f6e4",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"issuer\": \"Lääkäriasema Kivijärvi Oy\",\n  \"invoice_date\": \"2026-08-27\",\n  \"due_date\": \"2026-09-17\",\n  \"amount_due\": {\n    \"cents\": 16850,\n    \"currency\": \"EUR\"\n  },\n  \"category\": \"health_care\"\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792082294,
+            "id": "chatcmpl-47896b88-8de2-4ec6-ba65-0d6de0dddeaa",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 98,
+              "prompt_tokens": 4183,
+              "total_tokens": 4281
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

@@ -13,6 +13,7 @@ from raindeer.config import Settings
 from raindeer.intake.ocr import (
     HostedOcr,
     OcrProvider,
+    TranscriptionCutOffError,
     VisionTranscription,
     ocr_provider,
     ocr_provider_from_settings,
@@ -58,9 +59,9 @@ def _ocr_answer(*markdowns: str) -> httpx2.Response:
     return httpx2.Response(200, json={"pages": pages, "model": "test-ocr", "usage_info": None})
 
 
-def _chat_answer(text: str | None) -> httpx2.Response:
+def _chat_answer(text: str | None, finish_reason: str = "stop") -> httpx2.Response:
     message = {"role": "assistant", "content": text}
-    choice = {"index": 0, "message": message, "finish_reason": "stop"}
+    choice = {"index": 0, "message": message, "finish_reason": finish_reason}
     return httpx2.Response(
         200,
         json={
@@ -141,6 +142,20 @@ async def test_an_empty_vision_answer_is_empty_text() -> None:
     gateway = Gateway(lambda body: _chat_answer(None))
     async with gateway.client() as client:
         assert await VisionTranscription(client).transcribe([PAGE_0]) == [""]
+
+
+async def test_a_page_cut_off_at_the_output_limit_fails_the_call() -> None:
+    def answer(body: dict[str, Any]) -> httpx2.Response:
+        page = _decoded(body["messages"][1]["content"][1]["image_url"]["url"])
+        return _chat_answer("TEST half a pa", "length" if page == PAGE_2.data else "stop")
+
+    gateway = Gateway(answer)
+    async with gateway.client() as client:
+        with pytest.raises(TranscriptionCutOffError) as raised:
+            await VisionTranscription(client).transcribe([PAGE_0, PAGE_2])
+
+    assert raised.value.page == 2
+    assert "TEST" not in str(raised.value)
 
 
 @pytest.mark.parametrize("provider", [HostedOcr, VisionTranscription])

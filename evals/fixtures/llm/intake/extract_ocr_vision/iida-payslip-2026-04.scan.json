@@ -1,0 +1,233 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You read a payslip (palkkalaskelma, lönespecifikation) and copy its values into JSON.\nPersonal identifiers are replaced by placeholders such as [HETU] and [IBAN]; ignore them.\n\nRules:\n- Copy only what the payslip prints. Never compute, guess or complete a value: copy the net\n  pay as printed even if it doesn't add up. When it doesn't state a value, answer null.\n- Dates as YYYY-MM-DD: 14.8.2026 is 2026-08-14.\n- Money as {\"cents\": integer, \"currency\": \"EUR\"}: 1 905,00 € is 190500 cents.\n- The payslip may also list totals since the start of the year (kertymät, ackumulerat). Take\n  every value from this pay period, never from those totals.\n\nFields:\n- employer: the employer's name, as printed.\n- pay_period: start and end of the pay period (palkkakausi, löneperiod).\n- payment_date: the date the pay is paid (maksupäivä, betalningsdag).\n- gross: gross pay for the period, before deductions (bruttopalkka, bruttolön).\n- deductions: every amount withheld from the gross pay, in the order printed, not their\n  total:\n  - kind: withholding_tax for ennakonpidätys or förskottsinnehållning; pension for\n    työeläkemaksu, työeläkevakuutusmaksu, TyEL or arbetspensionsavgift;\n    unemployment_insurance for työttömyysvakuutusmaksu or arbetslöshetsförsäkringspremie;\n    health_insurance for sairausvakuutuksen päivärahamaksu or sjukförsäkringens\n    dagpenningspremie; other for anything else.\n  - amount: the amount withheld, as a positive number.\n- net: net pay, the amount paid out (nettopalkka, maksetaan tilille, nettolön).\n",
+            "role": "system"
+          },
+          {
+            "content": "Payslip:\n\nTEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKirjakauppa Esimerkki Oy\nY-tunnus TEST-0000007\nKirjakuja 4\n00100 Helsinki\n\nPALKKALASKELMA\nMakspäivä 30.4.2026\n\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\n\nTyöntekijä             Iida Testilä\nHenkilötunnus          [HETU]\nTehtävä                Myyjä, osa-aikainen\nTyösuhde               Määräaikainen 2.1.2026 - 30.4.2026\nPalkkakausi            1.4.2026 - 30.4.2026\nMakspäivä              30.4.2026\nTilinnumero            [IBAN]\nVerokortti             Perusprosentti 0,5 %, tuloarja 9 500,00\n                       euroa\n\nPalkanosat\n| Palkkalaji   |        |        |       | Yhteensä |\n|--------------|--------|--------|-------|----------|\n|              | Määrä  | Yksikköhinta |       |          |\n| Tuntipalkka  | 100,00 h | 16,00 € |       | 1 600,00 € |\n| Bruttopalikka |      |        |       | 1 600,00 € |\n\nVähennykset\n| Vähennys                                           | Peruste  | %      | Yhteensä |\n|----------------------------------------------------|----------|--------|----------|\n| Ennakonpidätyys                                    | 1 600,00 | 0,50 % | 8,00 €   |\n| Työntekijän eläkekaakutusmaksu (TyEL)             | 1 600,00 | 7,30 % | 116,80 € |\n| Työttömyyskaakutusmaksu                            | 1 600,00 | 0,89 % | 14,24 €  |\n| Sairauskaakutuksen päivärahaamaksu                 | 1 600,00 | 0,88 % | 14,08 €  |\n| Vähennykset yhteensä                               |          |        | 153,12 € |\n\nMaksetaan tiliille (nettopalkka) 1 446,88 €\n\nKertymät tästä työnantajalta 1.1.2026 - 30.4.2026\n| Kertymä        | Yhteensä   |\n|----------------|------------|\n| Bruttopalikka  | 6 400,00 € |\n| Ennakonpidätyys| 32,00 €    |\n| Tehdyt tunnit  | 400,00 h   |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-extract",
+        "response_format": {
+          "json_schema": {
+            "name": "PayslipExtraction",
+            "schema": {
+              "$defs": {
+                "DeductionKind": {
+                  "enum": [
+                    "withholding_tax",
+                    "pension",
+                    "unemployment_insurance",
+                    "health_insurance",
+                    "other"
+                  ],
+                  "title": "DeductionKind",
+                  "type": "string"
+                },
+                "ExtractedPeriod": {
+                  "additionalProperties": false,
+                  "description": "A period as printed; `end` is None when it is open-ended or not stated.\n\nUnlike DatePeriod, an end before the start parses: the `period_order` rule then marks this\none field for review instead of the whole answer failing validation.",
+                  "properties": {
+                    "end": {
+                      "anyOf": [
+                        {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "End"
+                    },
+                    "start": {
+                      "anyOf": [
+                        {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Start"
+                    }
+                  },
+                  "required": [
+                    "start",
+                    "end"
+                  ],
+                  "title": "ExtractedPeriod",
+                  "type": "object"
+                },
+                "Money": {
+                  "additionalProperties": false,
+                  "description": "An amount in euro cents. Only integers: no floats or decimals anywhere near money.",
+                  "properties": {
+                    "cents": {
+                      "title": "Cents",
+                      "type": "integer"
+                    },
+                    "currency": {
+                      "const": "EUR",
+                      "default": "EUR",
+                      "title": "Currency",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "cents"
+                  ],
+                  "title": "Money",
+                  "type": "object"
+                },
+                "PayslipDeduction": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "amount": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/Money"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "kind": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/DeductionKind"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "amount"
+                  ],
+                  "title": "PayslipDeduction",
+                  "type": "object"
+                }
+              },
+              "additionalProperties": false,
+              "properties": {
+                "deductions": {
+                  "items": {
+                    "$ref": "#/$defs/PayslipDeduction"
+                  },
+                  "title": "Deductions",
+                  "type": "array"
+                },
+                "employer": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Employer"
+                },
+                "gross": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Money"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "net": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Money"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "pay_period": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/ExtractedPeriod"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "payment_date": {
+                  "anyOf": [
+                    {
+                      "format": "date",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Payment Date"
+                }
+              },
+              "required": [
+                "employer",
+                "pay_period",
+                "payment_date",
+                "gross",
+                "deductions",
+                "net"
+              ],
+              "title": "PayslipExtraction",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "194d24aaae30bed5b8ce05824f27bc84249538fe02e9fddcd25120531f7e9573",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"employer\": \"Kirjakauppa Esimerkki Oy\",\n  \"pay_period\": {\n    \"start\": \"2026-04-01\",\n    \"end\": \"2026-04-30\"\n  },\n  \"payment_date\": \"2026-04-30\",\n  \"gross\": {\n    \"cents\": 160000,\n    \"currency\": \"EUR\"\n  },\n  \"deductions\": [\n    {\n      \"kind\": \"withholding_tax\",\n      \"amount\": {\n        \"cents\": 800,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"pension\",\n      \"amount\": {\n        \"cents\": 11680,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"unemployment_insurance\",\n      \"amount\": {\n        \"cents\": 1424,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"health_insurance\",\n      \"amount\": {\n        \"cents\": 1408,\n        \"currency\": \"EUR\"\n      }\n    }\n  ],\n  \"net\": {\n    \"cents\": 144688,\n    \"currency\": \"EUR\"\n  }\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792081996,
+            "id": "chatcmpl-3e5cbcf2-de5f-4546-910c-94642999358e",
+            "model": "raindeer-extract",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 328,
+              "prompt_tokens": 1255,
+              "total_tokens": 1583
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

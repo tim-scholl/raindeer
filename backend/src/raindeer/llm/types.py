@@ -90,6 +90,9 @@ class CallResult:
 class ChatResult(CallResult):
     text: str | None = field(repr=False)
     tool_calls: tuple[ToolCall, ...]
+    # As the gateway reports it: "stop", "tool_calls", or "length" for an answer cut off at the
+    # output limit. None when the response leaves it out.
+    finish_reason: str | None = None
 
 
 @dataclass(frozen=True)

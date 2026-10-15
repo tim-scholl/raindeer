@@ -1,0 +1,233 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You read a payslip (palkkalaskelma, lönespecifikation) and copy its values into JSON.\nPersonal identifiers are replaced by placeholders such as [HETU] and [IBAN]; ignore them.\n\nRules:\n- Copy only what the payslip prints. Never compute, guess or complete a value: copy the net\n  pay as printed even if it doesn't add up. When it doesn't state a value, answer null.\n- Dates as YYYY-MM-DD: 14.8.2026 is 2026-08-14.\n- Money as {\"cents\": integer, \"currency\": \"EUR\"}: 1 905,00 € is 190500 cents.\n- The payslip may also list totals since the start of the year (kertymät, ackumulerat). Take\n  every value from this pay period, never from those totals.\n\nFields:\n- employer: the employer's name, as printed.\n- pay_period: start and end of the pay period (palkkakausi, löneperiod).\n- payment_date: the date the pay is paid (maksupäivä, betalningsdag).\n- gross: gross pay for the period, before deductions (bruttopalkka, bruttolön).\n- deductions: every amount withheld from the gross pay, in the order printed, not their\n  total:\n  - kind: withholding_tax for ennakonpidätys or förskottsinnehållning; pension for\n    työeläkemaksu, työeläkevakuutusmaksu, TyEL or arbetspensionsavgift;\n    unemployment_insurance for työttömyysvakuutusmaksu or arbetslöshetsförsäkringspremie;\n    health_insurance for sairausvakuutuksen päivärahamaksu or sjukförsäkringens\n    dagpenningspremie; other for anything else.\n  - amount: the amount withheld, as a positive number.\n- net: net pay, the amount paid out (nettopalkka, maksetaan tilille, nettolön).\n",
+            "role": "system"
+          },
+          {
+            "content": "Payslip:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Varastopalvelu Kide Oy\n\nY-tunnus TEST-0000005\n\nTeollisuuskatu 14\n\n33540 Tampere\n\nPuh. [PHONE]\n\n# PALKKALASKELMA\n\nMaksupäivä 14.8.2026\n\nAleksi Niemelä\n\nKalevantie 41 B 23\n\n33100 Tampere\n\nTyöntekijä Aleksi Niemelä\n\nHenkilötunnus [HETU]\n\nTehtävä Varastotyöntekijä, osa-aikainen\n\nTyösuhde Määräaikainen 1.7.2026 - 31.12.2026\n\nPalkkakausi 1.7.2026 - 31.7.2026\n\nMaksupäivä 14.8.2026\n\nTilinumero [IBAN]\n\nVerokortti Muutosverokortti 2026, 18,5 %\n\nPalkanosat\n\n|  Palkkalaji | Määrä | Yksikköhinta | Yhteensä  |\n| --- | --- | --- | --- |\n|  Tuntipalkka | 60,00 h | 13,50 € | 810,00 €  |\n|  Iltalisä | 38,00 h | 2,50 € | 95,00 €  |\n|  Bruttopalkka |  |  | 905,00 €  |\n\nVähennykset\n\n|  Vähennys | Peruste | % | Yhteensä  |\n| --- | --- | --- | --- |\n|  Ennakonpidätys | 905,00 | 18,50 % | 167,43 €  |\n|  Työntekijän eläkevakuutusmaksu (TyEL) | 905,00 | 7,30 % | 66,07 €  |\n|  Työttömyysvakuutusmaksu | 905,00 | 0,89 % | 8,05 €  |\n|  Sairausvakuutuksen päivärahamaksu | 905,00 | 0,88 % | 7,96 €  |\n|  Vähennykset yhteensä |  |  | 249,51 €  |\n\nMaksetaan tilille (nettopalkka) 655,49 €\n\nKertymät tältä työnantajalta 1.1.2026 - 14.8.2026\n\n|  Kertymä | Yhteensä  |\n| --- | --- |\n|  Bruttopalkka | 905,00 €  |\n|  Ennakonpidätys | 167,43 €  |\n|  Tehdyt tunnit | 60,00 h  |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-extract",
+        "response_format": {
+          "json_schema": {
+            "name": "PayslipExtraction",
+            "schema": {
+              "$defs": {
+                "DeductionKind": {
+                  "enum": [
+                    "withholding_tax",
+                    "pension",
+                    "unemployment_insurance",
+                    "health_insurance",
+                    "other"
+                  ],
+                  "title": "DeductionKind",
+                  "type": "string"
+                },
+                "ExtractedPeriod": {
+                  "additionalProperties": false,
+                  "description": "A period as printed; `end` is None when it is open-ended or not stated.\n\nUnlike DatePeriod, an end before the start parses: the `period_order` rule then marks this\none field for review instead of the whole answer failing validation.",
+                  "properties": {
+                    "end": {
+                      "anyOf": [
+                        {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "End"
+                    },
+                    "start": {
+                      "anyOf": [
+                        {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Start"
+                    }
+                  },
+                  "required": [
+                    "start",
+                    "end"
+                  ],
+                  "title": "ExtractedPeriod",
+                  "type": "object"
+                },
+                "Money": {
+                  "additionalProperties": false,
+                  "description": "An amount in euro cents. Only integers: no floats or decimals anywhere near money.",
+                  "properties": {
+                    "cents": {
+                      "title": "Cents",
+                      "type": "integer"
+                    },
+                    "currency": {
+                      "const": "EUR",
+                      "default": "EUR",
+                      "title": "Currency",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "cents"
+                  ],
+                  "title": "Money",
+                  "type": "object"
+                },
+                "PayslipDeduction": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "amount": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/Money"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "kind": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/DeductionKind"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "amount"
+                  ],
+                  "title": "PayslipDeduction",
+                  "type": "object"
+                }
+              },
+              "additionalProperties": false,
+              "properties": {
+                "deductions": {
+                  "items": {
+                    "$ref": "#/$defs/PayslipDeduction"
+                  },
+                  "title": "Deductions",
+                  "type": "array"
+                },
+                "employer": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Employer"
+                },
+                "gross": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Money"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "net": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Money"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "pay_period": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/ExtractedPeriod"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "payment_date": {
+                  "anyOf": [
+                    {
+                      "format": "date",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Payment Date"
+                }
+              },
+              "required": [
+                "employer",
+                "pay_period",
+                "payment_date",
+                "gross",
+                "deductions",
+                "net"
+              ],
+              "title": "PayslipExtraction",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "73274aa502d30e0930a108e31e0b56d2d67af3c0a87333be85002f4234456a0d",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"employer\": \"Varastopalvelu Kide Oy\",\n  \"pay_period\": {\n    \"start\": \"2026-07-01\",\n    \"end\": \"2026-07-31\"\n  },\n  \"payment_date\": \"2026-08-14\",\n  \"gross\": {\n    \"cents\": 90500,\n    \"currency\": \"EUR\"\n  },\n  \"deductions\": [\n    {\n      \"kind\": \"withholding_tax\",\n      \"amount\": {\n        \"cents\": 16743,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"pension\",\n      \"amount\": {\n        \"cents\": 6607,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"unemployment_insurance\",\n      \"amount\": {\n        \"cents\": 805,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"health_insurance\",\n      \"amount\": {\n        \"cents\": 796,\n        \"currency\": \"EUR\"\n      }\n    }\n  ],\n  \"net\": {\n    \"cents\": 65549,\n    \"currency\": \"EUR\"\n  }\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792081796,
+            "id": "chatcmpl-a92e67f8-004c-43d7-8e97-39464e97c6e6",
+            "model": "raindeer-extract",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 324,
+              "prompt_tokens": 1249,
+              "total_tokens": 1573
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

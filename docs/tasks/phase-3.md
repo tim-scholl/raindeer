@@ -406,7 +406,7 @@ Notes:
 ---
 
 ## 3.9 Vision-path extraction
-Status: todo
+Status: done
 Depends on: 3.8; owner: present for recordings
 Suggested model: opus medium
 
@@ -417,11 +417,18 @@ Suggested model: opus medium
 Files: `backend/src/raindeer/intake/extract.py`, `backend/src/raindeer/intake/classify.py`, `backend/src/raindeer/prompts/extract_*_vision/v1.yaml`, `backend/src/raindeer/prompts/versions.lock`, `evals/fixtures/llm/intake/**`, tests
 
 Done when:
-- [ ] From cassettes: each golden scan runs through each path to a valid payload or a typed failure
-- [ ] A vision answer with a value absent from the OCR text marks that field `needs_review` (test)
-- [ ] `just lint test` green
+- [x] From cassettes: each golden scan runs through each path to a valid payload or a typed failure (`test_every_scan_gives_a_valid_payload_or_a_typed_failure`, 24 scans × 3 paths, all valid payloads; `test_every_scan_is_classified_as_its_type_from_its_ocr_text`, 32 scans × 2 OCR texts)
+- [x] A vision answer with a value absent from the OCR text marks that field `needs_review` (`test_a_vision_value_absent_from_the_ocr_text_needs_review`, and its counterpart `test_a_vision_value_in_the_ocr_text_passes`)
+- [x] `just lint test` green (2705 backend tests, 2026-10-15)
 
 Notes:
+- Done 2026-10-15 (owner present for the live runs and recordings). Plan approved as proposed, with three owner decisions: image documents are classified from their OCR text with `classify` on `raindeer-small`, not with a vision prompt (ADR-0016 amendment 2026-10-15); `classify/v2`; whitespace collapsed in text values. `RAINDEER_INTAKE_IMAGE_PATH` (`ocr` default, `vision`) next to `RAINDEER_INTAKE_OCR` (ADR-0015 amendment 2026-10-15). `intake/paths.py`: `read_text` OCRs only the image pages and keeps the others' text layer; `extract_document` sends every page image to `extract_<type>_vision/v1` on the vision path and grounds on that text. Vision requests carry no document text, only the fixed prompt and the images; the five vision prompts take no placeholders (tested), so their hash-only cassettes can't hold identifier text. `ChatResult.finish_reason` added; `VisionTranscription` raises `TranscriptionCutOffError` on `length` (none of the 57 recorded pages ended there).
+- `classify/v2` (owner-approved deviation): on OCR text v1 set `draft` on 3 of 64 `other` documents (the employment contract on both OCR texts, the revised tax card on vision transcription). OCR drops the blank signature lines; nothing in the text says draft. v2 sets `draft` only when the text says so and treats a signature section with place, date and names as signed. Live: 32/32 PDFs (twice) and 64/64 OCR texts. 3.8's 32 classification cassettes re-recorded on v2.
+- Whitespace collapsed in every string of an answer before validation (owner-approved, `intake.extract._collapsed`): on hosted OCR text the dental invoice's issuer came back with the letterhead's line break. Text-path cassettes unchanged.
+- Vision prompt iteration: direct vision merged the two Kela benefits paid on one day into one entry, because the prompt said "a payment is one payment date of one payer". Rewording it for benefits gave 0 wrong on all 8 register scans live. A wrapped invoice total (`1` / `245,60 €`) is read as 245,60 € by direct vision; grounding marks it `needs_review`; two wordings didn't help, the general one stays.
+- Recorded with `just record-image-path` (OCR replays from 3.7's cassettes): `classify_ocr_{hosted,vision}/` (32 each, all right), `extract_ocr_{hosted,vision}/` and `extract_vision/` (24 each). Field results over the 24 scans: hosted OCR 448 ok, 14 review, 0 wrong; vision OCR 444 ok, 17 review, 1 wrong (critical); direct vision 439 ok, 15 review, 8 wrong (not critical). About 2–23 s per scan on the OCR paths and 8–52 s on direct vision; a golden scan page costs about 4,200 prompt tokens, the five-page register about 19,500, inside the 32k context.
+- For 3.14: (1) vision transcription swapped 640,00 and 96,00 in a table row of `jari-incomes-register.restyled.scan`; extraction copied it, and grounding can't catch it (96,00 is elsewhere on the page), so `ocr_vision` has one wrong critical value. (2) Direct vision varies between runs at temperature 0: `iida-incomes-register.scan` had 0 wrong live and 8 wrong `earning_period` starts (the payment date taken as start) in the recording, which was kept as recorded. (3) `extract_incomes_register_extract/v1` (text) has the same "one payment date of one payer" wording that made vision merge benefits; it got them right, but a v2 would match the vision prompt. (4) The vision cassettes ground on hosted OCR text; grounding on vision transcription needs no new recordings, as the vision request holds no OCR text.
+- Reviewer: one blocking item fixed: the whitespace collapse skipped strings inside tuple fields (register entries, deductions, Kela periods, legal basis), as `model_dump` keeps them as tuples; a nested test added. Should-fix items: the paths test now grounds a value on the OCR text only (it passed without the OCR text before); the cut-off error noted for 3.11. Nit: a vision cassette must hold exactly one request. Left: the cut-off message counts pages from 0 (logs only). Field results after the fix are as recorded above.
 - From 3.7: `VisionTranscription` can't tell a transcription cut off at the model's output limit from a complete one: `ChatResult` has no `finish_reason`. Expose it in the client and fail or flag a page that ended on `length` before vision answers count in 3.14 (reviewer, 3.7).
 - From 3.7: cassettes match on the request body, page images included. Scan pages render to the same PNG bytes on macOS arm64 and Linux x86_64 (PNG level 9; checked in Docker, pinned by `evals/fixtures/llm/intake/ocr/pages.json`), but born-digital pages don't (font rasterisation differs). Record direct vision on scans only; a vision cassette on a born-digital page would miss in CI.
 
@@ -483,6 +490,7 @@ Done when:
 - [ ] `just lint test` green
 
 Notes:
+- From 3.9: `intake.paths` (`read_text`, `extract_document`) gives the job its path; `intake/pipeline.py` may wrap it or call it directly (agent's suggestion). The job must map the typed failures to a reason: `TranscriptionCutOffError` (`intake.ocr`, a vision transcription cut off at the output limit) is not an `llm.errors` class and is easy to miss; `extraction_failed` fits it, as it does `StructuredOutputError`.
 - From 3.6 (owner, 2026-10-12): `FieldIssue.field` (`domain/models.py`) is an `Identifier` and can't hold the paths validation reports (`appeal.type`, `periods[0].amount`); widen it here before `record_extraction` stores the field issues. Done in 3.12 (`IndexedFieldPath`).
 - From 3.12: `record_extraction` stores validation's payload (`ValidationResult.payload`: failed fields null, the rest as read) and one `FieldIssue` per field and reason; `intake.facts.plan_stored` and the review read them back that way. Its proposed facts are `plan_facts(...).proposed` (source `document`, the document as `source_id`); `DocumentReviewPayload.values_missing` is `len(plan.missing)`. `schema_version` isn't checked on read yet. A re-extraction (retry) must dismiss or replace the earlier extraction's proposed facts and decisions: the review takes every proposed fact of the document but only the latest extraction's missing values.
 - From 3.7: `intake.parsing` is synchronous and holds `PDFIUM_LOCK`; run `parse` and `page_images` off the event loop. Its `UnreadableDocumentError`s (`failure_reason`) map to `fail_document(unreadable)`. A vision transcription of a full page took about 30 s on the dev mapping (recording run, 2026-10-14), inside the client's 120 s timeout.
@@ -575,6 +583,7 @@ Done when:
 - [ ] The eval-runner subagent runs `just eval extraction` and reports against this baseline
 
 Notes:
+- From 3.9: four findings to measure or decide on are in 3.9's notes (vision transcription swapped a table row's amounts, direct vision varies between runs, the text register prompt's payment rule, grounding the vision path on either OCR text). `intake.paths` and `evals.image_path` already run each scan on each path from cassettes.
 
 ---
 

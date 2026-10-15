@@ -3,7 +3,8 @@
 `Alias.SMALL` reads the first `CLASSIFY_PAGES` pages, identifiers redacted (ADR-0017), and answers
 with structured output; no confidence. The answer decides where intake stops: `other` fails with
 `not_recognized`; a type that isn't extracted, or any unsigned draft or offer, with
-`unsupported_type` (ADR-0016, amendment 2026-10-13).
+`unsupported_type` (ADR-0016, amendment 2026-10-13). A document with image pages is classified
+the same way, from its OCR text (`intake.paths`; ADR-0016, amendment 2026-10-15).
 
 Model errors (`StructuredOutputError`, `ModelUnavailableError`, ...) pass through; the intake job
 maps them to a failure reason (task 3.11).
@@ -23,7 +24,7 @@ from raindeer.llm.aliases import Alias
 from raindeer.llm.client import LlmClient
 from raindeer.prompts.registry import load
 
-CLASSIFY_PROMPT: Final = ("classify", "v1")
+CLASSIFY_PROMPT: Final = ("classify", "v2")
 # The golden register extracts open with a cover page and the rental offer's lease starts on
 # page 2, so one page is too few.
 CLASSIFY_PAGES: Final = 2

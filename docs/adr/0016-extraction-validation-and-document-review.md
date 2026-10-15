@@ -152,3 +152,12 @@ fact. The classifier recognises a draft or an offer whatever its document type, 
 `failed` with `unsupported_type` (ADR-0015), like the out-of-scope types. The alternatives were a
 draft flag that extracts without proposing facts, or a normal extraction left to the user's review;
 both are open again in phase 6 (rules and scenarios), when a scenario could use an offer's terms.
+
+**2026-10-15 — Image documents are classified from their OCR text (owner, task 3.9).** A document
+with image pages goes to the configured `OcrProvider` first, on every image path: the direct
+vision path needs the OCR text for grounding anyway. Classification then reads that text with
+`classify` on `raindeer-small`, as for a born-digital PDF, instead of a vision prompt on
+`raindeer-vision`; where this ADR says "image documents use `raindeer-vision`", read "image
+documents are classified from their OCR text". The alternative, a `classify_vision` prompt on the
+first page images, would have cost a second prompt to tune and about a minute of the local GPU per
+document, for a classifier that already read all 32 golden PDFs right from text.

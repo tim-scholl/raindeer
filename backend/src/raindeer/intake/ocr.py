@@ -6,7 +6,9 @@ Two providers behind one protocol, chosen by `RAINDEER_INTAKE_OCR`:
 - `VisionTranscription`: `Alias.VISION` transcribes each page with the prompt `transcribe_page`.
 
 Pages go one at a time, in the order given: the local vision model is GPU bound, and a failed
-page fails the call (`ModelUnavailableError` and the client's other errors pass through).
+page fails the call (`ModelUnavailableError` and the client's other errors pass through). A
+transcription cut off at the model's output limit fails it too: the missing text would read as
+a page that doesn't hold the values.
 """
 
 from collections.abc import Sequence
@@ -23,6 +25,14 @@ from raindeer.prompts.registry import Prompt, load
 # Hosted OCR takes no prompt; the version names the request's shape in traces (ADR-0014).
 HOSTED_OCR_CONTEXT: Final = ("hosted_ocr", "v1")
 TRANSCRIBE_PROMPT: Final = ("transcribe_page", "v1")
+
+
+class TranscriptionCutOffError(Exception):
+    """The vision model stopped at its output limit before the end of a page."""
+
+    def __init__(self, page: int) -> None:
+        super().__init__(f"the transcription of page {page} was cut off at the output limit")
+        self.page = page
 
 
 class OcrProvider(Protocol):
@@ -69,6 +79,8 @@ class VisionTranscription:
         for page in pages:
             messages = [system, replace(user, images=(page.part(),))]
             result = await self._client.chat(self._prompt.alias, messages, ctx)
+            if result.finish_reason == "length":
+                raise TranscriptionCutOffError(page.index)
             texts.append((result.text or "").strip())
         return texts
 

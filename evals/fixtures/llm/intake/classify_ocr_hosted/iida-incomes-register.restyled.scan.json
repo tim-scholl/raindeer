@@ -1,0 +1,86 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You sort Finnish and Swedish documents that a person has received. You get the text of the\nfirst pages of one document, from the file or read from a scan. Personal identifiers in it are\nreplaced by placeholders such as [HETU], [IBAN], [PHONE] and [EMAIL].\n\nAnswer with JSON: \"document_type\" and \"draft\".\n\ndocument_type is one of:\n- kela_decision: a decision letter from Kela (FPA) on a benefit, such as yleistuki, general\n  housing allowance or basic social assistance (toimeentulotuki). Words: Kela,\n  Kansaneläkelaitos, päätös, muutoksenhakuohje, oikaisuvaatimus; FPA,\n  Folkpensionsanstalten, beslut, omprövning.\n- incomes_register_extract: an extract from the Incomes Register listing the income paid to\n  the person over a period. Words: tulorekisteri, tulorekisteriote, tulotiedot, maksupäivä,\n  ansaintajakso; inkomstregistret, inkomstuppgifter, betalningsdag, intjäningsperiod.\n- payslip: an employer's pay statement for one pay period. Words: palkkalaskelma,\n  palkkakuitti, bruttopalkka, nettopalkka, ennakonpidätys, maksupäivä; lönespecifikation,\n  bruttolön, nettolön, förskottsinnehållning.\n- rental_agreement: a residential lease. Words: vuokrasopimus, huoneenvuokrasopimus,\n  vuokranantaja, vuokralainen, vuokravakuus; hyresavtal, hyresvärd, hyresgäst, hyresgaranti.\n- employment_services_letter: a letter from the public employment services (työllisyyspalvelut,\n  TE-toimisto, työllisyysalue), such as an invitation to a job search discussion or a request\n  for information. A letter from an employer, a job offer included, is never one.\n- invoice: a bill the person has to pay, with a due date. Words: lasku, laskun päivämäärä,\n  eräpäivä, viitenumero, maksettava yhteensä; faktura, fakturadatum, förfallodag,\n  referensnummer, att betala.\n- receipt: a shop or card receipt for a purchase already paid (kuitti, kvitto).\n- other: anything else, for example a tax card, an employment contract (työsopimus,\n  arbetsavtal), signed or not, a newsletter or an advertisement.\n\nChoose by what the document is, not by what it mentions: a payslip that says its data went\nto the Incomes Register is a payslip, and a decision that mentions rent is a decision.\n\ndraft is true only when the text itself says the document is not in force yet: it calls itself\nan offer or a draft, or says it is not signed (tarjous, luonnos, ei allekirjoitettu; anbud,\nutkast). A signature section with a place, a date and the parties' names is not a sign of a\ndraft, even when no signature or signature line shows in the text. A job offer or a rental\noffer with a draft contract attached is a draft, whatever its type; give the type of the\nattached contract, or other when no type above fits it. So a rental offer with a draft lease\nis rental_agreement and a draft, and a job offer (työtarjous) with a draft employment contract\nis other and a draft. Otherwise draft is false.\n",
+            "role": "system"
+          },
+          {
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRaportti tulonsaajalle\n\n28.9.2026\n\nklo 10.02\n\n# TULOREKISTERI\n\n# TULOREKISTERIOTE\n\nTulonsaaja: Iida Testilä\n\nTunniste [HETU]\n\nMaakoodi: FI Suomi\n\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\n\nAikaväli: 1.1.2026–28.9.2026\n\nTEST · sivu 1\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTulorekisteriote\n\nAikaväli: 1.1.2026-28.9.2026\n\n1(4)\n\n# Maksetut palkat\n\nMaksaja: Kirjakauppa Esimerkki Oy, TEST-0000007\n\n|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  Tammikuu 2026  |   |   |\n|  30.1.2026 | Suoritukset yhteensä | 1 520,00  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 1 520,00  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 1 520,00  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 1 520,00  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 1 520,00  |\n|   | Työntekijän työeläkevakuutusmaksut | 110,96  |\n|   | Työntekijän työttömyysvakuutusmaksut | 13,53  |\n|   | Ennakonpidätykset | 7,60  |\n|  Kuukausi yhteensä | Suoritukset yhteensä | 1 520,00  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 1 520,00  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 1 520,00  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 1 520,00  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 1 520,00  |\n|   | Työntekijän työeläkevakuutusmaksut | 110,96  |\n|   | Työntekijän työttömyysvakuutusmaksut | 13,53  |\n|   | Ennakonpidätykset | 7,60  |\n|  Helmikuu 2026  |   |   |\n|  27.2.2026 | Suoritukset yhteensä | 1 600,00  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 1 600,00  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 1 600,00  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 1 600,00  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 1 600,00  |\n|   | Työntekijän työeläkevakuutusmaksut | 116,80  |\n|   | Työntekijän työttömyysvakuutusmaksut | 14,24  |\n|   | Ennakonpidätykset | 8,00  |\n|  Kuukausi yhteensä | Suoritukset yhteensä | 1 600,00  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 1 600,00  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 1 600,00  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 1 600,00  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 1 600,00  |\n|   | Työntekijän työeläkevakuutusmaksut | 116,80  |\n|   | Työntekijän työttömyysvakuutusmaksut | 14,24  |\n|   | Ennakonpidätykset | 8,00  |\n|  Maaliskuu 2026  |   |   |\n|  13.3.2026 | Suoritukset yhteensä | 760,00  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 760,00  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 760,00  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 760,00  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 760,00  |\n|   | Työntekijän työeläkevakuutusmaksut | 55,48  |\n|   | Työntekijän työttömyysvakuutusmaksut | 6,76  |\n|   | Ennakonpidätykset | 3,80  |\n|  31.3.2026 | Suoritukset yhteensä | 920,00  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 920,00  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 920,00  |\n\nTEST - sivu 2\n",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-small",
+        "response_format": {
+          "json_schema": {
+            "name": "ClassifierAnswer",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "document_type": {
+                  "enum": [
+                    "kela_decision",
+                    "incomes_register_extract",
+                    "payslip",
+                    "rental_agreement",
+                    "employment_services_letter",
+                    "invoice",
+                    "receipt",
+                    "other"
+                  ],
+                  "title": "Document Type",
+                  "type": "string"
+                },
+                "draft": {
+                  "title": "Draft",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "document_type",
+                "draft"
+              ],
+              "title": "ClassifierAnswer",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "bdd726e24f9a04bcafedae3585ac5d43387d5f0a485849edbe6d7f918ac8811c",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"document_type\": \"incomes_register_extract\",\n  \"draft\": false\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792081705,
+            "id": "chatcmpl-3b09cbd6-388c-4bb9-b56f-79db4f72713b",
+            "model": "raindeer-small",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 22,
+              "prompt_tokens": 2453,
+              "total_tokens": 2475
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

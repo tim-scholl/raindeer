@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "d5c20be0fe5eec81d9598eb0282a0f9cbcdd5a446b50d74e4e35a596b59d5222",
+      "hash": "1fea817204332e6b57bb742eb90bb7e1b8089fc48e248bd90733421bd9a511d5",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"authority\": \"kela\",\n  \"benefit\": \"housing_allowance\",\n  \"decision_date\": \"2026-09-15\",\n  \"sent_date\": \"2026-09-16\",\n  \"delivery_method\": \"electronic\",\n  \"legal_basis\": [\n    \"Laki yleisestä asumistuesta (938/2014) 17 §\",\n    \"Laki yleisestä asumistuesta (938/2014) 22 §\"\n  ],\n  \"appeal\": {\n    \"type\": \"reconsideration\",\n    \"recipient\": \"Kela, PL 10, 00056 KELA\",\n    \"period_days\": 30\n  },\n  \"periods\": [\n    {\n      \"period\": {\n        \"start\": \"2026-08-01\",\n        \"end\": \"2026-08-31\"\n      },\n      \"amount\": {\n        \"cents\": 45500,\n        \"currency\": \"EUR\"\n      },\n      \"income_basis_monthly\": {\n        \"cents\": 90500,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"period\": {\n        \"start\": \"2026-09-01\",\n        \"end\": \"2027-04-30\"\n      },\n      \"amount\": {\n        \"cents\": 41200,\n        \"currency\": \"EUR\"\n      },\n      \"income_basis_monthly\": {\n        \"cents\": 165000,\n        \"currency\": \"EUR\"\n      }\n    }\n  ]\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792082078,
+            "id": "chatcmpl-174a6700-b7cf-49cb-8550-f2133b238684",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 413,
+              "prompt_tokens": 8251,
+              "total_tokens": 8664
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

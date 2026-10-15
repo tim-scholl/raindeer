@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "37b4adf90add6de1f93b721b8733a06eb13f7e81972a17f085bc39fdbd8570da",
+      "hash": "e9de22d8aaafa2fb298cb05c061c8f7bb0db051b461596eafe93aa4d6630b2bd",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"signed_date\": \"2026-04-20\",\n  \"start_date\": \"2026-05-01\",\n  \"end_date\": null,\n  \"rent_monthly\": {\n    \"cents\": 78000,\n    \"currency\": \"EUR\"\n  },\n  \"utilities_monthly\": {\n    \"cents\": 2500,\n    \"currency\": \"EUR\"\n  },\n  \"deposit\": {\n    \"cents\": 156000,\n    \"currency\": \"EUR\"\n  },\n  \"municipality\": \"Tampere\"\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792082141,
+            "id": "chatcmpl-23f15ec4-ebd1-4bff-badb-6438badfd8f7",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 151,
+              "prompt_tokens": 4164,
+              "total_tokens": 4315
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

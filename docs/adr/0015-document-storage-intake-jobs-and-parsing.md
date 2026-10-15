@@ -121,3 +121,14 @@ only. Every stage change shows up in the event log.
 - A per-file random key wrapped by the DEK: the same protection with one more stored key per file.
 - Storing parsed text, encrypted: faster retries and evals, but one more copy of the document's
   content to protect and delete.
+
+## Amendments
+
+**2026-10-15 — The image path is a setting (owner, task 3.9).** A document with an image page goes
+to the `OcrProvider` (`RAINDEER_INTAKE_OCR`); only its image pages are rendered and sent, and their
+text takes their place among the text-layer pages. `RAINDEER_INTAKE_IMAGE_PATH` then picks the
+extraction: `ocr` (default) extracts from that text with `extract_<type>` (parse path
+`ocr_hosted` or `ocr_vision`); `vision` sends every page image to `extract_<type>_vision` on
+`raindeer-vision` and grounds the answer on that text (parse path `vision`, ADR-0016). A document
+with a text layer on every page always takes the text-layer path. The three image paths are what
+the eval (task 3.14) compares before it confirms or changes both defaults.

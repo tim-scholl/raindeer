@@ -1,0 +1,328 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You read a decision letter from Kela (FPA), in Finnish or Swedish, and copy its values into\nJSON. Personal identifiers are replaced by placeholders such as [HETU]; ignore them.\n\nRules:\n- Copy only what the letter prints. Never compute, guess or complete a value. When the letter\n  doesn't state a value, answer null for it.\n- Dates as YYYY-MM-DD: 16.9.2026 is 2026-09-16.\n- Money as {\"cents\": integer, \"currency\": \"EUR\"}: 1 650,00 € is 165000 cents.\n\nFields:\n- authority: kela for Kela, Kansaneläkelaitos, FPA or Folkpensionsanstalten;\n  employment_services for TE-toimisto or työllisyyspalvelut; other otherwise.\n- benefit: yleistuki for yleistuki; housing_allowance for (yleinen) asumistuki or\n  bostadsbidrag; toimeentulotuki for toimeentulotuki or utkomststöd; other otherwise.\n- decision_date: the date the decision was made (päätöspäivä, beslutsdatum).\n- sent_date: the date it was sent (lähetyspäivä, avsändningsdatum). Null when not printed;\n  never use another date in its place.\n- delivery_method: post when the letter says it was sent by post (postitse, per post);\n  electronic when sent electronically (sähköisesti, OmaKela, elektroniskt, MittFPA);\n  in_person when handed over in person (henkilökohtaisesti, personligen); null when the\n  letter doesn't say.\n- legal_basis: every provision the letter cites, one item each, as printed, without a leading\n  dash.\n- appeal: from the appeal instructions (muutoksenhakuohje, anvisning om ändringssökande):\n  - type: the first step they name: reconsideration for oikaisuvaatimus or omprövning,\n    appeal for valitus or besvär. A later step after that first one doesn't count.\n  - recipient: the postal address the request or appeal is sent to, as printed on one line.\n  - period_days: the number of days given for it, as an integer.\n- periods: one item per period row of the decision, in the order printed:\n  - period: start and end of the period. An open-ended period (alkaen, fr.o.m.) has end null.\n    An end date may continue on the next line.\n  - amount: the benefit amount for that period.\n  - income_basis_monthly: the monthly income the decision took into account for that period\n    (huomioitu tulo, beaktad inkomst); null when not printed.\n",
+            "role": "system"
+          },
+          {
+            "content": "Decision letter:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Kela\n\nKansaneläkelaitos\n\nToimeentulotuki\n\n# PÄÄTÖS\n\nPäätöspäivä 28.9.2026\n\nLähetyspäivä 29.9.2026\n\nPäätöksen tunniste TEST-TO-2026-092858\n\nJari Salonen\n\nSiltasaarenkatu 9 C 41\n\n00530 Helsinki\n\n# Perustoimeentulotuki\n\n# Myönteinen päätös\n\nHakija Jari Salonen\n\nHenkilötunnus [HETU]\n\nHakemus saapunut 22.9.2026\n\nSinulle on myönnetty perustoimeentulotukea lokakuulle 2026.\n\n# Päätös\n\n|  Ajanjakso | Myönnetty tuki | Huomioitu tulo kuukaudessa  |\n| --- | --- | --- |\n|  1.10.2026 - 31.10.2026 | 312,45 € | 980,00 €  |\n\n# Perustelut\n\nPerustoimeentulotuki on laskettu menojesi ja tulojesi erotuksena.\n\nMenoina on huomioitu perusosa 580,00 €, vuokra 662,00 € ja terveydenhuoltomenot 50,45 €. Menot ovat yhteensä 1 292,45 €.\n\nTuloina on huomioitu arvioitu palkka 512,00 € ja yleistuki 468,00 €.\n\nIlmoita Kelalle, jos tulosi tai menosi muuttuvat. Liitä hakemukseen palkkalaskelmat ja tiliotteet.\n\n# Sovelletut säännökset\n\n- Laki toimeentulotuesta (1412/1997) 7 a §\n-Laki toimeentulotuesta (1412/1997) 11 §\n\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\nTEST · sivu 1\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# MUUTOKSENHAKUOHJE\n\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on tehtävä 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\n\nVoit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:\n\nKela, PL 10, 00056 KELA\n\nKerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.\n\nKela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. Ohje valituksen tekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.\n\nTEST - sivu 2\n",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-extract",
+        "response_format": {
+          "json_schema": {
+            "name": "KelaDecisionExtraction",
+            "schema": {
+              "$defs": {
+                "AppealType": {
+                  "enum": [
+                    "reconsideration",
+                    "appeal"
+                  ],
+                  "title": "AppealType",
+                  "type": "string"
+                },
+                "Authority": {
+                  "enum": [
+                    "kela",
+                    "employment_services",
+                    "other"
+                  ],
+                  "title": "Authority",
+                  "type": "string"
+                },
+                "BenefitCode": {
+                  "description": "Benefits covered by the MVP; decisions about anything else use OTHER.",
+                  "enum": [
+                    "yleistuki",
+                    "housing_allowance",
+                    "toimeentulotuki",
+                    "other"
+                  ],
+                  "title": "BenefitCode",
+                  "type": "string"
+                },
+                "DeliveryMethod": {
+                  "description": "How a decision reached the user; the deadline engine needs it for service dates.",
+                  "enum": [
+                    "post",
+                    "electronic",
+                    "in_person"
+                  ],
+                  "title": "DeliveryMethod",
+                  "type": "string"
+                },
+                "ExtractedPeriod": {
+                  "additionalProperties": false,
+                  "description": "A period as printed; `end` is None when it is open-ended or not stated.\n\nUnlike DatePeriod, an end before the start parses: the `period_order` rule then marks this\none field for review instead of the whole answer failing validation.",
+                  "properties": {
+                    "end": {
+                      "anyOf": [
+                        {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "End"
+                    },
+                    "start": {
+                      "anyOf": [
+                        {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Start"
+                    }
+                  },
+                  "required": [
+                    "start",
+                    "end"
+                  ],
+                  "title": "ExtractedPeriod",
+                  "type": "object"
+                },
+                "KelaDecisionAppeal": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "period_days": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Period Days"
+                    },
+                    "recipient": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Recipient"
+                    },
+                    "type": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/AppealType"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "recipient",
+                    "period_days"
+                  ],
+                  "title": "KelaDecisionAppeal",
+                  "type": "object"
+                },
+                "KelaDecisionPeriod": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "amount": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/Money"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "income_basis_monthly": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/Money"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "period": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/ExtractedPeriod"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "period",
+                    "amount",
+                    "income_basis_monthly"
+                  ],
+                  "title": "KelaDecisionPeriod",
+                  "type": "object"
+                },
+                "Money": {
+                  "additionalProperties": false,
+                  "description": "An amount in euro cents. Only integers: no floats or decimals anywhere near money.",
+                  "properties": {
+                    "cents": {
+                      "title": "Cents",
+                      "type": "integer"
+                    },
+                    "currency": {
+                      "const": "EUR",
+                      "default": "EUR",
+                      "title": "Currency",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "cents"
+                  ],
+                  "title": "Money",
+                  "type": "object"
+                }
+              },
+              "additionalProperties": false,
+              "properties": {
+                "appeal": {
+                  "$ref": "#/$defs/KelaDecisionAppeal"
+                },
+                "authority": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Authority"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "benefit": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/BenefitCode"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "decision_date": {
+                  "anyOf": [
+                    {
+                      "format": "date",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Decision Date"
+                },
+                "delivery_method": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/DeliveryMethod"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "legal_basis": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Legal Basis",
+                  "type": "array"
+                },
+                "periods": {
+                  "items": {
+                    "$ref": "#/$defs/KelaDecisionPeriod"
+                  },
+                  "title": "Periods",
+                  "type": "array"
+                },
+                "sent_date": {
+                  "anyOf": [
+                    {
+                      "format": "date",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Sent Date"
+                }
+              },
+              "required": [
+                "authority",
+                "benefit",
+                "decision_date",
+                "sent_date",
+                "delivery_method",
+                "legal_basis",
+                "appeal",
+                "periods"
+              ],
+              "title": "KelaDecisionExtraction",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "480176267771fa55eea0fac0fb2f5132e6b78187b7d6027ee2b6659f85a81c8b",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"authority\": \"kela\",\n  \"benefit\": \"toimeentulotuki\",\n  \"decision_date\": \"2026-09-28\",\n  \"sent_date\": \"2026-09-29\",\n  \"delivery_method\": null,\n  \"legal_basis\": [\n    \"Laki toimeentulotuesta (1412/1997) 7 a §\",\n    \"Laki toimeentulotuesta (1412/1997) 11 §\"\n  ],\n  \"appeal\": {\n    \"type\": \"reconsideration\",\n    \"recipient\": \"Kela, PL 10, 00056 KELA\",\n    \"period_days\": 30\n  },\n  \"periods\": [\n    {\n      \"period\": {\n        \"start\": \"2026-10-01\",\n        \"end\": \"2026-10-31\"\n      },\n      \"amount\": {\n        \"cents\": 31245,\n        \"currency\": \"EUR\"\n      },\n      \"income_basis_monthly\": {\n        \"cents\": 98000,\n        \"currency\": \"EUR\"\n      }\n    }\n  ]\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792081893,
+            "id": "chatcmpl-6f0f83cc-d868-4bb2-9ac4-13b1f3ad3c35",
+            "model": "raindeer-extract",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 307,
+              "prompt_tokens": 1421,
+              "total_tokens": 1728
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}
