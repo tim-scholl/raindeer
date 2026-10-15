@@ -3,6 +3,7 @@
 The fake commands live in their own registry, so they never become HTTP routes.
 """
 
+import dataclasses
 import secrets
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -84,6 +85,7 @@ from raindeer.domain.statuses import (
     BenefitStatus,
     DeadlineStatus,
     DecisionStatus,
+    DocumentFailureReason,
     DocumentStatus,
     DraftStatus,
     ExtractionStatus,
@@ -92,8 +94,9 @@ from raindeer.domain.statuses import (
     ObligationStatus,
     ScenarioStatus,
 )
-from raindeer.domain.values import DatePeriod, Money, MoneyValue
+from raindeer.domain.values import Money, MoneyValue
 from raindeer.intake.catalog import document_specs
+from raindeer.intake.decisions import proposed_decisions
 from raindeer.intake.facts import plan_stored
 from raindeer.security.crypto import FieldCipher
 from raindeer.security.keys import DataKey, EnvKeyProvider
@@ -293,7 +296,8 @@ async def _add[D: CaseObject](
     model: type[D],
     **values: Any,
 ) -> D:
-    """One row written through its repository, with the user's first event as its origin."""
+    """One row written through its repository, with the user's first event as its origin;
+    created and changed at NOW unless `values` say otherwise."""
     async with services.session_factory() as session, session.begin():
         user = await UserRepository(session).get(user_id)
         assert user is not None and user.origin_event_id is not None
@@ -301,9 +305,7 @@ async def _add[D: CaseObject](
             id=new_id(),
             user_id=user_id,
             origin_event_id=user.origin_event_id,
-            created_at=NOW,
-            updated_at=NOW,
-            **values,
+            **{"created_at": NOW, "updated_at": NOW, **values},
         )
         cipher = FieldCipher(await user_key(session, user_id), user_id)
         await repository(session, cipher).add(obj)
@@ -329,19 +331,30 @@ async def seed_draft(
 
 
 async def _seed_document(services: CommandServices, user_id: UUID) -> Document:
-    return await _add(
-        services,
-        user_id,
-        DocumentRepository,
-        Document,
-        type=DocumentType.KELA_DECISION,
-        status=DocumentStatus.RECEIVED,
+    return await seed_document(services, user_id, type=DocumentType.KELA_DECISION)
+
+
+async def seed_document(
+    services: CommandServices,
+    user_id: UUID,
+    status: DocumentStatus = DocumentStatus.RECEIVED,
+    **fields: Any,
+) -> Document:
+    """A document in `status`, as upload and intake leave it; a failed one is `unreadable`."""
+    values: dict[str, Any] = {
+        "type": DocumentType.UNCLASSIFIED,
         # Unique per user (ADR-0015).
-        sha256=secrets.token_hex(32),
-        mime="application/pdf",
-        received_via=ReceivedVia.UPLOAD,
-        received_at=NOW,
-    )
+        "sha256": secrets.token_hex(32),
+        "mime": "application/pdf",
+        "pages": 1,
+        "received_via": ReceivedVia.UPLOAD,
+        "received_at": NOW,
+        "failure_reason": (
+            DocumentFailureReason.UNREADABLE if status is DocumentStatus.FAILED else None
+        ),
+        **fields,
+    }
+    return await _add(services, user_id, DocumentRepository, Document, status=status, **values)
 
 
 async def seed_source(services: CommandServices, user_id: UUID, type: ObjectType) -> ObjectRef:
@@ -479,33 +492,14 @@ class SeededReview:
 
 def _kela_decisions(document_id: UUID, extraction: KelaDecisionExtraction) -> list[dict[str, Any]]:
     """One proposed decision per period row, as `record_extraction` builds them (ADR-0016)."""
-    appeal = extraction.appeal
-    complete_appeal = None not in (appeal.type, appeal.recipient, appeal.period_days)
-    shared: dict[str, Any] = {
-        "document_id": document_id,
-        "authority": extraction.authority,
-        "benefit": extraction.benefit,
-        "decision_date": extraction.decision_date,
-        "sent_date": extraction.sent_date,
-        "delivery_method": extraction.delivery_method,
-        "legal_basis": extraction.legal_basis,
-        "appeal": appeal.model_dump() if complete_appeal else None,
-        "status": DecisionStatus.PROPOSED,
-    }
-    rows = []
-    for row in extraction.periods:
-        period = None
-        if row.period is not None and row.period.start is not None:
-            period = DatePeriod(start=row.period.start, end=row.period.end)
-        rows.append(
-            {
-                **shared,
-                "period": period,
-                "amount": row.amount,
-                "income_basis_monthly": row.income_basis_monthly,
-            }
-        )
-    return rows
+    return [
+        {
+            "document_id": document_id,
+            "status": DecisionStatus.PROPOSED,
+            **{f.name: getattr(row, f.name) for f in dataclasses.fields(row)},
+        }
+        for row in proposed_decisions(extraction)
+    ]
 
 
 async def seed_review(
@@ -787,6 +781,9 @@ async def command_input(services: CommandServices, user_id: UUID, name: str) -> 
             seeded = await seed_review(services, user_id, DocumentType.KELA_DECISION)
             decisions = [{"decision_id": str(d.id), "action": "confirm"} for d in seeded.decisions]
             return {"document_id": str(seeded.document.id), "decisions": decisions}
+        case "retry_document":
+            document = await seed_document(services, user_id, DocumentStatus.FAILED)
+            return {"document_id": str(document.id)}
         case "register_document":
             return {
                 "document_id": str(new_id()),

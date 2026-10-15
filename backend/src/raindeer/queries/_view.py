@@ -4,7 +4,7 @@ with days remaining, and the user commands an object offers in its current statu
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from enum import StrEnum
 from typing import Any
 from uuid import UUID
@@ -17,11 +17,18 @@ from raindeer.db.repositories import CaseRepository, UserKeyRepository
 from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.lifecycles import (
     DEADLINE_LIFECYCLE,
+    DOCUMENT_LIFECYCLE,
     DRAFT_LIFECYCLE,
     FACT_LIFECYCLE,
     FINDING_LIFECYCLE,
 )
-from raindeer.domain.statuses import DeadlineStatus, DraftStatus, FactStatus, FindingStatus
+from raindeer.domain.statuses import (
+    DeadlineStatus,
+    DocumentStatus,
+    DraftStatus,
+    FactStatus,
+    FindingStatus,
+)
 from raindeer.security.crypto import FieldCipher, FileCipher
 from raindeer.security.keys import DataKey, KeyProvider
 
@@ -64,16 +71,19 @@ class UserAction(StrEnum):
     DISMISS_FINDING = "dismiss_finding"
     UPDATE_DRAFT_FIELDS = "update_draft_fields"
     ADVANCE_DRAFT_STATUS = "advance_draft_status"
+    RETRY_DOCUMENT = "retry_document"
 
 
 @dataclass(frozen=True, slots=True)
 class ViewContext:
-    """One request's reads, bound to one user's key and to today's Helsinki date."""
+    """One request's reads, bound to one user's key, the request's time and today's Helsinki
+    date."""
 
     session: AsyncSession
     cipher: FieldCipher
     # Stored document files (ADR-0015); the bytes come from the document store.
     files: FileCipher
+    now: datetime
     today: date
 
     def repo[R: CaseRepository[Any]](self, repository: type[R]) -> R:
@@ -93,12 +103,13 @@ async def open_view(services: CommandServices, user_id: UUID) -> AsyncIterator[V
     STATUS.md)."""
     async with services.session_factory() as session, session.begin():
         key = await load_data_key(session, services.key_provider, user_id)
-        today = services.clock.now().astimezone(HELSINKI).date()
+        now = services.clock.now()
         yield ViewContext(
             session=session,
             cipher=FieldCipher(key, user_id),
             files=FileCipher(key, user_id),
-            today=today,
+            now=now,
+            today=now.astimezone(HELSINKI).date(),
         )
 
 
@@ -144,6 +155,13 @@ def finding_actions(status: FindingStatus) -> list[UserAction]:
     if FINDING_LIFECYCLE.can_transition(status, FindingStatus.DISMISSED):
         actions.append(UserAction.DISMISS_FINDING)
     return actions
+
+
+def document_actions(status: DocumentStatus) -> list[UserAction]:
+    # The review (`review_document`) answers a whole document; the detail view builds it.
+    if DOCUMENT_LIFECYCLE.can_transition(status, DocumentStatus.RECEIVED):
+        return [UserAction.RETRY_DOCUMENT]
+    return []
 
 
 def draft_next_statuses(status: DraftStatus) -> list[DraftStatus]:

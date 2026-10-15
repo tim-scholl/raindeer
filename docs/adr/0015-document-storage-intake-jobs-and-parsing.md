@@ -132,3 +132,25 @@ extraction: `ocr` (default) extracts from that text with `extract_<type>` (parse
 `raindeer-vision` and grounds the answer on that text (parse path `vision`, ADR-0016). A document
 with a text layer on every page always takes the text-layer path. The three image paths are what
 the eval (task 3.14) compares before it confirms or changes both defaults.
+
+**2026-10-15 — Every job failure is retried; the sweeper skips documents with a job (owner, task
+3.11).** Where "Failures" retries only `ModelUnavailableError`, read: the job retries any error
+that isn't one of intake's typed failures (an unavailable model, the database or the store down,
+a bug), 7 times with waits of 3, 9, … 2187 s, about 55 minutes in all. The last attempt fails the
+document with `models_unavailable` for an unavailable model and `extraction_failed` for anything
+else. Typed failures (an unreadable file, classification's reasons, an unusable model answer) fail
+the document at once, as before. A retried job raises an error that names the cause's type only:
+Procrastinate logs failed jobs, and a cause's message could quote the document. The alternative
+was to leave the document `parsing` and let the sweeper rerun it every 30 minutes, which would
+call the models again and again for a document that fails the same way each time, while the user
+sees it as delayed forever.
+`start_document_intake` accepts any document already `parsing`, not only a stale one: a retried
+job finds it so. `record_extraction` and `fail_document` take a document only from `parsing`, under
+the user lock, so two jobs for one document can't both record it, without Procrastinate's
+execution lock. The sweeper queues a document only when no job with its queueing lock is waiting
+or running (`list_jobs_async`): a second job would collide with the waiting one's lock when
+Procrastinate schedules a retry. Procrastinate leaves a dead worker's job `doing` for good (it only
+deletes the worker's row), so each sweep first puts the intake jobs of workers without a recent
+heartbeat back in the queue (`get_stalled_jobs`, `retry_job`); that is how "a worker that died"
+above is recovered. Finished jobs, failed ones included, are deleted after 72 hours by
+a daily `remove_old_jobs`; they hold ids only.

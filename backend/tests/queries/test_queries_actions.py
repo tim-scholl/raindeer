@@ -17,10 +17,18 @@ from raindeer.commands._framework import (
 from raindeer.domain.findings import PossibleEntitlementPayload
 from raindeer.domain.ids import new_id
 from raindeer.domain.kinds import BenefitCode
-from raindeer.domain.statuses import DeadlineStatus, DraftStatus, FactStatus, FindingStatus
+from raindeer.domain.statuses import (
+    DeadlineStatus,
+    DocumentFailureReason,
+    DocumentStatus,
+    DraftStatus,
+    FactStatus,
+    FindingStatus,
+)
 from raindeer.queries._view import (
     UserAction,
     deadline_actions,
+    document_actions,
     draft_actions,
     draft_next_statuses,
     fact_actions,
@@ -111,6 +119,22 @@ async def test_finding_actions(
         UserAction.DISMISS_FINDING: {"finding_id": None},
     }
     await _check(services, finding_actions(status), candidates, seed, user_id)
+
+
+@pytest.mark.parametrize("status", list(DocumentStatus))
+async def test_document_actions(
+    services: CommandServices, user_id: UUID, status: DocumentStatus
+) -> None:
+    failure = DocumentFailureReason.UNREADABLE if status is DocumentStatus.FAILED else None
+
+    async def seed() -> UUID:
+        document = await Seeder(services, user_id).document(status=status, failure_reason=failure)
+        return document.id
+
+    candidates: dict[UserAction, dict[str, Any]] = {
+        UserAction.RETRY_DOCUMENT: {"document_id": None},
+    }
+    await _check(services, document_actions(status), candidates, seed, user_id)
 
 
 @pytest.mark.parametrize("status", list(DraftStatus))

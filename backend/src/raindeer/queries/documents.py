@@ -6,7 +6,8 @@ list is empty.
 """
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
+from typing import Final
 from uuid import UUID
 
 from pydantic import AwareDatetime
@@ -29,8 +30,17 @@ from raindeer.queries._items import (
     fact_item,
     open_facts,
 )
-from raindeer.queries._view import ViewContext, ViewModel, ViewNotFoundError
+from raindeer.queries._view import (
+    UserAction,
+    ViewContext,
+    ViewModel,
+    ViewNotFoundError,
+    document_actions,
+)
 from raindeer.storage import DocumentStore, ObjectNotFoundError
+
+# ADR-0015: a document `parsing` for longer is shown as delayed (derived, no status of its own).
+DELAYED_AFTER: Final = timedelta(minutes=10)
 
 
 class DocumentItem(ViewModel):
@@ -44,6 +54,9 @@ class DocumentItem(ViewModel):
     created_at: AwareDatetime
     # Why intake gave up; set exactly when the status is failed.
     failure_reason: DocumentFailureReason | None
+    # Still `parsing` after `DELAYED_AFTER`: intake is waiting for the models (ADR-0015).
+    delayed: bool
+    actions: list[UserAction]
 
 
 class DocumentsView(ViewModel):
@@ -71,7 +84,7 @@ class DocumentDetail(ViewModel):
     missing_values: list[MissingValueItem]
 
 
-def _document_item(document: Document) -> DocumentItem:
+def _document_item(ctx: ViewContext, document: Document) -> DocumentItem:
     return DocumentItem(
         id=document.id,
         type=document.type,
@@ -82,6 +95,10 @@ def _document_item(document: Document) -> DocumentItem:
         received_at=document.received_at,
         created_at=document.created_at,
         failure_reason=document.failure_reason,
+        # `updated_at` is when intake started it; a retried job doesn't change it.
+        delayed=document.status is DocumentStatus.PARSING
+        and ctx.now - document.updated_at > DELAYED_AFTER,
+        actions=document_actions(document.status),
     )
 
 
@@ -89,7 +106,7 @@ async def load_documents(ctx: ViewContext) -> DocumentsView:
     """Most recently received first."""
     documents = await ctx.repo(DocumentRepository).list()
     documents.sort(key=lambda d: (d.received_at, d.id), reverse=True)
-    return DocumentsView(documents=[_document_item(d) for d in documents])
+    return DocumentsView(documents=[_document_item(ctx, d) for d in documents])
 
 
 async def load_document(ctx: ViewContext, document_id: UUID) -> DocumentDetail:
@@ -108,7 +125,7 @@ async def load_document(ctx: ViewContext, document_id: UUID) -> DocumentDetail:
         if f.source_type is ProvenanceKind.DOCUMENT and f.source_id == document_id
     ]
     return DocumentDetail(
-        document=_document_item(document),
+        document=_document_item(ctx, document),
         decisions=[decision_summary(d) for d in decisions],
         facts=[fact_item(f) for f in facts],
         missing_values=await _missing_values(ctx, document),

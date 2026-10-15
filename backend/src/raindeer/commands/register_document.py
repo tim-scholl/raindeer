@@ -3,8 +3,8 @@
 The upload route has already checked the file, computed its keyed hash and stored it
 encrypted under `document_id`. A file this user already uploaded returns the existing
 document; the route then deletes the object it stored. That event's input then names a
-`document_id` that was never created; its result names the existing document. The intake job
-is enqueued after commit from task 3.11 on.
+`document_id` that was never created; its result names the existing document. A new document's
+intake job is queued after commit (ADR-0015); an existing one's was queued when it was created.
 """
 
 from collections.abc import Sequence
@@ -15,6 +15,7 @@ from pydantic import Field
 
 from raindeer.commands._case import lock_case_file
 from raindeer.commands._framework import CommandContext, CommandInput, command
+from raindeer.commands._intake import request_intake
 from raindeer.db.repositories import DocumentRepository
 from raindeer.domain.actors import ActorKind
 from raindeer.domain.kinds import DocumentType, ReceivedVia
@@ -61,6 +62,7 @@ async def register_document(ctx: CommandContext, input: RegisterDocument) -> Seq
         received_at=ctx.now,
     )
     await documents.add(document)
+    request_intake(ctx, document.id)
     return [_ref(document)]
 
 

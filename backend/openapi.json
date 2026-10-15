@@ -873,6 +873,76 @@
         }
       }
     },
+    "/v1/commands/retry_document": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Retry Document",
+        "operationId": "retry_document",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetryDocument"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Actor not permitted"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "409": {
+            "description": "Invalid transition or idempotency conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/commands/review_document": {
       "post": {
         "tags": [
@@ -3746,6 +3816,17 @@
                 "type": "null"
               }
             ]
+          },
+          "delayed": {
+            "type": "boolean",
+            "title": "Delayed"
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/UserAction"
+            },
+            "type": "array",
+            "title": "Actions"
           }
         },
         "additionalProperties": false,
@@ -3759,7 +3840,9 @@
           "received_via",
           "received_at",
           "created_at",
-          "failure_reason"
+          "failure_reason",
+          "delayed",
+          "actions"
         ],
         "title": "DocumentItem"
       },
@@ -6608,6 +6691,21 @@
         "title": "ResultRef",
         "description": "An object a command created or changed, as stored in the event (ADR-0008)."
       },
+      "RetryDocument": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Document Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document_id"
+        ],
+        "title": "RetryDocument"
+      },
       "ReviewDocument": {
         "properties": {
           "document_id": {
@@ -7172,7 +7270,8 @@
           "accept_finding",
           "dismiss_finding",
           "update_draft_fields",
-          "advance_draft_status"
+          "advance_draft_status",
+          "retry_document"
         ],
         "title": "UserAction",
         "description": "User commands a view offers on an object; each is a routable command (tested)."

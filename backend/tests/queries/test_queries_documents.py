@@ -50,12 +50,14 @@ async def test_documents_newest_first_without_storage_details(
         "received_at": ISO_NOW,
         "created_at": ISO_NOW,
         "failure_reason": None,
+        "delayed": False,
+        "actions": [],
     }
     assert "storage" not in str(body)
     assert newer.sha256 not in str(body) and older.sha256 not in str(body)
 
 
-async def test_a_failed_document_shows_its_reason(
+async def test_a_failed_document_shows_its_reason_and_can_be_retried(
     services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
 ) -> None:
     seed = await _seeder(services, sign_in)
@@ -66,6 +68,26 @@ async def test_a_failed_document_shows_its_reason(
     (item,) = (await client.get("/v1/documents")).json()["documents"]
 
     assert (item["status"], item["failure_reason"]) == ("failed", "not_recognized")
+    assert item["actions"] == ["retry_document"]
+
+
+async def test_a_document_parsing_for_more_than_ten_minutes_is_delayed(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed = await _seeder(services, sign_in)
+    old = NOW - timedelta(minutes=11)
+    stuck = await seed.document(status=DocumentStatus.PARSING, created_at=old, updated_at=old)
+    recent = NOW - timedelta(minutes=9)
+    busy = await seed.document(status=DocumentStatus.PARSING, created_at=recent, updated_at=recent)
+    # Only `parsing` is delayed; an old extracted document is waiting for the user.
+    done = await seed.document(created_at=old, updated_at=old)
+
+    items = (await client.get("/v1/documents")).json()["documents"]
+    detail = (await client.get(f"/v1/documents/{stuck.id}")).json()
+
+    delayed = {item["id"]: item["delayed"] for item in items}
+    assert delayed == {str(stuck.id): True, str(busy.id): False, str(done.id): False}
+    assert detail["document"]["delayed"] is True
 
 
 async def test_a_document_with_its_decisions_and_open_facts(
