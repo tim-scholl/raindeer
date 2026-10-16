@@ -44,7 +44,8 @@ an argument. Modules: `calendar.py` (holidays and counting), `rules.py` (the sou
 
 **Calendar.**
 - `finnish_holidays(year)`: the public holiday dates from the `holidays` package
-  (`holidays.Finland`, Finnish names), for years 1991–2100; outside that range the function
+  (`holidays.Finland`, Finnish names), for years 1992–2100 (amended 2026-10-16, task 4.2;
+  was 1991); outside that range the function
   refuses (no silent guess). The package is pinned to its minor version, as an upgrade can move a
   date; the 4.2 tests pin the dates for 2026–2030.
 - `is_deadline_holiday(day)`: the days on which a deadline can't end, following the act on
@@ -141,3 +142,14 @@ prefers a maintained package to an own Easter and movable-holiday implementation
 takes the dates from `holidays.Finland` and keeps its own list of days a deadline can't end on
 (150/1930), checked against the package by tests. `holidays` is approved as a runtime dependency,
 capped at the minor version, added in task 4.2; it does no I/O, so `engines/` stays pure.
+
+**2026-10-16 — supported years from 1992 (owner, task 4.2).** The Almanac Office of the
+University of Helsinki and fi.wikipedia both give Ascension Day on the Saturday before
+(Easter + 34 days) for 1973–1991 and back on the Thursday from 1992; `holidays.Finland` 0.106 has
+it on the Thursday already in 1991 (9 May instead of 4 May). Rather than patch the package for one
+year no deadline will need, the calendar supports 1992–2100. Task 4.2 also found that the package
+joins two holidays on one day into one name (`"Helatorstai; Vappu"`, 1 May 2008); the calendar
+splits them before matching its list, and a test checks every year of the range. On "it does no
+I/O" above: the package reads only its own bundled files, its version from package metadata at
+import and its Finnish translation catalogue (`locale/fi/LC_MESSAGES/FI.mo`) once per year built
+(cached); no network, environment or clock. Owner to confirm this reading of rule 8.

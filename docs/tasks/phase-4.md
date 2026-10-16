@@ -125,13 +125,13 @@ Notes:
 ---
 
 ## 4.2 Finnish calendar and period counting
-Status: todo
+Status: done
 Depends on: owner: ADR-0018 accepted, `holidays` approved (both done 2026-10-16); no shared files
 with 4.1 except `backend/pyproject.toml` and `uv.lock`
 Suggested model: opus high
 Parallel: yes (with 4.1, then 4.4 and 4.8)
 
-- Tests first. `engines/deadlines/calendar.py`: `finnish_holidays(year)` for 1991–2100 from
+- Tests first. `engines/deadlines/calendar.py`: `finnish_holidays(year)` for 1992–2100 (owner, 2026-10-16; was 1991) from
   `holidays.Finland` (ADR-0018 amendment), refusing other years; `holidays` added as a runtime
   dependency, capped at the minor version; `is_deadline_holiday(day)` with the list of
   ADR-0018 (Saturdays, Sundays, public holidays, Independence Day, May Day, Christmas Eve,
@@ -151,15 +151,56 @@ Files: `backend/src/raindeer/engines/deadlines/calendar.py`,
 `backend/tests/engines/test_engines_pure.py`, `backend/pyproject.toml`, `backend/uv.lock`
 
 Done when:
-- [ ] Holiday dates for 2026–2030 match the named published list (test with the list written out)
-- [ ] Rolling tests: each holiday and eve, a Saturday, a Sunday, a holiday followed by a weekend,
+- [x] Holiday dates for 2026–2030 match the named published list (test with the list written out)
+- [x] Rolling tests: each holiday and eve, a Saturday, a Sunday, a holiday followed by a weekend,
   Christmas to New Year across the year boundary
-- [ ] Hypothesis properties above pass; a year outside 1991–2100 raises
-- [ ] The purity test passes and fails on a hand mutation (an engine importing `raindeer.db`)
-- [ ] The day list, the counting rule and their sources are listed under "Needs owner review"
-- [ ] `just lint test` green
+- [x] Hypothesis properties above pass; a year outside 1992–2100 raises
+- [x] The purity test passes and fails on a hand mutation (an engine importing `raindeer.db`)
+- [x] The day list, the counting rule and their sources are listed under "Needs owner review"
+- [x] `just lint test` green
 
 Notes:
+- Sources (read 2026-10-16): 150/1930 on Finlex (https://www.finlex.fi/fi/laki/ajantasa/1930/19300150;
+  the new finlex.fi pages render the text with JavaScript, so it was read from the page source).
+  § 2: "Jos ajanmääräyksenä on jokin määrä päiviä nimitetyn päivän jälkeen, niin tätä päivää ei
+  lueta määräaikaan." § 5 (as amended by 358/1966): "Kun määräpäivä tai määräajan viimeinen päivä
+  on pyhäpäivä, itsenäisyyspäivä, vapunpäivä, joulu- tai juhannusaatto tahi arkilauantai, saa
+  tehtävän toimittaa ensimmäisenä arkipäivänä sen jälkeen." Both quoted in `sources.py`.
+- The day list: "pyhäpäivä" isn't defined in 150/1930. The Almanac Office of the University of
+  Helsinki (almanakka.helsinki.fi, "Liputus- ja juhlapäivät") gives pyhäpäivät as the church
+  holidays under the church act (kirkkolaki) plus Sundays: uudenvuodenpäivä, loppiainen,
+  pitkäperjantai, pääsiäispäivä, toinen pääsiäispäivä, helatorstai, helluntai, juhannuspäivä,
+  pyhäinpäivä, joulupäivä, tapaninpäivä. With § 5's own days (itsenäisyyspäivä, vappu,
+  juhannusaatto, jouluaatto) that is the engine's 15 names, plus Saturdays and Sundays. Not on the
+  list: Easter Saturday (a Saturday anyway), May Day Eve, New Year's Eve, flag days. The church
+  act's section wasn't read on Finlex (inference from the Almanac Office's summary).
+- Independent list for 2026–2030: timeanddate.no, "Merkedager i Finland" 2026–2030 (public
+  holidays, the de facto holidays Midsummer Eve and Christmas Eve, Easter Day and Whit Sunday),
+  cross-checked with the Nager.Date public holiday API for FI. Both match `holidays.Finland` 0.106
+  on every date; the dates are written out in `test_deadlines_calendar.py`.
+- Supported years 1992–2100 instead of 1991–2100 (owner, 2026-10-16; ADR-0018 amendment): the
+  Almanac Office and fi.wikipedia put Ascension Day 1973–1991 on the Saturday before; the package
+  has 1991 on the Thursday.
+- Found by the per-year test: the package joins two holidays on one day into one name
+  (`"Helatorstai; Vappu"`, Thursday 1 May 2008, the only such day in 1992–2100). Matched by name,
+  that day would have counted as a business day; `holiday_names` splits the name first.
+- `is_deadline_holiday` looks the year up before checking the weekday, so a weekend outside the
+  range raises too. `add_days` refuses a negative count (4.4 counts reminders backwards itself);
+  `next_business_day` returns the day itself when a deadline can end on it.
+- `holidays` 0.106: typed (`py.typed`), but `Finland.__init__` has no annotations, hence one
+  `type: ignore[no-untyped-call]`. Not strictly "no I/O" (reviewer): it reads its own bundled files,
+  its version from package metadata at import (which loads `socket`; no connection is made) and
+  the `FI.mo` translation catalogue once per year built (`@cache`d); no network, environment or
+  clock. Recorded in the ADR-0018 amendment for the owner. The runtime purity check lists `http.client`,
+  `urllib.request`, `httpx` and the other layers, not `socket`. It depends on `python-dateutil`,
+  already in the lock.
+- Purity: `tests/engines/test_engines_pure.py` (allowlist with `holidays` and `dateutil`, no `time`,
+  `secrets` or `threading`; no `today()`, `now()`, `utcnow()`, `fromtimestamp()` calls; a fresh
+  interpreter imports every engine and checks no other layer or HTTP client is loaded).
+  `tests/domain/test_domain_purity.py` now checks `domain/` only (deviation: not in the task's
+  files; its allowlist would otherwise have to admit `holidays` for `domain/` too). Hand mutation
+  (2026-10-16): `import raindeer.db` and `date.today()` appended to `calendar.py` failed both the
+  AST and the runtime test; reverted.
 
 ---
 

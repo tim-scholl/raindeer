@@ -1,10 +1,10 @@
 # Status
 
-_Last updated: 2026-10-16 (task 4.1 done: owner ran `just migrate`, migration 0006)_
+_Last updated: 2026-10-16 (task 4.2 done: Finnish calendar and period counting)_
 
 **Phase:** 4 — Deadline engine (planned in `docs/tasks/phase-4.md`; phase 3 merged to `main` in PR #5, 2026-10-16)
-**Next:** task 4.2 (calendar on the `holidays` package). Task 4.1 done (owner ran `just migrate`, 0006). ADR-0018 and ADR-0019 accepted, `python-dateutil` and `holidays` approved (2026-10-16).
-**Then:** 4.3 (rules table and the 40 cases), 4.4, 4.8; order in `docs/tasks/phase-4.md`
+**Next:** task 4.3 (rules table and the 40 cases). Tasks 4.1 and 4.2 done. ADR-0018 and ADR-0019 accepted (ADR-0018 amended 2026-10-16: holidays 1992–2100), `python-dateutil` and `holidays` approved (2026-10-16).
+**Then:** 4.4, 4.8, then 4.5 and 4.11; order in `docs/tasks/phase-4.md`
 **Branch:** `phase-4/deadline-engine` (one developer, Parke, owner of phase 4: one branch for the phase, `STATUS.md` updated on it)
 
 ## Owner actions needed
@@ -106,6 +106,11 @@ Full list: `docs/owner-checklist.md`
   - the review card is severity `attention`; finished and failed jobs are deleted after 72 hours;
   - `retry_document` resets the type to `unclassified`; a document shows as delayed after 10 minutes in `parsing`, on the document list and detail only;
   - the sweeper runs every 5 minutes, requeues dead workers' intake jobs (no heartbeat for 30 s, Procrastinate's default), and queues documents `received` for 2 minutes or `parsing` for 30 without an open job, 500 per sweep.
+- Deadline calendar (task 4.2, `backend/src/raindeer/engines/deadlines/calendar.py` and `sources.py`; part of the phase 4 rules table sign-off). Check:
+  - the counting rule: a period in days doesn't count its start day (150/1930 § 2); a period's last day on a day below moves to the next day that isn't one (§ 5, as amended by 358/1966), quoted from Finlex, checked 2026-10-16;
+  - the day list: Saturdays, Sundays and 15 named days: uudenvuodenpäivä, loppiainen, pitkäperjantai, pääsiäispäivä, toinen pääsiäispäivä, vappu, helatorstai, helluntaipäivä, juhannusaatto, juhannuspäivä, pyhäinpäivä, itsenäisyyspäivä, jouluaatto, joulupäivä, tapaninpäivä. Not on it: Easter Saturday, May Day Eve, New Year's Eve, flag days;
+  - a legal reading, not from 150/1930: "pyhäpäivä" taken as the church holidays under the church act plus Sundays, after the Almanac Office of the University of Helsinki; the church act's section wasn't read;
+  - dates from `holidays.Finland` 0.106, checked for 2026–2030 against timeanddate.no and the Nager.Date API; supported years 1992–2100 (owner, ADR-0018 amendment); the package reads its own bundled files (version metadata, the `FI.mo` translation catalogue), which the amendment records against rule 8.
 
 ## Later / parked ideas
 
@@ -147,6 +152,8 @@ Full list: `docs/owner-checklist.md`
 - Daily allowance fee on the golden payslips: 0,88 % since 3.3a (owner, 2026-10-13, the co-developer's rate; was 0,84 %). The co-developer's README says it is payable only once a year's wages reach 17 255 €; the payslips' year-to-date blocks (896–1 717,50 €) now show they stay far below that with the fee still withheld. Rate and threshold not checked against a primary source.
 
 ## Session log
+
+- 2026-10-16 — Task 4.2 Finnish calendar and period counting (done), Opus 5.5. `engines/deadlines/calendar.py`: `finnish_holidays` (from `holidays.Finland` 0.106, read-only, cached, 1992–2100), `holiday_names`, `is_deadline_holiday` (Saturdays, Sundays and the 15 named days of 150/1930 § 5), `next_business_day`, `add_days` (start day not counted, § 2); `sources.py` with `LegalSource` and the two 150/1930 sections quoted from Finlex. Owner: supported years from 1992, as the package puts Ascension Day 1991 on the Thursday (ADR-0018 amendment). The per-year test found the package's joined name on 1 May 2008 ("Helatorstai; Vappu"), now split. 2026–2030 dates pinned after timeanddate.no and Nager.Date. `tests/engines/test_engines_pure.py` (allowlist with `holidays` and `dateutil`, no clock calls, runtime import check; hand mutation failed both checks); the domain purity test now covers `domain/` only. Reviewer: nothing blocking; a year-crossing roll test, the "no I/O" wording for `holidays` and a test name fixed. `just lint test` green (3208 backend before the two review tests). Needs owner review: the day list, the counting rule, their sources.
 
 - 2026-10-16 — Task 4.1 Domain and schema for deadlines, obligations and reminders (done; owner ran `just migrate` 0006), Opus 5.5. `DeadlineKind.APPEAL`, `DeadlineAssumption` and `DeadlineFoundPayload.assumptions` (default empty, so stored findings load); deadline lifecycle `missed` → `done`; `Notification.lead_days` (0–14); `User.email_reminders` (on at registration, NULL on a tombstone, set with `update_preferences`); `domain/recurrence.py` with the restricted RRULE grammar as the `Recurrence` type and `Obligation.dtstart`. Migration 0006: partial unique index per decision and kind, notification `lead_days`, unique key and `(status, send_at)` index, `obligations.dtstart`, `users.email_reminders`, with backfills; export `schema_version` "3"; `openapi.json` regenerated. Owner-approved assumptions in the task notes. Three tests updated for the changed behaviour. Reviewer: nothing blocking; empty notes and the untested users backfill fixed. `just lint test` green (2990 backend).
 - 2026-10-16 — Phase 4 planning follow-up, Opus 5.5. Owner accepted ADR-0018 and ADR-0019 and approved `python-dateutil`; asked to use a maintained holiday package instead of an own calendar: ADR-0018 amended (dates from `holidays.Finland`, our own list of days a deadline can't end on, checked by tests), `holidays` approved, task 4.2 updated.
