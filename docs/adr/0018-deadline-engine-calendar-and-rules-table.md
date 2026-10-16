@@ -170,8 +170,9 @@ Reading the sources in task 4.3 found two differences from the draft table:
   reconsideration (1412/1997 § 24, 434/2003 § 49 c). 30 days from service each. The table has a
   row per appeal the act gives; the synthetic golden letters, which name a reconsideration for
   housing allowance and yleistuki, get no row and use their own days (`appeal.letter_period`,
-  assumption `letter_period_only`: same dates, marked as estimates) until the letters are fixed in
-  a later task (owner: the table follows the acts).
+  assumption `letter_period_only`: same dates, marked as estimates) until the letters are fixed
+  (owner: the table follows the acts; the fix is parked in `STATUS.md` for the test documents'
+  owner).
 
 A deadline's `rule_id` is its window's rule (a table row or `appeal.letter_period`); the delivery
 rule id, the values used and `TABLE_VERSION` go into `rule_inputs`. A `NoDeadline` gives its

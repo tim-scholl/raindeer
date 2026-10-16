@@ -2,7 +2,7 @@
 # The synthetic letters name a reconsideration (oikaisuvaatimus) for housing allowance and
 # yleistuki, where the acts give a valitus (938/2014 §§ 34-35, 48/2026 §§ 35-36): no table row
 # matches, so the letter's 30 days are used (owner, 2026-10-16, task 4.3: the table follows the
-# law; the letters are fixed in a later task). Same dates, marked as estimates.
+# law). Same dates, marked as estimates. Fixing the letters: "Later / parked ideas" in STATUS.md.
 # Schema and defaults: test_deadlines_cases.py.
 
 - id: golden-aleksi-housing-allowance-revised

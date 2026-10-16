@@ -20,8 +20,9 @@ Phase done when:
   holiday, Christmas and Midsummer Eve, and year boundaries; each case states its derivation
 - [ ] Each golden Kela decision, reviewed through `review_document`, gets one proposed deadline
   and one `deadline_found` card with the date the signed-off table gives; the yleistuki and
-  toimeentulotuki letters as estimates naming their assumptions (integration test on the
-  recorded phase 3 fixtures)
+  toimeentulotuki letters as estimates naming their assumptions, and the housing allowance
+  letters too (`letter_period_only`) while the test letters name a reconsideration (task 4.3
+  notes; integration test on the recorded phase 3 fixtures)
 - [ ] A tracked deadline and an active obligation get in-app and email reminders at 14, 7, 3 and
   1 days at 09:00 Helsinki; the emails arrive in Mailpit, in CI too, and hold no authority,
   benefit, amount or name; dismissing or completing cancels the rest (integration test with an
@@ -56,8 +57,7 @@ Not in this phase:
 - the parked agent-proposal items (duplicate proposals to track one deadline) → phase 7.
 
 Order: 4.1 and 4.2 in parallel → 4.3 (needs 4.2), 4.4 and 4.8 (need 4.1) → 4.5 and 4.11 (need
-4.3) → 4.6 (needs 4.4, 4.5) → 4.7 → 4.9 (needs 4.6, 4.7, 4.8) → 4.10 → 4.12. 4.3a (proposed in
-4.3, needs the owner and the models) fits anywhere after 4.3 and before 4.12.
+4.3) → 4.6 (needs 4.4, 4.5) → 4.7 → 4.9 (needs 4.6, 4.7, 4.8) → 4.10 → 4.12.
 One developer works them in this order on one branch; "Parallel: yes" marks tasks whose
 contracts are fixed by 4.1 and that touch disjoint files, if a second worktree is ever used.
 
@@ -240,7 +240,8 @@ Done when:
   Mikael's: post on 12.6. → 19.6. → Sunday 19.7. → 20.7.2026; Aleksi's yleistuki: no sending date,
   decided 8.5. → estimate 15.6.2026; Jari's: no delivery method, sent 29.9. → estimate
   29.10.2026), to be confirmed once the owner signs off the table. The three housing allowance
-  letters and the yleistuki letter are `letter_period_only` estimates until 4.3a (notes)
+  letters and the yleistuki letter are `letter_period_only` estimates while the letters name a
+  reconsideration (notes)
 - [x] Property tests above pass (plus: any decision gives a result, never an error)
 - [x] The table (rules, values, sources, check dates) is listed under "Needs owner review"; the
   product concept's "23 October" for Aleksi is right after all: Kela's electronic decisions are
@@ -256,7 +257,8 @@ Notes:
   - The table follows the acts: housing allowance and yleistuki are a valitus (938/2014
     §§ 34–35, 48/2026 §§ 35–36), toimeentulotuki a reconsideration (1412/1997 § 24, 434/2003
     § 49 c), 30 days each. The golden letters (3.3) name a reconsideration for housing allowance
-    and yleistuki, so they get no row: same dates, as estimates; the letters are fixed in 4.3a.
+    and yleistuki, so they get no row: same dates, as estimates. Fixing the letters isn't phase 4's (owner: the test documents
+    belong to another developer); recorded under "Later / parked ideas" in `STATUS.md`.
   - Handing over stays a candidate for a missing method for Kela too (Jari: 29.10., not 5.11.).
 - Sources: read 2026-10-16 from the consolidated texts on finlex.fi. The pages render with React
   server components; the section texts were taken from the page source (the 4.2 notes). Kela's
@@ -289,34 +291,6 @@ Notes:
 - For 4.5: store `rule_id`, `rule_inputs` and the assumptions (`DeadlineFoundPayload`); a
   `NoDeadline` creates nothing. Only decisions in force reach the engine there, so authority and
   benefit are set.
-
----
-
-## 4.3a Golden Kela letters: the appeal the acts give
-Status: todo (proposed in 4.3; the owner places it, before 4.12 at the latest)
-Depends on: 4.3; owner present for the recordings (models)
-Suggested model: opus high
-
-- The three housing allowance letters (Aleksi's revision, Sanna's, Mikael's in Swedish) and
-  Aleksi's yleistuki letter name a valitus to the social security appeals board, sent to Kela
-  within 30 days of service (938/2014 §§ 34–35, 48/2026 §§ 35–36), not a reconsideration; golden
-  `appeal.type` becomes `appeal`. Jari's toimeentulotuki letter stays a reconsideration.
-- Re-render those PDFs and scans, re-record their extraction cassettes on every path and rerun
-  `just eval extraction` against the 3.14 baseline.
-- Their cases in `cases/golden.yaml` move to the table's rows: exact dates for the housing
-  allowance letters, the yleistuki letter an estimate for its missing sending date only.
-
-Files: `backend/src/raindeer/evals/documents/renderers/kela_decision.py`,
-`evals/fixtures/documents/**`, `evals/golden/extraction/**`, `evals/fixtures/llm/intake/**`,
-`backend/tests/engines/deadlines/cases/golden.yaml`
-
-Done when:
-- [ ] The four letters name a valitus; their golden files say `appeal`
-- [ ] Cassettes re-recorded; `just eval extraction` meets the phase 3 thresholds
-- [ ] The golden cases give the table's rows, with the same dates as in 4.3
-- [ ] `just lint test` green
-
-Notes:
 
 ---
 
