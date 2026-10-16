@@ -63,7 +63,7 @@ contracts are fixed by 4.1 and that touch disjoint files, if a second worktree i
 ---
 
 ## 4.1 Domain and schema changes for deadlines, obligations and reminders
-Status: in progress (built 2026-10-16; open: owner runs `just migrate` for 0006)
+Status: done (owner ran `just migrate`, 0006, 2026-10-16)
 Depends on: phase 3 merged; owner: ADR-0018 and ADR-0019 accepted (done 2026-10-16)
 Suggested model: opus high
 
@@ -92,8 +92,8 @@ Done when:
   tests cover the new columns without being listed
 - [x] A second deadline of the same kind for one decision, and a duplicate notification, are
   refused by the database (tests)
-- [ ] `just lint test` green; `backend/openapi.json` regenerated; owner ran `just migrate` — lint,
-  tests (2990 backend) and openapi done; `just migrate` open (owner)
+- [x] `just lint test` green; `backend/openapi.json` regenerated; owner ran `just migrate` (0006,
+  2026-10-16)
 
 Notes:
 - Owner-approved assumptions (2026-10-16, planning of this task):
