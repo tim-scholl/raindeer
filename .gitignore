@@ -35,3 +35,4 @@ evals/reports/*.local.*
 .DS_Store
 .idea/
 .vscode/
+.history/
