@@ -1,0 +1,440 @@
+# Phase 4 — Deadline engine
+
+Goal: a reviewed decision gets its appeal deadline from a pure engine (deemed service per delivery
+channel, appeal window per decision type, Finnish holidays), sourced in a table the owner signs
+off; the user tracks it, adds recurring obligations, and gets reminders in the app and by email
+(Mailpit) at 14, 7, 3 and 1 days. Deadlines past their date are marked missed; a submitted data
+request gets its reply date.
+Spec: `docs/implementation-plan.md` → Phase 4, Data model v1 (deadlines, obligations,
+notifications), Command layer, Three flows (reminders); `docs/product-concept.md` → User flow
+(first Now view: "Deadline found"), Object model, Backend and orchestration.
+Decisions: ADR-0005, ADR-0006, ADR-0008, ADR-0010, ADR-0011, ADR-0016, ADR-0018 (engine,
+calendar, rules table, appeal deadlines), ADR-0019 (obligations, reminders, email).
+Branch: `phase-4/deadline-engine`, from `main` after the phase 3 merge (PR #5). One developer
+(Parke, the phase's owner): one branch for the phase, `STATUS.md` updated on it, `/end-session`
+unchanged.
+
+Phase done when:
+- [ ] At least 40 table-driven deadline cases pass (`backend/tests/engines/deadlines/cases/`),
+  covering every delivery method, every estimate assumption, weekends, each fixed and movable
+  holiday, Christmas and Midsummer Eve, and year boundaries; each case states its derivation
+- [ ] Each golden Kela decision, reviewed through `review_document`, gets one proposed deadline
+  and one `deadline_found` card with the date the signed-off table gives; the yleistuki and
+  toimeentulotuki letters as estimates naming their assumptions (integration test on the
+  recorded phase 3 fixtures)
+- [ ] A tracked deadline and an active obligation get in-app and email reminders at 14, 7, 3 and
+  1 days at 09:00 Helsinki; the emails arrive in Mailpit, in CI too, and hold no authority,
+  benefit, amount or name; dismissing or completing cancels the rest (integration test with an
+  injected clock)
+- [ ] A tracked deadline past its date becomes `missed` and leaves the inbox; a user can still
+  complete it (tests)
+- [ ] A `data_request` draft moved to `submitted` gets its `reply_due` from the table (tests)
+- [ ] No model call anywhere in the deadline path; `engines/` is pure (an import test from 4.2:
+  no database, HTTP, model client or clock) and every write goes through a command (tests)
+- [ ] The rules table (delivery, appeal windows, deadline holidays, reply dates) with its sources
+  and the email texts are signed off by the owner under "Needs owner review" in `STATUS.md`
+- [ ] ADR-0018 and ADR-0019 accepted by the owner
+- [ ] `just lint test` and CI green; mypy strict covers `raindeer.notifications.*`; owner ran
+  `just migrate` (migration 0006)
+
+Who runs what: no task needs the models. 4.8 and 4.12 need the dev stack (`just up`: Keycloak,
+Mailpit); 4.8 needs the owner to re-import the realm and set the notifier secret. The owner signs
+off the legal rules (4.2, 4.3, 4.11) before the phase closes; a lawyer's review comes before
+staging (implementation plan, risks), not in this phase.
+
+Not in this phase:
+- obligations derived from decisions, employment services letters or life events, and
+  `confirm_life_event` → phase 6 (with the rules engine);
+- mapping the table's text sources to corpus section versions → phase 5; showing cited claims to
+  users (AGENTS.md rule 7) → phase 7;
+- recomputing stored deadlines after a table change; a "rule change" finding for them → later
+  (ADR-0018);
+- SMS and push reminders, a real email provider with TLS and authentication → staging / phase 9;
+- reminders for draft reply dates; per-occurrence completion of obligations → later;
+- frontend screens and i18n strings for the new finding fields and reminders → phase 8;
+- the parked agent-proposal items (duplicate proposals to track one deadline) → phase 7.
+
+Order: 4.1 and 4.2 in parallel → 4.3 (needs 4.2), 4.4 and 4.8 (need 4.1) → 4.5 and 4.11 (need
+4.3) → 4.6 (needs 4.4, 4.5) → 4.7 → 4.9 (needs 4.6, 4.7, 4.8) → 4.10 → 4.12.
+One developer works them in this order on one branch; "Parallel: yes" marks tasks whose
+contracts are fixed by 4.1 and that touch disjoint files, if a second worktree is ever used.
+
+---
+
+## 4.1 Domain and schema changes for deadlines, obligations and reminders
+Status: todo
+Depends on: phase 3 merged; owner: ADR-0018 and ADR-0019 accepted
+Suggested model: opus high
+
+- Domain: `DeadlineKind.APPEAL`; `DeadlineAssumption` enum (`sent_date_from_decision_date`,
+  `shortest_delivery`, `letter_period_differs`, `letter_period_only`) and an `assumptions` tuple
+  on `DeadlineFoundPayload`; deadline lifecycle `missed` → `done` (pair tests updated);
+  `Notification.lead_days` (0–14); `email_reminders` preference on the user model.
+- Recurrence validation in the domain: the restricted RRULE grammar of ADR-0019 as a
+  constrained string type on `Obligation.recurrence` (pure parsing of the key/value grammar, no
+  dateutil here), plus `dtstart` for the first due date.
+- Migration 0006: partial unique index on deadlines `(user_id, source_decision_id, kind)` where
+  the decision is set; notifications `lead_days` and unique `(user_id, object_type, object_id,
+  channel, send_at)`, index `(status, send_at)` for the scan; obligations `dtstart`;
+  `users.email_reminders` (NULL on a tombstone, like the other preferences). Repositories,
+  export bundle (`schema_version` "3") and views follow.
+- `update_preferences` accepts `email_reminders`.
+
+Files: `backend/src/raindeer/domain/**`, `backend/src/raindeer/db/**` (migration
+`0006_deadlines.py`), `backend/src/raindeer/commands/update_preferences.py`,
+`backend/src/raindeer/queries/**`, `backend/openapi.json`, tests
+
+Done when:
+- [ ] Lifecycle pair tests include `missed` → `done`; the RRULE type accepts the ADR's subset and
+  refuses `COUNT`, `UNTIL`, times, `FREQ=DAILY` and unknown keys (table of cases)
+- [ ] Migration 0006 up, down and up on a fresh database; the metadata-driven export and deletion
+  tests cover the new columns without being listed
+- [ ] A second deadline of the same kind for one decision, and a duplicate notification, are
+  refused by the database (tests)
+- [ ] `just lint test` green; `backend/openapi.json` regenerated; owner ran `just migrate`
+
+Notes:
+
+---
+
+## 4.2 Finnish calendar and period counting
+Status: todo
+Depends on: owner: ADR-0018 accepted (no shared files with 4.1)
+Suggested model: opus high
+Parallel: yes (with 4.1, then 4.4 and 4.8)
+
+- Tests first. `engines/deadlines/calendar.py`: `finnish_holidays(year)` for 1991–2100 (Easter by
+  the Gregorian computus; Midsummer Eve/Day and All Saints' Day by their date ranges; Ascension
+  and Whitsun from Easter), refusing other years; `is_deadline_holiday(day)` with the list of
+  ADR-0018 (Saturdays, Sundays, public holidays, Independence Day, May Day, Christmas Eve,
+  Midsummer Eve); `next_business_day(day)`; `add_days(day, n)` that doesn't count the start day.
+- Sources as `LegalSource` text (statute, section, Finlex URL, checked on) for the day list and
+  the counting rule; the exact day list read from 150/1930 on Finlex and recorded in Notes.
+- Holiday tables checked against an independent published list for at least 2026–2030 (named in
+  Notes); Hypothesis: Easter is a Sunday between 22 March and 25 April, every holiday is in its
+  year, `next_business_day` is never a deadline holiday and never earlier than its input.
+- A purity test for `raindeer.engines.*`: imports only the standard library, `raindeer.domain`,
+  pydantic and (from 4.4) `dateutil`; no `date.today()`, `datetime.now()` or `time` calls
+  (AGENTS.md rule 8).
+
+Files: `backend/src/raindeer/engines/deadlines/calendar.py`,
+`backend/src/raindeer/engines/deadlines/sources.py`, `backend/tests/engines/deadlines/**`,
+`backend/tests/engines/test_engines_pure.py`
+
+Done when:
+- [ ] Holiday dates for 2026–2030 match the named published list (test with the list written out)
+- [ ] Rolling tests: each holiday and eve, a Saturday, a Sunday, a holiday followed by a weekend,
+  Christmas to New Year across the year boundary
+- [ ] Hypothesis properties above pass; a year outside 1991–2100 raises
+- [ ] The purity test passes and fails on a hand mutation (an engine importing `raindeer.db`)
+- [ ] The day list, the counting rule and their sources are listed under "Needs owner review"
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## 4.3 Delivery and appeal rules table, appeal deadlines and the 40 cases
+Status: todo
+Depends on: 4.2
+Suggested model: opus xhigh
+
+- Tests first: the YAML case files in `backend/tests/engines/deadlines/cases/` (inputs, expected
+  due date, kind, rule ids, assumptions, a one-line derivation) and their runner.
+- `engines/deadlines/rules.py`: `TABLE_VERSION`, delivery rules per `DeliveryMethod`, appeal
+  windows per (authority, benefit, appeal type) for Kela housing allowance, yleistuki and
+  toimeentulotuki reconsideration, each with its `LegalSource`, read from Finlex and Kela's
+  published appeal instructions, the check date recorded.
+- `engines/deadlines/appeal.py`: `appeal_deadline(decision, today) -> AppealDeadline |
+  NoDeadline` as ADR-0018 steps 1–5: conservative sending date and delivery, table window against
+  the letter's days, roll-forward, kind, assumptions, `rule_inputs` (every input, table version).
+  A due date before `today`, a decision without appeal instructions or without any date gives
+  `NoDeadline` with a reason code.
+- Hypothesis: a later sending date never gives an earlier due date; an estimate is never later
+  than the due date with any filled-in value for the missing input; the due date is never a
+  deadline holiday.
+
+Files: `backend/src/raindeer/engines/deadlines/{rules,appeal}.py`,
+`backend/tests/engines/deadlines/**`
+
+Done when:
+- [ ] At least 40 cases pass (with 4.2's), covering every delivery method, each assumption,
+  weekends, each fixed and movable holiday, the eves, a service day on a holiday (not rolled),
+  and periods crossing the year end (e.g. a letter posted in late November or December)
+- [ ] The five golden Kela decisions are cases of their own, with the dates the draft table gives
+  (Aleksi's housing allowance revision: electronic on 16.9.2026 → served 19.9. → 19.10.2026;
+  Sanna's: post on 4.9. → 11.9. → Sunday 11.10. → 12.10.2026; Mikael's: post on 12.6. → 19.6. →
+  Sunday 19.7. → 20.7.2026; Aleksi's yleistuki: no sending date, decided 8.5. → estimate
+  15.6.2026; Jari's: no delivery method, sent 29.9. → estimate 29.10.2026), to be confirmed once
+  the owner signs off the table
+- [ ] Property tests above pass
+- [ ] The table (rules, values, sources, check dates) is listed under "Needs owner review"; the
+  product concept's "23 October" for Aleksi (which assumes post) is noted against the golden
+  letter (electronic, 19 October)
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## 4.4 Recurrence and reminder schedule engines
+Status: todo
+Depends on: 4.1; owner: `python-dateutil` approved as a direct runtime dependency (ADR-0019)
+Suggested model: sonnet high
+Parallel: yes (with 4.2, 4.8)
+
+- Tests first. `engines/deadlines/recurrence.py` over `dateutil.rrule`: `next_occurrence(rule,
+  dtstart, after)` and `occurrences(rule, dtstart, between)` as dates, for the ADR-0019 subset
+  only; month ends with `BYMONTHDAY=-1`.
+- `engines/deadlines/reminders.py`: `reminder_times(due_date, now)` → (lead days, send time in
+  UTC) for 14, 7, 3, 1 days at 09:00 Europe/Helsinki, skipping times already past; DST changes
+  covered.
+- `python-dateutil` and `types-python-dateutil` added, capped at the minor version.
+
+Files: `backend/src/raindeer/engines/deadlines/{recurrence,reminders}.py`,
+`backend/pyproject.toml`, `backend/uv.lock`, `backend/tests/engines/deadlines/**`
+
+Done when:
+- [ ] Recurrence table tests: weekly with `BYDAY`, every second week, monthly on the 15th, monthly
+  on the last day across February and a leap year, the first occurrence on `dtstart` itself
+- [ ] Reminder tests: all four times for a far due date, only those not yet past close to it,
+  none when the 1-day reminder has passed, correct UTC across the March and October clock
+  changes
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## 4.5 Propose appeal deadlines on decision review
+Status: todo
+Depends on: 4.3
+Suggested model: opus high
+
+- Tests first. Helper `_deadlines.propose_for_decisions(ctx, decisions)`: runs
+  `appeal_deadline` for each decision `review_document` confirms (including one superseded at
+  once), creates a `proposed` deadline (rule id, rule inputs, source decision) and a
+  `deadline_found` finding (`attention`; payload with due date, source decision, assumptions;
+  `related_objects` the deadline and the decision). `NoDeadline` creates nothing; its reason is
+  logged as a code only.
+- `review_document` calls it after settling revisions; its result lists the new objects.
+- The Now card and `/v1/decisions/{id}` show the deadline and its assumptions (estimate or not);
+  `/v1/provenance/deadline/{id}` shows rule id, table version and inputs.
+
+Files: `backend/src/raindeer/commands/{_deadlines,review_document}.py`,
+`backend/src/raindeer/queries/{now,decisions,provenance,_items}.py`, `backend/openapi.json`, tests
+
+Done when:
+- [ ] A reviewed golden decision gets exactly one proposed deadline and one card; reviewing is
+  idempotent (replay creates nothing new); a dismissed decision gets none (tests)
+- [ ] A decision whose due date has passed gets no deadline; an estimate's card lists its
+  assumptions (tests)
+- [ ] `track_deadline` on the new deadline clears the card as in phase 1 (test)
+- [ ] `just lint test` green; `backend/openapi.json` regenerated
+
+Notes:
+
+---
+
+## 4.6 Schedule and cancel reminders for deadlines
+Status: todo
+Depends on: 4.4, 4.5
+Suggested model: sonnet high
+
+- Tests first. `commands/_reminders.py`: `schedule(ctx, object_ref, due_date)` creates the
+  `in_app` and `email` notifications for each remaining lead time (idempotent by the unique key);
+  `cancel(ctx, object_ref)` cancels the object's scheduled ones.
+- `track_deadline` schedules; `dismiss_deadline` and `complete_deadline` cancel (phase 1 note).
+- Timeline and the deadline in `/v1/now` show the next reminder date.
+
+Files: `backend/src/raindeer/commands/{_reminders,_deadlines}.py`,
+`backend/src/raindeer/queries/**`, tests
+
+Done when:
+- [ ] Tracking 30 days ahead creates 8 notifications (4 lead times × 2 channels); tracking 5 days
+  ahead creates 4; dismissing or completing cancels every scheduled one and leaves sent ones
+  (tests)
+- [ ] An agent's proposal to track schedules nothing until the user accepts it (test)
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## 4.7 Obligation commands
+Status: todo
+Depends on: 4.6
+Suggested model: sonnet high
+
+- Tests first. `add_obligation` (user; agent `propose` through the default `agent_proposal`):
+  kind, recurrence (ADR-0019 subset), first due date on or after today, optional source object
+  (the user's own decision or document, 404 otherwise); creates an `active` obligation with
+  `next_due` and schedules its reminders. `end_obligation` (user only): `ended`, reminders
+  cancelled.
+- System command `advance_obligations`: for the user's active obligations whose `next_due` is
+  before today, moves to the next occurrence and schedules its reminders.
+- Command matrix and event tests extended.
+
+Files: `backend/src/raindeer/commands/{add_obligation,end_obligation,advance_obligations,_obligations}.py`,
+`backend/src/raindeer/commands/__init__.py`, `backend/openapi.json`, tests
+
+Done when:
+- [ ] Adding a monthly obligation sets `next_due` and its reminders; advancing after the date moves
+  it one occurrence on and schedules the next reminders; ending cancels them (tests)
+- [ ] An agent's `add_obligation` creates only a proposal finding; accepting it creates the
+  obligation as the user (test)
+- [ ] A recurrence outside the subset is a 422 with location and type only (test)
+- [ ] `just lint test` green; `backend/openapi.json` regenerated
+
+Notes:
+
+---
+
+## 4.8 Email sending and the Keycloak email directory
+Status: todo
+Depends on: 4.1; owner: realm re-imported with the `raindeer-notifier` client and
+`RAINDEER_NOTIFIER_CLIENT_SECRET` set in `infra/compose/.env` (the agent stops and asks)
+Suggested model: opus high
+Parallel: yes (with 4.2, 4.4)
+
+- `notifications/email.py`: `EmailSender` protocol, an SMTP sender (`smtplib` in a thread,
+  `email.message`), an in-memory fake; settings `RAINDEER_SMTP_HOST/PORT/FROM` with Mailpit
+  defaults in `.env.example`.
+- `notifications/directory.py`: `EmailDirectory` protocol; the Keycloak implementation
+  (client-credentials token cached until expiry, `GET /admin/realms/{realm}/users/{sub}`, only
+  `email` and `emailVerified`), an in-memory fake. Address never logged, stored or traced; errors
+  map to reason codes.
+- `notifications/templates/`: the reminder email per locale (fi, sv, en) and kind, from fixed
+  strings (ADR-0019 content rules); a test that a rendered email holds no value besides kind,
+  date, days left and the app link.
+- Realm export: confidential client `raindeer-notifier`, service account with `view-users` only,
+  no other flows; `.env.example` and the owner checklist updated.
+- CI: Mailpit service container; `mailpit` pytest marker that skips when it isn't reachable.
+
+Files: `backend/src/raindeer/notifications/**`, `backend/src/raindeer/config.py`,
+`infra/keycloak/realm-raindeer.json`, `infra/compose/.env.example`, `.github/workflows/ci.yml`,
+`backend/pyproject.toml` (marker, mypy override), `docs/owner-checklist.md`, tests
+
+Done when:
+- [ ] An email sent through the SMTP sender arrives in Mailpit (test with the `mailpit` marker,
+  runs in CI)
+- [ ] Against the dev realm, the directory returns the test user's verified address and nothing
+  for an unknown id; the notifier client can't read anything but users (`keycloak` marker)
+- [ ] Rendered emails in all three locales pass the content test; a log capture of a send holds
+  no address
+- [ ] `raindeer.notifications.*` under mypy strict; `just lint test` green
+
+Notes:
+
+---
+
+## 4.9 Reminder sending jobs and in-app reminders
+Status: todo
+Depends on: 4.6, 4.7, 4.8
+Suggested model: opus high
+
+- Worker: a periodic job (every minute) lists due `scheduled` notifications across users (ids
+  only, a repository read like the intake sweeper) and queues `send_notification` per id
+  (queueing lock per id).
+- `send_notification`: `in_app` → system command `mark_notification_sent`; `email` → directory
+  lookup, preference check, render, send, then `mark_notification_sent`; no verified address or
+  email turned off → `cancel_notification` with a reason code; directory or SMTP down → retried
+  (about 15 minutes), then left for the next scan. Object no longer open (deadline resolved,
+  obligation ended) → cancelled.
+- `/v1/now` lists sent in-app reminders whose object is still open.
+- The worker builds the sender and directory from settings; the API doesn't get the notifier
+  secret.
+
+Files: `backend/src/raindeer/worker/{tasks,reminders}.py`,
+`backend/src/raindeer/commands/{mark_notification_sent,cancel_notification}.py`,
+`backend/src/raindeer/db/repositories/**`, `backend/src/raindeer/queries/now.py`, tests
+
+Done when:
+- [ ] With an injected clock at each lead time, the jobs send the in-app and email reminder once
+  each, and a rerun sends nothing more (tests on fakes)
+- [ ] A user with email reminders off, or without a verified address, gets in-app reminders only;
+  a send failure leaves the notification scheduled for the next scan (tests)
+- [ ] No job argument, log line or event holds an email address (test over captured logs and
+  the jobs table)
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## 4.10 Missed deadlines and the daily jobs
+Status: todo
+Depends on: 4.9
+Suggested model: sonnet high
+
+- System command `mark_deadlines_missed`: under the user lock, each tracked deadline due before
+  today (Helsinki) becomes `missed`; its scheduled reminders are cancelled and its open inbox
+  findings dismissed, as `_clear_inbox` does (phase 1 note). `complete_deadline` accepts a missed
+  deadline (lifecycle from 4.1).
+- A daily worker job (early morning, Helsinki) finds users with tracked deadlines past due or
+  active obligations past `next_due` and queues one job per user that runs
+  `mark_deadlines_missed` and `advance_obligations`.
+
+Files: `backend/src/raindeer/commands/mark_deadlines_missed.py`,
+`backend/src/raindeer/commands/_deadlines.py`, `backend/src/raindeer/worker/**`, tests
+
+Done when:
+- [ ] A tracked deadline is `missed` the day after its due date, not on it; its card and
+  proposals leave the inbox; a proposed one past due is untouched (tests)
+- [ ] `complete_deadline` on a missed deadline makes it `done` (test)
+- [ ] The daily job advances an overdue obligation and schedules its next reminders (test)
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## 4.11 Reply date for submitted drafts
+Status: todo
+Depends on: 4.3
+Suggested model: sonnet medium
+Parallel: yes (with 4.5)
+
+- Tests first. `engines/deadlines/replies.py`: `reply_due(draft_type, submitted_on)` from a table
+  in `rules.py`: `data_request` one month (GDPR Art. 12(3)); the month counting (same date next
+  month, the month's last day if it has none) and whether the end rolls past a non-business day,
+  read from the cited source and recorded in Notes; other types `None`.
+- `advance_draft_status` to `submitted` sets `reply_due` from it.
+
+Files: `backend/src/raindeer/engines/deadlines/{replies,rules}.py`,
+`backend/src/raindeer/commands/advance_draft_status.py`, tests
+
+Done when:
+- [ ] Table tests: 31 January → end of February (leap year and not), 15 December → January, an
+  end on a non-business day as the source says
+- [ ] A submitted `data_request` has `reply_due`; a submitted `reconsideration_request` has none
+  (tests)
+- [ ] The rule and its source are listed under "Needs owner review"
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## 4.12 Phase 4 integration test and wrap-up
+Status: todo
+Depends on: 4.1–4.11
+Suggested model: opus high
+
+- `tests/integration/test_phase4_flow.py`: from the recorded phase 3 fixtures, upload and review
+  each golden Kela decision, check its deadline and card; then Aleksi's story: track the deadline,
+  add a monthly obligation, run the jobs with the clock at each lead time, read the reminders from
+  Mailpit (CI service), complete the deadline, check the rest are cancelled, let one deadline
+  pass and see it missed.
+- Phase criteria ticked with evidence; `docs/implementation-plan.md` phase 4 outcome line;
+  `STATUS.md` and the owner checklist updated.
+
+Files: `backend/tests/integration/test_phase4_flow.py`, `docs/tasks/phase-4.md`,
+`docs/implementation-plan.md`, `STATUS.md`, `docs/owner-checklist.md`
+
+Done when:
+- [ ] The integration test passes locally and in CI (Mailpit service)
+- [ ] Every phase criterion above ticked with evidence, or left open with the reason
+- [ ] `just lint test` green; the branch pushed and CI green (owner reads CI)
+
+Notes:

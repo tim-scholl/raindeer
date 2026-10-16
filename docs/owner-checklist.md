@@ -54,6 +54,11 @@ Tick items here so agents can see what's available. Never paste secrets into thi
 
 - [x] End of phase 2: model per alias, from the smoke and quality tests — 2026-10-05 (task 2.8): the dev mapping in `docs/local-environment.md` stays, as an MVP choice
 - [x] End of phase 3: default path for scanned and photographed documents, from the extraction eval — 2026-10-16 (task 3.14): hosted OCR + text (ADR-0015 amendment, `docs/local-environment.md`)
-- [ ] End of phase 3 (task 3.15): push `phase-3/document-intake`, confirm CI `backend` and `frontend` are green (the phase 3 integration test runs in `backend`), and open the phase 3 PR
+- [x] End of phase 3 (task 3.15): push `phase-3/document-intake`, confirm CI `backend` and `frontend` are green (the phase 3 integration test runs in `backend`), and open the phase 3 PR — merged as PR #5 (2026-10-16)
+- [ ] Phase 4 (before task 4.1): review and accept or amend ADR-0018 (deadline engine, calendar, rules table) and ADR-0019 (obligations, reminders, email)
+- [ ] Phase 4 (before task 4.4): approve `python-dateutil` (and `types-python-dateutil`, dev) as a direct dependency, capped at the minor version (ADR-0019)
+- [ ] Phase 4 (after task 4.1): `just migrate` on the dev database (migration 0006)
+- [ ] Phase 4 (task 4.8): re-import the Keycloak realm with the `raindeer-notifier` client and set `RAINDEER_NOTIFIER_CLIENT_SECRET` in `infra/compose/.env` (the agent stops and asks; never paste it here)
+- [ ] Phase 4 (before task 4.12): sign off the deadline rules table (delivery rules, appeal windows, deadline holidays, reply dates, their sources) and the reminder email texts under "Needs owner review" in `STATUS.md`; a lawyer's review stays before staging
 - [ ] End of the phase 6 spike: OpenFisca or plain Python rules
 - [ ] Before staging: cloud provider, FTN broker test account, domain, DPIA, legal review

@@ -24,7 +24,7 @@ Phase done when:
 - [x] No henkilötunnus, IBAN, phone number or email address from a golden document appears in any recorded model request (test over every cassette); the client refuses unredacted text and any image for an external alias that isn't approved (tests) — `test_intake_text_path_cassettes.py::test_no_request_holds_an_identifier` over every text-request cassette; the image requests (hosted OCR, vision) are stored as their hash only (`test_vision_requests_are_kept_as_their_hash_only`) and their page images necessarily show the identifiers, which go only to the approved `raindeer-ocr` and the local vision alias (ADR-0017; owner, 2026-10-16: ticked on this reading); `tests/llm/test_egress.py` (`test_plain_text_to_an_external_alias_is_refused_before_sending`, `test_an_image_to_an_external_alias_is_refused_even_with_redacted_text`, `test_ocr_to_an_external_alias_that_is_not_approved_is_refused`)
 - [x] The income cross-check adds an `income_mismatch` finding for the golden mismatch case and none for the consistent case, after review only — `test_commands_record_crosscheck.py` (`test_aleksis_september_income_mismatches_after_review_only`, `test_sannas_consistent_income_adds_no_finding`); end to end from the recorded extractions in `test_phase3_flow` (one finding, September, 1 410,10 € against 1 650,00 €)
 - [x] ADR-0015, ADR-0016 and ADR-0017 accepted by the owner (2026-10-07)
-- [ ] `just lint test` and CI green; mypy strict covers `raindeer.intake.*`, `raindeer.storage.*` and `raindeer.evals.*` — `just lint test` green 2026-10-16 (2917 backend tests); the strict overrides in `backend/pyproject.toml` cover all three; open until the owner reads CI on the pushed branch
+- [x] `just lint test` and CI green; mypy strict covers `raindeer.intake.*`, `raindeer.storage.*` and `raindeer.evals.*` — `just lint test` green 2026-10-16 (2917 backend tests); the strict overrides in `backend/pyproject.toml` cover all three; CI: merged into `main` as PR #5 (merge commit `b84ae59`, 2026-10-16); `main`'s branch protection requires `backend` and `frontend` to pass. Recorded in phase 4 planning from the merge; the run itself not read by the agent (no `gh` on this machine)
 
 Who runs what (ADR-0013): only the owner's machine reaches the models. 3.7, 3.8, 3.9 and 3.14 need
 the owner present for live calls and recordings. The other tasks need no models and can be taken
@@ -604,7 +604,7 @@ Notes:
 ---
 
 ## 3.15 Phase integration test and wrap-up
-Status: in progress — waiting for the owner's CI run on the pushed branch; everything else done 2026-10-16
+Status: done (2026-10-16; CI green as PR #5 was merged)
 Depends on: 3.1–3.14
 Suggested model: opus high
 
@@ -616,7 +616,7 @@ Files: `backend/tests/integration/test_phase3_flow.py`, `README.md`, `docs/imple
 Done when:
 - [x] The flow test passes; every step leaves its event with the right actor (`test_phase3_flow`, 2026-10-16: `register_user` and `register_document` … `delete_account` checked step by step with `Steps`, the intake job's commands as the system actor `intake`, the cross-check's as `crosscheck`)
 - [x] Every phase criterion ticked with evidence, or left open with the reason (phase criteria above; open: CI green, for the owner)
-- [ ] CI green on the phase branch (owner reads the run)
+- [x] CI green on the phase branch (owner reads the run) — merged into `main` as PR #5 (merge commit `b84ae59`, 2026-10-16); `main`'s branch protection requires `backend` and `frontend` to pass. Recorded in phase 4 planning from the merge; the run itself not read by the agent (no `gh` on this machine)
 
 Notes:
 - Plan approved as proposed (owner, 2026-10-16), the open points as recommended: the worker's jobs run in-process (the in-memory queue drained into `run_intake` and `run_crosscheck`, the functions the Procrastinate tasks call; the wiring is in `tests/test_worker.py`); phase criterion 6 ticked on the reading that image requests, stored as hashes, show the identifiers in their pixels and go only to approved or local aliases (ADR-0017); CI left to the owner.
