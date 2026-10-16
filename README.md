@@ -188,6 +188,48 @@ switch it back off afterwards. Image and document bytes are never traced. This c
 app's traces: LiteLLM keeps its traces and logs free of text either way
 (`turn_off_message_logging` in `infra/litellm/config.dev.yaml`).
 
+### 9. Uploading a document
+
+`POST /v1/uploads` takes one file as `multipart/form-data` in the field `file`: a PDF (up to 30
+pages), JPEG or PNG, up to 20 MB. The API encrypts it with the user's key, stores it in object
+storage under ids only, and registers it with `register_document`; the same file again returns the
+first document with `"duplicate": true` (ADR-0015). Synthetic TEST documents are in
+`evals/fixtures/documents/`.
+
+```sh
+curl -X POST http://127.0.0.1:8100/v1/uploads \
+  -H "Authorization: Bearer $TOKEN" -F "file=@evals/fixtures/documents/aleksi-payslip-2026-09.pdf"
+```
+
+`just worker` then runs the intake job: parse, OCR for image pages (`RAINDEER_INTAKE_OCR`, default
+hosted Mistral OCR), classify, extract (`RAINDEER_INTAKE_IMAGE_PATH`, default `ocr`), validate. The
+document ends `extracted`, with proposed facts or decisions and a review card in `/v1/now`, or
+`failed` with a reason code (`/v1/documents`). Nothing read from a document counts until the user
+answers it with `review_document`; `GET /v1/documents/{id}` lists what the review must answer.
+The worker needs the gateway: with the models unreachable, a document stays `parsing` and fails
+with `models_unavailable` after about an hour of retries; `retry_document` queues it again.
+
+### 10. Evaluations
+
+`just eval [suite]` runs an evaluation suite (`extraction`, or `all`, the default) and exits 1 when
+a threshold in the suite's config fails, or when a replay doesn't reproduce the recorded
+outcomes. `just eval extraction` runs every golden rendering through intake's stages on each path
+(text layer, hosted OCR, vision transcription, direct vision) and scores the fields against the
+golden files; its thresholds are in `evals/extraction/suite.yaml`.
+
+```sh
+just eval extraction                            # replay the recorded run, any machine
+just eval extraction --document aleksi-yleistuki --path ocr_hosted
+just eval extraction --record                   # live, re-records the cassettes (owner's machine)
+just eval extraction --live                     # live, without writing cassettes
+```
+
+Replay needs neither the gateway nor `.env`, and `just test` checks that it reproduces the recorded
+outcomes (`evals/fixtures/llm/intake/outcomes.json`). Only a full `--record` run writes the
+committed report `evals/reports/eval-extraction-<date>.{md,json}`; replay, live and partial runs
+write `.local.` reports, which git ignores. A prompt change needs a new prompt version and a
+`--record` run with the owner.
+
 ### Troubleshooting
 
 - A port is already taken: another local service uses it. Stop it; the ports are fixed in

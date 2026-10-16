@@ -12,7 +12,7 @@ from typing import Any
 from uuid import UUID
 
 import pytest
-from integration_support import Api
+from integration_support import Api, Steps, copy_table, public_tables
 from sqlalchemy import text
 
 from raindeer.commands._framework import Actor, dispatch
@@ -45,20 +45,6 @@ class CaseFile:
     user_id: UUID
     rent_fact_id: UUID
     draft_id: UUID
-
-
-class Steps:
-    """Checks that each step wrote exactly the expected events, with the right actor."""
-
-    def __init__(self, api: Api) -> None:
-        self.api = api
-        self.seen = 0
-
-    async def expect(self, user_id: UUID, *events: tuple[str, ActorKind, str]) -> None:
-        stored = await self.api.events(user_id)
-        new = [(e.command, e.actor_kind, e.actor_id) for e in stored[self.seen :]]
-        assert new == list(events)
-        self.seen = len(stored)
 
 
 async def _user_id(api: Api) -> UUID:
@@ -251,31 +237,6 @@ _BYTEA = re.compile(rb"\\\\x([0-9a-f]*)")
 _UUID = re.compile(rb"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 
 
-async def _copy_table(api: Api, table: str) -> bytes:
-    chunks = []
-    async with api.services.session_factory() as session:
-        connection = await session.connection()
-        raw = await connection.get_raw_connection()
-        psycopg_connection: Any = raw.driver_connection
-        # Table names come from the catalog, never from input.
-        statement = f"COPY {table} TO STDOUT"
-        async with psycopg_connection.cursor() as cursor, cursor.copy(statement) as copy:
-            async for data in copy:
-                chunks.append(bytes(data))
-    return b"".join(chunks)
-
-
-async def _public_tables(api: Api) -> list[str]:
-    async with api.services.session_factory() as session:
-        result = await session.execute(
-            text(
-                "SELECT table_name FROM information_schema.tables "
-                "WHERE table_schema = 'public' AND table_type = 'BASE TABLE' ORDER BY table_name"
-            )
-        )
-        return list(result.scalars())
-
-
 async def test_no_sentinel_in_a_dump_of_every_table(api: Api) -> None:
     case = await _build_case_file(api, Steps(api))
     exported = await api.command("export_case_file", {})
@@ -285,10 +246,10 @@ async def test_no_sentinel_in_a_dump_of_every_table(api: Api) -> None:
     assert all(str(number) in bundle for number in SENTINEL_NUMBERS)
 
     # Every table, not only the app's: Procrastinate's job arguments would leak too.
-    tables = await _public_tables(api)
+    tables = await public_tables(api.services)
     assert {table.name for table in Base.metadata.sorted_tables} <= set(tables)
     assert "procrastinate_jobs" in tables
-    dumps = {table: await _copy_table(api, table) for table in tables}
+    dumps = {table: await copy_table(api.services, table) for table in tables}
 
     assert str(case.user_id).encode() in dumps["facts"]
     assert _BYTEA.findall(dumps["facts"]), "the bytea pattern no longer matches COPY output"

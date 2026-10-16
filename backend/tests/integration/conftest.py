@@ -10,7 +10,7 @@ from collections.abc import AsyncIterator, Iterator
 import httpx
 import pytest
 from fastapi import FastAPI
-from integration_support import KEY, TEST_MASTER_KEY, Api
+from integration_support import KEY, TEST_MASTER_KEY, Api, SettableClock
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
 
@@ -46,6 +46,7 @@ async def api(migrated_database: str, stub: JwksStub) -> AsyncIterator[Api]:
         key_provider=app.state.key_provider,
         document_store=InMemoryDocumentStore(),
         jobs=InMemoryJobQueue(),
+        clock=SettableClock(),
         registry=registry,
     )
     # The app's lifespan builds the same services; ASGITransport doesn't run lifespans.

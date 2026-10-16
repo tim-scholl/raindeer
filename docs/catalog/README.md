@@ -41,6 +41,22 @@ rule kinds.
 Every model field is required and nullable: the model answers null for a value the document
 lacks. Models return values only, no confidence.
 
+How intake uses a spec (phase 3): the classify prompt names every type with its `hints` (a test
+checks that it names every hint); the extraction prompt `extract_<type>` (`extract_<type>_vision`
+on the vision path) asks for the model's fields; validation checks the `rules`, grounds the
+critical values in the text (code fields by their `codes` words) and empties a field that fails
+(`needs_review`); `record_extraction` turns the rest into proposed facts through `facts`, or
+into one proposed decision per period row for a Kela decision. The user confirms them with
+`review_document` (ADR-0016).
+
+Adding a document type: a `DocumentType` value and the same value in `AnswerType`
+(`intake/classify.py`), the spec, its output model in `EXTRACTION_MODELS`
+(`domain/extraction/__init__.py`), a new classify prompt version that names the type and its
+hints, the two extraction prompts under `backend/src/raindeer/prompts/` (with `versions.lock`),
+one or more golden sources and `just documents`, then `just eval extraction --record` with the
+owner (it records the cassettes the tests replay) and the report reviewed against the
+thresholds.
+
 ## Scope
 
 MVP scope (from the product concept):

@@ -13,18 +13,18 @@ redaction, model egress).
 Branch: `phase-3/document-intake`, from `main` after the phase 2 merge (PR #4).
 
 Phase done when:
-- [ ] Every golden document, as a born-digital PDF and as a scan (the register extracts also in their second design, 3.3d), uploaded through `POST /v1/uploads`, ends `extracted` with an extraction, proposed facts, proposed decisions (Kela decisions, one per period) and a `document_review` finding; the out-of-scope ones end `failed` with their reason code. Shown by an integration test on recorded fixtures
-- [ ] `just eval extraction` on the golden set, report committed under `evals/reports/`, meeting the thresholds the owner confirmed on 2026-10-07:
+- [x] Every golden document, as a born-digital PDF and as a scan (the register extracts also in their second design, 3.3d), uploaded through `POST /v1/uploads`, ends `extracted` with an extraction, proposed facts, proposed decisions (Kela decisions, one per period) and a `document_review` finding; the out-of-scope ones end `failed` with their reason code. Shown by an integration test on recorded fixtures — `tests/integration/test_phase3_flow.py::test_a_golden_rendering_uploaded_ends_as_its_golden_file_says`, 64 renderings (32 PDFs on the text layer, 32 scans on hosted OCR + text), 2026-10-16
+- [x] `just eval extraction` on the golden set, report committed under `evals/reports/`, meeting the thresholds the owner confirmed on 2026-10-07 — `evals/reports/eval-extraction-2026-10-16.{md,json}` (task 3.14): classification 1.000, critical fields 0.980 on PDFs and on scans via hosted OCR, none wrong; a replay on 2026-10-16 (3.15) reproduces it, every gate passing:
   - classification accuracy ≥ 0.95 over all renderings, out-of-scope documents included;
   - critical fields (dates, amounts, appeal type, recipient and period) correct ≥ 0.95 on born-digital PDFs and ≥ 0.90 on scans with the default image path;
   - zero critical fields proposed with a wrong value: each one is correct or marked `needs_review`
-- [ ] The report compares the text-layer, OCR + text (hosted and vision transcription) and direct vision paths on the scans, and the owner has picked the default image path (recorded in ADR-0015 and `docs/local-environment.md`)
-- [ ] No value a model read becomes a confirmed fact, an active decision or a cross-check finding without `review_document` or a fact command by the user (tests)
-- [ ] Stored objects hold no plaintext (sentinel test), the object key holds only ids, and `delete_account` removes the user's files; a database dump holds no plain SHA-256 of a file
-- [ ] No henkilötunnus, IBAN, phone number or email address from a golden document appears in any recorded model request (test over every cassette); the client refuses unredacted text and any image for an external alias that isn't approved (tests)
-- [ ] The income cross-check adds an `income_mismatch` finding for the golden mismatch case and none for the consistent case, after review only
+- [x] The report compares the text-layer, OCR + text (hosted and vision transcription) and direct vision paths on the scans, and the owner has picked the default image path (recorded in ADR-0015 and `docs/local-environment.md`) — five paths in the 3.14 report; hosted OCR + text picked 2026-10-16 (ADR-0015 amendment)
+- [x] No value a model read becomes a confirmed fact, an active decision or a cross-check finding without `review_document` or a fact command by the user (tests) — `test_phase3_flow` (after intake every fact and decision is proposed, no benefit, the only cards are document reviews; the mismatch comes after the reviews); `test_commands_intake_job.py` (`test_the_two_period_decision_ends_extracted`: proposed decisions, no facts); `test_commands_record_crosscheck.py::test_aleksis_september_income_mismatches_after_review_only`; `confirm_fact`, `correct_fact` and `review_document` are user-only (`actors={USER}`); agents refused in `test_commands_matrix.py::test_an_agent_may_not_call_a_user_only_command`
+- [x] Stored objects hold no plaintext (sentinel test), the object key holds only ids, and `delete_account` removes the user's files; a database dump holds no plain SHA-256 of a file — `tests/storage/test_storage_sentinel.py::test_stored_object_holds_no_plaintext_and_its_key_no_name`; `test_commands_delete_account.py::test_deletes_the_users_files_after_commit`; `test_phase3_flow` (no stored object left after `delete_account`; a dump of every table holds the files' HMACs and no plain SHA-256); `test_security_crypto.py::test_file_hash_is_not_a_plain_sha256_nor_another_purposes_hmac`
+- [x] No henkilötunnus, IBAN, phone number or email address from a golden document appears in any recorded model request (test over every cassette); the client refuses unredacted text and any image for an external alias that isn't approved (tests) — `test_intake_text_path_cassettes.py::test_no_request_holds_an_identifier` over every text-request cassette; the image requests (hosted OCR, vision) are stored as their hash only (`test_vision_requests_are_kept_as_their_hash_only`) and their page images necessarily show the identifiers, which go only to the approved `raindeer-ocr` and the local vision alias (ADR-0017; owner, 2026-10-16: ticked on this reading); `tests/llm/test_egress.py` (`test_plain_text_to_an_external_alias_is_refused_before_sending`, `test_an_image_to_an_external_alias_is_refused_even_with_redacted_text`, `test_ocr_to_an_external_alias_that_is_not_approved_is_refused`)
+- [x] The income cross-check adds an `income_mismatch` finding for the golden mismatch case and none for the consistent case, after review only — `test_commands_record_crosscheck.py` (`test_aleksis_september_income_mismatches_after_review_only`, `test_sannas_consistent_income_adds_no_finding`); end to end from the recorded extractions in `test_phase3_flow` (one finding, September, 1 410,10 € against 1 650,00 €)
 - [x] ADR-0015, ADR-0016 and ADR-0017 accepted by the owner (2026-10-07)
-- [ ] `just lint test` and CI green; mypy strict covers `raindeer.intake.*`, `raindeer.storage.*` and `raindeer.evals.*`
+- [ ] `just lint test` and CI green; mypy strict covers `raindeer.intake.*`, `raindeer.storage.*` and `raindeer.evals.*` — `just lint test` green 2026-10-16 (2917 backend tests); the strict overrides in `backend/pyproject.toml` cover all three; open until the owner reads CI on the pushed branch
 
 Who runs what (ADR-0013): only the owner's machine reaches the models. 3.7, 3.8, 3.9 and 3.14 need
 the owner present for live calls and recordings. The other tasks need no models and can be taken
@@ -604,7 +604,7 @@ Notes:
 ---
 
 ## 3.15 Phase integration test and wrap-up
-Status: todo
+Status: in progress — waiting for the owner's CI run on the pushed branch; everything else done 2026-10-16
 Depends on: 3.1–3.14
 Suggested model: opus high
 
@@ -614,8 +614,15 @@ Suggested model: opus high
 Files: `backend/tests/integration/test_phase3_flow.py`, `README.md`, `docs/implementation-plan.md`, `docs/owner-checklist.md`, `docs/tasks/phase-3.md`, `STATUS.md`
 
 Done when:
-- [ ] The flow test passes; every step leaves its event with the right actor
-- [ ] Every phase criterion ticked with evidence, or left open with the reason
+- [x] The flow test passes; every step leaves its event with the right actor (`test_phase3_flow`, 2026-10-16: `register_user` and `register_document` … `delete_account` checked step by step with `Steps`, the intake job's commands as the system actor `intake`, the cross-check's as `crosscheck`)
+- [x] Every phase criterion ticked with evidence, or left open with the reason (phase criteria above; open: CI green, for the owner)
 - [ ] CI green on the phase branch (owner reads the run)
 
 Notes:
+- Plan approved as proposed (owner, 2026-10-16), the open points as recommended: the worker's jobs run in-process (the in-memory queue drained into `run_intake` and `run_crosscheck`, the functions the Procrastinate tasks call; the wiring is in `tests/test_worker.py`); phase criterion 6 ticked on the reading that image requests, stored as hashes, show the identifiers in their pixels and go only to approved or local aliases (ADR-0017); CI left to the owner.
+- Built: `test_phase3_flow` with Aleksi's nine golden PDFs, the register extract in its first design only (the second would read the same incomes again; the plan said ten PDFs and eight extracted, it is nine and seven). Two end `failed` with `unsupported_type`; the seven others are reviewed in the order they arrived (confirm everything proposed, skip every missing value), which gives exactly the 3.13 mismatch (September, 1 410,10 € against 1 650,00 €). The export decodes byte for byte to every upload; a dump of every table holds the files' HMACs and no plain SHA-256; the store holds nine objects under the user's prefix before `delete_account` and none after.
+- Beyond the task's bullet, for phase criterion 1: `test_a_golden_rendering_uploaded_ends_as_its_golden_file_says` over all 64 renderings (PDFs on the text layer, scans on hosted OCR + text), each by upload, intake job and views; about 30 s for the integration directory.
+- Beyond the file list: `tests/integration/conftest.py` (a `SettableClock` that keeps system time until set: uploads land on the golden receipt date, as validation's date rules need), `integration_support.py` (`MultiCassetteTransport`; `Steps`, `copy_table` and `public_tables` moved there from `test_phase1_flow.py` unchanged but for `api` → `services`), `docs/catalog/README.md` (how intake uses a spec, adding a document type).
+- The test pins the client settings to the recorded ones (external aliases, synthetic mode), as the eval's replay does, and fails if the settings' default image path stops being hosted OCR + text.
+- Docs: README sections 9 (upload) and 10 (evaluations); implementation plan (phase 3 parsing as built, the golden set, the default image path decision, the outcome); owner checklist (the image path decision, the push and CI step; the test-data item left for the owner, as in the plan).
+- Reviewer (2026-10-16): nothing blocking. Fixed: settings pinned (a local `.env` alias list would have missed the cassettes); the catalog README's claims on classification hints and grounding, and the two missing steps for a new type (`AnswerType`, a classify prompt version); the test-data item ticked in the plan but not the checklist (both left open); the dump check now proves the hashes are in the dump; a cassette that should exist fails with its name; the default path asserted; the transport renamed; README: replay mismatch also exits 1.

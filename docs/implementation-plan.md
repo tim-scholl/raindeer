@@ -354,14 +354,15 @@ These are the steps a coding agent can't or shouldn't do for you: accounts, hard
 
 ### Test data (before phase 3)
 
-- [ ] Build 15–20 synthetic documents covering catalog v1: Kela decisions, an Incomes Register extract, payslips, a rental agreement, an employment services letter, an invoice. Mark each clearly as TEST, use fictional names and identity codes from the test range (individual number 900–999).
-- [ ] For each, write the expected extraction by hand. These become the golden set.
+- [ ] Build 15–20 synthetic documents covering catalog v1: Kela decisions, an Incomes Register extract, payslips, a rental agreement, an employment services letter, an invoice. Mark each clearly as TEST, use fictional names and identity codes from the test range (individual number 900–999). Done in tasks 3.3–3.3d: 28 documents for five personas, each as a born-digital PDF and a scan, the register extracts also in a second design (`evals/fixtures/documents/`). Left open for the owner's comparison with real documents (owner checklist).
+- [x] For each, write the expected extraction by hand. These become the golden set. Derived by the generator from the same YAML sources in `evals/documents/sources/`, not written by hand (owner, 2026-10-06; `evals/golden/extraction/`, task 3.3).
 - [ ] Optionally add your own real documents, kept only on your machine and never in the repository.
 - [ ] Collect 10–15 reference calculations from Kela's online calculators (inputs, outputs, date) for rules tests.
 
 ### Decisions you make along the way
 
 - [x] End of phase 2: model per alias, based on the smoke and quality tests. Decided 2026-10-05: the dev mapping in `docs/local-environment.md` stays (task 2.8), as an MVP choice that can move to stronger models later.
+- [x] End of phase 3: the default path for scanned and photographed documents, from the extraction eval. Decided 2026-10-16: hosted OCR + text (ADR-0015 amendment, task 3.14).
 - [ ] End of phase 6 spike: OpenFisca or plain Python rules.
 - [ ] Before staging: cloud provider, FTN broker test account, domain, DPIA and legal review.
 
@@ -397,13 +398,15 @@ The coding agent works through these in order, in small pull requests. Each phas
 
 ### Phase 3 — Document intake
 
-- Upload, encrypted storage, intake job; Docling parsing plus `OcrProvider`.
+- Upload, encrypted storage, intake job; text-layer parsing (pypdfium2) plus `OcrProvider` (ADR-0015; Docling only by a new ADR if the eval shows layout or table errors).
 - PII redaction before any text leaves the local environment.
 - Document classifier; extraction schemas for documents v1; validation rules (plausible dates, consistent amounts).
 - `record_extraction` creates proposed facts, the decision and findings; the income cross-check.
 - Eval runner: field-level accuracy on the golden set, comparing the OCR + text path with the vision path.
 
 **Done when:** critical fields (dates, amounts, appeal instructions) reach the agreed accuracy on the golden set, and uncertain extractions become "needs review" instead of wrong facts.
+
+Outcome (task 3.15, 2026-10-16): critical fields 0.980 correct on the born-digital PDFs and on the scans via hosted OCR, none proposed wrong (`evals/reports/eval-extraction-2026-10-16.md`); the phase criteria with their evidence are in `docs/tasks/phase-3.md`.
 
 ### Phase 4 — Deadline engine
 
