@@ -56,7 +56,8 @@ Not in this phase:
 - the parked agent-proposal items (duplicate proposals to track one deadline) → phase 7.
 
 Order: 4.1 and 4.2 in parallel → 4.3 (needs 4.2), 4.4 and 4.8 (need 4.1) → 4.5 and 4.11 (need
-4.3) → 4.6 (needs 4.4, 4.5) → 4.7 → 4.9 (needs 4.6, 4.7, 4.8) → 4.10 → 4.12.
+4.3) → 4.6 (needs 4.4, 4.5) → 4.7 → 4.9 (needs 4.6, 4.7, 4.8) → 4.10 → 4.12. 4.3a (proposed in
+4.3, needs the owner and the models) fits anywhere after 4.3 and before 4.12.
 One developer works them in this order on one branch; "Parallel: yes" marks tasks whose
 contracts are fixed by 4.1 and that touch disjoint files, if a second worktree is ever used.
 
@@ -205,15 +206,15 @@ Notes:
 ---
 
 ## 4.3 Delivery and appeal rules table, appeal deadlines and the 40 cases
-Status: todo
+Status: done
 Depends on: 4.2
 Suggested model: opus xhigh
 
 - Tests first: the YAML case files in `backend/tests/engines/deadlines/cases/` (inputs, expected
   due date, kind, rule ids, assumptions, a one-line derivation) and their runner.
-- `engines/deadlines/rules.py`: `TABLE_VERSION`, delivery rules per `DeliveryMethod`, appeal
-  windows per (authority, benefit, appeal type) for Kela housing allowance, yleistuki and
-  toimeentulotuki reconsideration, each with its `LegalSource`, read from Finlex and Kela's
+- `engines/deadlines/rules.py`: `TABLE_VERSION`, delivery rules per authority and
+  `DeliveryMethod` (was per method; ADR-0018 amendment, notes), appeal windows per (authority,
+  benefit, appeal type) for Kela housing allowance, yleistuki and toimeentulotuki, each with its `LegalSource`, read from Finlex and Kela's
   published appeal instructions, the check date recorded.
 - `engines/deadlines/appeal.py`: `appeal_deadline(decision, today) -> AppealDeadline |
   NoDeadline` as ADR-0018 steps 1–5: conservative sending date and delivery, table window against
@@ -228,19 +229,91 @@ Files: `backend/src/raindeer/engines/deadlines/{rules,appeal}.py`,
 `backend/tests/engines/deadlines/**`
 
 Done when:
-- [ ] At least 40 cases pass (with 4.2's), covering every delivery method, each assumption,
+- [x] At least 40 cases pass (with 4.2's), covering every delivery method, each assumption,
   weekends, each fixed and movable holiday, the eves, a service day on a holiday (not rolled),
-  and periods crossing the year end (e.g. a letter posted in late November or December)
-- [ ] The five golden Kela decisions are cases of their own, with the dates the draft table gives
-  (Aleksi's housing allowance revision: electronic on 16.9.2026 → served 19.9. → 19.10.2026;
-  Sanna's: post on 4.9. → 11.9. → Sunday 11.10. → 12.10.2026; Mikael's: post on 12.6. → 19.6. →
-  Sunday 19.7. → 20.7.2026; Aleksi's yleistuki: no sending date, decided 8.5. → estimate
-  15.6.2026; Jari's: no delivery method, sent 29.9. → estimate 29.10.2026), to be confirmed once
-  the owner signs off the table
-- [ ] Property tests above pass
-- [ ] The table (rules, values, sources, check dates) is listed under "Needs owner review"; the
-  product concept's "23 October" for Aleksi (which assumes post) is noted against the golden
-  letter (electronic, 19 October)
+  and periods crossing the year end (e.g. a letter posted in late November or December) — 45
+  cases in `cases/*.yaml`; the coverage is checked from the results
+  (`test_deadlines_cases.py`)
+- [x] The five golden Kela decisions are cases of their own, with the dates the table gives
+  (Aleksi's housing allowance revision: electronic on 16.9.2026 → served 23.9. (Kela's 7th day;
+  the draft had 19.9.) → 23.10.2026; Sanna's: post on 4.9. → 11.9. → Sunday 11.10. → 12.10.2026;
+  Mikael's: post on 12.6. → 19.6. → Sunday 19.7. → 20.7.2026; Aleksi's yleistuki: no sending date,
+  decided 8.5. → estimate 15.6.2026; Jari's: no delivery method, sent 29.9. → estimate
+  29.10.2026), to be confirmed once the owner signs off the table. The three housing allowance
+  letters and the yleistuki letter are `letter_period_only` estimates until 4.3a (notes)
+- [x] Property tests above pass (plus: any decision gives a result, never an error)
+- [x] The table (rules, values, sources, check dates) is listed under "Needs owner review"; the
+  product concept's "23 October" for Aleksi is right after all: Kela's electronic decisions are
+  served on the 7th day (planning had it as assuming post)
+- [x] `just lint test` green (3348 backend)
+
+Notes:
+- Owner decisions (2026-10-16, planning of this task), after the sources were read:
+  - Delivery rules per authority and method (ADR-0018 amendment): Kela's act (731/2001 § 20 a)
+    deems a decision served on the 7th day by post and, departing from 13/2003 § 19, electronically
+    too. General rules for other authorities: post 7 (434/2003 § 59), electronic 3 (13/2003 § 19),
+    handed over 0 (434/2003 § 60(2)).
+  - The table follows the acts: housing allowance and yleistuki are a valitus (938/2014
+    §§ 34–35, 48/2026 §§ 35–36), toimeentulotuki a reconsideration (1412/1997 § 24, 434/2003
+    § 49 c), 30 days each. The golden letters (3.3) name a reconsideration for housing allowance
+    and yleistuki, so they get no row: same dates, as estimates; the letters are fixed in 4.3a.
+  - Handing over stays a candidate for a missing method for Kela too (Jari: 29.10., not 5.11.).
+- Sources: read 2026-10-16 from the consolidated texts on finlex.fi. The pages render with React
+  server components; the section texts were taken from the page source (the 4.2 notes). Kela's
+  pages agree (37 days from posting or sending the electronic decision). 731/2001 § 20 a(2) still
+  refers to 13/2003 § 19(2); the 3rd-day rule it sets aside is now § 19(3). Changes in force
+  1.1.2027 in the acts read don't touch the cited sections; HE 67/2026 (Kela procedures from
+  1.1.2027) wasn't read. Rows have no effective dates.
+- `sources.py` changed too (not in Files): the legal sources stay together with 4.2's.
+- Engine: `rule_id` is the window's rule (a row or `appeal.letter_period`), `delivery_rule_id` and
+  the intermediate values (`sent_on`, `served_on`, `period_days`, `last_day`) are on the result;
+  `rule_inputs` holds every input as given (nulls kept), the values used, the delivery rule id and
+  `TABLE_VERSION`, not `today` (it decides only whether there is a deadline). `NoDeadline` reasons:
+  `no_appeal_instructions`, `no_date`, `past_due` (with the date it had), `outside_calendar` (a
+  last day outside 1992–2100, so the calendar never raises). A due date on today is a deadline.
+  A sending date before the decision date is used as given (earlier, so never late).
+- Cases: 45 in six files (golden, delivery, assumptions, holidays, year end, no deadline). A case
+  is in force when it has an authority, a benefit and a decision date, else proposed; `today`
+  defaults to the decision date. The derivations were computed in a scratch script on 4.2's
+  calendar, then checked by hand. Each case also asserts the service day.
+- Hand mutations (2026-10-16), each failed tests, then reverted: Kela electronic on the 3rd day
+  (11 failed), the longer period wins (5), the service day rolled (9), a due date on today past
+  (1), the start day counted (30).
+- An estimate is early only where the engine chose the stand-in: a missing date or method, or a
+  letter's period capped by a table row. Without a row the letter's days are trusted (reviewer;
+  ADR-0018 amendment corrects its Consequences line). Dates or days past `date.max` give
+  `outside_calendar` instead of an `OverflowError` (the domain bounds neither).
+- Reviewer: nothing blocking; recomputed all 45 cases independently. Fixed: the "never late"
+  wording, the overflow, the never-an-error property now varies authority, benefit and every date,
+  the board's name in 938/2014 § 34 noted, ADR wording.
+- For 4.5: store `rule_id`, `rule_inputs` and the assumptions (`DeadlineFoundPayload`); a
+  `NoDeadline` creates nothing. Only decisions in force reach the engine there, so authority and
+  benefit are set.
+
+---
+
+## 4.3a Golden Kela letters: the appeal the acts give
+Status: todo (proposed in 4.3; the owner places it, before 4.12 at the latest)
+Depends on: 4.3; owner present for the recordings (models)
+Suggested model: opus high
+
+- The three housing allowance letters (Aleksi's revision, Sanna's, Mikael's in Swedish) and
+  Aleksi's yleistuki letter name a valitus to the social security appeals board, sent to Kela
+  within 30 days of service (938/2014 §§ 34–35, 48/2026 §§ 35–36), not a reconsideration; golden
+  `appeal.type` becomes `appeal`. Jari's toimeentulotuki letter stays a reconsideration.
+- Re-render those PDFs and scans, re-record their extraction cassettes on every path and rerun
+  `just eval extraction` against the 3.14 baseline.
+- Their cases in `cases/golden.yaml` move to the table's rows: exact dates for the housing
+  allowance letters, the yleistuki letter an estimate for its missing sending date only.
+
+Files: `backend/src/raindeer/evals/documents/renderers/kela_decision.py`,
+`evals/fixtures/documents/**`, `evals/golden/extraction/**`, `evals/fixtures/llm/intake/**`,
+`backend/tests/engines/deadlines/cases/golden.yaml`
+
+Done when:
+- [ ] The four letters name a valitus; their golden files say `appeal`
+- [ ] Cassettes re-recorded; `just eval extraction` meets the phase 3 thresholds
+- [ ] The golden cases give the table's rows, with the same dates as in 4.3
 - [ ] `just lint test` green
 
 Notes:

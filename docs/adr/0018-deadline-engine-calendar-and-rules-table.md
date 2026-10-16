@@ -59,15 +59,15 @@ an argument. Modules: `calendar.py` (holidays and counting), `rules.py` (the sou
 
 **Rules table.** Python data in `engines/deadlines/rules.py`, not YAML: the engine stays pure, the
 table is typed and every change shows in a reviewed diff. One `TABLE_VERSION` (date string);
-each rule has an id (`delivery.post`, `delivery.electronic`, `delivery.in_person`,
-`appeal.kela.reconsideration`, …), its parameters and a `LegalSource` (statute, section, Finlex
-URL, checked on). A rule id plus `TABLE_VERSION` is stored on every deadline; a later table
-version doesn't change stored deadlines.
-- Delivery: the deemed day of service per `DeliveryMethod`: post on the 7th day after sending,
-  electronic on the 3rd, in person on the day itself (candidates: hallintolaki 434/2003 § 59, laki
-  sähköisestä asioinnista viranomaistoiminnassa 13/2003 § 19; to be checked in task 4.3). The
-  deemed day isn't rolled forward; only the period's last day is.
-- Appeal windows: per authority, benefit and appeal type (e.g. Kela, housing allowance,
+each rule has an id (`delivery.post`, `delivery.kela.electronic`,
+`appeal.kela.toimeentulotuki.reconsideration`, …), its parameters and one or more `LegalSource`s
+(statute, section, Finlex URL, checked on). A rule id plus `TABLE_VERSION` is stored on every
+deadline; a later table version doesn't change stored deadlines.
+- Delivery: the deemed day of service per authority and `DeliveryMethod` (amended 2026-10-16,
+  task 4.3; was per method only): Kela post and electronic on the 7th day after sending; for other
+  authorities post on the 7th, electronic on the 3rd, in person on the day itself. The deemed day
+  isn't rolled forward; only the period's last day is.
+- Appeal windows: per authority, benefit and appeal type (e.g. Kela, toimeentulotuki,
   reconsideration: 30 days from service). A combination without a row has no table window.
 
 **Appeal deadline.** `appeal_deadline(decision, today)` for a decision with appeal instructions:
@@ -153,3 +153,29 @@ splits them before matching its list, and a test checks every year of the range.
 I/O" above: the package reads only its own bundled files, its version from package metadata at
 import and its Finnish translation catalogue (`locale/fi/LC_MESSAGES/FI.mo`) once per year built
 (cached); no network, environment or clock. Owner to confirm this reading of rule 8.
+
+**2026-10-16 — delivery per authority; appeal windows as the acts give them (owner, task 4.3).**
+Reading the sources in task 4.3 found two differences from the draft table:
+- Kela's act (laki Kansaneläkelaitoksesta 731/2001 § 20 a) deems a benefit decision served on the
+  7th day after sending, by post and, departing from 13/2003 § 19, electronically too. Delivery
+  rules are therefore keyed by authority and method: Kela's own rules (`delivery.kela.post`,
+  `delivery.kela.electronic`) and general ones for any authority without its own
+  (`delivery.post`: hallintolaki 434/2003 § 59, 7th day; `delivery.electronic`: 13/2003 § 19, 3rd
+  day; `delivery.in_person`: 434/2003 § 60, the day itself). A missing method takes the earliest
+  rule of the decision's authority; handing over stays a candidate for Kela (owner), so it's the
+  same day for every authority. Aleksi's revised housing allowance (electronic, sent 16.9.2026) is
+  due 23.10.2026, as the product concept has it, not 19.10.
+- Housing allowance and yleistuki decisions are appealed (valitus) to the social security appeals
+  board through Kela (938/2014 §§ 34–35, 48/2026 §§ 35–36); only toimeentulotuki gets a
+  reconsideration (1412/1997 § 24, 434/2003 § 49 c). 30 days from service each. The table has a
+  row per appeal the act gives; the synthetic golden letters, which name a reconsideration for
+  housing allowance and yleistuki, get no row and use their own days (`appeal.letter_period`,
+  assumption `letter_period_only`: same dates, marked as estimates) until the letters are fixed in
+  a later task (owner: the table follows the acts).
+
+A deadline's `rule_id` is its window's rule (a table row or `appeal.letter_period`); the delivery
+rule id, the values used and `TABLE_VERSION` go into `rule_inputs`. A `NoDeadline` gives its
+reason: no appeal instructions, no date, past due, or a period ending outside the calendar's years.
+Correcting the Consequences' "an estimate can only be early": that holds for a missing date or
+method and wherever a table row caps the letter's period; without a row the letter's days are
+trusted, and a letter overstating them gives a later date.

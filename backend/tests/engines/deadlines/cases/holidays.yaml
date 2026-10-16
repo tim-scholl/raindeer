@@ -1,0 +1,324 @@
+# A period ending on a Saturday, a Sunday and each of the 15 named days of 150/1930 § 5 (the
+# fixed and movable holidays and the two eves) rolls to the next business day.
+# Schema and defaults: test_deadlines_cases.py.
+
+- id: last-day-saturday
+  derivation: "Kela post, sent Thu 4.2.2027 -> served Thu 11.2. -> +30 days: Sat 13.3. -> Mon 15.3.2027"
+  decision:
+    authority: kela
+    benefit: yleistuki
+    decision_date: 2027-02-04
+    sent_date: 2027-02-04
+    delivery_method: post
+    appeal: {type: appeal, period_days: 30}
+  expected:
+    due_date: 2027-03-15
+    served_on: 2027-02-11
+    kind: appeal
+    rule_id: appeal.kela.yleistuki.appeal
+    delivery_rule_id: delivery.kela.post
+    assumptions: []
+
+- id: last-day-sunday
+  derivation: >-
+    Kela electronic, sent Fri 29.1.2027 -> served Fri 5.2. -> +30 days: Sun 7.3. -> Mon
+    8.3.2027
+  decision:
+    authority: kela
+    benefit: housing_allowance
+    decision_date: 2027-01-28
+    sent_date: 2027-01-29
+    delivery_method: electronic
+    appeal: {type: appeal, period_days: 30}
+  expected:
+    due_date: 2027-03-08
+    served_on: 2027-02-05
+    kind: appeal
+    rule_id: appeal.kela.housing_allowance.appeal
+    delivery_rule_id: delivery.kela.electronic
+    assumptions: []
+
+- id: new-years-day
+  derivation: >-
+    Kela post, sent Wed 25.11.2026 -> served Wed 2.12. -> +30 days: Fri 1.1.2027, New Year's Day
+    -> Sat, Sun -> Mon 4.1.2027
+  decision:
+    authority: kela
+    benefit: toimeentulotuki
+    decision_date: 2026-11-25
+    sent_date: 2026-11-25
+    delivery_method: post
+    appeal: {type: reconsideration, period_days: 30}
+  expected:
+    due_date: 2027-01-04
+    served_on: 2026-12-02
+    kind: reconsideration_request
+    rule_id: appeal.kela.toimeentulotuki.reconsideration
+    delivery_rule_id: delivery.kela.post
+    assumptions: []
+
+- id: epiphany
+  derivation: >-
+    Kela post, sent Mon 30.11.2026 -> served Mon 7.12. -> +30 days: Wed 6.1.2027, Epiphany ->
+    Thu 7.1.2027
+  decision:
+    authority: kela
+    benefit: housing_allowance
+    decision_date: 2026-11-30
+    sent_date: 2026-11-30
+    delivery_method: post
+    appeal: {type: appeal, period_days: 30}
+  expected:
+    due_date: 2027-01-07
+    served_on: 2026-12-07
+    kind: appeal
+    rule_id: appeal.kela.housing_allowance.appeal
+    delivery_rule_id: delivery.kela.post
+    assumptions: []
+
+- id: good-friday
+  derivation: >-
+    Kela electronic, sent Wed 17.2.2027 -> served Wed 24.2. -> +30 days: Fri 26.3.2027, Good
+    Friday -> Sat, Easter Day, Easter Monday -> Tue 30.3.2027
+  decision:
+    authority: kela
+    benefit: yleistuki
+    decision_date: 2027-02-16
+    sent_date: 2027-02-17
+    delivery_method: electronic
+    appeal: {type: appeal, period_days: 30}
+  expected:
+    due_date: 2027-03-30
+    served_on: 2027-02-24
+    kind: appeal
+    rule_id: appeal.kela.yleistuki.appeal
+    delivery_rule_id: delivery.kela.electronic
+    assumptions: []
+
+- id: easter-day
+  derivation: >-
+    Kela post, sent Fri 19.2.2027 -> served Fri 26.2. -> +30 days: Sun 28.3.2027, Easter Day ->
+    Easter Monday -> Tue 30.3.2027
+  decision:
+    authority: kela
+    benefit: toimeentulotuki
+    decision_date: 2027-02-19
+    sent_date: 2027-02-19
+    delivery_method: post
+    appeal: {type: reconsideration, period_days: 30}
+  expected:
+    due_date: 2027-03-30
+    served_on: 2027-02-26
+    kind: reconsideration_request
+    rule_id: appeal.kela.toimeentulotuki.reconsideration
+    delivery_rule_id: delivery.kela.post
+    assumptions: []
+
+- id: easter-monday
+  derivation: >-
+    employment services electronic, sent Wed 24.2.2027 -> served Sat 27.2. (not rolled) ->
+    letter's 30 days: Mon 29.3.2027, Easter Monday -> Tue 30.3.2027
+  decision:
+    authority: employment_services
+    benefit: other
+    decision_date: 2027-02-24
+    sent_date: 2027-02-24
+    delivery_method: electronic
+    appeal: {type: appeal, period_days: 30}
+  expected:
+    due_date: 2027-03-30
+    served_on: 2027-02-27
+    kind: appeal
+    rule_id: appeal.letter_period
+    delivery_rule_id: delivery.electronic
+    assumptions: [letter_period_only]
+
+- id: may-day
+  derivation: >-
+    employment services electronic, sent Wed 29.3.2028 -> served Sat 1.4. -> letter's 30 days:
+    Mon 1.5.2028, May Day -> Tue 2.5.2028
+  decision:
+    authority: employment_services
+    benefit: other
+    decision_date: 2028-03-29
+    sent_date: 2028-03-29
+    delivery_method: electronic
+    appeal: {type: reconsideration, period_days: 30}
+  expected:
+    due_date: 2028-05-02
+    served_on: 2028-04-01
+    kind: reconsideration_request
+    rule_id: appeal.letter_period
+    delivery_rule_id: delivery.electronic
+    assumptions: [letter_period_only]
+
+- id: ascension-day
+  derivation: >-
+    Kela post, sent Tue 30.3.2027 -> served Tue 6.4. -> +30 days: Thu 6.5.2027, Ascension Day ->
+    Fri 7.5.2027
+  decision:
+    authority: kela
+    benefit: housing_allowance
+    decision_date: 2027-03-30
+    sent_date: 2027-03-30
+    delivery_method: post
+    appeal: {type: appeal, period_days: 30}
+  expected:
+    due_date: 2027-05-07
+    served_on: 2027-04-06
+    kind: appeal
+    rule_id: appeal.kela.housing_allowance.appeal
+    delivery_rule_id: delivery.kela.post
+    assumptions: []
+
+- id: whit-sunday
+  derivation: >-
+    Kela post, sent Fri 9.4.2027 -> served Fri 16.4. -> +30 days: Sun 16.5.2027, Whit Sunday ->
+    Mon 17.5.2027
+  decision:
+    authority: kela
+    benefit: yleistuki
+    decision_date: 2027-04-09
+    sent_date: 2027-04-09
+    delivery_method: post
+    appeal: {type: appeal, period_days: 30}
+  expected:
+    due_date: 2027-05-17
+    served_on: 2027-04-16
+    kind: appeal
+    rule_id: appeal.kela.yleistuki.appeal
+    delivery_rule_id: delivery.kela.post
+    assumptions: []
+
+- id: midsummer-eve
+  derivation: >-
+    Kela electronic, sent Wed 19.5.2027 -> served Wed 26.5. -> +30 days: Fri 25.6.2027,
+    Midsummer Eve -> Midsummer Day, Sun -> Mon 28.6.2027
+  decision:
+    authority: kela
+    benefit: toimeentulotuki
+    decision_date: 2027-05-19
+    sent_date: 2027-05-19
+    delivery_method: electronic
+    appeal: {type: reconsideration, period_days: 30}
+  expected:
+    due_date: 2027-06-28
+    served_on: 2027-05-26
+    kind: reconsideration_request
+    rule_id: appeal.kela.toimeentulotuki.reconsideration
+    delivery_rule_id: delivery.kela.electronic
+    assumptions: []
+
+- id: midsummer-day
+  derivation: >-
+    Kela post, sent Thu 20.5.2027 -> served Thu 27.5. -> +30 days: Sat 26.6.2027, Midsummer Day
+    -> Sun -> Mon 28.6.2027
+  decision:
+    authority: kela
+    benefit: housing_allowance
+    decision_date: 2027-05-20
+    sent_date: 2027-05-20
+    delivery_method: post
+    appeal: {type: appeal, period_days: 30}
+  expected:
+    due_date: 2027-06-28
+    served_on: 2027-05-27
+    kind: appeal
+    rule_id: appeal.kela.housing_allowance.appeal
+    delivery_rule_id: delivery.kela.post
+    assumptions: []
+
+- id: all-saints-day
+  derivation: >-
+    Kela electronic, sent Thu 30.9.2027 -> served Thu 7.10. -> +30 days: Sat 6.11.2027, All
+    Saints' Day -> Sun -> Mon 8.11.2027
+  decision:
+    authority: kela
+    benefit: yleistuki
+    decision_date: 2027-09-30
+    sent_date: 2027-09-30
+    delivery_method: electronic
+    appeal: {type: appeal, period_days: 30}
+  expected:
+    due_date: 2027-11-08
+    served_on: 2027-10-07
+    kind: appeal
+    rule_id: appeal.kela.yleistuki.appeal
+    delivery_rule_id: delivery.kela.electronic
+    assumptions: []
+
+- id: independence-day
+  derivation: >-
+    Kela post, sent Mon 30.10.2028 -> served Mon 6.11. -> +30 days: Wed 6.12.2028, Independence
+    Day -> Thu 7.12.2028
+  decision:
+    authority: kela
+    benefit: toimeentulotuki
+    decision_date: 2028-10-30
+    sent_date: 2028-10-30
+    delivery_method: post
+    appeal: {type: reconsideration, period_days: 30}
+  expected:
+    due_date: 2028-12-07
+    served_on: 2028-11-06
+    kind: reconsideration_request
+    rule_id: appeal.kela.toimeentulotuki.reconsideration
+    delivery_rule_id: delivery.kela.post
+    assumptions: []
+
+- id: christmas-eve
+  derivation: >-
+    Kela post, sent Tue 17.11.2026 -> served Tue 24.11. -> +30 days: Thu 24.12.2026, Christmas
+    Eve -> Christmas Day, St Stephen's Day, Sun -> Mon 28.12.2026
+  decision:
+    authority: kela
+    benefit: housing_allowance
+    decision_date: 2026-11-17
+    sent_date: 2026-11-17
+    delivery_method: post
+    appeal: {type: appeal, period_days: 30}
+  expected:
+    due_date: 2026-12-28
+    served_on: 2026-11-24
+    kind: appeal
+    rule_id: appeal.kela.housing_allowance.appeal
+    delivery_rule_id: delivery.kela.post
+    assumptions: []
+
+- id: christmas-day
+  derivation: >-
+    Kela post, sent Mon 4.12.2028 -> served Mon 11.12. -> letter's 14 days before the table's 30:
+    Mon 25.12.2028, Christmas Day -> St Stephen's Day -> Wed 27.12.2028
+  decision:
+    authority: kela
+    benefit: toimeentulotuki
+    decision_date: 2028-12-04
+    sent_date: 2028-12-04
+    delivery_method: post
+    appeal: {type: reconsideration, period_days: 14}
+  expected:
+    due_date: 2028-12-27
+    served_on: 2028-12-11
+    kind: reconsideration_request
+    rule_id: appeal.kela.toimeentulotuki.reconsideration
+    delivery_rule_id: delivery.kela.post
+    assumptions: [letter_period_differs]
+
+- id: st-stephens-day
+  derivation: >-
+    Kela post, sent Mon 19.11.2029 -> served Mon 26.11. -> +30 days: Wed 26.12.2029, St
+    Stephen's Day -> Thu 27.12.2029
+  decision:
+    authority: kela
+    benefit: yleistuki
+    decision_date: 2029-11-19
+    sent_date: 2029-11-19
+    delivery_method: post
+    appeal: {type: appeal, period_days: 30}
+  expected:
+    due_date: 2029-12-27
+    served_on: 2029-11-26
+    kind: appeal
+    rule_id: appeal.kela.yleistuki.appeal
+    delivery_rule_id: delivery.kela.post
+    assumptions: []

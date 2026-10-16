@@ -1,0 +1,96 @@
+# What the engine assumes for a missing or conflicting input (ADR-0018 steps 1-3): the decision
+# date for a missing sending date, the earliest service for a missing method, the earlier of the
+# table's and the letter's period, the letter's period without a table row.
+# Schema and defaults: test_deadlines_cases.py.
+
+- id: no-sending-date
+  derivation: >-
+    no sending date: decided Tue 12.1.2027 -> Kela post, served Tue 19.1. -> +30 days: Thu
+    18.2.2027 (estimate)
+  decision:
+    authority: kela
+    benefit: toimeentulotuki
+    decision_date: 2027-01-12
+    delivery_method: post
+    appeal: {type: reconsideration, period_days: 30}
+  expected:
+    due_date: 2027-02-18
+    served_on: 2027-01-19
+    kind: reconsideration_request
+    rule_id: appeal.kela.toimeentulotuki.reconsideration
+    delivery_rule_id: delivery.kela.post
+    assumptions: [sent_date_from_decision_date]
+
+- id: no-sending-date-or-delivery-method
+  derivation: >-
+    no sending date or method: decided Tue 2.3.2027, in person the earliest -> +30 days: Thu
+    1.4.2027 (estimate)
+  decision:
+    authority: kela
+    benefit: toimeentulotuki
+    decision_date: 2027-03-02
+    appeal: {type: reconsideration, period_days: 30}
+  expected:
+    due_date: 2027-04-01
+    served_on: 2027-03-02
+    kind: reconsideration_request
+    rule_id: appeal.kela.toimeentulotuki.reconsideration
+    delivery_rule_id: delivery.in_person
+    assumptions: [sent_date_from_decision_date, shortest_delivery]
+
+- id: letter-period-shorter
+  derivation: >-
+    Kela post, sent Mon 1.2.2027 -> served Mon 8.2. -> letter's 14 days (Mon 22.2.) before the
+    table's 30 (Wed 10.3.): Mon 22.2.2027
+  decision:
+    authority: kela
+    benefit: toimeentulotuki
+    decision_date: 2027-02-01
+    sent_date: 2027-02-01
+    delivery_method: post
+    appeal: {type: reconsideration, period_days: 14}
+  expected:
+    due_date: 2027-02-22
+    served_on: 2027-02-08
+    kind: reconsideration_request
+    rule_id: appeal.kela.toimeentulotuki.reconsideration
+    delivery_rule_id: delivery.kela.post
+    assumptions: [letter_period_differs]
+
+- id: letter-period-longer
+  derivation: >-
+    Kela post, sent Mon 1.2.2027 -> served Mon 8.2. -> the table's 30 days before the letter's
+    60: Wed 10.3.2027
+  decision:
+    authority: kela
+    benefit: housing_allowance
+    decision_date: 2027-02-01
+    sent_date: 2027-02-01
+    delivery_method: post
+    appeal: {type: appeal, period_days: 60}
+  expected:
+    due_date: 2027-03-10
+    served_on: 2027-02-08
+    kind: appeal
+    rule_id: appeal.kela.housing_allowance.appeal
+    delivery_rule_id: delivery.kela.post
+    assumptions: [letter_period_differs]
+
+- id: no-table-row-for-the-benefit
+  derivation: >-
+    Kela, a benefit outside the table: post, sent Mon 3.5.2027 -> served Mon 10.5. -> letter's
+    30 days: Wed 9.6.2027
+  decision:
+    authority: kela
+    benefit: other
+    decision_date: 2027-05-03
+    sent_date: 2027-05-03
+    delivery_method: post
+    appeal: {type: appeal, period_days: 30}
+  expected:
+    due_date: 2027-06-09
+    served_on: 2027-05-10
+    kind: appeal
+    rule_id: appeal.letter_period
+    delivery_rule_id: delivery.kela.post
+    assumptions: [letter_period_only]

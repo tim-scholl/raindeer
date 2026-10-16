@@ -1,0 +1,134 @@
+# Every delivery rule: Kela's (731/2001 § 20 a: post and electronic on the 7th day) and the
+# general ones other authorities follow (434/2003 § 59 post on the 7th day, 13/2003 § 19
+# electronic on the 3rd, 434/2003 § 60 handed over on the day itself), and a missing method.
+# Schema and defaults: test_deadlines_cases.py.
+
+- id: kela-post
+  derivation: "Kela post, sent Mon 2.11.2026 -> served Mon 9.11. -> +30 days: Wed 9.12.2026"
+  decision:
+    authority: kela
+    benefit: toimeentulotuki
+    decision_date: 2026-11-02
+    sent_date: 2026-11-02
+    delivery_method: post
+    appeal: {type: reconsideration, period_days: 30}
+  expected:
+    due_date: 2026-12-09
+    served_on: 2026-11-09
+    kind: reconsideration_request
+    rule_id: appeal.kela.toimeentulotuki.reconsideration
+    delivery_rule_id: delivery.kela.post
+    assumptions: []
+
+- id: kela-electronic
+  derivation: >-
+    Kela electronic, sent Wed 14.10.2026 -> served Wed 21.10. (7th day) -> +30 days (938/2014
+    § 35): Fri 20.11.2026
+  decision:
+    authority: kela
+    benefit: housing_allowance
+    decision_date: 2026-10-13
+    sent_date: 2026-10-14
+    delivery_method: electronic
+    appeal: {type: appeal, period_days: 30}
+  expected:
+    due_date: 2026-11-20
+    served_on: 2026-10-21
+    kind: appeal
+    rule_id: appeal.kela.housing_allowance.appeal
+    delivery_rule_id: delivery.kela.electronic
+    assumptions: []
+
+- id: kela-in-person
+  derivation: >-
+    Kela, handed over Wed 3.3.2027 -> served the same day (general rule) -> +30 days (48/2026
+    § 36): Fri 2.4.2027
+  decision:
+    authority: kela
+    benefit: yleistuki
+    decision_date: 2027-03-03
+    sent_date: 2027-03-03
+    delivery_method: in_person
+    appeal: {type: appeal, period_days: 30}
+  expected:
+    due_date: 2027-04-02
+    served_on: 2027-03-03
+    kind: appeal
+    rule_id: appeal.kela.yleistuki.appeal
+    delivery_rule_id: delivery.in_person
+    assumptions: []
+
+- id: general-post
+  derivation: >-
+    employment services post, sent Mon 7.9.2026 -> served Mon 14.9. (7th day) -> letter's 30
+    days: Wed 14.10.2026
+  decision:
+    authority: employment_services
+    benefit: other
+    decision_date: 2026-09-07
+    sent_date: 2026-09-07
+    delivery_method: post
+    appeal: {type: appeal, period_days: 30}
+  expected:
+    due_date: 2026-10-14
+    served_on: 2026-09-14
+    kind: appeal
+    rule_id: appeal.letter_period
+    delivery_rule_id: delivery.post
+    assumptions: [letter_period_only]
+
+- id: general-electronic
+  derivation: >-
+    employment services electronic, sent Mon 7.9.2026 -> served Thu 10.9. (3rd day) -> letter's
+    30 days: Sat 10.10. -> Mon 12.10.2026
+  decision:
+    authority: employment_services
+    benefit: other
+    decision_date: 2026-09-07
+    sent_date: 2026-09-07
+    delivery_method: electronic
+    appeal: {type: reconsideration, period_days: 30}
+  expected:
+    due_date: 2026-10-12
+    served_on: 2026-09-10
+    kind: reconsideration_request
+    rule_id: appeal.letter_period
+    delivery_rule_id: delivery.electronic
+    assumptions: [letter_period_only]
+
+- id: general-in-person
+  derivation: >-
+    other authority, handed over Thu 1.10.2026 -> served the same day -> letter's 14 days: Thu
+    15.10.2026
+  decision:
+    authority: other
+    benefit: other
+    decision_date: 2026-10-01
+    sent_date: 2026-10-01
+    delivery_method: in_person
+    appeal: {type: reconsideration, period_days: 14}
+  expected:
+    due_date: 2026-10-15
+    served_on: 2026-10-01
+    kind: reconsideration_request
+    rule_id: appeal.letter_period
+    delivery_rule_id: delivery.in_person
+    assumptions: [letter_period_only]
+
+- id: general-no-delivery-method
+  derivation: >-
+    other authority, no delivery method: sent Mon 5.10.2026, in person the earliest -> letter's
+    30 days: Wed 4.11.2026 (estimate)
+  decision:
+    authority: other
+    benefit: other
+    decision_date: 2026-10-05
+    sent_date: 2026-10-05
+    appeal: {type: appeal, period_days: 30}
+  expected:
+    due_date: 2026-11-04
+    served_on: 2026-10-05
+    kind: appeal
+    rule_id: appeal.letter_period
+    delivery_rule_id: delivery.in_person
+    assumptions: [shortest_delivery, letter_period_only]

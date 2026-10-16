@@ -59,6 +59,7 @@ Tick items here so agents can see what's available. Never paste secrets into thi
 - [x] Phase 4 (before task 4.4): approve `python-dateutil` (and `types-python-dateutil`, dev) as a direct dependency, capped at the minor version (ADR-0019) — approved 2026-10-16, with `holidays` for task 4.2 (ADR-0018 amendment)
 - [ ] Phase 4 (after task 4.1): `just migrate` on the dev database (migration 0006)
 - [ ] Phase 4 (task 4.8): re-import the Keycloak realm with the `raindeer-notifier` client and set `RAINDEER_NOTIFIER_CLIENT_SECRET` in `infra/compose/.env` (the agent stops and asks; never paste it here)
+- [ ] Phase 4 (task 4.3a, proposed in 4.3; before 4.12): decide when to fix the golden Kela letters (housing allowance and yleistuki name a valitus) and be present for the re-recordings and `just eval extraction`
 - [ ] Phase 4 (before task 4.12): sign off the deadline rules table (delivery rules, appeal windows, deadline holidays, reply dates, their sources) and the reminder email texts under "Needs owner review" in `STATUS.md`; a lawyer's review stays before staging
 - [ ] End of the phase 6 spike: OpenFisca or plain Python rules
 - [ ] Before staging: cloud provider, FTN broker test account, domain, DPIA, legal review

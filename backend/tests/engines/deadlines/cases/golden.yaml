@@ -1,0 +1,99 @@
+# The five golden Kela decisions (evals/golden/extraction), as reviewed: their extracted fields.
+# The synthetic letters name a reconsideration (oikaisuvaatimus) for housing allowance and
+# yleistuki, where the acts give a valitus (938/2014 §§ 34-35, 48/2026 §§ 35-36): no table row
+# matches, so the letter's 30 days are used (owner, 2026-10-16, task 4.3: the table follows the
+# law; the letters are fixed in a later task). Same dates, marked as estimates.
+# Schema and defaults: test_deadlines_cases.py.
+
+- id: golden-aleksi-housing-allowance-revised
+  derivation: >-
+    Kela electronic, sent Wed 16.9.2026 -> served Wed 23.9. (7th day, 731/2001 § 20 a, not the
+    3rd) -> letter's 30 days: Fri 23.10.2026
+  decision:
+    authority: kela
+    benefit: housing_allowance
+    decision_date: 2026-09-15
+    sent_date: 2026-09-16
+    delivery_method: electronic
+    appeal: {type: reconsideration, period_days: 30}
+  expected:
+    due_date: 2026-10-23
+    served_on: 2026-09-23
+    kind: reconsideration_request
+    rule_id: appeal.letter_period
+    delivery_rule_id: delivery.kela.electronic
+    assumptions: [letter_period_only]
+
+- id: golden-sanna-housing-allowance
+  derivation: >-
+    Kela post, sent Fri 4.9.2026 -> served Fri 11.9. -> letter's 30 days: Sun 11.10. -> Mon
+    12.10.2026
+  decision:
+    authority: kela
+    benefit: housing_allowance
+    decision_date: 2026-09-04
+    sent_date: 2026-09-04
+    delivery_method: post
+    appeal: {type: reconsideration, period_days: 30}
+  expected:
+    due_date: 2026-10-12
+    served_on: 2026-09-11
+    kind: reconsideration_request
+    rule_id: appeal.letter_period
+    delivery_rule_id: delivery.kela.post
+    assumptions: [letter_period_only]
+
+- id: golden-mikael-bostadsbidrag
+  derivation: >-
+    Kela post, sent Fri 12.6.2026 -> served Fri 19.6., Midsummer Eve (a service day isn't
+    rolled) -> letter's 30 days: Sun 19.7. -> Mon 20.7.2026
+  decision:
+    authority: kela
+    benefit: housing_allowance
+    decision_date: 2026-06-11
+    sent_date: 2026-06-12
+    delivery_method: post
+    appeal: {type: reconsideration, period_days: 30}
+  expected:
+    due_date: 2026-07-20
+    served_on: 2026-06-19
+    kind: reconsideration_request
+    rule_id: appeal.letter_period
+    delivery_rule_id: delivery.kela.post
+    assumptions: [letter_period_only]
+
+- id: golden-aleksi-yleistuki
+  derivation: >-
+    no sending date: decided Fri 8.5.2026 -> Kela post, served Fri 15.5. -> letter's 30 days:
+    Sun 14.6. -> Mon 15.6.2026 (estimate)
+  decision:
+    authority: kela
+    benefit: yleistuki
+    decision_date: 2026-05-08
+    delivery_method: post
+    appeal: {type: reconsideration, period_days: 30}
+  expected:
+    due_date: 2026-06-15
+    served_on: 2026-05-15
+    kind: reconsideration_request
+    rule_id: appeal.letter_period
+    delivery_rule_id: delivery.kela.post
+    assumptions: [sent_date_from_decision_date, letter_period_only]
+
+- id: golden-jari-toimeentulotuki
+  derivation: >-
+    no delivery method: sent Tue 29.9.2026, in person the earliest (served the same day) ->
+    +30 days (434/2003 § 49 c): Thu 29.10.2026 (estimate)
+  decision:
+    authority: kela
+    benefit: toimeentulotuki
+    decision_date: 2026-09-28
+    sent_date: 2026-09-29
+    appeal: {type: reconsideration, period_days: 30}
+  expected:
+    due_date: 2026-10-29
+    served_on: 2026-09-29
+    kind: reconsideration_request
+    rule_id: appeal.kela.toimeentulotuki.reconsideration
+    delivery_rule_id: delivery.in_person
+    assumptions: [shortest_delivery]
