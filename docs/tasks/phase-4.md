@@ -63,7 +63,7 @@ contracts are fixed by 4.1 and that touch disjoint files, if a second worktree i
 ---
 
 ## 4.1 Domain and schema changes for deadlines, obligations and reminders
-Status: todo
+Status: in progress (built 2026-10-16; open: owner runs `just migrate` for 0006)
 Depends on: phase 3 merged; owner: ADR-0018 and ADR-0019 accepted (done 2026-10-16)
 Suggested model: opus high
 
@@ -86,15 +86,41 @@ Files: `backend/src/raindeer/domain/**`, `backend/src/raindeer/db/**` (migration
 `backend/src/raindeer/queries/**`, `backend/openapi.json`, tests
 
 Done when:
-- [ ] Lifecycle pair tests include `missed` → `done`; the RRULE type accepts the ADR's subset and
+- [x] Lifecycle pair tests include `missed` → `done`; the RRULE type accepts the ADR's subset and
   refuses `COUNT`, `UNTIL`, times, `FREQ=DAILY` and unknown keys (table of cases)
-- [ ] Migration 0006 up, down and up on a fresh database; the metadata-driven export and deletion
+- [x] Migration 0006 up, down and up on a fresh database; the metadata-driven export and deletion
   tests cover the new columns without being listed
-- [ ] A second deadline of the same kind for one decision, and a duplicate notification, are
+- [x] A second deadline of the same kind for one decision, and a duplicate notification, are
   refused by the database (tests)
-- [ ] `just lint test` green; `backend/openapi.json` regenerated; owner ran `just migrate`
+- [ ] `just lint test` green; `backend/openapi.json` regenerated; owner ran `just migrate` — lint,
+  tests (2990 backend) and openapi done; `just migrate` open (owner)
 
 Notes:
+- Owner-approved assumptions (2026-10-16, planning of this task):
+  - RRULE grammar (`domain/recurrence.py`): `FREQ=WEEKLY|MONTHLY` required; `INTERVAL` 1–12
+    without a sign or leading zero; `BYDAY` weekly only, a comma list of `MO`…`SU` without
+    ordinals; `BYMONTHDAY` monthly only, a comma list of 1–28 or -1; no duplicate keys or values;
+    uppercase only; key order free; the text is stored as written. `parse_recurrence` returns a
+    `RecurrenceRule` for the engine (4.4).
+  - `Obligation`: a monthly rule without `BYMONTHDAY` needs `dtstart` on day 1–28 (dateutil
+    would skip months without that day). That `dtstart` is an occurrence of the rule is checked
+    by 4.4/4.7, not here.
+  - `register_user` always sets `email_reminders` on; only `update_preferences` changes it.
+  - `Notification.lead_days` 0–14 is checked in the domain only (no database CHECK, like the
+    other columns).
+  - Migration 0006 backfills: `notifications.lead_days` 0, `obligations.dtstart` from `next_due`
+    or the Helsinki date of `created_at`, `users.email_reminders` true except on tombstones.
+    Nothing created obligations or notifications before; the users backfill is tested.
+- Tests changed because the behaviour changed: `complete_deadline` on a missed deadline now
+  succeeds (`test_commands_deadlines.py`) and the timeline offers it (`test_queries_timeline.py`);
+  the decision view test seeded two deadlines of the same kind on one decision and now uses
+  three kinds (`test_queries_documents.py`).
+- Export `schema_version` "3": `user.email_reminders`, `obligations[].dtstart`,
+  `notifications[].lead_days`, `deadline_found` `assumptions`.
+- For 4.6 and 4.9: the notifications unique key includes cancelled rows, so scheduling the same
+  object, channel and time again must skip on conflict (or reuse the row), not insert.
+- Reviewer: nothing blocking; the empty Notes and the untested backfill fixed; nits left (the
+  recurrence is parsed twice on `Obligation`; `ExportedUser` lists its fields by hand).
 
 ---
 

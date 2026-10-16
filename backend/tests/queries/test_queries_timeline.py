@@ -70,7 +70,7 @@ async def test_entry_shapes(
             "kind": "obligation",
             "id": str(obligation.id),
             "obligation_kind": ObligationKind.JOB_APPLICATIONS.value,
-            "recurrence": "FREQ=MONTHLY;BYMONTHDAY=30",
+            "recurrence": "FREQ=MONTHLY;BYMONTHDAY=-1",
             "due": {"value": "2026-10-01", "provenance": "calculated", "days_remaining": 2},
             "source": {"type": "decision", "id": str(decision.id)},
         },
@@ -100,7 +100,7 @@ async def test_entry_shapes(
         (DeadlineStatus.PROPOSED, True, ["track_deadline", "dismiss_deadline"]),
         (DeadlineStatus.TRACKED, True, ["complete_deadline", "dismiss_deadline"]),
         (DeadlineStatus.DONE, True, []),
-        (DeadlineStatus.MISSED, True, []),
+        (DeadlineStatus.MISSED, True, ["complete_deadline"]),
         (DeadlineStatus.DISMISSED, False, None),
     ],
 )

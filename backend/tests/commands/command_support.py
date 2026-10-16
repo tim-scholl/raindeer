@@ -398,6 +398,7 @@ async def seed_source(services: CommandServices, user_id: UUID, type: ObjectType
             Obligation,
             kind=ObligationKind.JOB_APPLICATIONS,
             recurrence="FREQ=MONTHLY;BYMONTHDAY=1",
+            dtstart=date(2026, 10, 1),
             status=ObligationStatus.ACTIVE,
         )
     elif type is ObjectType.FINDING:

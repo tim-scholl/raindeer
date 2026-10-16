@@ -9,7 +9,7 @@ from query_support import NOW, Seeder, register
 
 from raindeer.commands._framework import CommandServices
 from raindeer.domain.fact_keys import ProvenanceKind
-from raindeer.domain.kinds import DecisionField, DocumentType, ScenarioType
+from raindeer.domain.kinds import DeadlineKind, DecisionField, DocumentType, ScenarioType
 from raindeer.domain.refs import ObjectRef, ObjectType
 from raindeer.domain.statuses import (
     CitationStatus,
@@ -134,8 +134,13 @@ async def test_a_decision_with_its_deadlines_and_verified_citations(
     later = await seed.deadline(
         DeadlineStatus.TRACKED, due_date=date(2026, 11, 1), source_decision_id=decision.id
     )
-    first = await seed.deadline(DeadlineStatus.PROPOSED, source_decision_id=decision.id)
-    await seed.deadline(DeadlineStatus.DISMISSED, source_decision_id=decision.id)
+    # One deadline per decision and kind (ADR-0018).
+    first = await seed.deadline(
+        DeadlineStatus.PROPOSED, kind=DeadlineKind.APPEAL, source_decision_id=decision.id
+    )
+    await seed.deadline(
+        DeadlineStatus.DISMISSED, kind=DeadlineKind.OTHER, source_decision_id=decision.id
+    )
     await seed.deadline(source_decision_id=other.id)
     ref = ObjectRef(type=ObjectType.DECISION, id=decision.id)
     verified = await seed.citation(ref, claim="TEST verified claim")

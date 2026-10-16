@@ -213,6 +213,7 @@ async def test_user_tombstone_round_trip(session: AsyncSession) -> None:
         keycloak_sub=None,
         locale=None,
         plain_language=None,
+        email_reminders=None,
         status=UserStatus.DELETED,
         deleted_at=LATER,
         updated_at=LATER,

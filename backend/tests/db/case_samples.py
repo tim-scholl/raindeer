@@ -115,6 +115,7 @@ def make_user(event_id: UUID | None) -> models.User:
         keycloak_sub=f"TEST-{new_id()}",
         locale=Locale.FI,
         plain_language=False,
+        email_reminders=True,
         status=UserStatus.ACTIVE,
         created_at=NOW,
         updated_at=NOW,
@@ -231,6 +232,7 @@ def make_obligation(owner: Owner) -> models.Obligation:
         **_shared(owner),
         kind=ObligationKind.JOB_APPLICATIONS,
         recurrence="FREQ=MONTHLY;BYMONTHDAY=1",
+        dtstart=date(2026, 11, 1),
         next_due=date(2026, 11, 1),
         source=ObjectRef(type=ObjectType.DOCUMENT, id=owner.document_id),
         status=ObligationStatus.ACTIVE,
@@ -296,6 +298,7 @@ def make_notification(owner: Owner) -> models.Notification:
         object_ref=ObjectRef(type=ObjectType.DEADLINE, id=new_id()),
         channel=NotificationChannel.EMAIL,
         send_at=LATER,
+        lead_days=7,
         sent_at=None,
         status=NotificationStatus.SCHEDULED,
     )

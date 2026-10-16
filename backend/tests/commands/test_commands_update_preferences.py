@@ -1,4 +1,4 @@
-"""update_preferences: locale and plain language, user only."""
+"""update_preferences: locale, plain language and email reminders, user only."""
 
 from datetime import timedelta
 from uuid import UUID
@@ -59,6 +59,18 @@ async def test_sets_plain_language_and_keeps_locale(services: CommandServices) -
     assert (user.locale, user.plain_language) == (Locale.FI, True)
 
 
+async def test_turns_email_reminders_off_and_on(services: CommandServices) -> None:
+    user_id = await register(services)
+    await _update(services, user_id, {"email_reminders": False})
+    user = await read_user(services, user_id)
+    assert user is not None
+    assert (user.locale, user.plain_language, user.email_reminders) == (Locale.FI, False, False)
+
+    await _update(services, user_id, {"email_reminders": True})
+    user = await read_user(services, user_id)
+    assert user is not None and user.email_reminders is True
+
+
 async def test_writes_one_user_event(services: CommandServices) -> None:
     user_id = await register(services)
     result = await _update(services, user_id, {"locale": "sv", "plain_language": True})
@@ -70,7 +82,15 @@ async def test_writes_one_user_event(services: CommandServices) -> None:
 
 @pytest.mark.parametrize(
     "input",
-    [{}, {"locale": None}, {"locale": "de"}, {"plain_language": "sometimes"}, {"theme": "dark"}],
+    [
+        {},
+        {"locale": None},
+        {"locale": "de"},
+        {"plain_language": "sometimes"},
+        {"email_reminders": None},
+        {"email_reminders": "weekly"},
+        {"theme": "dark"},
+    ],
 )
 async def test_invalid_input(services: CommandServices, input: dict[str, object]) -> None:
     user_id = await register(services)

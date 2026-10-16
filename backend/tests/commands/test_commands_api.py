@@ -179,7 +179,7 @@ def test_openapi_has_a_typed_route_per_user_command(app: FastAPI) -> None:
     assert operation["operationId"] == "update_preferences"
     body_schema = operation["requestBody"]["content"]["application/json"]["schema"]
     assert body_schema == {"$ref": "#/components/schemas/UpdatePreferences"}
-    assert {"locale", "plain_language"} <= set(
+    assert {"locale", "plain_language", "email_reminders"} <= set(
         schema["components"]["schemas"]["UpdatePreferences"]["properties"]
     )
     response_schema = operation["responses"]["200"]["content"]["application/json"]["schema"]

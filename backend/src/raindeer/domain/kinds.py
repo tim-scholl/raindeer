@@ -84,9 +84,20 @@ class AppealType(StrEnum):
 
 class DeadlineKind(StrEnum):
     RECONSIDERATION_REQUEST = "reconsideration_request"
+    APPEAL = "appeal"  # valitus (ADR-0018)
     INFORMATION_REPLY = "information_reply"
     CHANGE_REPORT = "change_report"
     OTHER = "other"
+
+
+class DeadlineAssumption(StrEnum):
+    """What the deadline engine assumed for a missing or conflicting input (ADR-0018); a
+    deadline with any assumption is an estimate."""
+
+    SENT_DATE_FROM_DECISION_DATE = "sent_date_from_decision_date"
+    SHORTEST_DELIVERY = "shortest_delivery"
+    LETTER_PERIOD_DIFFERS = "letter_period_differs"
+    LETTER_PERIOD_ONLY = "letter_period_only"
 
 
 class ObligationKind(StrEnum):

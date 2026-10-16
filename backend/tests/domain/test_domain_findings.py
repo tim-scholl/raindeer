@@ -17,7 +17,7 @@ from raindeer.domain.findings import (
     Severity,
 )
 from raindeer.domain.ids import new_id
-from raindeer.domain.kinds import DocumentType
+from raindeer.domain.kinds import DeadlineAssumption, DocumentType
 from raindeer.domain.refs import ObjectRef, ObjectType
 from raindeer.domain.values import DatePeriod, Money
 
@@ -60,6 +60,43 @@ def test_payload_union_dispatches_on_kind() -> None:
     assert isinstance(parsed, DeadlineFoundPayload)
     assert parsed.due_date == date(2026, 10, 23)
     assert parsed.deadline == ObjectRef(type=ObjectType.DEADLINE, id=deadline_id)
+    # A payload stored before ADR-0018 has no assumptions: an exact date.
+    assert parsed.assumptions == ()
+
+
+def test_assumption_names_from_adr_0018() -> None:
+    assert {a.value for a in DeadlineAssumption} == {
+        "sent_date_from_decision_date",
+        "shortest_delivery",
+        "letter_period_differs",
+        "letter_period_only",
+    }
+
+
+def test_deadline_found_lists_its_assumptions_once() -> None:
+    fields = {
+        "deadline": ObjectRef(type=ObjectType.DEADLINE, id=new_id()),
+        "due_date": date(2026, 11, 16),
+        "source_decision": ObjectRef(type=ObjectType.DECISION, id=new_id()),
+    }
+    payload = DeadlineFoundPayload(
+        **fields,
+        assumptions=(
+            DeadlineAssumption.SENT_DATE_FROM_DECISION_DATE,
+            DeadlineAssumption.SHORTEST_DELIVERY,
+        ),
+    )
+    assert PAYLOAD.validate_json(PAYLOAD.dump_json(payload)) == payload
+    with pytest.raises(ValidationError, match="more than once"):
+        DeadlineFoundPayload(
+            **fields,
+            assumptions=(
+                DeadlineAssumption.SHORTEST_DELIVERY,
+                DeadlineAssumption.SHORTEST_DELIVERY,
+            ),
+        )
+    with pytest.raises(ValidationError):
+        DeadlineFoundPayload(**fields, assumptions=("guessed",))
 
 
 def test_agent_proposal_holds_the_follow_up_command() -> None:

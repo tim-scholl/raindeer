@@ -2892,6 +2892,17 @@
         ],
         "title": "Deadline"
       },
+      "DeadlineAssumption": {
+        "type": "string",
+        "enum": [
+          "sent_date_from_decision_date",
+          "shortest_delivery",
+          "letter_period_differs",
+          "letter_period_only"
+        ],
+        "title": "DeadlineAssumption",
+        "description": "What the deadline engine assumed for a missing or conflicting input (ADR-0018); a\ndeadline with any assumption is an estimate."
+      },
       "DeadlineEntry": {
         "properties": {
           "kind": {
@@ -2971,6 +2982,14 @@
                 "type": "null"
               }
             ]
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/DeadlineAssumption"
+            },
+            "type": "array",
+            "title": "Assumptions",
+            "default": []
           }
         },
         "additionalProperties": false,
@@ -2979,7 +2998,8 @@
           "kind",
           "deadline",
           "due_date",
-          "source_decision"
+          "source_decision",
+          "assumptions"
         ],
         "title": "DeadlineFoundPayload"
       },
@@ -2987,6 +3007,7 @@
         "type": "string",
         "enum": [
           "reconsideration_request",
+          "appeal",
           "information_reply",
           "change_report",
           "other"
@@ -4346,7 +4367,7 @@
         "properties": {
           "schema_version": {
             "type": "string",
-            "const": "2",
+            "const": "3",
             "title": "Schema Version"
           },
           "exported_at": {
@@ -4628,6 +4649,10 @@
             "type": "boolean",
             "title": "Plain Language"
           },
+          "email_reminders": {
+            "type": "boolean",
+            "title": "Email Reminders"
+          },
           "status": {
             "$ref": "#/components/schemas/UserStatus"
           },
@@ -4648,6 +4673,7 @@
           "id",
           "locale",
           "plain_language",
+          "email_reminders",
           "status",
           "created_at",
           "updated_at"
@@ -5943,6 +5969,12 @@
             "format": "date-time",
             "title": "Send At"
           },
+          "lead_days": {
+            "type": "integer",
+            "maximum": 14.0,
+            "minimum": 0.0,
+            "title": "Lead Days"
+          },
           "sent_at": {
             "anyOf": [
               {
@@ -5970,6 +6002,7 @@
           "object_ref",
           "channel",
           "send_at",
+          "lead_days",
           "sent_at",
           "status"
         ],
@@ -6147,8 +6180,12 @@
           },
           "recurrence": {
             "type": "string",
-            "pattern": "^FREQ=",
             "title": "Recurrence"
+          },
+          "dtstart": {
+            "type": "string",
+            "format": "date",
+            "title": "Dtstart"
           },
           "next_due": {
             "anyOf": [
@@ -6186,6 +6223,7 @@
           "origin_event_id",
           "kind",
           "recurrence",
+          "dtstart",
           "next_due",
           "source",
           "status"
@@ -7217,6 +7255,17 @@
               }
             ],
             "title": "Plain Language"
+          },
+          "email_reminders": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email Reminders"
           }
         },
         "additionalProperties": false,

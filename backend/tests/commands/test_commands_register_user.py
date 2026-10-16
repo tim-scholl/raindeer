@@ -41,6 +41,8 @@ async def test_creates_the_user_with_default_preferences(services: CommandServic
     assert user is not None
     assert user.keycloak_sub == sub
     assert (user.locale, user.plain_language) == (Locale.FI, False)
+    # ADR-0019: email reminders are on until the user turns them off.
+    assert user.email_reminders is True
     assert user.created_at == user.updated_at == NOW
     assert user.origin_event_id == result.event_id
 

@@ -9,7 +9,7 @@ from datetime import date, datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import Index, UniqueConstraint
+from sqlalchemy import Index, UniqueConstraint, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -115,6 +115,15 @@ class DeadlineRow(CaseTable, Base):
         __tablename__,
         same_user_reference("source_decision_id", "decisions"),
         Index("ix_deadlines_user_id_due_date", "user_id", "due_date"),
+        # One deadline per decision and kind (ADR-0018); deadlines without a decision repeat.
+        Index(
+            "uq_deadlines_user_id_source_decision_id_kind",
+            "user_id",
+            "source_decision_id",
+            "kind",
+            unique=True,
+            postgresql_where=text("source_decision_id IS NOT NULL"),
+        ),
     )
 
     kind: Mapped[str]
@@ -130,6 +139,7 @@ class ObligationRow(CaseTable, Base):
 
     kind: Mapped[str]
     recurrence: Mapped[str]
+    dtstart: Mapped[date]
     next_due: Mapped[date | None]
     source_type: Mapped[str | None]
     source_id: Mapped[UUID | None]
@@ -188,12 +198,19 @@ class CitationRow(CaseTable, Base):
 
 class NotificationRow(CaseTable, Base):
     __tablename__ = "notifications"
-    __table_args__ = case_table_args(__tablename__)
+    __table_args__ = case_table_args(
+        __tablename__,
+        # Scheduling is idempotent (ADR-0019).
+        UniqueConstraint("user_id", "object_type", "object_id", "channel", "send_at"),
+        # The sending scan across users: scheduled notifications that are due.
+        Index("ix_notifications_status_send_at", "status", "send_at"),
+    )
 
     object_type: Mapped[str]
     object_id: Mapped[UUID]
     channel: Mapped[str]
     send_at: Mapped[datetime]
+    lead_days: Mapped[int]
     sent_at: Mapped[datetime | None]
 
 

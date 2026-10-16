@@ -46,6 +46,8 @@ EXPECTED: dict[str, tuple[Lifecycle[Any], set[tuple[str, str]]]] = {
             ("tracked", "done"),
             ("tracked", "missed"),
             ("tracked", "dismissed"),
+            # ADR-0018: complete_deadline on a missed deadline records that the user acted.
+            ("missed", "done"),
         },
     ),
     "finding": (
@@ -140,6 +142,7 @@ def test_terminal_statuses() -> None:
     assert not FACT_LIFECYCLE.is_terminal(FactStatus.CONFIRMED)
     assert DRAFT_LIFECYCLE.is_terminal(DraftStatus.ANSWERED)
     assert DEADLINE_LIFECYCLE.is_terminal(DeadlineStatus.DONE)
+    assert not DEADLINE_LIFECYCLE.is_terminal(DeadlineStatus.MISSED)
 
 
 def test_status_of_another_lifecycle_is_rejected() -> None:

@@ -65,7 +65,8 @@ TRANSITIONS: list[tuple[str, DeadlineStatus, DeadlineStatus | None]] = [
     ("complete_deadline", _T, _D),
     ("complete_deadline", _X, None),
     ("complete_deadline", _D, None),
-    ("complete_deadline", _M, None),
+    # ADR-0018: the user acted after all.
+    ("complete_deadline", _M, _D),
 ]
 ALLOWED = [(command, before) for command, before, after in TRANSITIONS if after is not None]
 REFUSED = [(command, before) for command, before, after in TRANSITIONS if after is None]

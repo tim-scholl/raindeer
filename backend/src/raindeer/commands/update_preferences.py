@@ -1,4 +1,5 @@
-"""update_preferences: locale and plain language (user only, ADR-0008)."""
+"""update_preferences: locale, plain language and email reminders (user only, ADR-0008,
+ADR-0019)."""
 
 from collections.abc import Sequence
 from typing import Self
@@ -18,11 +19,12 @@ class UpdatePreferences(CommandInput):
 
     locale: Locale | None = None
     plain_language: bool | None = None
+    email_reminders: bool | None = None
 
     @model_validator(mode="after")
     def _something_to_change(self) -> Self:
-        if self.locale is None and self.plain_language is None:
-            raise ValueError("set locale, plain_language or both")
+        if self.locale is None and self.plain_language is None and self.email_reminders is None:
+            raise ValueError("set at least one of locale, plain_language and email_reminders")
         return self
 
 

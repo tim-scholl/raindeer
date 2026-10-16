@@ -221,7 +221,8 @@ class Seeder:
     async def obligation(self, **values: Any) -> Obligation:
         defaults = {
             "kind": ObligationKind.JOB_APPLICATIONS,
-            "recurrence": "FREQ=MONTHLY;BYMONTHDAY=30",
+            "recurrence": "FREQ=MONTHLY;BYMONTHDAY=-1",
+            "dtstart": date(2026, 9, 30),
             "next_due": date(2026, 9, 30),
             "status": ObligationStatus.ACTIVE,
         }

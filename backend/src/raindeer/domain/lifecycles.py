@@ -83,7 +83,8 @@ DEADLINE_LIFECYCLE = Lifecycle(
         _DL.TRACKED: frozenset({_DL.DONE, _DL.MISSED, _DL.DISMISSED}),
         _DL.DISMISSED: frozenset(),
         _DL.DONE: frozenset(),
-        _DL.MISSED: frozenset(),
+        # complete_deadline: the user acted after all (ADR-0018).
+        _DL.MISSED: frozenset({_DL.DONE}),
     },
 )
 
