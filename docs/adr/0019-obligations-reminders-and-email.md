@@ -1,7 +1,7 @@
 # ADR-0019: Obligations, reminders and reminder email
 
-- Status: Proposed
-- Date: 2026-10-16
+- Status: Accepted
+- Date: 2026-10-16 (accepted 2026-10-16)
 - Amends: ADR-0008 (new commands), ADR-0010 (a service account reads users' email addresses),
   the plan's data model (notifications, users)
 

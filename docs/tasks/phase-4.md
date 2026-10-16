@@ -33,7 +33,8 @@ Phase done when:
   no database, HTTP, model client or clock) and every write goes through a command (tests)
 - [ ] The rules table (delivery, appeal windows, deadline holidays, reply dates) with its sources
   and the email texts are signed off by the owner under "Needs owner review" in `STATUS.md`
-- [ ] ADR-0018 and ADR-0019 accepted by the owner
+- [x] ADR-0018 and ADR-0019 accepted by the owner (2026-10-16; ADR-0018 with the `holidays`
+  package for the dates)
 - [ ] `just lint test` and CI green; mypy strict covers `raindeer.notifications.*`; owner ran
   `just migrate` (migration 0006)
 
@@ -63,7 +64,7 @@ contracts are fixed by 4.1 and that touch disjoint files, if a second worktree i
 
 ## 4.1 Domain and schema changes for deadlines, obligations and reminders
 Status: todo
-Depends on: phase 3 merged; owner: ADR-0018 and ADR-0019 accepted
+Depends on: phase 3 merged; owner: ADR-0018 and ADR-0019 accepted (done 2026-10-16)
 Suggested model: opus high
 
 - Domain: `DeadlineKind.APPEAL`; `DeadlineAssumption` enum (`sent_date_from_decision_date`,
@@ -99,27 +100,29 @@ Notes:
 
 ## 4.2 Finnish calendar and period counting
 Status: todo
-Depends on: owner: ADR-0018 accepted (no shared files with 4.1)
+Depends on: owner: ADR-0018 accepted, `holidays` approved (both done 2026-10-16); no shared files
+with 4.1 except `backend/pyproject.toml` and `uv.lock`
 Suggested model: opus high
 Parallel: yes (with 4.1, then 4.4 and 4.8)
 
-- Tests first. `engines/deadlines/calendar.py`: `finnish_holidays(year)` for 1991–2100 (Easter by
-  the Gregorian computus; Midsummer Eve/Day and All Saints' Day by their date ranges; Ascension
-  and Whitsun from Easter), refusing other years; `is_deadline_holiday(day)` with the list of
+- Tests first. `engines/deadlines/calendar.py`: `finnish_holidays(year)` for 1991–2100 from
+  `holidays.Finland` (ADR-0018 amendment), refusing other years; `holidays` added as a runtime
+  dependency, capped at the minor version; `is_deadline_holiday(day)` with the list of
   ADR-0018 (Saturdays, Sundays, public holidays, Independence Day, May Day, Christmas Eve,
   Midsummer Eve); `next_business_day(day)`; `add_days(day, n)` that doesn't count the start day.
 - Sources as `LegalSource` text (statute, section, Finlex URL, checked on) for the day list and
   the counting rule; the exact day list read from 150/1930 on Finlex and recorded in Notes.
-- Holiday tables checked against an independent published list for at least 2026–2030 (named in
-  Notes); Hypothesis: Easter is a Sunday between 22 March and 25 April, every holiday is in its
-  year, `next_business_day` is never a deadline holiday and never earlier than its input.
+- The package's dates checked against an independent published list for 2026–2030 (named in
+  Notes) and written out in the test, so an upgrade that moves a date fails; a test that the
+  package returns every day the 150/1930 list needs (the eves included) and nothing outside it.
+  Hypothesis: `next_business_day` is never a deadline holiday and never earlier than its input.
 - A purity test for `raindeer.engines.*`: imports only the standard library, `raindeer.domain`,
-  pydantic and (from 4.4) `dateutil`; no `date.today()`, `datetime.now()` or `time` calls
+  pydantic, `holidays` and (from 4.4) `dateutil`; no `date.today()`, `datetime.now()` or `time` calls
   (AGENTS.md rule 8).
 
 Files: `backend/src/raindeer/engines/deadlines/calendar.py`,
 `backend/src/raindeer/engines/deadlines/sources.py`, `backend/tests/engines/deadlines/**`,
-`backend/tests/engines/test_engines_pure.py`
+`backend/tests/engines/test_engines_pure.py`, `backend/pyproject.toml`, `backend/uv.lock`
 
 Done when:
 - [ ] Holiday dates for 2026–2030 match the named published list (test with the list written out)
@@ -179,7 +182,8 @@ Notes:
 
 ## 4.4 Recurrence and reminder schedule engines
 Status: todo
-Depends on: 4.1; owner: `python-dateutil` approved as a direct runtime dependency (ADR-0019)
+Depends on: 4.1; owner: `python-dateutil` approved as a direct runtime dependency (ADR-0019; done
+2026-10-16)
 Suggested model: sonnet high
 Parallel: yes (with 4.2, 4.8)
 

@@ -1,7 +1,8 @@
 # ADR-0018: Deadline engine — calendar, sourced rules table and appeal deadlines
 
-- Status: Proposed
-- Date: 2026-10-16
+- Status: Accepted
+- Date: 2026-10-16 (accepted 2026-10-16, with the holiday package instead of an own
+  calendar; see Amendments)
 - Amends: ADR-0008 (deadline lifecycle `missed` → `done`; new system command; reply date on
   submission), the plan's data model (deadlines)
 
@@ -23,7 +24,8 @@ What phase 1–3 left:
   `drafts.reply_due` waits for "the deadline engine".
 
 Owner decisions (2026-10-16, phase 4 planning):
-- Own pure implementation of the Finnish holidays, no `holidays` dependency.
+- Finnish public holiday dates from the maintained `holidays` package (owner, 2026-10-16, at
+  acceptance; replaces the earlier choice of an own implementation).
 - Legal sources are cited as text in the table (statute number, section, Finlex URL, the date it
   was checked); linking them to corpus section versions comes with phase 5. Showing cited claims
   to users (AGENTS.md rule 7) is phase 7's concern.
@@ -41,13 +43,16 @@ an argument. Modules: `calendar.py` (holidays and counting), `rules.py` (the sou
 "inputs → rule → result".
 
 **Calendar.**
-- `finnish_holidays(year)`: the public holidays, Easter by the Gregorian computus and the
-  movable Saturdays (Midsummer Day, All Saints' Day) by their date ranges, for years 1991–2100;
-  outside that range the function refuses (no silent guess).
+- `finnish_holidays(year)`: the public holiday dates from the `holidays` package
+  (`holidays.Finland`, Finnish names), for years 1991–2100; outside that range the function
+  refuses (no silent guess). The package is pinned to its minor version, as an upgrade can move a
+  date; the 4.2 tests pin the dates for 2026–2030.
 - `is_deadline_holiday(day)`: the days on which a deadline can't end, following the act on
   counting statutory periods (laki säädettyjen määräaikain laskemisesta 150/1930): Saturdays,
   Sundays, public holidays, Independence Day, May Day, Christmas Eve and Midsummer Eve. The exact
   list and its source are part of the table's owner review.
+  The list is ours, not the package's: Saturdays and Sundays are added, and a test fails if the
+  package stops returning any day the list needs (the eves included) or returns one it doesn't.
 - `next_business_day(day)` rolls a last day forward past such days. A period counted in days
   starts the day after the event (the day of service isn't counted).
 
@@ -117,8 +122,10 @@ proposal, a rule change).
 ## Alternatives considered
 
 - YAML table loaded at start: editable without code, but I/O near the engine and untyped.
-- The `holidays` package: maintained, but a dependency for 15 dates a year, and its Finnish list
-  isn't the list of days a deadline can't end on.
+- An own holiday implementation (Easter computus, date ranges for the movable Saturdays): no
+  dependency, but code to get right that a maintained package already has (owner, 2026-10-16).
+  The package's list still isn't the list of days a deadline can't end on, hence our own layer
+  and its tests.
 - No deadline when an input is missing: never wrong, but the user gets no warning for a letter
   without a sending date, the case where a warning matters most.
 - The letter's `period_days` alone: simplest, but a misread or misprinted number would set the
@@ -126,3 +133,11 @@ proposal, a rule change).
 - A worker job after the review (as the income cross-check): a lag before the card appears, and
   nothing the job needs that the command lacks.
 - Marking proposed deadlines missed too: the system would resolve a deadline the user never saw.
+
+## Amendments
+
+**2026-10-16 — holiday dates from the `holidays` package (owner, at acceptance).** The owner
+prefers a maintained package to an own Easter and movable-holiday implementation. The engine
+takes the dates from `holidays.Finland` and keeps its own list of days a deadline can't end on
+(150/1930), checked against the package by tests. `holidays` is approved as a runtime dependency,
+capped at the minor version, added in task 4.2; it does no I/O, so `engines/` stays pure.
