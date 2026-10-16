@@ -2,7 +2,8 @@
 
 Every query is filtered by user, encrypted columns go through the user's `FieldCipher`, and
 domain models go in and come out. Commands use them; tests may seed rows through them; routers,
-tasks and agents may not.
+tasks and agents may not. One read crosses users: the intake sweeper's ids and statuses
+(`intake.py`, ADR-0015).
 """
 
 from raindeer.db.repositories._base import CaseRepository, NotFoundError

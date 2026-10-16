@@ -1,0 +1,31 @@
+{
+  "id": "iida-tax-card-2026",
+  "type": null,
+  "persona": "iida",
+  "language": "fi",
+  "received": "2025-11-22",
+  "expected_failure": "not_recognized",
+  "draft": false,
+  "hard_cases": [],
+  "renderings": {
+    "pdf": "iida-tax-card-2026.pdf",
+    "scan": "iida-tax-card-2026.scan.pdf",
+    "restyled": null,
+    "restyled_scan": null
+  },
+  "pii": {
+    "name": [
+      "Iida Testilä"
+    ],
+    "address": [
+      "Opiskelijakatu 5 B 18"
+    ],
+    "hetu": [
+      "150503A927C"
+    ],
+    "iban": [],
+    "phone": [],
+    "email": []
+  },
+  "extraction": null
+}

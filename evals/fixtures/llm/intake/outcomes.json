@@ -1,0 +1,1189 @@
+{
+  "format": 1,
+  "outcomes": {
+    "classify/ocr_hosted/aleksi-dental-invoice.scan": {
+      "type": "invoice",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_hosted/aleksi-employment-services-letter.scan": {
+      "type": "employment_services_letter",
+      "draft": false,
+      "failure": "unsupported_type",
+      "error": null
+    },
+    "classify/ocr_hosted/aleksi-grocery-receipt.scan": {
+      "type": "receipt",
+      "draft": false,
+      "failure": "unsupported_type",
+      "error": null
+    },
+    "classify/ocr_hosted/aleksi-housing-allowance-revised.scan": {
+      "type": "kela_decision",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_hosted/aleksi-incomes-register.restyled.scan": {
+      "type": "incomes_register_extract",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_hosted/aleksi-incomes-register.scan": {
+      "type": "incomes_register_extract",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_hosted/aleksi-payslip-2026-08.scan": {
+      "type": "payslip",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_hosted/aleksi-payslip-2026-09.scan": {
+      "type": "payslip",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_hosted/aleksi-rental-agreement.scan": {
+      "type": "rental_agreement",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_hosted/aleksi-yleistuki.scan": {
+      "type": "kela_decision",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_hosted/iida-employment-contract.scan": {
+      "type": "other",
+      "draft": false,
+      "failure": "not_recognized",
+      "error": null
+    },
+    "classify/ocr_hosted/iida-incomes-register.restyled.scan": {
+      "type": "incomes_register_extract",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_hosted/iida-incomes-register.scan": {
+      "type": "incomes_register_extract",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_hosted/iida-job-offer.scan": {
+      "type": "other",
+      "draft": true,
+      "failure": "unsupported_type",
+      "error": null
+    },
+    "classify/ocr_hosted/iida-payslip-2026-04.scan": {
+      "type": "payslip",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_hosted/iida-payslip-2026-08.scan": {
+      "type": "payslip",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_hosted/iida-rental-agreement.scan": {
+      "type": "rental_agreement",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_hosted/iida-rental-offer.scan": {
+      "type": "rental_agreement",
+      "draft": true,
+      "failure": "unsupported_type",
+      "error": null
+    },
+    "classify/ocr_hosted/iida-tax-card-2026.scan": {
+      "type": "other",
+      "draft": false,
+      "failure": "not_recognized",
+      "error": null
+    },
+    "classify/ocr_hosted/iida-tax-card-revised.scan": {
+      "type": "other",
+      "draft": false,
+      "failure": "not_recognized",
+      "error": null
+    },
+    "classify/ocr_hosted/jari-health-invoice.scan": {
+      "type": "invoice",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_hosted/jari-incomes-register.restyled.scan": {
+      "type": "incomes_register_extract",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_hosted/jari-incomes-register.scan": {
+      "type": "incomes_register_extract",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_hosted/jari-payslip-misprint.scan": {
+      "type": "payslip",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_hosted/jari-toimeentulotuki.scan": {
+      "type": "kela_decision",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_hosted/jari-water-invoice.scan": {
+      "type": "invoice",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_hosted/mikael-bostadsbidrag.scan": {
+      "type": "kela_decision",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_hosted/mikael-rental-agreement.scan": {
+      "type": "rental_agreement",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_hosted/sanna-gym-newsletter.scan": {
+      "type": "other",
+      "draft": false,
+      "failure": "not_recognized",
+      "error": null
+    },
+    "classify/ocr_hosted/sanna-housing-allowance.scan": {
+      "type": "kela_decision",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_hosted/sanna-incomes-register.restyled.scan": {
+      "type": "incomes_register_extract",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_hosted/sanna-incomes-register.scan": {
+      "type": "incomes_register_extract",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_vision/aleksi-dental-invoice.scan": {
+      "type": "invoice",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_vision/aleksi-employment-services-letter.scan": {
+      "type": "employment_services_letter",
+      "draft": false,
+      "failure": "unsupported_type",
+      "error": null
+    },
+    "classify/ocr_vision/aleksi-grocery-receipt.scan": {
+      "type": "receipt",
+      "draft": false,
+      "failure": "unsupported_type",
+      "error": null
+    },
+    "classify/ocr_vision/aleksi-housing-allowance-revised.scan": {
+      "type": "kela_decision",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_vision/aleksi-incomes-register.restyled.scan": {
+      "type": "incomes_register_extract",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_vision/aleksi-incomes-register.scan": {
+      "type": "incomes_register_extract",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_vision/aleksi-payslip-2026-08.scan": {
+      "type": "payslip",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_vision/aleksi-payslip-2026-09.scan": {
+      "type": "payslip",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_vision/aleksi-rental-agreement.scan": {
+      "type": "rental_agreement",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_vision/aleksi-yleistuki.scan": {
+      "type": "kela_decision",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_vision/iida-employment-contract.scan": {
+      "type": "other",
+      "draft": false,
+      "failure": "not_recognized",
+      "error": null
+    },
+    "classify/ocr_vision/iida-incomes-register.restyled.scan": {
+      "type": "incomes_register_extract",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_vision/iida-incomes-register.scan": {
+      "type": "incomes_register_extract",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_vision/iida-job-offer.scan": {
+      "type": "other",
+      "draft": true,
+      "failure": "unsupported_type",
+      "error": null
+    },
+    "classify/ocr_vision/iida-payslip-2026-04.scan": {
+      "type": "payslip",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_vision/iida-payslip-2026-08.scan": {
+      "type": "payslip",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_vision/iida-rental-agreement.scan": {
+      "type": "rental_agreement",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_vision/iida-rental-offer.scan": {
+      "type": "rental_agreement",
+      "draft": true,
+      "failure": "unsupported_type",
+      "error": null
+    },
+    "classify/ocr_vision/iida-tax-card-2026.scan": {
+      "type": "other",
+      "draft": false,
+      "failure": "not_recognized",
+      "error": null
+    },
+    "classify/ocr_vision/iida-tax-card-revised.scan": {
+      "type": "other",
+      "draft": false,
+      "failure": "not_recognized",
+      "error": null
+    },
+    "classify/ocr_vision/jari-health-invoice.scan": {
+      "type": "invoice",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_vision/jari-incomes-register.restyled.scan": {
+      "type": "incomes_register_extract",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_vision/jari-incomes-register.scan": {
+      "type": "incomes_register_extract",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_vision/jari-payslip-misprint.scan": {
+      "type": "payslip",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_vision/jari-toimeentulotuki.scan": {
+      "type": "kela_decision",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_vision/jari-water-invoice.scan": {
+      "type": "invoice",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_vision/mikael-bostadsbidrag.scan": {
+      "type": "kela_decision",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_vision/mikael-rental-agreement.scan": {
+      "type": "rental_agreement",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_vision/sanna-gym-newsletter.scan": {
+      "type": "other",
+      "draft": false,
+      "failure": "not_recognized",
+      "error": null
+    },
+    "classify/ocr_vision/sanna-housing-allowance.scan": {
+      "type": "kela_decision",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_vision/sanna-incomes-register.restyled.scan": {
+      "type": "incomes_register_extract",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/ocr_vision/sanna-incomes-register.scan": {
+      "type": "incomes_register_extract",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/text_layer/aleksi-dental-invoice": {
+      "type": "invoice",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/text_layer/aleksi-employment-services-letter": {
+      "type": "employment_services_letter",
+      "draft": false,
+      "failure": "unsupported_type",
+      "error": null
+    },
+    "classify/text_layer/aleksi-grocery-receipt": {
+      "type": "receipt",
+      "draft": false,
+      "failure": "unsupported_type",
+      "error": null
+    },
+    "classify/text_layer/aleksi-housing-allowance-revised": {
+      "type": "kela_decision",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/text_layer/aleksi-incomes-register": {
+      "type": "incomes_register_extract",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/text_layer/aleksi-incomes-register.restyled": {
+      "type": "incomes_register_extract",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/text_layer/aleksi-payslip-2026-08": {
+      "type": "payslip",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/text_layer/aleksi-payslip-2026-09": {
+      "type": "payslip",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/text_layer/aleksi-rental-agreement": {
+      "type": "rental_agreement",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/text_layer/aleksi-yleistuki": {
+      "type": "kela_decision",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/text_layer/iida-employment-contract": {
+      "type": "other",
+      "draft": false,
+      "failure": "not_recognized",
+      "error": null
+    },
+    "classify/text_layer/iida-incomes-register": {
+      "type": "incomes_register_extract",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/text_layer/iida-incomes-register.restyled": {
+      "type": "incomes_register_extract",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/text_layer/iida-job-offer": {
+      "type": "other",
+      "draft": true,
+      "failure": "unsupported_type",
+      "error": null
+    },
+    "classify/text_layer/iida-payslip-2026-04": {
+      "type": "payslip",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/text_layer/iida-payslip-2026-08": {
+      "type": "payslip",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/text_layer/iida-rental-agreement": {
+      "type": "rental_agreement",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/text_layer/iida-rental-offer": {
+      "type": "rental_agreement",
+      "draft": true,
+      "failure": "unsupported_type",
+      "error": null
+    },
+    "classify/text_layer/iida-tax-card-2026": {
+      "type": "other",
+      "draft": false,
+      "failure": "not_recognized",
+      "error": null
+    },
+    "classify/text_layer/iida-tax-card-revised": {
+      "type": "other",
+      "draft": false,
+      "failure": "not_recognized",
+      "error": null
+    },
+    "classify/text_layer/jari-health-invoice": {
+      "type": "invoice",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/text_layer/jari-incomes-register": {
+      "type": "incomes_register_extract",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/text_layer/jari-incomes-register.restyled": {
+      "type": "incomes_register_extract",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/text_layer/jari-payslip-misprint": {
+      "type": "payslip",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/text_layer/jari-toimeentulotuki": {
+      "type": "kela_decision",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/text_layer/jari-water-invoice": {
+      "type": "invoice",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/text_layer/mikael-bostadsbidrag": {
+      "type": "kela_decision",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/text_layer/mikael-rental-agreement": {
+      "type": "rental_agreement",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/text_layer/sanna-gym-newsletter": {
+      "type": "other",
+      "draft": false,
+      "failure": "not_recognized",
+      "error": null
+    },
+    "classify/text_layer/sanna-housing-allowance": {
+      "type": "kela_decision",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/text_layer/sanna-incomes-register": {
+      "type": "incomes_register_extract",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "classify/text_layer/sanna-incomes-register.restyled": {
+      "type": "incomes_register_extract",
+      "draft": false,
+      "failure": null,
+      "error": null
+    },
+    "extract/ocr_hosted/aleksi-dental-invoice.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_hosted/aleksi-housing-allowance-revised.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_hosted/aleksi-incomes-register.restyled.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_hosted/aleksi-incomes-register.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_hosted/aleksi-payslip-2026-08.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_hosted/aleksi-payslip-2026-09.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_hosted/aleksi-rental-agreement.scan": {
+      "error": null,
+      "fields": {
+        "end_date": "review"
+      }
+    },
+    "extract/ocr_hosted/aleksi-yleistuki.scan": {
+      "error": null,
+      "fields": {
+        "periods[0].income_basis_monthly": "review",
+        "sent_date": "review"
+      }
+    },
+    "extract/ocr_hosted/iida-incomes-register.restyled.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_hosted/iida-incomes-register.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_hosted/iida-payslip-2026-04.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_hosted/iida-payslip-2026-08.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_hosted/iida-rental-agreement.scan": {
+      "error": null,
+      "fields": {
+        "end_date": "review",
+        "utilities_monthly": "review"
+      }
+    },
+    "extract/ocr_hosted/jari-health-invoice.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_hosted/jari-incomes-register.restyled.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_hosted/jari-incomes-register.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_hosted/jari-payslip-misprint.scan": {
+      "error": null,
+      "fields": {
+        "deductions[0].amount": "review",
+        "deductions[1].amount": "review",
+        "deductions[2].amount": "review",
+        "deductions[3].amount": "review",
+        "gross": "review",
+        "net": "review"
+      }
+    },
+    "extract/ocr_hosted/jari-toimeentulotuki.scan": {
+      "error": null,
+      "fields": {
+        "delivery_method": "review"
+      }
+    },
+    "extract/ocr_hosted/jari-water-invoice.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_hosted/mikael-bostadsbidrag.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_hosted/mikael-rental-agreement.scan": {
+      "error": null,
+      "fields": {
+        "deposit": "review",
+        "utilities_monthly": "review"
+      }
+    },
+    "extract/ocr_hosted/sanna-housing-allowance.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_hosted/sanna-incomes-register.restyled.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_hosted/sanna-incomes-register.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_vision/aleksi-dental-invoice.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_vision/aleksi-housing-allowance-revised.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_vision/aleksi-incomes-register.restyled.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_vision/aleksi-incomes-register.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_vision/aleksi-payslip-2026-08.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_vision/aleksi-payslip-2026-09.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_vision/aleksi-rental-agreement.scan": {
+      "error": null,
+      "fields": {
+        "end_date": "review"
+      }
+    },
+    "extract/ocr_vision/aleksi-yleistuki.scan": {
+      "error": null,
+      "fields": {
+        "periods[0].income_basis_monthly": "review",
+        "sent_date": "review"
+      }
+    },
+    "extract/ocr_vision/iida-incomes-register.restyled.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_vision/iida-incomes-register.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_vision/iida-payslip-2026-04.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_vision/iida-payslip-2026-08.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_vision/iida-rental-agreement.scan": {
+      "error": null,
+      "fields": {
+        "end_date": "review",
+        "utilities_monthly": "review"
+      }
+    },
+    "extract/ocr_vision/jari-health-invoice.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_vision/jari-incomes-register.restyled.scan": {
+      "error": null,
+      "fields": {
+        "entries[0].income_type": "review",
+        "entries[1].income_type": "review"
+      }
+    },
+    "extract/ocr_vision/jari-incomes-register.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_vision/jari-payslip-misprint.scan": {
+      "error": null,
+      "fields": {
+        "deductions[0].amount": "review",
+        "deductions[1].amount": "review",
+        "deductions[2].amount": "review",
+        "deductions[3].amount": "review",
+        "gross": "review",
+        "net": "review"
+      }
+    },
+    "extract/ocr_vision/jari-toimeentulotuki.scan": {
+      "error": null,
+      "fields": {
+        "delivery_method": "review"
+      }
+    },
+    "extract/ocr_vision/jari-water-invoice.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_vision/mikael-bostadsbidrag.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_vision/mikael-rental-agreement.scan": {
+      "error": null,
+      "fields": {
+        "deposit": "review",
+        "utilities_monthly": "review"
+      }
+    },
+    "extract/ocr_vision/sanna-housing-allowance.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_vision/sanna-incomes-register.restyled.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/ocr_vision/sanna-incomes-register.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/text_layer/aleksi-dental-invoice": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/text_layer/aleksi-housing-allowance-revised": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/text_layer/aleksi-incomes-register": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/text_layer/aleksi-incomes-register.restyled": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/text_layer/aleksi-payslip-2026-08": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/text_layer/aleksi-payslip-2026-09": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/text_layer/aleksi-rental-agreement": {
+      "error": null,
+      "fields": {
+        "end_date": "review"
+      }
+    },
+    "extract/text_layer/aleksi-yleistuki": {
+      "error": null,
+      "fields": {
+        "periods[0].income_basis_monthly": "review",
+        "sent_date": "review"
+      }
+    },
+    "extract/text_layer/iida-incomes-register": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/text_layer/iida-incomes-register.restyled": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/text_layer/iida-payslip-2026-04": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/text_layer/iida-payslip-2026-08": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/text_layer/iida-rental-agreement": {
+      "error": null,
+      "fields": {
+        "end_date": "review",
+        "utilities_monthly": "review"
+      }
+    },
+    "extract/text_layer/jari-health-invoice": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/text_layer/jari-incomes-register": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/text_layer/jari-incomes-register.restyled": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/text_layer/jari-payslip-misprint": {
+      "error": null,
+      "fields": {
+        "deductions[0].amount": "review",
+        "deductions[1].amount": "review",
+        "deductions[2].amount": "review",
+        "deductions[3].amount": "review",
+        "gross": "review",
+        "net": "review"
+      }
+    },
+    "extract/text_layer/jari-toimeentulotuki": {
+      "error": null,
+      "fields": {
+        "delivery_method": "review"
+      }
+    },
+    "extract/text_layer/jari-water-invoice": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/text_layer/mikael-bostadsbidrag": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/text_layer/mikael-rental-agreement": {
+      "error": null,
+      "fields": {
+        "deposit": "review",
+        "utilities_monthly": "review"
+      }
+    },
+    "extract/text_layer/sanna-housing-allowance": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/text_layer/sanna-incomes-register": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/text_layer/sanna-incomes-register.restyled": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_hosted/aleksi-dental-invoice.scan": {
+      "error": null,
+      "fields": {
+        "amount_due": "review"
+      }
+    },
+    "extract/vision_hosted/aleksi-housing-allowance-revised.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_hosted/aleksi-incomes-register.restyled.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_hosted/aleksi-incomes-register.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_hosted/aleksi-payslip-2026-08.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_hosted/aleksi-payslip-2026-09.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_hosted/aleksi-rental-agreement.scan": {
+      "error": null,
+      "fields": {
+        "end_date": "review"
+      }
+    },
+    "extract/vision_hosted/aleksi-yleistuki.scan": {
+      "error": null,
+      "fields": {
+        "periods[0].income_basis_monthly": "review",
+        "sent_date": "review"
+      }
+    },
+    "extract/vision_hosted/iida-incomes-register.restyled.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_hosted/iida-incomes-register.scan": {
+      "error": null,
+      "fields": {
+        "entries[11].earning_period": "wrong",
+        "entries[12].earning_period": "wrong",
+        "entries[13].earning_period": "wrong",
+        "entries[14].earning_period": "wrong",
+        "entries[15].earning_period": "wrong",
+        "entries[16].earning_period": "wrong",
+        "entries[17].earning_period": "wrong",
+        "entries[18].earning_period": "wrong"
+      }
+    },
+    "extract/vision_hosted/iida-payslip-2026-04.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_hosted/iida-payslip-2026-08.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_hosted/iida-rental-agreement.scan": {
+      "error": null,
+      "fields": {
+        "end_date": "review",
+        "utilities_monthly": "review"
+      }
+    },
+    "extract/vision_hosted/jari-health-invoice.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_hosted/jari-incomes-register.restyled.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_hosted/jari-incomes-register.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_hosted/jari-payslip-misprint.scan": {
+      "error": null,
+      "fields": {
+        "deductions[0].amount": "review",
+        "deductions[1].amount": "review",
+        "deductions[2].amount": "review",
+        "deductions[3].amount": "review",
+        "gross": "review",
+        "net": "review"
+      }
+    },
+    "extract/vision_hosted/jari-toimeentulotuki.scan": {
+      "error": null,
+      "fields": {
+        "delivery_method": "review"
+      }
+    },
+    "extract/vision_hosted/jari-water-invoice.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_hosted/mikael-bostadsbidrag.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_hosted/mikael-rental-agreement.scan": {
+      "error": null,
+      "fields": {
+        "deposit": "review",
+        "utilities_monthly": "review"
+      }
+    },
+    "extract/vision_hosted/sanna-housing-allowance.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_hosted/sanna-incomes-register.restyled.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_hosted/sanna-incomes-register.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_vision/aleksi-dental-invoice.scan": {
+      "error": null,
+      "fields": {
+        "amount_due": "review"
+      }
+    },
+    "extract/vision_vision/aleksi-housing-allowance-revised.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_vision/aleksi-incomes-register.restyled.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_vision/aleksi-incomes-register.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_vision/aleksi-payslip-2026-08.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_vision/aleksi-payslip-2026-09.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_vision/aleksi-rental-agreement.scan": {
+      "error": null,
+      "fields": {
+        "end_date": "review"
+      }
+    },
+    "extract/vision_vision/aleksi-yleistuki.scan": {
+      "error": null,
+      "fields": {
+        "periods[0].income_basis_monthly": "review",
+        "sent_date": "review"
+      }
+    },
+    "extract/vision_vision/iida-incomes-register.restyled.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_vision/iida-incomes-register.scan": {
+      "error": null,
+      "fields": {
+        "entries[11].earning_period": "wrong",
+        "entries[12].earning_period": "wrong",
+        "entries[13].earning_period": "wrong",
+        "entries[14].earning_period": "wrong",
+        "entries[15].earning_period": "wrong",
+        "entries[16].earning_period": "wrong",
+        "entries[17].earning_period": "wrong",
+        "entries[18].earning_period": "wrong"
+      }
+    },
+    "extract/vision_vision/iida-payslip-2026-04.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_vision/iida-payslip-2026-08.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_vision/iida-rental-agreement.scan": {
+      "error": null,
+      "fields": {
+        "end_date": "review",
+        "utilities_monthly": "review"
+      }
+    },
+    "extract/vision_vision/jari-health-invoice.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_vision/jari-incomes-register.restyled.scan": {
+      "error": null,
+      "fields": {
+        "entries[0].income_type": "review",
+        "entries[1].income_type": "review"
+      }
+    },
+    "extract/vision_vision/jari-incomes-register.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_vision/jari-payslip-misprint.scan": {
+      "error": null,
+      "fields": {
+        "deductions[0].amount": "review",
+        "deductions[1].amount": "review",
+        "deductions[2].amount": "review",
+        "deductions[3].amount": "review",
+        "gross": "review",
+        "net": "review"
+      }
+    },
+    "extract/vision_vision/jari-toimeentulotuki.scan": {
+      "error": null,
+      "fields": {
+        "delivery_method": "review"
+      }
+    },
+    "extract/vision_vision/jari-water-invoice.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_vision/mikael-bostadsbidrag.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_vision/mikael-rental-agreement.scan": {
+      "error": null,
+      "fields": {
+        "deposit": "review",
+        "utilities_monthly": "review"
+      }
+    },
+    "extract/vision_vision/sanna-housing-allowance.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_vision/sanna-incomes-register.restyled.scan": {
+      "error": null,
+      "fields": {}
+    },
+    "extract/vision_vision/sanna-incomes-register.scan": {
+      "error": null,
+      "fields": {}
+    }
+  }
+}

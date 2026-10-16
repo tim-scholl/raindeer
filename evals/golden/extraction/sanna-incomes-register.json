@@ -1,0 +1,56 @@
+{
+  "id": "sanna-incomes-register",
+  "type": "incomes_register_extract",
+  "persona": "sanna",
+  "language": "fi",
+  "received": "2026-10-05",
+  "expected_failure": null,
+  "draft": false,
+  "hard_cases": [],
+  "renderings": {
+    "pdf": "sanna-incomes-register.pdf",
+    "scan": "sanna-incomes-register.scan.pdf",
+    "restyled": "sanna-incomes-register.restyled.pdf",
+    "restyled_scan": "sanna-incomes-register.restyled.scan.pdf"
+  },
+  "pii": {
+    "name": [
+      "Sanna Heikkilä"
+    ],
+    "address": [],
+    "hetu": [
+      "220788-9462"
+    ],
+    "iban": [],
+    "phone": [],
+    "email": []
+  },
+  "extraction": {
+    "reporting_period": {
+      "start": "2026-09-01",
+      "end": "2026-09-30"
+    },
+    "entries": [
+      {
+        "payer": "Kirjapaino Aaltonen Oy",
+        "income_type": "wages",
+        "payment_date": "2026-09-10",
+        "earning_period": null,
+        "gross": {
+          "cents": 74000,
+          "currency": "EUR"
+        }
+      },
+      {
+        "payer": "Siivouspalvelu Kirkas Oy",
+        "income_type": "wages",
+        "payment_date": "2026-09-25",
+        "earning_period": null,
+        "gross": {
+          "cents": 50000,
+          "currency": "EUR"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,286 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "b7c29ce1d349cdedef99bc7381685ecdfa0b27586837f92c22f373fc27caf618",
+      "hash": "3d4ef8c35cd18893b2ce146fbc6e680768cffcaeef6a250ca9a9f0038ca32d16",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 811,
+                    "bottom_right_y": 84,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 169,
+                    "top_left_y": 44,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 618,
+                    "bottom_right_y": 126,
+                    "confidence_scores": null,
+                    "content": "Tulorekisteriote Aikaväli: 1.9.2026-30.9.2026",
+                    "top_left_x": 169,
+                    "top_left_y": 91,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 414,
+                    "bottom_right_y": 204,
+                    "confidence_scores": null,
+                    "content": "# Maksetut palkat",
+                    "top_left_x": 184,
+                    "top_left_y": 164,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 800,
+                    "bottom_right_y": 255,
+                    "confidence_scores": null,
+                    "content": "Maksaja: Varastopalvelu Kide Oy, TEST-0000005",
+                    "top_left_x": 184,
+                    "top_left_y": 211,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1531,
+                    "bottom_right_y": 972,
+                    "confidence_scores": null,
+                    "content": "|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  **Syyskuu 2026**  |   |   |\n|  15.9.2026 | Suoritukset yhteensä | 812,50  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työntekijän työeläkevakuutusmaksut | 59,31  |\n|   | Työntekijän työttömyysvakuutusmaksut | 7,23  |\n|   | Ennakonpidätykset | 150,31  |\n|  Kuukausi yhteensä | Suoritukset yhteensä | 812,50  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työntekijän työeläkevakuutusmaksut | 59,31  |\n|   | Työntekijän työttömyysvakuutusmaksut | 7,23  |\n|   | Ennakonpidätykset | 150,31  |",
+                    "table_id": null,
+                    "top_left_x": 172,
+                    "top_left_y": 255,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 421,
+                    "bottom_right_y": 1042,
+                    "confidence_scores": null,
+                    "content": "# Maksetut etuudet",
+                    "top_left_x": 171,
+                    "top_left_y": 1007,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 528,
+                    "bottom_right_y": 1091,
+                    "confidence_scores": null,
+                    "content": "Maksaja: Kansaneläkelaitos",
+                    "top_left_x": 171,
+                    "top_left_y": 1054,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1518,
+                    "bottom_right_y": 1344,
+                    "confidence_scores": null,
+                    "content": "|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  **Syyskuu 2026**  |   |   |\n|  3.9.2026 | Yleistuki, ajalle 1.8.2026–31.8.2026 | 597,60  |\n|   | Ennakonpidätykset | 110,56  |\n|  Kuukausi yhteensä | Yleistuki, ajalle 1.8.2026–31.8.2026 | 597,60  |\n|   | Ennakonpidätykset | 110,56  |",
+                    "table_id": null,
+                    "top_left_x": 167,
+                    "top_left_y": 1098,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 1482,
+                    "bottom_right_y": 2273,
+                    "confidence_scores": null,
+                    "content": "TEST · sivu 2",
+                    "top_left_x": 1344,
+                    "top_left_y": 2248,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTulorekisteriote Aikaväli: 1.9.2026-30.9.2026\n\n# Maksetut palkat\n\nMaksaja: Varastopalvelu Kide Oy, TEST-0000005\n\n|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  **Syyskuu 2026**  |   |   |\n|  15.9.2026 | Suoritukset yhteensä | 812,50  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työntekijän työeläkevakuutusmaksut | 59,31  |\n|   | Työntekijän työttömyysvakuutusmaksut | 7,23  |\n|   | Ennakonpidätykset | 150,31  |\n|  Kuukausi yhteensä | Suoritukset yhteensä | 812,50  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työntekijän työeläkevakuutusmaksut | 59,31  |\n|   | Työntekijän työttömyysvakuutusmaksut | 7,23  |\n|   | Ennakonpidätykset | 150,31  |\n\n# Maksetut etuudet\n\nMaksaja: Kansaneläkelaitos\n\n|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  **Syyskuu 2026**  |   |   |\n|  3.9.2026 | Yleistuki, ajalle 1.8.2026–31.8.2026 | 597,60  |\n|   | Ennakonpidätykset | 110,56  |\n|  Kuukausi yhteensä | Yleistuki, ajalle 1.8.2026–31.8.2026 | 597,60  |\n|   | Ennakonpidätykset | 110,56  |\n\nTEST · sivu 2",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1796983,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "95d031d04658e7b567f66fbebcd4a73c60524e0e6fb642b697287b767701dd09",
+      "hash": "ef77b5dceb27edb4a83e2cd21ad788b5821796f5fcdf39ac2a0b9ea8a0707302",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 808,
+                    "bottom_right_y": 82,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 167,
+                    "top_left_y": 47,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 570,
+                    "bottom_right_y": 229,
+                    "confidence_scores": null,
+                    "content": "# Raportti tulonsaajalle",
+                    "top_left_x": 166,
+                    "top_left_y": 178,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1512,
+                    "bottom_right_y": 222,
+                    "confidence_scores": null,
+                    "content": "2.10.2026",
+                    "top_left_x": 1387,
+                    "top_left_y": 192,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1508,
+                    "bottom_right_y": 255,
+                    "confidence_scores": null,
+                    "content": "klo 10.41",
+                    "top_left_x": 1397,
+                    "top_left_y": 227,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 591,
+                    "bottom_right_y": 407,
+                    "confidence_scores": null,
+                    "content": "# TULOREKISTERI",
+                    "top_left_x": 179,
+                    "top_left_y": 354,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 482,
+                    "bottom_right_y": 506,
+                    "confidence_scores": null,
+                    "content": "# TULOREKISTERIOTE",
+                    "top_left_x": 177,
+                    "top_left_y": 471,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 503,
+                    "bottom_right_y": 553,
+                    "confidence_scores": null,
+                    "content": "Tulonsaaja: Aleksi Niemelä",
+                    "top_left_x": 177,
+                    "top_left_y": 520,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 452,
+                    "bottom_right_y": 585,
+                    "confidence_scores": null,
+                    "content": "Tunniste 140392-937D",
+                    "top_left_x": 179,
+                    "top_left_y": 555,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 417,
+                    "bottom_right_y": 620,
+                    "confidence_scores": null,
+                    "content": "Maakoodi: FI Suomi",
+                    "top_left_x": 179,
+                    "top_left_y": 590,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 747,
+                    "bottom_right_y": 663,
+                    "confidence_scores": null,
+                    "content": "Tunnisteen tyyppi: Henkilötunnus (suomalainen)",
+                    "top_left_x": 179,
+                    "top_left_y": 625,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 522,
+                    "bottom_right_y": 691,
+                    "confidence_scores": null,
+                    "content": "Aikaväli: 1.9.2026–30.9.2026",
+                    "top_left_x": 177,
+                    "top_left_y": 660,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1483,
+                    "bottom_right_y": 2271,
+                    "confidence_scores": null,
+                    "content": "TEST · sivu 1",
+                    "top_left_x": 1348,
+                    "top_left_y": 2245,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Raportti tulonsaajalle\n\n2.10.2026\n\nklo 10.41\n\n# TULOREKISTERI\n\n# TULOREKISTERIOTE\n\nTulonsaaja: Aleksi Niemelä\n\nTunniste 140392-937D\n\nMaakoodi: FI Suomi\n\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\n\nAikaväli: 1.9.2026–30.9.2026\n\nTEST · sivu 1",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1681192,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

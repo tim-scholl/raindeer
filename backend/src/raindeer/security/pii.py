@@ -1,0 +1,360 @@
+"""PII redaction before model calls (ADR-0017).
+
+Two levels:
+- `redact_identifiers`: henkilötunnus, IBAN, Finnish phone numbers and email addresses, found by
+  pattern and accepted only when their checksum passes. Runs before every intake model call.
+- `redact`: the identifiers plus person names (spaCy NER through Presidio) and street addresses.
+  Postal code and municipality are kept. Its result, `RedactedText`, is the only text the
+  `LlmClient` sends to an external alias that isn't approved.
+
+Matches are replaced by typed placeholders. Nothing here logs the text.
+"""
+
+import re
+from collections.abc import Callable, Iterator
+from datetime import date
+from enum import StrEnum
+from functools import cache
+from typing import TYPE_CHECKING, Self
+
+if TYPE_CHECKING:
+    from presidio_analyzer import AnalyzerEngine
+
+
+class Placeholder(StrEnum):
+    HETU = "[HETU]"
+    IBAN = "[IBAN]"
+    PHONE = "[PHONE]"
+    EMAIL = "[EMAIL]"
+    NAME = "[NAME]"
+    ADDRESS = "[ADDRESS]"
+
+
+_CONSTRUCTION_KEY = object()
+
+
+class RedactedText(str):
+    """Text that went through `redact`. Only `redact` makes one; any change to it (concatenation,
+    formatting, slicing) gives back a plain `str`, which the client's egress guard refuses.
+    `str.__new__(RedactedText, ...)` would get around the key; that only happens on purpose."""
+
+    __slots__ = ()
+
+    def __new__(cls, value: str, *, _key: object) -> Self:
+        if _key is not _CONSTRUCTION_KEY:
+            raise TypeError("RedactedText is made by raindeer.security.pii.redact only")
+        return super().__new__(cls, value)
+
+
+# --- henkilötunnus ---------------------------------------------------------------------------
+
+_HETU = re.compile(r"(?<!\w)\d{6}[-+A-FU-Y]\d{3}[0-9A-Y](?![\w-])", re.IGNORECASE)
+_HETU_PARTS = re.compile(r"(\d{2})(\d{2})(\d{2})([-+A-FU-Y])(\d{3})([0-9A-Y])")
+_HETU_CHECK = "0123456789ABCDEFHJKLMNPRSTUVWXY"
+# The 2023 reform added Y X W V U (1900s) and B C D E F (2000s) beside - and A.
+_CENTURIES = {"+": 1800, **dict.fromkeys("-YXWVU", 1900), **dict.fromkeys("ABCDEF", 2000)}
+
+
+def is_valid_hetu(value: str) -> bool:
+    """A henkilötunnus with a real birth date and a matching mod-31 check character. Temporary
+    and test individual numbers (900-999) count: they identify a person all the same."""
+    match = _HETU_PARTS.fullmatch(value.upper())
+    if match is None:
+        return False
+    day, month, year, sign, individual, check = match.groups()
+    try:
+        date(_CENTURIES[sign] + int(year), int(month), int(day))
+    except ValueError:
+        return False
+    return _HETU_CHECK[int(day + month + year + individual) % 31] == check
+
+
+# --- IBAN ------------------------------------------------------------------------------------
+
+# Printed in groups of four or without spaces. The match may run into a following capitalised
+# word ("… 0007 85 VIITE"), so shorter prefixes are tried too.
+# Case-insensitive like the henkilötunnus: OCR may lower the letters.
+_IBAN = re.compile(
+    r"(?<![A-Za-z0-9])[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,4})?", re.IGNORECASE
+)
+
+
+def is_valid_iban(value: str) -> bool:
+    """An IBAN of 15 to 34 characters whose check digits pass mod 97; spaces are ignored."""
+    compact = value.replace(" ", "").upper()
+    if not re.fullmatch(r"[A-Z]{2}\d{2}[A-Z0-9]{11,30}", compact):
+        return False
+    rearranged = compact[4:] + compact[:4]
+    return int("".join(str(int(char, 36)) for char in rearranged)) % 97 == 1
+
+
+# --- phone numbers ---------------------------------------------------------------------------
+
+# +358 or 00358, an optional "(0)", then the number in groups. Digits after the country code:
+# 5 to 10.
+_PHONE_INTERNATIONAL = re.compile(
+    r"(?<![\w+])(?:\+|00)358[ -]?(?:\(0\)[ -]?)?\d{1,3}(?:[ -]?\d{2,4}){1,4}"
+)
+# A leading 0 with a 1-3 digit area or mobile code, optionally in brackets, then groups:
+# 8 to 11 digits in all. Separators are a space or a hyphen; dots mean a date. Not after a digit
+# and a dot or comma ("1.09", "720,00"), but after a word and one ("Puh.040…") it may start.
+_PHONE_DOMESTIC = re.compile(r"(?<![\w+])(?<!\d[.,])(?:\(0\d{1,3}\)|0\d{1,3})(?:[ -]?\d{2,4}){1,4}")
+
+
+def _is_international_phone(value: str) -> bool:
+    digits = re.sub(r"\D", "", value.replace("(0)", ""))
+    subscriber = digits.removeprefix("00").removeprefix("358")
+    return 5 <= len(subscriber) <= 10
+
+
+def _is_domestic_phone(value: str) -> bool:
+    return 8 <= len(re.sub(r"\D", "", value)) <= 11
+
+
+# --- email -----------------------------------------------------------------------------------
+
+_EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}(?![\w-])")
+
+
+# --- identifier redaction --------------------------------------------------------------------
+
+
+def _prefixes(value: str) -> Iterator[str]:
+    """`value`, then each shorter prefix that ends before a space or hyphen, longest first."""
+    yield value
+    for index in range(len(value) - 1, 0, -1):
+        if value[index] in " -" and value[index - 1] not in " -":
+            yield value[:index]
+
+
+def _ends_cleanly(text: str, end: int) -> bool:
+    """Not inside a word or a number: no letter or digit next, nor a separator and a digit."""
+    rest = text[end : end + 2]
+    return not rest[:1].isalnum() and not re.match(r"[-.,/]\d", rest)
+
+
+def _replace_valid(
+    text: str, pattern: re.Pattern[str], is_valid: Callable[[str], bool], placeholder: str
+) -> str:
+    """Replace the longest valid prefix of each match that ends cleanly. The search goes on right
+    after the replaced part, so a second number in the rest of a match ("040 123 4567 050 765
+    4321") is found too; after a match without a valid prefix it goes on one character later."""
+    parts: list[str] = []
+    copied = 0
+    search_from = 0
+    while match := pattern.search(text, search_from):
+        accepted = next(
+            (
+                prefix
+                for prefix in _prefixes(match.group(0))
+                if _ends_cleanly(text, match.start() + len(prefix)) and is_valid(prefix)
+            ),
+            None,
+        )
+        if accepted is None:
+            search_from = match.start() + 1
+            continue
+        parts += [text[copied : match.start()], placeholder]
+        copied = search_from = match.start() + len(accepted)
+    parts.append(text[copied:])
+    return "".join(parts)
+
+
+def _redact_phones(text: str) -> str:
+    text = _replace_valid(text, _PHONE_INTERNATIONAL, _is_international_phone, Placeholder.PHONE)
+    return _replace_valid(text, _PHONE_DOMESTIC, _is_domestic_phone, Placeholder.PHONE)
+
+
+def redact_identifiers(text: str) -> str:
+    """Replace every valid henkilötunnus, IBAN, Finnish phone number and email address.
+
+    Emails go first (a local part may hold digits) and IBANs before phone numbers. Phone numbers
+    are only looked for outside IBAN-shaped tokens: the groups of one that fails mod 97 look like
+    phone groups, and a mod-97 failure stays as it is.
+    """
+    text = _EMAIL.sub(lambda _: Placeholder.EMAIL.value, text)
+    text = _replace_valid(text, _HETU, is_valid_hetu, Placeholder.HETU)
+    text = _replace_valid(text, _IBAN, is_valid_iban, Placeholder.IBAN)
+    parts: list[str] = []
+    last = 0
+    for match in _IBAN.finditer(text):
+        parts += [_redact_phones(text[last : match.start()]), match.group(0)]
+        last = match.end()
+    parts.append(_redact_phones(text[last:]))
+    return "".join(parts)
+
+
+# --- names and street addresses --------------------------------------------------------------
+
+
+class RedactionModelMissingError(RuntimeError):
+    """The Finnish spaCy model isn't installed in this environment."""
+
+
+# fi_core_news_lg: the smallest Finnish pipeline that found every name in the hand-written
+# samples (task 3.5; md missed first names after the surname). Installed from the spaCy model
+# release wheel pinned in pyproject.toml.
+_SPACY_MODEL = "fi_core_news_lg"
+_LANGUAGE = "fi"
+_PERSON = "PERSON"
+_STREET_ADDRESS = "STREET_ADDRESS"
+
+# Finnish and Swedish street name endings.
+_STREET_SUFFIXES = [
+    "tie",
+    "katu",
+    "kuja",
+    "polku",
+    "väylä",
+    "kaari",
+    "rinne",
+    "piha",
+    "raitti",
+    "puisto",
+    "tori",
+    "aukio",
+    "ranta",
+    "mäki",
+    "kumpu",
+    "tanhua",
+    "kaarre",
+    "portti",
+    "valli",
+    "kierros",
+    "vägen",
+    "gatan",
+    "gränd",
+    "stigen",
+    "backen",
+    "torget",
+]
+# Street name, house number (or range), staircase letter, apartment number ("as." optional).
+# Spaces only, never a newline, so the postal code on the next line stays; the apartment number
+# has at most three digits, so a postal code on the same line does too.
+_STREET = (
+    r"\b[A-ZÅÄÖ][a-zåäö]*(?:-[A-Za-zÅÄÖåäö][a-zåäö]*)*(?:"
+    + "|".join(_STREET_SUFFIXES)
+    + r") \d{1,4}(?:-\d{1,4})?(?: ?[A-Za-zÅÄÖ](?!\w))?"
+    + r"(?: (?:as\. ?|bst\. ?|lgh )?\d{1,3}(?!\d))?"
+)
+# Not the placeholders: "[Hetu]" could read as a name.
+_CAPITALISED_WORD = re.compile(r"(?<!\[)\b[A-ZÅÄÖ]{2,}\b(?!\])")
+_NAME_WORD = r"[A-ZÅÄÖ][\wÅÄÖåäö-]*"
+_NEXT_NAME_WORD = re.compile(" " + _NAME_WORD)
+_PREVIOUS_NAME_WORD = re.compile(r"(?<!\S)" + _NAME_WORD + " $")
+# How far back a preceding name word is looked for; longer than any name word.
+_NAME_WORD_LOOKBACK = 64
+# spaCy's labels other than PERSON; ignored, so Presidio doesn't warn that they are unmapped.
+_IGNORED_LABELS = [
+    "CARDINAL",
+    "DATE",
+    "EVENT",
+    "FAC",
+    "GPE",
+    "LANGUAGE",
+    "LAW",
+    "LOC",
+    "MONEY",
+    "NORP",
+    "ORDINAL",
+    "ORG",
+    "PERCENT",
+    "PRODUCT",
+    "QUANTITY",
+    "TIME",
+    "WORK_OF_ART",
+]
+
+
+@cache
+def _analyzer() -> "AnalyzerEngine":
+    """Presidio with only the spaCy PERSON recognizer and the street pattern. Built on first use,
+    as loading the model takes about a second; the predefined recognizers stay off. Imported
+    here, so importing this module (the LLM client does) doesn't load Presidio and spaCy."""
+    import spacy.util
+    from presidio_analyzer import AnalyzerEngine, Pattern, PatternRecognizer, RecognizerRegistry
+    from presidio_analyzer.nlp_engine import NerModelConfiguration, SpacyNlpEngine
+    from presidio_analyzer.predefined_recognizers import SpacyRecognizer
+
+    # Presidio would download and pip-install a missing model at runtime.
+    if not spacy.util.is_package(_SPACY_MODEL):
+        raise RedactionModelMissingError(
+            f"spaCy model {_SPACY_MODEL} is not installed; run uv sync (backend/pyproject.toml)"
+        )
+    nlp_engine = SpacyNlpEngine(
+        models=[{"lang_code": _LANGUAGE, "model_name": _SPACY_MODEL}],
+        ner_model_configuration=NerModelConfiguration(
+            model_to_presidio_entity_mapping={_PERSON: _PERSON},
+            labels_to_ignore=_IGNORED_LABELS,
+        ),
+    )
+    registry = RecognizerRegistry(supported_languages=[_LANGUAGE])
+    registry.add_recognizer(
+        SpacyRecognizer(supported_language=_LANGUAGE, supported_entities=[_PERSON])
+    )
+    registry.add_recognizer(
+        PatternRecognizer(
+            supported_entity=_STREET_ADDRESS,
+            supported_language=_LANGUAGE,
+            patterns=[Pattern(name="finnish_street", regex=_STREET, score=0.9)],
+            # Case matters: a street name starts with a capital.
+            global_regex_flags=re.MULTILINE,
+        )
+    )
+    return AnalyzerEngine(nlp_engine=nlp_engine, registry=registry, supported_languages=[_LANGUAGE])
+
+
+def _title_case_capitals(text: str) -> str:
+    """ALL-CAPS words in title case, which the NER model needs ("VIRTANEN MATTI"). Same length,
+    so the analysis offsets apply to the original."""
+    return _CAPITALISED_WORD.sub(lambda m: m.group(0)[0] + m.group(0)[1:].lower(), text)
+
+
+def _with_adjacent_name_word(analysed: str, start: int, end: int) -> tuple[int, int]:
+    """A one-word name widened by a capitalised word right next to it on the same line. The
+    model often finds only one half of "Virtanen Matti", depending on the lines around it."""
+    if any(char.isspace() for char in analysed[start:end]):
+        return start, end
+    if following := _NEXT_NAME_WORD.match(analysed, end):
+        return start, following.end()
+    if preceding := _PREVIOUS_NAME_WORD.search(
+        analysed, max(0, start - _NAME_WORD_LOOKBACK), start
+    ):
+        return preceding.start(), end
+    return start, end
+
+
+def _merged_spans(spans: list[tuple[int, int, str]]) -> list[tuple[int, int, str]]:
+    """Overlapping spans joined; the joined span takes the placeholder of its longest part."""
+    merged: list[tuple[int, int, str]] = []
+    longest: list[int] = []
+    for start, end, placeholder in sorted(spans):
+        if merged and start < merged[-1][1]:
+            last_start, last_end, last_placeholder = merged[-1]
+            keep = placeholder if end - start > longest[-1] else last_placeholder
+            merged[-1] = (last_start, max(end, last_end), keep)
+            longest[-1] = max(longest[-1], end - start)
+        else:
+            merged.append((start, end, placeholder))
+            longest.append(end - start)
+    return merged
+
+
+def redact(text: str) -> RedactedText:
+    """Identifiers, person names and street addresses replaced; postal code and municipality
+    kept. CPU-bound (spaCy): call it from a worker thread in async code."""
+    text = redact_identifiers(text)
+    analysed = _title_case_capitals(text)
+    results = _analyzer().analyze(
+        text=analysed, language=_LANGUAGE, entities=[_PERSON, _STREET_ADDRESS]
+    )
+    spans: list[tuple[int, int, str]] = []
+    for result in results:
+        if result.entity_type == _PERSON:
+            start, end = _with_adjacent_name_word(analysed, result.start, result.end)
+            spans.append((start, end, Placeholder.NAME.value))
+        else:
+            spans.append((result.start, result.end, Placeholder.ADDRESS.value))
+    for start, end, placeholder in reversed(_merged_spans(spans)):
+        text = text[:start] + placeholder + text[end:]
+    return RedactedText(text, _key=_CONSTRUCTION_KEY)

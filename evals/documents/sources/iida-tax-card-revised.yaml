@@ -1,0 +1,50 @@
+# TEST document source (task 3.3b). Synthetic: every person, identity code and IBAN is fictional.
+# Out of scope: a tax card is no catalog type, so it ends not_recognized. After reference
+# student-demo-2/10, the April card the summer payslip (iida-payslip-2026-08) prints.
+id: iida-tax-card-revised
+type: null
+persona: iida
+language: fi
+received: 2026-04-14
+template: tax_card
+
+parties:
+  sender:
+    name: Verohallinto
+    organisation: true
+    street: PL 999
+    postal_city: 00000 TESTIKAUPUNKI
+  person:
+    name: Iida Testilä
+    street: Opiskelijakatu 5 B 18
+    postal_city: 00560 Helsinki
+    hetu: 150503A927C
+
+layout:
+  issued: 2026-04-14
+  kind: Muutosverokortti
+  intro:
+    - >-
+      Olet tehnyt uuden verokortin OmaVerossa 14.4.2026, koska arvioit tulojesi kasvavan
+      kesätyön vuoksi.
+  municipality: Helsinki
+  base_rate: "2.0"
+  income_limit: {cents: 2070000}
+  additional_rate: "20.0"
+  valid_from: 2026-04-14
+  valid_until: 2027-01-31
+  basis:
+    - {label: "Arvioidut palkkatulot 1-4/2026 (osa-aikatyö)", amount: {cents: 640000}}
+    - {label: "Arvioidut palkkatulot 5-8/2026 (kesätyö)", amount: {cents: 1200000}}
+    - {label: "Arvioidut etuudet 2026 (opintoraha)", amount: {cents: 223504}}
+    - {label: Arvioidut tulot yhteensä, amount: {cents: 2063504}}
+  notes:
+    - >-
+      Tuloja maksettu 1.1.-14.4.2026: 5 917,52 euroa, josta pidätetty veroa 29,60 euroa. Uusi
+      perusprosentti on laskettu niin, että jo pidätetty vero otetaan huomioon.
+    - >-
+      Arvioidut verot vuodelta 2026 yhteensä noin 290 euroa. Laskelmassa on otettu huomioon
+      Helsingin tuloveroprosentti 5,30 % ja automaattiset vähennykset. Palkastasi pidätetään
+      lisäksi työntekijän työeläkemaksu ja työttömyysvakuutusmaksu; ne eivät sisälly
+      ennakonpidätysprosenttiin.
+    - Jos tulosi muuttuvat, voit tehdä uuden verokortin OmaVerossa.

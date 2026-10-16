@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "2831d25811f1c887ee07280fd01917bccf8504e2aef2d3bddcbb34c5ebf2bf8a",
+      "hash": "d01d160702add86a1eff207eb4fce857fdc72d587ec5e0a7f035a0bd0fff149a",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"employer\": \"Kirjakauppa Esimerkki Oy\",\n  \"pay_period\": {\n    \"start\": \"2026-04-01\",\n    \"end\": \"2026-04-30\"\n  },\n  \"payment_date\": \"2026-04-30\",\n  \"gross\": {\n    \"cents\": 160000,\n    \"currency\": \"EUR\"\n  },\n  \"deductions\": [\n    {\n      \"kind\": \"withholding_tax\",\n      \"amount\": {\n        \"cents\": 800,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"pension\",\n      \"amount\": {\n        \"cents\": 11680,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"unemployment_insurance\",\n      \"amount\": {\n        \"cents\": 1424,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"health_insurance\",\n      \"amount\": {\n        \"cents\": 1408,\n        \"currency\": \"EUR\"\n      }\n    }\n  ],\n  \"net\": {\n    \"cents\": 144688,\n    \"currency\": \"EUR\"\n  }\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792100128,
+            "id": "chatcmpl-0c5fefe0-8830-4f0c-8ff4-7bbf5e2c20a6",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 328,
+              "prompt_tokens": 4287,
+              "total_tokens": 4615
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

@@ -18,7 +18,12 @@ from raindeer.db.models.base import Base, CaseTable, case_table_args, same_user_
 
 class DocumentRow(CaseTable, Base):
     __tablename__ = "documents"
-    __table_args__ = case_table_args(__tablename__, UniqueConstraint("user_id", "id"))
+    __table_args__ = case_table_args(
+        __tablename__,
+        UniqueConstraint("user_id", "id"),
+        # One row per file and user: a repeated upload returns the existing document (ADR-0015).
+        UniqueConstraint("user_id", "sha256"),
+    )
 
     type: Mapped[str]
     storage_key: Mapped[str | None]
@@ -27,6 +32,8 @@ class DocumentRow(CaseTable, Base):
     pages: Mapped[int | None]
     received_via: Mapped[str]
     received_at: Mapped[datetime]
+    # A reason code, set exactly when the document failed.
+    failure_reason: Mapped[str | None]
 
 
 class ExtractionRow(CaseTable, Base):
@@ -39,6 +46,8 @@ class ExtractionRow(CaseTable, Base):
     payload: Mapped[bytes]
     model_alias: Mapped[str]
     prompt_version: Mapped[str]
+    parse_path: Mapped[str]
+    # Field names and reason codes only, encrypted all the same.
     validation_errors: Mapped[bytes]
 
 
@@ -71,9 +80,10 @@ class DecisionRow(CaseTable, Base):
     )
 
     document_id: Mapped[UUID]
-    authority: Mapped[str]
-    benefit: Mapped[str]
-    decision_date: Mapped[date]
+    # Empty on a proposed decision when the field went to review (migration 0005).
+    authority: Mapped[str | None]
+    benefit: Mapped[str | None]
+    decision_date: Mapped[date | None]
     sent_date: Mapped[date | None]
     delivery_method: Mapped[str | None]
     period_start: Mapped[date | None]
@@ -82,6 +92,9 @@ class DecisionRow(CaseTable, Base):
     # Statute references and the authority's appeal instructions: not the user's values.
     legal_basis: Mapped[list[Any]] = mapped_column(JSONB)
     appeal: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    income_basis_monthly: Mapped[bytes | None]
+    # Names of the fields the user corrected in the review, never their values.
+    corrected_fields: Mapped[list[Any]] = mapped_column(JSONB)
 
 
 class BenefitRow(CaseTable, Base):

@@ -21,6 +21,7 @@ from raindeer.domain.drafts import DraftType
 from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.findings import (
     DeadlineFoundPayload,
+    DocumentReviewPayload,
     FindingKind,
     Identifier,
     IncomeMismatchPayload,
@@ -78,7 +79,8 @@ FindingPayloadView = Annotated[
     | DeadlineFoundPayload
     | PossibleEntitlementPayload
     | RuleChangePayload
-    | AgentProposalView,
+    | AgentProposalView
+    | DocumentReviewPayload,
     Field(discriminator="kind"),
 ]
 
@@ -128,8 +130,11 @@ def _card_actions(
     finding: Finding, deadline_statuses: dict[UUID, DeadlineStatus]
 ) -> tuple[list[UserAction], ObjectRef]:
     """Accepting a "deadline found" finding only marks it accepted (task 1.7), so its card
-    tracks or dismisses the deadline, whose commands then clear the card."""
+    tracks or dismisses the deadline, whose commands then clear the card. A "document review"
+    card leads to its document; only the review clears it (ADR-0016)."""
     payload = finding.payload
+    if payload.kind is FindingKind.DOCUMENT_REVIEW:
+        return [], payload.document
     if (
         payload.kind is FindingKind.DEADLINE_FOUND
         and deadline_statuses.get(payload.deadline.id) is DeadlineStatus.PROPOSED

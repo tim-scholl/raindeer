@@ -1,0 +1,65 @@
+# TEST document source (task 3.3). Synthetic: every person, identity code and IBAN is fictional.
+# Three months with benefit, wage and other income. Layout after the official template (task
+# 3.3c): wages, benefits, then other income in a section the template doesn't show (assumed).
+id: jari-incomes-register
+type: incomes_register_extract
+persona: jari
+language: fi
+received: 2026-10-03
+# Also rendered in the second design (task 3.3d).
+restyled: true
+
+parties:
+  person:
+    name: Jari Salonen
+    hetu: 090201A927K
+
+layout:
+  printed: 2026-10-03
+  printed_time: "14:07"
+  payers:
+    Ravintola Kalliola Oy: {business_id: TEST-0000006, withholding_rate: "15.00"}
+    Kansaneläkelaitos: {}
+    Vakuutusosakeyhtiö Esimerkki: {business_id: TEST-0000014}
+  # The yleistuki's tax at Jari's 15 %; the insurance compensation untaxed (both illustrative).
+  entries:
+    - {}
+    - {}
+    - {label: Yleistuki, withholding: {cents: 9600}}
+    - {label: Yleistuki, withholding: {cents: 9936}}
+    - {label: Yleistuki, withholding: {cents: 6018}}
+    - {label: Vakuutuskorvaus, withholding: {cents: 0}}
+
+values:
+  reporting_period: {start: 2026-07-01, end: 2026-09-30}
+  entries:
+    - payer: Ravintola Kalliola Oy
+      income_type: wages
+      payment_date: 2026-08-20
+      earning_period: null
+      gross: {cents: 38400}
+    - payer: Ravintola Kalliola Oy
+      income_type: wages
+      payment_date: 2026-09-18
+      earning_period: null
+      gross: {cents: 51200}
+    - payer: Kansaneläkelaitos
+      income_type: benefit
+      payment_date: 2026-07-03
+      earning_period: {start: 2026-06-01, end: 2026-06-30}
+      gross: {cents: 64000}
+    - payer: Kansaneläkelaitos
+      income_type: benefit
+      payment_date: 2026-08-04
+      earning_period: {start: 2026-07-01, end: 2026-07-31}
+      gross: {cents: 66240}
+    - payer: Kansaneläkelaitos
+      income_type: benefit
+      payment_date: 2026-09-03
+      earning_period: {start: 2026-08-01, end: 2026-08-31}
+      gross: {cents: 40120}
+    - payer: Vakuutusosakeyhtiö Esimerkki
+      income_type: other
+      payment_date: 2026-09-25
+      earning_period: null
+      gross: {cents: 15000}

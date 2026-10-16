@@ -1,0 +1,170 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "eb044e5a90667439b918b8d5531008b9a51d9adac760e577c2db9dc006dfdb63",
+      "hash": "0652c7e04896715f62919db0664a12f7bce9bb0810d0daead0922f4fae431f7b",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST – SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTulorekisteriote\nAikaväli: 1.1.2026-28.9.2026\n4(4)\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| | Työntekijän työeläkevakuutusmaksut | 219,00 |\n| | Työntekijän työttömyysvakuutusmaksut | 26,70 |\n| | Ennakonpidätykset | 60,00 |\n\nMäsetut etuudet\nMaksaja: Kansaneläkelaitos\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Tammikuu 2026 | | |\n| 2.1.2026 | Opintoraha, ajalle 1.1.2026–31.1.2026 | 279,38 |\n| | Opintotuenv asumislisä, ajalle 1.1.2026–31.1.2026 | 296,00 |\n| | Ennakonpidätykset | 1,40 |\n| Kuukausi yhteensä | Opintoraha, ajalle 1.1.2026–31.1.2026 | 279,38 |\n| | Opintotuenv asumislisä, ajalle 1.1.2026–31.1.2026 | 296,00 |\n| | Ennakonpidätykset | 1,40 |\n| Helmikuu 2026 | | |\n| 2.2.2026 | Opintoraha, ajalle 1.2.2026–28.2.2026 | 279,38 |\n| | Opintotuenv asumislisä, ajalle 1.2.2026–28.2.2026 | 296,00 |\n| | Ennakonpidätykset | 1,40 |\n| Kuukausi yhteensä | Opintoraha, ajalle 1.2.2026–28.2.2026 | 279,38 |\n| | Opintotuenv asumislisä, ajalle 1.2.2026–28.2.2026 | 296,00 |\n| | Ennakonpidätykset | 1,40 |\n| Maaliskuu 2026 | | |\n| 2.3.2026 | Opintoraha, ajalle 1.3.2026–31.3.2026 | 279,38 |\n| | Opintotuenv asumislisä, ajalle 1.3.2026–31.3.2026 | 296,00 |\n| | Ennakonpidätykset | 1,40 |\n| Kuukausi yhteensä | Opintoraha, ajalle 1.3.2026–31.3.2026 | 279,38 |\n| | Opintotuenv asumislisä, ajalle 1.3.2026–31.3.2026 | 296,00 |\n| | Ennakonpidätykset | 1,40 |\n| Huhtikuu 2026 | | |\n| 1.4.2026 | Opintoraha, ajalle 1.4.2026–30.4.2026 | 279,38 |\n| | Opintotuenv asumislisä, ajalle 1.4.2026–30.4.2026 | 296,00 |\n| | Ennakonpidätykset | 1,40 |\n| Kuukausi yhteensä | Opintoraha, ajalle 1.4.2026–30.4.2026 | 279,38 |\n| | Opintotuenv asumislisä, ajalle 1.4.2026–30.4.2026 | 296,00 |\n| | Ennakonpidätykset | 1,40 |\n| Syyskuu 2026 | | |\n| 1.9.2026 | Opintoraha, ajalle 1.9.2026–30.9.2026 | 279,38 |\n| | Opintotuenv asumislisä, ajalle 1.9.2026–30.9.2026 | 296,00 |\n| | Ennakonpidätykset | 1,40 |\n| Kuukausi yhteensä | Opintoraha, ajalle 1.9.2026–30.9.2026 | 279,38 |\n| | Opintotuenv asumislisä, ajalle 1.9.2026–30.9.2026 | 296,00 |\n| | Ennakonpidätykset | 1,40 |\n\nTEST · sivu 5",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792099776,
+            "id": "chatcmpl-204465ec-1e49-463b-8bac-395c015a63c9",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 1341,
+              "prompt_tokens": 3988,
+              "total_tokens": 5329
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "f01c6d04c00968f8c4fcb783477a08b4ef8cf70d2607fac8682ebd4f786c2551",
+      "hash": "3a05f4babc0f5c017bbd217dfaaa50f922122e4a4571fab94bc71fd8c7bb556c",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTulorekisteriote\nAikaväli: 1.1.2026-28.9.2026\n1(4)\n\n# Maksetut palkat\n**Maksaja: Kirjakauppa Esimerkki Oy, TEST-0000007**\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Tammikuu 2026 |  |  |\n| 30.1.2026 | Suoritukset yhteensä | 1 520,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 1 520,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 1 520,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 1 520,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 1 520,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 110,96 |\n|  | Työntekijän työttömyysvakuutusmaksut | 13,53 |\n|  | Ennakonpidätykset | 7,60 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 1 520,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 1 520,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 1 520,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 1 520,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 1 520,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 110,96 |\n|  | Työntekijän työttömyysvakuutusmaksut | 13,53 |\n|  | Ennakonpidätykset | 7,60 |\n| Helmikuu 2026 |  |  |\n| 27.2.2026 | Suoritukset yhteensä | 1 600,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 1 600,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 1 600,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 1 600,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 1 600,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 116,80 |\n|  | Työntekijän työttömyysvakuutusmaksut | 14,24 |\n|  | Ennakonpidätykset | 8,00 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 1 600,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 1 600,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 1 600,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 1 600,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 1 600,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 116,80 |\n|  | Työntekijän työttömyysvakuutusmaksut | 14,24 |\n|  | Ennakonpidätykset | 8,00 |\n| Maaliskuu 2026 |  |  |\n| 13.3.2026 | Suoritukset yhteensä | 760,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 760,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 760,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 760,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 760,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 55,48 |\n|  | Työntekijän työttömyysvakuutusmaksut | 6,76 |\n|  | Ennakonpidätykset | 3,80 |\n| 31.3.2026 | Suoritukset yhteensä | 920,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 920,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 920,00 |\n\nTEST · sivu 2",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792099718,
+            "id": "chatcmpl-037356e1-6f9f-4d30-af15-d399f727ebb4",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 1429,
+              "prompt_tokens": 3988,
+              "total_tokens": 5417
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "c97067b585ce313a8591f89a2d474b9b3ec9f3b4c3d6d87a482b39b5ce664733",
+      "hash": "4916242f4bbc5776767b0a369b847ee16a74965a1ec306120fb61c780f11395d",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTulorekisteriote\nAikaväli: 1.1.2026-28.9.2026\n2(4)\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 920,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 920,00 |\n| | Työntekijän työeläkevakuutusmaksut | 67,16 |\n| | Työntekijän työttömyysvakuutusmaksut | 8,19 |\n| | Ennakonpidätykset | 4,60 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 1 680,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 1 680,00 |\n| | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 1 680,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 1 680,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 1 680,00 |\n| | Työntekijän työeläkevakuutusmaksut | 122,64 |\n| | Työntekijän työttömyysvakuutusmaksut | 14,95 |\n| | Ennakonpidätykset | 8,40 |\n| Huhtikuu 2026 | | |\n| 30.4.2026 | Suoritukset yhteensä | 1 600,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 1 600,00 |\n| | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 1 600,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 1 600,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 1 600,00 |\n| | Työntekijän työeläkevakuutusmaksut | 116,80 |\n| | Työntekijän työttömyysvakuutusmaksut | 14,24 |\n| | Ennakonpidätykset | 8,00 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 1 600,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 1 600,00 |\n| | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 1 600,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 1 600,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 1 600,00 |\n| | Työntekijän työeläkevakuutusmaksut | 116,80 |\n| | Työntekijän työttömyysvakuutusmaksut | 14,24 |\n| | Ennakonpidätykset | 8,00 |\n\nMaksaja: Datatiimi Oy, TEST-0000008\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Toukokuu 2026 | | |\n| 29.5.2026 | Suoritukset yhteensä | 3 000,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Työntekijän työeläkevakuutusmaksut | 219,00 |\n| | Työntekijän työttömyysvakuutusmaksut | 26,70 |\n| | Ennakonpidätykset | 60,00 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 3 000,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n| | Työntekijän työeläkevakuutusmaksut | 219,00 |\n| | Työntekijän työttömyysvakuutusmaksut | 26,70 |\n\nTEST - sivu 3",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792099737,
+            "id": "chatcmpl-c7ac2a4b-f41c-4fe4-a7b4-e4d46db976f4",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 1393,
+              "prompt_tokens": 3988,
+              "total_tokens": 5381
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "2528ef17d968331895b871cef307bf0910384a3071d989d156b21c24bd04c26b",
+      "hash": "531ffb96c6f567afa000eff352016cab58854a3a7f7c8568ea68310cca36b272",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRaportti tulonsaajalle\n28.9.2026\nklo 10.02\n\nTULOReKISTERI\nTEST\n\nTULOReKISTERIOTE\n\nTulonsaaja: Iida Testilä\nTunniste 150503A927C\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.1.2026–28.9.2026\n\nTEST · sivu 1",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792099698,
+            "id": "chatcmpl-bf65c71d-f2cc-4038-ab83-625b7fd6554d",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 157,
+              "prompt_tokens": 3988,
+              "total_tokens": 4145
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "76707da808bb8aaa438e5eb167f952875fa526c9f1a3fc432523eb1b34bc087b",
+      "hash": "ef22f71fab63ce68fc52c7d2e668437a612679ded0eac24e45ed42c475b2f99c",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST - SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTulorekisteriote\nAikaväli: 1.1.2026-28.9.2026\n3(4)\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n|  | Ennakonpidätykset | 60,00 |\n| Kesäkuu 2026 |  |  |\n| 30.6.2026 | Suoritukset yhteensä | 3 000,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 3 000,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 3 000,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 219,00 |\n|  | Työntekijän työttömyysvakuutusmaksut | 26,70 |\n|  | Ennakonpidätykset | 60,00 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 3 000,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 3 000,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 3 000,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 219,00 |\n|  | Työntekijän työttömyysvakuutusmaksut | 26,70 |\n|  | Ennakonpidätykset | 60,00 |\n| Heinäkuu 2026 |  |  |\n| 31.7.2026 | Suoritukset yhteensä | 3 000,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 3 000,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 3 000,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 219,00 |\n|  | Työntekijän työttömyysvakuutusmaksut | 26,70 |\n|  | Ennakonpidätykset | 60,00 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 3 000,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 3 000,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 3 000,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 219,00 |\n|  | Työntekijän työttömyysvakuutusmaksut | 26,70 |\n|  | Ennakonpidätykset | 60,00 |\n| Elokuu 2026 |  |  |\n| 31.8.2026 | Suoritukset yhteensä | 3 000,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 3 000,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 3 000,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 219,00 |\n|  | Työntekijän työttömyysvakuutusmaksut | 26,70 |\n|  | Ennakonpidätykset | 60,00 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 3 000,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 3 000,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 3 000,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 3 000,00 |\n\nTEST · sivu 4",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792099757,
+            "id": "chatcmpl-d78df17e-067d-4c51-8346-27cf5cbe36e1",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 1479,
+              "prompt_tokens": 3988,
+              "total_tokens": 5467
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

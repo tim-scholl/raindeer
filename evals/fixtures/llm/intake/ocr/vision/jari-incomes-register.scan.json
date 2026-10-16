@@ -1,0 +1,104 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "a35fd0b775a5dd9548dd01a0abb7ce6665740c2d38a72b0b979ef3f982441954",
+      "hash": "4b727b2355e9aa07b3bc7c7d5d785cabd85cb612a71054a8874ccb18c8b7d2dc",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTulorekisteriote Aikaväli: 1.7.2026-30.9.2026\n\nMaksetut palkat\nMaksaja: Ravintola Kalliola Oy, TEST-0000006\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n| --- | --- | --- |\n| Elokuu 2026 |  |  |\n| 20.8.2026 | Suoritukset yhteensä | 384,00 |\n|  | Työeläkevacututusmaksun perusteena olevat tulot | 384,00 |\n|  | Työtapatuma- ja ammattitautivacututusmaksun perusteena olevat tulot | 384,00 |\n|  | Työttömyysvacututusmaksun perusteena olevat tulot | 384,00 |\n|  | Sairausvacututusmaksun perusteena olevat tulot | 384,00 |\n|  | Työntekijän työeläkevacututusmaksut | 28,03 |\n|  | Työntekijän työttömyysvacututusmaksut | 3,42 |\n|  | Ennakonpidätykset | 57,60 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 384,00 |\n|  | Työeläkevacututusmaksun perusteena olevat tulot | 384,00 |\n|  | Työtapatuma- ja ammattitautivacututusmaksun perusteena olevat tulot | 384,00 |\n|  | Työttömyysvacututusmaksun perusteena olevat tulot | 384,00 |\n|  | Sairausvacututusmaksun perusteena olevat tulot | 384,00 |\n|  | Työntekijän työeläkevacututusmaksut | 28,03 |\n|  | Työntekijän työttömyysvacututusmaksut | 3,42 |\n|  | Ennakonpidätykset | 57,60 |\n| Syyskuu 2026 |  |  |\n| 18.9.2026 | Suoritukset yhteensä | 512,00 |\n|  | Työeläkevacututusmaksun perusteena olevat tulot | 512,00 |\n|  | Työtapatuma- ja ammattitautivacututusmaksun perusteena olevat tulot | 512,00 |\n|  | Työttömyysvacututusmaksun perusteena olevat tulot | 512,00 |\n|  | Sairausvacututusmaksun perusteena olevat tulot | 512,00 |\n|  | Työntekijän työeläkevacututusmaksut | 37,38 |\n|  | Työntekijän työttömyysvacututusmaksut | 4,56 |\n|  | Ennakonpidätykset | 76,80 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 512,00 |\n|  | Työeläkevacututusmaksun perusteena olevat tulot | 512,00 |\n|  | Työtapatuma- ja ammattitautivacututusmaksun perusteena olevat tulot | 512,00 |\n|  | Työttömyysvacututusmaksun perusteena olevat tulot | 512,00 |\n|  | Sairausvacututusmaksun perusteena olevat tulot | 512,00 |\n|  | Työntekijän työeläkevacututusmaksut | 37,38 |\n|  | Työntekijän työttömyysvacututusmaksut | 4,56 |\n|  | Ennakonpidätykset | 76,80 |\n\nMaksetut etuudet\nMaksaja: Kansaneläkelaitos\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n| --- | --- | --- |\n| Heinäkuu 2026 |  |  |\n| 3.7.2026 | Yleistuki, ajalle 1.6.2026–30.6.2026 | 640,00 |\n|  | Ennakonpidätykset | 96,00 |\n| Kuukausi yhteensä | Yleistuki, ajalle 1.6.2026–30.6.2026 | 640,00 |\n|  | Ennakonpidätykset | 96,00 |\n| Elokuu 2026 |  |  |\n| 4.8.2026 | Yleistuki, ajalle 1.7.2026–31.7.2026 | 662,40 |\n|  | Ennakonpidätykset | 99,36 |\n| Kuukausi yhteensä | Yleistuki, ajalle 1.7.2026–31.7.2026 | 662,40 |\n\nTEST · sivu 2",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792100448,
+            "id": "chatcmpl-82d91cae-3f89-42f1-93f8-6345329a6464",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 1354,
+              "prompt_tokens": 3988,
+              "total_tokens": 5342
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "f00213f13ad29f61299a28d3ad1fd8dfcfc91e4431518edb2a1932fa3992f6c3",
+      "hash": "665289f18ea86439be57936b0aa1cdb7e2f5bc8dead825cc3ab9ab547872d20c",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTulorekisteriote Aikaväli: 1.7.2026-30.9.2026\n\n|Makspäivä |Tulon tai maksun tyyppi |Summa |\n|---|---|---|\n| |Ennakonpidätykset |99,36 |\n\n**Syyskuu 2026**\n3.9.2026 Yleistuki, ajalle 1.8.2026-31.8.2026 401,20\nEnnakonpidätykset 60,18\nKuukausi yhteensä Yleistuki, ajalle 1.8.2026-31.8.2026 401,20\nEnnakonpidätykset 60,18\n\n**Muut maksetut tulot**\n**Maksaja: Vakuutusosakeyhtiö Esimerkki, TEST-0000014**\n\n|Makspäivä |Tulon tai maksun tyyppi |Summa |\n|---|---|---|\n|Syyskuu 2026| | |\n|25.9.2026 |Vakuutuskorvaus |150,00 |\n| |Ennakonpidätykset |0,00 |\n|Kuukausi yhteensä |Vakuutuskorvaus |150,00 |\n| |Ennakonpidätykset |0,00 |\n\nTEST - sivu 3",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792100459,
+            "id": "chatcmpl-73355a58-ade7-4d6a-a024-9df02acfc26e",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 395,
+              "prompt_tokens": 3988,
+              "total_tokens": 4383
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "5742f0f5eaad68c9e48a46b94181f873850d12d52ceba4070d3d45959354b653",
+      "hash": "da2716b7cc776c4c453dd52b245232a2efdbafe75e643766027ed10bff5793d8",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST - SYNTEETINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRaportti tulonsaajalle\n3.10.2026\nklo 14.07\n\nTULOREKISTERI\n\nTULOREKISTERIOTE\nTulonsaaja: Jari Salonen\nTunniste 090201A927K\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.7.2026-30.9.2026\n\nTEST - sivu 1",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792100429,
+            "id": "chatcmpl-cae9c127-9c36-40a7-8c98-ea4c287706ac",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 155,
+              "prompt_tokens": 3988,
+              "total_tokens": 4143
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

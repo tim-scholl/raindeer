@@ -1,0 +1,58 @@
+# Invoice. Draft for owner review (STATUS.md).
+# Format: docs/catalog/README.md. Model: backend/src/raindeer/domain/extraction/invoice.py.
+
+type: invoice
+version: 1
+description: >
+  An invoice (lasku) to the user: who issued it, when, the amount due and the due date, and
+  what kind of expense it is.
+
+hints:
+  fi: [lasku, laskun päivämäärä, eräpäivä, viitenumero, maksettava yhteensä]
+  sv: [faktura, fakturadatum, förfallodag, referensnummer, att betala]
+
+fields:
+  - name: issuer
+    type: text
+    description: Who issued the invoice, as printed.
+
+  - name: invoice_date
+    type: date
+    critical: true
+    description: The invoice date.
+
+  - name: due_date
+    type: date
+    critical: true
+    description: The due date (eräpäivä).
+
+  - name: amount_due
+    type: money
+    critical: true
+    description: The total amount to pay.
+    facts:
+      - key: expenses.large_recent_amount
+        valid_from: invoice_date
+
+  - name: category
+    type: code
+    critical: true
+    description: What kind of expense the invoice is for.
+    codes:
+      health_care: [terveyskeskus, lääkäri, sairaala, hälsovård, läkare]
+      dental: [hammaslääkäri, hammashoito, tandläkare, tandvård]
+      housing: [vuokra, vesimaksu, hyra]
+      other: []
+    facts:
+      - key: expenses.large_recent_kind
+        valid_from: invoice_date
+
+rules:
+  - {rule: date_range, field: invoice_date, max_years_back: 3, max_days_ahead: 0}
+  - {rule: date_order, earlier: invoice_date, later: due_date}
+  - {rule: amount_range, field: amount_due, min_cents: 1, max_cents: 2000000}
+
+golden_cases:
+  - aleksi-dental-invoice
+  - jari-health-invoice
+  - jari-water-invoice

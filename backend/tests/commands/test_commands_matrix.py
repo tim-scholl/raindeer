@@ -28,7 +28,14 @@ USER_ONLY_COMMANDS = [
 # Commands whose input names no object of the user's, so there is no other user's object to
 # try. create_draft's object is optional; its source is tested below.
 WITHOUT_OBJECT = {"answer_onboarding", "update_preferences", "export_case_file", "delete_account"}
-WITH_OBJECT = [name for name in USER_COMMANDS if name not in WITHOUT_OBJECT | {"create_draft"}]
+# Commands whose input names the new object they create: a taken id is tested per command
+# (test_commands_register_document.py).
+CREATES_NAMED_OBJECT = {"register_document"}
+WITH_OBJECT = [
+    name
+    for name in USER_COMMANDS
+    if name not in WITHOUT_OBJECT | CREATES_NAMED_OBJECT | {"create_draft"}
+]
 
 
 def _names_an_id(schema: Any) -> bool:

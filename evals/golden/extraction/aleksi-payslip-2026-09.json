@@ -1,0 +1,82 @@
+{
+  "id": "aleksi-payslip-2026-09",
+  "type": "payslip",
+  "persona": "aleksi",
+  "language": "fi",
+  "received": "2026-09-15",
+  "expected_failure": null,
+  "draft": false,
+  "hard_cases": [
+    "ytd_totals"
+  ],
+  "renderings": {
+    "pdf": "aleksi-payslip-2026-09.pdf",
+    "scan": "aleksi-payslip-2026-09.scan.pdf",
+    "restyled": null,
+    "restyled_scan": null
+  },
+  "pii": {
+    "name": [
+      "Aleksi Niemelä"
+    ],
+    "address": [
+      "Kalevantie 41 B 23"
+    ],
+    "hetu": [
+      "140392-937D"
+    ],
+    "iban": [
+      "FI76 9710 0012 3456 71"
+    ],
+    "phone": [
+      "03 920 1100"
+    ],
+    "email": []
+  },
+  "extraction": {
+    "employer": "Varastopalvelu Kide Oy",
+    "pay_period": {
+      "start": "2026-08-01",
+      "end": "2026-08-31"
+    },
+    "payment_date": "2026-09-15",
+    "gross": {
+      "cents": 81250,
+      "currency": "EUR"
+    },
+    "deductions": [
+      {
+        "kind": "withholding_tax",
+        "amount": {
+          "cents": 15031,
+          "currency": "EUR"
+        }
+      },
+      {
+        "kind": "pension",
+        "amount": {
+          "cents": 5931,
+          "currency": "EUR"
+        }
+      },
+      {
+        "kind": "unemployment_insurance",
+        "amount": {
+          "cents": 723,
+          "currency": "EUR"
+        }
+      },
+      {
+        "kind": "health_insurance",
+        "amount": {
+          "cents": 715,
+          "currency": "EUR"
+        }
+      }
+    ],
+    "net": {
+      "cents": 58850,
+      "currency": "EUR"
+    }
+  }
+}

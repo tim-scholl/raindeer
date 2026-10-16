@@ -2,7 +2,8 @@
 
 User only, with an explicit confirmation. One transaction: every user-owned row including the
 events, then the wrapped key, then the user row becomes the tombstone; the dispatcher writes
-the one `delete_account` event last, without a payload hash.
+the one `delete_account` event last, without a payload hash. After commit, the user's
+document files are deleted from the store.
 """
 
 from collections.abc import Sequence
@@ -42,4 +43,12 @@ async def delete_account(ctx: CommandContext, input: DeleteAccount) -> Sequence[
         origin_event_id=None,
     )
     await users.update(tombstone)
+    # The files are unreadable once the key is gone; this removes them too (ADR-0009, 2026-10-12
+    # amendment). A failure is logged by the dispatcher and leaves them for the retention job.
+    store, user_id = ctx.document_store, ctx.user_id
+
+    async def delete_files() -> None:
+        await store.delete_user(user_id)
+
+    ctx.after_commit(delete_files)
     return [ResultRef(type=ObjectType.USER, id=tombstone.id, status=tombstone.status.value)]

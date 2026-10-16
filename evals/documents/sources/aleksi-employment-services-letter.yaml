@@ -1,0 +1,36 @@
+# TEST document source (task 3.3). Synthetic: every person, identity code and IBAN is fictional.
+# Out of scope: classified as an employment services letter, not extracted (ADR-0016).
+id: aleksi-employment-services-letter
+type: employment_services_letter
+persona: aleksi
+language: fi
+received: 2026-10-01
+
+parties:
+  sender:
+    name: Pirkanmaan työllisyysalue
+    organisation: true
+    street: Kelloportinkatu 1
+    postal_city: 33100 Tampere
+  recipient:
+    name: Aleksi Niemelä
+    street: Kalevantie 41 B 23
+    postal_city: 33100 Tampere
+  contact:
+    name: Riikka Laine
+    phone: 040 918 4455
+    email: riikka.laine@example.org
+
+layout:
+  date_line: 1.10.2026
+  title: Kutsu työnhakukeskusteluun
+  paragraphs:
+    - >-
+      Sinulle on varattu aika työnhakukeskusteluun. Keskustelussa käymme läpi työnhakusi
+      tilanteen ja sovimme seuraavista toimista.
+    - "Aika: tiistai 13.10.2026 klo 10.00"
+    - "Paikka: puhelinaika, soitamme sinulle."
+    - >-
+      Jos aika ei sovi, ilmoita siitä yhteyshenkilölle viimeistään edellisenä päivänä.
+  contact_heading: Yhteyshenkilö
+  closing: [Ystävällisin terveisin, Pirkanmaan työllisyysalue, Työllisyyspalvelut]

@@ -6,6 +6,7 @@ from typing import Any
 from uuid import UUID
 
 import httpx
+import pytest
 from query_support import NOW, Seeder, register
 
 from raindeer.commands._framework import CommandServices
@@ -76,6 +77,32 @@ async def test_a_benefit_with_its_basis_and_latest_decision(
         },
         "updated_at": NOW.isoformat().replace("+00:00", "Z"),
     }
+
+
+@pytest.mark.parametrize("status", [DecisionStatus.PROPOSED, DecisionStatus.DISMISSED])
+async def test_an_unreviewed_or_dismissed_decision_is_not_the_latest(
+    services: CommandServices,
+    sign_in: Callable[[UUID], None],
+    client: httpx.AsyncClient,
+    status: DecisionStatus,
+) -> None:
+    seed, get = await _benefits(services, sign_in, client)
+    document = await seed.document()
+    active = await seed.decision(document.id, decision_date=date(2026, 5, 3))
+    await seed.decision(document.id, decision_date=date(2026, 9, 16), status=status)
+    await seed.decision(
+        document.id,
+        decision_date=date(2026, 9, 16),
+        benefit=BenefitCode.YLEISTUKI,
+        status=status,
+    )
+    await seed.benefit(benefit_code=BenefitCode.HOUSING_ALLOWANCE)
+    await seed.benefit(benefit_code=BenefitCode.YLEISTUKI)
+
+    items = {item["benefit_code"]: item for item in await get()}
+
+    assert items["housing_allowance"]["latest_decision"]["id"] == str(active.id)
+    assert items["yleistuki"]["latest_decision"] is None
 
 
 async def test_a_possible_entitlement_is_estimated(

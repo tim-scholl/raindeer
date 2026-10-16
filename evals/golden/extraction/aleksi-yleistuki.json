@@ -1,0 +1,60 @@
+{
+  "id": "aleksi-yleistuki",
+  "type": "kela_decision",
+  "persona": "aleksi",
+  "language": "fi",
+  "received": "2026-05-12",
+  "expected_failure": null,
+  "draft": false,
+  "hard_cases": [
+    "missing_sent_date"
+  ],
+  "renderings": {
+    "pdf": "aleksi-yleistuki.pdf",
+    "scan": "aleksi-yleistuki.scan.pdf",
+    "restyled": null,
+    "restyled_scan": null
+  },
+  "pii": {
+    "name": [
+      "Aleksi Niemelä"
+    ],
+    "address": [
+      "Kalevantie 41 B 23"
+    ],
+    "hetu": [
+      "140392-937D"
+    ],
+    "iban": [],
+    "phone": [],
+    "email": []
+  },
+  "extraction": {
+    "authority": "kela",
+    "benefit": "yleistuki",
+    "decision_date": "2026-05-08",
+    "sent_date": null,
+    "delivery_method": "post",
+    "legal_basis": [
+      "Laki yleistuesta 2 luku 5 §"
+    ],
+    "appeal": {
+      "type": "reconsideration",
+      "recipient": "Kela, PL 10, 00056 KELA",
+      "period_days": 30
+    },
+    "periods": [
+      {
+        "period": {
+          "start": "2026-05-01",
+          "end": null
+        },
+        "amount": {
+          "cents": 3721,
+          "currency": "EUR"
+        },
+        "income_basis_monthly": null
+      }
+    ]
+  }
+}

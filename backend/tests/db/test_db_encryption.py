@@ -22,7 +22,7 @@ from raindeer.security.crypto import FORMAT_V1, DecryptionError
 ENCRYPTED_COLUMNS = {
     "extractions": {"payload", "validation_errors"},
     "facts": {"value"},
-    "decisions": {"amount"},
+    "decisions": {"amount", "income_basis_monthly"},
     "benefits": {"amount_monthly"},
     "deadlines": {"rule_inputs"},
     "findings": {"payload", "title", "body"},

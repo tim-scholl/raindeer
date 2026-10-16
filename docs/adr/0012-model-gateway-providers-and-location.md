@@ -73,6 +73,12 @@ is first.
   PDF, through `LlmClient.ocr` (smoke report `evals/reports/smoke-models-2026-10-05`, word recall
   1.00 for both). A local engine there is still not verified; it moves to phase 3 with the
   `OcrProvider`.
+  Closed 2026-10-14 (task 3.7): not pursued. Local OCR goes through the vision alias
+  (`VisionTranscription`, prompt `transcribe_page`), hosted OCR through `/v1/ocr`
+  (`HostedOcr`); `RAINDEER_INTAKE_OCR` picks one (ADR-0015). LiteLLM forwards
+  `include_image_base64: false` to Mistral: on a TEST page with an embedded picture, Mistral
+  listed the picture with `image_base64: null` (cassette
+  `evals/fixtures/llm/intake/ocr/hosted/embedded-image.json`).
 
 ## Consequences
 
@@ -112,3 +118,9 @@ developers).**
   (Context). They come with hosted providers, if the team still wants them then.
 - Open for phase 2 planning: what the other developers' aliases map to for live calls. Tests and
   CI use record-and-replay fixtures and never call a model.
+
+**2026-10-07 — Mistral OCR approved for any data (owner, phase 3 planning).** `raindeer-ocr` on
+Mistral OCR runs under a zero-data-retention agreement and is approved as a data-safe route for any
+document, not only synthetic ones. It is the first part of the full data policy; every other alias
+and provider stays under the interim rule. ADR-0017 records how the app enforces the approval.
+Testing in phase 3 still uses synthetic documents only.

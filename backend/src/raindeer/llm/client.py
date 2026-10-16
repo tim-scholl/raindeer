@@ -11,14 +11,14 @@ import asyncio
 import base64
 import json
 import time
-from collections.abc import Awaitable, Callable, Sequence
+from collections.abc import Awaitable, Callable, Iterable, Sequence
 from functools import partial
 from types import TracebackType
 from typing import Self
 
 import httpx2
 import structlog
-from openai import APIConnectionError, APIStatusError, AsyncOpenAI, omit
+from openai import APIConnectionError, APIStatusError, AsyncOpenAI, Omit, omit
 from openai.types.chat import (
     ChatCompletion,
     ChatCompletionContentPartImageParam,
@@ -33,8 +33,9 @@ from openai.types.shared_params import ResponseFormatJSONSchema
 from pydantic import BaseModel, SecretStr, ValidationError
 
 from raindeer.config import Settings
-from raindeer.llm.aliases import Alias
+from raindeer.llm.aliases import APPROVED_EXTERNAL_ALIASES, DEFAULT_EXTERNAL_ALIASES, Alias
 from raindeer.llm.errors import (
+    EgressRefusedError,
     LlmConfigMissingError,
     ModelRequestError,
     ModelUnavailableError,
@@ -57,6 +58,7 @@ from raindeer.llm.types import (
     ToolSpec,
     Usage,
 )
+from raindeer.security.pii import RedactedText
 
 logger = structlog.get_logger(__name__)
 
@@ -117,6 +119,8 @@ class LlmClient:
         retry_backoff_seconds: float = 1.0,
         sleep: Sleep = asyncio.sleep,
         tracer: ModelTracer | None = None,
+        external_aliases: frozenset[Alias] = DEFAULT_EXTERNAL_ALIASES,
+        synthetic_data_only: bool = False,
     ) -> None:
         timeout = httpx2.Timeout(timeout_seconds, connect=connect_timeout_seconds)
         self._http = httpx2.AsyncClient(transport=transport, timeout=timeout)
@@ -131,6 +135,8 @@ class LlmClient:
         self._retry_backoff_seconds = retry_backoff_seconds
         self._sleep = sleep
         self._tracer = tracer or ModelTracer.disabled()
+        self._external_aliases = external_aliases
+        self._synthetic_data_only = synthetic_data_only
 
     @classmethod
     def from_settings(
@@ -159,6 +165,8 @@ class LlmClient:
             max_retries=settings.llm_max_retries,
             retry_backoff_seconds=settings.llm_retry_backoff_seconds,
             tracer=tracer if tracer is not None else ModelTracer.from_settings(settings),
+            external_aliases=settings.llm_external_aliases,
+            synthetic_data_only=settings.synthetic_data_only,
         )
 
     async def aclose(self) -> None:
@@ -182,8 +190,10 @@ class LlmClient:
         ctx: CallContext,
         *,
         tools: Sequence[ToolSpec] = (),
+        temperature: float | None = None,
     ) -> ChatResult:
         """One completion; returns the text, the tool calls, or both."""
+        self._check_egress(alias, ctx, texts=_texts(messages), images=_images(messages))
         started = time.perf_counter()
         tool_params = [_tool_param(tool) for tool in tools]
         with self._tracer.observe(
@@ -201,6 +211,7 @@ class LlmClient:
                     model=alias.value,
                     messages=[_message_param(m) for m in messages],
                     tools=tool_params or omit,
+                    temperature=_or_omit(temperature),
                 ),
                 ChatCompletion,
             )
@@ -228,6 +239,7 @@ class LlmClient:
             attempts=attempts,
             text=message.content,
             tool_calls=tool_calls,
+            finish_reason=completion.choices[0].finish_reason,
         )
 
     async def structured[T: BaseModel](
@@ -236,9 +248,13 @@ class LlmClient:
         messages: Sequence[Message],
         output: type[T],
         ctx: CallContext,
+        *,
+        temperature: float | None = None,
     ) -> StructuredResult[T]:
         """An answer validated against `output`. An invalid answer is sent back once with its
         validation errors; a second invalid answer raises `StructuredOutputError`."""
+        # The caller's messages only: the retry adds the model's answer and the correction text.
+        self._check_egress(alias, ctx, texts=_texts(messages), images=_images(messages))
         started = time.perf_counter()
         response_format: ResponseFormatJSONSchema = {
             "type": "json_schema",
@@ -279,6 +295,7 @@ class LlmClient:
                             model=alias.value,
                             messages=[_message_param(m) for m in conversation],
                             response_format=response_format,
+                            temperature=_or_omit(temperature),
                         ),
                         ChatCompletion,
                     )
@@ -340,6 +357,7 @@ class LlmClient:
 
     async def embed(self, alias: Alias, inputs: Sequence[str], ctx: CallContext) -> EmbedResult:
         """One vector per input, in input order."""
+        self._check_egress(alias, ctx, texts=inputs)
         started = time.perf_counter()
         with self._tracer.observe(
             "llm.embed",
@@ -393,6 +411,7 @@ class LlmClient:
         """Scores for `documents` against `query` through LiteLLM's rerank route, best first,
         each pointing back to its input index. Built on a hand-written fixture; not yet
         verified against a live reranker (phase 5)."""
+        self._check_egress(alias, ctx, texts=[query, *documents])
         started = time.perf_counter()
         body: dict[str, object] = {
             "model": alias.value,
@@ -454,6 +473,10 @@ class LlmClient:
     ) -> OcrResult:
         """The text of a page image or PDF through LiteLLM's `/v1/ocr` route, as Markdown per
         page in page order. Phase 3's `OcrProvider` wraps this for a hosted OCR model."""
+        if isinstance(document, ImagePart):
+            self._check_egress(alias, ctx, images=1)
+        else:
+            self._check_egress(alias, ctx, documents=1)
         started = time.perf_counter()
         if isinstance(document, ImagePart):
             media_type: str = document.media_type
@@ -520,6 +543,38 @@ class LlmClient:
             pages_processed=pages_processed,
         )
 
+    def _check_egress(
+        self,
+        alias: Alias,
+        ctx: CallContext,
+        *,
+        texts: Iterable[str] = (),
+        images: int = 0,
+        documents: int = 0,
+    ) -> None:
+        """Refuse content that may not leave the local environment (ADR-0017): for an external
+        alias that isn't approved, text must be `RedactedText`, and images and documents need
+        synthetic mode. Runs before tracing, so a refused call leaves no trace."""
+        if alias not in self._external_aliases or alias in APPROVED_EXTERNAL_ALIASES:
+            return
+        reason: str | None = None
+        if any(not isinstance(text, RedactedText) for text in texts):
+            reason = "unredacted_text"
+        elif images and not self._synthetic_data_only:
+            reason = "image"
+        elif documents and not self._synthetic_data_only:
+            reason = "document"
+        if reason is not None:
+            logger.warning(
+                "llm.egress_refused",
+                alias=alias.value,
+                reason=reason,
+                prompt=ctx.prompt_name,
+                prompt_version=ctx.prompt_version,
+                correlation_id=ctx.correlation_id,
+            )
+            raise EgressRefusedError(alias, reason=reason)
+
     async def _send[R](
         self,
         alias: Alias,
@@ -570,6 +625,19 @@ class LlmClient:
             delay = self._retry_backoff_seconds * 2 ** (attempt - 1)
             log.warning("llm.retry", delay_seconds=delay)
             await self._sleep(delay)
+
+
+def _or_omit(temperature: float | None) -> float | Omit:
+    # Left out when unset, so requests recorded before temperatures existed still match.
+    return omit if temperature is None else temperature
+
+
+def _texts(messages: Sequence[Message]) -> list[str]:
+    return [message.content for message in messages]
+
+
+def _images(messages: Sequence[Message]) -> int:
+    return sum(len(message.images) for message in messages)
 
 
 def _message_param(message: Message) -> ChatCompletionMessageParam:

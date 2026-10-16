@@ -1,0 +1,27 @@
+{
+  "id": "aleksi-grocery-receipt",
+  "type": "receipt",
+  "persona": "aleksi",
+  "language": "fi",
+  "received": "2026-10-03",
+  "expected_failure": "unsupported_type",
+  "draft": false,
+  "hard_cases": [],
+  "renderings": {
+    "pdf": "aleksi-grocery-receipt.pdf",
+    "scan": "aleksi-grocery-receipt.scan.pdf",
+    "restyled": null,
+    "restyled_scan": null
+  },
+  "pii": {
+    "name": [
+      "Aleksi Niemelä"
+    ],
+    "address": [],
+    "hetu": [],
+    "iban": [],
+    "phone": [],
+    "email": []
+  },
+  "extraction": null
+}

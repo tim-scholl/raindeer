@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "a35b9d26ef4a39207bf3c6091226fc09501dc2ec5a8e360d4c4eec3d12d06b32",
+      "hash": "504d8cc50159005f8fc6348fca4b286968f8dedc57ac49c4cba20737531906d5",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"reporting_period\": {\n    \"start\": \"2026-09-01\",\n    \"end\": \"2026-09-30\"\n  },\n  \"entries\": [\n    {\n      \"payer\": \"Kirjapaino Aaltonen Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-09-10\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 74000,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Siivouspalvelu Kirkas Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-09-25\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 50000,\n        \"currency\": \"EUR\"\n      }\n    }\n  ]\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792100816,
+            "id": "chatcmpl-a820dc15-9a2a-4381-8fd4-144adc9d8fc4",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 232,
+              "prompt_tokens": 8111,
+              "total_tokens": 8343
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

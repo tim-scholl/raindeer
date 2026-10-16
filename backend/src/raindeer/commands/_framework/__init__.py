@@ -18,6 +18,7 @@ from raindeer.commands._framework.errors import (
     TransitionNotAllowedError,
     UnknownCommandError,
 )
+from raindeer.commands._framework.jobs import DeferredJob, InMemoryJobQueue, JobQueue
 from raindeer.commands._framework.propose import record_proposal
 from raindeer.commands._framework.registry import (
     AgentMode,
@@ -40,8 +41,11 @@ __all__ = [
     "CommandResult",
     "CommandServices",
     "CommandSpec",
+    "DeferredJob",
     "IdempotencyConflictError",
+    "InMemoryJobQueue",
     "InvalidInputError",
+    "JobQueue",
     "ObjectNotFoundError",
     "Registry",
     "SystemClock",

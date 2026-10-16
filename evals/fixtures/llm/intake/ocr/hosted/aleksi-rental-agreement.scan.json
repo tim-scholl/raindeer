@@ -1,0 +1,302 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "4e9311a645b8336a510f4a045b2a41c4dface6ff7d6aeb8e81b23f05fec29042",
+      "hash": "894c427e2af831d814cb9ebc418b9b38871748fead7891ea293319e3a2dd414f",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 811,
+                    "bottom_right_y": 82,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 169,
+                    "top_left_y": 44,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 982,
+                    "bottom_right_y": 222,
+                    "confidence_scores": null,
+                    "content": "# VUOKRASOPIMUS ASUINHUONEISTOSTA",
+                    "top_left_x": 182,
+                    "top_left_y": 166,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 637,
+                    "bottom_right_y": 272,
+                    "confidence_scores": null,
+                    "content": "Sopimusnumero TEST-VS-2026-0420",
+                    "top_left_x": 182,
+                    "top_left_y": 232,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 401,
+                    "bottom_right_y": 330,
+                    "confidence_scores": null,
+                    "content": "# 1. Sopijapuolet",
+                    "top_left_x": 180,
+                    "top_left_y": 290,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1480,
+                    "bottom_right_y": 426,
+                    "confidence_scores": null,
+                    "content": "Vuokranantaja: Marjatta Koskinen, henkilötunnus 170364-9717, Satakunnankatu 22 A 5, 33210 Tampere, puh. 040 916 7788, sähköposti marjatta.koskinen@example.com.",
+                    "top_left_x": 177,
+                    "top_left_y": 337,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1252,
+                    "bottom_right_y": 503,
+                    "confidence_scores": null,
+                    "content": "Vuokralainen: Aleksi Niemelä, henkilötunnus 140392-937D, puh. 040 912 3456, sähköposti aleksi.niemela@example.com.",
+                    "top_left_x": 175,
+                    "top_left_y": 417,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 406,
+                    "bottom_right_y": 548,
+                    "confidence_scores": null,
+                    "content": "# 2. Vuokrakohde",
+                    "top_left_x": 177,
+                    "top_left_y": 510,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1426,
+                    "bottom_right_y": 642,
+                    "confidence_scores": null,
+                    "content": "Osoite: Kalevantie 41 B 23, 33100 Tampere. Yksiö 1h + kk + kph, 34,5 m², 3. kerros. Huoneistossa asuu 1 henkilö.",
+                    "top_left_x": 174,
+                    "top_left_y": 557,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 576,
+                    "bottom_right_y": 691,
+                    "confidence_scores": null,
+                    "content": "# 3. Sopimuksen voimassaolo",
+                    "top_left_x": 175,
+                    "top_left_y": 651,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 778,
+                    "bottom_right_y": 738,
+                    "confidence_scores": null,
+                    "content": "Sopimus on voimassa toistaiseksi 1.5.2026 alkaen.",
+                    "top_left_x": 174,
+                    "top_left_y": 695,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 591,
+                    "bottom_right_y": 796,
+                    "confidence_scores": null,
+                    "content": "# 4. Vuokra ja sen maksaminen",
+                    "top_left_x": 174,
+                    "top_left_y": 754,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1482,
+                    "bottom_right_y": 890,
+                    "confidence_scores": null,
+                    "content": "Vuokra on 780,00 € kuukaudessa. Vesimaksu (kiinteä): 25,00 € kuukaudessa. Vuokra maksetaan kuukausittain etukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille FI07 9710 0056 7890 15.",
+                    "top_left_x": 171,
+                    "top_left_y": 801,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 528,
+                    "bottom_right_y": 932,
+                    "confidence_scores": null,
+                    "content": "# 5. Vuokran tarkistaminen",
+                    "top_left_x": 172,
+                    "top_left_y": 894,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1435,
+                    "bottom_right_y": 1061,
+                    "confidence_scores": null,
+                    "content": "Vuokraa tarkistetaan kerran vuodessa toukokuun 1. päivästä alkaen elinkustannusindeksin muutoksen mukaisesti. Vuokranantaja ilmoittaa uuden vuokran kirjallisesti viimeistään kaksi kuukautta ennen muutosta. Ensimmäinen tarkistus tehdään 1.5.2027.",
+                    "top_left_x": 167,
+                    "top_left_y": 939,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 315,
+                    "bottom_right_y": 1100,
+                    "confidence_scores": null,
+                    "content": "# 6. Vakuus",
+                    "top_left_x": 169,
+                    "top_left_y": 1068,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1472,
+                    "bottom_right_y": 1203,
+                    "confidence_scores": null,
+                    "content": "Vuokralainen maksaa vakuutena 1 560,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde on päättynyt ja vuokralaisen velvoitteet on täytetty.",
+                    "top_left_x": 166,
+                    "top_left_y": 1112,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 368,
+                    "bottom_right_y": 1241,
+                    "confidence_scores": null,
+                    "content": "# 7. Muut ehdot",
+                    "top_left_x": 167,
+                    "top_left_y": 1206,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1386,
+                    "bottom_right_y": 1339,
+                    "confidence_scores": null,
+                    "content": "Vuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3) kuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta.",
+                    "top_left_x": 162,
+                    "top_left_y": 1253,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 987,
+                    "bottom_right_y": 1377,
+                    "confidence_scores": null,
+                    "content": "Huoneistossa ei saa tupakoida. Vuokralaisella on oltava kotivakuutus.",
+                    "top_left_x": 164,
+                    "top_left_y": 1332,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1031,
+                    "bottom_right_y": 1426,
+                    "confidence_scores": null,
+                    "content": "Muilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).",
+                    "top_left_x": 164,
+                    "top_left_y": 1379,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 416,
+                    "bottom_right_y": 1475,
+                    "confidence_scores": null,
+                    "content": "# 8. Allekirjoitukset",
+                    "top_left_x": 164,
+                    "top_left_y": 1438,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1205,
+                    "bottom_right_y": 1534,
+                    "confidence_scores": null,
+                    "content": "Tätä sopimusta on tehty kaksi samasanaista kappaletta, yksi kummallekin sopijapuolelle.",
+                    "top_left_x": 161,
+                    "top_left_y": 1482,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 442,
+                    "bottom_right_y": 1564,
+                    "confidence_scores": null,
+                    "content": "Tampereella 20.4.2026",
+                    "top_left_x": 162,
+                    "top_left_y": 1529,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 363,
+                    "bottom_right_y": 1733,
+                    "confidence_scores": null,
+                    "content": "Marjatta Koskinen",
+                    "top_left_x": 142,
+                    "top_left_y": 1697,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 293,
+                    "bottom_right_y": 1772,
+                    "confidence_scores": null,
+                    "content": "Vuokranantaja",
+                    "top_left_x": 142,
+                    "top_left_y": 1742,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 995,
+                    "bottom_right_y": 1740,
+                    "confidence_scores": null,
+                    "content": "Aleksi Niemelä",
+                    "top_left_x": 813,
+                    "top_left_y": 1707,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 950,
+                    "bottom_right_y": 1779,
+                    "confidence_scores": null,
+                    "content": "Vuokralainen",
+                    "top_left_x": 813,
+                    "top_left_y": 1751,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1482,
+                    "bottom_right_y": 2273,
+                    "confidence_scores": null,
+                    "content": "TEST - sivu 1",
+                    "top_left_x": 1346,
+                    "top_left_y": 2245,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# VUOKRASOPIMUS ASUINHUONEISTOSTA\n\nSopimusnumero TEST-VS-2026-0420\n\n# 1. Sopijapuolet\n\nVuokranantaja: Marjatta Koskinen, henkilötunnus 170364-9717, Satakunnankatu 22 A 5, 33210 Tampere, puh. 040 916 7788, sähköposti marjatta.koskinen@example.com.\n\nVuokralainen: Aleksi Niemelä, henkilötunnus 140392-937D, puh. 040 912 3456, sähköposti aleksi.niemela@example.com.\n\n# 2. Vuokrakohde\n\nOsoite: Kalevantie 41 B 23, 33100 Tampere. Yksiö 1h + kk + kph, 34,5 m², 3. kerros. Huoneistossa asuu 1 henkilö.\n\n# 3. Sopimuksen voimassaolo\n\nSopimus on voimassa toistaiseksi 1.5.2026 alkaen.\n\n# 4. Vuokra ja sen maksaminen\n\nVuokra on 780,00 € kuukaudessa. Vesimaksu (kiinteä): 25,00 € kuukaudessa. Vuokra maksetaan kuukausittain etukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille FI07 9710 0056 7890 15.\n\n# 5. Vuokran tarkistaminen\n\nVuokraa tarkistetaan kerran vuodessa toukokuun 1. päivästä alkaen elinkustannusindeksin muutoksen mukaisesti. Vuokranantaja ilmoittaa uuden vuokran kirjallisesti viimeistään kaksi kuukautta ennen muutosta. Ensimmäinen tarkistus tehdään 1.5.2027.\n\n# 6. Vakuus\n\nVuokralainen maksaa vakuutena 1 560,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde on päättynyt ja vuokralaisen velvoitteet on täytetty.\n\n# 7. Muut ehdot\n\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3) kuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta.\n\nHuoneistossa ei saa tupakoida. Vuokralaisella on oltava kotivakuutus.\n\nMuilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).\n\n# 8. Allekirjoitukset\n\nTätä sopimusta on tehty kaksi samasanaista kappaletta, yksi kummallekin sopijapuolelle.\n\nTampereella 20.4.2026\n\nMarjatta Koskinen\n\nVuokranantaja\n\nAleksi Niemelä\n\nVuokralainen\n\nTEST - sivu 1",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1887202,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

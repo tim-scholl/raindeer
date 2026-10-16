@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "6bb8a7459ed06f46329c0af91aabd2870a8a8ba093d8ea55d7e363a879f5d0bc",
+      "hash": "3d8dbff204c2e055c81a229ec00537bc106a14d52fe04d76813a5d4fdc191167",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nAsunto Oy Sillankorva\nSiltasaarenkatu 9\n00530 Helsinki\nY-tunnus TEST-0000004\nSähköposti isannointi@example.org\n\nLASKE\nLaskun päivämäärä      5.9.2026\nLaskun numero         TEST-2026-0907\nEräpäivä              30.9.2026\nViitenumero           20260 90741\nSaajan tilinumero     FI39 9710 0090 1234 59\n\nJari Salonen\nSiltasaarenkatu 9 C 41\n00530 Helsinki\n\nErittely                                  Summa\nVesimaksun tasoituslasku 1.1.–30.6.2026  186,40 €\n\nMaksettava yhteensä                        186,40 €\n\nVesimaksu tasataan kahdesti vuodessa mittarilukemien mukaan.\n\nTEST · sivu 1",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792100602,
+            "id": "chatcmpl-90f17f51-9b6b-41c0-8e4c-6d2853e62801",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 286,
+              "prompt_tokens": 3988,
+              "total_tokens": 4274
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+# TEST document source (task 3.3). Synthetic: every person, identity code and IBAN is fictional.
+# The concept's dental invoice; the total wraps at the thousands separator (hard case).
+id: aleksi-dental-invoice
+type: invoice
+persona: aleksi
+language: fi
+received: 2026-09-24
+hard_cases: [amount_line_break]
+
+parties:
+  issuer:
+    name: Hammaslääkäriasema Lumikallio Oy
+    organisation: true
+    street: Hämeenkatu 18
+    postal_city: 33200 Tampere
+    phone: 03 919 2000
+    email: laskutus@example.net
+    iban: FI66 9710 0078 9012 37
+  recipient:
+    name: Aleksi Niemelä
+    street: Kalevantie 41 B 23
+    postal_city: 33100 Tampere
+
+layout:
+  invoice_number: TEST-24117
+  reference: "24117 00035"
+  business_id: TEST-0000001
+  items:
+    - {description: Hammaslääkärin tutkimus, amount: {cents: 6200}}
+    - {description: "Juurihoito, poskihammas (3 käyntiä)", amount: {cents: 94800}}
+    - {description: Röntgenkuvat, amount: {cents: 8560}}
+    - {description: "Paikkaus, 2 pintaa", amount: {cents: 15000}}
+  note: >-
+    Hammashoito. Kela-korvaus on vähennetty laskusta, jos se on ollut mahdollista.
+    Huomautukset laskusta 14 päivän kuluessa.
+
+values:
+  issuer: Hammaslääkäriasema Lumikallio Oy
+  invoice_date: 2026-09-22
+  due_date: 2026-10-13
+  amount_due: {cents: 124560}
+  category: dental

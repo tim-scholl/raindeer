@@ -1,0 +1,56 @@
+# TEST document source (task 3.3b). Synthetic: every person, identity code and IBAN is fictional.
+# The student persona's current lease after reference student-demo-2/01: a student flat in
+# Helsinki, 500 € a month with water included, until further notice. Clause style.
+id: iida-rental-agreement
+type: rental_agreement
+persona: iida
+language: fi
+received: 2024-06-21
+
+parties:
+  landlord:
+    name: Opiskelija-asunnot Esimerkki sr
+    organisation: true
+    street: Esimerkkikatu 1
+    postal_city: 00100 Helsinki
+    iban: FI46 9999 0000 3333 44
+  tenant:
+    name: Iida Testilä
+    street: Opiskelijakatu 5 B 18
+    postal_city: 00560 Helsinki
+    hetu: 150503A927C
+
+layout:
+  style: clause
+  contract_number: TEST-VS-2024-0621
+  landlord_business_id: TEST-0000009
+  apartment: >-
+    Opiskelija-asunto, yksiö 1 h + kk + kph, pinta-ala 24,5 m², 2. kerros. Huoneistossa asuu
+    1 henkilö
+  utilities_label: Vesimaksu
+  utilities_note: Sisältyy vuokraan
+  rent_due: Kuukausittain etukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille
+  terms:
+    - >-
+      Vuokraa tarkistetaan kerran vuodessa elokuun 1. päivästä alkaen. Vuokranantaja ilmoittaa
+      uuden vuokran kirjallisesti viimeistään kaksi kuukautta ennen muutosta.
+    - >-
+      Vuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan
+      irtisanomisaika on kolme (3) kuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja
+      muutoin kuusi (6) kuukautta. Irtisanomisaika lasketaan sen kalenterikuukauden viimeisestä
+      päivästä, jonka aikana irtisanominen on tapahtunut.
+    - >-
+      Asunto on opiskelija-asunto. Vuokralaisen on opiskeltava päätoimisesti, ja hänen on
+      toimitettava vuokranantajalle opiskelutodistus kerran lukuvuodessa.
+    - Huoneistossa tupakointi on kielletty. Vuokralaisella on oltava kotivakuutus.
+    - Muilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).
+  signed_place: Helsingissä
+
+values:
+  signed_date: 2024-06-21
+  start_date: 2024-08-01
+  end_date: null
+  rent_monthly: {cents: 50000}
+  utilities_monthly: null
+  deposit: {cents: 50000}
+  municipality: Helsinki

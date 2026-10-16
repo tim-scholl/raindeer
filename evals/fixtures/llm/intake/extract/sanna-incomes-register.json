@@ -1,0 +1,220 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You read an extract from the Finnish Incomes Register (tulorekisteriote, utdrag ur\ninkomstregistret) and copy its values into JSON. Personal identifiers are replaced by\nplaceholders such as [HETU]; ignore them.\n\nRules:\n- Copy only what the extract prints. Never compute, guess or complete a value. When it\n  doesn't state a value, answer null for it.\n- Dates as YYYY-MM-DD: 20.8.2026 is 2026-08-20.\n- Money as {\"cents\": integer, \"currency\": \"EUR\"}: 1 384,00 is 138400 cents.\n\nFields:\n- reporting_period: start and end of the period the extract covers (aikaväli, tidsperiod).\n- entries: one item per payment, in the order printed. A payment is one payment date of one\n  payer. Skip the monthly totals (kuukausi yhteensä, månaden totalt) and the lines that only\n  repeat the amount as the basis of an insurance contribution, and skip the deductions\n  (ennakonpidätykset, työntekijän ... maksut).\n  - payer: who paid, as printed, without its business ID.\n  - income_type: wages for wages and salaries (palkka, palkat, aikapalkka, lön, tidlön);\n    benefit for a benefit (etuus, etuudet, päiväraha, yleistuki, förmån, dagpenning); other\n    for anything else.\n  - payment_date: the date it was paid (maksupäivä, betalningsdag).\n  - earning_period: the period the income was earned in (ansaintajakso, intjäningsperiod, or\n    \"ajalle\" / \"för perioden\" after a benefit), when printed for that payment; else null.\n  - gross: the payment's gross amount: for wages the total of the payment (suoritukset\n    yhteensä, prestationer totalt), for a benefit or other income the amount on its line.\n",
+            "role": "system"
+          },
+          {
+            "content": "Incomes Register extract:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nRaportti tulonsaajalle 5.10.2026\nklo 8.52\nTULOREKISTERI\nTULOREKISTERIOTE\nTulonsaaja: Sanna Heikkilä\nTunniste [HETU]\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.9.2026–30.9.2026\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 2\nTulorekisteriote Aikaväli: 1.9.2026-30.9.2026\nMaksetut palkat\nMaksaja: Kirjapaino Aaltonen Oy, TEST-0000012\nMaksupäivä Tulon tai maksun tyyppi Summa\nSyyskuu 2026\n10.9.2026 Suoritukset yhteensä 740,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 740,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 740,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 740,00\nSairausvakuutusmaksun perusteena olevat tulot 740,00\nTyöntekijän työeläkevakuutusmaksut 54,02\nTyöntekijän työttömyysvakuutusmaksut 6,59\nEnnakonpidätykset 159,10\nKuukausi yhteensä Suoritukset yhteensä 740,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 740,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 740,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 740,00\nSairausvakuutusmaksun perusteena olevat tulot 740,00\nTyöntekijän työeläkevakuutusmaksut 54,02\nTyöntekijän työttömyysvakuutusmaksut 6,59\nEnnakonpidätykset 159,10\nMaksaja: Siivouspalvelu Kirkas Oy, TEST-0000013\nMaksupäivä Tulon tai maksun tyyppi Summa\nSyyskuu 2026\n25.9.2026 Suoritukset yhteensä 500,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 500,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 500,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 500,00\nSairausvakuutusmaksun perusteena olevat tulot 500,00\nTyöntekijän työeläkevakuutusmaksut 36,50\nTyöntekijän työttömyysvakuutusmaksut 4,45\nEnnakonpidätykset 60,00\nKuukausi yhteensä Suoritukset yhteensä 500,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 500,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 500,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 500,00\nSairausvakuutusmaksun perusteena olevat tulot 500,00\nTyöntekijän työeläkevakuutusmaksut 36,50\nTyöntekijän työttömyysvakuutusmaksut 4,45\nEnnakonpidätykset 60,00\n",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-extract",
+        "response_format": {
+          "json_schema": {
+            "name": "IncomesRegisterExtraction",
+            "schema": {
+              "$defs": {
+                "ExtractedPeriod": {
+                  "additionalProperties": false,
+                  "description": "A period as printed; `end` is None when it is open-ended or not stated.\n\nUnlike DatePeriod, an end before the start parses: the `period_order` rule then marks this\none field for review instead of the whole answer failing validation.",
+                  "properties": {
+                    "end": {
+                      "anyOf": [
+                        {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "End"
+                    },
+                    "start": {
+                      "anyOf": [
+                        {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Start"
+                    }
+                  },
+                  "required": [
+                    "start",
+                    "end"
+                  ],
+                  "title": "ExtractedPeriod",
+                  "type": "object"
+                },
+                "IncomeType": {
+                  "enum": [
+                    "wages",
+                    "benefit",
+                    "other"
+                  ],
+                  "title": "IncomeType",
+                  "type": "string"
+                },
+                "IncomesRegisterEntry": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "earning_period": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/ExtractedPeriod"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "gross": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/Money"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "income_type": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/IncomeType"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "payer": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Payer"
+                    },
+                    "payment_date": {
+                      "anyOf": [
+                        {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Payment Date"
+                    }
+                  },
+                  "required": [
+                    "payer",
+                    "income_type",
+                    "payment_date",
+                    "earning_period",
+                    "gross"
+                  ],
+                  "title": "IncomesRegisterEntry",
+                  "type": "object"
+                },
+                "Money": {
+                  "additionalProperties": false,
+                  "description": "An amount in euro cents. Only integers: no floats or decimals anywhere near money.",
+                  "properties": {
+                    "cents": {
+                      "title": "Cents",
+                      "type": "integer"
+                    },
+                    "currency": {
+                      "const": "EUR",
+                      "default": "EUR",
+                      "title": "Currency",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "cents"
+                  ],
+                  "title": "Money",
+                  "type": "object"
+                }
+              },
+              "additionalProperties": false,
+              "properties": {
+                "entries": {
+                  "items": {
+                    "$ref": "#/$defs/IncomesRegisterEntry"
+                  },
+                  "title": "Entries",
+                  "type": "array"
+                },
+                "reporting_period": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/ExtractedPeriod"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "reporting_period",
+                "entries"
+              ],
+              "title": "IncomesRegisterExtraction",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "472ab8baff53430ae2be548b501fac0b89fd1c7d9c42d66e48406d242dac8673",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"reporting_period\": {\n    \"start\": \"2026-09-01\",\n    \"end\": \"2026-09-30\"\n  },\n  \"entries\": [\n    {\n      \"payer\": \"Kirjapaino Aaltonen Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-09-10\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 74000,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Siivouspalvelu Kirkas Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-09-25\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 50000,\n        \"currency\": \"EUR\"\n      }\n    }\n  ]\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792099279,
+            "id": "chatcmpl-518c1ecb-dcab-4b5e-a543-36d9cdea21de",
+            "model": "raindeer-extract",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 232,
+              "prompt_tokens": 1533,
+              "total_tokens": 1765
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

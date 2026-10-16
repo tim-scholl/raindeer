@@ -1,0 +1,420 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "b6487be912d3ef707599da0f90bae0c8b24c9a1fce60c3e956ae7e5c016a280d",
+      "hash": "37c27b9ea676ac68297af0a3e5f58cf23551110cce5a5b7fd1f4609fbca32e0d",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 801,
+                    "bottom_right_y": 82,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 159,
+                    "top_left_y": 52,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 273,
+                    "bottom_right_y": 234,
+                    "confidence_scores": null,
+                    "content": "# Kela",
+                    "top_left_x": 159,
+                    "top_left_y": 185,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 346,
+                    "bottom_right_y": 274,
+                    "confidence_scores": null,
+                    "content": "Kansaneläkelaitos",
+                    "top_left_x": 159,
+                    "top_left_y": 248,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 323,
+                    "bottom_right_y": 302,
+                    "confidence_scores": null,
+                    "content": "Toimeentulotuki",
+                    "top_left_x": 159,
+                    "top_left_y": 276,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 959,
+                    "bottom_right_y": 227,
+                    "confidence_scores": null,
+                    "content": "# PÄÄTÖS",
+                    "top_left_x": 790,
+                    "top_left_y": 180,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1268,
+                    "bottom_right_y": 290,
+                    "confidence_scores": null,
+                    "content": "Päätöspäivä 28.9.2026",
+                    "top_left_x": 788,
+                    "top_left_y": 255,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1268,
+                    "bottom_right_y": 330,
+                    "confidence_scores": null,
+                    "content": "Lähetyspäivä 29.9.2026",
+                    "top_left_x": 788,
+                    "top_left_y": 295,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1427,
+                    "bottom_right_y": 370,
+                    "confidence_scores": null,
+                    "content": "Päätöksen tunniste TEST-TO-2026-092858",
+                    "top_left_x": 788,
+                    "top_left_y": 335,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 328,
+                    "bottom_right_y": 471,
+                    "confidence_scores": null,
+                    "content": "Jari Salonen",
+                    "top_left_x": 172,
+                    "top_left_y": 440,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 445,
+                    "bottom_right_y": 506,
+                    "confidence_scores": null,
+                    "content": "Siltasaarenkatu 9 C 41",
+                    "top_left_x": 175,
+                    "top_left_y": 475,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 354,
+                    "bottom_right_y": 541,
+                    "confidence_scores": null,
+                    "content": "00530 Helsinki",
+                    "top_left_x": 175,
+                    "top_left_y": 510,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 578,
+                    "bottom_right_y": 681,
+                    "confidence_scores": null,
+                    "content": "# Perustoimeentulotuki",
+                    "top_left_x": 172,
+                    "top_left_y": 637,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 419,
+                    "bottom_right_y": 738,
+                    "confidence_scores": null,
+                    "content": "# Myönteinen päätös",
+                    "top_left_x": 172,
+                    "top_left_y": 702,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 641,
+                    "bottom_right_y": 787,
+                    "confidence_scores": null,
+                    "content": "Hakija Jari Salonen",
+                    "top_left_x": 172,
+                    "top_left_y": 752,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 661,
+                    "bottom_right_y": 826,
+                    "confidence_scores": null,
+                    "content": "Henkilötunnus 090201A927K",
+                    "top_left_x": 174,
+                    "top_left_y": 791,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 611,
+                    "bottom_right_y": 866,
+                    "confidence_scores": null,
+                    "content": "Hakemus saapunut 22.9.2026",
+                    "top_left_x": 174,
+                    "top_left_y": 831,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 894,
+                    "bottom_right_y": 932,
+                    "confidence_scores": null,
+                    "content": "Sinulle on myönnetty perustoimeentulotukea lokakuulle 2026.",
+                    "top_left_x": 169,
+                    "top_left_y": 892,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 273,
+                    "bottom_right_y": 983,
+                    "confidence_scores": null,
+                    "content": "# Päätös",
+                    "top_left_x": 171,
+                    "top_left_y": 951,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1518,
+                    "bottom_right_y": 1145,
+                    "confidence_scores": null,
+                    "content": "|  Ajanjakso | Myönnetty tuki | Huomioitu tulo kuukaudessa  |\n| --- | --- | --- |\n|  1.10.2026 - 31.10.2026 | 312,45 € | 980,00 €  |",
+                    "table_id": null,
+                    "top_left_x": 169,
+                    "top_left_y": 1004,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 321,
+                    "bottom_right_y": 1192,
+                    "confidence_scores": null,
+                    "content": "# Perustelut",
+                    "top_left_x": 169,
+                    "top_left_y": 1159,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 932,
+                    "bottom_right_y": 1246,
+                    "confidence_scores": null,
+                    "content": "Perustoimeentulotuki on laskettu menojesi ja tulojesi erotuksena.",
+                    "top_left_x": 167,
+                    "top_left_y": 1206,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1404,
+                    "bottom_right_y": 1328,
+                    "confidence_scores": null,
+                    "content": "Menoina on huomioitu perusosa 580,00 €, vuokra 662,00 € ja terveydenhuoltomenot 50,45 €. Menot ovat yhteensä 1 292,45 €.",
+                    "top_left_x": 166,
+                    "top_left_y": 1250,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 952,
+                    "bottom_right_y": 1370,
+                    "confidence_scores": null,
+                    "content": "Tuloina on huomioitu arvioitu palkka 512,00 € ja yleistuki 468,00 €.",
+                    "top_left_x": 167,
+                    "top_left_y": 1330,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1268,
+                    "bottom_right_y": 1419,
+                    "confidence_scores": null,
+                    "content": "Ilmoita Kelalle, jos tulosi tai menosi muuttuvat. Liitä hakemukseen palkkalaskelmat ja tiliotteet.",
+                    "top_left_x": 166,
+                    "top_left_y": 1377,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 485,
+                    "bottom_right_y": 1470,
+                    "confidence_scores": null,
+                    "content": "# Sovelletut säännökset",
+                    "top_left_x": 167,
+                    "top_left_y": 1435,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 676,
+                    "bottom_right_y": 1555,
+                    "confidence_scores": null,
+                    "content": "- Laki toimeentulotuesta (1412/1997) 7 a §\n-Laki toimeentulotuesta (1412/1997) 11 §",
+                    "top_left_x": 166,
+                    "top_left_y": 1482,
+                    "type": "list"
+                  },
+                  {
+                    "bottom_right_x": 656,
+                    "bottom_right_y": 1618,
+                    "confidence_scores": null,
+                    "content": "Lisätietoja saat osoitteesta kela.fi ja OmaKelasta.",
+                    "top_left_x": 166,
+                    "top_left_y": 1585,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1492,
+                    "bottom_right_y": 2269,
+                    "confidence_scores": null,
+                    "content": "TEST · sivu 1",
+                    "top_left_x": 1354,
+                    "top_left_y": 2243,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Kela\n\nKansaneläkelaitos\n\nToimeentulotuki\n\n# PÄÄTÖS\n\nPäätöspäivä 28.9.2026\n\nLähetyspäivä 29.9.2026\n\nPäätöksen tunniste TEST-TO-2026-092858\n\nJari Salonen\n\nSiltasaarenkatu 9 C 41\n\n00530 Helsinki\n\n# Perustoimeentulotuki\n\n# Myönteinen päätös\n\nHakija Jari Salonen\n\nHenkilötunnus 090201A927K\n\nHakemus saapunut 22.9.2026\n\nSinulle on myönnetty perustoimeentulotukea lokakuulle 2026.\n\n# Päätös\n\n|  Ajanjakso | Myönnetty tuki | Huomioitu tulo kuukaudessa  |\n| --- | --- | --- |\n|  1.10.2026 - 31.10.2026 | 312,45 € | 980,00 €  |\n\n# Perustelut\n\nPerustoimeentulotuki on laskettu menojesi ja tulojesi erotuksena.\n\nMenoina on huomioitu perusosa 580,00 €, vuokra 662,00 € ja terveydenhuoltomenot 50,45 €. Menot ovat yhteensä 1 292,45 €.\n\nTuloina on huomioitu arvioitu palkka 512,00 € ja yleistuki 468,00 €.\n\nIlmoita Kelalle, jos tulosi tai menosi muuttuvat. Liitä hakemukseen palkkalaskelmat ja tiliotteet.\n\n# Sovelletut säännökset\n\n- Laki toimeentulotuesta (1412/1997) 7 a §\n-Laki toimeentulotuesta (1412/1997) 11 §\n\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\nTEST · sivu 1",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1791895,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "f216e979d373cd6287c6e79f3fb2f96d7a56dec95e813178b4c9b7d3d7219320",
+      "hash": "68066d58f29a895593baa056e2d1a68f454f1ab2164cb7d8a5c3d7bf1e25d4be",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 793,
+                    "bottom_right_y": 84,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 149,
+                    "top_left_y": 56,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 644,
+                    "bottom_right_y": 220,
+                    "confidence_scores": null,
+                    "content": "# MUUTOKSENHAKUOHJE",
+                    "top_left_x": 166,
+                    "top_left_y": 178,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1477,
+                    "bottom_right_y": 314,
+                    "confidence_scores": null,
+                    "content": "Jos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on tehtävä 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.",
+                    "top_left_x": 164,
+                    "top_left_y": 243,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1013,
+                    "bottom_right_y": 375,
+                    "confidence_scores": null,
+                    "content": "Voit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:",
+                    "top_left_x": 164,
+                    "top_left_y": 342,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 487,
+                    "bottom_right_y": 419,
+                    "confidence_scores": null,
+                    "content": "Kela, PL 10, 00056 KELA",
+                    "top_left_x": 166,
+                    "top_left_y": 389,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1157,
+                    "bottom_right_y": 466,
+                    "confidence_scores": null,
+                    "content": "Kerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.",
+                    "top_left_x": 164,
+                    "top_left_y": 433,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1339,
+                    "bottom_right_y": 548,
+                    "confidence_scores": null,
+                    "content": "Kela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. Ohje valituksen tekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.",
+                    "top_left_x": 164,
+                    "top_left_y": 478,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1503,
+                    "bottom_right_y": 2262,
+                    "confidence_scores": null,
+                    "content": "TEST - sivu 2",
+                    "top_left_x": 1366,
+                    "top_left_y": 2236,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# MUUTOKSENHAKUOHJE\n\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on tehtävä 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\n\nVoit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:\n\nKela, PL 10, 00056 KELA\n\nKerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.\n\nKela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. Ohje valituksen tekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.\n\nTEST - sivu 2",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1716029,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

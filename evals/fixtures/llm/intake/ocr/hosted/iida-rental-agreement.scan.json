@@ -1,0 +1,302 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "6e5e33823bf33ba0ab33036ed5f1094f1d457406f9c88c2246d92dde8fcbba53",
+      "hash": "95a37a3dc75829671fcc779a0766ff610a38a265fea72402b7421302e7f09935",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 803,
+                    "bottom_right_y": 82,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 159,
+                    "top_left_y": 52,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 974,
+                    "bottom_right_y": 220,
+                    "confidence_scores": null,
+                    "content": "# VUOKRASOPIMUS ASUINHUONEISTOSTA",
+                    "top_left_x": 174,
+                    "top_left_y": 173,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 627,
+                    "bottom_right_y": 274,
+                    "confidence_scores": null,
+                    "content": "Sopimusnumero TEST-VS-2024-0621",
+                    "top_left_x": 174,
+                    "top_left_y": 239,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 392,
+                    "bottom_right_y": 335,
+                    "confidence_scores": null,
+                    "content": "# 1. Sopijapuolet",
+                    "top_left_x": 174,
+                    "top_left_y": 297,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1437,
+                    "bottom_right_y": 386,
+                    "confidence_scores": null,
+                    "content": "Vuokranantaja: Opiskelija-asunnot Esimerkki sr, Y-tunnus TEST-0000009, Esimerkkikatu 1, 00100 Helsinki.",
+                    "top_left_x": 171,
+                    "top_left_y": 344,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 838,
+                    "bottom_right_y": 426,
+                    "confidence_scores": null,
+                    "content": "Vuokralainen: Iida Testilä, henkilötunnus 150503A927C.",
+                    "top_left_x": 172,
+                    "top_left_y": 389,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 401,
+                    "bottom_right_y": 482,
+                    "confidence_scores": null,
+                    "content": "# 2. Vuokrakohde",
+                    "top_left_x": 172,
+                    "top_left_y": 447,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1421,
+                    "bottom_right_y": 569,
+                    "confidence_scores": null,
+                    "content": "Osoite: Opiskelijakatu 5 B 18, 00560 Helsinki. Opiskelija-asunto, yksiö 1 h + kk + kph, pinta-ala 24,5 m², 2. kerros. Huoneistossa asuu 1 henkilö.",
+                    "top_left_x": 169,
+                    "top_left_y": 492,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 573,
+                    "bottom_right_y": 623,
+                    "confidence_scores": null,
+                    "content": "# 3. Sopimuksen voimassaolo",
+                    "top_left_x": 171,
+                    "top_left_y": 588,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 777,
+                    "bottom_right_y": 670,
+                    "confidence_scores": null,
+                    "content": "Sopimus on voimassa toistaiseksi 1.8.2024 alkaen.",
+                    "top_left_x": 171,
+                    "top_left_y": 632,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 588,
+                    "bottom_right_y": 728,
+                    "confidence_scores": null,
+                    "content": "# 4. Vuokra ja sen maksaminen",
+                    "top_left_x": 171,
+                    "top_left_y": 691,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1452,
+                    "bottom_right_y": 812,
+                    "confidence_scores": null,
+                    "content": "Vuokra on 500,00 € kuukaudessa. Vesimaksu: sisältyy vuokraan. Vuokra maksetaan kuukausittain etukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille FI46 9999 0000 3333 44.",
+                    "top_left_x": 167,
+                    "top_left_y": 735,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 316,
+                    "bottom_right_y": 862,
+                    "confidence_scores": null,
+                    "content": "# 5. Vakuus",
+                    "top_left_x": 169,
+                    "top_left_y": 829,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1485,
+                    "bottom_right_y": 955,
+                    "confidence_scores": null,
+                    "content": "Vuokralainen maksaa vakuutena 500,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde on päättynyt ja vuokralaisen velvoitteet on täytetty.",
+                    "top_left_x": 166,
+                    "top_left_y": 876,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 369,
+                    "bottom_right_y": 1002,
+                    "confidence_scores": null,
+                    "content": "# 6. Muut ehdot",
+                    "top_left_x": 169,
+                    "top_left_y": 969,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1416,
+                    "bottom_right_y": 1091,
+                    "confidence_scores": null,
+                    "content": "Vuokraa tarkistetaan kerran vuodessa elokuun 1. päivästä alkaen. Vuokranantaja ilmoittaa uuden vuokran kirjallisesti viimeistään kaksi kuukautta ennen muutosta.",
+                    "top_left_x": 166,
+                    "top_left_y": 1016,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1454,
+                    "bottom_right_y": 1206,
+                    "confidence_scores": null,
+                    "content": "Vuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3) kuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta. Irtisanomisaika lasketaan sen kalenterikuukauden viimeisestä päivästä, jonka aikana irtisanominen on tapahtunut.",
+                    "top_left_x": 164,
+                    "top_left_y": 1096,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1298,
+                    "bottom_right_y": 1285,
+                    "confidence_scores": null,
+                    "content": "Asunto on opiskelija-asunto. Vuokralaisen on opiskeltava päätoimisesti, ja hänen on toimitettava vuokranantajalle opiskelutodistus kerran lukuvuodessa.",
+                    "top_left_x": 164,
+                    "top_left_y": 1213,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1041,
+                    "bottom_right_y": 1330,
+                    "confidence_scores": null,
+                    "content": "Huoneistossa tupakointi on kielletty. Vuokralaisella on oltava kotivakuutus.",
+                    "top_left_x": 166,
+                    "top_left_y": 1292,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1035,
+                    "bottom_right_y": 1374,
+                    "confidence_scores": null,
+                    "content": "Muilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).",
+                    "top_left_x": 166,
+                    "top_left_y": 1337,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 419,
+                    "bottom_right_y": 1431,
+                    "confidence_scores": null,
+                    "content": "# 7. Allekirjoitukset",
+                    "top_left_x": 166,
+                    "top_left_y": 1395,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1209,
+                    "bottom_right_y": 1482,
+                    "confidence_scores": null,
+                    "content": "Tätä sopimusta on tehty kaksi samasanaista kappaletta, yksi kummallekin sopijapuolelle.",
+                    "top_left_x": 164,
+                    "top_left_y": 1442,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 434,
+                    "bottom_right_y": 1522,
+                    "confidence_scores": null,
+                    "content": "Helsingissä 21.6.2024",
+                    "top_left_x": 166,
+                    "top_left_y": 1487,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 525,
+                    "bottom_right_y": 1690,
+                    "confidence_scores": null,
+                    "content": "Opiskelija-asunnot Esimerkki sr",
+                    "top_left_x": 147,
+                    "top_left_y": 1655,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 300,
+                    "bottom_right_y": 1730,
+                    "confidence_scores": null,
+                    "content": "Vuokranantaja",
+                    "top_left_x": 147,
+                    "top_left_y": 1700,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 954,
+                    "bottom_right_y": 1690,
+                    "confidence_scores": null,
+                    "content": "Iida Testilä",
+                    "top_left_x": 820,
+                    "top_left_y": 1660,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 955,
+                    "bottom_right_y": 1733,
+                    "confidence_scores": null,
+                    "content": "Vuokralainen",
+                    "top_left_x": 820,
+                    "top_left_y": 1704,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1492,
+                    "bottom_right_y": 2269,
+                    "confidence_scores": null,
+                    "content": "TEST · sivu 1",
+                    "top_left_x": 1354,
+                    "top_left_y": 2243,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# VUOKRASOPIMUS ASUINHUONEISTOSTA\n\nSopimusnumero TEST-VS-2024-0621\n\n# 1. Sopijapuolet\n\nVuokranantaja: Opiskelija-asunnot Esimerkki sr, Y-tunnus TEST-0000009, Esimerkkikatu 1, 00100 Helsinki.\n\nVuokralainen: Iida Testilä, henkilötunnus 150503A927C.\n\n# 2. Vuokrakohde\n\nOsoite: Opiskelijakatu 5 B 18, 00560 Helsinki. Opiskelija-asunto, yksiö 1 h + kk + kph, pinta-ala 24,5 m², 2. kerros. Huoneistossa asuu 1 henkilö.\n\n# 3. Sopimuksen voimassaolo\n\nSopimus on voimassa toistaiseksi 1.8.2024 alkaen.\n\n# 4. Vuokra ja sen maksaminen\n\nVuokra on 500,00 € kuukaudessa. Vesimaksu: sisältyy vuokraan. Vuokra maksetaan kuukausittain etukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille FI46 9999 0000 3333 44.\n\n# 5. Vakuus\n\nVuokralainen maksaa vakuutena 500,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde on päättynyt ja vuokralaisen velvoitteet on täytetty.\n\n# 6. Muut ehdot\n\nVuokraa tarkistetaan kerran vuodessa elokuun 1. päivästä alkaen. Vuokranantaja ilmoittaa uuden vuokran kirjallisesti viimeistään kaksi kuukautta ennen muutosta.\n\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3) kuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta. Irtisanomisaika lasketaan sen kalenterikuukauden viimeisestä päivästä, jonka aikana irtisanominen on tapahtunut.\n\nAsunto on opiskelija-asunto. Vuokralaisen on opiskeltava päätoimisesti, ja hänen on toimitettava vuokranantajalle opiskelutodistus kerran lukuvuodessa.\n\nHuoneistossa tupakointi on kielletty. Vuokralaisella on oltava kotivakuutus.\n\nMuilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).\n\n# 7. Allekirjoitukset\n\nTätä sopimusta on tehty kaksi samasanaista kappaletta, yksi kummallekin sopijapuolelle.\n\nHelsingissä 21.6.2024\n\nOpiskelija-asunnot Esimerkki sr\n\nVuokranantaja\n\nIida Testilä\n\nVuokralainen\n\nTEST · sivu 1",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1888838,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

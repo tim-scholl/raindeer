@@ -1,0 +1,37 @@
+# TEST document source (task 3.3). Synthetic: every person, identity code and IBAN is fictional.
+id: jari-health-invoice
+type: invoice
+persona: jari
+language: fi
+received: 2026-08-29
+
+parties:
+  issuer:
+    name: Lääkäriasema Kivijärvi Oy
+    organisation: true
+    street: Mannerheimintie 140
+    postal_city: 00270 Helsinki
+    phone: 09 922 4400
+    email: laskut@example.net
+    iban: FI70 9710 0089 0123 48
+  recipient:
+    name: Jari Salonen
+    street: Siltasaarenkatu 9 C 41
+    postal_city: 00530 Helsinki
+
+layout:
+  invoice_number: TEST-80412
+  reference: "80412 00017"
+  business_id: TEST-0000003
+  items:
+    - {description: "Lääkärin vastaanotto, yleislääkäri 20 min", amount: {cents: 8900}}
+    - {description: Laboratoriotutkimukset, amount: {cents: 6450}}
+    - {description: Toimistomaksu, amount: {cents: 1500}}
+  note: Kela-korvaus on vähennetty laskusta. Huomautukset laskusta 14 päivän kuluessa.
+
+values:
+  issuer: Lääkäriasema Kivijärvi Oy
+  invoice_date: 2026-08-27
+  due_date: 2026-09-17
+  amount_due: {cents: 16850}
+  category: health_care

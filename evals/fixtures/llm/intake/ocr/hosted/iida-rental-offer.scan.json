@@ -1,0 +1,446 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "a85f77856906256e7c4dace93db7f4c9c5bb8debb2f5ff33da51a2189c7659c4",
+      "hash": "41f8937e81722be96a585661f78356677e6684c188fed1842eb42223729c5fc8",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 791,
+                    "bottom_right_y": 84,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 149,
+                    "top_left_y": 56,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 1200,
+                    "bottom_right_y": 220,
+                    "confidence_scores": null,
+                    "content": "# VUOKRASOPIMUS ASUINHUONEISTOSTA – LUONNOS",
+                    "top_left_x": 164,
+                    "top_left_y": 176,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 621,
+                    "bottom_right_y": 276,
+                    "confidence_scores": null,
+                    "content": "Sopimusnumero TEST-VS-2026-0926",
+                    "top_left_x": 164,
+                    "top_left_y": 243,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1406,
+                    "bottom_right_y": 323,
+                    "confidence_scores": null,
+                    "content": "LUONNOS – EI ALLEKIRJOITETTU. Sopimus syntyy, kun molemmat osapuolet ovat allekirjoittaneet sen.",
+                    "top_left_x": 164,
+                    "top_left_y": 288,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 384,
+                    "bottom_right_y": 386,
+                    "confidence_scores": null,
+                    "content": "# 1. Sopijapuolet",
+                    "top_left_x": 166,
+                    "top_left_y": 349,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1363,
+                    "bottom_right_y": 428,
+                    "confidence_scores": null,
+                    "content": "Vuokranantaja: Esimerkki Vuokrakodit Oy, Y-tunnus TEST-0000011, Esimerkkikatu 1, 00100 Helsinki.",
+                    "top_left_x": 164,
+                    "top_left_y": 391,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 829,
+                    "bottom_right_y": 471,
+                    "confidence_scores": null,
+                    "content": "Vuokralainen: Iida Testilä, henkilötunnus 150503A927C.",
+                    "top_left_x": 164,
+                    "top_left_y": 438,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 392,
+                    "bottom_right_y": 531,
+                    "confidence_scores": null,
+                    "content": "# 2. Vuokrakohde",
+                    "top_left_x": 166,
+                    "top_left_y": 499,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1384,
+                    "bottom_right_y": 611,
+                    "confidence_scores": null,
+                    "content": "Osoite: Esimerkkitie 8 A 12, 00510 Helsinki. Yksiö 1 h + kt + kph + parveke, pinta-ala 33,0 m², 2. kerros. Huoneistossa asuu 1 henkilö.",
+                    "top_left_x": 164,
+                    "top_left_y": 543,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 566,
+                    "bottom_right_y": 672,
+                    "confidence_scores": null,
+                    "content": "# 3. Sopimuksen voimassaolo",
+                    "top_left_x": 166,
+                    "top_left_y": 637,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 785,
+                    "bottom_right_y": 716,
+                    "confidence_scores": null,
+                    "content": "Sopimus on voimassa toistaiseksi 1.11.2026 alkaen.",
+                    "top_left_x": 166,
+                    "top_left_y": 684,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 583,
+                    "bottom_right_y": 777,
+                    "confidence_scores": null,
+                    "content": "# 4. Vuokra ja sen maksaminen",
+                    "top_left_x": 166,
+                    "top_left_y": 742,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1447,
+                    "bottom_right_y": 855,
+                    "confidence_scores": null,
+                    "content": "Vuokra on 750,00 € kuukaudessa. Vesimaksu: sisältyy vuokraan. Vuokra maksetaan kuukausittain etukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille FI65 9999 0000 4444 55.",
+                    "top_left_x": 164,
+                    "top_left_y": 787,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 311,
+                    "bottom_right_y": 913,
+                    "confidence_scores": null,
+                    "content": "# 5. Vakuus",
+                    "top_left_x": 166,
+                    "top_left_y": 883,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1470,
+                    "bottom_right_y": 995,
+                    "confidence_scores": null,
+                    "content": "Vuokralainen maksaa vakuutena 1 500,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde on päättynyt ja vuokralaisen velvoitteet on täytetty.",
+                    "top_left_x": 164,
+                    "top_left_y": 925,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 366,
+                    "bottom_right_y": 1054,
+                    "confidence_scores": null,
+                    "content": "# 6. Muut ehdot",
+                    "top_left_x": 166,
+                    "top_left_y": 1021,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1437,
+                    "bottom_right_y": 1131,
+                    "confidence_scores": null,
+                    "content": "Vuokraa tarkistetaan kerran vuodessa tammikuun 1. päivästä alkaen, ensimmäisen kerran 1.1.2028. Vuokra muuttuu elinkustannusindeksin muutoksen mukaisesti.",
+                    "top_left_x": 164,
+                    "top_left_y": 1063,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1454,
+                    "bottom_right_y": 1250,
+                    "confidence_scores": null,
+                    "content": "Vuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3) kuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta. Irtisanomisaika lasketaan sen kalenterikuukauden viimeisestä päivästä, jonka aikana irtisanominen on tapahtunut.",
+                    "top_left_x": 164,
+                    "top_left_y": 1145,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1225,
+                    "bottom_right_y": 1295,
+                    "confidence_scores": null,
+                    "content": "Huoneistossa ja parvekkeella tupakointi on kielletty. Vuokralaisella on oltava kotivakuutus.",
+                    "top_left_x": 166,
+                    "top_left_y": 1260,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1036,
+                    "bottom_right_y": 1339,
+                    "confidence_scores": null,
+                    "content": "Muilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).",
+                    "top_left_x": 166,
+                    "top_left_y": 1306,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 421,
+                    "bottom_right_y": 1400,
+                    "confidence_scores": null,
+                    "content": "# 7. Allekirjoitukset",
+                    "top_left_x": 167,
+                    "top_left_y": 1365,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1212,
+                    "bottom_right_y": 1447,
+                    "confidence_scores": null,
+                    "content": "Tätä sopimusta on tehty kaksi samasanaista kappaletta, yksi kummallekin sopijapuolelle.",
+                    "top_left_x": 166,
+                    "top_left_y": 1409,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 497,
+                    "bottom_right_y": 1494,
+                    "confidence_scores": null,
+                    "content": "Helsingissä _______________",
+                    "top_left_x": 167,
+                    "top_left_y": 1459,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 464,
+                    "bottom_right_y": 1660,
+                    "confidence_scores": null,
+                    "content": "Esimerkki Vuokrakodit Oy",
+                    "top_left_x": 151,
+                    "top_left_y": 1627,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 305,
+                    "bottom_right_y": 1702,
+                    "confidence_scores": null,
+                    "content": "Vuokranantaja",
+                    "top_left_x": 151,
+                    "top_left_y": 1672,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 957,
+                    "bottom_right_y": 1655,
+                    "confidence_scores": null,
+                    "content": "Iida Testilä",
+                    "top_left_x": 823,
+                    "top_left_y": 1625,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 960,
+                    "bottom_right_y": 1697,
+                    "confidence_scores": null,
+                    "content": "Vuokralainen",
+                    "top_left_x": 823,
+                    "top_left_y": 1669,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1503,
+                    "bottom_right_y": 2262,
+                    "confidence_scores": null,
+                    "content": "TEST - sivu 2",
+                    "top_left_x": 1366,
+                    "top_left_y": 2236,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# VUOKRASOPIMUS ASUINHUONEISTOSTA – LUONNOS\n\nSopimusnumero TEST-VS-2026-0926\n\nLUONNOS – EI ALLEKIRJOITETTU. Sopimus syntyy, kun molemmat osapuolet ovat allekirjoittaneet sen.\n\n# 1. Sopijapuolet\n\nVuokranantaja: Esimerkki Vuokrakodit Oy, Y-tunnus TEST-0000011, Esimerkkikatu 1, 00100 Helsinki.\n\nVuokralainen: Iida Testilä, henkilötunnus 150503A927C.\n\n# 2. Vuokrakohde\n\nOsoite: Esimerkkitie 8 A 12, 00510 Helsinki. Yksiö 1 h + kt + kph + parveke, pinta-ala 33,0 m², 2. kerros. Huoneistossa asuu 1 henkilö.\n\n# 3. Sopimuksen voimassaolo\n\nSopimus on voimassa toistaiseksi 1.11.2026 alkaen.\n\n# 4. Vuokra ja sen maksaminen\n\nVuokra on 750,00 € kuukaudessa. Vesimaksu: sisältyy vuokraan. Vuokra maksetaan kuukausittain etukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille FI65 9999 0000 4444 55.\n\n# 5. Vakuus\n\nVuokralainen maksaa vakuutena 1 500,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde on päättynyt ja vuokralaisen velvoitteet on täytetty.\n\n# 6. Muut ehdot\n\nVuokraa tarkistetaan kerran vuodessa tammikuun 1. päivästä alkaen, ensimmäisen kerran 1.1.2028. Vuokra muuttuu elinkustannusindeksin muutoksen mukaisesti.\n\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3) kuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta. Irtisanomisaika lasketaan sen kalenterikuukauden viimeisestä päivästä, jonka aikana irtisanominen on tapahtunut.\n\nHuoneistossa ja parvekkeella tupakointi on kielletty. Vuokralaisella on oltava kotivakuutus.\n\nMuilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).\n\n# 7. Allekirjoitukset\n\nTätä sopimusta on tehty kaksi samasanaista kappaletta, yksi kummallekin sopijapuolelle.\n\nHelsingissä _______________\n\nEsimerkki Vuokrakodit Oy\n\nVuokranantaja\n\nIida Testilä\n\nVuokralainen\n\nTEST - sivu 2",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1881309,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "7c407289637ad89f89a277251114d502e9b6c8afc354a04248a943982657aa5c",
+      "hash": "f437e3b5511e5ceb4ab27596c07bd0fdb6161adc58088b0642c25c3dded8a14a",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 805,
+                    "bottom_right_y": 82,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 162,
+                    "top_left_y": 49,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 790,
+                    "bottom_right_y": 246,
+                    "confidence_scores": null,
+                    "content": "# Esimerkki Vuokrakodit Oy",
+                    "top_left_x": 161,
+                    "top_left_y": 183,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 323,
+                    "bottom_right_y": 274,
+                    "confidence_scores": null,
+                    "content": "Esimerkkikatu 1",
+                    "top_left_x": 161,
+                    "top_left_y": 246,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 315,
+                    "bottom_right_y": 300,
+                    "confidence_scores": null,
+                    "content": "00100 Helsinki",
+                    "top_left_x": 161,
+                    "top_left_y": 274,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1296,
+                    "bottom_right_y": 236,
+                    "confidence_scores": null,
+                    "content": "# Vuokratarjous",
+                    "top_left_x": 1027,
+                    "top_left_y": 187,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1152,
+                    "bottom_right_y": 286,
+                    "confidence_scores": null,
+                    "content": "25.9.2026",
+                    "top_left_x": 1027,
+                    "top_left_y": 255,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1445,
+                    "bottom_right_y": 487,
+                    "confidence_scores": null,
+                    "content": "Hei, kiitos kiinnostuksestasi asuntoon Esimerkkitie 8 A 12. Tarjoamme asuntoa sinulle 1.11.2026 alkaen alla olevan sopimusluonnoksen ehdoin. Tarjous on voimassa 5.10.2026 asti. Vahvista vastaanotto vastaamalla tähän viestiin, niin lähetämme sopimuksen sähköisesti allekirjoitettavaksi.",
+                    "top_left_x": 172,
+                    "top_left_y": 372,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 644,
+                    "bottom_right_y": 524,
+                    "confidence_scores": null,
+                    "content": "Sopimusluonnos on seuraavalla sivulla.",
+                    "top_left_x": 174,
+                    "top_left_y": 489,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 421,
+                    "bottom_right_y": 597,
+                    "confidence_scores": null,
+                    "content": "Ystävällisin terveisin",
+                    "top_left_x": 172,
+                    "top_left_y": 567,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 485,
+                    "bottom_right_y": 637,
+                    "confidence_scores": null,
+                    "content": "Esimerkki Vuokrakodit Oy",
+                    "top_left_x": 172,
+                    "top_left_y": 602,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1488,
+                    "bottom_right_y": 2269,
+                    "confidence_scores": null,
+                    "content": "TEST · sivu 1",
+                    "top_left_x": 1353,
+                    "top_left_y": 2243,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Esimerkki Vuokrakodit Oy\n\nEsimerkkikatu 1\n\n00100 Helsinki\n\n# Vuokratarjous\n\n25.9.2026\n\nHei, kiitos kiinnostuksestasi asuntoon Esimerkkitie 8 A 12. Tarjoamme asuntoa sinulle 1.11.2026 alkaen alla olevan sopimusluonnoksen ehdoin. Tarjous on voimassa 5.10.2026 asti. Vahvista vastaanotto vastaamalla tähän viestiin, niin lähetämme sopimuksen sähköisesti allekirjoitettavaksi.\n\nSopimusluonnos on seuraavalla sivulla.\n\nYstävällisin terveisin\n\nEsimerkki Vuokrakodit Oy\n\nTEST · sivu 1",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1707697,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

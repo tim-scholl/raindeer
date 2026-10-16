@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "254cbfe70d509a8492313ebc38cf0df2a2b798b94e7fc86d639624052d15e717",
+      "hash": "207827e4d7d95f898f23214e833191f47882ca1cb9ec5b6cfbabe4d3e6663f68",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST – SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nPirkanmaan työllisyysalue\n1.10.2026\nKellogrintinkatu 1\n33100 Tampere\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nKutsu työnhakukeskusteluun\n\nSinulle on varattu aika työnhakukeskusteluun. Keskustelussa käymme läpi työnhakusi tilanteen ja sovimme seuraavista toimista.\nAika: tiistai 13.10.2026 klo 10.00\nPaikka: puhelin aika, soitamme sinulle.\nJos aika ei sovi, ilmoita siitä yhteyshenkilölle viimeistään edellisänä päivänä.\nYhteyshenkilö\nRiikka Laine\nPuh. 040 918 4455\nSähköposti riikka.laine@example.org\n\nYstävällisin terveisin\nPirkanmaan työllisyysalue\nTyöllisyyspalvelut\n\nTEST - sivu 1",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792099323,
+            "id": "chatcmpl-d6fb6632-3b20-4c72-8963-a84892011466",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 272,
+              "prompt_tokens": 3988,
+              "total_tokens": 4260
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

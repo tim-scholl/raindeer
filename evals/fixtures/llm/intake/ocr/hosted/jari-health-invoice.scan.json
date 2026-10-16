@@ -1,0 +1,240 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "e0f2a1888a0f0874fe877536af4d2e9d76ed2214b95be506a3525798728d1dd4",
+      "hash": "962d67ecafeca6cf5ca25b4c3e37861fe0cd2a00ca27628ef07b8cfcd045e372",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 772,
+                    "bottom_right_y": 98,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 129,
+                    "top_left_y": 56,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 762,
+                    "bottom_right_y": 260,
+                    "confidence_scores": null,
+                    "content": "# Lääkäriasema Kivijärvi Oy",
+                    "top_left_x": 132,
+                    "top_left_y": 187,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 349,
+                    "bottom_right_y": 293,
+                    "confidence_scores": null,
+                    "content": "Mannerheimintie 140",
+                    "top_left_x": 132,
+                    "top_left_y": 262,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 288,
+                    "bottom_right_y": 318,
+                    "confidence_scores": null,
+                    "content": "00270 Helsinki",
+                    "top_left_x": 136,
+                    "top_left_y": 293,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 387,
+                    "bottom_right_y": 347,
+                    "confidence_scores": null,
+                    "content": "Y-tunnus TEST-0000003",
+                    "top_left_x": 137,
+                    "top_left_y": 318,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 318,
+                    "bottom_right_y": 375,
+                    "confidence_scores": null,
+                    "content": "Puh. 09 922 4400",
+                    "top_left_x": 137,
+                    "top_left_y": 347,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 462,
+                    "bottom_right_y": 405,
+                    "confidence_scores": null,
+                    "content": "Sähköposti laskut@example.net",
+                    "top_left_x": 137,
+                    "top_left_y": 372,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 982,
+                    "bottom_right_y": 225,
+                    "confidence_scores": null,
+                    "content": "# LASKU",
+                    "top_left_x": 843,
+                    "top_left_y": 183,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1268,
+                    "bottom_right_y": 288,
+                    "confidence_scores": null,
+                    "content": "Laskun päivämäärä 27.8.2026",
+                    "top_left_x": 843,
+                    "top_left_y": 246,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1300,
+                    "bottom_right_y": 325,
+                    "confidence_scores": null,
+                    "content": "Laskun numero TEST-80412",
+                    "top_left_x": 844,
+                    "top_left_y": 286,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1270,
+                    "bottom_right_y": 368,
+                    "confidence_scores": null,
+                    "content": "Eräpäivä 17.9.2026",
+                    "top_left_x": 846,
+                    "top_left_y": 325,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1305,
+                    "bottom_right_y": 405,
+                    "confidence_scores": null,
+                    "content": "Viitenumero 80412 00017",
+                    "top_left_x": 846,
+                    "top_left_y": 365,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1439,
+                    "bottom_right_y": 450,
+                    "confidence_scores": null,
+                    "content": "Saajan tilinumero FI70 9710 0089 0123 48",
+                    "top_left_x": 848,
+                    "top_left_y": 403,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 311,
+                    "bottom_right_y": 553,
+                    "confidence_scores": null,
+                    "content": "Jari Salonen",
+                    "top_left_x": 154,
+                    "top_left_y": 520,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 429,
+                    "bottom_right_y": 588,
+                    "confidence_scores": null,
+                    "content": "Siltasaarenkatu 9 C 41",
+                    "top_left_x": 159,
+                    "top_left_y": 553,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 338,
+                    "bottom_right_y": 623,
+                    "confidence_scores": null,
+                    "content": "00530 Helsinki",
+                    "top_left_x": 159,
+                    "top_left_y": 590,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1508,
+                    "bottom_right_y": 922,
+                    "confidence_scores": null,
+                    "content": "|  Erittely | Summa  |\n| --- | --- |\n|  Lääkärin vastaanotto, yleislääkäri 20 min | 89,00 €  |\n|  Laboratoriotutkimukset | 64,50 €  |\n|  Toimistomaksu | 15,00 €  |",
+                    "table_id": null,
+                    "top_left_x": 162,
+                    "top_left_y": 698,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 421,
+                    "bottom_right_y": 995,
+                    "confidence_scores": null,
+                    "content": "Maksettava yhteensä",
+                    "top_left_x": 147,
+                    "top_left_y": 958,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1497,
+                    "bottom_right_y": 969,
+                    "confidence_scores": null,
+                    "content": "168,50 €",
+                    "top_left_x": 1386,
+                    "top_left_y": 934,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 982,
+                    "bottom_right_y": 1082,
+                    "confidence_scores": null,
+                    "content": "Kela-korvaus on vähennetty laskusta. Huomautukset laskusta 14 päivän kuluessa.",
+                    "top_left_x": 164,
+                    "top_left_y": 1035,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1520,
+                    "bottom_right_y": 2252,
+                    "confidence_scores": null,
+                    "content": "TEST - sivu 1",
+                    "top_left_x": 1384,
+                    "top_left_y": 2224,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Lääkäriasema Kivijärvi Oy\n\nMannerheimintie 140\n\n00270 Helsinki\n\nY-tunnus TEST-0000003\n\nPuh. 09 922 4400\n\nSähköposti laskut@example.net\n\n# LASKU\n\nLaskun päivämäärä 27.8.2026\n\nLaskun numero TEST-80412\n\nEräpäivä 17.9.2026\n\nViitenumero 80412 00017\n\nSaajan tilinumero FI70 9710 0089 0123 48\n\nJari Salonen\n\nSiltasaarenkatu 9 C 41\n\n00530 Helsinki\n\n|  Erittely | Summa  |\n| --- | --- |\n|  Lääkärin vastaanotto, yleislääkäri 20 min | 89,00 €  |\n|  Laboratoriotutkimukset | 64,50 €  |\n|  Toimistomaksu | 15,00 €  |\n\nMaksettava yhteensä\n\n168,50 €\n\nKela-korvaus on vähennetty laskusta. Huomautukset laskusta 14 päivän kuluessa.\n\nTEST - sivu 1",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1730101,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

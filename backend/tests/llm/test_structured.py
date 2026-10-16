@@ -108,3 +108,15 @@ async def test_empty_content_counts_as_invalid() -> None:
     async with make_client(gateway) as client:
         with pytest.raises(StructuredOutputError):
             await client.structured(Alias.EXTRACT, MESSAGES, Rent, CTX)
+
+
+async def test_temperature_is_sent_only_when_given() -> None:
+    answer = '{"amount_cents": 65000, "currency": "EUR"}'
+    gateway = ScriptedGateway([chat_response(answer), chat_response(answer)])
+    async with make_client(gateway) as client:
+        await client.structured(Alias.EXTRACT, MESSAGES, Rent, CTX)
+        await client.structured(Alias.EXTRACT, MESSAGES, Rent, CTX, temperature=0)
+
+    unset, cold = (request.body for request in gateway.requests)
+    assert "temperature" not in unset
+    assert cold["temperature"] == 0

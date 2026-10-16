@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "3ce466f47fe93d197646be80308c21fe8c74876f4140abfd0462ab266ebcbc6d",
+      "hash": "cd33dc987dc3616b8fd3343253680f4bd02f5c829d62a130d40d52792d2e71d1",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"issuer\": \"Hammaslääkäriasema Lumikallio Oy\",\n  \"invoice_date\": \"2026-09-22\",\n  \"due_date\": \"2026-10-13\",\n  \"amount_due\": {\n    \"cents\": 24560,\n    \"currency\": \"EUR\"\n  },\n  \"category\": \"dental\"\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792099310,
+            "id": "chatcmpl-d8efc48c-32bc-4600-81e6-b0cde1271ed9",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 98,
+              "prompt_tokens": 4183,
+              "total_tokens": 4281
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "id": "iida-payslip-2026-08",
+  "type": "payslip",
+  "persona": "iida",
+  "language": "fi",
+  "received": "2026-08-31",
+  "expected_failure": null,
+  "draft": false,
+  "hard_cases": [
+    "ytd_totals"
+  ],
+  "renderings": {
+    "pdf": "iida-payslip-2026-08.pdf",
+    "scan": "iida-payslip-2026-08.scan.pdf",
+    "restyled": null,
+    "restyled_scan": null
+  },
+  "pii": {
+    "name": [
+      "Iida Testilä"
+    ],
+    "address": [
+      "Opiskelijakatu 5 B 18"
+    ],
+    "hetu": [
+      "150503A927C"
+    ],
+    "iban": [
+      "FI84 9999 0000 5555 66"
+    ],
+    "phone": [],
+    "email": []
+  },
+  "extraction": {
+    "employer": "Datatiimi Oy",
+    "pay_period": {
+      "start": "2026-08-01",
+      "end": "2026-08-31"
+    },
+    "payment_date": "2026-08-31",
+    "gross": {
+      "cents": 300000,
+      "currency": "EUR"
+    },
+    "deductions": [
+      {
+        "kind": "withholding_tax",
+        "amount": {
+          "cents": 6000,
+          "currency": "EUR"
+        }
+      },
+      {
+        "kind": "pension",
+        "amount": {
+          "cents": 21900,
+          "currency": "EUR"
+        }
+      },
+      {
+        "kind": "unemployment_insurance",
+        "amount": {
+          "cents": 2670,
+          "currency": "EUR"
+        }
+      },
+      {
+        "kind": "health_insurance",
+        "amount": {
+          "cents": 2640,
+          "currency": "EUR"
+        }
+      }
+    ],
+    "net": {
+      "cents": 266790,
+      "currency": "EUR"
+    }
+  }
+}

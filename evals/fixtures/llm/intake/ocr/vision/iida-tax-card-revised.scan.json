@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "15362dcf716148251a84a5073796cba1a74bd5283601f7ff50653a7281a949a7",
+      "hash": "0e0ff88d2d9499fd21768c9c2cdeab884b7422cbe0827e42971cdb6a80ddb489",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVerohallinto\n\nPL 999\n00000 TESTIKAUPUNKI\n\nVEROKORTTI 2026\n14.4.2026\nMuutosverokortti\n\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\n\nVerokortti palkkaa ja etuuksia varten\nOlet tehnyt uuden verokortin OmaVerossa 14.4.2026, koska arvioit tulojesi kasvavan kesätyön vuoksi.\n\nNimi\nIida Testilä\nHenkilötunnus\n150503A927C\nKotikunta 2026\nHelsinki\n\nVerokorttisi\n\nEnnakonpidätysprosentti (perusprosentti)\n2,0 %\nTuloraja 1.1.2026 - 31.12.2026\n20 700,00 euroa\nLisäprosentti\n20,0 %\nVoimassa\n14.4.2026 - 31.1.2027\n\nPerusprosentin mukaan pidätetään veroa tuloista siihen asti, kunnes tulosi ylittävät tuloajan. Tulorajan ylittävästä osasta pidätetään veroa lisäprosentin mukaan. Tuloraja koskee kaikkia tuloja, jotka saat vuoden aikana kaikilta maksajilta.\n\nVerokortin laskennassa käytetyt tiedot\n\nTieto\nEuroa\nArvioidut palkkatulot 1-4/2026 (osa-aikatyö)\n6 400,00\nArvioidut palkkatulot 5-8/2026 (kesätyö)\n12 000,00\nArvioidut etuudet 2026 (opintoraha)\n2 235,04\nArvioidut tulot yhteensä\n20 635,04\n\nTuloja maksettu 1.1.-14.4.2026: 5 917,52 euroa, josta pidätetty veroa 29,60 euroa. Uusi perusprosentti on laskettu niin, että jo pidätetty vero otetaan huomioon.\n\nArvioidut verot vuodelta 2026 yhteensä noin 290 euroa. Laskelmassa on otettu huomioon Helsingin tuloeroprosentti 5,30 % ja automaattiset vähennykset. Palkastasi pidätetään lisäksi työteknjan työeläkemaksu ja työttömyysvakuutusmaksu; ne eivät sisälly ennakonpidätysprosenttiin.\nJos tulosi muuttuvat, voit tehdä uuden verokortin OmaVerossa.\n\nTEST · sivu 1",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792100287,
+            "id": "chatcmpl-f943e7b8-7f92-477a-b5c8-5c2ad97339d6",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 716,
+              "prompt_tokens": 3988,
+              "total_tokens": 4704
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "e24fee837fe89465b7d271466779a9e69d6d9518e4b3d3809a7ba7deaebd7a8c",
+      "hash": "b57d7386a5bc30490b78638e0cdc4b998d60d203e044c06ab454b1adf68ec009",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVEROKORTTI PALKANMAKSAJALLE 2026\n\nAnna tämä sivu palkanmaksajallesi. Palkanmaksaja ei tarvitse verokortin muita sivuja.\n\n| | |\n|---|---|\n| Nimi | Iida Testilä |\n| Henkilötunnus | 150503A927C |\n| Ennakonpidätysprosentti (perusprosentti) | 2,0 % |\n| Tuloraja 1.1.2026 - 31.12.2026 | 20 700,00 euroa |\n| Lisäprosentti | 20,0 % |\n| Voimassa | 14.4.2026 - 31.1.2027 |\n\nPalkanmaksaja: pidätä veroa perusprosentin mukaan, kunnes tulojaan asti maksetut tulot ylittävät, ja sen jälkeen lisäprosentin mukaan.\n\nTEST · sivu 2",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792100297,
+            "id": "chatcmpl-cfcb2edf-f6c5-45f9-a13c-e42eb9d6eb42",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 271,
+              "prompt_tokens": 3988,
+              "total_tokens": 4259
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

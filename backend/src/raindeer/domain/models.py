@@ -19,7 +19,8 @@ from pydantic import (
 from raindeer.domain.actors import ActorKind
 from raindeer.domain.base import CaseObject, DomainModel, Timestamped
 from raindeer.domain.drafts import DraftType
-from raindeer.domain.fact_keys import ProvenanceKind, validate_fact_value
+from raindeer.domain.extraction.common import IndexedFieldPath
+from raindeer.domain.fact_keys import ProvenanceKind, fact_key, validate_fact_value
 from raindeer.domain.findings import FindingKind, FindingPayload, Identifier, Severity
 from raindeer.domain.kinds import (
     AppealType,
@@ -27,11 +28,13 @@ from raindeer.domain.kinds import (
     BenefitCode,
     ChatRole,
     DeadlineKind,
+    DecisionField,
     DeliveryMethod,
     DocumentType,
     Locale,
     NotificationChannel,
     ObligationKind,
+    ParsePath,
     ReceivedVia,
     ScenarioType,
 )
@@ -42,6 +45,7 @@ from raindeer.domain.statuses import (
     CitationStatus,
     DeadlineStatus,
     DecisionStatus,
+    DocumentFailureReason,
     DocumentStatus,
     DraftStatus,
     ExtractionStatus,
@@ -93,6 +97,20 @@ class Document(CaseObject):
     pages: Annotated[int, Field(ge=1)] | None = None
     received_via: ReceivedVia
     received_at: AwareDatetime
+    failure_reason: DocumentFailureReason | None = None
+
+    @model_validator(mode="after")
+    def _failure_reason_matches_status(self) -> Self:
+        if (self.status is DocumentStatus.FAILED) != (self.failure_reason is not None):
+            raise ValueError("failure_reason must be set exactly when the document failed")
+        return self
+
+
+class FieldIssue(DomainModel):
+    """A field that failed a validation check: its path and the reason code, never its value."""
+
+    field: IndexedFieldPath
+    reason: Identifier
 
 
 class Extraction(CaseObject):
@@ -102,7 +120,8 @@ class Extraction(CaseObject):
     payload: dict[str, JsonValue]
     model_alias: RoleAlias
     prompt_version: str
-    validation_errors: tuple[str, ...] = ()
+    parse_path: ParsePath
+    validation_errors: tuple[FieldIssue, ...] = ()
     status: ExtractionStatus
 
 
@@ -123,11 +142,19 @@ class Fact(CaseObject):
         validate_fact_value(self.key, self.value)
         if self.valid_from and self.valid_to and self.valid_to < self.valid_from:
             raise ValueError("valid_to is before valid_from")
+        if fact_key(self.key).periodic and not _one_month(self.valid_from, self.valid_to):
+            raise ValueError("a periodic fact's validity must lie in one calendar month")
         if self.source_type is ProvenanceKind.DOCUMENT and self.source_id is None:
             raise ValueError("a fact from a document needs a source_id")
         if self.supersedes_id == self.id:
             raise ValueError("a fact can't supersede itself")
         return self
+
+
+def _one_month(start: date | None, end: date | None) -> bool:
+    if start is None or end is None:
+        return False
+    return (start.year, start.month) == (end.year, end.month)
 
 
 class AppealInstructions(DomainModel):
@@ -136,18 +163,44 @@ class AppealInstructions(DomainModel):
     period_days: Annotated[int, Field(ge=1)]
 
 
+# A decision in force needs these; a proposed one may lack them until the review supplies them
+# (owner, 2026-10-09, task 3.12).
+REQUIRED_IN_FORCE = ("authority", "benefit", "decision_date")
+_IN_FORCE = {DecisionStatus.ACTIVE, DecisionStatus.SUPERSEDED}
+
+
 class Decision(CaseObject):
     document_id: UUID
-    authority: Authority
-    benefit: BenefitCode
-    decision_date: date
+    authority: Authority | None
+    benefit: BenefitCode | None
+    decision_date: date | None
     sent_date: date | None = None
     delivery_method: DeliveryMethod | None = None
     period: DatePeriod | None = None
     amount: Money | None = None
     legal_basis: tuple[str, ...] = ()
     appeal: AppealInstructions | None = None
+    # The monthly income the decision assumed; the income cross-check compares it (ADR-0016).
+    income_basis_monthly: Money | None = None
+    # Fields the user corrected in the review: their provenance is the user, not the document.
+    corrected_fields: tuple[DecisionField, ...] = ()
     status: DecisionStatus
+
+    @model_validator(mode="after")
+    def _check_corrections(self) -> Self:
+        if len(set(self.corrected_fields)) != len(self.corrected_fields):
+            raise ValueError("a field is listed in corrected_fields more than once")
+        if self.status is DecisionStatus.PROPOSED and self.corrected_fields:
+            raise ValueError("a proposed decision has no corrected_fields before its review")
+        return self
+
+    @model_validator(mode="after")
+    def _complete_in_force(self) -> Self:
+        if self.status in _IN_FORCE:
+            missing = [name for name in REQUIRED_IN_FORCE if getattr(self, name) is None]
+            if missing:
+                raise ValueError(f"a decision in force needs {', '.join(missing)}")
+        return self
 
 
 class Benefit(CaseObject):

@@ -1,0 +1,34 @@
+{
+  "id": "aleksi-employment-services-letter",
+  "type": "employment_services_letter",
+  "persona": "aleksi",
+  "language": "fi",
+  "received": "2026-10-01",
+  "expected_failure": "unsupported_type",
+  "draft": false,
+  "hard_cases": [],
+  "renderings": {
+    "pdf": "aleksi-employment-services-letter.pdf",
+    "scan": "aleksi-employment-services-letter.scan.pdf",
+    "restyled": null,
+    "restyled_scan": null
+  },
+  "pii": {
+    "name": [
+      "Aleksi Niemelä",
+      "Riikka Laine"
+    ],
+    "address": [
+      "Kalevantie 41 B 23"
+    ],
+    "hetu": [],
+    "iban": [],
+    "phone": [
+      "040 918 4455"
+    ],
+    "email": [
+      "riikka.laine@example.org"
+    ]
+  },
+  "extraction": null
+}

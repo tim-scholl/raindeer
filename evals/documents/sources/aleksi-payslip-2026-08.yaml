@@ -1,0 +1,52 @@
+# TEST document source (task 3.3). Synthetic: every person, identity code and IBAN is fictional.
+# July's pay, paid in August; the gross matches the August income basis of the revised
+# housing allowance decision. TyEL 7,30 % and the daily allowance fee 0,88 % follow the
+# co-developer's reference (task 3.3a); the withholding rate is illustrative.
+id: aleksi-payslip-2026-08
+type: payslip
+persona: aleksi
+language: fi
+received: 2026-08-14
+
+parties:
+  employer:
+    name: Varastopalvelu Kide Oy
+    organisation: true
+    street: Teollisuuskatu 14
+    postal_city: 33540 Tampere
+    phone: 03 920 1100
+  employee:
+    name: Aleksi Niemelä
+    street: Kalevantie 41 B 23
+    postal_city: 33100 Tampere
+    hetu: 140392-937D
+    iban: FI76 9710 0012 3456 71
+
+layout:
+  business_id: TEST-0000005
+  role: Varastotyöntekijä, osa-aikainen
+  contract: Määräaikainen 1.7.2026 - 31.12.2026
+  earnings:
+    - {label: Tuntipalkka, quantity: "60,00 h", unit_price: "13,50 €", amount: {cents: 81000}}
+    - {label: Iltalisä, quantity: "38,00 h", unit_price: "2,50 €", amount: {cents: 9500}}
+  deduction_rates: ["18.50", "7.30", "0.89", "0.88"]
+  tax_card: "Muutosverokortti 2026, 18,5 %"
+  # The first pay from this employer: the year to date equals the month.
+  year_to_date:
+    start: 2026-01-01
+    end: 2026-08-14
+    gross: {cents: 90500}
+    withholding: {cents: 16743}
+    hours: "60,00 h"
+
+values:
+  employer: Varastopalvelu Kide Oy
+  pay_period: {start: 2026-07-01, end: 2026-07-31}
+  payment_date: 2026-08-14
+  gross: {cents: 90500}
+  deductions:
+    - {kind: withholding_tax, amount: {cents: 16743}}
+    - {kind: pension, amount: {cents: 6607}}
+    - {kind: unemployment_insurance, amount: {cents: 805}}
+    - {kind: health_insurance, amount: {cents: 796}}
+  net: {cents: 65549}

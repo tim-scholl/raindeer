@@ -1,0 +1,296 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "56e2ad2b07b3bc9c1b47ee5df7eedc0379955cd4b7fc54d48ca49b078247faf0",
+      "hash": "a75c6fa582d5e541cd88142130921ac562dc280487fba8604a1d2d1bb8ba55f1",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 800,
+                    "bottom_right_y": 82,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 157,
+                    "top_left_y": 52,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 457,
+                    "bottom_right_y": 243,
+                    "confidence_scores": null,
+                    "content": "# Datatiimi Oy",
+                    "top_left_x": 157,
+                    "top_left_y": 185,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 409,
+                    "bottom_right_y": 276,
+                    "confidence_scores": null,
+                    "content": "Y-tunnus TEST-0000008",
+                    "top_left_x": 157,
+                    "top_left_y": 248,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 273,
+                    "bottom_right_y": 302,
+                    "confidence_scores": null,
+                    "content": "Datakatu 3",
+                    "top_left_x": 157,
+                    "top_left_y": 276,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 310,
+                    "bottom_right_y": 330,
+                    "confidence_scores": null,
+                    "content": "00180 Helsinki",
+                    "top_left_x": 157,
+                    "top_left_y": 304,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1411,
+                    "bottom_right_y": 229,
+                    "confidence_scores": null,
+                    "content": "# PALKKALASKELMA",
+                    "top_left_x": 1023,
+                    "top_left_y": 187,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1296,
+                    "bottom_right_y": 288,
+                    "confidence_scores": null,
+                    "content": "Maksupäivä 31.8.2026",
+                    "top_left_x": 1023,
+                    "top_left_y": 253,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 291,
+                    "bottom_right_y": 443,
+                    "confidence_scores": null,
+                    "content": "Iida Testilä",
+                    "top_left_x": 156,
+                    "top_left_y": 412,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 411,
+                    "bottom_right_y": 480,
+                    "confidence_scores": null,
+                    "content": "Opiskelijakatu 5 B 18",
+                    "top_left_x": 156,
+                    "top_left_y": 447,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 338,
+                    "bottom_right_y": 513,
+                    "confidence_scores": null,
+                    "content": "00560 Helsinki",
+                    "top_left_x": 156,
+                    "top_left_y": 482,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1142,
+                    "bottom_right_y": 452,
+                    "confidence_scores": null,
+                    "content": "Työntekijä Iida Testilä",
+                    "top_left_x": 785,
+                    "top_left_y": 417,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1182,
+                    "bottom_right_y": 492,
+                    "confidence_scores": null,
+                    "content": "Henkilötunnus 150503A927C",
+                    "top_left_x": 785,
+                    "top_left_y": 457,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1401,
+                    "bottom_right_y": 536,
+                    "confidence_scores": null,
+                    "content": "Tehtävä Kesätyöntekijä, ohjelmistokehitys",
+                    "top_left_x": 785,
+                    "top_left_y": 496,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1437,
+                    "bottom_right_y": 576,
+                    "confidence_scores": null,
+                    "content": "Työsuhde Määräaikainen 1.5.2026 - 31.8.2026",
+                    "top_left_x": 785,
+                    "top_left_y": 539,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1257,
+                    "bottom_right_y": 613,
+                    "confidence_scores": null,
+                    "content": "Palkkakausi 1.8.2026 - 31.8.2026",
+                    "top_left_x": 785,
+                    "top_left_y": 578,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1131,
+                    "bottom_right_y": 653,
+                    "confidence_scores": null,
+                    "content": "Maksupäivä 31.8.2026",
+                    "top_left_x": 785,
+                    "top_left_y": 618,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1300,
+                    "bottom_right_y": 693,
+                    "confidence_scores": null,
+                    "content": "Tilinumero FI84 9999 0000 5555 66",
+                    "top_left_x": 785,
+                    "top_left_y": 658,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1483,
+                    "bottom_right_y": 770,
+                    "confidence_scores": null,
+                    "content": "Verokortti Perusprosentti 2,0 %, tuloraja 20 700,00 euroa",
+                    "top_left_x": 785,
+                    "top_left_y": 700,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 333,
+                    "bottom_right_y": 834,
+                    "confidence_scores": null,
+                    "content": "Palkanosat",
+                    "top_left_x": 172,
+                    "top_left_y": 801,
+                    "type": "caption"
+                  },
+                  {
+                    "bottom_right_x": 1518,
+                    "bottom_right_y": 1011,
+                    "confidence_scores": null,
+                    "content": "|  Palkkalaji | Määrä | Yksikköhinta | Yhteensä  |\n| --- | --- | --- | --- |\n|  Kuukausipalkka | 1 kk | 3 000,00 € | 3 000,00 €  |\n|  Bruttopalkka |  |  | 3 000,00 €  |",
+                    "table_id": null,
+                    "top_left_x": 169,
+                    "top_left_y": 850,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 358,
+                    "bottom_right_y": 1061,
+                    "confidence_scores": null,
+                    "content": "Vähennykset",
+                    "top_left_x": 172,
+                    "top_left_y": 1023,
+                    "type": "caption"
+                  },
+                  {
+                    "bottom_right_x": 1518,
+                    "bottom_right_y": 1388,
+                    "confidence_scores": null,
+                    "content": "|  Vähennys | Peruste | % | Yhteensä  |\n| --- | --- | --- | --- |\n|  Ennakonpidätys | 3 000,00 | 2,00 % | 60,00 €  |\n|  Työntekijän eläkevakuutusmaksu (TyEL) | 3 000,00 | 7,30 % | 219,00 €  |\n|  Työttömyysvakuutusmaksu | 3 000,00 | 0,89 % | 26,70 €  |\n|  Sairausvakuutuksen päivärahamaksu | 3 000,00 | 0,88 % | 26,40 €  |\n|  Vähennykset yhteensä |  |  | 332,10 €  |",
+                    "table_id": null,
+                    "top_left_x": 169,
+                    "top_left_y": 1075,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 684,
+                    "bottom_right_y": 1447,
+                    "confidence_scores": null,
+                    "content": "Maksetaan tilille (nettopalkka) 2 667,90 €",
+                    "top_left_x": 167,
+                    "top_left_y": 1409,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 836,
+                    "bottom_right_y": 1508,
+                    "confidence_scores": null,
+                    "content": "Kertymät tältä työnantajalta 1.1.2026 - 31.8.2026",
+                    "top_left_x": 167,
+                    "top_left_y": 1466,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1046,
+                    "bottom_right_y": 1676,
+                    "confidence_scores": null,
+                    "content": "|  Kertymä | Yhteensä  |\n| --- | --- |\n|  Bruttopalkka | 12 000,00 €  |\n|  Ennakonpidätys | 240,00 €  |",
+                    "table_id": null,
+                    "top_left_x": 167,
+                    "top_left_y": 1520,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 563,
+                    "bottom_right_y": 1744,
+                    "confidence_scores": null,
+                    "content": "Palkkatiedot on ilmoitettu tulorekisteriin.",
+                    "top_left_x": 166,
+                    "top_left_y": 1714,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1493,
+                    "bottom_right_y": 2266,
+                    "confidence_scores": null,
+                    "content": "TEST - sivu 1",
+                    "top_left_x": 1358,
+                    "top_left_y": 2241,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Datatiimi Oy\n\nY-tunnus TEST-0000008\n\nDatakatu 3\n\n00180 Helsinki\n\n# PALKKALASKELMA\n\nMaksupäivä 31.8.2026\n\nIida Testilä\n\nOpiskelijakatu 5 B 18\n\n00560 Helsinki\n\nTyöntekijä Iida Testilä\n\nHenkilötunnus 150503A927C\n\nTehtävä Kesätyöntekijä, ohjelmistokehitys\n\nTyösuhde Määräaikainen 1.5.2026 - 31.8.2026\n\nPalkkakausi 1.8.2026 - 31.8.2026\n\nMaksupäivä 31.8.2026\n\nTilinumero FI84 9999 0000 5555 66\n\nVerokortti Perusprosentti 2,0 %, tuloraja 20 700,00 euroa\n\nPalkanosat\n\n|  Palkkalaji | Määrä | Yksikköhinta | Yhteensä  |\n| --- | --- | --- | --- |\n|  Kuukausipalkka | 1 kk | 3 000,00 € | 3 000,00 €  |\n|  Bruttopalkka |  |  | 3 000,00 €  |\n\nVähennykset\n\n|  Vähennys | Peruste | % | Yhteensä  |\n| --- | --- | --- | --- |\n|  Ennakonpidätys | 3 000,00 | 2,00 % | 60,00 €  |\n|  Työntekijän eläkevakuutusmaksu (TyEL) | 3 000,00 | 7,30 % | 219,00 €  |\n|  Työttömyysvakuutusmaksu | 3 000,00 | 0,89 % | 26,70 €  |\n|  Sairausvakuutuksen päivärahamaksu | 3 000,00 | 0,88 % | 26,40 €  |\n|  Vähennykset yhteensä |  |  | 332,10 €  |\n\nMaksetaan tilille (nettopalkka) 2 667,90 €\n\nKertymät tältä työnantajalta 1.1.2026 - 31.8.2026\n\n|  Kertymä | Yhteensä  |\n| --- | --- |\n|  Bruttopalkka | 12 000,00 €  |\n|  Ennakonpidätys | 240,00 €  |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST - sivu 1",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1812883,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

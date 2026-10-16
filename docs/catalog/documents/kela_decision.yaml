@@ -1,0 +1,115 @@
+# Kela decision. Feeds proposed decisions, no facts: one decision per row of `periods`, each with
+# the shared fields (owner, 2026-10-09, task 3.2). Draft for owner review (STATUS.md).
+# Format: docs/catalog/README.md. Model: backend/src/raindeer/domain/extraction/kela_decision.py.
+
+type: kela_decision
+version: 1
+description: >
+  A decision letter from Kela on a benefit (yleistuki, general housing allowance, basic social
+  assistance or another benefit): what was decided, for which periods and amounts, the income
+  it assumed, the provisions cited and how to appeal.
+
+hints:
+  fi: [Kela, Kansaneläkelaitos, päätös, muutoksenhakuohje, oikaisuvaatimus]
+  sv: [FPA, Folkpensionsanstalten, beslut, omprövning]
+
+fields:
+  - name: authority
+    type: code
+    description: The authority that made the decision.
+    codes:
+      kela: [Kela, Kansaneläkelaitos, FPA, Folkpensionsanstalten]
+      employment_services: [TE-toimisto, työllisyyspalvelut]
+      other: []
+
+  - name: benefit
+    type: code
+    # Critical: superseding matches decisions by benefit (owner, 2026-10-09).
+    critical: true
+    description: The benefit the decision is about.
+    codes:
+      # The Swedish term isn't known yet; a Swedish decision's benefit then goes to review.
+      yleistuki: [yleistuki]
+      housing_allowance: [asumistuki, asumistuen, bostadsbidrag]
+      toimeentulotuki: [toimeentulotuki, toimeentulotuen, utkomststöd]
+      other: []
+
+  - name: decision_date
+    type: date
+    critical: true
+    description: The date the decision was made (päätöspäivä).
+
+  - name: sent_date
+    type: date
+    critical: true
+    description: The date the decision was sent (lähetyspäivä); null when the letter doesn't state it.
+
+  - name: delivery_method
+    type: code
+    # Critical: phase 4 computes the service date from it (owner, 2026-10-09).
+    critical: true
+    description: How the decision was delivered; null when the letter doesn't say.
+    codes:
+      # Not `posti`: as a word start it grounds on every postal address (owner, 2026-10-12, task 3.6).
+      post: [postitse, per post]
+      electronic: [sähköisesti, OmaKela, elektroniskt]
+      in_person: [henkilökohtaisesti, personligen]
+
+  - name: legal_basis
+    type: text_list
+    description: The provisions the decision cites, one per item, as printed.
+
+  - name: appeal
+    type: object
+    description: The appeal instructions (muutoksenhakuohje).
+    fields:
+      - name: type
+        type: code
+        critical: true
+        description: The first step the instructions name.
+        codes:
+          reconsideration: [oikaisuvaatimus, oikaisuvaatimuksen, omprövning]
+          appeal: [valitus, valituksen, besvär]
+      - name: recipient
+        type: text
+        critical: true
+        description: Where the request or appeal is sent, as printed.
+      - name: period_days
+        type: integer
+        critical: true
+        description: The number of days the instructions give for it.
+
+  - name: periods
+    type: list
+    description: >
+      One row per period the decision covers, in the order printed. A revised decision often
+      lists several periods with different amounts.
+    fields:
+      - name: period
+        type: period
+        critical: true
+        description: Start and end of the period; end is null when the period is open-ended.
+      - name: amount
+        type: money
+        critical: true
+        description: The benefit amount for the period, as printed.
+      - name: income_basis_monthly
+        type: money
+        critical: true
+        description: The monthly income the decision assumed for the period; null when not stated.
+
+rules:
+  - {rule: date_range, field: decision_date, max_years_back: 3, max_days_ahead: 0}
+  - {rule: date_range, field: sent_date, max_years_back: 3, max_days_ahead: 0}
+  - {rule: date_order, earlier: decision_date, later: sent_date}
+  - {rule: integer_range, field: appeal.period_days, min: 14, max: 90}
+  - {rule: period_order, field: "periods[].period"}
+  - {rule: amount_range, field: "periods[].amount", min_cents: 0, max_cents: 500000}
+  - {rule: amount_range, field: "periods[].income_basis_monthly", min_cents: 0, max_cents: 1500000}
+
+golden_cases:
+  - aleksi-housing-allowance-revised
+  - aleksi-yleistuki
+  - jari-toimeentulotuki
+  - mikael-bostadsbidrag
+  - sanna-housing-allowance

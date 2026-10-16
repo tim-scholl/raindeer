@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "ddb96ecbbcd26289a6c642c802dd4185d19cfe5555919f8231ca95e229efed90",
+      "hash": "e5eb08ceb81ab3b6c75a075fef73d1995da564d4cbc9d26e14bb1edaf64bd312",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVarastopalvelu Kide Oy\nY-tunnus TEST-0000005\nTeollisuuskatu 14\n33540 Tampere\nPuh. 03 920 1100\n\nPALKKALASKELMA\nMaksupäivä 15.9.2026\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nTyöntekijä             Aleksi Niemelä\nHenkilötunnus          140392-937D\nTehtävä                Varastotyöntekijä, osa-aikainen\nTyösuhte               Määräaikainen 1.7.2026 - 31.12.2026\nPalkkaus               1.8.2026 - 31.8.2026\nMaksupäivä             15.9.2026\nTilinnumero            FI76 9710 0012 3456 71\nVerokortti             Muutosverokortti 2026, 18,5 %\n\nPalkanosat\n| Palkkalaji            | Määrä    | Yksikköhinta | Yhteensä  |\n|-----------------------|----------|--------------|-----------|\n| Tuntipalkka           | 58,00 h  | 13,50 €      | 783,00 €  |\n| Iltalisä              | 11,80 h  | 2,50 €       | 29,50 €   |\n| Bruttompalkka         |          |              | 812,50 €  |\n\nVähennykset\n| Vähennys                                         | Peruste  | %      | Yhteensä  |\n|--------------------------------------------------|----------|--------|-----------|\n| Ennakonpidätys                                   | 812,50   | 18,50 % | 150,31 €  |\n| Työntekijän eläkevakuutusmaksu (TyEL)           | 812,50   | 7,30 %  | 59,31 €   |\n| Työttömyysvakuutusmaksu                          | 812,50   | 0,89 %  | 7,23 €    |\n| Sairausvakuutuksen päivärahamaksu                | 812,50   | 0,88 %  | 7,15 €    |\n| Vähennykset yhteensä                             |          |        | 224,00 €  |\n\nMaksetaan tilille (nettopalkka) 588,50 €\n\nKertymät tältä työnantajalta 1.1.2026 - 15.9.2026\n| Kertymä       | Yhteensä  |\n|---------------|-----------|\n| Bruttompalkka | 1 717,50 € |\n| Ennakonpidätys| 317,74 €  |\n| Tehdyt tunnit | 118,00 h  |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792099550,
+            "id": "chatcmpl-8f581aa2-7a78-4e8a-a52f-ee4215c3662b",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 810,
+              "prompt_tokens": 3988,
+              "total_tokens": 4798
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

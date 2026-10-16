@@ -4,6 +4,7 @@ Amounts and periods are `calculated` by the rules engine, or `estimated` for a b
 may be eligible for (task 1.9 rule, owner review in STATUS.md).
 """
 
+from datetime import date
 from uuid import UUID
 
 from pydantic import AwareDatetime
@@ -69,9 +70,11 @@ async def sorted_benefits(ctx: ViewContext) -> list[Benefit]:
 
 def _latest_decisions(decisions: list[Decision]) -> dict[BenefitCode, Decision]:
     latest: dict[BenefitCode, Decision] = {}
-    active = (d for d in decisions if d.status is DecisionStatus.ACTIVE)
-    for decision in sorted(active, key=lambda d: (d.decision_date, d.id)):
-        latest[decision.benefit] = decision
+    active = [d for d in decisions if d.status is DecisionStatus.ACTIVE]
+    for decision in sorted(active, key=lambda d: (d.decision_date or date.min, d.id)):
+        # An active decision always has its benefit and date (domain/models.py).
+        if decision.benefit is not None:
+            latest[decision.benefit] = decision
     return latest
 
 

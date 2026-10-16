@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "15241a5228c74e23950fcb0e5876d47a55b005d3c0096304cc2876ad2a5808d4",
+      "hash": "ef64b6103f1abdbbea2dd27308ea56d6017c9da2fa47425db066c4232123856e",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"employer\": \"Ravintola Kalliola Oy\",\n  \"pay_period\": {\n    \"start\": \"2026-09-01\",\n    \"end\": \"2026-09-15\"\n  },\n  \"payment_date\": \"2026-09-18\",\n  \"gross\": {\n    \"cents\": 51200,\n    \"currency\": \"EUR\"\n  },\n  \"deductions\": [\n    {\n      \"kind\": \"withholding_tax\",\n      \"amount\": {\n        \"cents\": 7680,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"pension\",\n      \"amount\": {\n        \"cents\": 3738,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"unemployment_insurance\",\n      \"amount\": {\n        \"cents\": 456,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"health_insurance\",\n      \"amount\": {\n        \"cents\": 451,\n        \"currency\": \"EUR\"\n      }\n    }\n  ],\n  \"net\": {\n    \"cents\": 38857,\n    \"currency\": \"EUR\"\n  }\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792100536,
+            "id": "chatcmpl-bf6d0b08-f250-41b6-ba01-ea4be127d498",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 323,
+              "prompt_tokens": 4287,
+              "total_tokens": 4610
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

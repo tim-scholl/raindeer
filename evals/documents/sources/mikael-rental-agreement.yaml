@@ -1,0 +1,43 @@
+# TEST document source (task 3.3). Synthetic: every person, identity code and IBAN is fictional.
+# Fixed term, charges included in the rent (utilities null), no deposit (deposit null).
+id: mikael-rental-agreement
+type: rental_agreement
+persona: mikael
+language: fi
+received: 2026-02-10
+
+parties:
+  landlord:
+    name: Börje Holm
+    street: Koulukatu 30 A 2
+    postal_city: 65100 Vaasa
+    hetu: 280455-9836
+    phone: 050 917 2233
+    email: borje.holm@example.com
+    iban: FI10 9710 0067 8901 26
+  tenant:
+    name: Mikael Lindqvist
+    street: Kauppapuistikko 18 B 9
+    postal_city: 65100 Vaasa
+    hetu: 051179-958C
+    phone: 044 914 1357
+    email: mikael.lindqvist@example.com
+
+layout:
+  apartment: "2h + k, 48,0 m², 2. kerros"
+  utilities_label: Vesi ja lämmitys
+  utilities_note: Sisältyvät vuokraan
+  rent_due: Kuukauden 5. päivään mennessä vuokranantajan tilille
+  terms:
+    - Määräaikainen sopimus päättyy ilman irtisanomista sopimuskauden lopussa.
+    - Sähkösopimus on vuokralaisen omissa nimissä.
+  signed_place: Vaasassa
+
+values:
+  signed_date: 2026-02-10
+  start_date: 2026-03-01
+  end_date: 2027-02-28
+  rent_monthly: {cents: 64000}
+  utilities_monthly: null
+  deposit: null
+  municipality: Vaasa

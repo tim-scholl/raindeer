@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "5d484b3bf9704b7e889ece93a9f97362e1497a81dc745112c5e4a3b2e366d64d",
+      "hash": "9f58e2af4ac054517156f71a7d7bc9f45bfe7f6d923d775bfb208b2d6a4a78f7",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVarastopalvelu Kide Oy\nY-tunnus TEST-0000005\nTeollisuuskatu 14\n33540 Tampere\nPuh. 03 920 1100\n\nPALKKALASKELMA\nMaksupäivä 14.8.2026\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nTyöntekijä        Aleksi Niemelä\nHenkilötunnus     140392-937D\nTehtävä           Varastotyöntekijä, osa-aikainen\nTyösuhde          Määräaikainen 1.7.2026 - 31.12.2026\nPalkkakausi       1.7.2026 - 31.7.2026\nMaksupäivä        14.8.2026\nTilinumero        FI76 9710 0012 3456 71\nVerokortti        Muutosverokortti 2026, 18,5 %\n\nPalkanosat\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n|---|---|---|---|\n| Tuntipalkka | 60,00 h | 13,50 € | 810,00 € |\n| Ilタlisä | 38,00 h | 2,50 € | 95,00 € |\n| Bruttopalkka | | | 905,00 € |\n\nVähennykset\n| Vähennys | Peruste | % | Yhteensä |\n|---|---|---|---|\n| Ennakonpidätys | 905,00 | 18,50 % | 167,43 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 905,00 | 7,30 % | 66,07 € |\n| Työttömyysvakuutusmaksu | 905,00 | 0,89 % | 8,05 € |\n| Sairausvakuutuksen päivärahamaksu | 905,00 | 0,88 % | 7,96 € |\n| Vähennykset yhteensä | | | 249,51 € |\n\nMaksetaan tilille (nettopalikka) 655,49 €\n\nKertymät tältä työnantajalta 1.1.2026 - 14.8.2026\n| Kertymä | Yhteensä |\n|---|---|\n| Bruttopalkka | 905,00 € |\n| Ennakonpidätys | 167,43 € |\n| Tehdyt tunnit | 60,00 h |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792099512,
+            "id": "chatcmpl-2f52819b-9d73-41b0-9be8-34e4e176b4b7",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 765,
+              "prompt_tokens": 3988,
+              "total_tokens": 4753
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

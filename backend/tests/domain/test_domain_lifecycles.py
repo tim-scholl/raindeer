@@ -8,6 +8,7 @@ import pytest
 
 from raindeer.domain.lifecycles import (
     DEADLINE_LIFECYCLE,
+    DECISION_LIFECYCLE,
     DOCUMENT_LIFECYCLE,
     DRAFT_LIFECYCLE,
     FACT_LIFECYCLE,
@@ -18,6 +19,7 @@ from raindeer.domain.lifecycles import (
 )
 from raindeer.domain.statuses import (
     DeadlineStatus,
+    DecisionStatus,
     DocumentStatus,
     DraftStatus,
     FactStatus,
@@ -69,7 +71,16 @@ EXPECTED: dict[str, tuple[Lifecycle[Any], set[tuple[str, str]]]] = {
             ("received", "failed"),
             ("parsing", "failed"),
             ("extracted", "failed"),
-            ("failed", "parsing"),
+            # A retry goes back to the queue (ADR-0015).
+            ("failed", "received"),
+        },
+    ),
+    "decision": (
+        DECISION_LIFECYCLE,
+        {
+            ("proposed", "active"),
+            ("proposed", "dismissed"),
+            ("active", "superseded"),
         },
     ),
     "scenario": (
@@ -119,6 +130,7 @@ def test_status_types_match() -> None:
     assert FINDING_LIFECYCLE.status_type is FindingStatus
     assert DRAFT_LIFECYCLE.status_type is DraftStatus
     assert DOCUMENT_LIFECYCLE.status_type is DocumentStatus
+    assert DECISION_LIFECYCLE.status_type is DecisionStatus
     assert SCENARIO_LIFECYCLE.status_type is ScenarioStatus
 
 

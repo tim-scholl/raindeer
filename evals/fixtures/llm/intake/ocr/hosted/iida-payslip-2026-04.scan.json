@@ -1,0 +1,368 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "13cdd4eb36c906e7a684f5a84d9d9d87dbcf84c1045b34405506c92d899a5d5a",
+      "hash": "c876010d451231b2d5b73ddedf53fd2a6ecce9ff614adbc93c300f72592f0d1c",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 778,
+                    "bottom_right_y": 94,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 137,
+                    "top_left_y": 56,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 763,
+                    "bottom_right_y": 255,
+                    "confidence_scores": null,
+                    "content": "# Kirjakauppa Esimerkki Oy",
+                    "top_left_x": 139,
+                    "top_left_y": 187,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 392,
+                    "bottom_right_y": 288,
+                    "confidence_scores": null,
+                    "content": "Y-tunnus TEST-0000007",
+                    "top_left_x": 139,
+                    "top_left_y": 258,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 252,
+                    "bottom_right_y": 316,
+                    "confidence_scores": null,
+                    "content": "Kirjakuja 4",
+                    "top_left_x": 141,
+                    "top_left_y": 288,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 293,
+                    "bottom_right_y": 342,
+                    "confidence_scores": null,
+                    "content": "00100 Helsinki",
+                    "top_left_x": 141,
+                    "top_left_y": 316,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1392,
+                    "bottom_right_y": 225,
+                    "confidence_scores": null,
+                    "content": "# PALKKALASKELMA",
+                    "top_left_x": 1005,
+                    "top_left_y": 176,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1280,
+                    "bottom_right_y": 283,
+                    "confidence_scores": null,
+                    "content": "Maksupäivä 30.4.2026",
+                    "top_left_x": 1005,
+                    "top_left_y": 246,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 278,
+                    "bottom_right_y": 457,
+                    "confidence_scores": null,
+                    "content": "Iida Testilä",
+                    "top_left_x": 141,
+                    "top_left_y": 424,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 397,
+                    "bottom_right_y": 492,
+                    "confidence_scores": null,
+                    "content": "Opiskelijakatu 5 B 18",
+                    "top_left_x": 142,
+                    "top_left_y": 457,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 325,
+                    "bottom_right_y": 524,
+                    "confidence_scores": null,
+                    "content": "00560 Helsinki",
+                    "top_left_x": 144,
+                    "top_left_y": 494,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 911,
+                    "bottom_right_y": 452,
+                    "confidence_scores": null,
+                    "content": "Työntekijä",
+                    "top_left_x": 772,
+                    "top_left_y": 417,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 962,
+                    "bottom_right_y": 489,
+                    "confidence_scores": null,
+                    "content": "Henkilötunnus",
+                    "top_left_x": 773,
+                    "top_left_y": 457,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 881,
+                    "bottom_right_y": 529,
+                    "confidence_scores": null,
+                    "content": "Tehtävä",
+                    "top_left_x": 773,
+                    "top_left_y": 496,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 904,
+                    "bottom_right_y": 571,
+                    "confidence_scores": null,
+                    "content": "Työsuhde",
+                    "top_left_x": 775,
+                    "top_left_y": 539,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 932,
+                    "bottom_right_y": 611,
+                    "confidence_scores": null,
+                    "content": "Palkkakausi",
+                    "top_left_x": 775,
+                    "top_left_y": 578,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 930,
+                    "bottom_right_y": 653,
+                    "confidence_scores": null,
+                    "content": "Maksupäivä",
+                    "top_left_x": 775,
+                    "top_left_y": 618,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 917,
+                    "bottom_right_y": 691,
+                    "confidence_scores": null,
+                    "content": "Tilinumero",
+                    "top_left_x": 777,
+                    "top_left_y": 658,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 909,
+                    "bottom_right_y": 733,
+                    "confidence_scores": null,
+                    "content": "Verokortti",
+                    "top_left_x": 777,
+                    "top_left_y": 700,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1128,
+                    "bottom_right_y": 447,
+                    "confidence_scores": null,
+                    "content": "Iida Testilä",
+                    "top_left_x": 993,
+                    "top_left_y": 414,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1169,
+                    "bottom_right_y": 487,
+                    "confidence_scores": null,
+                    "content": "150503A927C",
+                    "top_left_x": 995,
+                    "top_left_y": 454,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1233,
+                    "bottom_right_y": 529,
+                    "confidence_scores": null,
+                    "content": "Myyjä, osa-aikainen",
+                    "top_left_x": 995,
+                    "top_left_y": 494,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1426,
+                    "bottom_right_y": 569,
+                    "confidence_scores": null,
+                    "content": "Määräaikainen 2.1.2026 - 30.4.2026",
+                    "top_left_x": 995,
+                    "top_left_y": 531,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1245,
+                    "bottom_right_y": 606,
+                    "confidence_scores": null,
+                    "content": "1.4.2026 - 30.4.2026",
+                    "top_left_x": 997,
+                    "top_left_y": 574,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1121,
+                    "bottom_right_y": 649,
+                    "confidence_scores": null,
+                    "content": "30.4.2026",
+                    "top_left_x": 997,
+                    "top_left_y": 616,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1290,
+                    "bottom_right_y": 686,
+                    "confidence_scores": null,
+                    "content": "FI84 9999 0000 5555 66",
+                    "top_left_x": 997,
+                    "top_left_y": 653,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1460,
+                    "bottom_right_y": 763,
+                    "confidence_scores": null,
+                    "content": "Perusprosentti 0,5 %, tuloraja 9 500,00 euroa",
+                    "top_left_x": 997,
+                    "top_left_y": 693,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 328,
+                    "bottom_right_y": 845,
+                    "confidence_scores": null,
+                    "content": "Palkanosat",
+                    "top_left_x": 166,
+                    "top_left_y": 812,
+                    "type": "caption"
+                  },
+                  {
+                    "bottom_right_x": 1515,
+                    "bottom_right_y": 1016,
+                    "confidence_scores": null,
+                    "content": "|  Palkkalaji | Määrä | Yksikköhinta | Yhteensä  |\n| --- | --- | --- | --- |\n|  Tuntipalkka | 100,00 h | 16,00 € | 1 600,00 €  |\n|  Bruttopalkka |  |  | 1 600,00 €  |",
+                    "table_id": null,
+                    "top_left_x": 164,
+                    "top_left_y": 843,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 356,
+                    "bottom_right_y": 1072,
+                    "confidence_scores": null,
+                    "content": "Vähennykset",
+                    "top_left_x": 167,
+                    "top_left_y": 1033,
+                    "type": "caption"
+                  },
+                  {
+                    "bottom_right_x": 1520,
+                    "bottom_right_y": 1393,
+                    "confidence_scores": null,
+                    "content": "|  Vähennys | Peruste | % | Yhteensä  |\n| --- | --- | --- | --- |\n|  Ennakonpidätys | 1 600,00 | 0,50 % | 8,00 €  |\n|  Työntekijän eläkevakuutusmaksu (TyEL) | 1 600,00 | 7,30 % | 116,80 €  |\n|  Työttömyysvakuutusmaksu | 1 600,00 | 0,89 % | 14,24 €  |\n|  Sairausvakuutuksen päivärahamaksu | 1 600,00 | 0,88 % | 14,08 €  |\n|  Vähennykset yhteensä |  |  | 153,12 €  |",
+                    "table_id": null,
+                    "top_left_x": 167,
+                    "top_left_y": 1068,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 687,
+                    "bottom_right_y": 1456,
+                    "confidence_scores": null,
+                    "content": "Maksetaan tilille (nettopalkka) 1 446,88 €",
+                    "top_left_x": 172,
+                    "top_left_y": 1414,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 843,
+                    "bottom_right_y": 1517,
+                    "confidence_scores": null,
+                    "content": "Kertymät tältä työnantajalta 1.1.2026 - 30.4.2026",
+                    "top_left_x": 174,
+                    "top_left_y": 1470,
+                    "type": "caption"
+                  },
+                  {
+                    "bottom_right_x": 1056,
+                    "bottom_right_y": 1735,
+                    "confidence_scores": null,
+                    "content": "|  Kertymä | Yhteensä  |\n| --- | --- |\n|  Bruttopalkka | 6 400,00 €  |\n|  Ennakonpidätys | 32,00 €  |\n|  Tehdyt tunnit | 400,00 h  |",
+                    "table_id": null,
+                    "top_left_x": 174,
+                    "top_left_y": 1520,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 575,
+                    "bottom_right_y": 1805,
+                    "confidence_scores": null,
+                    "content": "Palkkatiedot on ilmoitettu tulorekisteriin.",
+                    "top_left_x": 177,
+                    "top_left_y": 1772,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1513,
+                    "bottom_right_y": 2257,
+                    "confidence_scores": null,
+                    "content": "TEST · sivu 1",
+                    "top_left_x": 1378,
+                    "top_left_y": 2229,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Kirjakauppa Esimerkki Oy\n\nY-tunnus TEST-0000007\n\nKirjakuja 4\n\n00100 Helsinki\n\n# PALKKALASKELMA\n\nMaksupäivä 30.4.2026\n\nIida Testilä\n\nOpiskelijakatu 5 B 18\n\n00560 Helsinki\n\nTyöntekijä\n\nHenkilötunnus\n\nTehtävä\n\nTyösuhde\n\nPalkkakausi\n\nMaksupäivä\n\nTilinumero\n\nVerokortti\n\nIida Testilä\n\n150503A927C\n\nMyyjä, osa-aikainen\n\nMääräaikainen 2.1.2026 - 30.4.2026\n\n1.4.2026 - 30.4.2026\n\n30.4.2026\n\nFI84 9999 0000 5555 66\n\nPerusprosentti 0,5 %, tuloraja 9 500,00 euroa\n\nPalkanosat\n\n|  Palkkalaji | Määrä | Yksikköhinta | Yhteensä  |\n| --- | --- | --- | --- |\n|  Tuntipalkka | 100,00 h | 16,00 € | 1 600,00 €  |\n|  Bruttopalkka |  |  | 1 600,00 €  |\n\nVähennykset\n\n|  Vähennys | Peruste | % | Yhteensä  |\n| --- | --- | --- | --- |\n|  Ennakonpidätys | 1 600,00 | 0,50 % | 8,00 €  |\n|  Työntekijän eläkevakuutusmaksu (TyEL) | 1 600,00 | 7,30 % | 116,80 €  |\n|  Työttömyysvakuutusmaksu | 1 600,00 | 0,89 % | 14,24 €  |\n|  Sairausvakuutuksen päivärahamaksu | 1 600,00 | 0,88 % | 14,08 €  |\n|  Vähennykset yhteensä |  |  | 153,12 €  |\n\nMaksetaan tilille (nettopalkka) 1 446,88 €\n\nKertymät tältä työnantajalta 1.1.2026 - 30.4.2026\n\n|  Kertymä | Yhteensä  |\n| --- | --- |\n|  Bruttopalkka | 6 400,00 €  |\n|  Ennakonpidätys | 32,00 €  |\n|  Tehdyt tunnit | 400,00 h  |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1817452,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

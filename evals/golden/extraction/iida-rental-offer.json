@@ -1,0 +1,33 @@
+{
+  "id": "iida-rental-offer",
+  "type": "rental_agreement",
+  "persona": "iida",
+  "language": "fi",
+  "received": "2026-09-25",
+  "expected_failure": "unsupported_type",
+  "draft": true,
+  "hard_cases": [],
+  "renderings": {
+    "pdf": "iida-rental-offer.pdf",
+    "scan": "iida-rental-offer.scan.pdf",
+    "restyled": null,
+    "restyled_scan": null
+  },
+  "pii": {
+    "name": [
+      "Iida Testilä"
+    ],
+    "address": [
+      "Esimerkkitie 8 A 12"
+    ],
+    "hetu": [
+      "150503A927C"
+    ],
+    "iban": [
+      "FI65 9999 0000 4444 55"
+    ],
+    "phone": [],
+    "email": []
+  },
+  "extraction": null
+}

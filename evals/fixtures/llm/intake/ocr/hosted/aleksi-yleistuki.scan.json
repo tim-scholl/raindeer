@@ -1,0 +1,464 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "de8857e1e94e18d801454accaebd6219e23ef67b83e980e799d28605fb5d124c",
+      "hash": "1b812bf6a4ac4cbaf2cbe9e298cd497062ed336e43000cda274b2b71cb18f45e",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 800,
+                    "bottom_right_y": 82,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 157,
+                    "top_left_y": 54,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 651,
+                    "bottom_right_y": 218,
+                    "confidence_scores": null,
+                    "content": "# MUUTOKSENHAKUOHJE",
+                    "top_left_x": 172,
+                    "top_left_y": 176,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1482,
+                    "bottom_right_y": 316,
+                    "confidence_scores": null,
+                    "content": "Jos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on tehtävä 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.",
+                    "top_left_x": 169,
+                    "top_left_y": 241,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1449,
+                    "bottom_right_y": 393,
+                    "confidence_scores": null,
+                    "content": "Ellei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen tiedoksi seitsemäntenä päivänä sen lähettämisestä.",
+                    "top_left_x": 169,
+                    "top_left_y": 323,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1022,
+                    "bottom_right_y": 454,
+                    "confidence_scores": null,
+                    "content": "Voit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:",
+                    "top_left_x": 169,
+                    "top_left_y": 419,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 490,
+                    "bottom_right_y": 496,
+                    "confidence_scores": null,
+                    "content": "Kela, PL 10, 00056 KELA",
+                    "top_left_x": 171,
+                    "top_left_y": 466,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1164,
+                    "bottom_right_y": 548,
+                    "confidence_scores": null,
+                    "content": "Kerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.",
+                    "top_left_x": 169,
+                    "top_left_y": 513,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1344,
+                    "bottom_right_y": 630,
+                    "confidence_scores": null,
+                    "content": "Kela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. Ohje valituksen tekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.",
+                    "top_left_x": 169,
+                    "top_left_y": 557,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1495,
+                    "bottom_right_y": 2266,
+                    "confidence_scores": null,
+                    "content": "TEST · sivu 2",
+                    "top_left_x": 1358,
+                    "top_left_y": 2241,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# MUUTOKSENHAKUOHJE\n\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on tehtävä 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\n\nEllei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen tiedoksi seitsemäntenä päivänä sen lähettämisestä.\n\nVoit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:\n\nKela, PL 10, 00056 KELA\n\nKerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.\n\nKela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. Ohje valituksen tekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.\n\nTEST · sivu 2",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1732917,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "994a73e7fe30594843eb32f9daae3aba3bc7b89c740760d7c4819ff1f6372f5a",
+      "hash": "a6c1fa2d6e39535856a63c4cb0d12869c085844764337ecbc5122ad3992ff5cc",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 798,
+                    "bottom_right_y": 82,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 156,
+                    "top_left_y": 54,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 268,
+                    "bottom_right_y": 234,
+                    "confidence_scores": null,
+                    "content": "# Kela",
+                    "top_left_x": 157,
+                    "top_left_y": 187,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 343,
+                    "bottom_right_y": 276,
+                    "confidence_scores": null,
+                    "content": "Kansaneläkelaitos",
+                    "top_left_x": 156,
+                    "top_left_y": 251,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 326,
+                    "bottom_right_y": 307,
+                    "confidence_scores": null,
+                    "content": "Työttömyysturva",
+                    "top_left_x": 156,
+                    "top_left_y": 279,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 955,
+                    "bottom_right_y": 227,
+                    "confidence_scores": null,
+                    "content": "# PÄÄTÖS",
+                    "top_left_x": 786,
+                    "top_left_y": 180,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 949,
+                    "bottom_right_y": 288,
+                    "confidence_scores": null,
+                    "content": "Päätöspäivä",
+                    "top_left_x": 786,
+                    "top_left_y": 255,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1250,
+                    "bottom_right_y": 286,
+                    "confidence_scores": null,
+                    "content": "8.5.2026",
+                    "top_left_x": 1141,
+                    "top_left_y": 258,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1035,
+                    "bottom_right_y": 325,
+                    "confidence_scores": null,
+                    "content": "Päätöksen tunniste",
+                    "top_left_x": 786,
+                    "top_left_y": 297,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1419,
+                    "bottom_right_y": 328,
+                    "confidence_scores": null,
+                    "content": "TEST-YT-2026-050811",
+                    "top_left_x": 1141,
+                    "top_left_y": 297,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 354,
+                    "bottom_right_y": 433,
+                    "confidence_scores": null,
+                    "content": "Aleksi Niemelä",
+                    "top_left_x": 169,
+                    "top_left_y": 403,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 399,
+                    "bottom_right_y": 468,
+                    "confidence_scores": null,
+                    "content": "Kalevantie 41 B 23",
+                    "top_left_x": 174,
+                    "top_left_y": 438,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 364,
+                    "bottom_right_y": 506,
+                    "confidence_scores": null,
+                    "content": "33100 Tampere",
+                    "top_left_x": 174,
+                    "top_left_y": 473,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 339,
+                    "bottom_right_y": 642,
+                    "confidence_scores": null,
+                    "content": "# Yleistuki",
+                    "top_left_x": 171,
+                    "top_left_y": 599,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 417,
+                    "bottom_right_y": 700,
+                    "confidence_scores": null,
+                    "content": "# Myönteinen päätös",
+                    "top_left_x": 171,
+                    "top_left_y": 665,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 669,
+                    "bottom_right_y": 749,
+                    "confidence_scores": null,
+                    "content": "Hakija Aleksi Niemelä",
+                    "top_left_x": 171,
+                    "top_left_y": 714,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 654,
+                    "bottom_right_y": 787,
+                    "confidence_scores": null,
+                    "content": "Henkilötunnus 140392-937D",
+                    "top_left_x": 172,
+                    "top_left_y": 754,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 611,
+                    "bottom_right_y": 829,
+                    "confidence_scores": null,
+                    "content": "Hakemus saapunut 27.4.2026",
+                    "top_left_x": 172,
+                    "top_left_y": 796,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 851,
+                    "bottom_right_y": 892,
+                    "confidence_scores": null,
+                    "content": "Sinulle on myönnetty yleistukea hakemuksesi perusteella.",
+                    "top_left_x": 169,
+                    "top_left_y": 857,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 273,
+                    "bottom_right_y": 946,
+                    "confidence_scores": null,
+                    "content": "# Päätös",
+                    "top_left_x": 171,
+                    "top_left_y": 913,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 308,
+                    "bottom_right_y": 1002,
+                    "confidence_scores": null,
+                    "content": "Ajanjakso",
+                    "top_left_x": 172,
+                    "top_left_y": 969,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1510,
+                    "bottom_right_y": 1007,
+                    "confidence_scores": null,
+                    "content": "Yleistuki päivältä",
+                    "top_left_x": 1288,
+                    "top_left_y": 972,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 371,
+                    "bottom_right_y": 1051,
+                    "confidence_scores": null,
+                    "content": "1.5.2026 alkaen",
+                    "top_left_x": 175,
+                    "top_left_y": 1021,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1512,
+                    "bottom_right_y": 1056,
+                    "confidence_scores": null,
+                    "content": "37,21 €",
+                    "top_left_x": 1416,
+                    "top_left_y": 1026,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 321,
+                    "bottom_right_y": 1119,
+                    "confidence_scores": null,
+                    "content": "# Perustelut",
+                    "top_left_x": 169,
+                    "top_left_y": 1086,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1427,
+                    "bottom_right_y": 1203,
+                    "confidence_scores": null,
+                    "content": "Ansiopäivärahaoikeutesi on päättynyt huhtikuussa 2026. Täytät yleistuen saamisen edellytykset, koska olet ilmoittautunut työnhakijaksi.",
+                    "top_left_x": 166,
+                    "top_left_y": 1133,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1421,
+                    "bottom_right_y": 1285,
+                    "confidence_scores": null,
+                    "content": "Yleistukea maksetaan enintään viideltä päivältä kalenteriviikossa. Tuki maksetaan tilillesi jälkikäteen neljän viikon jaksoissa.",
+                    "top_left_x": 166,
+                    "top_left_y": 1213,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1318,
+                    "bottom_right_y": 1330,
+                    "confidence_scores": null,
+                    "content": "Osa-aikatyön palkka sovitellaan yleistukeen. Ilmoita palkkasi OmaKelassa tai tulorekisterin kautta.",
+                    "top_left_x": 167,
+                    "top_left_y": 1295,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 487,
+                    "bottom_right_y": 1384,
+                    "confidence_scores": null,
+                    "content": "# Sovelletut säännökset",
+                    "top_left_x": 167,
+                    "top_left_y": 1351,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 502,
+                    "bottom_right_y": 1433,
+                    "confidence_scores": null,
+                    "content": "– Laki yleistuesta 2 luku 5 §",
+                    "top_left_x": 167,
+                    "top_left_y": 1398,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 588,
+                    "bottom_right_y": 1501,
+                    "confidence_scores": null,
+                    "content": "Päätös on lähetetty sinulle postitse.",
+                    "top_left_x": 167,
+                    "top_left_y": 1468,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 657,
+                    "bottom_right_y": 1566,
+                    "confidence_scores": null,
+                    "content": "Lisätietoja saat osoitteesta kela.fi ja OmaKelasta.",
+                    "top_left_x": 167,
+                    "top_left_y": 1536,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1495,
+                    "bottom_right_y": 2266,
+                    "confidence_scores": null,
+                    "content": "TEST · sivu 1",
+                    "top_left_x": 1359,
+                    "top_left_y": 2241,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Kela\n\nKansaneläkelaitos\n\nTyöttömyysturva\n\n# PÄÄTÖS\n\nPäätöspäivä\n\n8.5.2026\n\nPäätöksen tunniste\n\nTEST-YT-2026-050811\n\nAleksi Niemelä\n\nKalevantie 41 B 23\n\n33100 Tampere\n\n# Yleistuki\n\n# Myönteinen päätös\n\nHakija Aleksi Niemelä\n\nHenkilötunnus 140392-937D\n\nHakemus saapunut 27.4.2026\n\nSinulle on myönnetty yleistukea hakemuksesi perusteella.\n\n# Päätös\n\nAjanjakso\n\nYleistuki päivältä\n\n1.5.2026 alkaen\n\n37,21 €\n\n# Perustelut\n\nAnsiopäivärahaoikeutesi on päättynyt huhtikuussa 2026. Täytät yleistuen saamisen edellytykset, koska olet ilmoittautunut työnhakijaksi.\n\nYleistukea maksetaan enintään viideltä päivältä kalenteriviikossa. Tuki maksetaan tilillesi jälkikäteen neljän viikon jaksoissa.\n\nOsa-aikatyön palkka sovitellaan yleistukeen. Ilmoita palkkasi OmaKelassa tai tulorekisterin kautta.\n\n# Sovelletut säännökset\n\n– Laki yleistuesta 2 luku 5 §\n\nPäätös on lähetetty sinulle postitse.\n\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\nTEST · sivu 1",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1777207,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

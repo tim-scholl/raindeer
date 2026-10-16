@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "a933b2c5963d604344fb9f31ff6df9e6e190a21c46d0ab9fa25696168abbafa8",
+      "hash": "588b07e755850176877c45dcdca78731c5f012a703c7b63763ed893044902fc7",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"employer\": \"Varastopalvelu Kide Oy\",\n  \"pay_period\": {\n    \"start\": \"2026-08-01\",\n    \"end\": \"2026-08-31\"\n  },\n  \"payment_date\": \"2026-09-15\",\n  \"gross\": {\n    \"cents\": 81250,\n    \"currency\": \"EUR\"\n  },\n  \"deductions\": [\n    {\n      \"kind\": \"withholding_tax\",\n      \"amount\": {\n        \"cents\": 15031,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"pension\",\n      \"amount\": {\n        \"cents\": 5931,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"unemployment_insurance\",\n      \"amount\": {\n        \"cents\": 723,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"health_insurance\",\n      \"amount\": {\n        \"cents\": 715,\n        \"currency\": \"EUR\"\n      }\n    }\n  ],\n  \"net\": {\n    \"cents\": 58850,\n    \"currency\": \"EUR\"\n  }\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792099568,
+            "id": "chatcmpl-251c9aea-01ed-4400-8726-86c014aa960d",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 324,
+              "prompt_tokens": 4287,
+              "total_tokens": 4611
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

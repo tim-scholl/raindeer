@@ -10,11 +10,13 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from raindeer.commands._framework.jobs import JobQueue
 from raindeer.domain.actors import ActorKind
 from raindeer.domain.base import DomainModel
 from raindeer.domain.refs import ResultRef
 from raindeer.security.crypto import FieldCipher
 from raindeer.security.keys import DataKey, KeyProvider
+from raindeer.storage import DocumentStore
 
 # Deadlines and "today" are Finnish dates (AGENTS.md conventions).
 HELSINKI = ZoneInfo("Europe/Helsinki")
@@ -81,8 +83,10 @@ class CommandContext:
         "_user_id",
         "actor",
         "correlation_id",
+        "document_store",
         "event_id",
         "idempotency_key",
+        "jobs",
         "key_provider",
         "now",
         "proposing",
@@ -97,6 +101,8 @@ class CommandContext:
         key: DataKey | None,
         session: AsyncSession,
         key_provider: KeyProvider,
+        document_store: DocumentStore,
+        jobs: JobQueue,
         event_id: UUID,
         correlation_id: UUID,
         idempotency_key: UUID,
@@ -109,6 +115,10 @@ class CommandContext:
         self.session = session
         # Only `register_user` uses it, to wrap the new user's data key.
         self.key_provider = key_provider
+        # Only `delete_account` uses it, to remove the user's files after commit.
+        self.document_store = document_store
+        # Commands defer jobs through `defer_after_commit`, never directly.
+        self.jobs = jobs
         # Created objects set `origin_event_id` to this; the event row is inserted last.
         self.event_id = event_id
         self.correlation_id = correlation_id
@@ -157,6 +167,16 @@ class CommandContext:
     def after_commit(self, effect: Effect) -> None:
         """Run `effect` only once the command's transaction has committed."""
         self._effects.append(effect)
+
+    def defer_after_commit(self, task: str, args: Mapping[str, str], *, lock: str | None) -> None:
+        """Queue worker job `task` once the command has committed (ADR-0015). A failed enqueue
+        is logged, not raised: the command already committed."""
+        jobs = self.jobs
+
+        async def effect() -> None:
+            await jobs.defer(task, args, lock=lock)
+
+        self.after_commit(effect)
 
     async def dispatch_nested(self, name: str, input: Mapping[str, Any]) -> CommandResult:
         """Run command `name` as the user in this transaction, with its own event (ADR-0008)."""

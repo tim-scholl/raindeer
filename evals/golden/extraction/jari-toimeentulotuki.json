@@ -1,0 +1,64 @@
+{
+  "id": "jari-toimeentulotuki",
+  "type": "kela_decision",
+  "persona": "jari",
+  "language": "fi",
+  "received": "2026-10-02",
+  "expected_failure": null,
+  "draft": false,
+  "hard_cases": [
+    "period_line_break"
+  ],
+  "renderings": {
+    "pdf": "jari-toimeentulotuki.pdf",
+    "scan": "jari-toimeentulotuki.scan.pdf",
+    "restyled": null,
+    "restyled_scan": null
+  },
+  "pii": {
+    "name": [
+      "Jari Salonen"
+    ],
+    "address": [
+      "Siltasaarenkatu 9 C 41"
+    ],
+    "hetu": [
+      "090201A927K"
+    ],
+    "iban": [],
+    "phone": [],
+    "email": []
+  },
+  "extraction": {
+    "authority": "kela",
+    "benefit": "toimeentulotuki",
+    "decision_date": "2026-09-28",
+    "sent_date": "2026-09-29",
+    "delivery_method": null,
+    "legal_basis": [
+      "Laki toimeentulotuesta (1412/1997) 7 a §",
+      "Laki toimeentulotuesta (1412/1997) 11 §"
+    ],
+    "appeal": {
+      "type": "reconsideration",
+      "recipient": "Kela, PL 10, 00056 KELA",
+      "period_days": 30
+    },
+    "periods": [
+      {
+        "period": {
+          "start": "2026-10-01",
+          "end": "2026-10-31"
+        },
+        "amount": {
+          "cents": 31245,
+          "currency": "EUR"
+        },
+        "income_basis_monthly": {
+          "cents": 98000,
+          "currency": "EUR"
+        }
+      }
+    ]
+  }
+}

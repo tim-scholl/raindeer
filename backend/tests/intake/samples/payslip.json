@@ -1,0 +1,12 @@
+{
+  "employer": "TEST Oy",
+  "pay_period": {"start": "2026-08-01", "end": "2026-08-31"},
+  "payment_date": "2026-09-15",
+  "gross": {"cents": 120000},
+  "deductions": [
+    {"kind": "withholding_tax", "amount": {"cents": 12000}},
+    {"kind": "pension", "amount": {"cents": 8700}},
+    {"kind": "unemployment_insurance", "amount": {"cents": 708}}
+  ],
+  "net": {"cents": 98592}
+}

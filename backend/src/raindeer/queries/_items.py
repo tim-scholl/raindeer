@@ -17,7 +17,13 @@ from pydantic import AwareDatetime, Field
 from raindeer.db.repositories import DeadlineRepository, FactRepository
 from raindeer.domain.drafts import DraftType
 from raindeer.domain.fact_keys import FACT_KEYS, FactCategory, ProvenanceKind, Unit, fact_key
-from raindeer.domain.kinds import Authority, BenefitCode, DeadlineKind, ObligationKind
+from raindeer.domain.kinds import (
+    Authority,
+    BenefitCode,
+    DeadlineKind,
+    DecisionField,
+    ObligationKind,
+)
 from raindeer.domain.models import Deadline, Decision, Draft, Fact, Obligation
 from raindeer.domain.refs import ObjectRef
 from raindeer.domain.statuses import DeadlineStatus, DecisionStatus, DraftStatus, FactStatus
@@ -170,10 +176,27 @@ async def shown_deadlines(ctx: ViewContext) -> list[Deadline]:
 class DecisionSummary(ViewModel):
     id: UUID
     document_id: UUID
-    authority: Authority
-    benefit: BenefitCode
-    decision_date: Sourced[date]
+    # Empty only on a proposed decision whose value the review asks for (ADR-0016).
+    authority: Authority | None
+    benefit: BenefitCode | None
+    decision_date: Sourced[date] | None
     status: DecisionStatus
+
+
+def decision_provenance(decision: Decision, field: DecisionField) -> ProvenanceKind:
+    """A value the user corrected in the review is told by the user, not read (ADR-0016)."""
+    if field in decision.corrected_fields:
+        return ProvenanceKind.USER
+    return ProvenanceKind.DOCUMENT
+
+
+def decision_date(decision: Decision) -> Sourced[date] | None:
+    if decision.decision_date is None:
+        return None
+    return Sourced[date](
+        value=decision.decision_date,
+        provenance=decision_provenance(decision, DecisionField.DECISION_DATE),
+    )
 
 
 def decision_summary(decision: Decision) -> DecisionSummary:
@@ -182,8 +205,6 @@ def decision_summary(decision: Decision) -> DecisionSummary:
         document_id=decision.document_id,
         authority=decision.authority,
         benefit=decision.benefit,
-        decision_date=Sourced[date](
-            value=decision.decision_date, provenance=ProvenanceKind.DOCUMENT
-        ),
+        decision_date=decision_date(decision),
         status=decision.status,
     )

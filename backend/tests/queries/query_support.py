@@ -1,6 +1,7 @@
 """Seeding for the view tests: rows written through the repositories, as commands, intake and
 the engines will leave them. All values are test values, not real rules or amounts."""
 
+import secrets
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from typing import Any
@@ -15,6 +16,7 @@ from raindeer.db.repositories import (
     DecisionRepository,
     DocumentRepository,
     DraftRepository,
+    ExtractionRepository,
     FactRepository,
     FindingRepository,
     ObligationRepository,
@@ -40,6 +42,7 @@ from raindeer.domain.kinds import (
     DeliveryMethod,
     DocumentType,
     ObligationKind,
+    ParsePath,
     ReceivedVia,
     ScenarioType,
 )
@@ -51,7 +54,9 @@ from raindeer.domain.models import (
     Decision,
     Document,
     Draft,
+    Extraction,
     Fact,
+    FieldIssue,
     Finding,
     Obligation,
     Scenario,
@@ -64,6 +69,7 @@ from raindeer.domain.statuses import (
     DecisionStatus,
     DocumentStatus,
     DraftStatus,
+    ExtractionStatus,
     FactStatus,
     FindingStatus,
     ObligationStatus,
@@ -132,7 +138,8 @@ class Seeder:
             "type": DocumentType.KELA_DECISION,
             "status": DocumentStatus.EXTRACTED,
             "storage_key": "TEST/storage-key",
-            "sha256": "ab" * 32,
+            # Unique per user (ADR-0015).
+            "sha256": secrets.token_hex(32),
             "mime": "application/pdf",
             "pages": 2,
             "received_via": ReceivedVia.UPLOAD,
@@ -157,6 +164,28 @@ class Seeder:
             "status": DecisionStatus.ACTIVE,
         }
         return await self.add(DecisionRepository, Decision, **(defaults | values))
+
+    async def extraction(
+        self,
+        document_id: UUID,
+        type: DocumentType,
+        payload: dict[str, Any],
+        issues: tuple[tuple[str, str], ...] = (),
+    ) -> Extraction:
+        """An extraction as `record_extraction` stores it: failed fields null in the payload."""
+        return await self.add(
+            ExtractionRepository,
+            Extraction,
+            document_id=document_id,
+            schema_type=type.value,
+            schema_version="1",
+            payload=payload,
+            model_alias="raindeer-extract",
+            prompt_version=f"extract_{type.value}@1",
+            parse_path=ParsePath.TEXT_LAYER,
+            validation_errors=tuple(FieldIssue(field=f, reason=r) for f, r in issues),
+            status=ExtractionStatus.RECORDED,
+        )
 
     async def benefit(self, **values: Any) -> Benefit:
         defaults = {

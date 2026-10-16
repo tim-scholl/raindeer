@@ -9,9 +9,17 @@ from query_support import NOW, Seeder, register
 
 from raindeer.commands._framework import CommandServices
 from raindeer.domain.fact_keys import ProvenanceKind
-from raindeer.domain.kinds import DocumentType, ScenarioType
+from raindeer.domain.kinds import DecisionField, DocumentType, ScenarioType
 from raindeer.domain.refs import ObjectRef, ObjectType
-from raindeer.domain.statuses import CitationStatus, DeadlineStatus, FactStatus
+from raindeer.domain.statuses import (
+    CitationStatus,
+    DeadlineStatus,
+    DecisionStatus,
+    DocumentFailureReason,
+    DocumentStatus,
+    FactStatus,
+)
+from raindeer.domain.values import Money
 
 ISO_NOW = NOW.isoformat().replace("+00:00", "Z")
 
@@ -41,8 +49,45 @@ async def test_documents_newest_first_without_storage_details(
         "received_via": "upload",
         "received_at": ISO_NOW,
         "created_at": ISO_NOW,
+        "failure_reason": None,
+        "delayed": False,
+        "actions": [],
     }
-    assert "storage" not in str(body) and "ab" * 32 not in str(body)
+    assert "storage" not in str(body)
+    assert newer.sha256 not in str(body) and older.sha256 not in str(body)
+
+
+async def test_a_failed_document_shows_its_reason_and_can_be_retried(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed = await _seeder(services, sign_in)
+    await seed.document(
+        status=DocumentStatus.FAILED, failure_reason=DocumentFailureReason.NOT_RECOGNIZED
+    )
+
+    (item,) = (await client.get("/v1/documents")).json()["documents"]
+
+    assert (item["status"], item["failure_reason"]) == ("failed", "not_recognized")
+    assert item["actions"] == ["retry_document"]
+
+
+async def test_a_document_parsing_for_more_than_ten_minutes_is_delayed(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed = await _seeder(services, sign_in)
+    old = NOW - timedelta(minutes=11)
+    stuck = await seed.document(status=DocumentStatus.PARSING, created_at=old, updated_at=old)
+    recent = NOW - timedelta(minutes=9)
+    busy = await seed.document(status=DocumentStatus.PARSING, created_at=recent, updated_at=recent)
+    # Only `parsing` is delayed; an old extracted document is waiting for the user.
+    done = await seed.document(created_at=old, updated_at=old)
+
+    items = (await client.get("/v1/documents")).json()["documents"]
+    detail = (await client.get(f"/v1/documents/{stuck.id}")).json()
+
+    delayed = {item["id"]: item["delayed"] for item in items}
+    assert delayed == {str(stuck.id): True, str(busy.id): False, str(done.id): False}
+    assert detail["document"]["delayed"] is True
 
 
 async def test_a_document_with_its_decisions_and_open_facts(
@@ -52,6 +97,9 @@ async def test_a_document_with_its_decisions_and_open_facts(
     document = await seed.document()
     other = await seed.document()
     decision = await seed.decision(document.id)
+    proposed = await seed.decision(document.id, status=DecisionStatus.PROPOSED)
+    # A dismissed decision is gone from the user's view, like a dismissed deadline.
+    await seed.decision(document.id, status=DecisionStatus.DISMISSED)
     await seed.decision(other.id)
     read = await seed.fact(
         FactStatus.PROPOSED, source_type=ProvenanceKind.DOCUMENT, source_id=document.id
@@ -68,7 +116,10 @@ async def test_a_document_with_its_decisions_and_open_facts(
     assert response.status_code == 200
     body = response.json()
     assert body["document"]["id"] == str(document.id)
-    assert [d["id"] for d in body["decisions"]] == [str(decision.id)]
+    assert [(d["id"], d["status"]) for d in body["decisions"]] == [
+        (str(decision.id), "active"),
+        (str(proposed.id), "proposed"),
+    ]
     assert [f["id"] for f in body["facts"]] == [str(read.id)]
     assert body["facts"][0]["provenance"] == "document"
 
@@ -108,6 +159,8 @@ async def test_a_decision_with_its_deadlines_and_verified_citations(
         "amount": {"value": {"cents": 41_200, "currency": "EUR"}, "provenance": "document"},
         "legal_basis": ["TEST basis"],
         "appeal": {"type": "reconsideration", "recipient": "Kela", "period_days": 30},
+        "income_basis_monthly": None,
+        "corrected_fields": [],
         "status": "active",
     }
     assert [d["id"] for d in body["deadlines"]] == [str(first.id), str(later.id)]
@@ -138,10 +191,58 @@ async def test_a_decision_without_optional_values(
 
     body = (await client.get(f"/v1/decisions/{decision.id}")).json()
 
-    assert [body[k] for k in ("sent_date", "delivery_method", "period", "amount", "appeal")] == [
-        None
-    ] * 5
+    optional = (
+        "sent_date",
+        "delivery_method",
+        "period",
+        "amount",
+        "appeal",
+        "income_basis_monthly",
+    )
+    assert [body[k] for k in optional] == [None] * 6
     assert (body["legal_basis"], body["deadlines"], body["citations"]) == ([], [], [])
+
+
+async def test_values_the_user_corrected_are_told_by_the_user(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed = await _seeder(services, sign_in)
+    document = await seed.document()
+    decision = await seed.decision(
+        document.id,
+        income_basis_monthly=Money(cents=50_000),
+        corrected_fields=(
+            DecisionField.AMOUNT,
+            DecisionField.INCOME_BASIS_MONTHLY,
+            DecisionField.DECISION_DATE,
+        ),
+    )
+
+    body = (await client.get(f"/v1/decisions/{decision.id}")).json()
+
+    assert body["income_basis_monthly"] == {
+        "value": {"cents": 50_000, "currency": "EUR"},
+        "provenance": "user",
+    }
+    assert body["amount"]["provenance"] == "user"
+    assert body["decision_date"]["provenance"] == "user"
+    assert body["sent_date"]["provenance"] == "document"
+    assert body["corrected_fields"] == ["amount", "income_basis_monthly", "decision_date"]
+    # The document's summary of the decision shows the same badge.
+    detail = (await client.get(f"/v1/documents/{document.id}")).json()
+    assert detail["decisions"][0]["decision_date"]["provenance"] == "user"
+
+
+async def test_a_proposed_decision_can_be_read_before_its_review(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed = await _seeder(services, sign_in)
+    document = await seed.document()
+    decision = await seed.decision(document.id, status=DecisionStatus.PROPOSED)
+
+    body = (await client.get(f"/v1/decisions/{decision.id}")).json()
+
+    assert body["status"] == "proposed"
 
 
 async def test_scenarios_newest_first_without_inputs_or_results(
@@ -171,3 +272,80 @@ async def test_scenarios_newest_first_without_inputs_or_results(
             },
         ]
     }
+
+
+PAYSLIP_PAYLOAD = {
+    "employer": "TEST Oy",
+    "pay_period": {"start": "2026-08-01", "end": "2026-08-31"},
+    "payment_date": None,
+    "gross": {"cents": 120_000},
+    "deductions": [],
+    "net": {"cents": 120_000},
+}
+
+
+async def test_a_document_awaiting_review_lists_the_values_to_ask_for(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed = await _seeder(services, sign_in)
+    document = await seed.document(type=DocumentType.PAYSLIP)
+    await seed.extraction(
+        document.id, DocumentType.PAYSLIP, PAYSLIP_PAYLOAD, (("payment_date", "not_in_text"),)
+    )
+
+    body = (await client.get(f"/v1/documents/{document.id}")).json()
+
+    # Names and validity only: what the review must answer, never a value read.
+    assert body["missing_values"] == [
+        {
+            "key": "income.earned_monthly_gross",
+            "field": "gross",
+            "valid_from": None,
+            "valid_to": None,
+            "validity_known": False,
+        }
+    ]
+
+
+async def test_a_reviewed_document_asks_for_nothing(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed = await _seeder(services, sign_in)
+    document = await seed.document(type=DocumentType.PAYSLIP, status=DocumentStatus.REVIEWED)
+    await seed.extraction(
+        document.id, DocumentType.PAYSLIP, PAYSLIP_PAYLOAD, (("payment_date", "not_in_text"),)
+    )
+    without_extraction = await seed.document(status=DocumentStatus.RECEIVED)
+
+    for id in (document.id, without_extraction.id):
+        assert (await client.get(f"/v1/documents/{id}")).json()["missing_values"] == []
+
+
+async def test_a_proposed_decision_shows_the_values_it_lacks_as_empty(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed = await _seeder(services, sign_in)
+    document = await seed.document()
+    decision = await seed.decision(
+        document.id,
+        status=DecisionStatus.PROPOSED,
+        authority=None,
+        benefit=None,
+        decision_date=None,
+    )
+
+    body = (await client.get(f"/v1/decisions/{decision.id}")).json()
+    (summary,) = (await client.get(f"/v1/documents/{document.id}")).json()["decisions"]
+
+    for view in (body, summary):
+        assert (view["authority"], view["benefit"], view["decision_date"]) == (None, None, None)
+
+
+async def test_a_dismissed_decision_is_not_found(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed = await _seeder(services, sign_in)
+    document = await seed.document()
+    decision = await seed.decision(document.id, status=DecisionStatus.DISMISSED)
+
+    assert (await client.get(f"/v1/decisions/{decision.id}")).status_code == 404

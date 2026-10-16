@@ -1,0 +1,52 @@
+# TEST document source (task 3.3). Synthetic: every person, identity code and IBAN is fictional.
+# August's pay, paid in September: lower than the decision's estimate (the concept's "September
+# pay lower than estimated"). Gross agrees with aleksi-incomes-register.
+id: aleksi-payslip-2026-09
+type: payslip
+persona: aleksi
+language: fi
+received: 2026-09-15
+hard_cases: [ytd_totals]
+
+parties:
+  employer:
+    name: Varastopalvelu Kide Oy
+    organisation: true
+    street: Teollisuuskatu 14
+    postal_city: 33540 Tampere
+    phone: 03 920 1100
+  employee:
+    name: Aleksi Niemelä
+    street: Kalevantie 41 B 23
+    postal_city: 33100 Tampere
+    hetu: 140392-937D
+    iban: FI76 9710 0012 3456 71
+
+layout:
+  business_id: TEST-0000005
+  role: Varastotyöntekijä, osa-aikainen
+  contract: Määräaikainen 1.7.2026 - 31.12.2026
+  earnings:
+    - {label: Tuntipalkka, quantity: "58,00 h", unit_price: "13,50 €", amount: {cents: 78300}}
+    - {label: Iltalisä, quantity: "11,80 h", unit_price: "2,50 €", amount: {cents: 2950}}
+  deduction_rates: ["18.50", "7.30", "0.89", "0.88"]
+  tax_card: "Muutosverokortti 2026, 18,5 %"
+  # August's and September's payments together (hard case ytd_totals).
+  year_to_date:
+    start: 2026-01-01
+    end: 2026-09-15
+    gross: {cents: 171750}
+    withholding: {cents: 31774}
+    hours: "118,00 h"
+
+values:
+  employer: Varastopalvelu Kide Oy
+  pay_period: {start: 2026-08-01, end: 2026-08-31}
+  payment_date: 2026-09-15
+  gross: {cents: 81250}
+  deductions:
+    - {kind: withholding_tax, amount: {cents: 15031}}
+    - {kind: pension, amount: {cents: 5931}}
+    - {kind: unemployment_insurance, amount: {cents: 723}}
+    - {kind: health_insurance, amount: {cents: 715}}
+  net: {cents: 58850}

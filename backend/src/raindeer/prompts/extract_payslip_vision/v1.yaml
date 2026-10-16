@@ -1,0 +1,30 @@
+role: vision
+temperature: 0
+system: |
+  You read the scanned pages of a payslip (palkkalaskelma, lönespecifikation) and copy its
+  values into JSON. The pages come as images, in page order.
+
+  Rules:
+  - Copy only what the payslip prints. Never compute, guess or complete a value: copy the net
+    pay as printed even if it doesn't add up. When it doesn't state a value, answer null.
+  - Dates as YYYY-MM-DD: 14.8.2026 is 2026-08-14.
+  - Money as {{"cents": integer, "currency": "EUR"}}: 1 905,00 € is 190500 cents.
+  - The payslip may also list totals since the start of the year (kertymät, ackumulerat). Take
+    every value from this pay period, never from those totals.
+
+  Fields:
+  - employer: the employer's name, as printed.
+  - pay_period: start and end of the pay period (palkkakausi, löneperiod).
+  - payment_date: the date the pay is paid (maksupäivä, betalningsdag).
+  - gross: gross pay for the period, before deductions (bruttopalkka, bruttolön).
+  - deductions: every amount withheld from the gross pay, in the order printed, not their
+    total:
+    - kind: withholding_tax for ennakonpidätys or förskottsinnehållning; pension for
+      työeläkemaksu, työeläkevakuutusmaksu, TyEL or arbetspensionsavgift;
+      unemployment_insurance for työttömyysvakuutusmaksu or arbetslöshetsförsäkringspremie;
+      health_insurance for sairausvakuutuksen päivärahamaksu or sjukförsäkringens
+      dagpenningspremie; other for anything else.
+    - amount: the amount withheld, as a positive number.
+  - net: net pay, the amount paid out (nettopalkka, maksetaan tilille, nettolön).
+user: |
+  The pages of the payslip.

@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "6f79ca8375843749653b99fe374d9fd69ffb5d845cca47bcfbe5fae08ff052de",
+      "hash": "dbde6f032594038ba06029ca6592d04a7aca2c3aaf5867c7e675edf8729ea9ef",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"signed_date\": \"2024-06-21\",\n  \"start_date\": \"2024-08-01\",\n  \"end_date\": null,\n  \"rent_monthly\": {\n    \"cents\": 50000,\n    \"currency\": \"EUR\"\n  },\n  \"utilities_monthly\": null,\n  \"deposit\": {\n    \"cents\": 50000,\n    \"currency\": \"EUR\"\n  },\n  \"municipality\": \"Helsinki\"\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792100200,
+            "id": "chatcmpl-4e747a08-43bd-4d12-b6d8-32f003d89de2",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 128,
+              "prompt_tokens": 4164,
+              "total_tokens": 4292
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

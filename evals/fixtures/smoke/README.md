@@ -1,12 +1,13 @@
 # Smoke fixtures (TEST)
 
-Synthetic inputs for the model smoke checks (tasks 2.1 and 2.7). Everything here is fictional and
-marked TEST; no real person's data.
+Synthetic inputs for the model smoke checks (tasks 2.1 and 2.7) and the OCR route check (task
+3.7). Everything here is fictional and marked TEST; no real person's data.
 
 | File | What |
 | --- | --- |
 | `test-page.txt` | The fictional source text: a made-up housing allowance decision, marked TEST in Finnish and English. The line `Tarkistuskoodi: TEST-…` holds a random code a model can't guess from context (task 2.7); the smoke suite reads it from this file. |
 | `test-page.png` | The same text rendered as a page image: US Letter, 1275 x 1650 px (150 px per inch), opaque white background. Used for the `raindeer-vision` and `raindeer-ocr` checks. |
+| `ocr-embedded-image.pdf` | A TEST page with a heading, a paragraph and a drawn picture (task 3.7): hosted OCR on it shows whether LiteLLM forwards `include_image_base64: false`. Written once by `just record-ocr` with reportlab (`raindeer.evals.ocr.embedded_image_page`) when missing; regenerating changes the bytes and means re-recording `evals/fixtures/llm/intake/ocr/hosted/embedded-image.json`. |
 | `test-page.pdf` | The intermediate PDF of the same render, kept for the informational `raindeer-ocr` PDF check (task 2.7). Its metadata holds the creation time and the macOS version, nothing else. |
 
 ## How the image and PDF were made

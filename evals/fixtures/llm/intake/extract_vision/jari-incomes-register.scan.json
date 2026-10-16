@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "04c8b3a171f4eebe3316b58fdbebed6e51e5afaaac89041e74e0266d71ed6797",
+      "hash": "3b6db49e7727c47b801206eb1c2f13192cf0017757710b9361cbda4b990d1020",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"reporting_period\": {\n    \"start\": \"2026-07-01\",\n    \"end\": \"2026-09-30\"\n  },\n  \"entries\": [\n    {\n      \"payer\": \"Ravintola Kalliola Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-08-20\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 38400,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Ravintola Kalliola Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-09-18\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 51200,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-07-03\",\n      \"earning_period\": {\n        \"start\": \"2026-06-01\",\n        \"end\": \"2026-06-30\"\n      },\n      \"gross\": {\n        \"cents\": 64000,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-08-04\",\n      \"earning_period\": {\n        \"start\": \"2026-07-01\",\n        \"end\": \"2026-07-31\"\n      },\n      \"gross\": {\n        \"cents\": 66240,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-09-03\",\n      \"earning_period\": {\n        \"start\": \"2026-08-01\",\n        \"end\": \"2026-08-31\"\n      },\n      \"gross\": {\n        \"cents\": 40120,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Vakuutusosakeyhtiö Esimerkki\",\n      \"income_type\": \"other\",\n      \"payment_date\": \"2026-09-25\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 15000,\n        \"currency\": \"EUR\"\n      }\n    }\n  ]\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792100499,
+            "id": "chatcmpl-4572b65b-b31f-4ebc-9ed2-027e14d481a6",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 681,
+              "prompt_tokens": 11909,
+              "total_tokens": 12590
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

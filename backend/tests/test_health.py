@@ -18,6 +18,9 @@ UNREACHABLE_DATABASE_URL = "postgresql://raindeer:unused@127.0.0.1:1/raindeer"
 TEST_MASTER_KEY = base64.b64encode(bytes(32)).decode()
 # Nor without an issuer; no token is validated here, so it is never contacted.
 TEST_ISSUER = "http://issuer.test/realms/raindeer"
+# Nor without object storage (task 3.10). Given here, not inherited from a developer's .env, so
+# the tests run the same in CI; the client never connects, nothing here stores a file.
+TEST_S3 = {"s3_endpoint": "http://127.0.0.1:1", "s3_access_key": "test", "s3_secret_key": "test"}
 
 
 async def get_health(settings: Settings) -> httpx.Response:
@@ -35,7 +38,10 @@ async def test_health_ok_when_database_answers() -> None:
 
     response = await get_health(
         Settings(
-            database_url=test_database_url, master_key=TEST_MASTER_KEY, oidc_issuer=TEST_ISSUER
+            database_url=test_database_url,
+            master_key=TEST_MASTER_KEY,
+            oidc_issuer=TEST_ISSUER,
+            **TEST_S3,
         )
     )
 
@@ -51,6 +57,7 @@ async def test_health_503_when_database_is_down() -> None:
             database_url=UNREACHABLE_DATABASE_URL,
             master_key=TEST_MASTER_KEY,
             oidc_issuer=TEST_ISSUER,
+            **TEST_S3,
         )
     )
 
@@ -73,6 +80,7 @@ async def test_health_503_when_database_accepts_but_never_answers() -> None:
         database_connect_timeout=1,
         master_key=TEST_MASTER_KEY,
         oidc_issuer=TEST_ISSUER,
+        **TEST_S3,
     )
     started = time.monotonic()
 

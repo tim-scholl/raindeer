@@ -1,0 +1,61 @@
+{
+  "id": "sanna-housing-allowance",
+  "type": "kela_decision",
+  "persona": "sanna",
+  "language": "fi",
+  "received": "2026-09-10",
+  "expected_failure": null,
+  "draft": false,
+  "hard_cases": [],
+  "renderings": {
+    "pdf": "sanna-housing-allowance.pdf",
+    "scan": "sanna-housing-allowance.scan.pdf",
+    "restyled": null,
+    "restyled_scan": null
+  },
+  "pii": {
+    "name": [
+      "Sanna Heikkilä"
+    ],
+    "address": [
+      "Puistokatu 7 A 4"
+    ],
+    "hetu": [
+      "220788-9462"
+    ],
+    "iban": [],
+    "phone": [],
+    "email": []
+  },
+  "extraction": {
+    "authority": "kela",
+    "benefit": "housing_allowance",
+    "decision_date": "2026-09-04",
+    "sent_date": "2026-09-04",
+    "delivery_method": "post",
+    "legal_basis": [
+      "Laki yleisestä asumistuesta (938/2014) 7 §"
+    ],
+    "appeal": {
+      "type": "reconsideration",
+      "recipient": "Kela, PL 10, 00056 KELA",
+      "period_days": 30
+    },
+    "periods": [
+      {
+        "period": {
+          "start": "2026-09-01",
+          "end": "2027-08-31"
+        },
+        "amount": {
+          "cents": 31800,
+          "currency": "EUR"
+        },
+        "income_basis_monthly": {
+          "cents": 124000,
+          "currency": "EUR"
+        }
+      }
+    ]
+  }
+}

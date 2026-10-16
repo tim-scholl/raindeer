@@ -1,0 +1,249 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "c5584e2ed623e3b6b7d62fc47753a719c590b549e874a2f6cd5a60e3ddd89a7a",
+      "hash": "e887c41cb4a19b41a1f9481018e0fafc50de1d2dd92363b01a960db8e78ec8b1",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 796,
+                    "bottom_right_y": 82,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 154,
+                    "top_left_y": 54,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 685,
+                    "bottom_right_y": 304,
+                    "confidence_scores": null,
+                    "content": "# Hammaslääkäriasema\nLumikallio Oy",
+                    "top_left_x": 154,
+                    "top_left_y": 187,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 318,
+                    "bottom_right_y": 335,
+                    "confidence_scores": null,
+                    "content": "Hämeenkatu 18",
+                    "top_left_x": 154,
+                    "top_left_y": 309,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 318,
+                    "bottom_right_y": 363,
+                    "confidence_scores": null,
+                    "content": "33200 Tampere",
+                    "top_left_x": 154,
+                    "top_left_y": 337,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 404,
+                    "bottom_right_y": 391,
+                    "confidence_scores": null,
+                    "content": "Y-tunnus TEST-0000001",
+                    "top_left_x": 154,
+                    "top_left_y": 365,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 336,
+                    "bottom_right_y": 419,
+                    "confidence_scores": null,
+                    "content": "Puh. 03 919 2000",
+                    "top_left_x": 154,
+                    "top_left_y": 393,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 503,
+                    "bottom_right_y": 450,
+                    "confidence_scores": null,
+                    "content": "Sähköposti laskutus@example.net",
+                    "top_left_x": 154,
+                    "top_left_y": 421,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1003,
+                    "bottom_right_y": 225,
+                    "confidence_scores": null,
+                    "content": "# LASKU",
+                    "top_left_x": 863,
+                    "top_left_y": 185,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1288,
+                    "bottom_right_y": 288,
+                    "confidence_scores": null,
+                    "content": "Laskun päivämäärä 22.9.2026",
+                    "top_left_x": 861,
+                    "top_left_y": 255,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1318,
+                    "bottom_right_y": 325,
+                    "confidence_scores": null,
+                    "content": "Laskun numero TEST-24117",
+                    "top_left_x": 863,
+                    "top_left_y": 297,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1301,
+                    "bottom_right_y": 368,
+                    "confidence_scores": null,
+                    "content": "Eräpäivä 13.10.2026",
+                    "top_left_x": 863,
+                    "top_left_y": 335,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1323,
+                    "bottom_right_y": 405,
+                    "confidence_scores": null,
+                    "content": "Viitenumero 24117 00035",
+                    "top_left_x": 863,
+                    "top_left_y": 377,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1455,
+                    "bottom_right_y": 450,
+                    "confidence_scores": null,
+                    "content": "Saajan tilinumero FI66 9710 0078 9012 37",
+                    "top_left_x": 863,
+                    "top_left_y": 417,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 353,
+                    "bottom_right_y": 539,
+                    "confidence_scores": null,
+                    "content": "Aleksi Niemelä",
+                    "top_left_x": 169,
+                    "top_left_y": 508,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 399,
+                    "bottom_right_y": 574,
+                    "confidence_scores": null,
+                    "content": "Kalevantie 41 B 23",
+                    "top_left_x": 171,
+                    "top_left_y": 546,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 363,
+                    "bottom_right_y": 611,
+                    "confidence_scores": null,
+                    "content": "33100 Tampere",
+                    "top_left_x": 171,
+                    "top_left_y": 581,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1515,
+                    "bottom_right_y": 965,
+                    "confidence_scores": null,
+                    "content": "|  Erittely | Summa  |\n| --- | --- |\n|  Hammaslääkärin tutkimus | 62,00 €  |\n|  Juurihoito, poskihammas (3 käyntiä) | 948,00 €  |\n|  Röntgenkuvat | 85,60 €  |\n|  Paikkaus, 2 pintaa | 150,00 €  |",
+                    "table_id": null,
+                    "top_left_x": 172,
+                    "top_left_y": 712,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 424,
+                    "bottom_right_y": 1035,
+                    "confidence_scores": null,
+                    "content": "# Maksettava yhteensä",
+                    "top_left_x": 154,
+                    "top_left_y": 1000,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1498,
+                    "bottom_right_y": 1030,
+                    "confidence_scores": null,
+                    "content": "1",
+                    "top_left_x": 1479,
+                    "top_left_y": 1004,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1498,
+                    "bottom_right_y": 1068,
+                    "confidence_scores": null,
+                    "content": "245,60 €",
+                    "top_left_x": 1391,
+                    "top_left_y": 1037,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1402,
+                    "bottom_right_y": 1154,
+                    "confidence_scores": null,
+                    "content": "Hammashoito. Kela-korvaus on vähennetty laskusta, jos se on ollut mahdollista. Huomautukset laskusta 14 päivän kuluessa.",
+                    "top_left_x": 167,
+                    "top_left_y": 1124,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1497,
+                    "bottom_right_y": 2264,
+                    "confidence_scores": null,
+                    "content": "TEST · sivu 1",
+                    "top_left_x": 1361,
+                    "top_left_y": 2238,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Hammaslääkäriasema\nLumikallio Oy\n\nHämeenkatu 18\n\n33200 Tampere\n\nY-tunnus TEST-0000001\n\nPuh. 03 919 2000\n\nSähköposti laskutus@example.net\n\n# LASKU\n\nLaskun päivämäärä 22.9.2026\n\nLaskun numero TEST-24117\n\nEräpäivä 13.10.2026\n\nViitenumero 24117 00035\n\nSaajan tilinumero FI66 9710 0078 9012 37\n\nAleksi Niemelä\n\nKalevantie 41 B 23\n\n33100 Tampere\n\n|  Erittely | Summa  |\n| --- | --- |\n|  Hammaslääkärin tutkimus | 62,00 €  |\n|  Juurihoito, poskihammas (3 käyntiä) | 948,00 €  |\n|  Röntgenkuvat | 85,60 €  |\n|  Paikkaus, 2 pintaa | 150,00 €  |\n\n# Maksettava yhteensä\n\n1\n\n245,60 €\n\nHammashoito. Kela-korvaus on vähennetty laskusta, jos se on ollut mahdollista. Huomautukset laskusta 14 päivän kuluessa.\n\nTEST · sivu 1",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1738911,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

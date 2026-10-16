@@ -2,16 +2,22 @@
 
 import ipaddress
 from functools import lru_cache
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, field_validator, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
+from raindeer.llm.aliases import DEFAULT_EXTERNAL_ALIASES, Alias
 from raindeer.security.keys import decode_master_key
 
 # Record-and-replay modes of the model gateway transport (ADR-0013, `raindeer.llm.replay`).
 LlmReplayMode = Literal["live", "record", "replay"]
+
+# How intake turns image pages into text (ADR-0015, `raindeer.intake.ocr`).
+IntakeOcr = Literal["hosted", "vision"]
+# How intake extracts a document with image pages (ADR-0015, `raindeer.intake.paths`).
+IntakeImagePath = Literal["ocr", "vision"]
 
 # The Langfuse service in infra/compose/docker-compose.yml, as other containers reach it.
 LANGFUSE_COMPOSE_SERVICE = "langfuse-web"
@@ -75,6 +81,29 @@ class Settings(BaseSettings):
     llm_replay_mode: LlmReplayMode = "live"
     # Prompt and response text in traces (ADR-0014). Off by default; only with a local Langfuse.
     llm_trace_content: bool = False
+    # Aliases whose provider is external (ADR-0017), comma-separated. Text to one of them must be
+    # redacted, and images or documents are refused, unless the alias is approved
+    # (`APPROVED_EXTERNAL_ALIASES`). Empty means none.
+    llm_external_aliases: Annotated[frozenset[Alias], NoDecode] = DEFAULT_EXTERNAL_ALIASES
+    # Declares that this instance holds only synthetic data (ADR-0017): images and documents may
+    # then go to any external alias. Off by default.
+    synthetic_data_only: bool = False
+    # OCR for image pages (ADR-0015): `hosted` sends them to the OCR alias, `vision` has the
+    # vision alias transcribe them. Default confirmed by the extraction eval (owner, 2026-10-16).
+    intake_ocr: IntakeOcr = "hosted"
+    # Extraction of a document with image pages (task 3.9): `ocr` extracts from its OCR text,
+    # `vision` has the vision alias read the page images and grounds the answer on the OCR text.
+    # Default confirmed by the extraction eval (owner, 2026-10-16).
+    intake_image_path: IntakeImagePath = "ocr"
+    # Object storage for document files (ADR-0007, ADR-0015). Optional here so migrations and the
+    # API start without them; `S3DocumentStore.from_settings` refuses to build without them.
+    s3_endpoint: str | None = None
+    s3_access_key: SecretStr | None = None
+    s3_secret_key: SecretStr | None = None
+    # Created by infra/compose/seaweedfs/entrypoint.sh.
+    s3_bucket: str = "documents"
+    # SeaweedFS ignores the region, but boto3 needs one to sign requests.
+    s3_region: str = "us-east-1"
     # Langfuse (ADR-0014): the same variables LiteLLM reads, so without the RAINDEER_ prefix.
     # Empty keys mean no tracing.
     langfuse_host: str | None = Field(default=None, validation_alias="LANGFUSE_HOST")
@@ -91,6 +120,9 @@ class Settings(BaseSettings):
         "oidc_jwks_url",
         "llm_base_url",
         "llm_api_key",
+        "s3_endpoint",
+        "s3_access_key",
+        "s3_secret_key",
         "langfuse_host",
         "langfuse_public_key",
         "langfuse_secret_key",
@@ -100,6 +132,13 @@ class Settings(BaseSettings):
     def _empty_is_unset(cls, value: object) -> object:
         # `RAINDEER_MASTER_KEY=` with no value, as in .env.example, means not set.
         return None if value == "" else value
+
+    @field_validator("llm_external_aliases", mode="before")
+    @classmethod
+    def _comma_separated_aliases(cls, value: object) -> object:
+        if isinstance(value, str):
+            return frozenset(part.strip() for part in value.split(",") if part.strip())
+        return value
 
     @field_validator("oidc_issuer")
     @classmethod

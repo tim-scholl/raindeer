@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "7d5e5be60656d42af712917fb6638fc85d12f64e0c13aa7a8aa835964bd9ca89",
+      "hash": "a1da223587c55df1ba30472e429dd3a111506c6f4f52ee6d7e969bfa10977039",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"authority\": \"kela\",\n  \"benefit\": \"housing_allowance\",\n  \"decision_date\": \"2026-06-11\",\n  \"sent_date\": \"2026-06-12\",\n  \"delivery_method\": \"post\",\n  \"legal_basis\": [\n    \"Lagen om allmänt bostadsbidrag (938/2014) 7 §\"\n  ],\n  \"appeal\": {\n    \"type\": \"reconsideration\",\n    \"recipient\": \"FPA, PB 10, 00056 FPA\",\n    \"period_days\": 30\n  },\n  \"periods\": [\n    {\n      \"period\": {\n        \"start\": \"2026-07-01\",\n        \"end\": null\n      },\n      \"amount\": {\n        \"cents\": 29600,\n        \"currency\": \"EUR\"\n      },\n      \"income_basis_monthly\": {\n        \"cents\": 215000,\n        \"currency\": \"EUR\"\n      }\n    }\n  ]\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792100665,
+            "id": "chatcmpl-95c58c27-7ab1-44fd-9bb3-275ce1a20869",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 269,
+              "prompt_tokens": 8251,
+              "total_tokens": 8520
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

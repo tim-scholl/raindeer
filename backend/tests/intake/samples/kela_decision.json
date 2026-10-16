@@ -1,0 +1,25 @@
+{
+  "authority": "kela",
+  "benefit": "housing_allowance",
+  "decision_date": "2026-09-14",
+  "sent_date": "2026-09-15",
+  "delivery_method": "post",
+  "legal_basis": ["Laki yleisestä asumistuesta 938/2014, 10 §"],
+  "appeal": {
+    "type": "reconsideration",
+    "recipient": "Kela",
+    "period_days": 30
+  },
+  "periods": [
+    {
+      "period": {"start": "2026-08-01", "end": "2026-09-30"},
+      "amount": {"cents": 41230},
+      "income_basis_monthly": {"cents": 0}
+    },
+    {
+      "period": {"start": "2026-10-01", "end": null},
+      "amount": {"cents": 28815},
+      "income_basis_monthly": {"cents": 120000}
+    }
+  ]
+}

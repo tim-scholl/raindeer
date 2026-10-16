@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "2e8f028a5a41286a22d51c5468391d2feea2b2d2e41cb623985deb1367811d94",
+      "hash": "f56f0312bb777c535b385a02a138b5152134c353652fe5f901828da65388907e",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"reporting_period\": {\n    \"start\": \"2026-09-01\",\n    \"end\": \"2026-09-30\"\n  },\n  \"entries\": [\n    {\n      \"payer\": \"Varastopalvelu Kide Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-09-15\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 81250,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-09-03\",\n      \"earning_period\": {\n        \"start\": \"2026-08-01\",\n        \"end\": \"2026-08-31\"\n      },\n      \"gross\": {\n        \"cents\": 59760,\n        \"currency\": \"EUR\"\n      }\n    }\n  ]\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792099439,
+            "id": "chatcmpl-fbb37d09-b64f-40f5-b953-87d4c120a8f5",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 265,
+              "prompt_tokens": 8111,
+              "total_tokens": 8376
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

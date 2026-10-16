@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 
-from raindeer.api import commands, health, queries
+from raindeer.api import commands, health, queries, uploads
 from raindeer.commands import registry
 from raindeer.commands._framework import CommandServices
 from raindeer.config import Settings, get_settings
@@ -15,6 +15,9 @@ from raindeer.log import configure_logging
 from raindeer.queries.catalog import load_catalog
 from raindeer.security.auth import TokenValidator
 from raindeer.security.keys import EnvKeyProvider, KeyProvider
+from raindeer.storage.s3 import S3DocumentStore
+from raindeer.worker.app import create_queue_app
+from raindeer.worker.queue import ProcrastinateJobQueue
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -30,14 +33,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         # One engine per app instance; tests build apps with their own settings.
         engine = create_engine(settings)
+        # Here, not eagerly: `just openapi` and the tests build apps without S3 settings. A
+        # missing setting still stops the API at startup.
+        document_store = S3DocumentStore.from_settings(settings)
+        jobs = ProcrastinateJobQueue(create_queue_app(settings), open_lazily=True)
         app.state.engine = engine
         app.state.session_factory = create_session_factory(engine)
         app.state.command_services = CommandServices(
-            session_factory=app.state.session_factory, key_provider=key_provider
+            session_factory=app.state.session_factory,
+            key_provider=key_provider,
+            document_store=document_store,
+            jobs=jobs,
         )
         try:
             yield
         finally:
+            await jobs.close()
+            document_store.close()
             await engine.dispose()
 
     app = FastAPI(title="rAIndeer API", lifespan=lifespan)
@@ -49,4 +61,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health.router)
     app.include_router(commands.build_router(registry))
     app.include_router(queries.router)
+    app.include_router(uploads.router)
     return app

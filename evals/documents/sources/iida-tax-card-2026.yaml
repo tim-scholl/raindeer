@@ -1,0 +1,46 @@
+# TEST document source (task 3.3b). Synthetic: every person, identity code and IBAN is fictional.
+# Out of scope: a tax card is no catalog type, so it ends not_recognized. After reference
+# student-demo-2/02; the 9 500 € income limit is made up (reference README).
+id: iida-tax-card-2026
+type: null
+persona: iida
+language: fi
+received: 2025-11-22
+template: tax_card
+
+parties:
+  sender:
+    name: Verohallinto
+    organisation: true
+    street: PL 999
+    postal_city: 00000 TESTIKAUPUNKI
+  person:
+    name: Iida Testilä
+    street: Opiskelijakatu 5 B 18
+    postal_city: 00560 Helsinki
+    hetu: 150503A927C
+
+layout:
+  issued: 2025-11-22
+  kind: Perusverokortti
+  intro:
+    - >-
+      Tämä on vuoden 2026 verokorttisi. Se on laskettu vuoden 2024 verotuksessa vahvistettujen
+      tulojesi perusteella. Jos tulosi vuonna 2026 ovat suuremmat, tee uusi verokortti
+      OmaVerossa.
+  municipality: Helsinki
+  base_rate: "0.5"
+  income_limit: {cents: 950000}
+  additional_rate: "20.0"
+  valid_from: 2026-01-01
+  valid_until: 2027-01-31
+  basis:
+    - {label: "Vuoden 2024 verotuksen ansiotulot, tarkistettu vuoden 2026 tasoon", amount: {cents: 950000}}
+  notes:
+    - Verokortti on voimassa vuoden 2026 alusta.
+    - >-
+      Arvioidut verot vuodelta 2026 yhteensä noin 21 euroa. Laskelmassa on otettu huomioon
+      Helsingin tuloveroprosentti 5,30 % ja automaattiset vähennykset. Palkastasi pidätetään
+      lisäksi työntekijän työeläkemaksu ja työttömyysvakuutusmaksu; ne eivät sisälly
+      ennakonpidätysprosenttiin.
+    - Jos tulosi muuttuvat, voit tehdä uuden verokortin OmaVerossa.

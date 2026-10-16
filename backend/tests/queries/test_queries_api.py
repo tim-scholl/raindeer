@@ -125,9 +125,13 @@ async def test_another_users_data_never_appears(
 # --- Response schemas ----------------------------------------------------------------------
 
 
+# Routes that return a file, not a view model (tests/queries/test_queries_document_file.py).
+FILE_PATHS = {"/v1/documents/{document_id}/file"}
+
+
 def _view_operations(schema: dict[str, Any]) -> Iterator[tuple[str, dict[str, Any]]]:
     for path, item in schema["paths"].items():
-        if path.startswith("/v1/") and "get" in item:
+        if path.startswith("/v1/") and "get" in item and path not in FILE_PATHS:
             yield path, item["get"]
 
 

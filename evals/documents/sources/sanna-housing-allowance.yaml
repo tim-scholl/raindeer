@@ -1,0 +1,52 @@
+# TEST document source (task 3.3). Synthetic: every person, identity code and IBAN is fictional.
+# The consistent cross-check case: the income basis equals sanna-incomes-register's September
+# wages (740,00 € + 500,00 €), and she has no benefit income that month.
+id: sanna-housing-allowance
+type: kela_decision
+persona: sanna
+language: fi
+received: 2026-09-10
+
+parties:
+  recipient:
+    name: Sanna Heikkilä
+    street: Puistokatu 7 A 4
+    postal_city: 20100 Turku
+    hetu: 220788-9462
+
+layout:
+  title: Yleinen asumistuki
+  subtitle: Myönteinen päätös
+  unit: Asumisen tuet
+  reference: TEST-AT-2026-090422
+  application_received: 2026-08-21
+  automated: true
+  summary: Sinulle on myönnetty yleistä asumistukea hakemuksesi perusteella.
+  amount_heading: Asumistuki kuukaudessa
+  reasoning:
+    - >-
+      Asumistuen määrään vaikuttavat ruokakunnan tulot, asumismenot, ruokakunnan koko ja
+      asunnon sijaintikunta. Ruokakuntaasi kuuluu yksi henkilö.
+    - Asumismenoina on otettu huomioon vuokra 690,00 € kuukaudessa.
+    - Tulona on huomioitu ilmoittamasi ansiotulot kahdelta työnantajalta.
+    - >-
+      Ilmoita Kelalle, jos tulosi muuttuvat yli 400,00 € kuukaudessa tai jos asumismenosi
+      muuttuvat.
+  contact: Lisätietoja saat osoitteesta kela.fi ja OmaKelasta.
+
+values:
+  authority: kela
+  benefit: housing_allowance
+  decision_date: 2026-09-04
+  sent_date: 2026-09-04
+  delivery_method: post
+  legal_basis:
+    - Laki yleisestä asumistuesta (938/2014) 7 §
+  appeal:
+    type: reconsideration
+    recipient: Kela, PL 10, 00056 KELA
+    period_days: 30
+  periods:
+    - period: {start: 2026-09-01, end: 2027-08-31}
+      amount: {cents: 31800}
+      income_basis_monthly: {cents: 124000}

@@ -1,0 +1,104 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "8ba39bd4500c2d57be7376ed3b0a68d56fe4fe9663006b594cd98571a52a567a",
+      "hash": "527662e88bec4eee5f63cdba4b330d6ce26234c5087f4e68ca550534b5506298",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST - SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRaportti tulonsaajalle\n3.10.2026\nklo 14.07\n\nTULOREKISTERI\n\nTULOREKISTERIOTE\n\nTulonsaaja: Jari Salonen\n\nTunniste 090201A927K\n\nMaakoodi: FI Suomi\n\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\n\nAikaväli: 1.7.2026-30.9.2026\n\nTEST · sivu 1",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792100341,
+            "id": "chatcmpl-99a89944-ce30-404b-bcd0-e221fe30ff02",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 155,
+              "prompt_tokens": 3988,
+              "total_tokens": 4143
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "0739a19f2e65592ba24269401a81ecff55e1618d9cba8005e584fb61a62e1c63",
+      "hash": "60d9989e0b4165ad80a79203d763fad647d1b9bfa940f36409a54a1f63f196f4",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTulorekisteriote\nAikaväli: 1.7.2026-30.9.2026\n2(2)\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| | Ennakonpidätysket | 99,36 |\n| Kuukausi yhteensä | Yleistuki, ajalle 1.7.2026–31.7.2026 | 662,40 |\n| | Ennakonpidätysket | 99,36 |\n| Syyskuu 2026 |  |  |\n| 3.9.2026 | Yleistuki, ajalle 1.8.2026–31.8.2026 | 401,20 |\n| | Ennakonpidätysket | 60,18 |\n| Kuukausi yhteensä | Yleistuki, ajalle 1.8.2026–31.8.2026 | 401,20 |\n| | Ennakonpidätysket | 60,18 |\n\nMuut maksetut tulot\nMaksaja: Vakuutusosakeyhtiö Esimerkki, TEST-0000014\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 |  |  |\n| 25.9.2026 | Vakuutuskorvaus | 150,00 |\n| | Ennakonpidätysket | 0,00 |\n| Kuukausi yhteensä | Vakuutuskorvaus | 150,00 |\n| | Ennakonpidätysket | 0,00 |\n\nTEST · sivu 3",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792100371,
+            "id": "chatcmpl-d038cc95-8593-4824-80b9-c85b0d91b692",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 484,
+              "prompt_tokens": 3988,
+              "total_tokens": 4472
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "9623f1646eff6271c59d7f7e6ce2a8e58270eaa92fbe71c5c965c05be762db1f",
+      "hash": "7a2089970b98e35ad528bf0d7f523180499cc79ba671aa822cbba5a541e5cbab",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTulorekisteriote\nAikaväli: 1.7.2026-30.9.2026\n1(2)\n\nMasketut pal kat\nMaksaja: Ravintola Kalliola Oy, TEST-0000006\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Elokuu 2026 |  |  |\n| 20.8.2026 | Suoritukset yhteensä | 384,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 384,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 384,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 384,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 384,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 28,03 |\n|  | Työntekijän työttömyysvakuutusmaksut | 3,42 |\n|  | Ennakonpidätykset | 57,60 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 384,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 384,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 384,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 384,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 384,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 28,03 |\n|  | Työntekijän työttömyysvakuutusmaksut | 3,42 |\n|  | Ennakonpidätykset | 57,60 |\n| Syyskuu 2026 |  |  |\n| 18.9.2026 | Suoritukset yhteensä | 512,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 512,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 512,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 512,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 512,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 37,38 |\n|  | Työntekijän työttömyysvakuutusmaksut | 4,56 |\n|  | Ennakonpidätykset | 76,80 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 512,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 512,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 512,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 512,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 512,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 37,38 |\n|  | Työntekijän työttömyysvakuutusmaksut | 4,56 |\n|  | Ennakonpidätykset | 76,80 |\n\nMasketut etuudet\nMaksaja: Kansaneläkelaitos\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Heinäkuu 2026 |  |  |\n| 3.7.2026 | Yleistuki, ajalle 1.6.2026-30.6.2026 | 640,00 |\n|  | Ennakonpidätykset | 96,00 |\n| Kuukausi yhteensä | Yleistuki, ajalle 1.6.2026-30.6.2026 | 640,00 |\n|  | Ennakonpidätykset | 96,00 |\n| Elokuu 2026 |  |  |\n| 4.8.2026 | Yleistuki, ajalle 1.7.2026-31.7.2026 | 662,40 |\n\nTEST - sivu 2",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792100360,
+            "id": "chatcmpl-3af35eb4-79c4-403d-ab20-ed5532c160e1",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 1281,
+              "prompt_tokens": 3988,
+              "total_tokens": 5269
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

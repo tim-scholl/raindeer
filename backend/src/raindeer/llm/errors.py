@@ -20,6 +20,16 @@ class LlmConfigMissingError(RuntimeError):
     """RAINDEER_LLM_BASE_URL or RAINDEER_LLM_API_KEY is not set."""
 
 
+class EgressRefusedError(LlmError):
+    """Content that may not leave the local environment was about to go to an external alias
+    that isn't approved (ADR-0017). Raised before anything is sent; `reason` is a fixed code:
+    `unredacted_text`, `image` or `document`."""
+
+    def __init__(self, alias: Alias, *, reason: str) -> None:
+        super().__init__(alias, f"egress refused for an external alias ({reason}), ADR-0017")
+        self.reason = reason
+
+
 class ModelUnavailableError(LlmError):
     """Connection error, timeout, 408, 429 or 5xx, still failing after the configured retries."""
 

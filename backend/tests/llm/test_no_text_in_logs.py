@@ -19,7 +19,12 @@ from llm_support import (
 from pydantic import BaseModel
 
 from raindeer.llm.aliases import Alias
-from raindeer.llm.errors import ModelRequestError, ModelUnavailableError, StructuredOutputError
+from raindeer.llm.errors import (
+    EgressRefusedError,
+    ModelRequestError,
+    ModelUnavailableError,
+    StructuredOutputError,
+)
 from raindeer.llm.types import ImagePart, Message, PdfDocument
 from raindeer.log import configure_logging
 
@@ -146,3 +151,22 @@ def test_chatty_loggers_stay_above_debug(json_log: io.StringIO) -> None:
     # httpcore2 logs response headers and Langfuse full spans at DEBUG (task 2.5).
     assert logging.getLogger("httpcore2").getEffectiveLevel() == logging.INFO
     assert logging.getLogger("langfuse").getEffectiveLevel() == logging.WARNING
+
+
+async def test_no_content_in_the_egress_refusal_log(json_log: io.StringIO) -> None:
+    # ADR-0017: a refused call logs the alias and a reason code, never what it would have sent.
+    external = frozenset({Alias.EXTRACT, Alias.VISION})
+    image_message = Message("user", PROMPT_SENTINEL, images=(ImagePart("image/png", b"TEST"),))
+    async with make_client(ScriptedGateway([]), external_aliases=external) as client:
+        with pytest.raises(EgressRefusedError) as text_refused:
+            await client.chat(Alias.EXTRACT, MESSAGES, CTX)
+        with pytest.raises(EgressRefusedError) as image_refused:
+            await client.ocr(Alias.VISION, PdfDocument(PROMPT_SENTINEL.encode()), CTX)
+        with pytest.raises(EgressRefusedError):
+            await client.chat(Alias.VISION, [image_message], CTX)
+    logged = json_log.getvalue()
+    assert logged.count('"event": "llm.egress_refused"') == 3
+    assert '"reason": "unredacted_text"' in logged
+    assert '"reason": "document"' in logged
+    captured = logged + "".join(repr(e.value) + str(e.value) for e in (text_refused, image_refused))
+    assert PROMPT_SENTINEL not in captured

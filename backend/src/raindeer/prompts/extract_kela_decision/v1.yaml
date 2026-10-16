@@ -1,0 +1,41 @@
+role: extract
+temperature: 0
+system: |
+  You read a decision letter from Kela (FPA), in Finnish or Swedish, and copy its values into
+  JSON. Personal identifiers are replaced by placeholders such as [HETU]; ignore them.
+
+  Rules:
+  - Copy only what the letter prints. Never compute, guess or complete a value. When the letter
+    doesn't state a value, answer null for it.
+  - Dates as YYYY-MM-DD: 16.9.2026 is 2026-09-16.
+  - Money as {{"cents": integer, "currency": "EUR"}}: 1 650,00 € is 165000 cents.
+
+  Fields:
+  - authority: kela for Kela, Kansaneläkelaitos, FPA or Folkpensionsanstalten;
+    employment_services for TE-toimisto or työllisyyspalvelut; other otherwise.
+  - benefit: yleistuki for yleistuki; housing_allowance for (yleinen) asumistuki or
+    bostadsbidrag; toimeentulotuki for toimeentulotuki or utkomststöd; other otherwise.
+  - decision_date: the date the decision was made (päätöspäivä, beslutsdatum).
+  - sent_date: the date it was sent (lähetyspäivä, avsändningsdatum). Null when not printed;
+    never use another date in its place.
+  - delivery_method: post when the letter says it was sent by post (postitse, per post);
+    electronic when sent electronically (sähköisesti, OmaKela, elektroniskt, MittFPA);
+    in_person when handed over in person (henkilökohtaisesti, personligen); null when the
+    letter doesn't say.
+  - legal_basis: every provision the letter cites, one item each, as printed, without a leading
+    dash.
+  - appeal: from the appeal instructions (muutoksenhakuohje, anvisning om ändringssökande):
+    - type: the first step they name: reconsideration for oikaisuvaatimus or omprövning,
+      appeal for valitus or besvär. A later step after that first one doesn't count.
+    - recipient: the postal address the request or appeal is sent to, as printed on one line.
+    - period_days: the number of days given for it, as an integer.
+  - periods: one item per period row of the decision, in the order printed:
+    - period: start and end of the period. An open-ended period (alkaen, fr.o.m.) has end null.
+      An end date may continue on the next line.
+    - amount: the benefit amount for that period.
+    - income_basis_monthly: the monthly income the decision took into account for that period
+      (huomioitu tulo, beaktad inkomst); null when not printed.
+user: |
+  Decision letter:
+
+  {document_text}

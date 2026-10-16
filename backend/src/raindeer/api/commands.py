@@ -10,6 +10,7 @@ from collections.abc import Awaitable, Callable
 from typing import Annotated, Any
 from uuid import UUID
 
+import structlog
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -32,8 +33,14 @@ from raindeer.commands._framework import (
 )
 from raindeer.queries._view import ViewNotFoundError, open_view
 from raindeer.queries.export import ExportResult, load_export
+from raindeer.storage import StorageError
+
+logger = structlog.get_logger(__name__)
 
 EXPORT_COMMAND = "export_case_file"
+# User commands with a route of their own: register_document runs only after its file was
+# stored (`POST /v1/uploads`), so it has no route that takes the input alone.
+OWN_ROUTE_COMMANDS = frozenset({"register_document"})
 
 ERROR_STATUS: dict[type[CommandError], int] = {
     UnknownCommandError: status.HTTP_404_NOT_FOUND,
@@ -63,7 +70,7 @@ def error_status(error: CommandError) -> int:
 def build_router(registry: Registry) -> APIRouter:
     router = APIRouter(prefix="/v1/commands", tags=["commands"])
     for spec in registry:
-        if spec.http_routable:
+        if spec.http_routable and spec.name not in OWN_ROUTE_COMMANDS:
             export = spec.name == EXPORT_COMMAND
             router.add_api_route(
                 f"/{spec.name}",
@@ -104,9 +111,16 @@ def _export_endpoint(spec: CommandSpec[Any]) -> Callable[..., Awaitable[ExportRe
         # Also on a replay: the bundle is never stored, so it shows the case file as it is now.
         try:
             async with open_view(services, principal.user_id) as ctx:
-                bundle = await load_export(ctx, exported_at=services.clock.now())
+                bundle = await load_export(
+                    ctx, exported_at=services.clock.now(), store=services.document_store
+                )
         except ViewNotFoundError:
             raise HTTPException(status.HTTP_404_NOT_FOUND, detail="not_found") from None
+        except StorageError as error:
+            logger.warning("export_files_unavailable", error=type(error).__name__)
+            raise HTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE, detail="storage_unavailable"
+            ) from None
         return ExportResult(event_id=result.event_id, replayed=result.replayed, bundle=bundle)
 
     return export_case_file

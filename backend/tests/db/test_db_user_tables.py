@@ -23,7 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection, async_sessionmaker
 from user_tables import missing_from_deletion, missing_from_export, user_owned_tables
 
 from raindeer.commands import registry
-from raindeer.commands._framework import Actor, CommandServices, dispatch
+from raindeer.commands._framework import Actor, CommandServices, InMemoryJobQueue, dispatch
 from raindeer.db.models import Base
 from raindeer.db.repositories import UserKeyRepository, UserRepository
 from raindeer.db.repositories.deletion import case_tables
@@ -31,6 +31,7 @@ from raindeer.domain.ids import new_id
 from raindeer.domain.statuses import UserStatus
 from raindeer.queries._view import ViewNotFoundError, open_view
 from raindeer.queries.export import load_export
+from raindeer.storage.memory import InMemoryDocumentStore
 
 
 class Clock:
@@ -44,7 +45,12 @@ async def services(db_connection: AsyncConnection) -> AsyncIterator[CommandServi
         bind=db_connection, join_transaction_mode="create_savepoint", expire_on_commit=False
     )
     yield CommandServices(
-        session_factory=factory, key_provider=TEST_PROVIDER, clock=Clock(), registry=registry
+        session_factory=factory,
+        key_provider=TEST_PROVIDER,
+        document_store=InMemoryDocumentStore(),
+        jobs=InMemoryJobQueue(),
+        clock=Clock(),
+        registry=registry,
     )
     # Nothing really commits, so check the deferred foreign keys here (see tests/conftest.py).
     await db_connection.execute(text("SET CONSTRAINTS ALL IMMEDIATE"))
@@ -125,7 +131,7 @@ async def test_export_contains_every_seeded_object(services: CommandServices) ->
     await _seed_everything(services)  # another user's rows stay out
 
     async with open_view(services, owner.user_id) as ctx:
-        bundle = await load_export(ctx, exported_at=NOW)
+        bundle = await load_export(ctx, exported_at=NOW, store=services.document_store)
 
     exported = {
         table: {obj.id for obj in getattr(bundle.objects, table)}

@@ -10,12 +10,16 @@ from raindeer.domain.findings import (
     FINDING_PAYLOAD_TYPES,
     AgentProposalPayload,
     DeadlineFoundPayload,
+    DocumentReviewPayload,
     FindingKind,
     FindingPayload,
+    IncomeMismatchPayload,
     Severity,
 )
 from raindeer.domain.ids import new_id
+from raindeer.domain.kinds import DocumentType
 from raindeer.domain.refs import ObjectRef, ObjectType
+from raindeer.domain.values import DatePeriod, Money
 
 PAYLOAD = TypeAdapter[FindingPayload](FindingPayload)
 
@@ -36,6 +40,7 @@ def test_kinds_named_in_the_concept() -> None:
         "possible_entitlement",
         "rule_change",
         "agent_proposal",
+        "document_review",
     }
 
 
@@ -85,3 +90,37 @@ def test_payload_rejects_fields_of_another_kind() -> None:
                 "due_date": "2026-10-23",
             }
         )
+
+
+def test_document_review_counts_values_without_holding_them() -> None:
+    document = ObjectRef(type=ObjectType.DOCUMENT, id=new_id())
+    payload = DocumentReviewPayload(
+        document=document,
+        document_type=DocumentType.PAYSLIP,
+        values_to_check=5,
+        values_missing=1,
+    )
+    assert PAYLOAD.validate_json(PAYLOAD.dump_json(payload)) == payload
+    with pytest.raises(ValidationError):
+        DocumentReviewPayload(
+            document=document,
+            document_type=DocumentType.PAYSLIP,
+            values_to_check=-1,
+            values_missing=0,
+        )
+
+
+def test_income_mismatch_names_every_fact_it_adds_up() -> None:
+    def fact() -> ObjectRef:
+        return ObjectRef(type=ObjectType.FACT, id=new_id())
+
+    fields = {
+        "period": DatePeriod(start=date(2026, 9, 1), end=date(2026, 9, 30)),
+        "expected": Money(cents=165_000),
+        "expected_source": ObjectRef(type=ObjectType.DECISION, id=new_id()),
+        "observed": Money(cents=141_010),
+    }
+    payload = IncomeMismatchPayload(**fields, observed_sources=(fact(), fact()))
+    assert PAYLOAD.validate_json(PAYLOAD.dump_json(payload)) == payload
+    with pytest.raises(ValidationError):
+        IncomeMismatchPayload(**fields, observed_sources=())

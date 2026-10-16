@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "a558d9bb6dc9078ca8d04a4d53d7f0e45c4d12504a1bab03e1fb0794733ec9f5",
+      "hash": "8f5a98b89c95ef9fcb86a66f28988da858527e8f90f587bbdc8f995206404034",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST - SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nDatatiimi Oy\nY-tunnus TEST-0000008\nDatakatu 3\n00180 Helsinki\n\nPALKKALASKELMA\nMaksupäivä 31.8.2026\n\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\n\nTyöntekijä                          Iida Testilä\nHenkilötunnus                       150503A927C\nTehtävä                              Kesätyöntekijä, ohjelmistokehitys\nTyösuhde                             Määräaikainen 1.5.2026 - 31.8.2026\nPalkkakausi                          1.8.2026 - 31.8.2026\nMaksupäivä                           31.8.2026\nTilinumero                           FI84 9999 0000 5555 66\nVerokortti                           Perusprosentti 2,0 %, tuloaraja 20 700,00 euroa\n\nPalkanosat\n\n| Palkkalaji           |       |     | Yksikköhinta   |     | Yhteensä     |\n|----------------------|-------|-----|----------------|-----|--------------|\n| Kuukausipalkka       | 1     | kk  | 3 000,00 €     |     | 3 000,00 €   |\n| Bruttopalkka         |       |     |                |     | 3 000,00 €   |\n\nVähennykset\n\n| Vähennys                                        |     | Peruste |     | %     | Yhteensä |\n|-------------------------------------------------|-----|---------|-----|-------|----------|\n| Ennakonpidätyys                                 |     | 3 000,00|     | 2,00 %| 60,00 €  |\n| Työntekijän eläkevakuutusmaksu (TyEL)          |     | 3 000,00|     | 7,30 %| 219,00 € |\n| Työttömyysvakuutusmaksu                         |     | 3 000,00|     | 0,89 %| 26,70 €  |\n| Sairausvakuutuksen päivärahamaksu               |     | 3 000,00|     | 0,88 %| 26,40 €  |\n| Vähennykset yhteensä                            |     |         |     |       | 332,10 € |\n\nMaksetaan tilille (nettopalkka) 2 667,90 €\n\nKertymät tältä työnantajalta 1.1.2026 - 31.8.2026\n\n| Kertymä         | Yhteensä   |\n|-----------------|------------|\n| Bruttopalkka    | 12 000,00 €|\n| Ennakonpidätyys | 240,00 €   |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792100149,
+            "id": "chatcmpl-1b57f564-79db-4723-a434-1cc32249a696",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 797,
+              "prompt_tokens": 3988,
+              "total_tokens": 4785
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

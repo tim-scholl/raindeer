@@ -1,0 +1,304 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "22039423ceac35575170ba6a8c73165147b7a6ead8f7405ded29e44a179b6b2d",
+      "hash": "c3ab40978cb722efa89e0559b4b979e0ae86db7511a8d18f4fa3eb5ddeb88ca3",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 781,
+                    "bottom_right_y": 89,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 141,
+                    "top_left_y": 56,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 389,
+                    "bottom_right_y": 136,
+                    "confidence_scores": null,
+                    "content": "Tulorekisteriote",
+                    "top_left_x": 174,
+                    "top_left_y": 103,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 1487,
+                    "bottom_right_y": 126,
+                    "confidence_scores": null,
+                    "content": "Aikaväli: 1.9.2026-30.9.2026",
+                    "top_left_x": 1162,
+                    "top_left_y": 94,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 1487,
+                    "bottom_right_y": 162,
+                    "confidence_scores": null,
+                    "content": "1(1)",
+                    "top_left_x": 1444,
+                    "top_left_y": 131,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 460,
+                    "bottom_right_y": 229,
+                    "confidence_scores": null,
+                    "content": "# Maksetut palkat",
+                    "top_left_x": 159,
+                    "top_left_y": 183,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 871,
+                    "bottom_right_y": 281,
+                    "confidence_scores": null,
+                    "content": "Maksaja: Varastopalvelu Kide Oy, TEST-0000005",
+                    "top_left_x": 159,
+                    "top_left_y": 236,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1515,
+                    "bottom_right_y": 1007,
+                    "confidence_scores": null,
+                    "content": "|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  Syyskuu 2026  |   |   |\n|  15.9.2026 | Suoritukset yhteensä | 812,50  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työntekijän työeläkevakuutusmaksut | 59,31  |\n|   | Työntekijän työttömyysvakuutusmaksut | 7,23  |\n|   | Ennakonpidätykset | 150,31  |\n|  Kuukausi yhteensä | Suoritukset yhteensä | 812,50  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työntekijän työeläkevakuutusmaksut | 59,31  |\n|   | Työntekijän työttömyysvakuutusmaksut | 7,23  |\n|   | Ennakonpidätykset | 150,31  |",
+                    "table_id": null,
+                    "top_left_x": 161,
+                    "top_left_y": 274,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 498,
+                    "bottom_right_y": 1107,
+                    "confidence_scores": null,
+                    "content": "# Maksetut etuudet",
+                    "top_left_x": 169,
+                    "top_left_y": 1065,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 581,
+                    "bottom_right_y": 1161,
+                    "confidence_scores": null,
+                    "content": "Maksaja: Kansaneläkelaitos",
+                    "top_left_x": 169,
+                    "top_left_y": 1122,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1518,
+                    "bottom_right_y": 1419,
+                    "confidence_scores": null,
+                    "content": "|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  Syyskuu 2026  |   |   |\n|  3.9.2026 | Yleistuki, ajalle 1.8.2026–31.8.2026 | 597,60  |\n|   | Ennakonpidätykset | 110,56  |\n|  Kuukausi yhteensä | Yleistuki, ajalle 1.8.2026–31.8.2026 | 597,60  |\n|   | Ennakonpidätykset | 110,56  |",
+                    "table_id": null,
+                    "top_left_x": 169,
+                    "top_left_y": 1157,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 1512,
+                    "bottom_right_y": 2257,
+                    "confidence_scores": null,
+                    "content": "TEST - sivu 2",
+                    "top_left_x": 1374,
+                    "top_left_y": 2231,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTulorekisteriote\n\nAikaväli: 1.9.2026-30.9.2026\n\n1(1)\n\n# Maksetut palkat\n\nMaksaja: Varastopalvelu Kide Oy, TEST-0000005\n\n|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  Syyskuu 2026  |   |   |\n|  15.9.2026 | Suoritukset yhteensä | 812,50  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työntekijän työeläkevakuutusmaksut | 59,31  |\n|   | Työntekijän työttömyysvakuutusmaksut | 7,23  |\n|   | Ennakonpidätykset | 150,31  |\n|  Kuukausi yhteensä | Suoritukset yhteensä | 812,50  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työntekijän työeläkevakuutusmaksut | 59,31  |\n|   | Työntekijän työttömyysvakuutusmaksut | 7,23  |\n|   | Ennakonpidätykset | 150,31  |\n\n# Maksetut etuudet\n\nMaksaja: Kansaneläkelaitos\n\n|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  Syyskuu 2026  |   |   |\n|  3.9.2026 | Yleistuki, ajalle 1.8.2026–31.8.2026 | 597,60  |\n|   | Ennakonpidätykset | 110,56  |\n|  Kuukausi yhteensä | Yleistuki, ajalle 1.8.2026–31.8.2026 | 597,60  |\n|   | Ennakonpidätykset | 110,56  |\n\nTEST - sivu 2",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1798051,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "8b2746d2d63fd0fb0f39d71ddfe507ee2b5629041abc799c602cfc4beafd6b19",
+      "hash": "fd5d7187c11bccfa9f1d99111b7bd634958de7b15d360aaba8c9091b366e63da",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 798,
+                    "bottom_right_y": 84,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 154,
+                    "top_left_y": 54,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 497,
+                    "bottom_right_y": 220,
+                    "confidence_scores": null,
+                    "content": "Raportti tulonsaajalle",
+                    "top_left_x": 179,
+                    "top_left_y": 183,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1502,
+                    "bottom_right_y": 215,
+                    "confidence_scores": null,
+                    "content": "2.10.2026",
+                    "top_left_x": 1378,
+                    "top_left_y": 185,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1498,
+                    "bottom_right_y": 251,
+                    "confidence_scores": null,
+                    "content": "klo 10.41",
+                    "top_left_x": 1386,
+                    "top_left_y": 220,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1210,
+                    "bottom_right_y": 1035,
+                    "confidence_scores": null,
+                    "content": "# TULOREKISTERI",
+                    "top_left_x": 445,
+                    "top_left_y": 946,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1053,
+                    "bottom_right_y": 1203,
+                    "confidence_scores": null,
+                    "content": "# TULOREKISTERIOTE",
+                    "top_left_x": 598,
+                    "top_left_y": 1157,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 998,
+                    "bottom_right_y": 1489,
+                    "confidence_scores": null,
+                    "content": "Tulonsaaja: Aleksi Niemelä",
+                    "top_left_x": 652,
+                    "top_left_y": 1454,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 967,
+                    "bottom_right_y": 1557,
+                    "confidence_scores": null,
+                    "content": "Tunniste 140392-937D",
+                    "top_left_x": 682,
+                    "top_left_y": 1527,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 954,
+                    "bottom_right_y": 1632,
+                    "confidence_scores": null,
+                    "content": "Maakoodi: FI Suomi",
+                    "top_left_x": 697,
+                    "top_left_y": 1601,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1134,
+                    "bottom_right_y": 1707,
+                    "confidence_scores": null,
+                    "content": "Tunnisteen tyyppi: Henkilötunnus (suomalainen)",
+                    "top_left_x": 515,
+                    "top_left_y": 1672,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1003,
+                    "bottom_right_y": 1775,
+                    "confidence_scores": null,
+                    "content": "Aikaväli: 1.9.2026–30.9.2026",
+                    "top_left_x": 644,
+                    "top_left_y": 1744,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1495,
+                    "bottom_right_y": 2266,
+                    "confidence_scores": null,
+                    "content": "TEST · sivu 1",
+                    "top_left_x": 1359,
+                    "top_left_y": 2241,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRaportti tulonsaajalle\n\n2.10.2026\n\nklo 10.41\n\n# TULOREKISTERI\n\n# TULOREKISTERIOTE\n\nTulonsaaja: Aleksi Niemelä\n\nTunniste 140392-937D\n\nMaakoodi: FI Suomi\n\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\n\nAikaväli: 1.9.2026–30.9.2026\n\nTEST · sivu 1",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1686913,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

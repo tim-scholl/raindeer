@@ -1,0 +1,50 @@
+# TEST document source (task 3.3b). Synthetic: every person, identity code and IBAN is fictional.
+# The student's monthly summer pay after reference student-demo-2/14, on the April revised tax
+# card (iida-tax-card-revised). The daily allowance fee line follows 3.3a (owner, 2026-10-13), so
+# the net differs from the reference's; gross agrees with iida-incomes-register.
+id: iida-payslip-2026-08
+type: payslip
+persona: iida
+language: fi
+received: 2026-08-31
+hard_cases: [ytd_totals]
+
+parties:
+  employer:
+    name: Datatiimi Oy
+    organisation: true
+    street: Datakatu 3
+    postal_city: 00180 Helsinki
+  employee:
+    name: Iida Testilä
+    street: Opiskelijakatu 5 B 18
+    postal_city: 00560 Helsinki
+    hetu: 150503A927C
+    iban: FI84 9999 0000 5555 66
+
+layout:
+  business_id: TEST-0000008
+  role: Kesätyöntekijä, ohjelmistokehitys
+  contract: Määräaikainen 1.5.2026 - 31.8.2026
+  earnings:
+    - {label: Kuukausipalkka, quantity: "1 kk", unit_price: "3 000,00 €", amount: {cents: 300000}}
+  deduction_rates: ["2.00", "7.30", "0.89", "0.88"]
+  tax_card: "Perusprosentti 2,0 %, tuloraja 20 700,00 euroa"
+  # This employer since May, in a block from 1.1. (hard case ytd_totals).
+  year_to_date:
+    start: 2026-01-01
+    end: 2026-08-31
+    gross: {cents: 1200000}
+    withholding: {cents: 24000}
+
+values:
+  employer: Datatiimi Oy
+  pay_period: {start: 2026-08-01, end: 2026-08-31}
+  payment_date: 2026-08-31
+  gross: {cents: 300000}
+  deductions:
+    - {kind: withholding_tax, amount: {cents: 6000}}
+    - {kind: pension, amount: {cents: 21900}}
+    - {kind: unemployment_insurance, amount: {cents: 2670}}
+    - {kind: health_insurance, amount: {cents: 2640}}
+  net: {cents: 266790}

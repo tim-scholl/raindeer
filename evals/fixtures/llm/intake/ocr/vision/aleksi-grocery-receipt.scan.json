@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "e72fe4aebd1fd23439acb43835626fe331c0c58276b1218b2a9d37281b8ca7da",
+      "hash": "4dc10c741e18e150861e4a0b2310593d741a094715e704134a34562253e8997c",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST - SYNTEETTIEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nLähikauppa Kalevanpuisto\n\nKalevantie 30\n\n33100 Tampere\n\nY-tunnus TEST-0000002\n\n3.10.2026 klo 17.42\n\n| Tuote | EUR |\n| --- | --- |\n| Ruisleipä | 2,49 |\n| Maito 1 l | 1,15 |\n| Kahvi 500 g | 6,99 |\n| Banaani 1,02 kg | 2,03 |\n| Kaurahiutale | 1,89 |\n\nYHTEENSÄ 14,55\n\nKORTTIMAKSU 14,55\n\nKortti *** 4821\n\nALV 14 % sisältyy hintaan\n\nKanta-asiakas Aleksi Niemelä\n\nKIITOS KÄYNNISTÄ!\n\nTEST · sivu 1",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792099330,
+            "id": "chatcmpl-cc58d6be-082d-48c4-914f-989d1a70672a",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 245,
+              "prompt_tokens": 1132,
+              "total_tokens": 1377
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

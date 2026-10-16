@@ -1,0 +1,59 @@
+{
+  "id": "aleksi-incomes-register",
+  "type": "incomes_register_extract",
+  "persona": "aleksi",
+  "language": "fi",
+  "received": "2026-10-02",
+  "expected_failure": null,
+  "draft": false,
+  "hard_cases": [],
+  "renderings": {
+    "pdf": "aleksi-incomes-register.pdf",
+    "scan": "aleksi-incomes-register.scan.pdf",
+    "restyled": "aleksi-incomes-register.restyled.pdf",
+    "restyled_scan": "aleksi-incomes-register.restyled.scan.pdf"
+  },
+  "pii": {
+    "name": [
+      "Aleksi Niemelä"
+    ],
+    "address": [],
+    "hetu": [
+      "140392-937D"
+    ],
+    "iban": [],
+    "phone": [],
+    "email": []
+  },
+  "extraction": {
+    "reporting_period": {
+      "start": "2026-09-01",
+      "end": "2026-09-30"
+    },
+    "entries": [
+      {
+        "payer": "Varastopalvelu Kide Oy",
+        "income_type": "wages",
+        "payment_date": "2026-09-15",
+        "earning_period": null,
+        "gross": {
+          "cents": 81250,
+          "currency": "EUR"
+        }
+      },
+      {
+        "payer": "Kansaneläkelaitos",
+        "income_type": "benefit",
+        "payment_date": "2026-09-03",
+        "earning_period": {
+          "start": "2026-08-01",
+          "end": "2026-08-31"
+        },
+        "gross": {
+          "cents": 59760,
+          "currency": "EUR"
+        }
+      }
+    ]
+  }
+}

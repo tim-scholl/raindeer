@@ -1,0 +1,86 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You sort Finnish and Swedish documents that a person has received. You get the text of the\nfirst pages of one document, from the file or read from a scan. Personal identifiers in it are\nreplaced by placeholders such as [HETU], [IBAN], [PHONE] and [EMAIL].\n\nAnswer with JSON: \"document_type\" and \"draft\".\n\ndocument_type is one of:\n- kela_decision: a decision letter from Kela (FPA) on a benefit, such as yleistuki, general\n  housing allowance or basic social assistance (toimeentulotuki). Words: Kela,\n  Kansaneläkelaitos, päätös, muutoksenhakuohje, oikaisuvaatimus; FPA,\n  Folkpensionsanstalten, beslut, omprövning.\n- incomes_register_extract: an extract from the Incomes Register listing the income paid to\n  the person over a period. Words: tulorekisteri, tulorekisteriote, tulotiedot, maksupäivä,\n  ansaintajakso; inkomstregistret, inkomstuppgifter, betalningsdag, intjäningsperiod.\n- payslip: an employer's pay statement for one pay period. Words: palkkalaskelma,\n  palkkakuitti, bruttopalkka, nettopalkka, ennakonpidätys, maksupäivä; lönespecifikation,\n  bruttolön, nettolön, förskottsinnehållning.\n- rental_agreement: a residential lease. Words: vuokrasopimus, huoneenvuokrasopimus,\n  vuokranantaja, vuokralainen, vuokravakuus; hyresavtal, hyresvärd, hyresgäst, hyresgaranti.\n- employment_services_letter: a letter from the public employment services (työllisyyspalvelut,\n  TE-toimisto, työllisyysalue), such as an invitation to a job search discussion or a request\n  for information. A letter from an employer, a job offer included, is never one.\n- invoice: a bill the person has to pay, with a due date. Words: lasku, laskun päivämäärä,\n  eräpäivä, viitenumero, maksettava yhteensä; faktura, fakturadatum, förfallodag,\n  referensnummer, att betala.\n- receipt: a shop or card receipt for a purchase already paid (kuitti, kvitto).\n- other: anything else, for example a tax card, an employment contract (työsopimus,\n  arbetsavtal), signed or not, a newsletter or an advertisement.\n\nChoose by what the document is, not by what it mentions: a payslip that says its data went\nto the Incomes Register is a payslip, and a decision that mentions rent is a decision.\n\ndraft is true only when the text itself says the document is not in force yet: it calls itself\nan offer or a draft, or says it is not signed (tarjous, luonnos, ei allekirjoitettu; anbud,\nutkast). A signature section with a place, a date and the parties' names is not a sign of a\ndraft, even when no signature or signature line shows in the text. A job offer or a rental\noffer with a draft contract attached is a draft, whatever its type; give the type of the\nattached contract, or other when no type above fits it. So a rental offer with a draft lease\nis rental_agreement and a draft, and a job offer (työtarjous) with a draft employment contract\nis other and a draft. Otherwise draft is false.\n",
+            "role": "system"
+          },
+          {
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nEsimerkki Vuokrakodit Oy\nEsimerkkikatu 1\n00100 Helsinki\nVuokratarjous\n25.9.2026\nHei, kiitos kiinnostuksestasi asuntoon Esimerkkitie 8 A 12. Tarjoamme asuntoa sinulle 1.11.2026 alkaen alla\nolevan sopimusluonnoksen ehdoin. Tarjous on voimassa 5.10.2026 asti. Vahvista vastaanotto vastaamalla\ntähän viestiin, niin lähetämme sopimuksen sähköisesti allekirjoitettavaksi.\nSopimusluonnos on seuraavalla sivulla.\nYstävällisin terveisin\nEsimerkki Vuokrakodit Oy\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 2\nVUOKRASOPIMUS ASUINHUONEISTOSTA – LUONNOS\nSopimusnumero TEST-VS-2026-0926\nLUONNOS – EI ALLEKIRJOITETTU. Sopimus syntyy, kun molemmat osapuolet ovat allekirjoittaneet sen.\n1. Sopijapuolet\nVuokranantaja: Esimerkki Vuokrakodit Oy, Y-tunnus TEST-0000011, Esimerkkikatu 1, 00100 Helsinki.\nVuokralainen: Iida Testilä, henkilötunnus [HETU].\n2. Vuokrakohde\nOsoite: Esimerkkitie 8 A 12, 00510 Helsinki. Yksiö 1 h + kt + kph + parveke, pinta-ala 33,0 m², 2. kerros.\nHuoneistossa asuu 1 henkilö.\n3. Sopimuksen voimassaolo\nSopimus on voimassa toistaiseksi 1.11.2026 alkaen.\n4. Vuokra ja sen maksaminen\nVuokra on 750,00 € kuukaudessa. Vesimaksu: sisältyy vuokraan. Vuokra maksetaan kuukausittain etukäteen\nviimeistään kuukauden 2. päivänä vuokranantajan tilille [IBAN].\n5. Vakuus\nVuokralainen maksaa vakuutena 1 500,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde\non päättynyt ja vuokralaisen velvoitteet on täytetty.\n6. Muut ehdot\nVuokraa tarkistetaan kerran vuodessa tammikuun 1. päivästä alkaen, ensimmäisen kerran 1.1.2028. Vuokra\nmuuttuu elinkustannusindeksin muutoksen mukaisesti.\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3)\nkuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta. Irtisanomisaika lasketaan\nsen kalenterikuukauden viimeisestä päivästä, jonka aikana irtisanominen on tapahtunut.\nHuoneistossa ja parvekkeella tupakointi on kielletty. Vuokralaisella on oltava kotivakuutus.\nMuilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).\n7. Allekirjoitukset\nTätä sopimusta on tehty kaksi samasanaista kappaletta, yksi kummallekin sopijapuolelle.\nHelsingissä ____________\n________________________\nEsimerkki Vuokrakodit Oy\nVuokranantaja\n________________________\nIida Testilä\nVuokralainen\n",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-small",
+        "response_format": {
+          "json_schema": {
+            "name": "ClassifierAnswer",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "document_type": {
+                  "enum": [
+                    "kela_decision",
+                    "incomes_register_extract",
+                    "payslip",
+                    "rental_agreement",
+                    "employment_services_letter",
+                    "invoice",
+                    "receipt",
+                    "other"
+                  ],
+                  "title": "Document Type",
+                  "type": "string"
+                },
+                "draft": {
+                  "title": "Draft",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "document_type",
+                "draft"
+              ],
+              "title": "ClassifierAnswer",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "9d7179331cbe46c6d00173488938ac721db1bf8dbc92bbc0c1238ac58978cb55",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"document_type\": \"rental_agreement\",\n  \"draft\": true\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792099236,
+            "id": "chatcmpl-8ef07f10-ca87-4354-a65f-7de9d08e9b1f",
+            "model": "raindeer-small",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 22,
+              "prompt_tokens": 1810,
+              "total_tokens": 1832
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

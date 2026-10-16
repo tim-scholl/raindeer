@@ -1,0 +1,500 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "c49c693b2f79ad64b7b2b56061ec830129f1a2100913d472815731a865161e62",
+      "hash": "554f5e9a4df67937b72b152880bfee413185ddf241fb816facdc1ed6a953360a",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 778,
+                    "bottom_right_y": 94,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 136,
+                    "top_left_y": 56,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 661,
+                    "bottom_right_y": 229,
+                    "confidence_scores": null,
+                    "content": "# TYÖSOPIMUS – LUONNOS",
+                    "top_left_x": 154,
+                    "top_left_y": 176,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 851,
+                    "bottom_right_y": 283,
+                    "confidence_scores": null,
+                    "content": "LUONNOS – EI ALLEKIRJOITETTU. TEST-TS-2026-0925",
+                    "top_left_x": 154,
+                    "top_left_y": 241,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 374,
+                    "bottom_right_y": 347,
+                    "confidence_scores": null,
+                    "content": "# 1. Sopijapuolet",
+                    "top_left_x": 156,
+                    "top_left_y": 309,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1123,
+                    "bottom_right_y": 391,
+                    "confidence_scores": null,
+                    "content": "Työnantaja: Koodipaja Oy, Y-tunnus TEST-0000010, Koodikuja 2, 00150 Helsinki.",
+                    "top_left_x": 156,
+                    "top_left_y": 344,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1238,
+                    "bottom_right_y": 435,
+                    "confidence_scores": null,
+                    "content": "Työntekijä: Iida Testilä, henkilötunnus 150503A927C, Opiskelijakatu 5 B 18, 00560 Helsinki.",
+                    "top_left_x": 156,
+                    "top_left_y": 386,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 447,
+                    "bottom_right_y": 496,
+                    "confidence_scores": null,
+                    "content": "# 2. Työsuhteen kesto",
+                    "top_left_x": 157,
+                    "top_left_y": 459,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1176,
+                    "bottom_right_y": 541,
+                    "confidence_scores": null,
+                    "content": "Työsuhde on voimassa toistaiseksi 1.10.2026 alkaen. Koeaika on kolme (3) kuukautta.",
+                    "top_left_x": 157,
+                    "top_left_y": 492,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 366,
+                    "bottom_right_y": 599,
+                    "confidence_scores": null,
+                    "content": "# 3. Työtehtävät",
+                    "top_left_x": 159,
+                    "top_left_y": 564,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1454,
+                    "bottom_right_y": 646,
+                    "confidence_scores": null,
+                    "content": "Ohjelmistokehittäjä (osa-aikainen). Työ tehdään työnantajan toimistossa tai etänä erikseen sovittavalla tavalla.",
+                    "top_left_x": 159,
+                    "top_left_y": 592,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 311,
+                    "bottom_right_y": 705,
+                    "confidence_scores": null,
+                    "content": "# 4. Työaika",
+                    "top_left_x": 161,
+                    "top_left_y": 667,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1424,
+                    "bottom_right_y": 782,
+                    "confidence_scores": null,
+                    "content": "Työaika on vaihteleva, vähintään 10 ja enintään 25 tuntia viikossa. Työvuorot sovitaan työntekijän opintojen mukaan viimeistään viikkoa etukäteen.",
+                    "top_left_x": 161,
+                    "top_left_y": 698,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 296,
+                    "bottom_right_y": 841,
+                    "confidence_scores": null,
+                    "content": "# 5. Palkka",
+                    "top_left_x": 162,
+                    "top_left_y": 808,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1419,
+                    "bottom_right_y": 925,
+                    "confidence_scores": null,
+                    "content": "Tuntipalkka on 20,00 euroa. Palkkakausi on kalenterikuukausi, ja palkka maksetaan kuukauden viimeisenä pankkipäivänä tehtyjen tuntien mukaan.",
+                    "top_left_x": 162,
+                    "top_left_y": 838,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 354,
+                    "bottom_right_y": 979,
+                    "confidence_scores": null,
+                    "content": "# 6. Vuosiloma",
+                    "top_left_x": 164,
+                    "top_left_y": 946,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 907,
+                    "bottom_right_y": 1028,
+                    "confidence_scores": null,
+                    "content": "Vuosiloma ja lomakorvaus määräytyvät vuosilomalain mukaan.",
+                    "top_left_x": 164,
+                    "top_left_y": 983,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 366,
+                    "bottom_right_y": 1084,
+                    "confidence_scores": null,
+                    "content": "# 7. Muut ehdot",
+                    "top_left_x": 166,
+                    "top_left_y": 1051,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1391,
+                    "bottom_right_y": 1166,
+                    "confidence_scores": null,
+                    "content": "Työntekijä toimittaa verokortin työnantajalle ennen ensimmäistä palkanmaksua. Muilta osin noudatetaan työsopimuslakia (55/2001).",
+                    "top_left_x": 166,
+                    "top_left_y": 1079,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 421,
+                    "bottom_right_y": 1227,
+                    "confidence_scores": null,
+                    "content": "# 8. Allekirjoitukset",
+                    "top_left_x": 167,
+                    "top_left_y": 1187,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 498,
+                    "bottom_right_y": 1271,
+                    "confidence_scores": null,
+                    "content": "Helsingissä _________________",
+                    "top_left_x": 169,
+                    "top_left_y": 1234,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 421,
+                    "bottom_right_y": 1447,
+                    "confidence_scores": null,
+                    "content": "Työnantaja, Koodipaja Oy",
+                    "top_left_x": 156,
+                    "top_left_y": 1412,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 934,
+                    "bottom_right_y": 1435,
+                    "confidence_scores": null,
+                    "content": "Työntekijä",
+                    "top_left_x": 828,
+                    "top_left_y": 1405,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1517,
+                    "bottom_right_y": 2255,
+                    "confidence_scores": null,
+                    "content": "TEST · sivu 2",
+                    "top_left_x": 1379,
+                    "top_left_y": 2229,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# TYÖSOPIMUS – LUONNOS\n\nLUONNOS – EI ALLEKIRJOITETTU. TEST-TS-2026-0925\n\n# 1. Sopijapuolet\n\nTyönantaja: Koodipaja Oy, Y-tunnus TEST-0000010, Koodikuja 2, 00150 Helsinki.\n\nTyöntekijä: Iida Testilä, henkilötunnus 150503A927C, Opiskelijakatu 5 B 18, 00560 Helsinki.\n\n# 2. Työsuhteen kesto\n\nTyösuhde on voimassa toistaiseksi 1.10.2026 alkaen. Koeaika on kolme (3) kuukautta.\n\n# 3. Työtehtävät\n\nOhjelmistokehittäjä (osa-aikainen). Työ tehdään työnantajan toimistossa tai etänä erikseen sovittavalla tavalla.\n\n# 4. Työaika\n\nTyöaika on vaihteleva, vähintään 10 ja enintään 25 tuntia viikossa. Työvuorot sovitaan työntekijän opintojen mukaan viimeistään viikkoa etukäteen.\n\n# 5. Palkka\n\nTuntipalkka on 20,00 euroa. Palkkakausi on kalenterikuukausi, ja palkka maksetaan kuukauden viimeisenä pankkipäivänä tehtyjen tuntien mukaan.\n\n# 6. Vuosiloma\n\nVuosiloma ja lomakorvaus määräytyvät vuosilomalain mukaan.\n\n# 7. Muut ehdot\n\nTyöntekijä toimittaa verokortin työnantajalle ennen ensimmäistä palkanmaksua. Muilta osin noudatetaan työsopimuslakia (55/2001).\n\n# 8. Allekirjoitukset\n\nHelsingissä _________________\n\nTyönantaja, Koodipaja Oy\n\nTyöntekijä\n\nTEST · sivu 2",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1797237,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "74291b6537e6f01c611fff90f979b73eb4b1bcb4f71eacf2d74c27d7bd6c9306",
+      "hash": "d75e02538b172de0a24114f7831cbc7a77eb15ee3c3097cca8101960d55b645b",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 790,
+                    "bottom_right_y": 87,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
+                    "top_left_x": 147,
+                    "top_left_y": 56,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 478,
+                    "bottom_right_y": 248,
+                    "confidence_scores": null,
+                    "content": "# Koodipaja Oy",
+                    "top_left_x": 149,
+                    "top_left_y": 190,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 401,
+                    "bottom_right_y": 281,
+                    "confidence_scores": null,
+                    "content": "Y-tunnus TEST-0000010",
+                    "top_left_x": 149,
+                    "top_left_y": 255,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 273,
+                    "bottom_right_y": 309,
+                    "confidence_scores": null,
+                    "content": "Koodikuja 2",
+                    "top_left_x": 149,
+                    "top_left_y": 283,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 301,
+                    "bottom_right_y": 335,
+                    "confidence_scores": null,
+                    "content": "00150 Helsinki",
+                    "top_left_x": 149,
+                    "top_left_y": 311,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1288,
+                    "bottom_right_y": 225,
+                    "confidence_scores": null,
+                    "content": "# TYÖTARJOUS",
+                    "top_left_x": 1013,
+                    "top_left_y": 180,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1139,
+                    "bottom_right_y": 281,
+                    "confidence_scores": null,
+                    "content": "24.9.2026",
+                    "top_left_x": 1013,
+                    "top_left_y": 253,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 301,
+                    "bottom_right_y": 440,
+                    "confidence_scores": null,
+                    "content": "Iida Testilä",
+                    "top_left_x": 166,
+                    "top_left_y": 410,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 422,
+                    "bottom_right_y": 478,
+                    "confidence_scores": null,
+                    "content": "Opiskelijakatu 5 B 18",
+                    "top_left_x": 167,
+                    "top_left_y": 445,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 348,
+                    "bottom_right_y": 510,
+                    "confidence_scores": null,
+                    "content": "00560 Helsinki",
+                    "top_left_x": 167,
+                    "top_left_y": 480,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 733,
+                    "bottom_right_y": 623,
+                    "confidence_scores": null,
+                    "content": "# Työtarjous: osa-aikainen ohjelmistokehittäjä",
+                    "top_left_x": 166,
+                    "top_left_y": 585,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1252,
+                    "bottom_right_y": 702,
+                    "confidence_scores": null,
+                    "content": "Hei, kiitos haastattelusta. Tarjoamme sinulle osa-aikaista, toistaiseksi voimassa olevaa työtä ohjelmistokehittäjänä 1.10.2026 alkaen.",
+                    "top_left_x": 164,
+                    "top_left_y": 630,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 632,
+                    "bottom_right_y": 766,
+                    "confidence_scores": null,
+                    "content": "Tuntipalkka 20,00 euroa",
+                    "top_left_x": 166,
+                    "top_left_y": 730,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1088,
+                    "bottom_right_y": 805,
+                    "confidence_scores": null,
+                    "content": "Työaika Vaihteleva, 10-25 tuntia viikossa opintojesi mukaan",
+                    "top_left_x": 167,
+                    "top_left_y": 770,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1184,
+                    "bottom_right_y": 848,
+                    "confidence_scores": null,
+                    "content": "Palkanmaksu Kerran kuukaudessa, kuukauden viimeisenä pankkipäivänä",
+                    "top_left_x": 167,
+                    "top_left_y": 810,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 626,
+                    "bottom_right_y": 885,
+                    "confidence_scores": null,
+                    "content": "Koeaika 3 kuukautta",
+                    "top_left_x": 169,
+                    "top_left_y": 855,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1397,
+                    "bottom_right_y": 976,
+                    "confidence_scores": null,
+                    "content": "Vastaathan tarjoukseen viimeistään 2.10.2026. Jos hyväksyt tarjouksen, toimita meille verokorttisi ennen ensimmäistä palkanmaksua.",
+                    "top_left_x": 164,
+                    "top_left_y": 904,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 637,
+                    "bottom_right_y": 1021,
+                    "confidence_scores": null,
+                    "content": "Sopimusluonnos on seuraavalla sivulla.",
+                    "top_left_x": 167,
+                    "top_left_y": 986,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 414,
+                    "bottom_right_y": 1096,
+                    "confidence_scores": null,
+                    "content": "Ystävällisin terveisin",
+                    "top_left_x": 167,
+                    "top_left_y": 1065,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 321,
+                    "bottom_right_y": 1131,
+                    "confidence_scores": null,
+                    "content": "Noora Kallio",
+                    "top_left_x": 171,
+                    "top_left_y": 1100,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 336,
+                    "bottom_right_y": 1171,
+                    "confidence_scores": null,
+                    "content": "Koodipaja Oy",
+                    "top_left_x": 171,
+                    "top_left_y": 1136,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1503,
+                    "bottom_right_y": 2262,
+                    "confidence_scores": null,
+                    "content": "TEST · sivu 1",
+                    "top_left_x": 1368,
+                    "top_left_y": 2236,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Koodipaja Oy\n\nY-tunnus TEST-0000010\n\nKoodikuja 2\n\n00150 Helsinki\n\n# TYÖTARJOUS\n\n24.9.2026\n\nIida Testilä\n\nOpiskelijakatu 5 B 18\n\n00560 Helsinki\n\n# Työtarjous: osa-aikainen ohjelmistokehittäjä\n\nHei, kiitos haastattelusta. Tarjoamme sinulle osa-aikaista, toistaiseksi voimassa olevaa työtä ohjelmistokehittäjänä 1.10.2026 alkaen.\n\nTuntipalkka 20,00 euroa\n\nTyöaika Vaihteleva, 10-25 tuntia viikossa opintojesi mukaan\n\nPalkanmaksu Kerran kuukaudessa, kuukauden viimeisenä pankkipäivänä\n\nKoeaika 3 kuukautta\n\nVastaathan tarjoukseen viimeistään 2.10.2026. Jos hyväksyt tarjouksen, toimita meille verokorttisi ennen ensimmäistä palkanmaksua.\n\nSopimusluonnos on seuraavalla sivulla.\n\nYstävällisin terveisin\n\nNoora Kallio\n\nKoodipaja Oy\n\nTEST · sivu 1",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1745325,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+# TEST document source (task 3.3b). Synthetic: every person, identity code and IBAN is fictional.
+# The student's extract after reference student-demo-2/16: wages from two employers (6 400 € +
+# 12 000 € = 18 400 €; the two iida payslips agree) and the study grant for 1-4 and 9/2026.
+# Layout after the official template (task 3.3c, reference 16b). March's bookshop pay comes in
+# two payments (hard case register_month_total); the month's 1 680 € and the deductions match 16b.
+id: iida-incomes-register
+type: incomes_register_extract
+persona: iida
+language: fi
+received: 2026-09-28
+hard_cases: [register_month_total]
+# Also rendered in the second design (task 3.3d).
+restyled: true
+
+parties:
+  person:
+    name: Iida Testilä
+    hetu: 150503A927C
+
+layout:
+  printed: 2026-09-28
+  printed_time: "10:02"
+  payers:
+    Kirjakauppa Esimerkki Oy: {business_id: TEST-0000007, withholding_rate: "0.50"}
+    Datatiimi Oy: {business_id: TEST-0000008, withholding_rate: "2.00"}
+    Kansaneläkelaitos: {}
+  # Tax withheld from the study grant only (16b); the housing supplement is untaxed.
+  entries:
+    - {}
+    - {}
+    - {}
+    - {}
+    - {}
+    - {}
+    - {}
+    - {}
+    - {}
+    - {label: Opintoraha, withholding: {cents: 140}}
+    - {label: Opintotuen asumislisä, withholding: {cents: 0}}
+    - {label: Opintoraha, withholding: {cents: 140}}
+    - {label: Opintotuen asumislisä, withholding: {cents: 0}}
+    - {label: Opintoraha, withholding: {cents: 140}}
+    - {label: Opintotuen asumislisä, withholding: {cents: 0}}
+    - {label: Opintoraha, withholding: {cents: 140}}
+    - {label: Opintotuen asumislisä, withholding: {cents: 0}}
+    - {label: Opintoraha, withholding: {cents: 140}}
+    - {label: Opintotuen asumislisä, withholding: {cents: 0}}
+
+values:
+  reporting_period: {start: 2026-01-01, end: 2026-09-28}
+  entries:
+    - payer: Kirjakauppa Esimerkki Oy
+      income_type: wages
+      payment_date: 2026-01-30
+      earning_period: null
+      gross: {cents: 152000}
+    - payer: Kirjakauppa Esimerkki Oy
+      income_type: wages
+      payment_date: 2026-02-27
+      earning_period: null
+      gross: {cents: 160000}
+    - payer: Kirjakauppa Esimerkki Oy
+      income_type: wages
+      payment_date: 2026-03-13
+      earning_period: null
+      gross: {cents: 76000}
+    - payer: Kirjakauppa Esimerkki Oy
+      income_type: wages
+      payment_date: 2026-03-31
+      earning_period: null
+      gross: {cents: 92000}
+    - payer: Kirjakauppa Esimerkki Oy
+      income_type: wages
+      payment_date: 2026-04-30
+      earning_period: null
+      gross: {cents: 160000}
+    - payer: Datatiimi Oy
+      income_type: wages
+      payment_date: 2026-05-29
+      earning_period: null
+      gross: {cents: 300000}
+    - payer: Datatiimi Oy
+      income_type: wages
+      payment_date: 2026-06-30
+      earning_period: null
+      gross: {cents: 300000}
+    - payer: Datatiimi Oy
+      income_type: wages
+      payment_date: 2026-07-31
+      earning_period: null
+      gross: {cents: 300000}
+    - payer: Datatiimi Oy
+      income_type: wages
+      payment_date: 2026-08-31
+      earning_period: null
+      gross: {cents: 300000}
+    - payer: Kansaneläkelaitos
+      income_type: benefit
+      payment_date: 2026-01-02
+      earning_period: {start: 2026-01-01, end: 2026-01-31}
+      gross: {cents: 27938}
+    - payer: Kansaneläkelaitos
+      income_type: benefit
+      payment_date: 2026-01-02
+      earning_period: {start: 2026-01-01, end: 2026-01-31}
+      gross: {cents: 29600}
+    - payer: Kansaneläkelaitos
+      income_type: benefit
+      payment_date: 2026-02-02
+      earning_period: {start: 2026-02-01, end: 2026-02-28}
+      gross: {cents: 27938}
+    - payer: Kansaneläkelaitos
+      income_type: benefit
+      payment_date: 2026-02-02
+      earning_period: {start: 2026-02-01, end: 2026-02-28}
+      gross: {cents: 29600}
+    - payer: Kansaneläkelaitos
+      income_type: benefit
+      payment_date: 2026-03-02
+      earning_period: {start: 2026-03-01, end: 2026-03-31}
+      gross: {cents: 27938}
+    - payer: Kansaneläkelaitos
+      income_type: benefit
+      payment_date: 2026-03-02
+      earning_period: {start: 2026-03-01, end: 2026-03-31}
+      gross: {cents: 29600}
+    - payer: Kansaneläkelaitos
+      income_type: benefit
+      payment_date: 2026-04-01
+      earning_period: {start: 2026-04-01, end: 2026-04-30}
+      gross: {cents: 27938}
+    - payer: Kansaneläkelaitos
+      income_type: benefit
+      payment_date: 2026-04-01
+      earning_period: {start: 2026-04-01, end: 2026-04-30}
+      gross: {cents: 29600}
+    - payer: Kansaneläkelaitos
+      income_type: benefit
+      payment_date: 2026-09-01
+      earning_period: {start: 2026-09-01, end: 2026-09-30}
+      gross: {cents: 27938}
+    - payer: Kansaneläkelaitos
+      income_type: benefit
+      payment_date: 2026-09-01
+      earning_period: {start: 2026-09-01, end: 2026-09-30}
+      gross: {cents: 29600}

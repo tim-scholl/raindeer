@@ -3,6 +3,7 @@
 A prompt lives at `<root>/<name>/<version>.yaml`, e.g. `rent_extract/v1.yaml`, and holds:
 
     role: extract          # an `Alias` member name, lower case; the file never spells the alias
+    temperature: 0         # optional; unset leaves it to the gateway's default
     system: |              # fixed text, no placeholders
       ...
     user: |                # template with `{snake_case}` placeholders
@@ -59,6 +60,7 @@ class Prompt:
     placeholders: frozenset[str]
     system: str = field(repr=False)
     user_template: str = field(repr=False)
+    temperature: float | None = None
 
     def render(self, /, **values: str) -> list[Message]:
         """The system and user messages, with every placeholder filled in."""
@@ -88,6 +90,7 @@ class _PromptFile(BaseModel):
     role: str
     system: str = Field(min_length=1)
     user: str = Field(min_length=1)
+    temperature: float | None = Field(default=None, ge=0, le=2)
 
 
 def load(name: str, version: str, *, root: Path = PROMPTS_DIR) -> Prompt:
@@ -157,6 +160,7 @@ def _parse(name: str, version: str, text: str) -> Prompt:
         placeholders=_placeholders(where, spec.user),
         system=spec.system,
         user_template=spec.user,
+        temperature=spec.temperature,
     )
 
 

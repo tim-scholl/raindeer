@@ -1,0 +1,61 @@
+{
+  "id": "aleksi-rental-agreement",
+  "type": "rental_agreement",
+  "persona": "aleksi",
+  "language": "fi",
+  "received": "2026-04-20",
+  "expected_failure": null,
+  "draft": false,
+  "hard_cases": [
+    "review_date"
+  ],
+  "renderings": {
+    "pdf": "aleksi-rental-agreement.pdf",
+    "scan": "aleksi-rental-agreement.scan.pdf",
+    "restyled": null,
+    "restyled_scan": null
+  },
+  "pii": {
+    "name": [
+      "Marjatta Koskinen",
+      "Aleksi Niemelä"
+    ],
+    "address": [
+      "Satakunnankatu 22 A 5",
+      "Kalevantie 41 B 23"
+    ],
+    "hetu": [
+      "170364-9717",
+      "140392-937D"
+    ],
+    "iban": [
+      "FI07 9710 0056 7890 15"
+    ],
+    "phone": [
+      "040 916 7788",
+      "040 912 3456"
+    ],
+    "email": [
+      "marjatta.koskinen@example.com",
+      "aleksi.niemela@example.com"
+    ]
+  },
+  "extraction": {
+    "signed_date": "2026-04-20",
+    "start_date": "2026-05-01",
+    "end_date": null,
+    "rent_monthly": {
+      "cents": 78000,
+      "currency": "EUR"
+    },
+    "utilities_monthly": {
+      "cents": 2500,
+      "currency": "EUR"
+    },
+    "deposit": {
+      "cents": 156000,
+      "currency": "EUR"
+    },
+    "municipality": "Tampere"
+  }
+}

@@ -94,9 +94,35 @@ test-backend:
 test-frontend:
     pnpm test
 
-# Run the evaluation suites
-eval:
-    @echo "eval: not available until phase 3"
+# Regenerate the synthetic test documents (PDF and scan) and golden files from evals/documents/sources
+[working-directory('backend')]
+documents:
+    uv run python -m raindeer.evals.documents
+
+# Record the OCR cassettes on the golden scans against the gateway (owner's machine);
+# `--provider vision`, `--document ID` and `--missing` limit the run
+[working-directory('backend')]
+record-ocr *args:
+    {{ uv_run }} python -m raindeer.evals.ocr {{ args }}
+
+# Record classification and text-path extraction cassettes on the golden PDFs (owner's machine);
+# `--live` runs without writing cassettes; `--stage`, `--document ID`, `--type` and `--missing` limit it
+[working-directory('backend')]
+record-text-path *args:
+    {{ uv_run }} python -m raindeer.evals.text_path {{ args }}
+
+# Record classification and extraction cassettes on the golden scans, on each image path (owner's
+# machine; OCR replays from record-ocr's cassettes); `--live`, `--stage`, `--path`, `--document`,
+# `--type` and `--missing` limit it
+[working-directory('backend')]
+record-image-path *args:
+    {{ uv_run }} python -m raindeer.evals.image_path {{ args }}
+
+# Run an evaluation suite (`extraction`; default: all) and write its report under evals/reports/;
+# replays the cassettes unless `--record` (rewrites them) or `--live` (writes none) calls the gateway
+[working-directory('backend')]
+eval suite="all" *args:
+    {{ uv_run }} python -m raindeer.evals {{ suite }} {{ args }}
 
 # Run the smoke suite against the gateway and write evals/reports/smoke-models-<date>.{md,json};
 # `--record` re-records the cassettes, `--alias extract` limits the run (repeatable)

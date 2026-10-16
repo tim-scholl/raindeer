@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "5805ea0da498684bbaf7bbcdb5a5f9c283a3c8e3c567752a25b354f7a63377e3",
+      "hash": "55d7cbbd90faa288bc3202559e76dd024933dcea9936da747891e6c28c0ae5bc",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"signed_date\": \"2026-02-10\",\n  \"start_date\": \"2026-03-01\",\n  \"end_date\": \"2027-02-28\",\n  \"rent_monthly\": {\n    \"cents\": 64000,\n    \"currency\": \"EUR\"\n  },\n  \"utilities_monthly\": null,\n  \"deposit\": null,\n  \"municipality\": \"Vaasa\"\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792100693,
+            "id": "chatcmpl-581243e1-ef9b-4ef0-8caf-7c4194fed45c",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 116,
+              "prompt_tokens": 4164,
+              "total_tokens": 4280
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

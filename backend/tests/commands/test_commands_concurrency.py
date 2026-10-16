@@ -488,7 +488,7 @@ async def test_the_export_read_waits_for_a_running_command(committed: Committed)
 
     async def read() -> ExportBundle:
         async with open_view(services, user_id) as ctx:
-            return await load_export(ctx, exported_at=NOW)
+            return await load_export(ctx, exported_at=NOW, store=services.document_store)
 
     lock = "SELECT id FROM users WHERE id = :id FOR NO KEY UPDATE"
     await _waits_for(services, lock, {"id": user_id}, read)

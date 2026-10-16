@@ -1,0 +1,429 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "308c7fcad6c753fff974265683f58b7d9aa160a45dd37031a93d1d6b29203322",
+      "hash": "8894c4b7ae55da9a04941c05866e6e25217c34597fad86c15036aa3bec9ecfb0",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 891,
+                    "bottom_right_y": 84,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTETISKT TESTDOKUMENT, INTE ETT VERKLIGT DOKUMENT",
+                    "top_left_x": 156,
+                    "top_left_y": 54,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 263,
+                    "bottom_right_y": 234,
+                    "confidence_scores": null,
+                    "content": "# FPA",
+                    "top_left_x": 157,
+                    "top_left_y": 187,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 384,
+                    "bottom_right_y": 304,
+                    "confidence_scores": null,
+                    "content": "Folkpensionsanstalten\nBoendestöd",
+                    "top_left_x": 156,
+                    "top_left_y": 251,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 950,
+                    "bottom_right_y": 227,
+                    "confidence_scores": null,
+                    "content": "# BESLUT",
+                    "top_left_x": 786,
+                    "top_left_y": 187,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1267,
+                    "bottom_right_y": 288,
+                    "confidence_scores": null,
+                    "content": "Beslutsdatum 11.6.2026",
+                    "top_left_x": 785,
+                    "top_left_y": 255,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1267,
+                    "bottom_right_y": 330,
+                    "confidence_scores": null,
+                    "content": "Avsändningsdatum 12.6.2026",
+                    "top_left_x": 785,
+                    "top_left_y": 295,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1424,
+                    "bottom_right_y": 370,
+                    "confidence_scores": null,
+                    "content": "Beslutets identifierare TEST-BB-2026-061137",
+                    "top_left_x": 785,
+                    "top_left_y": 335,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 369,
+                    "bottom_right_y": 475,
+                    "confidence_scores": null,
+                    "content": "Mikael Lindqvist",
+                    "top_left_x": 171,
+                    "top_left_y": 443,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 495,
+                    "bottom_right_y": 510,
+                    "confidence_scores": null,
+                    "content": "Handelsesplanaden 18 B 9",
+                    "top_left_x": 171,
+                    "top_left_y": 478,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 320,
+                    "bottom_right_y": 543,
+                    "confidence_scores": null,
+                    "content": "65100 Vasa",
+                    "top_left_x": 171,
+                    "top_left_y": 513,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 599,
+                    "bottom_right_y": 688,
+                    "confidence_scores": null,
+                    "content": "# Allmänt bostadsbidrag",
+                    "top_left_x": 171,
+                    "top_left_y": 639,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 444,
+                    "bottom_right_y": 740,
+                    "confidence_scores": null,
+                    "content": "Beslut om beviljande",
+                    "top_left_x": 171,
+                    "top_left_y": 705,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 682,
+                    "bottom_right_y": 789,
+                    "confidence_scores": null,
+                    "content": "Sökande Mikael Lindqvist",
+                    "top_left_x": 171,
+                    "top_left_y": 754,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 654,
+                    "bottom_right_y": 829,
+                    "confidence_scores": null,
+                    "content": "Personbeteckning 051179-958C",
+                    "top_left_x": 171,
+                    "top_left_y": 794,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 611,
+                    "bottom_right_y": 866,
+                    "confidence_scores": null,
+                    "content": "Ansökan inkommen 29.5.2026",
+                    "top_left_x": 171,
+                    "top_left_y": 834,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 921,
+                    "bottom_right_y": 934,
+                    "confidence_scores": null,
+                    "content": "Du har beviljats allmänt bostadsbidrag på basis av din ansökan.",
+                    "top_left_x": 169,
+                    "top_left_y": 894,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 268,
+                    "bottom_right_y": 986,
+                    "confidence_scores": null,
+                    "content": "# Beslut",
+                    "top_left_x": 171,
+                    "top_left_y": 953,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1517,
+                    "bottom_right_y": 1110,
+                    "confidence_scores": null,
+                    "content": "|  Period | Bostadsbidrag per månad | Beaktad inkomst per månad  |\n| --- | --- | --- |\n|  fr.o.m. 1.7.2026 | 296,00 € | 2 150,00 €  |",
+                    "table_id": null,
+                    "top_left_x": 169,
+                    "top_left_y": 1007,
+                    "type": "table"
+                  },
+                  {
+                    "bottom_right_x": 325,
+                    "bottom_right_y": 1164,
+                    "confidence_scores": null,
+                    "content": "# Motivering",
+                    "top_left_x": 169,
+                    "top_left_y": 1126,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1447,
+                    "bottom_right_y": 1246,
+                    "confidence_scores": null,
+                    "content": "Bostadsbidragets belopp påverkas av hushållets inkomster, boendeutgifter, hushållets storlek och bostadens kommun. Hushållet består av en person.",
+                    "top_left_x": 167,
+                    "top_left_y": 1171,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1232,
+                    "bottom_right_y": 1290,
+                    "confidence_scores": null,
+                    "content": "Som boendeutgift har hyran 640,00 € per månad beaktats. Vatten och värme ingår i hyran.",
+                    "top_left_x": 167,
+                    "top_left_y": 1253,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 760,
+                    "bottom_right_y": 1332,
+                    "confidence_scores": null,
+                    "content": "Som inkomst har dina förvärvsinkomster beaktats.",
+                    "top_left_x": 167,
+                    "top_left_y": 1299,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1467,
+                    "bottom_right_y": 1384,
+                    "confidence_scores": null,
+                    "content": "Meddela FPA om dina inkomster ändras med mer än 400,00 € per månad eller om dina boendeutgifter ändras.",
+                    "top_left_x": 167,
+                    "top_left_y": 1344,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 533,
+                    "bottom_right_y": 1438,
+                    "confidence_scores": null,
+                    "content": "# Tillämpade bestämmelser",
+                    "top_left_x": 167,
+                    "top_left_y": 1402,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 760,
+                    "bottom_right_y": 1487,
+                    "confidence_scores": null,
+                    "content": "– Lagen om allmänt bostadsbidrag (938/2014) 7 §",
+                    "top_left_x": 167,
+                    "top_left_y": 1449,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 601,
+                    "bottom_right_y": 1555,
+                    "confidence_scores": null,
+                    "content": "Beslutet har skickats till dig per post.",
+                    "top_left_x": 167,
+                    "top_left_y": 1520,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 611,
+                    "bottom_right_y": 1618,
+                    "confidence_scores": null,
+                    "content": "Mer information finns på fpa.fi och i MittFPA.",
+                    "top_left_x": 167,
+                    "top_left_y": 1587,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1493,
+                    "bottom_right_y": 2266,
+                    "confidence_scores": null,
+                    "content": "TEST · sida 1",
+                    "top_left_x": 1358,
+                    "top_left_y": 2241,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTETISKT TESTDOKUMENT, INTE ETT VERKLIGT DOKUMENT\n\n# FPA\n\nFolkpensionsanstalten\nBoendestöd\n\n# BESLUT\n\nBeslutsdatum 11.6.2026\n\nAvsändningsdatum 12.6.2026\n\nBeslutets identifierare TEST-BB-2026-061137\n\nMikael Lindqvist\n\nHandelsesplanaden 18 B 9\n\n65100 Vasa\n\n# Allmänt bostadsbidrag\n\nBeslut om beviljande\n\nSökande Mikael Lindqvist\n\nPersonbeteckning 051179-958C\n\nAnsökan inkommen 29.5.2026\n\nDu har beviljats allmänt bostadsbidrag på basis av din ansökan.\n\n# Beslut\n\n|  Period | Bostadsbidrag per månad | Beaktad inkomst per månad  |\n| --- | --- | --- |\n|  fr.o.m. 1.7.2026 | 296,00 € | 2 150,00 €  |\n\n# Motivering\n\nBostadsbidragets belopp påverkas av hushållets inkomster, boendeutgifter, hushållets storlek och bostadens kommun. Hushållet består av en person.\n\nSom boendeutgift har hyran 640,00 € per månad beaktats. Vatten och värme ingår i hyran.\n\nSom inkomst har dina förvärvsinkomster beaktats.\n\nMeddela FPA om dina inkomster ändras med mer än 400,00 € per månad eller om dina boendeutgifter ändras.\n\n# Tillämpade bestämmelser\n\n– Lagen om allmänt bostadsbidrag (938/2014) 7 §\n\nBeslutet har skickats till dig per post.\n\nMer information finns på fpa.fi och i MittFPA.\n\nTEST · sida 1",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1796296,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "5be3fe3cf779452390c377141e3a5c2cee49257d4c0cbf278954daf05b21d2ba",
+      "hash": "ada9b05a9aa61432f8dd5199d6a6f33869752d3cffc2500dbe10d934509e095e",
+      "method": "POST",
+      "path": "/v1/ocr",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "content": null,
+            "document_annotation": null,
+            "keyValuePairs": null,
+            "model": "raindeer-ocr",
+            "object": "ocr",
+            "pages": [
+              {
+                "blocks": [
+                  {
+                    "bottom_right_x": 879,
+                    "bottom_right_y": 89,
+                    "confidence_scores": null,
+                    "content": "TEST – SYNTETISKT TESTDOKUMENT, INTE ETT VERKLIGT DOKUMENT",
+                    "top_left_x": 144,
+                    "top_left_y": 56,
+                    "type": "header"
+                  },
+                  {
+                    "bottom_right_x": 874,
+                    "bottom_right_y": 225,
+                    "confidence_scores": null,
+                    "content": "# ANVISNING OM ÄNDRINGSSÖKANDE",
+                    "top_left_x": 161,
+                    "top_left_y": 173,
+                    "type": "title"
+                  },
+                  {
+                    "bottom_right_x": 1477,
+                    "bottom_right_y": 316,
+                    "confidence_scores": null,
+                    "content": "Om du är missnöjd med beslutet kan du begära omprövning. Begäran om omprövning ska göras inom 30 dagar från det att du fick del av beslutet.",
+                    "top_left_x": 159,
+                    "top_left_y": 239,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1479,
+                    "bottom_right_y": 396,
+                    "confidence_scores": null,
+                    "content": "Om inte något annat visas anses du ha fått del av ett beslut som skickats per post den sjunde dagen efter att det skickades.",
+                    "top_left_x": 159,
+                    "top_left_y": 321,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 940,
+                    "bottom_right_y": 459,
+                    "confidence_scores": null,
+                    "content": "Du kan begära omprövning i MittFPA eller skriftligen på adressen:",
+                    "top_left_x": 162,
+                    "top_left_y": 419,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 462,
+                    "bottom_right_y": 503,
+                    "confidence_scores": null,
+                    "content": "**FPA, PB 10, 00056 FPA**",
+                    "top_left_x": 162,
+                    "top_left_y": 468,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1217,
+                    "bottom_right_y": 550,
+                    "confidence_scores": null,
+                    "content": "Ange vilket beslut du begär omprövning av, vilken ändring du kräver och på vilka grunder.",
+                    "top_left_x": 161,
+                    "top_left_y": 510,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1449,
+                    "bottom_right_y": 632,
+                    "confidence_scores": null,
+                    "content": "FPA ger ett beslut med anledning av begäran om omprövning. I det beslutet får ändring sökas genom besvär. Anvisning om besvär ges i samband med beslutet om omprövning.",
+                    "top_left_x": 161,
+                    "top_left_y": 555,
+                    "type": "text"
+                  },
+                  {
+                    "bottom_right_x": 1508,
+                    "bottom_right_y": 2259,
+                    "confidence_scores": null,
+                    "content": "TEST · sida 2",
+                    "top_left_x": 1371,
+                    "top_left_y": 2234,
+                    "type": "footer"
+                  }
+                ],
+                "confidence_scores": null,
+                "dimensions": {
+                  "dpi": 200,
+                  "height": 2339,
+                  "width": 1654
+                },
+                "footer": null,
+                "header": null,
+                "hyperlinks": [],
+                "images": [],
+                "index": 0,
+                "markdown": "TEST – SYNTETISKT TESTDOKUMENT, INTE ETT VERKLIGT DOKUMENT\n\n# ANVISNING OM ÄNDRINGSSÖKANDE\n\nOm du är missnöjd med beslutet kan du begära omprövning. Begäran om omprövning ska göras inom 30 dagar från det att du fick del av beslutet.\n\nOm inte något annat visas anses du ha fått del av ett beslut som skickats per post den sjunde dagen efter att det skickades.\n\nDu kan begära omprövning i MittFPA eller skriftligen på adressen:\n\n**FPA, PB 10, 00056 FPA**\n\nAnge vilket beslut du begär omprövning av, vilken ändring du kräver och på vilka grunder.\n\nFPA ger ett beslut med anledning av begäran om omprövning. I det beslutet får ändring sökas genom besvär. Anvisning om besvär ges i samband med beslutet om omprövning.\n\nTEST · sida 2",
+                "tables": []
+              }
+            ],
+            "tables": null,
+            "usage_info": {
+              "credits": null,
+              "doc_size_bytes": 1731150,
+              "pages_processed": 1,
+              "pages_processed_annotation": null
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

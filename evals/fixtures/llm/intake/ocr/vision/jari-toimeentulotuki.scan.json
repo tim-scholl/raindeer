@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "4baa6d312c5cd98b7807b97e4c59cf5c9d9b45fae67ad383991afd5e6aa90961",
+      "hash": "62b325c85d04eeb77fccc4670338d41bd62775fce7f94e2ea4a1cc62be1b02d9",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nMUUTOKSENHAKUOHJE\n\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on tehtävä 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\n\nVoit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:\nKela, PL 10, 00056 KELA\nKerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.\nKela antaa oikaisuvaatimukseen päätöksen. Sihen voi hakea muutosta valittamalla. Ohje valituksen tekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.\n\nTEST · sivu 2",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792100565,
+            "id": "chatcmpl-daad4f54-31d2-4d7c-97f0-917d99ff1b27",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 225,
+              "prompt_tokens": 3988,
+              "total_tokens": 4213
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "ca9eca38672561bb59a1907b1182b1ffc9b1b1adf5f5261053da7e803eab6530",
+      "hash": "b9167a42562867d46c106269df5dd6af57db1ec4764a6b148bc611162f3e70ac",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKela\nKansaneläkelaitos\nToimeentulotuki\n\nPÄÄTÖS\nPäätöspäivä        28.9.2026\nLähetyspäivä       29.9.2026\nPäätöksen tunnistetest-TO-2026-092858\n\nJari Salonen\nSiltasaarenkatu 9 C 41\n00530 Helsinki\n\nPerustoimeentulotuki\n\nMyönteinen päätös\n\nHakija              Jari Salonen\nHenkilötunnus       090201A927K\nHakemus saapunut    22.9.2026\n\nSinulle on myönnetty perustoimeentulotukea lokakuulle 2026.\n\nPäätös\n\n| Ajanjakso | Myönnetty tuki | Huomioitu tulo kuukaudessa |\n|---|---|---|\n| 1.10.2026 - 31.10.2026 | 312,45 € | 980,00 € |\n\nPerustelut\n\nPerustoimeentulotuki on laskettu menojesi ja tulojesi erotuksena.\n\nMenoina on huomioitu perusosa 580,00 €, vuokra 662,00 € ja terveydenhuoltomenot 50,45 €. Menot ovat yhteensä 1 292,45 €.\n\nTuloina on huomioitu arvioitu palkka 512,00 € ja yleistuki 468,00 €.\n\nIlmoita Kelaalle, jos tulosi tai menosi muuttuvat. Liitä hakemukseen palkkalaskelmat ja tiliotteet.\n\nSovelletut säännökset\n– Laki toimeentulotuesta (1412/1997) 7 a §\n– Laki toimeentulotuesta (1412/1997) 11 §\n\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\nTEST - sivu 1",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792100556,
+            "id": "chatcmpl-b5d253cb-697e-45e4-9771-fa8ca6911dba",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 546,
+              "prompt_tokens": 3988,
+              "total_tokens": 4534
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

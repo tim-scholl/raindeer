@@ -1,0 +1,70 @@
+# Incomes Register extract. Draft for owner review (STATUS.md).
+# Format: docs/catalog/README.md.
+# Model: backend/src/raindeer/domain/extraction/incomes_register_extract.py.
+
+type: incomes_register_extract
+version: 1
+description: >
+  An extract from the Incomes Register (tulorekisteri) listing the income payments reported
+  for the user over a period: payer, payment date, earning period, income type and gross amount.
+
+hints:
+  fi: [tulorekisteri, tulorekisteriote, tulotiedot, maksupäivä, ansaintajakso]
+  sv: [inkomstregistret, inkomstuppgifter, betalningsdag, intjäningsperiod]
+
+fields:
+  - name: reporting_period
+    type: period
+    critical: true
+    description: The period the extract covers.
+
+  - name: entries
+    type: list
+    description: One entry per reported payment, in the order printed.
+    fields:
+      - name: payer
+        type: text
+        description: Who paid, as printed.
+      - name: income_type
+        type: code
+        critical: true
+        description: Wages and salaries, a benefit, or anything else.
+        codes:
+          # "palkat" and "etuudet": the register's section headings (task 3.3c, owner 2026-10-14).
+          wages: [palkka, palkat, aikapalkka, lön, tidlön]
+          benefit: [etuus, etuudet, päiväraha, förmån, dagpenning]
+          other: []
+      - name: payment_date
+        type: date
+        critical: true
+        description: The date the income was paid (maksupäivä).
+      - name: earning_period
+        type: period
+        description: The period the income was earned in (ansaintajakso), if printed.
+      - name: gross
+        type: money
+        critical: true
+        description: The gross amount of the payment.
+        facts:
+          # Which month an income belongs to (payment or earning) is for owner review (ADR-0016).
+          - key: income.earned_monthly_gross
+            month_of: "entries[].payment_date"
+            aggregate: sum
+            where: {field: "entries[].income_type", in: [wages]}
+          - key: income.other_monthly
+            month_of: "entries[].payment_date"
+            aggregate: sum
+            where: {field: "entries[].income_type", in: [benefit, other]}
+
+rules:
+  - {rule: period_order, field: reporting_period}
+  - {rule: date_range, field: "entries[].payment_date", max_years_back: 3, max_days_ahead: 0}
+  - {rule: date_within, field: "entries[].payment_date", period: reporting_period}
+  - {rule: period_order, field: "entries[].earning_period"}
+  - {rule: amount_range, field: "entries[].gross", min_cents: 1, max_cents: 5000000}
+
+golden_cases:
+  - aleksi-incomes-register
+  - iida-incomes-register
+  - jari-incomes-register
+  - sanna-incomes-register

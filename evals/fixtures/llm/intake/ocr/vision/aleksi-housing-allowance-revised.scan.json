@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "652d00561b983c3d986c52454f0fba8d4e96e0bc244ec105df2d7077fc6adbcc",
+      "hash": "5fb998bdede9d391dca13ddb6f30978bd5f6ea28a3bc35ec6729ed0870995f85",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST - SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKela\nKansaneläkelaitos\nAsumisen tuet\n\nPÄÄTÖS\nPäätöspäivä                    15.9.2026\nLähetyspäivä                  16.9.2026\nPäätöksen tunnistee           TEST-AT-2026-091504\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nYleinen asumistuki\nTarkistuspäätös\n\nHakija                    Aleksi Niemelä\nHenkilötunnus           140392-937D\nHakemus saapunut        8.9.2026\n\nOlemme tarkistaneet yleisen asumistukesi, koska tulosi ovat muuttuneet. Asumistuen määrä muuttuu alla olevan taulukon mukaisesti.\n\nPäätös\n\n| Ajanjakso              | Asumistuki kuukaudessa | Huomioitu tulo kuukaudessa |\n|------------------------|------------------------|----------------------------|\n| 1.8.2026 - 31.8.2026   | 455,00 €               | 905,00 €                   |\n| 1.9.2026 - 30.4.2027   | 412,00 €               | 1 650,00 €                 |\n\nPerustelut\nAsumistuen määrään vaikuttavat ruokakunnan tulot, asumismenot, ruokakunnan koko ja asunnon sijaintikunta. Ruokakuntaasi kuuluu yksi henkilö.\n\nAsumismenoina on otettu huomioon vuokra 780,00 € ja vesimaksu 25,00 € kuukaudessa, yhteensä 805,00 € kuukaudessa.\n\nElokuun tulona on huomioitu toteutunut palkkasi. Syyskuusta alkaen tulona on huomioitu ilmoittamasi arvio ansiotuloistasi.\n\nEnnen tätä päätöstä sinulle maksettiin asumistukea 468,00 € kuukaudessa. Elokuulta liikaa maksettu tuki vähennetään seuraavasta maksusta.\n\nIlmoita Keralle, jos tulosi muuttuvat yli 400,00 € kuukaudessa tai jos asumismenosi muuttuvat.\n\nSovelletut säännökset\n– Laki yleisestä asumistuesta (938/2014) 17 §\n– Laki yleisestä asumistuesta (938/2014) 22 §\n\nPäätös on lähetetty sinulle sähköisesti OmaKelaan.\n\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\nTEST · sivu 1",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792099352,
+            "id": "chatcmpl-74c4250f-b5b8-4a20-ad56-6abd3ec9c86b",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 707,
+              "prompt_tokens": 3988,
+              "total_tokens": 4695
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "be05b5d23217d6b95d5e139f901e67d71961ecd6d0c43faa6236d1f7c9a35826",
+      "hash": "d6f41ab9d5738096eb0aa3970a0568a3d0a69ced0df76cc74b8f29b25b24425f",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nMUUTOKSENHAKUOHJE\n\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on tehtävä 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\n\nEllei muuta näytetä, katsotaan, että olet saanut sähköisesti lähetetyn päätöksen tiedoksi kolmantena päivänä sen lähettämisestä.\n\nVoit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:\n\nKela, PL 10, 00056 KELA\n\nKerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.\n\nKela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. Ohje valituksen tekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.\n\nTämä päätös on tehty automaattisesti.\n\nTEST - sivu 2",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792099363,
+            "id": "chatcmpl-39650eff-805e-4cf8-bbe4-a8a5618c5856",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 280,
+              "prompt_tokens": 3988,
+              "total_tokens": 4268
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

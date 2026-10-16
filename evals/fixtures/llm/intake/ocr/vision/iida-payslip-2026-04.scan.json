@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "fc177c193f65ed70a044012ec817610f9f9e7ea2ba0b12cada0e248ea9fe08b1",
+      "hash": "1e9ccdf7654aa0270728c0024978e364605ec8c62a7c7ba1aedd38808bcc9e9e",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKirjakauppa Esimerkki Oy\nY-tunnus TEST-0000007\nKirjakuja 4\n00100 Helsinki\n\nPALKKALASKELMA\nMakspäivä 30.4.2026\n\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\n\nTyöntekijä       Iida Testilä\nHenkilötunnus    150503A927C\nTehtävä          Myyjä, osa-aikainen\nTyösuhte         Määräaikainen 2.1.2026 - 30.4.2026\nPalkkakausi      1.4.2026 - 30.4.2026\nMakspäivä        30.4.2026\nTilinumero       FI84 9999 0000 5555 66\nVerokortti       Perusprosentti 0,5 %, tuloaraja 9 500,00 euroa\n\nPalkanosat\nPalkkalaji                     Määrä      Yksikköhinta   Yhteensä\nTuntipalkka                    100,00 h   16,00 €        1 600,00 €\nBruttopalkka                                          1 600,00 €\n\nVähennykset\nVähennys                                      Peruste   %       Yhteensä\nEnnakonpidäty                                 1 600,00  0,50 %  8,00 €\nTyöntekijän eläkevakuutusmaksu (TyEL)        1 600,00  7,30 %  116,80 €\nTyöttömyysvakuutusmaksu                       1 600,00  0,89 %  14,24 €\nSairausvakuutuksen päivärahmaksu              1 600,00  0,88 %  14,08 €\nVähennykset yhteensä                                                  153,12 €\n\nMaksetaan tilille (nettopalkka) 1 446,88 €\n\nKertymät tältä työnantajalta 1.1.2026 - 30.4.2026\nKertymä                    Yhteensä\nBruttopalkka               6 400,00 €\nEnnakonpidäty              32,00 €\nTehdyt tunnit              400,00 h\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792100110,
+            "id": "chatcmpl-b611c245-53eb-4bf4-8073-16333bf31878",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 678,
+              "prompt_tokens": 3988,
+              "total_tokens": 4666
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

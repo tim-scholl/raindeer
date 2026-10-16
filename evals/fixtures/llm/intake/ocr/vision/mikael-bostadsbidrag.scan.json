@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "40cc96ab0f9969bb7e94f1f609bd31756a91bee73b0b2370b3dc261854ca50a6",
+      "hash": "1271b7b27a6fc961a8dcaf326656877c73b05f0dad31a002e332bdadd1ab412c",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST – SYNTETISKT TESTDOKUMENT, INTE ETT VERKLIGT DOKUMENT\n\nFPA\n\nFolkpensionsanstalten\nBoendestöd\n\nMikael Lindqvist\nHandelsesplanaden 18 B 9\n65100 Vasa\n\nBESLUT\n\nBeslutsdatum\n11.6.2026\nAvsändningsdatum\n12.6.2026\nBeslutets identifierare\nTEST-BB-2026-061137\n\nAllmänt bostadsbidrag\n\nBeslut om beviljande\nSökande\nMikael Lindqvist\nPersonbeteckning\n051179-958C\nAnsökan inkommen\n29.5.2026\n\nDu har beviljats allmänt bostadsbidrag på basis av din ansökan.\n\nBeslut\n\nPeriod\nBostadsbidrag per månad\nBeaktad inkomst per månad\nfr.o.m. 1.7.2026\n296,00 €\n2 150,00 €\n\nMotivering\n\nBostadsbidragets belopp påverkas av hushållets inkomster, boendeutgifter, hushållets storlek och bostadens kommun. Hushållet består av en person.\nSom boendeutgift har hyran 640,00 € per månad beaktats. Vatten och värme ingår i hyran.\nSom inkomst har dina förvärvsinkomster beaktats.\nMeddela FPA om dina inkomster ändras med mer än 400,00 € per månad eller om dina boendeutgifter ändras.\n\nTillämpade bestämmelser\n– Lagen om allmänt bostadsbidrag (938/2014) 7 §\n\nBeslutet har skickats till dig per post.\n\nMer information finns på fpa.fi och i MittFPA.\n\nTEST · sida 1",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792100632,
+            "id": "chatcmpl-41b10b4f-8c87-4400-9c60-af5d5cbee373",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 469,
+              "prompt_tokens": 3988,
+              "total_tokens": 4457
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body_sha256": "c61bb6133fe550312d7f84ed10f95fb551eb95bdae08980c99324915bbdfc791",
+      "hash": "4500dc6fef1f5012695c059ff48e463cca53090f43e59d994fae6302be70b39f",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST - SYNTETISKT TESTDOKUMENT, INTE ETT VERKLIGT DOKUMENT\n\nANVISNING OM ÄNDRINGSSÖKANDE\n\nOm du är missnöjd med beslutet kan du begära omprövning. Begäran om omprövning ska göras inom 30 dagar från det att du fick del av beslutet.\nOm inte något annat visas anses du ha fått del av ett beslut som skickats per post den sjunde dagen efter att det skickades.\nDu kan begära omprövning i MittFPA eller skriftligen på adressen:\nFPA, PB 10, 00056 FPA\nAnge vilket beslut du begär omprövning av, vilken ändring du kräver och på vilka grunder.\nFPA ger ett beslut med anledning av begäran om omprövning. I det beslutet får ändring sökas genom besvär. Anvisning om besvär ges i samband med beslutet om omprövning.\n\nTEST · sida 2",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792100642,
+            "id": "chatcmpl-84be61c4-697c-4c07-b2cb-f837f1c15e60",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 237,
+              "prompt_tokens": 3988,
+              "total_tokens": 4225
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

@@ -14,8 +14,8 @@ from pydantic import AwareDatetime
 from raindeer.db.repositories import CASE_REPOSITORIES, EventRepository
 from raindeer.domain.actors import ActorKind
 from raindeer.domain.fact_keys import ProvenanceKind
-from raindeer.domain.models import Event, Fact
-from raindeer.domain.refs import ObjectType
+from raindeer.domain.models import Decision, Event, Fact
+from raindeer.domain.refs import ObjectRef, ObjectType
 from raindeer.queries._view import ViewContext, ViewModel, ViewNotFoundError
 
 
@@ -24,16 +24,20 @@ class FactSource(StrEnum):
 
     ONBOARDING_ANSWER = "onboarding_answer"
     CORRECTION = "correction"
+    # Read from a document by intake; `source_object` names the document (ADR-0016).
+    DOCUMENT = "document"
+    # The user gave or corrected the value while reviewing a document.
+    DOCUMENT_REVIEW = "document_review"
     # An agent stated the value; the user may have confirmed it since (owner, 2026-10-01).
     AGENT_PROPOSAL = "agent_proposal"
     UNKNOWN = "unknown"
 
 
-# A user-stated fact's source, by the command that created it. Facts from documents get their
-# own source with intake (phase 3); until then anything else is unknown.
+# A user-stated fact's source, by the command that created it; anything else is unknown.
 _USER_FACT_SOURCES = {
     "answer_onboarding": FactSource.ONBOARDING_ANSWER,
     "correct_fact": FactSource.CORRECTION,
+    "review_document": FactSource.DOCUMENT_REVIEW,
 }
 
 
@@ -63,6 +67,8 @@ class ProvenanceStep(ViewModel):
     status: str
     # Facts only.
     source: FactSource | None
+    # The object the value was read from: a fact's or a decision's document.
+    source_object: ObjectRef | None
     origin: ProvenanceEvent
     # Oldest first. Empty when no command listed the object (e.g. intake rows before phase 3).
     history: list[ProvenanceEvent]
@@ -103,12 +109,24 @@ async def _step(ctx: ViewContext, type: ObjectType, obj: _Stored) -> ProvenanceS
         id=obj.id,
         status=obj.status.value,
         source=_fact_source(obj, origin) if isinstance(obj, Fact) else None,
+        source_object=_source_object(obj),
         origin=_event(origin),
         history=[_event(event) for event in await events.list_about(type, obj.id)],
     )
 
 
+def _source_object(obj: _Stored) -> ObjectRef | None:
+    if isinstance(obj, Fact) and obj.source_type is ProvenanceKind.DOCUMENT:
+        assert obj.source_id is not None  # Fact requires it for a document source
+        return ObjectRef(type=ObjectType.DOCUMENT, id=obj.source_id)
+    if isinstance(obj, Decision):
+        return ObjectRef(type=ObjectType.DOCUMENT, id=obj.document_id)
+    return None
+
+
 def _fact_source(fact: Fact, origin: Event) -> FactSource:
+    if fact.source_type is ProvenanceKind.DOCUMENT:
+        return FactSource.DOCUMENT
     if fact.source_type is not ProvenanceKind.USER:
         return FactSource.UNKNOWN
     if origin.actor_kind is ActorKind.AGENT:

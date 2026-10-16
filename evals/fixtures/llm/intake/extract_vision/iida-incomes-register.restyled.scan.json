@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "b3a48a30e7eadf58be981e81d2e30fe99e31e47fa6ba96b96e479db62dc47953",
+      "hash": "9669fcb92db7d36f6d2a587adf901f0f5361988166078786a97b02fba62f0e3b",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"reporting_period\": {\n    \"start\": \"2026-01-01\",\n    \"end\": \"2026-09-28\"\n  },\n  \"entries\": [\n    {\n      \"payer\": \"Kirjakauppa Esimerkki Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-01-30\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 152000,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kirjakauppa Esimerkki Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-02-27\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 160000,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kirjakauppa Esimerkki Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-03-13\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 76000,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kirjakauppa Esimerkki Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-03-31\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 92000,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kirjakauppa Esimerkki Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-04-30\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 160000,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Datatiimi Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-05-29\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 300000,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Datatiimi Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-06-30\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 300000,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Datatiimi Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-07-31\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 300000,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Datatiimi Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-08-31\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 300000,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-01-02\",\n      \"earning_period\": {\n        \"start\": \"2026-01-01\",\n        \"end\": \"2026-01-31\"\n      },\n      \"gross\": {\n        \"cents\": 27938,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-01-02\",\n      \"earning_period\": {\n        \"start\": \"2026-01-01\",\n        \"end\": \"2026-01-31\"\n      },\n      \"gross\": {\n        \"cents\": 29600,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-02-02\",\n      \"earning_period\": {\n        \"start\": \"2026-02-01\",\n        \"end\": \"2026-02-28\"\n      },\n      \"gross\": {\n        \"cents\": 27938,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-02-02\",\n      \"earning_period\": {\n        \"start\": \"2026-02-01\",\n        \"end\": \"2026-02-28\"\n      },\n      \"gross\": {\n        \"cents\": 29600,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-03-02\",\n      \"earning_period\": {\n        \"start\": \"2026-03-01\",\n        \"end\": \"2026-03-31\"\n      },\n      \"gross\": {\n        \"cents\": 27938,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-03-02\",\n      \"earning_period\": {\n        \"start\": \"2026-03-01\",\n        \"end\": \"2026-03-31\"\n      },\n      \"gross\": {\n        \"cents\": 29600,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-04-01\",\n      \"earning_period\": {\n        \"start\": \"2026-04-01\",\n        \"end\": \"2026-04-30\"\n      },\n      \"gross\": {\n        \"cents\": 27938,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-04-01\",\n      \"earning_period\": {\n        \"start\": \"2026-04-01\",\n        \"end\": \"2026-04-30\"\n      },\n      \"gross\": {\n        \"cents\": 29600,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-09-01\",\n      \"earning_period\": {\n        \"start\": \"2026-09-01\",\n        \"end\": \"2026-09-30\"\n      },\n      \"gross\": {\n        \"cents\": 27938,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-09-01\",\n      \"earning_period\": {\n        \"start\": \"2026-09-01\",\n        \"end\": \"2026-09-30\"\n      },\n      \"gross\": {\n        \"cents\": 29600,\n        \"currency\": \"EUR\"\n      }\n    }\n  ]\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792099868,
+            "id": "chatcmpl-d468d32c-9dcf-443b-8713-b5ba69bc5bcb",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 2038,
+              "prompt_tokens": 19505,
+              "total_tokens": 21543
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

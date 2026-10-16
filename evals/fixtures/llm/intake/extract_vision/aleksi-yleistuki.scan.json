@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "595aac4beec55468f155a826c6459de145eacff8f82963466d6578ac532d5d59",
+      "hash": "7fb79244f786d0908ef6efb7f8aaeddb45f46d35ea351ade8d5641cef8a24859",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\n  \"authority\": \"kela\",\n  \"benefit\": \"yleistuki\",\n  \"decision_date\": \"2026-05-08\",\n  \"sent_date\": null,\n  \"delivery_method\": \"post\",\n  \"legal_basis\": [\n    \"Laki yleistuesta 2 luku 5 §\"\n  ],\n  \"appeal\": {\n    \"type\": \"reconsideration\",\n    \"recipient\": \"Kela, PL 10, 00056 KELA\",\n    \"period_days\": 30\n  },\n  \"periods\": [\n    {\n      \"period\": {\n        \"start\": \"2026-05-01\",\n        \"end\": null\n      },\n      \"amount\": {\n        \"cents\": 3721,\n        \"currency\": \"EUR\"\n      },\n      \"income_basis_monthly\": null\n    }\n  ]\n}",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792099653,
+            "id": "chatcmpl-857d90c2-b6f7-4d18-a173-22a2f1457ef1",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 222,
+              "prompt_tokens": 8251,
+              "total_tokens": 8473
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

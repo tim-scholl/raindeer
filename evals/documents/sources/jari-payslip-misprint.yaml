@@ -1,0 +1,51 @@
+# TEST document source (task 3.3). Synthetic: every person, identity code and IBAN is fictional.
+# Misprint (hard case): the deductions leave 388,75 €, the slip prints 388,57 € as net pay. The
+# golden value is what is printed; the sum_equals rule should send it to review.
+id: jari-payslip-misprint
+type: payslip
+persona: jari
+language: fi
+received: 2026-09-18
+hard_cases: [net_misprint, ytd_totals]
+
+parties:
+  employer:
+    name: Ravintola Kalliola Oy
+    organisation: true
+    street: Helsinginkatu 21
+    postal_city: 00510 Helsinki
+    phone: 09 921 3300
+  employee:
+    name: Jari Salonen
+    street: Siltasaarenkatu 9 C 41
+    postal_city: 00530 Helsinki
+    hetu: 090201A927K
+    iban: FI19 9710 0045 6789 04
+
+layout:
+  business_id: TEST-0000006
+  role: Tarjoilija, tuntipalkkainen
+  contract: Toistaiseksi voimassa oleva 1.8.2026 alkaen
+  earnings:
+    - {label: Tuntipalkka, quantity: "40,00 h", unit_price: "12,80 €", amount: {cents: 51200}}
+  deduction_rates: ["15.00", "7.30", "0.89", "0.88"]
+  tax_card: "Verokortti 2026, 15,0 %"
+  # The August payment in jari-incomes-register (384,00 €, 30 h) and this one.
+  year_to_date:
+    start: 2026-01-01
+    end: 2026-09-18
+    gross: {cents: 89600}
+    withholding: {cents: 13440}
+    hours: "70,00 h"
+
+values:
+  employer: Ravintola Kalliola Oy
+  pay_period: {start: 2026-09-01, end: 2026-09-15}
+  payment_date: 2026-09-18
+  gross: {cents: 51200}
+  deductions:
+    - {kind: withholding_tax, amount: {cents: 7680}}
+    - {kind: pension, amount: {cents: 3738}}
+    - {kind: unemployment_insurance, amount: {cents: 456}}
+    - {kind: health_insurance, amount: {cents: 451}}
+  net: {cents: 38857}

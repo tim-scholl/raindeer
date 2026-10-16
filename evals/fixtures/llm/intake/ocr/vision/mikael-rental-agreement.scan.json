@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body_sha256": "e1bf5162c8a5a206d28abc2b5dd9e14a50fd6445b8b98fb3b4668850211271cc",
+      "hash": "14b63a838f08a4444b9e95dd191cddb0f7ec09a02ae4a4ea07d2056f4b7fe829",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nASUINHUONEISTON VUOKRASOPIMUS\n\n1. Vuokranantaja\nBörje Holm\nHenkilötunnus 280455-9836\nKoulukatu 30 A 2\n65100 Vaasa\nPuh. 050 917 2233\nSähköposti borje.holm@example.com\nTilinumero FI10 9710 0067 8901 26\n\n2. Vuokralainen\nMikael Lindqvist\nHenkilötunnus 051179-958C\nPuh. 044 914 1357\nSähköposti mikael.lindqvist@example.com\n\n3. Vuokrattava huoneisto\nOsoite           Kauppapuistikko 18 B 9, 65100 Vaasa\nKunta            Vaasa\nHuoneisto        2h + k, 48,0 m², 2. kerros\n\n4. Vuokrasopimuksen voimassaolo\nVuokrasuhde alkaa   1.3.2026\nSopimuksen laji     Määräaikainen vuokrasopimus\nVuokrasuhde päättyy 28.2.2027\n\n5. Vuokra, maksut ja vakuus\nVuokra         640,00 € / kk\nVesi ja lämmitys Sisältyvät vuokraan\nMaksupäivä     Kuukauden 5. päivään mennessä vuokranantajalle\nVoukravakuus   Ei vakuutta\n\n6. Muut ehdot\nMääräaikainen sopimus päättyy ilman irtisanomista sopimusaikauden lopussa.\nSähkö sopimus on vuokralaisen omissa nimissä.\n\nVaasassa 10.2.2026\n\nBörje Holm\nVuokranantaja\n\nMikael Lindqvist\nVuokralainen\n\nTEST · sivu 1",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "created": 1792100682,
+            "id": "chatcmpl-fa9ead61-e668-47ae-b63c-b4760d6dc8bd",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "usage": {
+              "completion_tokens": 507,
+              "prompt_tokens": 3988,
+              "total_tokens": 4495
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

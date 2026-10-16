@@ -1,0 +1,32 @@
+{
+  "id": "iida-employment-contract",
+  "type": null,
+  "persona": "iida",
+  "language": "fi",
+  "received": "2025-12-15",
+  "expected_failure": "not_recognized",
+  "draft": false,
+  "hard_cases": [],
+  "renderings": {
+    "pdf": "iida-employment-contract.pdf",
+    "scan": "iida-employment-contract.scan.pdf",
+    "restyled": null,
+    "restyled_scan": null
+  },
+  "pii": {
+    "name": [
+      "Iida Testilä",
+      "Hanna Kivelä"
+    ],
+    "address": [
+      "Opiskelijakatu 5 B 18"
+    ],
+    "hetu": [
+      "150503A927C"
+    ],
+    "iban": [],
+    "phone": [],
+    "email": []
+  },
+  "extraction": null
+}
