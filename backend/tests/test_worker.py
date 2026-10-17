@@ -11,10 +11,12 @@ from raindeer.commands._intake import INTAKE_TASK
 from raindeer.config import Settings
 from raindeer.worker.app import create_queue_app, create_worker_app
 from raindeer.worker.queue import ProcrastinateJobLookup, ProcrastinateJobQueue
+from raindeer.worker.reminders import SEND_TASK
 from raindeer.worker.tasks import (
     HEARTBEAT_TASK,
     INTAKE_RETRIES,
     REMOVE_OLD_JOBS_TASK,
+    SCAN_TASK,
     SWEEP_TASK,
     is_last_intake_attempt,
 )
@@ -31,6 +33,7 @@ def test_the_periodic_tasks() -> None:
     assert sorted((p.task.name, p.cron) for p in periodic) == [
         (HEARTBEAT_TASK, "* * * * *"),
         (REMOVE_OLD_JOBS_TASK, "0 3 * * *"),
+        (SCAN_TASK, "* * * * *"),
         (SWEEP_TASK, "*/5 * * * *"),
     ]
 
@@ -54,6 +57,24 @@ def test_the_intake_job_runs_on_demand_and_is_retried_for_about_an_hour() -> Non
     assert waits[-1] is None and None not in waits[:-1]
     assert last == [False] * INTAKE_RETRIES + [True]
     assert 50 * 60 <= sum(w for w in waits if w is not None) <= 70 * 60
+
+
+def test_a_reminder_send_is_retried_for_about_15_minutes() -> None:
+    # Then the notification waits, still scheduled, for the next scan (ADR-0019).
+    task = create_worker_app(SETTINGS).tasks[SEND_TASK]
+
+    assert task.retry_strategy is not None
+    waits: list[float] = []
+    for attempts in range(10):
+        job = task.configure().job.evolve(attempts=attempts)
+        before = datetime.now(UTC)
+        decision = task.retry_strategy.get_retry_decision(exception=Exception(), job=job)
+        if decision is None or decision.retry_at is None:
+            break
+        waits.append((decision.retry_at - before).total_seconds())
+    assert 12 * 60 <= sum(waits) <= 18 * 60
+    periodic = create_worker_app(SETTINGS).periodic_registry.periodic_tasks.values()
+    assert SEND_TASK not in [p.task.name for p in periodic]
 
 
 def test_each_app_gets_its_own_tasks() -> None:
@@ -151,6 +172,27 @@ async def test_the_lookup_sees_waiting_and_running_jobs_by_their_lock() -> None:
             assert await lookup.has_open_job("TEST-running")
             assert not await lookup.has_open_job("TEST-done")
             assert not await lookup.has_open_job("TEST-other")
+
+
+async def test_the_lookup_lists_a_tasks_running_jobs_by_their_lock() -> None:
+    app = create_worker_app(SETTINGS)
+    connector = InMemoryConnector()
+
+    with app.replace_connector(connector):
+        async with app.open_async():
+            queue = ProcrastinateJobQueue(app)
+            args = {"notification_id": "TEST-notification", "user_id": "TEST-user"}
+            for lock in ("TEST-waiting", "TEST-running", "TEST-done"):
+                await queue.defer(SEND_TASK, args, lock=lock)
+            await queue.defer(INTAKE_TASK, ARGS, lock="TEST-other-task")
+            by_lock = {job["queueing_lock"]: job for job in connector.jobs.values()}
+            by_lock["TEST-running"]["status"] = "doing"
+            by_lock["TEST-done"]["status"] = "succeeded"
+            by_lock["TEST-other-task"]["status"] = "doing"
+
+            running = await ProcrastinateJobLookup(app).running_locks(SEND_TASK)
+
+    assert running == frozenset({"TEST-running"})
 
 
 async def test_a_dead_workers_intake_job_goes_back_in_the_queue() -> None:

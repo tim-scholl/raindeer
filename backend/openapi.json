@@ -6354,6 +6354,13 @@
             },
             "type": "array",
             "title": "Drafts Needing Action"
+          },
+          "reminders": {
+            "items": {
+              "$ref": "#/components/schemas/ReminderItem"
+            },
+            "type": "array",
+            "title": "Reminders"
           }
         },
         "additionalProperties": false,
@@ -6365,7 +6372,8 @@
           "coming_up",
           "benefits",
           "expected_monthly_total",
-          "drafts_needing_action"
+          "drafts_needing_action",
+          "reminders"
         ],
         "title": "NowView"
       },
@@ -7012,6 +7020,41 @@
           "email"
         ],
         "title": "ReceivedVia"
+      },
+      "ReminderItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "about": {
+            "$ref": "#/components/schemas/ObjectRef"
+          },
+          "due": {
+            "$ref": "#/components/schemas/DueDate"
+          },
+          "lead_days": {
+            "type": "integer",
+            "title": "Lead Days"
+          },
+          "sent_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Sent At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "about",
+          "due",
+          "lead_days",
+          "sent_at"
+        ],
+        "title": "ReminderItem",
+        "description": "A reminder sent in the app (ADR-0019); `id` is the notification's."
       },
       "ResultRef": {
         "properties": {

@@ -60,6 +60,7 @@ from raindeer.domain.kinds import (
     BenefitCode,
     DeadlineKind,
     DocumentType,
+    NotificationChannel,
     ObligationKind,
     ParsePath,
     ReceivedVia,
@@ -93,6 +94,7 @@ from raindeer.domain.statuses import (
     ExtractionStatus,
     FactStatus,
     FindingStatus,
+    NotificationStatus,
     ObligationStatus,
     ScenarioStatus,
 )
@@ -261,6 +263,28 @@ async def read_notifications(services: CommandServices, user_id: UUID) -> list[N
     async with services.session_factory() as session:
         cipher = FieldCipher(await user_key(session, user_id), user_id)
         return await NotificationRepository(session, cipher).list()
+
+
+async def seed_notification(
+    services: CommandServices,
+    user_id: UUID,
+    about: ObjectRef | None = None,
+    status: NotificationStatus = NotificationStatus.SCHEDULED,
+    **fields: Any,
+) -> Notification:
+    """A notification as `track_deadline` leaves them: the 1-day in-app reminder of a deadline
+    due on 23.10.2026 (about a new id unless `about` is given)."""
+    values: dict[str, Any] = {
+        "object_ref": about or ObjectRef(type=ObjectType.DEADLINE, id=new_id()),
+        "channel": NotificationChannel.IN_APP,
+        "send_at": datetime(2026, 10, 22, 6, 0, tzinfo=UTC),
+        "lead_days": 1,
+        "sent_at": NOW if status is NotificationStatus.SENT else None,
+        **fields,
+    }
+    return await _add(
+        services, user_id, NotificationRepository, Notification, status=status, **values
+    )
 
 
 async def update_notification(services: CommandServices, notification: Notification) -> None:

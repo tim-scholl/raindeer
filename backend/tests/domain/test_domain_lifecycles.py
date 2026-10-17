@@ -13,6 +13,7 @@ from raindeer.domain.lifecycles import (
     DRAFT_LIFECYCLE,
     FACT_LIFECYCLE,
     FINDING_LIFECYCLE,
+    NOTIFICATION_LIFECYCLE,
     OBLIGATION_LIFECYCLE,
     SCENARIO_LIFECYCLE,
     InvalidTransition,
@@ -25,6 +26,7 @@ from raindeer.domain.statuses import (
     DraftStatus,
     FactStatus,
     FindingStatus,
+    NotificationStatus,
     ObligationStatus,
     ScenarioStatus,
 )
@@ -55,6 +57,11 @@ EXPECTED: dict[str, tuple[Lifecycle[Any], set[tuple[str, str]]]] = {
     "obligation": (
         OBLIGATION_LIFECYCLE,
         {("active", "ended")},
+    ),
+    "notification": (
+        NOTIFICATION_LIFECYCLE,
+        # The sending job marks it sent or cancels it; resolving its object cancels it.
+        {("scheduled", "sent"), ("scheduled", "cancelled")},
     ),
     "finding": (
         FINDING_LIFECYCLE,
@@ -136,6 +143,7 @@ def test_status_types_match() -> None:
     assert FACT_LIFECYCLE.status_type is FactStatus
     assert DEADLINE_LIFECYCLE.status_type is DeadlineStatus
     assert OBLIGATION_LIFECYCLE.status_type is ObligationStatus
+    assert NOTIFICATION_LIFECYCLE.status_type is NotificationStatus
     assert FINDING_LIFECYCLE.status_type is FindingStatus
     assert DRAFT_LIFECYCLE.status_type is DraftStatus
     assert DOCUMENT_LIFECYCLE.status_type is DocumentStatus

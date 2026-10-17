@@ -25,6 +25,8 @@ EXPECTED_POLICIES: dict[str, tuple[frozenset[ActorKind], AgentMode]] = {
     "add_obligation": (frozenset({USER, AGENT}), AgentMode.PROPOSE),
     "advance_obligations": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
     "advance_draft_status": (frozenset({USER}), AgentMode.FORBIDDEN),
+    # The reminder job only (ADR-0019).
+    "cancel_notification": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
     "answer_onboarding": (frozenset({USER, AGENT}), AgentMode.PROPOSE),
     "complete_deadline": (frozenset({USER}), AgentMode.FORBIDDEN),
     "confirm_fact": (frozenset({USER}), AgentMode.FORBIDDEN),
@@ -38,6 +40,7 @@ EXPECTED_POLICIES: dict[str, tuple[frozenset[ActorKind], AgentMode]] = {
     "export_case_file": (frozenset({USER}), AgentMode.FORBIDDEN),
     # The intake job only (ADR-0015, ADR-0016).
     "fail_document": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
+    "mark_notification_sent": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
     # The cross-check job only (ADR-0016).
     "record_crosscheck": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
     "record_extraction": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),

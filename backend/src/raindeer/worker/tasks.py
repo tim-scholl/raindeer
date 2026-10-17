@@ -5,7 +5,8 @@ Job arguments and return values are ids and plain flags only, never document tex
 personal data: Procrastinate stores them unencrypted and logs them when a job fails.
 
 Tasks that write run commands as the system actor; the worker passes its `CommandServices`
-in the job context under `SERVICES`, and what the intake job calls under `INTAKE_MODELS`.
+in the job context under `SERVICES`, what the intake job calls under `INTAKE_MODELS`, and the
+reminder job's email sender and directory under `REMINDER_SERVICES`.
 """
 
 from typing import Final
@@ -26,19 +27,30 @@ from raindeer.domain.ids import new_id
 from raindeer.intake.pipeline import IntakeModels
 from raindeer.worker.intake import run_intake, sweep
 from raindeer.worker.queue import ProcrastinateJobLookup
+from raindeer.worker.reminders import (
+    SEND_TASK,
+    ReminderServices,
+    scan_reminders,
+    send_reminder,
+)
 
 logger = structlog.get_logger(__name__)
 
 HEARTBEAT_TASK = "raindeer.worker.heartbeat"
 SWEEP_TASK = "raindeer.worker.sweep_documents"
 REMOVE_OLD_JOBS_TASK = "raindeer.worker.remove_old_jobs"
+SCAN_TASK = "raindeer.worker.scan_reminders"
 SERVICES = "command_services"
 INTAKE_MODELS = "intake_models"
+REMINDER_SERVICES = "reminder_services"
 
 # Retries after the first run: waits of 3, 9, 27, ... 2187 s, about 55 minutes in all (ADR-0015:
 # "about an hour" for an unavailable model). The last run fails the document instead.
 INTAKE_RETRIES: Final = 7
 INTAKE_RETRY = RetryStrategy(max_attempts=INTAKE_RETRIES, exponential_wait=3)
+# A reminder that Keycloak or the mail server can't take is retried every 3 minutes, five times
+# (15 minutes, ADR-0019), then waits, still scheduled, for the next scan.
+SEND_RETRY = RetryStrategy(max_attempts=5, wait=180)
 # Finished jobs, failed ones included, are kept this long; they hold ids only (owner, task 3.11).
 FINISHED_JOB_HOURS: Final = 72
 
@@ -75,6 +87,22 @@ def register(app: App) -> None:
     async def sweep_documents(context: JobContext, timestamp: int) -> None:
         """Queues intake again for documents whose job was lost (ADR-0015)."""
         await sweep(_services(context), ProcrastinateJobLookup(context.app))
+
+    @app.periodic(cron="* * * * *")
+    @app.task(name=SCAN_TASK, queueing_lock=SCAN_TASK, pass_context=True)
+    async def scan_due_reminders(context: JobContext, timestamp: int) -> None:
+        """Queues a send job for each reminder whose time has come (ADR-0019)."""
+        await scan_reminders(_services(context), ProcrastinateJobLookup(context.app))
+
+    # Queued by the scan with the notification's lock, for queueing and for running.
+    @app.task(name=SEND_TASK, pass_context=True, retry=SEND_RETRY)
+    async def send_due_reminder(context: JobContext, notification_id: str, user_id: str) -> None:
+        await send_reminder(
+            _services(context),
+            _reminder_services(context),
+            UUID(notification_id),
+            UUID(user_id),
+        )
 
     @app.periodic(cron="0 3 * * *")
     @app.task(name=REMOVE_OLD_JOBS_TASK, queueing_lock=REMOVE_OLD_JOBS_TASK, pass_context=True)
@@ -117,6 +145,13 @@ def _services(context: JobContext) -> CommandServices:
     services = context.additional_context.get(SERVICES)
     if not isinstance(services, CommandServices):
         raise RuntimeError("the worker runs without command services")
+    return services
+
+
+def _reminder_services(context: JobContext) -> ReminderServices:
+    services = context.additional_context.get(REMINDER_SERVICES)
+    if not isinstance(services, ReminderServices):
+        raise RuntimeError("the worker runs without reminder services")
     return services
 
 

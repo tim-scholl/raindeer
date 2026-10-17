@@ -1,7 +1,7 @@
 """GET /v1/now: inbox, coming up, benefit summary and drafts needing action."""
 
 from collections.abc import Callable
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 from uuid import UUID
 
@@ -18,8 +18,8 @@ from raindeer.domain.findings import (
     Severity,
 )
 from raindeer.domain.ids import new_id
-from raindeer.domain.kinds import BenefitCode, DocumentType
-from raindeer.domain.models import Finding
+from raindeer.domain.kinds import BenefitCode, DocumentType, NotificationChannel
+from raindeer.domain.models import Finding, Notification
 from raindeer.domain.refs import ObjectRef, ObjectType
 from raindeer.domain.statuses import (
     BenefitStatus,
@@ -27,9 +27,11 @@ from raindeer.domain.statuses import (
     DecisionStatus,
     DraftStatus,
     FindingStatus,
+    NotificationStatus,
     ObligationStatus,
 )
 from raindeer.domain.values import Money
+from raindeer.engines.deadlines.reminders import HELSINKI
 from raindeer.queries.now import COMING_UP_LIMIT
 
 
@@ -411,3 +413,93 @@ async def test_drafts_needing_action_are_drafting_and_ready_ones(
             "updated_at": NOW.isoformat().replace("+00:00", "Z"),
         },
     ]
+
+
+async def _reminder(
+    seed: Seeder,
+    about: ObjectRef,
+    due: date,
+    lead_days: int,
+    status: NotificationStatus = NotificationStatus.SENT,
+    channel: NotificationChannel = NotificationChannel.IN_APP,
+) -> Notification:
+    """The reminder `lead_days` before `due` at 09:00 Helsinki, sent at its time."""
+    send_at = datetime.combine(due - timedelta(days=lead_days), time(9), HELSINKI).astimezone(UTC)
+    sent_at = send_at if status is NotificationStatus.SENT else None
+    return await seed.notification(
+        about, send_at, lead_days=lead_days, status=status, channel=channel, sent_at=sent_at
+    )
+
+
+def _about(type: ObjectType, id: UUID) -> ObjectRef:
+    return ObjectRef(type=type, id=id)
+
+
+async def test_reminders_are_the_latest_sent_in_app_one_per_open_object(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed, get = await _now(services, sign_in, client)
+    in_7_days, in_2_days = TODAY + timedelta(days=7), TODAY + timedelta(days=2)
+    deadline = await seed.deadline(DeadlineStatus.TRACKED, due_date=in_7_days)
+    deadline_ref = _about(ObjectType.DEADLINE, deadline.id)
+    await _reminder(seed, deadline_ref, in_7_days, 14)
+    latest = await _reminder(seed, deadline_ref, in_7_days, 7)
+    # Neither an email, nor one not sent yet, nor a cancelled one.
+    await _reminder(seed, deadline_ref, in_7_days, 7, channel=NotificationChannel.EMAIL)
+    await _reminder(seed, deadline_ref, in_7_days, 3, NotificationStatus.SCHEDULED)
+    await _reminder(seed, deadline_ref, in_7_days, 1, NotificationStatus.CANCELLED)
+    obligation = await seed.obligation(next_due=in_2_days)
+    obligation_reminder = await _reminder(
+        seed, _about(ObjectType.OBLIGATION, obligation.id), in_2_days, 3
+    )
+
+    reminders = (await get())["reminders"]
+
+    assert reminders == [
+        {
+            "id": str(obligation_reminder.id),
+            "about": {"type": "obligation", "id": str(obligation.id)},
+            "due": {
+                "value": in_2_days.isoformat(),
+                "provenance": "calculated",
+                "days_remaining": 2,
+            },
+            "lead_days": 3,
+            "sent_at": "2026-09-28T06:00:00Z",
+        },
+        {
+            "id": str(latest.id),
+            "about": {"type": "deadline", "id": str(deadline.id)},
+            "due": {
+                "value": in_7_days.isoformat(),
+                "provenance": "calculated",
+                "days_remaining": 7,
+            },
+            "lead_days": 7,
+            "sent_at": "2026-09-29T06:00:00Z",
+        },
+    ]
+
+
+async def test_no_reminder_for_an_object_no_longer_open_or_a_past_occurrence(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed, get = await _now(services, sign_in, client)
+    due = TODAY + timedelta(days=3)
+    for status in (
+        DeadlineStatus.PROPOSED,
+        DeadlineStatus.DONE,
+        DeadlineStatus.MISSED,
+        DeadlineStatus.DISMISSED,
+    ):
+        deadline = await seed.deadline(status, due_date=due)
+        await _reminder(seed, _about(ObjectType.DEADLINE, deadline.id), due, 7)
+    ended = await seed.obligation(next_due=due, status=ObligationStatus.ENDED)
+    await _reminder(seed, _about(ObjectType.OBLIGATION, ended.id), due, 7)
+    # Advanced to its next occurrence: the reminder was for the date before.
+    advanced = await seed.obligation(next_due=TODAY + timedelta(days=30))
+    await _reminder(seed, _about(ObjectType.OBLIGATION, advanced.id), TODAY, 1)
+    # A deadline gone from the case file.
+    await _reminder(seed, _about(ObjectType.DEADLINE, new_id()), due, 7)
+
+    assert (await get())["reminders"] == []

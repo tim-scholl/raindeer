@@ -596,7 +596,7 @@ Notes:
 ---
 
 ## 4.9 Reminder sending jobs and in-app reminders
-Status: todo
+Status: done
 Depends on: 4.6, 4.7, 4.8
 Suggested model: opus high
 
@@ -617,15 +617,68 @@ Files: `backend/src/raindeer/worker/{tasks,reminders}.py`,
 `backend/src/raindeer/db/repositories/**`, `backend/src/raindeer/queries/now.py`, tests
 
 Done when:
-- [ ] With an injected clock at each lead time, the jobs send the in-app and email reminder once
-  each, and a rerun sends nothing more (tests on fakes)
-- [ ] A user with email reminders off, or without a verified address, gets in-app reminders only;
-  a send failure leaves the notification scheduled for the next scan (tests)
-- [ ] No job argument, log line or event holds an email address (test over captured logs and
-  the jobs table)
-- [ ] `just lint test` green
+- [x] With an injected clock at each lead time, the jobs send the in-app and email reminder once
+  each, and a rerun sends nothing more (tests on fakes) — `test_commands_reminder_job.py`:
+  `test_each_lead_time_sends_one_in_app_and_one_email_reminder` (exact `sent_at` and the rendered
+  email at 14, 7, 3, 1 days; a rerun a minute later queues, sends and records nothing),
+  `test_a_job_queued_twice_sends_once`, `test_an_obligation_is_reminded_too`
+- [x] A user with email reminders off, or without a verified address, gets in-app reminders only;
+  a send failure leaves the notification scheduled for the next scan (tests) —
+  `test_email_reminders_off_leaves_the_app_reminder`,
+  `test_without_a_verified_address_only_the_app_reminds` (unknown, unverified),
+  `test_a_send_failure_leaves_the_email_for_the_next_scan` (SMTP, Keycloak down, notifier refused;
+  sent by a later scan)
+- [x] No job argument, log line or event holds an email address (test over captured logs and
+  the jobs table) — `test_no_job_argument_log_line_or_event_holds_the_address`: a Procrastinate
+  worker on the in-memory connector (its job rows, not Postgres's `procrastinate_jobs`), one send
+  and one SMTP failure; job rows, structlog, stdlib logs, stdout/stderr and events
+- [x] `just lint test` green (3808 backend); `backend/openapi.json` regenerated
 
 Notes:
+- Owner decisions (2026-10-17, planning of this task):
+  - `/v1/now` `reminders: list[ReminderItem]` (`id`, `about`, `due`, `lead_days`, `sent_at`): per
+    tracked deadline or active obligation, the latest sent in-app reminder for its current due
+    date (the reminder's date is its `send_at` in Helsinki plus `lead_days`, `reminded_due_date`
+    in the engine), by due date; no dismiss action.
+  - The email's days left count from today in Helsinki to the object's due date; on or after
+    the due date the email is cancelled `too_late` and the in-app one still sent.
+  - `smtp_rejected` cancels the email (`email_rejected`); Keycloak or SMTP unavailable and the
+    notifier client refused are retried (every 3 minutes, five times), then left scheduled.
+  - A missing notifier secret stops the worker at startup; the templates load there too.
+  - Accepted: in a long outage each stuck email fails a job about every 15 minutes (jobs are
+    removed after 72 h).
+- `commands/{mark_notification_sent,cancel_notification}.py` (system only,
+  `NOTIFICATION_LIFECYCLE` scheduled → sent | cancelled, 409 otherwise); `CancelReason`
+  (`object_closed`, `email_off`, `no_verified_address`, `too_late`, `email_rejected`) is in the
+  input, logged by the job, not stored. `worker/reminders.py`: `scan_reminders` (task
+  `raindeer.worker.scan_reminders`, every minute) and `send_reminder` (task
+  `raindeer.worker.send_reminder`; ADR-0019 and this task call it `send_notification`), actor
+  `reminders`. A reminder whose object isn't open, or isn't due on the reminder's date any more,
+  is cancelled `object_closed`. The send reads in one view transaction and sends outside it.
+- Changed outside the Files list: `domain/lifecycles.py`, `engines/deadlines/reminders.py`
+  (`reminded_due_date`), `commands/_reminders.py` (`load_notification`; `cancel` goes through
+  the lifecycle), `commands/__init__.py`, `worker/{queue,__main__}.py`
+  (`ProcrastinateJobLookup.running_locks`; the worker builds the SMTP sender and the Keycloak
+  directory), `backend/openapi.json`, and the test support (`seed_notification`, policy table,
+  lifecycle pairs, the empty Now shape). The scan's read across users is
+  `db/repositories/reminders.py`, like the intake sweeper's.
+- The API never builds the directory or sender (a test over `raindeer/api`'s source); it still
+  imports the worker's task module for its queue app, so the modules are loaded, not used.
+- Reviewer, blocking, fixed: the plan's execution lock per notification (an `exclusive` flag on
+  `JobQueue.defer`) could leave a reminder stuck for good on Postgres: a job retried while its
+  twin waited hits the queueing lock's unique index, stays `doing`, and its run lock blocks the
+  twin (from Procrastinate 3.10's SQL; the in-memory connector models neither). Dropped; the scan
+  now skips a notification whose send job is running (one read of the running jobs' locks), and
+  a waiting one is covered by the queueing lock. Two jobs can still overlap in a narrow window;
+  the worst case is a second email (at least once, ADR-0019).
+- Reviewer, should-fix, done: a Keycloak id the directory refuses (not a UUID) cancels the email
+  `no_verified_address` instead of failing every scan; the scan reads in-app reminders first,
+  so emails stuck behind an outage (500 per scan) can't hold them back; the channel in
+  `reminder_already_resolved`, to tell a stray email apart. Noted: `/v1/now` reads every sent
+  notification of the user; a bounded read can come later.
+- Hand mutations (2026-10-17), each failed tests, then reverted: the scan's `<=` as `<`, no
+  `email_off` check, no due-date match, days left from `lead_days`, the email channel shown in
+  Now, no running-lock skip, no in-app-first order, the refused id not caught.
 
 ---
 

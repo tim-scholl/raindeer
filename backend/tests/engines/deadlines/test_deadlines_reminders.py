@@ -5,7 +5,12 @@ from datetime import UTC, date, datetime, timedelta, timezone
 
 import pytest
 
-from raindeer.engines.deadlines.reminders import LEAD_DAYS, Reminder, reminder_times
+from raindeer.engines.deadlines.reminders import (
+    LEAD_DAYS,
+    Reminder,
+    reminded_due_date,
+    reminder_times,
+)
 
 
 def utc(year: int, month: int, day: int, hour: int, minute: int = 0) -> datetime:
@@ -125,3 +130,22 @@ def test_now_in_another_zone_is_the_same_instant() -> None:
 def test_refuses_a_naive_now() -> None:
     with pytest.raises(ValueError, match="time zone"):
         reminder_times(date(2026, 12, 15), datetime(2026, 11, 1, 12))
+
+
+DUE_DATES = [date(2026, 12, 15), date(2026, 7, 20), *(case.values[0] for case in CLOCK_CHANGES)]
+
+
+@pytest.mark.parametrize("due", DUE_DATES)
+def test_a_reminder_gives_back_its_due_date(due: date) -> None:
+    for reminder in reminder_times(due, utc(2026, 1, 1, 0)):
+        assert reminded_due_date(reminder.lead_days, reminder.send_at) == due
+
+
+def test_the_due_date_is_counted_in_helsinki() -> None:
+    # 23:30 UTC on 30.11. is already 1.12. in Helsinki.
+    assert reminded_due_date(1, utc(2026, 11, 30, 23, 30)) == date(2026, 12, 2)
+
+
+def test_reminded_due_date_refuses_a_naive_time() -> None:
+    with pytest.raises(ValueError, match="time zone"):
+        reminded_due_date(1, datetime(2026, 11, 1, 7))

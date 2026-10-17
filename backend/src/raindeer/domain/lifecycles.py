@@ -11,6 +11,7 @@ from raindeer.domain.statuses import (
     DraftStatus,
     FactStatus,
     FindingStatus,
+    NotificationStatus,
     ObligationStatus,
     ScenarioStatus,
 )
@@ -97,6 +98,18 @@ OBLIGATION_LIFECYCLE = Lifecycle(
         # end_obligation; nothing reactivates one (ADR-0019).
         _OB.ACTIVE: frozenset({_OB.ENDED}),
         _OB.ENDED: frozenset(),
+    },
+)
+
+_NO = NotificationStatus
+NOTIFICATION_LIFECYCLE = Lifecycle(
+    "notification",
+    NotificationStatus,
+    {
+        # The reminder job sends or cancels it; resolving its object cancels it (ADR-0019).
+        _NO.SCHEDULED: frozenset({_NO.SENT, _NO.CANCELLED}),
+        _NO.SENT: frozenset(),
+        _NO.CANCELLED: frozenset(),
     },
 )
 

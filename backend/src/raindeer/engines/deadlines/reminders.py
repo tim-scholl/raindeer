@@ -34,3 +34,11 @@ def reminder_times(due_date: date, now: datetime) -> tuple[Reminder, ...]:
         if send_at >= now:
             reminders.append(Reminder(lead_days=lead_days, send_at=send_at))
     return tuple(reminders)
+
+
+def reminded_due_date(lead_days: int, send_at: datetime) -> date:
+    """The due date a reminder sent `lead_days` before it at `send_at` is for: the inverse of
+    `reminder_times`, counted on the Helsinki date of `send_at`."""
+    if send_at.utcoffset() is None:
+        raise ValueError("reminders: send_at needs a time zone")
+    return send_at.astimezone(HELSINKI).date() + timedelta(days=lead_days)

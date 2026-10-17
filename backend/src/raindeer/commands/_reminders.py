@@ -7,12 +7,14 @@ decided when it is sent, not here.
 """
 
 from datetime import date
+from uuid import UUID
 
 from raindeer.commands._case import touched_at
 from raindeer.commands._framework import CommandContext
-from raindeer.db.repositories import NotificationRepository
+from raindeer.db.repositories import NotFoundError, NotificationRepository
 from raindeer.domain.ids import new_id
 from raindeer.domain.kinds import NotificationChannel
+from raindeer.domain.lifecycles import NOTIFICATION_LIFECYCLE
 from raindeer.domain.models import Notification
 from raindeer.domain.refs import ObjectRef, ObjectType, ResultRef
 from raindeer.domain.statuses import NotificationStatus
@@ -25,6 +27,14 @@ def notification_ref(notification: Notification) -> ResultRef:
     return ResultRef(
         type=ObjectType.NOTIFICATION, id=notification.id, status=notification.status.value
     )
+
+
+async def load_notification(ctx: CommandContext, notification_id: UUID) -> Notification:
+    repository = NotificationRepository(ctx.session, ctx.cipher)
+    notification = await repository.get_for_update(notification_id)
+    if notification is None:
+        raise NotFoundError(f"no notification {notification_id} for this user")
+    return notification
 
 
 async def schedule(ctx: CommandContext, about: ObjectRef, due_date: date) -> list[ResultRef]:
@@ -59,9 +69,10 @@ async def cancel(ctx: CommandContext, about: ObjectRef) -> list[ResultRef]:
     repository = NotificationRepository(ctx.session, ctx.cipher)
     refs: list[ResultRef] = []
     for notification in await repository.list_scheduled_about_for_update(about):
-        cancelled = notification.evolve(
-            status=NotificationStatus.CANCELLED, updated_at=touched_at(ctx, notification)
+        status = NOTIFICATION_LIFECYCLE.transition(
+            notification.status, NotificationStatus.CANCELLED
         )
+        cancelled = notification.evolve(status=status, updated_at=touched_at(ctx, notification))
         await repository.update(cancelled)
         refs.append(notification_ref(cancelled))
     return refs
