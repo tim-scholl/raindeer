@@ -88,6 +88,7 @@ async def test_entry_shapes(
             "recurrence": "FREQ=MONTHLY;BYMONTHDAY=-1",
             "due": {"value": "2026-10-01", "provenance": "calculated", "days_remaining": 2},
             "source": {"type": "decision", "id": str(decision.id)},
+            "next_reminder_at": None,
         },
         {
             "kind": "draft_reply",
@@ -128,6 +129,33 @@ async def test_a_tracked_deadline_shows_its_next_reminder(
 
     (entry,) = (await get())["entries"]
     assert (entry["status"], entry["next_reminder_at"]) == ("done", None)
+
+
+async def test_an_added_obligation_shows_its_next_reminder(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    _, get = await _timeline(services, sign_in, client)
+    body = {
+        "kind": "job_applications",
+        "recurrence": "FREQ=MONTHLY;BYMONTHDAY=15",
+        "first_due": "2026-10-15",
+    }
+    headers = {"Idempotency-Key": str(new_id())}
+    response = await client.post("/v1/commands/add_obligation", json=body, headers=headers)
+    assert response.status_code == 200
+
+    # 14 days before, at 09:00 Helsinki summer time.
+    (entry,) = (await get())["entries"]
+    assert (entry["kind"], entry["next_reminder_at"]) == ("obligation", "2026-10-01T06:00:00Z")
+
+    response = await client.post(
+        "/v1/commands/end_obligation",
+        json={"obligation_id": entry["id"]},
+        headers={"Idempotency-Key": str(new_id())},
+    )
+    assert response.status_code == 200
+    # Ended: off the timeline.
+    assert (await get())["entries"] == []
 
 
 async def test_the_next_reminder_is_the_earliest_still_scheduled(

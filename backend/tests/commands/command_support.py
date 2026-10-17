@@ -328,6 +328,29 @@ async def _add[D: CaseObject](
     return obj
 
 
+async def read_obligations(services: CommandServices, user_id: UUID) -> list[Obligation]:
+    async with services.session_factory() as session:
+        cipher = FieldCipher(await user_key(session, user_id), user_id)
+        return await ObligationRepository(session, cipher).list()
+
+
+async def seed_obligation(
+    services: CommandServices,
+    user_id: UUID,
+    status: ObligationStatus = ObligationStatus.ACTIVE,
+    **fields: Any,
+) -> Obligation:
+    """An obligation as `add_obligation` leaves it: monthly on the 15th from 15.10.2026."""
+    values: dict[str, Any] = {
+        "kind": ObligationKind.INCOME_REPORTING,
+        "recurrence": "FREQ=MONTHLY;BYMONTHDAY=15",
+        "dtstart": date(2026, 10, 15),
+        "next_due": date(2026, 10, 15),
+        **fields,
+    }
+    return await _add(services, user_id, ObligationRepository, Obligation, status=status, **values)
+
+
 _SUBMITTED_OR_LATER = {DraftStatus.SUBMITTED, DraftStatus.AWAITING, DraftStatus.ANSWERED}
 
 
@@ -781,6 +804,14 @@ async def command_input(services: CommandServices, user_id: UUID, name: str) -> 
             return {"deadline_id": str(deadline.id)}
         case "create_draft":
             return {"type": "data_request"}
+        case "add_obligation":
+            return {
+                "kind": "income_reporting",
+                "recurrence": "FREQ=MONTHLY;BYMONTHDAY=15",
+                "first_due": "2026-10-15",
+            }
+        case "end_obligation":
+            return {"obligation_id": str((await seed_obligation(services, user_id)).id)}
         case "update_draft_fields":
             draft = await seed_draft(services, user_id)
             return {"draft_id": str(draft.id), "fields": {"reason": "TEST text"}}

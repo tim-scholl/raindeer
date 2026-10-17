@@ -103,6 +103,76 @@
         }
       }
     },
+    "/v1/commands/add_obligation": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Add Obligation",
+        "operationId": "add_obligation",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddObligation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Actor not permitted"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "409": {
+            "description": "Invalid transition or idempotency conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/commands/advance_draft_status": {
       "post": {
         "tags": [
@@ -763,6 +833,76 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/DismissFinding"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Actor not permitted"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "409": {
+            "description": "Invalid transition or idempotency conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/commands/end_obligation": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "End Obligation",
+        "operationId": "end_obligation",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EndObligation"
               }
             }
           }
@@ -1784,6 +1924,40 @@
           "system"
         ],
         "title": "ActorKind"
+      },
+      "AddObligation": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ObligationKind"
+          },
+          "recurrence": {
+            "type": "string",
+            "title": "Recurrence"
+          },
+          "first_due": {
+            "type": "string",
+            "format": "date",
+            "title": "First Due"
+          },
+          "source_object": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObligationSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "recurrence",
+          "first_due"
+        ],
+        "title": "AddObligation"
       },
       "AdvanceDraftStatus": {
         "properties": {
@@ -4435,6 +4609,21 @@
         "title": "DueDate",
         "description": "A date something is due, with whole days from today in Helsinki; negative once past."
       },
+      "EndObligation": {
+        "properties": {
+          "obligation_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Obligation Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "obligation_id"
+        ],
+        "title": "EndObligation"
+      },
       "ExportBundle": {
         "properties": {
           "schema_version": {
@@ -6333,6 +6522,18 @@
                 "type": "null"
               }
             ]
+          },
+          "next_reminder_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Reminder At"
           }
         },
         "additionalProperties": false,
@@ -6343,7 +6544,8 @@
           "obligation_kind",
           "recurrence",
           "due",
-          "source"
+          "source",
+          "next_reminder_at"
         ],
         "title": "ObligationEntry"
       },
@@ -6355,6 +6557,30 @@
           "other"
         ],
         "title": "ObligationKind"
+      },
+      "ObligationSource": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "document",
+              "decision"
+            ],
+            "title": "Type"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "id"
+        ],
+        "title": "ObligationSource"
       },
       "ObligationStatus": {
         "type": "string",

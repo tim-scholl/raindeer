@@ -2,6 +2,7 @@
 match the `bytes` columns in `db.models.case_file` (tested)."""
 
 from collections.abc import Mapping
+from datetime import date
 from types import MappingProxyType
 from typing import Any
 from uuid import UUID
@@ -34,6 +35,7 @@ from raindeer.domain.statuses import (
     FactStatus,
     FindingStatus,
     NotificationStatus,
+    ObligationStatus,
 )
 
 _tables = Base.metadata.tables
@@ -148,6 +150,21 @@ class ObligationRepository(CaseRepository[Obligation]):
     table = _tables["obligations"]
     model = Obligation
     ref_columns = MappingProxyType({"source": "source"})
+
+    async def list_due_before_for_update(self, day: date) -> list[Obligation]:
+        """The user's active obligations whose next due date is before `day`, locked; one
+        without a next due date isn't among them."""
+        statement = (
+            self._select()
+            .where(
+                self.table.c.status == ObligationStatus.ACTIVE.value,
+                self.table.c.next_due < day,
+            )
+            .order_by(self.table.c.id)
+            .with_for_update()
+        )
+        result = await self._session.execute(statement)
+        return [self._to_model(dict(row)) for row in result.mappings()]
 
 
 class FindingRepository(CaseRepository[Finding]):

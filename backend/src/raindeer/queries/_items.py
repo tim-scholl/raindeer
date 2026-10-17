@@ -8,6 +8,7 @@ from the `document`; deadlines, obligations' next dates and drafts' reply dates 
 View models declare no defaults: OpenAPI then marks every field required, also `kind`.
 """
 
+from collections.abc import Mapping
 from datetime import date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
@@ -119,6 +120,8 @@ class ObligationEntry(ViewModel):
     recurrence: str
     due: DueDate
     source: ObjectRef | None
+    # When the next reminder is sent (UTC); None when none is scheduled (ADR-0019).
+    next_reminder_at: AwareDatetime | None
 
 
 class DraftReplyEntry(ViewModel):
@@ -142,8 +145,14 @@ def entry_order(entry: DeadlineEntry | ObligationEntry | DraftReplyEntry) -> tup
     return (entry.due.value, _KIND_ORDER[entry.kind], entry.id)
 
 
-async def deadline_entries(ctx: ViewContext, deadlines: list[Deadline]) -> list[DeadlineEntry]:
-    reminders = await next_reminders(ctx)
+async def deadline_entries(
+    ctx: ViewContext,
+    deadlines: list[Deadline],
+    reminders: Mapping[ObjectRef, datetime] | None = None,
+) -> list[DeadlineEntry]:
+    """`reminders` from `next_reminders`, when the view has read them already."""
+    if reminders is None:
+        reminders = await next_reminders(ctx)
     return [
         DeadlineEntry(
             kind="deadline",
@@ -183,7 +192,12 @@ def deadline_assumptions(deadline: Deadline) -> list[DeadlineAssumption]:
     return [DeadlineAssumption(value) for value in stored if value in known]
 
 
-def obligation_entry(ctx: ViewContext, obligation: Obligation, next_due: date) -> ObligationEntry:
+def obligation_entry(
+    ctx: ViewContext,
+    obligation: Obligation,
+    next_due: date,
+    reminders: Mapping[ObjectRef, datetime],
+) -> ObligationEntry:
     return ObligationEntry(
         kind="obligation",
         id=obligation.id,
@@ -191,6 +205,7 @@ def obligation_entry(ctx: ViewContext, obligation: Obligation, next_due: date) -
         recurrence=obligation.recurrence,
         due=ctx.due(next_due, ProvenanceKind.CALCULATED),
         source=obligation.source,
+        next_reminder_at=reminders.get(ObjectRef(type=ObjectType.OBLIGATION, id=obligation.id)),
     )
 
 

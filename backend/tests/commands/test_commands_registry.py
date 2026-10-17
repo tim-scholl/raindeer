@@ -22,6 +22,8 @@ USER, AGENT, SYSTEM = ActorKind.USER, ActorKind.AGENT, ActorKind.SYSTEM
 # adds its line here, so a policy change is always a visible diff.
 EXPECTED_POLICIES: dict[str, tuple[frozenset[ActorKind], AgentMode]] = {
     "accept_finding": (frozenset({USER}), AgentMode.FORBIDDEN),
+    "add_obligation": (frozenset({USER, AGENT}), AgentMode.PROPOSE),
+    "advance_obligations": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
     "advance_draft_status": (frozenset({USER}), AgentMode.FORBIDDEN),
     "answer_onboarding": (frozenset({USER, AGENT}), AgentMode.PROPOSE),
     "complete_deadline": (frozenset({USER}), AgentMode.FORBIDDEN),
@@ -32,6 +34,7 @@ EXPECTED_POLICIES: dict[str, tuple[frozenset[ActorKind], AgentMode]] = {
     "dismiss_deadline": (frozenset({USER, AGENT}), AgentMode.PROPOSE),
     "dismiss_fact": (frozenset({USER}), AgentMode.FORBIDDEN),
     "dismiss_finding": (frozenset({USER}), AgentMode.FORBIDDEN),
+    "end_obligation": (frozenset({USER}), AgentMode.FORBIDDEN),
     "export_case_file": (frozenset({USER}), AgentMode.FORBIDDEN),
     # The intake job only (ADR-0015, ADR-0016).
     "fail_document": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),

@@ -464,7 +464,7 @@ Notes:
 ---
 
 ## 4.7 Obligation commands
-Status: todo
+Status: done
 Depends on: 4.6
 Suggested model: sonnet high
 
@@ -481,14 +481,51 @@ Files: `backend/src/raindeer/commands/{add_obligation,end_obligation,advance_obl
 `backend/src/raindeer/commands/__init__.py`, `backend/openapi.json`, tests
 
 Done when:
-- [ ] Adding a monthly obligation sets `next_due` and its reminders; advancing after the date moves
-  it one occurrence on and schedules the next reminders; ending cancels them (tests)
-- [ ] An agent's `add_obligation` creates only a proposal finding; accepting it creates the
-  obligation as the user (test)
-- [ ] A recurrence outside the subset is a 422 with location and type only (test)
-- [ ] `just lint test` green; `backend/openapi.json` regenerated
+- [x] Adding a monthly obligation sets `next_due` and its reminders; advancing after the date moves
+  it one occurrence on and schedules the next reminders; ending cancels them (tests) —
+  `test_commands_obligations.py`: exact UTC times for 15.10 and, across the clock change, 15.11;
+  ending cancels 7 and keeps the sent one
+- [x] An agent's `add_obligation` creates only a proposal finding; accepting it creates the
+  obligation as the user (test) — `test_an_agents_obligation_is_only_a_proposal_until_accepted`
+- [x] A recurrence outside the subset is a 422 with location and type only (test) — six rules in
+  `test_a_recurrence_outside_the_subset_is_refused`; over HTTP in `test_commands_api.py`
+- [x] `just lint test` green (3724 backend); `backend/openapi.json` regenerated
 
 Notes:
+- Owner decisions (2026-10-17, planning of this task):
+  - A first due date that isn't an occurrence of the rule (the 20th for `BYMONTHDAY=15`) is
+    refused, 422 `first_due` `not_an_occurrence`, checked on the input, so an agent's proposal is
+    refused too; the date typed is the one tracked. A monthly rule without `BYMONTHDAY` after the
+    28th is a `value_error` there. A date before today in Helsinki is `in_the_past`, checked by
+    the handler (it needs the clock), so an agent's proposal is checked when the user accepts it
+    (the accept fails and the proposal stays in the inbox; test).
+  - `advance_obligations` moves an obligation due before today to its first occurrence on or
+    after today: occurrences the job missed are skipped (no per-occurrence completion yet). One
+    due today stays until tomorrow's run.
+  - A source is the user's document or decision in any status; only ownership is checked (404).
+- Decided by the agent after the review (Needs owner review): advancing cancels the past
+  date's reminders still `scheduled` (the worker didn't send them; all their times have passed),
+  as `mark_deadlines_missed` will for a deadline. Otherwise the timeline showed the old time as
+  `next_reminder_at` and the worker would send a reminder for a date already gone.
+- Changed outside the Files list: `domain/lifecycles.py` (`OBLIGATION_LIFECYCLE`, active → ended;
+  ending twice is a 409), `db/repositories/case_file.py`
+  (`ObligationRepository.list_due_before_for_update`, active and due before a day, locked),
+  `queries/{_items,timeline}.py` (`ObligationEntry.next_reminder_at`; the timeline reads the
+  scheduled notifications once and passes them to `deadline_entries`), `backend/openapi.json`,
+  and the test support: `read_obligations`, `seed_obligation`, the matrix inputs, the policy
+  table, the lifecycle pairs, and the `committed` fixture deleting `obligations` before `users`.
+- The matrix treats `add_obligation` like `create_draft` (an optional source): another user's
+  document or decision is a 404 (`test_an_obligation_from_another_users_object_is_not_found`).
+- Reviewer: nothing blocking. Should-fix, done: the stale reminders above; tests for advancing on
+  an occurrence day, a Helsinki date that differs from the UTC date (advance and add), and an
+  agent's proposal accepted after its date. Nits: a comment that `_SOURCES` and the literal list
+  the same types; the repository docstring says an obligation without `next_due` isn't listed.
+- Hand mutations (2026-10-17), each failed a test, then reverted: advancing from `today` instead
+  of the day before (skips a due date on the run day), the UTC date for today, no cancel on
+  advance.
+- For 4.9: an obligation's reminders are about `ObjectType.OBLIGATION`; `/v1/now` shows sent
+  in-app ones while the obligation is active. For 4.10: the daily job dispatches
+  `advance_obligations` per user (system actor, empty input).
 
 ---
 

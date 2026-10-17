@@ -11,6 +11,7 @@ from raindeer.domain.statuses import (
     DraftStatus,
     FactStatus,
     FindingStatus,
+    ObligationStatus,
     ScenarioStatus,
 )
 
@@ -85,6 +86,17 @@ DEADLINE_LIFECYCLE = Lifecycle(
         _DL.DONE: frozenset(),
         # complete_deadline: the user acted after all (ADR-0018).
         _DL.MISSED: frozenset({_DL.DONE}),
+    },
+)
+
+_OB = ObligationStatus
+OBLIGATION_LIFECYCLE = Lifecycle(
+    "obligation",
+    ObligationStatus,
+    {
+        # end_obligation; nothing reactivates one (ADR-0019).
+        _OB.ACTIVE: frozenset({_OB.ENDED}),
+        _OB.ENDED: frozenset(),
     },
 )
 

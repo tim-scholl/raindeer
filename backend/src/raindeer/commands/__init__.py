@@ -6,7 +6,9 @@ new command module here.
 
 from raindeer.commands import (
     accept_finding,
+    add_obligation,
     advance_draft_status,
+    advance_obligations,
     answer_onboarding,
     complete_deadline,
     confirm_fact,
@@ -16,6 +18,7 @@ from raindeer.commands import (
     dismiss_deadline,
     dismiss_fact,
     dismiss_finding,
+    end_obligation,
     export_case_file,
     fail_document,
     record_crosscheck,
@@ -33,7 +36,9 @@ from raindeer.commands._framework import registry
 
 __all__ = [
     "accept_finding",
+    "add_obligation",
     "advance_draft_status",
+    "advance_obligations",
     "answer_onboarding",
     "complete_deadline",
     "confirm_fact",
@@ -43,6 +48,7 @@ __all__ = [
     "dismiss_deadline",
     "dismiss_fact",
     "dismiss_finding",
+    "end_obligation",
     "export_case_file",
     "fail_document",
     "record_crosscheck",
