@@ -20,6 +20,7 @@ from raindeer.domain.fact_keys import FACT_KEYS, FactCategory, ProvenanceKind, U
 from raindeer.domain.kinds import (
     Authority,
     BenefitCode,
+    DeadlineAssumption,
     DeadlineKind,
     DecisionField,
     ObligationKind,
@@ -97,6 +98,8 @@ class DeadlineEntry(ViewModel):
     status: DeadlineStatus
     due: DueDate
     source_decision_id: UUID | None
+    # Empty for an exact date; otherwise an estimate and why (ADR-0018).
+    assumptions: list[DeadlineAssumption]
     actions: list[UserAction]
 
 
@@ -139,8 +142,20 @@ def deadline_entry(ctx: ViewContext, deadline: Deadline) -> DeadlineEntry:
         status=deadline.status,
         due=ctx.due(deadline.due_date, ProvenanceKind.CALCULATED),
         source_decision_id=deadline.source_decision_id,
+        assumptions=deadline_assumptions(deadline),
         actions=deadline_actions(deadline.status),
     )
+
+
+def deadline_assumptions(deadline: Deadline) -> list[DeadlineAssumption]:
+    """The assumptions the engine stored with the deadline's inputs (task 4.5); none for a
+    deadline made without them."""
+    stored = deadline.rule_inputs.get("assumptions")
+    if not isinstance(stored, list):
+        return []
+    # A value the enum no longer has (a rename) is left out rather than failing every view.
+    known = {member.value for member in DeadlineAssumption}
+    return [DeadlineAssumption(value) for value in stored if value in known]
 
 
 def obligation_entry(ctx: ViewContext, obligation: Obligation, next_due: date) -> ObligationEntry:

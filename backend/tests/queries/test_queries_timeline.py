@@ -88,6 +88,8 @@ async def test_entry_shapes(
             "status": "proposed",
             "due": {"value": "2026-10-23", "provenance": "calculated", "days_remaining": 24},
             "source_decision_id": str(decision.id),
+            # Seeded without the engine's inputs: no assumptions stored.
+            "assumptions": [],
             "actions": ["track_deadline", "dismiss_deadline"],
         },
     ]

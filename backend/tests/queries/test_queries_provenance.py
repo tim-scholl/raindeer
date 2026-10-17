@@ -15,8 +15,10 @@ from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.ids import new_id
 from raindeer.domain.kinds import DocumentType
 from raindeer.domain.refs import ObjectType
-from raindeer.domain.statuses import DecisionStatus, FactStatus
+from raindeer.domain.statuses import DeadlineStatus, DecisionStatus, FactStatus
 from raindeer.domain.values import Money, MoneyValue
+from raindeer.engines.deadlines.appeal import AppealDeadline, appeal_deadline
+from raindeer.engines.deadlines.rules import TABLE_VERSION
 
 RENT = "housing.rent_monthly"
 
@@ -94,6 +96,7 @@ async def test_an_onboarding_answer(
                 "status": "confirmed",
                 "source": "onboarding_answer",
                 "source_object": None,
+                "rule": None,
                 "origin": origin,
                 "history": [origin],
             }
@@ -122,6 +125,7 @@ async def test_a_corrected_fact(
             "status": "confirmed",
             "source": "correction",
             "source_object": None,
+            "rule": None,
             "origin": correction,
             "history": [correction],
         },
@@ -131,6 +135,7 @@ async def test_a_corrected_fact(
             "status": "superseded",
             "source": "onboarding_answer",
             "source_object": None,
+            "rule": None,
             "origin": answer,
             "history": [answer, correction],
         },
@@ -155,6 +160,7 @@ async def test_a_confirmed_agent_proposed_fact(
             # The user confirmed it, but the value is the agent's, not the user's answer.
             "source": "agent_proposal",
             "source_object": None,
+            "rule": None,
             "origin": agent_answer,
             "history": [agent_answer, _event(confirmed, "confirm_fact", "user", None)],
         }
@@ -234,6 +240,7 @@ async def test_an_object_other_than_a_fact(
                 "status": "drafting",
                 "source": None,
                 "source_object": None,
+                "rule": None,
                 "origin": origin,
                 "history": [origin],
             }
@@ -361,3 +368,44 @@ async def test_a_decision_comes_from_its_document(
         None,
         {"type": "document", "id": str(document.id)},
     )
+
+
+async def test_a_deadline_shows_its_rule_table_version_and_inputs(
+    services: CommandServices, user_id: UUID, client: httpx.AsyncClient
+) -> None:
+    seed = Seeder(services, user_id)
+    decision = await seed.decision((await seed.document()).id)
+    result = appeal_deadline(decision, date(2026, 9, 29))
+    assert isinstance(result, AppealDeadline)
+    deadline = await seed.deadline(
+        DeadlineStatus.PROPOSED,
+        due_date=result.due_date,
+        rule_id=result.rule_id,
+        rule_inputs=result.rule_inputs,
+        source_decision_id=decision.id,
+    )
+
+    (step,) = (await _provenance(client, "deadline", deadline.id))["chain"]
+
+    assert step["rule"] == {
+        "rule_id": "appeal.letter_period",
+        "table_version": TABLE_VERSION,
+        "inputs": result.rule_inputs,
+    }
+    assert step["source_object"] == {"type": "decision", "id": str(decision.id)}
+
+
+async def test_a_deadline_without_a_table_version(
+    services: CommandServices, user_id: UUID, client: httpx.AsyncClient
+) -> None:
+    # Made before the deadline engine (phase 1 seeds): its inputs are shown as stored.
+    deadline = await Seeder(services, user_id).deadline()
+
+    (step,) = (await _provenance(client, "deadline", deadline.id))["chain"]
+
+    assert step["rule"] == {
+        "rule_id": "test.rule",
+        "table_version": None,
+        "inputs": {"note": "TEST rule input"},
+    }
+    assert step["source_object"] is None

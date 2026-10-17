@@ -1,20 +1,21 @@
 """GET /v1/provenance/{type}/{id}: where an object comes from.
 
 Each step shows the event that created the object, every event whose result lists it (the
-commands that created or changed it), and for a fact where its value comes from. A fact's chain
+commands that created or changed it), for a fact where its value comes from, and for a deadline
+the engine's rule, table version and inputs. A fact's chain
 continues through `supersedes_id` to the facts it replaced, newest first.
 """
 
 from enum import StrEnum
-from typing import Protocol
+from typing import Protocol, TypeGuard
 from uuid import UUID
 
-from pydantic import AwareDatetime
+from pydantic import AwareDatetime, JsonValue
 
 from raindeer.db.repositories import CASE_REPOSITORIES, EventRepository
 from raindeer.domain.actors import ActorKind
 from raindeer.domain.fact_keys import ProvenanceKind
-from raindeer.domain.models import Decision, Event, Fact
+from raindeer.domain.models import Deadline, Decision, Event, Fact
 from raindeer.domain.refs import ObjectRef, ObjectType
 from raindeer.queries._view import ViewContext, ViewModel, ViewNotFoundError
 
@@ -61,14 +62,31 @@ class ProvenanceEvent(ViewModel):
     created_at: AwareDatetime
 
 
+# What the engine stores as an input: a date or id as text, a number of days, a list of
+# assumptions, or nothing (`engines.deadlines.appeal`).
+RuleInput = str | int | list[str] | None
+
+
+class DeadlineRule(ViewModel):
+    """The deadline engine's rule and every input it used (ADR-0018)."""
+
+    rule_id: str
+    # None for a deadline made without the rules table.
+    table_version: str | None
+    inputs: dict[str, RuleInput]
+
+
 class ProvenanceStep(ViewModel):
     type: ObjectType
     id: UUID
     status: str
     # Facts only.
     source: FactSource | None
-    # The object the value was read from: a fact's or a decision's document.
+    # The object the value was read from: a fact's or a decision's document, a deadline's
+    # decision.
     source_object: ObjectRef | None
+    # Deadlines only.
+    rule: DeadlineRule | None
     origin: ProvenanceEvent
     # Oldest first. Empty when no command listed the object (e.g. intake rows before phase 3).
     history: list[ProvenanceEvent]
@@ -110,6 +128,7 @@ async def _step(ctx: ViewContext, type: ObjectType, obj: _Stored) -> ProvenanceS
         status=obj.status.value,
         source=_fact_source(obj, origin) if isinstance(obj, Fact) else None,
         source_object=_source_object(obj),
+        rule=_rule(obj) if isinstance(obj, Deadline) else None,
         origin=_event(origin),
         history=[_event(event) for event in await events.list_about(type, obj.id)],
     )
@@ -121,7 +140,27 @@ def _source_object(obj: _Stored) -> ObjectRef | None:
         return ObjectRef(type=ObjectType.DOCUMENT, id=obj.source_id)
     if isinstance(obj, Decision):
         return ObjectRef(type=ObjectType.DOCUMENT, id=obj.document_id)
+    if isinstance(obj, Deadline) and obj.source_decision_id is not None:
+        return ObjectRef(type=ObjectType.DECISION, id=obj.source_decision_id)
     return None
+
+
+def _rule(deadline: Deadline) -> DeadlineRule:
+    version = deadline.rule_inputs.get("table_version")
+    return DeadlineRule(
+        rule_id=deadline.rule_id,
+        table_version=version if isinstance(version, str) else None,
+        # The views are typed: an input of another shape isn't shown.
+        inputs={
+            name: value for name, value in deadline.rule_inputs.items() if _is_rule_input(value)
+        },
+    )
+
+
+def _is_rule_input(value: JsonValue) -> TypeGuard[RuleInput]:
+    if isinstance(value, list):
+        return all(isinstance(item, str) for item in value)
+    return value is None or isinstance(value, str) or type(value) is int
 
 
 def _fact_source(fact: Fact, origin: Event) -> FactSource:

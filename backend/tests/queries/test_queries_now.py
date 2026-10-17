@@ -126,6 +126,47 @@ async def test_a_deadline_found_card_tracks_or_dismisses_its_deadline(
     assert [e["id"] for e in body["coming_up"]] == [str(deadline.id)]
 
 
+async def test_a_reviewed_decision_leaves_a_card_with_its_deadline_and_assumptions(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed, get = await _now(services, sign_in, client)
+    document = await seed.document()
+    decision = await seed.decision(document.id, status=DecisionStatus.PROPOSED)
+
+    reviewed = await client.post(
+        "/v1/commands/review_document",
+        json={
+            "document_id": str(document.id),
+            "decisions": [{"decision_id": str(decision.id), "action": "confirm"}],
+        },
+        headers={"Idempotency-Key": str(new_id())},
+    )
+    assert reviewed.status_code == 200, reviewed.text
+
+    (card,) = (await get())["findings"]
+    payload = card["payload"]
+    # Kela post, sent 16.9.2026 -> served 23.9. -> the letter's 30 days: Fri 23.10.2026, an
+    # estimate while the letter names a reconsideration (task 4.3 notes).
+    assert (payload["kind"], payload["due_date"]) == ("deadline_found", "2026-10-23")
+    assert payload["assumptions"] == ["letter_period_only"]
+    assert payload["source_decision"] == {"type": "decision", "id": str(decision.id)}
+    assert card["severity"] == "attention"
+    assert card["actions"] == ["track_deadline", "dismiss_deadline"]
+    assert card["actions_on"] == payload["deadline"]
+
+    tracked = await client.post(
+        "/v1/commands/track_deadline",
+        json={"deadline_id": payload["deadline"]["id"]},
+        headers={"Idempotency-Key": str(new_id())},
+    )
+    assert tracked.status_code == 200
+    body = await get()
+    assert body["findings"] == []
+    (entry,) = body["coming_up"]
+    assert entry["id"] == payload["deadline"]["id"]
+    assert entry["assumptions"] == ["letter_period_only"]
+
+
 @pytest.mark.parametrize("status", [DeadlineStatus.TRACKED, DeadlineStatus.DISMISSED, None])
 async def test_a_deadline_found_card_without_a_proposed_deadline_is_cleared_as_a_finding(
     services: CommandServices,

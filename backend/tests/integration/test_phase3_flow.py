@@ -409,10 +409,12 @@ async def test_phase3_flow(api: Api) -> None:
 
     details = await _review_all(api, steps, user_id, extracted)
 
-    # Every card answered, nothing left proposed; one card for September's income.
+    # Every card answered, nothing left proposed; one card for September's income and one for
+    # the revised decision's deadline (task 4.5; the yleistuki letter's date has passed).
     now = await api.get("/v1/now")
-    (mismatch,) = now["findings"]
-    assert mismatch["kind"] == "income_mismatch"
+    assert sorted(f["kind"] for f in now["findings"]) == ["deadline_found", "income_mismatch"]
+    (mismatch,) = [f for f in now["findings"] if f["kind"] == "income_mismatch"]
+    (deadline_card,) = [f for f in now["findings"] if f["kind"] == "deadline_found"]
     facts = (await api.get("/v1/file"))["facts"]
     assert "proposed" not in {f["status"] for f in facts}
     decision_ids = [d["id"] for d in details[REVISED_DECISION]["decisions"]]
@@ -428,6 +430,10 @@ async def test_phase3_flow(api: Api) -> None:
         "observed_sources": [{"type": "fact", "id": source} for source in sources],
     }
     assert mismatch["severity"] == "attention"
+    # Kela electronic, sent 16.9.2026 -> served 23.9. -> the letter's 30 days (task 4.3).
+    deadline = deadline_card["payload"]
+    assert (deadline["due_date"], deadline["assumptions"]) == ("2026-10-23", ["letter_period_only"])
+    assert deadline["source_decision"]["id"] in decision_ids
 
     # The export holds every uploaded file as it was sent.
     exported = await api.command("export_case_file", {})

@@ -68,7 +68,8 @@ class AppealDeadline(DomainModel):
     last_day: date
     # Empty for an exact date; in `DeadlineAssumption` order.
     assumptions: tuple[DeadlineAssumption, ...]
-    # Every input, the values used and the table version: enough to recompute the date.
+    # Every input, the values used, the assumptions and the table version: enough to recompute
+    # the date.
     rule_inputs: dict[str, JsonValue]
 
 
@@ -113,6 +114,7 @@ def appeal_deadline(decision: Decision, today: date) -> AppealDeadline | NoDeadl
     if due_date < today:
         return NoDeadline(reason=NoDeadlineReason.PAST_DUE, due_date=due_date)
 
+    listed = tuple(a for a in DeadlineAssumption if a in assumptions)
     return AppealDeadline(
         kind=_KINDS[letter.type],
         due_date=due_date,
@@ -122,7 +124,7 @@ def appeal_deadline(decision: Decision, today: date) -> AppealDeadline | NoDeadl
         served_on=served_on,
         period_days=period_days,
         last_day=last_day,
-        assumptions=tuple(a for a in DeadlineAssumption if a in assumptions),
+        assumptions=listed,
         rule_inputs={
             "table_version": TABLE_VERSION,
             "authority": _value(decision.authority),
@@ -138,6 +140,8 @@ def appeal_deadline(decision: Decision, today: date) -> AppealDeadline | NoDeadl
             "table_period_days": None if window is None else window.days,
             "period_days": period_days,
             "last_day": last_day.isoformat(),
+            # Stored with the deadline, so it says it is an estimate without its card.
+            "assumptions": [a.value for a in listed],
         },
     )
 

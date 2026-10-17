@@ -343,7 +343,7 @@ Notes:
 ---
 
 ## 4.5 Propose appeal deadlines on decision review
-Status: todo
+Status: done
 Depends on: 4.3
 Suggested model: opus high
 
@@ -361,14 +361,49 @@ Files: `backend/src/raindeer/commands/{_deadlines,review_document}.py`,
 `backend/src/raindeer/queries/{now,decisions,provenance,_items}.py`, `backend/openapi.json`, tests
 
 Done when:
-- [ ] A reviewed golden decision gets exactly one proposed deadline and one card; reviewing is
-  idempotent (replay creates nothing new); a dismissed decision gets none (tests)
-- [ ] A decision whose due date has passed gets no deadline; an estimate's card lists its
+- [x] A reviewed golden decision gets exactly one proposed deadline and one card; reviewing is
+  idempotent (replay creates nothing new); a dismissed decision gets none (tests) — one per
+  letter (notes); `test_commands_propose_deadlines.py`, the five golden letters with 4.3's dates
+- [x] A decision whose due date has passed gets no deadline; an estimate's card lists its
   assumptions (tests)
-- [ ] `track_deadline` on the new deadline clears the card as in phase 1 (test)
-- [ ] `just lint test` green; `backend/openapi.json` regenerated
+- [x] `track_deadline` on the new deadline clears the card as in phase 1 (test; also through
+  `/v1/now` in `test_queries_now.py`)
+- [x] `just lint test` green (3601 backend); `backend/openapi.json` regenerated
 
 Notes:
+- Owner decisions (2026-10-17, planning of this task):
+  - One deadline per letter, not per decision row (ADR-0018 amendment): Aleksi's golden revised
+    housing allowance letter has two period rows, which would give two deadlines and two cards
+    with one date. Each confirmed row's date is computed, the earliest wins; on a tie the row in
+    force last (latest period start; a row without a period last) is `source_decision_id`. The
+    card's `related_objects` list the deadline and every confirmed row of the letter (a
+    dismissed row isn't on it). `/v1/decisions/{id}` shows a deadline sourced from any row of
+    the same document.
+  - The engine puts the assumptions into `rule_inputs` (`"assumptions"`), so the views read them
+    from the deadline (`DeadlineEntry.assumptions` in the decision view, timeline and Now); no
+    column. `appeal.py` changed (not in Files).
+- Reviewer's should-fix, decided by the agent (Needs owner review): when any row of a letter is
+  `past_due`, the letter gets no deadline (another row's later date would be late for it).
+  Before, the past row was skipped. Rows differ only where the user corrected one.
+- `NoDeadline` is logged as `deadline_not_proposed` with the reason code only (test asserts the
+  whole log entry). Only `past_due` and `no_appeal_instructions` can reach it from a review: a
+  decision in force has a decision date, and `outside_calendar` needs dates the extraction
+  refuses.
+- Provenance of a deadline: `source_object` is its source decision; `rule` gives `rule_id`,
+  `table_version` (None for a deadline made without the table) and the inputs. View schemas
+  must be typed (`test_no_view_schema_accepts_untyped_values`), so inputs are `str | int |
+  list[str] | None` and a stored input of another shape isn't shown. An unknown stored
+  assumption is skipped rather than failing the views.
+- Tests changed because the behaviour changed: the two-period review test and the phase 3 flow
+  now see a `deadline_found` card (the flow: Aleksi's revision due 23.10.2026; the yleistuki
+  letter's date had passed at the review); the decision view test's "other" decision moved to
+  another document; provenance and timeline dicts gained `rule` and `assumptions`.
+- Hand mutations (2026-10-17), each failed tests, then reverted: the past-due guard removed and
+  the tie-break reversed (4 failed).
+- Left as is: the decision view lists every decision to find one document's rows (a
+  `list_for_document` repository method would be tidier; reviewer nit).
+- For 4.6: `track_deadline` on these deadlines is where reminders get scheduled; `ctx.today` is
+  the Helsinki date the engine got.
 
 ---
 

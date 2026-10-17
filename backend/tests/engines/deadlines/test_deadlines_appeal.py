@@ -64,6 +64,7 @@ def test_rule_inputs_hold_every_input_the_values_used_and_the_table_version() ->
         "table_period_days": None,
         "period_days": 30,
         "last_day": "2026-10-23",
+        "assumptions": ["letter_period_only"],
     }
     assert result.due_date == date(2026, 10, 23)
     assert result.rule_id == "appeal.letter_period"
@@ -77,6 +78,9 @@ def test_rule_inputs_keep_a_missing_input_missing() -> None:
     assert (inputs["sent_date"], inputs["delivery_method"]) == (None, None)
     assert (inputs["sent_on"], inputs["delivery_rule_id"]) == ("2027-03-02", "delivery.in_person")
     assert inputs["table_period_days"] == 30
+    # The assumptions go with the inputs, so a stored deadline says it is an estimate.
+    assert inputs["assumptions"] == ["sent_date_from_decision_date", "shortest_delivery"]
+    assert inputs["assumptions"] == [a.value for a in result.assumptions]
 
 
 @pytest.mark.parametrize(

@@ -2936,6 +2936,13 @@
             ],
             "title": "Source Decision Id"
           },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/DeadlineAssumption"
+            },
+            "type": "array",
+            "title": "Assumptions"
+          },
           "actions": {
             "items": {
               "$ref": "#/components/schemas/UserAction"
@@ -2953,6 +2960,7 @@
           "status",
           "due",
           "source_decision_id",
+          "assumptions",
           "actions"
         ],
         "title": "DeadlineEntry"
@@ -3013,6 +3021,57 @@
           "other"
         ],
         "title": "DeadlineKind"
+      },
+      "DeadlineRule": {
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "table_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Table Version"
+          },
+          "inputs": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Inputs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rule_id",
+          "table_version",
+          "inputs"
+        ],
+        "title": "DeadlineRule",
+        "description": "The deadline engine's rule and every input it used (ADR-0018)."
       },
       "DeadlineStatus": {
         "type": "string",
@@ -6654,6 +6713,16 @@
               }
             ]
           },
+          "rule": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeadlineRule"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "origin": {
             "$ref": "#/components/schemas/ProvenanceEvent"
           },
@@ -6673,6 +6742,7 @@
           "status",
           "source",
           "source_object",
+          "rule",
           "origin",
           "history"
         ],

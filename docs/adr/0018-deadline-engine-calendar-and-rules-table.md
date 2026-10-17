@@ -85,11 +85,12 @@ The result lists its assumptions; a deadline with any assumption is an estimate,
 `deadline_found` payload carries them so the card can say so. A due date before today gives no
 deadline (the result says why). Every input and the table version go into `rule_inputs`.
 
-**Where deadlines are created.** In `review_document`'s transaction, for each decision it
-confirms (also one superseded at once: an older decision can still be appealed), through a shared
-helper in `commands/_deadlines.py`: a `proposed` deadline and a `deadline_found` finding whose
-`related_objects` list the deadline and the decision (phase 1 notes). One deadline per decision
-and kind (partial unique index). No job: the engine is pure and fast, and the card then appears
+**Where deadlines are created.** In `review_document`'s transaction, for each letter it
+confirms decisions of (also a row superseded at once: an older decision can still be appealed;
+amended 2026-10-17, task 4.5: per letter, not per row), through a shared helper in
+`commands/_deadlines.py`: a `proposed` deadline and a `deadline_found` finding whose
+`related_objects` list the deadline and the letter's confirmed rows (phase 1 notes). One deadline
+per decision and kind (partial unique index). No job: the engine is pure and fast, and the card then appears
 with the review's result. The deadline's origin is the review's event; its rule is the engine's.
 
 **Missed deadlines.** A daily worker job dispatches the system command `mark_deadlines_missed`
@@ -180,3 +181,17 @@ reason: no appeal instructions, no date, past due, or a period ending outside th
 Correcting the Consequences' "an estimate can only be early": that holds for a missing date or
 method and wherever a table row caps the letter's period; without a row the letter's days are
 trusted, and a letter overstating them gives a later date.
+
+**2026-10-17 — one deadline per letter; assumptions stored with the inputs (owner, task 4.5).**
+Intake stores one decision per period row of a letter (ADR-0016), and Aleksi's golden revised
+housing allowance letter has two rows: a deadline per row would give two deadlines and two cards
+with the same date for one letter. The review proposes one deadline per letter instead: each
+confirmed row's date is computed, the earliest wins (rows differ only where the user corrected
+one), and on a tie the row in force last (the latest-starting period) is `source_decision_id`.
+The card's `related_objects` list the deadline and every confirmed row of the letter; the
+decision view shows a deadline sourced from any row of the same letter. The engine also puts the
+assumptions into `rule_inputs` (`"assumptions"`), so a stored deadline says it is an estimate
+without its card and without a new column; the views read them from there. A deadline's
+provenance shows its rule id, table version and inputs, and its source decision. When any row's
+date has passed, the letter gets no deadline (a later row's date would be late for it; agent,
+after review, for owner review).
