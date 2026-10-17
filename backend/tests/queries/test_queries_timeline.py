@@ -11,9 +11,15 @@ import pytest
 from query_support import TODAY, FixedClock, Seeder, register
 
 from raindeer.commands._framework import CommandServices
-from raindeer.domain.kinds import ObligationKind
+from raindeer.domain.ids import new_id
+from raindeer.domain.kinds import NotificationChannel, ObligationKind
 from raindeer.domain.refs import ObjectRef, ObjectType
-from raindeer.domain.statuses import DeadlineStatus, DraftStatus, ObligationStatus
+from raindeer.domain.statuses import (
+    DeadlineStatus,
+    DraftStatus,
+    NotificationStatus,
+    ObligationStatus,
+)
 
 
 async def _timeline(
@@ -28,6 +34,15 @@ async def _timeline(
         return response.json()
 
     return Seeder(services, user_id), get
+
+
+async def _command(client: httpx.AsyncClient, command: str, deadline_id: UUID) -> None:
+    response = await client.post(
+        f"/v1/commands/{command}",
+        json={"deadline_id": str(deadline_id)},
+        headers={"Idempotency-Key": str(new_id())},
+    )
+    assert response.status_code == 200
 
 
 async def test_entries_are_sorted_by_date_then_kind(
@@ -90,8 +105,58 @@ async def test_entry_shapes(
             "source_decision_id": str(decision.id),
             # Seeded without the engine's inputs: no assumptions stored.
             "assumptions": [],
+            # Proposed: reminders wait for "Track" (ADR-0019).
+            "next_reminder_at": None,
             "actions": ["track_deadline", "dismiss_deadline"],
         },
+    ]
+
+
+async def test_a_tracked_deadline_shows_its_next_reminder(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed, get = await _timeline(services, sign_in, client)
+    deadline = await seed.deadline(DeadlineStatus.PROPOSED, due_date=date(2026, 10, 23))
+
+    await _command(client, "track_deadline", deadline.id)
+
+    # 14 days before, at 09:00 Helsinki summer time.
+    (entry,) = (await get())["entries"]
+    assert entry["next_reminder_at"] == "2026-10-09T06:00:00Z"
+
+    await _command(client, "complete_deadline", deadline.id)
+
+    (entry,) = (await get())["entries"]
+    assert (entry["status"], entry["next_reminder_at"]) == ("done", None)
+
+
+async def test_the_next_reminder_is_the_earliest_still_scheduled(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed, get = await _timeline(services, sign_in, client)
+    deadline = await seed.deadline()
+    other = await seed.deadline(due_date=date(2026, 10, 24))
+    about = ObjectRef(type=ObjectType.DEADLINE, id=deadline.id)
+    earliest = datetime(2026, 10, 9, 6, 0, tzinfo=UTC)
+    await seed.notification(
+        about, earliest, sent_at=earliest, status=NotificationStatus.SENT, lead_days=14
+    )
+    await seed.notification(
+        about, earliest, channel=NotificationChannel.EMAIL, status=NotificationStatus.CANCELLED
+    )
+    await seed.notification(about, datetime(2026, 10, 20, 6, 0, tzinfo=UTC), lead_days=3)
+    # One whose time has come but that the worker hasn't sent yet still counts.
+    await seed.notification(about, datetime(2026, 10, 16, 6, 0, tzinfo=UTC))
+    # Same id, another type: not this deadline's.
+    await seed.notification(
+        ObjectRef(type=ObjectType.OBLIGATION, id=deadline.id), datetime(2026, 10, 1, tzinfo=UTC)
+    )
+
+    entries = (await get())["entries"]
+
+    assert [(e["id"], e["next_reminder_at"]) for e in entries] == [
+        (str(deadline.id), "2026-10-16T06:00:00Z"),
+        (str(other.id), None),
     ]
 
 

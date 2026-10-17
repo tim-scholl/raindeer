@@ -408,7 +408,7 @@ Notes:
 ---
 
 ## 4.6 Schedule and cancel reminders for deadlines
-Status: todo
+Status: done
 Depends on: 4.4, 4.5
 Suggested model: sonnet high
 
@@ -422,13 +422,44 @@ Files: `backend/src/raindeer/commands/{_reminders,_deadlines}.py`,
 `backend/src/raindeer/queries/**`, tests
 
 Done when:
-- [ ] Tracking 30 days ahead creates 8 notifications (4 lead times × 2 channels); tracking 5 days
+- [x] Tracking 30 days ahead creates 8 notifications (4 lead times × 2 channels); tracking 5 days
   ahead creates 4; dismissing or completing cancels every scheduled one and leaves sent ones
-  (tests)
-- [ ] An agent's proposal to track schedules nothing until the user accepts it (test)
-- [ ] `just lint test` green
+  (tests) — `test_commands_reminders.py`: `test_tracking_schedules_the_reminders_still_ahead`
+  (exact times, across the 25 October clock change), `test_resolving_cancels_the_reminders_not_yet_sent`
+- [x] An agent's proposal to track schedules nothing until the user accepts it (test) —
+  `test_an_agents_proposal_to_track_schedules_nothing_until_accepted` (the 8 come from the user's
+  `track_deadline` event after `accept_finding`)
+- [x] `just lint test` green (3662 backend); `backend/openapi.json` regenerated
 
 Notes:
+- Owner decisions (2026-10-17, planning of this task):
+  - A command's result lists the notifications it scheduled or cancelled, after the deadline and
+    the findings it cleared (the event records what changed, as in 4.5).
+  - The view field is `DeadlineEntry.next_reminder_at: AwareDatetime | None` (UTC; the UI shows
+    it in Helsinki time): the earliest `scheduled` notification of the deadline, also one whose
+    time has come but the worker hasn't sent yet. Timeline, Now and the decision view show it
+    (one read of the scheduled notifications per view). `ObligationEntry` gets it in 4.7.
+- Changed outside the Files list: `db/repositories/case_file.py` (`NotificationRepository.
+  add_if_absent`, `INSERT … ON CONFLICT DO NOTHING` on 0006's unique key, so a cancelled row
+  keeps its place; `list_scheduled_about_for_update`, user-scoped and locked) and
+  `backend/openapi.json`.
+- `resolve_deadline` schedules when the new status is `tracked` and cancels otherwise (dismissed,
+  done, also missed → done). Email notifications are always scheduled; the address and the
+  `email_reminders` preference are checked at send time (ADR-0019, task 4.9). A deadline due
+  today or past gets none; a reminder due exactly at the command's time is kept.
+- Tests changed because the behaviour changed: the track results in `test_commands_deadlines.py`,
+  `test_commands_findings.py` (accepting a track proposal) and `test_commands_concurrency.py`
+  (now also asserts one set of reminders) list the notifications; the timeline shape gained
+  `next_reminder_at`; the `committed` fixture deletes `notifications` before `users`.
+- Hand mutations (2026-10-17), each failed tests, then reverted: cancel skipping the first
+  reminder (2 failed), one channel only (4 failed).
+- Reviewer: nothing blocking; the paperwork, and the helper renamed `_sync_reminders` (it shared
+  the module's name). Noted: `schedule` never revives a cancelled reminder at the same time;
+  deadlines can't go back to tracked, but an obligation that could be reactivated would silently
+  lose those reminders.
+- For 4.7 and 4.10: `add_obligation` and `advance_obligations` call `_reminders.schedule`,
+  `end_obligation` and `mark_deadlines_missed` call `_reminders.cancel`; 4.7 adds
+  `next_reminder_at` to `ObligationEntry` (`queries._items.next_reminders` covers any object).
 
 ---
 

@@ -1,5 +1,5 @@
 """What the deadline commands share: proposing deadlines, the status change, the agent's
-proposal and the inbox.
+proposal, the inbox and the reminders.
 
 A deadline's date and rule come from the deadline engine and are never changed here; these
 commands only propose it or move its status. When the user resolves a deadline, the findings
@@ -12,6 +12,7 @@ from uuid import UUID
 
 import structlog
 
+from raindeer.commands import _reminders as reminders
 from raindeer.commands._case import lock_case_file, touched_at
 from raindeer.commands._findings import add_system_finding, finding_ref, resolve_finding
 from raindeer.commands._framework import CommandContext, record_proposal
@@ -146,7 +147,18 @@ async def resolve_deadline(
         return [proposal]
     changed = deadline.evolve(status=status, updated_at=touched_at(ctx, deadline))
     await DeadlineRepository(ctx.session, ctx.cipher).update(changed)
-    return [deadline_ref(changed), *await _clear_inbox(ctx, about, command)]
+    cleared = await _clear_inbox(ctx, about, command)
+    return [deadline_ref(changed), *cleared, *await _sync_reminders(ctx, changed, about)]
+
+
+async def _sync_reminders(
+    ctx: CommandContext, deadline: Deadline, about: ObjectRef
+) -> list[ResultRef]:
+    """A tracked deadline gets its reminders; one no longer tracked loses those not yet sent
+    (ADR-0019)."""
+    if deadline.status is DeadlineStatus.TRACKED:
+        return await reminders.schedule(ctx, about, deadline.due_date)
+    return await reminders.cancel(ctx, about)
 
 
 def _asked_for(finding: Finding, about: ObjectRef) -> str | None:

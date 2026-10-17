@@ -36,6 +36,7 @@ from raindeer.db.repositories import (
     FactRepository,
     FindingRepository,
     NotFoundError,
+    NotificationRepository,
     ObligationRepository,
     ScenarioRepository,
     UserKeyRepository,
@@ -76,6 +77,7 @@ from raindeer.domain.models import (
     Fact,
     FieldIssue,
     Finding,
+    Notification,
     Obligation,
     Scenario,
     User,
@@ -231,6 +233,7 @@ async def seed_deadline(
     services: CommandServices,
     user_id: UUID,
     status: DeadlineStatus = DeadlineStatus.PROPOSED,
+    due_date: date = date(2026, 10, 23),
 ) -> Deadline:
     """A deadline written through the repository, as the deadline engine will create them
     (phase 4). The rule and its inputs are test values, not a real rule."""
@@ -244,7 +247,7 @@ async def seed_deadline(
             created_at=NOW,
             updated_at=NOW,
             kind=DeadlineKind.RECONSIDERATION_REQUEST,
-            due_date=date(2026, 10, 23),
+            due_date=due_date,
             rule_id="test.rule",
             rule_inputs={"note": SENTINEL, "sent_date": "2026-09-21"},
             status=status,
@@ -252,6 +255,19 @@ async def seed_deadline(
         cipher = FieldCipher(await user_key(session, user_id), user_id)
         await DeadlineRepository(session, cipher).add(deadline)
     return deadline
+
+
+async def read_notifications(services: CommandServices, user_id: UUID) -> list[Notification]:
+    async with services.session_factory() as session:
+        cipher = FieldCipher(await user_key(session, user_id), user_id)
+        return await NotificationRepository(session, cipher).list()
+
+
+async def update_notification(services: CommandServices, notification: Notification) -> None:
+    """Overwrite a notification through its repository, as the sending job will (task 4.9)."""
+    async with services.session_factory() as session, session.begin():
+        cipher = FieldCipher(await user_key(session, notification.user_id), notification.user_id)
+        await NotificationRepository(session, cipher).update(notification)
 
 
 async def seed_finding(

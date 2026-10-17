@@ -2943,6 +2943,18 @@
             "type": "array",
             "title": "Assumptions"
           },
+          "next_reminder_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Reminder At"
+          },
           "actions": {
             "items": {
               "$ref": "#/components/schemas/UserAction"
@@ -2961,6 +2973,7 @@
           "due",
           "source_decision_id",
           "assumptions",
+          "next_reminder_at",
           "actions"
         ],
         "title": "DeadlineEntry"

@@ -124,6 +124,8 @@ async def test_a_deadline_found_card_tracks_or_dismisses_its_deadline(
     body = await get()
     assert body["findings"] == []
     assert [e["id"] for e in body["coming_up"]] == [str(deadline.id)]
+    # Tracking scheduled its reminders: the first is 14 days before, 09:00 Helsinki (task 4.6).
+    assert body["coming_up"][0]["next_reminder_at"] == "2026-10-09T06:00:00Z"
 
 
 async def test_a_reviewed_decision_leaves_a_card_with_its_deadline_and_assumptions(

@@ -8,13 +8,13 @@ from the `document`; deadlines, obligations' next dates and drafts' reply dates 
 View models declare no defaults: OpenAPI then marks every field required, also `kind`.
 """
 
-from datetime import date
+from datetime import date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import AwareDatetime, Field
 
-from raindeer.db.repositories import DeadlineRepository, FactRepository
+from raindeer.db.repositories import DeadlineRepository, FactRepository, NotificationRepository
 from raindeer.domain.drafts import DraftType
 from raindeer.domain.fact_keys import FACT_KEYS, FactCategory, ProvenanceKind, Unit, fact_key
 from raindeer.domain.kinds import (
@@ -26,8 +26,14 @@ from raindeer.domain.kinds import (
     ObligationKind,
 )
 from raindeer.domain.models import Deadline, Decision, Draft, Fact, Obligation
-from raindeer.domain.refs import ObjectRef
-from raindeer.domain.statuses import DeadlineStatus, DecisionStatus, DraftStatus, FactStatus
+from raindeer.domain.refs import ObjectRef, ObjectType
+from raindeer.domain.statuses import (
+    DeadlineStatus,
+    DecisionStatus,
+    DraftStatus,
+    FactStatus,
+    NotificationStatus,
+)
 from raindeer.domain.values import FactValue
 from raindeer.queries._view import (
     DueDate,
@@ -100,6 +106,8 @@ class DeadlineEntry(ViewModel):
     source_decision_id: UUID | None
     # Empty for an exact date; otherwise an estimate and why (ADR-0018).
     assumptions: list[DeadlineAssumption]
+    # When the next reminder is sent (UTC); None when none is scheduled (ADR-0019).
+    next_reminder_at: AwareDatetime | None
     actions: list[UserAction]
 
 
@@ -134,17 +142,34 @@ def entry_order(entry: DeadlineEntry | ObligationEntry | DraftReplyEntry) -> tup
     return (entry.due.value, _KIND_ORDER[entry.kind], entry.id)
 
 
-def deadline_entry(ctx: ViewContext, deadline: Deadline) -> DeadlineEntry:
-    return DeadlineEntry(
-        kind="deadline",
-        id=deadline.id,
-        deadline_kind=deadline.kind,
-        status=deadline.status,
-        due=ctx.due(deadline.due_date, ProvenanceKind.CALCULATED),
-        source_decision_id=deadline.source_decision_id,
-        assumptions=deadline_assumptions(deadline),
-        actions=deadline_actions(deadline.status),
-    )
+async def deadline_entries(ctx: ViewContext, deadlines: list[Deadline]) -> list[DeadlineEntry]:
+    reminders = await next_reminders(ctx)
+    return [
+        DeadlineEntry(
+            kind="deadline",
+            id=deadline.id,
+            deadline_kind=deadline.kind,
+            status=deadline.status,
+            due=ctx.due(deadline.due_date, ProvenanceKind.CALCULATED),
+            source_decision_id=deadline.source_decision_id,
+            assumptions=deadline_assumptions(deadline),
+            next_reminder_at=reminders.get(ObjectRef(type=ObjectType.DEADLINE, id=deadline.id)),
+            actions=deadline_actions(deadline.status),
+        )
+        for deadline in deadlines
+    ]
+
+
+async def next_reminders(ctx: ViewContext) -> dict[ObjectRef, datetime]:
+    """The earliest send time of each object's scheduled reminders, in one read. A reminder
+    whose time has come but the worker hasn't sent yet still counts."""
+    earliest: dict[ObjectRef, datetime] = {}
+    scheduled = await ctx.repo(NotificationRepository).list(status=NotificationStatus.SCHEDULED)
+    for notification in scheduled:
+        about = notification.object_ref
+        if about not in earliest or notification.send_at < earliest[about]:
+            earliest[about] = notification.send_at
+    return earliest
 
 
 def deadline_assumptions(deadline: Deadline) -> list[DeadlineAssumption]:

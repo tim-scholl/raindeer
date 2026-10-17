@@ -14,7 +14,7 @@ from raindeer.queries._items import (
     DraftReplyEntry,
     ObligationEntry,
     TimelineEntry,
-    deadline_entry,
+    deadline_entries,
     draft_reply_entry,
     entry_order,
     obligation_entry,
@@ -34,7 +34,7 @@ async def timeline_entries(
 ) -> list[DeadlineEntry | ObligationEntry | DraftReplyEntry]:
     """Every entry, sorted by date, then deadlines before obligations before replies."""
     entries: list[DeadlineEntry | ObligationEntry | DraftReplyEntry] = [
-        deadline_entry(ctx, deadline) for deadline in await shown_deadlines(ctx)
+        *await deadline_entries(ctx, await shown_deadlines(ctx))
     ]
     for obligation in await ctx.repo(ObligationRepository).list(status=ObligationStatus.ACTIVE):
         if obligation.next_due is not None:

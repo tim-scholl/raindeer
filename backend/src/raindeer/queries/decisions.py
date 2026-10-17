@@ -16,7 +16,7 @@ from raindeer.domain.statuses import CitationStatus, DecisionStatus
 from raindeer.domain.values import DatePeriod, Money
 from raindeer.queries._items import (
     DeadlineEntry,
-    deadline_entry,
+    deadline_entries,
     decision_date,
     decision_provenance,
     entry_order,
@@ -63,9 +63,9 @@ async def load_decision(ctx: ViewContext, decision_id: UUID) -> DecisionDetail:
         for row in await ctx.repo(DecisionRepository).list()
         if row.document_id == decision.document_id
     }
-    deadlines = [
-        deadline_entry(ctx, d) for d in await shown_deadlines(ctx) if d.source_decision_id in rows
-    ]
+    deadlines = await deadline_entries(
+        ctx, [d for d in await shown_deadlines(ctx) if d.source_decision_id in rows]
+    )
     citations = [
         CitationItem(id=c.id, section_version_id=c.section_version_id, claim=c.claim)
         for c in await ctx.repo(CitationRepository).list(status=CitationStatus.VERIFIED)
