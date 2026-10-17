@@ -683,7 +683,7 @@ Notes:
 ---
 
 ## 4.10 Missed deadlines and the daily jobs
-Status: todo
+Status: done
 Depends on: 4.9
 Suggested model: sonnet high
 
@@ -699,13 +699,49 @@ Files: `backend/src/raindeer/commands/mark_deadlines_missed.py`,
 `backend/src/raindeer/commands/_deadlines.py`, `backend/src/raindeer/worker/**`, tests
 
 Done when:
-- [ ] A tracked deadline is `missed` the day after its due date, not on it; its card and
-  proposals leave the inbox; a proposed one past due is untouched (tests)
-- [ ] `complete_deadline` on a missed deadline makes it `done` (test)
-- [ ] The daily job advances an overdue obligation and schedules its next reminders (test)
-- [ ] `just lint test` green
+- [x] A tracked deadline is `missed` the day after its due date, not on it; its card and
+  proposals leave the inbox; a proposed one past due is untouched (tests) —
+  `test_commands_deadlines_missed.py`: `test_a_tracked_deadline_is_missed_the_day_after_its_date`
+  (23:59 and 00:00 Helsinki), `test_only_tracked_deadlines_past_their_date_are_missed` (proposed,
+  dismissed, done, missed, due today, later, another user's), `test_the_deadlines_findings_leave_the_inbox`,
+  `test_the_reminders_not_yet_sent_are_cancelled`
+- [x] `complete_deadline` on a missed deadline makes it `done` (test) —
+  `test_a_missed_deadline_can_still_be_completed` (nothing scheduled again); the lifecycle row
+  in `test_commands_deadlines.py` since 4.1
+- [x] The daily job advances an overdue obligation and schedules its next reminders (test) —
+  `test_commands_daily_job.py`: `test_the_job_marks_deadlines_missed_and_moves_obligations_on`
+  (15.11 and its eight reminders at 09:00 Helsinki after the clock change); the scan's users,
+  Helsinki date, rerun and deleted user in the same file
+- [x] `just lint test` green (3830 backend, rerun after the review fixes)
 
 Notes:
+- Owner decisions (2026-10-17, planning of this task): the daily scan runs at `30 0 * * *` UTC
+  (Procrastinate's cron is UTC: 02:30 Helsinki in winter, 03:30 in summer, after midnight
+  either way and before the 09:00 reminders); the per-user job always runs both commands, so one
+  with nothing to do still writes its event; the scan's read across users is
+  `db/repositories/daily.py`, like 4.9's `reminders.py`.
+- `commands/mark_deadlines_missed.py` (system only, no input) locks the user, reads the tracked
+  deadlines due before today (`DeadlineRepository.list_tracked_due_before_for_update`) and moves
+  each through `settle` in `_deadlines.py`, now shared with `resolve_deadline`: status, inbox
+  (nothing asks for this command, so every open card and proposal of the deadline is dismissed),
+  reminders (cancelled).
+- `worker/daily.py`: `scan_past_due` (task `raindeer.worker.daily_scan`, stalled jobs back
+  first, one job per user with the queueing lock `daily:<user id>`) and `run_daily` (task
+  `raindeer.worker.daily_for_user`, actor `daily`, both commands under one correlation id, new
+  idempotency keys per run, a deleted user skipped). Both retried four times (about 30 s); a run
+  that fails for good is caught up the next day, since the commands work from today's date.
+- Changed outside the Files list: `db/repositories/case_file.py` (the deadline read),
+  `db/repositories/daily.py`, `commands/__init__.py`, `commands/complete_deadline.py`
+  (docstring), and the registry policy table.
+- Reviewer: nothing blocking. Should-fix, done: the daily scan retried too (a lost run would wait
+  a day). Nits, done: the retry comment (about 30 s, not a minute), `complete_deadline`'s
+  docstring, one correlation id per run, why the scan doesn't skip running jobs (no run lock),
+  the deleted-user test asserts no event. Noted: the scan's union has no `(status, date)` index;
+  a sequential scan once a day is fine at this scale.
+- Hand mutations (2026-10-17), each failed tests, then reverted: `<=` in the command's read and
+  in either half of the scan, the scan's date in UTC, no inbox clearing, no `advance_obligations`
+  in the job. `return` as `continue` for a deleted user survives: the second command is refused
+  the same way (one more log line), an equivalent mutant.
 
 ---
 

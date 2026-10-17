@@ -31,6 +31,7 @@ from raindeer.domain.models import (
 )
 from raindeer.domain.refs import ObjectRef, ObjectType
 from raindeer.domain.statuses import (
+    DeadlineStatus,
     DecisionStatus,
     FactStatus,
     FindingStatus,
@@ -144,6 +145,20 @@ class DeadlineRepository(CaseRepository[Deadline]):
     table = _tables["deadlines"]
     model = Deadline
     encrypted_columns = frozenset({"rule_inputs"})
+
+    async def list_tracked_due_before_for_update(self, day: date) -> list[Deadline]:
+        """The user's tracked deadlines due before `day`, locked."""
+        statement = (
+            self._select()
+            .where(
+                self.table.c.status == DeadlineStatus.TRACKED.value,
+                self.table.c.due_date < day,
+            )
+            .order_by(self.table.c.id)
+            .with_for_update()
+        )
+        result = await self._session.execute(statement)
+        return [self._to_model(dict(row)) for row in result.mappings()]
 
 
 class ObligationRepository(CaseRepository[Obligation]):

@@ -10,9 +10,11 @@ from raindeer.commands._crosscheck import CROSSCHECK_TASK
 from raindeer.commands._intake import INTAKE_TASK
 from raindeer.config import Settings
 from raindeer.worker.app import create_queue_app, create_worker_app
+from raindeer.worker.daily import DAILY_TASK
 from raindeer.worker.queue import ProcrastinateJobLookup, ProcrastinateJobQueue
 from raindeer.worker.reminders import SEND_TASK
 from raindeer.worker.tasks import (
+    DAILY_SCAN_TASK,
     HEARTBEAT_TASK,
     INTAKE_RETRIES,
     REMOVE_OLD_JOBS_TASK,
@@ -31,6 +33,9 @@ def test_the_periodic_tasks() -> None:
     assert HEARTBEAT_TASK in app.tasks
     periodic = list(app.periodic_registry.periodic_tasks.values())
     assert sorted((p.task.name, p.cron) for p in periodic) == [
+        # 00:30 UTC: 02:30 Helsinki in winter, 03:30 in summer; after midnight in Helsinki
+        # either way, and before the 09:00 reminders (task 4.10).
+        (DAILY_SCAN_TASK, "30 0 * * *"),
         (HEARTBEAT_TASK, "* * * * *"),
         (REMOVE_OLD_JOBS_TASK, "0 3 * * *"),
         (SCAN_TASK, "* * * * *"),
@@ -96,6 +101,18 @@ def test_the_crosscheck_runs_on_demand_only() -> None:
 def test_the_queue_app_has_none_of_our_tasks() -> None:
     # Procrastinate's built-in tasks are always there.
     assert not [name for name in create_queue_app(SETTINGS).tasks if name.startswith("raindeer.")]
+
+
+def test_the_daily_job_runs_per_user_on_demand_and_is_retried() -> None:
+    # A run that fails for good is caught up by the next day's scan.
+    app = create_worker_app(SETTINGS)
+
+    assert DAILY_TASK not in [p.task.name for p in app.periodic_registry.periodic_tasks.values()]
+    # The scan too: a lost run would wait a day.
+    for name in (DAILY_SCAN_TASK, DAILY_TASK):
+        strategy = app.tasks[name].retry_strategy
+        assert strategy is not None
+        assert strategy.max_attempts == 4
 
 
 def test_the_crosscheck_is_retried() -> None:

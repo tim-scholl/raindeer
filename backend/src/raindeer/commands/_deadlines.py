@@ -145,6 +145,15 @@ async def resolve_deadline(
             ctx, command, {"deadline_id": str(deadline.id)}, related=[about]
         )
         return [proposal]
+    return await settle(ctx, command, deadline, status)
+
+
+async def settle(
+    ctx: CommandContext, command: str, deadline: Deadline, status: DeadlineStatus
+) -> list[ResultRef]:
+    """Store the locked deadline in its new, already checked `status`; clear its findings from
+    the inbox as `command` answers them and bring its reminders in line."""
+    about = ObjectRef(type=ObjectType.DEADLINE, id=deadline.id)
     changed = deadline.evolve(status=status, updated_at=touched_at(ctx, deadline))
     await DeadlineRepository(ctx.session, ctx.cipher).update(changed)
     cleared = await _clear_inbox(ctx, about, command)

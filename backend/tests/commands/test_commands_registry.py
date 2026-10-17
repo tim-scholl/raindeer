@@ -40,6 +40,8 @@ EXPECTED_POLICIES: dict[str, tuple[frozenset[ActorKind], AgentMode]] = {
     "export_case_file": (frozenset({USER}), AgentMode.FORBIDDEN),
     # The intake job only (ADR-0015, ADR-0016).
     "fail_document": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
+    # The daily job only (ADR-0018).
+    "mark_deadlines_missed": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
     "mark_notification_sent": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
     # The cross-check job only (ADR-0016).
     "record_crosscheck": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),

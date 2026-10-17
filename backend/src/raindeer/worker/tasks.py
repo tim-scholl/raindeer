@@ -25,6 +25,7 @@ from raindeer.commands._framework import (
 from raindeer.commands._intake import INTAKE_TASK
 from raindeer.domain.ids import new_id
 from raindeer.intake.pipeline import IntakeModels
+from raindeer.worker.daily import DAILY_TASK, run_daily, scan_past_due
 from raindeer.worker.intake import run_intake, sweep
 from raindeer.worker.queue import ProcrastinateJobLookup
 from raindeer.worker.reminders import (
@@ -40,6 +41,7 @@ HEARTBEAT_TASK = "raindeer.worker.heartbeat"
 SWEEP_TASK = "raindeer.worker.sweep_documents"
 REMOVE_OLD_JOBS_TASK = "raindeer.worker.remove_old_jobs"
 SCAN_TASK = "raindeer.worker.scan_reminders"
+DAILY_SCAN_TASK = "raindeer.worker.daily_scan"
 SERVICES = "command_services"
 INTAKE_MODELS = "intake_models"
 REMINDER_SERVICES = "reminder_services"
@@ -51,6 +53,8 @@ INTAKE_RETRY = RetryStrategy(max_attempts=INTAKE_RETRIES, exponential_wait=3)
 # A reminder that Keycloak or the mail server can't take is retried every 3 minutes, five times
 # (15 minutes, ADR-0019), then waits, still scheduled, for the next scan.
 SEND_RETRY = RetryStrategy(max_attempts=5, wait=180)
+# The daily scan and job: four retries, waits of 2, 4, 8 and 16 s (about 30 s in all).
+DAILY_RETRY = RetryStrategy(max_attempts=4, exponential_wait=2)
 # Finished jobs, failed ones included, are kept this long; they hold ids only (owner, task 3.11).
 FINISHED_JOB_HOURS: Final = 72
 
@@ -103,6 +107,26 @@ def register(app: App) -> None:
             UUID(notification_id),
             UUID(user_id),
         )
+
+    # Procrastinate's cron is in UTC: 00:30 is 02:30 Helsinki in winter, 03:30 in summer, after
+    # midnight in Helsinki either way and before the 09:00 reminders.
+    # Unlike the minute scans, a lost run would wait a day: retried like the daily job.
+    @app.periodic(cron="30 0 * * *")
+    @app.task(
+        name=DAILY_SCAN_TASK,
+        queueing_lock=DAILY_SCAN_TASK,
+        pass_context=True,
+        retry=DAILY_RETRY,
+    )
+    async def daily_scan(context: JobContext, timestamp: int) -> None:
+        """Queues the daily job for each user with something past its date (ADR-0018)."""
+        await scan_past_due(_services(context), ProcrastinateJobLookup(context.app))
+
+    # Queued by the daily scan with the user's lock; a run that fails for good is caught up
+    # the next day.
+    @app.task(name=DAILY_TASK, pass_context=True, retry=DAILY_RETRY)
+    async def daily_for_user(context: JobContext, user_id: str) -> None:
+        await run_daily(_services(context), UUID(user_id))
 
     @app.periodic(cron="0 3 * * *")
     @app.task(name=REMOVE_OLD_JOBS_TASK, queueing_lock=REMOVE_OLD_JOBS_TASK, pass_context=True)
