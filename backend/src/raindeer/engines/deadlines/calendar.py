@@ -3,7 +3,8 @@
 Public holiday dates come from the `holidays` package; the days a deadline can't end on are ours,
 from the act on counting statutory periods (150/1930 § 5, `sources.DEADLINE_HOLIDAYS`):
 Saturdays, Sundays and the named days below. A period counted in days doesn't count its start
-day (§ 2, `sources.COUNTING_RULE`).
+day (§ 2, `sources.COUNTING_RULE`); one counted in months ends on the same day of the month
+(1182/71 art. 3(2)(c), `sources.EU_MONTH_PERIOD`, for the GDPR's reply period).
 """
 
 from collections.abc import Mapping
@@ -12,6 +13,7 @@ from functools import cache
 from types import MappingProxyType
 
 import holidays
+from dateutil.relativedelta import relativedelta
 
 # Ascension Day was on the Saturday before until 1991 (Almanac Office, University of Helsinki),
 # which the package doesn't follow; 1992 is the first year both agree (owner, 2026-10-16).
@@ -83,3 +85,12 @@ def add_days(day: date, days: int) -> date:
     if days < 0:
         raise ValueError(f"a period can't be negative: {days} days")
     return day + timedelta(days=days)
+
+
+def add_months(day: date, months: int) -> date:
+    """The last day of a period of `months` months after `day`: the same day of the month, or
+    the month's last day if it has none (1182/71 art. 3(2)(c)). Not rolled: apply
+    `next_business_day` to the result."""
+    if months < 0:
+        raise ValueError(f"a period can't be negative: {months} months")
+    return day + relativedelta(months=months)

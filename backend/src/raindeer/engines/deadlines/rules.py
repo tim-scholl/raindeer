@@ -1,11 +1,11 @@
-"""The sourced deadline rules table (ADR-0018): when a decision counts as served, and how long
-the appeal window is.
+"""The sourced deadline rules table (ADR-0018): when a decision counts as served, how long
+the appeal window is, and how long an authority has to answer a submitted draft (task 4.11).
 
 Python data, not YAML, so the engine stays pure and every change shows in a reviewed diff. Each
 rule has an id, its parameters and the statute sections it follows (`sources.py`, read on Finlex
-2026-10-16). A deadline stores its rule id with `TABLE_VERSION`; a later version doesn't change
-stored deadlines. The table is listed under "Needs owner review" in `STATUS.md` until signed off;
-a lawyer's review comes before staging.
+2026-10-16 and EUR-Lex 2026-10-17). A deadline stores its rule id with `TABLE_VERSION`; a later
+version doesn't change stored deadlines. The table is listed under "Needs owner review" in
+`STATUS.md` until signed off; a lawyer's review comes before staging.
 
 Kela's own instructions agree: an appeal within 37 days of posting a decision or sending it
 electronically (kela.fi/paatoksesta-valittaminen; kela.fi/paatoksesta-valittaminen-toimeentulotuki,
@@ -17,11 +17,12 @@ from typing import Annotated
 from pydantic import Field
 
 from raindeer.domain.base import DomainModel
+from raindeer.domain.drafts import DraftType
 from raindeer.domain.kinds import AppealType, Authority, BenefitCode, DeliveryMethod
 from raindeer.engines.deadlines import sources
 from raindeer.engines.deadlines.sources import LegalSource
 
-TABLE_VERSION = "2026-10-16"
+TABLE_VERSION = "2026-10-17"
 
 # The rule id of a window taken from the letter because the table has no row for the decision.
 LETTER_PERIOD_RULE_ID = "appeal.letter_period"
@@ -48,6 +49,16 @@ class AppealWindow(DomainModel):
     benefit: BenefitCode
     appeal_type: AppealType
     days: Annotated[int, Field(ge=1)]
+    sources: Annotated[tuple[LegalSource, ...], Field(min_length=1)]
+
+
+class ReplyRule(DomainModel):
+    """The period an authority has to answer a draft of `draft_type`, in months from the day it
+    was received (`replies.py` counts from the day the user sent it)."""
+
+    id: str
+    draft_type: DraftType
+    months: Annotated[int, Field(ge=1)]
     sources: Annotated[tuple[LegalSource, ...], Field(min_length=1)]
 
 
@@ -122,8 +133,26 @@ APPEAL_WINDOWS: tuple[AppealWindow, ...] = (
     ),
 )
 
+# A data request (GDPR art. 15) is answered within a month of receipt, counted and rolled as
+# 1182/71 art. 3 sets out. The extension by two months (art. 12(3)) is the controller's to give,
+# so the table keeps the first month. Other draft types have no period the table knows.
+REPLY_RULES: tuple[ReplyRule, ...] = (
+    ReplyRule(
+        id="reply.data_request",
+        draft_type=DraftType.DATA_REQUEST,
+        months=1,
+        sources=(
+            sources.GDPR_REPLY_PERIOD,
+            sources.EU_MONTH_PERIOD,
+            sources.EU_LAST_DAY,
+            sources.EU_PUBLIC_HOLIDAYS,
+        ),
+    ),
+)
+
 _DELIVERY = {(rule.authority, rule.method): rule for rule in DELIVERY_RULES}
 _WINDOWS = {(w.authority, w.benefit, w.appeal_type): w for w in APPEAL_WINDOWS}
+_REPLIES = {rule.draft_type: rule for rule in REPLY_RULES}
 
 
 def delivery_rule(authority: Authority | None, method: DeliveryMethod) -> DeliveryRule:
@@ -147,3 +176,8 @@ def appeal_window(
     if authority is None or benefit is None:
         return None
     return _WINDOWS.get((authority, benefit, appeal_type))
+
+
+def reply_rule(draft_type: DraftType) -> ReplyRule | None:
+    """The table's reply period for `draft_type`, or None when it has none."""
+    return _REPLIES.get(draft_type)

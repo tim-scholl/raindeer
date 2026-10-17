@@ -1,5 +1,6 @@
 """The Finnish calendar for deadlines (ADR-0018): public holidays from the `holidays` package,
-the days a deadline can't end on (150/1930 § 5), rolling forward and counting days (§ 2)."""
+the days a deadline can't end on (150/1930 § 5), rolling forward, counting days (§ 2) and
+months (1182/71 art. 3(2)(c), task 4.11)."""
 
 from datetime import date, timedelta
 
@@ -12,12 +13,18 @@ from raindeer.engines.deadlines.calendar import (
     FIRST_YEAR,
     LAST_YEAR,
     add_days,
+    add_months,
     finnish_holidays,
     holiday_names,
     is_deadline_holiday,
     next_business_day,
 )
-from raindeer.engines.deadlines.sources import COUNTING_RULE, DEADLINE_HOLIDAYS, LegalSource
+from raindeer.engines.deadlines.sources import (
+    COUNTING_RULE,
+    DEADLINE_HOLIDAYS,
+    EU_MONTH_PERIOD,
+    LegalSource,
+)
 
 # Checked 2026-10-16 against timeanddate.no, "Merkedager i Finland" 2026-2030 (public holidays,
 # the de facto holidays Midsummer Eve and Christmas Eve, and Easter Day and Whit Sunday), and the
@@ -279,6 +286,43 @@ def test_a_period_ending_on_a_holiday_rolls() -> None:
     assert next_business_day(add_days(date(2026, 12, 2), 4)) == date(2026, 12, 7)
 
 
+@pytest.mark.parametrize(
+    ("day", "months", "expected"),
+    [
+        (date(2026, 10, 16), 0, date(2026, 10, 16)),
+        (date(2026, 10, 16), 1, date(2026, 11, 16)),  # the same day of the next month
+        (date(2026, 12, 15), 1, date(2027, 1, 15)),  # across the year boundary
+        (date(2027, 1, 31), 1, date(2027, 2, 28)),  # no 31st: the month's last day
+        (date(2028, 1, 31), 1, date(2028, 2, 29)),  # leap year
+        (date(2026, 8, 31), 1, date(2026, 9, 30)),
+        (date(2026, 1, 30), 1, date(2026, 2, 28)),
+        (date(2026, 2, 28), 1, date(2026, 3, 28)),  # a month end start isn't kept at the end
+        (date(2027, 11, 30), 3, date(2028, 2, 29)),
+        (date(2026, 12, 24), 1, date(2027, 1, 24)),  # holidays count; only the last day rolls
+    ],
+)
+def test_add_months(day: date, months: int, expected: date) -> None:
+    assert add_months(day, months) == expected
+
+
+def test_add_months_refuses_a_negative_count() -> None:
+    with pytest.raises(ValueError, match="negative"):
+        add_months(date(2026, 10, 16), -1)
+
+
+def test_a_month_ending_on_a_weekend_rolls() -> None:
+    # 31 January 2027 + 1 month: Sunday 28 February → Monday 1 March.
+    assert next_business_day(add_months(date(2027, 1, 31), 1)) == date(2027, 3, 1)
+
+
+@given(DAYS, st.integers(min_value=0, max_value=120))
+def test_add_months_keeps_the_day_or_ends_the_month(day: date, months: int) -> None:
+    result = add_months(day, months)
+    assert (result.year - day.year) * 12 + result.month - day.month == months
+    next_day = result + timedelta(days=1)
+    assert result.day == day.day or (result.day < day.day and next_day.day == 1)
+
+
 @given(DAYS)
 def test_next_business_day_is_never_a_deadline_holiday(day: date) -> None:
     assert not is_deadline_holiday(next_business_day(day))
@@ -313,3 +357,9 @@ def test_the_sources_quote_the_sections() -> None:
     assert "ei lueta määräaikaan" in COUNTING_RULE.text
     assert DEADLINE_HOLIDAYS.section == "5 §"
     assert "joulu- tai juhannusaatto tahi arkilauantai" in DEADLINE_HOLIDAYS.text
+
+
+def test_the_month_rule_cites_1182_71() -> None:
+    assert EU_MONTH_PERIOD.statute_id == "1182/71"
+    assert EU_MONTH_PERIOD.section == "3 artikla 2 kohta c alakohta"
+    assert "tuon kuukauden viimeisen päivän" in EU_MONTH_PERIOD.text

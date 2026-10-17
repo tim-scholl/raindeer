@@ -1,7 +1,8 @@
 """Legal sources of the deadline rules, cited as text (ADR-0018).
 
 Linking them to corpus section versions comes with phase 5; until then each rule carries the
-statute, the section, the Finlex URL, the date it was checked and the wording it relies on.
+statute, the section, the URL (Finlex, or EUR-Lex for an EU regulation), the date it was checked
+and the wording it relies on.
 Every source here is listed under "Needs owner review" in `STATUS.md` until signed off.
 """
 
@@ -16,11 +17,14 @@ FINLEX_731_2001 = "https://www.finlex.fi/fi/laki/ajantasa/2001/20010731"
 FINLEX_938_2014 = "https://www.finlex.fi/fi/laki/ajantasa/2014/20140938"
 FINLEX_48_2026 = "https://www.finlex.fi/fi/laki/ajantasa/2026/20260048"
 FINLEX_1412_1997 = "https://www.finlex.fi/fi/laki/ajantasa/1997/19971412"
+EUR_LEX_2016_679 = "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:32016R0679"
+EUR_LEX_1182_71 = "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:31971R1182"
 
 
 class LegalSource(DomainModel):
-    """A statute section a rule follows: `statute_id` as Finlex numbers it (`150/1930`), the
-    section (`5 §`), the consolidated text's URL, when it was read, and the words relied on."""
+    """A statute section a rule follows: `statute_id` as Finlex numbers it (`150/1930`) or the
+    EU regulation's number (`2016/679`), the section (`5 §`, `12 artikla 3 kohta`), the text's
+    URL, when it was read, and the words relied on."""
 
     statute: str
     statute_id: str
@@ -199,5 +203,69 @@ TOIMEENTULOTUKI_RECONSIDERATION = LegalSource(
     text=(
         "Tässä laissa tarkoitettuun Kansaneläkelaitoksen päätökseen saa vaatia oikaisua. "
         "Oikaisuvaatimuksesta säädetään hallintolaissa."
+    ),
+)
+
+# Reply periods (task 4.11). The EU texts are the Finnish ones of the Official Journal (the GDPR
+# also as consolidated, 4.5.2016; same wording), read through the Publications Office.
+
+GDPR_REPLY_PERIOD = LegalSource(
+    statute="Yleinen tietosuoja-asetus (EU) 2016/679",
+    statute_id="2016/679",
+    section="12 artikla 3 kohta",
+    url=EUR_LEX_2016_679,
+    checked_on=date(2026, 10, 17),
+    text=(
+        "Rekisterinpitäjän on toimitettava rekisteröidylle tiedot toimenpiteistä, joihin on "
+        "ryhdytty 15–22 artiklan nojalla "  # noqa: RUF001 - the Official Journal's en dash
+        "tehdyn pyynnön johdosta ilman aiheetonta viivytystä ja joka tapauksessa kuukauden "
+        "kuluessa pyynnön vastaanottamisesta."
+    ),
+)
+
+# The GDPR doesn't say how a month is counted; the EDPB counts it by 1182/71 (Guidelines 01/2022
+# on the right of access, v2.1, paragraphs 160-161, read 2026-10-17).
+EU_MONTH_PERIOD = LegalSource(
+    statute="Neuvoston asetus (ETY, Euratom) N:o 1182/71 määräaikoihin sovellettavista säännöistä",
+    statute_id="1182/71",
+    section="3 artikla 2 kohta c alakohta",
+    url=EUR_LEX_1182_71,
+    checked_on=date(2026, 10, 17),
+    text=(
+        "viikkoina, kuukausina tai vuosina ilmaistu määräaika alkaa kulua määräajan ensimmäisen "
+        "päivän ensimmäisen tunnin alussa ja päättyy määräajan viimeisen viikon, kuukauden tai "
+        "vuoden sen päivän viimeisen tunnin kuluttua umpeen, joka nimeltään tai "
+        "järjestysnumeroltaan vastaa määräajan alkamispäivää. Jos kuukausina tai vuosina "
+        "ilmaistun määräajan viimeisessä kuukaudessa ei ole päivää, jona määräajan tulisi "
+        "päättyä, määräaika päättyy tuon kuukauden viimeisen päivän viimeisen tunnin kuluttua "
+        "umpeen."
+    ),
+)
+
+EU_LAST_DAY = LegalSource(
+    statute="Neuvoston asetus (ETY, Euratom) N:o 1182/71 määräaikoihin sovellettavista säännöistä",
+    statute_id="1182/71",
+    section="3 artikla 4 kohta",
+    url=EUR_LEX_1182_71,
+    checked_on=date(2026, 10, 17),
+    text=(
+        "Jos muina kuin tunteina ilmaistun määräajan viimeinen päivä on yleinen vapaapäivä, "
+        "sunnuntai tai lauantai, määräaika päättyy seuraavan työpäivän viimeisen tunnin kuluttua "
+        "umpeen."
+    ),
+)
+
+# The holidays are the member state's own; the engine uses the 150/1930 § 5 days for them
+# (`calendar.is_deadline_holiday`), not the list Finland reports to the Commission.
+EU_PUBLIC_HOLIDAYS = LegalSource(
+    statute="Neuvoston asetus (ETY, Euratom) N:o 1182/71 määräaikoihin sovellettavista säännöistä",
+    statute_id="1182/71",
+    section="2 artikla 1 kohta",
+    url=EUR_LEX_1182_71,
+    checked_on=date(2026, 10, 17),
+    text=(
+        "Tätä asetusta sovellettaessa `yleisillä vapaapäivillä` tarkoitetaan kaikkia siinä "
+        "jäsenvaltiossa tai yhteisön toimielimessä yleisiksi vapaapäiviksi määriteltyjä päiviä, "
+        "jossa toimi on määrä suorittaa."
     ),
 )

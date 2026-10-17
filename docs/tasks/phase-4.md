@@ -589,7 +589,7 @@ Notes:
 ---
 
 ## 4.11 Reply date for submitted drafts
-Status: todo
+Status: done
 Depends on: 4.3
 Suggested model: sonnet medium
 Parallel: yes (with 4.5)
@@ -604,14 +604,43 @@ Files: `backend/src/raindeer/engines/deadlines/{replies,rules}.py`,
 `backend/src/raindeer/commands/advance_draft_status.py`, tests
 
 Done when:
-- [ ] Table tests: 31 January → end of February (leap year and not), 15 December → January, an
-  end on a non-business day as the source says
-- [ ] A submitted `data_request` has `reply_due`; a submitted `reconsideration_request` has none
-  (tests)
-- [ ] The rule and its source are listed under "Needs owner review"
-- [ ] `just lint test` green
+- [x] Table tests: 31 January → end of February (leap year and not), 15 December → January, an
+  end on a non-business day as the source says (`test_deadlines_replies.py`: 10 cases, among
+  them Saturday 28 February 2026 → 2 March, Christmas Eve, Independence Day, Midsummer Eve)
+- [x] A submitted `data_request` has `reply_due`; a submitted `reconsideration_request` has none
+  (tests; every other draft type too)
+- [x] The rule and its source are listed under "Needs owner review"
+- [x] `just lint test` green (3647 backend)
 
 Notes:
+- The sources, read 2026-10-17 in Finnish (EUR-Lex blocks scripted reads; the Official Journal
+  texts came through the Publications Office, the GDPR also as consolidated, same wording):
+  - GDPR art. 12(3): "kuukauden kuluessa pyynnön vastaanottamisesta". It doesn't say how a month
+    is counted.
+  - EDPB Guidelines 01/2022 on the right of access, v2.1 (28.3.2023), paragraphs 160-161: count
+    by Regulation 1182/71; 5 March → 5 April, 31 August → 30 September; a last day on a weekend
+    or public holiday moves to the next working day.
+  - 1182/71 art. 3(2)(c): a period in months ends on the day with the same number as the start
+    day, or on the month's last day when the month has none; art. 3(4): a last day on a public
+    holiday, Sunday or Saturday moves to the end of the next working day; art. 2(1): public
+    holidays are those of the member state where the act is to be done.
+- So `reply_due` = `next_business_day(add_months(submitted_on, 1))`. `add_months` is new in
+  `calendar.py` (not in Files; `dateutil.relativedelta`, already allowed in `engines/`). The
+  rolling reuses the 150/1930 § 5 days, which add Christmas Eve and Midsummer Eve to the public
+  holidays; Finland's list under 1182/71 art. 2 wasn't read (Needs owner review).
+- `submitted_on` is the Helsinki date of `submitted_at`, the moment the user marked the draft
+  sent. The GDPR counts from receipt, so a posted request comes out early: for a reply date
+  that means the user may chase the authority a few days too soon (Needs owner review). The
+  two-month extension is the controller's to give and isn't in the table.
+- Owner approved bumping `TABLE_VERSION` to 2026-10-17 (a test refuses a source checked after
+  the version). Stored deadlines keep 2026-10-16.
+- Known gap: a draft stores only `reply_due`, no rule id or table version, so provenance can't
+  show inputs → rule → result for it. Not asked for here; it matters when reply dates are
+  recomputed or shown with provenance.
+- The rules test now accepts EUR-Lex URLs for the two EU regulations (`EU_CELEX`); the GDPR quote
+  keeps the Official Journal's en dash (`noqa: RUF001`).
+- Reviewer: nothing blocking; two docstring nits fixed (the article cited for the start day,
+  and `ReplyRule` counting from receipt while the engine counts from sending).
 
 ---
 

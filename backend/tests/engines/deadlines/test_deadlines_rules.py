@@ -1,5 +1,6 @@
 """The sourced rules table (ADR-0018, task 4.3): delivery rules per authority and method, appeal
-windows per authority, benefit and appeal type, each citing the statute sections it follows."""
+windows per authority, benefit and appeal type, and reply periods per draft type (task 4.11),
+each citing the statute sections it follows."""
 
 import re
 from datetime import date
@@ -11,16 +12,24 @@ from raindeer.engines.deadlines.rules import (
     APPEAL_WINDOWS,
     DELIVERY_RULES,
     LETTER_PERIOD_RULE_ID,
+    REPLY_RULES,
     TABLE_VERSION,
     AppealWindow,
     DeliveryRule,
+    ReplyRule,
     appeal_window,
     delivery_rule,
     earliest_delivery_rule,
 )
 from raindeer.engines.deadlines.sources import LegalSource
 
-RULES: tuple[DeliveryRule | AppealWindow, ...] = (*DELIVERY_RULES, *APPEAL_WINDOWS)
+RULES: tuple[DeliveryRule | AppealWindow | ReplyRule, ...] = (
+    *DELIVERY_RULES,
+    *APPEAL_WINDOWS,
+    *REPLY_RULES,
+)
+# The EU regulations the table cites, by number, with their CELEX numbers on EUR-Lex.
+EU_CELEX = {"2016/679": "32016R0679", "1182/71": "31971R1182"}
 ALL_AUTHORITIES: tuple[Authority | None, ...] = (*Authority, None)
 
 
@@ -44,10 +53,16 @@ def _sources() -> list[LegalSource]:
 
 
 @pytest.mark.parametrize("source", _sources(), ids=lambda s: f"{s.statute_id} {s.section}")
-def test_each_source_points_at_its_consolidated_text_on_finlex(source: LegalSource) -> None:
-    number, year = source.statute_id.split("/")
-    assert source.url == f"https://www.finlex.fi/fi/laki/ajantasa/{year}/{year}{int(number):04d}"
-    assert re.fullmatch(r"\d+( [a-z])? §", source.section), source.section
+def test_each_source_points_at_its_text_on_finlex_or_eur_lex(source: LegalSource) -> None:
+    if source.statute_id in EU_CELEX:
+        url = f"https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:{EU_CELEX[source.statute_id]}"
+        section = r"\d+ artikla( \d+ kohta( [a-z] alakohta)?)?"
+    else:
+        number, year = source.statute_id.split("/")
+        url = f"https://www.finlex.fi/fi/laki/ajantasa/{year}/{year}{int(number):04d}"
+        section = r"\d+( [a-z])? §"
+    assert source.url == url
+    assert re.fullmatch(section, source.section), source.section
     assert source.statute and source.text.endswith(".")
 
 
