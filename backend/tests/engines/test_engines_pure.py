@@ -33,6 +33,7 @@ ALLOWED_ROOTS = {
     "types",
     "typing",
     "uuid",
+    "zoneinfo",  # Europe/Helsinki for reminder times (task 4.4); reads tz data, not the clock
     "pydantic",
     "holidays",  # public holiday dates (ADR-0018 amendment); no I/O
     "dateutil",  # recurrence (ADR-0019, task 4.4)
@@ -164,6 +165,7 @@ def test_checker_flags_impure_code(source: str) -> None:
         "from dateutil.rrule import rrule",
         "from pydantic import BaseModel",
         "from datetime import date, timedelta",
+        "from zoneinfo import ZoneInfo",
         "day = date.fromisoformat('2026-10-16')",
         "day = today + timedelta(days=1)",
     ],

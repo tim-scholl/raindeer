@@ -295,7 +295,7 @@ Notes:
 ---
 
 ## 4.4 Recurrence and reminder schedule engines
-Status: todo
+Status: done
 Depends on: 4.1; owner: `python-dateutil` approved as a direct runtime dependency (ADR-0019; done
 2026-10-16)
 Suggested model: sonnet high
@@ -313,14 +313,32 @@ Files: `backend/src/raindeer/engines/deadlines/{recurrence,reminders}.py`,
 `backend/pyproject.toml`, `backend/uv.lock`, `backend/tests/engines/deadlines/**`
 
 Done when:
-- [ ] Recurrence table tests: weekly with `BYDAY`, every second week, monthly on the 15th, monthly
+- [x] Recurrence table tests: weekly with `BYDAY`, every second week, monthly on the 15th, monthly
   on the last day across February and a leap year, the first occurrence on `dtstart` itself
-- [ ] Reminder tests: all four times for a far due date, only those not yet past close to it,
+- [x] Reminder tests: all four times for a far due date, only those not yet past close to it,
   none when the 1-day reminder has passed, correct UTC across the March and October clock
   changes
-- [ ] `just lint test` green
+- [x] `just lint test` green
 
 Notes:
+- Recurrence takes the parsed `RecurrenceRule` (`domain.recurrence`) and builds the `rrule` field
+  by field (no `rrulestr`), weeks from Monday (`wkst=MO`). `next_occurrence` is strictly after
+  `after`, as dateutil's `after(inc=False)`: the first occurrence is `next_occurrence(rule,
+  dtstart, dtstart - 1 day)`. `occurrences` includes both ends of `between`. A `dtstart` off the
+  rule isn't an occurrence (first is the next matching day); `INTERVAL` counts from `dtstart`'s
+  week or month. A bare `FREQ=MONTHLY` from after the 28th is refused, as the `Obligation` model
+  does (dateutil would skip the months without that day).
+- Reminders: `reminder_times(due_date, now)` → `Reminder(lead_days, send_at)` in UTC, earliest
+  first; a time equal to `now` is kept, a naive `now` refused. 2026 clock changes tested on both
+  change days (29 March, 25 October).
+- `zoneinfo` added to the engine purity allowlist (owner, 2026-10-17): tz data, no clock.
+  `python-dateutil>=2.9.0.post0,<2.10`, `types-python-dateutil>=2.9.0.20260807,<2.10`.
+- Reviewer: flagged bare MONTHLY after the 28th as blocking (already refused by the domain model
+  since 4.1; now in the engine too, with tests); added a case that pins the Monday week start;
+  replaced a reminder case that didn't test the Helsinki/UTC hour. Noted: `ZoneInfo` needs system
+  tz data (`tzdata` is locked for Windows only) — a slim worker image must have it (parked).
+- For 4.7: a first due date off the rule gives a `next_due` other than the date typed; the
+  command should refuse it or show it.
 
 ---
 

@@ -21,6 +21,7 @@ dependencies = [
     "pydantic-settings>=2.15.0",
     "pyjwt[crypto]>=2.15.1",
     "pypdfium2>=5.14.0,<5.15",
+    "python-dateutil>=2.9.0.post0,<2.10",
     "python-multipart>=0.0.32,<0.1",
     "pyyaml>=6.0.3",
     "spacy>=3.8,<3.9",
@@ -42,6 +43,7 @@ dev = [
     "pytest-asyncio>=1.4.0",
     "reportlab>=5.0.1,<5.1",
     "ruff>=0.16.9",
+    "types-python-dateutil>=2.9.0.20260807,<2.10",
     "types-pyyaml>=6.0.12.20260906",
     "types-reportlab>=5.0.0.20261008",
 ]
