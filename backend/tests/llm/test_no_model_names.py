@@ -9,7 +9,10 @@ SRC = Path(__file__).resolve().parents[2] / "src"
 ALIASES_FILE = SRC / "raindeer" / "llm" / "aliases.py"
 
 # `raindeer-*` strings that aren't model aliases.
-NOT_ALIASES = {"raindeer-api"}  # the OIDC audience (ADR-0010)
+NOT_ALIASES = {
+    "raindeer-api",  # the OIDC audience (ADR-0010)
+    "raindeer-notifier",  # the Keycloak client that reads email addresses (ADR-0019)
+}
 
 # Model families and provider names that must not appear in backend/src. Matched
 # case-insensitively as substrings. The bare word "openai" is allowed: it's the SDK's import name.

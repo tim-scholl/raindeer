@@ -427,7 +427,7 @@ Notes:
 ---
 
 ## 4.8 Email sending and the Keycloak email directory
-Status: todo
+Status: done
 Depends on: 4.1; owner: realm re-imported with the `raindeer-notifier` client and
 `RAINDEER_NOTIFIER_CLIENT_SECRET` set in `infra/compose/.env` (the agent stops and asks)
 Suggested model: opus high
@@ -452,15 +452,43 @@ Files: `backend/src/raindeer/notifications/**`, `backend/src/raindeer/config.py`
 `backend/pyproject.toml` (marker, mypy override), `docs/owner-checklist.md`, tests
 
 Done when:
-- [ ] An email sent through the SMTP sender arrives in Mailpit (test with the `mailpit` marker,
+- [x] An email sent through the SMTP sender arrives in Mailpit (test with the `mailpit` marker,
   runs in CI)
-- [ ] Against the dev realm, the directory returns the test user's verified address and nothing
+- [x] Against the dev realm, the directory returns the test user's verified address and nothing
   for an unknown id; the notifier client can't read anything but users (`keycloak` marker)
-- [ ] Rendered emails in all three locales pass the content test; a log capture of a send holds
+- [x] Rendered emails in all three locales pass the content test; a log capture of a send holds
   no address
-- [ ] `raindeer.notifications.*` under mypy strict; `just lint test` green
+- [x] `raindeer.notifications.*` under mypy strict; `just lint test` green
 
 Notes:
+- Done 2026-10-17. `notifications/address.py` (`EmailAddress`: redacted `repr` and `str`, refuses
+  whitespace, control characters and header specials), `email.py` (`SmtpEmailSender`,
+  `InMemoryEmailSender`, `EmailSendError` with `smtp_unavailable` or `smtp_rejected`; the To header
+  is a structured `Address`), `directory.py` (`KeycloakEmailDirectory`, `InMemoryEmailDirectory`,
+  `DirectoryError` with `directory_unavailable` or `directory_auth_failed`; the Keycloak URL and
+  realm from `RAINDEER_OIDC_ISSUER`; token renewed 30 s before expiry and once after a 401; a
+  `keycloak_sub` that isn't a UUID raises `ValueError`), `templates/` (`{fi,sv,en}.yaml`,
+  `render_reminder`; the loader refuses any placeholder besides kind, due, days and app link).
+  Errors are raised outside the `except` block, so no smtplib or pydantic error (which can hold the
+  address) travels with them. New settings `RAINDEER_SMTP_HOST/PORT/FROM`, `RAINDEER_APP_URL`,
+  `RAINDEER_NOTIFIER_CLIENT_ID/SECRET`.
+- Owner (2026-10-17): no `just` recipe for the re-import; `docker-compose.yml` passes
+  `RAINDEER_NOTIFIER_CLIENT_SECRET` to Keycloak for the import (a file outside this task's list);
+  the existing realm was deleted and the container recreated (owner checklist). The realm
+  deletion in the admin console failed with `deleteErrorRealmSetting` and nothing in the log;
+  `kcadm.sh delete realms/raindeer` in the container worked. The test users got new Keycloak ids.
+- CI sets `RAINDEER_REQUIRE_MAILPIT=1`: the `mailpit` tests fail there instead of skipping.
+  The Keycloak tests reach the dev realm through a transport captured before the test guard on
+  `httpx2`; they also check 403 on clients, roles, events, client scopes, flows, the master realm
+  and a user update, and that the notifier has no password grant.
+- In dev the API's process reads the notifier secret from the shared `.env` too; only the worker
+  uses it (ADR-0019 holds at staging, where the worker gets its own environment).
+- For 4.9: load the templates at worker start (they load lazily now); a non-UUID sub is a
+  `ValueError`; token requests run under one lock, so with Keycloak down waiters time out in turn.
+- Reviewer: nothing blocking; fixed the To header parsing, a catch-all in `_deliver`,
+  `SMTPNotSupportedError` as rejected, the message built in the thread, the rejected token cleared
+  only if still current, the Mailpit test pinned to localhost:1025, the config comment.
+  `just lint test` green (3581 backend).
 
 ---
 

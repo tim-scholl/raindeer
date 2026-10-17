@@ -68,6 +68,25 @@
           }
         }
       ]
+    },
+    {
+      "clientId": "raindeer-notifier",
+      "name": "rAIndeer notifier (worker)",
+      "description": "The worker reads a user's email address for reminders: client credentials only, service account with realm-management view-users only (ADR-0019).",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${RAINDEER_NOTIFIER_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "frontchannelLogout": false,
+      "attributes": {
+        "oauth2.device.authorization.grant.enabled": "false",
+        "oidc.ciba.grant.enabled": "false"
+      }
     }
   ],
   "users": [
@@ -100,6 +119,15 @@
           "temporary": false
         }
       ]
+    },
+    {
+      "username": "service-account-raindeer-notifier",
+      "enabled": true,
+      "serviceAccountClientId": "raindeer-notifier",
+      "realmRoles": [],
+      "clientRoles": {
+        "realm-management": ["view-users"]
+      }
     }
   ]
 }

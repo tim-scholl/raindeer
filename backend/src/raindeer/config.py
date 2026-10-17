@@ -104,6 +104,19 @@ class Settings(BaseSettings):
     s3_bucket: str = "documents"
     # SeaweedFS ignores the region, but boto3 needs one to sign requests.
     s3_region: str = "us-east-1"
+    # Reminder email over SMTP (ADR-0019): Mailpit in dev. TLS and authentication wait for a real
+    # provider (staging).
+    smtp_host: str = "localhost"
+    smtp_port: int = Field(default=1025, ge=1, le=65535)
+    smtp_from: str = "rAIndeer <noreply@raindeer.invalid>"
+    # The link in reminder emails.
+    app_url: str = "http://localhost:3100"
+    # Confidential realm client whose service account reads users' email addresses (ADR-0019).
+    # Only the worker uses the secret. In dev the API reads the same infra/compose/.env, so its
+    # process has the variable too; the worker gets its own environment at staging. The Keycloak
+    # URL and realm come from `oidc_issuer`.
+    notifier_client_id: str = "raindeer-notifier"
+    notifier_client_secret: SecretStr | None = None
     # Langfuse (ADR-0014): the same variables LiteLLM reads, so without the RAINDEER_ prefix.
     # Empty keys mean no tracing.
     langfuse_host: str | None = Field(default=None, validation_alias="LANGFUSE_HOST")
@@ -123,6 +136,7 @@ class Settings(BaseSettings):
         "s3_endpoint",
         "s3_access_key",
         "s3_secret_key",
+        "notifier_client_secret",
         "langfuse_host",
         "langfuse_public_key",
         "langfuse_secret_key",

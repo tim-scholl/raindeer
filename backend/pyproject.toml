@@ -76,6 +76,7 @@ module = [
     "raindeer.intake.*",
     "raindeer.evals.*",
     "raindeer.storage.*",
+    "raindeer.notifications.*",
 ]
 disallow_any_generics = true
 disallow_subclassing_any = true
@@ -107,6 +108,7 @@ asyncio_default_fixture_loop_scope = "function"
 markers = [
     "keycloak: needs the dev Keycloak (just up); skipped when it isn't reachable",
     "seaweedfs: needs the dev SeaweedFS (just up); skipped when it isn't reachable",
+    "mailpit: needs Mailpit (just up; a service container in CI); skipped when it isn't reachable, fails in CI",
 ]
 
 # spaCy models aren't on PyPI; this one is the release wheel, pinned by URL and by its hash in

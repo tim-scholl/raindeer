@@ -58,7 +58,11 @@ Tick items here so agents can see what's available. Never paste secrets into thi
 - [x] Phase 4 (before task 4.1): review and accept or amend ADR-0018 (deadline engine, calendar, rules table) and ADR-0019 (obligations, reminders, email) — accepted 2026-10-16
 - [x] Phase 4 (before task 4.4): approve `python-dateutil` (and `types-python-dateutil`, dev) as a direct dependency, capped at the minor version (ADR-0019) — approved 2026-10-16, with `holidays` for task 4.2 (ADR-0018 amendment)
 - [ ] Phase 4 (after task 4.1): `just migrate` on the dev database (migration 0006)
-- [ ] Phase 4 (task 4.8): re-import the Keycloak realm with the `raindeer-notifier` client and set `RAINDEER_NOTIFIER_CLIENT_SECRET` in `infra/compose/.env` (the agent stops and asks; never paste it here)
+- [x] Phase 4 (task 4.8, done by the owner 2026-10-17): re-import the Keycloak realm with the `raindeer-notifier` client (the agent stops and asks). Keycloak imports `infra/keycloak/realm-raindeer.json` only when the realm doesn't exist yet, so an existing dev realm is replaced once:
+  1. Add `RAINDEER_NOTIFIER_CLIENT_SECRET=` with `openssl rand -hex 32` to `infra/compose/.env` (never paste it here).
+  2. In the admin console (http://localhost:8080/admin, user `admin`), switch to the `raindeer` realm (Manage realms), open Realm settings, and choose Action → Delete. Delete the realm, not its clients.
+  3. `docker compose -f infra/compose/docker-compose.yml up -d --force-recreate --wait keycloak`: it starts with the new variable and imports the realm file, secrets substituted.
+  The test users get new Keycloak ids, so their old rows in the dev database are no longer reached (synthetic data; signing in registers them again). A fresh setup imports the client on the first `just up`; it only needs the variable in `.env`.
 - [ ] Phase 4 (before task 4.12): sign off the deadline rules table (delivery rules, appeal windows, deadline holidays, reply dates, their sources) and the reminder email texts under "Needs owner review" in `STATUS.md`; a lawyer's review stays before staging
 - [ ] End of the phase 6 spike: OpenFisca or plain Python rules
 - [ ] Before staging: cloud provider, FTN broker test account, domain, DPIA, legal review

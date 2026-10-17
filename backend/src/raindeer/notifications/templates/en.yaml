@@ -1,0 +1,30 @@
+# Reminder email in English (ADR-0019). Only the kind, the due date, the days left and the app link
+# go in: no authority, benefit, amount, name or document detail. Wording under owner review.
+subject: "Reminder: $kind, $due"
+body: |
+  Hello,
+
+  This is a reminder from rAIndeer.
+
+  $kind: $due
+  Time left: $days
+
+  See the details and next steps in rAIndeer:
+  $app_url
+
+  This message was sent automatically; replies are not read. You can turn off email reminders in the rAIndeer settings.
+date: "$day $month_name $year"
+month_names: [January, February, March, April, May, June, July, August, September, October, November, December]
+days_left:
+  one: "1 day"
+  other: "$count days"
+deadlines:
+  reconsideration_request: Deadline for a request for reconsideration
+  appeal: Deadline for an appeal
+  information_reply: Deadline for replying to a request for information
+  change_report: Deadline for reporting a change
+  other: Deadline
+obligations:
+  job_applications: Reporting job applications
+  income_reporting: Reporting income
+  other: Recurring task

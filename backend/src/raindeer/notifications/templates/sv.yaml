@@ -1,0 +1,29 @@
+# Reminder email in Swedish (ADR-0019). Only the kind, the due date, the days left and the app link
+# go in: no authority, benefit, amount, name or document detail. Wording under owner review.
+subject: "Påminnelse: $kind, $due"
+body: |
+  Hej,
+
+  det här är en påminnelse från rAIndeer.
+
+  $kind: $due
+  Tid kvar: $days
+
+  Se uppgifterna och nästa steg i rAIndeer:
+  $app_url
+
+  Det här meddelandet har skickats automatiskt och du kan inte svara på det. Du kan stänga av påminnelser per e-post i inställningarna i rAIndeer.
+date: "$day.$month.$year"
+days_left:
+  one: "1 dag"
+  other: "$count dagar"
+deadlines:
+  reconsideration_request: Tidsfrist för begäran om omprövning
+  appeal: Tidsfrist för besvär
+  information_reply: Tidsfrist för svar på begäran om utredning
+  change_report: Tidsfrist för ändringsanmälan
+  other: Tidsfrist
+obligations:
+  job_applications: Anmälan av jobbansökningar
+  income_reporting: Anmälan av inkomster
+  other: Återkommande uppgift
