@@ -416,7 +416,7 @@ Outcome (task 3.15, 2026-10-16): critical fields 0.980 correct on the born-digit
 
 **Done when:** at least 40 table-driven cases pass, including holidays and year boundaries, and reminders arrive at 14, 7, 3 and 1 days.
 
-Outcome (task 4.12, 2026-10-17): 45 table-driven cases pass; each golden Kela decision gets its deadline from review, and a tracked deadline and a monthly obligation get their reminders at 14, 7, 3 and 1 days, at 09:00 Helsinki in the app and by email through Mailpit (`backend/tests/integration/test_phase4_flow.py`). The owner's sign-off of the rules table and the email texts and the CI run on the pushed branch are still open; the phase criteria with their evidence are in `docs/tasks/phase-4.md`.
+Outcome (task 4.12, 2026-10-17): 45 table-driven cases pass; each golden Kela decision gets its deadline from review, and a tracked deadline and a monthly obligation get their reminders at 14, 7, 3 and 1 days, at 09:00 Helsinki in the app and by email through Mailpit (`backend/tests/integration/test_phase4_flow.py`). The owner signed off the rules table and the email texts (2026-10-17); the CI run on the pushed branch is still open; the phase criteria with their evidence are in `docs/tasks/phase-4.md`.
 
 ### Phase 5 — Legal corpus
 

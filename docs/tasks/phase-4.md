@@ -19,15 +19,14 @@ Phase done when:
   covering every delivery method, every estimate assumption, weekends, each fixed and movable
   holiday, Christmas and Midsummer Eve, and year boundaries; each case states its derivation —
   45 cases in six files, coverage checked from the results (`test_deadlines_cases.py`, task 4.3)
-- [ ] Each golden Kela decision, reviewed through `review_document`, gets one proposed deadline
+- [x] Each golden Kela decision, reviewed through `review_document`, gets one proposed deadline
   and one `deadline_found` card with the date the signed-off table gives; the yleistuki and
   toimeentulotuki letters as estimates naming their assumptions, and the housing allowance
   letters too (`letter_period_only`) while the test letters name a reconsideration (task 4.3
-  notes; integration test on the recorded phase 3 fixtures) — open: passes on the table as it
-  stands (`TABLE_VERSION` "2026-10-17"), which isn't signed off yet.
+  notes; integration test on the recorded phase 3 fixtures) —
   `test_a_reviewed_golden_kela_decision_gets_its_deadline` (`test_phase4_flow.py`, the five
   letters) checks each date and its assumptions against the test's own list and against
-  `cases/golden.yaml`; ticks with the sign-off below, after any change it brings
+  `cases/golden.yaml`; the table (`TABLE_VERSION` "2026-10-17") signed off unchanged 2026-10-17
 - [ ] A tracked deadline and an active obligation get in-app and email reminders at 14, 7, 3 and
   1 days at 09:00 Helsinki; the emails arrive in Mailpit, in CI too, and hold no authority,
   benefit, amount or name; dismissing or completing cancels the rest (integration test with an
@@ -49,9 +48,9 @@ Phase done when:
   `test_engines_pure.py`; nothing in the review's deadline step, the reminder and daily jobs
   imports the model client; in `test_phase4_flow` only intake gets model answers and every step
   writes exactly the expected command events with their actors
-- [ ] The rules table (delivery, appeal windows, deadline holidays, reply dates) with its sources
+- [x] The rules table (delivery, appeal windows, deadline holidays, reply dates) with its sources
   and the email texts are signed off by the owner under "Needs owner review" in `STATUS.md` —
-  open: waiting for the owner
+  signed off 2026-10-17, all approved as written, with the agent's choices in 4.5, 4.7 and 4.9
 - [x] ADR-0018 and ADR-0019 accepted by the owner (2026-10-16; ADR-0018 with the `holidays`
   package for the dates)
 - [ ] `just lint test` and CI green; mypy strict covers `raindeer.notifications.*`; owner ran
@@ -259,7 +258,7 @@ Done when:
   the draft had 19.9.) → 23.10.2026; Sanna's: post on 4.9. → 11.9. → Sunday 11.10. → 12.10.2026;
   Mikael's: post on 12.6. → 19.6. → Sunday 19.7. → 20.7.2026; Aleksi's yleistuki: no sending date,
   decided 8.5. → estimate 15.6.2026; Jari's: no delivery method, sent 29.9. → estimate
-  29.10.2026), to be confirmed once the owner signs off the table. The three housing allowance
+  29.10.2026), confirmed by the owner's sign-off of the table (2026-10-17). The three housing allowance
   letters and the yleistuki letter are `letter_period_only` estimates while the letters name a
   reconsideration (notes)
 - [x] Property tests above pass (plus: any decision gives a result, never an error)
@@ -841,11 +840,14 @@ Done when:
 - [ ] The integration test passes locally and in CI (Mailpit service) — passes locally (7 tests,
   about 2 s, none skipped); CI after the owner pushes
 - [x] Every phase criterion above ticked with evidence, or left open with the reason — criteria
-  2 and 7 wait for the sign-off, 3 and 9 for CI
+  3 and 9 wait for CI (2 and 7 ticked with the sign-off, 2026-10-17)
 - [ ] `just lint test` green; the branch pushed and CI green (owner reads CI) — `just lint test`
   green (3837 backend); push and CI are the owner's
 
 Notes:
+- Owner sign-off (2026-10-17, during this task): the calendar, the rules table, the reply date,
+  the email texts and the agent's choices in 4.5, 4.7 and 4.9, all approved as written; nothing
+  in the table or the tests changed.
 - Owner decision (2026-10-17, planning of this task): go ahead before the sign-off and check the
   golden dates twice, against the test's own list and against task 4.3's `cases/golden.yaml`
   (`test_the_expected_dates_are_the_golden_cases`); a change at sign-off shows in both, and the
