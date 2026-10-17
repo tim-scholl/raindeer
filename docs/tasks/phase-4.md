@@ -15,29 +15,49 @@ Branch: `phase-4/deadline-engine`, from `main` after the phase 3 merge (PR #5). 
 unchanged.
 
 Phase done when:
-- [ ] At least 40 table-driven deadline cases pass (`backend/tests/engines/deadlines/cases/`),
+- [x] At least 40 table-driven deadline cases pass (`backend/tests/engines/deadlines/cases/`),
   covering every delivery method, every estimate assumption, weekends, each fixed and movable
-  holiday, Christmas and Midsummer Eve, and year boundaries; each case states its derivation
+  holiday, Christmas and Midsummer Eve, and year boundaries; each case states its derivation —
+  45 cases in six files, coverage checked from the results (`test_deadlines_cases.py`, task 4.3)
 - [ ] Each golden Kela decision, reviewed through `review_document`, gets one proposed deadline
   and one `deadline_found` card with the date the signed-off table gives; the yleistuki and
   toimeentulotuki letters as estimates naming their assumptions, and the housing allowance
   letters too (`letter_period_only`) while the test letters name a reconsideration (task 4.3
-  notes; integration test on the recorded phase 3 fixtures)
+  notes; integration test on the recorded phase 3 fixtures) — open: passes on the table as it
+  stands (`TABLE_VERSION` "2026-10-17"), which isn't signed off yet.
+  `test_a_reviewed_golden_kela_decision_gets_its_deadline` (`test_phase4_flow.py`, the five
+  letters) checks each date and its assumptions against the test's own list and against
+  `cases/golden.yaml`; ticks with the sign-off below, after any change it brings
 - [ ] A tracked deadline and an active obligation get in-app and email reminders at 14, 7, 3 and
   1 days at 09:00 Helsinki; the emails arrive in Mailpit, in CI too, and hold no authority,
   benefit, amount or name; dismissing or completing cancels the rest (integration test with an
-  injected clock)
-- [ ] A tracked deadline past its date becomes `missed` and leaves the inbox; a user can still
-  complete it (tests)
-- [ ] A `data_request` draft moved to `submitted` gets its `reply_due` from the table (tests)
-- [ ] No model call anywhere in the deadline path; `engines/` is pure (an import test from 4.2:
-  no database, HTTP, model client or clock) and every write goes through a command (tests)
+  injected clock) — `test_phase4_flow` passes locally against Mailpit (the yleistuki deadline
+  and the income report get all four in both channels, the report's across the end of summer
+  time; completing the revised letter's deadline cancels its 3- and 1-day reminders; each email
+  is the Finnish template's text, with no authority, benefit, name or amount, in any case);
+  dismissing is `test_commands_reminders.py` (dismiss and complete, task 4.6); open until CI
+  runs it on the pushed branch
+- [x] A tracked deadline past its date becomes `missed` and leaves the inbox; a user can still
+  complete it (tests) — `test_phase4_flow` (the yleistuki deadline: still open until midnight in
+  Helsinki on its due date, missed after it, gone from Now's count and reminders, then completed), and task 4.10's
+  command and job tests
+- [x] A `data_request` draft moved to `submitted` gets its `reply_due` from the table (tests) —
+  `test_deadlines_replies.py`, `test_commands_drafts.py` and the timeline and Now query tests
+  (task 4.11)
+- [x] No model call anywhere in the deadline path; `engines/` is pure (an import test from 4.2:
+  no database, HTTP, model client or clock) and every write goes through a command (tests) —
+  `test_engines_pure.py`; nothing in the review's deadline step, the reminder and daily jobs
+  imports the model client; in `test_phase4_flow` only intake gets model answers and every step
+  writes exactly the expected command events with their actors
 - [ ] The rules table (delivery, appeal windows, deadline holidays, reply dates) with its sources
-  and the email texts are signed off by the owner under "Needs owner review" in `STATUS.md`
+  and the email texts are signed off by the owner under "Needs owner review" in `STATUS.md` —
+  open: waiting for the owner
 - [x] ADR-0018 and ADR-0019 accepted by the owner (2026-10-16; ADR-0018 with the `holidays`
   package for the dates)
 - [ ] `just lint test` and CI green; mypy strict covers `raindeer.notifications.*`; owner ran
-  `just migrate` (migration 0006)
+  `just migrate` (migration 0006) — `just lint test` green (3837 backend, task 4.12); mypy strict
+  lists `raindeer.notifications.*` (`backend/pyproject.toml`); migration 0006 run 2026-10-16;
+  open until the owner reads CI on the pushed branch
 
 Who runs what: no task needs the models. 4.8 and 4.12 need the dev stack (`just up`: Keycloak,
 Mailpit); 4.8 needs the owner to re-import the realm and set the notifier secret. The owner signs
@@ -802,7 +822,7 @@ Notes:
 ---
 
 ## 4.12 Phase 4 integration test and wrap-up
-Status: todo
+Status: in progress
 Depends on: 4.1–4.11
 Suggested model: opus high
 
@@ -818,8 +838,38 @@ Files: `backend/tests/integration/test_phase4_flow.py`, `docs/tasks/phase-4.md`,
 `docs/implementation-plan.md`, `STATUS.md`, `docs/owner-checklist.md`
 
 Done when:
-- [ ] The integration test passes locally and in CI (Mailpit service)
-- [ ] Every phase criterion above ticked with evidence, or left open with the reason
-- [ ] `just lint test` green; the branch pushed and CI green (owner reads CI)
+- [ ] The integration test passes locally and in CI (Mailpit service) — passes locally (7 tests,
+  about 2 s, none skipped); CI after the owner pushes
+- [x] Every phase criterion above ticked with evidence, or left open with the reason — criteria
+  2 and 7 wait for the sign-off, 3 and 9 for CI
+- [ ] `just lint test` green; the branch pushed and CI green (owner reads CI) — `just lint test`
+  green (3837 backend); push and CI are the owner's
 
 Notes:
+- Owner decision (2026-10-17, planning of this task): go ahead before the sign-off and check the
+  golden dates twice, against the test's own list and against task 4.3's `cases/golden.yaml`
+  (`test_the_expected_dates_are_the_golden_cases`); a change at sign-off shows in both, and the
+  engine's case test keeps the YAML true to the table.
+- The flow follows Aleksi's letters in time: the yleistuki deadline (due 15.6.2026) gets its four
+  reminders and is missed on 16.6.; the revised housing allowance deadline (23.10.) gets two and
+  is completed on 16.10.; the monthly income report (first due 5.11.) gets its four across the
+  end of summer time (06:00 UTC until 25.10., 07:00 after) and is moved on to 5.12. by the daily
+  job. Each email is checked against the Finnish template's rendering and for words it must not
+  hold (any case, `eur` and `€` too); the test user's address is unique, each step expects
+  exactly one new email (by Mailpit id: its times can't order emails sent within one second),
+  and the emails are deleted afterwards (a failed delete only warns). The missed check runs at
+  20:30 and 21:30 UTC on the due date, either side of midnight in Helsinki.
+- The daily job records `mark_deadlines_missed` and `advance_obligations` on every run, even
+  when one has nothing to do (task 4.10); the test expects both.
+- Shared helpers moved from `test_phase3_flow.py` to `integration_support.py` with public names
+  (golden upload, intake models, job runner, review input); the `mailpit` fixture moved from
+  `tests/notifications/conftest.py` to `tests/conftest.py`. `Steps.expect` shows the events it
+  found when they differ. Not in Files.
+- Reviewer: nothing blocking. Should-fix done: new emails found by id instead of sorting by
+  Mailpit's `Created` text (flaky within a second); the forbidden words case-insensitive with
+  amounts; dismissing cited from the command tests. Nits done: the cases path from the test file,
+  status checks and a warning-only cleanup, the Helsinki midnight boundary, comments on reading
+  the notification table and on the pinned SMTP port.
+- Hand mutations (2026-10-17), each failed the test, then reverted: completing a deadline
+  cancels nothing (1 failed); Kela's electronic delivery 3 days instead of 7 (2 failed); reminders
+  at 10:00 instead of 09:00 (1 failed).
