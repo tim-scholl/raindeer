@@ -27,15 +27,15 @@ Phase done when:
   `test_a_reviewed_golden_kela_decision_gets_its_deadline` (`test_phase4_flow.py`, the five
   letters) checks each date and its assumptions against the test's own list and against
   `cases/golden.yaml`; the table (`TABLE_VERSION` "2026-10-17") signed off unchanged 2026-10-17
-- [ ] A tracked deadline and an active obligation get in-app and email reminders at 14, 7, 3 and
+- [x] A tracked deadline and an active obligation get in-app and email reminders at 14, 7, 3 and
   1 days at 09:00 Helsinki; the emails arrive in Mailpit, in CI too, and hold no authority,
   benefit, amount or name; dismissing or completing cancels the rest (integration test with an
   injected clock) — `test_phase4_flow` passes locally against Mailpit (the yleistuki deadline
   and the income report get all four in both channels, the report's across the end of summer
   time; completing the revised letter's deadline cancels its 3- and 1-day reminders; each email
   is the Finnish template's text, with no authority, benefit, name or amount, in any case);
-  dismissing is `test_commands_reminders.py` (dismiss and complete, task 4.6); open until CI
-  runs it on the pushed branch
+  dismissing is `test_commands_reminders.py` (dismiss and complete, task 4.6); in CI too:
+  run 39053968395 on `9047162` passed its 7 tests with the Mailpit service (2026-10-17)
 - [x] A tracked deadline past its date becomes `missed` and leaves the inbox; a user can still
   complete it (tests) — `test_phase4_flow` (the yleistuki deadline: still open until midnight in
   Helsinki on its due date, missed after it, gone from Now's count and reminders, then completed), and task 4.10's
@@ -53,10 +53,11 @@ Phase done when:
   signed off 2026-10-17, all approved as written, with the agent's choices in 4.5, 4.7 and 4.9
 - [x] ADR-0018 and ADR-0019 accepted by the owner (2026-10-16; ADR-0018 with the `holidays`
   package for the dates)
-- [ ] `just lint test` and CI green; mypy strict covers `raindeer.notifications.*`; owner ran
+- [x] `just lint test` and CI green; mypy strict covers `raindeer.notifications.*`; owner ran
   `just migrate` (migration 0006) — `just lint test` green (3837 backend, task 4.12); mypy strict
   lists `raindeer.notifications.*` (`backend/pyproject.toml`); migration 0006 run 2026-10-16;
-  open until the owner reads CI on the pushed branch
+  CI run 39053968395 on `9047162`: `backend` (3818 passed, 19 skipped: the `keycloak`-marked
+  tests and the storage and auth tests that need local services, as before) and `frontend` green
 
 Who runs what: no task needs the models. 4.8 and 4.12 need the dev stack (`just up`: Keycloak,
 Mailpit); 4.8 needs the owner to re-import the realm and set the notifier secret. The owner signs
@@ -821,7 +822,7 @@ Notes:
 ---
 
 ## 4.12 Phase 4 integration test and wrap-up
-Status: in progress
+Status: done
 Depends on: 4.1–4.11
 Suggested model: opus high
 
@@ -837,12 +838,13 @@ Files: `backend/tests/integration/test_phase4_flow.py`, `docs/tasks/phase-4.md`,
 `docs/implementation-plan.md`, `STATUS.md`, `docs/owner-checklist.md`
 
 Done when:
-- [ ] The integration test passes locally and in CI (Mailpit service) — passes locally (7 tests,
-  about 2 s, none skipped); CI after the owner pushes
-- [x] Every phase criterion above ticked with evidence, or left open with the reason — criteria
-  3 and 9 wait for CI (2 and 7 ticked with the sign-off, 2026-10-17)
-- [ ] `just lint test` green; the branch pushed and CI green (owner reads CI) — `just lint test`
-  green (3837 backend); push and CI are the owner's
+- [x] The integration test passes locally and in CI (Mailpit service) — passes locally (7 tests,
+  about 2 s, none skipped) and in CI run 39053968395 on `9047162` (7 passed, Mailpit healthy)
+- [x] Every phase criterion above ticked with evidence, or left open with the reason — all nine
+  ticked (2 and 7 with the sign-off, 2026-10-17; 3 and 9 with CI run 39053968395)
+- [x] `just lint test` green; the branch pushed and CI green (owner reads CI) — `just lint test`
+  green (3837 backend); branch pushed, CI run 39053968395 on `9047162` green (`backend`,
+  `frontend`), read 2026-10-19
 
 Notes:
 - Owner sign-off (2026-10-17, during this task): the calendar, the rules table, the reply date,
