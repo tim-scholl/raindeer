@@ -9,6 +9,9 @@ A confirmed decision supersedes the active decisions it revises: same benefit, o
 periods, decided no later. When an active one was decided later, the confirmed one is
 superseded at once instead. Decisions about `other` benefits, or without a period, supersede
 nothing (owner review, task 3.12).
+
+Each confirmed letter gets its appeal deadline proposed, with a `deadline_found` card
+(ADR-0018, task 4.5).
 """
 
 from collections.abc import Sequence
@@ -21,6 +24,7 @@ from pydantic import Field, model_validator
 
 from raindeer.commands._case import lock_case_file, touched_at
 from raindeer.commands._crosscheck import is_income_key, request_crosscheck
+from raindeer.commands._deadlines import propose_for_decisions
 from raindeer.commands._facts import (
     confirm,
     correct,
@@ -252,6 +256,8 @@ async def review_document(ctx: CommandContext, input: ReviewDocument) -> Sequenc
         else:
             refs.append(_decision_ref(answered))
     refs += await _settle_revisions(ctx, confirmed)
+    # Also for a row superseded at once: an older decision can still be appealed (ADR-0018).
+    refs += await propose_for_decisions(ctx, confirmed)
 
     refs += await _accept_review_findings(ctx, document)
     done = document.evolve(status=reviewed, updated_at=touched_at(ctx, document))

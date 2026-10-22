@@ -11,6 +11,8 @@ from raindeer.domain.statuses import (
     DraftStatus,
     FactStatus,
     FindingStatus,
+    NotificationStatus,
+    ObligationStatus,
     ScenarioStatus,
 )
 
@@ -83,7 +85,31 @@ DEADLINE_LIFECYCLE = Lifecycle(
         _DL.TRACKED: frozenset({_DL.DONE, _DL.MISSED, _DL.DISMISSED}),
         _DL.DISMISSED: frozenset(),
         _DL.DONE: frozenset(),
-        _DL.MISSED: frozenset(),
+        # complete_deadline: the user acted after all (ADR-0018).
+        _DL.MISSED: frozenset({_DL.DONE}),
+    },
+)
+
+_OB = ObligationStatus
+OBLIGATION_LIFECYCLE = Lifecycle(
+    "obligation",
+    ObligationStatus,
+    {
+        # end_obligation; nothing reactivates one (ADR-0019).
+        _OB.ACTIVE: frozenset({_OB.ENDED}),
+        _OB.ENDED: frozenset(),
+    },
+)
+
+_NO = NotificationStatus
+NOTIFICATION_LIFECYCLE = Lifecycle(
+    "notification",
+    NotificationStatus,
+    {
+        # The reminder job sends or cancels it; resolving its object cancels it (ADR-0019).
+        _NO.SCHEDULED: frozenset({_NO.SENT, _NO.CANCELLED}),
+        _NO.SENT: frozenset(),
+        _NO.CANCELLED: frozenset(),
     },
 )
 

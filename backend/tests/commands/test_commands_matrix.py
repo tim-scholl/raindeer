@@ -8,7 +8,7 @@ from typing import Any
 from uuid import UUID
 
 import pytest
-from command_support import command_input, read_events, register, seed_fact
+from command_support import command_input, read_events, register, seed_fact, seed_source
 
 from raindeer.commands import registry
 from raindeer.commands._framework import (
@@ -20,13 +20,16 @@ from raindeer.commands._framework import (
     dispatch,
 )
 from raindeer.domain.ids import new_id
+from raindeer.domain.refs import ObjectType
 
 USER_COMMANDS = sorted(spec.name for spec in registry if spec.http_routable)
 USER_ONLY_COMMANDS = [
     name for name in USER_COMMANDS if registry.get(name).agent_mode is AgentMode.FORBIDDEN
 ]
 # Commands whose input names no object of the user's, so there is no other user's object to
-# try. create_draft's object is optional; its source is tested below.
+# try. The objects of create_draft and add_obligation are optional; their sources are tested
+# below.
+OPTIONAL_SOURCE = {"create_draft", "add_obligation"}
 WITHOUT_OBJECT = {"answer_onboarding", "update_preferences", "export_case_file", "delete_account"}
 # Commands whose input names the new object they create: a taken id is tested per command
 # (test_commands_register_document.py).
@@ -34,7 +37,7 @@ CREATES_NAMED_OBJECT = {"register_document"}
 WITH_OBJECT = [
     name
     for name in USER_COMMANDS
-    if name not in WITHOUT_OBJECT | CREATES_NAMED_OBJECT | {"create_draft"}
+    if name not in WITHOUT_OBJECT | CREATES_NAMED_OBJECT | OPTIONAL_SOURCE
 ]
 
 
@@ -57,7 +60,8 @@ async def _run(
 def test_commands_without_an_object_take_no_id() -> None:
     for name in WITHOUT_OBJECT:
         assert not _names_an_id(registry.get(name).input.model_json_schema()), name
-    assert _names_an_id(registry.get("create_draft").input.model_json_schema())
+    for name in OPTIONAL_SOURCE:
+        assert _names_an_id(registry.get(name).input.model_json_schema()), name
 
 
 @pytest.mark.parametrize("name", WITH_OBJECT)
@@ -79,6 +83,21 @@ async def test_a_draft_from_another_users_object_is_not_found(services: CommandS
 
     with pytest.raises(ObjectNotFoundError):
         await _run(services, other, "create_draft", input, Actor.user(other))
+    assert [event.command for event in await read_events(services, other)] == ["register_user"]
+
+
+@pytest.mark.parametrize("type", [ObjectType.DOCUMENT, ObjectType.DECISION])
+async def test_an_obligation_from_another_users_object_is_not_found(
+    services: CommandServices, type: ObjectType
+) -> None:
+    owner = await register(services)
+    other = await register(services)
+    source = await seed_source(services, owner, type)
+    input = await command_input(services, other, "add_obligation")
+    input["source_object"] = {"type": type.value, "id": str(source.id)}
+
+    with pytest.raises(ObjectNotFoundError):
+        await _run(services, other, "add_obligation", input, Actor.user(other))
     assert [event.command for event in await read_events(services, other)] == ["register_user"]
 
 

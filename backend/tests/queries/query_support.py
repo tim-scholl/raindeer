@@ -19,6 +19,7 @@ from raindeer.db.repositories import (
     ExtractionRepository,
     FactRepository,
     FindingRepository,
+    NotificationRepository,
     ObligationRepository,
     ScenarioRepository,
     UserKeyRepository,
@@ -41,6 +42,7 @@ from raindeer.domain.kinds import (
     DeadlineKind,
     DeliveryMethod,
     DocumentType,
+    NotificationChannel,
     ObligationKind,
     ParsePath,
     ReceivedVia,
@@ -58,6 +60,7 @@ from raindeer.domain.models import (
     Fact,
     FieldIssue,
     Finding,
+    Notification,
     Obligation,
     Scenario,
 )
@@ -72,6 +75,7 @@ from raindeer.domain.statuses import (
     ExtractionStatus,
     FactStatus,
     FindingStatus,
+    NotificationStatus,
     ObligationStatus,
     ScenarioStatus,
 )
@@ -218,10 +222,23 @@ class Seeder:
         }
         return await self.add(DeadlineRepository, Deadline, **(defaults | values))
 
+    async def notification(
+        self, about: ObjectRef, send_at: datetime, **values: Any
+    ) -> Notification:
+        defaults = {
+            "object_ref": about,
+            "channel": NotificationChannel.IN_APP,
+            "send_at": send_at,
+            "lead_days": 7,
+            "status": NotificationStatus.SCHEDULED,
+        }
+        return await self.add(NotificationRepository, Notification, **(defaults | values))
+
     async def obligation(self, **values: Any) -> Obligation:
         defaults = {
             "kind": ObligationKind.JOB_APPLICATIONS,
-            "recurrence": "FREQ=MONTHLY;BYMONTHDAY=30",
+            "recurrence": "FREQ=MONTHLY;BYMONTHDAY=-1",
+            "dtstart": date(2026, 9, 30),
             "next_due": date(2026, 9, 30),
             "status": ObligationStatus.ACTIVE,
         }

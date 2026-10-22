@@ -1,4 +1,5 @@
-"""complete_deadline: the user marks a tracked deadline as done (user only, ADR-0008).
+"""complete_deadline: the user marks a tracked or missed deadline as done (user only, ADR-0008,
+ADR-0018).
 
 Only the user knows that they acted, so an agent can't even propose it. Proposals still open
 for the deadline leave the inbox as dismissed.

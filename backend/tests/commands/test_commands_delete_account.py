@@ -79,7 +79,12 @@ async def test_leaves_a_tombstone(services: CommandServices) -> None:
     user = await read_user(services, user_id)
     assert user is not None
     assert user.status is UserStatus.DELETED
-    assert (user.keycloak_sub, user.locale, user.plain_language) == (None, None, None)
+    assert (user.keycloak_sub, user.locale, user.plain_language, user.email_reminders) == (
+        None,
+        None,
+        None,
+        None,
+    )
     assert user.deleted_at == NOW
     assert user.updated_at == NOW
     # The register_user event is gone; the tombstone doesn't point at its deletion event.

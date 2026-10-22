@@ -24,6 +24,7 @@ from command_support import (
     read_events,
     read_facts,
     read_findings,
+    read_notifications,
     register,
     seed_deadline,
     seed_draft,
@@ -252,12 +253,17 @@ async def _proposed_deadline(
 @pytest.mark.parametrize(
     ("command", "seed", "resolved"),
     [
-        ("confirm_fact", _proposed_fact, (ObjectType.FACT, "confirmed")),
-        ("track_deadline", _proposed_deadline, (ObjectType.DEADLINE, "tracked")),
+        ("confirm_fact", _proposed_fact, {(ObjectType.FACT, "confirmed")}),
+        # Tracking also schedules the deadline's reminders (task 4.6).
+        (
+            "track_deadline",
+            _proposed_deadline,
+            {(ObjectType.DEADLINE, "tracked"), (ObjectType.NOTIFICATION, "scheduled")},
+        ),
     ],
 )
 async def test_accepting_a_proposal_while_resolving_its_object_applies_it_once(
-    committed: Committed, command: str, seed: Any, resolved: tuple[ObjectType, str]
+    committed: Committed, command: str, seed: Any, resolved: set[tuple[ObjectType, str]]
 ) -> None:
     # One request goes from the finding to the object, the other from the object to the
     # finding. Both take the user lock first, so they run one after the other instead of
@@ -287,8 +293,11 @@ async def test_accepting_a_proposal_while_resolving_its_object_applies_it_once(
     (applied,) = [outcome for outcome in outcomes if isinstance(outcome, CommandResult)]
     assert {(ref.type, ref.status) for ref in applied.objects} == {
         (ObjectType.FINDING, "accepted"),
-        resolved,
+        *resolved,
     }
+    # Applied once: one set of reminders, the ones the result lists.
+    reminders = {ref.id for ref in applied.objects if ref.type is ObjectType.NOTIFICATION}
+    assert {n.id for n in await read_notifications(services, user_id)} == reminders
     (finding,) = await read_findings(services, user_id)
     assert finding.status is FindingStatus.ACCEPTED
     commands = [event.command for event in await read_events(services, user_id)][1:]

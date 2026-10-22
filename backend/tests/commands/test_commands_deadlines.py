@@ -14,6 +14,7 @@ from command_support import (
     read_deadlines,
     read_events,
     read_findings,
+    read_notifications,
     register,
     seed_deadline,
     seed_finding,
@@ -65,7 +66,8 @@ TRANSITIONS: list[tuple[str, DeadlineStatus, DeadlineStatus | None]] = [
     ("complete_deadline", _T, _D),
     ("complete_deadline", _X, None),
     ("complete_deadline", _D, None),
-    ("complete_deadline", _M, None),
+    # ADR-0018: the user acted after all.
+    ("complete_deadline", _M, _D),
 ]
 ALLOWED = [(command, before) for command, before, after in TRANSITIONS if after is not None]
 REFUSED = [(command, before) for command, before, after in TRANSITIONS if after is None]
@@ -102,6 +104,14 @@ def _deadline_ref(deadline: Deadline) -> ResultRef:
 
 def _finding_ref(finding: Finding) -> ResultRef:
     return ResultRef(type=ObjectType.FINDING, id=finding.id, status=finding.status.value)
+
+
+async def _reminder_refs(services: CommandServices, user_id: UUID) -> list[ResultRef]:
+    """The notifications a command scheduled or cancelled come last in its result (task 4.6)."""
+    return [
+        ResultRef(type=ObjectType.NOTIFICATION, id=n.id, status=n.status.value)
+        for n in await read_notifications(services, user_id)
+    ]
 
 
 def _proposal(command: str, deadline_id: UUID) -> AgentProposalPayload:
@@ -147,7 +157,8 @@ async def test_transitions(
     # Only the status and the time change: the date and the rule behind it stay as computed.
     changed = deadline.evolve(status=after, updated_at=LATER)
     assert await read_deadlines(services, user_id) == [changed]
-    assert result.objects == (_deadline_ref(changed),)
+    # Tracking schedules the deadline's reminders; nothing else had any (test_commands_reminders).
+    assert result.objects == (_deadline_ref(changed), *await _reminder_refs(services, user_id))
 
 
 @pytest.mark.parametrize("command", COMMANDS)
@@ -296,7 +307,11 @@ async def test_the_deadlines_findings_leave_the_inbox(
     assert await read_findings(services, user_id) == [*closed, *untouched]
     changed, unchanged = await read_deadlines(services, user_id)
     assert unchanged == other
-    assert result.objects == (_deadline_ref(changed), *(_finding_ref(f) for f in closed))
+    assert result.objects == (
+        _deadline_ref(changed),
+        *(_finding_ref(f) for f in closed),
+        *await _reminder_refs(services, user_id),
+    )
 
 
 async def test_findings_already_resolved_stay_as_they_are(services: CommandServices) -> None:
@@ -313,7 +328,10 @@ async def test_findings_already_resolved_stay_as_they_are(services: CommandServi
     result = await _run(services, "track_deadline", user_id, deadline.id)
 
     assert await read_findings(services, user_id) == [dismissed]
-    assert [ref.type for ref in result.objects] == [ObjectType.DEADLINE]
+    assert [ref.type for ref in result.objects] == [
+        ObjectType.DEADLINE,
+        *[ObjectType.NOTIFICATION] * 8,
+    ]
 
 
 # --- Other actors ---------------------------------------------------------------------------

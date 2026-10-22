@@ -14,6 +14,7 @@ from command_support import (
     read_events,
     read_facts,
     read_findings,
+    read_notifications,
     register,
     seed_deadline,
     seed_fact,
@@ -336,10 +337,17 @@ async def test_accepting_a_deadline_proposal_runs_it(
     parent, child = (await read_events(services, user_id))[2:]
     assert [parent.command, child.command] == ["accept_finding", command]
     assert parent.correlation_id == child.correlation_id
+    # Tracking schedules the deadline's reminders, dismissing has none to cancel (task 4.6).
+    reminders = [
+        ResultRef(type=ObjectType.NOTIFICATION, id=n.id, status=n.status.value)
+        for n in await read_notifications(services, user_id)
+    ]
+    assert len(reminders) == (8 if after is DeadlineStatus.TRACKED else 0)
     assert result.objects == (
         _finding_ref(accepted),
         ResultRef(type=ObjectType.DEADLINE, id=deadline.id, status=after.value),
         _finding_ref(card),
+        *reminders,
     )
 
 

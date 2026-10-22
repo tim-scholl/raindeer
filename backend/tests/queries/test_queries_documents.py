@@ -9,7 +9,7 @@ from query_support import NOW, Seeder, register
 
 from raindeer.commands._framework import CommandServices
 from raindeer.domain.fact_keys import ProvenanceKind
-from raindeer.domain.kinds import DecisionField, DocumentType, ScenarioType
+from raindeer.domain.kinds import DeadlineKind, DecisionField, DocumentType, ScenarioType
 from raindeer.domain.refs import ObjectRef, ObjectType
 from raindeer.domain.statuses import (
     CitationStatus,
@@ -19,7 +19,8 @@ from raindeer.domain.statuses import (
     DocumentStatus,
     FactStatus,
 )
-from raindeer.domain.values import Money
+from raindeer.domain.values import DatePeriod, Money
+from raindeer.engines.deadlines.appeal import AppealDeadline, appeal_deadline
 
 ISO_NOW = NOW.isoformat().replace("+00:00", "Z")
 
@@ -130,12 +131,18 @@ async def test_a_decision_with_its_deadlines_and_verified_citations(
     seed = await _seeder(services, sign_in)
     document = await seed.document()
     decision = await seed.decision(document.id)
-    other = await seed.decision(document.id)
+    # Another letter's decision: the rows of one letter share its deadline (task 4.5).
+    other = await seed.decision((await seed.document()).id)
     later = await seed.deadline(
         DeadlineStatus.TRACKED, due_date=date(2026, 11, 1), source_decision_id=decision.id
     )
-    first = await seed.deadline(DeadlineStatus.PROPOSED, source_decision_id=decision.id)
-    await seed.deadline(DeadlineStatus.DISMISSED, source_decision_id=decision.id)
+    # One deadline per decision and kind (ADR-0018).
+    first = await seed.deadline(
+        DeadlineStatus.PROPOSED, kind=DeadlineKind.APPEAL, source_decision_id=decision.id
+    )
+    await seed.deadline(
+        DeadlineStatus.DISMISSED, kind=DeadlineKind.OTHER, source_decision_id=decision.id
+    )
     await seed.deadline(source_decision_id=other.id)
     ref = ObjectRef(type=ObjectType.DECISION, id=decision.id)
     verified = await seed.citation(ref, claim="TEST verified claim")
@@ -172,6 +179,33 @@ async def test_a_decision_with_its_deadlines_and_verified_citations(
             "claim": "TEST verified claim",
         }
     ]
+
+
+async def test_a_decision_shows_its_letters_deadline_and_its_assumptions(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed = await _seeder(services, sign_in)
+    document = await seed.document()
+    first = await seed.decision(document.id, period=DatePeriod(start=date(2026, 8, 1)))
+    second = await seed.decision(document.id)
+    # One deadline per letter, from its row in force last, as review_document leaves it.
+    result = appeal_deadline(second, date(2026, 9, 29))
+    assert isinstance(result, AppealDeadline)
+    deadline = await seed.deadline(
+        DeadlineStatus.PROPOSED,
+        due_date=result.due_date,
+        rule_id=result.rule_id,
+        rule_inputs=result.rule_inputs,
+        source_decision_id=second.id,
+    )
+
+    for decision in (first, second):
+        body = (await client.get(f"/v1/decisions/{decision.id}")).json()
+        (entry,) = body["deadlines"]
+        assert (entry["id"], entry["source_decision_id"]) == (str(deadline.id), str(second.id))
+        # The letters name a reconsideration where the act gives a valitus: an estimate.
+        assert entry["assumptions"] == ["letter_period_only"]
+        assert entry["due"]["value"] == "2026-10-23"
 
 
 async def test_a_decision_without_optional_values(

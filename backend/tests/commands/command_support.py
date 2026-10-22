@@ -36,6 +36,7 @@ from raindeer.db.repositories import (
     FactRepository,
     FindingRepository,
     NotFoundError,
+    NotificationRepository,
     ObligationRepository,
     ScenarioRepository,
     UserKeyRepository,
@@ -59,6 +60,7 @@ from raindeer.domain.kinds import (
     BenefitCode,
     DeadlineKind,
     DocumentType,
+    NotificationChannel,
     ObligationKind,
     ParsePath,
     ReceivedVia,
@@ -76,6 +78,7 @@ from raindeer.domain.models import (
     Fact,
     FieldIssue,
     Finding,
+    Notification,
     Obligation,
     Scenario,
     User,
@@ -91,6 +94,7 @@ from raindeer.domain.statuses import (
     ExtractionStatus,
     FactStatus,
     FindingStatus,
+    NotificationStatus,
     ObligationStatus,
     ScenarioStatus,
 )
@@ -231,6 +235,7 @@ async def seed_deadline(
     services: CommandServices,
     user_id: UUID,
     status: DeadlineStatus = DeadlineStatus.PROPOSED,
+    due_date: date = date(2026, 10, 23),
 ) -> Deadline:
     """A deadline written through the repository, as the deadline engine will create them
     (phase 4). The rule and its inputs are test values, not a real rule."""
@@ -244,7 +249,7 @@ async def seed_deadline(
             created_at=NOW,
             updated_at=NOW,
             kind=DeadlineKind.RECONSIDERATION_REQUEST,
-            due_date=date(2026, 10, 23),
+            due_date=due_date,
             rule_id="test.rule",
             rule_inputs={"note": SENTINEL, "sent_date": "2026-09-21"},
             status=status,
@@ -252,6 +257,41 @@ async def seed_deadline(
         cipher = FieldCipher(await user_key(session, user_id), user_id)
         await DeadlineRepository(session, cipher).add(deadline)
     return deadline
+
+
+async def read_notifications(services: CommandServices, user_id: UUID) -> list[Notification]:
+    async with services.session_factory() as session:
+        cipher = FieldCipher(await user_key(session, user_id), user_id)
+        return await NotificationRepository(session, cipher).list()
+
+
+async def seed_notification(
+    services: CommandServices,
+    user_id: UUID,
+    about: ObjectRef | None = None,
+    status: NotificationStatus = NotificationStatus.SCHEDULED,
+    **fields: Any,
+) -> Notification:
+    """A notification as `track_deadline` leaves them: the 1-day in-app reminder of a deadline
+    due on 23.10.2026 (about a new id unless `about` is given)."""
+    values: dict[str, Any] = {
+        "object_ref": about or ObjectRef(type=ObjectType.DEADLINE, id=new_id()),
+        "channel": NotificationChannel.IN_APP,
+        "send_at": datetime(2026, 10, 22, 6, 0, tzinfo=UTC),
+        "lead_days": 1,
+        "sent_at": NOW if status is NotificationStatus.SENT else None,
+        **fields,
+    }
+    return await _add(
+        services, user_id, NotificationRepository, Notification, status=status, **values
+    )
+
+
+async def update_notification(services: CommandServices, notification: Notification) -> None:
+    """Overwrite a notification through its repository, as the sending job will (task 4.9)."""
+    async with services.session_factory() as session, session.begin():
+        cipher = FieldCipher(await user_key(session, notification.user_id), notification.user_id)
+        await NotificationRepository(session, cipher).update(notification)
 
 
 async def seed_finding(
@@ -310,6 +350,29 @@ async def _add[D: CaseObject](
         cipher = FieldCipher(await user_key(session, user_id), user_id)
         await repository(session, cipher).add(obj)
     return obj
+
+
+async def read_obligations(services: CommandServices, user_id: UUID) -> list[Obligation]:
+    async with services.session_factory() as session:
+        cipher = FieldCipher(await user_key(session, user_id), user_id)
+        return await ObligationRepository(session, cipher).list()
+
+
+async def seed_obligation(
+    services: CommandServices,
+    user_id: UUID,
+    status: ObligationStatus = ObligationStatus.ACTIVE,
+    **fields: Any,
+) -> Obligation:
+    """An obligation as `add_obligation` leaves it: monthly on the 15th from 15.10.2026."""
+    values: dict[str, Any] = {
+        "kind": ObligationKind.INCOME_REPORTING,
+        "recurrence": "FREQ=MONTHLY;BYMONTHDAY=15",
+        "dtstart": date(2026, 10, 15),
+        "next_due": date(2026, 10, 15),
+        **fields,
+    }
+    return await _add(services, user_id, ObligationRepository, Obligation, status=status, **values)
 
 
 _SUBMITTED_OR_LATER = {DraftStatus.SUBMITTED, DraftStatus.AWAITING, DraftStatus.ANSWERED}
@@ -398,6 +461,7 @@ async def seed_source(services: CommandServices, user_id: UUID, type: ObjectType
             Obligation,
             kind=ObligationKind.JOB_APPLICATIONS,
             recurrence="FREQ=MONTHLY;BYMONTHDAY=1",
+            dtstart=date(2026, 10, 1),
             status=ObligationStatus.ACTIVE,
         )
     elif type is ObjectType.FINDING:
@@ -764,6 +828,14 @@ async def command_input(services: CommandServices, user_id: UUID, name: str) -> 
             return {"deadline_id": str(deadline.id)}
         case "create_draft":
             return {"type": "data_request"}
+        case "add_obligation":
+            return {
+                "kind": "income_reporting",
+                "recurrence": "FREQ=MONTHLY;BYMONTHDAY=15",
+                "first_due": "2026-10-15",
+            }
+        case "end_obligation":
+            return {"obligation_id": str((await seed_obligation(services, user_id)).id)}
         case "update_draft_fields":
             draft = await seed_draft(services, user_id)
             return {"draft_id": str(draft.id), "fields": {"reason": "TEST text"}}

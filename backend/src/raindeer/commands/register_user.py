@@ -40,6 +40,8 @@ async def register_user(ctx: CommandContext, input: RegisterUser) -> Sequence[Re
         keycloak_sub=input.keycloak_sub,
         locale=input.locale,
         plain_language=input.plain_language,
+        # On by default; changed with update_preferences (ADR-0019).
+        email_reminders=True,
         status=UserStatus.ACTIVE,
         created_at=ctx.now,
         updated_at=ctx.now,

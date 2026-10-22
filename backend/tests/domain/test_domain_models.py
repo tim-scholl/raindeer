@@ -22,8 +22,10 @@ from raindeer.domain.ids import new_id
 from raindeer.domain.kinds import (
     Authority,
     BenefitCode,
+    DeadlineKind,
     DecisionField,
     DocumentType,
+    ObligationKind,
     ParsePath,
     ReceivedVia,
 )
@@ -38,6 +40,7 @@ from raindeer.domain.statuses import (
     FactStatus,
     FindingStatus,
     NotificationStatus,
+    ObligationStatus,
     ScenarioStatus,
     UserStatus,
 )
@@ -265,6 +268,7 @@ def test_user_tombstone_invariants() -> None:
         keycloak_sub="f3c1-test",
         locale="fi",
         plain_language=False,
+        email_reminders=True,
         status=UserStatus.ACTIVE,
         created_at=NOW,
         updated_at=NOW,
@@ -276,6 +280,7 @@ def test_user_tombstone_invariants() -> None:
         keycloak_sub=None,
         locale=None,
         plain_language=None,
+        email_reminders=None,
         deleted_at=NOW,
         origin_event_id=None,
     )
@@ -289,6 +294,10 @@ def test_user_tombstone_invariants() -> None:
         active.evolve(status=UserStatus.DELETED, keycloak_sub=None, deleted_at=NOW)
     with pytest.raises(ValidationError, match="preferences"):
         active.evolve(locale=None)
+    with pytest.raises(ValidationError, match="preferences"):
+        active.evolve(email_reminders=None)
+    with pytest.raises(ValidationError, match="preferences"):
+        tombstone.evolve(email_reminders=False)
 
 
 def test_evolve_revalidates_invariants() -> None:
@@ -344,6 +353,7 @@ def test_notification_sent_at_matches_status() -> None:
         object_ref=ObjectRef(type=ObjectType.DEADLINE, id=new_id()),
         channel="in_app",
         send_at=NOW,
+        lead_days=7,
     )
     models.Notification(**base, status=NotificationStatus.SCHEDULED)
     models.Notification(**base, status=NotificationStatus.SENT, sent_at=NOW)
@@ -351,6 +361,68 @@ def test_notification_sent_at_matches_status() -> None:
         models.Notification(**base, status=NotificationStatus.SENT)
     with pytest.raises(ValidationError, match="sent_at"):
         models.Notification(**base, status=NotificationStatus.SCHEDULED, sent_at=NOW)
+
+
+def test_deadline_kinds_cover_both_appeal_types() -> None:
+    # ADR-0018: the appeal type picks the kind; a valitus has its own.
+    assert {kind.value for kind in DeadlineKind} >= {"reconsideration_request", "appeal"}
+
+
+@pytest.mark.parametrize(("lead_days", "valid"), [(-1, False), (0, True), (14, True), (15, False)])
+def test_notification_lead_days(lead_days: int, valid: bool) -> None:
+    base = shared(
+        object_ref=ObjectRef(type=ObjectType.DEADLINE, id=new_id()),
+        channel="email",
+        send_at=NOW,
+        status=NotificationStatus.SCHEDULED,
+    )
+    if valid:
+        assert models.Notification(**base, lead_days=lead_days).lead_days == lead_days
+    else:
+        with pytest.raises(ValidationError, match="lead_days"):
+            models.Notification(**base, lead_days=lead_days)
+
+
+def _obligation(recurrence: str, dtstart: date) -> models.Obligation:
+    return models.Obligation(
+        **shared(
+            kind=ObligationKind.INCOME_REPORTING,
+            recurrence=recurrence,
+            dtstart=dtstart,
+            status=ObligationStatus.ACTIVE,
+        )
+    )
+
+
+def test_obligation_recurrence_uses_the_restricted_grammar() -> None:
+    assert _obligation("FREQ=MONTHLY;BYMONTHDAY=-1", date(2026, 10, 31)).dtstart == date(
+        2026, 10, 31
+    )
+    with pytest.raises(ValidationError, match="COUNT"):
+        _obligation("FREQ=MONTHLY;COUNT=3", date(2026, 10, 1))
+    with pytest.raises(ValidationError, match="dtstart"):
+        models.Obligation(
+            **shared(
+                kind=ObligationKind.INCOME_REPORTING,
+                recurrence="FREQ=WEEKLY",
+                status=ObligationStatus.ACTIVE,
+            )
+        )
+
+
+@pytest.mark.parametrize(("day", "valid"), [(1, True), (28, True), (29, False), (31, False)])
+def test_monthly_obligation_without_a_month_day_starts_on_a_day_every_month_has(
+    day: int, valid: bool
+) -> None:
+    # dateutil skips months without the start's day; BYMONTHDAY=-1 is the way to the month end.
+    dtstart = date(2026, 10, day)
+    if valid:
+        _obligation("FREQ=MONTHLY", dtstart)
+    else:
+        with pytest.raises(ValidationError, match="BYMONTHDAY"):
+            _obligation("FREQ=MONTHLY", dtstart)
+    _obligation("FREQ=MONTHLY;BYMONTHDAY=1", dtstart)
+    _obligation("FREQ=WEEKLY", dtstart)
 
 
 def test_extraction_model_alias_is_a_role_alias() -> None:

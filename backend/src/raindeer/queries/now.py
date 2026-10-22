@@ -7,7 +7,9 @@ Rules chosen in task 1.9 (owner review in STATUS.md):
   from today on, by date, at most `COMING_UP_LIMIT`; `open_deadline_count` counts every tracked
   deadline;
 - expected total: the sum of the `paid` and `changed` benefits' monthly amounts, `calculated`;
-- drafts needing action: `drafting` and `ready`.
+- drafts needing action: `drafting` and `ready`;
+- reminders (task 4.9): per tracked deadline or active obligation, the latest in-app reminder
+  sent for its current due date, by due date.
 """
 
 from datetime import date
@@ -16,7 +18,13 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, Field
 
-from raindeer.db.repositories import DeadlineRepository, DraftRepository, FindingRepository
+from raindeer.db.repositories import (
+    DeadlineRepository,
+    DraftRepository,
+    FindingRepository,
+    NotificationRepository,
+    ObligationRepository,
+)
 from raindeer.domain.drafts import DraftType
 from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.findings import (
@@ -30,15 +38,19 @@ from raindeer.domain.findings import (
     RuleChangePayload,
     Severity,
 )
-from raindeer.domain.models import Finding
+from raindeer.domain.kinds import NotificationChannel
+from raindeer.domain.models import Finding, Notification
 from raindeer.domain.refs import ObjectRef, ObjectType
 from raindeer.domain.statuses import (
     BenefitStatus,
     DeadlineStatus,
     DraftStatus,
     FindingStatus,
+    NotificationStatus,
+    ObligationStatus,
 )
 from raindeer.domain.values import Money
+from raindeer.engines.deadlines.reminders import reminded_due_date
 from raindeer.queries._items import (
     DeadlineEntry,
     DraftReplyEntry,
@@ -46,6 +58,7 @@ from raindeer.queries._items import (
     TimelineEntry,
 )
 from raindeer.queries._view import (
+    DueDate,
     Sourced,
     UserAction,
     ViewContext,
@@ -109,6 +122,18 @@ class DraftSummary(ViewModel):
     updated_at: AwareDatetime
 
 
+class ReminderItem(ViewModel):
+    """A reminder sent in the app (ADR-0019); `id` is the notification's."""
+
+    id: UUID
+    # The tracked deadline or active obligation it is about.
+    about: ObjectRef
+    due: DueDate
+    # How many days before `due` it was sent for: 14, 7, 3 or 1.
+    lead_days: int
+    sent_at: AwareDatetime
+
+
 class NowView(ViewModel):
     today: date
     findings: list[FindingItem]
@@ -117,6 +142,7 @@ class NowView(ViewModel):
     benefits: list[BenefitSummary]
     expected_monthly_total: Sourced[Money] | None
     drafts_needing_action: list[DraftSummary]
+    reminders: list[ReminderItem]
 
 
 def _payload_view(finding: Finding) -> FindingPayloadView:
@@ -190,6 +216,40 @@ def _expected_total(summaries: list[BenefitSummary]) -> Sourced[Money] | None:
     return Sourced[Money](value=sum(amounts, Money.zero()), provenance=ProvenanceKind.CALCULATED)
 
 
+async def _reminders(ctx: ViewContext) -> list[ReminderItem]:
+    """The latest sent in-app reminder of each open object, for the date it is due now: an
+    obligation that has moved on leaves the earlier date's reminders out."""
+    due_dates: dict[ObjectRef, date] = {}
+    for deadline in await ctx.repo(DeadlineRepository).list(status=DeadlineStatus.TRACKED):
+        due_dates[ObjectRef(type=ObjectType.DEADLINE, id=deadline.id)] = deadline.due_date
+    for obligation in await ctx.repo(ObligationRepository).list(status=ObligationStatus.ACTIVE):
+        if obligation.next_due is not None:
+            ref = ObjectRef(type=ObjectType.OBLIGATION, id=obligation.id)
+            due_dates[ref] = obligation.next_due
+    latest: dict[ObjectRef, Notification] = {}
+    for notification in await ctx.repo(NotificationRepository).list(status=NotificationStatus.SENT):
+        about = notification.object_ref
+        if notification.channel is not NotificationChannel.IN_APP or due_dates.get(
+            about
+        ) != reminded_due_date(notification.lead_days, notification.send_at):
+            continue
+        shown = latest.get(about)
+        if shown is None or (shown.send_at, shown.id) < (notification.send_at, notification.id):
+            latest[about] = notification
+    items = [
+        ReminderItem(
+            id=notification.id,
+            about=about,
+            due=ctx.due(due_dates[about], ProvenanceKind.CALCULATED),
+            lead_days=notification.lead_days,
+            sent_at=notification.sent_at,
+        )
+        for about, notification in latest.items()
+        if notification.sent_at is not None
+    ]
+    return sorted(items, key=lambda item: (item.due.value, item.sent_at, item.id))
+
+
 async def load_now(ctx: ViewContext) -> NowView:
     entries = await timeline_entries(ctx)
     coming_up = [entry for entry in entries if _is_coming_up(entry, ctx.today)]
@@ -224,4 +284,5 @@ async def load_now(ctx: ViewContext) -> NowView:
         benefits=benefits,
         expected_monthly_total=_expected_total(benefits),
         drafts_needing_action=drafts,
+        reminders=await _reminders(ctx),
     )

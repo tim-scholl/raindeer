@@ -1,5 +1,5 @@
-"""`domain/` and `engines/` are pure (AGENTS.md rule 8): they import only an allowlist of stdlib
-modules, Pydantic, `domain/`, and an engine also `engines/`."""
+"""`domain/` is pure (AGENTS.md rule 8): it imports only an allowlist of stdlib modules, Pydantic
+and `domain/`. `engines/` has its own test (`tests/engines/test_engines_pure.py`)."""
 
 import ast
 import subprocess
@@ -9,10 +9,8 @@ from pathlib import Path
 import pytest
 
 import raindeer.domain
-import raindeer.engines
 
 DOMAIN_DIR = Path(raindeer.domain.__file__).parent
-ENGINES_DIR = Path(raindeer.engines.__file__).parent
 
 # An allowlist, not a blocklist: a new import has to be added here on purpose.
 ALLOWED_ROOTS = {
@@ -54,12 +52,8 @@ def _within(name: str, package: str) -> bool:
     return name == package or name.startswith(f"{package}.")
 
 
-def is_allowed(name: str, module: str) -> bool:
-    if _within(name, "raindeer.domain"):
-        return True
-    if _within(module, "raindeer.engines") and _within(name, "raindeer.engines"):
-        return True
-    return name.split(".")[0] in ALLOWED_ROOTS
+def is_allowed(name: str) -> bool:
+    return _within(name, "raindeer.domain") or name.split(".")[0] in ALLOWED_ROOTS
 
 
 def forbidden_imports(source: str, module: str) -> list[str]:
@@ -77,27 +71,23 @@ def forbidden_imports(source: str, module: str) -> list[str]:
                 names = [".".join([*base, *([node.module] if node.module else [])])]
         else:
             continue
-        found.extend(name for name in names if not is_allowed(name, module))
+        found.extend(name for name in names if not is_allowed(name))
     return found
 
 
 def module_name(path: Path) -> str:
-    root = DOMAIN_DIR if path.is_relative_to(DOMAIN_DIR) else ENGINES_DIR
-    relative = path.relative_to(root).with_suffix("").as_posix().replace("/", ".")
-    return f"raindeer.{root.name}.{relative}"
+    relative = path.relative_to(DOMAIN_DIR).with_suffix("").as_posix().replace("/", ".")
+    return f"raindeer.domain.{relative}"
 
 
 DOMAIN_MODULES = sorted(DOMAIN_DIR.rglob("*.py"))
-ENGINE_MODULES = sorted(ENGINES_DIR.rglob("*.py"))
-PURE_MODULES = DOMAIN_MODULES + ENGINE_MODULES
 
 
-def test_domain_and_engines_have_modules() -> None:
+def test_domain_has_modules() -> None:
     assert len(DOMAIN_MODULES) >= 8
-    assert any(module_name(p) == "raindeer.engines.crosscheck.__init__" for p in ENGINE_MODULES)
 
 
-@pytest.mark.parametrize("path", PURE_MODULES, ids=module_name)
+@pytest.mark.parametrize("path", DOMAIN_MODULES, ids=module_name)
 def test_module_imports_only_allowed_modules(path: Path) -> None:
     assert forbidden_imports(path.read_text(), module_name(path)) == []
 
@@ -136,15 +126,14 @@ def test_checker_allows_domain_and_pydantic(source: str) -> None:
     assert forbidden_imports(source, "raindeer.domain.models") == []
 
 
-def test_only_engines_import_engines() -> None:
+def test_domain_does_not_import_engines() -> None:
     source = "from raindeer.engines.crosscheck import cross_check"
-    assert forbidden_imports(source, "raindeer.engines.rules.__init__") == []
     assert forbidden_imports(source, "raindeer.domain.models") != []
 
 
-def test_importing_domain_and_engines_loads_no_io_or_other_layers() -> None:
+def test_importing_domain_loads_no_io_or_other_layers() -> None:
     # A fresh interpreter, so the transitive import graph is checked, not just direct imports.
-    modules = [module_name(p).removesuffix(".__init__") for p in PURE_MODULES]
+    modules = [module_name(p).removesuffix(".__init__") for p in DOMAIN_MODULES]
     script = (
         "import importlib, sys\n"
         f"for m in {modules!r}: importlib.import_module(m)\n"

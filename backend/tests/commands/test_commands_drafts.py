@@ -4,7 +4,7 @@ Users and agents start drafts and fill in their fields; only the user moves a dr
 because only the user knows what they sent.
 """
 
-from datetime import timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
@@ -426,6 +426,52 @@ async def test_transitions(
     assert await read_drafts(services, user_id) == [changed]
     assert changed.reply_due is None
     assert result.objects == (_draft_ref(changed),)
+
+
+async def test_a_submitted_data_request_gets_its_reply_date(services: CommandServices) -> None:
+    user_id = await register(services)
+    draft = await seed_draft(services, user_id, _READY, type=DraftType.DATA_REQUEST)
+    steps = [(_SUBMITTED, LATER), (_AWAITING, LATER + timedelta(days=40)), (_ANSWERED, None)]
+
+    for status, when in steps:
+        if when is not None:
+            services.clock.value = when  # type: ignore[attr-defined]
+        input = {"draft_id": str(draft.id), "status": status.value}
+        await _run(services, "advance_draft_status", user_id, input)
+        # Submitted Tuesday 29 September 2026 (Helsinki): one month, Thursday 29 October (GDPR
+        # art. 12(3), task 4.11). The later steps keep it.
+        [stored] = await read_drafts(services, user_id)
+        assert (stored.status, stored.reply_due) == (status, date(2026, 10, 29))
+
+
+async def test_the_reply_date_counts_from_the_helsinki_day(services: CommandServices) -> None:
+    user_id = await register(services)
+    draft = await seed_draft(services, user_id, _READY, type=DraftType.DATA_REQUEST)
+    # Saturday 31 October 2026, 22:30 UTC, is Sunday 1 November in Helsinki: Tuesday 1 December,
+    # not Monday 30 November.
+    services.clock.value = datetime(2026, 10, 31, 22, 30, tzinfo=UTC)  # type: ignore[attr-defined]
+    input = {"draft_id": str(draft.id), "status": "submitted"}
+
+    await _run(services, "advance_draft_status", user_id, input)
+
+    [stored] = await read_drafts(services, user_id)
+    assert stored.reply_due == date(2026, 12, 1)
+
+
+@pytest.mark.parametrize("type", [t for t in DraftType if t is not DraftType.DATA_REQUEST])
+async def test_other_submitted_drafts_have_no_reply_date(
+    services: CommandServices, type: DraftType
+) -> None:
+    user_id = await register(services)
+    draft = await seed_draft(services, user_id, _READY, type=type)
+    services.clock.value = LATER  # type: ignore[attr-defined]
+    input = {"draft_id": str(draft.id), "status": "submitted"}
+
+    await _run(services, "advance_draft_status", user_id, input)
+
+    assert await read_drafts(services, user_id) == [
+        draft.evolve(status=_SUBMITTED, submitted_at=LATER, updated_at=LATER)
+    ]
 
 
 async def test_a_draft_from_start_to_answered(services: CommandServices) -> None:

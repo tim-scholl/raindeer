@@ -8,12 +8,12 @@ all three i18n files.
 from datetime import date
 from enum import StrEnum
 from types import MappingProxyType
-from typing import Annotated, Literal, get_args
+from typing import Annotated, Literal, Self, get_args
 
-from pydantic import BaseModel, Field, JsonValue, StringConstraints
+from pydantic import BaseModel, Field, JsonValue, StringConstraints, model_validator
 
 from raindeer.domain.base import DomainModel
-from raindeer.domain.kinds import BenefitCode, DocumentType
+from raindeer.domain.kinds import BenefitCode, DeadlineAssumption, DocumentType
 from raindeer.domain.refs import ObjectRef
 from raindeer.domain.values import DatePeriod, Money
 
@@ -63,6 +63,14 @@ class DeadlineFoundPayload(DomainModel):
     # Snapshot at the time of the finding; the deadline itself holds the current date.
     due_date: date
     source_decision: ObjectRef | None = None
+    # Empty for an exact date; otherwise the card says it is an estimate and why (ADR-0018).
+    assumptions: tuple[DeadlineAssumption, ...] = ()
+
+    @model_validator(mode="after")
+    def _assumptions_once(self) -> Self:
+        if len(set(self.assumptions)) != len(self.assumptions):
+            raise ValueError("an assumption is listed more than once")
+        return self
 
 
 class PossibleEntitlementPayload(DomainModel):

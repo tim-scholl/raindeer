@@ -13,61 +13,47 @@ A second test sends every golden rendering, PDF and scan, through the upload and
 
 import base64
 import hashlib
-from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, time, timedelta
-from pathlib import Path
 from typing import Any, Final
 from uuid import UUID
 
 import pytest
 from integration_support import (
     Api,
-    MultiCassetteTransport,
-    SettableClock,
+    Rendering,
     Steps,
     copy_table,
+    intake_models,
+    job_queue,
+    pdf_rendering,
     public_tables,
+    recorded,
+    review_input,
+    run_jobs,
+    settable_clock,
+    upload_golden,
+    user_id_of,
 )
 from sqlalchemy import text
 
 from raindeer.commands._crosscheck import CROSSCHECK_JOB, CROSSCHECK_TASK
-from raindeer.commands._framework import InMemoryJobQueue
 from raindeer.commands._intake import INTAKE_JOB, INTAKE_TASK
-from raindeer.config import Settings
-from raindeer.db.repositories import ExtractionRepository, UserKeyRepository, UserRepository
+from raindeer.db.repositories import ExtractionRepository, UserKeyRepository
 from raindeer.domain.actors import ActorKind
 from raindeer.domain.kinds import DocumentType, ParsePath
 from raindeer.domain.models import Extraction
 from raindeer.evals.documents.golden import GoldenDocument, load_golden
-from raindeer.evals.documents.paths import FIXTURES_DIR, GOLDEN_DIR
+from raindeer.evals.documents.paths import GOLDEN_DIR
 from raindeer.evals.extraction.runner import default_scan_path
 from raindeer.evals.ocr import scan_cases
 from raindeer.evals.text_path import CASSETTES_DIR, pdf_cases
-from raindeer.intake.ocr import ocr_provider
-from raindeer.intake.pipeline import IntakeModels
-from raindeer.llm.aliases import DEFAULT_EXTERNAL_ALIASES
-from raindeer.llm.client import LlmClient
-from raindeer.llm.tracing import ModelTracer
 from raindeer.security.crypto import FieldCipher
 from raindeer.storage import user_prefix
 from raindeer.storage.memory import InMemoryDocumentStore
-from raindeer.worker.intake import run_intake
-from raindeer.worker.tasks import run_crosscheck
 
 USER, SYSTEM = ActorKind.USER, ActorKind.SYSTEM
 GOLDEN = load_golden(GOLDEN_DIR)
-LLM_SETTINGS: Final = Settings(
-    database_url="postgresql://test",  # type: ignore[arg-type]
-    llm_base_url="http://gateway.test",
-    llm_api_key="sk-test-key-not-a-secret",  # type: ignore[arg-type]
-    # No retries inside the client: the job's retries are the queue's.
-    llm_max_retries=0,
-    # As recorded, whatever the local `.env` says: other aliases would redact the requests
-    # differently and miss the cassettes (as the eval's replay settings).
-    llm_external_aliases=DEFAULT_EXTERNAL_ALIASES,
-    synthetic_data_only=False,
-)
 # Task 3.3 notes: the order Aleksi's documents arrived in, the cross-check story first. The
 # register extract in its first design only: the second would read the same incomes again.
 ALEKSI_STORY: Final = (
@@ -88,97 +74,12 @@ SEPTEMBER: Final = "2026-09-01"
 EARNED, OTHER = "income.earned_monthly_gross", "income.other_monthly"
 
 
-@dataclass(frozen=True)
-class Rendering:
-    """A golden file, the cassettes that answer its intake, and the path intake takes."""
-
-    file: str
-    golden: GoldenDocument
-    cassettes: tuple[Path, ...]
-    parse_path: ParsePath
-
-    @property
-    def data(self) -> bytes:
-        return (FIXTURES_DIR / self.file).read_bytes()
-
-
-def _pdf(file: str, golden: GoldenDocument) -> Rendering:
-    name = file.removesuffix(".pdf")
-    stages = ("classify", "extract")
-    cassettes = tuple(CASSETTES_DIR / stage / f"{name}.json" for stage in stages)
-    return Rendering(file, golden, _recorded(cassettes, golden), ParsePath.TEXT_LAYER)
-
-
 def _scan(file: str, golden: GoldenDocument) -> Rendering:
     """On the default image path, hosted OCR + text (ADR-0015 amendment 2026-10-16)."""
     name = file.removesuffix(".pdf")
     stages = ("ocr/hosted", "classify_ocr_hosted", "extract_ocr_hosted")
     cassettes = tuple(CASSETTES_DIR / stage / f"{name}.json" for stage in stages)
-    return Rendering(file, golden, _recorded(cassettes, golden), ParsePath.OCR_HOSTED)
-
-
-def _recorded(cassettes: Sequence[Path], golden: GoldenDocument) -> tuple[Path, ...]:
-    """The cassettes, the last (extraction) left out for a document intake doesn't extract."""
-    needed = tuple(cassettes) if golden.expected_failure is None else tuple(cassettes[:-1])
-    missing = [path for path in needed if not path.exists()]
-    assert not missing, f"not recorded: {missing}"
-    return needed
-
-
-def _models(renderings: Sequence[Rendering]) -> IntakeModels:
-    transport = MultiCassetteTransport([path for r in renderings for path in r.cassettes])
-    llm = LlmClient.from_settings(LLM_SETTINGS, transport=transport, tracer=ModelTracer.disabled())
-    return IntakeModels(llm=llm, ocr=ocr_provider("hosted", llm), image_path="ocr")
-
-
-def _clock(api: Api) -> SettableClock:
-    clock = api.services.clock
-    assert isinstance(clock, SettableClock)
-    return clock
-
-
-def _jobs(api: Api) -> InMemoryJobQueue:
-    jobs = api.services.jobs
-    assert isinstance(jobs, InMemoryJobQueue)
-    return jobs
-
-
-async def _user_id(api: Api) -> UUID:
-    async with api.services.session_factory() as session:
-        user = await UserRepository(session).get_by_keycloak_sub(api.sub)
-    assert user is not None
-    api.user_ids.append(user.id)
-    return user.id
-
-
-async def _upload(api: Api, rendering: Rendering) -> UUID:
-    """Upload on the golden receipt date: validation's date rules depend on it."""
-    _clock(api).value = datetime.combine(rendering.golden.received, time(9), UTC)
-    files = {"file": ("TEST-upload.pdf", rendering.data, "application/pdf")}
-    response = await api.client.post("/v1/uploads", files=files, headers=api.headers)
-    assert response.status_code == 200, (rendering.file, response.status_code, response.text)
-    result = response.json()
-    assert result["duplicate"] is False
-    (ref,) = result["objects"]
-    assert ref["type"] == "document"
-    return UUID(ref["id"])
-
-
-async def _run_jobs(api: Api, models: IntakeModels) -> list[str]:
-    """Run the queued jobs in order, as the worker would; returns their task names."""
-    queue, ran = _jobs(api), []
-    while queue.jobs:
-        job = queue.jobs.pop(0)
-        user_id = UUID(job.args["user_id"])
-        if job.task == INTAKE_TASK:
-            document_id = UUID(job.args["document_id"])
-            await run_intake(api.services, models, document_id, user_id, last_attempt=False)
-        elif job.task == CROSSCHECK_TASK:
-            await run_crosscheck(api.services, user_id)
-        else:
-            raise AssertionError(f"unexpected job {job.task}")
-        ran.append(job.task)
-    return ran
+    return Rendering(file, golden, recorded(cassettes, golden), ParsePath.OCR_HOSTED)
 
 
 def _intake(*commands: str) -> list[tuple[str, ActorKind, str]]:
@@ -258,7 +159,7 @@ async def _check_intake_outcome(
 
 
 def _all_renderings() -> list[Rendering]:
-    pdfs = [_pdf(case.pdf, case.golden) for case in pdf_cases()]
+    pdfs = [pdf_rendering(case.pdf, case.golden) for case in pdf_cases()]
     scans = [_scan(case.scan, GOLDEN[case.document_id]) for case in scan_cases()]
     return pdfs + scans
 
@@ -280,14 +181,14 @@ async def test_a_golden_rendering_uploaded_ends_as_its_golden_file_says(
     api: Api, rendering: Rendering
 ) -> None:
     await api.get("/v1/now")
-    user_id = await _user_id(api)
+    user_id = await user_id_of(api)
     steps = Steps(api)
     me = str(user_id)
     await steps.expect(user_id, ("register_user", SYSTEM, "first_sign_in"))
 
-    document_id = await _upload(api, rendering)
+    document_id = await upload_golden(api, rendering)
     await steps.expect(user_id, ("register_document", USER, me))
-    assert await _run_jobs(api, _models([rendering])) == [INTAKE_TASK]
+    assert await run_jobs(api, intake_models([rendering])) == [INTAKE_TASK]
     await steps.expect(user_id, *_intake_steps(rendering))
 
     card = _review_cards(await api.get("/v1/now")).get(str(document_id))
@@ -301,26 +202,6 @@ async def test_a_golden_rendering_uploaded_ends_as_its_golden_file_says(
 class Uploaded:
     rendering: Rendering
     document_id: UUID
-
-
-def _review_input(detail: dict[str, Any]) -> dict[str, Any]:
-    """Confirm everything proposed, skip every missing value: the user agrees with the reading."""
-    return {
-        "document_id": detail["document"]["id"],
-        "facts": [
-            {"fact_id": f["id"], "action": "confirm"}
-            for f in detail["facts"]
-            if f["status"] == "proposed"
-        ],
-        "missing": [
-            {"key": m["key"], "field": m["field"], "value": None} for m in detail["missing_values"]
-        ],
-        "decisions": [
-            {"decision_id": d["id"], "action": "confirm"}
-            for d in detail["decisions"]
-            if d["status"] == "proposed"
-        ],
-    }
 
 
 def _confirmed_fact_id(facts: list[dict[str, Any]], key: str) -> str:
@@ -342,17 +223,17 @@ async def _september_row(api: Api, decision_ids: list[str]) -> str:
 
 async def _upload_and_extract(api: Api, steps: Steps, user_id: UUID) -> list[Uploaded]:
     me = str(user_id)
-    renderings = [_pdf(f"{d}.pdf", GOLDEN[d]) for d in (*ALEKSI_STORY, *ALEKSI_OTHERS)]
+    renderings = [pdf_rendering(f"{d}.pdf", GOLDEN[d]) for d in (*ALEKSI_STORY, *ALEKSI_OTHERS)]
     uploaded = []
     for rendering in renderings:
-        uploaded.append(Uploaded(rendering, await _upload(api, rendering)))
+        uploaded.append(Uploaded(rendering, await upload_golden(api, rendering)))
         await steps.expect(user_id, ("register_document", USER, me))
     # One intake job per upload, each with its document's queueing lock.
-    assert [(j.task, j.args["document_id"]) for j in _jobs(api).jobs] == [
+    assert [(j.task, j.args["document_id"]) for j in job_queue(api).jobs] == [
         (INTAKE_TASK, str(u.document_id)) for u in uploaded
     ]
 
-    assert await _run_jobs(api, _models(renderings)) == [INTAKE_TASK] * len(uploaded)
+    assert await run_jobs(api, intake_models(renderings)) == [INTAKE_TASK] * len(uploaded)
     await steps.expect(user_id, *[s for u in uploaded for s in _intake_steps(u.rendering)])
     return uploaded
 
@@ -363,14 +244,14 @@ async def _review_all(
     """Review each extracted document, in the order they arrived; returns the details read
     before each review, by golden document id."""
     me, details = str(user_id), {}
-    _clock(api).value = datetime.combine(
+    settable_clock(api).value = datetime.combine(
         max(u.rendering.golden.received for u in extracted) + timedelta(days=1), time(9), UTC
     )
     for upload in extracted:
         detail = await api.get(f"/v1/documents/{upload.document_id}")
         details[upload.rendering.golden.id] = detail
-        await api.command("review_document", _review_input(detail))
-        crosschecks = await _run_jobs(api, _models([]))
+        await api.command("review_document", review_input(detail))
+        crosschecks = await run_jobs(api, intake_models([]))
         # The review asks for a cross-check when it confirms a decision or an income value.
         assert set(crosschecks) <= {CROSSCHECK_TASK}
         await steps.expect(
@@ -386,7 +267,7 @@ async def _review_all(
 async def test_phase3_flow(api: Api) -> None:
     steps = Steps(api)
     await api.get("/v1/now")
-    user_id = await _user_id(api)
+    user_id = await user_id_of(api)
     me = str(user_id)
     await steps.expect(user_id, ("register_user", SYSTEM, "first_sign_in"))
 
@@ -409,10 +290,12 @@ async def test_phase3_flow(api: Api) -> None:
 
     details = await _review_all(api, steps, user_id, extracted)
 
-    # Every card answered, nothing left proposed; one card for September's income.
+    # Every card answered, nothing left proposed; one card for September's income and one for
+    # the revised decision's deadline (task 4.5; the yleistuki letter's date has passed).
     now = await api.get("/v1/now")
-    (mismatch,) = now["findings"]
-    assert mismatch["kind"] == "income_mismatch"
+    assert sorted(f["kind"] for f in now["findings"]) == ["deadline_found", "income_mismatch"]
+    (mismatch,) = [f for f in now["findings"] if f["kind"] == "income_mismatch"]
+    (deadline_card,) = [f for f in now["findings"] if f["kind"] == "deadline_found"]
     facts = (await api.get("/v1/file"))["facts"]
     assert "proposed" not in {f["status"] for f in facts}
     decision_ids = [d["id"] for d in details[REVISED_DECISION]["decisions"]]
@@ -428,6 +311,10 @@ async def test_phase3_flow(api: Api) -> None:
         "observed_sources": [{"type": "fact", "id": source} for source in sources],
     }
     assert mismatch["severity"] == "attention"
+    # Kela electronic, sent 16.9.2026 -> served 23.9. -> the letter's 30 days (task 4.3).
+    deadline = deadline_card["payload"]
+    assert (deadline["due_date"], deadline["assumptions"]) == ("2026-10-23", ["letter_period_only"])
+    assert deadline["source_decision"]["id"] in decision_ids
 
     # The export holds every uploaded file as it was sent.
     exported = await api.command("export_case_file", {})

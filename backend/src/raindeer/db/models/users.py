@@ -17,6 +17,7 @@ class UserRow(Base):
     keycloak_sub: Mapped[str | None] = mapped_column(unique=True)
     locale: Mapped[str | None]
     plain_language: Mapped[bool | None]
+    email_reminders: Mapped[bool | None]
     status: Mapped[str]
     deleted_at: Mapped[datetime | None]
     created_at: Mapped[datetime]

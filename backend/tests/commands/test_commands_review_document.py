@@ -383,9 +383,11 @@ async def test_a_two_period_decision_is_confirmed_row_by_row(services: CommandSe
         assert stored[decision.id].status is DecisionStatus.ACTIVE
         assert stored[decision.id].corrected_fields == ()
         assert stored[decision.id].updated_at == LATER
-    # No earlier decision to revise: no new_decision finding.
-    (finding,) = await read_findings(services, user_id)
-    assert finding.kind is FindingKind.DOCUMENT_REVIEW
+    # No earlier decision to revise: no new_decision finding (the letter's deadline card: task
+    # 4.5).
+    findings = await read_findings(services, user_id)
+    assert {f.kind for f in findings} == {FindingKind.DOCUMENT_REVIEW, FindingKind.DEADLINE_FOUND}
+    (finding,) = [f for f in findings if f.kind is FindingKind.DOCUMENT_REVIEW]
     assert finding.status is FindingStatus.ACCEPTED
 
 

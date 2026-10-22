@@ -1,0 +1,80 @@
+# No deadline, and why: no appeal instructions, no date at all, a due date before today, a period
+# outside the supported calendar years. A due date on today is still a deadline.
+# Schema and defaults: test_deadlines_cases.py.
+
+- id: due-today
+  derivation: "Sanna's letter on Mon 12.10.2026, its due date -> still due"
+  decision:
+    authority: kela
+    benefit: housing_allowance
+    decision_date: 2026-09-04
+    sent_date: 2026-09-04
+    delivery_method: post
+    appeal: {type: reconsideration, period_days: 30}
+  today: 2026-10-12
+  expected:
+    due_date: 2026-10-12
+    served_on: 2026-09-11
+    kind: reconsideration_request
+    rule_id: appeal.letter_period
+    delivery_rule_id: delivery.kela.post
+    assumptions: [letter_period_only]
+
+- id: past-due
+  derivation: "Sanna's letter on Tue 13.10.2026, the day after its due date (Mon 12.10.) -> none"
+  decision:
+    authority: kela
+    benefit: housing_allowance
+    decision_date: 2026-09-04
+    sent_date: 2026-09-04
+    delivery_method: post
+    appeal: {type: reconsideration, period_days: 30}
+  today: 2026-10-13
+  expected:
+    no_deadline: past_due
+    due_date: 2026-10-12
+
+- id: no-appeal-instructions
+  derivation: "a decision without appeal instructions -> none"
+  decision:
+    authority: kela
+    benefit: housing_allowance
+    decision_date: 2026-09-04
+    sent_date: 2026-09-04
+    delivery_method: post
+  expected:
+    no_deadline: no_appeal_instructions
+
+- id: no-date
+  derivation: "a proposed decision without a decision or sending date -> none"
+  decision:
+    authority: kela
+    delivery_method: post
+    appeal: {type: reconsideration, period_days: 30}
+  today: 2026-10-16
+  expected:
+    no_deadline: no_date
+
+- id: after-the-calendar
+  derivation: "Kela post, sent Wed 1.12.2100 -> served 8.12. -> +30 days in 2101 -> none"
+  decision:
+    authority: kela
+    benefit: toimeentulotuki
+    decision_date: 2100-12-01
+    sent_date: 2100-12-01
+    delivery_method: post
+    appeal: {type: reconsideration, period_days: 30}
+  expected:
+    no_deadline: outside_calendar
+
+- id: before-the-calendar
+  derivation: "Kela post, sent Mon 4.11.1991 -> served 11.11. -> +30 days in 1991 -> none"
+  decision:
+    authority: kela
+    benefit: toimeentulotuki
+    decision_date: 1991-11-04
+    sent_date: 1991-11-04
+    delivery_method: post
+    appeal: {type: reconsideration, period_days: 30}
+  expected:
+    no_deadline: outside_calendar

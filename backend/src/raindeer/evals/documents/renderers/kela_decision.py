@@ -3,7 +3,9 @@
 The layout follows the co-developer's reference letters (task 3.3a): sender with its unit,
 "Päätöksen tunniste", an applicant block, and an appeal section with the channels, the service
 rule and the next step. Every value of the golden extraction is printed from `values`. The
-appeal texts are illustrative, not checked against Kela's.
+appeal texts are illustrative, not checked against Kela's. Known gap (task 4.3): the housing
+allowance and yleistuki letters name a reconsideration where the acts give a valitus; see
+"Later / parked ideas" in `STATUS.md`.
 """
 
 from datetime import date

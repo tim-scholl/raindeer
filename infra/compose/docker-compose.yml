@@ -109,6 +109,7 @@ services:
       # Substituted into the realm file on import; the import is skipped once the realm exists.
       KEYCLOAK_WEB_CLIENT_SECRET: ${KEYCLOAK_WEB_CLIENT_SECRET:?set in infra/compose/.env}
       KEYCLOAK_TEST_USER_PASSWORD: ${KEYCLOAK_TEST_USER_PASSWORD:?set in infra/compose/.env}
+      RAINDEER_NOTIFIER_CLIENT_SECRET: ${RAINDEER_NOTIFIER_CLIENT_SECRET:?set in infra/compose/.env}
     volumes:
       - ../keycloak/realm-raindeer.json:/opt/keycloak/data/import/realm-raindeer.json:ro
     ports:

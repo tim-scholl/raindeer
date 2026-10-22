@@ -38,6 +38,7 @@ from raindeer.domain.kinds import (
     ReceivedVia,
     ScenarioType,
 )
+from raindeer.domain.recurrence import Frequency, Recurrence, parse_recurrence
 from raindeer.domain.refs import ObjectRef, ResultRef
 from raindeer.domain.statuses import (
     BenefitStatus,
@@ -70,6 +71,7 @@ class User(Timestamped):
     keycloak_sub: str | None
     locale: Locale | None
     plain_language: bool | None
+    email_reminders: bool | None
     status: UserStatus
     deleted_at: AwareDatetime | None = None
     # None once delete_account has removed the register_user event.
@@ -80,7 +82,7 @@ class User(Timestamped):
         deleted = self.status is UserStatus.DELETED
         if deleted != (self.deleted_at is not None):
             raise ValueError("deleted_at must be set exactly when the user is deleted")
-        kept = [self.keycloak_sub, self.locale, self.plain_language]
+        kept = [self.keycloak_sub, self.locale, self.plain_language, self.email_reminders]
         if deleted and any(value is not None for value in kept):
             raise ValueError("a deleted user keeps no keycloak_sub or preferences")
         if not deleted and any(value is None for value in kept):
@@ -224,11 +226,21 @@ class Deadline(CaseObject):
 
 class Obligation(CaseObject):
     kind: ObligationKind
-    # iCalendar RRULE, e.g. "FREQ=MONTHLY;BYMONTHDAY=1".
-    recurrence: Annotated[str, StringConstraints(pattern=r"^FREQ=")]
+    # Restricted iCalendar RRULE, e.g. "FREQ=MONTHLY;BYMONTHDAY=1" (ADR-0019).
+    recurrence: Recurrence
+    # The first due date; occurrences are counted from it.
+    dtstart: date
     next_due: date | None = None
     source: ObjectRef | None = None
     status: ObligationStatus
+
+    @model_validator(mode="after")
+    def _monthly_start_day(self) -> Self:
+        # dateutil repeats dtstart's day and skips the months that lack it.
+        rule = parse_recurrence(self.recurrence)
+        if rule.frequency is Frequency.MONTHLY and not rule.by_month_day and self.dtstart.day > 28:
+            raise ValueError("a monthly obligation starting after the 28th needs BYMONTHDAY")
+        return self
 
 
 class Finding(CaseObject):
@@ -312,6 +324,8 @@ class Notification(CaseObject):
     object_ref: ObjectRef
     channel: NotificationChannel
     send_at: AwareDatetime
+    # Days before the object's due date (ADR-0019: 14, 7, 3, 1).
+    lead_days: Annotated[int, Field(ge=0, le=14)]
     sent_at: AwareDatetime | None = None
     status: NotificationStatus
 

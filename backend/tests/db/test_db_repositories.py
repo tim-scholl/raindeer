@@ -1,5 +1,7 @@
 """Repositories: domain object in, equal object out, for every table."""
 
+from datetime import timedelta
+
 import pytest
 from case_samples import (
     CASE_REPOSITORIES,
@@ -12,6 +14,7 @@ from case_samples import (
     make_event,
     make_fact,
     make_finding,
+    make_notification,
     make_user,
     seed_owner,
 )
@@ -24,12 +27,20 @@ from raindeer.db.repositories import (
     FactRepository,
     FindingRepository,
     NotFoundError,
+    NotificationRepository,
     UserKeyRepository,
     UserRepository,
 )
 from raindeer.domain.ids import new_id
+from raindeer.domain.kinds import NotificationChannel
 from raindeer.domain.refs import ObjectRef, ObjectType
-from raindeer.domain.statuses import DraftStatus, FactStatus, FindingStatus, UserStatus
+from raindeer.domain.statuses import (
+    DraftStatus,
+    FactStatus,
+    FindingStatus,
+    NotificationStatus,
+    UserStatus,
+)
 from raindeer.security.keys import generate_data_key
 
 NOT_CASE_TABLES = {"users", "user_keys", "events"}
@@ -176,6 +187,61 @@ async def test_new_findings_about_an_object(session: AsyncSession) -> None:
     assert await repository.list_new_about_for_update(about) == [matching]
 
 
+async def test_a_notification_already_scheduled_is_not_added_again(
+    session: AsyncSession,
+) -> None:
+    owner = await seed_owner(session)
+    repository = NotificationRepository(session, owner.cipher)
+    first = make_notification(owner)
+    # The same object, channel and time; a cancelled row still holds its place (ADR-0019).
+    again = make_notification(owner).evolve(object_ref=first.object_ref)
+    cancelled = make_notification(owner).evolve(
+        object_ref=first.object_ref, send_at=LATER + timedelta(days=1)
+    )
+    await repository.add(cancelled.evolve(status=NotificationStatus.CANCELLED))
+    # Another channel at the same time is another notification.
+    in_app = again.evolve(channel=NotificationChannel.IN_APP)
+
+    assert await repository.add_if_absent(first) is True
+    assert await repository.add_if_absent(again) is False
+    assert await repository.add_if_absent(cancelled) is False
+    assert await repository.add_if_absent(in_app) is True
+
+    assert await repository.list() == [
+        first,
+        in_app,
+        cancelled.evolve(status=NotificationStatus.CANCELLED),
+    ]
+
+
+async def test_scheduled_notifications_about_an_object(session: AsyncSession) -> None:
+    owner = await seed_owner(session)
+    other = await seed_owner(session)
+    repository = NotificationRepository(session, owner.cipher)
+    about = ObjectRef(type=ObjectType.DEADLINE, id=new_id())
+    matching = make_notification(owner).evolve(object_ref=about)
+    sent = make_notification(owner).evolve(
+        object_ref=about, send_at=NOW, sent_at=NOW, status=NotificationStatus.SENT
+    )
+    cancelled = make_notification(owner).evolve(
+        object_ref=about,
+        channel=NotificationChannel.IN_APP,
+        send_at=NOW,
+        status=NotificationStatus.CANCELLED,
+    )
+    elsewhere = make_notification(owner)
+    same_id_other_type = make_notification(owner).evolve(
+        object_ref=ObjectRef(type=ObjectType.OBLIGATION, id=about.id)
+    )
+    for notification in (matching, sent, cancelled, elsewhere, same_id_other_type):
+        await repository.add(notification)
+    await NotificationRepository(session, other.cipher).add(
+        make_notification(other).evolve(object_ref=about)
+    )
+
+    assert await repository.list_scheduled_about_for_update(about) == [matching]
+
+
 async def test_update_of_a_missing_row_raises(session: AsyncSession) -> None:
     owner = await seed_owner(session)
     repository = FactRepository(session, owner.cipher)
@@ -213,6 +279,7 @@ async def test_user_tombstone_round_trip(session: AsyncSession) -> None:
         keycloak_sub=None,
         locale=None,
         plain_language=None,
+        email_reminders=None,
         status=UserStatus.DELETED,
         deleted_at=LATER,
         updated_at=LATER,

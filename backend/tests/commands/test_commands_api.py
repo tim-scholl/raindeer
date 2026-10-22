@@ -16,6 +16,7 @@ from command_support import (
     read_drafts,
     read_events,
     read_facts,
+    read_obligations,
     register,
     seed_deadline,
     seed_draft,
@@ -179,7 +180,7 @@ def test_openapi_has_a_typed_route_per_user_command(app: FastAPI) -> None:
     assert operation["operationId"] == "update_preferences"
     body_schema = operation["requestBody"]["content"]["application/json"]["schema"]
     assert body_schema == {"$ref": "#/components/schemas/UpdatePreferences"}
-    assert {"locale", "plain_language"} <= set(
+    assert {"locale", "plain_language", "email_reminders"} <= set(
         schema["components"]["schemas"]["UpdatePreferences"]["properties"]
     )
     response_schema = operation["responses"]["200"]["content"]["application/json"]["schema"]
@@ -424,6 +425,40 @@ async def test_refused_draft_fields_are_422_without_names_or_texts(
     assert response.json() == {"detail": [{"loc": ["body", "fields"], "type": "value_error"}]}
     assert SENTINEL not in response.text
     assert await read_drafts(services, user_id) == [draft]
+
+
+@pytest.mark.parametrize(
+    ("change", "location", "type"),
+    [
+        ({"recurrence": f"FREQ=DAILY;X-{SENTINEL}=1"}, "recurrence", "value_error"),
+        ({"first_due": "2026-10-20"}, "first_due", "not_an_occurrence"),
+        # Checked by the handler against today, with the same shape.
+        ({"first_due": "2026-09-15"}, "first_due", "in_the_past"),
+    ],
+)
+async def test_a_refused_obligation_is_422_with_location_and_type_only(
+    app: FastAPI,
+    client: httpx.AsyncClient,
+    services: CommandServices,
+    change: dict[str, str],
+    location: str,
+    type: str,
+) -> None:
+    user_id = await register(services)
+    _sign_in(app, user_id)
+    body = {
+        "kind": "income_reporting",
+        "recurrence": "FREQ=MONTHLY;BYMONTHDAY=15",
+        "first_due": "2026-10-15",
+        **change,
+    }
+
+    response = await _post(client, "add_obligation", body, new_id())
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": [{"loc": ["body", location], "type": type}]}
+    assert SENTINEL not in response.text
+    assert await read_obligations(services, user_id) == []
 
 
 def _all_subclasses(cls: type) -> set[type]:

@@ -1,5 +1,5 @@
-"""GET /v1/decisions/{id}: one decision as read from its document, its deadlines and the
-verified citations about it.
+"""GET /v1/decisions/{id}: one decision as read from its document, its letter's deadlines and
+the verified citations about it.
 
 Only verified citations are shown: every claim shown to users must pass the verifier
 (AGENTS.md rule 7). Decisions arrive with intake in phase 3.
@@ -16,7 +16,7 @@ from raindeer.domain.statuses import CitationStatus, DecisionStatus
 from raindeer.domain.values import DatePeriod, Money
 from raindeer.queries._items import (
     DeadlineEntry,
-    deadline_entry,
+    deadline_entries,
     decision_date,
     decision_provenance,
     entry_order,
@@ -57,11 +57,15 @@ async def load_decision(ctx: ViewContext, decision_id: UUID) -> DecisionDetail:
     # A dismissed decision is gone from every view (task 3.12); provenance still traces it.
     if decision is None or decision.status is DecisionStatus.DISMISSED:
         raise ViewNotFoundError(f"no decision {decision_id} for this user")
-    deadlines = [
-        deadline_entry(ctx, d)
-        for d in await shown_deadlines(ctx)
-        if d.source_decision_id == decision_id
-    ]
+    # The rows of one letter share its deadline, sourced from one of them (task 4.5).
+    rows = {
+        row.id
+        for row in await ctx.repo(DecisionRepository).list()
+        if row.document_id == decision.document_id
+    }
+    deadlines = await deadline_entries(
+        ctx, [d for d in await shown_deadlines(ctx) if d.source_decision_id in rows]
+    )
     citations = [
         CitationItem(id=c.id, section_version_id=c.section_version_id, claim=c.claim)
         for c in await ctx.repo(CitationRepository).list(status=CitationStatus.VERIFIED)

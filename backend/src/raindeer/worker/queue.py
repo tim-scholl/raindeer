@@ -55,6 +55,11 @@ class ProcrastinateJobLookup:
                 return True
         return False
 
+    async def running_locks(self, task: str) -> frozenset[str]:
+        """The queueing locks of `task`'s jobs running now, in one read."""
+        jobs = await self._app.job_manager.list_jobs_async(task=task, status="doing")
+        return frozenset(job.queueing_lock for job in jobs if job.queueing_lock is not None)
+
     async def retry_stalled(self, task: str) -> int:
         """Put `task`'s jobs whose worker died (no heartbeat) back in the queue.
 

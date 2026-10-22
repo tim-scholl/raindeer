@@ -2,9 +2,12 @@
 match the `bytes` columns in `db.models.case_file` (tested)."""
 
 from collections.abc import Mapping
+from datetime import date
 from types import MappingProxyType
 from typing import Any
 from uuid import UUID
+
+from sqlalchemy.dialects.postgresql import insert
 
 from raindeer.db.codec import to_json_value
 from raindeer.db.models import Base
@@ -27,7 +30,14 @@ from raindeer.domain.models import (
     Scenario,
 )
 from raindeer.domain.refs import ObjectRef, ObjectType
-from raindeer.domain.statuses import DecisionStatus, FactStatus, FindingStatus
+from raindeer.domain.statuses import (
+    DeadlineStatus,
+    DecisionStatus,
+    FactStatus,
+    FindingStatus,
+    NotificationStatus,
+    ObligationStatus,
+)
 
 _tables = Base.metadata.tables
 
@@ -136,11 +146,40 @@ class DeadlineRepository(CaseRepository[Deadline]):
     model = Deadline
     encrypted_columns = frozenset({"rule_inputs"})
 
+    async def list_tracked_due_before_for_update(self, day: date) -> list[Deadline]:
+        """The user's tracked deadlines due before `day`, locked."""
+        statement = (
+            self._select()
+            .where(
+                self.table.c.status == DeadlineStatus.TRACKED.value,
+                self.table.c.due_date < day,
+            )
+            .order_by(self.table.c.id)
+            .with_for_update()
+        )
+        result = await self._session.execute(statement)
+        return [self._to_model(dict(row)) for row in result.mappings()]
+
 
 class ObligationRepository(CaseRepository[Obligation]):
     table = _tables["obligations"]
     model = Obligation
     ref_columns = MappingProxyType({"source": "source"})
+
+    async def list_due_before_for_update(self, day: date) -> list[Obligation]:
+        """The user's active obligations whose next due date is before `day`, locked; one
+        without a next due date isn't among them."""
+        statement = (
+            self._select()
+            .where(
+                self.table.c.status == ObligationStatus.ACTIVE.value,
+                self.table.c.next_due < day,
+            )
+            .order_by(self.table.c.id)
+            .with_for_update()
+        )
+        result = await self._session.execute(statement)
+        return [self._to_model(dict(row)) for row in result.mappings()]
 
 
 class FindingRepository(CaseRepository[Finding]):
@@ -208,6 +247,34 @@ class NotificationRepository(CaseRepository[Notification]):
     table = _tables["notifications"]
     model = Notification
     ref_columns = MappingProxyType({"object_ref": "object"})
+
+    async def add_if_absent(self, notification: Notification) -> bool:
+        """Add `notification` unless the object already has one on that channel at that time,
+        in any status (ADR-0019: scheduling is idempotent). True if it was added."""
+        statement = (
+            insert(self.table)
+            .values(self._to_row(notification))
+            .on_conflict_do_nothing(
+                index_elements=["user_id", "object_type", "object_id", "channel", "send_at"]
+            )
+            .returning(self.table.c.id)
+        )
+        return (await self._session.execute(statement)).first() is not None
+
+    async def list_scheduled_about_for_update(self, about: ObjectRef) -> list[Notification]:
+        """The object's notifications not yet sent or cancelled, in creation order, locked."""
+        statement = (
+            self._select()
+            .where(
+                self.table.c.status == NotificationStatus.SCHEDULED.value,
+                self.table.c.object_type == about.type.value,
+                self.table.c.object_id == about.id,
+            )
+            .order_by(self.table.c.id)
+            .with_for_update()
+        )
+        result = await self._session.execute(statement)
+        return [self._to_model(dict(row)) for row in result.mappings()]
 
 
 class ChatMessageRepository(CaseRepository[ChatMessage]):

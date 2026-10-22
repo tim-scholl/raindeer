@@ -1,7 +1,8 @@
 """GET /v1/drafts: every draft with its text, status steps and dates.
 
 `submitted_at` is when the user marked the draft submitted, not a confirmed delivery (task 1.8).
-`reply_due` stays empty until the deadline engine sets it (phase 4).
+`reply_due` is set by the deadline engine on submitting, for a type its table has a period for
+(task 4.11); otherwise empty.
 """
 
 from datetime import datetime

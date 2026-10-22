@@ -38,6 +38,7 @@ EMPTY = {
         "benefits": [],
         "expected_monthly_total": None,
         "drafts_needing_action": [],
+        "reminders": [],
     },
     "/v1/benefits": {"benefits": []},
     "/v1/timeline": {"today": TODAY.isoformat(), "entries": []},

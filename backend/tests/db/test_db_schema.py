@@ -6,19 +6,31 @@ from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
-from case_samples import make_document, make_event, make_extraction, make_fact, seed_owner
+from case_samples import (
+    make_deadline,
+    make_document,
+    make_event,
+    make_extraction,
+    make_fact,
+    make_notification,
+    seed_owner,
+)
 from sqlalchemy import Connection, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
 
 from raindeer.db.models import Base, include_in_migrations
 from raindeer.db.repositories import (
+    DeadlineRepository,
     DocumentRepository,
     EventRepository,
     ExtractionRepository,
     FactRepository,
+    NotificationRepository,
 )
 from raindeer.domain.ids import new_id
+from raindeer.domain.kinds import DeadlineKind, NotificationChannel
+from raindeer.domain.refs import ObjectRef, ObjectType
 
 CASE_FILE_TABLES = set(Base.metadata.tables)
 
@@ -80,6 +92,78 @@ def test_incomplete_decisions_migration_down_and_up(
         "benefit",
         "decision_date",
     }
+
+
+def _columns(database_url: str) -> set[tuple[str, str]]:
+    with psycopg.connect(database_url) as connection:
+        rows = connection.execute(
+            "SELECT table_name, column_name FROM information_schema.columns"
+            " WHERE (table_name, column_name) IN"
+            " (('notifications', 'lead_days'), ('obligations', 'dtstart'),"
+            " ('users', 'email_reminders'))"
+        ).fetchall()
+    return {(row[0], row[1]) for row in rows}
+
+
+def _indexes(database_url: str) -> set[str]:
+    with psycopg.connect(database_url) as connection:
+        rows = connection.execute(
+            "SELECT indexname FROM pg_indexes WHERE schemaname = 'public'"
+            " AND tablename IN ('deadlines', 'notifications')"
+        ).fetchall()
+    return {row[0] for row in rows}
+
+
+DEADLINE_INDEXES = {
+    "uq_deadlines_user_id_source_decision_id_kind",
+    "uq_notifications_user_id_object_type_object_id_channel_send_at",
+    "ix_notifications_status_send_at",
+}
+
+
+def _insert_users_before_0006(database_url: str) -> tuple[str, str]:
+    active, deleted = str(new_id()), str(new_id())
+    with psycopg.connect(database_url) as connection:
+        connection.execute(
+            "INSERT INTO users (id, keycloak_sub, locale, plain_language, status, deleted_at,"
+            " created_at, updated_at) VALUES"
+            " (%s, %s, 'fi', false, 'active', NULL, now(), now()),"
+            " (%s, NULL, NULL, NULL, 'deleted', now(), now(), now())",
+            (active, f"TEST-{active}", deleted),
+        )
+    return active, deleted
+
+
+def _email_reminders(database_url: str, user_ids: tuple[str, str]) -> list[bool | None]:
+    with psycopg.connect(database_url) as connection:
+        rows = connection.execute(
+            "SELECT email_reminders FROM users WHERE id = ANY(%s::uuid[]) ORDER BY status",
+            (list(user_ids),),
+        ).fetchall()
+        connection.execute("DELETE FROM users WHERE id = ANY(%s::uuid[])", (list(user_ids),))
+    return [row[0] for row in rows]
+
+
+def test_deadlines_migration_down_and_up(migrated_database: str, alembic_config: Config) -> None:
+    command.downgrade(alembic_config, "0005")
+    try:
+        columns_after_downgrade = _columns(migrated_database)
+        indexes_after_downgrade = _indexes(migrated_database)
+        users = _insert_users_before_0006(migrated_database)
+    finally:
+        command.upgrade(alembic_config, "head")
+
+    # An existing user gets email reminders on; a tombstone keeps no preference (ADR-0019).
+    assert _email_reminders(migrated_database, users) == [True, None]
+
+    assert columns_after_downgrade == set()
+    assert not indexes_after_downgrade & DEADLINE_INDEXES
+    assert _columns(migrated_database) == {
+        ("notifications", "lead_days"),
+        ("obligations", "dtstart"),
+        ("users", "email_reminders"),
+    }
+    assert _indexes(migrated_database) >= DEADLINE_INDEXES
 
 
 async def test_migration_matches_the_models(db_connection: AsyncConnection) -> None:
@@ -193,4 +277,43 @@ async def test_a_file_hash_is_unique_per_user(session: AsyncSession) -> None:
             )
     await DocumentRepository(session, user_b.cipher).add(
         make_document(user_b).evolve(sha256=document.sha256)
+    )
+
+
+async def test_one_deadline_per_decision_and_kind(session: AsyncSession) -> None:
+    # ADR-0018: the review proposes one deadline per decision and kind.
+    owner = await seed_owner(session)
+    deadlines = DeadlineRepository(session, owner.cipher)
+    await deadlines.add(make_deadline(owner))
+
+    with pytest.raises(IntegrityError):
+        async with session.begin_nested():
+            await deadlines.add(make_deadline(owner))
+    # Another kind for the same decision, and deadlines without a decision, are fine.
+    await deadlines.add(make_deadline(owner).evolve(kind=DeadlineKind.APPEAL))
+    await deadlines.add(make_deadline(owner).evolve(source_decision_id=None))
+    await deadlines.add(make_deadline(owner).evolve(source_decision_id=None))
+
+
+async def test_a_notification_is_scheduled_once(session: AsyncSession) -> None:
+    # ADR-0019: one notification per object, channel and send time makes scheduling idempotent.
+    owner = await seed_owner(session)
+    notifications = NotificationRepository(session, owner.cipher)
+    notification = make_notification(owner)
+    await notifications.add(notification)
+
+    with pytest.raises(IntegrityError):
+        async with session.begin_nested():
+            await notifications.add(
+                make_notification(owner).evolve(object_ref=notification.object_ref)
+            )
+    await notifications.add(
+        make_notification(owner).evolve(
+            object_ref=notification.object_ref, channel=NotificationChannel.IN_APP
+        )
+    )
+    await notifications.add(
+        make_notification(owner).evolve(
+            object_ref=ObjectRef(type=ObjectType.OBLIGATION, id=notification.object_ref.id)
+        )
     )

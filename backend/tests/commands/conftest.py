@@ -81,9 +81,11 @@ async def committed(migrated_database: str) -> AsyncIterator[Committed]:
             params = {"ids": committed.user_ids, "subs": committed.keycloak_subs}
             # Deleting events sets users.origin_event_id to NULL (ADR-0009 deletion order).
             for table in (
+                "notifications",
                 "findings",
                 "facts",
                 "deadlines",
+                "obligations",
                 "drafts",
                 "decisions",
                 "extractions",

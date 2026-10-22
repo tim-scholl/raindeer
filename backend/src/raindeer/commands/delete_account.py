@@ -37,6 +37,7 @@ async def delete_account(ctx: CommandContext, input: DeleteAccount) -> Sequence[
         keycloak_sub=None,
         locale=None,
         plain_language=None,
+        email_reminders=None,
         deleted_at=ctx.now,
         updated_at=touched_at(ctx, user),
         # The register_user event is gone; the tombstone keeps no origin.

@@ -1,0 +1,29 @@
+# Reminder email in Finnish (ADR-0019). Only the kind, the due date, the days left and the app link
+# go in: no authority, benefit, amount, name or document detail. Wording under owner review.
+subject: "Muistutus: $kind, $due"
+body: |
+  Hei,
+
+  tämä on muistutus rAIndeerista.
+
+  $kind: $due
+  Aikaa jäljellä: $days
+
+  Katso tiedot ja seuraavat askeleet rAIndeerissa:
+  $app_url
+
+  Tämä viesti on lähetetty automaattisesti, eikä siihen voi vastata. Voit poistaa sähköpostimuistutukset käytöstä rAIndeerin asetuksista.
+date: "$day.$month.$year"
+days_left:
+  one: "1 päivä"
+  other: "$count päivää"
+deadlines:
+  reconsideration_request: Oikaisuvaatimuksen määräaika
+  appeal: Valituksen määräaika
+  information_reply: Selvityspyyntöön vastaamisen määräaika
+  change_report: Muutosilmoituksen määräaika
+  other: Määräaika
+obligations:
+  job_applications: Työnhakujen ilmoittaminen
+  income_reporting: Tulojen ilmoittaminen
+  other: Toistuva tehtävä

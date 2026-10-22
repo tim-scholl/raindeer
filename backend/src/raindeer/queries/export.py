@@ -40,13 +40,14 @@ from raindeer.storage import DocumentStore
 logger = structlog.get_logger(__name__)
 
 # Changes whenever a field is added, removed or changes meaning.
-EXPORT_SCHEMA_VERSION: Literal["2"] = "2"
+EXPORT_SCHEMA_VERSION: Literal["3"] = "3"
 
 
 class ExportedUser(ViewModel):
     id: UUID
     locale: Locale
     plain_language: bool
+    email_reminders: bool
     status: UserStatus
     created_at: AwareDatetime
     updated_at: AwareDatetime
@@ -91,7 +92,7 @@ class ExportedFile(ViewModel):
 
 
 class ExportBundle(ViewModel):
-    schema_version: Literal["2"]
+    schema_version: Literal["3"]
     exported_at: AwareDatetime
     user: ExportedUser
     objects: ExportedObjects
@@ -120,7 +121,12 @@ async def load_export(
     """Raises the store's `StorageError` when a file can't be read."""
     user_id = ctx.cipher.user_id
     user = await UserRepository(ctx.session).get_for_share(user_id)
-    if user is None or user.locale is None or user.plain_language is None:
+    if (
+        user is None
+        or user.locale is None
+        or user.plain_language is None
+        or user.email_reminders is None
+    ):
         # Deleted after the key was read: the tombstone has no preferences.
         raise ViewNotFoundError(f"no user {user_id}")
     objects = {
@@ -137,6 +143,7 @@ async def load_export(
             id=user.id,
             locale=user.locale,
             plain_language=user.plain_language,
+            email_reminders=user.email_reminders,
             status=user.status,
             created_at=user.created_at,
             updated_at=user.updated_at,
