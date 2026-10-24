@@ -3,7 +3,7 @@
 _Last updated: 2026-10-24 (phase 5 planned: `docs/tasks/phase-5.md`, ADR-0020 and ADR-0021 proposed)_
 
 **Phase:** 5 — Legal corpus (planned in `docs/tasks/phase-5.md`; phase 4 merged to `main` in PR #6)
-**Next:** the owner reviews and accepts or amends ADR-0020 (corpus model, Finlex ingestion, section versions, corpus write path) and ADR-0021 (chunks, hybrid search, local reranker, parameters, retrieval eval) and approves the phase 5 dependencies; then task 5.1 (corpus domain, schema, migration 0007) and 5.2 (Finlex client, snapshots, fixtures), which can run in parallel; 5.5 (reranker) once the owner has the reranker running on Unraid
+**Next:** task 5.1 (ADR-0020 and ADR-0021 accepted, `pgvector`, `lxml` and `types-lxml` approved, 2026-10-24) (corpus domain, schema, migration 0007) and 5.2 (Finlex client, snapshots, fixtures), which can run in parallel; 5.5 (reranker) once the owner has the reranker running on Unraid
 **Then:** 5.3 parser → 5.4 section history → 5.7 corpus commands and sync; 5.6's eval questions signed off before 5.10 tunes the search
 **Branch:** `phase-5/legal-corpus`, from `main` (assumed as in phase 4: one developer, one branch, `STATUS.md` updated on it; owner to say otherwise)
 
@@ -38,9 +38,9 @@ _Last updated: 2026-10-24 (phase 5 planned: `docs/tasks/phase-5.md`, ADR-0020 an
 - [x] Phase 4: sign off the deadline rules table (delivery, appeal windows, deadline holidays, reply dates, sources) and the reminder email texts under "Needs owner review" — signed off 2026-10-17, all approved as written (with the agent's choices in 4.5, 4.7 and 4.9); `TABLE_VERSION` "2026-10-17" unchanged
 - [x] Phase 4: push `phase-4/deadline-engine`, confirm CI `backend` and `frontend` are green (the phase 4 integration test needs the Mailpit service), and open the phase 4 PR after the sign-off — pushed, CI green (run 39053968395 on `9047162`, 2026-10-17); merged as PR #6
 
-- [ ] Phase 5: review and accept or amend ADR-0020 (corpus model, Finlex ingestion, section versions with their own validity, corpus commands with their own audit log) and ADR-0021 (chunks, hybrid search, local reranker, parameter table, retrieval eval, compressed cassettes) — before task 5.1
-- [ ] Phase 5: approve the dependencies `pgvector` (runtime, 5.1), `lxml` (runtime) and `types-lxml` (dev, 5.3), capped at the minor version — before 5.1 and 5.3
-- [ ] Phase 5: run the reranker on Unraid (`bge-reranker-v2-m3` in a TEI or Infinity container, CPU or a small slice of the GPU), set `RERANK_API_BASE` in `infra/compose/.env`, and be present for the live rerank run — task 5.5 (ADR-0021)
+- [x] Phase 5: review and accept or amend ADR-0020 (corpus model, Finlex ingestion, section versions with their own validity, corpus commands with their own audit log) and ADR-0021 (chunks, hybrid search, local reranker, parameter table, retrieval eval, compressed cassettes) — before task 5.1 — accepted 2026-10-24
+- [x] Phase 5: approve the dependencies `pgvector` (runtime, 5.1), `lxml` (runtime) and `types-lxml` (dev, 5.3), capped at the minor version — before 5.1 and 5.3 — approved 2026-10-24
+- [ ] Phase 5: run the reranker on Unraid (`bge-reranker-v2-m3`; the owner's existing Xinference is the first candidate, reached through LiteLLM's `hosted_vllm/` rerank route, CPU first; TEI or Infinity otherwise), set `RERANK_API_BASE` in `infra/compose/.env`, and be present for the live rerank run — task 5.5 (ADR-0021)
 - [ ] Phase 5: restart SeaweedFS after task 5.2 so the entrypoint creates the `corpus` bucket; `just migrate` after task 5.1 (migration 0007)
 - [ ] Phase 5: be present to record the corpus embeddings (5.9) and the retrieval eval (5.13); live models run on your machine only
 - [ ] Phase 5: sign off the eval questions (5.6, before 5.10 tunes the search), the section-history flags and consistency disagreements (5.4, 5.7), the reference parser's rules (5.8) and the parameter seed (5.11)

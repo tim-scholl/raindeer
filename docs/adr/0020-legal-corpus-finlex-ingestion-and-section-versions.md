@@ -1,7 +1,7 @@
 # ADR-0020: Legal corpus — Finlex ingestion, section versions and the corpus write path
 
-- Status: Proposed
-- Date: 2026-10-24
+- Status: Accepted
+- Date: 2026-10-24 (accepted 2026-10-24)
 - Amends: the plan's data model (legal corpus tables), ADR-0008 (scope of commands and events),
   ADR-0007 (a `corpus` bucket)
 

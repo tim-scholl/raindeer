@@ -1,7 +1,7 @@
 # ADR-0021: Corpus retrieval — chunks, hybrid search, the reranker, parameters and the retrieval eval
 
-- Status: Proposed
-- Date: 2026-10-24
+- Status: Accepted
+- Date: 2026-10-24 (accepted 2026-10-24)
 - Builds on: ADR-0020 (section versions); amends ADR-0013 (compressed cassettes), ADR-0017
   (local allowlist for the reranker's provider prefix)
 
