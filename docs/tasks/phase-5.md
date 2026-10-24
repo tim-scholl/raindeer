@@ -1,0 +1,560 @@
+# Phase 5 — Legal corpus
+
+Goal: seven Finnish acts, in Finnish and Swedish, ingested from the Finlex open data API with
+every consolidated version Finlex lists, stored as section versions with their own validity, so
+`get_section` answers "what did this section say on this date" deterministically; hybrid search
+(Postgres FTS and pgvector, rank fusion, a local reranker) finds the right sections for everyday
+questions; references between sections, a small sourced parameter table and the deadline table's
+sources are linked to the corpus. Nothing is shown to users yet (phase 7 cites, phase 8 shows).
+Spec: `docs/implementation-plan.md` → Phase 5, Data model v1 (legal corpus), Model roles
+(`raindeer-embed`, `raindeer-rerank`); `docs/product-concept.md` → Legal knowledge pipeline (RAG):
+what makes legal RAG different, corpus layers, ingestion, retrieval tools, storage, build order.
+Decisions: ADR-0005, ADR-0006, ADR-0007, ADR-0008, ADR-0012, ADR-0013, ADR-0014, ADR-0017,
+ADR-0018 (sources as text until this phase), ADR-0020 (corpus model, Finlex ingestion, section
+versions, corpus write path), ADR-0021 (chunks, hybrid search, reranker, parameters, eval).
+Branch: `phase-5/legal-corpus`, from `main` after the phase 4 merge (PR #6). Assumed as in
+phase 4: one developer, one branch, `STATUS.md` updated on it (owner to say otherwise).
+
+Acts (owner, 2026-10-24): hallintolaki 434/2003, laki yleisestä asumistuesta 938/2014, laki
+toimeentulotuesta 1412/1997, yleistukilaki 48/2026 (the plan's four), and the deadline table's
+laki säädettyjen määräaikain laskemisesta 150/1930, laki sähköisestä asioinnista
+viranomaistoiminnassa 13/2003, laki Kansaneläkelaitoksesta 731/2001. Languages `fin` and `swe`.
+
+Phase done when:
+- [ ] The seven acts in both languages, with every consolidated version the Finlex API lists, are
+  ingested through the corpus commands from the recorded fixtures, each raw XML stored once in
+  the `corpus` bucket; a second sync writes nothing, and a fixture with one changed section adds
+  only that section version (tests)
+- [ ] `get_section` returns the right wording for past dates: at least 15 table-driven cases
+  with derivations from Finlex's amendment data, including 938/2014 § 38 on 31.12.2026 and on
+  1.1.2027, a section unchanged since enactment, a section amended more than once, a repealed
+  section, a Swedish case and a date before the section's earliest known wording (`not_covered`);
+  the consistency check against every consolidated version passes, or each disagreement is listed
+  and signed off by the owner
+- [ ] Retrieval eval: recall@5 ≥ 0.9 on the 30 Finnish questions with the reranked pipeline,
+  report committed (`evals/reports/eval-retrieval-<date>.md`) with recall and MRR per stage and
+  language, the Swedish questions reported; the questions were signed off before the search was
+  tuned
+- [ ] `raindeer-rerank` is mapped to a local reranker; the smoke suite's rerank checks pass live
+  and are recorded; the client's rerank call is verified against it (route, response shape,
+  reported model)
+- [ ] `citations.section_version_id` has its foreign key to `section_versions` (migration 0007)
+- [ ] Every Finlex `LegalSource` of the deadline table resolves to a section version that was in
+  force on its `checked_on` date and contains its quoted words; a deadline's provenance shows
+  those section versions (tests)
+- [ ] The parameter table holds three to five parameters from the ingested acts, each with its
+  source section version and quote, signed off by the owner; `get_parameter` serves only
+  reviewed rows (tests)
+- [ ] No model call in ingestion except embeddings; corpus tables are written only by the corpus
+  commands (test); the pure modules (`corpus.akn`, `corpus.history`, `corpus.references`,
+  `corpus.chunking`) pass a purity test; mypy strict covers `raindeer.corpus.*` and
+  `raindeer.commands.corpus.*`; tests and CI never call Finlex or a model
+- [ ] ADR-0020 and ADR-0021 accepted by the owner; `just lint test` and CI green; owner ran
+  `just migrate` (migration 0007)
+
+Who runs what: Finlex is public and needs no key, so any developer can record the Finlex
+fixtures (5.2; a network call with approval). Live model calls run on the owner's machine only
+(ADR-0012 amendment): recording the corpus embeddings (5.9), the reranker's smoke run (5.5) and
+the eval's recordings (5.13); everyone else replays the cassettes. The owner sets up the
+reranker on Unraid (5.5), restarts SeaweedFS for the `corpus` bucket (5.2), runs `just migrate`
+(5.1) and signs off the validity flags (5.4, 5.7), the eval questions (5.6), the reference rules
+(5.8) and the parameter seed (5.11). A lawyer's review of the validity rules comes before
+staging, as for the deadline table.
+
+Not in this phase:
+- Kela etuusohjeet, government proposals (HE), case law, PTV and authority pages, with their
+  licence checks → after phase 7, by the build order (concept); `expand` follows sections only;
+- a daily Finlex poll with change alerts for rules and golden tests → phase 9 (ADR-0020); phase 5
+  syncs by command;
+- the verifier, citations created for claims, the explainer's use of `legal_basis` → phase 7;
+  showing passages and the Finlex link in the UI → phase 8;
+- the parameters phase 6's rules need (decrees, Kela's indexed amounts) → phase 6, after the
+  rules-engine spike (owner, 2026-10-24);
+- a hosted embedding or rerank provider, and a "public text" type for the egress check →
+  a new ADR if ever needed (ADR-0021);
+- Voikko lemmatisation or ParadeDB → only if the eval shows FTS failing where the reranked
+  pipeline can't make up for it (ADR-0005);
+- recomputing stored deadlines or showing deadline sources to users → later (ADR-0018).
+
+Order: 5.1 and 5.2 in parallel; 5.5 any time (owner present) → 5.3 (needs 5.2's fixtures) and
+5.6 (needs the fixtures' texts) → 5.4 (needs 5.3) → 5.7 (needs 5.1, 5.2, 5.4) → 5.8, 5.9 and
+5.11 in parallel (need 5.7) → 5.10 (needs 5.5, 5.8, 5.9) → 5.12 (needs 5.10) and 5.13 (needs
+5.6, 5.10) → 5.14.
+5.6's questions are signed off before 5.10 tunes the search. "Parallel: yes" marks tasks whose
+contracts are fixed and whose files are disjoint, if a second worktree is used.
+
+---
+
+## 5.1 Corpus domain, schema and migration 0007
+Status: todo
+Depends on: phase 4 merged (PR #6); owner: ADR-0020 and ADR-0021 accepted; `pgvector`
+(runtime) approved
+Suggested model: opus high
+Parallel: yes (with 5.2 and 5.5)
+
+- Tests first. `domain/corpus.py` (pure): `StatuteId` (`938/2014`), `SectionKey` (`38`, `8a`,
+  chapter-prefixed where an act restarts numbering), `Language` (`fin`, `swe`), `LegalDocument`,
+  `LegalVersion`, `LegalSection`, `SectionVersion` (validity, flags), `SectionRef`, `Chunk`,
+  `Parameter`, `CorpusEvent`; the static statute registry `corpus/statutes.py` (the seven acts,
+  titles in both languages, benefit tags: housing allowance, yleistuki, toimeentulotuki,
+  procedure).
+- Migration 0007: `CREATE EXTENSION vector`; the tables of ADR-0020 and ADR-0021
+  (`legal_documents`, `legal_versions`, `legal_sections`, `section_versions`,
+  `section_version_sources`, `section_refs`, `chunks` with the generated `tsv` and
+  `vector(1024)`, `parameters`, `corpus_events` with an append-only trigger like `events`);
+  indexes (GIN on `tsv`, HNSW cosine on `embedding`, validity lookups); the foreign key
+  `citations.section_version_id` → `section_versions.id` (the migration refuses with a clear
+  message if a citation row points nowhere, rather than deleting it).
+- `db/repositories/corpus.py`: reads for the tools, writes used only by the corpus commands
+  (5.7). `pgvector` added (runtime), capped at the minor version.
+- Existing tests that store a `Citation` get a seeded section version. The plan's data model
+  table (legal corpus) is updated to ADR-0020's tables.
+
+Files: `backend/src/raindeer/domain/corpus.py`, `backend/src/raindeer/corpus/statutes.py`,
+`backend/src/raindeer/db/models/corpus.py`, `backend/src/raindeer/db/repositories/corpus.py`,
+`backend/src/raindeer/db/migrations/versions/0007_legal_corpus.py`, `backend/pyproject.toml`,
+`backend/uv.lock`, `docs/implementation-plan.md`, tests
+
+Done when:
+- [ ] Domain tests: key normalisation (`8 a §` → `8a`, `49 c §` → `49c`), statute id parsing,
+  validity invariants (`valid_from` < `valid_to`), a parameter without a reviewer can't be served
+- [ ] Migration 0007 upgrades and downgrades on the test database; a raw insert outside a
+  generated `tsv` gets one; `UPDATE` and `DELETE` on `corpus_events` are refused
+- [ ] A citation can't point at a missing section version (test); the phase 1–4 tests pass
+  with the seeded section version
+- [ ] mypy strict lists `raindeer.corpus.*`; `just lint test` green; owner ran `just migrate`
+
+Notes:
+
+---
+
+## 5.2 Finlex client, snapshot store and recorded fixtures
+Status: todo
+Depends on: owner: ADR-0020 accepted; restart SeaweedFS after the entrypoint change (`corpus`
+bucket)
+Suggested model: sonnet medium
+Parallel: yes (with 5.1 and 5.5)
+
+- `corpus/finlex.py` on `httpx2`: list a statute's consolidated versions per language (paging
+  at 10), fetch one version's XML (`{lang}@{version}`), `User-Agent` from
+  `RAINDEER_FINLEX_USER_AGENT`, gzip, one request at a time with a pause, 429 and 5xx retried
+  with backoff honouring `Retry-After`, typed errors without response bodies in messages.
+- `corpus/snapshots.py`: `CorpusSnapshotStore` (`put` if absent, `get`) on S3 with the
+  `documents` store's client setup, and an in-memory fake; key
+  `finlex/{year}/{number}/{lang}@{version}/{sha256}.xml`; a different body under an existing key
+  is refused. SeaweedFS entrypoint creates the `corpus` bucket; `.env.example` documents
+  `RAINDEER_S3_CORPUS_BUCKET` (default `corpus`) and the user agent.
+- `just corpus-fixtures`: fetches every version of the seven acts in `fin` and `swe` into
+  `evals/fixtures/corpus/finlex/{year}-{number}/{lang}@{version}.xml.gz` with a manifest
+  (version list, SHA-256 of each XML, fetch date). Run once in this task (live, public data).
+- Client tests on `httpx2.MockTransport`: paging, retry on 429 with `Retry-After`, gzip, the
+  header, a 404 for an unknown version; store tests on the fake and, `storage`-marked, on SeaweedFS.
+
+Files: `backend/src/raindeer/corpus/finlex.py`, `backend/src/raindeer/corpus/snapshots.py`,
+`backend/src/raindeer/config.py`, `infra/compose/seaweedfs/entrypoint.sh`,
+`infra/compose/.env.example`, `justfile`, `evals/fixtures/corpus/finlex/**`, tests
+
+Done when:
+- [ ] Fixtures committed for all seven acts in both languages, every listed version, with the
+  manifest; total size recorded in Notes
+- [ ] The client and store tests above pass; no test calls Finlex
+- [ ] The `corpus` bucket exists after a SeaweedFS restart (owner) and a snapshot round-trips
+  (`storage` test)
+- [ ] Versions Finlex lists but can't serve, and the oldest version per act, are recorded in Notes
+- [ ] `just lint test` green
+
+Notes:
+- Probed in planning (2026-10-24): Finnish versions listed from about 2015: 434/2003 9,
+  938/2014 20, 1412/1997 28, 48/2026 4 (`fin@` plus three); `latest` works; the API states no
+  licence (statutes aren't protected by copyright; the owner checks the terms before staging).
+
+---
+
+## 5.3 Akoma Ntoso parser
+Status: todo
+Depends on: 5.2 (fixtures); owner: `lxml` (runtime) and `types-lxml` (dev) approved
+Suggested model: opus high
+Parallel: yes (with 5.1, once 5.2's fixtures exist)
+
+- Tests first. `corpus/akn.py`, pure (bytes in, frozen models out; `lxml` with entity resolution
+  and network access off): statute metadata (id, title, language, version number, date
+  consolidated, the statute's entry into force and its editorial note, `amendedBy` with each
+  act's version number, entry-into-force date and notes, repealed acts); sections in document
+  order with key, label, chapter label and heading, heading, subsections' text (references kept
+  as their text), `eId`, `original_version`; a note of a later entry into force before a section
+  ("… tulee voimaan 1.1.2027. Aiempi sanamuoto kuuluu:") parsed into a `pending_from` date on the
+  section before it; repealed-section markers; `<ref>` targets to other acts (`#sec_81` →
+  section key).
+- Detects an act that restarts section numbers per chapter and keys its sections by chapter.
+- Every fixture parses; unknown elements inside a section are kept as text and counted, not
+  dropped silently.
+
+Files: `backend/src/raindeer/corpus/akn.py`, `backend/tests/corpus/test_akn.py`,
+`backend/tests/corpus/fixtures/**` (small extracts if needed), `backend/pyproject.toml`,
+`backend/uv.lock`
+
+Done when:
+- [ ] 938/2014 `fin@20260632`: § 38 parsed twice, the 632/2026 wording pending from 2027-01-01
+  and the earlier wording current; § 4 `original_version` 20240836; § 3 `original`; the
+  `amendedBy` list with 53/2026 in force 2026-05-01 and 632/2026 in force 2027-01-01
+- [ ] Every fixture of both languages parses without error; the count of unknown elements per
+  act is reported in Notes and is zero inside section text, or each kind is listed
+- [ ] For each version, the Finnish and Swedish texts have the same section keys, or the
+  differences are listed in Notes
+- [ ] A repealed section and a cross-act reference with a section fragment are parsed (tests)
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## 5.4 Section history and validity
+Status: todo
+Depends on: 5.3
+Suggested model: opus xhigh
+
+- Tests first. `corpus/history.py`, pure: from all parsed versions of one statute in one
+  language, the distinct section versions (by key, `original_version` and content hash) with
+  `valid_from`, `valid_to` and flags, following ADR-0020: the amending act's entry into force;
+  a staggered date from a note naming the section; `temporary` and `validity_uncertain` where a
+  note can't be read; `valid_to` from the next wording or the repeal; `not_covered` before the
+  earliest known wording.
+- The consistency check: for every consolidated version, the section versions in force on its
+  amending act's entry-into-force date equal the texts that version shows as current (pending
+  wordings excluded); disagreements returned as data, not raised.
+- Table-driven cases `backend/tests/corpus/cases/*.yaml`, each with statute, language, section,
+  date, the expected wording's `original_version` (or `not_covered` / repealed) and a one-line
+  derivation from the fixture's `amendedBy` data; at least 15 (the phase criterion's list).
+  Hypothesis: for any date, at most one section version of a key is in force; validity periods
+  of one key never overlap.
+- The purity test covers `corpus.akn` and `corpus.history` (standard library, `lxml`,
+  `raindeer.domain`, pydantic; no I/O, no clock).
+
+Files: `backend/src/raindeer/corpus/history.py`, `backend/tests/corpus/test_history.py`,
+`backend/tests/corpus/cases/**`, `backend/tests/corpus/test_corpus_pure.py`
+
+Done when:
+- [ ] At least 15 cases pass, covering the phase criterion's list
+- [ ] The consistency check runs over every fixture; its result per act is in Notes, and every
+  disagreement and flagged section version is listed under "Needs owner review" in `STATUS.md`
+- [ ] Hypothesis properties pass; the purity test fails on a hand mutation (an import of
+  `raindeer.db`)
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## 5.5 Reranker mapping and live rerank check
+Status: todo
+Depends on: owner: ADR-0021 accepted; the reranker container (`bge-reranker-v2-m3`, TEI or
+Infinity) running on Unraid, its address in `RERANK_API_BASE` in `infra/compose/.env`; owner
+present for the live run
+Suggested model: sonnet medium
+Parallel: yes (with 5.1–5.4)
+
+- `infra/litellm/config.dev.yaml`: `raindeer-rerank` with the server's LiteLLM provider prefix
+  and `api_base: os.environ/RERANK_API_BASE`, replacing the placeholder. ADR-0017's config test:
+  the prefix counts as local only with that `api_base` (ADR-0021); a test for the refusal.
+- Live: one rerank call through the gateway; check the route (`/v1/rerank` as the client calls
+  it), the response shape against `_RerankResponse`, and whether a model is reported; fix the
+  client or its fixture if they differ (a client change is a reviewed diff, not a workaround in
+  the corpus code).
+- Smoke suite: the rerank checks become required for `raindeer-rerank` (a Finnish query against
+  three passages, the relevant one first; a Swedish one), recorded with `just smoke-models
+  --record --alias rerank`.
+- `docs/local-environment.md` (rerank row, VRAM or CPU use seen), the owner checklist's "one
+  rerank call succeeds" item, and the 2.2 notes' open point closed.
+
+Files: `infra/litellm/config.dev.yaml`, `infra/compose/.env.example`,
+`backend/src/raindeer/llm/**` (only if the live check shows a mismatch),
+`backend/tests/llm/test_external_aliases_config.py`, `evals/smoke/**`, `evals/fixtures/llm/smoke/**`,
+`docs/local-environment.md`, `docs/owner-checklist.md`
+
+Done when:
+- [ ] The live smoke report shows the rerank checks passing (`evals/reports/smoke-models-<date>`)
+  and replays green
+- [ ] The config test passes with the local `api_base` and fails for the same prefix with
+  another `api_base` (test)
+- [ ] The route, response shape and reported model are recorded in Notes; the 2.2 note on rerank
+  is closed
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## 5.6 Retrieval eval questions
+Status: todo
+Depends on: 5.2 (the acts' texts); owner: sign-off before 5.10 tunes the search
+Suggested model: opus high
+Parallel: yes (with 5.3, 5.4, 5.7)
+
+- `evals/golden/retrieval/questions.yaml` (ADR-0021): 30 Finnish questions in everyday words
+  ("Kuinka kauan minulla on aikaa valittaa asumistukipäätöksestä?"), not the statute's wording,
+  each with `as_of`, language and the accepted sections (statute and section key; any one is a
+  hit); spread over the seven acts by how users will ask (most on the four benefit and procedure
+  acts), including questions whose answer is a definition, a cross-act case (an appeal under
+  938/2014 that hallintolaki also governs) and at least three with a past `as_of` where the
+  wording differs. At least five Swedish questions, scored separately.
+- Each question gets a one-line reason for its accepted sections, quoting the deciding words.
+- A schema test: every accepted section exists in the fixtures in force on its `as_of`
+  (from 5.4's history once it exists; until then, in the fixture text).
+
+Files: `evals/golden/retrieval/questions.yaml`, `evals/golden/retrieval/README.md`, tests
+
+Done when:
+- [ ] 30 Finnish and at least five Swedish questions with accepted sections and reasons
+- [ ] The schema test passes
+- [ ] The owner has signed them off (date in Notes) before 5.10's first measured run; the
+  questions are listed under "Needs owner review" until then
+
+Notes:
+
+---
+
+## 5.7 Corpus commands and the sync
+Status: todo
+Depends on: 5.1, 5.2, 5.4
+Suggested model: opus high
+
+- Tests first. `commands/corpus/` (ADR-0020): `ingest_statute(statute_id, language, versions)`
+  — in one transaction: the legal document, the versions (skipped when the `source_hash` is
+  stored), the sections, new section versions and their sources, changed validity and flags on
+  existing ones, superseded rows for a text correction; one `corpus_events` row with counts. An
+  actor (`system` with the job or CLI name). A test fails if any other module writes a corpus
+  table.
+- `corpus/ingest.py`: the sync for one statute and language: list → fetch new versions → store
+  snapshots (before parsing) → parse → history → `ingest_statute` → stage hooks for references
+  (5.8) and chunks (5.9), each its own module, so those tasks don't share a file.
+- `just corpus-sync [--fixtures] [--statute 938/2014] [--language fin]` with a run report (new,
+  changed, superseded, flagged section versions; consistency disagreements), written to stdout
+  and, with `--report`, to `evals/reports/corpus-sync-<date>.md`.
+
+Files: `backend/src/raindeer/commands/corpus/**`, `backend/src/raindeer/corpus/ingest.py`,
+`backend/src/raindeer/corpus/__main__.py`, `justfile`, tests
+
+Done when:
+- [ ] `just corpus-sync --fixtures` ingests the seven acts in both languages into an empty
+  database; counts in Notes
+- [ ] A second run writes no corpus rows and one `corpus_events` row per statute and language
+  with zero counts (test)
+- [ ] A fixture with one section's text changed under the same key adds one section version and
+  supersedes one; a fixture with a new amending version closes the earlier wording's `valid_to`
+  (tests)
+- [ ] The write-path test passes and fails on a hand mutation (a repository write from
+  `corpus/ingest.py`)
+- [ ] The run report's flagged section versions match 5.4's list; `just lint test` green
+
+Notes:
+
+---
+
+## 5.8 References between sections and the legal reference parser
+Status: todo
+Depends on: 5.7
+Suggested model: opus high
+Parallel: yes (with 5.9 and 5.11)
+
+- Tests first. `corpus/references.py`, pure: Finnish and Swedish references to sections,
+  subsections, chapters and other acts ("7 §:n 2 momentissa", "8 a §:ssä", "3 luvussa",
+  "tämän lain 12 §:ssä", "hallintolain (434/2003) 50 §:ssä", "6 och 7 §", "förvaltningslagen
+  (434/2003)"), ranges ("10–12 §"), to `(statute, section_key, subsection)` targets; a reference
+  that can't be resolved is counted, not guessed.
+- Ingest stage `corpus/ingest_refs.py`: `section_refs` for each new section version, from its
+  text and its `<ref>` targets, through `ingest_statute`'s transaction (the stage returns rows;
+  the command writes them).
+- `legal_basis` strings of the golden Kela decisions (`evals/golden/extraction/`) resolve through
+  the same parser to sections in the corpus.
+
+Files: `backend/src/raindeer/corpus/references.py`, `backend/src/raindeer/corpus/ingest_refs.py`,
+`backend/src/raindeer/commands/corpus/**` (the refs write), tests
+
+Done when:
+- [ ] Table tests for every pattern above in both languages, plus 20 references sampled from
+  the fixtures with their expected targets (listed in the test)
+- [ ] After `corpus-sync --fixtures`, the share of references in section texts that resolve is
+  in Notes, with the unresolved kinds listed
+- [ ] Every golden Kela decision's `legal_basis` resolves to at least one corpus section, or the
+  ones that don't are listed with the reason
+- [ ] The parser's rules (what counts as a reference, how ranges and "edellä" resolve) are under
+  "Needs owner review"; `just lint test` green
+
+Notes:
+
+---
+
+## 5.9 Chunks, full-text index and embeddings
+Status: todo
+Depends on: 5.7; owner present to record the embeddings (live `raindeer-embed`)
+Suggested model: sonnet medium
+Parallel: yes (with 5.8 and 5.11)
+
+- `corpus/chunking.py`, pure: chunk text per ADR-0021 (title, chapter, number and heading,
+  text; split at subsections over the budget); the `corpus_chunk` v1 and `corpus_query` v1
+  formats versioned with the lock-file test.
+- Ingest stage `corpus/ingest_chunks.py`: chunks for new section versions; embeddings through
+  `LlmClient.embed` on `raindeer-embed` in batches ordered by content hash; only chunks without a
+  vector for the current model and format are embedded; `embed_model` stored. Embedding runs
+  after the statute's transaction commits, as a second corpus command (`embed_chunks`), so a
+  model outage leaves text searchable and the next sync fills the vectors.
+- The replay transport reads `.json.gz` cassettes (ADR-0021); the corpus embedding cassettes are
+  recorded live (`just corpus-sync --fixtures --record`) and committed compressed.
+- A deterministic fake embedder for tests (`tests/corpus/fakes.py`).
+
+Files: `backend/src/raindeer/corpus/chunking.py`, `backend/src/raindeer/corpus/ingest_chunks.py`,
+`backend/src/raindeer/commands/corpus/**` (`embed_chunks`), `backend/src/raindeer/llm/replay.py`,
+`backend/src/raindeer/prompts/**` (formats and lock), `evals/fixtures/llm/corpus/**`, tests
+
+Done when:
+- [ ] Every section version of the fixtures has at least one chunk with a `tsv` and, after the
+  recorded run, a vector from `bge-m3` (1024 dimensions); counts and cassette size in Notes
+- [ ] Replaying the sync from the cassettes reproduces every vector; a changed chunk embeds only
+  that chunk (test with the fake and with a cassette miss naming the request)
+- [ ] An embed outage leaves the chunks without vectors and the next sync fills them (test)
+- [ ] The purity test covers `corpus.chunking`; `just lint test` green
+
+Notes:
+
+---
+
+## 5.10 Retrieval tools: get_section, search_corpus, expand and the section endpoint
+Status: todo
+Depends on: 5.5, 5.8, 5.9; owner: 5.6's questions signed off before tuning
+Suggested model: opus high
+
+- Tests first. `corpus/tools.py` (ADR-0021): `get_section`, `search_corpus` (filters, FTS top 50,
+  vector top 50, reciprocal rank fusion with k = 60, rerank of the top 20 on `raindeer-rerank`,
+  top `k`; per-stage ranks on each hit; fused order with `reranked: false` and a warning log
+  when the reranker is unavailable), `expand` (references both ways, resolved as of the date);
+  `CallContext` with `corpus_query` v1 for the query embedding and rerank.
+- `get_section` passes 5.4's table cases against the ingested database, not only the pure history.
+- `GET /v1/corpus/section-versions/{id}`: text by subsection, validity, statute, label,
+  heading, Finlex link (ELI or API URL from the source); any authenticated user; 404 for an
+  unknown id. OpenAPI regenerated.
+- Tuning only on the 5.6 questions' stage figures from 5.13's runner in replay, never by
+  editing questions; the choices (fusion constant, candidate counts, chunk budget) recorded in
+  Notes.
+
+Files: `backend/src/raindeer/corpus/tools.py`, `backend/src/raindeer/corpus/search.py`,
+`backend/src/raindeer/api/corpus.py`, `backend/openapi.json`, tests
+
+Done when:
+- [ ] The table cases pass through `get_section` on the database (both languages)
+- [ ] Search tests with the fake embedder and reranker: filters (language, as of, statute,
+  benefit), fusion order, the reranker outage path, an empty result
+- [ ] `expand` follows references as of the date (tests): 938/2014 § 36 → § 34 (same act);
+  § 38 on 1.1.2027 → hallintolaki 434/2003 § 50 (the 632/2026 wording), on 31.12.2026 no such
+  reference (the earlier wording has none)
+- [ ] The endpoint answers for a section version and 404s otherwise; no case-file data in it
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## 5.11 Parameter table seed and get_parameter
+Status: todo
+Depends on: 5.7; owner: sign-off of the seed
+Suggested model: opus high
+Parallel: yes (with 5.8 and 5.9)
+
+- `corpus/parameters.yaml`: three to five parameters written as numbers in the ingested acts
+  (candidates, to confirm from the text: housing allowance's share of acceptable housing costs,
+  an earned-income disregard, a deduction in euros), each with name, value, unit, valid from/to,
+  statute, section, the quoted words, and `reviewed_by`/`reviewed_on` empty until the owner
+  signs off.
+- Corpus command `seed_parameters` (ADR-0021): resolves each source as of `valid_from` in the
+  Finnish text, refuses an entry whose quote isn't in the section version or whose value isn't in
+  the quote, upserts by name and period, writes a `corpus_events` row.
+- `get_parameter(name, as_of)` in `corpus/tools.py`: only reviewed rows; `NotFound` otherwise.
+
+Files: `backend/src/raindeer/corpus/parameters.yaml`,
+`backend/src/raindeer/commands/corpus/seed_parameters.py`, `backend/src/raindeer/corpus/tools.py`
+(`get_parameter` only), tests
+
+Done when:
+- [ ] Seeding refuses a wrong quote and a value not in the quote (tests)
+- [ ] An unreviewed parameter is stored but not served; after the owner's sign-off commit it is
+  (tests)
+- [ ] The seed with its sources is under "Needs owner review" and signed off
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## 5.12 Deadline sources linked to the corpus
+Status: todo
+Depends on: 5.10
+Suggested model: sonnet medium
+Parallel: yes (with 5.13)
+
+- `engines/deadlines/sources.py`: each Finlex `LegalSource` gets an anchor (statute id, section
+  key, subsection where the quote is one), plain data in the pure engine (ADR-0018 stays pure).
+- A test over every Finlex source: `get_section(anchor, as_of=checked_on, "fin")` returns a
+  section version whose text contains the quoted words (whitespace-normalised). The EU sources
+  stay text, marked as such.
+- Deadline provenance (`/v1/provenance/deadline/{id}`) lists the section versions of its rule's
+  sources as of the deadline's computation date, resolved at read time.
+
+Files: `backend/src/raindeer/engines/deadlines/sources.py`,
+`backend/src/raindeer/queries/provenance.py`, tests
+
+Done when:
+- [ ] Every Finlex source resolves and contains its quote, or each mismatch is listed under
+  "Needs owner review" with the corpus wording (a quote from the signed-off table is not edited
+  without the owner)
+- [ ] A deadline's provenance shows its sources' section version ids (test)
+- [ ] The engine purity test still passes; `just lint test` green
+
+Notes:
+
+---
+
+## 5.13 Retrieval eval runner and the measured run
+Status: todo
+Depends on: 5.6 (signed off), 5.10; owner present to record the query embeddings and reranks
+Suggested model: opus high
+Parallel: yes (with 5.12)
+
+- `raindeer.evals.retrieval` (suite `retrieval` in `just eval`): ingest the fixtures into a fresh
+  database, run each question through every stage, score recall@1/5/10 and MRR per stage and per
+  language, write `evals/reports/eval-retrieval-<date>.{md,json}`; record and replay modes as the
+  extraction eval; exit 1 when the gate (recall@5 ≥ 0.9, Finnish, reranked) fails.
+- The measured run, recorded live with the owner, then replayed green; misses listed with the
+  ranks of their accepted sections at each stage.
+
+Files: `backend/src/raindeer/evals/retrieval/**`, `backend/src/raindeer/evals/__main__.py`,
+`evals/retrieval/suite.yaml`, `evals/fixtures/llm/retrieval/**`, `evals/reports/**`, tests
+
+Done when:
+- [ ] The report is committed and the gate passes, or the task stays open with the misses
+  analysed and a proposal (the gate isn't lowered without the owner)
+- [ ] Replay reproduces the recorded report exactly
+- [ ] Runner tests on a two-question suite with fakes; `just lint test` green
+
+Notes:
+
+---
+
+## 5.14 Phase 5 integration test and wrap-up
+Status: todo
+Depends on: 5.1–5.13
+Suggested model: sonnet medium
+
+- `tests/integration/test_phase5_flow.py`: sync from the fixtures (with cassettes) into an empty
+  database; `get_section` for 938/2014 § 38 on both sides of 1.1.2027; a search that finds the
+  housing allowance appeal sections; `expand`; a parameter; a golden decision's `legal_basis`
+  resolved; a deadline's provenance with section versions; the second sync writing nothing.
+- Docs: the plan's phase 5 outcome, `docs/local-environment.md`, the owner checklist, README
+  (corpus sync), `STATUS.md`.
+
+Files: `backend/tests/integration/test_phase5_flow.py`, `docs/**`, `README.md`, `STATUS.md`
+
+Done when:
+- [ ] The integration test passes locally and in CI
+- [ ] Every phase criterion above ticked with evidence, or left open with the reason
+- [ ] `just lint test` and CI green
+
+Notes:

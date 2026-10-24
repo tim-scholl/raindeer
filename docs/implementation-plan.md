@@ -416,7 +416,7 @@ Outcome (task 3.15, 2026-10-16): critical fields 0.980 correct on the born-digit
 
 **Done when:** at least 40 table-driven cases pass, including holidays and year boundaries, and reminders arrive at 14, 7, 3 and 1 days.
 
-Outcome (task 4.12, 2026-10-17): 45 table-driven cases pass; each golden Kela decision gets its deadline from review, and a tracked deadline and a monthly obligation get their reminders at 14, 7, 3 and 1 days, at 09:00 Helsinki in the app and by email through Mailpit (`backend/tests/integration/test_phase4_flow.py`). The owner signed off the rules table and the email texts (2026-10-17); the CI run on the pushed branch is still open; the phase criteria with their evidence are in `docs/tasks/phase-4.md`.
+Outcome (task 4.12, 2026-10-17): 45 table-driven cases pass; each golden Kela decision gets its deadline from review, and a tracked deadline and a monthly obligation get their reminders at 14, 7, 3 and 1 days, at 09:00 Helsinki in the app and by email through Mailpit (`backend/tests/integration/test_phase4_flow.py`). The owner signed off the rules table and the email texts (2026-10-17); CI green (run 39053968395), merged in PR #6; the phase criteria with their evidence are in `docs/tasks/phase-4.md`.
 
 ### Phase 5 — Legal corpus
 
@@ -427,6 +427,8 @@ Outcome (task 4.12, 2026-10-17): 45 table-driven cases pass; each golden Kela de
 - Add the foreign key from `citations.section_version_id` to the corpus version table (task 1.3 left it out because the corpus tables didn't exist yet).
 
 **Done when:** recall@5 is at least 0.9, and `get_section` returns the right version for past dates.
+
+Planned (2026-10-24): `docs/tasks/phase-5.md`, ADR-0020 and ADR-0021 (proposed). Owner: seven acts (the four above plus 150/1930, 13/2003 and 731/2001, which the deadline table cites), in Finnish and Swedish; a local reranker; a small parameter seed, the full set in phase 6.
 
 ### Phase 6 — Rules and scenarios
 

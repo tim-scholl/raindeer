@@ -1,0 +1,126 @@
+# ADR-0021: Corpus retrieval — chunks, hybrid search, the reranker, parameters and the retrieval eval
+
+- Status: Proposed
+- Date: 2026-10-24
+- Builds on: ADR-0020 (section versions); amends ADR-0013 (compressed cassettes), ADR-0017
+  (local allowlist for the reranker's provider prefix)
+
+## Context
+
+Phase 5's tools are `get_section(statute, section, as_of)`, `search_corpus(query, …, as_of)`
+(metadata filters, then hybrid BM25 and dense search, then a reranker), `expand(chunk)` and
+`get_parameter(name, as_of)` (product concept, "Retrieval tools for agents"). The gate is recall@5
+of at least 0.9 on 30 questions mapped to their sections (plan, phase 5). Postgres FTS with the
+`finnish` configuration and pgvector HNSW are decided (ADR-0005). `raindeer-embed` is `bge-m3` on
+the owner's Ollama (1024 dimensions); `raindeer-rerank` is unmapped, and the client's rerank call
+was built on a hand-written fixture (ADR-0013). The owner's GPU is full when the main, verify,
+small and embed models load together (`docs/local-environment.md`).
+
+Owner decisions (2026-10-24, phase 5 planning): the reranker runs locally on a small server
+(`bge-reranker-v2-m3` in a TEI or Infinity container on Unraid); the parameter table gets a small
+sourced seed in phase 5 and its full set in phase 6, after the rules-engine spike; Swedish
+questions are reported next to the 30 Finnish ones.
+
+## Decision
+
+**Chunks.** One chunk per section version (ADR-0020), its text prefixed with the statute's title,
+the chapter heading and the section's number and heading, in the section's language. A section
+longer than a budget (set from `bge-m3`'s context and the reranker's, about 1,500 tokens) is
+split at subsection boundaries; every chunk of a section version cites that section version. The
+chunk text format is versioned like a prompt (`corpus_chunk` v1: in the prompt registry with its
+lock file if the prompt file format fits a template without a system text, else in its own
+module under the same lock-file test), and its name and version are the `CallContext` of the
+embedding calls; queries use `corpus_query` v1. A new format version, or a new `raindeer-embed` model, re-embeds everything;
+otherwise only chunks with a new content hash are embedded.
+
+`chunks`: `section_version_id`, `ordinal`, `language`, `text`, `tsv` (generated,
+`to_tsvector` with `finnish` or `swedish` from the language), `embedding vector(1024)`,
+`embed_model` (as the gateway reports it), `chunk_format` (`corpus_chunk/v1`). GIN index on `tsv`,
+HNSW (cosine) on `embedding`; filtered vector queries use pgvector 0.8's iterative index scans.
+The `pgvector` Python package supplies the SQLAlchemy type.
+
+**References.** `section_refs`: from a section version to a target statute and, when known, a
+`section_key` (and subsection), with `kind` (`same_act`, `other_act`) and whether the target is
+in the corpus. Targets are resolved at query time, as of the caller's date, so a reference
+follows the target's wording in force then. `corpus/references.py` is a pure parser of Finnish and
+Swedish legal references ("7 §:n 2 momentissa", "hallintolain (434/2003) 50 §:ssä", "tämän lain
+12 §", "3 luvussa"); `<ref>` hrefs give the other act. The same parser resolves a decision's
+`legal_basis` strings to sections ("decisions tell you what to retrieve"); its use in
+explanations is phase 7's.
+
+**Tools.** `corpus/tools.py`: async, read-only, plain Python over repositories, no framework
+(exposed to agents in phase 7, MCP possibly later). `as_of` is always an argument (no clock).
+- `get_section(statute_id, section, as_of, language)` → the section version in force, or
+  `NotCovered` (before the section's earliest known wording) or `NotFound`. A repealed section
+  answers with the repeal.
+- `search_corpus(query, as_of, language, *, benefit=None, statutes=None, k=5)`: filters
+  (language, in force on `as_of`, statute or benefit tag) → FTS top 50
+  (`websearch_to_tsquery`, `ts_rank_cd`) and vector top 50 → reciprocal rank fusion (k = 60) →
+  top 20 reranked on `raindeer-rerank` → top `k`. Each hit carries the section version, the
+  chunk, and its rank at every stage. When the reranker is unavailable
+  (`ModelUnavailableError`) the fused order is returned with `reranked: false` and a warning
+  log, not an error; the eval gates the reranked pipeline.
+- `expand(section_version_id, as_of)`: the section versions it references and those that
+  reference it, in force on `as_of`. HE rationale and Kela guidelines come later.
+- `get_parameter(name, as_of)`: below.
+- `GET /v1/corpus/section-versions/{id}`: the text, validity and Finlex link of one section
+  version, for any authenticated user (public data); the decision view's citation ids resolve
+  through it.
+
+**Reranker.** `raindeer-rerank` maps to `bge-reranker-v2-m3` (multilingual, about 0.6 B
+parameters) in a TEI or Infinity container on Unraid, on CPU or a small slice of the GPU; the
+owner picks the server in the task that maps it. Its LiteLLM provider prefix joins ADR-0017's
+local allowlist only together with an `api_base` from a local environment variable
+(`RERANK_API_BASE`); the config test checks both, so a hosted endpoint under the same prefix
+fails. The smoke suite's rerank checks become required and are recorded live. Corpus text and
+queries stay on local aliases: no egress change. If `raindeer-embed` or `raindeer-rerank` ever
+moves to a hosted provider, corpus text is public but queries are user text: queries then go
+through `redact`, and corpus text needs a type the egress check accepts as public (a new ADR).
+
+**Parameters.** `parameters`: `name`, `value` (numeric), `unit`, `valid_from`, `valid_to`,
+`source_section_version_id` (foreign key), `source_quote`, `reviewed_by`, `reviewed_on`, `notes`.
+Seeded from `backend/src/raindeer/corpus/parameters.yaml` by the corpus command
+`seed_parameters`, which resolves each source (statute, section, Finnish) as of `valid_from`,
+refuses an entry whose quote isn't in that section version's text or whose value isn't in the
+quote, and stores unreviewed entries without serving them: `get_parameter` returns only
+reviewed rows. Phase 5 seeds three to five parameters written in the ingested acts, signed off by
+the owner; phase 6 adds the set its rules need (owner, 2026-10-24), including decree and
+notice amounts, after its engine spike.
+
+**Retrieval eval.** `evals/golden/retrieval/questions.yaml`: 30 Finnish questions in everyday
+language (not the statute's wording), at least five Swedish ones, each with `as_of`, language and
+the accepted sections (statute and section key; any one is a hit), some with a past `as_of`
+where the wording differs. The agent drafts them from the fixtures; the owner signs them off
+before the search is tuned, and they are not changed to fit results afterwards. `just eval
+retrieval` ingests the fixtures into a fresh database, replays the query-embedding and rerank
+cassettes, and reports recall@1, @5 and @10 and MRR per stage (FTS, vector, fused, reranked) and
+per language. Gate: recall@5 ≥ 0.9 on the 30 Finnish questions, reranked. `get_section`'s past
+dates are table-driven cases with derivations (ADR-0020).
+
+**Fixtures.** The corpus's embedding cassettes are large (about 1,500 vectors of 1,024 floats), so
+the replay transport also reads gzip-compressed cassettes (`.json.gz`); embedding batches go in
+a fixed order (by content hash) so request bodies match. Unit and integration tests use a
+deterministic fake embedder and reranker; the eval uses the recorded cassettes.
+
+## Consequences
+
+Retrieval is reproducible from committed fixtures and cassettes, without models or Finlex. A
+citation is always a section version, so a claim stays tied to the wording it was checked
+against. The `finnish` snowball stemmer handles inflection only in part and compound words not at
+all; the per-stage figures show how much the vector stage and the reranker carry, and Voikko or
+ParadeDB stay the upgrade path (ADR-0005). The reranker is one more service on Unraid that can
+be down; search then degrades to the fused order and says so. The parameter table exists before
+the rules engine, so phase 6 may restructure it, at the cost of one migration.
+
+## Alternatives considered
+
+- Fixed-size chunks: cut sections apart and lose the citation anchor.
+- Vector search only: misses exact terms and section numbers the user types.
+- A score threshold instead of rank fusion: FTS and cosine scores aren't comparable.
+- A hosted reranker: no VRAM, but queries become user text in phase 7 (owner chose local).
+- vLLM for the reranker: its prefix is already allowed, but it reserves a fixed share of VRAM next
+  to Ollama.
+- Storing vectors as a fixture file instead of cassettes: smaller, but outside the
+  record-and-replay discipline every other model output follows.
+- No parameter seed until phase 6: departs from the plan and leaves `get_parameter` untested on
+  real sources.
