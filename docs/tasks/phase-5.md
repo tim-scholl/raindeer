@@ -38,7 +38,8 @@ Phase done when:
 - [ ] `raindeer-rerank` is mapped to a local reranker; the smoke suite's rerank checks pass live
   and are recorded; the client's rerank call is verified against it (route, response shape,
   reported model)
-- [ ] `citations.section_version_id` has its foreign key to `section_versions` (migration 0007)
+- [x] `citations.section_version_id` has its foreign key to `section_versions` (migration 0007;
+  task 5.1, applied to the dev database 2026-10-26)
 - [ ] Every Finlex `LegalSource` of the deadline table resolves to a section version that was in
   force on its `checked_on` date and contains its quoted words; a deadline's provenance shows
   those section versions (tests)
@@ -86,7 +87,7 @@ contracts are fixed and whose files are disjoint, if a second worktree is used.
 ---
 
 ## 5.1 Corpus domain, schema and migration 0007
-Status: in progress (built 2026-10-26; open: owner runs `just migrate` for 0007)
+Status: done (owner ran `just migrate`, 0006 and 0007, 2026-10-26)
 Depends on: phase 4 merged (PR #6); owner: ADR-0020 and ADR-0021 accepted; `pgvector`
 (runtime) approved
 Suggested model: opus high
@@ -127,9 +128,10 @@ Done when:
 - [x] A citation can't point at a missing section version (test); the phase 1–4 tests pass
   with the seeded section version (`test_a_citation_cant_point_at_a_missing_section_version`,
   `test_the_migration_refuses_a_citation_that_points_nowhere`; full suite below)
-- [ ] mypy strict lists `raindeer.corpus.*`; `just lint test` green; owner ran `just migrate`
-  — mypy and `just lint test` done (3940 passed, 9 skipped; frontend green, 2026-10-26); open:
-  the owner's `just migrate`
+- [x] mypy strict lists `raindeer.corpus.*`; `just lint test` green; owner ran `just migrate`
+  — mypy and `just lint test` done (3940 passed, 9 skipped; frontend green, 2026-10-26); the
+  owner ran `just migrate` 2026-10-26 (0005 → 0006 → 0007; the dev database checked at 0007 with
+  the nine corpus tables, the citation foreign key and the `corpus_events` trigger)
 
 Notes:
 - Owner at the plan (2026-10-26): chapter-prefixed keys `3:12a` (`3 a luku`, `12 a §`); titles
