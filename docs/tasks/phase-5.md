@@ -294,6 +294,12 @@ Notes:
   the gateway. Direct timing on GPU: 20 sections of 938/2014, 0.3–0.5 s, § 35 first (0.90).
   Open for the task: the load test with main, verify and embed loaded (`ollama ps` for a CPU/GPU
   split of the main model), and whether `top_n` and the model name come back as the client expects.
+- CPU instance (2026-10-26, owner launched `bge-reranker-v2-m3-CPnG4WxS` on the same
+  Xinference, no accelerators): 20 sections 17–20 s, 10 sections 8 s, scores identical to the GPU
+  instance (GPU in the same run: 0.5–0.9 s and 0.3–1.0 s). On CPU the eval's recording run takes
+  about 10 minutes for 35 questions, which is fine for phase 5; chat (phase 7) needs the GPU or a
+  hosted reranker. Suggested: map the GPU instance; if the load test shows the main model split
+  onto the CPU, map the CPU instance for phase 5 and decide before phase 7.
 
 ---
 
