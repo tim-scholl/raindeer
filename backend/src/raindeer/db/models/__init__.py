@@ -16,6 +16,17 @@ from raindeer.db.models.case_file import (
     ObligationRow,
     ScenarioRow,
 )
+from raindeer.db.models.corpus import (
+    ChunkRow,
+    CorpusEventRow,
+    LegalDocumentRow,
+    LegalSectionRow,
+    LegalVersionRow,
+    ParameterRow,
+    SectionRefRow,
+    SectionVersionRow,
+    SectionVersionSourceRow,
+)
 from raindeer.db.models.events import EventRow
 from raindeer.db.models.users import UserKeyRow, UserRow
 
@@ -23,7 +34,9 @@ __all__ = [
     "Base",
     "BenefitRow",
     "ChatMessageRow",
+    "ChunkRow",
     "CitationRow",
+    "CorpusEventRow",
     "DeadlineRow",
     "DecisionRow",
     "DocumentRow",
@@ -32,9 +45,16 @@ __all__ = [
     "ExtractionRow",
     "FactRow",
     "FindingRow",
+    "LegalDocumentRow",
+    "LegalSectionRow",
+    "LegalVersionRow",
     "NotificationRow",
     "ObligationRow",
+    "ParameterRow",
     "ScenarioRow",
+    "SectionRefRow",
+    "SectionVersionRow",
+    "SectionVersionSourceRow",
     "UserKeyRow",
     "UserRow",
     "include_in_migrations",

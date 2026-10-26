@@ -1,0 +1,251 @@
+"""The legal corpus tables (ADR-0020, ADR-0021): public data, not scoped to a user.
+
+Writes are for the corpus commands only (`commands/corpus/`, task 5.7); tests may seed through
+them. Reads serve the corpus tools. Search queries come with the search (task 5.10).
+"""
+
+from array import array
+from datetime import date
+from typing import Any
+from uuid import UUID
+
+from sqlalchemy import Select, Table, exists, insert, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from raindeer.db.codec import to_json_value
+from raindeer.db.models import Base
+from raindeer.db.repositories._base import NotFoundError, plain
+from raindeer.domain.corpus import (
+    Chunk,
+    CorpusEvent,
+    Language,
+    LegalDocument,
+    LegalSection,
+    LegalVersion,
+    Parameter,
+    SectionRef,
+    SectionVersion,
+    SectionVersionSource,
+    ServedParameter,
+    StatuteId,
+)
+
+_documents = Base.metadata.tables["legal_documents"]
+_versions = Base.metadata.tables["legal_versions"]
+_sections = Base.metadata.tables["legal_sections"]
+_section_versions = Base.metadata.tables["section_versions"]
+_sources = Base.metadata.tables["section_version_sources"]
+_refs = Base.metadata.tables["section_refs"]
+_chunks = Base.metadata.tables["chunks"]
+_parameters = Base.metadata.tables["parameters"]
+_events = Base.metadata.tables["corpus_events"]
+
+# What a later version may change on a stored wording (ADR-0020); text and identity never.
+_MUTABLE_SECTION_VERSION_COLUMNS = (
+    "valid_from",
+    "valid_to",
+    "validity_uncertain",
+    "temporary",
+    "repealed",
+    "superseded_at",
+    "updated_at",
+)
+
+
+def _row(obj: Any, *, json_columns: frozenset[str] = frozenset()) -> dict[str, Any]:
+    values = {name: getattr(obj, name) for name in type(obj).model_fields}
+    return {k: to_json_value(v) if k in json_columns else plain(v) for k, v in values.items()}
+
+
+def _document_row(document: LegalDocument) -> dict[str, Any]:
+    values = _row(document)
+    titles = values.pop("titles")
+    values["title_fin"] = titles[Language.FIN]
+    values["title_swe"] = titles[Language.SWE]
+    values["benefit_tags"] = sorted(tag.value for tag in document.benefit_tags)
+    return values
+
+
+def _document(row: dict[str, Any]) -> LegalDocument:
+    row["titles"] = {Language.FIN: row.pop("title_fin"), Language.SWE: row.pop("title_swe")}
+    return LegalDocument.model_validate(row)
+
+
+def _chunk_row(chunk: Chunk) -> dict[str, Any]:
+    values = _row(chunk)
+    values["embedding"] = None if chunk.embedding is None else list(chunk.embedding)
+    return values
+
+
+def _chunk(row: dict[str, Any]) -> Chunk:
+    row.pop("tsv")
+    if row["embedding"] is not None:
+        # pgvector stores float32 and prints its shortest text form; read back the stored
+        # float32 values exactly rather than the doubles that text parses to.
+        row["embedding"] = tuple(array("f", row["embedding"]))
+    return Chunk.model_validate(row)
+
+
+class CorpusRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    # Writes: corpus commands only.
+
+    async def add_document(self, document: LegalDocument) -> None:
+        await self._insert(_documents, _document_row(document))
+
+    async def add_version(self, version: LegalVersion) -> None:
+        await self._insert(_versions, _row(version))
+
+    async def add_section(self, section: LegalSection) -> None:
+        await self._insert(_sections, _row(section))
+
+    async def add_section_version(self, version: SectionVersion) -> None:
+        await self._insert(
+            _section_versions, _row(version, json_columns=frozenset({"subsections"}))
+        )
+
+    async def update_section_version(self, version: SectionVersion) -> None:
+        """Store `version`'s validity, flags and `superseded_at`; its text is never rewritten.
+
+        Raises NotFoundError if there is no such row."""
+        row = _row(version)
+        values = {column: row[column] for column in _MUTABLE_SECTION_VERSION_COLUMNS}
+        result = await self._session.execute(
+            update(_section_versions)
+            .where(_section_versions.c.id == version.id)
+            .values(values)
+            .returning(_section_versions.c.id)
+        )
+        if result.first() is None:
+            raise NotFoundError(f"no section version {version.id}")
+
+    async def add_source(self, source: SectionVersionSource) -> None:
+        await self._insert(_sources, _row(source))
+
+    async def add_ref(self, ref: SectionRef) -> None:
+        await self._insert(_refs, _row(ref))
+
+    async def add_chunk(self, chunk: Chunk) -> None:
+        await self._insert(_chunks, _chunk_row(chunk))
+
+    async def add_parameter(self, parameter: Parameter) -> None:
+        await self._insert(_parameters, _row(parameter))
+
+    async def add_event(self, event: CorpusEvent) -> None:
+        await self._insert(_events, _row(event, json_columns=frozenset({"result"})))
+
+    # Reads.
+
+    async def get_document(self, statute_id: StatuteId) -> LegalDocument | None:
+        row = await self._one(select(_documents).where(_documents.c.statute_id == statute_id))
+        return None if row is None else _document(row)
+
+    async def has_source_hash(self, source_hash: str) -> bool:
+        """Whether a fetched version with this XML is stored; the sync skips it (ADR-0020)."""
+        statement = select(exists().where(_versions.c.source_hash == source_hash))
+        return bool((await self._session.execute(statement)).scalar_one())
+
+    async def get_legal_section(self, document_id: UUID, section_key: str) -> LegalSection | None:
+        """A section's identity; the wording in force is `section_version_in_force`."""
+        row = await self._one(
+            select(_sections).where(
+                _sections.c.document_id == document_id, _sections.c.section_key == section_key
+            )
+        )
+        return None if row is None else LegalSection.model_validate(row)
+
+    async def get_section_version(self, id: UUID) -> SectionVersion | None:
+        row = await self._one(select(_section_versions).where(_section_versions.c.id == id))
+        return None if row is None else SectionVersion.model_validate(row)
+
+    async def section_versions(self, document_id: UUID, language: Language) -> list[SectionVersion]:
+        """Every stored wording of a statute in one language, superseded ones included."""
+        statement = (
+            select(_section_versions)
+            .join(_sections, _sections.c.id == _section_versions.c.section_id)
+            .where(
+                _sections.c.document_id == document_id,
+                _section_versions.c.language == language.value,
+            )
+            .order_by(_section_versions.c.id)
+        )
+        return [SectionVersion.model_validate(row) for row in await self._all(statement)]
+
+    async def section_version_in_force(
+        self, statute_id: StatuteId, section_key: str, language: Language, as_of: date
+    ) -> SectionVersion | None:
+        """The wording of a section in force on `as_of`, not superseded; None if there is none
+        (the tools tell `not_covered` from not found, task 5.10).
+
+        Raises MultipleResultsFound if two wordings overlap: the database doesn't prevent it,
+        the history (task 5.4) must, and an overlap is a bug to surface, not to pick from."""
+        statement = (
+            select(_section_versions)
+            .join(_sections, _sections.c.id == _section_versions.c.section_id)
+            .join(_documents, _documents.c.id == _sections.c.document_id)
+            .where(
+                _documents.c.statute_id == statute_id,
+                _sections.c.section_key == section_key,
+                _section_versions.c.language == language.value,
+                _section_versions.c.superseded_at.is_(None),
+                _section_versions.c.valid_from <= as_of,
+                (_section_versions.c.valid_to.is_(None)) | (_section_versions.c.valid_to > as_of),
+            )
+        )
+        # Validity periods of one key don't overlap (task 5.4), so at most one row matches.
+        row = await self._one(statement)
+        return None if row is None else SectionVersion.model_validate(row)
+
+    async def sources_of(self, section_version_id: UUID) -> list[SectionVersionSource]:
+        statement = (
+            select(_sources)
+            .where(_sources.c.section_version_id == section_version_id)
+            .order_by(_sources.c.legal_version_id)
+        )
+        return [SectionVersionSource.model_validate(row) for row in await self._all(statement)]
+
+    async def refs_from(self, section_version_id: UUID) -> list[SectionRef]:
+        statement = (
+            select(_refs)
+            .where(_refs.c.from_section_version_id == section_version_id)
+            .order_by(_refs.c.id)
+        )
+        return [SectionRef.model_validate(row) for row in await self._all(statement)]
+
+    async def chunks_of(self, section_version_id: UUID) -> list[Chunk]:
+        statement = (
+            select(_chunks)
+            .where(_chunks.c.section_version_id == section_version_id)
+            .order_by(_chunks.c.chunk_format, _chunks.c.ordinal)
+        )
+        return [_chunk(row) for row in await self._all(statement)]
+
+    async def reviewed_parameter(self, name: str, as_of: date) -> ServedParameter | None:
+        """A parameter in force on `as_of`, only once reviewed (ADR-0021).
+
+        Raises MultipleResultsFound if two reviewed periods of one name overlap; the seed
+        (task 5.11) must refuse that."""
+        statement = select(_parameters).where(
+            _parameters.c.name == name,
+            _parameters.c.reviewed_by.is_not(None),
+            _parameters.c.valid_from <= as_of,
+            (_parameters.c.valid_to.is_(None)) | (_parameters.c.valid_to > as_of),
+        )
+        row = await self._one(statement)
+        return None if row is None else Parameter.model_validate(row).served()
+
+    async def get_event(self, id: UUID) -> CorpusEvent | None:
+        row = await self._one(select(_events).where(_events.c.id == id))
+        return None if row is None else CorpusEvent.model_validate(row)
+
+    async def _insert(self, table: Table, values: dict[str, Any]) -> None:
+        await self._session.execute(insert(table).values(values))
+
+    async def _one(self, statement: Select[Any]) -> dict[str, Any] | None:
+        row = (await self._session.execute(statement)).mappings().one_or_none()
+        return None if row is None else dict(row)
+
+    async def _all(self, statement: Select[Any]) -> list[dict[str, Any]]:
+        return [dict(row) for row in (await self._session.execute(statement)).mappings()]

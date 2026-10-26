@@ -14,6 +14,7 @@ dependencies = [
     "langfuse>=4.16.0,<4.17",
     "openai>=3.24.0,<3.25",
     "opentelemetry-sdk>=1.45.0,<1.46",
+    "pgvector>=0.5.1,<0.6",
     "pillow>=12.3.0,<12.4",
     "presidio-analyzer>=2.2.364,<2.3",
     "procrastinate>=3.10.0,<3.11",
@@ -77,6 +78,7 @@ module = [
     "raindeer.evals.*",
     "raindeer.storage.*",
     "raindeer.notifications.*",
+    "raindeer.corpus.*",
 ]
 disallow_any_generics = true
 disallow_subclassing_any = true

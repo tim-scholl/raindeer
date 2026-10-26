@@ -43,7 +43,21 @@ from raindeer.domain.statuses import (
 )
 from raindeer.security.keys import generate_data_key
 
-NOT_CASE_TABLES = {"users", "user_keys", "events"}
+NOT_CASE_TABLES = {
+    "users",
+    "user_keys",
+    "events",
+    # The legal corpus: public, owned by no user (ADR-0020); tests/db/test_db_corpus.py.
+    "legal_documents",
+    "legal_versions",
+    "legal_sections",
+    "section_versions",
+    "section_version_sources",
+    "section_refs",
+    "chunks",
+    "parameters",
+    "corpus_events",
+}
 
 
 def test_every_case_table_has_a_repository_and_a_sample() -> None:

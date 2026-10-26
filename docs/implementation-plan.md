@@ -269,14 +269,21 @@ The tables map one-to-one to the object model in the concept doc. Every user-own
 
 ### Legal corpus (shared, no personal data)
 
-| Table | Key columns |
-| --- | --- |
-| `legal_documents` | statute\_id, title, type, language |
-| `legal_versions` | document\_id, valid\_from, valid\_to, source\_hash, snapshot\_key |
-| `sections` | version\_id, eid, number, heading, text |
-| `section_refs` | from\_section, to\_section, kind |
-| `chunks` | section\_id or guideline\_id, text, tsv (tsvector), embedding (vector), embed\_model |
-| `parameters` | name, value, unit, valid\_from, valid\_to, source\_section\_id, reviewed\_by |
+Section versions are the unit of law (ADR-0020): one wording of one section in one language,
+stored once, with its own validity `[valid_from, valid_to)`. Corpus tables are written only by
+the corpus commands; section versions are never deleted, since citations point into them.
+
+| Table | Key columns | Notes |
+| --- | --- | --- |
+| `legal_documents` | statute\_id, type, title\_fin, title\_swe, benefit\_tags | One row per statute, from the registry `corpus/statutes.py` |
+| `legal_versions` | document\_id, language, version\_number, date\_consolidated, source\_hash, snapshot\_key, fetched\_at | One row per fetched consolidated version and language; `version_number` names the amending act (`20240836` = after 836/2024) |
+| `legal_sections` | document\_id, section\_key, label | A section's stable identity: `38`, `8a`, or `3:12` in an act that restarts numbering per chapter |
+| `section_versions` | section\_id, language, original\_version, heading, chapter\_heading, subsections, content\_hash, valid\_from, valid\_to, validity\_uncertain, temporary, repealed, superseded\_at | Text never changes; validity and flags may when later versions arrive |
+| `section_version_sources` | section\_version\_id, legal\_version\_id, eid | Which fetched versions contain a wording, and its anchor there |
+| `section_refs` | from\_section\_version\_id, target\_statute\_id, target\_section\_key, target\_subsection, kind, in\_corpus | Targets resolved at query time, as of the caller's date (ADR-0021) |
+| `chunks` | section\_version\_id, ordinal, language, text, tsv (generated), content\_hash, chunk\_format, embedding (vector 1024), embed\_model | `tsv` uses `finnish` or `swedish` by language; GIN on `tsv`, HNSW cosine on `embedding` |
+| `parameters` | name, value, unit, valid\_from, valid\_to, source\_section\_version\_id, source\_quote, reviewed\_by, reviewed\_on, notes | Served only once reviewed |
+| `corpus_events` | command, actor\_kind, actor\_id, input\_hash, result, correlation\_id | Append-only audit log of the corpus commands (ADR-0020) |
 
 Account deletion removes the user's rows and destroys their data key, so any leftover copies in backups become unreadable.
 

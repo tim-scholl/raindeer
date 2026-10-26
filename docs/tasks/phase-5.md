@@ -86,7 +86,7 @@ contracts are fixed and whose files are disjoint, if a second worktree is used.
 ---
 
 ## 5.1 Corpus domain, schema and migration 0007
-Status: todo
+Status: in progress (built 2026-10-26; open: owner runs `just migrate` for 0007)
 Depends on: phase 4 merged (PR #6); owner: ADR-0020 and ADR-0021 accepted; `pgvector`
 (runtime) approved
 Suggested model: opus high
@@ -116,15 +116,54 @@ Files: `backend/src/raindeer/domain/corpus.py`, `backend/src/raindeer/corpus/sta
 `backend/uv.lock`, `docs/implementation-plan.md`, tests
 
 Done when:
-- [ ] Domain tests: key normalisation (`8 a §` → `8a`, `49 c §` → `49c`), statute id parsing,
+- [x] Domain tests: key normalisation (`8 a §` → `8a`, `49 c §` → `49c`), statute id parsing,
   validity invariants (`valid_from` < `valid_to`), a parameter without a reviewer can't be served
-- [ ] Migration 0007 upgrades and downgrades on the test database; a raw insert outside a
+  (`tests/domain/test_domain_corpus.py`, 2026-10-26)
+- [x] Migration 0007 upgrades and downgrades on the test database; a raw insert outside a
   generated `tsv` gets one; `UPDATE` and `DELETE` on `corpus_events` are refused
-- [ ] A citation can't point at a missing section version (test); the phase 1–4 tests pass
-  with the seeded section version
+  (`tests/db/test_db_corpus.py`: `test_corpus_migration_down_and_up`,
+  `test_a_raw_chunk_insert_gets_its_tsv`, `test_corpus_events_are_append_only`; the existing
+  `test_migration_matches_the_models` and the downgrade to 0001 pass)
+- [x] A citation can't point at a missing section version (test); the phase 1–4 tests pass
+  with the seeded section version (`test_a_citation_cant_point_at_a_missing_section_version`,
+  `test_the_migration_refuses_a_citation_that_points_nowhere`; full suite below)
 - [ ] mypy strict lists `raindeer.corpus.*`; `just lint test` green; owner ran `just migrate`
+  — mypy and `just lint test` done (3940 passed, 9 skipped; frontend green, 2026-10-26); open:
+  the owner's `just migrate`
 
 Notes:
+- Owner at the plan (2026-10-26): chapter-prefixed keys `3:12a` (`3 a luku`, `12 a §`); titles
+  copied from Finlex's `docTitle` of the 14 `latest` versions (read 2026-10-26; 150/1930 in
+  Swedish is "Lag om beräknande av laga tid", yleistukilaki "Lag om allmänt stöd"); 434/2003,
+  150/1930, 13/2003 and 731/2001 tagged `procedure`; additions beyond the ADR text:
+  `chunks.content_hash`, a `valid_period` CHECK on `section_versions` and `parameters`,
+  TRUNCATE refused on `corpus_events` too, the downgrade keeps the `vector` extension (owned by
+  the superuser on dev, from `init.sh`), `legal_versions` unique on `source_hash`.
+- Validity is half-open, `[valid_from, valid_to)`: `valid_to` is the next wording's
+  `valid_from` (ADR-0020), so `in_force_on(valid_to)` is false and `valid_from < valid_to` holds.
+- Key and id normalisation collapse any Unicode whitespace (U+2009, U+00A0, U+202F) to one
+  space, then allow at most one space between the parts and none inside a number (`2 3 §` and
+  `93 8/2014` are refused); a section or chapter number has at most two letters.
+  `version_number_of`/`statute_of_version` map `836/2024` ↔ `20240836` (every version seen on
+  Finlex has 8 digits).
+- `legal_documents` stores the titles as `title_fin` and `title_swe`; `subsections` as JSONB.
+  pgvector stores float32, so the repository reads vectors back as the stored float32 values
+  (`array("f")`), not the doubles written.
+- For 5.4 and 5.11: nothing in the database stops two non-superseded wordings of one key, or two
+  reviewed periods of one parameter, from overlapping; `section_version_in_force` and
+  `reviewed_parameter` raise `MultipleResultsFound` then (documented). An exclusion constraint
+  would need `btree_gist` (a new dependency, an ADR).
+- `pgvector` 0.5.1 (`>=0.5.1,<0.6`, released 2026-10-09; no numpy dependency, ships `py.typed`).
+- Found at the start: the dev database was at revision 0005, not 0006 as recorded on
+  2026-10-16, and so was the test database; `just migrate` applies 0006 and 0007 together.
+  The test database was moved to 0006 to draft the migration (the test session migrates it to
+  head anyway).
+- Review (`reviewer`): nothing blocking; applied: a second statute in the point-in-time test
+  (fails when the statute filter is dropped, checked by hand), a float32 round-trip case, a test
+  model name instead of `bge-m3` (rule 4), the docstrings above, `get_legal_section` for the
+  identity lookup, TEST marks on the chunk texts, refusing spaces inside numbers. Not done (nits):
+  a shared base for `Statute` and `LegalDocument`; indexes on
+  `section_version_sources.legal_version_id` and `citations.section_version_id` (small tables).
 
 ---
 
