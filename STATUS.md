@@ -1,10 +1,10 @@
 # Status
 
-_Last updated: 2026-10-26 (task 5.2 done; `corpus` bucket created)_
+_Last updated: 2026-10-26 (task 5.3 done: Akoma Ntoso parser)_
 
 **Phase:** 5 — Legal corpus (planned in `docs/tasks/phase-5.md`; phase 4 merged to `main` in PR #6)
-**Next:** 5.3 (Akoma Ntoso parser, on the recorded fixtures); 5.5 (reranker) once the owner has the reranker running on Unraid
-**Then:** 5.3 parser → 5.4 section history → 5.7 corpus commands and sync; 5.6's eval questions signed off before 5.10 tunes the search
+**Next:** 5.4 (section history and validity); 5.6 (eval questions, needs the fixtures' texts); 5.5 (reranker) once the owner has the reranker running on Unraid
+**Then:** 5.4 section history → 5.7 corpus commands and sync; 5.6's eval questions signed off before 5.10 tunes the search
 **Branch:** `phase-5/legal-corpus`, created from `main` at `4615814` on 2026-10-26, not pushed (one developer, one branch, `STATUS.md` updated on it; owner to say otherwise)
 
 ## Owner actions needed
@@ -145,6 +145,22 @@ Full list: `docs/owner-checklist.md`
   current due date; the email's days left count from today, and on the due date it is cancelled
   (`too_late`); a permanently rejected email is cancelled; other failures retry for 15 minutes,
   then wait for the next scan; no notifier secret, no worker.
+- Akoma Ntoso parser choices (task 5.3, `backend/src/raindeer/corpus/akn.py`; `docs/tasks/phase-5.md`,
+  5.3 notes), decided by the agent, to check before 5.4 builds on them:
+  - Validity notes below section level are resolved into whole-section wordings: a base wording
+    (earlier parts, added parts left out), one per pending date (cumulative), one per temporary
+    period (on top of the pending changes in force at its start). Anything the parser can't
+    pair or date, a pending date inside a temporary period, and overlapping periods are flagged
+    `validity_unread` (none in the fixtures).
+  - ADR-0020 amendment proposed for 5.4: a section's `original_version` and eId don't change
+    when only a part is amended (871 section occurrences in the fixtures are `original` with an
+    amended part), so `valid_from` should come from the latest amending act among the section
+    and its parts (`part_versions`), not the section's `original_version` alone.
+  - A chapter heading dated by a note keeps its earlier wording on every section (2 per
+    language, 1412/1997 ch. 3 and 3 a); Finlex's amendment labels in headings are left out.
+  - Finlex's Finnish and Swedish documents disagree on dated wordings in six versions (1412/1997
+    § 11 three times, Finnish only; 938/2014 §§ 5 and 13, Swedish only); section keys agree in
+    all 78 versions. 5.4's consistency check will meet these.
 
 ## Later / parked ideas
 
@@ -189,6 +205,7 @@ Full list: `docs/owner-checklist.md`
 
 ## Session log
 
+- 2026-10-26 — Task 5.3 Akoma Ntoso parser (done), Opus 5.5. Surveyed all 156 fixtures first: Finlex dates subsections, points and headings with "tulee voimaan … Aiempi sanamuoto kuuluu" notes, not only sections; temporary wordings and pending repeals follow the same pattern; a section's `original_version` misses amendments to its parts. The owner approved resolving part-level notes into whole-section wordings in 5.3. `corpus/akn.py` (pure, mypy strict): statute metadata, `amendedBy` with version numbers and dates, repealed acts, sections in document order with key, label, chapter, heading, subsection text, refs to other acts with section fragments, `eId`, `original_version`, `part_versions`, `pending_from`, temporary periods, repeal markers, `validity_unread`; chapter-restart detection (TEST extract; no corpus act restarts). Notes are paired with the element a reader sees them name (Finlex has a wrong eId in 938/2014 `fin@20240836` § 8). Every fixture parses: zero unknown elements, zero unread notes; Finnish and Swedish keys equal in every version, six dated-wording differences pinned in a test. Dependencies `lxml` (<6.2) and `types-lxml` (<2026.3). Reviewer: two blocking items (notes inside points not scanned; a validity note without a section dropped) fixed with regression tests, plus the should-fix items. Found for 5.7: the enacted text states `FRBRversionNumber` 20260048. For 5.4: the ADR-0020 amendment on `part_versions` (Needs owner review).
 - 2026-10-26 — Keycloak notifier client restored (after task 5.2), Opus 5.5. Compose refused to run: `RAINDEER_NOTIFIER_CLIENT_SECRET` had no line in `.env`. The dev realm had no `raindeer-notifier` client either: the 2026-10-17 re-import (task 4.8) hadn't taken effect, and the Keycloak notifier tests had been skipping. The owner generated the secret, deleted the realm and recreated Keycloak. The realm was imported, and 12 Keycloak notifier and realm tests pass. Corrected the 4.8 records (STATUS.md, owner checklist, phase 4 task notes). Docs only.
 - 2026-10-26 — Task 5.2 Finlex client, snapshot store and recorded fixtures (done), Opus 5.5. Probed the Finlex OpenAPI and listing first. The listing mixes both languages unsorted and is paged by 10, ending at an empty page; the enacted text is listed as `fin@`. `corpus/finlex.py`: `FinlexClient` on `httpx2` (listing, fetch, `User-Agent`, gzip, one request at a time with a 1 s pause, 429/408/5xx/transport errors retried with doubling backoff capped at 30 s, `Retry-After` honoured up to 60 s, typed errors without bodies). `corpus/snapshots.py`: write-once `CorpusSnapshotStore` on S3 and in memory, keys `finlex/{year}/{number}/{lang}@{version}/{sha256}.xml`, the hash re-checked on `get`. `storage/s3.py` shares `s3_client` and `translate_error`. Settings `RAINDEER_S3_CORPUS_BUCKET` and `RAINDEER_FINLEX_USER_AGENT`. The entrypoint creates `corpus`. `just corpus-fixtures` (`raindeer.evals.corpus_fixtures`) ran live: 156 versions (78 per language), none unavailable, 3.07 MB, with a manifest; a test checks the files against the manifest. Found for 5.7: `LegalVersion.version_number` can't hold the enacted text's empty version (task notes). Reviewer: nothing blocking; 3xx, gzip decoding errors and non-ASCII `Retry-After` fixed. SeaweedFS restarted with `docker restart` (owner's approval; Compose refused because `RAINDEER_NOTIFIER_CLIENT_SECRET` has no value in `.env`); the entrypoint created `corpus`. 16 `seaweedfs` tests pass, no test objects left. `just lint test` green: 4163 passed, 9 skipped, frontend green.
 - 2026-10-26 — Task 5.1 closed (done), Opus 5.5. The owner ran `just migrate` (0005 → 0006 → 0007); the dev database checked at 0007 with the nine corpus tables, the citation foreign key and the `corpus_events` trigger. Phase criterion 5 (the citation foreign key) ticked. Corrected the records that said 0006 ran on 2026-10-16: the owner first ran it on 2026-10-26 with 0007 (STATUS.md, owner checklist, phase 4 tasks). Docs only.

@@ -260,7 +260,7 @@ Notes:
 ---
 
 ## 5.3 Akoma Ntoso parser
-Status: todo
+Status: done
 Depends on: 5.2 (fixtures); owner: `lxml` (runtime) and `types-lxml` (dev) approved
 Suggested model: opus high
 Parallel: yes (with 5.1, once 5.2's fixtures exist)
@@ -283,20 +283,104 @@ Files: `backend/src/raindeer/corpus/akn.py`, `backend/tests/corpus/test_akn.py`,
 `backend/uv.lock`
 
 Done when:
-- [ ] 938/2014 `fin@20260632`: § 38 parsed twice, the 632/2026 wording pending from 2027-01-01
+- [x] 938/2014 `fin@20260632`: § 38 parsed twice, the 632/2026 wording pending from 2027-01-01
   and the earlier wording current; § 4 `original_version` 20240836; § 3 `original`; the
   `amendedBy` list with 53/2026 in force 2026-05-01 and 632/2026 in force 2027-01-01
-- [ ] Every fixture of both languages parses without error; the count of unknown elements per
+  (`tests/corpus/test_corpus_akn.py`: `test_section_38_is_parsed_twice_pending_and_current`,
+  `test_original_versions_of_amended_and_unchanged_sections`,
+  `test_amended_by_lists_each_act_with_its_entry_into_force`; Swedish in
+  `test_swedish_section_38_is_split_the_same_way`)
+- [x] Every fixture of both languages parses without error; the count of unknown elements per
   act is reported in Notes and is zero inside section text, or each kind is listed
-- [ ] For each version, the Finnish and Swedish texts have the same section keys, or the
-  differences are listed in Notes
-- [ ] A repealed section and a cross-act reference with a section fragment are parsed (tests)
-- [ ] `just lint test` green
+  (`test_every_fixture_parses`, 156 versions; counts in Notes: zero everywhere)
+- [x] For each version, the Finnish and Swedish texts have the same section keys, or the
+  differences are listed in Notes (`test_finnish_and_swedish_have_the_same_section_keys`: keys
+  equal in all 78 versions; dated wordings differ in six, listed in Notes)
+- [x] A repealed section and a cross-act reference with a section fragment are parsed (tests)
+  (`test_a_repealed_section_is_marked`, `test_a_pending_repeal_comes_before_the_wording_in_force`,
+  `test_the_pending_wording_keeps_its_cross_act_reference`,
+  `test_references_to_other_acts_carry_their_section_and_chapter`)
+- [x] `just lint test` green (2026-10-26, after the review fixes: ruff and mypy clean over 225 files, 4438 passed, frontend green)
 
 Notes:
 - Seen in planning (2026-10-26): section numbers mix a thin space (U+2009) and a plain space
   before `§` (`1\u2009§`, `2 §` in 938/2014 `fin@latest`); key normalisation (5.1) and the parser
   treat any Unicode whitespace alike.
+- Owner at the plan (2026-10-26): approved expanding validity notes below section level into
+  whole-section wordings in this task. A survey of all 156 fixtures at the start found that
+  Finlex dates subsections (`momentti`/`mom.`), points (`kohta`/`punkten`) and headings
+  (`otsikko`/`Rubriken`, the earlier heading written in the note), not only whole sections; that
+  temporary wordings (`väliaikaisesti … voimassa A–B`, `temporärt`) follow the same pattern; and
+  that a repeal can be pending ("5 c § on kumottu …, joka tulee voimaan 1.1.2017. Aiempi
+  sanamuoto kuuluu:", inside the section; in Swedish inside its subsection).
+- `parse_statute(xml) -> ParsedStatute` (frozen pydantic). Per section element the parser gives:
+  a base wording (every dated part in its earlier form, added parts left out), one wording per
+  pending date with every pending change up to that date (`pending_from`), one per temporary
+  period on top of the pending changes in force at its start (`temporary_from`, `temporary_to`).
+  `ParsedStatute.wordings(key)` orders them base, pending, temporary, unread; `sections` keeps
+  document order (Finlex shows the newer wording first).
+- A note is a validity note when it names a section, subsection, point or heading the way these
+  notes do, or gives an earlier wording; it must name the element right before it. Notes about
+  other acts ("VarhaiskasvatusL 36/1973 on kumottu …, joka tulee voimaan 1.9.2018") stay plain
+  notes on the section. Matching uses the number a reader sees (the `§` label, the point's
+  `1)`, the subsection's position), not the eId: Finlex numbers the pending 2 mom. of 938/2014
+  `fin@20240836` § 8 `subsec_1v20240836` (Swedish has `subsec_2`).
+- Anything the parser can't pair or date goes to `ParsedStatute.unread_notes`, and the
+  section's wordings get `validity_unread` (ADR-0020: "nothing is resolved silently"). Also
+  flagged: a pending date inside a temporary period, overlapping temporary periods (no
+  whole-section wording shows both), and sub-points (`a kohta`), which the note grammar doesn't
+  name. None of these occur in the fixtures: zero unread notes, zero flagged wordings.
+- For 5.4 (Needs owner review): a section's `original_version` and eId don't change when only a
+  part is amended. In 871 section occurrences the section is `original` but a subsection or
+  point is amended, and in 826 a part was amended by another act than the section.
+  `ParsedSection.part_versions` holds the parts' versions; ADR-0020 takes `valid_from` from the
+  section's `original_version`, which is too early for these. 5.4's plan should amend the ADR:
+  a wording is valid from the latest amending act among the section and its parts.
+- Chapter headings: a heading dated by a note keeps its earlier wording on every section, and
+  the note is kept in each section's `notes` (2 per language: 1412/1997 ch. 3 renamed and
+  ch. 3 a heading added by 815/2015). Finlex's amendment label in headings
+  (`<ref href="#entryIntoForce_…">(9.12.2022/1023)</ref>`, 106 headings) is left out:
+  editorial, not the law's words.
+- Text rendering (5.4 hashes it): one line per intro, numbered point (`1) …`), paragraph of
+  content and table row (cells joined by ` | `; only 938/2014 has tables, the housing cost
+  limits), whitespace collapsed within a line. Repealed subsections stay as their marker text
+  ("4 momentti on kumottu L:lla 29.12.2005/1218."), so positions keep their numbers. A repealed
+  section's text is its marker, with `repealed=True`.
+- References: `<ref>` to `/akn/fi/act/statute(-consolidated)/Y/N[#chp_C__sec_S…]` become
+  `ActRef(statute_id, chapter, section, text, href)`; government proposals and
+  `#entryIntoForce_…` links are not act references. Finlex ids with a suffix (`39-001`,
+  rikoslaki 39/1889; `4-000`, 1734) are read as their number (inferred). 4,510 act references
+  across the fixtures, 45 with a section fragment.
+- No corpus act restarts section numbers per chapter (no number repeats across chapters);
+  detection is tested on a TEST extract (`1:1`, `3a:12a`). 434/2003 has parts; 150/1930 has no
+  chapters, no `inForce` and no amendment dates (6 amending acts without one).
+- For 5.7: the enacted text `48/2026 fin@` states its own version as `FRBRversionNumber`
+  `20260048` (both languages), so the parser's `version_number` is always 8 digits.
+- Unknown elements: zero inside and outside sections in every act and language.
+- Finnish and Swedish: section keys are equal in every version. The documents disagree on dated
+  wordings in six versions (one language gives a wording and its note, the other doesn't; read
+  in the XML): 1412/1997 @20190563 § 11 (Finnish only: 1172/2018 points 7 and 8 from 1.8.2019),
+  @20221228 and @20230411 § 11 (Finnish only: 984/2022's temporary points 8 and 9,
+  9.12.–31.12.2022); 938/2014 @20170012 and @20170479 § 5 (Swedish only: 12/2017 from 1.3.2017)
+  and @20170012, @20170479 and @20170480 § 13 (Swedish only: "13 § träder i kraft 1.9.2015").
+  The test pins this list, so a new disagreement fails.
+- Per act, all versions of both languages (wordings / pending / temporary / repealed):
+  13/2003 258/4/0/26; 1412/1997 3,649/685/32/280; 150/1930 14/0/0/0; 434/2003 1,552/10/0/0;
+  48/2026 444/4/0/2; 731/2001 842/16/0/0; 938/2014 2,380/113/2/16.
+- Safety: `lxml` with entity resolution, DTD loading and network off; a DOCTYPE is refused;
+  every `ValueError` while reading is an `AknParseError`. Dependencies `lxml` 6.1.3
+  (`>=6.1.3,<6.2`) and `types-lxml` 2026.2.16 (`<2026.3`, dev; it brings `beautifulsoup4`,
+  `soupsieve`, `cssselect`, `types-html5lib`, `types-webencodings` into the dev lock).
+- The test file is `tests/corpus/test_corpus_akn.py` (the repo's `test_corpus_*` naming), not
+  `test_akn.py`. Hand-written extracts are inline in the tests, marked TEST.
+- Review (`reviewer`): blocking items fixed: notes inside points weren't scanned, and a
+  validity note with no section before it was dropped; both are now reported (regression
+  tests). Also applied: a paired note without a readable date is listed in `unread_notes`; a
+  pending date inside a temporary period or overlapping periods flag the section; every
+  fixture is asserted to have no flagged wording; bad dates raise `AknParseError`; fragments
+  with trailing parts keep their section; chapter-heading notes stay on the sections. Not done
+  (noted in code): chained alternatives of one part (2028, 2027, current) are reported unread,
+  not paired; a section moved between chapters would switch the act to chapter keys.
 
 ---
 
