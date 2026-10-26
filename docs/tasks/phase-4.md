@@ -600,6 +600,11 @@ Notes:
   the existing realm was deleted and the container recreated (owner checklist). The realm
   deletion in the admin console failed with `deleteErrorRealmSetting` and nothing in the log;
   `kcadm.sh delete realms/raindeer` in the container worked. The test users got new Keycloak ids.
+- Correction (2026-10-26, task 5.2): the re-import above hadn't taken effect. The dev realm had no
+  `raindeer-notifier` client, and neither `.env` nor the Keycloak container (created 2026-10-09)
+  had the secret, so the Keycloak notifier tests had been skipping. The owner set the secret,
+  deleted the realm and recreated Keycloak. The log shows `Realm 'raindeer' imported`, and the 12
+  Keycloak notifier and realm tests pass.
 - CI sets `RAINDEER_REQUIRE_MAILPIT=1`: the `mailpit` tests fail there instead of skipping.
   The Keycloak tests reach the dev realm through a transport captured before the test guard on
   `httpx2`; they also check 403 on clients, roles, events, client scopes, flows, the master realm
