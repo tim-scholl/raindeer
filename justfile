@@ -118,6 +118,12 @@ record-text-path *args:
 record-image-path *args:
     {{ uv_run }} python -m raindeer.evals.image_path {{ args }}
 
+# Fetch every consolidated version of the corpus acts from Finlex (live, public data) into
+# evals/fixtures/corpus/finlex/ with a manifest; `--statute 938/2014` limits it (repeatable)
+[working-directory('backend')]
+corpus-fixtures *args:
+    {{ uv_run }} python -m raindeer.evals.corpus_fixtures {{ args }}
+
 # Run an evaluation suite (`extraction`; default: all) and write its report under evals/reports/;
 # replays the cassettes unless `--record` (rewrites them) or `--live` (writes none) calls the gateway
 [working-directory('backend')]

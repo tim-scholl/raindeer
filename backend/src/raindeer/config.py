@@ -102,6 +102,9 @@ class Settings(BaseSettings):
     s3_secret_key: SecretStr | None = None
     # Created by infra/compose/seaweedfs/entrypoint.sh.
     s3_bucket: str = "documents"
+    # Raw Finlex XML of the legal corpus (ADR-0020); public data, not encrypted. Also created by
+    # the entrypoint.
+    s3_corpus_bucket: str = "corpus"
     # SeaweedFS ignores the region, but boto3 needs one to sign requests.
     s3_region: str = "us-east-1"
     # Reminder email over SMTP (ADR-0019): Mailpit in dev. TLS and authentication wait for a real
@@ -117,6 +120,9 @@ class Settings(BaseSettings):
     # URL and realm come from `oidc_issuer`.
     notifier_client_id: str = "raindeer-notifier"
     notifier_client_secret: SecretStr | None = None
+    # Finlex open data requires a `User-Agent` (ADR-0020). Optional here; `FinlexClient` refuses
+    # to build without it.
+    finlex_user_agent: str | None = None
     # Langfuse (ADR-0014): the same variables LiteLLM reads, so without the RAINDEER_ prefix.
     # Empty keys mean no tracing.
     langfuse_host: str | None = Field(default=None, validation_alias="LANGFUSE_HOST")
@@ -137,6 +143,7 @@ class Settings(BaseSettings):
         "s3_access_key",
         "s3_secret_key",
         "notifier_client_secret",
+        "finlex_user_agent",
         "langfuse_host",
         "langfuse_public_key",
         "langfuse_secret_key",

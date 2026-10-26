@@ -168,7 +168,7 @@ Notes:
 ---
 
 ## 5.2 Finlex client, snapshot store and recorded fixtures
-Status: todo
+Status: done
 Depends on: owner: ADR-0020 accepted; restart SeaweedFS after the entrypoint change (`corpus`
 bucket)
 Suggested model: sonnet medium
@@ -194,18 +194,68 @@ Files: `backend/src/raindeer/corpus/finlex.py`, `backend/src/raindeer/corpus/sna
 `infra/compose/.env.example`, `justfile`, `evals/fixtures/corpus/finlex/**`, tests
 
 Done when:
-- [ ] Fixtures committed for all seven acts in both languages, every listed version, with the
+- [x] Fixtures committed for all seven acts in both languages, every listed version, with the
   manifest; total size recorded in Notes
-- [ ] The client and store tests above pass; no test calls Finlex
-- [ ] The `corpus` bucket exists after a SeaweedFS restart (owner) and a snapshot round-trips
+- [x] The client and store tests above pass; no test calls Finlex
+- [x] The `corpus` bucket exists after a SeaweedFS restart (owner) and a snapshot round-trips
   (`storage` test)
-- [ ] Versions Finlex lists but can't serve, and the oldest version per act, are recorded in Notes
-- [ ] `just lint test` green
+- [x] Versions Finlex lists but can't serve, and the oldest version per act, are recorded in Notes
+- [x] `just lint test` green
 
 Notes:
 - Probed in planning (2026-10-24): Finnish versions listed from about 2015: 434/2003 9,
   938/2014 20, 1412/1997 28, 48/2026 4 (`fin@` plus three); `latest` works; the API states no
   licence (statutes aren't protected by copyright; the owner checks the terms before staging).
+- Probed at the start of the task (2026-10-26, OpenAPI and three read-only calls). The listing
+  is `.../statute-consolidated/list` with `documentNumber`, `startYear`, `endYear`, `format=json`,
+  `page` and `limit` (at most 10). It answers `[{akn_uri, status}]` with both languages mixed and
+  unsorted. A full page is followed by an empty one. The client keeps only the statute and
+  language asked for and sorts by version.
+- Versions answer gzip with `application/xml`, without an XML declaration. An unknown version
+  answers 404.
+- Fixtures recorded 2026-10-26 (`just corpus-fixtures`, user agent `raindeer-corpus/0.1`): 156
+  versions (78 per language), none unavailable, no retries. Total 3.07 MB compressed (3.3 MB on
+  disk), against ADR-0020's 2–3 MB estimate. Finnish and Swedish list the same versions. Every
+  listing status is `MODIFIED`.
+- Versions per act, with the oldest and newest (same in both languages):
+
+  | Act | Versions | Oldest | Newest |
+  |---|---|---|---|
+  | 13/2003 | 5 | 20160534 | 20260211 |
+  | 1412/1997 | 28 | 20150815 | 20260895 |
+  | 150/1930 | 1 | 20050128 | 20050128 |
+  | 434/2003 | 9 | 20150801 | 20250541 |
+  | 48/2026 | 4 | the enacted text (`@`) | 20260633 |
+  | 731/2001 | 11 | 20151030 | 20251057 |
+  | 938/2014 | 20 | 20151672 | 20260632 |
+
+  Only 48/2026 lists its enacted text.
+- For 5.7: the enacted text's version is empty (`fin@`), but `LegalVersion.version_number`
+  (5.1) requires 8 digits. Finlex also serves 48/2026 as `fin@20260048`, the act's own number,
+  with the same size; byte equality was not checked. Options are to map `""` to the act's own
+  version number or to widen the field. Decide in 5.7.
+- `storage/s3.py`: the client setup moved into `s3_client(settings)`, and `_translate` became
+  `translate_error`, so `S3CorpusSnapshotStore` shares both. `S3DocumentStore` is unchanged.
+- The store's S3 tests carry the repo's `seaweedfs` marker; the task text says `storage`. They
+  write fresh keys and delete them afterwards with their own client, because the store has no
+  delete. `put` reads before writing; two writers could race, but the corpus is synced by one
+  command.
+- The fixtures are public statute texts, not personal data, so they carry no TEST marking
+  (AGENTS.md rule 5): a marker would change their hashes.
+- Review applied (reviewer, nothing blocking). 3xx is now refused instead of read as an answer. A
+  body that doesn't decompress is a `FinlexResponseError`, not retried. `Retry-After` accepts
+  ASCII digits only. The manifest date is Helsinki's.
+- Review items deferred:
+  - The listing is fetched once per language, so it is requested twice; it could be split.
+  - `UnsupportedProtocol` and `ProxyError` are retried like other transport errors.
+  - The version pattern is defined in both `finlex.py` and `snapshots.py`. Merge them when 5.7
+    settles the enacted text's version.
+- SeaweedFS restarted 2026-10-26 with `docker restart raindeer-seaweedfs-1`, approved by the owner.
+  `docker compose ... restart seaweedfs` refused to run: Compose found
+  `RAINDEER_NOTIFIER_CLIENT_SECRET` without a value in `infra/compose/.env`. The bind-mounted
+  entrypoint ran and logged `created bucket corpus` (owner `raindeer`).
+- The 16 `seaweedfs` tests pass, and the `corpus` bucket holds no test objects afterwards.
+  `just lint test` is green: 4163 passed, 9 skipped, frontend green.
 
 ---
 

@@ -33,7 +33,7 @@ class StorageConfigMissingError(RuntimeError):
     """RAINDEER_S3_* is incomplete, so no S3 store can be built."""
 
 
-def _translate(error: Exception) -> StorageError:
+def translate_error(error: Exception) -> StorageError:
     """Maps a boto3 error to the store's errors. Messages carry codes and ids, never contents."""
     if isinstance(error, ClientError):
         code = str(error.response.get("Error", {}).get("Code", ""))
@@ -48,6 +48,33 @@ def _translate(error: Exception) -> StorageError:
     return StorageError(f"object store request failed: {type(error).__name__}")
 
 
+def s3_client(settings: Settings) -> Any:
+    """A boto3 S3 client from RAINDEER_S3_*, shared by the document and corpus stores."""
+    if settings.s3_endpoint is None:
+        raise StorageConfigMissingError(
+            "RAINDEER_S3_ENDPOINT is not set (ADR-0007; see infra/compose/.env.example)"
+        )
+    if settings.s3_access_key is None or settings.s3_secret_key is None:
+        raise StorageConfigMissingError(
+            "RAINDEER_S3_ACCESS_KEY and RAINDEER_S3_SECRET_KEY must both be set "
+            "(ADR-0007; see infra/compose/.env.example)"
+        )
+    return boto3.client(
+        "s3",
+        endpoint_url=settings.s3_endpoint,
+        aws_access_key_id=settings.s3_access_key.get_secret_value(),
+        aws_secret_access_key=settings.s3_secret_key.get_secret_value(),
+        region_name=settings.s3_region,
+        config=Config(
+            s3={"addressing_style": "path"},
+            signature_version="s3v4",
+            connect_timeout=5,
+            read_timeout=60,
+            retries={"mode": "standard", "max_attempts": 3},
+        ),
+    )
+
+
 class S3DocumentStore:
     """One bucket, objects under `users/{user_id}/documents/{document_id}`."""
 
@@ -59,36 +86,13 @@ class S3DocumentStore:
 
     @classmethod
     def from_settings(cls, settings: Settings) -> Self:
-        if settings.s3_endpoint is None:
-            raise StorageConfigMissingError(
-                "RAINDEER_S3_ENDPOINT is not set (ADR-0007; see infra/compose/.env.example)"
-            )
-        if settings.s3_access_key is None or settings.s3_secret_key is None:
-            raise StorageConfigMissingError(
-                "RAINDEER_S3_ACCESS_KEY and RAINDEER_S3_SECRET_KEY must both be set "
-                "(ADR-0007; see infra/compose/.env.example)"
-            )
-        client = boto3.client(
-            "s3",
-            endpoint_url=settings.s3_endpoint,
-            aws_access_key_id=settings.s3_access_key.get_secret_value(),
-            aws_secret_access_key=settings.s3_secret_key.get_secret_value(),
-            region_name=settings.s3_region,
-            config=Config(
-                s3={"addressing_style": "path"},
-                signature_version="s3v4",
-                connect_timeout=5,
-                read_timeout=60,
-                retries={"mode": "standard", "max_attempts": 3},
-            ),
-        )
-        return cls(client, settings.s3_bucket)
+        return cls(s3_client(settings), settings.s3_bucket)
 
     async def _call(self, method: Callable[..., Any], **kwargs: Any) -> Any:
         try:
             return await asyncio.to_thread(method, Bucket=self._bucket, **kwargs)
         except (ClientError, BotoCoreError) as error:
-            raise _translate(error) from error
+            raise translate_error(error) from error
 
     async def put(self, user_id: UUID, document_id: UUID, data: bytes) -> None:
         key = document_key(user_id, document_id)
@@ -101,7 +105,7 @@ class S3DocumentStore:
         try:
             return bytes(await asyncio.to_thread(body.read))
         except BotoCoreError as error:
-            raise _translate(error) from error
+            raise translate_error(error) from error
         finally:
             body.close()
 
