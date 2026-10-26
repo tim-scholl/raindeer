@@ -55,7 +55,7 @@ Phase done when:
   package for the dates)
 - [x] `just lint test` and CI green; mypy strict covers `raindeer.notifications.*`; owner ran
   `just migrate` (migration 0006) — `just lint test` green (3837 backend, task 4.12); mypy strict
-  lists `raindeer.notifications.*` (`backend/pyproject.toml`); migration 0006 run 2026-10-16;
+  lists `raindeer.notifications.*` (`backend/pyproject.toml`); migration 0006 run 2026-10-26 (with 0007);
   CI run 39053968395 on `9047162`: `backend` (3818 passed, 19 skipped: the `keycloak`-marked
   tests and the storage and auth tests that need local services, as before) and `frontend` green
 
@@ -84,7 +84,7 @@ contracts are fixed by 4.1 and that touch disjoint files, if a second worktree i
 ---
 
 ## 4.1 Domain and schema changes for deadlines, obligations and reminders
-Status: done (owner ran `just migrate`, 0006, 2026-10-16)
+Status: done (owner ran `just migrate`, 0006, 2026-10-26)
 Depends on: phase 3 merged; owner: ADR-0018 and ADR-0019 accepted (done 2026-10-16)
 Suggested model: opus high
 
@@ -114,7 +114,7 @@ Done when:
 - [x] A second deadline of the same kind for one decision, and a duplicate notification, are
   refused by the database (tests)
 - [x] `just lint test` green; `backend/openapi.json` regenerated; owner ran `just migrate` (0006,
-  2026-10-16)
+  2026-10-26, with 0007)
 
 Notes:
 - Owner-approved assumptions (2026-10-16, planning of this task):

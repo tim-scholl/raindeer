@@ -57,7 +57,7 @@ Tick items here so agents can see what's available. Never paste secrets into thi
 - [x] End of phase 3 (task 3.15): push `phase-3/document-intake`, confirm CI `backend` and `frontend` are green (the phase 3 integration test runs in `backend`), and open the phase 3 PR — merged as PR #5 (2026-10-16)
 - [x] Phase 4 (before task 4.1): review and accept or amend ADR-0018 (deadline engine, calendar, rules table) and ADR-0019 (obligations, reminders, email) — accepted 2026-10-16
 - [x] Phase 4 (before task 4.4): approve `python-dateutil` (and `types-python-dateutil`, dev) as a direct dependency, capped at the minor version (ADR-0019) — approved 2026-10-16, with `holidays` for task 4.2 (ADR-0018 amendment)
-- [x] Phase 4 (after task 4.1): `just migrate` on the dev database (migration 0006) — done by the owner 2026-10-16
+- [x] Phase 4 (after task 4.1): `just migrate` on the dev database (migration 0006) — done by the owner 2026-10-26, together with 0007
 - [x] Phase 4 (task 4.8, done by the owner 2026-10-17): re-import the Keycloak realm with the `raindeer-notifier` client (the agent stops and asks). Keycloak imports `infra/keycloak/realm-raindeer.json` only when the realm doesn't exist yet, so an existing dev realm is replaced once:
   1. Add `RAINDEER_NOTIFIER_CLIENT_SECRET=` with `openssl rand -hex 32` to `infra/compose/.env` (never paste it here).
   2. In the admin console (http://localhost:8080/admin, user `admin`), switch to the `raindeer` realm (Manage realms), open Realm settings, and choose Action → Delete. Delete the realm, not its clients.

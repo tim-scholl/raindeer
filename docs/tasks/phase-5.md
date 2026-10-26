@@ -156,10 +156,8 @@ Notes:
   `reviewed_parameter` raise `MultipleResultsFound` then (documented). An exclusion constraint
   would need `btree_gist` (a new dependency, an ADR).
 - `pgvector` 0.5.1 (`>=0.5.1,<0.6`, released 2026-10-09; no numpy dependency, ships `py.typed`).
-- Found at the start: the dev database was at revision 0005, not 0006 as recorded on
-  2026-10-16, and so was the test database; `just migrate` applies 0006 and 0007 together.
-  The test database was moved to 0006 to draft the migration (the test session migrates it to
-  head anyway).
+- The test database was moved from 0005 to 0006 to draft the migration with autogenerate (the
+  test session migrates it to head anyway).
 - Review (`reviewer`): nothing blocking; applied: a second statute in the point-in-time test
   (fails when the statute filter is dropped, checked by hand), a float32 round-trip case, a test
   model name instead of `bge-m3` (rule 4), the docstrings above, `get_legal_section` for the
