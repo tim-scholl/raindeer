@@ -205,6 +205,9 @@ Done when:
 - [ ] `just lint test` green
 
 Notes:
+- Seen in planning (2026-10-26): section numbers mix a thin space (U+2009) and a plain space
+  before `§` (`1\u2009§`, `2 §` in 938/2014 `fin@latest`); key normalisation (5.1) and the parser
+  treat any Unicode whitespace alike.
 
 ---
 
@@ -281,6 +284,16 @@ Done when:
 - [ ] `just lint test` green
 
 Notes:
+- Before the task (2026-10-26, owner and agent): the owner runs `bge-reranker-v2-m3` on the
+  existing Xinference (`http://192.168.70.60:9997`, model UID `bge-reranker-v2-m3`, GPU 0), not
+  TEI or Infinity, so the ADR-0021 amendment names Xinference. LiteLLM v1.103.0 has no Xinference
+  rerank provider; its `hosted_vllm/` route posts `{model, query, documents, top_n}` to
+  `<api_base>/rerank` and reads `results[].index` and `relevance_score`, which Xinference's direct
+  answer has (`document: null`, `meta` without tokens), so the config is expected to be
+  `hosted_vllm/bge-reranker-v2-m3` with `api_base` Xinference's `/v1`. Not yet checked through
+  the gateway. Direct timing on GPU: 20 sections of 938/2014, 0.3–0.5 s, § 35 first (0.90).
+  Open for the task: the load test with main, verify and embed loaded (`ollama ps` for a CPU/GPU
+  split of the main model), and whether `top_n` and the model name come back as the client expects.
 
 ---
 
