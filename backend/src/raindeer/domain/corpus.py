@@ -176,7 +176,8 @@ class LegalSection(Timestamped):
 
 class SectionVersion(Timestamped, _Validity):
     """One wording of one section in one language. Text and identity never change; validity,
-    flags and `superseded_at` may, when later versions arrive (ADR-0020)."""
+    flags, `superseded_at` and the chapter heading (context, not text) may, when later versions
+    arrive (ADR-0020)."""
 
     section_id: UUID
     language: Language

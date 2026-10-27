@@ -13,7 +13,9 @@ A wording is identified by its key, `original_version` and content hash, and is 
 Finlex defects found in the fixtures are flagged: a repeal marker shown as `original` is dated
 by the act its text names; the same words shown with different part versions over time are
 dated by the newest version's; a wording whose text holds a validity note the parser didn't read
-("Aiempi sanamuoto kuuluu") is flagged where it stands.
+("Aiempi sanamuoto kuuluu") is flagged where it stands. A permanent wording carrying a temporary
+act (one with an end date in `amendedBy`) is flagged: 1412/1997 § 9 from 1.1.2023 carries 1228/2022,
+in force for 2023 only (owner's 5.4 sign-off, rule A).
 `valid_to` is the next wording's `valid_from` (half-open). A temporary wording is an overlay: it
 runs from the later of its period's start and its acts' dates to the day after its period ends,
 and wins over the permanent wording while it runs. Two wordings of a key valid from the same day
@@ -24,6 +26,10 @@ The consistency check replays the versions in publication order: each version is
 its amending act's entry into force, with the history built from it and the versions before it.
 Finlex consolidates by publication, so a later-published act with an earlier entry into force is
 not yet in a version. Disagreements are data for the owner's review, never raised.
+
+`flag_across_languages` compares a statute's Finnish and Swedish histories: where the two serve
+wordings of different newest acts on the same day, both are flagged (1412/1997 § 27 b until
+6.12.2026; owner's 5.4 sign-off, rule B).
 """
 
 import hashlib
@@ -222,6 +228,8 @@ class _Dates:
     staggered: Mapping[tuple[str, str], date]
     # Acts whose dates are unreliable: an unreadable staggered note, or two versions disagree.
     uncertain: frozenset[str]
+    # Acts in force for a period only (`in_force_until` in amendedBy).
+    temporary: frozenset[str]
 
     def of_act(self, act: str, key: str) -> date | None:
         # The enacted text's own number (48/2026 `20260048`) is the statute itself.
@@ -255,6 +263,7 @@ def _dates(versions: Sequence[ParsedStatute]) -> _Dates:
     entry: dict[str, date | None] = {}
     staggered: dict[tuple[str, str], date] = {}
     uncertain: set[str] = set()
+    temporary: set[str] = set()
 
     def record(act: str, day: date | None, note: str | None, by_chapter: bool) -> None:
         if day is not None:
@@ -277,6 +286,8 @@ def _dates(versions: Sequence[ParsedStatute]) -> _Dates:
         by_chapter = parsed.numbered_by_chapter
         record(ORIGINAL_VERSION, parsed.entry_into_force, parsed.entry_into_force_note, by_chapter)
         for amendment in parsed.amended_by:
+            if amendment.in_force_until is not None:
+                temporary.add(amendment.version_number)
             record(
                 amendment.version_number,
                 amendment.entry_into_force,
@@ -288,6 +299,7 @@ def _dates(versions: Sequence[ParsedStatute]) -> _Dates:
         entry_into_force=entry,
         staggered=staggered,
         uncertain=frozenset(uncertain),
+        temporary=frozenset(temporary),
     )
 
 
@@ -402,8 +414,9 @@ def _place(entry: _Seen, dates: _Dates) -> _Placed | UnplacedReason:
         if valid_from >= period_end:
             return UnplacedReason.EMPTY_PERIOD
         return _Placed(entry, valid_from, uncertain, period_end)
-    # Shown both as temporary and as permanent: read as permanent, for review.
-    uncertain |= bool(entry.temporary)
+    # Shown both as temporary and as permanent: read as permanent, for review. So is a permanent
+    # wording carrying a temporary act, which Finlex may leave after the period (rule A).
+    uncertain |= bool(entry.temporary) or bool(entry.acts & dates.temporary)
     if entry.note_days:
         uncertain |= len(entry.note_days) > 1
         return _Placed(entry, max(entry.note_days), uncertain, None)
@@ -581,4 +594,90 @@ def check_consistency(versions: Iterable[ParsedStatute]) -> ConsistencyReport:
         checked=checked,
         unchecked_versions=tuple(unchecked),
         disagreements=tuple(disagreements),
+    )
+
+
+# --- Finnish and Swedish together ----------------------------------------------------------------
+
+
+class LanguageDifference(DomainModel):
+    """Finnish and Swedish serve wordings of different newest acts, from `day` (the first day)."""
+
+    key: SectionKey
+    day: date
+    fin: WordingId
+    swe: WordingId
+    # The newest act of each wording, the ones that differ.
+    fin_act: OriginalVersion
+    swe_act: OriginalVersion
+
+
+class CrossLanguageCheck(DomainModel):
+    """Both histories, with the wordings of each difference flagged `validity_uncertain`."""
+
+    fin: StatuteHistory
+    swe: StatuteHistory
+    differences: tuple[LanguageDifference, ...]
+
+
+def _newest_act(wording: HistoricalWording, own_version: VersionNumber) -> str:
+    """The latest act among a wording's own and parts' versions, by number; `original` first."""
+    acts = {wording.id.original_version, *wording.part_versions} - {own_version}
+    numbered = acts - {ORIGINAL_VERSION}
+    return max(numbered) if numbered else ORIGINAL_VERSION
+
+
+def _change_days(fin: StatuteHistory, swe: StatuteHistory, key: str) -> list[date]:
+    days = {
+        day
+        for history in (fin, swe)
+        for wording in history.of(key)
+        for day in (wording.valid_from, wording.valid_to)
+        if day is not None
+    }
+    return sorted(days)
+
+
+def _flag(history: StatuteHistory, ids: set[WordingId]) -> StatuteHistory:
+    wordings = tuple(
+        wording.evolve(validity_uncertain=True) if wording.id in ids else wording
+        for wording in history.wordings
+    )
+    return history.evolve(wordings=wordings)
+
+
+def flag_across_languages(fin: StatuteHistory, swe: StatuteHistory) -> CrossLanguageCheck:
+    """Flag both wordings wherever Finnish and Swedish serve wordings of different newest acts
+    on the same day (rule B). Served wordings only change on their period's ends, so those days
+    are the ones compared."""
+    if (fin.language, swe.language) != (Language.FIN, Language.SWE):
+        raise HistoryError("the cross-language check takes the Finnish history, then the Swedish")
+    if fin.statute_id != swe.statute_id:
+        raise HistoryError("the cross-language check compares one statute")
+    own_version = version_number_of(fin.statute_id)
+    differences: dict[tuple[WordingId, WordingId], LanguageDifference] = {}
+    keys = dict.fromkeys(wording.id.key for wording in (*fin.wordings, *swe.wordings))
+    for key in keys:
+        for day in _change_days(fin, swe, key):
+            served_fin, served_swe = fin.in_force(key, day), swe.in_force(key, day)
+            if not isinstance(served_fin, HistoricalWording) or not isinstance(
+                served_swe, HistoricalWording
+            ):
+                continue
+            fin_act = _newest_act(served_fin, own_version)
+            swe_act = _newest_act(served_swe, own_version)
+            if fin_act == swe_act:
+                continue
+            pair = (served_fin.id, served_swe.id)
+            differences.setdefault(
+                pair,
+                LanguageDifference(
+                    key=key, day=day, fin=pair[0], swe=pair[1], fin_act=fin_act, swe_act=swe_act
+                ),
+            )
+    found = tuple(differences.values())
+    return CrossLanguageCheck(
+        fin=_flag(fin, {difference.fin for difference in found}),
+        swe=_flag(swe, {difference.swe for difference in found}),
+        differences=found,
     )

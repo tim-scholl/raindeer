@@ -1,13 +1,16 @@
-"""Seeding the legal corpus in tests: a statute from the registry, a section and its wordings.
+"""Seeding the legal corpus in tests: a statute from the registry, a section and its wordings;
+hand-built parsed versions for the history and the corpus commands.
 
 Every text is marked TEST (AGENTS.md rule 5); the statutes themselves are real and public.
 """
 
 import hashlib
+from collections.abc import Sequence
 from datetime import UTC, date, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from raindeer.corpus.akn import Amendment, ParsedSection, ParsedStatute
 from raindeer.corpus.statutes import get_statute
 from raindeer.db.repositories.corpus import CorpusRepository
 from raindeer.domain.corpus import (
@@ -15,6 +18,7 @@ from raindeer.domain.corpus import (
     LegalDocument,
     LegalSection,
     SectionVersion,
+    statute_of_version,
 )
 from raindeer.domain.ids import new_id
 
@@ -112,4 +116,63 @@ async def citable_section_version(session: AsyncSession) -> SectionVersion:
         original_version="original",
         subsections=("TEST citable section.",),
         valid_from=date(2004, 1, 1),
+    )
+
+
+# --- Hand-built parsed versions (TEST texts) -----------------------------------------------------
+
+ENACTED = date(2015, 1, 1)
+
+
+def parsed_section(
+    key: str = "1",
+    text: str = "TEST wording",
+    original_version: str = "original",
+    parts: Sequence[str] = (),
+) -> ParsedSection:
+    return ParsedSection(
+        key=key,
+        label=f"{key} §",
+        eid=f"sec_{key}",
+        original_version=original_version,
+        part_versions=frozenset(parts),
+        chapter_label=None,
+        chapter_heading=None,
+        heading="TEST heading",
+        subsections=(text,),
+        refs=(),
+        notes=(),
+    )
+
+
+def amendment(version: str, in_force: date) -> Amendment:
+    return Amendment(
+        statute_id=statute_of_version(version),
+        version_number=version,
+        entry_into_force=in_force,
+        in_force_until=None,
+        entry_into_force_note=None,
+        note=None,
+    )
+
+
+def parsed_version(
+    number: str,
+    sections: Sequence[ParsedSection],
+    amended_by: Sequence[Amendment] = (),
+    statute_id: str = "938/2014",
+    language: Language = Language.FIN,
+) -> ParsedStatute:
+    return ParsedStatute(
+        statute_id=statute_id,
+        title="TEST act",
+        language=language,
+        version_number=number,
+        date_consolidated=None,
+        entry_into_force=ENACTED,
+        entry_into_force_note=None,
+        amended_by=tuple(amended_by),
+        repeals=(),
+        numbered_by_chapter=False,
+        sections=tuple(sections),
     )

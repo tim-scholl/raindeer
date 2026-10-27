@@ -31,6 +31,7 @@ from raindeer.corpus.history import (
     build_history,
     check_consistency,
     content_hash,
+    flag_across_languages,
 )
 from raindeer.domain.corpus import Language, statute_of_version
 from raindeer.evals.corpus_fixtures import fixture_path, read_manifest
@@ -432,6 +433,110 @@ def test_the_same_words_with_other_part_versions_are_dated_by_the_newest_version
     assert (wording.valid_from, wording.validity_uncertain) == (date(2018, 1, 1), True)
 
 
+TEMPORARY_ACT = act("20160100", date(2016, 7, 1), until=date(2016, 12, 31))
+
+
+def test_a_permanent_wording_carrying_a_temporary_act_is_flagged() -> None:
+    # 1412/1997 § 9 from 1.1.2023 carries 1228/2022's part, an act in force for 2023 only (rule A,
+    # owner's 5.4 sign-off).
+    carrying = section(text="TEST after", original_version="20170200", parts=["20160100"])
+    history = build_history(
+        [
+            version("20160100", [section()], [TEMPORARY_ACT]),
+            version("20170200", [carrying], [TEMPORARY_ACT, ACT_B]),
+        ]
+    )
+    flagged = in_force(history, "1", date(2018, 1, 1))
+    assert (flagged.temporary, flagged.validity_uncertain) == (False, True)
+    assert not in_force(history, "1", date(2017, 1, 1)).validity_uncertain
+
+
+def test_a_permanent_wording_named_after_a_temporary_act_is_flagged() -> None:
+    named = section(text="TEST named", original_version="20160100")
+    history = build_history([version("20160100", [named], [TEMPORARY_ACT])])
+    assert only(history).validity_uncertain
+
+
+def test_a_temporary_wording_of_a_temporary_act_is_not_flagged_for_it() -> None:
+    period = (date(2016, 7, 1), date(2016, 12, 31))
+    overlay = section(text="TEST overlay", parts=["20160100"], temporary=period)
+    history = build_history([version("20160100", [section(), overlay], [TEMPORARY_ACT])])
+    running = in_force(history, "1", date(2016, 8, 1))
+    assert (running.temporary, running.validity_uncertain) == (True, False)
+
+
+# --- Finnish and Swedish together --------------------------------------------------------------
+
+
+def bilingual(
+    fin: Sequence[ParsedSection], swe: Sequence[ParsedSection]
+) -> tuple[StatuteHistory, StatuteHistory]:
+    amended = [ACT_A, ACT_B]
+    return (
+        build_history([version("20170200", fin, amended)]),
+        build_history([version("20170200", swe, amended, language=Language.SWE)]),
+    )
+
+
+def test_wordings_of_the_same_newest_act_in_both_languages_are_not_flagged() -> None:
+    # Swedish lists an older part Finnish doesn't (1412/1997 § 9 and 1218/2005): same newest act.
+    fin, swe = bilingual(
+        [section(parts=["20170200"])], [section(text="TEST sv", parts=["20160100", "20170200"])]
+    )
+    checked = flag_across_languages(fin, swe)
+    assert checked.differences == ()
+    assert (checked.fin, checked.swe) == (fin, swe)
+
+
+def test_wordings_of_different_acts_on_one_day_flag_both_languages() -> None:
+    # 1412/1997 § 27 b: Finnish serves 1106/2024's wording, Swedish 847/2024's (rule B).
+    fin, swe = bilingual(
+        [section(), section(key="2", parts=["20170200"])],
+        [section(text="TEST sv"), section(key="2", text="TEST sv", parts=["20160100"])],
+    )
+    checked = flag_across_languages(fin, swe)
+    (difference,) = checked.differences
+    assert (difference.key, difference.day) == ("2", date(2018, 1, 1))
+    assert (difference.fin, difference.swe) == (fin.of("2")[0].id, swe.of("2")[0].id)
+    assert (difference.fin_act, difference.swe_act) == ("20170200", "20160100")
+    assert [w.validity_uncertain for w in checked.fin.of("2") + checked.swe.of("2")] == [True] * 2
+    assert not checked.fin.of("1")[0].validity_uncertain
+    assert not checked.swe.of("1")[0].validity_uncertain
+
+
+def test_the_languages_are_compared_on_every_day_either_changes() -> None:
+    # Swedish lacks the amendment: the languages agree until 1.1.2018, then differ.
+    fin = build_history(
+        [
+            version("20160100", [section()], [ACT_A]),
+            version("20170200", [section(text="TEST new", original_version="20170200")], [ACT_B]),
+        ]
+    )
+    swe = build_history(
+        [version("20160100", [section(text="TEST sv")], [ACT_A], language=Language.SWE)]
+    )
+    checked = flag_across_languages(fin, swe)
+    assert [(d.key, d.day) for d in checked.differences] == [("1", date(2018, 1, 1))]
+    assert [w.validity_uncertain for w in checked.fin.of("1")] == [False, True]
+    assert [w.validity_uncertain for w in checked.swe.of("1")] == [True]
+
+
+def test_the_enacted_texts_own_number_is_the_original_act_across_languages() -> None:
+    fin, swe = bilingual([section(parts=["20140938"])], [section(text="TEST sv")])
+    assert flag_across_languages(fin, swe).differences == ()
+
+
+def test_the_cross_language_check_needs_one_statute_in_fin_and_swe() -> None:
+    fin, swe = bilingual([section()], [section(text="TEST sv")])
+    with pytest.raises(HistoryError):
+        flag_across_languages(swe, fin)
+    other = build_history(
+        [version("20160100", [section()], [ACT_A], statute_id="13/2003", language=Language.SWE)]
+    )
+    with pytest.raises(HistoryError):
+        flag_across_languages(fin, other)
+
+
 # --- The consistency check ---------------------------------------------------------------------
 
 
@@ -687,6 +792,11 @@ FLAGGED: dict[tuple[str, str], tuple[list[str], list[str]]] = {
     ("1412/1997", "fin"): (
         [
             "1 original",
+            # Rule A: 984/2022 (to 31.12.2022) left on the permanent wording, 3 superseded copies.
+            "11 original",
+            "11 original",
+            "11 original",
+            "11 original",
             "14f original",
             "14g original",
             "14h original",
@@ -695,10 +805,13 @@ FLAGGED: dict[tuple[str, str], tuple[list[str], list[str]]] = {
             "5b original",
             "5c original",
             "5d original",
+            # Rule A: 1228/2022 (2023 only) left on the permanent wording.
+            "9 original",
         ],
         ["empty_period 11"],
     ),
-    ("1412/1997", "swe"): (["9 original"], []),
+    # § 9: the unread note, and rule A as in Finnish. § 11: rule A, one superseded copy.
+    ("1412/1997", "swe"): (["11 original", "11 original", "9 original"], []),
     ("150/1930", "fin"): (
         ["1 original", "2 original", "3 original", "4 original", "5 19380211", "7 original"],
         [],
@@ -727,6 +840,44 @@ def test_flagged_and_unplaced_wordings_over_every_fixture(
     flagged = sorted(f"{w.id.key} {w.id.original_version}" for w in history.flagged())
     unplaced = sorted(f"{u.reason} {u.id.key}" for u in history.unplaced)
     assert (flagged, unplaced) == FLAGGED.get((statute_id, language), ([], []))
+
+
+# Rule B over the fixtures: "key first day: Finnish original_version / Swedish original_version".
+LANGUAGE_DIFFERENCES: dict[str, list[str]] = {
+    "1412/1997": [
+        "14 2008-01-01: original / original",
+        "14g 2019-05-01: 20150815 / 20150815",
+        "27b 2025-01-01: 20221023 / 20221023",
+        "7a 2006-09-01: 20051218 / 20051218",
+        "7a 2025-01-01: 20231242 / 20231242",
+    ],
+    "434/2003": [
+        "29 2010-08-01: original / 20100581",
+        "53 2010-08-01: original / 20100581",
+        "54 2010-08-01: original / 20100581",
+    ],
+    "731/2001": ["5 2008-01-01: original / original"],
+}
+
+
+@pytest.mark.parametrize("statute_id", sorted(MANIFEST["statutes"]))
+def test_finnish_and_swedish_wordings_of_different_acts_over_every_fixture(
+    statute_id: str,
+) -> None:
+    fin = recorded_history(statute_id, Language.FIN)
+    swe = recorded_history(statute_id, Language.SWE)
+    checked = flag_across_languages(fin, swe)
+    found = sorted(
+        f"{d.key} {d.day}: {d.fin.original_version} / {d.swe.original_version}"
+        for d in checked.differences
+    )
+    assert found == LANGUAGE_DIFFERENCES.get(statute_id, [])
+    # Each difference flags both wordings; no other wording changes.
+    for history, flagged in ((fin, checked.fin), (swe, checked.swe)):
+        newly = {w.id for w in flagged.flagged()} - {w.id for w in history.flagged()}
+        named = {getattr(d, flagged.language.value) for d in checked.differences}
+        assert newly <= named
+        assert [w.id for w in flagged.wordings] == [w.id for w in history.wordings]
 
 
 # --- Hypothesis --------------------------------------------------------------------------------

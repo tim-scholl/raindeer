@@ -704,7 +704,7 @@ Notes:
 ---
 
 ## 5.7 Corpus commands and the sync
-Status: todo
+Status: done
 Depends on: 5.1, 5.2, 5.4
 Suggested model: opus high
 
@@ -731,19 +731,89 @@ Files: `backend/src/raindeer/commands/corpus/**`, `backend/src/raindeer/corpus/i
 `backend/src/raindeer/corpus/__main__.py`, `justfile`, tests
 
 Done when:
-- [ ] `just corpus-sync --fixtures` ingests the seven acts in both languages into an empty
-  database; counts in Notes
-- [ ] A second run writes no corpus rows and one `corpus_events` row per statute and language
-  with zero counts (test)
-- [ ] A fixture with one section's text changed under the same key adds one section version and
+- [x] `just corpus-sync --fixtures` ingests the seven acts in both languages into an empty
+  database; counts in Notes (dev database and `corpus` bucket, 2026-10-27)
+- [x] A second run writes no corpus rows and one `corpus_events` row per statute and language
+  with zero counts (test; also on the dev database)
+- [x] A fixture with one section's text changed under the same key adds one section version and
   supersedes one; a fixture with a new amending version closes the earlier wording's `valid_to`
   (tests)
-- [ ] The write-path test passes and fails on a hand mutation (a repository write from
+- [x] The write-path test passes and fails on a hand mutation (a repository write from
   `corpus/ingest.py`)
-- [ ] The run report's flagged section versions match 5.4's list plus rules (A) and (B);
+- [x] The run report's flagged section versions match 5.4's list plus rules (A) and (B);
   `just lint test` green
 
 Notes:
+- Owner at the plan (2026-10-27), recorded as an ADR-0020 amendment:
+  - Rule (A) as written, so it flags 1412/1997 § 11 (984/2022) as well as § 9 (1228/2022).
+  - Rule (B) compares each wording's newest act (the highest of `original_version` and the
+    part versions; the statute's own number counts as `original`). Comparing the whole act sets
+    flagged 18 wordings per language instead of 9, mostly Swedish listing 1218/2005 on every
+    § 9 wording.
+  - `ingest_statute` takes the history the sync built, since (B) needs both languages;
+    `--language` reads both and writes one.
+  - The live sync fetches every listed version on every run.
+  - `ingest_refs.py` and `ingest_chunks.py` are stages that return no rows until 5.8 and 5.9.
+- Code:
+  - `corpus/history.py`: (A) in `_place`, via the acts with an end date in `amendedBy`; (B)
+    `flag_across_languages(fin, swe)` → `CrossLanguageCheck` (both histories flagged, and each
+    difference with its first day and both newest acts). Both pure, tests first.
+  - `commands/corpus/ingest_statute.py`: `IngestStatute(statute_id, language, versions,
+    history)` checks that the history's sources are among the versions. `plan_ingest` (pure) is
+    the diff against the stored rows. It adds new versions (by `source_hash`), sections,
+    wordings and missing sources. It updates validity, flags and `superseded_at` on stored
+    wordings: a superseded one keeps its first time, and one the history serves again is
+    cleared. It supersedes stored wordings no current version shows. `ingest_statute` runs the
+    reads, the stages, the writes and one `corpus_events` row (counts, plain SHA-256 of the
+    sorted input) in one transaction. Actor `system`/`corpus-sync`.
+  - `db/repositories/corpus.py`: reads of a statute's versions, sections and source pairs;
+    bulk `add_section_versions` and `add_sources`.
+  - `corpus/ingest.py`: `VersionSource` (`FinlexSource`, `FixtureSource` with the manifest's
+    `fetched_on` at midnight UTC), `sync_statute`, `render_report`. A listed version Finlex
+    doesn't serve stops the statute before anything is written (found while writing the ADR
+    amendment: the incomplete history would supersede its wordings).
+  - `corpus/__main__.py` and `just corpus-sync`; exit 1 on an unserved version, 2 on a missing
+    setting.
+- Tests: `tests/corpus/test_corpus_history.py` (A and B hand-built and over the fixtures, the
+  flag pins), `tests/commands/test_commands_corpus_ingest.py` (the plan and the transaction),
+  `tests/corpus/test_corpus_ingest.py` (every fixture twice, a TEST edit of 13/2003 fin § 1 in
+  @20260211, @20260211 withheld then added, one language, an unserved version, XML stored before
+  parsing, the report), `tests/corpus/test_corpus_write_path.py` (AST scan of `src/raindeer`).
+  Hand mutations failed the tests: (A) and (B) in `history.py` (4 failures each), four lines
+  of `plan_ingest`, a repository write added to `corpus/ingest.py`. The command was written
+  before its tests in this session, against the protocol; the mutations above stand in for the
+  red step.
+- Review (`reviewer`): nothing blocking. Should-fix, all applied: the rollback test now fails
+  a write after rows went in (a stage's ref to no section version), not before; only a
+  `system` actor may ingest (an agent or user is refused, test); the chapter heading follows
+  the newest version (mutable column, compared and in the input hash; ADR amendment); the
+  fixtures test also counts the stored rows' flags and supersessions (47 and 85); the
+  write-path scan catches `from raindeer.db.repositories import corpus`. Nits applied: the
+  parsed version number must match the listed one; a statute with no listed version stops
+  like an unserved one; `FixtureSource` imports `raindeer.evals` lazily. Not done: the history
+  test's builders and `corpus_support`'s stay two sets; `expected_flags` parses the pin
+  strings. For 5.10: `section_version_in_force` raises on a day a temporary wording overlays a
+  permanent one, now that 1412/1997 is stored (the overlay note in 5.10 already says so). For
+  5.9: stages run inside the transaction, so the embedding calls hold it open.
+- `just corpus-sync --fixtures --report` on the dev database and the `corpus` bucket
+  (2026-10-27, owner approved; 5.6 s). First run: 156 versions, 1,187 section versions,
+  9,139 sources, 14 `corpus_events` rows.
+
+  | Act | Versions fin/swe | Wordings fin/swe | Superseded | Flagged fin/swe | Disagreements fin/swe |
+  |---|---|---|---|---|---|
+  | 434/2003 | 9/9 | 108/106 | 2/0 | 4/3 | 0/0 |
+  | 938/2014 | 20/20 | 116/114 | 7/5 | 0/0 | 10/10 |
+  | 1412/1997 | 28/28 | 197/189 | 36/26 | 18/8 | 7/11 |
+  | 48/2026 | 4/4 | 61/61 | 2/2 | 0/0 | 0/0 |
+  | 150/1930 | 1/1 | 7/7 | 0/0 | 6/6 | 0/0 |
+  | 13/2003 | 5/5 | 40/40 | 1/1 | 0/0 | 1/1 |
+  | 731/2001 | 11/11 | 71/70 | 2/1 | 1/1 | 1/1 |
+
+  1412/1997 fin also has 1 unplaced wording (§ 11). Flagged, 47: 5.4's 23, plus 7 from rule
+  (A) (fin §§ 9 and 11 ×4, swe § 11 ×2; swe § 9 was flagged already), plus 17 from rule (B)
+  (9 differences, both sides, 1412/1997 fin § 27 b flagged already). Two more runs wrote zero
+  counts. The last run's report is `evals/reports/corpus-sync-2026-10-27.md`; its
+  per-statute lists are the review list in `STATUS.md`.
 
 ---
 

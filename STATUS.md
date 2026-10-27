@@ -1,10 +1,10 @@
 # Status
 
-_Last updated: 2026-10-27 (5.3 and 5.4 signed off; task 5.6 built, its questions waiting for the owner's sign-off)_
+_Last updated: 2026-10-27 (task 5.7 done: corpus commands and the sync; 5.6's questions and 5.7's new flags wait for the owner's sign-off)_
 
 **Phase:** 5 — Legal corpus (planned in `docs/tasks/phase-5.md`; phase 4 merged to `main` in PR #6)
-**Next:** 5.7 (corpus commands and the sync); 5.6's questions wait for the owner's sign-off
-**Then:** 5.7 corpus commands → 5.8, 5.9 and 5.11; 5.6's eval questions signed off before 5.10 tunes the search
+**Next:** 5.8, 5.9 and 5.11 (need 5.7, done); 5.6's questions and 5.7's new flags wait for the owner's sign-off
+**Then:** 5.8, 5.9 and 5.11 → 5.10; 5.6's eval questions signed off before 5.10 tunes the search
 **Branch:** `phase-5/legal-corpus`, created from `main` at `4615814` on 2026-10-26, not pushed (one developer, one branch, `STATUS.md` updated on it; owner to say otherwise)
 
 ## Owner actions needed
@@ -43,7 +43,7 @@ _Last updated: 2026-10-27 (5.3 and 5.4 signed off; task 5.6 built, its questions
 - [x] Phase 5: run the reranker on Unraid (`bge-reranker-v2-m3`; the owner's existing Xinference is the first candidate, reached through LiteLLM's `hosted_vllm/` rerank route, CPU first; TEI or Infinity otherwise), set `RERANK_API_BASE` in `infra/compose/.env`, and be present for the live rerank run — task 5.5 (ADR-0021) — done 2026-10-27: GPU instance mapped, live run and recording with the owner present. After a Xinference restart, relaunch the reranker (it isn't relaunched automatically)
 - [x] Phase 5: restart SeaweedFS after task 5.2 so the entrypoint creates the `corpus` bucket — done 2026-10-26 (`docker restart raindeer-seaweedfs-1`, approved by the owner); `RAINDEER_FINLEX_USER_AGENT` added to `infra/compose/.env` by the owner 2026-10-26; `just migrate` after task 5.1 (migration 0007) — done by the owner 2026-10-26 (0006 and 0007)
 - [ ] Phase 5: be present to record the corpus embeddings (5.9) and the retrieval eval (5.13); live models run on your machine only
-- [ ] Phase 5: sign off the eval questions (5.6, before 5.10 tunes the search), the section-history flags and consistency disagreements (5.4, 5.7), the reference parser's rules (5.8) and the parameter seed (5.11) — 5.3's parser choices and 5.4's history signed off 2026-10-27 (two flag rules added to 5.7); the 5.7 run report's flags still to sign off
+- [ ] Phase 5: sign off the eval questions (5.6, before 5.10 tunes the search), the section-history flags and consistency disagreements (5.4, 5.7), the reference parser's rules (5.8) and the parameter seed (5.11) — 5.3's parser choices and 5.4's history signed off 2026-10-27 (two flag rules added to 5.7); the 24 wordings 5.7's rules (A) and (B) add still to sign off ("Needs owner review")
 - [ ] Phase 5: check the Finlex open data terms of use (the API pages state no licence; statutes aren't protected by copyright) — before staging, not blocking phase 5
 
 Full list: `docs/owner-checklist.md`
@@ -221,6 +221,29 @@ Full list: `docs/owner-checklist.md`
     follow-up, 1412/1997 fin § 1 won the tie with a note in its text). To check: tie-break by
     the newest version.
 
+- Flags from the corpus sync (task 5.7; ADR-0020 amendment 2026-10-27; run report
+  `evals/reports/corpus-sync-2026-10-27.md`). Rules (A) and (B) were approved at the plan; these
+  are the wordings they flag in the fixtures, 24 beyond 5.4's 23 (47 flagged in all):
+  - Rule (A), a permanent wording carrying a temporary act, 7: 1412/1997 fin § 9 from 1.1.2023
+    (1228/2022, 2023 only), and § 11 from 1.1.2023 (984/2022, 9.–31.12.2022) in fin (1 served,
+    3 superseded copies) and swe (1 served, 1 superseded). Swedish § 9 was flagged already. To
+    check: § 11 from 2023, as for § 9.
+  - Rule (B), Finnish and Swedish serving wordings of different newest acts on one day, 9
+    differences, both sides flagged (fin § 27 b was flagged already):
+    - 1412/1997 § 27 b from 1.1.2025 to 6.12.2026: fin 1106/2024, swe 847/2024 (the case the
+      owner named).
+    - 1412/1997 § 7 a from 1.1.2025 to 30.11.2026: fin 1242/2023 (from 1.4.2024), swe 847/2024
+      (from 1.1.2025); and 2006–2016: swe carries 64/2006, fin 1218/2005 only.
+    - 1412/1997 § 14 2008–2016 (swe 1202/2007, fin the original) and § 14 g 2019–2022 (swe
+      563/2019, fin 815/2015).
+    - 434/2003 §§ 29, 53 and 54, still served today: Finnish serves the original wording (since
+      2004), Swedish 581/2010's (since 1.8.2010). The Finnish metadata may lack 581/2010, or
+      the Swedish may name it wrongly; to check against Finlex before 5.10 serves either.
+    - 731/2001 § 5 2008–2015: swe carries 1342/2007, fin the original.
+  - Read: these are Finlex metadata differences between the languages; the history can't tell
+    which side is right. A lawyer checks § 9, § 11, § 27 b and 434/2003 §§ 29, 53, 54 before
+    staging.
+
 - Retrieval eval questions v2026-10-27 (`evals/golden/retrieval/questions.yaml`, task 5.6),
   drafted by the agent from the fixtures, not legal advice; sign off before 5.10 tunes the
   search (ADR-0021). 30 Finnish (fi-01–fi-30) and 7 Swedish (sv-01–sv-07), each with `as_of`,
@@ -279,6 +302,7 @@ Full list: `docs/owner-checklist.md`
 
 ## Session log
 
+- 2026-10-27 — Task 5.7 Corpus commands and the sync (done), Opus 5.5. Planned from a prototype of rules (A) and (B) over the fixtures; the owner approved rule (A) as written (§ 11 too), rule (B) on the newest act, `ingest_statute` taking the history, `--language` reading both languages, fetching every listed version, empty stages for 5.8 and 5.9 (ADR-0020 amendment). `corpus/history.py`: rule (A) in `_place`, `flag_across_languages` for (B). `commands/corpus/ingest_statute.py`: pure `plan_ingest` (new versions by hash, sections, wordings, sources; validity, flags, chapter heading and `superseded_at` updates; wordings no version shows superseded) and the one-transaction command with its `corpus_events` row, system actors only. `corpus/ingest.py` (sources, sync, report), `ingest_refs.py`, `ingest_chunks.py`, `corpus/__main__.py`, `just corpus-sync`. A listed version Finlex doesn't serve stops the statute before any write. Write-path AST test over `src/raindeer`. Hand mutations failed the tests (rules A and B, four plan lines, a repository write from the sync); the command was written before its tests, against the protocol. Dev database and `corpus` bucket (owner approved): 156 versions, 1,187 wordings, 9,139 sources; later runs zero counts; report `evals/reports/corpus-sync-2026-10-27.md`. 47 flagged (24 new from A and B, under "Needs owner review"), 85 superseded, 42 disagreements, 1 unplaced. Reviewer: nothing blocking; five should-fix and three nits applied (rollback test after writes, actor check, chapter heading follows the newest version, stored flag counts, an import form in the scan). `just lint test` green after the fixes: 4940 backend tests, frontend green.
 - 2026-10-27 — Owner sign-off of 5.3 and 5.4, Opus 5.5. Recounted at `88d633e`: 42 consistency disagreements, 23 flagged, 1 unplaced, 85 superseded wordings, as listed. Owner approved all as written, plus two flag rules for 5.7 (a permanent wording carrying a temporary act's part version; Finnish and Swedish serving different acts' wordings on one day); 1412/1997 swe § 9 keeps its full text, flagged. Recorded under "Needs owner review", the owner actions, the 5.4 notes and 5.7's task text. Docs only.
 - 2026-10-27 — Task 5.6 Retrieval eval questions (built; open: the owner's sign-off), Opus 5.5. Read every corpus act's wording from the fixtures through 5.4's history. `evals/golden/retrieval/questions.yaml`: 30 Finnish and 7 Swedish questions in everyday words with `as_of`, accepted sections, a quote per section and a one-line reason; `README.md` with the format, the set and ten mappings for the owner. `raindeer.evals.retrieval.questions` (schema and loader for 5.13). Owner approved at the plan: the module in `src`, quotes checked per section, the past check. `tests/evals/test_eval_retrieval_questions.py`: every accepted section in force and not repealed on `as_of` in the question's language, its quote among its words; counts, act spread, tags; each past question has a section whose wording (content hash) differs from today's; the loader's refusals. Found on the way: 938/2014 § 13 held the 300 € earned-income deduction until 1.4.2024 and holds income from assets since 1.1.2025; 13/2003 § 19 needed consent until 14.4.2026. Hand mutations (a past date, a quote, an `as_of` before the wording) failed the test. Reviewer: nothing blocking; should-fix done (fi-25 and fi-03 reworded off the statute's words, fi-17 narrowed to § 2, fi-19 adds § 15, past check by content hash, blank quotes refused, three more mappings in the README). `just lint test` green (4660 backend, frontend green) before the review fixes; after them the question test (61) and backend lint and mypy rerun green.
 - 2026-10-27 — Task 5.5 Reranker mapping and live rerank check (done), Opus 5.5. `raindeer-rerank` → `hosted_vllm/bge-reranker-v2-m3` on the owner's Xinference (GPU instance) with `api_base: os.environ/RERANK_API_BASE`; `VLLM_API_BASE` replaced in `.env.example` and `docker-compose.yml` (the compose file lists LiteLLM's variables one by one, so it needed the line too). Owner approved at the plan: ADR-0021 amendment naming Xinference, and the `api_base` rule for every local prefix (ADR-0017 amendment): `ollama/`/`ollama_chat/` need `OLLAMA_API_BASE`, `hosted_vllm/` needs `RERANK_API_BASE`, anything else is external (config test with six refusal cases). Smoke suite: new required checks `rerank_finnish` and `rerank_swedish` (three TEST passages, the relevant one first; Swedish with `top_n: 2`). Live with the owner: Xinference had lost its models after a restart (400 "Model not found"); the owner relaunched both instances. Through the gateway `/v1/rerank` answers `results[].index` and `relevance_score`, honours `top_n`, reports no model; `_RerankResponse` unchanged, the fixture reshaped. Load test: GPU 0.2–0.4 s for 20 sections of 938/2014, main, small and embed stay 100% GPU next to it; CPU about 13 s, same scores. Recorded `--record --alias rerank`, 2/2 pass. Reviewer: nothing blocking; the cassettes' UUIDv1 response ids encoded the Xinference host's IP, replaced with TEST ids. `just lint test` green: 4600 passed, frontend green.

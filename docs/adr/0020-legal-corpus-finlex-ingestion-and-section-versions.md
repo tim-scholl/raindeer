@@ -180,3 +180,35 @@ on the 156 recorded versions (task 5.4 Notes). Each item replaces or adds to a r
   consolidates by publication, so a later-published act with an earlier entry into force isn't
   in a version yet. A section whose every wording in a version takes effect later counts as
   "not in force yet".
+
+**2026-10-27: two flag rules and the corpus write path (owner-approved at the sign-off of task
+5.4 and the plan of task 5.7).** Measured on the 156 recorded versions (task 5.7 Notes).
+- (A) A permanent wording carrying a temporary act (an act with an end date in `amendedBy`) in
+  its `original_version` or part versions is flagged `validity_uncertain`. Finlex leaves an
+  expired temporary act's part version on the permanent wording: 1412/1997 § 9 from 1.1.2023
+  (1228/2022) and § 11 from 1.1.2023 (984/2022), both languages.
+- (B) Where Finnish and Swedish serve wordings of a section whose newest act (the highest of
+  `original_version` and the part versions, the statute's own number read as `original`)
+  differs on the same day, both wordings are flagged. Compared on every day either language's
+  wording changes, served wordings only. Comparing the whole act sets instead flagged twice as
+  many, mostly Swedish listing an older part Finnish doesn't. In the fixtures: 1412/1997 §§ 7 a
+  (twice), 14, 14 g, 27 b; 434/2003 §§ 29, 53, 54; 731/2001 § 5. The run report lists each
+  difference with its acts.
+- Rule B needs both languages, so `ingest_statute` takes the history the sync built, not the
+  parsed versions: `ingest_statute(statute_id, language, versions, history)`, still one
+  statute in one language per call and transaction, one `corpus_events` row per call. It checks
+  that every wording's sources are among the versions given. A sync limited to one language
+  reads both and writes one.
+- The sync fetches every listed version on every run: the history needs all of them, and a
+  version Finlex republishes under the same number is caught by its hash. A stored wording that
+  no current version shows any more is superseded, its validity left as stored. A superseded
+  wording that wins its day again (shown in the newest version) is served again.
+  A listed version Finlex doesn't serve stops the statute before anything is written: an
+  incomplete history would supersede its wordings and rewrite the validity around them.
+- The ingest stages for references (5.8) and chunks (5.9) are called inside `ingest_statute`'s
+  transaction with the new section versions and return rows the command writes.
+- A stored wording's chapter heading follows the newest version: it is context, outside the
+  content hash, so a renamed chapter changes it on the row instead of making a new wording.
+  `legal_sections.label` stays as first stored.
+- Corpus commands skip the case-file dispatcher, so they check the actor themselves: only a
+  system job (`corpus-sync`) writes the corpus, never an agent or a user (AGENTS.md rule 3).

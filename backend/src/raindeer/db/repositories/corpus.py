@@ -5,6 +5,7 @@ them. Reads serve the corpus tools. Search queries come with the search (task 5.
 """
 
 from array import array
+from collections.abc import Sequence
 from datetime import date
 from typing import Any
 from uuid import UUID
@@ -40,8 +41,10 @@ _chunks = Base.metadata.tables["chunks"]
 _parameters = Base.metadata.tables["parameters"]
 _events = Base.metadata.tables["corpus_events"]
 
-# What a later version may change on a stored wording (ADR-0020); text and identity never.
+# What a later version may change on a stored wording (ADR-0020); text and identity never. The
+# chapter heading is context, outside the content hash, so it follows the newest version.
 _MUTABLE_SECTION_VERSION_COLUMNS = (
+    "chapter_heading",
     "valid_from",
     "valid_to",
     "validity_uncertain",
@@ -106,8 +109,16 @@ class CorpusRepository:
             _section_versions, _row(version, json_columns=frozenset({"subsections"}))
         )
 
+    async def add_section_versions(self, versions: Sequence[SectionVersion]) -> None:
+        """Many rows in one statement; a statute's first sync adds hundreds."""
+        await self._insert_many(
+            _section_versions,
+            [_row(version, json_columns=frozenset({"subsections"})) for version in versions],
+        )
+
     async def update_section_version(self, version: SectionVersion) -> None:
-        """Store `version`'s validity, flags and `superseded_at`; its text is never rewritten.
+        """Store `version`'s validity, flags, `superseded_at` and chapter heading; its text is
+        never rewritten.
 
         Raises NotFoundError if there is no such row."""
         row = _row(version)
@@ -123,6 +134,9 @@ class CorpusRepository:
 
     async def add_source(self, source: SectionVersionSource) -> None:
         await self._insert(_sources, _row(source))
+
+    async def add_sources(self, sources: Sequence[SectionVersionSource]) -> None:
+        await self._insert_many(_sources, [_row(source) for source in sources])
 
     async def add_ref(self, ref: SectionRef) -> None:
         await self._insert(_refs, _row(ref))
@@ -146,6 +160,33 @@ class CorpusRepository:
         """Whether a fetched version with this XML is stored; the sync skips it (ADR-0020)."""
         statement = select(exists().where(_versions.c.source_hash == source_hash))
         return bool((await self._session.execute(statement)).scalar_one())
+
+    async def legal_versions(self, document_id: UUID, language: Language) -> list[LegalVersion]:
+        """Every fetched version of a statute in one language, a republished one included."""
+        statement = (
+            select(_versions)
+            .where(_versions.c.document_id == document_id, _versions.c.language == language.value)
+            .order_by(_versions.c.version_number, _versions.c.fetched_at)
+        )
+        return [LegalVersion.model_validate(row) for row in await self._all(statement)]
+
+    async def legal_sections(self, document_id: UUID) -> list[LegalSection]:
+        statement = (
+            select(_sections)
+            .where(_sections.c.document_id == document_id)
+            .order_by(_sections.c.section_key)
+        )
+        return [LegalSection.model_validate(row) for row in await self._all(statement)]
+
+    async def source_pairs(self, document_id: UUID, language: Language) -> set[tuple[UUID, UUID]]:
+        """(section version, legal version) of every stored source of a statute in one language."""
+        statement = (
+            select(_sources.c.section_version_id, _sources.c.legal_version_id)
+            .join(_versions, _versions.c.id == _sources.c.legal_version_id)
+            .where(_versions.c.document_id == document_id, _versions.c.language == language.value)
+        )
+        rows = (await self._session.execute(statement)).all()
+        return {(row.section_version_id, row.legal_version_id) for row in rows}
 
     async def get_legal_section(self, document_id: UUID, section_key: str) -> LegalSection | None:
         """A section's identity; the wording in force is `section_version_in_force`."""
@@ -242,6 +283,10 @@ class CorpusRepository:
 
     async def _insert(self, table: Table, values: dict[str, Any]) -> None:
         await self._session.execute(insert(table).values(values))
+
+    async def _insert_many(self, table: Table, rows: list[dict[str, Any]]) -> None:
+        if rows:
+            await self._session.execute(insert(table), rows)
 
     async def _one(self, statement: Select[Any]) -> dict[str, Any] | None:
         row = (await self._session.execute(statement)).mappings().one_or_none()

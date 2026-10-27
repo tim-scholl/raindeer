@@ -124,6 +124,13 @@ record-image-path *args:
 corpus-fixtures *args:
     {{ uv_run }} python -m raindeer.evals.corpus_fixtures {{ args }}
 
+# Sync the corpus acts into the database and the `corpus` bucket, from Finlex (live, public data)
+# or with `--fixtures` from the recorded fixtures; `--statute 938/2014` (repeatable), `--language fin`
+# and `--report` (writes evals/reports/corpus-sync-<date>.md)
+[working-directory('backend')]
+corpus-sync *args:
+    {{ uv_run }} python -m raindeer.corpus {{ args }}
+
 # Run an evaluation suite (`extraction`; default: all) and write its report under evals/reports/;
 # replays the cassettes unless `--record` (rewrites them) or `--live` (writes none) calls the gateway
 [working-directory('backend')]
