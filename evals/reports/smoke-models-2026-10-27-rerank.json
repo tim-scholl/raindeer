@@ -1,0 +1,48 @@
+{
+  "report": "smoke-models",
+  "format": 1,
+  "test_data": "TEST: every input is synthetic and fictional",
+  "date": "2026-10-27",
+  "started_at": "2026-10-27T12:55:29.944236+02:00",
+  "suite_version": "v1",
+  "mode": "record",
+  "gateway": "localhost:4000",
+  "aliases": [
+    "raindeer-rerank"
+  ],
+  "summary": {
+    "pass": 2,
+    "fail": 0,
+    "skip": 0,
+    "error": 0,
+    "required_not_passed": 0
+  },
+  "results": [
+    {
+      "alias": "raindeer-rerank",
+      "check": "rerank_finnish",
+      "level": "required",
+      "outcome": "pass",
+      "reason": "order [2, 0, 1], expected 2 first; 3 hit(s), expected 3; scores 2: 0.496, 0: 0.009, 1: 0.000",
+      "latency_seconds": 0.215,
+      "attempts": 1,
+      "retries": 0,
+      "error_class": null,
+      "reported_model": null,
+      "output": null
+    },
+    {
+      "alias": "raindeer-rerank",
+      "check": "rerank_swedish",
+      "level": "required",
+      "outcome": "pass",
+      "reason": "order [1, 2], expected 1 first; 2 hit(s), expected 2; scores 1: 0.977, 2: 0.005",
+      "latency_seconds": 0.091,
+      "attempts": 1,
+      "retries": 0,
+      "error_class": null,
+      "reported_model": null,
+      "output": null
+    }
+  ]
+}

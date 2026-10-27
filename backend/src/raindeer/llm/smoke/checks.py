@@ -16,7 +16,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 from raindeer.llm.aliases import Alias
 from raindeer.llm.client import LlmClient
 from raindeer.llm.errors import StructuredOutputError
-from raindeer.llm.smoke.suite import AliasSuite, Check, Suite
+from raindeer.llm.smoke.suite import AliasSuite, Check, RerankInputs, Suite
 from raindeer.llm.types import (
     CallContext,
     CallResult,
@@ -54,6 +54,8 @@ MIN_FINNISH_STOPWORDS = 3
 # Share of the test page's words an OCR answer must contain; Markdown may reflow the lines.
 MIN_OCR_WORD_RECALL = 0.9
 MAX_SAME_VECTOR_DIFFERENCE = 1e-6
+# The Swedish rerank check asks for fewer hits than passages, to check the gateway honours top_n.
+RERANK_SWEDISH_TOP_N = 2
 # A long-context prompt counted at this share of the context or more has probably been cut.
 CONTEXT_OVERFLOW_SHARE = 0.95
 # Answers kept in the report for failed checks are cut to this length.
@@ -318,6 +320,30 @@ async def _ocr(case: CaseContext, document: ImagePart | PdfDocument) -> Verdict:
     return Verdict(passed, reason, output=None if passed else _excerpt(text))
 
 
+async def rerank_finnish(case: CaseContext) -> Verdict:
+    return await _rerank(case, case.suite.inputs.rerank_finnish, top_n=None)
+
+
+async def rerank_swedish(case: CaseContext) -> Verdict:
+    return await _rerank(case, case.suite.inputs.rerank_swedish, top_n=RERANK_SWEDISH_TOP_N)
+
+
+async def _rerank(case: CaseContext, inputs: RerankInputs, *, top_n: int | None) -> Verdict:
+    result = await case.client.rerank(
+        case.alias, inputs.query, inputs.passages, case.context(), top_n=top_n
+    )
+    case.calls.add(result)
+    order = [hit.index for hit in result.hits]
+    expected_hits = len(inputs.passages) if top_n is None else top_n
+    passed = order[:1] == [inputs.relevant] and len(order) == expected_hits
+    scores = ", ".join(f"{hit.index}: {hit.score:.3f}" for hit in result.hits)
+    reason = (
+        f"order {order}, expected {inputs.relevant} first; "
+        f"{len(order)} hit(s), expected {expected_hits}; scores {scores}"
+    )
+    return Verdict(passed, reason)
+
+
 CHECKS: dict[Check, CheckFunction] = {
     Check.JSON_SCHEMA: json_schema,
     Check.TOOL_CALL: tool_call,
@@ -329,6 +355,8 @@ CHECKS: dict[Check, CheckFunction] = {
     Check.EMBED_PARAPHRASE: embed_paraphrase,
     Check.OCR_IMAGE: ocr_image,
     Check.OCR_PDF: ocr_pdf,
+    Check.RERANK_FINNISH: rerank_finnish,
+    Check.RERANK_SWEDISH: rerank_swedish,
 }
 
 

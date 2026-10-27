@@ -85,7 +85,7 @@ class _RerankItem(BaseModel):
 
 
 class _RerankResponse(BaseModel):
-    # LiteLLM's documented rerank answer; `model` only if the gateway reports one.
+    # LiteLLM's rerank answer; `model` only if the gateway reports one (v1.103.0 doesn't, task 5.5).
     model: str | None = None
     results: list[_RerankItem]
 
@@ -409,8 +409,8 @@ class LlmClient:
         top_n: int | None = None,
     ) -> RerankResult:
         """Scores for `documents` against `query` through LiteLLM's rerank route, best first,
-        each pointing back to its input index. Built on a hand-written fixture; not yet
-        verified against a live reranker (phase 5)."""
+        each pointing back to its input index. Checked live in task 5.5: the gateway honours
+        `top_n` and reports no model, so `model` is None."""
         self._check_egress(alias, ctx, texts=[query, *documents])
         started = time.perf_counter()
         body: dict[str, object] = {

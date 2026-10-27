@@ -565,9 +565,9 @@ Notes:
 ---
 
 ## 5.5 Reranker mapping and live rerank check
-Status: todo
+Status: done
 Depends on: owner: ADR-0021 accepted; the reranker container (`bge-reranker-v2-m3`, TEI or
-Infinity) running on Unraid, its address in `RERANK_API_BASE` in `infra/compose/.env`; owner
+Infinity; Xinference in the end, see Notes) running on Unraid, its address in `RERANK_API_BASE` in `infra/compose/.env`; owner
 present for the live run
 Suggested model: sonnet medium
 Parallel: yes (with 5.1–5.4)
@@ -591,13 +591,16 @@ Files: `infra/litellm/config.dev.yaml`, `infra/compose/.env.example`,
 `docs/local-environment.md`, `docs/owner-checklist.md`
 
 Done when:
-- [ ] The live smoke report shows the rerank checks passing (`evals/reports/smoke-models-<date>`)
-  and replays green
-- [ ] The config test passes with the local `api_base` and fails for the same prefix with
-  another `api_base` (test)
-- [ ] The route, response shape and reported model are recorded in Notes; the 2.2 note on rerank
+- [x] The live smoke report shows the rerank checks passing (`evals/reports/smoke-models-<date>`)
+  and replays green — `evals/reports/smoke-models-2026-10-27-rerank.{md,json}`: 2/2 required pass;
+  `tests/llm/test_smoke_replay.py` replays both
+- [x] The config test passes with the local `api_base` and fails for the same prefix with
+  another `api_base` (test) — `test_a_local_prefix_with_another_api_base_is_not_local` (hosted URL,
+  none, `VLLM_API_BASE`, another server's variable; for `hosted_vllm/`, `ollama_chat/`, `ollama/`)
+- [x] The route, response shape and reported model are recorded in Notes; the 2.2 note on rerank
   is closed
-- [ ] `just lint test` green
+- [x] `just lint test` green — 2026-10-27 after the review fixes: ruff and mypy clean over 226
+  files, 4600 backend tests passed, frontend green
 
 Notes:
 - Before the task (2026-10-26, owner and agent): the owner runs `bge-reranker-v2-m3` on the
@@ -616,6 +619,42 @@ Notes:
   about 10 minutes for 35 questions, which is fine for phase 5; chat (phase 7) needs the GPU or a
   hosted reranker. Suggested: map the GPU instance; if the load test shows the main model split
   onto the CPU, map the CPU instance for phase 5 and decide before phase 7.
+- Plan approved (owner, 2026-10-27): ADR-0021 amended to name Xinference; the `api_base` rule
+  applies to every local prefix (`ollama/` and `ollama_chat/` need `OLLAMA_API_BASE`,
+  `hosted_vllm/` needs `RERANK_API_BASE`), ADR-0017 amended to match; `VLLM_API_BASE` removed
+  from `.env.example` and `docker-compose.yml`. Found while planning: the compose file lists the
+  LiteLLM provider variables one by one, so `RERANK_API_BASE` had to be added there (not in the
+  task's file list), and the smoke suite had no rerank checks yet, only a skip.
+- Smoke checks: `rerank_finnish` (a query, three TEST passages, the relevant one listed last, must
+  come first) and `rerank_swedish` (the same in Swedish, with `top_n: 2`: exactly two hits back,
+  the relevant one first). Both required.
+- Live (2026-10-27, owner present, core stack recreated with `just up`): the first call got a 400
+  from Xinference ("Model not found … uid: bge-reranker-v2-m3"): its model list was empty, as
+  Xinference doesn't relaunch models after a restart. The owner relaunched both instances (the CPU
+  one now `bge-reranker-v2-m3-wj9ai47q`; its UID changes on every launch). Then, through the
+  gateway: route `/v1/rerank` (the client's path) answers 200 with `id`, `results[]` of `index` and
+  `relevance_score` (no `document`), and `meta` with zero token counts; no `model` field, so
+  `RerankResult.model` is `None`; `top_n: 2` returns two results. `_RerankResponse` parses it
+  unchanged; no client change. The hand-written fixture `rerank_response.json` now has the
+  recorded shape (scores hand-set); the client's docstring no longer says "not verified".
+- Load test (2026-10-27): 20 sections of 938/2014 (§§ 28–47, 746 characters on average) through
+  the gateway: GPU 0.2–0.4 s alone, 0.2–0.8 s while main, verify and embed loaded in parallel and
+  during a chat on main; CPU instance directly about 13 s, the same scores. Ollama's `/api/ps`
+  after loading main, small and embed and a rerank: `qwen3.8:27b` 16.2 GiB, `qwen3.5:4b` 3.0 GiB,
+  `bge-m3` 0.6 GiB, all 100% GPU, so the reranker's VRAM pushes nothing onto the CPU. Loading
+  `gemma4:12b` (verify) still evicts the others, as in task 2.1. Mapped: the GPU instance.
+- Seen in passing, for 5.10: for "Kuinka kauan minulla on aikaa valittaa asumistukipäätöksestä?"
+  the reranker put § 40 Lainvoimaisen päätöksen poistaminen first (0.61), not § 35
+  Muutoksenhakuaika, which the owner's direct test (another wording) put first at 0.90. Not a 5.5
+  criterion; 5.6's questions and 5.10's eval measure it.
+- Recording: `just smoke-models --record --alias rerank`, 2/2 required pass (scores 0.496 and
+  0.977 for the relevant passages); no key or LiteLLM header in the cassettes. Langfuse wasn't
+  running (core stack only), so the run's trace export warned and dropped the spans.
+- Review (reviewer subagent, 2026-10-27): nothing blocking. Fixed: Xinference's response `id` is
+  a UUIDv1 whose node field is the container's Docker MAC, which encodes the Xinference host's IP;
+  both rerank cassettes now carry `rerank-TEST-000n` (the replay key covers the request only).
+  No other committed cassette has a UUIDv1 id (checked with `git grep`). Also: the suite
+  comment on passage order, the Depends line names Xinference, a long doc line rewrapped.
 
 ---
 

@@ -68,7 +68,7 @@ services:
       LITELLM_SALT_KEY: ${LITELLM_SALT_KEY:?set in infra/compose/.env}
       # Provider hosts and keys; an alias uses them only if config.dev.yaml maps it there (ADR-0012).
       OLLAMA_API_BASE: ${OLLAMA_API_BASE:-}
-      VLLM_API_BASE: ${VLLM_API_BASE:-}
+      RERANK_API_BASE: ${RERANK_API_BASE:-}
       MISTRAL_API_KEY: ${MISTRAL_API_KEY:-}
       CEREBRAS_API_KEY: ${CEREBRAS_API_KEY:-}
       # Tracing (ADR-0012). Always set the host: LiteLLM's default is Langfuse Cloud US.

@@ -21,11 +21,11 @@ Tick items here so agents can see what's available. Never paste secrets into thi
 - [x] ADR-0012 reviewed and accepted (2026-09-29)
 - [x] Data policy for hosted providers: interim rule decided with the other developers (2026-10-02, ADR-0012 amendment): only synthetic test data goes to hosted providers or shared services; phase 2 runs on local models
 - [ ] Full data policy (ADR-0012's open question) before any real person's data goes to a hosted provider or a shared service
-- [x] Provider (local or hosted) and model or tag per role alias recorded in `docs/local-environment.md` (2026-10-02; rerank unmapped until phase 5)
+- [x] Provider (local or hosted) and model or tag per role alias recorded in `docs/local-environment.md` (2026-10-02; rerank mapped 2026-10-27, task 5.5)
 - [x] ADR-0013 (LLM client, record-and-replay, `raindeer-ocr`) and ADR-0014 (tracing, prompt versions) reviewed and accepted (2026-10-02)
-- [ ] If local on Unraid: Ollama configured (`OLLAMA_CONTEXT_LENGTH`, e.g. 32768, `OLLAMA_KEEP_ALIVE`, `OLLAMA_MAX_LOADED_MODELS`); reranker and OCR engine endpoints recorded and tested once; stable hostname
+- [ ] If local on Unraid: Ollama configured (`OLLAMA_CONTEXT_LENGTH`, e.g. 32768, `OLLAMA_KEEP_ALIVE`, `OLLAMA_MAX_LOADED_MODELS`); reranker and OCR engine endpoints recorded and tested once (reranker: Xinference, recorded and tested 2026-10-27, task 5.5); stable hostname
 - [ ] If hosted: accounts created, API keys in `.env` only, each provider's region, retention and training terms noted
-- [ ] From the dev machine, through LiteLLM: one chat, one embedding and one rerank call succeed — chat (all six chat aliases), image and embedding succeeded 2026-10-02 (task 2.1); the client's embedding call needed `additional_drop_params` for `encoding_format` (task 2.8); rerank open: not mapped until phase 5
+- [x] From the dev machine, through LiteLLM: one chat, one embedding and one rerank call succeed — chat (all six chat aliases), image and embedding succeeded 2026-10-02 (task 2.1); the client's embedding call needed `additional_drop_params` for `encoding_format` (task 2.8); rerank succeeded 2026-10-27 (task 5.5, `hosted_vllm/` to Xinference)
 
 ## Shared gateway (when the team switches to hosted providers; not for phase 2, ADR-0012 amendment 2026-10-02)
 

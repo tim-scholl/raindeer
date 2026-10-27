@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from raindeer.llm.aliases import Alias
 
@@ -37,6 +37,8 @@ class Check(StrEnum):
     EMBED_PARAPHRASE = "embed_paraphrase"
     OCR_IMAGE = "ocr_image"
     OCR_PDF = "ocr_pdf"
+    RERANK_FINNISH = "rerank_finnish"
+    RERANK_SWEDISH = "rerank_swedish"
 
 
 # An alias's checks all go through one client method family.
@@ -46,6 +48,7 @@ _KINDS: dict[str, frozenset[Check]] = {
     ),
     "embed": frozenset({Check.EMBED_DIMENSION, Check.EMBED_SAME_VECTOR, Check.EMBED_PARAPHRASE}),
     "ocr": frozenset({Check.OCR_IMAGE, Check.OCR_PDF}),
+    "rerank": frozenset({Check.RERANK_FINNISH, Check.RERANK_SWEDISH}),
 }
 
 _ROLES = {alias.name.lower(): alias for alias in Alias}
@@ -86,11 +89,21 @@ class LongContext:
 
 
 @dataclass(frozen=True)
+class RerankInputs:
+    query: str
+    passages: tuple[str, ...]
+    # Index of the passage the reranker must put first.
+    relevant: int
+
+
+@dataclass(frozen=True)
 class Inputs:
     needle_code: str
     embed_anchor: str
     embed_paraphrase: str
     embed_unrelated: str
+    rerank_finnish: RerankInputs
+    rerank_swedish: RerankInputs
 
 
 @dataclass(frozen=True)
@@ -133,11 +146,25 @@ class _AliasFile(_Strict):
     skip: str | None = None
 
 
+class _RerankInputsFile(_Strict):
+    query: str = Field(min_length=1)
+    passages: list[str] = Field(min_length=2)
+    relevant: int = Field(ge=0)
+
+    @model_validator(mode="after")
+    def _relevant_is_a_passage(self) -> "_RerankInputsFile":
+        if self.relevant >= len(self.passages):
+            raise ValueError(f"relevant {self.relevant} is not a passage index")
+        return self
+
+
 class _InputsFile(_Strict):
     needle_code: str = Field(pattern=r"^TEST-[A-Z0-9-]+$")
     embed_anchor: str = Field(min_length=1)
     embed_paraphrase: str = Field(min_length=1)
     embed_unrelated: str = Field(min_length=1)
+    rerank_finnish: _RerankInputsFile
+    rerank_swedish: _RerankInputsFile
 
 
 class _SuiteFile(_Strict):
@@ -172,9 +199,23 @@ def load_suite(path: Path = SUITE_FILE, *, test_page_dir: Path = TEST_PAGE_DIR) 
         aliases={
             alias: _alias_suite(path, alias, spec.aliases[role]) for role, alias in _ROLES.items()
         },
-        inputs=Inputs(**spec.inputs.model_dump()),
+        inputs=_inputs(spec.inputs),
         page=_load_test_page(test_page_dir),
         prompts_dir=path.parent / "prompts",
+    )
+
+
+def _inputs(spec: _InputsFile) -> Inputs:
+    def rerank(case: _RerankInputsFile) -> RerankInputs:
+        return RerankInputs(case.query, tuple(case.passages), case.relevant)
+
+    return Inputs(
+        needle_code=spec.needle_code,
+        embed_anchor=spec.embed_anchor,
+        embed_paraphrase=spec.embed_paraphrase,
+        embed_unrelated=spec.embed_unrelated,
+        rerank_finnish=rerank(spec.rerank_finnish),
+        rerank_swedish=rerank(spec.rerank_swedish),
     )
 
 
@@ -193,7 +234,7 @@ def _alias_suite(path: Path, alias: Alias, spec: _AliasFile) -> AliasSuite:
     elif not checks:
         raise SuiteError(f"{where}: no checks and no skip reason")
     if checks and not any(set(checks) <= kind for kind in _KINDS.values()):
-        raise SuiteError(f"{where}: checks must all be of one kind (chat, embed or ocr)")
+        raise SuiteError(f"{where}: checks must all be of one kind (chat, embed, ocr or rerank)")
     if Check.LONG_CONTEXT in checks and spec.context is None:
         raise SuiteError(f"{where}: long_context needs the alias's context")
     if Check.EMBED_DIMENSION in checks and spec.dimension is None:

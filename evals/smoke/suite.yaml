@@ -48,7 +48,8 @@ aliases:
     required: [ocr_image]
     informational: [ocr_pdf]
   rerank:
-    skip: not mapped until phase 5
+    # Task 5.5 (ADR-0021): both required.
+    required: [rerank_finnish, rerank_swedish]
 
 inputs:
   # The code hidden in the long-context filler; random, so a model can't guess it.
@@ -57,3 +58,20 @@ inputs:
   embed_anchor: Asumistukea maksetaan joka kuukausi vuokran maksamiseen. (TEST)
   embed_paraphrase: Vuokran maksuun saa asumistukea kuukausittain. (TEST)
   embed_unrelated: Kissa nukkuu aurinkoisella ikkunalaudalla koko iltapäivän. (TEST)
+  # The passage at `relevant` must come first: a near-topic passage, an unrelated one and the
+  # answer, in a different order per language, the answer never first. The Swedish check asks for
+  # the top two only (top_n).
+  rerank_finnish:
+    query: Kuinka kauan minulla on aikaa hakea muutosta asumistukipäätökseen? (TEST)
+    passages:
+      - Asumistuki maksetaan kuukausittain hakijan ilmoittamalle tilille. (TEST)
+      - Kirjaston aukioloajat muuttuvat kesäksi, ja lainat voi palauttaa automaattiin. (TEST)
+      - Oikaisuvaatimus päätökseen on tehtävä 30 päivän kuluessa päätöksen tiedoksisaannista. (TEST)
+    relevant: 2
+  rerank_swedish:
+    query: Hur länge har jag tid att begära omprövning av beslutet om bostadsbidrag? (TEST)
+    passages:
+      - Biblioteket har ändrade öppettider under sommaren. (TEST)
+      - Begäran om omprövning ska göras inom 30 dagar från delfåendet av beslutet. (TEST)
+      - Bostadsbidraget betalas ut månadsvis till sökandens konto. (TEST)
+    relevant: 1

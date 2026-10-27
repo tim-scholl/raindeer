@@ -26,10 +26,11 @@ models of their own once they have some (ADR-0013).
 
 **Picked at the end of phase 2 (owner, 2026-10-05, task 2.8):** every tag below stays as it is,
 from the live smoke report `evals/reports/smoke-models-2026-10-05.md` (every check passed; rerank
-not mapped until phase 5). The owner's Finnish ratings: explain, draft and verify 9/10, small 8/10,
-extract and vision 7/10 (they added facts that aren't in the document). This is an MVP mapping to
-save cost and let the developers test through real use; any alias may move to a stronger model
-later, especially for Finnish. A changed tag means a smoke run and a re-record of that alias.
+not mapped until phase 5, mapped and recorded in task 5.5 on 2026-10-27). The owner's Finnish
+ratings: explain, draft and verify 9/10, small 8/10, extract and vision 7/10 (they added facts that
+aren't in the document). This is an MVP mapping to save cost and let the developers test through
+real use; any alias may move to a stronger model later, especially for Finnish. A changed tag means
+a smoke run and a re-record of that alias.
 
 | LiteLLM alias | Provider (local / hosted) | Model or tag | Context length | Notes (speed, cost, tool calling, JSON schema) |
 | --- | --- | --- | --- | --- |
@@ -40,7 +41,7 @@ later, especially for Finnish. A changed tag means a smoke run and a re-record o
 | `raindeer-verify` | local, Ollama on Unraid | `gemma4:12b` | 16384 | Different family from explain and draft, as the plan requires. Main, verify, small and embed don't fit on the GPU together (task 2.1, confirmed 2026-10-03 with four parallel calls while the owner watched VRAM and the Ollama processes live): Ollama loads them one after another, loading verify unloaded bge-m3, and small, loaded last, ran 33%/67% CPU/GPU. All calls still succeeded. Remark (owner, not decided): once testing with artificial documents needs app-level speed (user tests, demos), a low-cost hosted Mistral model for one or more aliases could take load off the GPU; synthetic data only under the interim policy. |
 | `raindeer-small` | local, Ollama on Unraid | `qwen3.5:4b` | 8192 | Stays loaded next to the main model. |
 | `raindeer-embed` | local, Ollama on Unraid | `bge-m3` | 8192; dimension: `1024` | switching means re-embedding. LiteLLM drops the client's `encoding_format` for this alias (`additional_drop_params`): v1.103.0 answers it with a 400 for `ollama/` (task 2.8) |
-| `raindeer-rerank` | local, Xinference on Unraid (`http://192.168.70.60:9997`, `/v1/rerank`) | `bge-reranker-v2-m3` (model UID the same) | | Not yet in the LiteLLM config (task 5.5). Runs on GPU 0 (Xinference reports `accelerators: ["0"]`) and stays loaded: Xinference doesn't unload it and Ollama only sees less free VRAM, so the load test with the main model is part of 5.5. Checked directly 2026-10-26 (no LiteLLM): the answer has `results[].index` and `relevance_score`, the shape LiteLLM's `hosted_vllm/` rerank route reads (v1.103.0 has no Xinference rerank provider); 20 sections of 938/2014 (856 characters on average) reranked in 0.3–0.5 s, § 35 Muutoksenhakuaika first (0.90) for an appeal-period question. A second instance on CPU (`bge-reranker-v2-m3-CPnG4WxS`, no accelerators), same test: 17–20 s for 20 sections, 8 s for 10, the same scores; GPU 0.5–0.9 s and 0.3–1.0 s in the same run. Which instance the alias uses is decided in 5.5. |
+| `raindeer-rerank` | local, Xinference on Unraid (`http://192.168.70.60:9997`; `RERANK_API_BASE` is its `/v1`) | `bge-reranker-v2-m3` (Xinference model UID, GPU instance) | | LiteLLM `hosted_vllm/bge-reranker-v2-m3` (v1.103.0 has no Xinference rerank provider; the `hosted_vllm/` route posts to `<api_base>/rerank`). Checked live through the gateway in task 5.5 (2026-10-27): `/v1/rerank` answers `results[].index` and `relevance_score` (no `document`), honours `top_n`, reports no model; smoke report `evals/reports/smoke-models-2026-10-27-rerank.md`. Runs on GPU 0 and stays loaded. Load test (task 5.5): with it loaded, `qwen3.8:27b` (16.2 GiB), `qwen3.5:4b` (3.0 GiB) and `bge-m3` (0.6 GiB) all stayed 100% on the GPU in Ollama's `/api/ps`, as before; loading `gemma4:12b` still evicts the others (task 2.1). 20 sections of 938/2014 (746 characters on average) reranked in 0.2–0.4 s, also during a chat on the main model. CPU instance on the same Xinference (UID changes on each launch, `bge-reranker-v2-m3-wj9ai47q` on 2026-10-27): about 13 s for the same 20 sections, the same scores; kept as a fallback, not mapped. Xinference doesn't relaunch its models after a restart: on 2026-10-27 its model list was empty until the owner relaunched both. |
 
 Ollama settings on Unraid (owner, 2026-10-02): `OLLAMA_CONTEXT_LENGTH=262144`, kept for the
 owner's other tools. A request that sets no context gets it, which for the main model would not

@@ -157,7 +157,7 @@ def test_cli_replays_the_whole_suite_and_writes_a_report_without_the_key(tmp_pat
 
 def test_cli_limits_the_run_to_the_given_aliases(tmp_path: Path) -> None:
     code = main(["--alias", "embed", "--alias", "rerank", "--report-dir", str(tmp_path)])
-    assert code == _expected_exit_code({Alias.EMBED})
+    assert code == _expected_exit_code({Alias.EMBED, Alias.RERANK})
     (report,) = [p for p in tmp_path.iterdir() if p.suffix == ".json"]
     assert report.name.endswith("-embed-rerank.json")
     data = json.loads(report.read_text(encoding="utf-8"))

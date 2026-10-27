@@ -75,3 +75,10 @@ the app enforce the line between local and external.
   alias from receiving raw text.
 - Redact page images by blacking out recognised regions: needs reliable local OCR boxes first.
 - A per-call `redacted=True` flag: one forgotten argument away from a leak; a type is checked.
+
+## Amendments
+
+**2026-10-27 — the local allowlist checks the `api_base` (ADR-0021 amendment, task 5.5).** A
+prefix on the local allowlist counts as local only with the `api_base` variable of its own server:
+`ollama/` and `ollama_chat/` with `OLLAMA_API_BASE`, `hosted_vllm/` with `RERANK_API_BASE`.
+Anything else under those prefixes is external (`backend/tests/llm/test_external_aliases_config.py`).

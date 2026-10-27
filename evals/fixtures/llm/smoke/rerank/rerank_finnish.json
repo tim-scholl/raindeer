@@ -1,0 +1,50 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "documents": [
+          "Asumistuki maksetaan kuukausittain hakijan ilmoittamalle tilille. (TEST)",
+          "Kirjaston aukioloajat muuttuvat kesäksi, ja lainat voi palauttaa automaattiin. (TEST)",
+          "Oikaisuvaatimus päätökseen on tehtävä 30 päivän kuluessa päätöksen tiedoksisaannista. (TEST)"
+        ],
+        "model": "raindeer-rerank",
+        "query": "Kuinka kauan minulla on aikaa hakea muutosta asumistukipäätökseen? (TEST)"
+      },
+      "hash": "25954329bc29aabd17768200190f5edcbcd3b76a090a0155c43c6070a396cd15",
+      "method": "POST",
+      "path": "/v1/rerank",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "id": "rerank-TEST-0001",
+            "meta": {
+              "billed_units": {
+                "total_tokens": 0
+              },
+              "tokens": {
+                "input_tokens": 0
+              }
+            },
+            "results": [
+              {
+                "index": 2,
+                "relevance_score": 0.496337890625
+              },
+              {
+                "index": 0,
+                "relevance_score": 0.00867462158203125
+              },
+              {
+                "index": 1,
+                "relevance_score": 1.710653305053711e-05
+              }
+            ]
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

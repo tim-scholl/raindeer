@@ -22,6 +22,11 @@ just smoke-models --record --alias vision
 Task 2.7's placeholders came from a fake gateway script, deleted in 2.8 once the live recordings
 replaced them (it would have overwritten them).
 
+`rerank/` was recorded 2026-10-27 (task 5.5) with `--record --alias rerank`, report
+`evals/reports/smoke-models-2026-10-27-rerank.md`. The answers carry no model name (LiteLLM's
+`hosted_vllm/` rerank route doesn't report one), and the scores come from the GPU instance; the CPU
+instance gives the same scores.
+
 ## What a cassette holds
 
 Request bodies up to 64 KiB as JSON (the PDF check's request carries the PDF as base64, about

@@ -5,7 +5,7 @@
 # Dev and test phase only: local models on the owner's Ollama (docs/local-environment.md). The owner
 # kept this mapping at the end of phase 2 (task 2.8, 2026-10-05, from evals/reports/smoke-models-2026-10-05):
 # an MVP choice to save cost; any alias may move to a stronger model later, Finnish especially.
-# Rerank stays a placeholder until phase 5.
+# Rerank: bge-reranker-v2-m3 on the owner's Xinference (task 5.5, ADR-0021 amendment).
 #
 # num_ctx is sent per request (ollama_chat/ and ollama/ put it into Ollama's "options"). The owner's
 # Ollama defaults to a much larger context, and a request with a different context reloads the model,
@@ -66,10 +66,13 @@ model_list:
       additional_drop_params: ["encoding_format"]
     model_info:
       mode: embedding
+  # v1.103.0 has no Xinference rerank provider. Its hosted_vllm/ route posts {model, query,
+  # documents, top_n} to <api_base>/rerank and reads results[].index and relevance_score, which
+  # Xinference answers; the name after the prefix is Xinference's model UID.
   - model_name: raindeer-rerank
     litellm_params:
-      model: hosted_vllm/PLACEHOLDER-rerank
-      api_base: os.environ/VLLM_API_BASE
+      model: hosted_vllm/bge-reranker-v2-m3
+      api_base: os.environ/RERANK_API_BASE
     model_info:
       mode: rerank
   # Hosted OCR behind LiteLLM's /v1/ocr route (ADR-0013). Synthetic documents only until the data

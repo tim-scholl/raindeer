@@ -124,3 +124,21 @@ the rules engine, so phase 6 may restructure it, at the cost of one migration.
   record-and-replay discipline every other model output follows.
 - No parameter seed until phase 6: departs from the plan and leaves `get_parameter` untested on
   real sources.
+
+## Amendments
+
+**2026-10-27 — Xinference, and the local allowlist checks the `api_base` (owner, task 5.5).**
+- The reranker runs on the owner's existing Xinference on Unraid, not a TEI or Infinity
+  container. LiteLLM v1.103.0 has no Xinference rerank provider; its `hosted_vllm/` rerank route
+  posts `{model, query, documents, top_n}` to `<api_base>/rerank`, which Xinference's `/v1`
+  answers in the shape LiteLLM reads. `raindeer-rerank` maps to `hosted_vllm/<model UID>` with
+  `api_base: os.environ/RERANK_API_BASE`. Checked live through the gateway: route `/v1/rerank`,
+  `results[].index` and `relevance_score`, `top_n` honoured, no model reported.
+- The instance is the GPU one (`bge-reranker-v2-m3` on GPU 0): with it loaded, Ollama's main,
+  small and embed models stay fully on the GPU, and 20 sections rerank in 0.2–0.4 s; the CPU
+  instance takes about 13 s with the same scores (`docs/local-environment.md`). Chat in phase 7
+  keeps the GPU instance or needs a new decision.
+- ADR-0017's local allowlist now pairs each prefix with the variable that holds its local host:
+  `ollama/` and `ollama_chat/` with `OLLAMA_API_BASE`, `hosted_vllm/` with `RERANK_API_BASE`. A
+  local prefix with any other `api_base`, or none, counts as external, so a hosted endpoint under
+  a local prefix fails the config test. The unused `VLLM_API_BASE` is removed.
