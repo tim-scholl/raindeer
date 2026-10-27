@@ -1,0 +1,144 @@
+# Laki yleisestä asumistuesta 938/2014: in force 1.1.2015; its entry-into-force note "13 § 1.9.2015".
+# Derivations from the fixtures' `amendedBy` (entry into force) and the sections' notes.
+
+- name: section 38 on the last day of its enacted wording
+  statute: 938/2014
+  language: fin
+  section: "38"
+  date: 2026-12-31
+  covers: [pending]
+  expect:
+    original_version: original
+    valid_from: 2015-01-01
+    valid_to: 2027-01-01
+  derivation: 632/2026 (in force 1.1.2027) changes 38 §; until then the enacted wording, in force 1.1.2015
+
+- name: section 38 on the day 632/2026 enters into force
+  statute: 938/2014
+  language: fin
+  section: "38"
+  date: 2027-01-01
+  covers: [pending]
+  expect:
+    original_version: "20260632"
+    valid_from: 2027-01-01
+    valid_to: null
+  derivation: fin@20260632 shows 632/2026's 38 § with "tulee voimaan 1.1.2027"; amendedBy 632/2026 in force 1.1.2027
+
+- name: section 38 in Swedish on the day 632/2026 enters into force
+  statute: 938/2014
+  language: swe
+  section: "38"
+  date: 2027-01-01
+  covers: [swedish, pending]
+  expect:
+    original_version: "20260632"
+    valid_from: 2027-01-01
+  derivation: swe@20260632 shows 632/2026's 38 § with "träder i kraft 1.1.2027"
+
+- name: section 38 in Swedish before 632/2026
+  statute: 938/2014
+  language: swe
+  section: "38"
+  date: 2026-12-31
+  covers: [swedish]
+  expect:
+    original_version: original
+    valid_from: 2015-01-01
+    valid_to: 2027-01-01
+  derivation: the enacted wording until 632/2026 enters into force on 1.1.2027
+
+- name: section 38 before the act entered into force
+  statute: 938/2014
+  language: fin
+  section: "38"
+  date: 2014-12-31
+  covers: [not_covered]
+  expect:
+    not_covered: true
+  derivation: 938/2014 entered into force on 1.1.2015; no earlier wording is known
+
+- name: section 3 unchanged since enactment
+  statute: 938/2014
+  language: fin
+  section: "3"
+  date: 2020-06-01
+  covers: [unchanged]
+  expect:
+    original_version: original
+    valid_from: 2015-01-01
+    valid_to: null
+  derivation: 3 § is `original` in all 20 versions; 938/2014 in force 1.1.2015
+
+- name: section 13 before its staggered entry into force
+  statute: 938/2014
+  language: fin
+  section: "13"
+  date: 2015-08-31
+  covers: [staggered, not_covered]
+  expect:
+    not_covered: true
+  derivation: the act's entry-into-force note "13 § 1.9.2015"; nothing of 13 § before that
+
+- name: section 13 from its staggered entry into force
+  statute: 938/2014
+  language: fin
+  section: "13"
+  date: 2015-09-01
+  covers: [staggered]
+  expect:
+    original_version: original
+    valid_from: 2015-09-01
+    valid_to: 2024-04-01
+  derivation: the act's note "13 § 1.9.2015"; repealed by 1241/2023, in force 1.4.2024
+
+- name: section 13 repealed
+  statute: 938/2014
+  language: fin
+  section: "13"
+  date: 2024-06-01
+  covers: [repealed, amended_more_than_once]
+  expect:
+    original_version: "20231241"
+    repealed: true
+    valid_from: 2024-04-01
+    valid_to: 2025-01-01
+  derivation: 1241/2023 repeals 13 § (in force 1.4.2024); 910/2024 enacts a new 13 § in force 1.1.2025
+
+- name: section 13 enacted again after its repeal
+  statute: 938/2014
+  language: fin
+  section: "13"
+  date: 2025-01-01
+  covers: [amended_more_than_once]
+  expect:
+    original_version: "20240910"
+    valid_from: 2025-01-01
+    valid_to: null
+  derivation: 910/2024 enacts 13 § again, in force 1.1.2025
+
+- name: section 15 with a subsection amended by a later act
+  statute: 938/2014
+  language: fin
+  section: "15"
+  date: 2018-06-01
+  covers: [part_amended, amended_more_than_once]
+  expect:
+    original_version: "20161533"
+    latest_act: "20170962"
+    valid_from: 2018-01-01
+    valid_to: 2019-08-01
+  derivation: 15 § by 1533/2016 (1.8.2017), a part by 962/2017 (1.1.2018); 1170/2018 changes a part from 1.8.2019
+
+- name: section 15 as amended by 53/2026
+  statute: 938/2014
+  language: fin
+  section: "15"
+  date: 2026-05-01
+  covers: [part_amended, amended_more_than_once]
+  expect:
+    original_version: "20161533"
+    latest_act: "20260053"
+    valid_from: 2026-05-01
+    valid_to: null
+  derivation: a part of 15 § amended by 53/2026, in force 1.5.2026 (amendedBy)

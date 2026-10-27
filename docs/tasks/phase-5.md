@@ -385,7 +385,7 @@ Notes:
 ---
 
 ## 5.4 Section history and validity
-Status: todo
+Status: done
 Depends on: 5.3
 Suggested model: opus xhigh
 
@@ -410,14 +410,131 @@ Files: `backend/src/raindeer/corpus/history.py`, `backend/tests/corpus/test_hist
 `backend/tests/corpus/cases/**`, `backend/tests/corpus/test_corpus_pure.py`
 
 Done when:
-- [ ] At least 15 cases pass, covering the phase criterion's list
-- [ ] The consistency check runs over every fixture; its result per act is in Notes, and every
+- [x] At least 15 cases pass, covering the phase criterion's list (30 cases in
+  `tests/corpus/cases/*.yaml`; `test_the_cases_cover_the_phase_criterion` checks the count and the
+  coverage tags, including 938/2014 § 38 on 31.12.2026 and 1.1.2027)
+- [x] The consistency check runs over every fixture; its result per act is in Notes, and every
   disagreement and flagged section version is listed under "Needs owner review" in `STATUS.md`
-- [ ] Hypothesis properties pass; the purity test fails on a hand mutation (an import of
-  `raindeer.db`)
-- [ ] `just lint test` green
+  (pinned in `test_the_consistency_check_over_every_fixture` and
+  `test_flagged_and_unplaced_wordings_over_every_fixture`)
+- [x] Hypothesis properties pass; the purity test fails on a hand mutation (an import of
+  `raindeer.db` in `history.py`: two failures, the import check and the runtime check; reverted)
+- [x] `just lint test` green (see the last note)
 
 Notes:
+- Owner at the plan (2026-10-27), ADR-0020 amended:
+  - `valid_from` comes from the latest act among the section's `original_version` and
+    `part_versions` (rule B).
+  - Temporary wordings are an overlay. The task's property "at most one section version in force
+    on a day" becomes: at most one permanent and one temporary; periods of each kind never
+    overlap. `in_force` prefers the temporary wording, and 5.10's lookup must as well.
+  - On a same-day tie, the wording shown in the newest version wins, then the one shown first.
+  - A wording without dates falls back to the first version that shows it, flagged.
+- Prototype at planning, all fixtures, naive check: rule A (the section's own version) gave 46
+  disagreements in 434/2003 fin, 162 in 938/2014 fin and 447 in 1412/1997 fin. Rule B gave 10,
+  37 and 273. The rest came from the check's definition, so the check replays in publication
+  order: a version is compared on its own act's entry into force with the history of it and the
+  versions before it. Finlex consolidates by publication; a later-published act with an earlier
+  entry into force isn't in an earlier version.
+- `corpus/history.py` (pure, mypy strict):
+  - `build_history(versions)` → `StatuteHistory`, in any order. Each `HistoricalWording` carries
+    `WordingId` (key, `original_version`, content hash), label, part versions, chapter label and
+    heading, heading, subsections, refs, `valid_from`/`valid_to`, `temporary`,
+    `validity_uncertain`, `repealed`, `superseded_by` and `sources` (version number and eId).
+    Text fields come from the newest version showing the wording. `unplaced` lists wordings with
+    no period.
+  - `StatuteHistory.in_force(key, day)` returns a running temporary wording, else the permanent
+    one, else `NOT_COVERED`. A key no version shows is also `NOT_COVERED`.
+  - `check_consistency(versions)` → `ConsistencyReport` (keys checked, versions without a date,
+    disagreements of kind `shown_before_in_force`, `shown_superseded` or `different_wording`).
+- Content hash: SHA-256 of the JSON `[heading, subsections, repealed]`. The chapter heading is
+  left out, as context rather than the section's words, so a renamed chapter doesn't make new
+  wordings. 5.7 stores this hash; `tests/corpus_support.content_hash` (5.1's seed helper) hashes
+  differently and is only a TEST seed.
+- Dates:
+  - A wording's note date (`pending_from`) wins over its acts. 1412/1997 § 7 b: 847/2024 is in
+    force 1.1.2025, but its 7 b change has "tulee voimaan 1.2.2025".
+  - Otherwise the latest act among its `original_version` and `part_versions`. An act's date is
+    replaced by a staggered date from that act's entry-into-force note naming the section. The
+    corpus has one such note: 938/2014 "13 § 1.9.2015".
+  - A note that can't be read flags the act's wordings, as do two versions giving an act
+    different dates (none in the fixtures).
+  - The enacted text's own version (48/2026 `20260048`) is dated by the statute's entry into
+    force.
+- Found in the fixtures and handled with their own flagged rule (ADR-0020 amendment), the third
+  after the review:
+  - 1412/1997 fin shows seven repeal markers as `original` for years, fixed by Finlex in 2026.
+    The marker is dated by the act its text names ("L:lla 26.6.2015/815").
+  - The same words shown with different part versions over time are dated by the newest
+    version's. In 1412/1997 § 1, Finlex dropped 1023/2022's part version in @20221228 to
+    @20250774.
+  - A wording whose text holds a validity note is flagged: "Aiempi sanamuoto kuuluu", "Den
+    tidigare formen lyder", or a repeal note with a future "tulee voimaan" / "träder i kraft".
+    The 5.3 parser reads whole-section repeal notes but not subsection ones ("3 momentti on
+    kumottu L:lla 9.12.2022/1023, joka tulee voimaan 1.1.2023. Aiempi sanamuoto kuuluu:"), so
+    such a note stays a line of the base wording's text. Served that way: 1412/1997 fin § 1
+    (1.9.2001–31.12.2022, the wording shown only in @20221023 wins the tie over the clean one shown
+    in 17 versions), fin § 24 (1.1.2017–31.12.2022) and swe § 9 (from 1.1.2023, "4 mom. gällde
+    temporärt … Den tidigare formen lyder:"). Repealed or expired parts' own markers ("4
+    momentti on kumottu L:lla 29.12.2005/1218.", "9 kohta oli väliaikaisesti voimassa …") are text
+    the parser keeps for numbering and aren't flagged. Follow-up for the parser (5.3's module):
+    read subsection and point repeal notes like section ones.
+- Results per act (both languages alike unless noted):
+
+  | Act | Keys checked | Wordings fin/swe | Superseded | Temporary | Flagged | Disagreements fin/swe |
+  |---|---|---|---|---|---|---|
+  | 13/2003 | 127 | 40/40 | 1/1 | 0 | 0 | 1/1 |
+  | 1412/1997 | 1,563 | 200/192 | 39/29 | 5/5 | 12/4 | 15/9 |
+  | 150/1930 | 7 | 7/7 | 0 | 0 | 6/6 | 0 |
+  | 434/2003 | 773 | 108/106 | 2/0 | 0 | 1/0 | 0 |
+  | 48/2026 | 220 | 61/61 | 2/2 | 0 | 0 | 0 |
+  | 731/2001 | 413 | 71/70 | 2/1 | 0 | 0 | 1/1 |
+  | 938/2014 | 1,137 | 116/114 | 7/5 | 1/1 | 0 | 10/10 |
+
+  - Wordings counts include superseded ones; 1412/1997 fin has one unplaced wording (§ 11, an
+    empty period).
+  - No version lacks a date. The disagreements, flags and the unplaced wording are listed under
+    "Needs owner review" in `STATUS.md`.
+  - The six Finnish–Swedish differences of 5.3 show up as follows. 1412/1997 swe @20190563 § 11
+    (Swedish lacks the note) is shown before in force. 1412/1997 fin § 11 @20221228 and
+    @20230411 is the unplaced wording. The 938/2014 § 5 and § 13 differences agree with the
+    history: the note's date and the act's date are the same.
+- Tests (`tests/corpus/test_corpus_history.py`, the repo's `test_corpus_*` naming instead of the
+  task's `test_history.py`):
+  - hand-built TEST versions, one per rule;
+  - the 30 YAML cases;
+  - invariants on every fixture: periods of each kind don't overlap; a superseded wording points
+    at a served one with the same period; every wording a version shows is in the history or
+    unplaced;
+  - Hypothesis: random dates over the recorded histories (at most one permanent and one
+    temporary wording in force, `in_force` agrees) and generated statutes (random acts out of
+    publication order, whole, part, temporary, corrected and repealed changes; the invariants
+    hold; the order of the versions doesn't matter).
+  - Fixtures are parsed once per test session (`functools.cache`).
+- Review (`reviewer`): blocking: wordings carrying unread validity notes were served unflagged
+  and missing from the review list (fixed: the note-in-text flag above, listed in `STATUS.md`).
+  Also applied:
+  - 1412/1997 swe § 27 b stated plainly in the review list (see `STATUS.md`). A general flag for
+    wordings a version contradicts was tried and dropped: comparing every version with the full
+    history brings back the publication-order artefacts the replay avoids (it flagged 938/2014
+    § 5 and dozens more).
+  - Dead code in the temporary timeline removed (`_place` already rejects empty periods).
+  - Hand-built tests for the act-date conflict, the same words shown as temporary and as
+    permanent, `shown_superseded`, the note flag, the first dated version for the fallback and
+    the enacted text's own number. Each failed on a hand mutation of its line.
+  - A version giving an act another date: the newest version's date wins (still flagged).
+  - The 7 b cases are tagged `pending_note`, not `staggered`; the generator also makes pending
+    wordings.
+  - 5.10's task text now carries the overlay consequence.
+  Not done: flagging a tie winner shown in fewer versions than the wording it beats. In the
+  fixtures that is mostly Finlex's own 2026 fixes winning, as intended (20 cases).
+- `tests/corpus/test_corpus_pure.py` is the engines' checker with this package's allowlist
+  (stdlib without I/O or clock, `hashlib`, `json`, `lxml`, Pydantic, `raindeer.domain`, the pure
+  corpus modules), plus a fresh-interpreter check that importing `corpus.akn` and
+  `corpus.history` loads no `db`, `config`, `finlex`, `snapshots`, HTTP or S3 modules. 5.8 and
+  5.9 add their modules to `PURE_MODULES`.
+- `just lint test` green after the review fixes (2026-10-27): ruff and mypy clean over 226 files,
+  4571 backend tests passed, frontend green.
 
 ---
 
@@ -621,6 +738,11 @@ Suggested model: opus high
   when the reranker is unavailable), `expand` (references both ways, resolved as of the date);
   `CallContext` with `corpus_query` v1 for the query embedding and rerank.
 - `get_section` passes 5.4's table cases against the ingested database, not only the pure history.
+- Temporary wordings overlay the permanent one (ADR-0020 amendment 2026-10-27): on a day both
+  cover, `get_section` serves the temporary row. `section_version_in_force` in
+  `db/repositories/corpus.py` raises `MultipleResultsFound` on such a day today, and its
+  docstring says periods of one key don't overlap; change both (task 5.4 notes). Superseded rows
+  are never served.
 - `GET /v1/corpus/section-versions/{id}`: text by subsection, validity, statute, label,
   heading, Finlex link (ELI or API URL from the source); any authenticated user; 404 for an
   unknown id. OpenAPI regenerated.

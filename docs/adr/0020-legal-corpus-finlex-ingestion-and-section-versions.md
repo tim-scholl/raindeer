@@ -142,3 +142,41 @@ section version is never deleted. The corpus commands add a second, simpler audi
 - Finlex bulk packages (`/fi/avoin-data/lataa-aineistoja`): whole collections through the web
   interface, no API; the REST API serves the seven acts directly.
 - Only the newest version (`latest`): no past dates, which the phase's done criterion requires.
+
+## Amendments
+
+**2026-10-27: how validity is computed (owner-approved at the plan of task 5.4).** Measured
+on the 156 recorded versions (task 5.4 Notes). Each item replaces or adds to a rule under
+"Validity comes from the amending acts".
+- `valid_from` is the latest entry into force among the acts in the section's `original_version`
+  and its parts' versions (`part_versions`). A section stays `original`, with the same eId, when
+  only a subsection or point is amended (871 occurrences in the fixtures), so its own
+  `original_version` alone dates such a wording years too early. A date in a note on the wording
+  (`pending_from`) wins. So does a staggered date in an act's entry-into-force note that names
+  the section.
+- A temporary wording is an overlay. The permanent wording keeps its own period. The temporary
+  one runs from the later of its period's start and its acts' entry into force, to the day after
+  the period ends, flagged `temporary`. On a day covered by both, the temporary one is served. The
+  `section_versions` unique key (section, language, `original_version`, content hash) allows only
+  one row per wording, so the permanent wording can't be split around the period. This drops "at
+  most one row in force per day": at most one permanent and one temporary row are. 5.10's lookup
+  prefers the temporary row; `section_version_in_force` (5.1) would raise `MultipleResultsFound`
+  on such a day.
+- Two wordings of a key valid from the same day are a Finlex text correction, or a wording
+  replaced before it took effect (1412/1997 § 14 e: 815/2015 and 299/2016, both from 1.1.2017).
+  The wording shown in the latest version wins, then the one Finlex shows first. The other keeps
+  the winner's period and is superseded by it, never served (5.7 sets `superseded_at`).
+- When an act has no entry-into-force date, its wordings are valid from the day the first
+  version showing them takes effect, flagged `validity_uncertain`. Earlier days answer
+  `not_covered`. This applies to 150/1930 and three of its amending acts.
+- Flagged as well, and dated the same way: a repeal marker shown as `original` is dated by the
+  act its text names. The same words shown with different part versions over time are dated by
+  the newest version's. A wording whose text holds a validity note the parser didn't read as one
+  ("3 momentti on kumottu …, joka tulee voimaan …. Aiempi sanamuoto kuuluu:") is flagged; a
+  repealed or expired part's own marker is text and isn't. A temporary wording whose acts take effect only after its period ends
+  gets no row and is reported as unplaced.
+- The consistency check replays the versions in publication order. Each version is compared, on
+  its own act's entry into force, with the history of it and the versions before it. Finlex
+  consolidates by publication, so a later-published act with an earlier entry into force isn't
+  in a version yet. A section whose every wording in a version takes effect later counts as
+  "not in force yet".
