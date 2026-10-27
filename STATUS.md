@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-10-27 (task 5.6 built: retrieval eval questions, waiting for the owner's sign-off)_
+_Last updated: 2026-10-27 (5.3 and 5.4 signed off; task 5.6 built, its questions waiting for the owner's sign-off)_
 
 **Phase:** 5 — Legal corpus (planned in `docs/tasks/phase-5.md`; phase 4 merged to `main` in PR #6)
 **Next:** 5.7 (corpus commands and the sync); 5.6's questions wait for the owner's sign-off
@@ -43,7 +43,7 @@ _Last updated: 2026-10-27 (task 5.6 built: retrieval eval questions, waiting for
 - [x] Phase 5: run the reranker on Unraid (`bge-reranker-v2-m3`; the owner's existing Xinference is the first candidate, reached through LiteLLM's `hosted_vllm/` rerank route, CPU first; TEI or Infinity otherwise), set `RERANK_API_BASE` in `infra/compose/.env`, and be present for the live rerank run — task 5.5 (ADR-0021) — done 2026-10-27: GPU instance mapped, live run and recording with the owner present. After a Xinference restart, relaunch the reranker (it isn't relaunched automatically)
 - [x] Phase 5: restart SeaweedFS after task 5.2 so the entrypoint creates the `corpus` bucket — done 2026-10-26 (`docker restart raindeer-seaweedfs-1`, approved by the owner); `RAINDEER_FINLEX_USER_AGENT` added to `infra/compose/.env` by the owner 2026-10-26; `just migrate` after task 5.1 (migration 0007) — done by the owner 2026-10-26 (0006 and 0007)
 - [ ] Phase 5: be present to record the corpus embeddings (5.9) and the retrieval eval (5.13); live models run on your machine only
-- [ ] Phase 5: sign off the eval questions (5.6, before 5.10 tunes the search), the section-history flags and consistency disagreements (5.4, 5.7), the reference parser's rules (5.8) and the parameter seed (5.11)
+- [ ] Phase 5: sign off the eval questions (5.6, before 5.10 tunes the search), the section-history flags and consistency disagreements (5.4, 5.7), the reference parser's rules (5.8) and the parameter seed (5.11) — 5.3's parser choices and 5.4's history signed off 2026-10-27 (two flag rules added to 5.7); the 5.7 run report's flags still to sign off
 - [ ] Phase 5: check the Finlex open data terms of use (the API pages state no licence; statutes aren't protected by copyright) — before staging, not blocking phase 5
 
 Full list: `docs/owner-checklist.md`
@@ -145,8 +145,8 @@ Full list: `docs/owner-checklist.md`
   current due date; the email's days left count from today, and on the due date it is cancelled
   (`too_late`); a permanently rejected email is cancelled; other failures retry for 15 minutes,
   then wait for the next scan; no notifier secret, no worker.
-- Akoma Ntoso parser choices (task 5.3, `backend/src/raindeer/corpus/akn.py`; `docs/tasks/phase-5.md`,
-  5.3 notes), decided by the agent, to check before 5.4 builds on them:
+- Signed off by the owner 2026-10-27, approved as written: Akoma Ntoso parser choices (task 5.3,
+  `backend/src/raindeer/corpus/akn.py`; `docs/tasks/phase-5.md`, 5.3 notes), decided by the agent:
   - Validity notes below section level are resolved into whole-section wordings: a base wording
     (earlier parts, added parts left out), one per pending date (cumulative), one per temporary
     period (on top of the pending changes in force at its start). Anything the parser can't
@@ -165,7 +165,14 @@ Full list: `docs/owner-checklist.md`
 - Section history and the consistency check (task 5.4, `backend/src/raindeer/corpus/history.py`;
   `docs/tasks/phase-5.md`, 5.4 notes; ADR-0020 amendment 2026-10-27). The rules (rule B for
   `valid_from`, temporary wordings as an overlay, the same-day tie-break, the fallback for missing
-  dates) were approved at the plan. Sign off before 5.7 stores them:
+  dates) were approved at the plan. Signed off by the owner 2026-10-27 (counts rechecked at
+  `88d633e`): approved as written, with three decisions. (A) 1412/1997 § 9 from 2024 stays as
+  the history builds it, and a new rule flags a permanent wording carrying a temporary act's
+  part version `validity_uncertain`. (B) A cross-language check flags both wordings when Finnish
+  and Swedish serve wordings of different acts on the same day (1412/1997 § 27 b). (A) and (B)
+  are added in 5.7. (C) The parser keeps the full text of 1412/1997 swe § 9 with its unread note,
+  flagged; it doesn't cut it to the earlier form. Before staging, a lawyer checks § 9 and § 27 b
+  against Finlex.
   - Consistency disagreements, 42 over all 156 versions; 434/2003, 48/2026 and 150/1930 have
     none. All are pinned in `tests/corpus/test_corpus_history.py`, so a new one fails.
     - Shown before in force, 27: a version shows a wording whose act takes effect after the
@@ -272,6 +279,7 @@ Full list: `docs/owner-checklist.md`
 
 ## Session log
 
+- 2026-10-27 — Owner sign-off of 5.3 and 5.4, Opus 5.5. Recounted at `88d633e`: 42 consistency disagreements, 23 flagged, 1 unplaced, 85 superseded wordings, as listed. Owner approved all as written, plus two flag rules for 5.7 (a permanent wording carrying a temporary act's part version; Finnish and Swedish serving different acts' wordings on one day); 1412/1997 swe § 9 keeps its full text, flagged. Recorded under "Needs owner review", the owner actions, the 5.4 notes and 5.7's task text. Docs only.
 - 2026-10-27 — Task 5.6 Retrieval eval questions (built; open: the owner's sign-off), Opus 5.5. Read every corpus act's wording from the fixtures through 5.4's history. `evals/golden/retrieval/questions.yaml`: 30 Finnish and 7 Swedish questions in everyday words with `as_of`, accepted sections, a quote per section and a one-line reason; `README.md` with the format, the set and ten mappings for the owner. `raindeer.evals.retrieval.questions` (schema and loader for 5.13). Owner approved at the plan: the module in `src`, quotes checked per section, the past check. `tests/evals/test_eval_retrieval_questions.py`: every accepted section in force and not repealed on `as_of` in the question's language, its quote among its words; counts, act spread, tags; each past question has a section whose wording (content hash) differs from today's; the loader's refusals. Found on the way: 938/2014 § 13 held the 300 € earned-income deduction until 1.4.2024 and holds income from assets since 1.1.2025; 13/2003 § 19 needed consent until 14.4.2026. Hand mutations (a past date, a quote, an `as_of` before the wording) failed the test. Reviewer: nothing blocking; should-fix done (fi-25 and fi-03 reworded off the statute's words, fi-17 narrowed to § 2, fi-19 adds § 15, past check by content hash, blank quotes refused, three more mappings in the README). `just lint test` green (4660 backend, frontend green) before the review fixes; after them the question test (61) and backend lint and mypy rerun green.
 - 2026-10-27 — Task 5.5 Reranker mapping and live rerank check (done), Opus 5.5. `raindeer-rerank` → `hosted_vllm/bge-reranker-v2-m3` on the owner's Xinference (GPU instance) with `api_base: os.environ/RERANK_API_BASE`; `VLLM_API_BASE` replaced in `.env.example` and `docker-compose.yml` (the compose file lists LiteLLM's variables one by one, so it needed the line too). Owner approved at the plan: ADR-0021 amendment naming Xinference, and the `api_base` rule for every local prefix (ADR-0017 amendment): `ollama/`/`ollama_chat/` need `OLLAMA_API_BASE`, `hosted_vllm/` needs `RERANK_API_BASE`, anything else is external (config test with six refusal cases). Smoke suite: new required checks `rerank_finnish` and `rerank_swedish` (three TEST passages, the relevant one first; Swedish with `top_n: 2`). Live with the owner: Xinference had lost its models after a restart (400 "Model not found"); the owner relaunched both instances. Through the gateway `/v1/rerank` answers `results[].index` and `relevance_score`, honours `top_n`, reports no model; `_RerankResponse` unchanged, the fixture reshaped. Load test: GPU 0.2–0.4 s for 20 sections of 938/2014, main, small and embed stay 100% GPU next to it; CPU about 13 s, same scores. Recorded `--record --alias rerank`, 2/2 pass. Reviewer: nothing blocking; the cassettes' UUIDv1 response ids encoded the Xinference host's IP, replaced with TEST ids. `just lint test` green: 4600 passed, frontend green.
 - 2026-10-27 — Task 5.4 follow-up: the parser reads pending subsection and point repeals, Opus 5.5 (owner asked after the 5.4 review). `corpus/akn.py`: a part whose own text repeals it from a later date ("3 momentti on kumottu L:lla …, joka tulee voimaan 1.1.2023. Aiempi sanamuoto kuuluu:") is paired with the earlier part after it, like a section's pending repeal. The pending wording shows the plain marker later versions show, with the repealing act among its part versions. A marker that can't be paired is reported unread. A point without a number is matched by its position. Tests first: two fixture tests (1412/1997 @20221023 §§ 1 and 24, both languages) and TEST extracts for a point, Swedish, and unpaired markers. 5.4 pins rerun: 1412/1997 fin § 1's eight disagreements and the note-carrying wordings of §§ 1 and 24 are gone. A part that gives an earlier wording but isn't a repeal the parser reads is reported unread instead of kept as text (review): Swedish § 9's expired-temporary marker in @20231242 and @20240847, the only unread note in the fixtures, now pinned. Reviewer: nothing blocking; the fail-closed check, `version_number_of` for the act number, four more TEST cases and doc fixes applied. Now 42 disagreements, 23 flagged, 85 superseded, 1 unplaced.

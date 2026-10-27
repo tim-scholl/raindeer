@@ -561,6 +561,12 @@ Notes:
   4571 backend tests passed, frontend green.
   After the parser follow-up (2026-10-27): 4583 backend tests passed, ruff and mypy clean,
   frontend green.
+- Owner sign-off 2026-10-27 (with 5.3's parser choices): the history, the 42 disagreements, 23
+  flagged, 1 unplaced and 85 superseded wordings approved as written (recounted at `88d633e`).
+  Two flag rules go into 5.7: a permanent wording carrying a temporary act's part version
+  (1412/1997 § 9) and Finnish and Swedish serving wordings of different acts on one day
+  (1412/1997 § 27 b). 1412/1997 swe § 9 keeps its full text with the unread note, flagged.
+  Phase criterion 2 stays open until `get_section` (5.10) serves the cases.
 
 ---
 
@@ -714,6 +720,12 @@ Suggested model: opus high
 - `just corpus-sync [--fixtures] [--statute 938/2014] [--language fin]` with a run report (new,
   changed, superseded, flagged section versions; consistency disagreements), written to stdout
   and, with `--report`, to `evals/reports/corpus-sync-<date>.md`.
+- Two flag rules from the owner's 5.4 sign-off (2026-10-27), with an ADR-0020 amendment:
+  (A) in `corpus.history`, a permanent wording carrying a temporary act's part version is
+  flagged `validity_uncertain` (1412/1997 § 9 from 1.1.2023, both languages); (B) a check across
+  the two languages of a statute flags both wordings when Finnish and Swedish serve wordings of
+  different acts on the same day (1412/1997 § 27 b until 6.12.2026). Both pure, tests first; the
+  pinned flags in `tests/corpus/test_corpus_history.py` change with them.
 
 Files: `backend/src/raindeer/commands/corpus/**`, `backend/src/raindeer/corpus/ingest.py`,
 `backend/src/raindeer/corpus/__main__.py`, `justfile`, tests
@@ -728,7 +740,8 @@ Done when:
   (tests)
 - [ ] The write-path test passes and fails on a hand mutation (a repository write from
   `corpus/ingest.py`)
-- [ ] The run report's flagged section versions match 5.4's list; `just lint test` green
+- [ ] The run report's flagged section versions match 5.4's list plus rules (A) and (B);
+  `just lint test` green
 
 Notes:
 
