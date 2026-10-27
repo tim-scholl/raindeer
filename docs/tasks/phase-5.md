@@ -659,7 +659,7 @@ Notes:
 ---
 
 ## 5.6 Retrieval eval questions
-Status: todo
+Status: in progress
 Depends on: 5.2 (the acts' texts); owner: sign-off before 5.10 tunes the search
 Suggested model: opus high
 Parallel: yes (with 5.3, 5.4, 5.7)
@@ -678,12 +678,22 @@ Parallel: yes (with 5.3, 5.4, 5.7)
 Files: `evals/golden/retrieval/questions.yaml`, `evals/golden/retrieval/README.md`, tests
 
 Done when:
-- [ ] 30 Finnish and at least five Swedish questions with accepted sections and reasons
-- [ ] The schema test passes
+- [x] 30 Finnish and at least five Swedish questions with accepted sections and reasons
+  (30 and 7, version 2026-10-27)
+- [x] The schema test passes (`tests/evals/test_eval_retrieval_questions.py`, 61 tests)
 - [ ] The owner has signed them off (date in Notes) before 5.10's first measured run; the
-  questions are listed under "Needs owner review" until then
+  questions are listed under "Needs owner review" until then (listed 2026-10-27)
 
 Notes:
+- Owner at the plan (2026-10-27): the schema and loader live in `raindeer.evals.retrieval.questions`
+  for 5.13 to reuse; each accepted section carries its own `quote`, checked against the wording
+  in force on `as_of`; a `past` question needs an accepted section whose wording (content hash)
+  differs from today's. Today is the set's latest `as_of`, 2026-10-27.
+- The questions avoid wordings 5.4 flags, except 150/1930 § 5 (fi-30, sv-07): the act has one
+  consolidated version, so every wording is dated from it.
+- For 5.13: hits are scored by section key, so a past question whose quote is in both wordings
+  (fi-07) shows the `as_of` filter works only if the runner also checks the retrieved chunk is
+  the wording in force on `as_of`.
 
 ---
 

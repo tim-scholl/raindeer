@@ -1,0 +1,430 @@
+# Retrieval eval questions (task 5.6, ADR-0021). Drafted by the agent from the recorded Finlex
+# fixtures; not signed off by the owner yet (STATUS.md, "Needs owner review"). Format and rules:
+# README.md in this directory. Quotes are words of the accepted section's wording in force on
+# `as_of`, checked by tests/evals/test_eval_retrieval_questions.py.
+version: "2026-10-27"
+questions:
+  # --- Laki yleisestä asumistuesta 938/2014 ------------------------------------------------------
+
+  - id: fi-01
+    language: fin
+    as_of: 2026-10-27
+    question: Kuinka kauan minulla on aikaa valittaa asumistukipäätöksestä?
+    reason: The appeal period for a housing allowance decision is 30 days from receiving it.
+    accepted:
+      - statute: 938/2014
+        section: "35"
+        quote: Valituskirjelmä on toimitettava Kansaneläkelaitokselle viimeistään 30 päivänä
+
+  - id: fi-02
+    language: fin
+    as_of: 2026-10-27
+    question: Lasketaanko kämppikseni tulot mukaan, kun haen asumistukea?
+    tags: [definition]
+    reason: Whether a flatmate belongs to the household turns on the ruokakunta definition, which excludes a separate tenancy.
+    accepted:
+      - statute: 938/2014
+        section: "4"
+        quote: Eri ruokakuntaan kuuluvat henkilöt, jotka hallitsevat osaa asunnosta erillisen vuokrasopimuksen
+
+  - id: fi-03
+    language: fin
+    as_of: 2026-10-27
+    question: Asun kumppanini kanssa, mutta emme ole naimisissa. Pidetäänkö meitä pariskuntana, kun haen asumistukea?
+    tags: [definition]
+    reason: The act defines unmarried partners living together as avopuolisot.
+    accepted:
+      - statute: 938/2014
+        section: "5"
+        quote: kahta henkilöä, jotka elävät avoliitossa eli jatkuvasti yhteisessä taloudessa avioliitonomaisissa olosuhteissa
+
+  - id: fi-04
+    language: fin
+    as_of: 2026-10-27
+    question: Maksan vuokran lisäksi vedestä ja lämmityksestä erikseen. Otetaanko ne huomioon asumistuessa?
+    reason: Separately paid water and heating count as housing costs, at fixed amounts.
+    accepted:
+      - statute: 938/2014
+        section: "9"
+        quote: hyväksytään vuokra ja erikseen maksettavat vesimaksut ja lämmityskustannukset
+
+  - id: fi-05
+    language: fin
+    as_of: 2026-10-27
+    question: Sain palkankorotuksen. Pitääkö minun kertoa siitä Kelalle, kun saan asumistukea?
+    reason: The recipient must report a rise in continuous monthly income of at least 400 euros.
+    accepted:
+      - statute: 938/2014
+        section: "20"
+        quote: ruokakunnan jatkuvien kuukausitulojen nousemisesta vähintään 400 euroa kuukaudessa
+
+  - id: fi-06
+    language: fin
+    as_of: 2026-10-27
+    question: Kela maksoi minulle liikaa asumistukea. Joudunko palauttamaan rahat?
+    reason: Housing allowance paid without grounds or too large must be recovered, with possible waiver.
+    accepted:
+      - statute: 938/2014
+        section: "31"
+        quote: liikaa maksettu tuki on perittävä takaisin
+
+  - id: fi-07
+    language: fin
+    as_of: 2024-06-01
+    question: Unohdin hakea asumistukea ajoissa. Voinko saada sitä jälkikäteen menneiltä kuukausilta?
+    tags: [past]
+    reason: Before 1.1.2025 housing allowance was granted back at most for the month before the application, with no exception for special reasons.
+    accepted:
+      - statute: 938/2014
+        section: "18"
+        quote: Asumistuki myönnetään takautuvasti enintään hakemista edeltävältä kuukaudelta
+
+  - id: fi-08
+    language: fin
+    as_of: 2023-06-01
+    question: Jätetäänkö osa palkastani huomioimatta, kun asumistukeni lasketaan?
+    tags: [past]
+    reason: Until 1.4.2024 section 13 deducted 300 euros a month from wages (today the key holds income from assets).
+    accepted:
+      - statute: 938/2014
+        section: "13"
+        quote: vähennetään 300 euroa kuukaudessa asumistuen määrää laskettaessa
+
+  # Cross-act: an appeal under 938/2014 whose start hallintolaki and Kela's act also govern.
+  - id: fi-09
+    language: fin
+    as_of: 2026-10-27
+    question: Asumistukipäätös tuli kirjeenä. Mistä päivästä valitusaika alkaa kulua?
+    tags: [cross_act]
+    reason: The appeal period runs from receipt, deemed the seventh day after posting in 938/2014 and likewise for ordinary delivery (hallintolaki) and Kela's letters (731/2001).
+    accepted:
+      - statute: 938/2014
+        section: "35"
+        quote: seitsemäntenä päivänä sen päivän jälkeen, jona päätös on postitettu
+      - statute: 434/2003
+        section: "59"
+        quote: Vastaanottajan katsotaan saaneen asiasta tiedon seitsemäntenä päivänä kirjeen lähettämisestä
+      - statute: 731/2001
+        section: 20a
+        quote: Vastaanottajan katsotaan saaneen päätöksestä tiedon seitsemäntenä päivänä kirjeen lähettämisestä
+
+  # --- Laki toimeentulotuesta 1412/1997 ---------------------------------------------------------
+
+  - id: fi-10
+    language: fin
+    as_of: 2026-10-27
+    question: Rahat eivät riitä ruokaan ja laskuihin. Kuka voi saada toimeentulotukea?
+    reason: Everyone in need who cannot get a living from work, benefits, income or assets is entitled.
+    accepted:
+      - statute: 1412/1997
+        section: "2"
+        quote: Jokaisella on oikeus saada toimeentulotukea, jos hän on tuen tarpeessa
+
+  - id: fi-11
+    language: fin
+    as_of: 2026-10-27
+    question: Ketkä lasketaan samaan perheeseen, kun toimeentulotukea haetaan?
+    tags: [definition]
+    reason: The act defines the family as parents, minor children and spouses or partners living together.
+    accepted:
+      - statute: 1412/1997
+        section: "3"
+        quote: Tässä laissa tarkoitetaan perheellä yhteistaloudessa asuvia vanhempia
+
+  - id: fi-12
+    language: fin
+    as_of: 2026-10-27
+    question: Mihin kaikkeen toimeentulotuen perusosan pitäisi riittää?
+    tags: [definition]
+    reason: The basic amount covers food, clothing, minor health costs, local transport, phone and similar daily costs.
+    accepted:
+      - statute: 1412/1997
+        section: "7"
+        quote: perusosalla katettaviin menoihin (perusosa) kuuluvat ravintomenot, vaatemenot
+
+  - id: fi-13
+    language: fin
+    as_of: 2026-10-27
+    question: Voiko Kela pienentää toimeentulotukeani, jos en ole ilmoittautunut työnhakijaksi?
+    reason: The basic amount is reduced by 50 per cent when a person obliged to register as a jobseeker has not done so despite a request.
+    accepted:
+      - statute: 1412/1997
+        section: "10"
+        quote: ei hänelle annetusta kehotuksesta huolimatta ole yhden kuukauden määräajassa työnhakijaksi ilmoittautunut
+      - statute: 1412/1997
+        section: 2a
+        quote: toimeentulotuen perusosan suuruutta alennetaan hänen osaltaan noudattaen, mitä 10 §:ssä säädetään
+
+  - id: fi-14
+    language: fin
+    as_of: 2026-10-27
+    question: Kuinka nopeasti Kelan pitää tehdä päätös toimeentulotukihakemuksestani?
+    reason: A decision is due without delay and at the latest on the seventh working day after the application arrives.
+    accepted:
+      - statute: 1412/1997
+        section: 14a
+        quote: kuitenkin viimeistään seitsemäntenä arkipäivänä hakemuksen saapumisesta
+
+  - id: fi-15
+    language: fin
+    as_of: 2016-06-01
+    question: Mistä haen toimeentulotukea?
+    tags: [past]
+    reason: Before 1.1.2017 the municipal body where the person lives granted toimeentulotuki (Kela since 2017).
+    accepted:
+      - statute: 1412/1997
+        section: "14"
+        quote: Toimeentulotuen myöntää hakemuksesta sen kunnan toimielin
+
+  # Cross-act: Kela's toimeentulotuki decision is contested by a request for a review under hallintolaki.
+  - id: fi-16
+    language: fin
+    as_of: 2026-10-27
+    question: Olen eri mieltä Kelan toimeentulotukipäätöksestä. Kuinka pitkä aika minulla on pyytää sen muuttamista?
+    tags: [cross_act]
+    reason: The act points the review request to hallintolaki, which sets 30 days from receiving the decision.
+    accepted:
+      - statute: 1412/1997
+        section: "24"
+        quote: Oikaisuvaatimuksesta säädetään hallintolaissa
+      - statute: 434/2003
+        section: 49c
+        quote: Oikaisuvaatimus on tehtävä 30 päivän kuluessa päätöksen tiedoksisaannista
+
+  # --- Yleistukilaki 48/2026 ---------------------------------------------------------------------
+
+  - id: fi-17
+    language: fin
+    as_of: 2026-10-27
+    question: Jäin työttömäksi enkä saa ansiosidonnaista. Voinko saada yleistukea?
+    reason: Yleistuki is paid to unemployed jobseekers without earnings-related allowance who are in financial need.
+    accepted:
+      - statute: 48/2026
+        section: "2"
+        quote: Yleistukea maksetaan työttömälle työnhakijalle
+
+  - id: fi-18
+    language: fin
+    as_of: 2026-10-27
+    question: Miksi yleistukea ei makseta heti ensimmäisiltä työttömyyspäiviltä?
+    reason: Yleistuki is paid only after a waiting period of seven full working days within eight weeks.
+    accepted:
+      - statute: 48/2026
+        section: "14"
+        quote: yhteensä seitsemää täyttä työpäivää vastaavan ajan enintään kahdeksan peräkkäisen kalenteriviikon aikana (omavastuuaika)
+
+  - id: fi-19
+    language: fin
+    as_of: 2026-10-27
+    question: Paljonko voin tienata kuukaudessa ennen kuin yleistukeni pienenee?
+    reason: Half of income above 311 euros a month is deducted in the needs test; pay from work is also adjusted under the unemployment security act's rules that section 15 applies.
+    accepted:
+      - statute: 48/2026
+        section: "17"
+        quote: vähennetään 50 prosenttia siitä 16 §:ssä säädetyn mukaisesti määrätystä tulojen osasta, joka ylittää 311 euroa kuukaudessa
+      - statute: 48/2026
+        section: "15"
+        quote: oikeudesta soviteltuun työttömyysetuuteen
+
+  - id: fi-20
+    language: fin
+    as_of: 2026-10-27
+    question: Pienentääkö lapsilisä yleistukea?
+    reason: Child benefit is listed among incomes not counted in the needs test.
+    accepted:
+      - statute: 48/2026
+        section: "16"
+        quote: lapsilisälain (796/1992) mukaista lapsilisää
+
+  - id: fi-21
+    language: fin
+    as_of: 2026-10-27
+    question: Haen yleistukea myöhässä. Kuinka pitkältä ajalta sitä voi saada jälkikäteen?
+    reason: Without a particularly weighty reason yleistuki is not granted back for more than three months before the application.
+    accepted:
+      - statute: 48/2026
+        section: "20"
+        quote: takautuvasti pitemmältä kuin kolmen kuukauden ajalta ennen hakemuksen vireille tuloa
+
+  # --- Hallintolaki 434/2003 ---------------------------------------------------------------------
+
+  - id: fi-22
+    language: fin
+    as_of: 2026-10-27
+    question: Saako viranomainen tehdä minua koskevan päätöksen kysymättä ensin minun näkemystäni?
+    reason: A party must be given the chance to state their view before the matter is decided, with listed exceptions.
+    accepted:
+      - statute: 434/2003
+        section: "34"
+        quote: Asianosaiselle on ennen asian ratkaisemista varattava tilaisuus lausua mielipiteensä asiasta
+
+  - id: fi-23
+    language: fin
+    as_of: 2026-10-27
+    question: Hakemukseni hylättiin, mutta päätöksessä ei kerrottu miksi. Onko se sallittua?
+    reason: A decision must state its reasons, the facts that affected it and the provisions applied.
+    accepted:
+      - statute: 434/2003
+        section: "45"
+        quote: Päätös on perusteltava
+      - statute: 731/2001
+        section: 22a
+        quote: Etuuspäätöksen perustelemiseen sovelletaan, mitä hallintolain (434/2003) 45 §:ssä säädetään
+
+  - id: fi-24
+    language: fin
+    as_of: 2026-10-27
+    question: En ymmärrä, miten hakemus täytetään. Pitääkö viraston auttaa minua?
+    reason: Authorities must give free advice on handling an administrative matter.
+    accepted:
+      - statute: 434/2003
+        section: "8"
+        quote: annettava asiakkailleen tarpeen mukaan hallintoasian hoitamiseen liittyvää neuvontaa
+
+  - id: fi-25
+    language: fin
+    as_of: 2026-10-27
+    question: Päätöksessä on laskettu summa väärin. Voiko sen korjata ilman valitusta?
+    reason: The authority must correct an obvious typing or calculation error in its decision.
+    accepted:
+      - statute: 434/2003
+        section: "51"
+        quote: Viranomaisen on korjattava päätöksessään oleva ilmeinen kirjoitus- tai laskuvirhe
+
+  - id: fi-26
+    language: fin
+    as_of: 2026-10-27
+    question: Asiani on ollut käsittelyssä kuukausia. Voinko kysyä, milloin saan päätöksen?
+    reason: Matters are handled without undue delay, and on request the authority estimates when the decision is given.
+    accepted:
+      - statute: 434/2003
+        section: "23"
+        quote: Viranomaisen on esitettävä asianosaiselle tämän pyynnöstä arvio päätöksen antamisajankohdasta
+
+  # --- Laki sähköisestä asioinnista viranomaistoiminnassa 13/2003 ---------------------------------
+
+  - id: fi-27
+    language: fin
+    as_of: 2025-06-01
+    question: Voiko viranomainen lähettää päätöksen minulle sähköisesti, vaikka en ole antanut siihen lupaa?
+    tags: [past]
+    reason: Before 14.4.2026 an ordinary electronic delivery needed the recipient's consent (the current wording drops it).
+    accepted:
+      - statute: 13/2003
+        section: "19"
+        quote: voidaan antaa tiedoksi asianomaiselle sähköisenä viestinä hänen suostumuksellaan
+
+  - id: fi-28
+    language: fin
+    as_of: 2026-10-27
+    question: Lähetin oikaisupyynnön sähköisesti määräajan viimeisenä päivänä myöhään illalla. Ehtiikö se?
+    reason: An electronic document is in time if it arrives during the last day of the period.
+    accepted:
+      - statute: 13/2003
+        section: "11"
+        quote: jos asiakirja saapuu viimeistään määräajan viimeisen päivän aikana
+      - statute: 13/2003
+        section: "10"
+        quote: Sähköinen viesti katsotaan saapuneeksi viranomaiselle silloin, kun se on viranomaisen käytettävissä
+
+  # --- Laki Kansaneläkelaitoksesta 731/2001 ------------------------------------------------------
+
+  - id: fi-29
+    language: fin
+    as_of: 2026-10-27
+    question: Kelan päätös tuli OmaKelaan. Monentenako päivänä se katsotaan saaduksi?
+    tags: [cross_act]
+    reason: Kela's electronic decisions count as received on the seventh day, departing from the e-services act's third day.
+    accepted:
+      - statute: 731/2001
+        section: 20a
+        quote: päätös katsotaan kuitenkin annetun tiedoksi seitsemäntenä päivänä viestin lähettämisestä
+      - statute: 13/2003
+        section: "19"
+        quote: Asiakirja katsotaan annetun tiedoksi kolmantena päivänä viestin lähettämisestä
+
+  # --- Laki säädettyjen määräaikain laskemisesta 150/1930 ----------------------------------------
+
+  - id: fi-30
+    language: fin
+    as_of: 2026-10-27
+    question: Valitusajan viimeinen päivä on lauantai. Ehdinkö vielä jättää valituksen maanantaina?
+    reason: When the last day of a period falls on a Saturday or a holiday, the act may be done on the next working day.
+    accepted:
+      - statute: 150/1930
+        section: "5"
+        quote: saa tehtävän toimittaa ensimmäisenä arkipäivänä sen jälkeen
+
+  # --- Swedish ------------------------------------------------------------------------------------
+
+  - id: sv-01
+    language: swe
+    as_of: 2026-10-27
+    question: Hur länge har jag på mig att överklaga ett beslut om bostadsbidrag?
+    reason: The appeal must reach Kela by the thirtieth day after the party is deemed to have received the decision.
+    accepted:
+      - statute: 938/2014
+        section: "35"
+        quote: senast den trettionde dagen efter den dag då parten anses ha fått del av beslutet
+
+  - id: sv-02
+    language: swe
+    as_of: 2026-10-27
+    question: Jag bor ihop med min partner men vi är inte gifta. Räknas vi som ett par för bostadsbidraget?
+    tags: [definition]
+    reason: The act defines sambor as two people living together in a marriage-like relationship.
+    accepted:
+      - statute: 938/2014
+        section: "5"
+        quote: två personer som lever i ett samboförhållande
+
+  - id: sv-03
+    language: swe
+    as_of: 2023-06-01
+    question: Räknas hela min lön som inkomst när bostadsbidraget beräknas?
+    tags: [past]
+    reason: Until 1.4.2024 section 13 deducted 300 euros a month from wages.
+    accepted:
+      - statute: 938/2014
+        section: "13"
+        quote: avdras 300 euro i månaden när bostadsbidragets belopp beräknas
+
+  - id: sv-04
+    language: swe
+    as_of: 2026-10-27
+    question: Pengarna räcker inte till mat och hyra. Vem kan få utkomststöd?
+    reason: Everyone in need who cannot get a living from work, benefits, income or assets is entitled.
+    accepted:
+      - statute: 1412/1997
+        section: "2"
+        quote: Rätt till utkomststöd har var och en som är i behov av stöd
+
+  - id: sv-05
+    language: swe
+    as_of: 2026-10-27
+    question: Varför betalas allmänt stöd inte för de första dagarna jag är arbetslös?
+    reason: Allmänt stöd is paid only after a waiting period of seven full working days within eight weeks.
+    accepted:
+      - statute: 48/2026
+        section: "14"
+        quote: sju fulla arbetsdagar under högst åtta på varandra följande kalenderveckor (självrisktid)
+
+  - id: sv-06
+    language: swe
+    as_of: 2026-10-27
+    question: Får myndigheten fatta ett beslut om mig utan att först fråga vad jag tycker?
+    reason: A party must be given the chance to state their view before the matter is decided, with listed exceptions.
+    accepted:
+      - statute: 434/2003
+        section: "34"
+        quote: Innan ett ärende avgörs skall en part ges tillfälle att framföra sin åsikt om ärendet
+
+  - id: sv-07
+    language: swe
+    as_of: 2026-10-27
+    question: Sista dagen för att överklaga är en lördag. Hinner jag lämna in besväret på måndag?
+    reason: When the last day of a period falls on a Saturday or a holiday, the act may be done on the next working day.
+    accepted:
+      - statute: 150/1930
+        section: "5"
+        quote: må fullgörandet kunna ske första söckendagen därefter
