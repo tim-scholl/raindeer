@@ -617,18 +617,10 @@ CONSISTENCY: dict[tuple[str, str], tuple[int, list[str]]] = {
     ("1412/1997", "fin"): (
         1563,
         [
-            "different_wording 20221228 1",
-            "different_wording 20230411 1",
-            "different_wording 20230738 1",
-            "different_wording 20231242 1",
-            "different_wording 20240847 1",
-            "different_wording 20241106 1",
             "different_wording 20241106 27b",
             "different_wording 20241106 9",
-            "different_wording 20250529 1",
             "different_wording 20250529 27b",
             "different_wording 20250529 9",
-            "different_wording 20250774 1",
             "different_wording 20250774 27b",
             "different_wording 20250774 9",
             "shown_before_in_force 20241106 7b",
@@ -637,6 +629,8 @@ CONSISTENCY: dict[tuple[str, str], tuple[int, list[str]]] = {
     ("1412/1997", "swe"): (
         1563,
         [
+            "different_wording 20231242 9",
+            "different_wording 20240847 9",
             "different_wording 20241106 27b",
             "different_wording 20241106 9",
             "different_wording 20250529 27b",
@@ -693,12 +687,9 @@ FLAGGED: dict[tuple[str, str], tuple[list[str], list[str]]] = {
     ("1412/1997", "fin"): (
         [
             "1 original",
-            "1 original",
             "14f original",
             "14g original",
             "14h original",
-            "24 20150815",
-            "24 20150815",
             "27b 20221023",
             "5a original",
             "5b original",
@@ -707,7 +698,7 @@ FLAGGED: dict[tuple[str, str], tuple[list[str], list[str]]] = {
         ],
         ["empty_period 11"],
     ),
-    ("1412/1997", "swe"): (["1 original", "24 20150815", "24 20150815", "9 original"], []),
+    ("1412/1997", "swe"): (["9 original"], []),
     ("150/1930", "fin"): (
         ["1 original", "2 original", "3 original", "4 original", "5 19380211", "7 original"],
         [],

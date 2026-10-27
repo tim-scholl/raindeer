@@ -54,10 +54,10 @@ from raindeer.domain.corpus import (
 
 # "13 § 1.9.2015", "8 a § 1.1.2016": a staggered entry into force in an act's editorial note.
 _STAGGERED: Final = re.compile(r"(\d+ ?[a-z]{0,2}) ?§ (\d{1,2})\.(\d{1,2})\.(\d{4})")
-# Finlex's validity notes left in a wording's text, where 5.3 didn't read them as notes
-# ("3 momentti on kumottu L:lla 9.12.2022/1023, joka tulee voimaan 1.1.2023. Aiempi sanamuoto
-# kuuluu:"). Repealed or expired parts' own markers ("4 momentti on kumottu L:lla
-# 29.12.2005/1218.", "9 kohta oli väliaikaisesti voimassa …") are text, kept for numbering.
+# Finlex's validity notes left in a wording's text, should the parser not read one (it reports
+# the parts it can't pair: "4 mom. gällde temporärt … Den tidigare formen lyder:"). Repealed or
+# expired parts' own markers ("4 momentti on kumottu L:lla 29.12.2005/1218.", "9 kohta oli
+# väliaikaisesti voimassa …") are text, kept for numbering.
 _NOTE_IN_TEXT: Final = re.compile(
     r"Aiempi sanamuoto kuuluu|Den tidigare formen lyder"
     r"|on kumottu L:lla \S+, joka tulee voimaan|har upphävts genom L \S+, som träder i kraft"
@@ -341,7 +341,8 @@ def _acts(section: ParsedSection) -> tuple[frozenset[str], bool]:
         named = _REPEALING_ACT.search(section.subsections[0]) if section.subsections else None
         if named is None:
             return frozenset({ORIGINAL_VERSION, *section.part_versions}), True
-        return frozenset({f"{named[3]}{int(named[4]):04d}", *section.part_versions}), True
+        act = version_number_of(f"{int(named[4])}/{named[3]}")
+        return frozenset({act, *section.part_versions}), True
     return frozenset({section.original_version, *section.part_versions}), False
 
 

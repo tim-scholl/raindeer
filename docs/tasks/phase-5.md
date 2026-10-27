@@ -357,6 +357,22 @@ Notes:
 - For 5.7: the enacted text `48/2026 fin@` states its own version as `FRBRversionNumber`
   `20260048` (both languages), so the parser's `version_number` is always 8 digits.
 - Unknown elements: zero inside and outside sections in every act and language.
+- Follow-up from 5.4 (owner, 2026-10-27): a subsection or point whose own text repeals it from a
+  later date is a dated alternative like a section's pending repeal. The text reads "3 momentti
+  on kumottu L:lla 9.12.2022/1023, joka tulee voimaan 1.1.2023. Aiempi sanamuoto kuuluu:" or "3
+  mom. har upphävts genom L …, som träder i kraft …. Den tidigare formen lyder:", and the
+  earlier part follows it. The base wording shows the earlier part. The pending wording shows
+  the marker as later versions write it ("3 momentti on kumottu L:lla 9.12.2022/1023."), with
+  the repealing act among its part versions, so it is the same wording as theirs. A marker
+  that names another position, has no date or no earlier part after it is reported unread.
+  Finlex writes a repealed point without a number, so a point without one is matched by its
+  position. In the fixtures this occurs in 1412/1997 @20221023 §§ 1 and 24, both languages.
+  A part whose own text gives an earlier wording ("Aiempi sanamuoto kuuluu", "Den tidigare
+  formen lyder") but isn't a repeal this reads is reported unread instead of kept as text; a
+  section's own repeal marker, which Swedish writes inside the subsection, is read with the
+  section as before. This reports one marker: 1412/1997 swe § 9 in @20231242 and @20240847 ("4
+  mom. gällde temporärt 1.1.2023–31.12.2023 genom L 1228/2022. Den tidigare formen lyder:"),
+  pinned in `test_every_fixture_parses`. Every other fixture still has zero unread notes.
 - Finnish and Swedish: section keys are equal in every version. The documents disagree on dated
   wordings in six versions (one language gives a wording and its note, the other doesn't; read
   in the XML): 1412/1997 @20190563 § 11 (Finnish only: 1172/2018 points 7 and 8 from 1.8.2019),
@@ -470,21 +486,29 @@ Notes:
     @20250774.
   - A wording whose text holds a validity note is flagged: "Aiempi sanamuoto kuuluu", "Den
     tidigare formen lyder", or a repeal note with a future "tulee voimaan" / "träder i kraft".
-    The 5.3 parser reads whole-section repeal notes but not subsection ones ("3 momentti on
+    The 5.3 parser read whole-section repeal notes but not subsection ones ("3 momentti on
     kumottu L:lla 9.12.2022/1023, joka tulee voimaan 1.1.2023. Aiempi sanamuoto kuuluu:"), so
-    such a note stays a line of the base wording's text. Served that way: 1412/1997 fin § 1
-    (1.9.2001–31.12.2022, the wording shown only in @20221023 wins the tie over the clean one shown
-    in 17 versions), fin § 24 (1.1.2017–31.12.2022) and swe § 9 (from 1.1.2023, "4 mom. gällde
-    temporärt … Den tidigare formen lyder:"). Repealed or expired parts' own markers ("4
-    momentti on kumottu L:lla 29.12.2005/1218.", "9 kohta oli väliaikaisesti voimassa …") are text
-    the parser keeps for numbering and aren't flagged. Follow-up for the parser (5.3's module):
-    read subsection and point repeal notes like section ones.
+    such a note stayed a line of the base wording's text. This first served 1412/1997 fin § 1
+    (1.9.2001–31.12.2022; the wording shown only in @20221023 won the tie over the clean one
+    shown in 17 versions) and fin § 24 (1.1.2017–31.12.2022), and both in Swedish as superseded
+    copies. Repealed or expired parts' own markers ("4 momentti on kumottu L:lla
+    29.12.2005/1218.", "9 kohta oli väliaikaisesti voimassa …") are text the parser keeps for
+    numbering and aren't flagged.
+  - Parser follow-up (owner, 2026-10-27, after the review): the parser now reads pending
+    subsection and point repeals (5.3 notes). §§ 1 and 24 have a clean wording until
+    31.12.2022 and the plain marker from 1.1.2023 in both languages; the flag stays as a safety
+    net. Still flagged: 1412/1997 swe § 9 from 1.1.2023. Its marker is an expired temporary
+    subsection followed by the earlier form ("4 mom. gällde temporärt 1.1.2023–31.12.2023 genom
+    L 1228/2022. Den tidigare formen lyder:", @20231242 and @20240847). Finnish writes it
+    without an earlier form. Not a repeal, so the parser reports it as an unread note instead
+    of keeping it as text (review of the follow-up); the swe § 9 wordings of those two versions
+    are `validity_unread`, and the replay counts them as 2 more disagreements.
 - Results per act (both languages alike unless noted):
 
   | Act | Keys checked | Wordings fin/swe | Superseded | Temporary | Flagged | Disagreements fin/swe |
   |---|---|---|---|---|---|---|
   | 13/2003 | 127 | 40/40 | 1/1 | 0 | 0 | 1/1 |
-  | 1412/1997 | 1,563 | 200/192 | 39/29 | 5/5 | 12/4 | 15/9 |
+  | 1412/1997 | 1,563 | 197/189 | 36/26 | 5/5 | 9/1 | 7/11 |
   | 150/1930 | 7 | 7/7 | 0 | 0 | 6/6 | 0 |
   | 434/2003 | 773 | 108/106 | 2/0 | 0 | 1/0 | 0 |
   | 48/2026 | 220 | 61/61 | 2/2 | 0 | 0 | 0 |
@@ -535,6 +559,8 @@ Notes:
   5.9 add their modules to `PURE_MODULES`.
 - `just lint test` green after the review fixes (2026-10-27): ruff and mypy clean over 226 files,
   4571 backend tests passed, frontend green.
+  After the parser follow-up (2026-10-27): 4583 backend tests passed, ruff and mypy clean,
+  frontend green.
 
 ---
 

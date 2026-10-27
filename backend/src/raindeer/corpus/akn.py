@@ -8,7 +8,9 @@ authorial note after the element it dates: "L:lla 632/2026 muutettu 38 § tulee 
 Aiempi sanamuoto kuuluu:" (Swedish "… som träder i kraft 1.1.2027. Den tidigare formen lyder:"),
 followed by the earlier element. Such notes date whole sections, subsections, points and headings;
 others mark a temporary wording ("väliaikaisesti voimassa 1.1.2023-31.12.2023", "temporärt"), an
-added part with no earlier wording, or a section repealed from a later date. The parser resolves
+added part with no earlier wording, or a section repealed from a later date. A subsection or point
+repealed from a later date says so in its own text ("3 momentti on kumottu L:lla …, joka tulee
+voimaan 1.1.2023. Aiempi sanamuoto kuuluu:"), followed by the earlier part. The parser resolves
 every such note into whole-section wordings:
 
 - the base wording: every dated part in its earlier form, added parts left out;
@@ -91,6 +93,20 @@ _NAMED_BY_ELEMENT: Final = {
     "paragraph": _NAMED_PARAGRAPH,
 }
 _REPEALED: Final = re.compile(r"^(\d+(?: ?[a-z]{1,2})?) § (?:on kumottu|har upphävts)\b")
+# A subsection or point whose own text repeals it from a later date, the earlier part after it:
+# "3 momentti on kumottu L:lla 9.12.2022/1023, joka tulee voimaan 1.1.2023. Aiempi sanamuoto
+# kuuluu:" ("3 mom. har upphävts genom L 9.12.2022/1023, som träder i kraft 1.1.2023. Den
+# tidigare formen lyder:"). A part repealed in the past is plain text, kept for numbering.
+_PART_REPEAL: Final = re.compile(
+    r"^(\d+) (?:momentti|kohta) on kumottu L:lla \S+, joka (?:tulee|tuli) voimaan"
+    r"|^(\d+) (?:mom\.|punkten) har upphävts genom L \S+, som (?:träder|trädde) i kraft"
+)
+# What the pending repeal adds to the marker later versions show ("… L:lla 9.12.2022/1023.").
+_PART_REPEAL_CLAUSE: Final = re.compile(
+    r", (?:joka (?:tulee|tuli) voimaan|som (?:träder|trädde) i kraft) .*$"
+)
+# The repealing act in a marker: date of issue / number.
+_REPEALING_ACT: Final = re.compile(r"\d{1,2}\.\d{1,2}\.(\d{4})/(\d+)")
 _ACT_HREF: Final = re.compile(
     r"^/akn/fi/act/statute(?:-consolidated)?/(\d{4})/(\d+)(?:-\d+)?(?:#(.*))?$"
 )
@@ -264,10 +280,11 @@ def _number_of(
     pending subsection wrongly there (938/2014 fin@20240836, 8 §)."""
     element = children[index]
     name = _local(element)
-    if name in {"section", "paragraph"}:
-        num = element.find("a:num", _NS)
-        return _collapse(num.text or "").rstrip(")§ ").replace(" ", "") if num is not None else None
-    if name == "subsection":
+    num = element.find("a:num", _NS) if name in {"section", "paragraph"} else None
+    if num is not None:
+        return _collapse(num.text or "").rstrip(")§ ").replace(" ", "")
+    # Finlex writes a repealed point without a number: its position counts.
+    if name in {"subsection", "paragraph"}:
         before = children[:index]
         return str(1 + sum(1 for c in before if _local(c) == name and c not in earlier))
     return None
@@ -307,6 +324,9 @@ class _Group:
     new: etree._Element
     old: etree._Element | None = None
     old_text: str | None = None
+    # A pending part repeal: the marker as later versions show it, and the repealing act.
+    new_text: str | None = None
+    new_version: str | None = None
 
 
 @dataclass
@@ -320,9 +340,58 @@ class _Scan:
     unread: list[str] = field(default_factory=list)
 
 
+def _part_repeal(children: Sequence[etree._Element], index: int, scan: _Scan) -> None:
+    """A subsection or point that repeals itself from a later date, paired with the earlier part
+    after it, like a section's pending repeal. Anything else about it is reported unread."""
+    part = children[index]
+    # The part's own words, without its points or notes (they are scanned on their own).
+    text = _collapse(
+        " ".join(
+            "".join(child.itertext())
+            for child in part
+            if _local(child) in {"num", "content", "intro", "wrapUp"}
+        )
+    )
+    match = _PART_REPEAL.match(text)
+    if match is None:
+        # Gives an earlier wording but isn't a repeal this reads ("4 mom. gällde temporärt …
+        # Den tidigare formen lyder:"): reported, not kept silently as text. A section's own
+        # repeal marker (Swedish writes it inside the subsection) is read with the section.
+        if _EARLIER.search(text) and _REPEALED.match(text) is None:
+            scan.unread.append(text)
+        return
+    named = next(group for group in match.groups() if group is not None)
+    condition = _condition(text)
+    act = _REPEALING_ACT.search(text)
+    following = children[index + 1] if index + 1 < len(children) else None
+    if (
+        named != _number_of(children, index, scan.earlier)
+        or condition.unread
+        or act is None
+        or not _EARLIER.search(text)
+        or following is None
+        or following.tag != part.tag
+    ):
+        scan.unread.append(text)
+        return
+    scan.groups.append(
+        _Group(
+            condition=condition,
+            new=part,
+            old=following,
+            new_text=_PART_REPEAL_CLAUSE.sub(".", _EARLIER.split(text, maxsplit=1)[0].strip()),
+            new_version=version_number_of(f"{int(act[2])}/{act[1]}"),
+        )
+    )
+    scan.earlier.add(following)
+
+
 def _scan(children: Sequence[etree._Element], scan: _Scan) -> None:
-    """Pairs each validity note with the element before it and, after "Aiempi sanamuoto", after."""
+    """Pairs each validity note with the element before it and, after "Aiempi sanamuoto", after;
+    and each pending part repeal with the earlier part after it."""
     for index, child in enumerate(children):
+        if _local(child) in {"subsection", "paragraph"} and child not in scan.earlier:
+            _part_repeal(children, index, scan)
         if not _is_note(child):
             continue
         note = _text(child)
@@ -419,7 +488,19 @@ class _Render:
             rows.append(" | ".join(cells))
         return rows
 
+    def repeal_marker(self, element: etree._Element) -> str | None:
+        """A pending part repeal's marker text, when `element` is one."""
+        group = self.groups.get(element)
+        if group is None or group[1].new_text is None:
+            return None
+        if group[1].new_version is not None:
+            self.versions.add(group[1].new_version)
+        return group[1].new_text
+
     def paragraph(self, paragraph: etree._Element) -> list[str]:
+        marker = self.repeal_marker(paragraph)
+        if marker is not None:
+            return [marker]
         self.note_version(paragraph)
         number = ""
         lines: list[str] = []
@@ -439,6 +520,9 @@ class _Render:
         return lines
 
     def subsection(self, subsection: etree._Element) -> str:
+        marker = self.repeal_marker(subsection)
+        if marker is not None:
+            return marker
         self.note_version(subsection)
         lines: list[str] = []
         for child in subsection:

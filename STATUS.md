@@ -166,7 +166,7 @@ Full list: `docs/owner-checklist.md`
   `docs/tasks/phase-5.md`, 5.4 notes; ADR-0020 amendment 2026-10-27). The rules (rule B for
   `valid_from`, temporary wordings as an overlay, the same-day tie-break, the fallback for missing
   dates) were approved at the plan. Sign off before 5.7 stores them:
-  - Consistency disagreements, 48 over all 156 versions; 434/2003, 48/2026 and 150/1930 have
+  - Consistency disagreements, 42 over all 156 versions; 434/2003, 48/2026 and 150/1930 have
     none. All are pinned in `tests/corpus/test_corpus_history.py`, so a new one fails.
     - Shown before in force, 27: a version shows a wording whose act takes effect after the
       version's own act, with no "tulee voimaan" note. 938/2014 @20170012 §§ 10 and 51,
@@ -175,11 +175,11 @@ Full list: `docs/owner-checklist.md`
       Swedish text lacks the Finnish note, a 5.3 difference). 13/2003 @20190908 § 23 (both):
       that version already shows 1031/2024's repeal, so Finlex serves old versions with later
       data. Read: history is right, the version runs ahead.
-    - Different wording, 1412/1997 only, 21 (14 Finnish, 7 Swedish). § 1 fin in 8 versions
-      @20221228 to @20250774: Finlex drops 1023/2022's version from a part, then restores it in
-      2026. § 9 in 3 versions (both): after 1228/2022's temporary year, @20231242 and @20240847
-      show a permanent wording carrying the temporary act's part version, and later versions go
-      back to the 1220/2019 wording. History keeps the former from 1.1.2023, because the
+    - Different wording, 1412/1997 only, 15 (6 Finnish, 9 Swedish). § 9 in 3 versions (both):
+      after 1228/2022's temporary year, @20231242 and @20240847 show a permanent wording
+      carrying the temporary act's part version, and later versions go back to the 1220/2019
+      wording. In Swedish those two versions show § 9 only through the unread marker below, so
+      they count 2 more. History keeps the former from 1.1.2023, because the
       temporary act dates it. To check: § 9 from 2024 should probably be the 1220/2019 wording
       again; the history can't tell that from Finlex's data.
       § 27 b in 3 versions (both, plus swe @20260026). Swedish serves today (27.10.2026, until
@@ -188,7 +188,7 @@ Full list: `docs/owner-checklist.md`
       them from 1.1.2023 and closes them on 1.1.2025. Finnish serves 1106/2024's wording on the
       same day (flagged, below). Finnish and Swedish now differ in substance, unflagged on the
       Swedish side; to check before 5.10 serves it.
-  - Flagged `validity_uncertain`, 29 wordings (superseded copies included):
+  - Flagged `validity_uncertain`, 23 wordings (superseded copies included):
     - 150/1930 §§ 1–5 and 7 (both languages): no entry-into-force date for the act or 211/1938,
       358/1966, 662/1978; valid from 9.3.2005 (128/2005, the only version), `not_covered` before.
     - 1412/1997 fin §§ 5 a, 5 b, 5 c, 5 d, 14 f, 14 g, 14 h: repeal markers Finlex shows as
@@ -197,22 +197,22 @@ Full list: `docs/owner-checklist.md`
     - The same words shown with different part versions over time, dated by the newest version:
       1412/1997 fin § 1 (from 1.1.2023) and § 27 b (from 1.1.2025), 434/2003 fin § 4 (from
       1.9.2014).
-    - Text holding a validity note the 5.3 parser didn't read (it misses subsection repeal
-      notes): "3 momentti on kumottu L:lla 9.12.2022/1023, joka tulee voimaan 1.1.2023. Aiempi
-      sanamuoto kuuluu:" stays a line of the wording. Served this way: 1412/1997 fin § 1 from
-      1.9.2001 to 31.12.2022 (a wording shown only in @20221023 wins the tie over the clean one
-      shown in 17 versions), fin § 24 from 1.1.2017 to 31.12.2022, swe § 9 from 1.1.2023
-      ("Den tidigare formen lyder:"); plus 4 superseded copies. Proposed follow-up: the parser
-      reads subsection and point repeal notes like section ones, then these wordings lose the
-      note line.
+    - Text holding a validity note the parser doesn't read: 1412/1997 swe § 9 from 1.1.2023,
+      an expired temporary subsection followed by its earlier form ("4 mom. gällde temporärt
+      1.1.2023–31.12.2023 genom L 1228/2022. Den tidigare formen lyder:", @20231242 and
+      @20240847). The parser now reports it as an unread note (the only one in the fixtures)
+      and flags those versions' § 9. Finnish writes it without an earlier form. To check:
+      whether the parser should show only the earlier form there. The pending subsection repeals that caused the other such wordings (1412/1997 §§ 1
+      and 24, both languages) are now read by the parser (5.3 follow-up, 2026-10-27).
   - Unplaced, 1: 1412/1997 fin § 11, the expired 984/2022 temporary wording (9.12.–31.12.2022)
     merged with 1023/2022 (from 1.1.2023) in @20221228 and @20230411. Its period comes out empty,
     so it gets no row.
-  - Superseded (same-day ties, never served), 91: Finlex text corrections, e.g. 731/2001 § 26
+  - Superseded (same-day ties, never served), 85: Finlex text corrections, e.g. 731/2001 § 26
     fin (a space dropped in @20210425); wordings replaced before they took effect, e.g.
     1412/1997 § 14 e and 48/2026 § 13; Finlex's 2026 fixes of the `original` repeal markers. Not
-    all are corrections: the newest version can also carry a defect, as in 1412/1997 fin § 1
-    and § 24 above. To check: tie-break by the newest version.
+    all are corrections: the newest version can also carry a defect (before the parser
+    follow-up, 1412/1997 fin § 1 won the tie with a note in its text). To check: tie-break by
+    the newest version.
 
 ## Later / parked ideas
 
@@ -257,7 +257,8 @@ Full list: `docs/owner-checklist.md`
 
 ## Session log
 
-- 2026-10-27 — Task 5.4 Section history and validity (done), Opus 5.5. Planned from a throwaway prototype over all 156 fixtures. The owner approved: `valid_from` from the latest act among the section and its parts (rule B), temporary wordings as an overlay, the same-day tie-break by the newest version, and the first-version fallback for missing dates (ADR-0020 amendment). `corpus/history.py` (pure, mypy strict): `build_history` gives each distinct wording (key, `original_version`, content hash) with validity, flags, `superseded_by`, sources (version and eId) and unplaced wordings; `StatuteHistory.in_force` returns a running temporary wording, else the permanent one, else `not_covered`. `check_consistency` replays the versions in publication order. Finlex defects found on the way get their own flagged rules: repeal markers shown as `original`; part versions dropped and restored; validity notes left in text. 30 YAML cases with derivations; Hypothesis on generated and recorded histories; disagreements, flags and unplaced wordings pinned per act. `tests/corpus/test_corpus_pure.py` (allowlist with `lxml`, `hashlib`, `json`; failed on a hand-added `import raindeer.db`). Reviewer: one blocking item, wordings with validity notes left in their text served unflagged (5.3's parser misses subsection repeal notes); now flagged and listed, a parser follow-up proposed. Also applied: dead code removed, tests for three untested branches (each failed on a hand mutation), the swe § 27 b case stated plainly, 5.10's text carries the overlay. Needs owner review: 48 disagreements, 29 flagged wordings, 1 unplaced.
+- 2026-10-27 — Task 5.4 follow-up: the parser reads pending subsection and point repeals, Opus 5.5 (owner asked after the 5.4 review). `corpus/akn.py`: a part whose own text repeals it from a later date ("3 momentti on kumottu L:lla …, joka tulee voimaan 1.1.2023. Aiempi sanamuoto kuuluu:") is paired with the earlier part after it, like a section's pending repeal. The pending wording shows the plain marker later versions show, with the repealing act among its part versions. A marker that can't be paired is reported unread. A point without a number is matched by its position. Tests first: two fixture tests (1412/1997 @20221023 §§ 1 and 24, both languages) and TEST extracts for a point, Swedish, and unpaired markers. 5.4 pins rerun: 1412/1997 fin § 1's eight disagreements and the note-carrying wordings of §§ 1 and 24 are gone. A part that gives an earlier wording but isn't a repeal the parser reads is reported unread instead of kept as text (review): Swedish § 9's expired-temporary marker in @20231242 and @20240847, the only unread note in the fixtures, now pinned. Reviewer: nothing blocking; the fail-closed check, `version_number_of` for the act number, four more TEST cases and doc fixes applied. Now 42 disagreements, 23 flagged, 85 superseded, 1 unplaced.
+- 2026-10-27 — Task 5.4 Section history and validity (done), Opus 5.5. Planned from a throwaway prototype over all 156 fixtures. The owner approved: `valid_from` from the latest act among the section and its parts (rule B), temporary wordings as an overlay, the same-day tie-break by the newest version, and the first-version fallback for missing dates (ADR-0020 amendment). `corpus/history.py` (pure, mypy strict): `build_history` gives each distinct wording (key, `original_version`, content hash) with validity, flags, `superseded_by`, sources (version and eId) and unplaced wordings; `StatuteHistory.in_force` returns a running temporary wording, else the permanent one, else `not_covered`. `check_consistency` replays the versions in publication order. Finlex defects found on the way get their own flagged rules: repeal markers shown as `original`; part versions dropped and restored; validity notes left in text. 30 YAML cases with derivations; Hypothesis on generated and recorded histories; disagreements, flags and unplaced wordings pinned per act. `tests/corpus/test_corpus_pure.py` (allowlist with `lxml`, `hashlib`, `json`; failed on a hand-added `import raindeer.db`). Reviewer: one blocking item, wordings with validity notes left in their text served unflagged (5.3's parser misses subsection repeal notes); now flagged and listed, a parser follow-up proposed. Also applied: dead code removed, tests for three untested branches (each failed on a hand mutation), the swe § 27 b case stated plainly, 5.10's text carries the overlay. Needs owner review: 48 disagreements, 29 flagged wordings, 1 unplaced (before the parser follow-up the same day).
 - 2026-10-26 — Task 5.3 Akoma Ntoso parser (done), Opus 5.5. Surveyed all 156 fixtures first: Finlex dates subsections, points and headings with "tulee voimaan … Aiempi sanamuoto kuuluu" notes, not only sections; temporary wordings and pending repeals follow the same pattern; a section's `original_version` misses amendments to its parts. The owner approved resolving part-level notes into whole-section wordings in 5.3. `corpus/akn.py` (pure, mypy strict): statute metadata, `amendedBy` with version numbers and dates, repealed acts, sections in document order with key, label, chapter, heading, subsection text, refs to other acts with section fragments, `eId`, `original_version`, `part_versions`, `pending_from`, temporary periods, repeal markers, `validity_unread`; chapter-restart detection (TEST extract; no corpus act restarts). Notes are paired with the element a reader sees them name (Finlex has a wrong eId in 938/2014 `fin@20240836` § 8). Every fixture parses: zero unknown elements, zero unread notes; Finnish and Swedish keys equal in every version, six dated-wording differences pinned in a test. Dependencies `lxml` (<6.2) and `types-lxml` (<2026.3). Reviewer: two blocking items (notes inside points not scanned; a validity note without a section dropped) fixed with regression tests, plus the should-fix items. Found for 5.7: the enacted text states `FRBRversionNumber` 20260048. For 5.4: the ADR-0020 amendment on `part_versions` (Needs owner review).
 - 2026-10-26 — Keycloak notifier client restored (after task 5.2), Opus 5.5. Compose refused to run: `RAINDEER_NOTIFIER_CLIENT_SECRET` had no line in `.env`. The dev realm had no `raindeer-notifier` client either: the 2026-10-17 re-import (task 4.8) hadn't taken effect, and the Keycloak notifier tests had been skipping. The owner generated the secret, deleted the realm and recreated Keycloak. The realm was imported, and 12 Keycloak notifier and realm tests pass. Corrected the 4.8 records (STATUS.md, owner checklist, phase 4 task notes). Docs only.
 - 2026-10-26 — Task 5.2 Finlex client, snapshot store and recorded fixtures (done), Opus 5.5. Probed the Finlex OpenAPI and listing first. The listing mixes both languages unsorted and is paged by 10, ending at an empty page; the enacted text is listed as `fin@`. `corpus/finlex.py`: `FinlexClient` on `httpx2` (listing, fetch, `User-Agent`, gzip, one request at a time with a 1 s pause, 429/408/5xx/transport errors retried with doubling backoff capped at 30 s, `Retry-After` honoured up to 60 s, typed errors without bodies). `corpus/snapshots.py`: write-once `CorpusSnapshotStore` on S3 and in memory, keys `finlex/{year}/{number}/{lang}@{version}/{sha256}.xml`, the hash re-checked on `get`. `storage/s3.py` shares `s3_client` and `translate_error`. Settings `RAINDEER_S3_CORPUS_BUCKET` and `RAINDEER_FINLEX_USER_AGENT`. The entrypoint creates `corpus`. `just corpus-fixtures` (`raindeer.evals.corpus_fixtures`) ran live: 156 versions (78 per language), none unavailable, 3.07 MB, with a manifest; a test checks the files against the manifest. Found for 5.7: `LegalVersion.version_number` can't hold the enacted text's empty version (task notes). Reviewer: nothing blocking; 3xx, gzip decoding errors and non-ASCII `Retry-After` fixed. SeaweedFS restarted with `docker restart` (owner's approval; Compose refused because `RAINDEER_NOTIFIER_CLIENT_SECRET` has no value in `.env`); the entrypoint created `corpus`. 16 `seaweedfs` tests pass, no test objects left. `just lint test` green: 4163 passed, 9 skipped, frontend green.

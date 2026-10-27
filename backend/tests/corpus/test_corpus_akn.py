@@ -194,6 +194,38 @@ def test_a_pending_paragraph_gives_a_second_wording() -> None:
     assert current.subsections[1:] == pending.subsections[1:]
 
 
+@pytest.mark.parametrize(
+    ("language", "marker"),
+    [
+        ("fin", "3 momentti on kumottu L:lla 9.12.2022/1023."),
+        ("swe", "3 mom. har upphävts genom L 9.12.2022/1023."),
+    ],
+)
+def test_a_pending_subsection_repeal_gives_a_second_wording(language: str, marker: str) -> None:
+    # "3 momentti on kumottu L:lla 9.12.2022/1023, joka tulee voimaan 1.1.2023. Aiempi
+    # sanamuoto kuuluu:" is the subsection's own text, followed by the earlier subsection.
+    statute = parse_fixture("1412/1997", language, "20221023")
+
+    current, pending = statute.wordings("1")
+    assert current.pending_from is None
+    assert pending.pending_from == date(2023, 1, 1)
+    assert not current.repealed and not pending.repealed
+    assert current.subsections[2].startswith(("Matkakorvauksen", "Syftet med"))
+    # The marker as later versions show it, without the note's clause.
+    assert pending.subsections[2] == marker
+    assert current.subsections[:2] == pending.subsections[:2]
+    assert not current.validity_unread and not pending.validity_unread
+
+
+def test_the_pending_subsection_repeal_in_section_24_is_read_too() -> None:
+    statute = parse_fixture("1412/1997", "fin", "20221023")
+
+    current, pending = statute.wordings("24")
+    assert pending.pending_from == date(2023, 1, 1)
+    assert pending.subsections[2] == "3 momentti on kumottu L:lla 9.12.2022/1023."
+    assert not any("Aiempi sanamuoto" in text for text in current.subsections)
+
+
 def test_a_pending_heading_keeps_the_earlier_heading_from_the_note() -> None:
     statute = parse_fixture("1412/1997", "fin", "20151517")
 
@@ -265,6 +297,17 @@ def test_government_proposals_are_not_act_references(housing: ParsedStatute) -> 
 # --- Every fixture ------------------------------------------------------------------------------
 
 
+# Parts the parser reports instead of reading (5.4 follow-up): an expired temporary subsection
+# followed by its earlier form, Swedish only; the Finnish text gives no earlier form.
+GALLDE_TEMPORART = (
+    "4 mom. gällde temporärt 1.1.2023\u201331.12.2023 genom L 1228/2022. Den tidigare formen lyder:"
+)
+UNREAD = {
+    ("1412/1997", "swe", "20231242"): ("9", (GALLDE_TEMPORART,)),
+    ("1412/1997", "swe", "20240847"): ("9", (GALLDE_TEMPORART,)),
+}
+
+
 @pytest.mark.parametrize(
     ("statute_id", "language", "version"),
     VERSIONS,
@@ -277,8 +320,11 @@ def test_every_fixture_parses(statute_id: str, language: Language, version: str)
     assert statute.language is language
     assert statute.sections
     assert statute.unknown_in_sections == {}
-    assert statute.unread_notes == ()
-    assert not any(section.validity_unread for section in statute.sections)
+    unread_key, unread_notes = UNREAD.get((statute_id, language, version), (None, ()))
+    assert statute.unread_notes == unread_notes
+    assert {s.key for s in statute.sections if s.validity_unread} == (
+        {unread_key} if unread_key else set()
+    )
     # At most one wording of a key without a pending date or a temporary period: the current one.
     current = Counter(
         section.key
@@ -442,6 +488,122 @@ def point(eid: str, number: str, text: str, inner: str = "") -> str:
         f'<paragraph eId="{eid}"><num>{number}</num><content><p>{text}</p></content>'
         f"{inner}</paragraph>"
     )
+
+
+def subsection(eid: str, text: str) -> str:
+    return f'<subsection eId="{eid}"><content><p>{text}</p></content></subsection>'
+
+
+def test_a_pending_point_repeal_gives_a_second_wording() -> None:
+    # Finlex writes a repealed point without a number; its position names it.
+    statute = parse_statute(
+        extract(
+            '<section eId="sec_1"><num>1 §</num><subsection eId="sec_1__subsec_1">'
+            + point("sec_1__subsec_1__para_1", "1)", "TEST yksi;")
+            + '<paragraph eId="sec_1__subsec_1__para_2v20990005"><content><p><i>2 kohta on'
+            " kumottu L:lla 1.12.2099/5, joka tulee voimaan 1.1.2100. Aiempi sanamuoto kuuluu:"
+            "</i></p></content></paragraph>"
+            + point("sec_1__subsec_1__para_2", "2)", "TEST kaksi;")
+            + point("sec_1__subsec_1__para_3", "3)", "TEST kolme.")
+            + "</subsection></section>"
+        )
+    )
+
+    current, pending = statute.wordings("1")
+    assert current.subsections == ("1) TEST yksi;\n2) TEST kaksi;\n3) TEST kolme.",)
+    assert pending.pending_from == date(2100, 1, 1)
+    assert pending.subsections == (
+        "1) TEST yksi;\n2 kohta on kumottu L:lla 1.12.2099/5.\n3) TEST kolme.",
+    )
+    assert statute.unread_notes == ()
+
+
+def test_a_swedish_pending_subsection_repeal_is_read() -> None:
+    statute = parse_statute(
+        extract(
+            '<section eId="sec_1"><num>1 §</num>'
+            + subsection("sec_1__subsec_1", "TEST ett.")
+            + subsection(
+                "sec_1__subsec_2v20990005",
+                "2 mom. har upphävts genom L 1.12.2099/5, som träder i kraft 1.1.2100. Den"
+                " tidigare formen lyder:",
+            )
+            + subsection("sec_1__subsec_2", "TEST två.")
+            + "</section>"
+        )
+    )
+
+    current, pending = statute.wordings("1")
+    assert current.subsections == ("TEST ett.", "TEST två.")
+    assert pending.subsections == ("TEST ett.", "2 mom. har upphävts genom L 1.12.2099/5.")
+    assert pending.pending_from == date(2100, 1, 1)
+
+
+@pytest.mark.parametrize(
+    "marker",
+    [
+        # No earlier wording follows: what applies until then is unknown.
+        "2 momentti on kumottu L:lla 1.12.2099/5, joka tulee voimaan 1.1.2100.",
+        # Names another position than its own.
+        "3 momentti on kumottu L:lla 1.12.2099/5, joka tulee voimaan 1.1.2100. Aiempi"
+        " sanamuoto kuuluu:",
+        # No readable date.
+        "2 momentti on kumottu L:lla 1.12.2099/5, joka tulee voimaan myöhemmin. Aiempi"
+        " sanamuoto kuuluu:",
+        # The act named without its date of issue: no act number to date it by.
+        "2 momentti on kumottu L:lla 5/2099, joka tulee voimaan 1.1.2100. Aiempi sanamuoto kuuluu:",
+        # An earlier wording after a part that isn't a repeal (1412/1997 swe § 9).
+        "2 mom. gällde temporärt 1.1.2099\u201331.12.2099 genom L 5/2099. Den tidigare formen"
+        " lyder:",
+    ],
+    ids=["no earlier wording", "wrong position", "no date", "no act", "not a repeal"],
+)
+def test_a_pending_part_repeal_that_cant_be_paired_is_unread(marker: str) -> None:
+    statute = parse_statute(
+        extract(
+            '<section eId="sec_1"><num>1 §</num>'
+            + subsection("sec_1__subsec_1", "TEST yksi.")
+            + subsection("sec_1__subsec_2v20990005", marker)
+            + subsection("sec_1__subsec_2", "TEST kaksi.")
+            + "</section>"
+        )
+    )
+
+    assert statute.unread_notes == (marker,)
+    assert all(wording.validity_unread for wording in statute.wordings("1"))
+
+
+def test_a_pending_part_repeal_followed_by_a_note_is_unread() -> None:
+    marker = (
+        "2 momentti on kumottu L:lla 1.12.2099/5, joka tulee voimaan 1.1.2100. Aiempi sanamuoto"
+        " kuuluu:"
+    )
+    statute = parse_statute(
+        extract(
+            '<section eId="sec_1"><num>1 §</num>'
+            + subsection("sec_1__subsec_1", "TEST yksi.")
+            + subsection("sec_1__subsec_2v20990005", marker)
+            + '<hcontainer name="noteAuthorial"><content><p>TEST huomautus.</p></content>'
+            "</hcontainer></section>"
+        )
+    )
+
+    assert statute.unread_notes == (marker,)
+
+
+def test_a_past_part_repeal_is_plain_text() -> None:
+    statute = parse_statute(
+        extract(
+            '<section eId="sec_1"><num>1 §</num>'
+            + subsection("sec_1__subsec_1", "TEST yksi.")
+            + subsection("sec_1__subsec_2v20990005", "2 momentti on kumottu L:lla 1.12.2099/5.")
+            + "</section>"
+        )
+    )
+
+    (wording,) = statute.wordings("1")
+    assert wording.subsections == ("TEST yksi.", "2 momentti on kumottu L:lla 1.12.2099/5.")
+    assert statute.unread_notes == ()
 
 
 def test_a_dated_sub_point_inside_a_point_gives_two_wordings() -> None:
