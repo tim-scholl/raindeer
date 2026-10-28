@@ -1,0 +1,11 @@
+# corpus_chunk v1 (ADR-0021, task 5.9): one chunk of a section version, as embedded and as indexed
+# for full-text search, in the section's language. `statute` is the act's title and number,
+# `chapter` the chapter's label and heading, `section` the section's label and heading, `text` the
+# chunk's subsections separated by blank lines. A section outside chapters has no chapter line.
+role: embed
+template: |-
+  {statute}
+  {chapter}
+  {section}
+
+  {text}

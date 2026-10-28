@@ -5,7 +5,7 @@ them. Reads serve the corpus tools. Search queries come with the search (task 5.
 """
 
 from array import array
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from datetime import date
 from typing import Any
 from uuid import UUID
@@ -144,6 +144,25 @@ class CorpusRepository:
     async def add_chunk(self, chunk: Chunk) -> None:
         await self._insert(_chunks, _chunk_row(chunk))
 
+    async def update_chunk_embedding(self, chunk: Chunk) -> None:
+        """Store `chunk`'s vector, `embed_model` and `updated_at`; its text never changes.
+
+        Raises NotFoundError if there is no such row."""
+        result = await self._session.execute(
+            update(_chunks)
+            .where(_chunks.c.id == chunk.id)
+            .values(
+                {
+                    name: value
+                    for name, value in _chunk_row(chunk).items()
+                    if name in ("embedding", "embed_model", "updated_at")
+                }
+            )
+            .returning(_chunks.c.id)
+        )
+        if result.first() is None:
+            raise NotFoundError(f"no chunk {chunk.id}")
+
     async def add_parameter(self, parameter: Parameter) -> None:
         await self._insert(_parameters, _row(parameter))
 
@@ -262,6 +281,36 @@ class CorpusRepository:
             .order_by(_chunks.c.chunk_format, _chunks.c.ordinal)
         )
         return [_chunk(row) for row in await self._all(statement)]
+
+    async def chunks_to_embed(self, chunk_format: str, *, every: bool = False) -> list[Chunk]:
+        """The chunks of a format without a vector, or with `every` all of them, by content
+        hash."""
+        statement = select(_chunks).where(_chunks.c.chunk_format == chunk_format)
+        if not every:
+            statement = statement.where(_chunks.c.embedding.is_(None))
+        statement = statement.order_by(_chunks.c.content_hash, _chunks.c.id)
+        return [_chunk(row) for row in await self._all(statement)]
+
+    async def embedded_chunks(
+        self, chunk_format: str, content_hashes: Collection[str]
+    ) -> dict[str, Chunk]:
+        """A chunk with a vector for each of these content hashes that has one."""
+        if not content_hashes:
+            return {}
+        statement = (
+            select(_chunks)
+            .where(
+                _chunks.c.chunk_format == chunk_format,
+                _chunks.c.content_hash.in_(sorted(content_hashes)),
+                _chunks.c.embedding.is_not(None),
+            )
+            .order_by(_chunks.c.content_hash, _chunks.c.id)
+        )
+        found: dict[str, Chunk] = {}
+        for row in await self._all(statement):
+            chunk = _chunk(row)
+            found.setdefault(chunk.content_hash, chunk)
+        return found
 
     async def reviewed_parameter(self, name: str, as_of: date) -> ServedParameter | None:
         """A parameter in force on `as_of`, only once reviewed (ADR-0021).

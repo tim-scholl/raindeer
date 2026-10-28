@@ -3,7 +3,8 @@
 Keys are `finlex/{year}/{number}/{lang}@{version}/{sha256}.xml`, so a changed text gets a new key
 and nothing is overwritten. `put` writes only when the key is free; a stored body that differs
 from the one put, or doesn't match its key's hash, is refused. Public data, not encrypted.
-S3 in the app (the `corpus` bucket), `InMemoryCorpusSnapshotStore` in tests.
+S3 in the app (the `corpus` bucket), `InMemoryCorpusSnapshotStore` in tests and the embedding
+recording (task 5.9), which stores nothing.
 """
 
 import asyncio

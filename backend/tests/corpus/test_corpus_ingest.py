@@ -12,7 +12,9 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession, async_sessionm
 from test_corpus_history import FLAGGED, LANGUAGE_DIFFERENCES
 
 from raindeer.commands._framework.context import Actor
-from raindeer.corpus.__main__ import _parser, report_path
+from raindeer.commands.corpus.embed_chunks import EmbedOutcome
+from raindeer.corpus import __main__ as corpus_cli
+from raindeer.corpus.__main__ import _parser, main, report_path
 from raindeer.corpus.akn import AknParseError
 from raindeer.corpus.finlex import FinlexNotFoundError, ListedVersion
 from raindeer.corpus.ingest import (
@@ -26,7 +28,9 @@ from raindeer.corpus.snapshots import InMemoryCorpusSnapshotStore
 from raindeer.corpus.statutes import STATUTES
 from raindeer.db.models import Base
 from raindeer.domain.corpus import Language, StatuteId
+from raindeer.domain.ids import new_id
 from raindeer.evals.corpus_fixtures import read_manifest
+from raindeer.llm.replay import CassetteMissError
 
 NOW = datetime(2026, 10, 27, 12, 0, tzinfo=UTC)
 ACTOR = Actor.system("corpus-sync")
@@ -289,7 +293,32 @@ async def test_the_report_lists_counts_flags_disagreements_and_differences(
     assert "- Flagged: § 5 original 2002-01-01 to 2016-01-01" in report
     # A second run lists the same state with zero counts.
     again = render_report([await sync(session_factory, "731/2001")], source="x", run_at=NOW)
-    assert f"| 731/2001 | fin | {fin.listed} | 0 | 0 | 0 | 0 | 0 | 2 | 1 | 0 | 1 |" in again
+    assert f"| 731/2001 | fin | {fin.listed} | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 1 | 0 | 1 |" in again
+    chunks = fin.outcome.counts["chunks_new"]
+    assert f"| 731/2001 | fin | {fin.listed} | {fin.listed} | {new} | 0 | 0 |" in report
+    assert chunks >= new
+
+
+def test_the_report_gives_the_embedding_counts_and_why_vectors_are_missing() -> None:
+    outcome = EmbedOutcome(
+        event_id=new_id(),
+        counts={
+            "chunks_pending": 10,
+            "chunks_copied": 1,
+            "chunks_embedded": 4,
+            "embed_requests": 1,
+            "chunks_left": 5,
+        },
+        unavailable="TEST gateway down",
+    )
+
+    report = render_report([], source="x", run_at=NOW, embedding=outcome)
+
+    assert (
+        "Embeddings: 10 chunks waited for a vector; 4 embedded in 1 request(s), 1 copied, "
+        "5 left without a vector (model unavailable: TEST gateway down)."
+    ) in report
+    assert "Embeddings: not run" in render_report([], source="x", run_at=NOW)
 
 
 def test_fixture_versions_are_fetched_on_the_manifests_date() -> None:
@@ -305,11 +334,98 @@ def test_the_report_is_named_by_the_helsinki_date(tmp_path: Path) -> None:
 
 def test_the_cli_takes_the_tasks_options() -> None:
     args = _parser().parse_args(
-        ["--fixtures", "--statute", "938/2014", "--language", "fin", "--report"]
+        ["--fixtures", "--statute", "938/2014", "--language", "fin", "--report", "--reembed"]
     )
-    assert (args.fixtures, args.statute, args.language, args.report) == (
+    assert (args.fixtures, args.statute, args.language, args.report, args.reembed) == (
         True,
         ["938/2014"],
         "fin",
         True,
+        True,
     )
+    assert _parser().parse_args(["--fixtures", "--record"]).record
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["--record"],
+        ["--fixtures", "--record", "--statute", "938/2014"],
+        ["--fixtures", "--record", "--language", "fin"],
+        ["--fixtures", "--record", "--reembed"],
+    ],
+)
+def test_recording_takes_the_whole_fixture_set_only(
+    argv: list[str], capsys: pytest.CaptureFixture[str]
+) -> None:
+    # Before any setting is read or anything opened.
+    assert main(argv) == 2
+    assert "--record" in capsys.readouterr().err
+
+
+def embed_outcome(*, unavailable: str | None = None, reembed: bool = False) -> EmbedOutcome:
+    left = 0 if unavailable is None else 5
+    return EmbedOutcome(
+        event_id=new_id(),
+        counts={
+            "chunks_pending": 5,
+            "chunks_copied": 0,
+            "chunks_embedded": 5 - left,
+            "embed_requests": 0 if left else 1,
+            "chunks_left": left,
+        },
+        unavailable=unavailable,
+        reembed=reembed,
+    )
+
+
+@pytest.mark.parametrize(
+    ("outcome", "code", "message"),
+    [
+        (embed_outcome(), 0, None),
+        (embed_outcome(unavailable="TEST down"), 3, "the next run fills them"),
+        (embed_outcome(unavailable="TEST down", reembed=True), 3, "rerun with --reembed"),
+    ],
+)
+def test_the_exit_code_says_whether_every_chunk_has_a_vector(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    outcome: EmbedOutcome,
+    code: int,
+    message: str | None,
+) -> None:
+    async def synced(*args: object) -> tuple[list[StatuteSync], EmbedOutcome]:
+        return [], outcome
+
+    monkeypatch.setattr(corpus_cli, "_sync", synced)
+
+    assert corpus_cli.main(["--fixtures"]) == code
+    err = capsys.readouterr().err
+    assert (message in err) if message else err == ""
+
+
+def test_a_fixture_cassette_miss_exits_with_4_and_says_why(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    async def missed(*args: object) -> tuple[list[StatuteSync], EmbedOutcome]:
+        raise CassetteMissError(
+            Path("TEST.json.gz"),
+            "0" * 64,
+            method="POST",
+            path="/v1/embeddings",
+            reason="no recorded answer",
+            hint="TEST hint",
+        )
+
+    monkeypatch.setattr(corpus_cli, "_sync", missed)
+
+    assert corpus_cli.main(["--fixtures", "--statute", "938/2014"]) == 4
+    err = capsys.readouterr().err
+    assert "whole fixture set" in err and "0" * 64 in err
+
+
+def test_a_reembed_cut_short_says_to_rerun_it_in_the_report() -> None:
+    report = render_report(
+        [], source="x", run_at=NOW, embedding=embed_outcome(unavailable="TEST down", reembed=True)
+    )
+    assert "rerun with --reembed" in report

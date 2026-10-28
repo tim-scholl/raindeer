@@ -22,6 +22,7 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from raindeer.commands._framework.context import Actor, Clock
+from raindeer.commands.corpus.embed_chunks import EmbedOutcome
 from raindeer.commands.corpus.ingest_statute import (
     FetchedVersion,
     IngestOutcome,
@@ -34,6 +35,7 @@ from raindeer.corpus.akn import ParsedStatute, parse_statute
 from raindeer.corpus.finlex import FinlexClient, FinlexNotFoundError, ListedVersion
 from raindeer.corpus.history import (
     ConsistencyReport,
+    CrossLanguageCheck,
     HistoricalWording,
     LanguageDifference,
     StatuteHistory,
@@ -42,7 +44,8 @@ from raindeer.corpus.history import (
     check_consistency,
     flag_across_languages,
 )
-from raindeer.corpus.snapshots import CorpusSnapshotStore
+from raindeer.corpus.ingest_chunks import history_chunk_texts
+from raindeer.corpus.snapshots import CorpusSnapshotStore, InMemoryCorpusSnapshotStore
 from raindeer.domain.corpus import Language, StatuteId, version_number_of
 from raindeer.domain.ids import new_id
 
@@ -198,6 +201,36 @@ async def _read(
     return _Read(versions, fetched, len(listed))
 
 
+async def _read_statute(
+    statute_id: StatuteId, source: VersionSource, snapshots: CorpusSnapshotStore
+) -> tuple[dict[Language, _Read], CrossLanguageCheck]:
+    """Both languages read, their histories built and flagged across languages."""
+    read = {language: await _read(statute_id, language, source, snapshots) for language in Language}
+    checked = flag_across_languages(
+        build_history(read[Language.FIN].versions), build_history(read[Language.SWE].versions)
+    )
+    return read, checked
+
+
+async def statute_histories(
+    statute_id: StatuteId, source: VersionSource
+) -> dict[Language, StatuteHistory]:
+    """Both languages' histories as a sync builds them, storing and writing nothing (the
+    embedding recording, task 5.9)."""
+    _, checked = await _read_statute(statute_id, source, InMemoryCorpusSnapshotStore())
+    return {Language.FIN: checked.fin, Language.SWE: checked.swe}
+
+
+async def chunk_texts(statute_ids: Sequence[StatuteId], source: VersionSource) -> dict[str, str]:
+    """Every chunk text a fresh sync of these statutes stores, by content hash (the embedding
+    recording, task 5.9)."""
+    texts: dict[str, str] = {}
+    for statute_id in statute_ids:
+        for history in (await statute_histories(statute_id, source)).values():
+            texts |= history_chunk_texts(statute_id, history)
+    return texts
+
+
 async def sync_statute(
     statute_id: StatuteId,
     *,
@@ -211,10 +244,7 @@ async def sync_statute(
     correlation_id: UUID | None = None,
 ) -> StatuteSync:
     """Sync one statute; both languages are read, `languages` are written."""
-    read = {language: await _read(statute_id, language, source, snapshots) for language in Language}
-    checked = flag_across_languages(
-        build_history(read[Language.FIN].versions), build_history(read[Language.SWE].versions)
-    )
+    read, checked = await _read_statute(statute_id, source, snapshots)
     histories = {Language.FIN: checked.fin, Language.SWE: checked.swe}
     correlation_id = correlation_id or new_id()
     results: list[LanguageSync] = []
@@ -329,12 +359,36 @@ COUNT_COLUMNS = (
     ("section_versions_changed", "Changed"),
     ("section_versions_superseded", "Newly superseded"),
     ("sources_new", "New sources"),
+    ("chunks_new", "New chunks"),
 )
 
 
-def render_report(synced: Sequence[StatuteSync], *, source: str, run_at: datetime) -> str:
-    """The run report in Markdown: counts per statute and language, then each statute's
-    changed, superseded, flagged and unplaced wordings, disagreements and language differences."""
+def _embedding_line(embedding: EmbedOutcome | None) -> str:
+    if embedding is None:
+        return "Embeddings: not run."
+    counts = embedding.counts
+    line = (
+        f"Embeddings: {counts['chunks_pending']} chunks waited for a vector; "
+        f"{counts['chunks_embedded']} embedded in {counts['embed_requests']} request(s), "
+        f"{counts['chunks_copied']} copied, {counts['chunks_left']} left without a vector"
+    )
+    if embedding.unavailable is not None:
+        line += f" (model unavailable: {embedding.unavailable})"
+        if embedding.reembed:
+            line += "; rerun with --reembed to finish the new vectors"
+    return line + "."
+
+
+def render_report(
+    synced: Sequence[StatuteSync],
+    *,
+    source: str,
+    run_at: datetime,
+    embedding: EmbedOutcome | None = None,
+) -> str:
+    """The run report in Markdown: counts per statute and language, the embedding run, then each
+    statute's changed, superseded, flagged and unplaced wordings, disagreements and language
+    differences."""
     header = ["Statute", "Language", "Listed", *(title for _, title in COUNT_COLUMNS)]
     header += ["Superseded", "Flagged", "Unplaced", "Disagreements"]
     lines = [
@@ -361,7 +415,7 @@ def render_report(synced: Sequence[StatuteSync], *, source: str, run_at: datetim
                 str(len(result.consistency.disagreements)),
             ]
             lines.append("| " + " | ".join(cells) + " |")
-    lines.append("")
+    lines.extend(["", _embedding_line(embedding), ""])
     for statute in synced:
         lines.extend(_statute_lines(statute))
     return "\n".join(lines).rstrip() + "\n"

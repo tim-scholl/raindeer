@@ -142,3 +142,28 @@ the rules engine, so phase 6 may restructure it, at the cost of one migration.
   `ollama/` and `ollama_chat/` with `OLLAMA_API_BASE`, `hosted_vllm/` with `RERANK_API_BASE`. A
   local prefix with any other `api_base`, or none, counts as external, so a hosted endpoint under
   a local prefix fails the config test. The unused `VLLM_API_BASE` is removed.
+
+**2026-10-28 — Chunk format files, the reported embedding model, the recording and the sync's
+exit code (owner, task 5.9).**
+- The prompt file format needs a system text, so `corpus_chunk` v1 and `corpus_query` v1 are a
+  second kind of file in the prompt registry: `role` and a `template`, rendered to one string
+  (`load_format`, `TextFormat`); a template line whose placeholders are all empty is left out.
+  They sit next to the prompts and are locked in `versions.lock` like them.
+- LiteLLM reports the alias (`raindeer-embed`) as the model of an embedding, not the model behind
+  it, so `embed_model` (stored as reported) can't tell a model swap. A swap is re-embedded on
+  purpose: `embed_chunks` with `reembed` (`just corpus-sync --reembed`) embeds every chunk of the
+  current format again; one cut short needs another `reembed`, since every chunk still has a
+  vector. A new chunk format needs its rows written for the stored section versions (the stage
+  sees new wordings only; the backfill, task 5.15, per format); those rows start without
+  vectors and are embedded like new ones.
+- `embed_chunks` embeds each distinct text once and copies a stored vector to a chunk with the
+  same content hash and format; a chunk budget of 4,500 characters stands for about 1,500 tokens
+  (an assumed 3 characters per token).
+- The corpus embedding cassette is recorded from the fixtures without a database
+  (`just corpus-sync --fixtures --record`): the same texts in the same batches a fresh sync's
+  `embed_chunks` sends, checked by a replay test over a fresh sync. `--fixtures` replays it, so it
+  answers a fresh sync of the whole fixture set only: a database holding part of it makes other
+  batches, a miss.
+- `just corpus-sync` exits with 3 when the statutes are written but the embedding model was
+  unavailable (the next run fills the vectors), and with 4 when the fixture cassette has no
+  answer.

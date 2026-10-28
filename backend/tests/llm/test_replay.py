@@ -3,6 +3,7 @@
 Driven with plain `httpx2`; the in-process fake server is a `MockTransport` that counts requests.
 """
 
+import gzip
 import json
 import threading
 from collections.abc import Iterator
@@ -220,6 +221,32 @@ async def test_recording_the_same_calls_twice_gives_byte_identical_files(tmp_pat
     assert first.read_bytes() == second.read_bytes()
     assert first.read_bytes() == reordered.read_bytes()
     assert first.read_bytes().endswith(b"\n")
+
+
+async def test_a_gzip_cassette_records_and_replays(tmp_path: Path) -> None:
+    cassette = tmp_path / "embed.json.gz"
+    plain = tmp_path / "embed.json"
+    await _record_calls(cassette, _server())
+    await _record_calls(plain, _server())
+
+    # The same JSON, compressed; no timestamp in the gzip header, so recordings are identical.
+    assert gzip.decompress(cassette.read_bytes()) == plain.read_bytes()
+    first = cassette.read_bytes()
+    await _record_calls(cassette, _server())
+    assert cassette.read_bytes() == first
+
+    async with _client(ReplayTransport("replay", cassette, inner=_stopped_server())) as client:
+        response = await client.post("/v1/embeddings", json=EMBED_BODY)
+    assert response.json() == {"data": [{"index": 0, "embedding": [0.1, -0.25]}]}
+
+
+async def test_an_unreadable_gzip_cassette_is_a_named_miss(tmp_path: Path) -> None:
+    cassette = tmp_path / "broken.json.gz"
+    cassette.write_bytes(b"not gzip")
+
+    async with _client(ReplayTransport("replay", cassette)) as client:
+        with pytest.raises(CassetteMissError, match="unreadable cassette"):
+            await client.post("/v1/embeddings", json=EMBED_BODY)
 
 
 async def test_a_large_body_is_stored_as_its_hash_and_still_replays(tmp_path: Path) -> None:

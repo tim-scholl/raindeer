@@ -924,7 +924,7 @@ Notes:
 ---
 
 ## 5.9 Chunks, full-text index and embeddings
-Status: todo
+Status: done
 Depends on: 5.7; owner present to record the embeddings (live `raindeer-embed`)
 Suggested model: sonnet medium
 Parallel: yes (with 5.8 and 5.11)
@@ -943,17 +943,64 @@ Parallel: yes (with 5.8 and 5.11)
 
 Files: `backend/src/raindeer/corpus/chunking.py`, `backend/src/raindeer/corpus/ingest_chunks.py`,
 `backend/src/raindeer/commands/corpus/**` (`embed_chunks`), `backend/src/raindeer/llm/replay.py`,
-`backend/src/raindeer/prompts/**` (formats and lock), `evals/fixtures/llm/corpus/**`, tests
+`backend/src/raindeer/prompts/**` (formats and lock), `evals/fixtures/llm/corpus/**`, tests;
+added at the plan (ADR-0021 amendment 2026-10-28): `corpus/__main__.py`, `corpus/ingest.py`
+(embedding after the sync, the recording, the report), `db/repositories/corpus.py` (chunk
+reads and the vector write), `justfile` (the recipe's comment)
 
 Done when:
-- [ ] Every section version of the fixtures has at least one chunk with a `tsv` and, after the
+- [x] Every section version of the fixtures has at least one chunk with a `tsv` and, after the
   recorded run, a vector from `bge-m3` (1024 dimensions); counts and cassette size in Notes
-- [ ] Replaying the sync from the cassettes reproduces every vector; a changed chunk embeds only
+  (`test_corpus_embed_chunks.py`, `test_corpus_embed_replay.py`; the gateway reports the alias,
+  `bge-m3` is the mapping in `infra/litellm/config.dev.yaml`)
+- [x] Replaying the sync from the cassettes reproduces every vector; a changed chunk embeds only
   that chunk (test with the fake and with a cassette miss naming the request)
-- [ ] An embed outage leaves the chunks without vectors and the next sync fills them (test)
-- [ ] The purity test covers `corpus.chunking`; `just lint test` green
+- [x] An embed outage leaves the chunks without vectors and the next sync fills them (test)
+- [x] The purity test covers `corpus.chunking`; `just lint test` green (2026-10-28, after the
+  review fixes)
 
 Notes:
+- Owner at the plan (2026-10-28), ADR-0021 amendment: the formats are a second file kind in the
+  prompt registry (`role` and `template`; `load_format`, `TextFormat`), locked in
+  `versions.lock`; `embed_model` stored as the gateway reports it, which is the alias
+  `raindeer-embed` (seen in the smoke cassettes and the recording), so a model swap is
+  re-embedded with `--reembed`; the cassette recorded from the fixtures without a database;
+  exit code 3 when vectors are missing (4 for a fixture cassette miss, added at the review).
+- Code: `corpus/chunking.py` (pure, `PURE_MODULES`): `corpus_chunk` v1 is the act's title and
+  number, the chapter's label and heading (left out outside chapters), the section's label and
+  heading, a blank line and the subsections separated by blank lines; subsections packed
+  greedily into chunks of at most 4,500 characters (about 1,500 tokens at an assumed 3
+  characters per token, not measured), a subsection over the budget whole; content hash the
+  SHA-256 of the text; `embed_batches` of 32 distinct hashes in sorted order. `corpus_query` v1
+  is the query as it is. `ingest_chunks.stage`: chunk rows without vectors in the statute's
+  transaction, with the section version's timestamps; `section_chunks` is the helper 5.15
+  reuses. `commands/corpus/embed_chunks.py`: after the commit, over the whole corpus; each
+  batch one call and one short transaction; a stored vector copied to a chunk with the same
+  text; `ModelUnavailableError` stops the run and is reported; one `corpus_events` row.
+  `corpus-sync` embeds after the statutes (`--fixtures` replays the cassette, Finlex live).
+- Fixture counts (2026-10-28, pinned in `test_corpus_chunking.py`): 1,187 section versions
+  (fin 600, swe 587) → 1,188 chunks; one splits, 1412/1997 swe § 7 a (4,600 characters, two
+  chunks); longest chunk fin 4,245, swe 3,985 characters; 1,181 distinct texts (7 chunks
+  repeat another wording's text).
+- Recording (owner present, 2026-10-28, `just corpus-sync --fixtures --record`, 1 min 26 s):
+  1,181 texts in 37 requests, all 200, 1,181 vectors of 1,024 dimensions, reported model
+  `raindeer-embed`; `evals/fixtures/llm/corpus/embeddings.json.gz` is 6,876,931 bytes (39.4 MB
+  uncompressed). No header or key in it (checked; four "…sk-…" hits are hyphenated words in the
+  statute text). Replaying a fresh sync of every fixture reproduces all 1,188 vectors (float32
+  as pgvector stores them) in 37 requests.
+- Review (`reviewer`), nothing blocking; applied: a partial `--fixtures` sync on a database
+  without the whole fixture set misses the cassette (other batches) and now exits 4 with the
+  reason instead of a traceback; a `--reembed` cut short says to rerun `--reembed` (a normal run
+  sees every chunk with a vector), with a test; the ADR line that a new chunk format re-embeds
+  by itself corrected (the stage sees new wordings only: 5.15's backfill is per chunk format,
+  its description amended); exit codes 0, 3 and 4 tested; a recording cut short exits 3 and
+  says to restore the cassette; the fake-gateway recording and the CLI share `chunk_texts`; the
+  gateway client is built before the Finlex client so neither leaks; a `NULL` `tsv` counts as
+  empty in the test; the recipe's comment. Not changed: a section version with no subsections
+  (only a repealed one, none in the fixtures) renders the header with a trailing blank line.
+- Not in 5.9: the 1,187 section versions on the dev database have no chunks or vectors yet
+  (5.15's backfill, live `raindeer-embed`); a chapter heading a later version changes stays in
+  the stored chunk's text; the reranker's input length on Xinference is unknown (5.10).
 
 ---
 
@@ -1113,7 +1160,8 @@ Suggested model: opus high
 - The references (5.8) and chunks (5.9) stages run only for new wordings, so the 1,187 section
   versions the dev database stored in 5.7 have neither. A corpus command (in
   `commands/corpus/`, one transaction per statute and language, a `corpus_events` row) runs
-  the given stages for stored section versions that have none of a stage's rows, from the
+  the given stages for stored section versions that have none of a stage's rows (for chunks:
+  none of the current chunk format, so a new format is written too; 5.9's review), from the
   history the sync builds; `just corpus-sync --backfill` or a separate recipe.
 - The owner runs it on the dev database (the chunks need the live `raindeer-embed`).
 
