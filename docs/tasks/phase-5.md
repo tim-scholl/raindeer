@@ -1166,7 +1166,7 @@ Notes:
 ---
 
 ## 5.15 Backfill the ingest stages for stored section versions
-Status: todo
+Status: done
 Depends on: 5.8, 5.9; before 5.10
 Suggested model: opus high
 
@@ -1176,19 +1176,75 @@ Suggested model: opus high
   the given stages for stored section versions that have none of a stage's rows (for chunks:
   none of the current chunk format, so a new format is written too; 5.9's review), from the
   history the sync builds; `just corpus-sync --backfill` or a separate recipe.
-- The owner runs it on the dev database (the chunks need the live `raindeer-embed`).
+- The owner runs it on the dev database (the chunks need the live `raindeer-embed`; amended at
+  the plan: `--fixtures --backfill` replays the committed cassette instead).
 
 Files: `backend/src/raindeer/commands/corpus/**`, `backend/src/raindeer/corpus/__main__.py`,
-`justfile`, tests
+`justfile`, tests; widened at the plan (owner, 2026-10-28): `corpus/ingest.py` (the backfill
+after each language's ingest, the report), `corpus/ingest_refs.py` and `corpus/ingest_chunks.py`
+(`has_rows`), `db/repositories/corpus.py` (two reads)
 
 Done when:
-- [ ] A test database synced with empty stages gets every row a fresh sync would write, and a
-  second backfill writes nothing (tests)
-- [ ] Run on the dev database by the owner; counts in Notes
-- [ ] `just lint test` green
+- [x] A test database synced with empty stages gets every row a fresh sync would write, and a
+  second backfill writes nothing (tests; `test_corpus_backfill.py`)
+- [x] Run on the dev database by the owner; counts in Notes (2026-10-28, below)
+- [x] `just lint test` green (5,158 backend tests, 2026-10-28)
 
 Notes:
 - Added at task 5.8's plan (owner, 2026-10-28).
+- Owner at the plan (2026-10-28): `just corpus-sync --backfill` (no separate recipe); the
+  backfilled rows carry the run's time, not their section version's; the Files line widened; the
+  dev-database run is `just corpus-sync --fixtures --backfill --report`, which replays the
+  committed embedding cassette: the dev database was synced from the fixtures, so after the
+  backfill its chunks are exactly the 1,181 texts in 37 batches the cassette was recorded for
+  (5.9, live `bge-m3`), and no live model call is needed.
+- Code: `commands/corpus/backfill_stages.py`: `BackfillStage(name, stage, has_rows)`;
+  `backfill_stages(session_factory, command, *, actor, stages)` in one transaction per statute
+  and language. It matches the stored section versions to the sync's history by key, original
+  version and content hash (as `plan_ingest`); one no current version shows is counted
+  (`section_versions_not_in_history`) and left, as a fresh sync wouldn't store it. Each stage
+  runs for the matched section versions without its rows; the rows are stamped with the run's
+  time. One `corpus_events` row (`backfill_stages`) with `section_versions_stored`,
+  `section_versions_not_in_history`, `<stage>_section_versions`, `refs_new`, `chunks_new`;
+  system actor only. `has_rows`: any `section_refs` row (`ingest_refs`), chunks of the current
+  format (`ingest_chunks`). `corpus/ingest.py`: `BACKFILL`; `sync_statute(..., backfill=...)`
+  backfills each written language after its ingest; a backfill table in the run report.
+  `corpus/__main__.py`: `--backfill`; `--record --backfill` exits 2. `just corpus-sync`'s comment.
+- Tests (`tests/corpus/test_corpus_backfill.py`, written first): every fixture synced without
+  stages and backfilled holds the same references and chunks (by section version identity and
+  content, without ids or times) as a fresh sync of the emptied corpus: 1,777 references, 1,188
+  chunks, rows at the backfill's time; a second backfill and a backfill after a full sync write
+  no rows; only the stage without rows runs; a new chunk format is written next to an older one;
+  a stored wording no current version shows is counted and left; a failing write rolls back the
+  statute and language without an event; a statute not stored writes an event with zero counts;
+  only a system actor; the backfilled chunks embed afterwards (fake), and the committed cassette
+  embeds a backfilled fixture corpus (1,188 vectors in 37 requests); the CLI and the report.
+  Hand mutations failed the tests: chunks of any format counting as present, unstamped rows,
+  every matched wording run through every stage.
+- A wording that cites nothing has no `section_refs` rows to tell it apart, so each backfill
+  parses it again and adds nothing. A wording with references keeps them: a changed reference
+  parser (after the owner's sign-off of 5.8's rules) needs a re-parse, not a backfill.
+- Review (`reviewer`): nothing blocking. Applied: the Files line; the input hash's docstring
+  says it doesn't cover the chunk format (the counts tell a new format's backfill from a
+  repeat); `ingest_refs.has_rows` says a parser change needs a re-parse; two test typings. Not
+  changed: `refs_new` and `chunks_new` add up over every stage (fine for the two stages).
+- Dev database (owner approved, 2026-10-28, `just corpus-sync --fixtures --backfill --report`,
+  12 s): the sync wrote no rows (zero counts, 14 `ingest_statute` events); the backfill matched
+  all 1,187 stored section versions (none outside the history) and wrote 1,777 references and
+  1,188 chunks (14 `backfill_stages` events); `embed_chunks` replayed the cassette: 1,188 chunks
+  embedded in 37 requests, none left. Afterwards the database holds 1,187 section versions,
+  1,777 `section_refs`, 1,188 chunks, all with a vector and one `embed_model`, and no section
+  version without chunks. Report: `evals/reports/corpus-sync-2026-10-28.md`.
+
+  | Act | Refs fin/swe | Chunks fin/swe |
+  |---|---|---|
+  | 434/2003 | 40/33 | 108/106 |
+  | 938/2014 | 298/280 | 116/114 |
+  | 1412/1997 | 368/343 | 197/190 |
+  | 48/2026 | 93/93 | 61/61 |
+  | 150/1930 | 2/2 | 7/7 |
+  | 13/2003 | 7/7 | 40/40 |
+  | 731/2001 | 117/94 | 71/70 |
 
 ---
 

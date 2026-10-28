@@ -282,6 +282,33 @@ class CorpusRepository:
         )
         return [_chunk(row) for row in await self._all(statement)]
 
+    async def section_versions_with_refs(self, ids: Collection[UUID]) -> set[UUID]:
+        """Those of these section versions with at least one `section_refs` row (task 5.15)."""
+        if not ids:
+            return set()
+        statement = (
+            select(_refs.c.from_section_version_id)
+            .where(_refs.c.from_section_version_id.in_(sorted(ids)))
+            .distinct()
+        )
+        return set((await self._session.execute(statement)).scalars())
+
+    async def section_versions_with_chunks(
+        self, ids: Collection[UUID], chunk_format: str
+    ) -> set[UUID]:
+        """Those of these section versions with chunks of `chunk_format` (task 5.15)."""
+        if not ids:
+            return set()
+        statement = (
+            select(_chunks.c.section_version_id)
+            .where(
+                _chunks.c.section_version_id.in_(sorted(ids)),
+                _chunks.c.chunk_format == chunk_format,
+            )
+            .distinct()
+        )
+        return set((await self._session.execute(statement)).scalars())
+
     async def chunks_to_embed(self, chunk_format: str, *, every: bool = False) -> list[Chunk]:
         """The chunks of a format without a vector, or with `every` all of them, by content
         hash."""

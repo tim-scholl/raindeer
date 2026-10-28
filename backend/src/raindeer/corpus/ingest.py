@@ -10,6 +10,9 @@ Every listed version is fetched on every run: the history needs all of them, and
 Finlex republished under the same number shows up by its hash. `ingest_statute` skips versions
 whose hash is stored, so a second run writes only its `corpus_events` rows. A listed version
 Finlex doesn't serve stops the statute before anything is written.
+
+With `backfill`, each language written is then backfilled (`backfill_stages`, task 5.15): stored
+section versions without a stage's rows get them, from the same history.
 """
 
 import gzip
@@ -22,6 +25,11 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from raindeer.commands._framework.context import Actor, Clock
+from raindeer.commands.corpus.backfill_stages import (
+    BackfillOutcome,
+    BackfillStage,
+    backfill_stages,
+)
 from raindeer.commands.corpus.embed_chunks import EmbedOutcome
 from raindeer.commands.corpus.ingest_statute import (
     FetchedVersion,
@@ -50,6 +58,10 @@ from raindeer.domain.corpus import Language, StatuteId, version_number_of
 from raindeer.domain.ids import new_id
 
 STAGES: tuple[Stage, ...] = (ingest_refs.stage, ingest_chunks.stage)
+BACKFILL: tuple[BackfillStage, ...] = (
+    BackfillStage("refs", ingest_refs.stage, ingest_refs.has_rows),
+    BackfillStage("chunks", ingest_chunks.stage, ingest_chunks.has_rows),
+)
 
 
 class IncompleteSyncError(Exception):
@@ -127,6 +139,8 @@ class LanguageSync:
     consistency: ConsistencyReport
     # None when the run didn't write this language (`--language`).
     outcome: IngestOutcome | None
+    # None when the run didn't backfill this language.
+    backfilled: BackfillOutcome | None = None
 
     @property
     def flagged(self) -> tuple[HistoricalWording, ...]:
@@ -241,15 +255,17 @@ async def sync_statute(
     actor: Actor,
     clock: Clock | None = None,
     stages: Sequence[Stage] = STAGES,
+    backfill: Sequence[BackfillStage] = (),
     correlation_id: UUID | None = None,
 ) -> StatuteSync:
-    """Sync one statute; both languages are read, `languages` are written."""
+    """Sync one statute; both languages are read, `languages` are written and, with `backfill`,
+    backfilled after their ingest."""
     read, checked = await _read_statute(statute_id, source, snapshots)
     histories = {Language.FIN: checked.fin, Language.SWE: checked.swe}
     correlation_id = correlation_id or new_id()
     results: list[LanguageSync] = []
     for language in Language:
-        outcome = None
+        outcome = backfilled = None
         if language in languages:
             command = IngestStatute(
                 statute_id=statute_id,
@@ -265,6 +281,15 @@ async def sync_statute(
                 clock=clock,
                 correlation_id=correlation_id,
             )
+            if backfill:
+                backfilled = await backfill_stages(
+                    session_factory,
+                    command,
+                    actor=actor,
+                    stages=backfill,
+                    clock=clock,
+                    correlation_id=correlation_id,
+                )
         results.append(
             LanguageSync(
                 language=language,
@@ -272,6 +297,7 @@ async def sync_statute(
                 history=histories[language],
                 consistency=check_consistency(read[language].versions),
                 outcome=outcome,
+                backfilled=backfilled,
             )
         )
     return StatuteSync(
@@ -363,6 +389,39 @@ COUNT_COLUMNS = (
 )
 
 
+BACKFILL_COLUMNS = (
+    ("section_versions_stored", "Stored wordings"),
+    ("section_versions_not_in_history", "Not in history"),
+    ("refs_section_versions", "Wordings without refs"),
+    ("refs_new", "New refs"),
+    ("chunks_section_versions", "Wordings without chunks"),
+    ("chunks_new", "New chunks"),
+)
+
+
+def _backfill_lines(synced: Sequence[StatuteSync]) -> list[str]:
+    rows = [
+        (statute.statute_id, result.language, result.backfilled.counts)
+        for statute in synced
+        for result in statute.languages
+        if result.backfilled is not None
+    ]
+    if not rows:
+        return []
+    header = ["Statute", "Language", *(title for _, title in BACKFILL_COLUMNS)]
+    lines = [
+        "Backfill: stored wordings without a stage's rows got them (task 5.15).",
+        "",
+        "| " + " | ".join(header) + " |",
+        "|" + "---|" * len(header),
+    ]
+    for statute_id, language, counts in rows:
+        cells = [statute_id, language.value]
+        cells += [str(counts[key]) if key in counts else "-" for key, _ in BACKFILL_COLUMNS]
+        lines.append("| " + " | ".join(cells) + " |")
+    return [*lines, ""]
+
+
 def _embedding_line(embedding: EmbedOutcome | None) -> str:
     if embedding is None:
         return "Embeddings: not run."
@@ -386,9 +445,9 @@ def render_report(
     run_at: datetime,
     embedding: EmbedOutcome | None = None,
 ) -> str:
-    """The run report in Markdown: counts per statute and language, the embedding run, then each
-    statute's changed, superseded, flagged and unplaced wordings, disagreements and language
-    differences."""
+    """The run report in Markdown: counts per statute and language, the backfill when one ran, the
+    embedding run, then each statute's changed, superseded, flagged and unplaced wordings,
+    disagreements and language differences."""
     header = ["Statute", "Language", "Listed", *(title for _, title in COUNT_COLUMNS)]
     header += ["Superseded", "Flagged", "Unplaced", "Disagreements"]
     lines = [
@@ -415,7 +474,9 @@ def render_report(
                 str(len(result.consistency.disagreements)),
             ]
             lines.append("| " + " | ".join(cells) + " |")
-    lines.extend(["", _embedding_line(embedding), ""])
+    lines.append("")
+    lines.extend(_backfill_lines(synced))
+    lines.extend([_embedding_line(embedding), ""])
     for statute in synced:
         lines.extend(_statute_lines(statute))
     return "\n".join(lines).rstrip() + "\n"

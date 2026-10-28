@@ -3,13 +3,18 @@
 Each new wording's text and its Finlex `<ref>`s go through the reference parser
 (`corpus/references.py`); every target becomes a `section_refs` row. The stage returns rows;
 `ingest_statute` writes them in its transaction. Rows carry their section version's timestamps:
-both are made in the same run.
+both are made in the same run. `has_rows` tells the backfill (task 5.15) which stored section
+versions already have references.
 """
+
+from collections.abc import Collection
+from uuid import UUID
 
 from raindeer.commands.corpus.ingest_statute import IngestStatute, NewWording, StageRows
 from raindeer.corpus.history import HistoricalWording, StatuteHistory
 from raindeer.corpus.references import ParsedReferences, parse_references
 from raindeer.corpus.statutes import STATUTES
+from raindeer.db.repositories.corpus import CorpusRepository
 from raindeer.domain.corpus import RefKind, SectionRef
 from raindeer.domain.ids import new_id
 
@@ -56,3 +61,10 @@ async def stage(command: IngestStatute, new: tuple[NewWording, ...]) -> StageRow
                 )
             )
     return StageRows(refs=tuple(refs))
+
+
+async def has_rows(corpus: CorpusRepository, ids: Collection[UUID]) -> set[UUID]:
+    """The section versions among `ids` with references. One that cites nothing has none, so
+    each backfill parses it again and adds nothing. One with references keeps them: a changed
+    parser needs a re-parse, not a backfill."""
+    return await corpus.section_versions_with_refs(ids)

@@ -8,7 +8,10 @@ behind the embed alias). `--fixtures --record` records that cassette live from t
 writes no database or bucket (task 5.9). The cassette answers a fresh sync of the whole fixture
 set; on a database that holds only part of it, other chunks wait and their batches miss. Both
 need the gateway settings (`RAINDEER_LLM_BASE_URL`, `RAINDEER_LLM_API_KEY`), as the eval runners
-do. Prints the run report; `--report` also writes it to `evals/reports/corpus-sync-<date>.md`.
+do. `--backfill` gives stored section versions the stages' rows they lack (references, chunks of
+the current format; task 5.15) before the embedding; on a database synced from the fixtures,
+`--fixtures --backfill` replays the cassette like a fresh sync. Prints the run report; `--report`
+also writes it to `evals/reports/corpus-sync-<date>.md`.
 
 Exit code 0 when every statute synced and every chunk has a vector; 1 when Finlex didn't serve a
 listed version (statutes synced before it stay written, nothing is embedded); 2 on a missing
@@ -26,10 +29,12 @@ from pathlib import Path
 from typing import Final
 
 from raindeer.commands._framework.context import HELSINKI, Actor, Clock, SystemClock
+from raindeer.commands.corpus.backfill_stages import BackfillStage
 from raindeer.commands.corpus.embed_chunks import EmbedOutcome, embed_chunks
 from raindeer.config import LlmReplayMode, Settings, get_settings
 from raindeer.corpus.finlex import FinlexClient, FinlexConfigMissingError
 from raindeer.corpus.ingest import (
+    BACKFILL,
     FinlexSource,
     FixtureSource,
     IncompleteSyncError,
@@ -76,6 +81,7 @@ async def _sync(
     fixtures: bool,
     clock: Clock,
     reembed: bool,
+    backfill: Sequence[BackfillStage],
 ) -> tuple[list[StatuteSync], EmbedOutcome]:
     settings = get_settings()
     # First, so a missing gateway setting or user agent fails before anything else opens.
@@ -100,6 +106,7 @@ async def _sync(
                 session_factory=session_factory,
                 actor=ACTOR,
                 clock=clock,
+                backfill=backfill,
                 correlation_id=correlation_id,
             )
             for statute_id in statute_ids
@@ -181,6 +188,11 @@ def _parser() -> argparse.ArgumentParser:
         help="embed every chunk again (a new model behind the embed alias)",
     )
     parser.add_argument(
+        "--backfill",
+        action="store_true",
+        help="give stored section versions the references and chunks they lack (task 5.15)",
+    )
+    parser.add_argument(
         "--record",
         action="store_true",
         help="with --fixtures: record the embedding cassette live; writes no database",
@@ -192,10 +204,10 @@ def _parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None, clock: Clock | None = None) -> int:
     args = _parser().parse_args(argv)
     if args.record:
-        if not args.fixtures or args.statute or args.language or args.reembed:
+        if not args.fixtures or args.statute or args.language or args.reembed or args.backfill:
             print(
                 "corpus-sync: --record takes --fixtures and records the whole fixture set; "
-                "no --statute, --language or --reembed",
+                "no --statute, --language, --reembed or --backfill",
                 file=sys.stderr,
             )
             return 2
@@ -206,7 +218,14 @@ def main(argv: Sequence[str] | None = None, clock: Clock | None = None) -> int:
     run_at = clock.now()
     try:
         synced, embedded = asyncio.run(
-            _sync(statute_ids, languages, args.fixtures, clock, args.reembed)
+            _sync(
+                statute_ids,
+                languages,
+                args.fixtures,
+                clock,
+                args.reembed,
+                BACKFILL if args.backfill else (),
+            )
         )
     except (FinlexConfigMissingError, LlmConfigMissingError) as error:
         print(f"corpus-sync: {error}", file=sys.stderr)
