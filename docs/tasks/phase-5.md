@@ -37,15 +37,17 @@ Phase done when:
   tuned
 - [ ] `raindeer-rerank` is mapped to a local reranker; the smoke suite's rerank checks pass live
   and are recorded; the client's rerank call is verified against it (route, response shape,
-  reported model)
+  reported model) — from 5.16 a hosted reranker or none (re-plan 2026-10-28)
 - [x] `citations.section_version_id` has its foreign key to `section_versions` (migration 0007;
   task 5.1, applied to the dev database 2026-10-26)
-- [ ] Every Finlex `LegalSource` of the deadline table resolves to a section version that was in
-  force on its `checked_on` date and contains its quoted words; a deadline's provenance shows
-  those section versions (tests)
-- [ ] The parameter table holds three to five parameters from the ingested acts, each with its
-  source section version and quote, signed off by the owner; `get_parameter` serves only
-  reviewed rows (tests)
+- Deferred (re-plan 2026-10-28, task 5.12): every Finlex `LegalSource` of the deadline table
+  resolves to a section version that was in force on its `checked_on` date and contains its
+  quoted words; a deadline's provenance shows those section versions (tests)
+- Moved to phase 6 (re-plan 2026-10-28, task 5.11): the parameter table holds three to five
+  parameters from the ingested acts, each with its source section version and quote, signed off
+  by the owner; `get_parameter` serves only reviewed rows (tests)
+- [ ] Every alias runs on a hosted provider within the budget caps, the retrieval eval recorded on
+  the hosted embedding and rerank models (task 5.16, ADR-0022; re-plan 2026-10-28)
 - [ ] No model call in ingestion except embeddings; corpus tables are written only by the corpus
   commands (test); the pure modules (`corpus.akn`, `corpus.history`, `corpus.references`,
   `corpus.chunking`) pass a purity test; mypy strict covers `raindeer.corpus.*` and
@@ -62,6 +64,11 @@ reranker on Unraid (5.5), restarts SeaweedFS for the `corpus` bucket (5.2), runs
 (5.8) and the parameter seed (5.11). A lawyer's review of the validity rules comes before
 staging, as for the deadline table.
 
+Re-plan (owner, 2026-10-28): rAIndeer is a university project, tested with artificial data and
+not deployed, so there is no lawyer's review; the owner's sign-offs stay. From task 5.16 the
+models are hosted, so any developer with the gateway key can record (within the budget caps);
+5.11 moves to phase 6 and 5.12 is deferred.
+
 Not in this phase:
 - Kela etuusohjeet, government proposals (HE), case law, PTV and authority pages, with their
   licence checks → after phase 7, by the build order (concept); `expand` follows sections only;
@@ -72,7 +79,7 @@ Not in this phase:
 - the parameters phase 6's rules need (decrees, Kela's indexed amounts) → phase 6, after the
   rules-engine spike (owner, 2026-10-24);
 - a hosted embedding or rerank provider, and a "public text" type for the egress check →
-  a new ADR if ever needed (ADR-0021);
+  a new ADR if ever needed (ADR-0021) — now task 5.16 and ADR-0022 (re-plan 2026-10-28);
 - Voikko lemmatisation or ParadeDB → only if the eval shows FTS failing where the reranked
   pipeline can't make up for it (ADR-0005);
 - recomputing stored deadlines or showing deadline sources to users → later (ADR-0018).
@@ -81,6 +88,9 @@ Order: 5.1 and 5.2 in parallel; 5.5 any time (owner present) → 5.3 (needs 5.2'
 5.6 (needs the fixtures' texts) → 5.4 (needs 5.3) → 5.7 (needs 5.1, 5.2, 5.4) → 5.8, 5.9 and
 5.11 in parallel (need 5.7) → 5.15 (needs 5.8, 5.9) → 5.10 (needs 5.5, 5.8, 5.9, 5.15) → 5.12
 (needs 5.10) and 5.13 (needs 5.6, 5.10) → 5.14.
+Re-plan (owner, 2026-10-28): 5.15 → 5.10 → 5.16 (hosted models; embed and rerank before the
+eval is recorded) → 5.13 (needs 5.6, 5.10, 5.16) → 5.14 → merge to `main`. 5.11 moves to phase
+6, 5.12 is deferred. Then phases 7 and 8 in parallel (`docs/implementation-plan.md`).
 5.6's questions are signed off before 5.10 tunes the search. "Parallel: yes" marks tasks whose
 contracts are fixed and whose files are disjoint, if a second worktree is used.
 
@@ -1045,7 +1055,7 @@ Notes:
 ---
 
 ## 5.11 Parameter table seed and get_parameter
-Status: todo
+Status: moved to phase 6 (re-plan 2026-10-28: only phase 6's rules use the parameters)
 Depends on: 5.7; owner: sign-off of the seed
 Suggested model: opus high
 Parallel: yes (with 5.8 and 5.9)
@@ -1076,7 +1086,8 @@ Notes:
 ---
 
 ## 5.12 Deadline sources linked to the corpus
-Status: todo
+Status: deferred (re-plan 2026-10-28: it improves provenance, the MVP doesn't need it; phase 6 or
+later)
 Depends on: 5.10
 Suggested model: sonnet medium
 Parallel: yes (with 5.13)
@@ -1105,7 +1116,8 @@ Notes:
 
 ## 5.13 Retrieval eval runner and the measured run
 Status: todo
-Depends on: 5.6 (signed off), 5.10; owner present to record the query embeddings and reranks
+Depends on: 5.6 (signed off), 5.10, 5.16 (recorded on the hosted models; re-plan 2026-10-28);
+owner present to record the query embeddings and reranks
 Suggested model: opus high
 Parallel: yes (with 5.12)
 
@@ -1131,7 +1143,8 @@ Notes:
 
 ## 5.14 Phase 5 integration test and wrap-up
 Status: todo
-Depends on: 5.1–5.13
+Depends on: 5.1–5.10, 5.13, 5.15, 5.16 (5.11 moved, 5.12 deferred: their steps below are left
+out of the integration test; re-plan 2026-10-28)
 Suggested model: sonnet medium
 
 - `tests/integration/test_phase5_flow.py`: sync from the fixtures (with cassettes) into an empty
@@ -1176,3 +1189,48 @@ Done when:
 
 Notes:
 - Added at task 5.8's plan (owner, 2026-10-28).
+
+---
+
+## 5.16 Hosted model providers (ADR-0022)
+Status: todo
+Depends on: 5.10; before 5.13; owner: provider accounts, API keys in `infra/compose/.env`, the
+budget caps
+Suggested model: opus high
+
+Added at the re-plan (owner, 2026-10-28): rAIndeer is a university project with about 100 € for
+hosted models, covering development, testing by the three developers and the final showcase;
+artificial data only. Moving off the owner's Unraid lets every developer make live calls.
+
+- ADR-0022 (amends ADR-0012, ADR-0017, ADR-0021): a hosted provider per alias, chosen on price,
+  Finnish quality and what each alias needs (JSON schema, tools, vision, embeddings with 1,024
+  dimensions, rerank); two mappings in `infra/litellm`, a cheap development one and a showcase
+  one with the strongest models the budget allows; the budget split and the gateway's caps;
+  artificial data only (`synthetic_data_only`), the redaction kept; the egress allowlist for the
+  hosted aliases.
+- Embed and rerank first: a hosted `raindeer-embed` with 1,024 dimensions (another dimension
+  needs a migration of `chunks.embedding`, with the reason); the corpus re-embedded
+  (`just corpus-sync --reembed`) and 5.9's cassette recorded again; `raindeer-rerank` on a
+  hosted rerank API, or none (the fused order) if 5.13's stage figures show it isn't worth the
+  calls.
+- The other aliases on the development mapping; the phase 2 smoke suite passes live and is
+  recorded again; the extraction eval re-run once on the new mapping (AGENTS.md: changed models
+  need an eval run).
+- `docs/local-environment.md`, the owner checklist and `.env.example`: providers, models, prices
+  as the providers list them on the day, the budget split.
+
+Files: `docs/adr/0022-*.md`, `infra/litellm/**`, `infra/compose/.env.example`,
+`backend/src/raindeer/config.py` (egress defaults), `evals/fixtures/llm/**`,
+`docs/local-environment.md`, `docs/owner-checklist.md`, tests
+
+Done when:
+- [ ] ADR-0022 accepted by the owner
+- [ ] Every alias answers through the gateway on the development mapping; the smoke suite passes
+  live and its cassettes are recorded again; the config test checks the hosted aliases against
+  the egress allowlist
+- [ ] The corpus re-embedded on the hosted embedding model; 5.9's replay test green on the new
+  cassette
+- [ ] The extraction eval re-run on the new mapping, report committed, regressions listed
+- [ ] The budget caps set at the gateway and the spend so far in Notes; `just lint test` green
+
+Notes:
