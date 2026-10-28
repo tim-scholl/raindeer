@@ -1,10 +1,10 @@
 # Status
 
-_Last updated: 2026-10-27 (task 5.7 done: corpus commands and the sync; 5.6's questions and 5.7's new flags wait for the owner's sign-off)_
+_Last updated: 2026-10-28 (task 5.8 done: the reference parser and the references stage; its rules, 5.6's questions and 5.7's new flags wait for the owner's sign-off)_
 
 **Phase:** 5 — Legal corpus (planned in `docs/tasks/phase-5.md`; phase 4 merged to `main` in PR #6)
-**Next:** 5.8, 5.9 and 5.11 (need 5.7, done); 5.6's questions and 5.7's new flags wait for the owner's sign-off
-**Then:** 5.8, 5.9 and 5.11 → 5.10; 5.6's eval questions signed off before 5.10 tunes the search
+**Next:** 5.9 and 5.11 (need 5.7, done); 5.6's questions, 5.7's new flags and 5.8's reference rules wait for the owner's sign-off
+**Then:** 5.9 and 5.11 → 5.15 (backfill the stages for the 1,187 stored section versions; needs 5.8 and 5.9) → 5.10; 5.6's eval questions signed off before 5.10 tunes the search
 **Branch:** `phase-5/legal-corpus`, created from `main` at `4615814` on 2026-10-26, not pushed (one developer, one branch, `STATUS.md` updated on it; owner to say otherwise)
 
 ## Owner actions needed
@@ -259,6 +259,57 @@ Full list: `docs/owner-checklist.md`
   938/2014 § 34 still names the repealed hallintolainkäyttölaki; 731/2001 § 20 a's "19 §:n
   2 momentissa" now points at the wrong subsection of 13/2003 § 19.
 
+- Reference parser rules (task 5.8, `backend/src/raindeer/corpus/references.py`), drafted by the
+  agent from Finnish drafting practice and the fixtures, not legal advice. Counts and the
+  unresolved kinds are in the 5.8 notes (86.7 % of Finnish and 86.5 % of Swedish references
+  resolve; the rest name an act without its number, or point back to one).
+  - A reference: numbers labelled `§`, `momentti`/`mom.`, `kohta`/`punkten` or `luku`/`kap.`,
+    with lists ("7, 7 a ja 9 c §", "6 och 7 §") and ranges ("10–12 §"); an act named alone (a
+    number in brackets, a Finlex `<ref>`, a corpus act's name); "mainitun pykälän"/"den
+    paragrafen" alone.
+  - Its act: Finnish, the words before ("hallintolain (434/2003) 50 §:ssä"); Swedish, the words
+    after ("50 § i förvaltningslagen"), else before when they carry a number or a corpus act's
+    name (decisions: "Lagen om allmänt bostadsbidrag (938/2014) 7 §"). "tämän lain",
+    "edellä", "jäljempänä", "denna lag", "ovan", "nedan" or nothing: the citing act. A decision's
+    bare "7 §" resolves to nothing.
+  - Names: the seven corpus acts in the forms statutes and decisions use (`ACT_NAMES`;
+    13/2003 also as "viranomaistoiminnasta", as 731/2001 § 20 a writes it); a name the same
+    wording gave a number earlier; "(703/2023), jäljempänä asiakastietolaki,". Any other name
+    without a number is unresolved, never guessed.
+  - Anaphora: "mainitun/sanotun/saman lain", "viimeksi mainitun lain", "mainitun luvun",
+    "mainitun pykälän", "den lagen", "nämnda lag", "i det kapitlet", "den paragrafen" point to
+    the latest act, chapter or section named before them in the wording; an act named without
+    a number in between leaves them unresolved.
+  - Sentence rule (found in the fixtures): a bare Finnish run later in the same sentence (no
+    ". ", "; " or line break between) continues the previous run's act and chapter:
+    "sosiaalihuoltolain 41 §:ssä ... ja 35 §:ssä", "lastensuojelulain (417/2007) 35 §:ssä ...
+    sekä 76 a §:ssä", "työttömyysturvalain 1 luvun 5 §:ssä ..., 6 §:ssä"; all 9 such cases
+    in the fixtures are the other act. Swedish has no such case and keeps the citing act.
+    Likewise a list item's first run takes the run that ends the list's introduction before
+    its colon ("työttömyysturvalain 2 luvun:\n1) 1 §:ssä ...", 48/2026 fin §§ 7, 13, 15, 19).
+  - Guards: a key the citing act doesn't have is unresolved (1412/1997 swe § 11 "35 § och
+    36 § ... som avses i 76 a § i barnskyddslagen (417/2007)", where the act follows a later
+    run); an unresolved reference ends earlier chapters and sections as antecedents.
+  - Chapters: dropped for a corpus act (none restarts its numbering per chapter); kept as the
+    key's prefix for another act ("työttömyysturvalain 2 luvun 16 §" → `1290/2002 2:16`),
+    which assumes acts are cited with the chapter where their numbering restarts. A chapter
+    alone: another act's is a row without a section (owner at the plan); the citing act's is
+    counted, not stored.
+  - Ranges: in the citing act, its keys in document order ("7–9 §" includes 8 a); in another
+    act, by number with letters only at the ends ("7 a–7 c" → 7a, 7b, 7c); reversed,
+    two-letter or over 100 long: unresolved.
+  - Subsections attach to the last section before them ("7 ja 8 §:n 1 momentissa" → § 7 and
+    § 8.1); points are dropped; the citing section's own subsections ("1 momentissa") and its
+    own key are counted, not stored.
+  - Skipped: editorial notes ("on kumottu L:lla", "oli väliaikaisesti", "har upphävts genom
+    L"), and the amendment lists of repeal provisions ("sellaisina kuin niistä ovat 5 §
+    asetuksessa 461/1962", "av dessa 39 § sådan den lyder"), which before this pointed
+    731/2001 § 26 at its own sections.
+  - To check: the sentence rule and the chapter-key assumption; the golden decision
+    `aleksi-yleistuki` ("Laki yleistuesta 2 luku 5 §": no number, not 48/2026's title, and
+    § 5 is in chapter 1), which stays unresolved unless its TEST text is changed (that
+    changes the extraction eval).
+
 ## Later / parked ideas
 
 - Deployment (staging / phase 9): `engines/deadlines/reminders.py` builds `ZoneInfo("Europe/Helsinki")` at import, which needs system tz data; `tzdata` is locked for Windows only. A slim worker or API image must install tz data (or add `tzdata` as a dependency) (task 4.4 review).
@@ -301,6 +352,8 @@ Full list: `docs/owner-checklist.md`
 - Daily allowance fee on the golden payslips: 0,88 % since 3.3a (owner, 2026-10-13, the co-developer's rate; was 0,84 %). The co-developer's README says it is payable only once a year's wages reach 17 255 €; the payslips' year-to-date blocks (896–1 717,50 €) now show they stay far below that with the fee still withheld. Rate and threshold not checked against a primary source.
 
 ## Session log
+
+- 2026-10-28 — Task 5.8 References between sections and the legal reference parser (done), Opus 5.5. Planned from a prototype over the 1,187 fixture wordings (776 `<ref>`s, 45 with a section; no corpus act numbered by chapter). Owner approved at the plan: another act's chapter alone as a row without a section, the citing act's chapter and section counted not stored, no dev-database writes (the share measured over the fixture histories), `commands/corpus/**` untouched, a backfill task before 5.10 (5.15 added). `corpus/references.py` (pure, `PURE_MODULES`): runs of numbers and labels, act phrases before (Finnish) or after (Swedish), corpus act names, anaphora, names remembered per wording, ranges by the act's own keys, notes and amendment lists skipped. `corpus/ingest_refs.py`: a `section_refs` row per target of each new wording. Rules found in the fixtures and added: the Finnish sentence rule, "jäljempänä X", amendment lists, corpus acts named alone (731/2001 § 20 a → 13/2003 § 19.2), "lagen angående". Fixtures: 1,777 rows; 86.7 % fin and 86.5 % swe references resolve, the rest acts named without a number and anaphora after them. Golden decisions: 6 of 7 `legal_basis` strings resolve; `aleksi-yleistuki` listed. Tests: tables, 24 fixture samples, golden decisions, stage rows, pinned fixture counts, citing-act keys over the fixtures, the test-database ingest count; eleven hand mutations each failed the tests. Reviewer: one blocking (48/2026 fin list items stored as the citing act's, about 50 wrong rows) and five should-fix items, all applied with the nits (list introductions, antecedents cleared after an unresolved reference, a citing-act key guard, word ends for names, one count per `<ref>`). `just lint test` green after the fixes. Rules under "Needs owner review".
 
 - 2026-10-27 — Task 5.7 Corpus commands and the sync (done), Opus 5.5. Planned from a prototype of rules (A) and (B) over the fixtures; the owner approved rule (A) as written (§ 11 too), rule (B) on the newest act, `ingest_statute` taking the history, `--language` reading both languages, fetching every listed version, empty stages for 5.8 and 5.9 (ADR-0020 amendment). `corpus/history.py`: rule (A) in `_place`, `flag_across_languages` for (B). `commands/corpus/ingest_statute.py`: pure `plan_ingest` (new versions by hash, sections, wordings, sources; validity, flags, chapter heading and `superseded_at` updates; wordings no version shows superseded) and the one-transaction command with its `corpus_events` row, system actors only. `corpus/ingest.py` (sources, sync, report), `ingest_refs.py`, `ingest_chunks.py`, `corpus/__main__.py`, `just corpus-sync`. A listed version Finlex doesn't serve stops the statute before any write. Write-path AST test over `src/raindeer`. Hand mutations failed the tests (rules A and B, four plan lines, a repository write from the sync); the command was written before its tests, against the protocol. Dev database and `corpus` bucket (owner approved): 156 versions, 1,187 wordings, 9,139 sources; later runs zero counts; report `evals/reports/corpus-sync-2026-10-27.md`. 47 flagged (24 new from A and B, under "Needs owner review"), 85 superseded, 42 disagreements, 1 unplaced. Reviewer: nothing blocking; five should-fix and three nits applied (rollback test after writes, actor check, chapter heading follows the newest version, stored flag counts, an import form in the scan). `just lint test` green after the fixes: 4940 backend tests, frontend green.
 - 2026-10-27 — Owner sign-off of 5.3 and 5.4, Opus 5.5. Recounted at `88d633e`: 42 consistency disagreements, 23 flagged, 1 unplaced, 85 superseded wordings, as listed. Owner approved all as written, plus two flag rules for 5.7 (a permanent wording carrying a temporary act's part version; Finnish and Swedish serving different acts' wordings on one day); 1412/1997 swe § 9 keeps its full text, flagged. Recorded under "Needs owner review", the owner actions, the 5.4 notes and 5.7's task text. Docs only.

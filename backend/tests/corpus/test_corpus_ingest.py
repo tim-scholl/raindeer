@@ -169,6 +169,9 @@ async def test_every_fixture_syncs_once_and_a_second_run_writes_only_events(
         sum(w.superseded_by is not None for h in histories for w in h.wordings),
     )
     assert tuple(stored) == (47, 85)
+    # The references stage's rows: every target of every wording (task 5.8's pinned counts).
+    refs_new = sum(r.outcome.counts["refs_new"] for s in first for r in s.languages if r.outcome)
+    assert rows["section_refs"] == refs_new == 925 + 852
 
     events = await count_rows(session_factory, "corpus_events")
     second = [await sync(session_factory, s, snapshots=snapshots) for s in STATUTES]

@@ -1,6 +1,6 @@
 """The pure corpus modules (ADR-0020, task 5.4): `corpus.akn` and `corpus.history` import only an
 allowlist of stdlib modules, `lxml`, Pydantic, `domain/` and each other, and never read the clock.
-5.8 and 5.9 add `corpus.references` and `corpus.chunking` to `PURE_MODULES`. The checker is the
+5.8 added `corpus.references`; 5.9 adds `corpus.chunking` to `PURE_MODULES`. The checker is the
 one `engines/` uses (`tests/engines/test_engines_pure.py`), with this package's allowlist."""
 
 import ast
@@ -13,7 +13,7 @@ import pytest
 import raindeer.corpus
 
 CORPUS_DIR = Path(raindeer.corpus.__file__).parent
-PURE_MODULES = ["raindeer.corpus.akn", "raindeer.corpus.history"]
+PURE_MODULES = ["raindeer.corpus.akn", "raindeer.corpus.history", "raindeer.corpus.references"]
 
 # An allowlist, not a blocklist: a new import has to be added here on purpose. No `time`,
 # `random`, `os` or `pathlib`: no clock, no randomness, no files.

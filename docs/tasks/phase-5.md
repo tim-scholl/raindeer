@@ -79,8 +79,8 @@ Not in this phase:
 
 Order: 5.1 and 5.2 in parallel; 5.5 any time (owner present) → 5.3 (needs 5.2's fixtures) and
 5.6 (needs the fixtures' texts) → 5.4 (needs 5.3) → 5.7 (needs 5.1, 5.2, 5.4) → 5.8, 5.9 and
-5.11 in parallel (need 5.7) → 5.10 (needs 5.5, 5.8, 5.9) → 5.12 (needs 5.10) and 5.13 (needs
-5.6, 5.10) → 5.14.
+5.11 in parallel (need 5.7) → 5.15 (needs 5.8, 5.9) → 5.10 (needs 5.5, 5.8, 5.9, 5.15) → 5.12
+(needs 5.10) and 5.13 (needs 5.6, 5.10) → 5.14.
 5.6's questions are signed off before 5.10 tunes the search. "Parallel: yes" marks tasks whose
 contracts are fixed and whose files are disjoint, if a second worktree is used.
 
@@ -818,7 +818,7 @@ Notes:
 ---
 
 ## 5.8 References between sections and the legal reference parser
-Status: todo
+Status: done
 Depends on: 5.7
 Suggested model: opus high
 Parallel: yes (with 5.9 and 5.11)
@@ -835,19 +835,91 @@ Parallel: yes (with 5.9 and 5.11)
   the same parser to sections in the corpus.
 
 Files: `backend/src/raindeer/corpus/references.py`, `backend/src/raindeer/corpus/ingest_refs.py`,
-`backend/src/raindeer/commands/corpus/**` (the refs write), tests
+tests (5.7's `ingest_statute` already writes the stage's rows and counts them as `refs_new`)
 
 Done when:
-- [ ] Table tests for every pattern above in both languages, plus 20 references sampled from
-  the fixtures with their expected targets (listed in the test)
-- [ ] After `corpus-sync --fixtures`, the share of references in section texts that resolve is
-  in Notes, with the unresolved kinds listed
-- [ ] Every golden Kela decision's `legal_basis` resolves to at least one corpus section, or the
-  ones that don't are listed with the reason
-- [ ] The parser's rules (what counts as a reference, how ranges and "edellä" resolve) are under
-  "Needs owner review"; `just lint test` green
+- [x] Table tests for every pattern above in both languages, plus 20 references sampled from
+  the fixtures with their expected targets (listed in the test) — `test_corpus_references.py`:
+  the tables, 24 samples (`SAMPLES`), ranges, legal_basis strings
+- [x] Over the wordings `corpus-sync --fixtures` stores (every fixture's history, both
+  languages), the share of references in section texts that resolve is in Notes, with the
+  unresolved kinds listed; the fixtures ingest on the test database stores the stage's rows
+  (counts pinned in `test_corpus_ingest_refs.py`; 1,777 rows in `test_corpus_ingest.py`)
+- [x] Every golden Kela decision's `legal_basis` resolves to at least one corpus section, or the
+  ones that don't are listed with the reason (4 of 5 decisions; `aleksi-yleistuki` listed)
+- [x] The parser's rules (what counts as a reference, how ranges and "edellä" resolve) are under
+  "Needs owner review"; `just lint test` green (2026-10-28, after the review fixes)
 
 Notes:
+- Owner at the plan (2026-10-28): a chapter-only reference to another act is a row without a
+  section; a chapter of the citing act and references to the citing section itself are counted,
+  not stored; no dev-database writes in 5.8 (the share is measured over the fixture histories,
+  the same wordings the sync stores); `commands/corpus/**` untouched (Files line and the second
+  criterion amended); the 1,187 section versions stored on the dev database get their refs from
+  a backfill task before 5.10 (5.15, shared with 5.9's chunks).
+- Code: `corpus/references.py` (pure, in `PURE_MODULES`): a run of numbers with their labels
+  (`§`, `momentti`/`mom.`, `kohta`/`punkten`, `luku`/`kap.`), lists and ranges; its act from
+  the words before it (Finnish) or after it (Swedish; before it when nothing follows, for
+  decisions); act names of the seven corpus acts in `ACT_NAMES`; anaphora, remembered names and
+  the sentence rule kept per wording; acts named alone; editorial notes and repeal provisions'
+  amendment lists skipped. Targets once each per wording; counts per reference.
+  `corpus/ingest_refs.py`: a `section_refs` row per target of each new wording, with the
+  section version's timestamps, `kind` by the citing act and `in_corpus` by the registry.
+- Rules found from the fixtures during the work (under "Needs owner review"): a bare Finnish run
+  later in the same sentence continues the previous run's act and chapter (9 cases, all the
+  other act: "sosiaalihuoltolain 41 §:ssä ... ja 35 §:ssä", "työttömyysturvalain 1 luvun 5
+  §:ssä ..., 6 §:ssä"); "(703/2023), jäljempänä asiakastietolaki," names the act; repeal
+  provisions' amendment lists ("sellaisina kuin niistä ovat 5 § asetuksessa 461/1962", "av
+  dessa ... sådan den lyder") are skipped (731/2001 § 26 pointed at its own sections before);
+  a corpus act named alone is a reference and an anaphora's antecedent (731/2001 § 20 a:
+  "sähköisestä asioinnista viranomaistoiminnasta annetussa laissa. Mainitun lain 19 §:n 2
+  momentissa" → 13/2003 § 19.2; the text writes "viranomaistoiminnasta", the title
+  "viranomaistoiminnassa", both accepted); another act named without a number ends an earlier
+  act's anaphora (not counted: the name patterns also match words like "sellain"); Swedish
+  "lagen angående ..." (361/1983 in 1412/1997 swe § 7 b).
+- Review (`reviewer`), applied: blocking, 48/2026 fin §§ 7, 13, 15, 19 list their items
+  ("työttömyysturvalain 2 luvun:\n1) 1 §:ssä ...") on lines of their own, so the items fell
+  back to the citing act and stored about 50 wrong 48/2026 rows; a list item's first run now
+  takes the run that ends the list's introduction before its colon (here unresolved: no
+  number). Should-fix: an unresolved run clears the remembered chapter and section (48/2026
+  § 51's "mainitun pykälän 3 tai 4 momentissa" had pointed at the older § 50); a citing-act
+  key the act doesn't have is unresolved (`no_section`: 1412/1997 swe § 11 "35 § och 36 §
+  ... som avses i 76 a § i barnskyddslagen (417/2007)" had stored 1412/1997 §§ 35, 36) and a
+  test checks every citing-act target over the fixtures; names alone end at a word end
+  ("hallintolainkäyttöasiassa" had read as hallintolaki in 13/2003 § 15; "sellainen");
+  Swedish "förslagen", "avslagen", "underlagen" aren't acts; a `<ref>` over a name alone
+  counts once. Nits: "7 §:n momentissa" keeps § 7; a year ("vuonna 2015, 7 §") isn't a
+  section and "lukukauden" isn't a chapter; a range that can't be expanded leaves the rest of
+  its run; the short name after an act named alone is remembered; the subsection goes to the
+  last of two equal items. Hand mutations of the four new rules each failed the tests. Noted,
+  not changed: the share counts references that resolve, not that resolve correctly; the
+  citing-act guard can't see a wrong attribution that lands on a key the act has.
+- Over every fixture wording (1,187; 2026-10-28), references counted per run of numbers, per act
+  named alone and per section anaphora:
+
+  | | Section | Act alone | Own section | Own chapter | Named act | Anaphora | Rows | Resolve |
+  |---|---|---|---|---|---|---|---|---|
+  | fin | 502 | 294 | 335 | 1 | 145 | 29 | 925 | 86.7 % |
+  | swe | 482 | 263 | 330 | 1 | 93 | 73 | 852 | 86.5 % |
+
+  Swedish also has 2 `no_section` (1412/1997 swe § 11, below). Without the citing section's
+  own references: fin 82.1 %, swe 81.6 %. Unresolved, both languages: an act named without a
+  number (238), mostly työttömyysturvalaki (62 fin, and 45 list items under its chapters in
+  48/2026 fin §§ 7, 13, 15, 19) and
+  lagen om utkomstskydd för arbetslösa (over 50 swe), then sosiaalihuollon asiakkaan asemasta
+  ja oikeuksista annettu laki (14 fin, 11 swe), socialvårdslagen, sosiaalihuoltolaki,
+  opintotukilaki; anaphora (102), every one after such an act ("i det kapitlet" in 48/2026 swe
+  §§ 5, 7, 13, 15, 19 after "2 kap. i lagen om utkomstskydd för arbetslösa"). None is a corpus
+  act, none a range or a bare section with no act. The table is after the review fixes below. 731/2001 § 20 a's "19 §:n 2 momentissa" is stored as Finlex
+  writes it (13/2003 § 19.2), though 5.6 found it now points at the wrong subsection.
+- Golden Kela decisions: 7 `legal_basis` strings in 5 decisions (not 8, as the plan said);
+  6 resolve to sections in the fixtures (938/2014 §§ 7, 17, 22; 1412/1997 §§ 7 a, 11).
+  `aleksi-yleistuki` "Laki yleistuesta 2 luku 5 §" doesn't: no number, 48/2026's title is
+  "Yleistukilaki", and its § 5 is in chapter 1. Fixing the TEST decision changes the
+  extraction eval, so it is left to the owner.
+- Tests (before the review): hand mutations of seven rules (the sentence rule, the amendment-list skip, acts named
+  alone, two-way Swedish recall, the short name, own-section filtering, the anaphora block)
+  each failed the tests.
 
 ---
 
@@ -1030,3 +1102,29 @@ Done when:
 - [ ] `just lint test` and CI green
 
 Notes:
+
+---
+
+## 5.15 Backfill the ingest stages for stored section versions
+Status: todo
+Depends on: 5.8, 5.9; before 5.10
+Suggested model: opus high
+
+- The references (5.8) and chunks (5.9) stages run only for new wordings, so the 1,187 section
+  versions the dev database stored in 5.7 have neither. A corpus command (in
+  `commands/corpus/`, one transaction per statute and language, a `corpus_events` row) runs
+  the given stages for stored section versions that have none of a stage's rows, from the
+  history the sync builds; `just corpus-sync --backfill` or a separate recipe.
+- The owner runs it on the dev database (the chunks need the live `raindeer-embed`).
+
+Files: `backend/src/raindeer/commands/corpus/**`, `backend/src/raindeer/corpus/__main__.py`,
+`justfile`, tests
+
+Done when:
+- [ ] A test database synced with empty stages gets every row a fresh sync would write, and a
+  second backfill writes nothing (tests)
+- [ ] Run on the dev database by the owner; counts in Notes
+- [ ] `just lint test` green
+
+Notes:
+- Added at task 5.8's plan (owner, 2026-10-28).
