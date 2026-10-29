@@ -201,7 +201,7 @@ exit code (owner, task 5.9).**
   tuned in task 5.13, on the measured run's stage figures in replay, after the owner signs off
   5.6's questions (re-plan 2026-10-28: 5.13 runs on the hosted models of 5.16).
 
-**2026-10-29 — a hosted embedder and reranker (proposed with ADR-0022, task 5.16).**
+**2026-10-29 — a hosted embedder and reranker (accepted with ADR-0022, task 5.16).**
 - `raindeer-embed` moves to Voyage `voyage-4` (1,024 dimensions, so `chunks.embedding` keeps its
   size) and `raindeer-rerank` to Voyage `rerank-2.5`, on the development and showcase mappings;
   the corpus is re-embedded and 5.9's cassette recorded again (task 5.16b). The local reranker on

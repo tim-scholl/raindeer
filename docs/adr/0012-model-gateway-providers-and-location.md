@@ -125,7 +125,7 @@ document, not only synthetic ones. It is the first part of the full data policy;
 and provider stays under the interim rule. ADR-0017 records how the app enforces the approval.
 Testing in phase 3 still uses synthetic documents only.
 
-**2026-10-29 — hosted providers for the university project (proposed with ADR-0022, task 5.16).**
+**2026-10-29 — hosted providers for the university project (accepted with ADR-0022, task 5.16).**
 Every alias moves to a hosted provider: a development mapping (`config.dev.yaml`, the default), a
 showcase mapping (`config.showcase.yaml`) and the former Unraid mapping as `config.local.yaml`,
 picked by `LITELLM_MAPPING`. Artificial data only, as the interim rule says; the full data policy

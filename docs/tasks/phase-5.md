@@ -1318,8 +1318,8 @@ Notes:
 ---
 
 ## 5.16 Hosted model providers (ADR-0022)
-Status: in progress — 5.16a done (2026-10-29); 5.16b waits for the owner's accounts, keys and
-spending limits, and ADR-0022's acceptance
+Status: in progress — 5.16a done (2026-10-29); ADR-0022 accepted, the Cerebras and Voyage
+accounts, prepaid limits and keys set (owner, 2026-10-29); 5.16b next
 Depends on: 5.10; before 5.13; owner: provider accounts, API keys in `infra/compose/.env`, the
 budget caps
 Suggested model: opus high
@@ -1361,7 +1361,7 @@ Files: `docs/adr/0022-*.md`, `infra/litellm/**`, `infra/compose/.env.example`,
 `docs/local-environment.md`, `docs/owner-checklist.md`, tests
 
 Done when:
-- [ ] ADR-0022 accepted by the owner (proposed 2026-10-29)
+- [x] ADR-0022 accepted by the owner (2026-10-29)
 - [ ] Every alias answers through the gateway on the development mapping; the smoke suite passes
   live and its cassettes are recorded again (5.16b); the config test checks the hosted aliases
   against the egress allowlist (done in 5.16a)
@@ -1401,17 +1401,48 @@ Notes:
     allowlist of hosted providers with their key variables (anthropic, cerebras, mistral,
     voyage). The smoke suite's contexts are compared with `config.local.yaml`, the mapping
     that sets `num_ctx`.
-- 5.16b to do, with the owner's keys: smoke run on the development mapping and its recording
-  (with the Finnish side by side on both Cerebras models, the owner rating; reasoning blocks and
-  their tokens checked), `just corpus-sync --fixtures --record` for 5.9's cassette and
-  `--reembed` on the dev database (approval for the write), the extraction eval live once
-  (report, regressions), the day's prices and the providers' terms in
-  `docs/local-environment.md`, the spend here. Also check: the gateway's cap stops master-key
-  requests and with which status (a 429 would make the reranker fall back quietly);
-  `create_host_path: false` makes `just up` fail on a mistyped `LITELLM_MAPPING` (only
-  `docker compose config` was run). The extraction eval runs with `--live`, not `--record`: the
-  phase 2-3 cassettes replay under `RECORDED_EXTERNAL_ALIASES`, and recording one again means
-  recording all of them (ADR-0022).
+- Handover for 5.16b (2026-10-29, end of the 5.16a session, `wip:` commit after `dec8503`):
+  - State: ADR-0022 accepted; Cerebras and Voyage accounts with prepaid balances, auto-recharge
+    off (Voyage 5 USD, Cerebras 10 USD); `CEREBRAS_API_KEY` and `VOYAGE_API_KEY` in
+    `infra/compose/.env`. Checked without printing values: Compose mounts `config.dev.yaml`,
+    the settings list all nine aliases as external, synthetic mode is on. The running LiteLLM
+    container still has the old (Unraid) mapping: it needs `just up` first. Nothing live has
+    run; spend 0.
+  - Ask the owner before each live step and before the dev-database write; report results and
+    spend after the smoke run, before the corpus and eval steps (the owner's request).
+  - 1. `just up` (LiteLLM on the dev mapping). Check `docker logs` for the config load only
+    (no `.env`). Look at LiteLLM's admin UI or `/spend` for the spend tracking.
+  - 2. Smoke run, live: `just smoke-models` (writes `evals/reports/smoke-models-<date>.{md,json}`),
+    then `just smoke-models --record` to replace the cassettes in `evals/fixtures/llm/smoke/`
+    with `outcomes.json` (`--alias <role>` records one alias). Check per alias: model names
+    accepted, JSON schema, tool call, vision on Gemma, the reasoning block and its tokens (add
+    `reasoning_effort` to the mapping if it eats tokens, as Ollama's thinking did in 2.1),
+    Voyage's embed (1,024 dimensions; `encoding_format` dropped) and rerank (`top_n` honoured,
+    response shape). Update `evals/fixtures/llm/smoke/README.md` ("Live recordings"). A few
+    cents.
+  - 3. Side-by-side Finnish (owner rates, as in 2.8): temporarily map `raindeer-explain` and
+    `raindeer-draft` to `cerebras/qwen-3.8-27b` in `config.dev.yaml`, restart LiteLLM, run
+    `just smoke-models --alias explain --alias draft` without `--record`, keep that report
+    next to the Gemma one, revert the mapping and restart. The owner picks; if Qwen wins,
+    the mapping and ADR-0022 change (amendment).
+  - 4. Corpus: `just corpus-sync --fixtures --record` (live, Voyage) records
+    `evals/fixtures/llm/corpus/embeddings.json.gz` again (37 requests, 1,181 texts, about
+    1.03 M characters, about 0.02-0.03 USD); then `tests/corpus/test_corpus_embed_replay.py`
+    must be green on it. Then the dev database (a write, ask first): `just corpus-sync --reembed`
+    (live, about the same cost again). To check before: whether `--reembed --fixtures` replays
+    the new cassette onto the dev database instead (ADR-0021 amendment 2026-10-28: `--fixtures`
+    answers a fresh sync of the whole fixture set only, so it may miss).
+  - 5. Extraction eval once on the dev mapping: `just eval extraction --live` (report under
+    `evals/reports/`, no cassettes; never `--record`, ADR-0022). Rough guess 1-3 USD on
+    Cerebras. List the regressions against `eval-extraction-2026-10-16` (names redacted for the
+    hosted aliases is the expected one).
+  - 6. Also check: whether the gateway cap stops master-key requests and with which status (a
+    429 would make the reranker fall back quietly); `create_host_path: false` refusing a
+    mistyped `LITELLM_MAPPING` at `just up` (only `docker compose config` was run).
+  - 7. Docs: the providers' prices on the day and their region, retention and training terms
+    (the owner notes the terms) in `docs/local-environment.md`; the spend per step here; the
+    "Done when" boxes; STATUS; `/review`; one commit `<area>: <what>` with `Task: 5.16`, no
+    Co-Authored-By trailer.
 - Review (2026-10-29, reviewer subagent): nothing blocking; five should-fix items applied
   (`LITELLM_MAPPING` required with no default, Open WebUI's unredacted reach stated, the
   re-recording rule, an ADR-0013 amendment, the scan naming its caller files one by one) and the

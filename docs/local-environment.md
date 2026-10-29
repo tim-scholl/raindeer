@@ -44,7 +44,8 @@ LiteLLM v1.103.0's model table, in USD per million tokens (input / output).
 
 Budget (owner, 2026-10-29, ADR-0022): about 100 €, 40 € development and testing, 30 € showcase,
 30 € reserve. Each developer's gateway on the development mapping stops at `max_budget` 15 USD;
-the showcase mapping at 35 USD. Providers' own spending limits: see the owner checklist.
+the showcase mapping at 35 USD. Providers' own limits (owner, 2026-10-29): prepaid balances with
+auto-recharge off, Voyage 5 USD and Cerebras 10 USD; Anthropic before the showcase.
 Providers' region, retention and training terms: not recorded yet (owner checklist). Open WebUI
 (`just up-full`) reaches every alias of the mounted mapping with its own key, unredacted and
 against the same cap: artificial data only there too (ADR-0022).

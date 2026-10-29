@@ -100,7 +100,7 @@ fallback to vision, sending page images under the data policy) stay with phase 3
 document bytes are never written to traces, with content tracing on or off; ADR-0014's content
 opt-in covers text only.
 
-**2026-10-29 — who calls live models, from task 5.16 (proposed with ADR-0022).** The aliases are
+**2026-10-29 — who calls live models, from task 5.16 (accepted with ADR-0022).** The aliases are
 hosted: any developer with the project's provider keys makes live calls and records, within
 their gateway's spend cap. The mappings are `config.dev.yaml` (hosted), `config.showcase.yaml`
 and `config.local.yaml` (the owner's Unraid models), picked by `LITELLM_MAPPING` in compose;

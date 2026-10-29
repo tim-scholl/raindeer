@@ -1,7 +1,7 @@
 # ADR-0022: Hosted model providers, public text and the budget
 
-- Status: Proposed
-- Date: 2026-10-29
+- Status: Accepted
+- Date: 2026-10-29 (accepted 2026-10-29)
 - Amends: ADR-0012 (providers per alias, the data policy for this project), ADR-0013 (who calls
   live models, the mappings), ADR-0017 (public text, intake's external path, the default
   external aliases), ADR-0021 (a hosted embedder and reranker, the query redacted)

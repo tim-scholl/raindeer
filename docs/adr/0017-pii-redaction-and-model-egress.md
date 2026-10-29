@@ -83,7 +83,7 @@ prefix on the local allowlist counts as local only with the `api_base` variable 
 `ollama/` and `ollama_chat/` with `OLLAMA_API_BASE`, `hosted_vllm/` with `RERANK_API_BASE`.
 Anything else under those prefixes is external (`backend/tests/llm/test_external_aliases_config.py`).
 
-**2026-10-29 — public text, intake's external path and the default (proposed with ADR-0022,
+**2026-10-29 — public text, intake's external path and the default (accepted with ADR-0022,
 task 5.16).**
 - The guard also accepts `PublicText` (`raindeer.security.public`): statute text from the corpus,
   prompt text with no values filled in, and the smoke suite's committed inputs. A test limits
