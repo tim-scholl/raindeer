@@ -4,7 +4,7 @@ Text path, `extract`: one prompt per type, `extract_<type>`, on `Alias.EXTRACT` 
 output into the type's model (`domain/extraction`), then the deterministic checks of
 `intake/validation.py`. The text is the text layer or OCR text; the caller names the parse path.
 Identifiers are always redacted first (ADR-0017); grounding checks the values against that same
-text, the one the model read.
+text. A hosted alias gets names and addresses redacted too (`intake.egress`, ADR-0022).
 
 Vision path, `extract_vision`: `extract_<type>_vision` on `Alias.VISION` reads the page images,
 with no document text; grounding checks its values against the pages' OCR text, so a value the
@@ -24,6 +24,7 @@ from raindeer.domain.extraction import EXTRACTION_MODELS
 from raindeer.domain.kinds import DocumentType, ParsePath
 from raindeer.domain.models import FieldIssue
 from raindeer.intake.catalog import document_specs
+from raindeer.intake.egress import outbound
 from raindeer.intake.parsing import PageImage
 from raindeer.intake.validation import validate_extraction
 from raindeer.llm.aliases import Alias
@@ -88,7 +89,7 @@ async def extract(
     text = model_text(pages)
     result = await client.structured(
         prompt.alias,
-        prompt.render(document_text=text),
+        await outbound(client, prompt.alias, prompt.render(document_text=text)),
         model,
         prompt.context(correlation_id),
         temperature=prompt.temperature,

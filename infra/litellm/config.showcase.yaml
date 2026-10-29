@@ -1,0 +1,73 @@
+# Showcase mapping of role aliases to hosted models (ADR-0004, ADR-0012, ADR-0022): the strongest
+# models the budget allows, for the final demo. Picked with LITELLM_MAPPING=showcase in
+# infra/compose/.env; the development mapping is config.dev.yaml.
+# Code only knows the raindeer-* aliases. API keys come from the environment (infra/compose/.env).
+# Langfuse tracing is not configured here: infra/litellm/entrypoint.sh adds the callback when its keys are set.
+#
+# Every alias is external, as on the development mapping: text goes out redacted or public, and
+# artificial data only (RAINDEER_SYNTHETIC_DATA_ONLY=true). Only raindeer-ocr is approved.
+#
+# Not called live yet: its smoke run comes with the showcase preparation (phase 9), not task 5.16,
+# to save the budget. Explain and draft write the Finnish users read: Claude Sonnet 5 there (owner,
+# 2026-10-29). Verify stays on another family (Gemma 4 31B). Extract, vision and small, the bulk of
+# the tokens, stay as on the development mapping until the showcase preparation decides.
+# Prices from LiteLLM v1.103.0's model table: Sonnet 5 at 2 / 10 USD per million input / output
+# tokens, Gemma 4 31B at 0.99 / 1.49.
+
+model_list:
+  - model_name: raindeer-extract
+    litellm_params:
+      model: cerebras/gemma-4-31b
+      api_key: os.environ/CEREBRAS_API_KEY
+  - model_name: raindeer-vision
+    litellm_params:
+      model: cerebras/gemma-4-31b
+      api_key: os.environ/CEREBRAS_API_KEY
+  - model_name: raindeer-explain
+    litellm_params:
+      model: anthropic/claude-sonnet-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+  - model_name: raindeer-draft
+    litellm_params:
+      model: anthropic/claude-sonnet-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+  - model_name: raindeer-verify
+    litellm_params:
+      model: cerebras/gemma-4-31b
+      api_key: os.environ/CEREBRAS_API_KEY
+  - model_name: raindeer-small
+    litellm_params:
+      model: cerebras/gemma-4-31b
+      api_key: os.environ/CEREBRAS_API_KEY
+  # Same embedding model as the development mapping: another one would re-embed the corpus.
+  - model_name: raindeer-embed
+    litellm_params:
+      model: voyage/voyage-4
+      api_key: os.environ/VOYAGE_API_KEY
+      additional_drop_params: ["encoding_format"]
+    model_info:
+      mode: embedding
+  - model_name: raindeer-rerank
+    litellm_params:
+      model: voyage/rerank-2.5
+      api_key: os.environ/VOYAGE_API_KEY
+    model_info:
+      mode: rerank
+  - model_name: raindeer-ocr
+    litellm_params:
+      model: mistral/mistral-ocr-latest
+      api_key: os.environ/MISTRAL_API_KEY
+    model_info:
+      mode: ocr
+
+litellm_settings:
+  # Traces keep metadata, usage and cost but no message text (ADR-0014, task 2.5).
+  turn_off_message_logging: true
+  # The showcase share of the budget, about 30 EUR, in USD as LiteLLM prices calls (ADR-0022).
+  # The owner's gateway only; the providers' spending limits are the hard cap behind it.
+  max_budget: 35
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  # Spend logs hold request and response bodies only when this is true; it stays false.
+  store_prompts_in_spend_logs: false

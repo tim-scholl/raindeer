@@ -8,6 +8,7 @@ transaction is open during a model call and a model outage leaves the text searc
   short transaction;
 - a chunk whose text another chunk of the format already has a vector for gets that vector,
   without a call (not with `reembed`);
+- chunk texts go out as public text: statute text is no one's data (ADR-0022);
 - `embed_model` is the model the gateway reports. LiteLLM reports the alias, so a new model
   behind the embed alias is re-embedded on purpose with `reembed` (ADR-0021 amendment, 5.9);
 - `ModelUnavailableError` stops the run: batches stored before stay, the rest wait for the next
@@ -37,6 +38,7 @@ from raindeer.llm.aliases import Alias
 from raindeer.llm.errors import ModelUnavailableError
 from raindeer.llm.types import CallContext, EmbedResult
 from raindeer.prompts.registry import TextFormat
+from raindeer.security.public import public_text
 
 COMMAND = "embed_chunks"
 
@@ -122,7 +124,7 @@ async def embed_chunks(
     for batch in embed_batches(by_hash, size=batch_size):
         try:
             result = await embedder.embed(
-                text_format.alias, [by_hash[h][0].text for h in batch], context
+                text_format.alias, [public_text(by_hash[h][0].text) for h in batch], context
             )
         except ModelUnavailableError as error:
             unavailable = error.reason

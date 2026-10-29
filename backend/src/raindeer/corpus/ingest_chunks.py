@@ -31,6 +31,7 @@ from raindeer.db.repositories.corpus import CorpusRepository
 from raindeer.domain.corpus import Chunk, SectionVersion
 from raindeer.domain.ids import new_id
 from raindeer.prompts.registry import TextFormat, load_format
+from raindeer.security.public import public_text
 
 CHUNK_FORMAT = ("corpus_chunk", "v1")
 
@@ -105,7 +106,7 @@ async def record_embeddings(
     for batch in batches:
         await embedder.embed(
             text_format.alias,
-            [texts[content_hash] for content_hash in batch],
+            [public_text(texts[content_hash]) for content_hash in batch],
             text_format.context(),
         )
     return len(batches)

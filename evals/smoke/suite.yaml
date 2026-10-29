@@ -2,7 +2,9 @@
 #
 # Keys under `aliases` are role names (the lower-case `Alias` member), never the alias strings.
 # Required and informational checks per role: owner, 2026-10-04 (docs/tasks/phase-2.md, 2.7 Notes).
-# `context` must equal the alias's num_ctx in infra/litellm/config.dev.yaml (a test compares them).
+# `context` must equal the alias's num_ctx in infra/litellm/config.local.yaml (a test compares them).
+# The hosted models of config.dev.yaml have larger windows (ADR-0022), so the long-context check
+# fills a smaller share of theirs.
 # The test page (evals/fixtures/smoke/test-page.*) is read from its own files, code line included.
 version: v1
 

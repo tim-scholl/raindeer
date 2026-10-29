@@ -17,7 +17,13 @@ class Alias(StrEnum):
 
 # Aliases whose provider is external: a hosted provider or a shared service (ADR-0017). The
 # default of RAINDEER_LLM_EXTERNAL_ALIASES; a test checks it against infra/litellm/config.*.yaml.
-DEFAULT_EXTERNAL_ALIASES = frozenset({Alias.OCR})
+# Every alias: the development and showcase mappings are hosted (ADR-0022).
+DEFAULT_EXTERNAL_ALIASES = frozenset(Alias)
+
+# The external aliases the committed phase 2-3 cassettes were recorded under: the local mapping,
+# where only raindeer-ocr is hosted. Their replays use this set, since another set redacts the
+# requests differently and misses the cassettes (ADR-0022).
+RECORDED_EXTERNAL_ALIASES = frozenset({Alias.OCR})
 
 # External aliases the owner approved as data-safe for their provider (ADR-0017): they may receive
 # unredacted text, images and documents. The approval names the provider, which a test checks in

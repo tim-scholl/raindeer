@@ -19,7 +19,7 @@ from llm_support import (
 )
 from pydantic import SecretStr
 
-from raindeer.llm.aliases import Alias
+from raindeer.llm.aliases import DEFAULT_EXTERNAL_ALIASES, RECORDED_EXTERNAL_ALIASES, Alias
 from raindeer.llm.client import LlmClient
 from raindeer.llm.replay import CassetteMissError, ReplayTransport
 from raindeer.llm.smoke.runner import CaseResult, Outcome, exit_code, run_case, run_suite
@@ -419,6 +419,49 @@ def test_exit_code_fails_only_on_a_required_check(
     assert exit_code([_result(outcome, level) for outcome, level in rows]) == code
 
 
+def _hosted_cases() -> list[tuple[Alias, Check, list[httpx2.Response]]]:
+    rerank = SUITE.inputs.rerank_finnish
+    scores = {i: 0.9 if i == rerank.relevant else 0.1 for i in range(len(rerank.passages))}
+    anchor, near, far = _vector(1), [v + 0.1 for v in _vector(1)], _vector(2)
+    return [
+        (Alias.EXTRACT, Check.JSON_SCHEMA, [chat_response(json.dumps(DECISION))]),
+        (
+            Alias.EXPLAIN,
+            Check.TOOL_CALL,
+            [chat_response(None, tool_calls=[_tool_call("record_appeal_facts", VALID_ARGS)])],
+        ),
+        (Alias.DRAFT, Check.FINNISH, [chat_response(FINNISH_TEXT)]),
+        (Alias.SMALL, Check.LONG_CONTEXT, [chat_response(f"Koodi on {NEEDLE}.")]),
+        (Alias.VISION, Check.VISION_CODE, [chat_response(CODE)]),
+        (Alias.EMBED, Check.EMBED_PARAPHRASE, [embedding_response({0: anchor, 1: near, 2: far})]),
+        (Alias.RERANK, Check.RERANK_FINNISH, [_rerank_response(scores)]),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("alias", "check", "replies"), _hosted_cases(), ids=lambda value: str(value)
+)
+async def test_the_checks_pass_the_egress_guard_on_a_hosted_mapping(
+    alias: Alias, check: Check, replies: list[httpx2.Response]
+) -> None:
+    # Every alias hosted, in synthetic mode (ADR-0022): the suite's committed TEST inputs go out
+    # as public text, unredacted, so the checks test the model and not the redaction.
+    gateway = ScriptedGateway(list(replies))
+    entry = SUITE.aliases[alias]
+    level = dict(entry.cases())[check]
+    result = await run_case(
+        SUITE,
+        entry,
+        check,
+        level,
+        lambda _e, _c: make_client(
+            gateway, external_aliases=DEFAULT_EXTERNAL_ALIASES, synthetic_data_only=True
+        ),
+    )
+    assert (result.outcome, result.error_class) == ("pass", None)
+    assert len(gateway.requests) == 1
+
+
 async def test_a_missing_cassette_is_not_reported_as_a_row_but_fails_with_the_hint(
     tmp_path: Path,
 ) -> None:
@@ -441,4 +484,6 @@ def _client_on(transport: httpx2.AsyncBaseTransport) -> LlmClient:
         transport=transport,
         max_retries=1,
         sleep=SleepRecorder(),
+        # As the cassettes were recorded (ADR-0022).
+        external_aliases=RECORDED_EXTERNAL_ALIASES,
     )

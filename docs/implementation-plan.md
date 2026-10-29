@@ -209,7 +209,7 @@ raindeer/
     catalog/                 document, scenario and draft type specs
   infra/
     compose/                 docker-compose.yml, .env.example
-    litellm/                 config.dev.yaml, config.prod.yaml
+    litellm/                 config.dev.yaml, config.showcase.yaml, config.local.yaml
     keycloak/                realm export with test users
   backend/
     pyproject.toml

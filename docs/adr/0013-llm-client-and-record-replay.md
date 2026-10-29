@@ -99,3 +99,11 @@ calls a local engine directly. Its open points (splitting PDFs into pages, a loc
 fallback to vision, sending page images under the data policy) stay with phase 3. Image and
 document bytes are never written to traces, with content tracing on or off; ADR-0014's content
 opt-in covers text only.
+
+**2026-10-29 — who calls live models, from task 5.16 (proposed with ADR-0022).** The aliases are
+hosted: any developer with the project's provider keys makes live calls and records, within
+their gateway's spend cap. The mappings are `config.dev.yaml` (hosted), `config.showcase.yaml`
+and `config.local.yaml` (the owner's Unraid models), picked by `LITELLM_MAPPING` in compose;
+per-developer `config.dev.<name>.yaml` files are no longer foreseen. A cassette's requests
+depend on the external aliases it was recorded under: the phase 2–3 cassettes replay under
+`RECORDED_EXTERNAL_ALIASES` (ADR-0022).

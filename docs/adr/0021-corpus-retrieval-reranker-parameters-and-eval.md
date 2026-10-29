@@ -200,3 +200,15 @@ exit code (owner, task 5.9).**
 - The parameters stay untuned (k = 60, 50 and 50 candidates, rerank of the top 20). They are
   tuned in task 5.13, on the measured run's stage figures in replay, after the owner signs off
   5.6's questions (re-plan 2026-10-28: 5.13 runs on the hosted models of 5.16).
+
+**2026-10-29 — a hosted embedder and reranker (proposed with ADR-0022, task 5.16).**
+- `raindeer-embed` moves to Voyage `voyage-4` (1,024 dimensions, so `chunks.embedding` keeps its
+  size) and `raindeer-rerank` to Voyage `rerank-2.5`, on the development and showcase mappings;
+  the corpus is re-embedded and 5.9's cassette recorded again (task 5.16b). The local reranker on
+  Xinference stays in `config.local.yaml`. Whether reranking is worth its calls is task 5.13's
+  call.
+- What "queries become user text" asked for: `search_corpus` redacts the rendered query, always,
+  before the embed and rerank calls; the FTS stage reads it whole. Chunk texts and rerank
+  passages go out as `PublicText`.
+- A reranker's 4xx (`ModelRequestError`) still fails the search; only `ModelUnavailableError`
+  degrades to the fused order.

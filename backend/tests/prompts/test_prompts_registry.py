@@ -15,6 +15,7 @@ from raindeer.prompts.registry import (
     load_file,
     load_format,
 )
+from raindeer.security.public import PublicText
 
 RENT_PROMPT = """\
 role: extract
@@ -211,6 +212,33 @@ def test_repr_leaves_out_prompt_text(root: Path) -> None:
 
     assert "Lease text" not in repr(prompt)
     assert "TEST lease" not in repr(prompt)
+
+
+# --- Public text (ADR-0022): committed prompt text without values may go to a hosted alias ----
+
+
+def test_the_system_message_is_public_text(root: Path) -> None:
+    system, user = load("rent", "v1", root=root).render(lease_text="TEST", landlord="TEST Oy")
+
+    assert isinstance(system.content, PublicText)
+    # Filled with values, which may be a user's: the caller redacts it for a hosted alias.
+    assert not isinstance(user.content, PublicText)
+
+
+def test_a_user_message_without_placeholders_is_public_text(tmp_path: Path) -> None:
+    write_prompt(tmp_path, "p", "v1", "role: vision\nsystem: S\nuser: Read the TEST page.\n")
+    system, user = load("p", "v1", root=tmp_path).render()
+
+    assert isinstance(system.content, PublicText)
+    assert isinstance(user.content, PublicText)
+
+
+def test_a_rendered_format_is_not_public_text(tmp_path: Path) -> None:
+    # A format carries corpus text or a query; the corpus marks its own text (ADR-0022).
+    write_prompt(tmp_path, "headed", "v1", HEADED_FORMAT)
+    text = load_format("headed", "v1", root=tmp_path).render(title="T", chapter="", text="x")
+
+    assert not isinstance(text, PublicText)
 
 
 # --- Text formats (ADR-0021): a template without a system text, rendered to one string --------

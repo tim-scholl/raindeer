@@ -16,7 +16,9 @@ from raindeer.llm.smoke.suite import (
 )
 from raindeer.prompts.registry import load
 
-LITELLM_DEV_CONFIG = EVALS_DIR.parent / "infra" / "litellm" / "config.dev.yaml"
+# The mapping that sets num_ctx per alias (Ollama). The hosted models' windows are larger, so the
+# long-context check fills a smaller share of them (ADR-0022).
+LITELLM_LOCAL_CONFIG = EVALS_DIR.parent / "infra" / "litellm" / "config.local.yaml"
 
 # The owner's table in docs/tasks/phase-2.md, 2.7 Notes (2026-10-04): required, informational.
 EXPECTED: dict[Alias, tuple[set[str], set[str]]] = {
@@ -99,7 +101,7 @@ def test_cases_list_each_check_once_with_its_level_in_check_order() -> None:
 
 
 def test_context_per_alias_matches_num_ctx_in_the_litellm_dev_config() -> None:
-    config = yaml.safe_load(LITELLM_DEV_CONFIG.read_text(encoding="utf-8"))
+    config = yaml.safe_load(LITELLM_LOCAL_CONFIG.read_text(encoding="utf-8"))
     num_ctx = {
         entry["model_name"]: entry["litellm_params"].get("num_ctx")
         for entry in config["model_list"]

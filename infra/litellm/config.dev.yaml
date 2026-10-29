@@ -1,82 +1,68 @@
-# Development mapping of role aliases to models (ADR-0004, ADR-0012, ADR-0013).
-# Code only knows the raindeer-* aliases. Hosts and API keys come from the environment (infra/compose/.env).
+# Development mapping of role aliases to hosted models (ADR-0004, ADR-0012, ADR-0022): the cheap
+# one, for development and testing by every developer. The default (LITELLM_MAPPING=dev); the
+# showcase mapping is config.showcase.yaml, the owner's free local one config.local.yaml.
+# Code only knows the raindeer-* aliases. API keys come from the environment (infra/compose/.env).
 # Langfuse tracing is not configured here: infra/litellm/entrypoint.sh adds the callback when its keys are set.
 #
-# Dev and test phase only: local models on the owner's Ollama (docs/local-environment.md). The owner
-# kept this mapping at the end of phase 2 (task 2.8, 2026-10-05, from evals/reports/smoke-models-2026-10-05):
-# an MVP choice to save cost; any alias may move to a stronger model later, Finnish especially.
-# Rerank: bge-reranker-v2-m3 on the owner's Xinference (task 5.5, ADR-0021 amendment).
+# Every alias is external: RAINDEER_LLM_EXTERNAL_ALIASES lists them all and text goes out redacted
+# or public (ADR-0017, ADR-0022). Artificial data only: RAINDEER_SYNTHETIC_DATA_ONLY=true lets the
+# page images reach raindeer-vision. Only raindeer-ocr is approved for unredacted content.
 #
-# num_ctx is sent per request (ollama_chat/ and ollama/ put it into Ollama's "options"). The owner's
-# Ollama defaults to a much larger context, and a request with a different context reloads the model,
-# so the four aliases on the main model must all ask for the same value.
-# think: false switches the models' thinking off (ollama_chat/ sends it as Ollama's "think" field); with
-# it on, every chat alias spent most of its tokens and time on a reasoning block (task 2.1).
+# Models and prices from LiteLLM v1.103.0's model table (task 5.16); the providers' prices on the
+# day are in docs/local-environment.md. Not called live yet: the smoke run of task 5.16b checks
+# each route (model names, JSON schema, tools, vision, the reasoning block, Voyage's
+# encoding_format) before anything is recorded on it.
 #
-# A hosted alias uses the provider's prefix and key instead of api_base, for example:
-#   - model_name: raindeer-explain
-#     litellm_params:
-#       model: mistral/<model>
-#       api_key: os.environ/MISTRAL_API_KEY
+# Chat on Cerebras: Gemma 4 31B on every chat alias but verify (owner, 2026-10-29: the stronger
+# Finnish of the 30B-tier models), Qwen 3.8 27B on verify, a different family from explain and
+# draft as the plan requires. Both list reasoning support; if the smoke run shows a reasoning
+# block eating tokens, as Ollama's thinking did (task 2.1), reasoning_effort goes here.
 
 model_list:
   - model_name: raindeer-extract
     litellm_params:
-      model: ollama_chat/qwen3.8:27b
-      api_base: os.environ/OLLAMA_API_BASE
-      num_ctx: 32768
-      think: false
+      model: cerebras/gemma-4-31b
+      api_key: os.environ/CEREBRAS_API_KEY
   - model_name: raindeer-vision
     litellm_params:
-      model: ollama_chat/qwen3.8:27b
-      api_base: os.environ/OLLAMA_API_BASE
-      num_ctx: 32768
-      think: false
+      model: cerebras/gemma-4-31b
+      api_key: os.environ/CEREBRAS_API_KEY
   - model_name: raindeer-explain
     litellm_params:
-      model: ollama_chat/qwen3.8:27b
-      api_base: os.environ/OLLAMA_API_BASE
-      num_ctx: 32768
-      think: false
+      model: cerebras/gemma-4-31b
+      api_key: os.environ/CEREBRAS_API_KEY
   - model_name: raindeer-draft
     litellm_params:
-      model: ollama_chat/qwen3.8:27b
-      api_base: os.environ/OLLAMA_API_BASE
-      num_ctx: 32768
-      think: false
+      model: cerebras/gemma-4-31b
+      api_key: os.environ/CEREBRAS_API_KEY
   - model_name: raindeer-verify
     litellm_params:
-      model: ollama_chat/gemma4:12b
-      api_base: os.environ/OLLAMA_API_BASE
-      num_ctx: 16384
-      think: false
+      model: cerebras/qwen-3.8-27b
+      api_key: os.environ/CEREBRAS_API_KEY
   - model_name: raindeer-small
     litellm_params:
-      model: ollama_chat/qwen3.5:4b
-      api_base: os.environ/OLLAMA_API_BASE
-      num_ctx: 8192
-      think: false
+      model: cerebras/gemma-4-31b
+      api_key: os.environ/CEREBRAS_API_KEY
+  # 1,024 dimensions by default, the size of chunks.embedding: no migration (ADR-0022).
   - model_name: raindeer-embed
     litellm_params:
-      model: ollama/bge-m3
-      api_base: os.environ/OLLAMA_API_BASE
-      num_ctx: 8192
-      # The client asks for floats explicitly (the openai SDK would ask for base64); v1.103.0 rejects
-      # any encoding_format for ollama/ with a 400, so drop just that parameter (task 2.8).
+      model: voyage/voyage-4
+      api_key: os.environ/VOYAGE_API_KEY
+      # The client asks for floats explicitly. Not verified that Voyage accepts "float" (its
+      # default is floats anyway), so the parameter is dropped rather than risk a 400.
       additional_drop_params: ["encoding_format"]
     model_info:
       mode: embedding
-  # v1.103.0 has no Xinference rerank provider. Its hosted_vllm/ route posts {model, query,
-  # documents, top_n} to <api_base>/rerank and reads results[].index and relevance_score, which
-  # Xinference answers; the name after the prefix is Xinference's model UID.
+  # LiteLLM's voyage/ rerank route sends top_n as Voyage's top_k and reads results[].index and
+  # relevance_score. Whether it is worth the calls is task 5.13's call, from its stage figures.
   - model_name: raindeer-rerank
     litellm_params:
-      model: hosted_vllm/bge-reranker-v2-m3
-      api_base: os.environ/RERANK_API_BASE
+      model: voyage/rerank-2.5
+      api_key: os.environ/VOYAGE_API_KEY
     model_info:
       mode: rerank
-  # Hosted OCR behind LiteLLM's /v1/ocr route (ADR-0013). Synthetic documents only until the data
-  # policy is decided (ADR-0012 amendment). Model name from LiteLLM v1.103.0's model price table.
+  # Hosted OCR behind LiteLLM's /v1/ocr route (ADR-0013), approved for any data under Mistral's
+  # zero-data-retention agreement (ADR-0012 amendment 2026-10-07). Unchanged from phase 2.
   - model_name: raindeer-ocr
     litellm_params:
       model: mistral/mistral-ocr-latest
@@ -84,11 +70,16 @@ model_list:
     model_info:
       mode: ocr
 
-# Traces keep metadata, usage and cost but no message text (ADR-0014). In v1.103.0 this forces the
-# langfuse_otel callback to "no content", and a request can't opt back in unless its key's or team's
-# metadata says `allow_client_message_redaction_opt_out` (task 2.5).
 litellm_settings:
+  # Traces keep metadata, usage and cost but no message text (ADR-0014). In v1.103.0 this forces the
+  # langfuse_otel callback to "no content", and a request can't opt back in unless its key's or
+  # team's metadata says `allow_client_message_redaction_opt_out` (task 2.5).
   turn_off_message_logging: true
+  # The gateway's spend cap in USD, as LiteLLM prices calls from its model table (ADR-0022): each
+  # developer's gateway stops at about 13 EUR, a third of the development share of the budget.
+  # No budget_duration: a cap on the total, not a monthly one. The providers' own spending limits
+  # are the hard cap behind it (docs/owner-checklist.md).
+  max_budget: 15
 
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY

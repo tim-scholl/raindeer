@@ -186,7 +186,7 @@ To see the text while debugging locally, set `RAINDEER_LLM_TRACE_CONTENT=true` i
 non-local `LANGFUSE_HOST` (local means `localhost`, a loopback address or `langfuse-web`). Synthetic data only;
 switch it back off afterwards. Image and document bytes are never traced. This changes only the
 app's traces: LiteLLM keeps its traces and logs free of text either way
-(`turn_off_message_logging` in `infra/litellm/config.dev.yaml`).
+(`turn_off_message_logging` in every mapping under `infra/litellm/`).
 
 ### 9. Uploading a document
 

@@ -1,0 +1,163 @@
+# ADR-0022: Hosted model providers, public text and the budget
+
+- Status: Proposed
+- Date: 2026-10-29
+- Amends: ADR-0012 (providers per alias, the data policy for this project), ADR-0013 (who calls
+  live models, the mappings), ADR-0017 (public text, intake's external path, the default
+  external aliases), ADR-0021 (a hosted embedder and reranker, the query redacted)
+
+## Context
+
+The re-plan (owner, 2026-10-28) makes rAIndeer a university project of three developers with
+artificial data only and about 100 € for hosted models, covering development, testing and the
+final showcase. The aliases ran on the owner's Unraid server (ADR-0012 amendment 2026-10-02),
+which the other developers can't reach. Moving them to hosted providers lets every developer
+make live calls and record cassettes.
+
+ADR-0017 built the line between local and external aliases. Two things stop a hosted mapping as
+it stands:
+
+- The egress guard sends an external alias only `RedactedText`. Corpus text, the rendered
+  `corpus_query`, prompt system texts and the smoke suite's inputs are plain strings, so all of
+  them would be refused. Running `redact` over statute or prompt text would change it.
+- Intake never redacted names and addresses on the external path: it redacts identifiers and
+  sends plain strings. With hosted chat aliases, every classify and extract call would be
+  refused (`EgressRefusedError`).
+
+ADR-0021 noted that a hosted embedder or reranker makes queries user text, and asked for a
+public-text type. Replay matches request bodies (ADR-0013), and the committed phase 2–3
+cassettes were recorded with only `raindeer-ocr` external, so changing the default changes how
+their requests are redacted.
+
+## Decision
+
+**Providers per alias.** One hosted provider per alias, chosen on price, Finnish quality and
+what the alias needs. Model names and prices below come from LiteLLM v1.103.0's model table;
+`docs/local-environment.md` records the providers' own prices on the day of the first live run
+(task 5.16b).
+
+| Alias | Development mapping | Showcase mapping | Needs |
+| --- | --- | --- | --- |
+| extract, vision, small | Cerebras `gemma-4-31b` (0.99 / 1.49 USD per million tokens) | as development, until the showcase preparation decides | JSON schema; vision |
+| explain, draft | Cerebras `gemma-4-31b` | Anthropic `claude-sonnet-5` (2 / 10 USD) | Finnish, tools |
+| verify | Cerebras `qwen-3.8-27b` (0.99 / 1.49 USD) | Cerebras `gemma-4-31b` | JSON schema; another family than explain and draft |
+| embed | Voyage `voyage-4` (0.06 USD, 1,024 dimensions) | as development | 1,024 dimensions |
+| rerank | Voyage `rerank-2.5` (0.05 USD) | as development | rerank route |
+| ocr | Mistral `mistral-ocr-latest`, unchanged | unchanged | `/v1/ocr`, approved route |
+
+Gemma 4 31B carries the development chat aliases because Finnish quality matters most there,
+and a multilingual leaderboard ranked it high on Finnish (owner, 2026-10-29; the claim is from
+before Qwen 3.8's release). Task 5.16b runs the smoke suite's Finnish explain and draft checks on
+both Cerebras models side by side, for the owner to rate as in task 2.8. Voyage has native
+embedding and rerank routes in LiteLLM v1.103.0. `voyage-4` gives 1,024 dimensions by default,
+so `chunks.embedding` keeps its size and needs no migration; the corpus is re-embedded
+(`just corpus-sync --reembed`, ADR-0021 amendment 2026-10-28). Whether the reranker is worth its
+calls is task 5.13's call, from its stage figures; without it, the fused order is the answer.
+
+**Three mappings.** `infra/litellm/config.dev.yaml` is the hosted development mapping and the
+default. `config.showcase.yaml` holds the showcase models; its live smoke run comes with the
+showcase preparation (phase 9), not with this task. `config.local.yaml` is the former Unraid
+mapping, free, for the owner. `LITELLM_MAPPING` in `infra/compose/.env` picks one; Compose
+mounts that file. It has no default: an older `.env` without it, still listing only
+`raindeer-ocr` as external, would otherwise mount a hosted mapping while the app redacts as if
+the aliases were local. Compose fails to start instead.
+
+**Data policy for this project.** Only artificial data goes to the hosted providers, as the
+ADR-0012 interim rule already says. `.env.example` sets `RAINDEER_SYNTHETIC_DATA_ONLY=true`, so
+page images reach the vision alias; the `Settings` default stays `false`. Redaction stays: the
+guard's text rule is unchanged, so names, addresses and identifiers in a document still leave
+redacted. Only `raindeer-ocr` is approved for unredacted content. The full data policy, before
+any real person's data, stays open (ADR-0012) and isn't needed for this project.
+
+**Public text.** `raindeer.security.public` adds `PublicText`, made only by `public_text`, next
+to `RedactedText`. The guard accepts either for an external alias that isn't approved. Text is
+public where it is no one's data, and only these modules make it (a test scans `src`):
+- the corpus: statute chunks to the embedder (`embed_chunks`, the fixture recording) and
+  passages to the reranker (`search_corpus`);
+- the prompt registry: a rendered message with no values filled in (every system text, a user
+  template without placeholders);
+- the smoke suite: its committed TEST inputs, so the checks test the model, not the redaction.
+
+**Queries.** `search_corpus` redacts the rendered query, always, before the embed and rerank
+calls (in a worker thread, spaCy being CPU-bound). The FTS stage stays in the database and
+reads the query whole. Always rather than only for an external alias: no setting reaches the
+tools, and a query rarely holds what redaction removes; task 5.13's run shows the cost, if any.
+
+**Intake's external path.** `intake.egress.outbound` runs the user message through `redact`
+when the client says the alias needs it (`LlmClient.requires_redaction`: external and not
+approved), for classify and the text extraction. The prompt's own text is public. Grounding
+still checks the answer against the text with identifiers redacted only, so a value the model
+can't have seen, a redacted name, is reported for review rather than stored. The vision paths
+send public prompt text and page images, which need synthetic mode.
+
+**External aliases.** `DEFAULT_EXTERNAL_ALIASES` is every alias, both hosted mappings being
+fully hosted. `RECORDED_EXTERNAL_ALIASES` (`raindeer-ocr` only) is the set the committed phase
+2–3 cassettes were recorded under: their replays, the extraction eval's replay, the integration
+test and every test (`tests/conftest.py`) use it, so those cassettes stay valid without being
+recorded again. Cassettes recorded from task 5.16 on (the corpus embeddings, the smoke suite)
+replay identically under either set, since public text isn't redacted. One set covers all the
+phase 2–3 cassettes: recording any of them again on a hosted mapping (`just record-text-path`,
+the image-path recorder, `just eval extraction --record`) means recording all of them and
+switching their replays to `DEFAULT_EXTERNAL_ALIASES`. Until then the extraction eval runs on a
+hosted mapping with `--live`, which writes a report and no cassette.
+
+**Hosted allowlist.** `backend/tests/llm/test_external_aliases_config.py` holds the hosted
+providers allowed, each with the variable that holds its key: `anthropic/`
+(`ANTHROPIC_API_KEY`), `cerebras/` (`CEREBRAS_API_KEY`), `mistral/` (`MISTRAL_API_KEY`), `voyage/`
+(`VOYAGE_API_KEY`). A hosted alias on another provider, with an `api_base`, or with its key
+from another variable fails the test, as does a hosted mapping with a local alias. Adding a
+provider is a reviewed change of that list citing this ADR.
+
+**Budget.** About 100 €: 40 € for development and testing, 30 € for the showcase, 30 € in
+reserve. Two caps:
+- The gateway's: `litellm_settings.max_budget` in USD, as LiteLLM prices calls from its model
+  table, with no `budget_duration`, so it caps the total. The development mapping stops each
+  developer's gateway at 15 USD (about 13 €, a third of the development share); the showcase
+  mapping at 35 USD (about 30 €), for the owner's gateway only.
+- The providers' own spending limits, set by the owner per account: the hard cap behind it.
+The spend so far goes into the task notes after each live run.
+
+**Open WebUI.** The workbench's virtual key covers every alias of the mounted mapping. Text typed
+there goes to the hosted providers unredacted, outside the client's guard, and counts against
+the same `max_budget`: artificial data only there too.
+
+**Who runs what.** Each developer runs their own gateway (the shared gateway of ADR-0012 stays
+deferred) with keys of the project's provider accounts, one key per developer where a provider
+issues several, so one can be revoked alone. Any developer with keys may make live calls and
+record within the caps. Tests and CI still never call a model.
+
+**Errors.** A hosted reranker answering 4xx (a bad key, the budget cap, an input too long)
+raises `ModelRequestError` and fails the search, as the embedder's does: only
+`ModelUnavailableError` (connection, timeout, 408, 429, 5xx) degrades to the fused order. So a
+misconfigured reranker isn't taken for a degraded one, and task 5.13's measured run can't report
+unreranked figures as reranked. Not verified: that the gateway's cap answers with a 4xx. If it
+answers 429, the client retries it as unavailable and the reranker falls back quietly; task
+5.16b checks it.
+
+## Consequences
+
+Every developer can make live calls, and cassettes no longer depend on the owner's machine. The
+providers see synthetic documents' text with names and addresses redacted, the statutes as they
+are, and the queries redacted. Extraction on the hosted path loses what redaction removes
+(landlord and payer names): the extraction eval's run on the development mapping lists it. The
+phase 2–3 cassettes keep replaying under the recorded set, but they no longer show the mapping
+in use; they are recorded again when their prompts change. Costs show up in LiteLLM's spend
+tracking and stop at the caps, which then fail calls with a 4xx. Cerebras and Voyage are US
+providers; their region, retention and training terms go into the owner checklist before the
+first live run.
+
+## Alternatives considered
+
+- Mistral for every chat alias (EU, existing key, cheaper): no Finnish rating yet, and verify
+  would still need another family on another provider.
+- Qwen 3.8 27B on the chat aliases: the owner's ratings carry over, but its Finnish isn't a
+  headline claim; it stays on verify.
+- `bge-m3` on DeepInfra for embeddings (the model of task 5.9): LiteLLM's route for it isn't
+  verified, and 5.13's measured run is the first baseline anyway.
+- Synthetic mode lifting the text rule: least work, but it drops the redaction the owner kept.
+- Redacting corpus and prompt text: changes the text the models read, and the statute citations
+  with it.
+- Recording the phase 2–3 cassettes again on the hosted mapping: costs budget and churns tests
+  whose prompts haven't changed.
+- A shared gateway: needs a server and an exposure choice (ADR-0012), more than the project
+  needs; per-developer gateways with caps do.

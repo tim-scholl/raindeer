@@ -3,10 +3,12 @@ repository. Agents get them in phase 7. `as_of` is always an argument; nothing r
 
 - `get_section`: the wording of a section served on a date, or why there is none.
 - `search_corpus`: filters, FTS and vector stages, reciprocal rank fusion, a rerank of the top
-  candidates on the rerank alias, the top `k` (`corpus/search.py`).
+  candidates on the rerank alias, the top `k` (`corpus/search.py`). The query is user text: it
+  goes to the embed and rerank aliases redacted, the passages as public text (ADR-0022).
 - `expand`: the sections a wording cites and those citing it, served on a date.
 """
 
+import asyncio
 import re
 from collections.abc import Collection, Sequence
 from datetime import date
@@ -45,6 +47,8 @@ from raindeer.llm.aliases import Alias
 from raindeer.llm.errors import ModelUnavailableError
 from raindeer.llm.types import CallContext, RerankResult
 from raindeer.prompts.registry import TextFormat, load_format
+from raindeer.security.pii import redact
+from raindeer.security.public import public_text
 
 logger = structlog.get_logger(__name__)
 
@@ -123,7 +127,11 @@ async def search_corpus(
 
     When the reranker is unavailable, the fused order comes back with `reranked: false` and a
     warning is logged (the eval gates the reranked pipeline). An unavailable embedder raises
-    `ModelUnavailableError`.
+    `ModelUnavailableError`; a rejected request (`ModelRequestError`: a bad key, the budget cap)
+    raises from either, so a misconfigured reranker isn't taken for a degraded one (ADR-0022).
+
+    The query is redacted, always, before the embed and rerank calls: it is a user's words, and
+    either alias may be hosted (ADR-0022). The FTS stage stays in the database and reads it whole.
 
     Raises ValueError for a blank query or a `k` outside 1..RERANK_CANDIDATES."""
     if not query.strip():
@@ -135,13 +143,16 @@ async def search_corpus(
     ctx = text_format.context(correlation_id)
     fmt = format_id(chunk_format())
 
+    # spaCy is CPU-bound: a worker thread keeps the event loop free.
+    redacted = await asyncio.to_thread(redact, text)
+
     tsquery = or_query(await corpus.query_lexemes(language, text))
     fts = []
     if tsquery is not None:
         fts = await corpus.fts_candidates(
             tsquery, language, as_of, fmt, statutes=statutes, benefit=benefit, limit=FTS_CANDIDATES
         )
-    embedded = await embedder.embed(text_format.alias, [text], ctx)
+    embedded = await embedder.embed(text_format.alias, [redacted], ctx)
     vector = await corpus.vector_candidates(
         embedded.vectors[0],
         language,
@@ -156,9 +167,9 @@ async def search_corpus(
         return SearchResult(hits=(), reranked=False)
 
     texts = await corpus.chunk_texts([ranked.candidate.chunk_id for ranked in fused])
-    documents = [texts[ranked.candidate.chunk_id] for ranked in fused]
+    documents = [public_text(texts[ranked.candidate.chunk_id]) for ranked in fused]
     try:
-        result = await reranker.rerank(Alias.RERANK, text, documents, ctx)
+        result = await reranker.rerank(Alias.RERANK, redacted, documents, ctx)
     except ModelUnavailableError as error:
         # The query is user text: only counts and the reason go into the log.
         logger.warning(

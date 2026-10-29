@@ -1,4 +1,5 @@
-"""Classification (task 3.8): the answer, its outcome and what the classifier is sent."""
+"""Classification (task 3.8): the answer, its outcome and what the classifier is sent, on a
+local alias and on a hosted one (ADR-0017, ADR-0022)."""
 
 import json
 from typing import Any, get_args
@@ -19,7 +20,7 @@ from raindeer.intake.classify import (
     classification_failure,
     classify,
 )
-from raindeer.llm.aliases import Alias
+from raindeer.llm.aliases import DEFAULT_EXTERNAL_ALIASES, RECORDED_EXTERNAL_ALIASES, Alias
 from raindeer.llm.client import LlmClient
 from raindeer.prompts.registry import load
 
@@ -53,12 +54,13 @@ class Gateway:
         self.answer = json.dumps({"document_type": document_type, "draft": draft})
         self.requests: list[dict[str, Any]] = []
 
-    def client(self) -> LlmClient:
+    def client(self, external: frozenset[Alias] = RECORDED_EXTERNAL_ALIASES) -> LlmClient:
         return LlmClient(
             base_url="http://gateway.test",
             api_key=SecretStr("sk-test-key-not-a-secret"),
             transport=httpx2.MockTransport(self._handle),
             max_retries=0,
+            external_aliases=external,
         )
 
     def _handle(self, request: httpx2.Request) -> httpx2.Response:
@@ -167,6 +169,24 @@ async def test_classify_redacts_identifiers() -> None:
     sent = gateway.user_text()
     assert HETU not in sent
     assert "[HETU]" in sent
+
+
+async def test_classify_redacts_names_for_a_hosted_alias() -> None:
+    gateway = Gateway("kela_decision")
+    async with gateway.client(DEFAULT_EXTERNAL_ALIASES) as client:
+        await classify(client, [f"TEST Kela päätös. Hei Matti Virtanen, {HETU}"])
+
+    sent = gateway.user_text()
+    assert "Virtanen" not in sent and "[NAME]" in sent
+    assert HETU not in sent and "Kela" in sent
+
+
+async def test_classify_keeps_names_for_a_local_alias() -> None:
+    gateway = Gateway("kela_decision")
+    async with gateway.client() as client:
+        await classify(client, ["TEST Kela päätös. Hei Matti Virtanen."])
+
+    assert "Matti Virtanen" in gateway.user_text()
 
 
 def test_the_prompt_names_every_spec_hint() -> None:

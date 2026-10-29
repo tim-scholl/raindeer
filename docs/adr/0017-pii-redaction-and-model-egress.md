@@ -82,3 +82,17 @@ the app enforce the line between local and external.
 prefix on the local allowlist counts as local only with the `api_base` variable of its own server:
 `ollama/` and `ollama_chat/` with `OLLAMA_API_BASE`, `hosted_vllm/` with `RERANK_API_BASE`.
 Anything else under those prefixes is external (`backend/tests/llm/test_external_aliases_config.py`).
+
+**2026-10-29 — public text, intake's external path and the default (proposed with ADR-0022,
+task 5.16).**
+- The guard also accepts `PublicText` (`raindeer.security.public`): statute text from the corpus,
+  prompt text with no values filled in, and the smoke suite's committed inputs. A test limits
+  where `public_text` is called.
+- Intake redacts names and addresses for an external alias that isn't approved
+  (`intake.egress.outbound`, `LlmClient.requires_redaction`), which phase 3 left to the guard:
+  hosted, every classify and extract call would have been refused. Grounding is unchanged.
+- `DEFAULT_EXTERNAL_ALIASES` is every alias; the committed phase 2–3 cassettes replay under
+  `RECORDED_EXTERNAL_ALIASES` (`raindeer-ocr` only). `.env.example` sets
+  `RAINDEER_SYNTHETIC_DATA_ONLY=true`; the `Settings` default stays `false`.
+- Besides the local allowlist, the config test holds an allowlist of hosted providers, each
+  with its key variable.

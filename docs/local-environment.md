@@ -20,8 +20,39 @@ Replace every `<…>` placeholder. Leave a row as `<…>` if it isn't set up yet
 
 ## Models (per alias)
 
-Dev and test phase only (decided 2026-10-02): local models on the owner's Unraid server, one 32 GB
-GPU. Chosen for fit and speed. Other developers replay recorded fixtures; they map the aliases to
+Three mappings under `infra/litellm/`, picked by `LITELLM_MAPPING` in `infra/compose/.env`
+(ADR-0022, task 5.16): `dev` (hosted, the default), `showcase` (hosted, for the demo) and `local`
+(the owner's Unraid models, below).
+
+### Hosted mappings (ADR-0022)
+
+Proposed 2026-10-29, not called live yet: task 5.16b runs the smoke suite on the development
+mapping, records the providers' prices on the day here and checks each route. Prices below are
+LiteLLM v1.103.0's model table, in USD per million tokens (input / output).
+
+| LiteLLM alias | Development (`config.dev.yaml`) | Showcase (`config.showcase.yaml`) |
+| --- | --- | --- |
+| `raindeer-extract` | Cerebras `gemma-4-31b` (0.99 / 1.49; window 131,072) | as development |
+| `raindeer-vision` | Cerebras `gemma-4-31b` | as development |
+| `raindeer-explain` | Cerebras `gemma-4-31b` | Anthropic `claude-sonnet-5` (2 / 10) |
+| `raindeer-draft` | Cerebras `gemma-4-31b` | Anthropic `claude-sonnet-5` |
+| `raindeer-verify` | Cerebras `qwen-3.8-27b` (0.99 / 1.49; window 65,536) | Cerebras `gemma-4-31b` |
+| `raindeer-small` | Cerebras `gemma-4-31b` | as development |
+| `raindeer-embed` | Voyage `voyage-4` (0.06; 1,024 dimensions) | as development |
+| `raindeer-rerank` | Voyage `rerank-2.5` (0.05) | as development |
+| `raindeer-ocr` | Mistral `mistral-ocr-latest` (0.004 per page) | as development |
+
+Budget (owner, 2026-10-29, ADR-0022): about 100 €, 40 € development and testing, 30 € showcase,
+30 € reserve. Each developer's gateway on the development mapping stops at `max_budget` 15 USD;
+the showcase mapping at 35 USD. Providers' own spending limits: see the owner checklist.
+Providers' region, retention and training terms: not recorded yet (owner checklist). Open WebUI
+(`just up-full`) reaches every alias of the mounted mapping with its own key, unredacted and
+against the same cap: artificial data only there too (ADR-0022).
+
+### Local mapping (`config.local.yaml`)
+
+Dev and test phase until task 5.16 (decided 2026-10-02): local models on the owner's Unraid
+server, one 32 GB GPU. Chosen for fit and speed. Other developers replay recorded fixtures; they map the aliases to
 models of their own once they have some (ADR-0013).
 
 **Picked at the end of phase 2 (owner, 2026-10-05, task 2.8):** every tag below stays as it is,
@@ -54,7 +85,7 @@ reloads the model for rAIndeer. Weights loaded together: intake (main, small, em
 agents (main, verify, small, embed) about 29.2 GB, plus the context caches; Ollama unloads idle
 models when a load doesn't fit.
 
-Thinking is off for every chat alias (`think: false` in `infra/litellm/config.dev.yaml`, sent as
+Thinking is off for every chat alias (`think: false` in `infra/litellm/config.local.yaml`, sent as
 Ollama's `think` field; task 2.1). With it on, all six chat aliases answered with a separate thinking
 block (`reasoning_content`, not inside `content`, so JSON output stayed intact), which cost tokens
 and time: `raindeer-small` spent 6449 tokens and 140 s on a one-sentence answer, 9 s without.

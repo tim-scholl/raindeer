@@ -2,13 +2,15 @@
 
 A check returns pass or fail for a wrong answer. Model call errors (`LlmError`) propagate, so
 the runner reports them as errors, apart from a structured answer that stays invalid after the
-retry: that is the model's answer, so a fail. Every input is synthetic and marked TEST.
+retry: that is the model's answer, so a fail. Every input is synthetic and marked TEST, committed
+with the suite, and goes out as public text (ADR-0022): a hosted alias gets it unredacted, so
+the checks test the model and not the redaction.
 """
 
 import math
 import re
 from collections.abc import Awaitable, Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
 from pydantic import BaseModel, ConfigDict, ValidationError
@@ -26,6 +28,7 @@ from raindeer.llm.types import (
     ToolSpec,
 )
 from raindeer.prompts.registry import Prompt, load
+from raindeer.security.public import PublicText, public_text
 
 # The smoke prompts under evals/smoke/prompts. A changed prompt is a new version, and its
 # cassettes must be re-recorded (their request bodies change).
@@ -160,9 +163,18 @@ class CaseContext:
 type CheckFunction = Callable[[CaseContext], Awaitable[Verdict]]
 
 
+def _public(messages: Sequence[Message]) -> list[Message]:
+    """The suite's messages as public text (see the module docstring)."""
+    return [replace(message, content=public_text(message.content)) for message in messages]
+
+
+def _public_texts(texts: Sequence[str]) -> list[PublicText]:
+    return [public_text(text) for text in texts]
+
+
 async def json_schema(case: CaseContext) -> Verdict:
     prompt = case.prompt()
-    messages = prompt.render(document_text=case.suite.page.text)
+    messages = _public(prompt.render(document_text=case.suite.page.text))
     try:
         result = await case.client.structured(
             case.alias, messages, SmokeDecision, case.context(prompt)
@@ -179,7 +191,7 @@ async def json_schema(case: CaseContext) -> Verdict:
 
 async def tool_call(case: CaseContext) -> Verdict:
     prompt = case.prompt()
-    messages = prompt.render(document_text=case.suite.page.text)
+    messages = _public(prompt.render(document_text=case.suite.page.text))
     result = await case.client.chat(case.alias, messages, case.context(prompt), tools=[APPEAL_TOOL])
     case.calls.add(result)
     if len(result.tool_calls) != 1:
@@ -207,7 +219,7 @@ async def tool_call(case: CaseContext) -> Verdict:
 
 async def finnish(case: CaseContext) -> Verdict:
     prompt = case.prompt()
-    messages = prompt.render(document_text=case.suite.page.text)
+    messages = _public(prompt.render(document_text=case.suite.page.text))
     result = await case.client.chat(case.alias, messages, case.context(prompt))
     case.calls.add(result)
     text = result.text or ""
@@ -230,7 +242,8 @@ async def long_context(case: CaseContext) -> Verdict:
         settings.needle_at,
     )
     prompt = case.prompt()
-    result = await case.client.chat(case.alias, prompt.render(filler=filler), case.context(prompt))
+    messages = _public(prompt.render(filler=filler))
+    result = await case.client.chat(case.alias, messages, case.context(prompt))
     case.calls.add(result)
     found = contains_code(result.text or "", case.suite.inputs.needle_code)
     tokens = result.usage.prompt_tokens if result.usage is not None else None
@@ -252,7 +265,7 @@ async def vision_code(case: CaseContext) -> Verdict:
     prompt = case.prompt()
     system, user = prompt.render()
     image = ImagePart("image/png", case.suite.page.png)
-    messages = [system, Message("user", user.content, images=(image,))]
+    messages = _public([system, Message("user", user.content, images=(image,))])
     result = await case.client.chat(case.alias, messages, case.context(prompt))
     case.calls.add(result)
     found = contains_code(result.text or "", case.suite.page.code)
@@ -264,7 +277,8 @@ async def vision_code(case: CaseContext) -> Verdict:
 
 
 async def embed_dimension(case: CaseContext) -> Verdict:
-    result = await case.client.embed(case.alias, [case.suite.inputs.embed_anchor], case.context())
+    inputs = _public_texts([case.suite.inputs.embed_anchor])
+    result = await case.client.embed(case.alias, inputs, case.context())
     case.calls.add(result)
     size = len(result.vectors[0])
     expected = case.entry.dimension
@@ -272,7 +286,7 @@ async def embed_dimension(case: CaseContext) -> Verdict:
 
 
 async def embed_same_vector(case: CaseContext) -> Verdict:
-    inputs = [case.suite.inputs.embed_anchor]
+    inputs = _public_texts([case.suite.inputs.embed_anchor])
     first = await case.client.embed(case.alias, inputs, case.context())
     case.calls.add(first)
     second = await case.client.embed(case.alias, inputs, case.context())
@@ -289,7 +303,7 @@ async def embed_paraphrase(case: CaseContext) -> Verdict:
     inputs = case.suite.inputs
     result = await case.client.embed(
         case.alias,
-        [inputs.embed_anchor, inputs.embed_paraphrase, inputs.embed_unrelated],
+        _public_texts([inputs.embed_anchor, inputs.embed_paraphrase, inputs.embed_unrelated]),
         case.context(),
     )
     case.calls.add(result)
@@ -330,7 +344,11 @@ async def rerank_swedish(case: CaseContext) -> Verdict:
 
 async def _rerank(case: CaseContext, inputs: RerankInputs, *, top_n: int | None) -> Verdict:
     result = await case.client.rerank(
-        case.alias, inputs.query, inputs.passages, case.context(), top_n=top_n
+        case.alias,
+        public_text(inputs.query),
+        _public_texts(inputs.passages),
+        case.context(),
+        top_n=top_n,
     )
     case.calls.add(result)
     order = [hit.index for hit in result.hits]

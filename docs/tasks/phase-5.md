@@ -1318,7 +1318,8 @@ Notes:
 ---
 
 ## 5.16 Hosted model providers (ADR-0022)
-Status: todo
+Status: in progress — 5.16a done (2026-10-29); 5.16b waits for the owner's accounts, keys and
+spending limits, and ADR-0022's acceptance
 Depends on: 5.10; before 5.13; owner: provider accounts, API keys in `infra/compose/.env`, the
 budget caps
 Suggested model: opus high
@@ -1344,18 +1345,79 @@ artificial data only. Moving off the owner's Unraid lets every developer make li
 - `docs/local-environment.md`, the owner checklist and `.env.example`: providers, models, prices
   as the providers list them on the day, the budget split.
 
+Split (owner, 2026-10-29, at the plan): 5.16a without live calls or database writes (ADR-0022,
+the egress changes, the mappings, the config test, the docs); 5.16b with the live calls once the
+owner's accounts and keys exist (the smoke run and recording, the side-by-side Finnish check,
+the corpus re-embedding and its cassette, the extraction eval, the day's prices and the spend).
+Added at the plan (owner, 2026-10-29): intake's external path (names and addresses redacted for
+a hosted alias), which phase 3 left to the guard.
+
 Files: `docs/adr/0022-*.md`, `infra/litellm/**`, `infra/compose/.env.example`,
-`backend/src/raindeer/config.py` (egress defaults), `evals/fixtures/llm/**`,
+`infra/compose/docker-compose.yml` (the mapping switch, the new keys),
+`backend/src/raindeer/config.py` (egress defaults), `backend/src/raindeer/llm/**`,
+`backend/src/raindeer/security/public.py`, `backend/src/raindeer/prompts/registry.py`,
+`backend/src/raindeer/intake/{egress,classify,extract}.py`, `backend/src/raindeer/corpus/**`,
+`backend/src/raindeer/commands/corpus/embed_chunks.py`, `evals/fixtures/llm/**`,
 `docs/local-environment.md`, `docs/owner-checklist.md`, tests
 
 Done when:
-- [ ] ADR-0022 accepted by the owner
+- [ ] ADR-0022 accepted by the owner (proposed 2026-10-29)
 - [ ] Every alias answers through the gateway on the development mapping; the smoke suite passes
-  live and its cassettes are recorded again; the config test checks the hosted aliases against
-  the egress allowlist
+  live and its cassettes are recorded again (5.16b); the config test checks the hosted aliases
+  against the egress allowlist (done in 5.16a)
 - [ ] The corpus re-embedded on the hosted embedding model; 5.9's replay test green on the new
-  cassette
-- [ ] The extraction eval re-run on the new mapping, report committed, regressions listed
+  cassette (5.16b)
+- [ ] The extraction eval re-run on the new mapping, report committed, regressions listed (5.16b)
 - [ ] The budget caps set at the gateway and the spend so far in Notes; `just lint test` green
+  (caps in both hosted mappings, 5.16a; the spend and the providers' limits, 5.16b)
 
 Notes:
+- 5.16a (2026-10-29), no live call, no database write, spend 0:
+  - ADR-0022 (proposed) with amendments to ADR-0012, ADR-0017 and ADR-0021. Owner's choices at
+    the plan: Cerebras `gemma-4-31b` on the chat aliases and `qwen-3.8-27b` on verify (Gemma's
+    Finnish, from the owner's research), Voyage `voyage-4` and `rerank-2.5`, Mistral OCR
+    unchanged; Sonnet 5 for explain and draft on the showcase mapping; 40 € development, 30 €
+    showcase, 30 € reserve; per-developer gateways, the shared one deferred; the query always
+    redacted; a reranker's 4xx still fails the search.
+  - `infra/litellm`: `config.dev.yaml` hosted, `config.showcase.yaml`, the Unraid mapping moved
+    to `config.local.yaml`; `LITELLM_MAPPING` picks the mounted file (LiteLLM and the Open WebUI
+    key). `max_budget` 15 USD (dev) and 35 USD (showcase), checked in v1.103.0's source
+    (`litellm_settings.max_budget`, `_global_proxy_budget_check`), not live; whether it also
+    stops master-key requests is 5.16b's to see. Voyage drops `encoding_format` (not verified
+    that it takes "float").
+  - `security/public.py`: `PublicText`, made only by `public_text`; a scan of `src` holds its
+    callers to the corpus, the prompt registry and the smoke suite. The guard takes it next to
+    `RedactedText`; `LlmClient.requires_redaction`.
+  - The registry marks a message with no values public (system texts, value-free user
+    templates). `intake/egress.py` `outbound`: classify and the text extraction redact the user
+    message for an alias that needs it; grounding unchanged. `search_corpus` redacts the query
+    for the embed and rerank calls, FTS reads it whole; chunk texts (`embed_chunks`,
+    `record_embeddings`) and rerank passages go out public. The smoke checks send their inputs
+    public.
+  - `DEFAULT_EXTERNAL_ALIASES` is every alias; `RECORDED_EXTERNAL_ALIASES` (`raindeer-ocr`) for
+    the phase 2-3 cassettes: `tests/conftest.py` sets it for every test, and the extraction
+    eval's replay, the integration settings and the replaying test clients use it.
+  - Config test: three mappings, every alias in each, the hosted ones fully hosted, an
+    allowlist of hosted providers with their key variables (anthropic, cerebras, mistral,
+    voyage). The smoke suite's contexts are compared with `config.local.yaml`, the mapping
+    that sets `num_ctx`.
+- 5.16b to do, with the owner's keys: smoke run on the development mapping and its recording
+  (with the Finnish side by side on both Cerebras models, the owner rating; reasoning blocks and
+  their tokens checked), `just corpus-sync --fixtures --record` for 5.9's cassette and
+  `--reembed` on the dev database (approval for the write), the extraction eval live once
+  (report, regressions), the day's prices and the providers' terms in
+  `docs/local-environment.md`, the spend here. Also check: the gateway's cap stops master-key
+  requests and with which status (a 429 would make the reranker fall back quietly);
+  `create_host_path: false` makes `just up` fail on a mistyped `LITELLM_MAPPING` (only
+  `docker compose config` was run). The extraction eval runs with `--live`, not `--record`: the
+  phase 2-3 cassettes replay under `RECORDED_EXTERNAL_ALIASES`, and recording one again means
+  recording all of them (ADR-0022).
+- Review (2026-10-29, reviewer subagent): nothing blocking; five should-fix items applied
+  (`LITELLM_MAPPING` required with no default, Open WebUI's unredacted reach stated, the
+  re-recording rule, an ADR-0013 amendment, the scan naming its caller files one by one) and the
+  nits on the scan (star import, the construction key, `PublicText()` calls), the hosted caps
+  and no-content settings under test, the mapping mount refusing a missing file and the plan's
+  file list. Not done: holding `Prompt(` construction to the registry (only the registry builds
+  one today) and a hosted-path test of `VisionTranscription` (same reasoning as
+  `extract_vision`, which is tested).
+- Checks: `just lint test` green after the fixes (see the session log).

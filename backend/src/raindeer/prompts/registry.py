@@ -13,6 +13,10 @@ A prompt lives at `<root>/<name>/<version>.yaml`, e.g. `rent_extract/v1.yaml`, a
 single pass, so braces inside a value are never read as placeholders. A released version never
 changes (`versions.lock`, `lock.py`): a change is a new version.
 
+A rendered message with no values filled in (the system text, a user template without
+placeholders) is committed prompt text, so it is `PublicText` and may go to a hosted alias as
+it is (ADR-0022). A message with values is a plain `str`: the caller redacts it for one.
+
 A text format (ADR-0021; the corpus chunk and query texts an embedding is made of) has the same
 place and lock, and a `template` instead of `system` and `user`:
 
@@ -33,6 +37,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from raindeer.llm.aliases import Alias
 from raindeer.llm.types import CallContext, Message
+from raindeer.security.public import public_text
 
 PROMPTS_DIR = Path(__file__).resolve().parent
 
@@ -74,9 +79,10 @@ class Prompt:
     def render(self, /, **values: str) -> list[Message]:
         """The system and user messages, with every placeholder filled in."""
         _check_values(f"{self.name} {self.version}", self.placeholders, values)
+        user = _fill(self.user_template, values)
         return [
-            Message("system", _fill(self.system, {})),
-            Message("user", _fill(self.user_template, values)),
+            Message("system", public_text(_fill(self.system, {}))),
+            Message("user", user if self.placeholders else public_text(user)),
         ]
 
     def context(self, correlation_id: str | None = None) -> CallContext:

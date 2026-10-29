@@ -39,6 +39,8 @@ from raindeer.domain.corpus import (
 )
 from raindeer.domain.ids import new_id
 from raindeer.llm.types import CallContext
+from raindeer.security.pii import RedactedText
+from raindeer.security.public import PublicText
 
 AS_OF = date(2026, 10, 29)
 QUERY = "valitus asumistuesta"
@@ -181,6 +183,27 @@ async def test_search_fuses_the_stages_then_reranks(session: AsyncSession, corpu
             ),
         )
     ]
+
+
+async def test_the_query_goes_out_redacted_and_the_passages_as_public_text(
+    session: AsyncSession, corpus: Corpus
+) -> None:
+    # The query is user text, the corpus public (ADR-0022): a hosted embed or rerank alias
+    # gets the query redacted and the passages as they are. FTS stays local and reads it whole.
+    query = "Matti Virtanen kysyy: valitus asumistuesta"
+    embedder = FakeEmbedder()
+    reranker = FakeReranker()
+    result = await search_corpus(
+        CorpusRepository(session), query, AS_OF, Language.FIN, embedder=embedder, reranker=reranker
+    )
+
+    assert result.reranked
+    ((embedded,),) = embedder.calls
+    ((reranked_query, passages),) = reranker.calls
+    for sent in (embedded, reranked_query):
+        assert isinstance(sent, RedactedText)
+        assert "Virtanen" not in sent and "[NAME]" in sent and "asumistuesta" in sent
+    assert passages and all(isinstance(passage, PublicText) for passage in passages)
 
 
 async def test_search_returns_the_top_k(session: AsyncSession, corpus: Corpus) -> None:

@@ -15,7 +15,7 @@ from raindeer.commands._framework.context import Actor
 from raindeer.commands.corpus.embed_chunks import EmbedOutcome, embed_chunks
 from raindeer.commands.corpus.ingest_statute import CorpusActorError
 from raindeer.corpus.chunking import embed_batches
-from raindeer.corpus.ingest_chunks import chunk_format
+from raindeer.corpus.ingest_chunks import chunk_format, record_embeddings
 from raindeer.corpus.statutes import STATUTES
 from raindeer.db.models import Base
 from raindeer.db.repositories.corpus import CorpusRepository
@@ -23,6 +23,7 @@ from raindeer.domain.corpus import Chunk
 from raindeer.domain.ids import new_id
 from raindeer.llm.aliases import Alias
 from raindeer.llm.types import CallContext
+from raindeer.security.public import PublicText
 
 NOW = datetime(2026, 10, 28, 12, 0, tzinfo=UTC)
 ACTOR = Actor.system("corpus-sync")
@@ -142,6 +143,18 @@ async def test_a_changed_section_embeds_only_its_chunk(
     assert outcome.counts["chunks_embedded"] == 1
 
 
+async def test_chunk_texts_go_out_as_public_text(
+    session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    # Statute text is public: a hosted embed alias takes it unredacted (ADR-0022).
+    await sync(session_factory, "13/2003")
+    embedder = FakeEmbedder()
+    await embed(session_factory, embedder)
+
+    assert embedder.calls
+    assert all(isinstance(text, PublicText) for batch in embedder.calls for text in batch)
+
+
 async def test_an_outage_leaves_chunks_without_vectors_and_the_next_run_fills_them(
     session_factory: async_sessionmaker[AsyncSession],
 ) -> None:
@@ -258,3 +271,11 @@ async def test_only_a_system_job_embeds(session_factory: async_sessionmaker[Asyn
 def test_the_chunk_format_is_embedded_on_the_embed_alias() -> None:
     assert chunk_format().alias is Alias.EMBED
     assert (chunk_format().name, chunk_format().version) == ("corpus_chunk", "v1")
+
+
+async def test_the_fixture_recording_sends_public_text() -> None:
+    embedder = FakeEmbedder()
+    await record_embeddings(embedder, {"b" * 64: "TEST b", "a" * 64: "TEST a"}, batch_size=1)
+
+    assert embedder.calls == [("TEST a",), ("TEST b",)]
+    assert all(isinstance(text, PublicText) for batch in embedder.calls for text in batch)

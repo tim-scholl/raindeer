@@ -82,8 +82,9 @@ class Settings(BaseSettings):
     # Prompt and response text in traces (ADR-0014). Off by default; only with a local Langfuse.
     llm_trace_content: bool = False
     # Aliases whose provider is external (ADR-0017), comma-separated. Text to one of them must be
-    # redacted, and images or documents are refused, unless the alias is approved
-    # (`APPROVED_EXTERNAL_ALIASES`). Empty means none.
+    # redacted or public, and images or documents are refused, unless the alias is approved
+    # (`APPROVED_EXTERNAL_ALIASES`). Empty means none. Default: every alias, as the development
+    # and showcase mappings are hosted (ADR-0022).
     llm_external_aliases: Annotated[frozenset[Alias], NoDecode] = DEFAULT_EXTERNAL_ALIASES
     # Declares that this instance holds only synthetic data (ADR-0017): images and documents may
     # then go to any external alias. Off by default.

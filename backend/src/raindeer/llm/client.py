@@ -59,6 +59,7 @@ from raindeer.llm.types import (
     Usage,
 )
 from raindeer.security.pii import RedactedText
+from raindeer.security.public import PublicText
 
 logger = structlog.get_logger(__name__)
 
@@ -543,6 +544,11 @@ class LlmClient:
             pages_processed=pages_processed,
         )
 
+    def requires_redaction(self, alias: Alias) -> bool:
+        """Whether text to `alias` must be redacted or public: an external alias that isn't
+        approved (ADR-0017). Callers redact their messages for it; the guard checks."""
+        return alias in self._external_aliases and alias not in APPROVED_EXTERNAL_ALIASES
+
     def _check_egress(
         self,
         alias: Alias,
@@ -553,12 +559,13 @@ class LlmClient:
         documents: int = 0,
     ) -> None:
         """Refuse content that may not leave the local environment (ADR-0017): for an external
-        alias that isn't approved, text must be `RedactedText`, and images and documents need
-        synthetic mode. Runs before tracing, so a refused call leaves no trace."""
-        if alias not in self._external_aliases or alias in APPROVED_EXTERNAL_ALIASES:
+        alias that isn't approved, text must be `RedactedText` or `PublicText` (ADR-0022), and
+        images and documents need synthetic mode. Runs before tracing, so a refused call leaves
+        no trace."""
+        if not self.requires_redaction(alias):
             return
         reason: str | None = None
-        if any(not isinstance(text, RedactedText) for text in texts):
+        if any(not isinstance(text, RedactedText | PublicText) for text in texts):
             reason = "unredacted_text"
         elif images and not self._synthetic_data_only:
             reason = "image"

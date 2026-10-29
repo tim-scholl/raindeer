@@ -25,8 +25,9 @@ from raindeer.intake.extract import (
     vision_prompt,
 )
 from raindeer.intake.parsing import PageImage
-from raindeer.llm.aliases import Alias
+from raindeer.llm.aliases import DEFAULT_EXTERNAL_ALIASES, RECORDED_EXTERNAL_ALIASES, Alias
 from raindeer.llm.client import LlmClient
+from raindeer.llm.errors import EgressRefusedError
 
 HETU = "140392-937D"
 RECEIVED = date(2026, 9, 1)
@@ -56,12 +57,16 @@ class Gateway:
         self.answer = json.dumps(answer)
         self.requests: list[dict[str, Any]] = []
 
-    def client(self) -> LlmClient:
+    def client(
+        self, external: frozenset[Alias] = RECORDED_EXTERNAL_ALIASES, *, synthetic: bool = False
+    ) -> LlmClient:
         return LlmClient(
             base_url="http://gateway.test",
             api_key=SecretStr("sk-test-key-not-a-secret"),
             transport=httpx2.MockTransport(self._handle),
             max_retries=0,
+            external_aliases=external,
+            synthetic_data_only=synthetic,
         )
 
     def _handle(self, request: httpx2.Request) -> httpx2.Response:
@@ -169,6 +174,46 @@ async def test_extract_sends_every_page_redacted_at_temperature_zero() -> None:
     assert request["temperature"] == 0
     schema = request["response_format"]["json_schema"]["schema"]
     assert schema == RentalAgreementExtraction.model_json_schema()
+
+
+async def test_extract_redacts_names_for_a_hosted_alias_and_grounds_on_the_text() -> None:
+    gateway = Gateway(LEASE_ANSWER)
+    pages = [LEASE_PAGES[0] + "\nVuokranantaja: Matti Virtanen", LEASE_PAGES[1]]
+    async with gateway.client(DEFAULT_EXTERNAL_ALIASES) as client:
+        result = await extract(
+            client, DocumentType.RENTAL_AGREEMENT, pages, ParsePath.TEXT_LAYER, received_on=RECEIVED
+        )
+
+    (request,) = gateway.requests
+    sent = request["messages"][-1]["content"]
+    assert "Virtanen" not in sent and "[NAME]" in sent
+    assert HETU not in sent and "650,00" in sent and "Kunta: Tampere" in sent
+    # Grounding is unchanged: the values are checked against the identifier-redacted text.
+    assert result.payload.rent_monthly == Money(cents=65000)
+    assert result.payload.municipality == "Tampere"
+    assert FieldIssue(field="deposit", reason="not_in_text") in result.issues
+
+
+async def test_extract_vision_on_a_hosted_alias_needs_synthetic_mode() -> None:
+    # Its prompt has no values: system and user text are public, the page images aren't.
+    gateway = Gateway(LEASE_ANSWER)
+    async with gateway.client(DEFAULT_EXTERNAL_ALIASES) as client:
+        with pytest.raises(EgressRefusedError) as raised:
+            await extract_vision(
+                client,
+                DocumentType.RENTAL_AGREEMENT,
+                PAGE_IMAGES,
+                LEASE_PAGES,
+                received_on=RECEIVED,
+            )
+    assert raised.value.reason == "image"
+    assert gateway.requests == []
+
+    async with gateway.client(DEFAULT_EXTERNAL_ALIASES, synthetic=True) as client:
+        await extract_vision(
+            client, DocumentType.RENTAL_AGREEMENT, PAGE_IMAGES, LEASE_PAGES, received_on=RECEIVED
+        )
+    assert len(gateway.requests) == 1
 
 
 @pytest.mark.parametrize(

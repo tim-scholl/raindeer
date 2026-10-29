@@ -29,6 +29,7 @@ from raindeer.db.repositories.corpus import CorpusRepository
 from raindeer.domain.corpus import Chunk
 from raindeer.llm.client import LlmClient
 from raindeer.llm.replay import CassetteMissError, ReplayTransport
+from raindeer.security.public import public_text
 
 NOW = datetime(2026, 10, 28, 12, 0, tzinfo=UTC)
 ACTOR = Actor.system("corpus-sync")
@@ -148,7 +149,7 @@ async def test_the_committed_cassette_reproduces_every_vector_and_misses_a_chang
         text_format = chunk_format()
         for batch in embed_batches(texts):
             result = await llm.embed(
-                text_format.alias, [texts[h] for h in batch], text_format.context()
+                text_format.alias, [public_text(texts[h]) for h in batch], text_format.context()
             )
             assert result.model is not None
             expected |= {h: float32(v) for h, v in zip(batch, result.vectors, strict=True)}
