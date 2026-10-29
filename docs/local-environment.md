@@ -70,7 +70,8 @@ agreement):
   "Opted In" switch; an admin with a payment method; not reversible in the dashboard; free
   tokens may be voided). After the opt-out, inputs are deleted once processed ("zero-day
   retention", its FAQ); before it, no retention period is stated. Processing in the US. What
-  went out so far: statute text (public), redacted queries and the synthetic smoke inputs.
+  went out before it: statute text (public), redacted queries and the synthetic smoke inputs.
+  Opted out by the owner 2026-10-29.
 - Mistral OCR: unchanged (zero data retention, ADR-0012 amendment 2026-10-07).
 Open WebUI
 (`just up-full`) reaches every alias of the mounted mapping with its own key, unredacted and
