@@ -676,7 +676,7 @@ Notes:
 ---
 
 ## 5.6 Retrieval eval questions
-Status: in progress
+Status: done (2026-10-29: signed off by the owner)
 Depends on: 5.2 (the acts' texts); owner: sign-off before 5.13 tunes the search (moved from 5.10,
 2026-10-29)
 Suggested model: opus high
@@ -699,9 +699,10 @@ Done when:
 - [x] 30 Finnish and at least five Swedish questions with accepted sections and reasons
   (30 and 7, version 2026-10-27)
 - [x] The schema test passes (`tests/evals/test_eval_retrieval_questions.py`, 61 tests)
-- [ ] The owner has signed them off (date in Notes) before 5.13's first measured run (moved from
+- [x] The owner has signed them off (date in Notes) before 5.13's first measured run (moved from
   5.10 on 2026-10-29); the
-  questions are listed under "Needs owner review" until then (listed 2026-10-27)
+  questions are listed under "Needs owner review" until then (listed 2026-10-27; signed off
+  2026-10-29, version 2026-10-29, the schema test at 58 tests)
 
 Notes:
 - Owner at the plan (2026-10-27): the schema and loader live in `raindeer.evals.retrieval.questions`
@@ -713,6 +714,14 @@ Notes:
 - For 5.13: hits are scored by section key, so a past question whose quote is in both wordings
   (fi-07) shows the `as_of` filter works only if the runner also checks the retrieved chunk is
   the wording in force on `as_of`.
+- Signed off by the owner on 2026-10-29 after a review by Olli (Finnish speaker, not a lawyer)
+  against the fixture text; the decisions are in the README, "Review decisions (2026-10-29)".
+  Changed: fi-16 accepts only 434/2003 § 49 c (1412/1997 § 24 has no time limit), fi-19 asks about
+  rental income and accepts only 48/2026 § 17, fi-29 asks "tulleen perille" and accepts only
+  731/2001 § 20 a (13/2003 § 19 gives the wrong day for Kela); fi-16 and fi-29 lose `cross_act`.
+  New README rule: an accepted section must answer the question correctly on its own. Version
+  2026-10-29; the other questions' `as_of` stays 2026-10-27. The reranker putting 938/2014 § 40
+  first for fi-01 goes to 5.13b's misses.
 
 ---
 

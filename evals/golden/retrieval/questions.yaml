@@ -1,8 +1,8 @@
 # Retrieval eval questions (task 5.6, ADR-0021). Drafted by the agent from the recorded Finlex
-# fixtures; not signed off by the owner yet (STATUS.md, "Needs owner review"). Format and rules:
+# fixtures; reviewed by Olli and signed off by the owner on 2026-10-29. Format and rules:
 # README.md in this directory. Quotes are words of the accepted section's wording in force on
 # `as_of`, checked by tests/evals/test_eval_retrieval_questions.py.
-version: "2026-10-27"
+version: "2026-10-29"
 questions:
   # --- Laki yleisestä asumistuesta 938/2014 ------------------------------------------------------
 
@@ -176,17 +176,13 @@ questions:
         section: "14"
         quote: Toimeentulotuen myöntää hakemuksesta sen kunnan toimielin
 
-  # Cross-act: Kela's toimeentulotuki decision is contested by a request for a review under hallintolaki.
+  # Kela's toimeentulotuki decision is contested by a request for a review under hallintolaki.
   - id: fi-16
     language: fin
     as_of: 2026-10-27
     question: Olen eri mieltä Kelan toimeentulotukipäätöksestä. Kuinka pitkä aika minulla on pyytää sen muuttamista?
-    tags: [cross_act]
-    reason: The act points the review request to hallintolaki, which sets 30 days from receiving the decision.
+    reason: The 30 days from receiving the decision are only in hallintolaki; 1412/1997 § 24 points there without a time limit.
     accepted:
-      - statute: 1412/1997
-        section: "24"
-        quote: Oikaisuvaatimuksesta säädetään hallintolaissa
       - statute: 434/2003
         section: 49c
         quote: Oikaisuvaatimus on tehtävä 30 päivän kuluessa päätöksen tiedoksisaannista
@@ -216,15 +212,12 @@ questions:
   - id: fi-19
     language: fin
     as_of: 2026-10-27
-    question: Paljonko voin tienata kuukaudessa ennen kuin yleistukeni pienenee?
-    reason: Half of income above 311 euros a month is deducted in the needs test; pay from work is also adjusted under the unemployment security act's rules that section 15 applies.
+    question: Saan vuokratuloja omistamastani asunnosta. Paljonko niitä saa olla kuukaudessa, ennen kuin yleistukeni pienenee?
+    reason: Half of income above 311 euros a month is deducted in the needs test. Pay from work is left out on purpose, since section 15 applies the unemployment security act's adjustment to it.
     accepted:
       - statute: 48/2026
         section: "17"
         quote: vähennetään 50 prosenttia siitä 16 §:ssä säädetyn mukaisesti määrätystä tulojen osasta, joka ylittää 311 euroa kuukaudessa
-      - statute: 48/2026
-        section: "15"
-        quote: oikeudesta soviteltuun työttömyysetuuteen
 
   - id: fi-20
     language: fin
@@ -332,16 +325,12 @@ questions:
   - id: fi-29
     language: fin
     as_of: 2026-10-27
-    question: Kelan päätös tuli OmaKelaan. Monentenako päivänä se katsotaan saaduksi?
-    tags: [cross_act]
-    reason: Kela's electronic decisions count as received on the seventh day, departing from the e-services act's third day.
+    question: Kelan päätös tuli OmaKelaan. Monentenako päivänä sen katsotaan tulleen perille?
+    reason: Kela's electronic decisions count as received on the seventh day; 731/2001 § 20 a departs from the e-services act's third day, so 13/2003 § 19 alone gives the wrong day.
     accepted:
       - statute: 731/2001
         section: 20a
         quote: päätös katsotaan kuitenkin annetun tiedoksi seitsemäntenä päivänä viestin lähettämisestä
-      - statute: 13/2003
-        section: "19"
-        quote: Asiakirja katsotaan annetun tiedoksi kolmantena päivänä viestin lähettämisestä
 
   # --- Laki säädettyjen määräaikain laskemisesta 150/1930 ----------------------------------------
 

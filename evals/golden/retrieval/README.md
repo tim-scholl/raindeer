@@ -8,8 +8,8 @@ pipeline. The Swedish questions are reported separately and are not part of the 
 
 The agent drafted the questions from the recorded Finlex fixtures
 (`evals/fixtures/corpus/finlex/`). The owner signs them off before the search is tuned (task
-5.10). After that they are not changed to fit results. Status: **not signed off** (`STATUS.md`,
-"Needs owner review").
+5.13). After that they are not changed to fit results. Status: **signed off by the owner on
+2026-10-29**, version 2026-10-29, after the review below.
 
 ## Format
 
@@ -42,6 +42,8 @@ English.
 - `cross_act` questions accept sections of more than one act. Among them is an appeal under
   938/2014 whose start hallintolaki also governs (fi-09).
 - `definition` questions ask what a word in the act means.
+- An accepted section must answer the question correctly on its own. A section that only points
+  to another act, or gives a rule another section overrides, is not accepted.
 
 `backend/tests/evals/test_eval_retrieval_questions.py` checks all of this against the fixtures.
 It builds 5.4's section history (`corpus.history`) and requires each accepted section to be in
@@ -49,15 +51,15 @@ force and not repealed on `as_of`, with the quote among its words. Each `past` q
 accepted section whose wording on `as_of` differs from the current one. The test also checks the
 counts, the act spread and the tags.
 
-## The set (version 2026-10-27)
+## The set (version 2026-10-29)
 
 | Act | Finnish | Swedish |
 | --- | --- | --- |
 | 938/2014 laki yleisestä asumistuesta | fi-01–fi-09 (fi-09 cross-act) | sv-01–sv-03 |
-| 1412/1997 laki toimeentulotuesta | fi-10–fi-16 (fi-16 cross-act) | sv-04 |
+| 1412/1997 laki toimeentulotuesta | fi-10–fi-16 | sv-04 |
 | 48/2026 yleistukilaki | fi-17–fi-21 | sv-05 |
-| 434/2003 hallintolaki | fi-22–fi-26, also in fi-09, fi-16 | sv-06 |
-| 13/2003 laki sähköisestä asioinnista viranomaistoiminnassa | fi-27, fi-28, also in fi-29 | |
+| 434/2003 hallintolaki | fi-22–fi-26, also in fi-09; fi-16 is answered here | sv-06 |
+| 13/2003 laki sähköisestä asioinnista viranomaistoiminnassa | fi-27, fi-28 | |
 | 731/2001 laki Kansaneläkelaitoksesta | fi-29, also in fi-09, fi-23 | |
 | 150/1930 laki säädettyjen määräaikain laskemisesta | fi-30 | sv-07 |
 
@@ -66,35 +68,33 @@ counts, the act spread and the tags.
   it holds income from assets), fi-15 (1412/1997 § 14 on 1.6.2016, when the municipality granted
   toimeentulotuki), fi-27 (13/2003 § 19 on 1.6.2025, when electronic delivery needed consent).
 - **Definition:** fi-02 (ruokakunta), fi-03 and sv-02 (avopuoliso), fi-11 (perhe), fi-12 (perusosa).
-- **Cross-act:** fi-09, fi-16, fi-29.
+- **Cross-act:** fi-09.
 
-## For the owner's review
+## Review decisions (2026-10-29)
 
-These are mappings the agent chose. They are not legal interpretation; each needs a decision:
+Reviewed by Olli (Finnish speaker, not a lawyer) against the fixture text. These are retrieval
+mappings, not legal interpretation.
 
-1. **fi-29 accepts 13/2003 § 19 (third day) next to 731/2001 § 20 a (seventh day).** For Kela's
-   decisions, § 20 a overrides § 19, and a hit on § 19 alone would point at the wrong day. Is it
-   kept as accepted, or is fi-29 narrowed to § 20 a (and lose its `cross_act` tag)?
-2. **fi-16 accepts 1412/1997 § 24, which only points to hallintolaki.** The 30 days are in
-   434/2003 § 49 c. Is a hit on § 24 alone enough?
-3. **fi-09 accepts three sections for the delivery day.** These are 938/2014 § 35, 434/2003 § 59
-   and 731/2001 § 20 a. § 35 is the act's own rule; the other two are the general rules for
-   delivery.
-4. **fi-23 is a general question ("my application was rejected").** It accepts 731/2001 § 22 a
-   (Kela's decisions) next to 434/2003 § 45.
-5. **fi-13 accepts 1412/1997 § 2 a next to § 10.** § 2 a's third subsection refers to § 10's
-   reduction.
-6. **fi-01 accepts only 938/2014 § 35.** It doesn't accept § 37 (a late appeal) or § 40. In
-   5.5's live check the reranker put § 40 first for this question.
-7. **150/1930 § 5 (fi-30, sv-07) is flagged `validity_uncertain` by 5.4.** The act has one
-   consolidated version, so its wordings are dated from that version (9.3.2005). It is in force
-   on `as_of` either way.
-8. **938/2014 § 34 (not accepted anywhere) still names hallintolainkäyttölaki 586/1996.** That
-   act was repealed by 808/2019. The fixtures hold only § 34's original wording, in force since
-   1.1.2015 and never amended.
-9. **fi-19 accepts 48/2026 § 15 next to § 17.** "Tienata" means pay from work. § 17's 311 €
-   needs test counts all income, but § 15 applies the unemployment security act's adjustment
-   (soviteltu työttömyysetuus) to yleistuki, and that may be what settles pay from work.
-10. **731/2001 § 20 a (fi-29) departs from "19 §:n 2 momentissa" of 13/2003.** Since 14.4.2026
-    the third-day rule is in 13/2003 § 19's third subsection, so the reference looks stale in
-    the fixture text, like item 8.
+The Finnish questions read as everyday questions. Changes:
+
+1. **fi-29 is narrowed to 731/2001 § 20 a** and loses its `cross_act` tag. 13/2003 § 19 alone
+   gives the third day, which is wrong for Kela's decisions. The question now asks "Monentenako
+   päivänä sen katsotaan tulleen perille?" instead of the legal "katsotaan saaduksi".
+2. **fi-16 drops 1412/1997 § 24** and loses its `cross_act` tag. § 24 says the decision can be
+   contested under hallintolaki but has no time limit; only 434/2003 § 49 c answers "how long".
+3. **fi-09 is kept as is.** All three sections give the seventh day for a letter.
+4. **fi-23 is kept as is.** § 22 a makes hallintolaki § 45 apply to Kela's decisions, which
+   answers whether a decision without reasons is allowed.
+5. **fi-13 is kept as is.** § 2 a says the basic amount is reduced under § 10, which answers the
+   yes/no question.
+6. **fi-01 is kept to § 35 only.** § 40 is about annulling a final decision and § 37 about a late
+   appeal; neither has the 30 days. The reranker ranking § 40 first is a finding for 5.13b's misses.
+7. **150/1930 § 5 is kept as is.**
+8. **938/2014 § 34: no change to the set.** The outdated reference to 586/1996 matters for the
+   explanation step, not for retrieval.
+9. **fi-19 is rewritten to ask about rental income and accepts only 48/2026 § 17.** § 15 applies
+   the unemployment security act's adjustment to pay from work, so the 311 € in § 17 may be the
+   wrong answer for "tienata"; the old question was ambiguous.
+10. **731/2001 § 20 a: no change to the set.** The fixture confirms 13/2003 § 19's third-day rule
+    is now in its third subsection, so "19 §:n 2 momentissa" is an outdated reference in the
+    statute itself. Handled like item 8.

@@ -1,9 +1,9 @@
 # Status
 
-_Last updated: 2026-10-29 (task 5.13a done: the retrieval eval runner, scoring and report, without a live call or a measured report; 5.13b next once 5.6's questions are signed off; 5.16's eval regressions, 5.8's rules, 5.6's questions and 5.7's new flags wait for the owner)_
+_Last updated: 2026-10-29 (5.6's questions signed off by the owner after Olli's review, version 2026-10-29; task 5.13a done; 5.13b next, with the owner present to record; 5.16's eval regressions, 5.8's rules and 5.7's new flags wait for the owner)_
 
 **Phase:** 5 — Legal corpus (planned in `docs/tasks/phase-5.md`; phase 4 merged to `main` in PR #6)
-**Next:** 5.13b, the measured run and the tuning, once 5.6's questions are signed off (waiting for a Finnish colleague's feedback; owner present to record); 5.7's new flags, 5.8's reference rules and 5.16b's eval regressions ("Needs owner review") wait for the owner. Until 5.13b records the query cassette, a bare `just eval` exits 2 on the retrieval suite
+**Next:** 5.13b, the measured run and the tuning, on 5.6's signed-off questions (2026-10-29; owner present to record); 5.7's new flags, 5.8's reference rules and 5.16b's eval regressions ("Needs owner review") wait for the owner. Until 5.13b records the query cassette, a bare `just eval` exits 2 on the retrieval suite
 **Then:** 5.13 (the eval on the hosted models, then the tuning) → 5.14 → merge phase 5 → phase 7 (owner) alongside phase 8 (a co-developer) → alignment session (MVP checkpoint) → phase 6 (with 5.11) → phase 9 as showcase readiness. Re-plan 2026-10-28 (`docs/implementation-plan.md`, "Revised order"): university project, about 100 € for hosted models, artificial data, no lawyer review; 5.11 moved to phase 6, 5.12 deferred. 5.6's eval questions signed off before 5.13 tunes the search (moved from 5.10, 2026-10-29)
 **Branch:** `phase-5/legal-corpus`, created from `main` at `4615814` on 2026-10-26, not pushed (one developer, one branch, `STATUS.md` updated on it; owner to say otherwise)
 
@@ -44,7 +44,7 @@ _Last updated: 2026-10-29 (task 5.13a done: the retrieval eval runner, scoring a
 - [x] Phase 5: restart SeaweedFS after task 5.2 so the entrypoint creates the `corpus` bucket — done 2026-10-26 (`docker restart raindeer-seaweedfs-1`, approved by the owner); `RAINDEER_FINLEX_USER_AGENT` added to `infra/compose/.env` by the owner 2026-10-26; `just migrate` after task 5.1 (migration 0007) — done by the owner 2026-10-26 (0006 and 0007)
 - [ ] Phase 5: be present to record the corpus embeddings (5.9) and the retrieval eval (5.13); live models run on your machine only — 5.9 recorded 2026-10-28 with the owner present (37 requests, 1,181 vectors); 5.15's dev-database backfill done 2026-10-28 (replayed the cassette, no live call). From 5.16 the models are hosted and 5.13 records on them; any developer with the gateway key can record
 - [ ] Phase 5, task 5.16 (re-plan 2026-10-28): create the hosted provider accounts, put the API keys in `infra/compose/.env`, decide the budget split (about 100 € for development, testing and the showcase) and accept ADR-0022 — budget split decided 2026-10-29 (40 € development, 30 € showcase, 30 € reserve). Done 2026-10-29: ADR-0022 accepted; Cerebras and Voyage accounts with prepaid balances, auto-recharge off (Voyage 5 USD, Cerebras 10 USD); `CEREBRAS_API_KEY` and `VOYAGE_API_KEY` in `infra/compose/.env`. 5.16b (2026-10-29): the development mapping live, spend 1.61 USD of the 15 USD cap. Terms noted 2026-10-29 (`docs/local-environment.md`): both US, Cerebras doesn't train on or store inputs, Voyage trains on them unless the organisation opts out (opted out by the owner 2026-10-29). Still open: keys for the other developers; `LITELLM_MAPPING=dev` (every existing `.env` needs `LITELLM_MAPPING` now, or `just up` stops: `local` keeps the Unraid models until the keys exist), the external aliases and `RAINDEER_SYNTHETIC_DATA_ONLY=true` as in `.env.example` (steps in `docs/owner-checklist.md`)
-- [ ] Phase 5: sign off the eval questions (5.6, before 5.13 tunes the search; moved from 5.10 on 2026-10-29), the section-history flags and consistency disagreements (5.4, 5.7), the reference parser's rules (5.8) and the parameter seed (5.11, moved to phase 6 on 2026-10-28) — 5.3's parser choices and 5.4's history signed off 2026-10-27 (two flag rules added to 5.7); the 24 wordings 5.7's rules (A) and (B) add still to sign off ("Needs owner review")
+- [ ] Phase 5: sign off the section-history flags and consistency disagreements (5.4, 5.7), the reference parser's rules (5.8) and the parameter seed (5.11, moved to phase 6 on 2026-10-28) — the eval questions (5.6) signed off 2026-10-29 after Olli's review; 5.3's parser choices and 5.4's history signed off 2026-10-27 (two flag rules added to 5.7); the 24 wordings 5.7's rules (A) and (B) add still to sign off ("Needs owner review")
 - [ ] Phase 5: check the Finlex open data terms of use (the API pages state no licence; statutes aren't protected by copyright) — before staging, not blocking phase 5; no staging in the university project (2026-10-28), worth a look before the showcase
 
 Full list: `docs/owner-checklist.md`
@@ -82,21 +82,6 @@ Cleaned up 2026-10-28 (owner): the items signed off in phases 4 and 5 and the on
   - Read: these are Finlex metadata differences between the languages; the history can't tell
     which side is right. A lawyer checks § 9, § 11, § 27 b and 434/2003 §§ 29, 53, 54 before
     staging.
-
-- Retrieval eval questions v2026-10-27 (`evals/golden/retrieval/questions.yaml`, task 5.6),
-  drafted by the agent from the fixtures, not legal advice; sign off before 5.13 tunes the
-  search (ADR-0021). 30 Finnish (fi-01–fi-30) and 7 Swedish (sv-01–sv-07), each with `as_of`,
-  accepted sections (any one is a hit), the deciding words quoted from the wording in force on
-  `as_of`, and a reason. Spread: 938/2014 9, 1412/1997 7, 48/2026 5, 434/2003 5, 13/2003 2,
-  731/2001 1, 150/1930 1 (Finnish, by the question's first act); past: fi-07, fi-08, fi-15,
-  fi-27, sv-03; cross-act: fi-09 (an asumistuki appeal's start: 938/2014 § 35, 434/2003 § 59,
-  731/2001 § 20 a), fi-16, fi-29. To check: that the questions read like users and not like the
-  statutes, and the ten mappings in the README's "For the owner's review", among them fi-29
-  accepting 13/2003 § 19 (third day) next to 731/2001 § 20 a (seventh day), fi-16 accepting
-  1412/1997 § 24 (only a pointer to hallintolaki), fi-19 accepting 48/2026 § 15 next to § 17,
-  and fi-01 accepting only 938/2014 § 35 (5.5's reranker put § 40 first). Finlex text to note:
-  938/2014 § 34 still names the repealed hallintolainkäyttölaki; 731/2001 § 20 a's "19 §:n
-  2 momentissa" now points at the wrong subsection of 13/2003 § 19.
 
 - Reference parser rules (task 5.8, `backend/src/raindeer/corpus/references.py`), drafted by the
   agent from Finnish drafting practice and the fixtures, not legal advice. Counts and the
@@ -188,6 +173,8 @@ Cleaned up 2026-10-28 (owner): the items signed off in phases 4 and 5 and the on
 Dropped 2026-10-28 (owner): deployment-only items (tz data in a slim image, the retention job, backups vs. key destruction, upload concurrency with rate limits); the university project isn't deployed.
 
 ## Session log
+
+- 2026-10-29 — Task 5.6 sign-off (done), Opus 5.5. The owner brought the questions back reviewed by Olli (Finnish speaker, not a lawyer); the agent diffed both files against the committed set and confirmed only the review's changes: fi-16 (only 434/2003 § 49 c), fi-19 (rental income, only 48/2026 § 17), fi-29 ("tulleen perille", only 731/2001 § 20 a), `cross_act` off fi-16 and fi-29, the README's new rule and "Review decisions (2026-10-29)". On the owner's go: marked signed off, version 2026-10-29, the README's stale 5.10 references pointed at 5.13, 5.6 done, its "Needs owner review" entry removed. Schema test 58 passed (61 before: three accepted sections fewer).
 
 - 2026-10-29 — Task 5.13a Retrieval eval runner (done; 5.13b open), Opus 5.5. Owner approved at the plan: the test database as the fresh database, in one rolled-back transaction. `corpus/tools.py`: `search_stages` split out of `search_corpus` (signature unchanged) so the eval scores every stage from the real search. `raindeer.evals.retrieval`: `suite.py` (`evals/retrieval/suite.yaml`, gate recall@5 ≥ 0.9 Finnish reranked), `scoring.py` (a hit is the accepted wording in force on `as_of`, by id; recall@1/5/10 and MRR per language and stage; an unreranked question fails the run), `runner.py` (fixtures through `sync_statute` and `embed_chunks`, accepted wordings resolved before any query), `report.py` (`eval-retrieval-<date>`, `.replay.local` / `.live.local` as the extraction eval), `cli.py` (`just eval retrieval`, replay refuses without `evals/fixtures/llm/retrieval/queries.json`). Tests first: scoring, the runner on 938/2014's fixtures with fakes (two questions, a past one, the reranker down, an unserved section), the CLI and report. End to end with an empty cassette: full fixture ingest, 37 questions resolve, stop at the first query (exit 2), database empty again. Reviewer: nothing blocking; exit codes for gateway and unserved errors, the partial-recording hint, resolving before any call, the `justfile` comment and three nits applied; three notes for 5.13b in the task. No live call, no cassette, no report, spend 0. `just lint test` green (5,524 backend).
 
