@@ -91,7 +91,8 @@ Order: 5.1 and 5.2 in parallel; 5.5 any time (owner present) → 5.3 (needs 5.2'
 Re-plan (owner, 2026-10-28): 5.15 → 5.10 → 5.16 (hosted models; embed and rerank before the
 eval is recorded) → 5.13 (needs 5.6, 5.10, 5.16) → 5.14 → merge to `main`. 5.11 moves to phase
 6, 5.12 is deferred. Then phases 7 and 8 in parallel (`docs/implementation-plan.md`).
-5.6's questions are signed off before 5.10 tunes the search. "Parallel: yes" marks tasks whose
+5.6's questions are signed off before 5.13 tunes the search (moved from 5.10 on 2026-10-29: 5.13
+now runs after 5.16, and the tuning needs its runner). "Parallel: yes" marks tasks whose
 contracts are fixed and whose files are disjoint, if a second worktree is used.
 
 ---
@@ -676,7 +677,8 @@ Notes:
 
 ## 5.6 Retrieval eval questions
 Status: in progress
-Depends on: 5.2 (the acts' texts); owner: sign-off before 5.10 tunes the search
+Depends on: 5.2 (the acts' texts); owner: sign-off before 5.13 tunes the search (moved from 5.10,
+2026-10-29)
 Suggested model: opus high
 Parallel: yes (with 5.3, 5.4, 5.7)
 
@@ -697,7 +699,8 @@ Done when:
 - [x] 30 Finnish and at least five Swedish questions with accepted sections and reasons
   (30 and 7, version 2026-10-27)
 - [x] The schema test passes (`tests/evals/test_eval_retrieval_questions.py`, 61 tests)
-- [ ] The owner has signed them off (date in Notes) before 5.10's first measured run; the
+- [ ] The owner has signed them off (date in Notes) before 5.13's first measured run (moved from
+  5.10 on 2026-10-29); the
   questions are listed under "Needs owner review" until then (listed 2026-10-27)
 
 Notes:
@@ -1015,8 +1018,8 @@ Notes:
 ---
 
 ## 5.10 Retrieval tools: get_section, search_corpus, expand and the section endpoint
-Status: todo
-Depends on: 5.5, 5.8, 5.9; owner: 5.6's questions signed off before tuning
+Status: done
+Depends on: 5.5, 5.8, 5.9 (the tuning, and with it the 5.6 sign-off, moved to 5.13 on 2026-10-29)
 Suggested model: opus high
 
 - Tests first. `corpus/tools.py` (ADR-0021): `get_section`, `search_corpus` (filters, FTS top 50,
@@ -1033,24 +1036,86 @@ Suggested model: opus high
 - `GET /v1/corpus/section-versions/{id}`: text by subsection, validity, statute, label,
   heading, Finlex link (ELI or API URL from the source); any authenticated user; 404 for an
   unknown id. OpenAPI regenerated.
-- Tuning only on the 5.6 questions' stage figures from 5.13's runner in replay, never by
-  editing questions; the choices (fusion constant, candidate counts, chunk budget) recorded in
-  Notes.
+- ~~Tuning only on the 5.6 questions' stage figures from 5.13's runner in replay~~ moved to 5.13
+  (owner, 2026-10-29): 5.13 runs after 5.16 in the re-planned order, so 5.10 ships ADR-0021's
+  parameters untuned.
 
 Files: `backend/src/raindeer/corpus/tools.py`, `backend/src/raindeer/corpus/search.py`,
 `backend/src/raindeer/api/corpus.py`, `backend/openapi.json`, tests
 
 Done when:
-- [ ] The table cases pass through `get_section` on the database (both languages)
-- [ ] Search tests with the fake embedder and reranker: filters (language, as of, statute,
+- [x] The table cases pass through `get_section` on the database (both languages)
+- [x] Search tests with the fake embedder and reranker: filters (language, as of, statute,
   benefit), fusion order, the reranker outage path, an empty result
-- [ ] `expand` follows references as of the date (tests): 938/2014 § 36 → § 34 (same act);
+- [x] `expand` follows references as of the date (tests): 938/2014 § 36 → § 34 (same act);
   § 38 on 1.1.2027 → hallintolaki 434/2003 § 50 (the 632/2026 wording), on 31.12.2026 no such
   reference (the earlier wording has none)
-- [ ] The endpoint answers for a section version and 404s otherwise; no case-file data in it
-- [ ] `just lint test` green
+- [x] The endpoint answers for a section version and 404s otherwise; no case-file data in it
+- [x] `just lint test` green
 
 Notes:
+- Plan approved by the owner 2026-10-29, with two changes: the OR-ed FTS query, and the tuning
+  (with the 5.6 sign-off) moved to 5.13. Both are recorded in the ADR-0021 amendment of
+  2026-10-29, which also lists the tools' shapes.
+- FTS: `websearch_to_tsquery` ANDs every word. In a read-only probe on the dev database, 1 of
+  the 37 eval questions matched any chunk in its language; with the lexemes OR-ed (the
+  language's `to_tsvector`, joined with `|`, cast to `tsquery`), 37 of 37 did.
+  `corpus/search.py` `or_query`.
+- `corpus/search.py` is pure (in the purity test, `uuid` allowed for types): the candidate and
+  ranking models, `fuse` (RRF, ties by best stage rank, then id; the chunk from the better
+  stage) and `apply_rerank` (the reranker's order; a candidate it leaves out follows in fused
+  order). Each stage ranks section versions at their best chunk; only one of the dev
+  database's 1,187 section versions has two chunks.
+- `corpus/tools.py`: `get_section`, `search_corpus` and `expand`. They are functions over
+  `CorpusRepository`; `search_corpus` takes the embedder and the reranker, `LlmClient` or the
+  fakes.
+  - `get_section` answers `not_found` (no statute, section or wording in the language) or
+    `not_covered` (the section exists, but no wording is served that day).
+  - `search_corpus`: `k` ≤ 20; a blank query raises. The query goes through `corpus_query` v1,
+    whose context goes to both model calls. An embedder outage raises. A reranker outage
+    returns the fused order with `reranked: false` and the warning
+    `corpus_search_rerank_unavailable`, which has no query text.
+- Repository: one "served on the date" condition (not superseded, in force, and a permanent
+  wording only while no temporary one covers the day). `section_version_in_force`, the search
+  stages and the incoming references all use it. `section_version_in_force`'s docstring is
+  corrected, and two permanent or two temporary overlapping wordings still raise. New reads:
+  `has_wording`, `located` (`LocatedSection` in `domain/corpus.py`), `newest_source`,
+  `citing_section_versions`, `query_lexemes`, `fts_candidates`, `vector_candidates` (an exact
+  cosine scan, not HNSW: about 1,200 chunks) and `chunk_texts`.
+- `GET /v1/corpus/section-versions/{id}` (`api/corpus.py`): any signed-in user; the text by
+  subsection, validity, flags, statute and title, label, headings and `superseded_at`.
+  Superseded rows are served too, for their citations. `finlex` is the newest consolidated
+  version showing the wording: its number, the `eId` and the API URL (`corpus/finlex.py`
+  `version_url`; the enacted text is `{lang}@`). `openapi.json` regenerated.
+- Tests:
+  - `tests/corpus/test_corpus_search.py` (pure).
+  - `tests/corpus/test_corpus_tools.py`: a seeded corpus with hand-set vectors; filters,
+    fusion and rerank ranks, top `k`, the outage path, an empty result, superseded rows and
+    other chunk formats, a stop-words-only query, the temporary overlay, `get_section`'s
+    answers, `expand`.
+  - `tests/corpus/test_corpus_tools_fixtures.py`: one sync of the fixtures, then every table
+    case through `get_section` in both languages, and the `expand` cases. 5.4's `latest_act`
+    isn't on a row, so it isn't checked there.
+  - `tests/db/test_db_corpus.py`: the overlay and the overlap error.
+  - `tests/queries/test_queries_corpus_api.py`: the endpoint.
+  - `FakeReranker` and fixed query vectors added to `tests/corpus/fakes.py`.
+- No live model call and no write to the dev database. Two read-only queries were run on it: the
+  FTS probe at the plan, and one check of a query's Finnish lexemes.
+- Review: nothing blocking. Two test gaps fixed:
+  - a section split into two chunks counts once, at each stage's best chunk (a mutation without
+    the window's filter fails it);
+  - the overlay leaves other sections' permanent wordings served.
+  Nits applied: the 632/2026 wording asserted, a comment tying `_TS_CONFIG` to `chunks.tsv`,
+  and labels documented as finding no section in chapter-numbered acts. Left as they are:
+  - `statute_title` from the registry, which is the sync's source;
+  - `tools.py` importing `Embedder` from `commands/corpus/embed_chunks`, as `ingest_chunks`
+    does;
+  - only `ModelUnavailableError` degrading the rerank (ADR-0021). A `ModelRequestError` (a
+    hosted reranker answering 4xx) fails the search; worth knowing for 5.16.
+  - `not_covered` also after a section's last wording ended; phase 7 may need to tell that apart.
+  The reviewer saw `test_commands_reminder_job.py::test_each_lead_time_sends_one_in_app_and_one_email_reminder`
+  fail once and pass on rerun; it is unrelated to this task.
+- `just lint test` green: 5,201 backend tests, frontend 1.
 
 ---
 
@@ -1127,6 +1192,10 @@ Parallel: yes (with 5.12)
   extraction eval; exit 1 when the gate (recall@5 ≥ 0.9, Finnish, reranked) fails.
 - The measured run, recorded live with the owner, then replayed green; misses listed with the
   ranks of their accepted sections at each stage.
+- Tuning (moved from 5.10, owner 2026-10-29): only on the signed-off 5.6 questions' stage figures
+  from this runner in replay, never by editing questions; the choices (fusion constant,
+  candidate counts, chunk budget, the FTS query) recorded in Notes and, where they change
+  ADR-0021's parameters, in an ADR-0021 amendment.
 
 Files: `backend/src/raindeer/evals/retrieval/**`, `backend/src/raindeer/evals/__main__.py`,
 `evals/retrieval/suite.yaml`, `evals/fixtures/llm/retrieval/**`, `evals/reports/**`, tests

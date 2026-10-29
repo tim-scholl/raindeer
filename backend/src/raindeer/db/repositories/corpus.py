@@ -1,7 +1,11 @@
 """The legal corpus tables (ADR-0020, ADR-0021): public data, not scoped to a user.
 
 Writes are for the corpus commands only (`commands/corpus/`, task 5.7); tests may seed through
-them. Reads serve the corpus tools. Search queries come with the search (task 5.10).
+them. Reads serve the corpus tools (`corpus/tools.py`, task 5.10), the search's stages among them.
+
+A wording is served on a day when it isn't superseded and is in force then, and a permanent
+wording only while no temporary wording of its section and language is (ADR-0020 amendment
+2026-10-27: a temporary wording overlays the permanent one).
 """
 
 from array import array
@@ -10,19 +14,37 @@ from datetime import date
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import Select, Table, exists, insert, select, update
+from sqlalchemy import (
+    ColumnElement,
+    FromClause,
+    Select,
+    Table,
+    Text,
+    and_,
+    cast,
+    exists,
+    func,
+    insert,
+    literal,
+    or_,
+    select,
+    update,
+)
+from sqlalchemy.dialects.postgresql import REGCONFIG, TSQUERY
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from raindeer.db.codec import to_json_value
 from raindeer.db.models import Base
 from raindeer.db.repositories._base import NotFoundError, plain
 from raindeer.domain.corpus import (
+    BenefitTag,
     Chunk,
     CorpusEvent,
     Language,
     LegalDocument,
     LegalSection,
     LegalVersion,
+    LocatedSection,
     Parameter,
     SectionRef,
     SectionVersion,
@@ -53,6 +75,54 @@ _MUTABLE_SECTION_VERSION_COLUMNS = (
     "superseded_at",
     "updated_at",
 )
+
+
+# Postgres's text search configuration per language; must match `chunks.tsv`
+# (`TSV_EXPRESSION` in `db/models/corpus.py`, migration 0007).
+_TS_CONFIG = {Language.FIN: "finnish", Language.SWE: "swedish"}
+
+
+def _in_force(table: FromClause, as_of: date) -> ColumnElement[bool]:
+    return and_(
+        table.c.valid_from <= as_of,
+        or_(table.c.valid_to.is_(None), table.c.valid_to > as_of),
+    )
+
+
+def _served_on(as_of: date) -> ColumnElement[bool]:
+    """`section_versions` rows served on `as_of` (module docstring)."""
+    overlay = _section_versions.alias("overlay")
+    temporary_in_force = exists().where(
+        overlay.c.section_id == _section_versions.c.section_id,
+        overlay.c.language == _section_versions.c.language,
+        overlay.c.temporary.is_(True),
+        overlay.c.superseded_at.is_(None),
+        _in_force(overlay, as_of),
+    )
+    return and_(
+        _section_versions.c.superseded_at.is_(None),
+        _in_force(_section_versions, as_of),
+        or_(_section_versions.c.temporary.is_(True), ~temporary_in_force),
+    )
+
+
+def _search_filters(
+    language: Language,
+    as_of: date,
+    chunk_format: str,
+    statutes: Collection[StatuteId] | None,
+    benefit: BenefitTag | None,
+) -> list[ColumnElement[bool]]:
+    filters = [
+        _chunks.c.language == language.value,
+        _chunks.c.chunk_format == chunk_format,
+        _served_on(as_of),
+    ]
+    if statutes is not None:
+        filters.append(_documents.c.statute_id.in_(sorted(statutes)))
+    if benefit is not None:
+        filters.append(_documents.c.benefit_tags.contains([benefit.value]))
+    return filters
 
 
 def _row(obj: Any, *, json_columns: frozenset[str] = frozenset()) -> dict[str, Any]:
@@ -236,11 +306,13 @@ class CorpusRepository:
     async def section_version_in_force(
         self, statute_id: StatuteId, section_key: str, language: Language, as_of: date
     ) -> SectionVersion | None:
-        """The wording of a section in force on `as_of`, not superseded; None if there is none
-        (the tools tell `not_covered` from not found, task 5.10).
+        """The wording of a section served on `as_of`: a temporary one running then, else the
+        permanent one; never a superseded one. None if there is none (`get_section` tells
+        `not_covered` from not found).
 
-        Raises MultipleResultsFound if two wordings overlap: the database doesn't prevent it,
-        the history (task 5.4) must, and an overlap is a bug to surface, not to pick from."""
+        Raises MultipleResultsFound if two permanent or two temporary wordings overlap: the
+        database doesn't prevent it, the history (task 5.4) must, and an overlap is a bug to
+        surface, not to pick from."""
         statement = (
             select(_section_versions)
             .join(_sections, _sections.c.id == _section_versions.c.section_id)
@@ -249,14 +321,154 @@ class CorpusRepository:
                 _documents.c.statute_id == statute_id,
                 _sections.c.section_key == section_key,
                 _section_versions.c.language == language.value,
-                _section_versions.c.superseded_at.is_(None),
-                _section_versions.c.valid_from <= as_of,
-                (_section_versions.c.valid_to.is_(None)) | (_section_versions.c.valid_to > as_of),
+                _served_on(as_of),
             )
         )
-        # Validity periods of one key don't overlap (task 5.4), so at most one row matches.
         row = await self._one(statement)
         return None if row is None else SectionVersion.model_validate(row)
+
+    async def has_wording(
+        self, statute_id: StatuteId, section_key: str, language: Language
+    ) -> bool:
+        """Whether the section has a wording in the language that isn't superseded, on any day."""
+        statement = select(
+            exists().where(
+                _sections.c.id == _section_versions.c.section_id,
+                _documents.c.id == _sections.c.document_id,
+                _documents.c.statute_id == statute_id,
+                _sections.c.section_key == section_key,
+                _section_versions.c.language == language.value,
+                _section_versions.c.superseded_at.is_(None),
+            )
+        )
+        return bool((await self._session.execute(statement)).scalar_one())
+
+    async def located(self, ids: Collection[UUID]) -> dict[UUID, LocatedSection]:
+        """These section versions with their statute and section, superseded ones included."""
+        if not ids:
+            return {}
+        statement = (
+            select(
+                _section_versions,
+                _documents.c.statute_id.label("located_statute_id"),
+                _sections.c.section_key.label("located_section_key"),
+                _sections.c.label.label("located_label"),
+            )
+            .join(_sections, _sections.c.id == _section_versions.c.section_id)
+            .join(_documents, _documents.c.id == _sections.c.document_id)
+            .where(_section_versions.c.id.in_(sorted(ids)))
+        )
+        found: dict[UUID, LocatedSection] = {}
+        for row in await self._all(statement):
+            located = LocatedSection(
+                statute_id=row.pop("located_statute_id"),
+                section_key=row.pop("located_section_key"),
+                label=row.pop("located_label"),
+                section_version=SectionVersion.model_validate(row),
+            )
+            found[located.section_version.id] = located
+        return found
+
+    async def newest_source(self, section_version_id: UUID) -> tuple[LegalVersion, str] | None:
+        """The newest consolidated version showing this wording, with its `eId` there."""
+        statement = (
+            select(_versions, _sources.c.eid)
+            .join(_sources, _sources.c.legal_version_id == _versions.c.id)
+            .where(_sources.c.section_version_id == section_version_id)
+            .order_by(_versions.c.version_number.desc(), _versions.c.fetched_at.desc())
+            .limit(1)
+        )
+        row = await self._one(statement)
+        if row is None:
+            return None
+        eid = row.pop("eid")
+        return LegalVersion.model_validate(row), eid
+
+    async def citing_section_versions(
+        self, statute_id: StatuteId, section_key: str, language: Language, as_of: date
+    ) -> list[UUID]:
+        """The section versions served on `as_of` in `language` with a reference to this
+        section, by id."""
+        statement = (
+            select(_section_versions.c.id)
+            .join(_refs, _refs.c.from_section_version_id == _section_versions.c.id)
+            .where(
+                _refs.c.target_statute_id == statute_id,
+                _refs.c.target_section_key == section_key,
+                _section_versions.c.language == language.value,
+                _served_on(as_of),
+            )
+            .distinct()
+            .order_by(_section_versions.c.id)
+        )
+        return list((await self._session.execute(statement)).scalars())
+
+    # Search stages (ADR-0021). Each ranks the section versions served on `as_of` at their
+    # best chunk of `chunk_format`, best first, ties by id.
+
+    async def query_lexemes(self, language: Language, query: str) -> list[str]:
+        """The query's lexemes as the language's text search configuration makes them, the
+        stop words dropped; sorted."""
+        config = cast(literal(_TS_CONFIG[language]), REGCONFIG)
+        statement = select(func.tsvector_to_array(func.to_tsvector(config, query)))
+        return list((await self._session.execute(statement)).scalar_one())
+
+    async def fts_candidates(
+        self,
+        tsquery: str,
+        language: Language,
+        as_of: date,
+        chunk_format: str,
+        *,
+        statutes: Collection[StatuteId] | None = None,
+        benefit: BenefitTag | None = None,
+        limit: int,
+    ) -> list[tuple[UUID, UUID]]:
+        """(section version, chunk) matching `tsquery` (`to_tsquery` text whose lexemes are
+        taken as they are), by `ts_rank_cd`."""
+        query = cast(literal(tsquery, Text), TSQUERY)
+        score = func.ts_rank_cd(_chunks.c.tsv, query)
+        return await self._best_chunks(
+            score.desc(),
+            [
+                _chunks.c.tsv.bool_op("@@")(query),
+                *_search_filters(language, as_of, chunk_format, statutes, benefit),
+            ],
+            score,
+            descending=True,
+            limit=limit,
+        )
+
+    async def vector_candidates(
+        self,
+        vector: Sequence[float],
+        language: Language,
+        as_of: date,
+        chunk_format: str,
+        *,
+        statutes: Collection[StatuteId] | None = None,
+        benefit: BenefitTag | None = None,
+        limit: int,
+    ) -> list[tuple[UUID, UUID]]:
+        """(section version, chunk) nearest to `vector` by cosine distance. An exact scan: the
+        corpus is small (about 1,200 chunks), so the HNSW index isn't needed for the filters."""
+        distance = _chunks.c.embedding.cosine_distance(list(vector))
+        return await self._best_chunks(
+            distance.asc(),
+            [
+                _chunks.c.embedding.is_not(None),
+                *_search_filters(language, as_of, chunk_format, statutes, benefit),
+            ],
+            distance,
+            descending=False,
+            limit=limit,
+        )
+
+    async def chunk_texts(self, ids: Collection[UUID]) -> dict[UUID, str]:
+        if not ids:
+            return {}
+        statement = select(_chunks.c.id, _chunks.c.text).where(_chunks.c.id.in_(sorted(ids)))
+        return {row.id: row.text for row in (await self._session.execute(statement)).all()}
 
     async def sources_of(self, section_version_id: UUID) -> list[SectionVersionSource]:
         statement = (
@@ -356,6 +568,42 @@ class CorpusRepository:
     async def get_event(self, id: UUID) -> CorpusEvent | None:
         row = await self._one(select(_events).where(_events.c.id == id))
         return None if row is None else CorpusEvent.model_validate(row)
+
+    async def _best_chunks(
+        self,
+        order: ColumnElement[Any],
+        where: list[ColumnElement[bool]],
+        score: ColumnElement[Any],
+        *,
+        descending: bool,
+        limit: int,
+    ) -> list[tuple[UUID, UUID]]:
+        ranked = (
+            select(
+                _chunks.c.section_version_id,
+                _chunks.c.id.label("chunk_id"),
+                score.label("score"),
+                func.row_number()
+                .over(partition_by=_chunks.c.section_version_id, order_by=(order, _chunks.c.id))
+                .label("position"),
+            )
+            .join(_section_versions, _section_versions.c.id == _chunks.c.section_version_id)
+            .join(_sections, _sections.c.id == _section_versions.c.section_id)
+            .join(_documents, _documents.c.id == _sections.c.document_id)
+            .where(*where)
+            .subquery()
+        )
+        statement = (
+            select(ranked.c.section_version_id, ranked.c.chunk_id)
+            .where(ranked.c.position == 1)
+            .order_by(
+                ranked.c.score.desc() if descending else ranked.c.score.asc(),
+                ranked.c.section_version_id,
+            )
+            .limit(limit)
+        )
+        rows = (await self._session.execute(statement)).all()
+        return [(row.section_version_id, row.chunk_id) for row in rows]
 
     async def _insert(self, table: Table, values: dict[str, Any]) -> None:
         await self._session.execute(insert(table).values(values))

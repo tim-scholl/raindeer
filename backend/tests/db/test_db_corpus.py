@@ -12,7 +12,7 @@ from alembic import command
 from alembic.config import Config
 from case_samples import make_citation, seed_owner
 from sqlalchemy import text
-from sqlalchemy.exc import DBAPIError, IntegrityError
+from sqlalchemy.exc import DBAPIError, IntegrityError, MultipleResultsFound
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from corpus_support import SEEDED_AT, seed_document, seed_section_version
@@ -350,6 +350,53 @@ async def test_section_version_in_force(session: AsyncSession) -> None:
     # A text correction: the replaced row stays for citations but is no longer in force.
     await corpus.update_section_version(later.evolve(superseded_at=SEEDED_AT))
     assert await in_force(date(2027, 1, 1)) is None
+
+
+async def test_a_temporary_wording_overlays_the_permanent_one(session: AsyncSession) -> None:
+    # ADR-0020 amendment 2026-10-27: the permanent wording keeps its period; on the days both
+    # cover, the temporary one is served.
+    corpus = CorpusRepository(session)
+    permanent = await seed_section_version(session, valid_from=date(2015, 1, 1))
+    temporary = await seed_section_version(
+        session,
+        original_version="20220984",
+        subsections=("TEST väliaikainen.",),
+        valid_from=date(2022, 12, 9),
+        valid_to=date(2023, 1, 1),
+        temporary=True,
+    )
+
+    # Another section's permanent wording isn't overlaid by § 38's temporary one.
+    other = await seed_section_version(session, key="39", valid_from=date(2015, 1, 1))
+
+    async def in_force(day: date, key: str = "38") -> object:
+        found = await corpus.section_version_in_force("938/2014", key, Language.FIN, day)
+        return found.id if found else None
+
+    assert await in_force(date(2022, 12, 9), "39") == other.id
+    assert await in_force(date(2022, 12, 8)) == permanent.id
+    assert await in_force(date(2022, 12, 9)) == temporary.id
+    assert await in_force(date(2022, 12, 31)) == temporary.id
+    assert await in_force(date(2023, 1, 1)) == permanent.id
+
+    # A superseded temporary wording overlays nothing.
+    await corpus.update_section_version(temporary.evolve(superseded_at=SEEDED_AT))
+    assert await in_force(date(2022, 12, 9)) == permanent.id
+
+
+async def test_two_permanent_wordings_in_force_on_one_day_are_an_error(
+    session: AsyncSession,
+) -> None:
+    corpus = CorpusRepository(session)
+    await seed_section_version(session, valid_from=date(2015, 1, 1))
+    await seed_section_version(
+        session,
+        original_version="20260632",
+        subsections=("TEST uusi.",),
+        valid_from=date(2020, 1, 1),
+    )
+    with pytest.raises(MultipleResultsFound):
+        await corpus.section_version_in_force("938/2014", "38", Language.FIN, date(2021, 1, 1))
 
 
 async def test_a_vector_comes_back_as_the_stored_float32_values(session: AsyncSession) -> None:

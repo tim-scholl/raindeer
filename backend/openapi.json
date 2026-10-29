@@ -1835,6 +1835,60 @@
         ]
       }
     },
+    "/v1/corpus/section-versions/{section_version_id}": {
+      "get": {
+        "tags": [
+          "corpus"
+        ],
+        "summary": "Get Section Version",
+        "operationId": "get_section_version",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "section_version_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Section Version Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SectionVersionDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "404": {
+            "description": "No such section version"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/uploads": {
       "post": {
         "tags": [
@@ -5744,6 +5798,31 @@
         ],
         "title": "FindingStatus"
       },
+      "FinlexLink": {
+        "properties": {
+          "version_number": {
+            "type": "string",
+            "title": "Version Number"
+          },
+          "eid": {
+            "type": "string",
+            "title": "Eid"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version_number",
+          "eid",
+          "url"
+        ],
+        "title": "FinlexLink",
+        "description": "The newest consolidated version showing the wording, in Finlex's open data API."
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -5892,6 +5971,15 @@
         "title": "IntegerValue"
       },
       "JsonValue": {},
+      "Language": {
+        "type": "string",
+        "enum": [
+          "fin",
+          "swe"
+        ],
+        "title": "Language",
+        "description": "Finlex's language codes; the app's locales are `domain.kinds.Locale`."
+      },
       "LegalBasisCorrection": {
         "properties": {
           "field": {
@@ -7333,6 +7421,135 @@
           "scenarios"
         ],
         "title": "ScenariosView"
+      },
+      "SectionVersionDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "statute_id": {
+            "type": "string",
+            "title": "Statute Id"
+          },
+          "statute_title": {
+            "type": "string",
+            "title": "Statute Title"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "section_key": {
+            "type": "string",
+            "title": "Section Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "heading": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heading"
+          },
+          "chapter_heading": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapter Heading"
+          },
+          "subsections": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Subsections"
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          },
+          "temporary": {
+            "type": "boolean",
+            "title": "Temporary"
+          },
+          "repealed": {
+            "type": "boolean",
+            "title": "Repealed"
+          },
+          "validity_uncertain": {
+            "type": "boolean",
+            "title": "Validity Uncertain"
+          },
+          "superseded_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded At"
+          },
+          "finlex": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FinlexLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "statute_id",
+          "statute_title",
+          "language",
+          "section_key",
+          "label",
+          "heading",
+          "chapter_heading",
+          "subsections",
+          "valid_from",
+          "valid_to",
+          "temporary",
+          "repealed",
+          "validity_uncertain",
+          "superseded_at",
+          "finlex"
+        ],
+        "title": "SectionVersionDetail"
       },
       "SentDateCorrection": {
         "properties": {

@@ -202,6 +202,15 @@ class SectionVersion(Timestamped, _Validity):
         return self.superseded_at is None and self._covers(day)
 
 
+class LocatedSection(DomainModel):
+    """A section version with the statute and section it belongs to, as the tools return it."""
+
+    statute_id: StatuteId
+    section_key: SectionKey
+    label: NonEmptyText
+    section_version: SectionVersion
+
+
 class SectionVersionSource(DomainModel):
     """A consolidated version that contains this section version, with its `eId` there."""
 

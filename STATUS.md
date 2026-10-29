@@ -1,10 +1,10 @@
 # Status
 
-_Last updated: 2026-10-28 (task 5.15 done: the dev database's section versions have their references, chunks and vectors; 5.8's rules, 5.6's questions and 5.7's new flags wait for the owner's sign-off)_
+_Last updated: 2026-10-29 (task 5.10 done: `get_section`, `search_corpus`, `expand` and the section endpoint; the search's tuning, with 5.6's sign-off, moved to 5.13; 5.8's rules, 5.6's questions and 5.7's new flags wait for the owner's sign-off)_
 
 **Phase:** 5 — Legal corpus (planned in `docs/tasks/phase-5.md`; phase 4 merged to `main` in PR #6)
-**Next:** 5.10 (5.15 done); 5.6's questions, 5.7's new flags and 5.8's reference rules wait for the owner's sign-off
-**Then:** 5.16 (hosted models, ADR-0022; embed and rerank before the eval is recorded) → 5.13 → 5.14 → merge phase 5 → phase 7 (owner) alongside phase 8 (a co-developer) → alignment session (MVP checkpoint) → phase 6 (with 5.11) → phase 9 as showcase readiness. Re-plan 2026-10-28 (`docs/implementation-plan.md`, "Revised order"): university project, about 100 € for hosted models, artificial data, no lawyer review; 5.11 moved to phase 6, 5.12 deferred. 5.6's eval questions signed off before 5.10 tunes the search
+**Next:** 5.16 (5.10 done); 5.6's questions (before 5.13 tunes the search), 5.7's new flags and 5.8's reference rules wait for the owner's sign-off
+**Then:** 5.13 (the eval on the hosted models, then the tuning) → 5.14 → merge phase 5 → phase 7 (owner) alongside phase 8 (a co-developer) → alignment session (MVP checkpoint) → phase 6 (with 5.11) → phase 9 as showcase readiness. Re-plan 2026-10-28 (`docs/implementation-plan.md`, "Revised order"): university project, about 100 € for hosted models, artificial data, no lawyer review; 5.11 moved to phase 6, 5.12 deferred. 5.6's eval questions signed off before 5.13 tunes the search (moved from 5.10, 2026-10-29)
 **Branch:** `phase-5/legal-corpus`, created from `main` at `4615814` on 2026-10-26, not pushed (one developer, one branch, `STATUS.md` updated on it; owner to say otherwise)
 
 ## Owner actions needed
@@ -44,7 +44,7 @@ _Last updated: 2026-10-28 (task 5.15 done: the dev database's section versions h
 - [x] Phase 5: restart SeaweedFS after task 5.2 so the entrypoint creates the `corpus` bucket — done 2026-10-26 (`docker restart raindeer-seaweedfs-1`, approved by the owner); `RAINDEER_FINLEX_USER_AGENT` added to `infra/compose/.env` by the owner 2026-10-26; `just migrate` after task 5.1 (migration 0007) — done by the owner 2026-10-26 (0006 and 0007)
 - [ ] Phase 5: be present to record the corpus embeddings (5.9) and the retrieval eval (5.13); live models run on your machine only — 5.9 recorded 2026-10-28 with the owner present (37 requests, 1,181 vectors); 5.15's dev-database backfill done 2026-10-28 (replayed the cassette, no live call). From 5.16 the models are hosted and 5.13 records on them; any developer with the gateway key can record
 - [ ] Phase 5, task 5.16 (re-plan 2026-10-28): create the hosted provider accounts, put the API keys in `infra/compose/.env`, decide the budget split (about 100 € for development, testing and the showcase) and accept ADR-0022
-- [ ] Phase 5: sign off the eval questions (5.6, before 5.10 tunes the search), the section-history flags and consistency disagreements (5.4, 5.7), the reference parser's rules (5.8) and the parameter seed (5.11, moved to phase 6 on 2026-10-28) — 5.3's parser choices and 5.4's history signed off 2026-10-27 (two flag rules added to 5.7); the 24 wordings 5.7's rules (A) and (B) add still to sign off ("Needs owner review")
+- [ ] Phase 5: sign off the eval questions (5.6, before 5.13 tunes the search; moved from 5.10 on 2026-10-29), the section-history flags and consistency disagreements (5.4, 5.7), the reference parser's rules (5.8) and the parameter seed (5.11, moved to phase 6 on 2026-10-28) — 5.3's parser choices and 5.4's history signed off 2026-10-27 (two flag rules added to 5.7); the 24 wordings 5.7's rules (A) and (B) add still to sign off ("Needs owner review")
 - [ ] Phase 5: check the Finlex open data terms of use (the API pages state no licence; statutes aren't protected by copyright) — before staging, not blocking phase 5; no staging in the university project (2026-10-28), worth a look before the showcase
 
 Full list: `docs/owner-checklist.md`
@@ -74,14 +74,15 @@ Cleaned up 2026-10-28 (owner): the items signed off in phases 4 and 5 and the on
       563/2019, fin 815/2015).
     - 434/2003 §§ 29, 53 and 54, still served today: Finnish serves the original wording (since
       2004), Swedish 581/2010's (since 1.8.2010). The Finnish metadata may lack 581/2010, or
-      the Swedish may name it wrongly; to check against Finlex before 5.10 serves either.
+      the Swedish may name it wrongly; to check against Finlex. Since 5.10, `get_section` and
+      the section endpoint serve both, with `validity_uncertain` set.
     - 731/2001 § 5 2008–2015: swe carries 1342/2007, fin the original.
   - Read: these are Finlex metadata differences between the languages; the history can't tell
     which side is right. A lawyer checks § 9, § 11, § 27 b and 434/2003 §§ 29, 53, 54 before
     staging.
 
 - Retrieval eval questions v2026-10-27 (`evals/golden/retrieval/questions.yaml`, task 5.6),
-  drafted by the agent from the fixtures, not legal advice; sign off before 5.10 tunes the
+  drafted by the agent from the fixtures, not legal advice; sign off before 5.13 tunes the
   search (ADR-0021). 30 Finnish (fi-01–fi-30) and 7 Swedish (sv-01–sv-07), each with `as_of`,
   accepted sections (any one is a hit), the deciding words quoted from the wording in force on
   `as_of`, and a reason. Spread: 938/2014 9, 1412/1997 7, 48/2026 5, 434/2003 5, 13/2003 2,
@@ -185,6 +186,8 @@ Cleaned up 2026-10-28 (owner): the items signed off in phases 4 and 5 and the on
 Dropped 2026-10-28 (owner): deployment-only items (tz data in a slim image, the retention job, backups vs. key destruction, upload concurrency with rate limits); the university project isn't deployed.
 
 ## Session log
+
+- 2026-10-29 — Task 5.10 Retrieval tools: get_section, search_corpus, expand and the section endpoint (done), Opus 5.5. Owner approved at the plan: the FTS stage ORs the query's lexemes (a read-only probe on the dev database: `websearch_to_tsquery` matched 1 of the 37 eval questions, OR-ed lexemes 37 of 37), the tuning and 5.6's sign-off gate moved to 5.13, an embedder outage raises, the Finlex link is the API URL plus the `eId`, `k` ≤ 20; all in an ADR-0021 amendment (2026-10-29). `corpus/search.py` (pure): `or_query`, `fuse` (RRF, k = 60), `apply_rerank`. `corpus/tools.py`: `get_section` (`not_found` / `not_covered`, a key or a label), `search_corpus` (FTS top 50, exact vector top 50, fused, top 20 reranked, per-stage ranks; reranker outage → fused order, `reranked: false`, a warning without the query), `expand` (references both ways, served on the date, same language). Repository: one "served on the date" condition with the temporary overlay (ADR-0020 amendment 2026-10-27) used by `section_version_in_force` (docstring corrected), the search and `expand`; new reads for the stages, `located`, `newest_source`. `GET /v1/corpus/section-versions/{id}` (`api/corpus.py`), `openapi.json` regenerated. Tests first: the pure search, the tools on a seeded corpus with hand-set vectors, 5.4's table cases and the `expand` cases on the synced fixtures, the overlay in the repository, the endpoint. Review: nothing blocking, two test gaps and three nits fixed. No live model call, no dev-database write. A flaky reminder-job test seen once by the reviewer (passes on rerun; not this task). `just lint test` green (5,201 backend).
 
 - 2026-10-28 — Task 5.15 Backfill the ingest stages for stored section versions (done), Opus 5.5. Owner approved at the plan: `just corpus-sync --backfill`, rows stamped with the run's time, the Files line widened, the dev-database run with `--fixtures` replaying the committed embedding cassette (the dev database was synced from the fixtures, so its backfilled chunks are the recorded ones). `commands/corpus/backfill_stages.py`: stored section versions matched to the sync's history, each stage (`has_rows`: any reference; chunks of the current format) run for those without its rows, one transaction and one `corpus_events` row per statute and language. `corpus/ingest.py`: `BACKFILL`, the backfill after each language's ingest, a table in the report; `--backfill` in the CLI. Tests first (`test_corpus_backfill.py`, 18): a corpus synced without stages and backfilled equals a fresh sync (1,777 refs, 1,188 chunks), a second backfill writes nothing, the committed cassette embeds it in 37 requests; three hand mutations failed them. Review: nothing blocking, the Files line and four nits applied. Dev database (owner approved): 1,777 refs, 1,188 chunks, 1,188 vectors in 37 replayed requests, 12 s. A changed reference parser later needs a re-parse, not a backfill (task notes). `just lint test` green (5,158).
 

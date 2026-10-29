@@ -1,6 +1,6 @@
 """The pure corpus modules (ADR-0020, task 5.4): `corpus.akn` and `corpus.history` import only an
 allowlist of stdlib modules, `lxml`, Pydantic, `domain/` and each other, and never read the clock.
-5.8 added `corpus.references`, 5.9 `corpus.chunking`. The checker is the
+5.8 added `corpus.references`, 5.9 `corpus.chunking`, 5.10 `corpus.search`. The checker is the
 one `engines/` uses (`tests/engines/test_engines_pure.py`), with this package's allowlist."""
 
 import ast
@@ -18,6 +18,7 @@ PURE_MODULES = [
     "raindeer.corpus.history",
     "raindeer.corpus.references",
     "raindeer.corpus.chunking",
+    "raindeer.corpus.search",
 ]
 
 # An allowlist, not a blocklist: a new import has to be added here on purpose. No `time`,
@@ -34,6 +35,7 @@ ALLOWED_ROOTS = {
     "json",  # the canonical form a content hash is taken of
     "re",
     "typing",
+    "uuid",  # ids as types only; new ids come from `domain.ids` (5.10)
     "lxml",  # XML parsing with entities, DTDs and network off (5.3)
     "pydantic",
 }

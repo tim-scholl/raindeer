@@ -1,0 +1,233 @@
+"""The corpus tools (ADR-0021, task 5.10): async, read-only, plain Python over the corpus
+repository. Agents get them in phase 7. `as_of` is always an argument; nothing reads the clock.
+
+- `get_section`: the wording of a section served on a date, or why there is none.
+- `search_corpus`: filters, FTS and vector stages, reciprocal rank fusion, a rerank of the top
+  candidates on the rerank alias, the top `k` (`corpus/search.py`).
+- `expand`: the sections a wording cites and those citing it, served on a date.
+"""
+
+import re
+from collections.abc import Collection, Sequence
+from datetime import date
+from enum import StrEnum
+from functools import cache
+from typing import Literal, Protocol
+from uuid import UUID
+
+import structlog
+
+from raindeer.commands.corpus.embed_chunks import Embedder
+from raindeer.corpus.ingest_chunks import chunk_format, format_id
+from raindeer.corpus.search import (
+    FTS_CANDIDATES,
+    RERANK_CANDIDATES,
+    VECTOR_CANDIDATES,
+    Candidate,
+    Ranked,
+    SearchHit,
+    SearchResult,
+    apply_rerank,
+    fuse,
+    or_query,
+)
+from raindeer.db.repositories.corpus import CorpusRepository
+from raindeer.domain.base import DomainModel
+from raindeer.domain.corpus import (
+    BenefitTag,
+    Language,
+    LocatedSection,
+    SectionVersion,
+    StatuteId,
+    section_key,
+)
+from raindeer.llm.aliases import Alias
+from raindeer.llm.errors import ModelUnavailableError
+from raindeer.llm.types import CallContext, RerankResult
+from raindeer.prompts.registry import TextFormat, load_format
+
+logger = structlog.get_logger(__name__)
+
+QUERY_FORMAT = ("corpus_query", "v1")
+_KEY = re.compile(r"(\d+[a-z]{0,2}:)?\d+[a-z]{0,2}")
+
+
+class Unserved(StrEnum):
+    # The section exists, but no wording of it is served on that day: before its earliest known
+    # wording (ADR-0020), or after its last one ended.
+    NOT_COVERED = "not_covered"
+    # No such statute or section in the corpus, or no wording of it in that language.
+    NOT_FOUND = "not_found"
+
+
+NOT_COVERED: Literal[Unserved.NOT_COVERED] = Unserved.NOT_COVERED
+NOT_FOUND: Literal[Unserved.NOT_FOUND] = Unserved.NOT_FOUND
+
+
+class Reranker(Protocol):
+    """`LlmClient.rerank`, or a fake in tests."""
+
+    async def rerank(
+        self,
+        alias: Alias,
+        query: str,
+        documents: Sequence[str],
+        ctx: CallContext,
+        *,
+        top_n: int | None = None,
+    ) -> RerankResult: ...
+
+
+class Expansion(DomainModel):
+    # Each in the order of the citing wording's references, or by id.
+    references: tuple[LocatedSection, ...]
+    referenced_by: tuple[LocatedSection, ...]
+
+
+@cache
+def query_format() -> TextFormat:
+    return load_format(*QUERY_FORMAT)
+
+
+async def get_section(
+    corpus: CorpusRepository, statute_id: StatuteId, section: str, as_of: date, language: Language
+) -> SectionVersion | Unserved:
+    """The wording of `section` (a key like `8a`, or a label like `8 a §`) served on `as_of`.
+    A repealed section answers with its repeal. A label carries no chapter, so in an act that
+    restarts its numbering per chapter only the key (`2:16`) finds the section.
+
+    Raises ValueError if `section` is neither a key nor a label."""
+    key = section if _KEY.fullmatch(section) else section_key(section)
+    found = await corpus.section_version_in_force(statute_id, key, language, as_of)
+    if found is not None:
+        return found
+    if await corpus.has_wording(statute_id, key, language):
+        return NOT_COVERED
+    return NOT_FOUND
+
+
+async def search_corpus(
+    corpus: CorpusRepository,
+    query: str,
+    as_of: date,
+    language: Language,
+    *,
+    embedder: Embedder,
+    reranker: Reranker,
+    benefit: BenefitTag | None = None,
+    statutes: Collection[StatuteId] | None = None,
+    k: int = 5,
+    correlation_id: str | None = None,
+) -> SearchResult:
+    """The `k` sections served on `as_of` in `language` that best answer `query`.
+
+    When the reranker is unavailable, the fused order comes back with `reranked: false` and a
+    warning is logged (the eval gates the reranked pipeline). An unavailable embedder raises
+    `ModelUnavailableError`.
+
+    Raises ValueError for a blank query or a `k` outside 1..RERANK_CANDIDATES."""
+    if not query.strip():
+        raise ValueError("the query is blank")
+    if not 1 <= k <= RERANK_CANDIDATES:
+        raise ValueError(f"k must be within 1..{RERANK_CANDIDATES}, not {k}")
+    text_format = query_format()
+    text = text_format.render(query=query)
+    ctx = text_format.context(correlation_id)
+    fmt = format_id(chunk_format())
+
+    tsquery = or_query(await corpus.query_lexemes(language, text))
+    fts = []
+    if tsquery is not None:
+        fts = await corpus.fts_candidates(
+            tsquery, language, as_of, fmt, statutes=statutes, benefit=benefit, limit=FTS_CANDIDATES
+        )
+    embedded = await embedder.embed(text_format.alias, [text], ctx)
+    vector = await corpus.vector_candidates(
+        embedded.vectors[0],
+        language,
+        as_of,
+        fmt,
+        statutes=statutes,
+        benefit=benefit,
+        limit=VECTOR_CANDIDATES,
+    )
+    fused = fuse(_candidates(fts), _candidates(vector))[:RERANK_CANDIDATES]
+    if not fused:
+        return SearchResult(hits=(), reranked=False)
+
+    texts = await corpus.chunk_texts([ranked.candidate.chunk_id for ranked in fused])
+    documents = [texts[ranked.candidate.chunk_id] for ranked in fused]
+    try:
+        result = await reranker.rerank(Alias.RERANK, text, documents, ctx)
+    except ModelUnavailableError as error:
+        # The query is user text: only counts and the reason go into the log.
+        logger.warning(
+            "corpus_search_rerank_unavailable",
+            reason=error.reason,
+            candidates=len(fused),
+            correlation_id=correlation_id,
+        )
+        ordered, reranked = fused, False
+    else:
+        ordered = apply_rerank(fused, [(hit.index, hit.score) for hit in result.hits])
+        reranked = True
+    top = ordered[:k]
+    return SearchResult(hits=await _hits(corpus, top, texts), reranked=reranked)
+
+
+async def expand(
+    corpus: CorpusRepository, section_version_id: UUID, as_of: date
+) -> Expansion | Literal[Unserved.NOT_FOUND]:
+    """The sections this wording cites, at their wordings served on `as_of`, and the wordings
+    served on `as_of` that cite its section, in the same language. References to acts outside
+    the corpus or to a whole act are left out."""
+    located = (await corpus.located([section_version_id])).get(section_version_id)
+    if located is None:
+        return NOT_FOUND
+    language = located.section_version.language
+    targets: list[UUID] = []
+    for ref in await corpus.refs_from(section_version_id):
+        if not ref.in_corpus or ref.target_section_key is None:
+            continue
+        found = await corpus.section_version_in_force(
+            ref.target_statute_id, ref.target_section_key, language, as_of
+        )
+        if found is not None and found.id != section_version_id and found.id not in targets:
+            targets.append(found.id)
+    citing = [
+        id
+        for id in await corpus.citing_section_versions(
+            located.statute_id, located.section_key, language, as_of
+        )
+        if id != section_version_id
+    ]
+    found_by_id = await corpus.located([*targets, *citing])
+    return Expansion(
+        references=tuple(found_by_id[id] for id in targets),
+        referenced_by=tuple(found_by_id[id] for id in citing),
+    )
+
+
+def _candidates(rows: Sequence[tuple[UUID, UUID]]) -> list[Candidate]:
+    return [Candidate(section_version_id=sv, chunk_id=chunk) for sv, chunk in rows]
+
+
+async def _hits(
+    corpus: CorpusRepository, ranked: Sequence[Ranked], texts: dict[UUID, str]
+) -> tuple[SearchHit, ...]:
+    located = await corpus.located([r.candidate.section_version_id for r in ranked])
+    hits = []
+    for r in ranked:
+        section = located[r.candidate.section_version_id]
+        hits.append(
+            SearchHit(
+                statute_id=section.statute_id,
+                section_key=section.section_key,
+                label=section.label,
+                section_version=section.section_version,
+                chunk_id=r.candidate.chunk_id,
+                chunk_text=texts[r.candidate.chunk_id],
+                ranks=r,
+            )
+        )
+    return tuple(hits)

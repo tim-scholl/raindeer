@@ -24,7 +24,7 @@ import httpx2
 import structlog
 
 from raindeer.config import Settings
-from raindeer.domain.corpus import Language, StatuteId, statute_year_number
+from raindeer.domain.corpus import Language, StatuteId, statute_year_number, version_number_of
 
 FINLEX_BASE_URL = "https://opendata.finlex.fi/finlex/avoindata/v1"
 _CONSOLIDATED = "/akn/fi/act/statute-consolidated"
@@ -80,6 +80,15 @@ class ListedVersion:
     language: Language
     version: str
     status: str
+
+
+def version_url(statute_id: StatuteId, language: Language, version_number: str) -> str:
+    """The API URL of a stored consolidated version; the enacted text, stored under the
+    statute's own number, is listed as `{language}@` (task 5.10)."""
+    year, number = statute_year_number(statute_id)
+    version = "" if version_number == version_number_of(statute_id) else version_number
+    name = f"{Language(language)}@{_check_version(version)}"
+    return f"{FINLEX_BASE_URL}{_CONSOLIDATED}/{year}/{number}/{name}"
 
 
 def _check_version(version: str) -> str:

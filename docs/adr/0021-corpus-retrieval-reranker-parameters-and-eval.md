@@ -167,3 +167,36 @@ exit code (owner, task 5.9).**
 - `just corpus-sync` exits with 3 when the statutes are written but the embedding model was
   unavailable (the next run fills the vectors), and with 4 when the fixture cassette has no
   answer.
+
+**2026-10-29 — The FTS query, the vector scan and the tools' shapes (owner, task 5.10).**
+- The FTS stage ORs the query's lexemes instead of `websearch_to_tsquery`, which ANDs every
+  word. On the dev database, the 37 eval questions (`evals/golden/retrieval/questions.yaml`)
+  were run in their own language: with `websearch_to_tsquery`, 1 of 37 matches any chunk; with
+  the lexemes OR-ed, 37 of 37 do. The lexemes come from `to_tsvector` with the language's
+  configuration, so stop words are dropped. They are joined with `|` and cast to `tsquery`, so
+  nothing is stemmed twice. `ts_rank_cd` still ranks chunks with more of the words higher. A
+  query of stop words only skips the stage.
+- Each stage ranks section versions, not chunks: a section split into several chunks counts
+  once, at its best chunk. The vector stage is an exact cosine scan with the filters, not the
+  HNSW index with iterative scans: the corpus is about 1,200 chunks, and an exact scan gives
+  ranks that replay identically. Ties go to the lower id at every stage.
+- `search_corpus` takes `k` up to the rerank window (20). The query goes through `corpus_query`
+  v1, and that format's context is the context of both the embedding and the rerank call. An
+  unavailable embedder raises; only the reranker degrades to the fused order. The warning log
+  carries no query text. `reranked` is also false when nothing matched, since there was nothing
+  to rerank.
+- A temporary wording overlays the permanent one in every read: `section_version_in_force`, the
+  search's filters and `expand`. Two overlapping permanent wordings, or two overlapping temporary
+  ones, still raise `MultipleResultsFound`.
+- `get_section` answers `not_found` for an unknown statute or section, or a section without a
+  wording in that language. It answers `not_covered` for a section with no wording served that
+  day: before its earliest known wording, or after its last one ended. It takes a key (`8a`) or
+  a label (`8 a §`).
+- `expand` follows only references to a section of a corpus act. Incoming references are those
+  of wordings served on the date, in the same language. A reference to a whole act is left out.
+- The section endpoint's Finlex link is the open data API URL of the newest consolidated version
+  showing the wording, with its `eId`. The ELI is in the XML (`FRBRalias`) but isn't stored.
+  Superseded wordings are served too, since citations point at them.
+- The parameters stay untuned (k = 60, 50 and 50 candidates, rerank of the top 20). They are
+  tuned in task 5.13, on the measured run's stage figures in replay, after the owner signs off
+  5.6's questions (re-plan 2026-10-28: 5.13 runs on the hosted models of 5.16).
