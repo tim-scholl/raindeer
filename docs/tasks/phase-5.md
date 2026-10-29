@@ -1180,21 +1180,29 @@ Notes:
 ---
 
 ## 5.13 Retrieval eval runner and the measured run
-Status: todo
-Depends on: 5.6 (signed off), 5.10, 5.16 (recorded on the hosted models; re-plan 2026-10-28);
-owner present to record the query embeddings and reranks
+Status: todo — split into 5.13a (next) and 5.13b (after 5.6's sign-off)
+Depends on: 5.13a: 5.10, 5.16; 5.13b: 5.13a, 5.6 (signed off), owner present to record the query
+embeddings and reranks (recorded on the hosted models; re-plan 2026-10-28)
 Suggested model: opus high
 Parallel: yes (with 5.12)
 
-- `raindeer.evals.retrieval` (suite `retrieval` in `just eval`): ingest the fixtures into a fresh
-  database, run each question through every stage, score recall@1/5/10 and MRR per stage and per
-  language, write `evals/reports/eval-retrieval-<date>.{md,json}`; record and replay modes as the
-  extraction eval; exit 1 when the gate (recall@5 ≥ 0.9, Finnish, reranked) fails.
-- The measured run, recorded live with the owner, then replayed green; misses listed with the
-  ranks of their accepted sections at each stage. Every measured query reranked, or the run
-  fails: a capped gateway answers 429 and the reranker then falls back quietly (5.16b, ADR-0022
-  amendment 2026-10-29).
-- Tuning (moved from 5.10, owner 2026-10-29): only on the signed-off 5.6 questions' stage figures
+Split (owner, 2026-10-29, while 5.6's questions wait for a Finnish colleague's feedback):
+5.13a builds the runner, the reranked check and its tests, with no live call, no cassette and
+no measured report; 5.13b is the measured run on the signed-off questions, its replay and the
+tuning. 5.13a uses 5.6's questions only through the loader (`raindeer.evals.retrieval.questions`)
+and a two-question test suite, so an edit to the questions before the sign-off changes nothing
+in it.
+
+- 5.13a: `raindeer.evals.retrieval` (suite `retrieval` in `just eval`): ingest the fixtures into
+  a fresh database, run each question through every stage, score recall@1/5/10 and MRR per stage
+  and per language, write `evals/reports/eval-retrieval-<date>.{md,json}`; record and replay
+  modes as the extraction eval; exit 1 when the gate (recall@5 ≥ 0.9, Finnish, reranked) fails.
+  Every measured query reranked, or the run fails: a capped gateway answers 429 and the reranker
+  then falls back quietly (5.16b, ADR-0022 amendment 2026-10-29). 5.6's note for 5.13: a past
+  question counts as a hit only on the wording in force on its `as_of`.
+- 5.13b: the measured run, recorded live with the owner, then replayed green; misses listed with
+  the ranks of their accepted sections at each stage.
+- 5.13b: tuning (moved from 5.10, owner 2026-10-29): only on the signed-off 5.6 questions' stage figures
   from this runner in replay, never by editing questions; the choices (fusion constant,
   candidate counts, chunk budget, the FTS query) recorded in Notes and, where they change
   ADR-0021's parameters, in an ADR-0021 amendment.
@@ -1203,10 +1211,12 @@ Files: `backend/src/raindeer/evals/retrieval/**`, `backend/src/raindeer/evals/__
 `evals/retrieval/suite.yaml`, `evals/fixtures/llm/retrieval/**`, `evals/reports/**`, tests
 
 Done when:
-- [ ] The report is committed and the gate passes, or the task stays open with the misses
+- [ ] 5.13a: runner tests on a two-question suite with fakes, including a query left unreranked
+  failing the run and a past question scored on its `as_of` wording; `just eval retrieval`
+  refuses replay without a cassette with a clear message; `just lint test` green
+- [ ] 5.13b: the report is committed and the gate passes, or the task stays open with the misses
   analysed and a proposal (the gate isn't lowered without the owner)
-- [ ] Replay reproduces the recorded report exactly
-- [ ] Runner tests on a two-question suite with fakes; `just lint test` green
+- [ ] 5.13b: replay reproduces the recorded report exactly; `just lint test` green
 
 Notes:
 
