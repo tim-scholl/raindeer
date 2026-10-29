@@ -56,29 +56,51 @@
                 "finish_reason": "tool_calls",
                 "index": 0,
                 "message": {
-                  "content": "",
+                  "content": null,
+                  "provider_specific_fields": {
+                    "reasoning": "We need to record decision date and appeal days. Decision date given: 15.09.2026, format to 2026-09-15. Appeal days: \"30 päivän kuluessa\", so 30 days.\n\nCall tool record_appeal_facts with decision_date and appeal_days.\n\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need to record decision date and appeal days. Decision date given: 15.09.2026, format to 2026-09-15. Appeal days: \"30 päivän kuluessa\", so 30 days.\n\nCall tool record_appeal_facts with decision_date and appeal_days.\n\n",
                   "role": "assistant",
                   "tool_calls": [
                     {
                       "function": {
-                        "arguments": "{\"appeal_days\": 30, \"decision_date\": \"2026-09-15\"}",
+                        "arguments": "{\"decision_date\":\"2026-09-15\",\"appeal_days\":30}",
                         "name": "record_appeal_facts"
                       },
-                      "id": "call_tp5il7de",
+                      "id": "48c3f6c1e",
                       "type": "function"
                     }
                   ]
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1791190706,
-            "id": "chatcmpl-dbde5920-ee7d-4776-8b7a-958c63db971a",
+            "created": 1793273662,
+            "id": "chatcmpl-d82903c2-cc71-4f4b-8956-cf7c67ff27f2",
             "model": "raindeer-verify",
             "object": "chat.completion",
+            "system_fingerprint": "fp_6fdb8c40f91e0c236df5",
+            "time_info": {
+              "completion_time": 0.051369635,
+              "created": 1793273662.2739902,
+              "prompt_time": 0.002225239,
+              "queue_time": 0.0034308400000000044,
+              "total_time": 0.06821632385253906
+            },
             "usage": {
-              "completion_tokens": 35,
-              "prompt_tokens": 393,
-              "total_tokens": 428
+              "completion_tokens": 102,
+              "completion_tokens_details": {
+                "accepted_prediction_tokens": 0,
+                "reasoning_tokens": 62,
+                "rejected_prediction_tokens": 0
+              },
+              "prompt_tokens": 412,
+              "prompt_tokens_details": {
+                "cached_tokens": 384
+              },
+              "total_tokens": 514
             }
           },
           "status": 200

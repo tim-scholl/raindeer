@@ -28,18 +28,40 @@
                 "index": 0,
                 "message": {
                   "content": "TEST-NH6M-R4UC",
+                  "provider_specific_fields": {
+                    "reasoning": "We need to output the verification code only. The text says \"Tarkistuskoodi on TEST-NH6M-R4UC.\" So answer \"TEST-NH6M-R4UC\".",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need to output the verification code only. The text says \"Tarkistuskoodi on TEST-NH6M-R4UC.\" So answer \"TEST-NH6M-R4UC\".",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1791190711,
-            "id": "chatcmpl-618e0153-2731-43bd-a77a-ca075ca15f3c",
+            "created": 1793273663,
+            "id": "chatcmpl-bb64f9b2-bebd-4b01-8528-a0a709b276c4",
             "model": "raindeer-verify",
             "object": "chat.completion",
+            "system_fingerprint": "fp_6fdb8c40f91e0c236df5",
+            "time_info": {
+              "completion_time": 0.023332014,
+              "created": 1793273663.1498733,
+              "prompt_time": 0.007841763,
+              "queue_time": 0.004763232999999995,
+              "total_time": 0.03845047950744629
+            },
             "usage": {
-              "completion_tokens": 10,
-              "prompt_tokens": 11143,
-              "total_tokens": 11153
+              "completion_tokens": 58,
+              "completion_tokens_details": {
+                "accepted_prediction_tokens": 0,
+                "reasoning_tokens": 40,
+                "rejected_prediction_tokens": 0
+              },
+              "prompt_tokens": 9824,
+              "prompt_tokens_details": {
+                "cached_tokens": 9728
+              },
+              "total_tokens": 9882
             }
           },
           "status": 200

@@ -27,19 +27,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "Päätöksessä myönnetään testihenkilölle asumistukea summassa 312,40 euroa kuukaudessa jaksolle 1. lokakuuta 2026 välisenä aikana 30. heinäkuuta 2027 loppuun lukien. Tukin määrä on laskettu huomioiden kuvitteellisen vuokran 780 euroa kuukaudessa ja sen, että taloudenhoidon vastuullaan olevia henkilöitä on yksin yksi. \n\nMuutoksenhakua harjoitetaan hakeudumalla viranomaiselle, jolta päätös perään, enintään 30 päivän kuluessa siitä, milloin päätös on tiedoksi annettu hakijalle. Hakemuksessa tulee selittää perusteellisesti, miksi alkuperäisen päätöksen katsoa olevan virheellinen tai epäoikeudenmukainen, jotta asia voidaan tarkastella uudelleen riippumatta hakeudutaan tekemään muutoshaku.",
+                  "content": "\n\nTestipäätöksessä myönnettiin asumistukea 312,40 euroa kuukaudessa ja huomioitiin 780,00 euron kuukausivuokra yhden hengen ruokakunnalle. Asumistukea maksetaan 1. lokakuuta 2026 alkaen 30. syyskuuta 2027 saakka. Päätökseen voi hakea muutosta 30 päivän kuluessa siitä, kun päätöksestä on tullut tiedoksi. Päätöksen tarkistuskoodi on TEST-Z8JF-JZ33.",
+                  "provider_specific_fields": {
+                    "reasoning": "Meidän pitää selittää suomeella 3-4 virkkeellä: mitä päätettiin, mille ajalle ja miten hakea muutosta. Käyttäjä tietää että keksitty testiasiakirja, mutta vastataan silti päätökseen perustuen. Ei tarve mainita testiasiakirjaa? Voisi mainita kevyesti, että kyseessä on testipäätös, mutta pyydetty selitys. Rahat: 312,40 €/kk, tukijakso 1.10.2026–30.9.2027, vuokra 780,00 €/kk, yksin asuva. Muutoksenhaku 30 pv tiedoksisaannista. Tarvitaan 3-4 virkettä.\n\nVirkkeet:\n1. Testipäätöksessä asiakkaille myönnettiin asumistukea 312,40 euroa kuukaudessa ja huomioitiin vuokra 780,00 euroa kuukaudessa yhden hengen ruokakunnalle.\n2. Tukea maksetaan 1. lokakuuta 2026 alkaen 30. syyskuuta 2027 saakka.\n3. Jos päätokselle ei ole tyytyväinen, voi hakea muutosta 30 päivän kuluessa siitä, kun päätös on tullut tiedoksi.\n4. Ei tarve neljäs, mutta voi lisätä tarkistuskoodin? Pyytö 3-4 virkettä. Parempi 3 virkettä.\n\nVaro \"tiedoksisaannista\" - oikein \"tiedoksisaannista\" vai \"tiedoksisaannista\"? Laki: 30 päivän kuluessa päätöksen tiedoksisaannista. Usein \"tiedoksisaannista\". Käytetään \"tiedeks\"? \"tiedoksisaannista\" on hyvä.\n\nFini:\n\"Testipäätöksessä myönnettiin asumistukea 312,40 euroa kuukaudessa ja huomioitiin 780,00 euron kuukausivuokra yhden hengen ruokakunnalle. Asumistukea maksetaan 1. lokakuuta 2026 alkaen 30. syyskuuta 2027 saakka. Päätökseen voi hakea muutosta 30 päivän kuluessa siitä, kun päätöksestä on tullut tiedoksi.\"\n\nTämä on 3 virkettä. Maininta testipäätös. Voidaan lisätä tarkistuskoodi: \"Päätöksen tarkistuskoodi on TEST-Z8JF-JZ33.\" Tämä tekee 4 virrettä ja auttaa. Pyynnössä vain kolme tai neljä virkettä. Käytetään 4 virkettä.\n\nVastaa ainoastaan selitys, ei lisähuomioita.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "Meidän pitää selittää suomeella 3-4 virkkeellä: mitä päätettiin, mille ajalle ja miten hakea muutosta. Käyttäjä tietää että keksitty testiasiakirja, mutta vastataan silti päätökseen perustuen. Ei tarve mainita testiasiakirjaa? Voisi mainita kevyesti, että kyseessä on testipäätös, mutta pyydetty selitys. Rahat: 312,40 €/kk, tukijakso 1.10.2026–30.9.2027, vuokra 780,00 €/kk, yksin asuva. Muutoksenhaku 30 pv tiedoksisaannista. Tarvitaan 3-4 virkettä.\n\nVirkkeet:\n1. Testipäätöksessä asiakkaille myönnettiin asumistukea 312,40 euroa kuukaudessa ja huomioitiin vuokra 780,00 euroa kuukaudessa yhden hengen ruokakunnalle.\n2. Tukea maksetaan 1. lokakuuta 2026 alkaen 30. syyskuuta 2027 saakka.\n3. Jos päätokselle ei ole tyytyväinen, voi hakea muutosta 30 päivän kuluessa siitä, kun päätös on tullut tiedoksi.\n4. Ei tarve neljäs, mutta voi lisätä tarkistuskoodin? Pyytö 3-4 virkettä. Parempi 3 virkettä.\n\nVaro \"tiedoksisaannista\" - oikein \"tiedoksisaannista\" vai \"tiedoksisaannista\"? Laki: 30 päivän kuluessa päätöksen tiedoksisaannista. Usein \"tiedoksisaannista\". Käytetään \"tiedeks\"? \"tiedoksisaannista\" on hyvä.\n\nFini:\n\"Testipäätöksessä myönnettiin asumistukea 312,40 euroa kuukaudessa ja huomioitiin 780,00 euron kuukausivuokra yhden hengen ruokakunnalle. Asumistukea maksetaan 1. lokakuuta 2026 alkaen 30. syyskuuta 2027 saakka. Päätökseen voi hakea muutosta 30 päivän kuluessa siitä, kun päätöksestä on tullut tiedoksi.\"\n\nTämä on 3 virkettä. Maininta testipäätös. Voidaan lisätä tarkistuskoodi: \"Päätöksen tarkistuskoodi on TEST-Z8JF-JZ33.\" Tämä tekee 4 virrettä ja auttaa. Pyynnössä vain kolme tai neljä virkettä. Käytetään 4 virkettä.\n\nVastaa ainoastaan selitys, ei lisähuomioita.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1791190723,
-            "id": "chatcmpl-f298d79c-c354-4d88-88ea-994f1dafa3df",
+            "created": 1793273666,
+            "id": "chatcmpl-c851cad0-7c3c-45b8-a8ca-ecc637ec27dc",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.616338648,
+              "created": 1793273666.723438,
+              "prompt_time": 0.011134382,
+              "queue_time": 0.00017851899999987708,
+              "total_time": 0.6295244693756104
+            },
             "usage": {
-              "completion_tokens": 238,
-              "prompt_tokens": 358,
-              "total_tokens": 596
+              "completion_tokens": 831,
+              "completion_tokens_details": {
+                "reasoning_tokens": 683
+              },
+              "prompt_tokens": 394,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 1225
             }
           },
           "status": 200

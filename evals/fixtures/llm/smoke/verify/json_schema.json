@@ -89,19 +89,41 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"benefit\": \"Asumistuki\",\n  \"monthly_amount_eur\": 312.40,\n  \"period\": {\n    \"start\": \"2026-10-01\",\n    \"end\": \"2027-09-30\"\n  },\n  \"household_size\": 1,\n  \"appeal_days\": 30\n}",
+                  "content": "{\"benefit\":\"Asumistuki\",\"monthly_amount_eur\":312.40,\"period\":{\"start\":\"2026-10-01\",\"end\":\"2027-09-30\"},\"household_size\":1,\"appeal_days\":30}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need to output JSON matching SmokeDecision schema. Extract fields:\n\n- benefit: likely \"Asumistuki\" (housing allowance). Should be a string. Could be \"Asumistuki\".\n\n- monthly_amount_eur: amount \"312,40 euroa\" => number 312.40\n\n- period: start and end dates. Start: 01.10.2026 => 2026-10-01; end: 30.09.2027 => 2027-09-30\n\n- household_size: integer 1\n\n- appeal_days: \"30 päivän kuluessa\" => 30 days.\n\nThus JSON:\n\n{\n \"benefit\": \"Asumistuki\",\n \"monthly_amount_eur\": 312.40,\n \"period\": {\"start\": \"2026-10-01\", \"end\": \"2027-09-30\"},\n \"household_size\": 1,\n \"appeal_days\": 30\n}\n\nCheck schema: required all. Use numbers, dates as strings.\n\nReturn only JSON.",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need to output JSON matching SmokeDecision schema. Extract fields:\n\n- benefit: likely \"Asumistuki\" (housing allowance). Should be a string. Could be \"Asumistuki\".\n\n- monthly_amount_eur: amount \"312,40 euroa\" => number 312.40\n\n- period: start and end dates. Start: 01.10.2026 => 2026-10-01; end: 30.09.2027 => 2027-09-30\n\n- household_size: integer 1\n\n- appeal_days: \"30 päivän kuluessa\" => 30 days.\n\nThus JSON:\n\n{\n \"benefit\": \"Asumistuki\",\n \"monthly_amount_eur\": 312.40,\n \"period\": {\"start\": \"2026-10-01\", \"end\": \"2027-09-30\"},\n \"household_size\": 1,\n \"appeal_days\": 30\n}\n\nCheck schema: required all. Use numbers, dates as strings.\n\nReturn only JSON.",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1791190705,
-            "id": "chatcmpl-39b42854-a5d3-4d6c-9f47-9c191bb110b8",
+            "created": 1793273661,
+            "id": "chatcmpl-a2381124-53f3-48c6-9735-54e3e1d4c229",
             "model": "raindeer-verify",
             "object": "chat.completion",
+            "system_fingerprint": "fp_6fdb8c40f91e0c236df5",
+            "time_info": {
+              "completion_time": 0.137865576,
+              "created": 1793273661.8006473,
+              "prompt_time": 0.003761991,
+              "queue_time": 0.003618601000000027,
+              "total_time": 0.1596081256866455
+            },
             "usage": {
-              "completion_tokens": 101,
-              "prompt_tokens": 317,
-              "total_tokens": 418
+              "completion_tokens": 269,
+              "completion_tokens_details": {
+                "accepted_prediction_tokens": 0,
+                "reasoning_tokens": 209,
+                "rejected_prediction_tokens": 0
+              },
+              "prompt_tokens": 566,
+              "prompt_tokens_details": {
+                "cached_tokens": 512
+              },
+              "total_tokens": 835
             }
           },
           "status": 200

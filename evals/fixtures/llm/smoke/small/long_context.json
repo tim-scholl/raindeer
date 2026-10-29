@@ -27,19 +27,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST-NH6M-R4UC",
+                  "content": "\n\nTEST-NH6M-R4UC",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's question. Need analyze in English because user request English? The user says: \"The following TEST text is fictional filler. One sentence in it gives a verification code (tarkistuskoodi). ... What is the verification code given in the text above? Answer with the code only.\" Despite text includes Finnish. User request English, so analysis in English. Need final only code. Identify code: \"Tarkistuskoodi on TEST-NH6M-R4UC.\" So answer TEST-NH6M-R4UC. Ensure only code.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's question. Need analyze in English because user request English? The user says: \"The following TEST text is fictional filler. One sentence in it gives a verification code (tarkistuskoodi). ... What is the verification code given in the text above? Answer with the code only.\" Despite text includes Finnish. User request English, so analysis in English. Need final only code. Identify code: \"Tarkistuskoodi on TEST-NH6M-R4UC.\" So answer TEST-NH6M-R4UC. Ensure only code.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1791190724,
-            "id": "chatcmpl-b8ed2c6a-4f87-48fa-91d1-10cf334f517c",
+            "created": 1793273667,
+            "id": "chatcmpl-33484309-230c-44c6-bb09-c0fc7eeb08f4",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.075149936,
+              "created": 1793273667.71245,
+              "prompt_time": 0.033459180000000005,
+              "queue_time": 0.0006065160000000014,
+              "total_time": 0.11150956153869629
+            },
             "usage": {
-              "completion_tokens": 9,
-              "prompt_tokens": 5584,
-              "total_tokens": 5593
+              "completion_tokens": 129,
+              "completion_tokens_details": {
+                "reasoning_tokens": 119
+              },
+              "prompt_tokens": 5620,
+              "prompt_tokens_details": {
+                "cached_tokens": 5120,
+                "image_tokens": 0
+              },
+              "total_tokens": 5749
             }
           },
           "status": 200

@@ -1191,7 +1191,9 @@ Parallel: yes (with 5.12)
   language, write `evals/reports/eval-retrieval-<date>.{md,json}`; record and replay modes as the
   extraction eval; exit 1 when the gate (recall@5 ≥ 0.9, Finnish, reranked) fails.
 - The measured run, recorded live with the owner, then replayed green; misses listed with the
-  ranks of their accepted sections at each stage.
+  ranks of their accepted sections at each stage. Every measured query reranked, or the run
+  fails: a capped gateway answers 429 and the reranker then falls back quietly (5.16b, ADR-0022
+  amendment 2026-10-29).
 - Tuning (moved from 5.10, owner 2026-10-29): only on the signed-off 5.6 questions' stage figures
   from this runner in replay, never by editing questions; the choices (fusion constant,
   candidate counts, chunk budget, the FTS query) recorded in Notes and, where they change
@@ -1318,8 +1320,8 @@ Notes:
 ---
 
 ## 5.16 Hosted model providers (ADR-0022)
-Status: in progress — 5.16a done (2026-10-29); ADR-0022 accepted, the Cerebras and Voyage
-accounts, prepaid limits and keys set (owner, 2026-10-29); 5.16b next
+Status: done (2026-10-29) — 5.16a and 5.16b; ADR-0022 accepted and amended (Qwen and GPT-OSS
+instead of Gemma, the cap's window); the eval's regressions listed in Notes for the owner
 Depends on: 5.10; before 5.13; owner: provider accounts, API keys in `infra/compose/.env`, the
 budget caps
 Suggested model: opus high
@@ -1362,13 +1364,13 @@ Files: `docs/adr/0022-*.md`, `infra/litellm/**`, `infra/compose/.env.example`,
 
 Done when:
 - [x] ADR-0022 accepted by the owner (2026-10-29)
-- [ ] Every alias answers through the gateway on the development mapping; the smoke suite passes
+- [x] Every alias answers through the gateway on the development mapping; the smoke suite passes
   live and its cassettes are recorded again (5.16b); the config test checks the hosted aliases
   against the egress allowlist (done in 5.16a)
-- [ ] The corpus re-embedded on the hosted embedding model; 5.9's replay test green on the new
+- [x] The corpus re-embedded on the hosted embedding model; 5.9's replay test green on the new
   cassette (5.16b)
-- [ ] The extraction eval re-run on the new mapping, report committed, regressions listed (5.16b)
-- [ ] The budget caps set at the gateway and the spend so far in Notes; `just lint test` green
+- [x] The extraction eval re-run on the new mapping, report committed, regressions listed (5.16b)
+- [x] The budget caps set at the gateway and the spend so far in Notes; `just lint test` green
   (caps in both hosted mappings, 5.16a; the spend and the providers' limits, 5.16b)
 
 Notes:
@@ -1443,6 +1445,62 @@ Notes:
     (the owner notes the terms) in `docs/local-environment.md`; the spend per step here; the
     "Done when" boxes; STATUS; `/review`; one commit `<area>: <what>` with `Task: 5.16`, no
     Co-Authored-By trailer.
+- 5.16b (2026-10-29), live, owner present for each step; gateway spend 1.61 USD in all (LiteLLM's
+  list prices; Voyage's 200 M free tokens for `voyage-4` likely make its real charge 0):
+  - `just up` failed: LiteLLM v1.103.0 with a database refuses `max_budget` without
+    `budget_duration` (`proxy_server.py` `_add_proxy_budget_to_db`), and its reset takes a month
+    count of one only. Owner's choice: `budget_duration: 365d` in both hosted mappings (the cap
+    row: 15 USD, reset 2027-10-29), the config test and ADR-0022 corrected. A mapping edit needs
+    `docker restart raindeer-litellm-1` (a mounted file doesn't make `just up` recreate it).
+  - Smoke, first run (0.02 USD): every Gemma alias 404 (`cerebras/gemma-4-31b`), followed by
+    LiteLLM's cooldown 429s. The account's `/v1/models` lists `qwen-3.8-27b` and `gpt-oss-120b`
+    only; the owner confirmed Gemma 4 31B is Cerebras' dedicated capacity, not pay as you go.
+    Owner: Qwen 3.8 27B on the chat aliases, GPT-OSS 120B on verify (another family); the
+    showcase mapping follows (Sonnet 5 unchanged). ADR-0022 amendment 2026-10-29.
+  - Reasoning (0.25 USD for two rating runs): Qwen's default reasoning spends 700-1,100 output
+    tokens on a 40-word answer; `reasoning_effort: low` halved that with every check passing,
+    but the Finnish answers added facts the document lacks. Owner: default reasoning. Reports
+    `smoke-models-2026-10-29-qwen-default.md` and `-qwen-low.md`; the planned Gemma-Qwen rating
+    (handover step 3) fell away.
+  - Recording (0.13 USD): `just smoke-models --record`, 32/32 checks pass live: JSON schema,
+    tools and vision on Qwen; Voyage embed 1,024 dimensions with `encoding_format` dropped;
+    rerank honours `top_n` (`results[].index`, `relevance_score`); OCR cassettes came out
+    identical. Report `smoke-models-2026-10-29.md`.
+  - Corpus (0.02 USD): `just corpus-sync --fixtures --record`, 1,181 texts in 37 requests; the
+    replay test and all 1,152 corpus tests green on it. The dev database's 1,181 distinct
+    chunk hashes equal the fixture set, so `just corpus-sync --reembed --fixtures` replayed the
+    cassette onto it (1,188 chunks, `chunks_left` 0, one vector checked against the cassette),
+    no live call. It ran twice (the second by mistake in a check command; an identical replay).
+  - Extraction eval (1.18 USD): `just eval extraction --live`, every gate passes (classification
+    1.000, text layer 0.974, hosted OCR 0.977, critical wrong 0). Report committed with
+    `git add -f` as `evals/reports/eval-extraction-2026-10-29.live.local.{md,json}` (the
+    `.local` files are ignored; the replay baseline stays `eval-extraction-2026-10-16`).
+    Regressions against 2026-10-16:
+    - Direct vision (`vision_hosted`, `vision_vision`) 0.97 -> 0.59: Cerebras answers 413
+      "Request payload exceeds maximum size" for Iida's 5-page register extract (both
+      renderings, 87 fields each); the 2- and 3-page scans pass. The limit isn't documented
+      where checked.
+    - Redaction false positives on the hosted path: "Lagen om allmänt bostadsbidrag" becomes
+      `[NAME]` in `legal_basis` (three paths), "Ravintola Kalliola Oy" in `employer`; both
+      proposed wrong, not critical. The expected loss (landlord and payer names) didn't show:
+      rental agreements 15/15, "Kansaneläkelaitos" kept.
+    - Vision transcription (`ocr_vision`, not the default): Qwen drops or garbles Finnish
+      letters ("Kansanelakelaitos", "Hammaslääkärriasema", "asumistueta"), one critical field
+      proposed wrong (`appeal.recipient` "KEL A").
+    - `invoice_date` missing on Aleksi's dental invoice on the three text paths (critical, to
+      review); `entries[3].gross` missing once on Jari's restyled register (text layer).
+    - Better: the dental invoice's `amount_due` now found on both direct-vision paths.
+  - The cap, checked with `max_budget` set below the spend for one run: the gateway refuses
+    master-key requests with 429, which the client takes as transient (three tries, then
+    `ModelUnavailableError`): a capped reranker falls back to the fused order quietly, a capped
+    embed stops the search with the embedder-outage error. Restored to 15 USD; the refused calls
+    cost nothing.
+  - A mistyped `LITELLM_MAPPING` (`dve`) is refused at `up` ("bind source path does not exist"),
+    and the running LiteLLM stays up.
+  - Prices on the providers' pages the same day match LiteLLM's table: Cerebras Developer tier
+    (pay as you go, "not intended for production use") Qwen 3.8 27B 0.99 / 1.49, GPT-OSS 120B
+    0.35 / 0.75; Voyage `voyage-4` 0.06 (200 M free tokens), `rerank-2.5` 0.05 (the page
+    contradicts itself on its free tokens). Region, retention and training terms: the owner's.
 - Review (2026-10-29, reviewer subagent): nothing blocking; five should-fix items applied
   (`LITELLM_MAPPING` required with no default, Open WebUI's unredacted reach stated, the
   re-recording rule, an ADR-0013 amendment, the scan naming its caller files one by one) and the
@@ -1452,3 +1510,8 @@ Notes:
   one today) and a hosted-path test of `VisionTranscription` (same reasoning as
   `extract_vision`, which is tested).
 - Checks: `just lint test` green after the fixes (see the session log).
+- 5.16b review (2026-10-29, reviewer subagent): nothing blocking; applied the ADR's Errors
+  paragraph answered (429, an amendment bullet and a 5.13 line), the reset claim's evidence, the
+  superseded side-by-side sentence and a reflow. Not done: a clause in `.claude/agents/eval-runner.md`
+  on the committed `.live.local` report (its baseline rule already excludes `.local.` names).
+  `just lint test` green (5,493 backend tests, frontend 1).

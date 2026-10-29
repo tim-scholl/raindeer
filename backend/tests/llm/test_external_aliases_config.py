@@ -168,11 +168,11 @@ def test_every_alias_of_a_hosted_mapping_is_hosted(name: str) -> None:
 
 @pytest.mark.parametrize("name", HOSTED_CONFIGS)
 def test_a_hosted_mapping_caps_its_total_spend_and_keeps_text_out_of_logs(name: str) -> None:
-    # ADR-0022's gateway cap (a total, so no budget_duration) and ADR-0014's no-content logging.
+    # ADR-0022's gateway cap (365 days, so the total) and ADR-0014's no-content logging.
     loaded = yaml.safe_load((LITELLM / name).read_text())
     settings = loaded["litellm_settings"]
     assert isinstance(settings["max_budget"], int | float) and settings["max_budget"] > 0
-    assert "budget_duration" not in settings
+    assert settings["budget_duration"] == "365d"
     assert settings["turn_off_message_logging"] is True
     assert loaded["general_settings"]["store_prompts_in_spend_logs"] is False
 

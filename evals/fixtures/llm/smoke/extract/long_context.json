@@ -27,19 +27,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST-NH6M-R4UC",
+                  "content": "\n\nTEST-NH6M-R4UC",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants me to find the verification code (tarkistuskoodi) in the provided text. Let me search through the text for the code.\n\nI found it in \"Kohta 67\": \"Tarkistuskoodi on TEST-NH6M-R4UC.\"\n\nThe code is TEST-NH6M-R4UC.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants me to find the verification code (tarkistuskoodi) in the provided text. Let me search through the text for the code.\n\nI found it in \"Kohta 67\": \"Tarkistuskoodi on TEST-NH6M-R4UC.\"\n\nThe code is TEST-NH6M-R4UC.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1791190670,
-            "id": "chatcmpl-ff20d356-6d00-45de-9a1b-50e5fe5d40a7",
+            "created": 1793273652,
+            "id": "chatcmpl-a5485d6c-bdff-4fa8-8a28-216916512618",
             "model": "raindeer-extract",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.045302845,
+              "created": 1793273652.6944134,
+              "prompt_time": 0.077525678,
+              "queue_time": 0.0019902209999999934,
+              "total_time": 0.12952017784118652
+            },
             "usage": {
-              "completion_tokens": 9,
-              "prompt_tokens": 22263,
-              "total_tokens": 22272
+              "completion_tokens": 86,
+              "completion_tokens_details": {
+                "reasoning_tokens": 76
+              },
+              "prompt_tokens": 22299,
+              "prompt_tokens_details": {
+                "cached_tokens": 21504,
+                "image_tokens": 0
+              },
+              "total_tokens": 22385
             }
           },
           "status": 200

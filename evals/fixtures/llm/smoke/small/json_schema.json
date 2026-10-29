@@ -89,19 +89,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"benefit\": \"housing_support\",\n  \"monthly_amount_eur\": 312.4,\n  \"period\": {\n    \"start\": \"2026-10-01\",\n    \"end\": \"2027-09-30\"\n  },\n  \"household_size\": 1,\n  \"appeal_days\": 30\n}",
+                  "content": "\n\n{\n  \"benefit\": \"Asumistuki\",\n  \"monthly_amount_eur\": 312.4,\n  \"period\": {\n    \"start\": \"2026-10-01\",\n    \"end\": \"2027-09-30\"\n  },\n  \"household_size\": 1,\n  \"appeal_days\": 30\n}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need extract facts into JSON matching schema. User says TEST document fictional data. Need likely output only JSON object. Need ensure dates YYYY-MM-DD. Benefit: \"Päätös asumistuesta (TEST)\"? The schema property benefit string. Could be \"Asumistuki\" or \"Asumistuki (TEST)\"? The document title: \"Päätös asumistuesta (TEST)\". Need extract decision's facts. Monthly amount: 312.40. Period start 2026-10-01 end 2027-09-30. Household size 1. Appeal days 30. Need only JSON. Ensure numbers without decimals? monthly_amount_eur number can be 312.40 or 312.4. Both okay. Should be JSON string? User: Return a JSON object as a JSON string. But also says only JSON object. Likely output object raw.\nNeed consider if schema requires no additional properties. Use exactly properties. Could benefit be \"Asumistuki\". The document says Asumistuki: 312,40. Title decision is about asumistuki. I'd use \"Asumistuki\". But maybe include TEST? Since test document maybe benefit \"Päätös asumistuesta (TEST)\"? Schema title Benefit likely name of benefit. Could be \"Asumistuki\". Finnish housing benefit. We'll choose \"Asumistuki\".\nNeed final only JSON. Ensure no markdown.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need extract facts into JSON matching schema. User says TEST document fictional data. Need likely output only JSON object. Need ensure dates YYYY-MM-DD. Benefit: \"Päätös asumistuesta (TEST)\"? The schema property benefit string. Could be \"Asumistuki\" or \"Asumistuki (TEST)\"? The document title: \"Päätös asumistuesta (TEST)\". Need extract decision's facts. Monthly amount: 312.40. Period start 2026-10-01 end 2027-09-30. Household size 1. Appeal days 30. Need only JSON. Ensure numbers without decimals? monthly_amount_eur number can be 312.40 or 312.4. Both okay. Should be JSON string? User: Return a JSON object as a JSON string. But also says only JSON object. Likely output object raw.\nNeed consider if schema requires no additional properties. Use exactly properties. Could benefit be \"Asumistuki\". The document says Asumistuki: 312,40. Title decision is about asumistuki. I'd use \"Asumistuki\". But maybe include TEST? Since test document maybe benefit \"Päätös asumistuesta (TEST)\"? Schema title Benefit likely name of benefit. Could be \"Asumistuki\". Finnish housing benefit. We'll choose \"Asumistuki\".\nNeed final only JSON. Ensure no markdown.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1791190721,
-            "id": "chatcmpl-c8799e1a-b68f-4003-8276-3fd78f77b5a8",
+            "created": 1793273663,
+            "id": "chatcmpl-fcd77173-de23-4249-955d-286303e205d7",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.313025519,
+              "created": 1793273663.4695702,
+              "prompt_time": 0.022153459,
+              "queue_time": 2.1170120999999997,
+              "total_time": 2.454087972640991
+            },
             "usage": {
-              "completion_tokens": 95,
-              "prompt_tokens": 310,
-              "total_tokens": 405
+              "completion_tokens": 419,
+              "completion_tokens_details": {
+                "reasoning_tokens": 324
+              },
+              "prompt_tokens": 653,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 1072
             }
           },
           "status": 200

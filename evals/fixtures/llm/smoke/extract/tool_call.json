@@ -56,7 +56,12 @@
                 "finish_reason": "tool_calls",
                 "index": 0,
                 "message": {
-                  "content": "",
+                  "content": "\n\n",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user asks record appeal facts with tool exactly once. Need parse Finnish. Decision date: Päätöksen päivämäärä: 15.09.2026 -> date 2026-09-15. Appeal: \"Voit hakea muutosta 30 päivän kuluessa päätöksen tiedoksisaannista.\" appeal days 30. Need call record_appeal_facts exactly once. Then likely final maybe concise? Tool call only? They ask call tool exactly once. We can call. Need ensure no extra.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user asks record appeal facts with tool exactly once. Need parse Finnish. Decision date: Päätöksen päivämäärä: 15.09.2026 -> date 2026-09-15. Appeal: \"Voit hakea muutosta 30 päivän kuluessa päätöksen tiedoksisaannista.\" appeal days 30. Need call record_appeal_facts exactly once. Then likely final maybe concise? Tool call only? They ask call tool exactly once. We can call. Need ensure no extra.\n",
                   "role": "assistant",
                   "tool_calls": [
                     {
@@ -64,21 +69,37 @@
                         "arguments": "{\"decision_date\": \"2026-09-15\", \"appeal_days\": 30}",
                         "name": "record_appeal_facts"
                       },
-                      "id": "call_os1jvcpt",
+                      "id": "a626d28af",
                       "type": "function"
                     }
                   ]
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1791190667,
-            "id": "chatcmpl-3ce345a5-259f-4f37-919c-91570fad1a8a",
+            "created": 1793273651,
+            "id": "chatcmpl-62d0d1dc-9a80-4e20-a95e-7eea2b9f8cdd",
             "model": "raindeer-extract",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.238863069,
+              "created": 1793273651.1901693,
+              "prompt_time": 0.016709149,
+              "queue_time": 0.0027927709999999717,
+              "total_time": 0.26036643981933594
+            },
             "usage": {
-              "completion_tokens": 56,
-              "prompt_tokens": 596,
-              "total_tokens": 652
+              "completion_tokens": 183,
+              "completion_tokens_details": {
+                "reasoning_tokens": 126
+              },
+              "prompt_tokens": 669,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 852
             }
           },
           "status": 200

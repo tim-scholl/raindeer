@@ -9,19 +9,20 @@
 #
 # Not called live yet: its smoke run comes with the showcase preparation (phase 9), not task 5.16,
 # to save the budget. Explain and draft write the Finnish users read: Claude Sonnet 5 there (owner,
-# 2026-10-29). Verify stays on another family (Gemma 4 31B). Extract, vision and small, the bulk of
-# the tokens, stay as on the development mapping until the showcase preparation decides.
+# 2026-10-29). Verify stays on another family (GPT-OSS 120B). Extract, vision and small, the bulk of
+# the tokens, stay as on the development mapping (Qwen 3.8 27B) until the showcase preparation
+# decides. Gemma 4 31B, the first choice, is offered only as dedicated capacity (task 5.16b).
 # Prices from LiteLLM v1.103.0's model table: Sonnet 5 at 2 / 10 USD per million input / output
-# tokens, Gemma 4 31B at 0.99 / 1.49.
+# tokens, Qwen 3.8 27B at 0.99 / 1.49, GPT-OSS 120B at 0.35 / 0.75.
 
 model_list:
   - model_name: raindeer-extract
     litellm_params:
-      model: cerebras/gemma-4-31b
+      model: cerebras/qwen-3.8-27b
       api_key: os.environ/CEREBRAS_API_KEY
   - model_name: raindeer-vision
     litellm_params:
-      model: cerebras/gemma-4-31b
+      model: cerebras/qwen-3.8-27b
       api_key: os.environ/CEREBRAS_API_KEY
   - model_name: raindeer-explain
     litellm_params:
@@ -33,11 +34,11 @@ model_list:
       api_key: os.environ/ANTHROPIC_API_KEY
   - model_name: raindeer-verify
     litellm_params:
-      model: cerebras/gemma-4-31b
+      model: cerebras/gpt-oss-120b
       api_key: os.environ/CEREBRAS_API_KEY
   - model_name: raindeer-small
     litellm_params:
-      model: cerebras/gemma-4-31b
+      model: cerebras/qwen-3.8-27b
       api_key: os.environ/CEREBRAS_API_KEY
   # Same embedding model as the development mapping: another one would re-embed the corpus.
   - model_name: raindeer-embed
@@ -65,7 +66,9 @@ litellm_settings:
   turn_off_message_logging: true
   # The showcase share of the budget, about 30 EUR, in USD as LiteLLM prices calls (ADR-0022).
   # The owner's gateway only; the providers' spending limits are the hard cap behind it.
+  # 365 days outlast the project, so it caps the total (see config.dev.yaml).
   max_budget: 35
+  budget_duration: 365d
 
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY

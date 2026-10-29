@@ -26,26 +26,38 @@ Three mappings under `infra/litellm/`, picked by `LITELLM_MAPPING` in `infra/com
 
 ### Hosted mappings (ADR-0022)
 
-Proposed 2026-10-29, not called live yet: task 5.16b runs the smoke suite on the development
-mapping, records the providers' prices on the day here and checks each route. Prices below are
-LiteLLM v1.103.0's model table, in USD per million tokens (input / output).
+Development mapping live since 2026-10-29 (task 5.16b): every smoke check passed through the
+gateway and the smoke cassettes were recorded on it (`evals/reports/smoke-models-2026-10-29.md`).
+The showcase mapping isn't called live yet (phase 9). Gemma 4 31B, the first choice for the chat
+aliases, is on Cerebras only as dedicated capacity, so Qwen 3.8 27B and GPT-OSS 120B carry them
+(ADR-0022 amendment 2026-10-29). Qwen keeps its default reasoning: about 700-1,100 output tokens
+for a 40-word answer. Prices below are LiteLLM v1.103.0's model table, in USD per million tokens
+(input / output).
 
 | LiteLLM alias | Development (`config.dev.yaml`) | Showcase (`config.showcase.yaml`) |
 | --- | --- | --- |
-| `raindeer-extract` | Cerebras `gemma-4-31b` (0.99 / 1.49; window 131,072) | as development |
-| `raindeer-vision` | Cerebras `gemma-4-31b` | as development |
-| `raindeer-explain` | Cerebras `gemma-4-31b` | Anthropic `claude-sonnet-5` (2 / 10) |
-| `raindeer-draft` | Cerebras `gemma-4-31b` | Anthropic `claude-sonnet-5` |
-| `raindeer-verify` | Cerebras `qwen-3.8-27b` (0.99 / 1.49; window 65,536) | Cerebras `gemma-4-31b` |
-| `raindeer-small` | Cerebras `gemma-4-31b` | as development |
+| `raindeer-extract` | Cerebras `qwen-3.8-27b` (0.99 / 1.49; window 65,536) | as development |
+| `raindeer-vision` | Cerebras `qwen-3.8-27b` | as development |
+| `raindeer-explain` | Cerebras `qwen-3.8-27b` | Anthropic `claude-sonnet-5` (2 / 10) |
+| `raindeer-draft` | Cerebras `qwen-3.8-27b` | Anthropic `claude-sonnet-5` |
+| `raindeer-verify` | Cerebras `gpt-oss-120b` (0.35 / 0.75; window 131,072) | as development |
+| `raindeer-small` | Cerebras `qwen-3.8-27b` | as development |
 | `raindeer-embed` | Voyage `voyage-4` (0.06; 1,024 dimensions) | as development |
 | `raindeer-rerank` | Voyage `rerank-2.5` (0.05) | as development |
 | `raindeer-ocr` | Mistral `mistral-ocr-latest` (0.004 per page) | as development |
 
 Budget (owner, 2026-10-29, ADR-0022): about 100 €, 40 € development and testing, 30 € showcase,
 30 € reserve. Each developer's gateway on the development mapping stops at `max_budget` 15 USD;
-the showcase mapping at 35 USD. Providers' own limits (owner, 2026-10-29): prepaid balances with
-auto-recharge off, Voyage 5 USD and Cerebras 10 USD; Anthropic before the showcase.
+the showcase mapping at 35 USD; both with `budget_duration: 365d` (LiteLLM needs one; the window
+outlasts the project). After editing a mapping, `docker restart raindeer-litellm-1`: the file is
+mounted, so `just up` doesn't recreate the container. Past the cap the gateway answers 429
+(task 5.16b), which the client retries as transient before `ModelUnavailableError`.
+Providers' pages on 2026-10-29 match the table: Cerebras' Developer tier (pay as you go, "not
+intended for production use") lists only Qwen 3.8 27B and GPT-OSS 120B; Voyage gives
+`voyage-4` 200 M free tokens. Cerebras refuses a direct-vision request of five page images with
+413 (payload too large); three pass (task 5.16b, extraction eval). Providers' own limits
+(owner, 2026-10-29): prepaid balances with auto-recharge off, Voyage 5 USD and Cerebras 10 USD;
+Anthropic before the showcase.
 Providers' region, retention and training terms: not recorded yet (owner checklist). Open WebUI
 (`just up-full`) reaches every alias of the mounted mapping with its own key, unredacted and
 against the same cap: artificial data only there too (ADR-0022).

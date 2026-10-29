@@ -13,35 +13,37 @@
 # each route (model names, JSON schema, tools, vision, the reasoning block, Voyage's
 # encoding_format) before anything is recorded on it.
 #
-# Chat on Cerebras: Gemma 4 31B on every chat alias but verify (owner, 2026-10-29: the stronger
-# Finnish of the 30B-tier models), Qwen 3.8 27B on verify, a different family from explain and
-# draft as the plan requires. Both list reasoning support; if the smoke run shows a reasoning
-# block eating tokens, as Ollama's thinking did (task 2.1), reasoning_effort goes here.
+# Chat on Cerebras: Qwen 3.8 27B on every chat alias but verify, GPT-OSS 120B on verify, a
+# different family from explain and draft as the plan requires (owner, 2026-10-29, task 5.16b:
+# Gemma 4 31B, the first choice, is offered only as dedicated capacity, not pay as you go; the
+# public endpoints are these two). Qwen keeps its default reasoning: reasoning_effort "low"
+# halved the output tokens but added facts the document doesn't have (smoke reports
+# 2026-10-29-qwen-default and -qwen-low).
 
 model_list:
   - model_name: raindeer-extract
     litellm_params:
-      model: cerebras/gemma-4-31b
+      model: cerebras/qwen-3.8-27b
       api_key: os.environ/CEREBRAS_API_KEY
   - model_name: raindeer-vision
     litellm_params:
-      model: cerebras/gemma-4-31b
+      model: cerebras/qwen-3.8-27b
       api_key: os.environ/CEREBRAS_API_KEY
   - model_name: raindeer-explain
     litellm_params:
-      model: cerebras/gemma-4-31b
+      model: cerebras/qwen-3.8-27b
       api_key: os.environ/CEREBRAS_API_KEY
   - model_name: raindeer-draft
     litellm_params:
-      model: cerebras/gemma-4-31b
+      model: cerebras/qwen-3.8-27b
       api_key: os.environ/CEREBRAS_API_KEY
   - model_name: raindeer-verify
     litellm_params:
-      model: cerebras/qwen-3.8-27b
+      model: cerebras/gpt-oss-120b
       api_key: os.environ/CEREBRAS_API_KEY
   - model_name: raindeer-small
     litellm_params:
-      model: cerebras/gemma-4-31b
+      model: cerebras/qwen-3.8-27b
       api_key: os.environ/CEREBRAS_API_KEY
   # 1,024 dimensions by default, the size of chunks.embedding: no migration (ADR-0022).
   - model_name: raindeer-embed
@@ -77,9 +79,12 @@ litellm_settings:
   turn_off_message_logging: true
   # The gateway's spend cap in USD, as LiteLLM prices calls from its model table (ADR-0022): each
   # developer's gateway stops at about 13 EUR, a third of the development share of the budget.
-  # No budget_duration: a cap on the total, not a monthly one. The providers' own spending limits
-  # are the hard cap behind it (docs/owner-checklist.md).
+  # LiteLLM requires a budget_duration with a database (v1.103.0 refuses to start without one);
+  # 365 days outlast the project, so it caps the total (a month count above one is refused).
+  # A restart doesn't move the reset (2027-10-29 across task 5.16b's restarts).
+  # The providers' own spending limits are the hard cap behind it (docs/owner-checklist.md).
   max_budget: 15
+  budget_duration: 365d
 
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY

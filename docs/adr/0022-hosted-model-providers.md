@@ -45,10 +45,14 @@ what the alias needs. Model names and prices below come from LiteLLM v1.103.0's 
 | rerank | Voyage `rerank-2.5` (0.05 USD) | as development | rerank route |
 | ocr | Mistral `mistral-ocr-latest`, unchanged | unchanged | `/v1/ocr`, approved route |
 
+Gemma 4 31B turned out not to be on Cerebras' pay-as-you-go endpoints: see the amendment of
+2026-10-29 (task 5.16b) for the chat models in use.
+
 Gemma 4 31B carries the development chat aliases because Finnish quality matters most there,
 and a multilingual leaderboard ranked it high on Finnish (owner, 2026-10-29; the claim is from
 before Qwen 3.8's release). Task 5.16b runs the smoke suite's Finnish explain and draft checks on
-both Cerebras models side by side, for the owner to rate as in task 2.8. Voyage has native
+both Cerebras models side by side, for the owner to rate as in task 2.8 (superseded by the
+amendment of 2026-10-29: Gemma isn't pay as you go). Voyage has native
 embedding and rerank routes in LiteLLM v1.103.0. `voyage-4` gives 1,024 dimensions by default,
 so `chunks.embedding` keeps its size and needs no migration; the corpus is re-embedded
 (`just corpus-sync --reembed`, ADR-0021 amendment 2026-10-28). Whether the reranker is worth its
@@ -111,7 +115,10 @@ provider is a reviewed change of that list citing this ADR.
 **Budget.** About 100 €: 40 € for development and testing, 30 € for the showcase, 30 € in
 reserve. Two caps:
 - The gateway's: `litellm_settings.max_budget` in USD, as LiteLLM prices calls from its model
-  table, with no `budget_duration`, so it caps the total. The development mapping stops each
+  table, with `budget_duration: 365d`, so it caps the total for the project's life (corrected in
+  5.16b, 2026-10-29, owner's choice: LiteLLM v1.103.0 with a database refuses to start on a
+  `max_budget` without a `budget_duration`, and its reset takes a month count of one only, so
+  days). The development mapping stops each
   developer's gateway at 15 USD (about 13 €, a third of the development share); the showcase
   mapping at 35 USD (about 30 €), for the owner's gateway only.
 - The providers' own spending limits, set by the owner per account: the hard cap behind it.
@@ -161,3 +168,26 @@ first live run.
   whose prompts haven't changed.
 - A shared gateway: needs a server and an exposure choice (ADR-0012), more than the project
   needs; per-developer gateways with caps do.
+
+## Amendments
+
+**2026-10-29 — Qwen and GPT-OSS instead of Gemma, the cap's window (owner, task 5.16b).**
+- Cerebras offers Gemma 4 31B only as dedicated capacity, not pay as you go; the account's public
+  endpoints are `qwen-3.8-27b` and `gpt-oss-120b` (its `/v1/models`, checked in the console by the
+  owner). Every Gemma route answered 404 in the first live smoke run.
+- Development mapping: Qwen 3.8 27B on extract, vision, explain, draft and small; GPT-OSS 120B
+  (0.35 / 0.75 USD per million tokens) on verify, keeping it on another family than explain and
+  draft. Showcase mapping: Qwen on extract, vision and small, GPT-OSS on verify, Sonnet 5
+  unchanged. Every check of the smoke suite passed live on these, vision included.
+- Qwen keeps its default reasoning. `reasoning_effort: low` halved the output tokens with every
+  check passing, but the Finnish answers added facts the document doesn't have (an invented
+  appeal authority, a fee rule); reports `evals/reports/smoke-models-2026-10-29-qwen-default.md`
+  and `-qwen-low.md`. The planned side-by-side rating of Gemma and Qwen falls away.
+- The gateway cap takes `budget_duration: 365d` (Budget, above): LiteLLM v1.103.0 refuses to
+  start on a `max_budget` without one when it has a database, and its reset takes a month count
+  of one only. The reset date (2027-10-29) stayed the same across the session's restarts.
+- The cap's answer, checked with `max_budget` set below the spend: 429. The client retries it as
+  unavailable, so a capped reranker falls back to the fused order quietly (Errors, above, isn't
+  met) and a capped embedder stops the search. Open for the owner (STATUS, "Needs owner
+  review"); task 5.13 checks that every measured query was reranked before it reports reranked
+  figures.

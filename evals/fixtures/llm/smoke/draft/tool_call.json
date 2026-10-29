@@ -56,7 +56,12 @@
                 "finish_reason": "tool_calls",
                 "index": 0,
                 "message": {
-                  "content": "",
+                  "content": "\n\n",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user in English? User asks: \"Record the appeal facts of this TEST decision (fictional data) with the tool record_appeal_facts: ...\". Need use tool exactly once. Need record decision date and appeal days. Text: Päätöksen päivämäärä: 15.09.2026 => 2026-09-15. Muutoksenhaku: 30 päivän kuluessa päätöksen tiedoksisaannista. appeal_days=30. Need call record_appeal_facts exactly once. Then likely final maybe confirmation. We need include tool call now.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user in English? User asks: \"Record the appeal facts of this TEST decision (fictional data) with the tool record_appeal_facts: ...\". Need use tool exactly once. Need record decision date and appeal days. Text: Päätöksen päivämäärä: 15.09.2026 => 2026-09-15. Muutoksenhaku: 30 päivän kuluessa päätöksen tiedoksisaannista. appeal_days=30. Need call record_appeal_facts exactly once. Then likely final maybe confirmation. We need include tool call now.\n",
                   "role": "assistant",
                   "tool_calls": [
                     {
@@ -64,21 +69,37 @@
                         "arguments": "{\"decision_date\": \"2026-09-15\", \"appeal_days\": 30}",
                         "name": "record_appeal_facts"
                       },
-                      "id": "call_60419sw1",
+                      "id": "e64c32443",
                       "type": "function"
                     }
                   ]
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1791190689,
-            "id": "chatcmpl-723b7b4d-ed84-41dc-9692-6374c5f56e15",
+            "created": 1793273660,
+            "id": "chatcmpl-43ca939b-a8c0-4f39-9eea-0555dba11282",
             "model": "raindeer-draft",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.125913876,
+              "created": 1793273660.2373502,
+              "prompt_time": 0.017176848,
+              "queue_time": 0.002542104999999989,
+              "total_time": 0.14786887168884277
+            },
             "usage": {
-              "completion_tokens": 56,
-              "prompt_tokens": 596,
-              "total_tokens": 652
+              "completion_tokens": 197,
+              "completion_tokens_details": {
+                "reasoning_tokens": 140
+              },
+              "prompt_tokens": 669,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 866
             }
           },
           "status": 200

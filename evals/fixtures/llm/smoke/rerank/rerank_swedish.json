@@ -19,23 +19,24 @@
         {
           "content_type": "application/json",
           "json": {
-            "id": "rerank-TEST-0002",
+            "id": "0bfdf60d-7360-416c-8b40-87f2c822d9c7",
             "meta": {
               "billed_units": {
-                "total_tokens": 0
+                "total_tokens": 152
               },
               "tokens": {
-                "input_tokens": 0
+                "input_tokens": 152,
+                "output_tokens": 0
               }
             },
             "results": [
               {
                 "index": 1,
-                "relevance_score": 0.9765625
+                "relevance_score": 0.9185487627983093
               },
               {
                 "index": 2,
-                "relevance_score": 0.005161285400390625
+                "relevance_score": 0.356799453496933
               }
             ]
           },

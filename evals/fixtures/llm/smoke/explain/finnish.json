@@ -27,19 +27,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "Asumistukea myönnettiin 312,40 euroa kuukaudessa ajalle, joka alkaa 1. lokakuuta 2026 ja päättyy 30. syyskuuta 2027.\n\nPäätöksessä on huomioitu kuukausivuokra 780,00 euroa, ja tukijakso on tarkoitettu yhden hengen ruokakunnalle.\n\nJos haluat hakea muutosta tässä määrättyyn tukeen, sinun on jätettävä valitus 30 päivän kuluessa siitä, kun sait päätöksen tiedoksi.\n\nTämä on kokeiluasiakirja, ja kaikki mainitut tiedot sekä päätös ovat keksittyjä.",
+                  "content": "\n\nTestipäätöksessä myönnettiin Testi Henkilölle asumistukea 312,40 euroa kuukaudessa.\n\nTuki myönnettiin ajalle 1. lokakuuta 2026 – 30. syyskuuta 2027, ja päätöksessä huomioitiin vuokra 780,00 euroa kuukaudessa.\n\nMuutosta päätökseen voi hakea 30 päivän kuluessa siitä, kun päätöksestä on saatettu tiedoksi.\n\nValitus on hyvä lähettää päätöksessä mainittuun asiointikohteeseen, ja hakijan nimi sekä tarkistuskoodi TEST-Z8JF-JZ33 voivat auttaa asian jäljittämisessä.",
+                  "provider_specific_fields": {
+                    "reasoning": "Käyttäjä pyytää selitystä suomeksi kolmella tai neljällä virkkeellä: mitä päätettiin, mille ajalle ja miten muutosta voi hakea. Puheta on selkeää suomea. Vastaa aina suomeksi. Tarvitaan tiivistelmä testipäätöksestä. Kolme tai neljä virkettä. Varmista, että sanotaan: asumistuki 312,40 €/kk, tukijakso 01.10.2026–30.09.2027, muutoksenhaku 30 päivän kuluessa tiedoksisaannista. Voi mainita kirjallisen valitksen/tarkistuskyselyn? Asiakirjassa sanotaan vain hakea muutosta 30 päivän kuluessa tiedoksisaannista. Ei tarvitse keksiä lisätietoja. Jos haluaa ehdottaa, voit lähetää valituksen päätöksessä mainittuun tahoon. Mutta pidä neutraalina: “muutosta voi hakea kirjallisesti 30 päivän kuluessa päätöksen tiedoksisaannista; tarkistuskoodi voi olla apuna.” Kolme virkettä vai neljä. Laadi:\n1. Testipäätöksessä myönnettiin Testi Henkilölle asumistukea 312,40 euroa kuukaudessa.\n2. Tuki myönnettiin ajalle 1. lokakuuta 2026 – 30. syyskuuta 2027, ja päätöksessä huomioitiin vuokra 780,00 euroa kuukaudessa.\n3. Muutosta päätökseen voi hakea 30 päivän kuluessa siitä, kun päätöstä on saatu tiedoksi.\n4. Valitus on hyvä lähettää päätöksessä mainittuun asiointikohteeseen, ja hakijan nimi, päätöksen päivitys sekä mahdollinen tarkistuskoodi TEST-Z8JF-JZ33 voi auttaa asian jäljittämisessä.\nTämä on 4 virketä. Tarkista, ettei mainita virheellistä asiaa: “päätöksen päivitys” ehkä outoa. “päätösen viite” tai “päätös” riittää. Testiasiakirja, ei oikea päätös. Käyttäjä mainitsi, että testiasiakirja, mutta ei väistämättä tarvitse korostaa. Pitäisi ehkä sanoa “Tässä testipäätöksessä”. OK.\n\nLähetä loppuvastaus vain 3-4 virkettä.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "Käyttäjä pyytää selitystä suomeksi kolmella tai neljällä virkkeellä: mitä päätettiin, mille ajalle ja miten muutosta voi hakea. Puheta on selkeää suomea. Vastaa aina suomeksi. Tarvitaan tiivistelmä testipäätöksestä. Kolme tai neljä virkettä. Varmista, että sanotaan: asumistuki 312,40 €/kk, tukijakso 01.10.2026–30.09.2027, muutoksenhaku 30 päivän kuluessa tiedoksisaannista. Voi mainita kirjallisen valitksen/tarkistuskyselyn? Asiakirjassa sanotaan vain hakea muutosta 30 päivän kuluessa tiedoksisaannista. Ei tarvitse keksiä lisätietoja. Jos haluaa ehdottaa, voit lähetää valituksen päätöksessä mainittuun tahoon. Mutta pidä neutraalina: “muutosta voi hakea kirjallisesti 30 päivän kuluessa päätöksen tiedoksisaannista; tarkistuskoodi voi olla apuna.” Kolme virkettä vai neljä. Laadi:\n1. Testipäätöksessä myönnettiin Testi Henkilölle asumistukea 312,40 euroa kuukaudessa.\n2. Tuki myönnettiin ajalle 1. lokakuuta 2026 – 30. syyskuuta 2027, ja päätöksessä huomioitiin vuokra 780,00 euroa kuukaudessa.\n3. Muutosta päätökseen voi hakea 30 päivän kuluessa siitä, kun päätöstä on saatu tiedoksi.\n4. Valitus on hyvä lähettää päätöksessä mainittuun asiointikohteeseen, ja hakijan nimi, päätöksen päivitys sekä mahdollinen tarkistuskoodi TEST-Z8JF-JZ33 voi auttaa asian jäljittämisessä.\nTämä on 4 virketä. Tarkista, ettei mainita virheellistä asiaa: “päätöksen päivitys” ehkä outoa. “päätösen viite” tai “päätös” riittää. Testiasiakirja, ei oikea päätös. Käyttäjä mainitsi, että testiasiakirja, mutta ei väistämättä tarvitse korostaa. Pitäisi ehkä sanoa “Tässä testipäätöksessä”. OK.\n\nLähetä loppuvastaus vain 3-4 virkettä.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1791190685,
-            "id": "chatcmpl-13335b39-39bf-4e5e-aed5-aa1bba12c970",
+            "created": 1793273657,
+            "id": "chatcmpl-f5d22062-8c32-435f-81af-d716b8a6d460",
             "model": "raindeer-explain",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.644312391,
+              "created": 1793273657.4225113,
+              "prompt_time": 0.011361648,
+              "queue_time": 0.0005077180000000459,
+              "total_time": 0.6584291458129883
+            },
             "usage": {
-              "completion_tokens": 174,
-              "prompt_tokens": 358,
-              "total_tokens": 532
+              "completion_tokens": 788,
+              "completion_tokens_details": {
+                "reasoning_tokens": 610
+              },
+              "prompt_tokens": 394,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 1182
             }
           },
           "status": 200

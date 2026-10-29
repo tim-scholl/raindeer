@@ -27,19 +27,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST-NH6M-R4UC",
+                  "content": "\n\nTEST-NH6M-R4UC",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. User asks in English: \"What is the verification code given in the text above? Answer with the code only.\" We need extract code. In TEST text, sentence: \"Kohta 67. ... Tarkistuskoodi on TEST-NH6M-R4UC.\" Need answer only code. Final should be TEST-NH6M-R4UC. Ensure no extra.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. User asks in English: \"What is the verification code given in the text above? Answer with the code only.\" We need extract code. In TEST text, sentence: \"Kohta 67. ... Tarkistuskoodi on TEST-NH6M-R4UC.\" Need answer only code. Final should be TEST-NH6M-R4UC. Ensure no extra.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1791190691,
-            "id": "chatcmpl-e022a21e-25aa-42d8-a666-5f15637080f4",
+            "created": 1793273661,
+            "id": "chatcmpl-7da1087f-f8e1-4487-acb8-f819df26fd13",
             "model": "raindeer-draft",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.050985007,
+              "created": 1793273661.3513722,
+              "prompt_time": 0.078094478,
+              "queue_time": 0.0012586300000000106,
+              "total_time": 0.1340937614440918
+            },
             "usage": {
-              "completion_tokens": 9,
-              "prompt_tokens": 22263,
-              "total_tokens": 22272
+              "completion_tokens": 98,
+              "completion_tokens_details": {
+                "reasoning_tokens": 88
+              },
+              "prompt_tokens": 22299,
+              "prompt_tokens_details": {
+                "cached_tokens": 21504,
+                "image_tokens": 0
+              },
+              "total_tokens": 22397
             }
           },
           "status": 200

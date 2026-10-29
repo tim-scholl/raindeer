@@ -56,7 +56,12 @@
                 "finish_reason": "tool_calls",
                 "index": 0,
                 "message": {
-                  "content": "",
+                  "content": "\n\n",
+                  "provider_specific_fields": {
+                    "reasoning": "Need to record the appeal facts: decision date 15.09.2026 → YYYY-MM-DD = 2026-09-15. Appeal period is 30 days from the decision's notification date. Therefore decision_date is 2026-09-15, appeal_days is 30.\n\nCall the tool exactly once.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "Need to record the appeal facts: decision date 15.09.2026 → YYYY-MM-DD = 2026-09-15. Appeal period is 30 days from the decision's notification date. Therefore decision_date is 2026-09-15, appeal_days is 30.\n\nCall the tool exactly once.\n",
                   "role": "assistant",
                   "tool_calls": [
                     {
@@ -64,21 +69,37 @@
                         "arguments": "{\"decision_date\": \"2026-09-15\", \"appeal_days\": 30}",
                         "name": "record_appeal_facts"
                       },
-                      "id": "call_vg7p744v",
+                      "id": "bfde53821",
                       "type": "function"
                     }
                   ]
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1791190722,
-            "id": "chatcmpl-8e051079-0886-4d6f-b481-34f382e298d3",
+            "created": 1793273666,
+            "id": "chatcmpl-2bae9e6c-f724-4d99-abee-28b1cbb62a89",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.101909151,
+              "created": 1793273666.2678137,
+              "prompt_time": 0.019447097,
+              "queue_time": 0.008397545000000006,
+              "total_time": 0.13221311569213867
+            },
             "usage": {
-              "completion_tokens": 56,
-              "prompt_tokens": 596,
-              "total_tokens": 652
+              "completion_tokens": 140,
+              "completion_tokens_details": {
+                "reasoning_tokens": 83
+              },
+              "prompt_tokens": 669,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 809
             }
           },
           "status": 200

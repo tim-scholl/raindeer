@@ -27,19 +27,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "Testi Henkilölle myönnettiin asumistukea 312,40 euroa kuukaudessa. Tämä tuki on voimassa ajalta 1. lokakuuta 2026 ja 30. syyskuuta 2027. Määräykseen voi hakea muutosta 30 päivän kuluessa siitä, kun päätös on tullut hakijalle tiedoksi. Tarkistuskoodi on TEST-Z8JF-JZ33.",
+                  "content": "\n\nPäätöksessä myönnettiin Testi Henkilölle asumistukea 312,40 euroa kuukaudessa.  \nMäärätty tukijakso on 1.10.2026–30.9.2027.  \nMuutosta päätökseen voi hakea 30 päivän kuluessa siitä, kun päätöksestä on tullut tiedoksi.",
+                  "provider_specific_fields": {
+                    "reasoning": "Käyttäjä Pyytää selitetään testipäätös selkeällä suomeella 3-4 virkkeellä. Tarvitaan mainita mitä päätettiin: asumistuki 312,40 € kuukaudessa, tukijakso 01.10.2026–30.09.2027, muutoksenhaku 30 päivän kuluessa tiedoksisaannista. Varmista suomen kieli. Älä lisää ylimääräisiä yksityiskohtia kuten huomioitu vuokra ellei se ole tarpeellista? Kysytty: mitä päätettiin, mille ajalle ja miten muutosta voi hakea. Kolme-neljä virketä. Testiasiakirja maininta ehkä vaihtoehtoinen, mutta vastauksessa ei tarvitse toistaa? Ehkä \"Päätöksessä myönnettiin...\" ja \"Muutosta voi hakea...\". Loppuvastaus suora.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "Käyttäjä Pyytää selitetään testipäätös selkeällä suomeella 3-4 virkkeellä. Tarvitaan mainita mitä päätettiin: asumistuki 312,40 € kuukaudessa, tukijakso 01.10.2026–30.09.2027, muutoksenhaku 30 päivän kuluessa tiedoksisaannista. Varmista suomen kieli. Älä lisää ylimääräisiä yksityiskohtia kuten huomioitu vuokra ellei se ole tarpeellista? Kysytty: mitä päätettiin, mille ajalle ja miten muutosta voi hakea. Kolme-neljä virketä. Testiasiakirja maininta ehkä vaihtoehtoinen, mutta vastauksessa ei tarvitse toistaa? Ehkä \"Päätöksessä myönnettiin...\" ja \"Muutosta voi hakea...\". Loppuvastaus suora.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1791190691,
-            "id": "chatcmpl-c1b6161c-d66d-450f-9c29-f6bf59966cb1",
+            "created": 1793273660,
+            "id": "chatcmpl-2041a33d-95ea-40db-97d6-789f140557ba",
             "model": "raindeer-draft",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.238246068,
+              "created": 1793273660.7090561,
+              "prompt_time": 0.01383918,
+              "queue_time": 0.0004367199999999738,
+              "total_time": 0.25471973419189453
+            },
             "usage": {
-              "completion_tokens": 114,
-              "prompt_tokens": 358,
-              "total_tokens": 472
+              "completion_tokens": 323,
+              "completion_tokens_details": {
+                "reasoning_tokens": 225
+              },
+              "prompt_tokens": 394,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 717
             }
           },
           "status": 200

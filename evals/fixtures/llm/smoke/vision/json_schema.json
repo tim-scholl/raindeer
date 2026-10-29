@@ -89,19 +89,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"benefit\": \"asumistuki\",\n  \"monthly_amount_eur\": 312.4,\n  \"period\": {\n    \"start\": \"2026-10-01\",\n    \"end\": \"2027-09-30\"\n  },\n  \"household_size\": 1,\n  \"appeal_days\": 30\n}",
+                  "content": "\n\n{\n  \"benefit\": \"Asumistuki\",\n  \"monthly_amount_eur\": 312.40,\n  \"period\": {\n    \"start\": \"2026-10-01\",\n    \"end\": \"2027-09-30\"\n  },\n  \"household_size\": 1,\n  \"appeal_days\": 30\n}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Must extract facts from Finnish test document into JSON matching schema. Need only JSON object, no extra text. Need think in same language as user's request? User request English with Finnish doc. likely English okay? We need produce final JSON only. Let's analyze schema: SmokeDecision required benefit, monthly_amount_eur, period (start/end date), household_size integer, appeal_days integer. Document: Päätös asumistuesta (TEST). Hakija Testi Henkilö, date 15.09.2026. Asumistuki: 312,40 euroa kuukaudessa. Tukijakso: 01.10.2026 - 30.09.2027. Huomioitu vuokra 780. Ruokakunnan koko 1. Muutoksenhaku 30 päivän kuluessa päätöksen tiedoksisaannista. Need benefit likely \"Asumistuki\" or \"housing benefit\"? Schema title SmokeDecision maybe weird. We can set benefit to \"Asumistuki\". monthly_amount_eur 312.40. period start 2026-10-01 end 2027-09-30. household_size 1. appeal_days 30. JSON only. Ensure valid.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Must extract facts from Finnish test document into JSON matching schema. Need only JSON object, no extra text. Need think in same language as user's request? User request English with Finnish doc. likely English okay? We need produce final JSON only. Let's analyze schema: SmokeDecision required benefit, monthly_amount_eur, period (start/end date), household_size integer, appeal_days integer. Document: Päätös asumistuesta (TEST). Hakija Testi Henkilö, date 15.09.2026. Asumistuki: 312,40 euroa kuukaudessa. Tukijakso: 01.10.2026 - 30.09.2027. Huomioitu vuokra 780. Ruokakunnan koko 1. Muutoksenhaku 30 päivän kuluessa päätöksen tiedoksisaannista. Need benefit likely \"Asumistuki\" or \"housing benefit\"? Schema title SmokeDecision maybe weird. We can set benefit to \"Asumistuki\". monthly_amount_eur 312.40. period start 2026-10-01 end 2027-09-30. household_size 1. appeal_days 30. JSON only. Ensure valid.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1791190672,
-            "id": "chatcmpl-b3b3763f-4c3e-478a-8ba0-2b56e26c1be6",
+            "created": 1793273653,
+            "id": "chatcmpl-781f4608-fd0b-4907-a082-19c560a6f015",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.228574131,
+              "created": 1793273653.1700952,
+              "prompt_time": 0.017950625,
+              "queue_time": 0.0025230809999999826,
+              "total_time": 0.25057148933410645
+            },
             "usage": {
-              "completion_tokens": 95,
-              "prompt_tokens": 310,
-              "total_tokens": 405
+              "completion_tokens": 390,
+              "completion_tokens_details": {
+                "reasoning_tokens": 294
+              },
+              "prompt_tokens": 653,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 1043
             }
           },
           "status": 200

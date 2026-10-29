@@ -27,6 +27,12 @@ replaced them (it would have overwritten them).
 `hosted_vllm/` rerank route doesn't report one), and the scores come from the GPU instance; the CPU
 instance gives the same scores.
 
+Every alias was recorded again 2026-10-29 (task 5.16b) on the hosted development mapping
+(`infra/litellm/config.dev.yaml`, ADR-0022): Cerebras `qwen-3.8-27b` on the chat aliases,
+`gpt-oss-120b` on verify, Voyage on embed and rerank, Mistral OCR unchanged (its cassettes came
+out identical). Report `evals/reports/smoke-models-2026-10-29.md`. Any developer can re-record
+now, against their own gateway, with `just smoke-models --record`; it costs about 0.15 USD.
+
 ## What a cassette holds
 
 Request bodies up to 64 KiB as JSON (the PDF check's request carries the PDF as base64, about
