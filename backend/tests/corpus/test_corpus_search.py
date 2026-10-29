@@ -42,9 +42,9 @@ def test_or_query_of_no_lexemes_is_none() -> None:
 def test_fuse_scores_by_reciprocal_rank_and_keeps_each_stages_rank() -> None:
     fused = fuse([A, B], [C, B, A])
     assert [f.candidate.section_version_id for f in fused] == [
-        A.section_version_id,  # 1/61 + 1/63 = 0.032266
-        B.section_version_id,  # 1/62 + 1/62 = 0.032258
-        C.section_version_id,  # 1/61
+        A.section_version_id,  # 1/(k+1) + 1/(k+3): 0.2917 at k = 5
+        B.section_version_id,  # 2/(k+2): 0.2857
+        C.section_version_id,  # 1/(k+1): 0.1667
     ]
     by_id = {f.candidate.section_version_id: f for f in fused}
     assert by_id[A.section_version_id].score == pytest.approx(1 / (RRF_K + 1) + 1 / (RRF_K + 3))

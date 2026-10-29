@@ -13,7 +13,9 @@ from pathlib import Path
 from typing import Final, Literal
 from zoneinfo import ZoneInfo
 
-from raindeer.evals.retrieval.scoring import RECALL_AT, Metrics, QuestionRun, Stage
+from raindeer.corpus.search import FTS_CANDIDATES, RERANK_CANDIDATES, VECTOR_CANDIDATES
+from raindeer.evals.retrieval.outcomes import accepted_ranks
+from raindeer.evals.retrieval.scoring import GATE_AT, RECALL_AT, Metrics, QuestionRun, Stage
 
 HELSINKI: Final = ZoneInfo("Europe/Helsinki")
 REPORT_FORMAT: Final = 1
@@ -107,7 +109,32 @@ def report_markdown(metrics: Metrics, runs: Sequence[QuestionRun], run: RunInfo)
         lines.append(
             f"| {question.question_id} | {ranks} | {'yes' if question.reranked else '**no**'} |"
         )
-    return "\n".join(lines) + "\n"
+    return "\n".join([*lines, *_misses(runs)]) + "\n"
+
+
+def _misses(runs: Sequence[QuestionRun]) -> list[str]:
+    misses = [run for run in runs if not _in_top(run.rank(Stage.RERANKED))]
+    lines = ["", "## Misses", ""]
+    if not misses:
+        return [*lines, f"Every question has an accepted wording in the reranked top {GATE_AT}."]
+    lines += [
+        f"Questions without an accepted wording in the reranked top {GATE_AT}: each accepted "
+        "section's rank at every stage; `-` where the stage missed it (FTS keeps its top "
+        f"{FTS_CANDIDATES}, vector its top {VECTOR_CANDIDATES}, the reranked stage the rerank "
+        f"window of {RERANK_CANDIDATES}).",
+        "",
+        "| Question | Section | " + " | ".join(stage.value for stage in Stage) + " |",
+        "| --- " * (2 + len(Stage)) + "|",
+    ]
+    for run in misses:
+        for label, ranks in accepted_ranks(run).items():
+            cells = " | ".join(_rank(ranks[stage.value]) for stage in Stage)
+            lines.append(f"| {run.question_id} | {label} | {cells} |")
+    return lines
+
+
+def _in_top(rank: int | None) -> bool:
+    return rank is not None and rank <= GATE_AT
 
 
 def report_json(metrics: Metrics, runs: Sequence[QuestionRun], run: RunInfo) -> dict[str, object]:
@@ -143,6 +170,7 @@ def report_json(metrics: Metrics, runs: Sequence[QuestionRun], run: RunInfo) -> 
                 "id": question.question_id,
                 "language": question.language.value,
                 "ranks": {stage.value: question.rank(stage) for stage in Stage},
+                "accepted": accepted_ranks(question),
                 "reranked": question.reranked,
             }
             for question in runs

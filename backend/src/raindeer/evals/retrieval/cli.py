@@ -1,8 +1,10 @@
 """`just eval retrieval [--record | --live]`: ingest the fixtures, ask the questions, score, report.
 
-- default, replay: query embeddings and reranks from `evals/fixtures/llm/retrieval/queries.json`,
-  on any machine with the test database; refuses to run without that cassette;
-- `--record`: calls the gateway (the owner's machine) and rewrites the cassette (task 5.13b);
+- default, replay: query embeddings and reranks from the cassette
+  `evals/fixtures/llm/retrieval/queries.json.gz`, on any machine with the test database; refuses
+  to run without it;
+- `--record`: calls the gateway (the owner's machine) and rewrites the cassette and the recorded
+  outcomes next to it (`outcomes.json`), which a replay must reproduce (task 5.13b);
 - `--live`: calls the gateway but records into a temporary directory; nothing under
   evals/fixtures changes.
 
@@ -10,8 +12,9 @@ The corpus is ingested from the recorded fixtures into the test database
 (RAINDEER_TEST_DATABASE_URL), its chunks embedded from the corpus-sync cassette, all in one
 transaction that is rolled back: the database is left as it was. Every question's accepted
 wordings are checked before the first query goes out. Writes
-`evals/reports/eval-retrieval-<date>…` (`report.report_stem`). Exit code: 0 when the gate passes
-and every question was reranked, 1 when not, 2 on bad usage, missing settings, a missing or stale
+`evals/reports/eval-retrieval-<date>…` (`report.report_stem`). Exit code: 0 when the gate passes,
+every question was reranked and a replay reproduced the recorded outcomes, 1 when not, 2 on bad
+usage, missing settings, a missing or stale
 cassette, or a database that already holds the corpus.
 """
 
@@ -37,6 +40,13 @@ from raindeer.config import LlmReplayMode, Settings, get_settings
 from raindeer.corpus.__main__ import EMBED_CASSETTE
 from raindeer.corpus.__main__ import RERECORD_HINT as CORPUS_RERECORD_HINT
 from raindeer.evals.documents.paths import REPO_DIR
+from raindeer.evals.retrieval.outcomes import (
+    Outcome,
+    differing,
+    outcomes_of,
+    read_outcomes,
+    write_outcomes,
+)
 from raindeer.evals.retrieval.questions import QuestionsError, QuestionSet, load_questions
 from raindeer.evals.retrieval.report import EvalMode, RunInfo, write_report
 from raindeer.evals.retrieval.runner import (
@@ -57,7 +67,9 @@ from raindeer.llm.smoke.report import gateway_label
 from raindeer.llm.tracing import ModelTracer
 
 REPORTS_DIR: Final = REPO_DIR / "evals" / "reports"
-QUERY_CASSETTE: Final = REPO_DIR / "evals" / "fixtures" / "llm" / "retrieval" / "queries.json"
+QUERY_CASSETTE: Final = REPO_DIR / "evals" / "fixtures" / "llm" / "retrieval" / "queries.json.gz"
+# Next to whichever cassette the run uses.
+OUTCOMES_NAME: Final = "outcomes.json"
 RERECORD_HINT: Final = (
     "just eval retrieval --record (live embed and rerank aliases, owner's machine)"
 )
@@ -119,6 +131,16 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         return 2
     metrics = compute(runs, suite.thresholds.recall_at_5_fin_reranked)
+    outcomes_file = cassette.with_name(OUTCOMES_NAME)
+    reproduced = True
+    if mode == "record":
+        write_outcomes(outcomes_file, outcomes_of(runs))
+    elif mode == "replay":
+        try:
+            reproduced = _reproduced(outcomes_of(runs), outcomes_file)
+        except (ValueError, KeyError) as error:
+            print(f"eval retrieval: {outcomes_file}: unreadable ({error})", file=sys.stderr)
+            return 2
     run = RunInfo(
         started_at=started_at,
         suite_version=suite.version,
@@ -134,7 +156,24 @@ def main(argv: Sequence[str] | None = None) -> int:
     if metrics.unreranked:
         print(f"FAIL     not reranked: {', '.join(metrics.unreranked)}")
     print(f"report: {markdown_path}\n        {json_path}")
-    return 1 if metrics.failed else 0
+    return 1 if metrics.failed or not reproduced else 0
+
+
+def _reproduced(replayed: dict[str, Outcome], outcomes_file: Path) -> bool:
+    """False when the replay's ranks differ from the recording's: the code that searches or
+    scores changed what the recording measured."""
+    recorded = read_outcomes(outcomes_file)
+    if not recorded:
+        print(f"eval retrieval: no recorded outcomes yet ({RERECORD_HINT})")
+        return True
+    changed = differing(replayed, recorded)
+    if changed:
+        print(
+            f"eval retrieval: {len(changed)} question(s) differ from the recording: "
+            + ", ".join(changed),
+            file=sys.stderr,
+        )
+    return not changed
 
 
 def _test_database_url() -> str:

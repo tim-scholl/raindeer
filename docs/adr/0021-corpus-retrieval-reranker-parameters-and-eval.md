@@ -212,3 +212,32 @@ exit code (owner, task 5.9).**
   passages go out as `PublicText`.
 - A reranker's 4xx (`ModelRequestError`) still fails the search; only `ModelUnavailableError`
   degrades to the fused order.
+
+**2026-10-29 — The tuned parameters and the reranker's worth (owner, task 5.13b).**
+- Measured on 5.6's signed-off questions (version 2026-10-29) with Voyage `voyage-4` and
+  `rerank-2.5`. The committed report `evals/reports/eval-retrieval-2026-10-29.md` is the tuned
+  run; the baseline and the live tuning runs below weren't committed (their figures are in task
+  5.13's Notes). The untuned parameters
+  (k = 60, FTS and vector top 50, rerank of the fused top 20) failed the gate: recall@5 0.833 on
+  the Finnish questions, reranked. Every miss (5 Finnish, 3 Swedish) had the same cause: the
+  vector stage ranked the accepted wording 1–16, the OR-ed FTS query didn't find it, and the
+  fusion put it at 21–40, outside the rerank window. FTS alone ranks an accepted wording in its
+  top 10 for 14 of 30 Finnish questions; its ranks 11–50 mostly add sections that outrank
+  vector-only hits.
+- Tuned: **FTS top 10** (from 50) and **k = 5** (from 60); vector top 50 and the rerank window
+  of 20 stay. Recorded: recall@5 0.967 Finnish reranked (MRR 0.892), 1.000 Swedish; the fused
+  order, which is served when the reranker is unavailable, 0.767 Finnish (0.667 before). Also
+  run live and not taken: FTS top 10 at k = 60 (0.967, fused 0.533) and a rerank window of 40
+  at the old values (0.967, fused 0.667, twice the reranked text per search, and `k` would
+  have needed separating from the window). A sweep of k (1–60) and the FTS count (10–50) on the
+  replayed stages, with no rerank call, picked the candidates; k = 1 orders the fused list a
+  little better still (0.833) but merely interleaves the stages, so 5 was taken.
+- The one remaining miss, fi-02 (938/2014 § 4), is in the window and reranked at 18: the
+  reranker's judgement, not the window.
+- Reranking is worth its calls: against the vector stage alone (recall@5 0.933, recall@1 0.700,
+  MRR 0.795 Finnish; recall@1 0.429 Swedish) it lifts recall@1 to 0.833 and MRR to 0.892, and
+  Swedish recall@1 to 0.714, for about 0.0003 USD per search (estimated from the chunk
+  lengths, not measured).
+- The eval's query cassette is gzip-compressed (`evals/fixtures/llm/retrieval/queries.json.gz`).
+  A recording also writes `outcomes.json` next to it, each question's ranks by stage and by
+  accepted section; a replay that ranks differently exits 1, as the extraction eval does.

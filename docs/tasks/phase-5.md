@@ -31,10 +31,11 @@ Phase done when:
   section, a Swedish case and a date before the section's earliest known wording (`not_covered`);
   the consistency check against every consolidated version passes, or each disagreement is listed
   and signed off by the owner
-- [ ] Retrieval eval: recall@5 ≥ 0.9 on the 30 Finnish questions with the reranked pipeline,
+- [x] Retrieval eval: recall@5 ≥ 0.9 on the 30 Finnish questions with the reranked pipeline,
   report committed (`evals/reports/eval-retrieval-<date>.md`) with recall and MRR per stage and
   language, the Swedish questions reported; the questions were signed off before the search was
-  tuned
+  tuned (task 5.13b, 2026-10-29: 0.967 on Voyage, `evals/reports/eval-retrieval-2026-10-29.md`;
+  questions signed off the same day before the tuning)
 - [ ] `raindeer-rerank` is mapped to a local reranker; the smoke suite's rerank checks pass live
   and are recorded; the client's rerank call is verified against it (route, response shape,
   reported model) — from 5.16 a hosted reranker or none (re-plan 2026-10-28)
@@ -46,8 +47,10 @@ Phase done when:
 - Moved to phase 6 (re-plan 2026-10-28, task 5.11): the parameter table holds three to five
   parameters from the ingested acts, each with its source section version and quote, signed off
   by the owner; `get_parameter` serves only reviewed rows (tests)
-- [ ] Every alias runs on a hosted provider within the budget caps, the retrieval eval recorded on
-  the hosted embedding and rerank models (task 5.16, ADR-0022; re-plan 2026-10-28)
+- [x] Every alias runs on a hosted provider within the budget caps, the retrieval eval recorded on
+  the hosted embedding and rerank models (task 5.16, ADR-0022; re-plan 2026-10-28) (5.16b: every
+  alias live on the development mapping, 1.61 of 15 USD; 5.13b: the retrieval eval recorded on
+  `voyage-4` and `rerank-2.5`, 2026-10-29)
 - [ ] No model call in ingestion except embeddings; corpus tables are written only by the corpus
   commands (test); the pure modules (`corpus.akn`, `corpus.history`, `corpus.references`,
   `corpus.chunking`) pass a purity test; mypy strict covers `raindeer.corpus.*` and
@@ -1189,7 +1192,7 @@ Notes:
 ---
 
 ## 5.13 Retrieval eval runner and the measured run
-Status: in progress — 5.13a done (2026-10-29); 5.13b after 5.6's sign-off
+Status: done — 5.13a and 5.13b done (2026-10-29)
 Depends on: 5.13a: 5.10, 5.16; 5.13b: 5.13a, 5.6 (signed off), owner present to record the query
 embeddings and reranks (recorded on the hosted models; re-plan 2026-10-28)
 Suggested model: opus high
@@ -1224,9 +1227,12 @@ Done when:
   failing the run and a past question scored on its `as_of` wording; `just eval retrieval`
   refuses replay without a cassette with a clear message; `just lint test` green (2026-10-29:
   `tests/evals/test_eval_retrieval_{scoring,runner,cli}.py`; 5,524 backend tests)
-- [ ] 5.13b: the report is committed and the gate passes, or the task stays open with the misses
-  analysed and a proposal (the gate isn't lowered without the owner)
-- [ ] 5.13b: replay reproduces the recorded report exactly; `just lint test` green
+- [x] 5.13b: the report is committed and the gate passes, or the task stays open with the misses
+  analysed and a proposal (the gate isn't lowered without the owner) (2026-10-29:
+  `evals/reports/eval-retrieval-2026-10-29.md`, recall@5 0.967 Finnish reranked, after tuning)
+- [x] 5.13b: replay reproduces the recorded report exactly; `just lint test` green (2026-10-29:
+  the replay's ranks and stage figures equal the recording's, checked by `outcomes.json`, and
+  its report differs only in the run line; `just lint test` 5,534 backend passed, frontend green)
 
 Notes:
 - 5.13a (2026-10-29, owner at the plan): the "fresh database" is the test database
@@ -1255,6 +1261,39 @@ Notes:
     FTS, vector and fused figures; the reranked figure needs a recording per setting.
   - A reranker answering 200 with fewer hits counts as reranked (`apply_rerank` appends the rest
     unranked); only the fallback is caught.
+- 5.13b (2026-10-29, owner present; plan approved with the tuning conditional on the figures):
+  - Runner additions, tests first: each accepted wording carries its section's label
+    (`QuestionRun.labels`, `accepted_ranks`); the report lists the misses (no accepted wording in
+    the reranked top 5) with each accepted section's rank at every stage, and the JSON holds those
+    ranks per question; `--record` writes `evals/fixtures/llm/retrieval/outcomes.json` (ranks
+    by stage and by section, reranked or not; no ids), and a replay that differs exits 1 naming
+    the questions (`evals/retrieval/outcomes.py`). The query cassette is gzip
+    (`queries.json.gz`, 456 KB; 2.1 MB uncompressed), as ADR-0021 asks of large cassettes.
+  - Baseline recording (k = 60, FTS and vector top 50, window 20): recall@5 0.833 Finnish
+    reranked, gate failed; replay reproduced it. Misses fi-02, fi-03, fi-08, fi-15, fi-16,
+    sv-01, sv-02, sv-06, all one cause: vector rank 1–16, FTS none, fused 21–40, outside the
+    rerank window.
+  - Tuning: a sweep of k and the FTS count over the replayed stages (no rerank call, scratch
+    script, not committed) showed FTS top 10 or a window of 40 brings every accepted wording into
+    the window. Live runs (`--live`, nothing under fixtures written): FTS top 10 at k = 60 0.967
+    (fused 0.533); window 40 0.967 (fused 0.667); FTS top 10 at k = 5 0.967 (fused 0.767,
+    MRR 0.892). Owner chose FTS top 10 and k = 5 (ADR-0021 amendment 2026-10-29); vector top 50
+    and the window of 20 unchanged. The chunk budget wasn't touched.
+  - Recorded with the tuned values: recall@5 0.967 Finnish reranked (recall@1 0.833, MRR 0.892),
+    Swedish 1.000; the one miss, fi-02 (938/2014 § 4), is fused 20 and reranked 18. Replay
+    reproduced it. 5.6's note on fi-01 (938/2014 § 40 reranked first, on the local reranker):
+    on Voyage, fi-01's accepted wording is reranked 1, so it isn't a miss.
+  - Spend: one baseline record, three live tuning runs and the final record, 37 query embeds
+    and 37 reranks of 20 passages each per run; estimated 0.06 USD in all, not read from
+    LiteLLM's spend log. Langfuse wasn't running, so the trace export logged connection errors
+    during the live runs; the results don't depend on it.
+  - Review (reviewer agent): nothing blocking. Applied: the misses sentence built from the search
+    constants (it still said FTS top 50; corrected in the committed report too), the ADR
+    amendment says the baseline and live figures are in these Notes, not the report, `labels`
+    required on `QuestionRun` (an id in the outcomes would differ on every ingest), one `GATE_AT`
+    for the gate and the misses, an unreadable `outcomes.json` exits 2, stale k = 60 comments in
+    two corpus tests. Kept as the extraction eval does: a replay without recorded outcomes only
+    says so.
 
 ---
 

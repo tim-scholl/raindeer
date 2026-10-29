@@ -1,0 +1,664 @@
+{
+  "format": 1,
+  "outcomes": {
+    "fi-01": {
+      "ranks": {
+        "fts": null,
+        "vector": 1,
+        "fused": 1,
+        "reranked": 1
+      },
+      "accepted": {
+        "938/2014 § 35": {
+          "fts": null,
+          "vector": 1,
+          "fused": 1,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "fi-02": {
+      "ranks": {
+        "fts": null,
+        "vector": 16,
+        "fused": 20,
+        "reranked": 18
+      },
+      "accepted": {
+        "938/2014 § 4": {
+          "fts": null,
+          "vector": 16,
+          "fused": 20,
+          "reranked": 18
+        }
+      },
+      "reranked": true
+    },
+    "fi-03": {
+      "ranks": {
+        "fts": null,
+        "vector": 1,
+        "fused": 4,
+        "reranked": 1
+      },
+      "accepted": {
+        "938/2014 § 5": {
+          "fts": null,
+          "vector": 1,
+          "fused": 4,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "fi-04": {
+      "ranks": {
+        "fts": 6,
+        "vector": 1,
+        "fused": 2,
+        "reranked": 1
+      },
+      "accepted": {
+        "938/2014 § 9": {
+          "fts": 6,
+          "vector": 1,
+          "fused": 2,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "fi-05": {
+      "ranks": {
+        "fts": null,
+        "vector": 1,
+        "fused": 6,
+        "reranked": 2
+      },
+      "accepted": {
+        "938/2014 § 20": {
+          "fts": null,
+          "vector": 1,
+          "fused": 6,
+          "reranked": 2
+        }
+      },
+      "reranked": true
+    },
+    "fi-06": {
+      "ranks": {
+        "fts": 3,
+        "vector": 1,
+        "fused": 1,
+        "reranked": 1
+      },
+      "accepted": {
+        "938/2014 § 31": {
+          "fts": 3,
+          "vector": 1,
+          "fused": 1,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "fi-07": {
+      "ranks": {
+        "fts": null,
+        "vector": 1,
+        "fused": 4,
+        "reranked": 1
+      },
+      "accepted": {
+        "938/2014 § 18": {
+          "fts": null,
+          "vector": 1,
+          "fused": 4,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "fi-08": {
+      "ranks": {
+        "fts": null,
+        "vector": 1,
+        "fused": 5,
+        "reranked": 2
+      },
+      "accepted": {
+        "938/2014 § 13": {
+          "fts": null,
+          "vector": 1,
+          "fused": 5,
+          "reranked": 2
+        }
+      },
+      "reranked": true
+    },
+    "fi-09": {
+      "ranks": {
+        "fts": 3,
+        "vector": 1,
+        "fused": 1,
+        "reranked": 1
+      },
+      "accepted": {
+        "434/2003 § 59": {
+          "fts": 3,
+          "vector": null,
+          "fused": 7,
+          "reranked": 7
+        },
+        "731/2001 § 20a": {
+          "fts": 7,
+          "vector": 16,
+          "fused": 6,
+          "reranked": 5
+        },
+        "938/2014 § 35": {
+          "fts": 6,
+          "vector": 1,
+          "fused": 1,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "fi-10": {
+      "ranks": {
+        "fts": 2,
+        "vector": 3,
+        "fused": 2,
+        "reranked": 1
+      },
+      "accepted": {
+        "1412/1997 § 2": {
+          "fts": 2,
+          "vector": 3,
+          "fused": 2,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "fi-11": {
+      "ranks": {
+        "fts": 9,
+        "vector": 1,
+        "fused": 3,
+        "reranked": 1
+      },
+      "accepted": {
+        "1412/1997 § 3": {
+          "fts": 9,
+          "vector": 1,
+          "fused": 3,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "fi-12": {
+      "ranks": {
+        "fts": 6,
+        "vector": 1,
+        "fused": 1,
+        "reranked": 1
+      },
+      "accepted": {
+        "1412/1997 § 7": {
+          "fts": 6,
+          "vector": 1,
+          "fused": 1,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "fi-13": {
+      "ranks": {
+        "fts": 1,
+        "vector": 1,
+        "fused": 1,
+        "reranked": 1
+      },
+      "accepted": {
+        "1412/1997 § 10": {
+          "fts": 4,
+          "vector": 1,
+          "fused": 2,
+          "reranked": 2
+        },
+        "1412/1997 § 2a": {
+          "fts": 1,
+          "vector": 2,
+          "fused": 1,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "fi-14": {
+      "ranks": {
+        "fts": 1,
+        "vector": 2,
+        "fused": 1,
+        "reranked": 1
+      },
+      "accepted": {
+        "1412/1997 § 14a": {
+          "fts": 1,
+          "vector": 2,
+          "fused": 1,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "fi-15": {
+      "ranks": {
+        "fts": null,
+        "vector": 3,
+        "fused": 7,
+        "reranked": 1
+      },
+      "accepted": {
+        "1412/1997 § 14": {
+          "fts": null,
+          "vector": 3,
+          "fused": 7,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "fi-16": {
+      "ranks": {
+        "fts": null,
+        "vector": 10,
+        "fused": 19,
+        "reranked": 5
+      },
+      "accepted": {
+        "434/2003 § 49c": {
+          "fts": null,
+          "vector": 10,
+          "fused": 19,
+          "reranked": 5
+        }
+      },
+      "reranked": true
+    },
+    "fi-17": {
+      "ranks": {
+        "fts": null,
+        "vector": 1,
+        "fused": 6,
+        "reranked": 1
+      },
+      "accepted": {
+        "48/2026 § 2": {
+          "fts": null,
+          "vector": 1,
+          "fused": 6,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "fi-18": {
+      "ranks": {
+        "fts": 4,
+        "vector": 1,
+        "fused": 1,
+        "reranked": 1
+      },
+      "accepted": {
+        "48/2026 § 14": {
+          "fts": 4,
+          "vector": 1,
+          "fused": 1,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "fi-19": {
+      "ranks": {
+        "fts": null,
+        "vector": 2,
+        "fused": 5,
+        "reranked": 1
+      },
+      "accepted": {
+        "48/2026 § 17": {
+          "fts": null,
+          "vector": 2,
+          "fused": 5,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "fi-20": {
+      "ranks": {
+        "fts": null,
+        "vector": 1,
+        "fused": 5,
+        "reranked": 1
+      },
+      "accepted": {
+        "48/2026 § 16": {
+          "fts": null,
+          "vector": 1,
+          "fused": 5,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "fi-21": {
+      "ranks": {
+        "fts": null,
+        "vector": 1,
+        "fused": 4,
+        "reranked": 1
+      },
+      "accepted": {
+        "48/2026 § 20": {
+          "fts": null,
+          "vector": 1,
+          "fused": 4,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "fi-22": {
+      "ranks": {
+        "fts": null,
+        "vector": 1,
+        "fused": 2,
+        "reranked": 1
+      },
+      "accepted": {
+        "434/2003 § 34": {
+          "fts": null,
+          "vector": 1,
+          "fused": 2,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "fi-23": {
+      "ranks": {
+        "fts": 5,
+        "vector": 1,
+        "fused": 2,
+        "reranked": 1
+      },
+      "accepted": {
+        "434/2003 § 45": {
+          "fts": 5,
+          "vector": 1,
+          "fused": 2,
+          "reranked": 1
+        },
+        "731/2001 § 22a": {
+          "fts": null,
+          "vector": 5,
+          "fused": 11,
+          "reranked": 3
+        }
+      },
+      "reranked": true
+    },
+    "fi-24": {
+      "ranks": {
+        "fts": null,
+        "vector": 3,
+        "fused": 6,
+        "reranked": 2
+      },
+      "accepted": {
+        "434/2003 § 8": {
+          "fts": null,
+          "vector": 3,
+          "fused": 6,
+          "reranked": 2
+        }
+      },
+      "reranked": true
+    },
+    "fi-25": {
+      "ranks": {
+        "fts": null,
+        "vector": 1,
+        "fused": 6,
+        "reranked": 1
+      },
+      "accepted": {
+        "434/2003 § 51": {
+          "fts": null,
+          "vector": 1,
+          "fused": 6,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "fi-26": {
+      "ranks": {
+        "fts": 7,
+        "vector": 1,
+        "fused": 1,
+        "reranked": 1
+      },
+      "accepted": {
+        "434/2003 § 23": {
+          "fts": 7,
+          "vector": 1,
+          "fused": 1,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "fi-27": {
+      "ranks": {
+        "fts": null,
+        "vector": 1,
+        "fused": 3,
+        "reranked": 1
+      },
+      "accepted": {
+        "13/2003 § 19": {
+          "fts": null,
+          "vector": 1,
+          "fused": 3,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "fi-28": {
+      "ranks": {
+        "fts": 2,
+        "vector": 1,
+        "fused": 1,
+        "reranked": 1
+      },
+      "accepted": {
+        "13/2003 § 10": {
+          "fts": null,
+          "vector": 8,
+          "fused": 16,
+          "reranked": 2
+        },
+        "13/2003 § 11": {
+          "fts": 2,
+          "vector": 1,
+          "fused": 1,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "fi-29": {
+      "ranks": {
+        "fts": 7,
+        "vector": 2,
+        "fused": 2,
+        "reranked": 1
+      },
+      "accepted": {
+        "731/2001 § 20a": {
+          "fts": 7,
+          "vector": 2,
+          "fused": 2,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "fi-30": {
+      "ranks": {
+        "fts": 8,
+        "vector": 5,
+        "fused": 5,
+        "reranked": 1
+      },
+      "accepted": {
+        "150/1930 § 5": {
+          "fts": 8,
+          "vector": 5,
+          "fused": 5,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "sv-01": {
+      "ranks": {
+        "fts": null,
+        "vector": 1,
+        "fused": 5,
+        "reranked": 1
+      },
+      "accepted": {
+        "938/2014 § 35": {
+          "fts": null,
+          "vector": 1,
+          "fused": 5,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "sv-02": {
+      "ranks": {
+        "fts": null,
+        "vector": 1,
+        "fused": 4,
+        "reranked": 1
+      },
+      "accepted": {
+        "938/2014 § 5": {
+          "fts": null,
+          "vector": 1,
+          "fused": 4,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "sv-03": {
+      "ranks": {
+        "fts": null,
+        "vector": 1,
+        "fused": 6,
+        "reranked": 2
+      },
+      "accepted": {
+        "938/2014 § 13": {
+          "fts": null,
+          "vector": 1,
+          "fused": 6,
+          "reranked": 2
+        }
+      },
+      "reranked": true
+    },
+    "sv-04": {
+      "ranks": {
+        "fts": null,
+        "vector": 4,
+        "fused": 9,
+        "reranked": 1
+      },
+      "accepted": {
+        "1412/1997 § 2": {
+          "fts": null,
+          "vector": 4,
+          "fused": 9,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "sv-05": {
+      "ranks": {
+        "fts": 3,
+        "vector": 5,
+        "fused": 2,
+        "reranked": 3
+      },
+      "accepted": {
+        "48/2026 § 14": {
+          "fts": 3,
+          "vector": 5,
+          "fused": 2,
+          "reranked": 3
+        }
+      },
+      "reranked": true
+    },
+    "sv-06": {
+      "ranks": {
+        "fts": null,
+        "vector": 2,
+        "fused": 4,
+        "reranked": 1
+      },
+      "accepted": {
+        "434/2003 § 34": {
+          "fts": null,
+          "vector": 2,
+          "fused": 4,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    },
+    "sv-07": {
+      "ranks": {
+        "fts": 3,
+        "vector": 4,
+        "fused": 2,
+        "reranked": 1
+      },
+      "accepted": {
+        "150/1930 § 5": {
+          "fts": 3,
+          "vector": 4,
+          "fused": 2,
+          "reranked": 1
+        }
+      },
+      "reranked": true
+    }
+  }
+}

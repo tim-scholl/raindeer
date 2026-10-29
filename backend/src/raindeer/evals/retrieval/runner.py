@@ -88,7 +88,7 @@ async def ask(
     costs no model call."""
     async with session_factory() as session:
         corpus = CorpusRepository(session)
-        accepted_by_id = {q.id: await _accepted_wordings(corpus, q) for q in questions.questions}
+        labels_by_id = {q.id: await _accepted_wordings(corpus, q) for q in questions.questions}
     runs = []
     for question in questions.questions:
         async with session_factory() as session:
@@ -104,7 +104,7 @@ async def ask(
         run = QuestionRun(
             question_id=question.id,
             language=question.language,
-            accepted=accepted_by_id[question.id],
+            accepted=frozenset(labels_by_id[question.id]),
             stages={
                 Stage.FTS: _ids(stages.fts),
                 Stage.VECTOR: _ids(stages.vector),
@@ -112,6 +112,7 @@ async def ask(
                 Stage.RERANKED: _ids(stages.ordered),
             },
             reranked=stages.reranked,
+            labels=labels_by_id[question.id],
         )
         if on_run is not None:
             on_run(run)
@@ -119,9 +120,10 @@ async def ask(
     return runs
 
 
-async def _accepted_wordings(corpus: CorpusRepository, question: Question) -> frozenset[UUID]:
-    """The accepted sections' wordings in force on `as_of`: only these count as hits."""
-    found = set()
+async def _accepted_wordings(corpus: CorpusRepository, question: Question) -> dict[UUID, str]:
+    """The accepted sections' wordings in force on `as_of`, each with its section's label: only
+    these count as hits."""
+    found = {}
     for accepted in question.accepted:
         wording = await corpus.section_version_in_force(
             accepted.statute, accepted.section, question.language, question.as_of
@@ -131,8 +133,8 @@ async def _accepted_wordings(corpus: CorpusRepository, question: Question) -> fr
                 f"{question.id}: {accepted.statute} § {accepted.section} has no wording in "
                 f"force on {question.as_of}"
             )
-        found.add(wording.id)
-    return frozenset(found)
+        found[wording.id] = f"{accepted.statute} § {accepted.section}"
+    return found
 
 
 def _ids(found: Sequence[Candidate | Ranked]) -> tuple[UUID, ...]:

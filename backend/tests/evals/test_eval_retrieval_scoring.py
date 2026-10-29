@@ -33,6 +33,7 @@ def run(
             Stage.RERANKED: tuple(reranked_order),
         },
         reranked=reranked,
+        labels={id: f"TEST § {n}" for n, id in enumerate(accepted, 1)},
     )
 
 
@@ -47,6 +48,35 @@ def test_the_rank_is_the_first_accepted_wording_and_none_when_absent() -> None:
     assert found.rank(Stage.RERANKED) == 2
     assert found.rank(Stage.FTS) is None
     assert found.rank(Stage.FUSED) == 5
+
+
+def test_each_accepted_wording_has_its_own_rank_under_its_label() -> None:
+    other = uuid4()
+    found = QuestionRun(
+        question_id="fi-01",
+        language=Language.FIN,
+        accepted=frozenset({TODAY, other}),
+        stages={stage: (uuid4(), other, TODAY) for stage in Stage},
+        reranked=True,
+        labels={TODAY: "938/2014 § 35", other: "434/2003 § 49 c"},
+    )
+    absent = run("fi-02", {TODAY}, [uuid4()])
+
+    assert found.accepted_ranks(Stage.RERANKED) == {"434/2003 § 49 c": 2, "938/2014 § 35": 3}
+    assert absent.accepted_ranks(Stage.RERANKED) == {"TEST § 1": None}
+
+
+def test_a_run_refuses_an_accepted_wording_without_a_label() -> None:
+    # The outcomes key on labels: an id there would differ on every ingest.
+    with pytest.raises(ValueError, match="fi-01: every accepted wording needs exactly one label"):
+        QuestionRun(
+            question_id="fi-01",
+            language=Language.FIN,
+            accepted=frozenset({TODAY, PAST}),
+            stages={stage: () for stage in Stage},
+            reranked=True,
+            labels={TODAY: "938/2014 § 35"},
+        )
 
 
 def test_a_past_question_counts_only_its_wording_in_force_on_as_of() -> None:

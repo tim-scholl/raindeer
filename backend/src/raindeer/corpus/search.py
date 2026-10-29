@@ -14,9 +14,11 @@ from pydantic import NonNegativeFloat, PositiveInt
 from raindeer.domain.base import DomainModel
 from raindeer.domain.corpus import SectionKey, SectionVersion, StatuteId
 
-# ADR-0021's parameters, untuned; tuning comes with the measured run (task 5.13).
-RRF_K = 60
-FTS_CANDIDATES = 50
+# ADR-0021's parameters, tuned on the retrieval eval (task 5.13b, ADR-0021 amendment 2026-10-29):
+# the OR-ed FTS query is noisy past its top 10, and a small k keeps a vector-only hit in the
+# rerank window and the fused order close to the stronger vector stage.
+RRF_K = 5
+FTS_CANDIDATES = 10
 VECTOR_CANDIDATES = 50
 RERANK_CANDIDATES = 20
 

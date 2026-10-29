@@ -14,6 +14,8 @@ from uuid import UUID
 from raindeer.domain.corpus import Language
 
 RECALL_AT: Final = (1, 5, 10)
+# The gate's n: recall@5 (ADR-0021).
+GATE_AT: Final = 5
 
 
 class Stage(StrEnum):
@@ -34,6 +36,13 @@ class QuestionRun:
     stages: Mapping[Stage, Sequence[UUID]]
     # False when the reranker didn't order the results (unavailable, or nothing to rerank).
     reranked: bool
+    # Each accepted wording's section, e.g. "938/2014 § 35": the outcomes key on these, never on
+    # ids, which are new on every ingest.
+    labels: Mapping[UUID, str]
+
+    def __post_init__(self) -> None:
+        if set(self.labels) != self.accepted:
+            raise ValueError(f"{self.question_id}: every accepted wording needs exactly one label")
 
     def rank(self, stage: Stage) -> int | None:
         """The 1-based position of the first accepted wording, or None when the stage missed."""
@@ -41,6 +50,13 @@ class QuestionRun:
             if section_version_id in self.accepted:
                 return position
         return None
+
+    def accepted_ranks(self, stage: Stage) -> dict[str, int | None]:
+        """Each accepted wording's 1-based position by its label, None where the stage missed
+        it; sorted by label."""
+        positions = {id: position for position, id in enumerate(self.stages[stage], 1)}
+        ranks = {self.labels[id]: positions.get(id) for id in self.accepted}
+        return dict(sorted(ranks.items()))
 
 
 @dataclass(frozen=True)
@@ -85,7 +101,7 @@ def compute(runs: Sequence[QuestionRun], threshold: float) -> Metrics:
         if (of_language := [run for run in runs if run.language == language])
     }
     fin = scores.get(Language.FIN)
-    value = None if fin is None else fin[Stage.RERANKED].recall[5]
+    value = None if fin is None else fin[Stage.RERANKED].recall[GATE_AT]
     return Metrics(
         scores=scores,
         gate=Gate(label=GATE_LABEL, threshold=threshold, value=value),

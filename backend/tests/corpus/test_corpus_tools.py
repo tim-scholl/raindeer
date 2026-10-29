@@ -164,7 +164,7 @@ async def test_search_fuses_the_stages_then_reranks(session: AsyncSession, corpu
     assert result.reranked
     assert ids(result) == [corpus.s49.id, corpus.s35.id, corpus.s4.id]
     ranks = [(h.ranks.fts, h.ranks.vector, h.ranks.fused, h.ranks.reranked) for h in result.hits]
-    # Fused: § 35 (1/61 + 1/63) before § 49 (1/62 + 1/62) before § 4 (1/61).
+    # Fused at k = 5: § 35 (1/6 + 1/8) before § 49 (1/7 + 1/7) before § 4 (1/6).
     assert ranks == [(2, 2, 2, 1), (1, 3, 1, 2), (None, 1, 3, 3)]
     first = result.hits[0]
     assert (first.statute_id, first.section_key, first.label) == ("434/2003", "49", "49 §")
