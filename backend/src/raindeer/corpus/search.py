@@ -51,6 +51,21 @@ class SearchHit(DomainModel):
     ranks: Ranked
 
 
+class SearchStages(DomainModel):
+    """Every stage of one search, for the retrieval eval (task 5.13): each stage's candidates
+    best first, and the rerank window in the order the hits are served."""
+
+    fts: tuple[Candidate, ...]
+    vector: tuple[Candidate, ...]
+    # Every candidate of either stage; the first RERANK_CANDIDATES go to the reranker.
+    fused: tuple[Ranked, ...]
+    # The rerank window reranked, or in fused order when `reranked` is False.
+    ordered: tuple[Ranked, ...]
+    reranked: bool
+    # The window's chunk texts by chunk id.
+    chunk_texts: dict[UUID, str]
+
+
 class SearchResult(DomainModel):
     hits: tuple[SearchHit, ...]
     # Whether the reranker ordered the hits: False when it was unavailable (the fused order)

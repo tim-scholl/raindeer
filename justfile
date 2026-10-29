@@ -134,7 +134,7 @@ corpus-fixtures *args:
 corpus-sync *args:
     {{ uv_run }} python -m raindeer.corpus {{ args }}
 
-# Run an evaluation suite (`extraction`; default: all) and write its report under evals/reports/;
+# Run an evaluation suite (`extraction`, `retrieval`; default: all) and write its report under evals/reports/;
 # replays the cassettes unless `--record` (rewrites them) or `--live` (writes none) calls the gateway
 [working-directory('backend')]
 eval suite="all" *args:

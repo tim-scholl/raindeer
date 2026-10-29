@@ -8,6 +8,7 @@ similarity to it is the `cos` it is seeded with, so the vector stage's order is 
 
 import hashlib
 import math
+from collections.abc import Sequence
 from datetime import date
 from uuid import UUID
 
@@ -18,7 +19,7 @@ from structlog.testing import capture_logs
 
 from corpus_support import SEEDED_AT, seed_section_version
 from raindeer.corpus.ingest_chunks import chunk_format, format_id
-from raindeer.corpus.search import SearchResult, or_query
+from raindeer.corpus.search import Candidate, Ranked, SearchResult, or_query
 from raindeer.corpus.tools import (
     NOT_COVERED,
     NOT_FOUND,
@@ -26,6 +27,7 @@ from raindeer.corpus.tools import (
     expand,
     get_section,
     search_corpus,
+    search_stages,
 )
 from raindeer.db.repositories.corpus import CorpusRepository
 from raindeer.domain.corpus import (
@@ -183,6 +185,29 @@ async def test_search_fuses_the_stages_then_reranks(session: AsyncSession, corpu
             ),
         )
     ]
+
+
+async def test_search_stages_lists_every_stage_for_the_eval(
+    session: AsyncSession, corpus: Corpus
+) -> None:
+    reranker = FakeReranker({"hallintopäätöksestä": 0.9, "30 päivässä": 0.5})
+    stages = await search_stages(
+        CorpusRepository(session),
+        QUERY,
+        AS_OF,
+        Language.FIN,
+        embedder=query_embedder(),
+        reranker=reranker,
+    )
+
+    def sections(found: Sequence[Candidate | Ranked]) -> list[UUID]:
+        return [(f.candidate if isinstance(f, Ranked) else f).section_version_id for f in found]
+
+    assert stages.reranked
+    assert sections(stages.fts) == [corpus.s35.id, corpus.s49.id]
+    assert sections(stages.vector) == [corpus.s4.id, corpus.s49.id, corpus.s35.id]
+    assert sections(stages.fused) == [corpus.s35.id, corpus.s49.id, corpus.s4.id]
+    assert sections(stages.ordered) == [corpus.s49.id, corpus.s35.id, corpus.s4.id]
 
 
 async def test_the_query_goes_out_redacted_and_the_passages_as_public_text(

@@ -29,6 +29,7 @@ from raindeer.corpus.search import (
     Ranked,
     SearchHit,
     SearchResult,
+    SearchStages,
     apply_rerank,
     fuse,
     or_query,
@@ -134,10 +135,41 @@ async def search_corpus(
     either alias may be hosted (ADR-0022). The FTS stage stays in the database and reads it whole.
 
     Raises ValueError for a blank query or a `k` outside 1..RERANK_CANDIDATES."""
-    if not query.strip():
-        raise ValueError("the query is blank")
     if not 1 <= k <= RERANK_CANDIDATES:
         raise ValueError(f"k must be within 1..{RERANK_CANDIDATES}, not {k}")
+    stages = await search_stages(
+        corpus,
+        query,
+        as_of,
+        language,
+        embedder=embedder,
+        reranker=reranker,
+        benefit=benefit,
+        statutes=statutes,
+        correlation_id=correlation_id,
+    )
+    top = stages.ordered[:k]
+    return SearchResult(hits=await _hits(corpus, top, stages.chunk_texts), reranked=stages.reranked)
+
+
+async def search_stages(
+    corpus: CorpusRepository,
+    query: str,
+    as_of: date,
+    language: Language,
+    *,
+    embedder: Embedder,
+    reranker: Reranker,
+    benefit: BenefitTag | None = None,
+    statutes: Collection[StatuteId] | None = None,
+    correlation_id: str | None = None,
+) -> SearchStages:
+    """`search_corpus` before the top `k`: every stage's candidates, which the retrieval eval
+    scores (task 5.13). Same calls, redaction and rerank fallback.
+
+    Raises ValueError for a blank query."""
+    if not query.strip():
+        raise ValueError("the query is blank")
     text_format = query_format()
     text = text_format.render(query=query)
     ctx = text_format.context(correlation_id)
@@ -162,12 +194,14 @@ async def search_corpus(
         benefit=benefit,
         limit=VECTOR_CANDIDATES,
     )
-    fused = fuse(_candidates(fts), _candidates(vector))[:RERANK_CANDIDATES]
-    if not fused:
-        return SearchResult(hits=(), reranked=False)
+    fts_found, vector_found = _candidates(fts), _candidates(vector)
+    fused = fuse(fts_found, vector_found)
+    window = fused[:RERANK_CANDIDATES]
+    if not window:
+        return SearchStages(fts=(), vector=(), fused=(), ordered=(), reranked=False, chunk_texts={})
 
-    texts = await corpus.chunk_texts([ranked.candidate.chunk_id for ranked in fused])
-    documents = [public_text(texts[ranked.candidate.chunk_id]) for ranked in fused]
+    texts = await corpus.chunk_texts([ranked.candidate.chunk_id for ranked in window])
+    documents = [public_text(texts[ranked.candidate.chunk_id]) for ranked in window]
     try:
         result = await reranker.rerank(Alias.RERANK, redacted, documents, ctx)
     except ModelUnavailableError as error:
@@ -175,15 +209,21 @@ async def search_corpus(
         logger.warning(
             "corpus_search_rerank_unavailable",
             reason=error.reason,
-            candidates=len(fused),
+            candidates=len(window),
             correlation_id=correlation_id,
         )
-        ordered, reranked = fused, False
+        ordered, reranked = window, False
     else:
-        ordered = apply_rerank(fused, [(hit.index, hit.score) for hit in result.hits])
+        ordered = apply_rerank(window, [(hit.index, hit.score) for hit in result.hits])
         reranked = True
-    top = ordered[:k]
-    return SearchResult(hits=await _hits(corpus, top, texts), reranked=reranked)
+    return SearchStages(
+        fts=tuple(fts_found),
+        vector=tuple(vector_found),
+        fused=tuple(fused),
+        ordered=tuple(ordered),
+        reranked=reranked,
+        chunk_texts=texts,
+    )
 
 
 async def expand(

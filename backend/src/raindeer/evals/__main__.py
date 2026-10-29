@@ -9,9 +9,13 @@ from collections.abc import Callable, Sequence
 from typing import Final
 
 from raindeer.evals.extraction.cli import main as extraction_main
+from raindeer.evals.retrieval.cli import main as retrieval_main
 from raindeer.log import configure_logging
 
-SUITES: Final[dict[str, Callable[[Sequence[str]], int]]] = {"extraction": extraction_main}
+SUITES: Final[dict[str, Callable[[Sequence[str]], int]]] = {
+    "extraction": extraction_main,
+    "retrieval": retrieval_main,
+}
 
 
 def main(argv: Sequence[str]) -> int:

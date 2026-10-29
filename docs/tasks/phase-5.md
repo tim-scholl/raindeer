@@ -1180,7 +1180,7 @@ Notes:
 ---
 
 ## 5.13 Retrieval eval runner and the measured run
-Status: todo — split into 5.13a (next) and 5.13b (after 5.6's sign-off)
+Status: in progress — 5.13a done (2026-10-29); 5.13b after 5.6's sign-off
 Depends on: 5.13a: 5.10, 5.16; 5.13b: 5.13a, 5.6 (signed off), owner present to record the query
 embeddings and reranks (recorded on the hosted models; re-plan 2026-10-28)
 Suggested model: opus high
@@ -1211,14 +1211,41 @@ Files: `backend/src/raindeer/evals/retrieval/**`, `backend/src/raindeer/evals/__
 `evals/retrieval/suite.yaml`, `evals/fixtures/llm/retrieval/**`, `evals/reports/**`, tests
 
 Done when:
-- [ ] 5.13a: runner tests on a two-question suite with fakes, including a query left unreranked
+- [x] 5.13a: runner tests on a two-question suite with fakes, including a query left unreranked
   failing the run and a past question scored on its `as_of` wording; `just eval retrieval`
-  refuses replay without a cassette with a clear message; `just lint test` green
+  refuses replay without a cassette with a clear message; `just lint test` green (2026-10-29:
+  `tests/evals/test_eval_retrieval_{scoring,runner,cli}.py`; 5,524 backend tests)
 - [ ] 5.13b: the report is committed and the gate passes, or the task stays open with the misses
   analysed and a proposal (the gate isn't lowered without the owner)
 - [ ] 5.13b: replay reproduces the recorded report exactly; `just lint test` green
 
 Notes:
+- 5.13a (2026-10-29, owner at the plan): the "fresh database" is the test database
+  (`RAINDEER_TEST_DATABASE_URL`, a `*_test` name), migrated, refused when it already holds an
+  act, and written in one transaction that is rolled back. The chunks replay corpus-sync's
+  cassette; the queries use `evals/fixtures/llm/retrieval/queries.json` (replay, `--record`, or
+  `--live` into a temporary directory). `search_stages` (`corpus/tools.py`) is `search_corpus`
+  before its top `k`, so the eval scores the real search; `search_corpus` keeps its signature.
+  A hit is the accepted section's wording in force on `as_of` (by section version id); MRR is
+  over each stage's whole list; the reranked stage is the rerank window in served order. A
+  question left unreranked (the fallback, or nothing to rerank) fails the run. Every question's
+  accepted wordings are checked before the first query goes out. Exit 2 also for a missing or
+  stale cassette, an unavailable or refusing gateway, and an unserved accepted section; a failed
+  `--record` says the cassette holds a partial recording.
+- 5.13a end to end with an empty query cassette: the full fixture set ingests from the corpus
+  cassette, all 37 questions' accepted wordings resolve, the run stops at the first query embed
+  (exit 2), and a second run finds the database empty again. No live call, no report.
+- Until 5.13b commits the query cassette, a bare `just eval` (all suites) exits 2 on `retrieval`.
+- For 5.13b (from the 5.13a review):
+  - "Replay reproduces the report exactly": the files differ by `started_at`, `mode`, `gateway`
+    and the `.replay.local` name, so compare ranks and stage figures, as the extraction eval
+    does with its outcomes file (`_reproduced`); retrieval has no such file yet.
+  - Tuning in replay: the rerank request is the window's passages in fused order, so changing
+    `RRF_K`, `RERANK_CANDIDATES`, the candidate counts or the FTS query misses the rerank
+    cassette, and the chunk budget also misses the corpus cassette. Pure replay tunes only the
+    FTS, vector and fused figures; the reranked figure needs a recording per setting.
+  - A reranker answering 200 with fewer hits counts as reranked (`apply_rerank` appends the rest
+    unranked); only the fallback is caught.
 
 ---
 
