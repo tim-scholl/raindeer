@@ -24,7 +24,7 @@ Tick items here so agents can see what's available. Never paste secrets into thi
 - [x] Provider (local or hosted) and model or tag per role alias recorded in `docs/local-environment.md` (2026-10-02; rerank mapped 2026-10-27, task 5.5)
 - [x] ADR-0013 (LLM client, record-and-replay, `raindeer-ocr`) and ADR-0014 (tracing, prompt versions) reviewed and accepted (2026-10-02)
 - [ ] If local on Unraid: Ollama configured (`OLLAMA_CONTEXT_LENGTH`, e.g. 32768, `OLLAMA_KEEP_ALIVE`, `OLLAMA_MAX_LOADED_MODELS`); reranker and OCR engine endpoints recorded and tested once (reranker: Xinference, recorded and tested 2026-10-27, task 5.5); stable hostname
-- [ ] If hosted: accounts created, API keys in `.env` only, each provider's region, retention and training terms noted
+- [x] If hosted: accounts created, API keys in `.env` only, each provider's region, retention and training terms noted — Cerebras and Voyage, 2026-10-29 (task 5.16)
 - [x] From the dev machine, through LiteLLM: one chat, one embedding and one rerank call succeed — chat (all six chat aliases), image and embedding succeeded 2026-10-02 (task 2.1); the client's embedding call needed `additional_drop_params` for `encoding_format` (task 2.8); rerank succeeded 2026-10-27 (task 5.5, `hosted_vllm/` to Xinference)
 
 ## Shared gateway (when the team switches to hosted providers; not for phase 2, ADR-0012 amendment 2026-10-02)
@@ -69,7 +69,8 @@ Tick items here so agents can see what's available. Never paste secrets into thi
 - [ ] Before staging: cloud provider, FTN broker test account, domain, DPIA, legal review — not applicable: university project, not deployed (re-plan 2026-10-28)
 - [ ] Task 5.16 (re-plan 2026-10-28): hosted provider accounts, API keys in `infra/compose/.env`, the budget split (about 100 €) and caps, ADR-0022 accepted — the budget split decided 2026-10-29 (40 € development, 30 € showcase, 30 € reserve; ADR-0022); 5.16a (no live calls) done; steps 1, 3 and the keys of step 4 done 2026-10-29:
   1. [x] Review and accept or amend ADR-0022 (`docs/adr/0022-hosted-model-providers.md`) — accepted 2026-10-29.
-  2. [ ] Create the Cerebras and Voyage accounts (Anthropic before the showcase only) — created 2026-10-29; still to note each provider's region, retention and training terms in `docs/local-environment.md`.
+  2. [x] Create the Cerebras and Voyage accounts (Anthropic before the showcase only) — created 2026-10-29; region, retention and training terms noted in `docs/local-environment.md` (2026-10-29): both US; Cerebras doesn't train on or store inputs; Voyage trains on them unless opted out.
   3. [x] Set a spending limit in each provider's console, within the budget split — prepaid balances, auto-recharge off (2026-10-29): Voyage 5 USD, Cerebras 10 USD.
   4. [x] Put `CEREBRAS_API_KEY` and `VOYAGE_API_KEY` in `infra/compose/.env` (never here) — both set 2026-10-29; checked without printing values: the dev mapping mounts, every alias external, synthetic mode on; with `LITELLM_MAPPING=dev`, `RAINDEER_LLM_EXTERNAL_ALIASES` and `RAINDEER_SYNTHETIC_DATA_ONLY=true` as in `.env.example`; restart LiteLLM (`just up`). Every existing `.env` needs `LITELLM_MAPPING` now: without it `just up` stops (until the keys exist, `LITELLM_MAPPING=local` with `RAINDEER_LLM_EXTERNAL_ALIASES=raindeer-ocr` keeps the Unraid models).
   5. [ ] Give the other developers their keys (one per developer where the provider issues several) through the password manager.
+  6. [ ] Voyage: opt out of training in the dashboard (Organization, Terms of Service, "Opted In" switch; admin with a payment method; can't be undone there; free tokens may be voided), then inputs are deleted once processed — or decide to stay opted in (public statute text, redacted queries, synthetic data only).

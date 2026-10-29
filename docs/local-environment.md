@@ -58,7 +58,21 @@ intended for production use") lists only Qwen 3.8 27B and GPT-OSS 120B; Voyage g
 413 (payload too large); three pass (task 5.16b, extraction eval). Providers' own limits
 (owner, 2026-10-29): prepaid balances with auto-recharge off, Voyage 5 USD and Cerebras 10 USD;
 Anthropic before the showcase.
-Providers' region, retention and training terms: not recorded yet (owner checklist). Open WebUI
+Providers' terms (checked 2026-10-29, owner and task 5.16b; what each page says, not an
+agreement):
+- Cerebras (US): its privacy FAQ (policy updated 2024-08-27, cerebras.ai/policies) says it does
+  "not store, leverage, or share any inputs or outputs" of its AI services, that they aren't used
+  for training, and that data is deleted once no longer needed for the service; no zero data
+  retention agreement (owner). Processing in the US or other countries, under Standard
+  Contractual Clauses.
+- Voyage (US): its terms and privacy policy (2025-02-20) license API inputs for training by
+  default, unless the organisation opts out (dashboard, Organization, Terms of Service, the
+  "Opted In" switch; an admin with a payment method; not reversible in the dashboard; free
+  tokens may be voided). After the opt-out, inputs are deleted once processed ("zero-day
+  retention", its FAQ); before it, no retention period is stated. Processing in the US. What
+  went out so far: statute text (public), redacted queries and the synthetic smoke inputs.
+- Mistral OCR: unchanged (zero data retention, ADR-0012 amendment 2026-10-07).
+Open WebUI
 (`just up-full`) reaches every alias of the mounted mapping with its own key, unredacted and
 against the same cap: artificial data only there too (ADR-0022).
 
