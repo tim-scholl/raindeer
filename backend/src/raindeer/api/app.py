@@ -2,6 +2,7 @@
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from typing import Any
 
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
@@ -63,4 +64,58 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(queries.router)
     app.include_router(corpus.router)
     app.include_router(uploads.router)
+
+    def openapi() -> dict[str, Any]:
+        if not app.openapi_schema:
+            schema = FastAPI.openapi(app)
+            # FastAPI cached the raw schema; a failed rename must not leave it served.
+            app.openapi_schema = None
+            app.openapi_schema = readable_component_names(schema)
+        return app.openapi_schema
+
+    app.openapi = openapi  # type: ignore[method-assign]
     return app
+
+
+_REF = "#/components/schemas/"
+
+
+def readable_component_names(schema: dict[str, Any]) -> dict[str, Any]:
+    """`Sourced_date_` → `SourcedDate`, `Money-Output` → `Money`, `Money-Input` → `MoneyInput`,
+    refs included: the generated client's types are named after them (task 8.1).
+
+    The input and output schemas stay apart because responses mark defaulted fields required
+    (`DomainModel`). Only the document changes; request validation doesn't read it.
+    """
+    components = schema["components"]["schemas"]
+    renames: dict[str, str] = {}
+    for name in components:
+        new = name.removesuffix("-Output")
+        if new.endswith("-Input"):
+            new = new.removesuffix("-Input") + "Input"
+        new = "".join(part[:1].upper() + part[1:] for part in new.split("_"))
+        if new != name:
+            renames[name] = new
+    kept = components.keys() - renames.keys()
+    targets = list(renames.values())
+    clashes = sorted({n for n in targets if n in kept or targets.count(n) > 1})
+    if clashes:
+        raise ValueError(f"component names would clash: {clashes}")
+    refs = {_REF + old: _REF + new for old, new in renames.items()}
+
+    # Refs sit under `$ref` and in discriminator mappings.
+    def rewrite(node: Any) -> Any:
+        if isinstance(node, dict):
+            return {k: rewrite(v) for k, v in node.items()}
+        if isinstance(node, list):
+            return [rewrite(item) for item in node]
+        return refs.get(node, node) if isinstance(node, str) else node
+
+    renamed = rewrite(schema)
+    renamed["components"]["schemas"] = dict(
+        sorted(
+            (renames.get(name, name), body)
+            for name, body in renamed["components"]["schemas"].items()
+        )
+    )
+    return renamed

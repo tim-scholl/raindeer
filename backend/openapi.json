@@ -1835,6 +1835,35 @@
         ]
       }
     },
+    "/v1/me": {
+      "get": {
+        "tags": [
+          "views"
+        ],
+        "summary": "Get Me",
+        "operationId": "get_me",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/v1/corpus/section-versions/{section_version_id}": {
       "get": {
         "tags": [
@@ -2111,7 +2140,7 @@
           "value": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Money-Input"
+                "$ref": "#/components/schemas/MoneyInput"
               },
               {
                 "type": "null"
@@ -2268,7 +2297,7 @@
           "amount_monthly": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Money-Output"
+                "$ref": "#/components/schemas/Money"
               },
               {
                 "type": "null"
@@ -2278,7 +2307,7 @@
           "period": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/DatePeriod-Output"
+                "$ref": "#/components/schemas/DatePeriod"
               },
               {
                 "type": "null"
@@ -2361,7 +2390,7 @@
           "amount_monthly": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Sourced_Money_"
+                "$ref": "#/components/schemas/SourcedMoney"
               },
               {
                 "type": "null"
@@ -2371,7 +2400,7 @@
           "period": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Sourced_DatePeriod_"
+                "$ref": "#/components/schemas/SourcedDatePeriod"
               },
               {
                 "type": "null"
@@ -2447,7 +2476,7 @@
           "amount_monthly": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Sourced_Money_"
+                "$ref": "#/components/schemas/SourcedMoney"
               },
               {
                 "type": "null"
@@ -2482,27 +2511,7 @@
         ],
         "title": "BenefitsView"
       },
-      "BooleanValue-Input": {
-        "properties": {
-          "type": {
-            "type": "string",
-            "const": "boolean",
-            "title": "Type",
-            "default": "boolean"
-          },
-          "value": {
-            "type": "boolean",
-            "title": "Value"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "value"
-        ],
-        "title": "BooleanValue"
-      },
-      "BooleanValue-Output": {
+      "BooleanValue": {
         "properties": {
           "type": {
             "type": "string",
@@ -2519,6 +2528,26 @@
         "type": "object",
         "required": [
           "type",
+          "value"
+        ],
+        "title": "BooleanValue"
+      },
+      "BooleanValueInput": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "boolean",
+            "title": "Type",
+            "default": "boolean"
+          },
+          "value": {
+            "type": "boolean",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
           "value"
         ],
         "title": "BooleanValue"
@@ -2764,29 +2793,7 @@
         ],
         "title": "CitationStatus"
       },
-      "CodeValue-Input": {
-        "properties": {
-          "type": {
-            "type": "string",
-            "const": "code",
-            "title": "Type",
-            "default": "code"
-          },
-          "value": {
-            "type": "string",
-            "maxLength": 64,
-            "pattern": "^[a-z0-9][a-z0-9_]*$",
-            "title": "Value"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "value"
-        ],
-        "title": "CodeValue"
-      },
-      "CodeValue-Output": {
+      "CodeValue": {
         "properties": {
           "type": {
             "type": "string",
@@ -2805,6 +2812,28 @@
         "type": "object",
         "required": [
           "type",
+          "value"
+        ],
+        "title": "CodeValue"
+      },
+      "CodeValueInput": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "code",
+            "title": "Type",
+            "default": "code"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_]*$",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
           "value"
         ],
         "title": "CodeValue"
@@ -2878,34 +2907,34 @@
           "value": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/MoneyValue-Input"
+                "$ref": "#/components/schemas/MoneyValueInput"
               },
               {
-                "$ref": "#/components/schemas/IntegerValue-Input"
+                "$ref": "#/components/schemas/IntegerValueInput"
               },
               {
-                "$ref": "#/components/schemas/BooleanValue-Input"
+                "$ref": "#/components/schemas/BooleanValueInput"
               },
               {
-                "$ref": "#/components/schemas/DateValue-Input"
+                "$ref": "#/components/schemas/DateValueInput"
               },
               {
-                "$ref": "#/components/schemas/PeriodValue-Input"
+                "$ref": "#/components/schemas/PeriodValueInput"
               },
               {
-                "$ref": "#/components/schemas/CodeValue-Input"
+                "$ref": "#/components/schemas/CodeValueInput"
               }
             ],
             "title": "Value",
             "discriminator": {
               "propertyName": "type",
               "mapping": {
-                "boolean": "#/components/schemas/BooleanValue-Input",
-                "code": "#/components/schemas/CodeValue-Input",
-                "date": "#/components/schemas/DateValue-Input",
-                "integer": "#/components/schemas/IntegerValue-Input",
-                "money": "#/components/schemas/MoneyValue-Input",
-                "period": "#/components/schemas/PeriodValue-Input"
+                "boolean": "#/components/schemas/BooleanValueInput",
+                "code": "#/components/schemas/CodeValueInput",
+                "date": "#/components/schemas/DateValueInput",
+                "integer": "#/components/schemas/IntegerValueInput",
+                "money": "#/components/schemas/MoneyValueInput",
+                "period": "#/components/schemas/PeriodValueInput"
               }
             }
           }
@@ -2941,35 +2970,7 @@
         ],
         "title": "CreateDraft"
       },
-      "DatePeriod-Input": {
-        "properties": {
-          "start": {
-            "type": "string",
-            "format": "date",
-            "title": "Start"
-          },
-          "end": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "End"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "start"
-        ],
-        "title": "DatePeriod",
-        "description": "Inclusive date range; `end=None` means open-ended."
-      },
-      "DatePeriod-Output": {
+      "DatePeriod": {
         "properties": {
           "start": {
             "type": "string",
@@ -2998,28 +2999,35 @@
         "title": "DatePeriod",
         "description": "Inclusive date range; `end=None` means open-ended."
       },
-      "DateValue-Input": {
+      "DatePeriodInput": {
         "properties": {
-          "type": {
-            "type": "string",
-            "const": "date",
-            "title": "Type",
-            "default": "date"
-          },
-          "value": {
+          "start": {
             "type": "string",
             "format": "date",
-            "title": "Value"
+            "title": "Start"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "value"
+          "start"
         ],
-        "title": "DateValue"
+        "title": "DatePeriod",
+        "description": "Inclusive date range; `end=None` means open-ended."
       },
-      "DateValue-Output": {
+      "DateValue": {
         "properties": {
           "type": {
             "type": "string",
@@ -3037,6 +3045,27 @@
         "type": "object",
         "required": [
           "type",
+          "value"
+        ],
+        "title": "DateValue"
+      },
+      "DateValueInput": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "date",
+            "title": "Type",
+            "default": "date"
+          },
+          "value": {
+            "type": "string",
+            "format": "date",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
           "value"
         ],
         "title": "DateValue"
@@ -3414,7 +3443,7 @@
           "period": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/DatePeriod-Output"
+                "$ref": "#/components/schemas/DatePeriod"
               },
               {
                 "type": "null"
@@ -3424,7 +3453,7 @@
           "amount": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Money-Output"
+                "$ref": "#/components/schemas/Money"
               },
               {
                 "type": "null"
@@ -3452,7 +3481,7 @@
           "income_basis_monthly": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Money-Output"
+                "$ref": "#/components/schemas/Money"
               },
               {
                 "type": "null"
@@ -3632,7 +3661,7 @@
           "decision_date": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Sourced_date_"
+                "$ref": "#/components/schemas/SourcedDate"
               },
               {
                 "type": "null"
@@ -3642,7 +3671,7 @@
           "sent_date": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Sourced_date_"
+                "$ref": "#/components/schemas/SourcedDate"
               },
               {
                 "type": "null"
@@ -3662,7 +3691,7 @@
           "period": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Sourced_DatePeriod_"
+                "$ref": "#/components/schemas/SourcedDatePeriod"
               },
               {
                 "type": "null"
@@ -3672,7 +3701,7 @@
           "amount": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Sourced_Money_"
+                "$ref": "#/components/schemas/SourcedMoney"
               },
               {
                 "type": "null"
@@ -3699,7 +3728,7 @@
           "income_basis_monthly": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Sourced_Money_"
+                "$ref": "#/components/schemas/SourcedMoney"
               },
               {
                 "type": "null"
@@ -3815,7 +3844,7 @@
           "decision_date": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Sourced_date_"
+                "$ref": "#/components/schemas/SourcedDate"
               },
               {
                 "type": "null"
@@ -4431,7 +4460,7 @@
           "submitted_at": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Sourced_AwareDatetime_"
+                "$ref": "#/components/schemas/SourcedAwareDatetime"
               },
               {
                 "type": "null"
@@ -5129,34 +5158,34 @@
           "value": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/MoneyValue-Output"
+                "$ref": "#/components/schemas/MoneyValue"
               },
               {
-                "$ref": "#/components/schemas/IntegerValue-Output"
+                "$ref": "#/components/schemas/IntegerValue"
               },
               {
-                "$ref": "#/components/schemas/BooleanValue-Output"
+                "$ref": "#/components/schemas/BooleanValue"
               },
               {
-                "$ref": "#/components/schemas/DateValue-Output"
+                "$ref": "#/components/schemas/DateValue"
               },
               {
-                "$ref": "#/components/schemas/PeriodValue-Output"
+                "$ref": "#/components/schemas/PeriodValue"
               },
               {
-                "$ref": "#/components/schemas/CodeValue-Output"
+                "$ref": "#/components/schemas/CodeValue"
               }
             ],
             "title": "Value",
             "discriminator": {
               "propertyName": "type",
               "mapping": {
-                "boolean": "#/components/schemas/BooleanValue-Output",
-                "code": "#/components/schemas/CodeValue-Output",
-                "date": "#/components/schemas/DateValue-Output",
-                "integer": "#/components/schemas/IntegerValue-Output",
-                "money": "#/components/schemas/MoneyValue-Output",
-                "period": "#/components/schemas/PeriodValue-Output"
+                "boolean": "#/components/schemas/BooleanValue",
+                "code": "#/components/schemas/CodeValue",
+                "date": "#/components/schemas/DateValue",
+                "integer": "#/components/schemas/IntegerValue",
+                "money": "#/components/schemas/MoneyValue",
+                "period": "#/components/schemas/PeriodValue"
               }
             }
           },
@@ -5258,33 +5287,33 @@
               {
                 "oneOf": [
                   {
-                    "$ref": "#/components/schemas/MoneyValue-Input"
+                    "$ref": "#/components/schemas/MoneyValueInput"
                   },
                   {
-                    "$ref": "#/components/schemas/IntegerValue-Input"
+                    "$ref": "#/components/schemas/IntegerValueInput"
                   },
                   {
-                    "$ref": "#/components/schemas/BooleanValue-Input"
+                    "$ref": "#/components/schemas/BooleanValueInput"
                   },
                   {
-                    "$ref": "#/components/schemas/DateValue-Input"
+                    "$ref": "#/components/schemas/DateValueInput"
                   },
                   {
-                    "$ref": "#/components/schemas/PeriodValue-Input"
+                    "$ref": "#/components/schemas/PeriodValueInput"
                   },
                   {
-                    "$ref": "#/components/schemas/CodeValue-Input"
+                    "$ref": "#/components/schemas/CodeValueInput"
                   }
                 ],
                 "discriminator": {
                   "propertyName": "type",
                   "mapping": {
-                    "boolean": "#/components/schemas/BooleanValue-Input",
-                    "code": "#/components/schemas/CodeValue-Input",
-                    "date": "#/components/schemas/DateValue-Input",
-                    "integer": "#/components/schemas/IntegerValue-Input",
-                    "money": "#/components/schemas/MoneyValue-Input",
-                    "period": "#/components/schemas/PeriodValue-Input"
+                    "boolean": "#/components/schemas/BooleanValueInput",
+                    "code": "#/components/schemas/CodeValueInput",
+                    "date": "#/components/schemas/DateValueInput",
+                    "integer": "#/components/schemas/IntegerValueInput",
+                    "money": "#/components/schemas/MoneyValueInput",
+                    "period": "#/components/schemas/PeriodValueInput"
                   }
                 }
               },
@@ -5332,34 +5361,34 @@
           "value": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/MoneyValue-Output"
+                "$ref": "#/components/schemas/MoneyValue"
               },
               {
-                "$ref": "#/components/schemas/IntegerValue-Output"
+                "$ref": "#/components/schemas/IntegerValue"
               },
               {
-                "$ref": "#/components/schemas/BooleanValue-Output"
+                "$ref": "#/components/schemas/BooleanValue"
               },
               {
-                "$ref": "#/components/schemas/DateValue-Output"
+                "$ref": "#/components/schemas/DateValue"
               },
               {
-                "$ref": "#/components/schemas/PeriodValue-Output"
+                "$ref": "#/components/schemas/PeriodValue"
               },
               {
-                "$ref": "#/components/schemas/CodeValue-Output"
+                "$ref": "#/components/schemas/CodeValue"
               }
             ],
             "title": "Value",
             "discriminator": {
               "propertyName": "type",
               "mapping": {
-                "boolean": "#/components/schemas/BooleanValue-Output",
-                "code": "#/components/schemas/CodeValue-Output",
-                "date": "#/components/schemas/DateValue-Output",
-                "integer": "#/components/schemas/IntegerValue-Output",
-                "money": "#/components/schemas/MoneyValue-Output",
-                "period": "#/components/schemas/PeriodValue-Output"
+                "boolean": "#/components/schemas/BooleanValue",
+                "code": "#/components/schemas/CodeValue",
+                "date": "#/components/schemas/DateValue",
+                "integer": "#/components/schemas/IntegerValue",
+                "money": "#/components/schemas/MoneyValue",
+                "period": "#/components/schemas/PeriodValue"
               }
             }
           },
@@ -5872,7 +5901,7 @@
           "value": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Money-Input"
+                "$ref": "#/components/schemas/MoneyInput"
               },
               {
                 "type": "null"
@@ -5897,16 +5926,16 @@
             "default": "income_mismatch"
           },
           "period": {
-            "$ref": "#/components/schemas/DatePeriod-Output"
+            "$ref": "#/components/schemas/DatePeriod"
           },
           "expected": {
-            "$ref": "#/components/schemas/Money-Output"
+            "$ref": "#/components/schemas/Money"
           },
           "expected_source": {
             "$ref": "#/components/schemas/ObjectRef"
           },
           "observed": {
-            "$ref": "#/components/schemas/Money-Output"
+            "$ref": "#/components/schemas/Money"
           },
           "observed_sources": {
             "items": {
@@ -5929,27 +5958,7 @@
         ],
         "title": "IncomeMismatchPayload"
       },
-      "IntegerValue-Input": {
-        "properties": {
-          "type": {
-            "type": "string",
-            "const": "integer",
-            "title": "Type",
-            "default": "integer"
-          },
-          "value": {
-            "type": "integer",
-            "title": "Value"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "value"
-        ],
-        "title": "IntegerValue"
-      },
-      "IntegerValue-Output": {
+      "IntegerValue": {
         "properties": {
           "type": {
             "type": "string",
@@ -5966,6 +5975,26 @@
         "type": "object",
         "required": [
           "type",
+          "value"
+        ],
+        "title": "IntegerValue"
+      },
+      "IntegerValueInput": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "integer",
+            "title": "Type",
+            "default": "integer"
+          },
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
           "value"
         ],
         "title": "IntegerValue"
@@ -6012,6 +6041,33 @@
         ],
         "title": "Locale"
       },
+      "MeView": {
+        "properties": {
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          },
+          "plain_language": {
+            "type": "boolean",
+            "title": "Plain Language"
+          },
+          "email_reminders": {
+            "type": "boolean",
+            "title": "Email Reminders"
+          },
+          "onboarding": {
+            "$ref": "#/components/schemas/OnboardingState"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "locale",
+          "plain_language",
+          "email_reminders",
+          "onboarding"
+        ],
+        "title": "MeView"
+      },
       "MissingAnswer": {
         "properties": {
           "key": {
@@ -6030,33 +6086,33 @@
               {
                 "oneOf": [
                   {
-                    "$ref": "#/components/schemas/MoneyValue-Input"
+                    "$ref": "#/components/schemas/MoneyValueInput"
                   },
                   {
-                    "$ref": "#/components/schemas/IntegerValue-Input"
+                    "$ref": "#/components/schemas/IntegerValueInput"
                   },
                   {
-                    "$ref": "#/components/schemas/BooleanValue-Input"
+                    "$ref": "#/components/schemas/BooleanValueInput"
                   },
                   {
-                    "$ref": "#/components/schemas/DateValue-Input"
+                    "$ref": "#/components/schemas/DateValueInput"
                   },
                   {
-                    "$ref": "#/components/schemas/PeriodValue-Input"
+                    "$ref": "#/components/schemas/PeriodValueInput"
                   },
                   {
-                    "$ref": "#/components/schemas/CodeValue-Input"
+                    "$ref": "#/components/schemas/CodeValueInput"
                   }
                 ],
                 "discriminator": {
                   "propertyName": "type",
                   "mapping": {
-                    "boolean": "#/components/schemas/BooleanValue-Input",
-                    "code": "#/components/schemas/CodeValue-Input",
-                    "date": "#/components/schemas/DateValue-Input",
-                    "integer": "#/components/schemas/IntegerValue-Input",
-                    "money": "#/components/schemas/MoneyValue-Input",
-                    "period": "#/components/schemas/PeriodValue-Input"
+                    "boolean": "#/components/schemas/BooleanValueInput",
+                    "code": "#/components/schemas/CodeValueInput",
+                    "date": "#/components/schemas/DateValueInput",
+                    "integer": "#/components/schemas/IntegerValueInput",
+                    "money": "#/components/schemas/MoneyValueInput",
+                    "period": "#/components/schemas/PeriodValueInput"
                   }
                 }
               },
@@ -6152,28 +6208,7 @@
         "title": "MissingValueItem",
         "description": "A value the review asks for: `review_document` answers it by `key` and `field`."
       },
-      "Money-Input": {
-        "properties": {
-          "cents": {
-            "type": "integer",
-            "title": "Cents"
-          },
-          "currency": {
-            "type": "string",
-            "const": "EUR",
-            "title": "Currency",
-            "default": "EUR"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "cents"
-        ],
-        "title": "Money",
-        "description": "An amount in euro cents. Only integers: no floats or decimals anywhere near money."
-      },
-      "Money-Output": {
+      "Money": {
         "properties": {
           "cents": {
             "type": "integer",
@@ -6195,26 +6230,28 @@
         "title": "Money",
         "description": "An amount in euro cents. Only integers: no floats or decimals anywhere near money."
       },
-      "MoneyValue-Input": {
+      "MoneyInput": {
         "properties": {
-          "type": {
-            "type": "string",
-            "const": "money",
-            "title": "Type",
-            "default": "money"
+          "cents": {
+            "type": "integer",
+            "title": "Cents"
           },
-          "value": {
-            "$ref": "#/components/schemas/Money-Input"
+          "currency": {
+            "type": "string",
+            "const": "EUR",
+            "title": "Currency",
+            "default": "EUR"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "value"
+          "cents"
         ],
-        "title": "MoneyValue"
+        "title": "Money",
+        "description": "An amount in euro cents. Only integers: no floats or decimals anywhere near money."
       },
-      "MoneyValue-Output": {
+      "MoneyValue": {
         "properties": {
           "type": {
             "type": "string",
@@ -6223,13 +6260,32 @@
             "default": "money"
           },
           "value": {
-            "$ref": "#/components/schemas/Money-Output"
+            "$ref": "#/components/schemas/Money"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "type",
+          "value"
+        ],
+        "title": "MoneyValue"
+      },
+      "MoneyValueInput": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "money",
+            "title": "Type",
+            "default": "money"
+          },
+          "value": {
+            "$ref": "#/components/schemas/MoneyInput"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
           "value"
         ],
         "title": "MoneyValue"
@@ -6251,7 +6307,7 @@
           "amount_monthly": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Money-Output"
+                "$ref": "#/components/schemas/Money"
               },
               {
                 "type": "null"
@@ -6261,7 +6317,7 @@
           "previous_amount_monthly": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Money-Output"
+                "$ref": "#/components/schemas/Money"
               },
               {
                 "type": "null"
@@ -6429,7 +6485,7 @@
           "expected_monthly_total": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Sourced_Money_"
+                "$ref": "#/components/schemas/SourcedMoney"
               },
               {
                 "type": "null"
@@ -6695,34 +6751,34 @@
           "value": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/MoneyValue-Input"
+                "$ref": "#/components/schemas/MoneyValueInput"
               },
               {
-                "$ref": "#/components/schemas/IntegerValue-Input"
+                "$ref": "#/components/schemas/IntegerValueInput"
               },
               {
-                "$ref": "#/components/schemas/BooleanValue-Input"
+                "$ref": "#/components/schemas/BooleanValueInput"
               },
               {
-                "$ref": "#/components/schemas/DateValue-Input"
+                "$ref": "#/components/schemas/DateValueInput"
               },
               {
-                "$ref": "#/components/schemas/PeriodValue-Input"
+                "$ref": "#/components/schemas/PeriodValueInput"
               },
               {
-                "$ref": "#/components/schemas/CodeValue-Input"
+                "$ref": "#/components/schemas/CodeValueInput"
               }
             ],
             "title": "Value",
             "discriminator": {
               "propertyName": "type",
               "mapping": {
-                "boolean": "#/components/schemas/BooleanValue-Input",
-                "code": "#/components/schemas/CodeValue-Input",
-                "date": "#/components/schemas/DateValue-Input",
-                "integer": "#/components/schemas/IntegerValue-Input",
-                "money": "#/components/schemas/MoneyValue-Input",
-                "period": "#/components/schemas/PeriodValue-Input"
+                "boolean": "#/components/schemas/BooleanValueInput",
+                "code": "#/components/schemas/CodeValueInput",
+                "date": "#/components/schemas/DateValueInput",
+                "integer": "#/components/schemas/IntegerValueInput",
+                "money": "#/components/schemas/MoneyValueInput",
+                "period": "#/components/schemas/PeriodValueInput"
               }
             }
           }
@@ -6848,6 +6904,28 @@
         ],
         "title": "OnboardingSection"
       },
+      "OnboardingState": {
+        "properties": {
+          "catalog_version": {
+            "type": "integer",
+            "title": "Catalog Version"
+          },
+          "missing_required": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Required"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "catalog_version",
+          "missing_required"
+        ],
+        "title": "OnboardingState"
+      },
       "ParsePath": {
         "type": "string",
         "enum": [
@@ -6869,7 +6947,7 @@
           "value": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/DatePeriod-Input"
+                "$ref": "#/components/schemas/DatePeriodInput"
               },
               {
                 "type": "null"
@@ -6885,7 +6963,7 @@
         ],
         "title": "PeriodCorrection"
       },
-      "PeriodValue-Input": {
+      "PeriodValue": {
         "properties": {
           "type": {
             "type": "string",
@@ -6894,32 +6972,32 @@
             "default": "period"
           },
           "value": {
-            "$ref": "#/components/schemas/DatePeriod-Input"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "value"
-        ],
-        "title": "PeriodValue"
-      },
-      "PeriodValue-Output": {
-        "properties": {
-          "type": {
-            "type": "string",
-            "const": "period",
-            "title": "Type",
-            "default": "period"
-          },
-          "value": {
-            "$ref": "#/components/schemas/DatePeriod-Output"
+            "$ref": "#/components/schemas/DatePeriod"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "type",
+          "value"
+        ],
+        "title": "PeriodValue"
+      },
+      "PeriodValueInput": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "period",
+            "title": "Type",
+            "default": "period"
+          },
+          "value": {
+            "$ref": "#/components/schemas/DatePeriodInput"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
           "value"
         ],
         "title": "PeriodValue"
@@ -6938,7 +7016,7 @@
           "estimated_monthly": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Money-Output"
+                "$ref": "#/components/schemas/Money"
               },
               {
                 "type": "null"
@@ -7633,7 +7711,7 @@
         "title": "ShowIfIn",
         "description": "Ask only if the answer to `fact_key` is one of these codes."
       },
-      "Sourced_AwareDatetime_": {
+      "SourcedAwareDatetime": {
         "properties": {
           "value": {
             "type": "string",
@@ -7652,41 +7730,7 @@
         ],
         "title": "Sourced[AwareDatetime]"
       },
-      "Sourced_DatePeriod_": {
-        "properties": {
-          "value": {
-            "$ref": "#/components/schemas/DatePeriod-Output"
-          },
-          "provenance": {
-            "$ref": "#/components/schemas/ProvenanceKind"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "value",
-          "provenance"
-        ],
-        "title": "Sourced[DatePeriod]"
-      },
-      "Sourced_Money_": {
-        "properties": {
-          "value": {
-            "$ref": "#/components/schemas/Money-Output"
-          },
-          "provenance": {
-            "$ref": "#/components/schemas/ProvenanceKind"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "value",
-          "provenance"
-        ],
-        "title": "Sourced[Money]"
-      },
-      "Sourced_date_": {
+      "SourcedDate": {
         "properties": {
           "value": {
             "type": "string",
@@ -7704,6 +7748,40 @@
           "provenance"
         ],
         "title": "Sourced[date]"
+      },
+      "SourcedDatePeriod": {
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/DatePeriod"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/ProvenanceKind"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "provenance"
+        ],
+        "title": "Sourced[DatePeriod]"
+      },
+      "SourcedMoney": {
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/ProvenanceKind"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "provenance"
+        ],
+        "title": "Sourced[Money]"
       },
       "TimelineView": {
         "properties": {

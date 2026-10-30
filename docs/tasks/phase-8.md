@@ -71,33 +71,52 @@ Suggested order: 8.1 → 8.2 (backend, merged to `main`) → 8.3 → 8.4 → 8.5
 ---
 
 ## 8.1 API additions for the frontend: `GET /v1/me` and readable schema names
-Status: todo
+Status: in review (merge to `main` open)
 Depends on: phase 5 merged (PR #7)
 Suggested model: sonnet medium
-Branch: `phase-8/8.1-api-for-frontend` from `main`, merged to `main` on its own PR
+Branch: `phase-8/plan` (owner, 2026-10-30: committed with the plan, pushed and merged together)
 
-- `GET /v1/me` (query, no write): locale, plain language, email reminders, whether onboarding has
-  required answers missing, and the onboarding catalog version answered. A first request
+- `GET /v1/me` (query, no write): locale, plain language, email reminders, the required
+  onboarding questions still missing, and the onboarding catalog version. A first request
   registers the user as every endpoint does (ADR-0010).
 - Readable OpenAPI component names for the generated client (STATUS parked item from 1.9):
-  `Sourced_date_` → `SourcedDate` and the like through explicit model titles, and one schema
-  instead of the `-Input`/`-Output` split for `Money`, `DatePeriod` and the fact value types
-  where the shapes are equal (`separate_input_output_schemas=False` or per-model config,
-  whichever leaves the API's validation unchanged).
+  `Sourced_date_` → `SourcedDate`, `Money-Output` → `Money`, `Money-Input` → `MoneyInput` and
+  the like, renamed in the generated document; the API's validation unchanged.
 - Regenerate and commit `backend/openapi.json` (`just openapi`).
 
 Files: `backend/src/raindeer/queries/me.py`, `backend/src/raindeer/api/queries.py`,
-`backend/src/raindeer/api/app.py` or the models' configs, `backend/openapi.json`, tests.
+`backend/src/raindeer/api/app.py`, `backend/openapi.json`, tests.
 
 Done when:
-- [ ] `GET /v1/me` returns the preferences after `update_preferences` and the onboarding state
+- [x] `GET /v1/me` returns the preferences after `update_preferences` and the onboarding state
   after `answer_onboarding`; 401 without a token (tests)
-- [ ] `backend/openapi.json` has no component name containing `_` brackets or `-Input`/`-Output`
+- [x] `backend/openapi.json` has no component name containing `_` brackets or `-Input`/`-Output`
   for the types above; a test lists the component names and fails on a new one of those forms
-- [ ] Every existing API test passes unchanged; `just lint test` green
+- [x] Every existing API test passes unchanged; `just lint test` green
 - [ ] Merged to `main`, and Tim told that `openapi.json` changed (phase 7 regenerates it)
 
 Notes:
+- 2026-10-30, Opus 5.5, Parke. `GET /v1/me` (`queries/me.py`): `locale`, `plain_language`,
+  `email_reminders`, `onboarding.catalog_version` and `onboarding.missing_required` (question ids
+  in catalog order). A required question is missing while its `show_if` matches and its key has
+  no confirmed fact; proposed facts answer nothing and satisfy no `show_if`.
+- Owner decisions at the plan: the catalog version a user answered isn't stored anywhere, so
+  `/v1/me` returns the current version and `missing_required` covers a changed catalog (no
+  migration, no command change). The `-Input`/`-Output` shapes are not equal (responses mark
+  defaulted fields required, `DomainModel`), so merging them would loosen the response types;
+  `create_app` overrides `app.openapi` and renames the components after generation instead, with
+  every ref string rewritten (discriminator mappings included) and clashes refused. Model titles
+  don't change ref names in Pydantic. Work committed on `phase-8/plan`.
+- Tests first: `tests/queries/test_queries_me.py` (defaults, preferences, answers, hidden and
+  proposed, the `answered` rule), `/v1/me` in the 401, isolation and typed-schema tests,
+  `tests/test_openapi.py` (readable names, refs resolve, clash refused).
+- Reviewer: nothing blocking. Fixed: the deviations recorded here, a failed rename no longer
+  leaves the raw schema cached, the `answered` rule tested. Not done: `/v1/me` decrypts every
+  confirmed fact (fine at this size). Two `delete_account` failures in the reviewer's run came
+  from running alongside the session's own full run on the same test database; the session's
+  run passed. `just lint test` green (5554 backend, frontend green).
+- Open: merge to `main` and tell Tim that `openapi.json` changed (component names); on `main`,
+  close the parked OpenAPI-names item in `STATUS.md`.
 
 ## 8.2 Demo mode: fixed clock, replayed worker and `just seed`
 Status: todo

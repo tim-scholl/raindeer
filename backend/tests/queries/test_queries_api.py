@@ -26,6 +26,7 @@ LIST_PATHS = [
     "/v1/drafts",
     "/v1/file",
     "/v1/catalog",
+    "/v1/me",
 ]
 DETAIL_PATHS = ["/v1/documents/{id}", "/v1/decisions/{id}", "/v1/provenance/fact/{id}"]
 
