@@ -92,8 +92,9 @@ Order: 5.1 and 5.2 in parallel; 5.5 any time (owner present) → 5.3 (needs 5.2'
 5.11 in parallel (need 5.7) → 5.15 (needs 5.8, 5.9) → 5.10 (needs 5.5, 5.8, 5.9, 5.15) → 5.12
 (needs 5.10) and 5.13 (needs 5.6, 5.10) → 5.14.
 Re-plan (owner, 2026-10-28): 5.15 → 5.10 → 5.16 (hosted models; embed and rerank before the
-eval is recorded) → 5.13 (needs 5.6, 5.10, 5.16) → 5.14 → merge to `main`. 5.11 moves to phase
-6, 5.12 is deferred. Then phases 7 and 8 in parallel (`docs/implementation-plan.md`).
+eval is recorded) → 5.13 (needs 5.6, 5.10, 5.16) → 5.17 (owner 2026-10-30) → 5.14 → merge to
+`main`. 5.11 moves to phase 6, 5.12 is deferred. Then phases 7 and 8 in parallel
+(`docs/implementation-plan.md`).
 5.6's questions are signed off before 5.13 tunes the search (moved from 5.10 on 2026-10-29: 5.13
 now runs after 5.16, and the tuning needs its runner). "Parallel: yes" marks tasks whose
 contracts are fixed and whose files are disjoint, if a second worktree is used.
@@ -839,6 +840,14 @@ Notes:
   (9 differences, both sides, 1412/1997 fin § 27 b flagged already). Two more runs wrote zero
   counts. The last run's report is `evals/reports/corpus-sync-2026-10-27.md`; its
   per-statute lists are the review list in `STATUS.md`.
+- Owner sign-off 2026-10-30: the 24 flags from rules (A) and (B) (the list in `STATUS.md` at
+  `ee83620`) signed off as flagged, no overrides. Checked in the fixtures first: rule (B)'s
+  1412/1997 § 7 a and § 27 b carry the same text version in both languages in every 2025–2026
+  consolidated version (`7av20231242`, `27bv20221023`), so only the amendment metadata and with
+  it the start dates differ; 434/2003 §§ 29, 53 and 54 in Finnish already hold the 2010 wording
+  ("oikaisu", 581/2010 in force 1.8.2010, from memory), so the Finnish history dates it from 2004
+  and only dates before 1.8.2010 are off. The "lawyer before staging" note is void after the
+  re-plan (2026-10-28).
 
 ---
 
@@ -945,6 +954,11 @@ Notes:
 - Tests (before the review): hand mutations of seven rules (the sentence rule, the amendment-list skip, acts named
   alone, two-way Swedish recall, the short name, own-section filtering, the anaphora block)
   each failed the tests.
+- Owner sign-off 2026-10-30: the parser's rules approved as listed in `STATUS.md` at `ee83620`,
+  including the sentence rule (9 of 9 fixture cases are the other act) and the chapter-key
+  assumption (it can only mis-key a reference to an act outside the corpus, which `expand`
+  doesn't follow). `aleksi-yleistuki` stays unresolved by design: its TEST text is unchanged, so
+  the extraction eval isn't re-run; 5.14 resolves another golden decision's `legal_basis`.
 
 ---
 
@@ -1294,12 +1308,15 @@ Notes:
     for the gate and the misses, an unreadable `outcomes.json` exits 2, stale k = 60 comments in
     two corpus tests. Kept as the extraction eval does: a replay without recorded outcomes only
     says so.
+  - Owner 2026-10-30: fi-02's miss accepted as the reranker's judgement; the fallback order goes
+    to task 5.17 (vector order instead of fused). A capped gateway fails the whole search, since
+    the embed call goes first, so the fallback covers rerank-only failures.
 
 ---
 
 ## 5.14 Phase 5 integration test and wrap-up
 Status: todo
-Depends on: 5.1–5.10, 5.13, 5.15, 5.16 (5.11 moved, 5.12 deferred: their steps below are left
+Depends on: 5.1–5.10, 5.13, 5.15, 5.16, 5.17 (5.11 moved, 5.12 deferred: their steps below are left
 out of the integration test; re-plan 2026-10-28)
 Suggested model: sonnet medium
 
@@ -1600,3 +1617,42 @@ Notes:
   superseded side-by-side sentence and a reflow. Not done: a clause in `.claude/agents/eval-runner.md`
   on the committed `.live.local` report (its baseline rule already excludes `.local.` names).
   `just lint test` green (5,493 backend tests, frontend 1).
+
+---
+
+## 5.17 Vector order when the reranker is unavailable
+Status: todo
+Depends on: 5.13
+Suggested model: sonnet medium
+
+Owner, 2026-10-30, from 5.13b: when the rerank call fails as unavailable (`ModelUnavailableError`:
+connection error, timeout, 408, 429 or 5xx after the retries), `search_corpus` serves the fused
+order, which ranks worse than the vector stage alone on the recorded run (recall@5 0.767 against
+0.933 Finnish, 0.714 against 1.000 Swedish; `evals/reports/eval-retrieval-2026-10-29.md`). A
+capped gateway fails the whole search (the embed call goes first), so this covers rerank-only
+failures: a rerank timeout or 5xx, or a rate limit on rerank alone.
+
+- Tests first, in `tests/corpus/test_corpus_tools.py`: with the reranker down, the hits come in
+  the vector stage's order (candidates the vector stage found, by vector rank; FTS-only ones
+  after them in fused order), `reranked` false, each hit keeping its rank at every stage; the
+  existing `test_search_returns_the_fused_order_when_the_reranker_is_down` changes with it.
+- `corpus/tools.py`, `search_stages`' fallback branch: `ordered` from the whole fused list in
+  that order, not only the rerank window, so a vector hit fused below the window is served; the
+  chunk texts are read for what is served. The order step is pure, in `corpus/search.py`
+  (e.g. `vector_order(fused)`), with its own tests. A reranker answering (200) keeps the current
+  path; a `ModelRequestError` still fails the search.
+- The retrieval eval is unchanged: an unreranked question still fails the run, and the report's
+  vector stage already measures this order. The recorded eval replays unchanged (exit 0).
+- ADR-0021 amendment: the fallback order and why.
+
+Files: `backend/src/raindeer/corpus/search.py`, `backend/src/raindeer/corpus/tools.py`,
+`backend/tests/corpus/test_corpus_search.py`, `backend/tests/corpus/test_corpus_tools.py`,
+`docs/adr/0021-corpus-retrieval-reranker-parameters-and-eval.md`
+
+Done when:
+- [ ] With the reranker down, `search_corpus` serves the vector order, including a vector hit
+  outside the rerank window (tests); the reranked path and the 4xx failure unchanged (tests)
+- [ ] `just eval retrieval` replays the committed recording with exit 0; ADR-0021 amended;
+  `just lint test` green
+
+Notes:

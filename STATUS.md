@@ -1,10 +1,10 @@
 # Status
 
-_Last updated: 2026-10-29 (task 5.13 done: the retrieval eval recorded on Voyage and tuned, recall@5 0.967 Finnish reranked; 5.14 next; the ADR-0021 amendment's fallback question, 5.16's eval regressions, 5.8's rules and 5.7's new flags wait for the owner)_
+_Last updated: 2026-10-30 (owner signed off 5.7's flags and 5.8's reference rules and chose a vector-order fallback, task 5.17, before 5.14; 5.16's eval regressions wait for the owner)_
 
 **Phase:** 5 — Legal corpus (planned in `docs/tasks/phase-5.md`; phase 4 merged to `main` in PR #6)
-**Next:** 5.14, the phase 5 integration test and wrap-up; the reranker's fallback order (5.13b), 5.7's new flags, 5.8's reference rules and 5.16b's eval regressions ("Needs owner review") wait for the owner
-**Then:** 5.14 → merge phase 5 → phase 7 (owner) alongside phase 8 (a co-developer) → alignment session (MVP checkpoint) → phase 6 (with 5.11) → phase 9 as showcase readiness. Re-plan 2026-10-28 (`docs/implementation-plan.md`, "Revised order"): university project, about 100 € for hosted models, artificial data, no lawyer review; 5.11 moved to phase 6, 5.12 deferred. 5.6's eval questions signed off before 5.13 tunes the search (moved from 5.10, 2026-10-29)
+**Next:** 5.17, the vector-order fallback when the reranker is unavailable; then 5.14, the phase 5 integration test and wrap-up. 5.16b's eval regressions ("Needs owner review") wait for the owner; no 5.14 criterion depends on them
+**Then:** 5.17 → 5.14 → merge phase 5 → phase 7 (owner) alongside phase 8 (a co-developer) → alignment session (MVP checkpoint) → phase 6 (with 5.11) → phase 9 as showcase readiness. Re-plan 2026-10-28 (`docs/implementation-plan.md`, "Revised order"): university project, about 100 € for hosted models, artificial data, no lawyer review; 5.11 moved to phase 6, 5.12 deferred. 5.6's eval questions signed off before 5.13 tunes the search (moved from 5.10, 2026-10-29)
 **Branch:** `phase-5/legal-corpus`, created from `main` at `4615814` on 2026-10-26, not pushed (one developer, one branch, `STATUS.md` updated on it; owner to say otherwise)
 
 ## Owner actions needed
@@ -57,84 +57,7 @@ Full list: `docs/owner-checklist.md`
 
 Cleaned up 2026-10-28 (owner): the items signed off in phases 4 and 5 and the ones drafted in phases 1–3 and in use since (PRs #3–#5) are closed as approved; their details stay in the task notes and the git history.
 
-- Task 5.13b, the search's order when the reranker is unavailable (ADR-0021 amendment 2026-10-29, report `evals/reports/eval-retrieval-2026-10-29.md`): the tuned fusion (FTS top 10, k = 5) serves the fused order at recall@5 0.767 Finnish, the vector stage alone ranks 0.933. Users get that order only when the rerank call fails with a timeout, a 5xx or a 429 while the query's embed call succeeded: the embed call goes first through the same gateway, and an unavailable embedder fails the whole search, so a capped gateway fails the search rather than falling back (except when spend crosses the cap between the two calls). A rate limit that hits rerank but not embed would fall back (inference: Voyage's limits may be per model; not checked). Decide whether the fallback serves the vector order instead (a design change, its own task) or stays as it is. The one remaining miss, fi-02 (938/2014 § 4, reranked 18), is accepted as the reranker's judgement unless you say otherwise
-
 - Task 5.16b, the extraction eval on the hosted development mapping (report `evals/reports/eval-extraction-2026-10-29.live.local.md`, details in `docs/tasks/phase-5.md`, 5.16 Notes): every gate passes, but (1) direct vision fails with Cerebras' 413 on a 5-page scan (paths at 0.59), (2) the redaction turns "Lagen om allmänt bostadsbidrag" and "Ravintola Kalliola Oy" into `[NAME]` before hosted aliases, (3) Qwen's vision transcription garbles Finnish letters (one critical field wrong, not the default path), (4) `invoice_date` missing on one invoice. Decide whether each becomes a task (a page limit or downscaling for direct vision; a redaction allowlist for statute names) or is accepted. Also: a capped gateway answers 429, so the client retries it as transient and a capped reranker falls back quietly instead of failing the search
-
-- Flags from the corpus sync (task 5.7; ADR-0020 amendment 2026-10-27; run report
-  `evals/reports/corpus-sync-2026-10-27.md`). Rules (A) and (B) were approved at the plan; these
-  are the wordings they flag in the fixtures, 24 beyond 5.4's 23 (47 flagged in all):
-  - Rule (A), a permanent wording carrying a temporary act, 7: 1412/1997 fin § 9 from 1.1.2023
-    (1228/2022, 2023 only), and § 11 from 1.1.2023 (984/2022, 9.–31.12.2022) in fin (1 served,
-    3 superseded copies) and swe (1 served, 1 superseded). Swedish § 9 was flagged already. To
-    check: § 11 from 2023, as for § 9.
-  - Rule (B), Finnish and Swedish serving wordings of different newest acts on one day, 9
-    differences, both sides flagged (fin § 27 b was flagged already):
-    - 1412/1997 § 27 b from 1.1.2025 to 6.12.2026: fin 1106/2024, swe 847/2024 (the case the
-      owner named).
-    - 1412/1997 § 7 a from 1.1.2025 to 30.11.2026: fin 1242/2023 (from 1.4.2024), swe 847/2024
-      (from 1.1.2025); and 2006–2016: swe carries 64/2006, fin 1218/2005 only.
-    - 1412/1997 § 14 2008–2016 (swe 1202/2007, fin the original) and § 14 g 2019–2022 (swe
-      563/2019, fin 815/2015).
-    - 434/2003 §§ 29, 53 and 54, still served today: Finnish serves the original wording (since
-      2004), Swedish 581/2010's (since 1.8.2010). The Finnish metadata may lack 581/2010, or
-      the Swedish may name it wrongly; to check against Finlex. Since 5.10, `get_section` and
-      the section endpoint serve both, with `validity_uncertain` set.
-    - 731/2001 § 5 2008–2015: swe carries 1342/2007, fin the original.
-  - Read: these are Finlex metadata differences between the languages; the history can't tell
-    which side is right. A lawyer checks § 9, § 11, § 27 b and 434/2003 §§ 29, 53, 54 before
-    staging.
-
-- Reference parser rules (task 5.8, `backend/src/raindeer/corpus/references.py`), drafted by the
-  agent from Finnish drafting practice and the fixtures, not legal advice. Counts and the
-  unresolved kinds are in the 5.8 notes (86.7 % of Finnish and 86.5 % of Swedish references
-  resolve; the rest name an act without its number, or point back to one).
-  - A reference: numbers labelled `§`, `momentti`/`mom.`, `kohta`/`punkten` or `luku`/`kap.`,
-    with lists ("7, 7 a ja 9 c §", "6 och 7 §") and ranges ("10–12 §"); an act named alone (a
-    number in brackets, a Finlex `<ref>`, a corpus act's name); "mainitun pykälän"/"den
-    paragrafen" alone.
-  - Its act: Finnish, the words before ("hallintolain (434/2003) 50 §:ssä"); Swedish, the words
-    after ("50 § i förvaltningslagen"), else before when they carry a number or a corpus act's
-    name (decisions: "Lagen om allmänt bostadsbidrag (938/2014) 7 §"). "tämän lain",
-    "edellä", "jäljempänä", "denna lag", "ovan", "nedan" or nothing: the citing act. A decision's
-    bare "7 §" resolves to nothing.
-  - Names: the seven corpus acts in the forms statutes and decisions use (`ACT_NAMES`;
-    13/2003 also as "viranomaistoiminnasta", as 731/2001 § 20 a writes it); a name the same
-    wording gave a number earlier; "(703/2023), jäljempänä asiakastietolaki,". Any other name
-    without a number is unresolved, never guessed.
-  - Anaphora: "mainitun/sanotun/saman lain", "viimeksi mainitun lain", "mainitun luvun",
-    "mainitun pykälän", "den lagen", "nämnda lag", "i det kapitlet", "den paragrafen" point to
-    the latest act, chapter or section named before them in the wording; an act named without
-    a number in between leaves them unresolved.
-  - Sentence rule (found in the fixtures): a bare Finnish run later in the same sentence (no
-    ". ", "; " or line break between) continues the previous run's act and chapter:
-    "sosiaalihuoltolain 41 §:ssä ... ja 35 §:ssä", "lastensuojelulain (417/2007) 35 §:ssä ...
-    sekä 76 a §:ssä", "työttömyysturvalain 1 luvun 5 §:ssä ..., 6 §:ssä"; all 9 such cases
-    in the fixtures are the other act. Swedish has no such case and keeps the citing act.
-    Likewise a list item's first run takes the run that ends the list's introduction before
-    its colon ("työttömyysturvalain 2 luvun:\n1) 1 §:ssä ...", 48/2026 fin §§ 7, 13, 15, 19).
-  - Guards: a key the citing act doesn't have is unresolved (1412/1997 swe § 11 "35 § och
-    36 § ... som avses i 76 a § i barnskyddslagen (417/2007)", where the act follows a later
-    run); an unresolved reference ends earlier chapters and sections as antecedents.
-  - Chapters: dropped for a corpus act (none restarts its numbering per chapter); kept as the
-    key's prefix for another act ("työttömyysturvalain 2 luvun 16 §" → `1290/2002 2:16`),
-    which assumes acts are cited with the chapter where their numbering restarts. A chapter
-    alone: another act's is a row without a section (owner at the plan); the citing act's is
-    counted, not stored.
-  - Ranges: in the citing act, its keys in document order ("7–9 §" includes 8 a); in another
-    act, by number with letters only at the ends ("7 a–7 c" → 7a, 7b, 7c); reversed,
-    two-letter or over 100 long: unresolved.
-  - Subsections attach to the last section before them ("7 ja 8 §:n 1 momentissa" → § 7 and
-    § 8.1); points are dropped; the citing section's own subsections ("1 momentissa") and its
-    own key are counted, not stored.
-  - Skipped: editorial notes ("on kumottu L:lla", "oli väliaikaisesti", "har upphävts genom
-    L"), and the amendment lists of repeal provisions ("sellaisina kuin niistä ovat 5 §
-    asetuksessa 461/1962", "av dessa 39 § sådan den lyder"), which before this pointed
-    731/2001 § 26 at its own sections.
-  - To check: the sentence rule and the chapter-key assumption; the golden decision
-    `aleksi-yleistuki` ("Laki yleistuesta 2 luku 5 §": no number, not 48/2026's title, and
-    § 5 is in chapter 1), which stays unresolved unless its TEST text is changed (that
-    changes the extraction eval).
 
 ## Later / parked ideas
 
@@ -175,6 +98,8 @@ Cleaned up 2026-10-28 (owner): the items signed off in phases 4 and 5 and the on
 Dropped 2026-10-28 (owner): deployment-only items (tz data in a slim image, the retention job, backups vs. key destruction, upload concurrency with rate limits); the university project isn't deployed.
 
 ## Session log
+
+- 2026-10-30 — Owner sign-offs and task 5.17 planned (docs only), Opus 5.5. The owner pushed the branch (CI running, not checked here). Agent laid out the open items with a recommendation each; owner approved as recommended: (1) 5.7's 24 flags (rules A and B) signed off as flagged, no overrides; checked in the fixtures: rule (B)'s 1412/1997 § 7 a and § 27 b carry the same text version in both languages in every 2025–2026 consolidated version (only the amendment metadata differs), and 434/2003 §§ 29, 53, 54 in Finnish already hold the 2010 wording ("oikaisu"), so only dates before 1.8.2010 are off; the "lawyer before staging" note is void after the re-plan; (2) 5.8's reference rules approved, the sentence rule and the chapter-key assumption included; `aleksi-yleistuki` stays unresolved (the TEST decision unchanged, no extraction re-run); (3) fi-02's miss accepted; the reranker's fallback serves the vector order, task 5.17 before 5.14. `STATUS.md` corrected the day before: a capped gateway fails the whole search (the embed call goes first), so the fallback covers rerank-only failures.
 
 - 2026-10-29 — Task 5.13b Retrieval eval, the measured run and the tuning (done; 5.13 done), Opus 5.5. Owner approved at the plan, then each tuning step. Tests first: the misses section with each accepted section's rank per stage, `QuestionRun.labels` and `accepted_ranks`, and `evals/retrieval/outcomes.py` (`--record` writes `outcomes.json`, a replay that ranks differently exits 1). Baseline record on Voyage: recall@5 0.833 Finnish reranked, gate failed; every miss a vector hit pushed out of the rerank window by the OR-ed FTS's tail; replay reproduced it. Free sweep of k and the FTS count over the replayed stages, then three `--live` runs; owner chose FTS top 10 and k = 5 (ADR-0021 amendment). Recorded: 0.967 Finnish reranked (MRR 0.892), Swedish 1.000, fused 0.767; replay identical. Query cassette gzip. Phase criteria for the retrieval eval and the hosted models ticked. Spend estimated 0.06 USD (not read from the spend log). Langfuse was down during the live runs (trace export errors only). Reviewer: nothing blocking; misses text, `labels` required, `GATE_AT`, unreadable outcomes exit 2, ADR wording and stale test comments fixed. `just lint test` green (5,534 backend, frontend green); eval and corpus tests rerun after the review fixes (1,409 passed); replay exit 0.
 
