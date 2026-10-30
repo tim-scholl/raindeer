@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "documents": [
+          "Biblioteket har ändrade öppettider under sommaren. (TEST)",
+          "Begäran om omprövning ska göras inom 30 dagar från delfåendet av beslutet. (TEST)",
+          "Bostadsbidraget betalas ut månadsvis till sökandens konto. (TEST)"
+        ],
+        "model": "raindeer-rerank",
+        "query": "Hur länge har jag tid att begära omprövning av beslutet om bostadsbidrag? (TEST)",
+        "top_n": 2
+      },
+      "hash": "a2bd7450748c25c894b4a7f72bcee02b08e5a915bf18021f578f3ca3c729d81b",
+      "method": "POST",
+      "path": "/v1/rerank",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "id": "0bfdf60d-7360-416c-8b40-87f2c822d9c7",
+            "meta": {
+              "billed_units": {
+                "total_tokens": 152
+              },
+              "tokens": {
+                "input_tokens": 152,
+                "output_tokens": 0
+              }
+            },
+            "results": [
+              {
+                "index": 1,
+                "relevance_score": 0.9185487627983093
+              },
+              {
+                "index": 2,
+                "relevance_score": 0.356799453496933
+              }
+            ]
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

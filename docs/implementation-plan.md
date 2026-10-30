@@ -21,6 +21,8 @@ This plan turns the [product concept doc](https://claude.ai/code/artifact/1d35fe
 - Digipost, Kanta, PSD2 and EUDI wallet integrations.
 - Real users or real third-party personal data. Only synthetic test documents and your own documents are used until a DPIA is done.
 
+**Project context and revised scope (owner, 2026-10-28).** rAIndeer is a university project of three developers, not meant to be deployed now. It is tested with artificial data only, and no lawyer reviews its rules: the owner's sign-off is the review, and staging, production, the DPIA and the legal review are out of scope. Models move from the owner's Unraid to hosted providers once phase 5's search is in place (task 5.16), so every developer can make live calls. About 100 € has to cover development, testing by the three developers and the final showcase, which gets the fastest and most capable models the budget allows. The remaining order is: phase 5 (without 5.11 and 5.12) → phase 7 (the owner) alongside phase 8 (a co-developer) → an alignment session → phase 6 → phase 9 as showcase readiness. Details under "Implementation phases".
+
 ## Architecture overview
 
 One Python codebase runs as two processes: the API and the worker. Both talk to Postgres, object storage and the LiteLLM gateway. The frontend talks only to the API.
@@ -97,6 +99,8 @@ Code never names a model. It calls a role alias on LiteLLM, and the alias maps t
 OCR is not a chat call. It runs behind an `OcrProvider` interface: a local OCR engine over HTTP, or a hosted OCR model through LiteLLM's `/v1/ocr` route (ADR-0012).
 
 Remapping an alias is a config change, but it needs the phase 2 smoke suite and the affected evals to pass. Hosted providers also fall under the data policy that ADR-0012 leaves open.
+
+**Hosted switch (owner, 2026-10-28; task 5.16, ADR-0022).** Every alias moves to a hosted provider after phase 5's search is built, embed and rerank before the retrieval eval is recorded (5.13), so it measures the models that stay. Two mappings: a cheap development one, and a showcase one with the strongest models the budget allows; switching between them is a config change. Budget: about 100 € in all, capped at the gateway, with tests and CI on cassettes only and each prompt version recorded once. Data: artificial only (`synthetic_data_only`); the redaction stays in place.
 
 ### If models run on Unraid
 
@@ -183,6 +187,8 @@ LiteLLM and Langfuse start in each developer's compose stack, and stay there thr
 2. **Staging** — after phase 9. EU cloud, synthetic data, invited testers under a test agreement.
 3. **Production** — after the DPIA, legal review and security review.
 
+For the university project (2026-10-28) only the local stage applies, with hosted models; staging and production are out of scope, and phase 9 prepares the showcase instead.
+
 ### Later production hosting
 
 - UpCloud (Helsinki) or AWS eu-north-1 (Stockholm), decided on price and managed-service coverage.
@@ -203,7 +209,7 @@ raindeer/
     catalog/                 document, scenario and draft type specs
   infra/
     compose/                 docker-compose.yml, .env.example
-    litellm/                 config.dev.yaml, config.prod.yaml
+    litellm/                 config.dev.yaml, config.showcase.yaml, config.local.yaml
     keycloak/                realm export with test users
   backend/
     pyproject.toml
@@ -269,14 +275,21 @@ The tables map one-to-one to the object model in the concept doc. Every user-own
 
 ### Legal corpus (shared, no personal data)
 
-| Table | Key columns |
-| --- | --- |
-| `legal_documents` | statute\_id, title, type, language |
-| `legal_versions` | document\_id, valid\_from, valid\_to, source\_hash, snapshot\_key |
-| `sections` | version\_id, eid, number, heading, text |
-| `section_refs` | from\_section, to\_section, kind |
-| `chunks` | section\_id or guideline\_id, text, tsv (tsvector), embedding (vector), embed\_model |
-| `parameters` | name, value, unit, valid\_from, valid\_to, source\_section\_id, reviewed\_by |
+Section versions are the unit of law (ADR-0020): one wording of one section in one language,
+stored once, with its own validity `[valid_from, valid_to)`. Corpus tables are written only by
+the corpus commands; section versions are never deleted, since citations point into them.
+
+| Table | Key columns | Notes |
+| --- | --- | --- |
+| `legal_documents` | statute\_id, type, title\_fin, title\_swe, benefit\_tags | One row per statute, from the registry `corpus/statutes.py` |
+| `legal_versions` | document\_id, language, version\_number, date\_consolidated, source\_hash, snapshot\_key, fetched\_at | One row per fetched consolidated version and language; `version_number` names the amending act (`20240836` = after 836/2024) |
+| `legal_sections` | document\_id, section\_key, label | A section's stable identity: `38`, `8a`, or `3:12` in an act that restarts numbering per chapter |
+| `section_versions` | section\_id, language, original\_version, heading, chapter\_heading, subsections, content\_hash, valid\_from, valid\_to, validity\_uncertain, temporary, repealed, superseded\_at | Text never changes; validity and flags may when later versions arrive |
+| `section_version_sources` | section\_version\_id, legal\_version\_id, eid | Which fetched versions contain a wording, and its anchor there |
+| `section_refs` | from\_section\_version\_id, target\_statute\_id, target\_section\_key, target\_subsection, kind, in\_corpus | Targets resolved at query time, as of the caller's date (ADR-0021) |
+| `chunks` | section\_version\_id, ordinal, language, text, tsv (generated), content\_hash, chunk\_format, embedding (vector 1024), embed\_model | `tsv` uses `finnish` or `swedish` by language; GIN on `tsv`, HNSW cosine on `embedding` |
+| `parameters` | name, value, unit, valid\_from, valid\_to, source\_section\_version\_id, source\_quote, reviewed\_by, reviewed\_on, notes | Served only once reviewed |
+| `corpus_events` | command, actor\_kind, actor\_id, input\_hash, result, correlation\_id | Append-only audit log of the corpus commands (ADR-0020) |
 
 Account deletion removes the user's rows and destroys their data key, so any leftover copies in backups become unreadable.
 
@@ -364,11 +377,20 @@ These are the steps a coding agent can't or shouldn't do for you: accounts, hard
 - [x] End of phase 2: model per alias, based on the smoke and quality tests. Decided 2026-10-05: the dev mapping in `docs/local-environment.md` stays (task 2.8), as an MVP choice that can move to stronger models later.
 - [x] End of phase 3: the default path for scanned and photographed documents, from the extraction eval. Decided 2026-10-16: hosted OCR + text (ADR-0015 amendment, task 3.14).
 - [ ] End of phase 6 spike: OpenFisca or plain Python rules.
-- [ ] Before staging: cloud provider, FTN broker test account, domain, DPIA and legal review.
+- [ ] Before staging: cloud provider, FTN broker test account, domain, DPIA and legal review. Not applicable to the university project (2026-10-28).
+- [ ] Task 5.16: hosted provider per alias, the development and showcase mappings, and the budget caps (ADR-0022).
 
 ## Implementation phases
 
 The coding agent works through these in order, in small pull requests. Each phase ends with a short demo, green CI and updated docs. Engines and the command layer come before agents, so the agents fill a structure that already works.
+
+**Revised order (owner, 2026-10-28).** To reach an MVP early and let the three developers work in parallel:
+
+1. Phase 5 finishes without 5.11 (moved to phase 6) and 5.12 (deferred): 5.15 and 5.10, then the hosted switch (5.16), then 5.13 recorded on the hosted models, then 5.14. Phase 5 merges to `main`.
+2. Phase 7 (the owner) and phase 8 (a co-developer) run in parallel on their own branches from `main`. Phase 7's first task fixes the API contract for explanations and chat and merges to `main` early; the frontend builds against it with mocks and regenerates its client from `main`. Backend API changes reach `main` in small merges, not at the end. A seed command for a synthetic case file lets the frontend work without paying for intake calls.
+3. An alignment session after both: the frontend against the agents' API, the chat panel, the Aleksi story end to end. That is the MVP checkpoint.
+4. Phase 6 (rules and scenarios), with 5.11's parameter seed; any developer can take it, since it needs no models.
+5. Phase 9 as showcase readiness.
 
 ### Phase 0 — Foundations
 
@@ -416,7 +438,7 @@ Outcome (task 3.15, 2026-10-16): critical fields 0.980 correct on the born-digit
 
 **Done when:** at least 40 table-driven cases pass, including holidays and year boundaries, and reminders arrive at 14, 7, 3 and 1 days.
 
-Outcome (task 4.12, 2026-10-17): 45 table-driven cases pass; each golden Kela decision gets its deadline from review, and a tracked deadline and a monthly obligation get their reminders at 14, 7, 3 and 1 days, at 09:00 Helsinki in the app and by email through Mailpit (`backend/tests/integration/test_phase4_flow.py`). The owner signed off the rules table and the email texts (2026-10-17); the CI run on the pushed branch is still open; the phase criteria with their evidence are in `docs/tasks/phase-4.md`.
+Outcome (task 4.12, 2026-10-17): 45 table-driven cases pass; each golden Kela decision gets its deadline from review, and a tracked deadline and a monthly obligation get their reminders at 14, 7, 3 and 1 days, at 09:00 Helsinki in the app and by email through Mailpit (`backend/tests/integration/test_phase4_flow.py`). The owner signed off the rules table and the email texts (2026-10-17); CI green (run 39053968395), merged in PR #6; the phase criteria with their evidence are in `docs/tasks/phase-4.md`.
 
 ### Phase 5 — Legal corpus
 
@@ -428,6 +450,12 @@ Outcome (task 4.12, 2026-10-17): 45 table-driven cases pass; each golden Kela de
 
 **Done when:** recall@5 is at least 0.9, and `get_section` returns the right version for past dates.
 
+Re-planned (owner, 2026-10-28): task 5.11 (parameter seed, `get_parameter`) moves to phase 6; task 5.12 (deadline sources linked to the corpus) is deferred, since it only improves provenance; task 5.16 switches the models to hosted providers before 5.13 records the eval.
+
+Outcome (task 5.14, 2026-10-30): the seven acts in Finnish and Swedish, with every consolidated version Finlex lists, sync from the recorded fixtures through the corpus commands, and a second sync writes nothing. `get_section` passes 30 table-driven cases, including 938/2014 § 38 on both sides of 1.1.2027. Recall@5 is 0.967 on the 30 Finnish questions with the reranked pipeline on Voyage (`evals/reports/eval-retrieval-2026-10-29.md`), and every alias runs on a hosted provider (ADR-0022). The end-to-end test is `backend/tests/integration/test_phase5_flow.py`. The owner signed off the history, the flags and the reference rules. CI waits for the owner's push of the commits after `ee83620`; the phase criteria with their evidence are in `docs/tasks/phase-5.md`.
+
+Planned (2026-10-24): `docs/tasks/phase-5.md`, ADR-0020 and ADR-0021 (proposed). Owner: seven acts (the four above plus 150/1930, 13/2003 and 731/2001, which the deadline table cites), in Finnish and Swedish; a local reranker; a small parameter seed, the full set in phase 6.
+
 ### Phase 6 — Rules and scenarios
 
 - A one- to two-day spike comparing OpenFisca with plain Python rules; record the choice in an ADR.
@@ -436,6 +464,8 @@ Outcome (task 4.12, 2026-10-17): 45 table-driven cases pass; each golden Kela de
 - Every result returns a trace: inputs → rule → result, with citations.
 
 **Done when:** your reference calculations match within 1 €, and traces render in the API.
+
+Re-planned (owner, 2026-10-28): after phases 7 and 8 and their alignment, not before; it takes 5.11's parameter seed and `get_parameter` along, and may take 5.12's deadline-source links. Until then the Benefits and What if screens show what exists without the engine.
 
 ### Phase 7 — Agents
 
@@ -447,6 +477,8 @@ Outcome (task 4.12, 2026-10-17): 45 table-driven cases pass; each golden Kela de
 
 **Done when:** the eval shows no unverified numeric claims and every out-of-scope prompt gets a referral.
 
+Re-planned (owner, 2026-10-28): runs alongside phase 8, on hosted models (5.16). Its first task fixes the API contract for explanations and chat and merges to `main` early, so the frontend can build against it. Explanations of rules results wait for phase 6.
+
 ### Phase 8 — Frontend
 
 - Generated API client; login with Keycloak (OIDC with PKCE).
@@ -457,6 +489,8 @@ Outcome (task 4.12, 2026-10-17): 45 table-driven cases pass; each golden Kela de
 
 **Done when:** the Aleksi story passes end to end on synthetic documents with no serious accessibility violations.
 
+Re-planned (owner, 2026-10-28): starts right after phase 5, alongside phase 7, by a co-developer. A seed command for a synthetic case file comes first, so most screens are built and tested without model calls. The chat panel builds against phase 7's API contract and is completed in the alignment session after both phases, which is the MVP checkpoint.
+
 ### Phase 9 — Hardening
 
 - Security review against OWASP ASVS level 2; rate limits; malware scanning of uploads.
@@ -464,6 +498,8 @@ Outcome (task 4.12, 2026-10-17): 45 table-driven cases pass; each golden Kela de
 - Inputs for the DPIA; staging deployment scripts.
 
 **Done when:** the checklist is complete and a restore from backup has been tested.
+
+Re-planned (owner, 2026-10-28): the university project isn't deployed, so phase 9 becomes showcase readiness: demo data, the showcase model mapping, a budget check, and a reliable way to run the demo. The ASVS review, malware scanning, backup and restore, retention jobs, the DPIA inputs and staging are out of scope.
 
 ## Agent working rules (AGENTS.md)
 
@@ -551,8 +587,9 @@ Export both docs as Markdown (Claude can do the export for you), then commit the
 | Finnish quality of local models | Explanations and drafts must read as natural, correct Finnish | Phase 2 smoke tests, then a side-by-side comparison with a cloud model on the golden set |
 | Extraction accuracy on real layouts | Kela and Incomes Register PDFs vary; errors become wrong facts | Golden set, vision vs. OCR comparison, "needs review" instead of guessing |
 | Rules engine choice | OpenFisca adds structure but also learning cost | Time-boxed spike in phase 6, decided in an ADR |
-| Delivery rules per channel | Deemed-receipt rules differ for letters, e-services and Suomi.fi Messages | A sourced rules table, reviewed by a lawyer before staging |
+| Delivery rules per channel | Deemed-receipt rules differ for letters, e-services and Suomi.fi Messages | A sourced rules table, signed off by the owner (no lawyer review in the university project, 2026-10-28) |
 | Home-server availability | Unraid restarts or VRAM limits stall intake | Retries and a visible "processing delayed" state; record-and-replay in CI |
 | Hosted model providers | Document text leaves your hardware; region, retention and training terms differ per provider | Synthetic data only to hosted providers and shared services until the full data policy per alias is decided (ADR-0012, interim rule 2026-10-02); PII redaction |
 | Scope creep | New benefits and draft types dilute quality | Catalog specs are the only way in; each needs tests before it ships |
-| Legal and privacy | Special-category data, AI Act transparency | DPIA inputs in phase 9; no real users before legal review |
+| Legal and privacy | Special-category data, AI Act transparency | Artificial data only and no real users in the university project (2026-10-28); a DPIA and legal review would come before any deployment |
+| Model budget (2026-10-28) | About 100 € must last through development, testing and the showcase | Gateway budget caps, cheap development models, cassettes for tests and CI, each prompt version recorded once; the showcase mapping kept funded (task 5.16) |

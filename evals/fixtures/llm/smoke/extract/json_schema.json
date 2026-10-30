@@ -89,19 +89,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"benefit\": \"Asumistuki\",\n  \"monthly_amount_eur\": 312.40,\n  \"period\": {\n    \"start\": \"2026-10-01\",\n    \"end\": \"2027-09-30\"\n  },\n  \"household_size\": 1,\n  \"appeal_days\": 30\n}",
+                  "content": "\n\n{\n  \"benefit\": \"asumistuki\",\n  \"monthly_amount_eur\": 312.40,\n  \"period\": {\n    \"start\": \"2026-10-01\",\n    \"end\": \"2027-09-30\"\n  },\n  \"household_size\": 1,\n  \"appeal_days\": 30\n}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request: extract facts from Finnish test document into JSON matching schema SmokeDecision. User says answer with only JSON object, no extra text. Need produce final JSON. Need think in English? User request English with Finnish doc. We can use English or Finnish? final JSON only.\n\nNeed parse: benefit? Housing benefit decision: \"Päätös asumistuesta\". Benefit likely \"asumistuki\" or maybe \"Housing benefit\". Schema property benefit string. monthly_amount_eur: 312.40. period start 2026-10-01 end 2027-09-30. household_size 1. appeal_days 30. Need JSON only. Ensure numbers no commas. Could include benefit \"asumistuki\". The schema requires all. No additional properties. \n\nFinal:\n{\"benefit\":\"asumistuki\",\"monthly_amount_eur\":312.40,\"period\":{\"start\":\"2026-10-01\",\"end\":\"2027-09-30\"},\"household_size\":1,\"appeal_days\":30}\nCheck monthly amount can be 312.4 not necessarily two decimals. JSON number 312.4 ok but 312.40 is not valid? JSON number can have fraction 312.40 valid. Use 312.40 maybe. JSON object string? It says Return a JSON object as a JSON string. But previous instruction: Answer with only a JSON object. So final raw JSON. No markdown.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request: extract facts from Finnish test document into JSON matching schema SmokeDecision. User says answer with only JSON object, no extra text. Need produce final JSON. Need think in English? User request English with Finnish doc. We can use English or Finnish? final JSON only.\n\nNeed parse: benefit? Housing benefit decision: \"Päätös asumistuesta\". Benefit likely \"asumistuki\" or maybe \"Housing benefit\". Schema property benefit string. monthly_amount_eur: 312.40. period start 2026-10-01 end 2027-09-30. household_size 1. appeal_days 30. Need JSON only. Ensure numbers no commas. Could include benefit \"asumistuki\". The schema requires all. No additional properties. \n\nFinal:\n{\"benefit\":\"asumistuki\",\"monthly_amount_eur\":312.40,\"period\":{\"start\":\"2026-10-01\",\"end\":\"2027-09-30\"},\"household_size\":1,\"appeal_days\":30}\nCheck monthly amount can be 312.4 not necessarily two decimals. JSON number 312.4 ok but 312.40 is not valid? JSON number can have fraction 312.40 valid. Use 312.40 maybe. JSON object string? It says Return a JSON object as a JSON string. But previous instruction: Answer with only a JSON object. So final raw JSON. No markdown.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1791190666,
-            "id": "chatcmpl-f8076ffc-2fa8-490a-a93f-d20c51d38ab3",
+            "created": 1793273650,
+            "id": "chatcmpl-5b21dfc0-799a-480f-ac36-a38e8d0db0c1",
             "model": "raindeer-extract",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.365540357,
+              "created": 1793273650.3383415,
+              "prompt_time": 0.018331488,
+              "queue_time": 0.0024897630000000337,
+              "total_time": 0.38807058334350586
+            },
             "usage": {
-              "completion_tokens": 96,
-              "prompt_tokens": 310,
-              "total_tokens": 406
+              "completion_tokens": 436,
+              "completion_tokens_details": {
+                "reasoning_tokens": 340
+              },
+              "prompt_tokens": 653,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 1089
             }
           },
           "status": 200

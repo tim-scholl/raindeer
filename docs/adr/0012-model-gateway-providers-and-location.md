@@ -124,3 +124,11 @@ Mistral OCR runs under a zero-data-retention agreement and is approved as a data
 document, not only synthetic ones. It is the first part of the full data policy; every other alias
 and provider stays under the interim rule. ADR-0017 records how the app enforces the approval.
 Testing in phase 3 still uses synthetic documents only.
+
+**2026-10-29 — hosted providers for the university project (accepted with ADR-0022, task 5.16).**
+Every alias moves to a hosted provider: a development mapping (`config.dev.yaml`, the default), a
+showcase mapping (`config.showcase.yaml`) and the former Unraid mapping as `config.local.yaml`,
+picked by `LITELLM_MAPPING`. Artificial data only, as the interim rule says; the full data policy
+isn't needed for this project. Each developer keeps their own gateway, with a spend cap
+(`max_budget`) and the providers' spending limits behind it; the shared gateway stays deferred.
+Providers, models, the budget split and the hosted allowlist: ADR-0022.

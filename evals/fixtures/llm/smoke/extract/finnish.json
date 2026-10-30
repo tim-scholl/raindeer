@@ -27,19 +27,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "Asumistukihakemukseen myönnettiin 312,40 euroa kuukaudessa. Tuki on voimassa kymmenen vuoden ajan alkavaan 1. lokakuuta 2026 ja päättyy 30. syyskuuta 2027. Mikäli päätökseen ei ole tyytyväinen, muutosvoimaa voi hakea 30 päivän kuluessa päätöksen tiedoksisaannista.",
+                  "content": "\n\nPäätöksessä myönnettiin asumistukea 312,40 euroa kuukaudessa. Tukea maksetaan ajalta 1.10.2026–30.9.2027. Muutosta päätökseen voi hakea 30 päivän kuluessa siitä, kun päätös on tullut hakijalle tiedoksiksi.",
+                  "provider_specific_fields": {
+                    "reasoning": "Meidän pitää vastata suomeella. Käyttäjä pyytää selittää päätös selkeällä suomeella 3-4 virkkeellä: mitä päätettiin, mille ajalle ja miten päätökseen voi hakea muutosta. Testiasiakirja, keksitty. Ei todennäköisesti lisää arvoituksia. Pitää tuottaa lyhyt vastaus. Kaikki tiedot: asumistuki 312,40 e/kk, tukijakso 1.10.2026-30.9.2027, muutoksenhaku 30 pv tiedoksisaannista. Ehkä nimeä käsittelemä haky? Päättivät myöntää asumistukea? Asiakirjassa \"Päätös asumistuesta\" ja summa. Voisi sanoa: Asianosalle myönnettiin asumistukipäätöksessä asumistukea 312,40 euroa kuukaudessa. Tukia maksetaan ajalle 1.10.2026–30.9.2027. Muutosta voi hakea 30 päivän kuluessa päätöksen tiedoksisaannista. Kolme virketä. Lisää tietoa: kuka? \"Hakijalle\" Testi Henkilö? Vastaa 3-4 virketä. Varmista ei mainita testikoodia ei välttämätöntä. Ehkä \"Päätöksen mukaan asunnon huomioitu vuokra on 780,00 euroa kuukaudessa\" mutta ei pyydetty. Ytimessä. Vastaa täsmälleen 3 virketä tai 4. \"Päätöksessä myönnettiin asumistukea 312,40 euroa kuukaudessa. Tukea maksetaan ajalta 1.10.2026–30.9.2027. Muutosta päätökseen voi hakea 30 päivän kuluessa siitä, kun päätös on tullut tiedoksiksi.\" Se on 3 virketä. Riittää. Ehkä mainitse \"Hakijalle\". OK.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "Meidän pitää vastata suomeella. Käyttäjä pyytää selittää päätös selkeällä suomeella 3-4 virkkeellä: mitä päätettiin, mille ajalle ja miten päätökseen voi hakea muutosta. Testiasiakirja, keksitty. Ei todennäköisesti lisää arvoituksia. Pitää tuottaa lyhyt vastaus. Kaikki tiedot: asumistuki 312,40 e/kk, tukijakso 1.10.2026-30.9.2027, muutoksenhaku 30 pv tiedoksisaannista. Ehkä nimeä käsittelemä haky? Päättivät myöntää asumistukea? Asiakirjassa \"Päätös asumistuesta\" ja summa. Voisi sanoa: Asianosalle myönnettiin asumistukipäätöksessä asumistukea 312,40 euroa kuukaudessa. Tukia maksetaan ajalle 1.10.2026–30.9.2027. Muutosta voi hakea 30 päivän kuluessa päätöksen tiedoksisaannista. Kolme virketä. Lisää tietoa: kuka? \"Hakijalle\" Testi Henkilö? Vastaa 3-4 virketä. Varmista ei mainita testikoodia ei välttämätöntä. Ehkä \"Päätöksen mukaan asunnon huomioitu vuokra on 780,00 euroa kuukaudessa\" mutta ei pyydetty. Ytimessä. Vastaa täsmälleen 3 virketä tai 4. \"Päätöksessä myönnettiin asumistukea 312,40 euroa kuukaudessa. Tukea maksetaan ajalta 1.10.2026–30.9.2027. Muutosta päätökseen voi hakea 30 päivän kuluessa siitä, kun päätös on tullut tiedoksiksi.\" Se on 3 virketä. Riittää. Ehkä mainitse \"Hakijalle\". OK.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1791190669,
-            "id": "chatcmpl-27a5e616-a6b9-4b77-b466-7e2b4565094a",
+            "created": 1793273651,
+            "id": "chatcmpl-81318e82-6e83-4bf1-83ae-08df826aceda",
             "model": "raindeer-extract",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.461482863,
+              "created": 1793273651.8004677,
+              "prompt_time": 0.009923635,
+              "queue_time": 0.0008395999999999959,
+              "total_time": 0.4741048812866211
+            },
             "usage": {
-              "completion_tokens": 110,
-              "prompt_tokens": 358,
-              "total_tokens": 468
+              "completion_tokens": 594,
+              "completion_tokens_details": {
+                "reasoning_tokens": 503
+              },
+              "prompt_tokens": 394,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 988
             }
           },
           "status": 200

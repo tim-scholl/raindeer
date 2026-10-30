@@ -66,17 +66,28 @@ services:
       DATABASE_URL: postgresql://litellm:${LITELLM_DB_PASSWORD:?set in infra/compose/.env}@postgres:5432/litellm
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?set in infra/compose/.env}
       LITELLM_SALT_KEY: ${LITELLM_SALT_KEY:?set in infra/compose/.env}
-      # Provider hosts and keys; an alias uses them only if config.dev.yaml maps it there (ADR-0012).
+      # Provider hosts and keys; an alias uses them only if the mounted mapping maps it there
+      # (ADR-0012, ADR-0022).
       OLLAMA_API_BASE: ${OLLAMA_API_BASE:-}
-      VLLM_API_BASE: ${VLLM_API_BASE:-}
+      RERANK_API_BASE: ${RERANK_API_BASE:-}
       MISTRAL_API_KEY: ${MISTRAL_API_KEY:-}
       CEREBRAS_API_KEY: ${CEREBRAS_API_KEY:-}
+      VOYAGE_API_KEY: ${VOYAGE_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       # Tracing (ADR-0012). Always set the host: LiteLLM's default is Langfuse Cloud US.
       LANGFUSE_HOST: ${LITELLM_LANGFUSE_HOST:-http://langfuse-web:3000}
       LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
       LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
     volumes:
-      - ../litellm/config.dev.yaml:/app/config.yaml:ro
+      # The alias mapping (ADR-0022): dev or showcase (hosted) or local (Unraid). No default: an
+      # older .env without it would mount a hosted mapping while the app treats its aliases as
+      # local. A mistyped name fails instead of creating an empty directory.
+      - type: bind
+        source: ../litellm/config.${LITELLM_MAPPING:?set in infra/compose/.env (dev, showcase or local)}.yaml
+        target: /app/config.yaml
+        read_only: true
+        bind:
+          create_host_path: false
       - ../litellm/entrypoint.sh:/raindeer/entrypoint.sh:ro
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -295,7 +306,12 @@ services:
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?set in infra/compose/.env}
       OPEN_WEBUI_LITELLM_KEY: ${OPEN_WEBUI_LITELLM_KEY:?set in infra/compose/.env}
     volumes:
-      - ../litellm/config.dev.yaml:/raindeer/config.yaml:ro
+      - type: bind
+        source: ../litellm/config.${LITELLM_MAPPING:?set in infra/compose/.env (dev, showcase or local)}.yaml
+        target: /raindeer/config.yaml
+        read_only: true
+        bind:
+          create_host_path: false
       - ../litellm/open_webui_key.py:/raindeer/open_webui_key.py:ro
     depends_on:
       litellm:

@@ -214,6 +214,8 @@ def test_every_view_route_has_a_typed_response_model(app: FastAPI) -> None:
         "/v1/documents/{document_id}",
         "/v1/decisions/{decision_id}",
         "/v1/provenance/{object_type}/{object_id}",
+        # Public corpus data, not a case-file view, but typed the same way (task 5.10).
+        "/v1/corpus/section-versions/{section_version_id}",
     }
     for path, operation in _view_operations(schema):
         body = operation["responses"]["200"]["content"]["application/json"]["schema"]

@@ -1,4 +1,4 @@
-"""Registers Open WebUI's LiteLLM virtual key, limited to the raindeer-* aliases in config.dev.yaml.
+"""Registers Open WebUI's LiteLLM virtual key, limited to the raindeer-* aliases of the mapping.
 
 Runs as the one-shot compose service `open-webui-key` before Open WebUI starts, so the workbench
 only ever holds this key, never the master key. Idempotent: an existing key gets its model list

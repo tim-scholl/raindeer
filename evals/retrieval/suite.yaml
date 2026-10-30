@@ -1,0 +1,9 @@
+# Retrieval eval (task 5.13, ADR-0021). TEST: the questions are synthetic everyday questions
+# (evals/golden/retrieval/questions.yaml); the corpus is the recorded Finlex fixtures.
+#
+# Gate (ADR-0021): recall@5 on the Finnish questions with the reranked pipeline. The Swedish
+# questions and the other stages are reported, not gated. The gate isn't lowered without the owner.
+version: v1
+
+thresholds:
+  recall_at_5_fin_reranked: 0.9

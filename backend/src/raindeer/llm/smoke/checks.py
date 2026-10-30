@@ -2,13 +2,15 @@
 
 A check returns pass or fail for a wrong answer. Model call errors (`LlmError`) propagate, so
 the runner reports them as errors, apart from a structured answer that stays invalid after the
-retry: that is the model's answer, so a fail. Every input is synthetic and marked TEST.
+retry: that is the model's answer, so a fail. Every input is synthetic and marked TEST, committed
+with the suite, and goes out as public text (ADR-0022): a hosted alias gets it unredacted, so
+the checks test the model and not the redaction.
 """
 
 import math
 import re
 from collections.abc import Awaitable, Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
 from pydantic import BaseModel, ConfigDict, ValidationError
@@ -16,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 from raindeer.llm.aliases import Alias
 from raindeer.llm.client import LlmClient
 from raindeer.llm.errors import StructuredOutputError
-from raindeer.llm.smoke.suite import AliasSuite, Check, Suite
+from raindeer.llm.smoke.suite import AliasSuite, Check, RerankInputs, Suite
 from raindeer.llm.types import (
     CallContext,
     CallResult,
@@ -26,6 +28,7 @@ from raindeer.llm.types import (
     ToolSpec,
 )
 from raindeer.prompts.registry import Prompt, load
+from raindeer.security.public import PublicText, public_text
 
 # The smoke prompts under evals/smoke/prompts. A changed prompt is a new version, and its
 # cassettes must be re-recorded (their request bodies change).
@@ -54,6 +57,8 @@ MIN_FINNISH_STOPWORDS = 3
 # Share of the test page's words an OCR answer must contain; Markdown may reflow the lines.
 MIN_OCR_WORD_RECALL = 0.9
 MAX_SAME_VECTOR_DIFFERENCE = 1e-6
+# The Swedish rerank check asks for fewer hits than passages, to check the gateway honours top_n.
+RERANK_SWEDISH_TOP_N = 2
 # A long-context prompt counted at this share of the context or more has probably been cut.
 CONTEXT_OVERFLOW_SHARE = 0.95
 # Answers kept in the report for failed checks are cut to this length.
@@ -158,9 +163,18 @@ class CaseContext:
 type CheckFunction = Callable[[CaseContext], Awaitable[Verdict]]
 
 
+def _public(messages: Sequence[Message]) -> list[Message]:
+    """The suite's messages as public text (see the module docstring)."""
+    return [replace(message, content=public_text(message.content)) for message in messages]
+
+
+def _public_texts(texts: Sequence[str]) -> list[PublicText]:
+    return [public_text(text) for text in texts]
+
+
 async def json_schema(case: CaseContext) -> Verdict:
     prompt = case.prompt()
-    messages = prompt.render(document_text=case.suite.page.text)
+    messages = _public(prompt.render(document_text=case.suite.page.text))
     try:
         result = await case.client.structured(
             case.alias, messages, SmokeDecision, case.context(prompt)
@@ -177,7 +191,7 @@ async def json_schema(case: CaseContext) -> Verdict:
 
 async def tool_call(case: CaseContext) -> Verdict:
     prompt = case.prompt()
-    messages = prompt.render(document_text=case.suite.page.text)
+    messages = _public(prompt.render(document_text=case.suite.page.text))
     result = await case.client.chat(case.alias, messages, case.context(prompt), tools=[APPEAL_TOOL])
     case.calls.add(result)
     if len(result.tool_calls) != 1:
@@ -205,7 +219,7 @@ async def tool_call(case: CaseContext) -> Verdict:
 
 async def finnish(case: CaseContext) -> Verdict:
     prompt = case.prompt()
-    messages = prompt.render(document_text=case.suite.page.text)
+    messages = _public(prompt.render(document_text=case.suite.page.text))
     result = await case.client.chat(case.alias, messages, case.context(prompt))
     case.calls.add(result)
     text = result.text or ""
@@ -228,7 +242,8 @@ async def long_context(case: CaseContext) -> Verdict:
         settings.needle_at,
     )
     prompt = case.prompt()
-    result = await case.client.chat(case.alias, prompt.render(filler=filler), case.context(prompt))
+    messages = _public(prompt.render(filler=filler))
+    result = await case.client.chat(case.alias, messages, case.context(prompt))
     case.calls.add(result)
     found = contains_code(result.text or "", case.suite.inputs.needle_code)
     tokens = result.usage.prompt_tokens if result.usage is not None else None
@@ -250,7 +265,7 @@ async def vision_code(case: CaseContext) -> Verdict:
     prompt = case.prompt()
     system, user = prompt.render()
     image = ImagePart("image/png", case.suite.page.png)
-    messages = [system, Message("user", user.content, images=(image,))]
+    messages = _public([system, Message("user", user.content, images=(image,))])
     result = await case.client.chat(case.alias, messages, case.context(prompt))
     case.calls.add(result)
     found = contains_code(result.text or "", case.suite.page.code)
@@ -262,7 +277,8 @@ async def vision_code(case: CaseContext) -> Verdict:
 
 
 async def embed_dimension(case: CaseContext) -> Verdict:
-    result = await case.client.embed(case.alias, [case.suite.inputs.embed_anchor], case.context())
+    inputs = _public_texts([case.suite.inputs.embed_anchor])
+    result = await case.client.embed(case.alias, inputs, case.context())
     case.calls.add(result)
     size = len(result.vectors[0])
     expected = case.entry.dimension
@@ -270,7 +286,7 @@ async def embed_dimension(case: CaseContext) -> Verdict:
 
 
 async def embed_same_vector(case: CaseContext) -> Verdict:
-    inputs = [case.suite.inputs.embed_anchor]
+    inputs = _public_texts([case.suite.inputs.embed_anchor])
     first = await case.client.embed(case.alias, inputs, case.context())
     case.calls.add(first)
     second = await case.client.embed(case.alias, inputs, case.context())
@@ -287,7 +303,7 @@ async def embed_paraphrase(case: CaseContext) -> Verdict:
     inputs = case.suite.inputs
     result = await case.client.embed(
         case.alias,
-        [inputs.embed_anchor, inputs.embed_paraphrase, inputs.embed_unrelated],
+        _public_texts([inputs.embed_anchor, inputs.embed_paraphrase, inputs.embed_unrelated]),
         case.context(),
     )
     case.calls.add(result)
@@ -318,6 +334,34 @@ async def _ocr(case: CaseContext, document: ImagePart | PdfDocument) -> Verdict:
     return Verdict(passed, reason, output=None if passed else _excerpt(text))
 
 
+async def rerank_finnish(case: CaseContext) -> Verdict:
+    return await _rerank(case, case.suite.inputs.rerank_finnish, top_n=None)
+
+
+async def rerank_swedish(case: CaseContext) -> Verdict:
+    return await _rerank(case, case.suite.inputs.rerank_swedish, top_n=RERANK_SWEDISH_TOP_N)
+
+
+async def _rerank(case: CaseContext, inputs: RerankInputs, *, top_n: int | None) -> Verdict:
+    result = await case.client.rerank(
+        case.alias,
+        public_text(inputs.query),
+        _public_texts(inputs.passages),
+        case.context(),
+        top_n=top_n,
+    )
+    case.calls.add(result)
+    order = [hit.index for hit in result.hits]
+    expected_hits = len(inputs.passages) if top_n is None else top_n
+    passed = order[:1] == [inputs.relevant] and len(order) == expected_hits
+    scores = ", ".join(f"{hit.index}: {hit.score:.3f}" for hit in result.hits)
+    reason = (
+        f"order {order}, expected {inputs.relevant} first; "
+        f"{len(order)} hit(s), expected {expected_hits}; scores {scores}"
+    )
+    return Verdict(passed, reason)
+
+
 CHECKS: dict[Check, CheckFunction] = {
     Check.JSON_SCHEMA: json_schema,
     Check.TOOL_CALL: tool_call,
@@ -329,6 +373,8 @@ CHECKS: dict[Check, CheckFunction] = {
     Check.EMBED_PARAPHRASE: embed_paraphrase,
     Check.OCR_IMAGE: ocr_image,
     Check.OCR_PDF: ocr_pdf,
+    Check.RERANK_FINNISH: rerank_finnish,
+    Check.RERANK_SWEDISH: rerank_swedish,
 }
 
 

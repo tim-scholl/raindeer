@@ -28,6 +28,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession, create_async_e
 from sqlalchemy.pool import NullPool
 
 from raindeer.config import Settings, get_settings
+from raindeer.llm.aliases import RECORDED_EXTERNAL_ALIASES
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 
@@ -46,11 +47,16 @@ async def _refuse_network_async(transport: object, request: httpx2.Request) -> N
 
 @pytest.fixture(autouse=True)
 def _llm_replay_only(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """Replay mode and no Langfuse keys for every test; real `httpx2` transports refuse to send.
+    """Replay mode, the recorded external aliases and no Langfuse keys for every test; real
+    `httpx2` transports refuse to send.
 
     Transports passed in explicitly (`MockTransport` fakes, a replay transport) are left alone.
     """
     monkeypatch.setenv("RAINDEER_LLM_REPLAY_MODE", "replay")
+    # The committed cassettes were recorded with only raindeer-ocr external; whatever `.env` says,
+    # a client built from settings must redact as recorded, or its requests miss (ADR-0022).
+    monkeypatch.setenv("RAINDEER_LLM_EXTERNAL_ALIASES", ",".join(sorted(RECORDED_EXTERNAL_ALIASES)))
+    monkeypatch.delenv("RAINDEER_SYNTHETIC_DATA_ONLY", raising=False)
     # `just test` loads infra/compose/.env, which holds the local Langfuse keys: without these
     # lines a client built from settings would send spans there (ADR-0014). Tests that trace
     # use an in-memory exporter (tests/llm/llm_support.py). The SDK reads other LANGFUSE_*

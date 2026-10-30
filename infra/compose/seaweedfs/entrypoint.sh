@@ -66,6 +66,8 @@ done
 ensure_bucket langfuse langfuse
 # Encrypted document files (ADR-0015); only the raindeer identity (Admin) uses it.
 ensure_bucket documents raindeer
+# Raw Finlex XML of the legal corpus (ADR-0020); public data, also used only by raindeer.
+ensure_bucket corpus raindeer
 touch /tmp/buckets-ready
 
 # wait returns early when the trap fires; then wait again until the server has exited.

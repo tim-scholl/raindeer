@@ -1,0 +1,5 @@
+# corpus_query v1 (ADR-0021, task 5.9): a search query as embedded, the query text as it is,
+# without an instruction prefix.
+role: embed
+template: |-
+  {query}

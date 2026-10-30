@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST-Z8JF-JZ33",
+                  "content": "\n\nTEST-Z8JF-JZ33",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants the code following \"Tarkistuskoodi:\" in the image. Looking at the document, the line reads \"Tarkistuskoodi: TEST-Z8JF-JZ33\". The instruction is clear: answer with the code only. I need to extract exactly that string without additional commentary.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants the code following \"Tarkistuskoodi:\" in the image. Looking at the document, the line reads \"Tarkistuskoodi: TEST-Z8JF-JZ33\". The instruction is clear: answer with the code only. I need to extract exactly that string without additional commentary.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1791190679,
-            "id": "chatcmpl-e64d2eef-8dc6-4e39-b20b-7f64e74a363c",
+            "created": 1793273655,
+            "id": "chatcmpl-0a14aaa5-49e7-4e33-acd9-5239be463943",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.064057434,
+              "created": 1793273655.8615232,
+              "prompt_time": 0.025130610999999997,
+              "queue_time": 0.00022705200000000536,
+              "total_time": 0.09136271476745605
+            },
             "usage": {
-              "completion_tokens": 10,
-              "prompt_tokens": 2147,
-              "total_tokens": 2157
+              "completion_tokens": 79,
+              "completion_tokens_details": {
+                "reasoning_tokens": 68
+              },
+              "prompt_tokens": 1843,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 1739
+              },
+              "total_tokens": 1922
             }
           },
           "status": 200

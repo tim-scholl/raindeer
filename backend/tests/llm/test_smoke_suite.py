@@ -16,7 +16,9 @@ from raindeer.llm.smoke.suite import (
 )
 from raindeer.prompts.registry import load
 
-LITELLM_DEV_CONFIG = EVALS_DIR.parent / "infra" / "litellm" / "config.dev.yaml"
+# The mapping that sets num_ctx per alias (Ollama). The hosted models' windows are larger, so the
+# long-context check fills a smaller share of them (ADR-0022).
+LITELLM_LOCAL_CONFIG = EVALS_DIR.parent / "infra" / "litellm" / "config.local.yaml"
 
 # The owner's table in docs/tasks/phase-2.md, 2.7 Notes (2026-10-04): required, informational.
 EXPECTED: dict[Alias, tuple[set[str], set[str]]] = {
@@ -28,7 +30,8 @@ EXPECTED: dict[Alias, tuple[set[str], set[str]]] = {
     Alias.SMALL: ({"json_schema"}, {"tool_call", "finnish", "long_context"}),
     Alias.EMBED: ({"embed_dimension", "embed_same_vector", "embed_paraphrase"}, set()),
     Alias.OCR: ({"ocr_image"}, {"ocr_pdf"}),
-    Alias.RERANK: (set(), set()),
+    # Task 5.5 (ADR-0021): both rerank checks required.
+    Alias.RERANK: ({"rerank_finnish", "rerank_swedish"}, set()),
 }
 
 VALID_SUITE = """
@@ -49,6 +52,8 @@ inputs:
   embed_anchor: a
   embed_paraphrase: b
   embed_unrelated: c
+  rerank_finnish: {query: q, passages: [a, b, c], relevant: 2}
+  rerank_swedish: {query: q, passages: [a, b, c], relevant: 1}
 """
 
 
@@ -67,9 +72,21 @@ def test_every_alias_has_the_owners_required_and_informational_checks() -> None:
         assert {c.value for c in entry.informational} == informational, alias
 
 
-def test_rerank_is_skipped_as_not_mapped() -> None:
-    entry = load_suite().aliases[Alias.RERANK]
-    assert entry.skip is not None and "not mapped" in entry.skip
+def test_no_alias_is_skipped() -> None:
+    assert [alias for alias, entry in load_suite().aliases.items() if entry.skip] == []
+
+
+def test_each_rerank_input_has_three_passages_and_the_relevant_one_isnt_first() -> None:
+    inputs = load_suite().inputs
+    for case in (inputs.rerank_finnish, inputs.rerank_swedish):
+        assert len(case.passages) == 3
+        assert 0 < case.relevant < len(case.passages)
+        assert all("(TEST)" in text for text in (case.query, *case.passages))
+
+
+def test_a_skipped_alias_has_no_cases(tmp_path: Path) -> None:
+    entry = load_suite(_suite_file(tmp_path, VALID_SUITE)).aliases[Alias.RERANK]
+    assert entry.skip == "not mapped"
     assert entry.cases() == []
 
 
@@ -84,7 +101,7 @@ def test_cases_list_each_check_once_with_its_level_in_check_order() -> None:
 
 
 def test_context_per_alias_matches_num_ctx_in_the_litellm_dev_config() -> None:
-    config = yaml.safe_load(LITELLM_DEV_CONFIG.read_text(encoding="utf-8"))
+    config = yaml.safe_load(LITELLM_LOCAL_CONFIG.read_text(encoding="utf-8"))
     num_ctx = {
         entry["model_name"]: entry["litellm_params"].get("num_ctx")
         for entry in config["model_list"]
@@ -136,6 +153,9 @@ def test_a_minimal_valid_suite_loads(tmp_path: Path) -> None:
         ("{skip: not mapped}", "{skip: not mapped, required: [ocr_image]}", "skipped"),
         ("{required: [ocr_image]}", "{}", "no checks"),
         ("needle_at: 0.1", "needle_at: 1.5", "needle_at"),
+        ("required: [embed_dimension]", "required: [embed_dimension, rerank_finnish]", "one kind"),
+        ("passages: [a, b, c], relevant: 2", "passages: [a, b, c], relevant: 3", "relevant"),
+        ("passages: [a, b, c], relevant: 2", "passages: [a], relevant: 0", "passages"),
     ],
 )
 def test_an_invalid_suite_is_refused(tmp_path: Path, old: str, new: str, message: str) -> None:

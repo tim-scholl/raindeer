@@ -9,7 +9,7 @@ from datetime import date, datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import Index, UniqueConstraint, text
+from sqlalchemy import ForeignKey, Index, UniqueConstraint, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -190,8 +190,8 @@ class CitationRow(CaseTable, Base):
 
     owner_type: Mapped[str]
     owner_id: Mapped[UUID]
-    # No foreign key yet: the corpus tables arrive in phase 5.
-    section_version_id: Mapped[UUID]
+    # A citation is always one exact wording (ADR-0020).
+    section_version_id: Mapped[UUID] = mapped_column(ForeignKey("section_versions.id"))
     claim: Mapped[bytes]
     verifier_alias: Mapped[str | None]
 

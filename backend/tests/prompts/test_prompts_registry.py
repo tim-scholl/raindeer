@@ -10,8 +10,12 @@ from raindeer.prompts.registry import (
     PromptFormatError,
     PromptNotFoundError,
     PromptRenderError,
+    TextFormat,
     load,
+    load_file,
+    load_format,
 )
+from raindeer.security.public import PublicText
 
 RENT_PROMPT = """\
 role: extract
@@ -208,3 +212,107 @@ def test_repr_leaves_out_prompt_text(root: Path) -> None:
 
     assert "Lease text" not in repr(prompt)
     assert "TEST lease" not in repr(prompt)
+
+
+# --- Public text (ADR-0022): committed prompt text without values may go to a hosted alias ----
+
+
+def test_the_system_message_is_public_text(root: Path) -> None:
+    system, user = load("rent", "v1", root=root).render(lease_text="TEST", landlord="TEST Oy")
+
+    assert isinstance(system.content, PublicText)
+    # Filled with values, which may be a user's: the caller redacts it for a hosted alias.
+    assert not isinstance(user.content, PublicText)
+
+
+def test_a_user_message_without_placeholders_is_public_text(tmp_path: Path) -> None:
+    write_prompt(tmp_path, "p", "v1", "role: vision\nsystem: S\nuser: Read the TEST page.\n")
+    system, user = load("p", "v1", root=tmp_path).render()
+
+    assert isinstance(system.content, PublicText)
+    assert isinstance(user.content, PublicText)
+
+
+def test_a_rendered_format_is_not_public_text(tmp_path: Path) -> None:
+    # A format carries corpus text or a query; the corpus marks its own text (ADR-0022).
+    write_prompt(tmp_path, "headed", "v1", HEADED_FORMAT)
+    text = load_format("headed", "v1", root=tmp_path).render(title="T", chapter="", text="x")
+
+    assert not isinstance(text, PublicText)
+
+
+# --- Text formats (ADR-0021): a template without a system text, rendered to one string --------
+
+HEADED_FORMAT = """\
+role: embed
+template: |-
+  {title}
+  {chapter}
+
+  {text}
+"""
+
+
+def test_format_loads_and_renders(tmp_path: Path) -> None:
+    write_prompt(tmp_path, "headed", "v1", HEADED_FORMAT)
+    text_format = load_format("headed", "v1", root=tmp_path)
+
+    assert text_format.alias is Alias.EMBED
+    assert text_format.placeholders == frozenset({"title", "chapter", "text"})
+    assert text_format.render(title="T", chapter="C", text="a\n\nb") == "T\nC\n\na\n\nb"
+    assert text_format.context("run-1") == CallContext("headed", "v1", correlation_id="run-1")
+
+
+def test_format_leaves_out_a_line_whose_placeholders_are_all_empty(tmp_path: Path) -> None:
+    write_prompt(tmp_path, "headed", "v1", HEADED_FORMAT)
+    text_format = load_format("headed", "v1", root=tmp_path)
+
+    # The blank line has no placeholder, so it stays.
+    assert text_format.render(title="T", chapter="", text="a") == "T\n\na"
+
+
+def test_format_render_checks_the_values(tmp_path: Path) -> None:
+    write_prompt(tmp_path, "headed", "v1", HEADED_FORMAT)
+    text_format = load_format("headed", "v1", root=tmp_path)
+
+    with pytest.raises(PromptRenderError, match="missing: chapter"):
+        text_format.render(title="T", text="a")
+    with pytest.raises(PromptRenderError, match="unknown: extra"):
+        text_format.render(title="T", chapter="C", text="a", extra="x")
+
+
+@pytest.mark.parametrize(
+    ("text", "reason"),
+    [
+        ("role: embed\ntemplate: ''\n", "template"),
+        ("role: embed\ntemplate: 'a } b'\n", "stray brace"),
+        ("role: embed\ntemplate: T\nsystem: S\n", "system"),
+        ("role: nobody\ntemplate: T\n", "role"),
+    ],
+)
+def test_malformed_format_raises(tmp_path: Path, text: str, reason: str) -> None:
+    write_prompt(tmp_path, "f", "v1", text)
+
+    with pytest.raises(PromptFormatError, match=reason):
+        load_format("f", "v1", root=tmp_path)
+
+
+def test_load_file_tells_a_format_from_a_prompt(root: Path) -> None:
+    write_prompt(root, "headed", "v1", HEADED_FORMAT)
+
+    assert isinstance(load_file("headed", "v1", root=root), TextFormat)
+    assert load_file("rent", "v1", root=root) == load("rent", "v1", root=root)
+
+
+def test_a_prompt_is_not_a_format(root: Path) -> None:
+    with pytest.raises(PromptFormatError, match="template"):
+        load_format("rent", "v1", root=root)
+
+
+def test_product_corpus_formats_load() -> None:
+    chunk = load_format("corpus_chunk", "v1")
+    query = load_format("corpus_query", "v1")
+
+    assert chunk.alias is query.alias is Alias.EMBED
+    assert chunk.placeholders == frozenset({"statute", "chapter", "section", "text"})
+    assert query.render(query="asumistuki") == "asumistuki"

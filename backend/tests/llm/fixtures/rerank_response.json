@@ -1,10 +1,10 @@
 {
-  "_comment": "TEST. Hand-written from LiteLLM's documented /rerank response (Cohere-style); not recorded from a live reranker (task 2.2, verified in phase 5).",
+  "_comment": "TEST. The shape LiteLLM v1.103.0 answers on /v1/rerank for raindeer-rerank (hosted_vllm/ to Xinference), recorded live in task 5.5 (2026-10-27): no document and no model; scores and indices hand-set.",
   "id": "rerank-test-0001",
   "results": [
-    {"index": 2, "relevance_score": 0.91, "document": {"text": "TEST: Asumistuki haetaan Kelasta."}},
-    {"index": 0, "relevance_score": 0.42, "document": {"text": "TEST: Tukea maksetaan kuukausittain."}},
-    {"index": 1, "relevance_score": 0.07, "document": {"text": "TEST: Sää on tänään pilvinen."}}
+    {"index": 2, "relevance_score": 0.91},
+    {"index": 0, "relevance_score": 0.42},
+    {"index": 1, "relevance_score": 0.07}
   ],
-  "meta": {"api_version": {"version": "2"}, "billed_units": {"search_units": 1}}
+  "meta": {"billed_units": {"total_tokens": 0}, "tokens": {"input_tokens": 0}}
 }

@@ -89,19 +89,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"benefit\": \"asumistuki\",\n  \"monthly_amount_eur\": 312.4,\n  \"period\": {\n    \"start\": \"2026-10-01\",\n    \"end\": \"2027-09-30\"\n  },\n  \"household_size\": 1,\n  \"appeal_days\": 30\n}",
+                  "content": "\n\n{\"benefit\":\"asumistuki\",\"monthly_amount_eur\":312.40,\"period\":{\"start\":\"2026-10-01\",\"end\":\"2027-09-30\"},\"household_size\":1,\"appeal_days\":30}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need extract facts into JSON matching schema. User requested in English: Extract decision's facts from TEST document. Final only JSON object no extra text. Need determine fields:\nbenefit: likely \"asumistuki\" or \"housing benefit\"? Document Finnish \"Päätös asumistuesta (TEST)\" and Asumistuki. Schema benefit string. Could use \"asumistuki\" or \"asumistueta\"? Need likely Finnish? User Finnish? System says fact from Finnish documents, answer JSON. We can put \"asumistuki\". monthly_amount_eur: 312.40 number. period start 2026-10-01 end 2027-09-30. household_size 1. appeal_days 30.\nNeed only JSON string. Ensure numeric no quotes. Dates YYYY-MM-DD.\nFinal:\n{\"benefit\":\"asumistuki\",\"monthly_amount_eur\":312.40,\"period\":{\"start\":\"2026-10-01\",\"end\":\"2027-09-30\"},\"household_size\":1,\"appeal_days\":30}\nCould benefit be \"Asumistuki\". Fine.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need extract facts into JSON matching schema. User requested in English: Extract decision's facts from TEST document. Final only JSON object no extra text. Need determine fields:\nbenefit: likely \"asumistuki\" or \"housing benefit\"? Document Finnish \"Päätös asumistuesta (TEST)\" and Asumistuki. Schema benefit string. Could use \"asumistuki\" or \"asumistueta\"? Need likely Finnish? User Finnish? System says fact from Finnish documents, answer JSON. We can put \"asumistuki\". monthly_amount_eur: 312.40 number. period start 2026-10-01 end 2027-09-30. household_size 1. appeal_days 30.\nNeed only JSON string. Ensure numeric no quotes. Dates YYYY-MM-DD.\nFinal:\n{\"benefit\":\"asumistuki\",\"monthly_amount_eur\":312.40,\"period\":{\"start\":\"2026-10-01\",\"end\":\"2027-09-30\"},\"household_size\":1,\"appeal_days\":30}\nCould benefit be \"Asumistuki\". Fine.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1791190681,
-            "id": "chatcmpl-663fc64c-fa72-4ac5-a1b2-661e27ec6623",
+            "created": 1793273656,
+            "id": "chatcmpl-5dde2cd4-d533-489c-838d-e50a3d32afd6",
             "model": "raindeer-explain",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.359451494,
+              "created": 1793273656.2897592,
+              "prompt_time": 0.016165526,
+              "queue_time": 0.002481291000000052,
+              "total_time": 0.3800199031829834
+            },
             "usage": {
-              "completion_tokens": 95,
-              "prompt_tokens": 310,
-              "total_tokens": 405
+              "completion_tokens": 331,
+              "completion_tokens_details": {
+                "reasoning_tokens": 267
+              },
+              "prompt_tokens": 653,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 984
             }
           },
           "status": 200

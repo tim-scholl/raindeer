@@ -56,7 +56,12 @@
                 "finish_reason": "tool_calls",
                 "index": 0,
                 "message": {
-                  "content": "",
+                  "content": "\n\n",
+                  "provider_specific_fields": {
+                    "reasoning": "I need to record the date of the decision and the number of days of the appeal period.\n\nDate of decision: September 15, 2026 → 2026-09-15\nAppeal period: 30 days\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "I need to record the date of the decision and the number of days of the appeal period.\n\nDate of decision: September 15, 2026 → 2026-09-15\nAppeal period: 30 days\n",
                   "role": "assistant",
                   "tool_calls": [
                     {
@@ -64,21 +69,37 @@
                         "arguments": "{\"decision_date\": \"2026-09-15\", \"appeal_days\": 30}",
                         "name": "record_appeal_facts"
                       },
-                      "id": "call_3hhtqv6h",
+                      "id": "97f6de16d",
                       "type": "function"
                     }
                   ]
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1791190673,
-            "id": "chatcmpl-ccac2116-662a-4733-a922-ee47303faa9d",
+            "created": 1793273653,
+            "id": "chatcmpl-6a1c99d0-f077-4ccf-8dc9-cfa401f1eab3",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.09800413,
+              "created": 1793273653.7293634,
+              "prompt_time": 0.016710321,
+              "queue_time": 0.0025566600000000023,
+              "total_time": 0.11905646324157715
+            },
             "usage": {
-              "completion_tokens": 56,
-              "prompt_tokens": 596,
-              "total_tokens": 652
+              "completion_tokens": 114,
+              "completion_tokens_details": {
+                "reasoning_tokens": 57
+              },
+              "prompt_tokens": 669,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 783
             }
           },
           "status": 200

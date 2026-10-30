@@ -27,19 +27,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST-NH6M-R4UC",
+                  "content": "\n\nTEST-NH6M-R4UC",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user asks: What is verification code given in text? Answer with code only. Need extract code from Finnish filler. Scanning given: At Kohta 67: \"Tarkistuskoodi on TEST-NH6M-R4UC.\" So answer only TEST-NH6M-R4UC. Ensure no extra.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user asks: What is verification code given in text? Answer with code only. Need extract code from Finnish filler. Scanning given: At Kohta 67: \"Tarkistuskoodi on TEST-NH6M-R4UC.\" So answer only TEST-NH6M-R4UC. Ensure no extra.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1791190678,
-            "id": "chatcmpl-2095d826-3cd9-45d8-bf71-fcbc1c9f42ef",
+            "created": 1793273655,
+            "id": "chatcmpl-f0c80944-3af2-47c7-96fd-fb7461395d08",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.054055909,
+              "created": 1793273655.3543582,
+              "prompt_time": 0.073746404,
+              "queue_time": 0.0013189809999999969,
+              "total_time": 0.13286709785461426
+            },
             "usage": {
-              "completion_tokens": 9,
-              "prompt_tokens": 22263,
-              "total_tokens": 22272
+              "completion_tokens": 82,
+              "completion_tokens_details": {
+                "reasoning_tokens": 72
+              },
+              "prompt_tokens": 22299,
+              "prompt_tokens_details": {
+                "cached_tokens": 21504,
+                "image_tokens": 0
+              },
+              "total_tokens": 22381
             }
           },
           "status": 200

@@ -55,7 +55,7 @@ Phase done when:
   package for the dates)
 - [x] `just lint test` and CI green; mypy strict covers `raindeer.notifications.*`; owner ran
   `just migrate` (migration 0006) — `just lint test` green (3837 backend, task 4.12); mypy strict
-  lists `raindeer.notifications.*` (`backend/pyproject.toml`); migration 0006 run 2026-10-16;
+  lists `raindeer.notifications.*` (`backend/pyproject.toml`); migration 0006 run 2026-10-26 (with 0007);
   CI run 39053968395 on `9047162`: `backend` (3818 passed, 19 skipped: the `keycloak`-marked
   tests and the storage and auth tests that need local services, as before) and `frontend` green
 
@@ -84,7 +84,7 @@ contracts are fixed by 4.1 and that touch disjoint files, if a second worktree i
 ---
 
 ## 4.1 Domain and schema changes for deadlines, obligations and reminders
-Status: done (owner ran `just migrate`, 0006, 2026-10-16)
+Status: done (owner ran `just migrate`, 0006, 2026-10-26)
 Depends on: phase 3 merged; owner: ADR-0018 and ADR-0019 accepted (done 2026-10-16)
 Suggested model: opus high
 
@@ -114,7 +114,7 @@ Done when:
 - [x] A second deadline of the same kind for one decision, and a duplicate notification, are
   refused by the database (tests)
 - [x] `just lint test` green; `backend/openapi.json` regenerated; owner ran `just migrate` (0006,
-  2026-10-16)
+  2026-10-26, with 0007)
 
 Notes:
 - Owner-approved assumptions (2026-10-16, planning of this task):
@@ -600,6 +600,11 @@ Notes:
   the existing realm was deleted and the container recreated (owner checklist). The realm
   deletion in the admin console failed with `deleteErrorRealmSetting` and nothing in the log;
   `kcadm.sh delete realms/raindeer` in the container worked. The test users got new Keycloak ids.
+- Correction (2026-10-26, task 5.2): the re-import above hadn't taken effect. The dev realm had no
+  `raindeer-notifier` client, and neither `.env` nor the Keycloak container (created 2026-10-09)
+  had the secret, so the Keycloak notifier tests had been skipping. The owner set the secret,
+  deleted the realm and recreated Keycloak. The log shows `Realm 'raindeer' imported`, and the 12
+  Keycloak notifier and realm tests pass.
 - CI sets `RAINDEER_REQUIRE_MAILPIT=1`: the `mailpit` tests fail there instead of skipping.
   The Keycloak tests reach the dev realm through a transport captured before the test guard on
   `httpx2`; they also check 403 on clients, roles, events, client scopes, flows, the master realm

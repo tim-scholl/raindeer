@@ -22,7 +22,8 @@ env:
 jobs:
   backend:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # 15 minutes ran out in phase 5 (about 5,500 tests, 6 minutes on a dev Mac; task 5.14).
+    timeout-minutes: 30
     services:
       postgres:
         # Same image as infra/compose/docker-compose.yml.

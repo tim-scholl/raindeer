@@ -1,0 +1,883 @@
+{
+  "source": "https://opendata.finlex.fi/finlex/avoindata/v1",
+  "statutes": {
+    "13/2003": {
+      "fin": {
+        "fetched_on": "2026-10-26",
+        "versions": [
+          {
+            "version": "20160534",
+            "status": "MODIFIED",
+            "sha256": "348f8905192be227b532ba5718785ccd949d2ad53c9295cfe35e7e3209f555d3"
+          },
+          {
+            "version": "20190307",
+            "status": "MODIFIED",
+            "sha256": "3c4d890e4ec543989e8750903ae07e10f9bccc4a336fc506fd0c7285fd8c8b94"
+          },
+          {
+            "version": "20190908",
+            "status": "MODIFIED",
+            "sha256": "05949bb37a188df9f3d8c667b31161b5b5b3d41a590cbcd13c9cfbb35df7f6ee"
+          },
+          {
+            "version": "20241031",
+            "status": "MODIFIED",
+            "sha256": "ea2c157c9fa8ccea1fae0ca361a9ae0aa15d95979369ba956523f654e07623d3"
+          },
+          {
+            "version": "20260211",
+            "status": "MODIFIED",
+            "sha256": "90e62e94d817b0a9cd42ed2ded44173b16d897cb5e6a48a0d4ff6fc199ee7c23"
+          }
+        ],
+        "unavailable": []
+      },
+      "swe": {
+        "fetched_on": "2026-10-26",
+        "versions": [
+          {
+            "version": "20160534",
+            "status": "MODIFIED",
+            "sha256": "5f7a69630b9b6c5f3f51af0f1c815af19a89a615446b656ce46ab48f70287a37"
+          },
+          {
+            "version": "20190307",
+            "status": "MODIFIED",
+            "sha256": "5b90aa132a4f7a478d28eda9e133a21b975c1aa41d51549eefb53face613ecb2"
+          },
+          {
+            "version": "20190908",
+            "status": "MODIFIED",
+            "sha256": "ab87b7c2041eab18a386ad8ed4460e30e24f568691cbca6266d5c67185038aa4"
+          },
+          {
+            "version": "20241031",
+            "status": "MODIFIED",
+            "sha256": "b59ba7a8773bec59c441663353f7cb71643ee1e1adb8cffa2ee164576ea7c860"
+          },
+          {
+            "version": "20260211",
+            "status": "MODIFIED",
+            "sha256": "544cadb962af16a337a20e74d82b723988e01d5e2f31627167a04f432f014fd9"
+          }
+        ],
+        "unavailable": []
+      }
+    },
+    "1412/1997": {
+      "fin": {
+        "fetched_on": "2026-10-26",
+        "versions": [
+          {
+            "version": "20150815",
+            "status": "MODIFIED",
+            "sha256": "d6f4e81030c4d444980fc2079bf1d51c4e81311d7faeca56c79c33307d4a516e"
+          },
+          {
+            "version": "20151517",
+            "status": "MODIFIED",
+            "sha256": "27acf2cf73ec52c18c964d7f0922d0f96dca6d83852895abb96e29fd07f2077c"
+          },
+          {
+            "version": "20160298",
+            "status": "MODIFIED",
+            "sha256": "2e9d6608356745dbf9f521e0535f0e236dcf0a3bd7cc8a6a0f6ac894cfd0db5a"
+          },
+          {
+            "version": "20160299",
+            "status": "MODIFIED",
+            "sha256": "17d3b2d1d9f997ba96888a2ad6f18020f00471af7e6a234f914762d366b86d41"
+          },
+          {
+            "version": "20161084",
+            "status": "MODIFIED",
+            "sha256": "39d51a7f96084229f158921fae62103f192cce95042733ec87ddfa00f310e4f0"
+          },
+          {
+            "version": "20161107",
+            "status": "MODIFIED",
+            "sha256": "f612c8bc76fd509782eb6329bbfd5029602ef515811a74258472769cb3711232"
+          },
+          {
+            "version": "20161108",
+            "status": "MODIFIED",
+            "sha256": "5a2421b9a79eaed28151c7ce93d70e7adcba0fbdb9d406e7d50bc9e79a4c5be9"
+          },
+          {
+            "version": "20161278",
+            "status": "MODIFIED",
+            "sha256": "e28b54219b969c24fc062dd28c31b3471fc8e64fd5522ec5042b3c4f7f28e434"
+          },
+          {
+            "version": "20170013",
+            "status": "MODIFIED",
+            "sha256": "366ec623e5311dfaba8ecc999d3feb363d387077d82533403e2583724e255c6e"
+          },
+          {
+            "version": "20170983",
+            "status": "MODIFIED",
+            "sha256": "4f7c56efedd41f88113de8c75b1dae3b7f9c9e260ce037d7a685ecaf46401e8a"
+          },
+          {
+            "version": "20181172",
+            "status": "MODIFIED",
+            "sha256": "8b823c4950bd66f2f8799411b386536653a4f75016dd60634cd8d148eb540ece"
+          },
+          {
+            "version": "20181317",
+            "status": "MODIFIED",
+            "sha256": "f843868cec6ab0fb04242ffc340aab7cdfdf0f6931e52d5f7fba803066225245"
+          },
+          {
+            "version": "20190563",
+            "status": "MODIFIED",
+            "sha256": "4cff993cf834d712389fdb75fbaa9d14aa333259fd67727a050967052b74be4b"
+          },
+          {
+            "version": "20190934",
+            "status": "MODIFIED",
+            "sha256": "7f4a352849cce9b3a92b65c56dfd4807d43edd4698cadbd621ca4ab1a3cb01ef"
+          },
+          {
+            "version": "20191220",
+            "status": "MODIFIED",
+            "sha256": "1c93238927ac61387c934f7beb65ad8045bb36753414510689b0d668e0b58f7e"
+          },
+          {
+            "version": "20200688",
+            "status": "MODIFIED",
+            "sha256": "e9c3c12ff4467aac595b3521281cdb2830af443c1b4466533632fd43b2e59b8d"
+          },
+          {
+            "version": "20220984",
+            "status": "MODIFIED",
+            "sha256": "a61f5f94717c82280e83e694a275134cb7aa2aaa5fc9ab486edf962751718dc8"
+          },
+          {
+            "version": "20221023",
+            "status": "MODIFIED",
+            "sha256": "731cce35f37af50589186a4417db0cb860bf16c10ba10f323f50522d013b8421"
+          },
+          {
+            "version": "20221228",
+            "status": "MODIFIED",
+            "sha256": "e3b23c41b42ce0462530318edb0fd5530066b34603fb0924368285b0f78111ec"
+          },
+          {
+            "version": "20230411",
+            "status": "MODIFIED",
+            "sha256": "d092e06d3e908796b18d5d63be4f9b859accb5ca7486f26215f736820b0253aa"
+          },
+          {
+            "version": "20230738",
+            "status": "MODIFIED",
+            "sha256": "0526655a170a1a04c852f7acdd4bd262a83a43d17b16f9286755ba0c79378072"
+          },
+          {
+            "version": "20231242",
+            "status": "MODIFIED",
+            "sha256": "8c04577da9e8d823fa2b6573ed6cdde428d1a7c2108bd331091e59c6d5f054c8"
+          },
+          {
+            "version": "20240847",
+            "status": "MODIFIED",
+            "sha256": "1c9ec8eea31c11e9798a8337f7a092a7971a885a30c203cf4d2743f2085a7667"
+          },
+          {
+            "version": "20241106",
+            "status": "MODIFIED",
+            "sha256": "d6129e168dd425e844488001fe7dd913409ab5d19966b0d2d0f4d9f8cb22d4ba"
+          },
+          {
+            "version": "20250529",
+            "status": "MODIFIED",
+            "sha256": "7f2389e450a33cce586f72eada453f0aa9aed6624ac31adaec0a73b68d98558e"
+          },
+          {
+            "version": "20250774",
+            "status": "MODIFIED",
+            "sha256": "d1068679c47e85b88f89b222b7e5acbb0248331176a34755e8183759162c00de"
+          },
+          {
+            "version": "20260026",
+            "status": "MODIFIED",
+            "sha256": "f530b669c43db397ffa94a1e85b03c6cffa2577240e5a7292e0d305d08fcacac"
+          },
+          {
+            "version": "20260895",
+            "status": "MODIFIED",
+            "sha256": "31ccdaf519d3e4103af2a392ae5af7c4c3f95e75cd10b4a2326e12458178f078"
+          }
+        ],
+        "unavailable": []
+      },
+      "swe": {
+        "fetched_on": "2026-10-26",
+        "versions": [
+          {
+            "version": "20150815",
+            "status": "MODIFIED",
+            "sha256": "04de0a3b9bc4508693698f8ce566fdf1313b4c982a74192df0364ed686d6f829"
+          },
+          {
+            "version": "20151517",
+            "status": "MODIFIED",
+            "sha256": "d0d1eccca1c2d8f5b3f8ee4b9f88cc160de337eb5f2d041dc8fa2f4cc4ae14f8"
+          },
+          {
+            "version": "20160298",
+            "status": "MODIFIED",
+            "sha256": "b5e30475b5143c5ac1233ceb525fff6f74f6dc814cb48ec342d63a1610442f52"
+          },
+          {
+            "version": "20160299",
+            "status": "MODIFIED",
+            "sha256": "f1644c4976ee0b04787323f8466c1ba80bde44b4fbca03831ca2f1dfd0823ce8"
+          },
+          {
+            "version": "20161084",
+            "status": "MODIFIED",
+            "sha256": "99c7f9e42b7b7d936b1346c39ae3959bbef6245041d0a258562145edbfcfac19"
+          },
+          {
+            "version": "20161107",
+            "status": "MODIFIED",
+            "sha256": "522ac9a9da5c5b322b2e682a4b4aa1db1cb8570fca6580833992602ae829fae3"
+          },
+          {
+            "version": "20161108",
+            "status": "MODIFIED",
+            "sha256": "a2ade3cdce2fe7ce30f25e4ad41d555bdeba9d0d585a306559ae405beadf5c05"
+          },
+          {
+            "version": "20161278",
+            "status": "MODIFIED",
+            "sha256": "5d143d990f71cf7434876f61e2f4ac037f54e89e16d26ec7161c386dab65d30a"
+          },
+          {
+            "version": "20170013",
+            "status": "MODIFIED",
+            "sha256": "c840e49aab6c573c0fb16c6da6524d4ab689f4278160ac21356d7c7303836d0e"
+          },
+          {
+            "version": "20170983",
+            "status": "MODIFIED",
+            "sha256": "5f194603fca5d555d3bbc9a24135fe808284ac8970fd8d44ffa9d9d70503fd66"
+          },
+          {
+            "version": "20181172",
+            "status": "MODIFIED",
+            "sha256": "cd42dffa48791e6f5de11484b93354e57caf47bd3babb46ea6082b5d2c9faf21"
+          },
+          {
+            "version": "20181317",
+            "status": "MODIFIED",
+            "sha256": "9e9cec942c364b7c8e50ff00dea6ebb8f94634f0d9463a81548205dbc34cb848"
+          },
+          {
+            "version": "20190563",
+            "status": "MODIFIED",
+            "sha256": "dc0f825c2e84a83f4d7a8dfc82f0a29de8c9f9300be9ee666ae71ef6e25a5d29"
+          },
+          {
+            "version": "20190934",
+            "status": "MODIFIED",
+            "sha256": "5d1a2677874f885791ab3f0dcf00cd230437aad0e6833bc2757649b14d06f522"
+          },
+          {
+            "version": "20191220",
+            "status": "MODIFIED",
+            "sha256": "4d0979dc31d4e7c8270c603ffde85aa3e9eaa2bd741c5b4303e5fd341c7842da"
+          },
+          {
+            "version": "20200688",
+            "status": "MODIFIED",
+            "sha256": "1743603961c2622498119bc15e8946df31d4416ee26a648526856c3d43f71cce"
+          },
+          {
+            "version": "20220984",
+            "status": "MODIFIED",
+            "sha256": "81460632ded2e50f44c6bc1783aeb8a65d237dcf43b42beb2c42b37efd5a55d8"
+          },
+          {
+            "version": "20221023",
+            "status": "MODIFIED",
+            "sha256": "2c989d292d098908cb1171ad6e24a054f5d5deedb565451b88efdcf04ace51f9"
+          },
+          {
+            "version": "20221228",
+            "status": "MODIFIED",
+            "sha256": "2a92c52358c1c5be9c8113cb97b83eb67a76644d71c41c769ca071b3b2e7cfff"
+          },
+          {
+            "version": "20230411",
+            "status": "MODIFIED",
+            "sha256": "508bb9ca318a49b6dc69f159f80ee59f09fb8f7f996701bc249a152f1c9053a3"
+          },
+          {
+            "version": "20230738",
+            "status": "MODIFIED",
+            "sha256": "57846293c19919646aa6567da8bebbcbcb5bcfe5a795dfabd6df05389256864f"
+          },
+          {
+            "version": "20231242",
+            "status": "MODIFIED",
+            "sha256": "06a5c6c766ca91f3f9cdec09d4f5b1033e36456c589f2135732b3daf55c9012e"
+          },
+          {
+            "version": "20240847",
+            "status": "MODIFIED",
+            "sha256": "e308724cd7e17d1aff6c2a2d7f6606648d5e7ff67e6f74912071d44795350e01"
+          },
+          {
+            "version": "20241106",
+            "status": "MODIFIED",
+            "sha256": "194794de44e5072c7fce2bba64c3812044150a64a6c6b40b41d1d2470dc74149"
+          },
+          {
+            "version": "20250529",
+            "status": "MODIFIED",
+            "sha256": "25850dd335517d0e8333876a5b7494a94c6a91808d43a4f6bec2f79ca1ee1319"
+          },
+          {
+            "version": "20250774",
+            "status": "MODIFIED",
+            "sha256": "3714ee958771f6818aff1f33150ad80bd6dfe2d36d33eb88de9893456d308f0c"
+          },
+          {
+            "version": "20260026",
+            "status": "MODIFIED",
+            "sha256": "0c21d7c8ce61cd20ce103ae4e5905c3978c9bfd139b2081d4e8b29dbc1a039a2"
+          },
+          {
+            "version": "20260895",
+            "status": "MODIFIED",
+            "sha256": "3a26f65d40207b31b91ad94cb015d8e9323a015d8b119a823d80ffe9ce6011c9"
+          }
+        ],
+        "unavailable": []
+      }
+    },
+    "150/1930": {
+      "fin": {
+        "fetched_on": "2026-10-26",
+        "versions": [
+          {
+            "version": "20050128",
+            "status": "MODIFIED",
+            "sha256": "fbec025c674bcb4a748c10aeec93e52301287a56cf125c415f9819047dcf7903"
+          }
+        ],
+        "unavailable": []
+      },
+      "swe": {
+        "fetched_on": "2026-10-26",
+        "versions": [
+          {
+            "version": "20050128",
+            "status": "MODIFIED",
+            "sha256": "5bcb664862ad5acdb799d76a2c5c2267a8060a47e330bcc30f47b1bf33b5a4ed"
+          }
+        ],
+        "unavailable": []
+      }
+    },
+    "434/2003": {
+      "fin": {
+        "fetched_on": "2026-10-26",
+        "versions": [
+          {
+            "version": "20150801",
+            "status": "MODIFIED",
+            "sha256": "9ee0d1ffb2d0511c0fd05b6e1ee3cdfd2906827f05813fa9a1989f2e1d947695"
+          },
+          {
+            "version": "20150893",
+            "status": "MODIFIED",
+            "sha256": "f71df9acb23586b515d6ab1e79f0afe79e91083ae870b22346fb0d331727542d"
+          },
+          {
+            "version": "20190432",
+            "status": "MODIFIED",
+            "sha256": "e1647c558c35f7d62e31207cf6ef6de52217bb0caa7dbb9a8f506300ae1a47da"
+          },
+          {
+            "version": "20190809",
+            "status": "MODIFIED",
+            "sha256": "4accb13052d45a92d55d7ea99853b5a485ed8689dc64dbeca948fa455215c386"
+          },
+          {
+            "version": "20200331",
+            "status": "MODIFIED",
+            "sha256": "9d21a2537bafec2d7da34c96f2b7190de6ade0041680bd756ee721854bd5b054"
+          },
+          {
+            "version": "20200854",
+            "status": "MODIFIED",
+            "sha256": "6a777a3f7cd7025b071a7f64dc751d562f90641802f3731546f3582a044ba34b"
+          },
+          {
+            "version": "20210637",
+            "status": "MODIFIED",
+            "sha256": "18afe6d798a9a2aa2eefa98f6aa3d47c497efafb6109678d1c15882835acd8b1"
+          },
+          {
+            "version": "20230487",
+            "status": "MODIFIED",
+            "sha256": "e7a0146f49a40e7b8f0cd9855a31607dce6e72e6ddab526723439be591cdd7e4"
+          },
+          {
+            "version": "20250541",
+            "status": "MODIFIED",
+            "sha256": "670d6415764d04e39ab5d71e7d483acdcda6e541448e11357ab6fc997dc37b6e"
+          }
+        ],
+        "unavailable": []
+      },
+      "swe": {
+        "fetched_on": "2026-10-26",
+        "versions": [
+          {
+            "version": "20150801",
+            "status": "MODIFIED",
+            "sha256": "c841158a7ee33f2f4ec7d4a5a044ad5d2f939ba45a050e19eceb096845c9ca69"
+          },
+          {
+            "version": "20150893",
+            "status": "MODIFIED",
+            "sha256": "29acf6de73178f0cf1d0351fe669e9cbb07d68d0131341f93b625d175d2285ff"
+          },
+          {
+            "version": "20190432",
+            "status": "MODIFIED",
+            "sha256": "6204bb306797065ef7117bab96b046b8e5e39e6ac5e03c3398aa088deaf4d561"
+          },
+          {
+            "version": "20190809",
+            "status": "MODIFIED",
+            "sha256": "0536d815d0f075899440825b4d7f1168536863efab4187f393180f82d085fcdd"
+          },
+          {
+            "version": "20200331",
+            "status": "MODIFIED",
+            "sha256": "45476fa98c643d82c74925c3cf9608ee93bd3cfed21f01a0ed8a23269bf91d09"
+          },
+          {
+            "version": "20200854",
+            "status": "MODIFIED",
+            "sha256": "0766c3fd8cff0ff00d013d96ee6605ef0727592f6956aea8d21d93250a39fc36"
+          },
+          {
+            "version": "20210637",
+            "status": "MODIFIED",
+            "sha256": "ae0491a6ebbb801966835a43cea4dd908ccd0b16c96ef7cbd98f8df1d5f22a48"
+          },
+          {
+            "version": "20230487",
+            "status": "MODIFIED",
+            "sha256": "57866dafce7815b67458d82b6b39b3f237e895303ecdb8c8988527d9d6bcb527"
+          },
+          {
+            "version": "20250541",
+            "status": "MODIFIED",
+            "sha256": "256fd220e8499c83ed4984b544bc79bc715f312b64e2eb5e3e83f9f1963025be"
+          }
+        ],
+        "unavailable": []
+      }
+    },
+    "48/2026": {
+      "fin": {
+        "fetched_on": "2026-10-26",
+        "versions": [
+          {
+            "version": "",
+            "status": "MODIFIED",
+            "sha256": "136a0238d2e9f0f72b19f33ed9c74030a6c8bdfaecb316e86ebc8e776e3b57a4"
+          },
+          {
+            "version": "20260326",
+            "status": "MODIFIED",
+            "sha256": "90af0104d397fc39aa547a4ccb6a27c7bb049024660ac94ae5b99530b6471f3b"
+          },
+          {
+            "version": "20260499",
+            "status": "MODIFIED",
+            "sha256": "286b0348ab0d8e1b42b826fbce3c042f4abe19b467dbf393ddaf3466107058c1"
+          },
+          {
+            "version": "20260633",
+            "status": "MODIFIED",
+            "sha256": "ea8be16b9e74df66ed13126b8b9655f4f8e6baf28747bf83bde04c5f01ba037d"
+          }
+        ],
+        "unavailable": []
+      },
+      "swe": {
+        "fetched_on": "2026-10-26",
+        "versions": [
+          {
+            "version": "",
+            "status": "MODIFIED",
+            "sha256": "bd1d10399bf57d90f6119ed6fecd95395d9e89064e1fed6b81fd2c8919f1f5dd"
+          },
+          {
+            "version": "20260326",
+            "status": "MODIFIED",
+            "sha256": "6857d8c08c12a719fc9e8b34b57bdf23b34800ef60dbc1fe3b30b88d7babb0f7"
+          },
+          {
+            "version": "20260499",
+            "status": "MODIFIED",
+            "sha256": "a192bb56c5af324edc04cc87ae19b71d5ec8ddd2bbaea39ecac15d1fd7b1ba26"
+          },
+          {
+            "version": "20260633",
+            "status": "MODIFIED",
+            "sha256": "67677b20f7687ac3fbac9dcd3b417f0b5b2bce1c33f5eb1a1e75a792006a781b"
+          }
+        ],
+        "unavailable": []
+      }
+    },
+    "731/2001": {
+      "fin": {
+        "fetched_on": "2026-10-26",
+        "versions": [
+          {
+            "version": "20151030",
+            "status": "MODIFIED",
+            "sha256": "42f3e3ef7800498041156ee7ba694f715073565cc0820b065ba482575885caa3"
+          },
+          {
+            "version": "20151162",
+            "status": "MODIFIED",
+            "sha256": "fc4de4e7f35c8e9bf9b401886d6d5d1124e475e1c1543161bffa81f1cf0ac659"
+          },
+          {
+            "version": "20160101",
+            "status": "MODIFIED",
+            "sha256": "006d17bc628b94834e6763c908ce036cbad3ae0db2fccb755fe77ed3cdfeca54"
+          },
+          {
+            "version": "20160745",
+            "status": "MODIFIED",
+            "sha256": "8b1432ae69335cb6e682a9fcc1de876bcab2d904282655e186f8ca27c06805d3"
+          },
+          {
+            "version": "20191193",
+            "status": "MODIFIED",
+            "sha256": "809bf524a0b6b042526e347e7e6fb8ca3168e1db4ea969081ee7be56414ce729"
+          },
+          {
+            "version": "20210212",
+            "status": "MODIFIED",
+            "sha256": "4e1247a70595138004466b3e04e1d912e1a8510cda7857a498e4dea824e0d72b"
+          },
+          {
+            "version": "20210425",
+            "status": "MODIFIED",
+            "sha256": "a088783853b577e744a1e60b6b6efb7c04f5e53a8b0744e79669e2f092d7fea8"
+          },
+          {
+            "version": "20230711",
+            "status": "MODIFIED",
+            "sha256": "b94baa9281e9371ac254820c8b90dea4bcbb10e115f91ff40e80a5bdcdd2a225"
+          },
+          {
+            "version": "20231138",
+            "status": "MODIFIED",
+            "sha256": "7c490c7cfbe3ec606fc0045f017a667d2c5f7bfcc3244dc846dfc0ddeb0b074d"
+          },
+          {
+            "version": "20240331",
+            "status": "MODIFIED",
+            "sha256": "8cf09f95e9d8e0adde6151d8f125126e93822d951beba271cd637a6f0f6cfeb3"
+          },
+          {
+            "version": "20251057",
+            "status": "MODIFIED",
+            "sha256": "ec08e50d29fa05574c1d06ae3f61aceee60dc84a25bdd33067a1a92206c05a86"
+          }
+        ],
+        "unavailable": []
+      },
+      "swe": {
+        "fetched_on": "2026-10-26",
+        "versions": [
+          {
+            "version": "20151030",
+            "status": "MODIFIED",
+            "sha256": "fc0c8eba542ae41e1bf4fad7d975b66695c802d59fa959fb84d5eaf9035f0d28"
+          },
+          {
+            "version": "20151162",
+            "status": "MODIFIED",
+            "sha256": "bad20d3033a0030592aece6bef2784751d4b7aa49678dec58d5034d7c887cd60"
+          },
+          {
+            "version": "20160101",
+            "status": "MODIFIED",
+            "sha256": "9a569c247d6e07d2f1c8ec4b215b7fee0e29aff6a789c6c0631dfdc8aa5a8cb8"
+          },
+          {
+            "version": "20160745",
+            "status": "MODIFIED",
+            "sha256": "fc53a6ad7d080443c534ddd4b01d081d9191f8b2193d94ccda208e7fe2e7310c"
+          },
+          {
+            "version": "20191193",
+            "status": "MODIFIED",
+            "sha256": "52bfa2e5baa911e8247efc90a830aa649f81b5f4fbe2b8f6bd44463e2450fdcd"
+          },
+          {
+            "version": "20210212",
+            "status": "MODIFIED",
+            "sha256": "372e733bc7e9c3666e1519158b3d921bcf08818520dacb85b1752f388ecba9ee"
+          },
+          {
+            "version": "20210425",
+            "status": "MODIFIED",
+            "sha256": "ac3e6fcb9f5ddb690a234d6d77915bd285e95a351e41730cf0be52ad6c54d734"
+          },
+          {
+            "version": "20230711",
+            "status": "MODIFIED",
+            "sha256": "870ed013e27d8e5035ebdfaf591a9218be49771f5c13a23db25bac390de2f324"
+          },
+          {
+            "version": "20231138",
+            "status": "MODIFIED",
+            "sha256": "6f1b2803869287553e699855a5988911bd488a452d4a227af356a695fea88fab"
+          },
+          {
+            "version": "20240331",
+            "status": "MODIFIED",
+            "sha256": "070e869938c00defcb25d1f64c0523f5236f69cdce5d89f860058259c17ac128"
+          },
+          {
+            "version": "20251057",
+            "status": "MODIFIED",
+            "sha256": "474332b7ee96bd9e756b2bdf04baf13c60e0321cfc31165169fac48eb68ea9e9"
+          }
+        ],
+        "unavailable": []
+      }
+    },
+    "938/2014": {
+      "fin": {
+        "fetched_on": "2026-10-26",
+        "versions": [
+          {
+            "version": "20151672",
+            "status": "MODIFIED",
+            "sha256": "4a1edb943c94356aa7db375bf488a689cabc966b77292d227d4ab17fe90a4e7d"
+          },
+          {
+            "version": "20161533",
+            "status": "MODIFIED",
+            "sha256": "23ca2a1eee1388313605e103dcc0d812fd9f9f757f47faf02e2e3665bea11135"
+          },
+          {
+            "version": "20170012",
+            "status": "MODIFIED",
+            "sha256": "855843f3219acfcc2785ab780e6794959f9301a275353e9f40030642cdea507a"
+          },
+          {
+            "version": "20170479",
+            "status": "MODIFIED",
+            "sha256": "4bc1647c95400b86b79e6502b61e312ebbfbffc1ed6e8286b5394ea89d29a055"
+          },
+          {
+            "version": "20170480",
+            "status": "MODIFIED",
+            "sha256": "84106c41dd54e91e3934efa78fdc98bc874c14eba8982c49a7f2e143fcca296b"
+          },
+          {
+            "version": "20170962",
+            "status": "MODIFIED",
+            "sha256": "beb43d6b0f6e8e9abdc552e41f7dd6e13104d8f6d6aa3f59da8df9b818a5334f"
+          },
+          {
+            "version": "20171143",
+            "status": "MODIFIED",
+            "sha256": "b5a5fe35a835f80a92ca2612007bd13a226329c0719f7f6110facd945085aa04"
+          },
+          {
+            "version": "20181170",
+            "status": "MODIFIED",
+            "sha256": "49bce74866b0a2fffb58876fb2aaa6f765a7eb3efb78433d20829b02335877ba"
+          },
+          {
+            "version": "20181323",
+            "status": "MODIFIED",
+            "sha256": "42d08db2e785b29ecb3a7ef745765ee07ebe6b70753e0505a13c220bd09d548d"
+          },
+          {
+            "version": "20190029",
+            "status": "MODIFIED",
+            "sha256": "3a1ee362c107e611fb6ac3066fab72225bf0c7c100224d25c27ec29243927786"
+          },
+          {
+            "version": "20200242",
+            "status": "MODIFIED",
+            "sha256": "ae139d4479e6fc9e86316067e41a3b93a1f8a573b2dbcc2c30d7d2ab074c0bc4"
+          },
+          {
+            "version": "20200917",
+            "status": "MODIFIED",
+            "sha256": "b78d9e3a8541bb0bab4e58bab9e426b1c6cdbd5a84067806034a04992e1818cc"
+          },
+          {
+            "version": "20220557",
+            "status": "MODIFIED",
+            "sha256": "a4318efd690ae03bf6e2c150dc25aa3cb8442efdd8a0ff6efb90558cdcc5e762"
+          },
+          {
+            "version": "20221151",
+            "status": "MODIFIED",
+            "sha256": "4dafd0a01a4c4a21732c3862ab5ae0815ac9174adf79164c44bcceac92b4cad7"
+          },
+          {
+            "version": "20231241",
+            "status": "MODIFIED",
+            "sha256": "0c04f9a5dc0c31863278f8cce4e86cc8c9de8708de07d32915235768e52b72d2"
+          },
+          {
+            "version": "20240337",
+            "status": "MODIFIED",
+            "sha256": "12c7f3674161d60c2ae629b3c1cf741fb090a28782a5790171e2a794d6f7b52e"
+          },
+          {
+            "version": "20240836",
+            "status": "MODIFIED",
+            "sha256": "e953bad5b81acb01ef2d734593edb852d4229a7f55655c8ee15730fa3130fdd8"
+          },
+          {
+            "version": "20240910",
+            "status": "MODIFIED",
+            "sha256": "42eeff6c9c6de9622dfdf18b7ca16f8e4b549d7900ddcb4cebbf07efb7fafd24"
+          },
+          {
+            "version": "20260053",
+            "status": "MODIFIED",
+            "sha256": "0669a8fddfc32475c640501e30c900630789ca28c44f0df616e9e1f222966852"
+          },
+          {
+            "version": "20260632",
+            "status": "MODIFIED",
+            "sha256": "ef2cbeae7083ee13115776c1a98113c85ace458061ba156b390c023b85994f92"
+          }
+        ],
+        "unavailable": []
+      },
+      "swe": {
+        "fetched_on": "2026-10-26",
+        "versions": [
+          {
+            "version": "20151672",
+            "status": "MODIFIED",
+            "sha256": "761d6ea840c586fd1a2f8aa5d2213a4344057bf621b98b967dfa220ca362dbbc"
+          },
+          {
+            "version": "20161533",
+            "status": "MODIFIED",
+            "sha256": "be9ec06d55774ee0e9bdeeb2352a40dbf20262dbc2b59dbe6687d4ecfa956bfd"
+          },
+          {
+            "version": "20170012",
+            "status": "MODIFIED",
+            "sha256": "5442d7cfd7d9efb191ef3004504e1b8c9ec1da37485eda2f00e6c62035ca9d0b"
+          },
+          {
+            "version": "20170479",
+            "status": "MODIFIED",
+            "sha256": "9440582bc4492d8d9e31c1ea5af0cc96704b2e7f287974aed96c34eb879a9afe"
+          },
+          {
+            "version": "20170480",
+            "status": "MODIFIED",
+            "sha256": "bee3a9fd879f0922015d18d7944d92f1d609c22b937e753805019622917a2f1c"
+          },
+          {
+            "version": "20170962",
+            "status": "MODIFIED",
+            "sha256": "dead91cfc09e8fa7cd3031424a73e3119bfed2596d3ffc6cf50814746a30184c"
+          },
+          {
+            "version": "20171143",
+            "status": "MODIFIED",
+            "sha256": "9fdc6423d1f38c2e5b1d29b05ab6bd616bd65479931eec3eed46862563704e05"
+          },
+          {
+            "version": "20181170",
+            "status": "MODIFIED",
+            "sha256": "7def3d2998eec8304c8b03312ddd608037afb78b42a2922ae0c2197837d409d0"
+          },
+          {
+            "version": "20181323",
+            "status": "MODIFIED",
+            "sha256": "8f9c6a70f5583c8abfe523071d6121c0d6b674f6def66da74212f86dc76489bc"
+          },
+          {
+            "version": "20190029",
+            "status": "MODIFIED",
+            "sha256": "8e682ead5b6a3d93cdb44b0fe65f441bd02d3e52020527a110f6cacfcad590ee"
+          },
+          {
+            "version": "20200242",
+            "status": "MODIFIED",
+            "sha256": "76b7edfd9d1219dea5ace0747e65b44ad265b7901be7467aa4cb8064861880ba"
+          },
+          {
+            "version": "20200917",
+            "status": "MODIFIED",
+            "sha256": "42174c6ea8bc5ec04f32d8ab361726486cbeb80880f835d66972515962a4a967"
+          },
+          {
+            "version": "20220557",
+            "status": "MODIFIED",
+            "sha256": "1b1b0f6b732d4360e0d8d76fe846e832f4639cca90d8b1a6f81d02097cd35f2d"
+          },
+          {
+            "version": "20221151",
+            "status": "MODIFIED",
+            "sha256": "d98515e08256f66aec754ddf481cdd57fc3e8d6e001763ba460096a55d8fcc01"
+          },
+          {
+            "version": "20231241",
+            "status": "MODIFIED",
+            "sha256": "b03064d10bc3672746974b6ae64c1c425d38a5c18049026e05baf2dff348af70"
+          },
+          {
+            "version": "20240337",
+            "status": "MODIFIED",
+            "sha256": "788cb1f76613ec91ad4ca80b156c4d8fc04c9e7bb8916e10bc6d858a9e6fc249"
+          },
+          {
+            "version": "20240836",
+            "status": "MODIFIED",
+            "sha256": "0da13fe4cffd10c6bc87909a6abd6478c5a931549c3c8dd8cedba3b3ad7eb282"
+          },
+          {
+            "version": "20240910",
+            "status": "MODIFIED",
+            "sha256": "0b665c0eaeef20328eeee02d69f503b2d4dd9d226061b384f02d7fc1ef4c6590"
+          },
+          {
+            "version": "20260053",
+            "status": "MODIFIED",
+            "sha256": "8492f06160b3ec90e1f0877a2481599c0ed75c753c131a4dbf8e94c58f90e786"
+          },
+          {
+            "version": "20260632",
+            "status": "MODIFIED",
+            "sha256": "f13305fd3b0bf86df78e685d886842f82261fc8011871ead90427a72186edc73"
+          }
+        ],
+        "unavailable": []
+      }
+    }
+  }
+}

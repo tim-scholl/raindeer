@@ -27,19 +27,41 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "Tässä on päätöksen selitys selkeällä suomen kielellä:\n\nSinulle on myönnetty asumistuki 312,40 euroa kuukaudessa vuokra-asumisesi tueksi. Tukijakso on voimassa 1.10.2026 – 30.9.2027. Mikäli et ole samaa mieltä päätöksen kanssa, voit hakea sitä muutettua 30 päivän kuluessa siitä, kun olet saanut päätöksen tiedoksi.",
+                  "content": "Päätöksessä myönnettiin hakijalle Testi Henkilölle asumistukea 312,40 euroa kuukaudessa. Tukia maksetaan 1.10.2026–30.9.2027, kun vuokra on 780,00 euroa kuukaudessa ja ruokakunnan koko on yksi. Jos haluat tehdä muutoksenhaun, se on tehtävä viimeistään 30 päivää päätöksen tiedoksisaannista (15.09.2026). Muutoksenhaku tehdään kirjallisesti ja liitetään mukaan päätöksen tarkistuskoodi TEST‑Z8JF‑JZ33.",
+                  "provider_specific_fields": {
+                    "reasoning": "We need to respond in Finnish, summarizing the decision: what decided, what period, how to appeal. Use 3-4 sentences. Ensure clarity.",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need to respond in Finnish, summarizing the decision: what decided, what period, how to appeal. Use 3-4 sentences. Ensure clarity.",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1791190708,
-            "id": "chatcmpl-3e43a94a-0901-4862-b5b4-7445f839626e",
+            "created": 1793273662,
+            "id": "chatcmpl-b96bb6a8-ede5-497a-aa56-25d92e4c667d",
             "model": "raindeer-verify",
             "object": "chat.completion",
+            "system_fingerprint": "fp_6fdb8c40f91e0c236df5",
+            "time_info": {
+              "completion_time": 0.13245645,
+              "created": 1793273662.6275668,
+              "prompt_time": 0.0047489,
+              "queue_time": 0.0030127859999999895,
+              "total_time": 0.14346718788146973
+            },
             "usage": {
-              "completion_tokens": 125,
-              "prompt_tokens": 359,
-              "total_tokens": 484
+              "completion_tokens": 191,
+              "completion_tokens_details": {
+                "accepted_prediction_tokens": 0,
+                "reasoning_tokens": 32,
+                "rejected_prediction_tokens": 0
+              },
+              "prompt_tokens": 375,
+              "prompt_tokens_details": {
+                "cached_tokens": 256
+              },
+              "total_tokens": 566
             }
           },
           "status": 200

@@ -27,19 +27,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "Asumistukea myönnettiin testihakijalle 312,40 euroa kuukaudessa kymmenen vuoden alkuvuodesta, ja tukijakso ulottuu ajalle 1. lokakuuta 2026 alkaen 30. syyskuuta 2027 loppuun. Päätös perustuu yhden hengen ruokakuntaan ja huomioituihin 780 euron kuukausivuokraan, vaikka asiakirja onkin nimenomaisesti merkitty keksityksi testidokumengiksi. Jos päätökseen ei tyydy, siihen voi hakea muutosta kirjallisesti tai sähköisesti 30 päivän kuluessa siitä, kun päätös on tullut tiedoksisaantiasiakkaalle. Muistathan, että kyseessä on vain esimerkki, eikä se ole virallinen viranomaispäätös.",
+                  "content": "\n\nTämä on keksitty testiasiakirja, joten se ei ole todellinen virallinen päätös. Siinä on päätetty myöntää asumistukea 312,40 euroa kuukaudessa. Tukijaksoksi on annettu 1. lokakuuta 2026–30. syyskuuta 2027, ja tukimäärään on vaikuttanut muun muassa huomioitu vuokra 780,00 euroa kuukaudessa. Muutosta päätökseen voi hakea 30 päivän kuluessa siitä, kun päätös on tullut tiedoksiasi.",
+                  "provider_specific_fields": {
+                    "reasoning": "Käyttäjä pyytää selitystä suomeksi kolmella tai neljällä virkkeellä: mitä päätettiin, mille ajalle ja miten hakea muutosta. Testiasiakirja, ei oikea päätös. Tarvitaan selkeä suomenkielinen vastaus. Ei tarvita työkalua. Loppuvastaus kolme tai neljä virkettä. Mainitaan se, että kyseessä on keksitty testiasiakirja? Käyttäjä pyytää selitä päätös, maininta testiasiakirjasta on hyödyllistä. Kolme virkettä: 1) Testiasiakirjan mukaan asumistuki hyväksyttiin 312,40 euroa kuukaudessa. 2) Tukijakso 1.10.2026–30.9.2027, huomioitu vuokra 780,00 euroa kuukaudessa ja ruokakunnassa yksi henkilö. 3) Muutosta voi hakea 30 päivän kuluessa päätöksen tiedoksisaannista. Tarvitaan ehkä neljä virkettä: jakaa. Varmista, että ei liian pitkää. Käytä virkkeitä pistein loppuun. Käyttäjä sanoi kolmella tai neljällä virkkeellä. Lähinnä täsmälleen 3 tai 4. Mieti virkettä: \"Tässä on keksitty testiasiakirja, joten se ei ole todellinen päätös.\" Tämä on virke. Sitten \"Siinä päätettiin myöntää asumistukea 312,40 euroa kuukaudessa.\" Sitten \"Tuki maksettaisiin aikavälillä 1. lokakuuta 2026–30. syyskuuta 2027, ja siihen vaikuttivat muun muassa huomioitu vuokra 780,00 euroa sekä yhden hengen ruokakunta.\" Sitten \"Muutosta voi hakea 30 päivän kuluessa siitä, kun päätös tiedoksiasi on.\" Neliä virkettä. Ei liian yksityiskohtainen tarpeeksi. Vastaa aina suomeksi.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "Käyttäjä pyytää selitystä suomeksi kolmella tai neljällä virkkeellä: mitä päätettiin, mille ajalle ja miten hakea muutosta. Testiasiakirja, ei oikea päätös. Tarvitaan selkeä suomenkielinen vastaus. Ei tarvita työkalua. Loppuvastaus kolme tai neljä virkettä. Mainitaan se, että kyseessä on keksitty testiasiakirja? Käyttäjä pyytää selitä päätös, maininta testiasiakirjasta on hyödyllistä. Kolme virkettä: 1) Testiasiakirjan mukaan asumistuki hyväksyttiin 312,40 euroa kuukaudessa. 2) Tukijakso 1.10.2026–30.9.2027, huomioitu vuokra 780,00 euroa kuukaudessa ja ruokakunnassa yksi henkilö. 3) Muutosta voi hakea 30 päivän kuluessa päätöksen tiedoksisaannista. Tarvitaan ehkä neljä virkettä: jakaa. Varmista, että ei liian pitkää. Käytä virkkeitä pistein loppuun. Käyttäjä sanoi kolmella tai neljällä virkkeellä. Lähinnä täsmälleen 3 tai 4. Mieti virkettä: \"Tässä on keksitty testiasiakirja, joten se ei ole todellinen päätös.\" Tämä on virke. Sitten \"Siinä päätettiin myöntää asumistukea 312,40 euroa kuukaudessa.\" Sitten \"Tuki maksettaisiin aikavälillä 1. lokakuuta 2026–30. syyskuuta 2027, ja siihen vaikuttivat muun muassa huomioitu vuokra 780,00 euroa sekä yhden hengen ruokakunta.\" Sitten \"Muutosta voi hakea 30 päivän kuluessa siitä, kun päätös tiedoksiasi on.\" Neliä virkettä. Ei liian yksityiskohtainen tarpeeksi. Vastaa aina suomeksi.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1791190677,
-            "id": "chatcmpl-e25c6bff-cf0c-48a2-b197-f1aa37c7f2b4",
+            "created": 1793273654,
+            "id": "chatcmpl-851439a3-fbd8-42f7-b459-ccae43638457",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.739271479,
+              "created": 1793273654.231893,
+              "prompt_time": 0.009540031,
+              "queue_time": 0.00032770000000004185,
+              "total_time": 0.7509632110595703
+            },
             "usage": {
-              "completion_tokens": 209,
-              "prompt_tokens": 358,
-              "total_tokens": 567
+              "completion_tokens": 649,
+              "completion_tokens_details": {
+                "reasoning_tokens": 503
+              },
+              "prompt_tokens": 394,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 1043
             }
           },
           "status": 200

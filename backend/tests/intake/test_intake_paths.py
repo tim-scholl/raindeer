@@ -19,7 +19,7 @@ from raindeer.config import IntakeOcr, Settings
 from raindeer.domain.kinds import DocumentType, ParsePath
 from raindeer.intake.parsing import PageImage, ParsedDocument, page_images, parse
 from raindeer.intake.paths import DocumentText, extract_document, read_text
-from raindeer.llm.aliases import Alias
+from raindeer.llm.aliases import RECORDED_EXTERNAL_ALIASES, Alias
 from raindeer.llm.client import LlmClient
 
 RECEIVED = date(2026, 9, 1)
@@ -80,6 +80,7 @@ class Gateway:
             api_key=SecretStr("sk-test-key-not-a-secret"),
             transport=httpx2.MockTransport(self._handle),
             max_retries=0,
+            external_aliases=RECORDED_EXTERNAL_ALIASES,
         )
 
     def _handle(self, request: httpx2.Request) -> httpx2.Response:

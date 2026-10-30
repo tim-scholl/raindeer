@@ -13,6 +13,7 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from corpus_support import citable_section_version
 from raindeer.db.repositories import (
     BenefitRepository,
     CaseRepository,
@@ -93,6 +94,8 @@ class Owner:
     event_id: UUID
     document_id: UUID
     decision_id: UUID
+    # A corpus row that citations can point at.
+    section_version_id: UUID
 
     @property
     def user_id(self) -> UUID:
@@ -285,7 +288,7 @@ def make_citation(owner: Owner) -> models.Citation:
     return models.Citation(
         **_shared(owner),
         owner=ObjectRef(type=ObjectType.DECISION, id=owner.decision_id),
-        section_version_id=new_id(),
+        section_version_id=owner.section_version_id,
         claim=f"claim {SENTINEL}",
         verifier_alias="raindeer-verify",
         status=CitationStatus.VERIFIED,
@@ -351,7 +354,8 @@ CASE_REPOSITORIES: dict[str, type[CaseRepository[Any]]] = {
 
 
 async def seed_owner(session: AsyncSession) -> Owner:
-    """A user with a data key, its register_user event, one document and one decision."""
+    """A user with a data key, its register_user event, one document and one decision, and a
+    section version to cite."""
     user_id = new_id()
     event = make_event(user_id)
     user = make_user(event.id).evolve(id=user_id)
@@ -360,7 +364,15 @@ async def seed_owner(session: AsyncSession) -> Owner:
     await UserKeyRepository(session).add(user_id, TEST_PROVIDER.wrap(dek, user_id))
     await EventRepository(session, user_id).add(event)
     cipher = FieldCipher(dek, user_id)
-    seeded = Owner(user, cipher, event.id, document_id=new_id(), decision_id=new_id())
+    section_version = await citable_section_version(session)
+    seeded = Owner(
+        user,
+        cipher,
+        event.id,
+        document_id=new_id(),
+        decision_id=new_id(),
+        section_version_id=section_version.id,
+    )
     document = make_document(seeded).evolve(id=seeded.document_id)
     await DocumentRepository(session, cipher).add(document)
     decision = make_decision(seeded).evolve(id=seeded.decision_id)

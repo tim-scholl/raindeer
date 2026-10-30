@@ -3,6 +3,7 @@
 import base64
 import json
 import math
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -18,7 +19,7 @@ from llm_support import (
 )
 from pydantic import SecretStr
 
-from raindeer.llm.aliases import Alias
+from raindeer.llm.aliases import DEFAULT_EXTERNAL_ALIASES, RECORDED_EXTERNAL_ALIASES, Alias
 from raindeer.llm.client import LlmClient
 from raindeer.llm.replay import CassetteMissError, ReplayTransport
 from raindeer.llm.smoke.runner import CaseResult, Outcome, exit_code, run_case, run_suite
@@ -300,6 +301,53 @@ async def test_ocr_without_the_code_or_most_of_the_text_fails(markdown: str) -> 
     assert result.outcome == "fail"
 
 
+# Rerank
+
+
+def _rerank_response(scores: dict[int, float]) -> httpx2.Response:
+    results = [{"index": index, "relevance_score": score} for index, score in scores.items()]
+    return httpx2.Response(200, json={"id": "rerank-test", "results": results})
+
+
+async def test_rerank_finnish_passes_with_the_relevant_passage_first() -> None:
+    case = SUITE.inputs.rerank_finnish
+    scores = {i: 0.9 if i == case.relevant else 0.1 for i in range(len(case.passages))}
+    gateway = ScriptedGateway([_rerank_response(scores)])
+    result = await _run(Alias.RERANK, Check.RERANK_FINNISH, gateway)
+    assert (result.outcome, result.level) == ("pass", "required")
+    assert gateway.requests[0].path == "/v1/rerank"
+    assert gateway.requests[0].body == {
+        "model": "raindeer-rerank",
+        "query": case.query,
+        "documents": list(case.passages),
+    }
+
+
+async def test_rerank_with_another_passage_first_fails() -> None:
+    case = SUITE.inputs.rerank_finnish
+    scores = {i: 0.1 if i == case.relevant else 0.5 + i / 10 for i in range(len(case.passages))}
+    result = await _run(
+        Alias.RERANK, Check.RERANK_FINNISH, ScriptedGateway([_rerank_response(scores)])
+    )
+    assert result.outcome == "fail"
+    assert f"expected {case.relevant} first" in result.reason
+
+
+async def test_rerank_swedish_asks_for_the_top_two_and_needs_exactly_two_back() -> None:
+    case = SUITE.inputs.rerank_swedish
+    other = next(i for i in range(len(case.passages)) if i != case.relevant)
+    gateway = ScriptedGateway([_rerank_response({case.relevant: 0.9, other: 0.2})])
+    result = await _run(Alias.RERANK, Check.RERANK_SWEDISH, gateway)
+    assert result.outcome == "pass"
+    assert gateway.requests[0].body["top_n"] == 2
+    every = {i: 0.9 if i == case.relevant else 0.1 for i in range(len(case.passages))}
+    result = await _run(
+        Alias.RERANK, Check.RERANK_SWEDISH, ScriptedGateway([_rerank_response(every)])
+    )
+    assert result.outcome == "fail"
+    assert "3 hit(s), expected 2" in result.reason
+
+
 # Errors and the runner
 
 
@@ -321,12 +369,9 @@ async def test_an_unreachable_gateway_makes_every_case_an_error_and_the_run_fail
         raise httpx2.ConnectError("connection refused", request=request)
 
     results = await run_suite(SUITE, lambda _e, _c: _client_on(httpx2.MockTransport(refuse)))
-    rows = {(r.alias, r.check): r for r in results}
-    assert rows[(Alias.RERANK, None)].outcome == "skip"
-    ran = [r for r in results if r.alias != Alias.RERANK]
-    assert len(ran) == sum(len(e.cases()) for e in SUITE.aliases.values())
-    assert {r.outcome for r in ran} == {"error"}
-    assert {r.error_class for r in ran} == {"ModelUnavailableError"}
+    assert len(results) == sum(len(e.cases()) for e in SUITE.aliases.values())
+    assert {r.outcome for r in results} == {"error"}
+    assert {r.error_class for r in results} == {"ModelUnavailableError"}
     assert exit_code(results) == 1
 
 
@@ -334,8 +379,13 @@ async def test_run_suite_can_be_limited_to_some_aliases() -> None:
     def factory(_entry: AliasSuite, _check: Check) -> LlmClient:
         raise AssertionError("no case should run")
 
-    results = await run_suite(SUITE, factory, aliases=[Alias.RERANK])
-    assert [(r.alias, r.outcome) for r in results] == [(Alias.RERANK, "skip")]
+    # Since task 5.5 no alias is skipped in the real suite, so skip one here.
+    entry = replace(SUITE.aliases[Alias.RERANK], required=(), skip="not mapped")
+    suite = replace(SUITE, aliases=SUITE.aliases | {Alias.RERANK: entry})
+    results = await run_suite(suite, factory, aliases=[Alias.RERANK])
+    assert [(r.alias, r.outcome, r.reason) for r in results] == [
+        (Alias.RERANK, "skip", "not mapped")
+    ]
 
 
 def _result(outcome: Outcome, level: Level | None) -> CaseResult:
@@ -369,6 +419,49 @@ def test_exit_code_fails_only_on_a_required_check(
     assert exit_code([_result(outcome, level) for outcome, level in rows]) == code
 
 
+def _hosted_cases() -> list[tuple[Alias, Check, list[httpx2.Response]]]:
+    rerank = SUITE.inputs.rerank_finnish
+    scores = {i: 0.9 if i == rerank.relevant else 0.1 for i in range(len(rerank.passages))}
+    anchor, near, far = _vector(1), [v + 0.1 for v in _vector(1)], _vector(2)
+    return [
+        (Alias.EXTRACT, Check.JSON_SCHEMA, [chat_response(json.dumps(DECISION))]),
+        (
+            Alias.EXPLAIN,
+            Check.TOOL_CALL,
+            [chat_response(None, tool_calls=[_tool_call("record_appeal_facts", VALID_ARGS)])],
+        ),
+        (Alias.DRAFT, Check.FINNISH, [chat_response(FINNISH_TEXT)]),
+        (Alias.SMALL, Check.LONG_CONTEXT, [chat_response(f"Koodi on {NEEDLE}.")]),
+        (Alias.VISION, Check.VISION_CODE, [chat_response(CODE)]),
+        (Alias.EMBED, Check.EMBED_PARAPHRASE, [embedding_response({0: anchor, 1: near, 2: far})]),
+        (Alias.RERANK, Check.RERANK_FINNISH, [_rerank_response(scores)]),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("alias", "check", "replies"), _hosted_cases(), ids=lambda value: str(value)
+)
+async def test_the_checks_pass_the_egress_guard_on_a_hosted_mapping(
+    alias: Alias, check: Check, replies: list[httpx2.Response]
+) -> None:
+    # Every alias hosted, in synthetic mode (ADR-0022): the suite's committed TEST inputs go out
+    # as public text, unredacted, so the checks test the model and not the redaction.
+    gateway = ScriptedGateway(list(replies))
+    entry = SUITE.aliases[alias]
+    level = dict(entry.cases())[check]
+    result = await run_case(
+        SUITE,
+        entry,
+        check,
+        level,
+        lambda _e, _c: make_client(
+            gateway, external_aliases=DEFAULT_EXTERNAL_ALIASES, synthetic_data_only=True
+        ),
+    )
+    assert (result.outcome, result.error_class) == ("pass", None)
+    assert len(gateway.requests) == 1
+
+
 async def test_a_missing_cassette_is_not_reported_as_a_row_but_fails_with_the_hint(
     tmp_path: Path,
 ) -> None:
@@ -391,4 +484,6 @@ def _client_on(transport: httpx2.AsyncBaseTransport) -> LlmClient:
         transport=transport,
         max_retries=1,
         sleep=SleepRecorder(),
+        # As the cassettes were recorded (ADR-0022).
+        external_aliases=RECORDED_EXTERNAL_ALIASES,
     )

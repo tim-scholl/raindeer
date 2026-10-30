@@ -7,6 +7,7 @@ from datetime import UTC, date, datetime
 from typing import Any
 from uuid import UUID
 
+from corpus_support import citable_section_version
 from raindeer.commands._framework import Actor, CommandServices, dispatch
 from raindeer.db.repositories import (
     BenefitRepository,
@@ -273,8 +274,10 @@ class Seeder:
         return await self.add(ScenarioRepository, Scenario, **(defaults | values))
 
     async def citation(self, owner: ObjectRef, **values: Any) -> Citation:
+        async with self.services.session_factory() as session, session.begin():
+            section_version = await citable_section_version(session)
         defaults = {
-            "section_version_id": new_id(),
+            "section_version_id": section_version.id,
             "claim": "TEST claim",
             "verifier_alias": "raindeer-verifier",
             "status": CitationStatus.VERIFIED,

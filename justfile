@@ -118,7 +118,23 @@ record-text-path *args:
 record-image-path *args:
     {{ uv_run }} python -m raindeer.evals.image_path {{ args }}
 
-# Run an evaluation suite (`extraction`; default: all) and write its report under evals/reports/;
+# Fetch every consolidated version of the corpus acts from Finlex (live, public data) into
+# evals/fixtures/corpus/finlex/ with a manifest; `--statute 938/2014` limits it (repeatable)
+[working-directory('backend')]
+corpus-fixtures *args:
+    {{ uv_run }} python -m raindeer.evals.corpus_fixtures {{ args }}
+
+# Sync the corpus acts into the database and the `corpus` bucket, from Finlex (live, public data)
+# or with `--fixtures` from the recorded fixtures, then embed the new chunks (`--fixtures` replays the
+# embedding cassette); `--statute 938/2014` (repeatable), `--language fin`, `--reembed` (a new model behind
+# the embed alias), `--backfill` (references and chunks for stored section versions that lack them),
+# `--fixtures --record` (records the cassette live; no database writes) and `--report`
+# (writes evals/reports/corpus-sync-<date>.md)
+[working-directory('backend')]
+corpus-sync *args:
+    {{ uv_run }} python -m raindeer.corpus {{ args }}
+
+# Run an evaluation suite (`extraction`, `retrieval`; default: all) and write its report under evals/reports/;
 # replays the cassettes unless `--record` (rewrites them) or `--live` (writes none) calls the gateway
 [working-directory('backend')]
 eval suite="all" *args:

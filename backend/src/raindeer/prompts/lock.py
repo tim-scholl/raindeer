@@ -16,7 +16,7 @@ from raindeer.prompts.registry import (
     PROMPTS_DIR,
     VERSION_PATTERN,
     PromptError,
-    load,
+    load_file,
 )
 
 LOCK_PATH = PROMPTS_DIR / "versions.lock"
@@ -119,7 +119,7 @@ def _scan(root: Path) -> tuple[dict[Key, Path], list[str]]:
             problems.append(f"{relative.as_posix()}: not a <name>/<version>.yaml prompt file")
             continue
         try:
-            load(name, version, root=root)
+            load_file(name, version, root=root)
         except PromptError as error:
             problems.append(f"{name} {version}: does not load: {error}")
         files[name, version] = path

@@ -4,10 +4,12 @@ An `httpx2` transport with three modes: `live` passes requests through, `record`
 through and writes each request and response to a cassette, `replay` answers only from the
 cassette. Requests match on method, path and canonical JSON body; headers are ignored and never
 stored, so cassettes hold no `Authorization` header or key. Cassettes are deterministic JSON:
-interactions sorted by request hash, no timestamps.
+interactions sorted by request hash, no timestamps. A cassette named `*.json.gz` is the same JSON
+gzip-compressed, for the large corpus embedding cassettes (ADR-0021).
 """
 
 import asyncio
+import gzip
 import hashlib
 import json
 import os
@@ -116,7 +118,7 @@ class ReplayTransport(httpx2.AsyncBaseTransport):
                 raise self._miss(request, key, "cassette file not found")
             try:
                 self._interactions = _read_cassette(self.cassette)
-            except (ValueError, KeyError, TypeError):
+            except (ValueError, KeyError, TypeError, OSError, EOFError):
                 # Not passed on as a ValueError: the client would report that as an unexpected
                 # model answer, without the cassette's name.
                 raise self._miss(request, key, "unreadable cassette") from None
@@ -215,8 +217,13 @@ def _rebuilt_response(stored: dict[str, Any]) -> httpx2.Response:
     return httpx2.Response(stored["status"], headers=headers, content=content)
 
 
+def _is_gzip(path: Path) -> bool:
+    return path.name.endswith(".json.gz")
+
+
 def _read_cassette(path: Path) -> dict[str, dict[str, Any]]:
-    data = json.loads(path.read_text(encoding="utf-8"))
+    raw = gzip.decompress(path.read_bytes()) if _is_gzip(path) else path.read_bytes()
+    data = json.loads(raw.decode("utf-8"))
     if data["format"] != _FORMAT_VERSION:
         raise ValueError(f"unknown cassette format {data['format']!r}")
     interactions = {entry["hash"]: entry for entry in data["interactions"]}
@@ -230,9 +237,12 @@ def _write_cassette(path: Path, interactions: dict[str, dict[str, Any]]) -> None
         "format": _FORMAT_VERSION,
         "interactions": [interactions[key] for key in sorted(interactions)],
     }
-    text = json.dumps(data, sort_keys=True, indent=2, ensure_ascii=False) + "\n"
+    content = (json.dumps(data, sort_keys=True, indent=2, ensure_ascii=False) + "\n").encode()
+    if _is_gzip(path):
+        # mtime 0: the same interactions give the same bytes.
+        content = gzip.compress(content, mtime=0)
     path.parent.mkdir(parents=True, exist_ok=True)
     # Written whole and renamed, so an interrupted recording never leaves half a cassette.
     temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(text, encoding="utf-8")
+    temporary.write_bytes(content)
     os.replace(temporary, path)

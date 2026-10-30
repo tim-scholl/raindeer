@@ -1,0 +1,113 @@
+# 13/2003, 150/1930, 434/2003, 48/2026 and 731/2001. Derivations from the fixtures' `amendedBy`
+# (entry into force) and the acts' own entry into force.
+
+- name: 13/2003 section 23 before its repeal
+  statute: 13/2003
+  language: fin
+  section: "23"
+  date: 2024-12-31
+  covers: [unchanged]
+  expect:
+    original_version: original
+    valid_from: 2003-02-01
+    valid_to: 2025-01-01
+  derivation: 13/2003 in force 1.2.2003; 1031/2024 repeals 23 § from 1.1.2025
+
+- name: 13/2003 section 23 repealed
+  statute: 13/2003
+  language: fin
+  section: "23"
+  date: 2025-01-01
+  covers: [repealed]
+  expect:
+    original_version: "20241031"
+    repealed: true
+    valid_from: 2025-01-01
+    valid_to: null
+  derivation: 1031/2024 repeals 23 § ("23 § on kumottu L:lla 19.12.2024/1031"), in force 1.1.2025
+
+- name: 150/1930 section 5 without any entry-into-force date
+  statute: 150/1930
+  language: fin
+  section: "5"
+  date: 2005-03-09
+  covers: [uncertain]
+  expect:
+    original_version: "19380211"
+    validity_uncertain: true
+    valid_from: 2005-03-09
+    valid_to: null
+  derivation: 211/1938 and 358/1966 have no date in amendedBy; the only version, 128/2005, is in force 9.3.2005
+
+- name: 150/1930 section 5 before the only version
+  statute: 150/1930
+  language: fin
+  section: "5"
+  date: 2005-03-08
+  covers: [uncertain, not_covered]
+  expect:
+    not_covered: true
+  derivation: nothing dates 5 § before 128/2005's entry into force on 9.3.2005
+
+- name: 434/2003 section 49b before 893/2015
+  statute: 434/2003
+  language: fin
+  section: 49b
+  date: 2015-12-31
+  covers: [amended_more_than_once]
+  expect:
+    original_version: "20100581"
+    valid_from: 2010-08-01
+    valid_to: 2016-01-01
+  derivation: 49 b § by 581/2010 (1.8.2010); 893/2015 changes it from 1.1.2016
+
+- name: 434/2003 section 49b as amended by 854/2020
+  statute: 434/2003
+  language: fin
+  section: 49b
+  date: 2021-01-01
+  covers: [amended_more_than_once, part_amended]
+  expect:
+    original_version: "20150893"
+    latest_act: "20200854"
+    valid_from: 2020-12-01
+    valid_to: null
+  derivation: 49 b § by 893/2015, a part by 854/2020 (1.12.2020)
+
+- name: 48/2026 section 13 amended before the act took effect
+  statute: 48/2026
+  language: fin
+  section: "13"
+  date: 2026-05-01
+  covers: [replaced_before_in_force, part_amended]
+  expect:
+    original_version: original
+    latest_act: "20260326"
+    valid_from: 2026-05-01
+    valid_to: null
+  derivation: 48/2026 and 326/2026 both in force 1.5.2026; the enacted text's 13 § never applied
+
+- name: 48/2026 section 6 before 499/2026
+  statute: 48/2026
+  language: swe
+  section: "6"
+  date: 2026-06-11
+  covers: [swedish]
+  expect:
+    original_version: original
+    valid_from: 2026-05-01
+    valid_to: 2026-06-12
+  derivation: 48/2026 in force 1.5.2026; 499/2026 changes a part of 6 § from 12.6.2026
+
+- name: 731/2001 section 26 after Finlex corrected its text
+  statute: 731/2001
+  language: fin
+  section: "26"
+  date: 2022-01-01
+  covers: [correction, unchanged]
+  expect:
+    original_version: original
+    valid_from: 2002-01-01
+    valid_to: null
+    text_contains: "luku, sellaisina"
+  derivation: 731/2001 in force 1.1.2002; fin@20210425 drops a space ("luku,sellaisina"), later versions have it again

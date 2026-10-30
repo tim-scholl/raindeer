@@ -20,16 +20,76 @@ Replace every `<…>` placeholder. Leave a row as `<…>` if it isn't set up yet
 
 ## Models (per alias)
 
-Dev and test phase only (decided 2026-10-02): local models on the owner's Unraid server, one 32 GB
-GPU. Chosen for fit and speed. Other developers replay recorded fixtures; they map the aliases to
+Three mappings under `infra/litellm/`, picked by `LITELLM_MAPPING` in `infra/compose/.env`
+(ADR-0022, task 5.16): `dev` (hosted, the default), `showcase` (hosted, for the demo) and `local`
+(the owner's Unraid models, below).
+
+### Hosted mappings (ADR-0022)
+
+Development mapping live since 2026-10-29 (task 5.16b): every smoke check passed through the
+gateway and the smoke cassettes were recorded on it (`evals/reports/smoke-models-2026-10-29.md`).
+The showcase mapping isn't called live yet (phase 9). Gemma 4 31B, the first choice for the chat
+aliases, is on Cerebras only as dedicated capacity, so Qwen 3.8 27B and GPT-OSS 120B carry them
+(ADR-0022 amendment 2026-10-29). Qwen keeps its default reasoning: about 700-1,100 output tokens
+for a 40-word answer. Prices below are LiteLLM v1.103.0's model table, in USD per million tokens
+(input / output).
+
+| LiteLLM alias | Development (`config.dev.yaml`) | Showcase (`config.showcase.yaml`) |
+| --- | --- | --- |
+| `raindeer-extract` | Cerebras `qwen-3.8-27b` (0.99 / 1.49; window 65,536) | as development |
+| `raindeer-vision` | Cerebras `qwen-3.8-27b` | as development |
+| `raindeer-explain` | Cerebras `qwen-3.8-27b` | Anthropic `claude-sonnet-5` (2 / 10) |
+| `raindeer-draft` | Cerebras `qwen-3.8-27b` | Anthropic `claude-sonnet-5` |
+| `raindeer-verify` | Cerebras `gpt-oss-120b` (0.35 / 0.75; window 131,072) | as development |
+| `raindeer-small` | Cerebras `qwen-3.8-27b` | as development |
+| `raindeer-embed` | Voyage `voyage-4` (0.06; 1,024 dimensions) | as development |
+| `raindeer-rerank` | Voyage `rerank-2.5` (0.05) | as development |
+| `raindeer-ocr` | Mistral `mistral-ocr-latest` (0.004 per page) | as development |
+
+Budget (owner, 2026-10-29, ADR-0022): about 100 €, 40 € development and testing, 30 € showcase,
+30 € reserve. Each developer's gateway on the development mapping stops at `max_budget` 15 USD;
+the showcase mapping at 35 USD; both with `budget_duration: 365d` (LiteLLM needs one; the window
+outlasts the project). After editing a mapping, `docker restart raindeer-litellm-1`: the file is
+mounted, so `just up` doesn't recreate the container. Past the cap the gateway answers 429
+(task 5.16b), which the client retries as transient before `ModelUnavailableError`.
+Providers' pages on 2026-10-29 match the table: Cerebras' Developer tier (pay as you go, "not
+intended for production use") lists only Qwen 3.8 27B and GPT-OSS 120B; Voyage gives
+`voyage-4` 200 M free tokens. Cerebras refuses a direct-vision request of five page images with
+413 (payload too large); three pass (task 5.16b, extraction eval). Providers' own limits
+(owner, 2026-10-29): prepaid balances with auto-recharge off, Voyage 5 USD and Cerebras 10 USD;
+Anthropic before the showcase.
+Providers' terms (checked 2026-10-29, owner and task 5.16b; what each page says, not an
+agreement):
+- Cerebras (US): its privacy FAQ (policy updated 2024-08-27, cerebras.ai/policies) says it does
+  "not store, leverage, or share any inputs or outputs" of its AI services, that they aren't used
+  for training, and that data is deleted once no longer needed for the service; no zero data
+  retention agreement (owner). Processing in the US or other countries, under Standard
+  Contractual Clauses.
+- Voyage (US): its terms and privacy policy (2025-02-20) license API inputs for training by
+  default, unless the organisation opts out (dashboard, Organization, Terms of Service, the
+  "Opted In" switch; an admin with a payment method; not reversible in the dashboard; free
+  tokens may be voided). After the opt-out, inputs are deleted once processed ("zero-day
+  retention", its FAQ); before it, no retention period is stated. Processing in the US. What
+  went out before it: statute text (public), redacted queries and the synthetic smoke inputs.
+  Opted out by the owner 2026-10-29.
+- Mistral OCR: unchanged (zero data retention, ADR-0012 amendment 2026-10-07).
+Open WebUI
+(`just up-full`) reaches every alias of the mounted mapping with its own key, unredacted and
+against the same cap: artificial data only there too (ADR-0022).
+
+### Local mapping (`config.local.yaml`)
+
+Dev and test phase until task 5.16 (decided 2026-10-02): local models on the owner's Unraid
+server, one 32 GB GPU. Chosen for fit and speed. Other developers replay recorded fixtures; they map the aliases to
 models of their own once they have some (ADR-0013).
 
 **Picked at the end of phase 2 (owner, 2026-10-05, task 2.8):** every tag below stays as it is,
 from the live smoke report `evals/reports/smoke-models-2026-10-05.md` (every check passed; rerank
-not mapped until phase 5). The owner's Finnish ratings: explain, draft and verify 9/10, small 8/10,
-extract and vision 7/10 (they added facts that aren't in the document). This is an MVP mapping to
-save cost and let the developers test through real use; any alias may move to a stronger model
-later, especially for Finnish. A changed tag means a smoke run and a re-record of that alias.
+not mapped until phase 5, mapped and recorded in task 5.5 on 2026-10-27). The owner's Finnish
+ratings: explain, draft and verify 9/10, small 8/10, extract and vision 7/10 (they added facts that
+aren't in the document). This is an MVP mapping to save cost and let the developers test through
+real use; any alias may move to a stronger model later, especially for Finnish. A changed tag means
+a smoke run and a re-record of that alias.
 
 | LiteLLM alias | Provider (local / hosted) | Model or tag | Context length | Notes (speed, cost, tool calling, JSON schema) |
 | --- | --- | --- | --- | --- |
@@ -40,7 +100,7 @@ later, especially for Finnish. A changed tag means a smoke run and a re-record o
 | `raindeer-verify` | local, Ollama on Unraid | `gemma4:12b` | 16384 | Different family from explain and draft, as the plan requires. Main, verify, small and embed don't fit on the GPU together (task 2.1, confirmed 2026-10-03 with four parallel calls while the owner watched VRAM and the Ollama processes live): Ollama loads them one after another, loading verify unloaded bge-m3, and small, loaded last, ran 33%/67% CPU/GPU. All calls still succeeded. Remark (owner, not decided): once testing with artificial documents needs app-level speed (user tests, demos), a low-cost hosted Mistral model for one or more aliases could take load off the GPU; synthetic data only under the interim policy. |
 | `raindeer-small` | local, Ollama on Unraid | `qwen3.5:4b` | 8192 | Stays loaded next to the main model. |
 | `raindeer-embed` | local, Ollama on Unraid | `bge-m3` | 8192; dimension: `1024` | switching means re-embedding. LiteLLM drops the client's `encoding_format` for this alias (`additional_drop_params`): v1.103.0 answers it with a 400 for `ollama/` (task 2.8) |
-| `raindeer-rerank` | `<not mapped>` | `<none>` | | Not needed before phase 5 (corpus search). Then possibly `bge-reranker-v2-m3` on xinference, which doesn't free VRAM on its own. |
+| `raindeer-rerank` | local, Xinference on Unraid (`http://192.168.70.60:9997`; `RERANK_API_BASE` is its `/v1`) | `bge-reranker-v2-m3` (Xinference model UID, GPU instance) | | LiteLLM `hosted_vllm/bge-reranker-v2-m3` (v1.103.0 has no Xinference rerank provider; the `hosted_vllm/` route posts to `<api_base>/rerank`). Checked live through the gateway in task 5.5 (2026-10-27): `/v1/rerank` answers `results[].index` and `relevance_score` (no `document`), honours `top_n`, reports no model; smoke report `evals/reports/smoke-models-2026-10-27-rerank.md`. Runs on GPU 0 and stays loaded. Load test (task 5.5): with it loaded, `qwen3.8:27b` (16.2 GiB), `qwen3.5:4b` (3.0 GiB) and `bge-m3` (0.6 GiB) all stayed 100% on the GPU in Ollama's `/api/ps`, as before; loading `gemma4:12b` still evicts the others (task 2.1). 20 sections of 938/2014 (746 characters on average) reranked in 0.2–0.4 s, also during a chat on the main model. CPU instance on the same Xinference (UID changes on each launch, `bge-reranker-v2-m3-wj9ai47q` on 2026-10-27): about 13 s for the same 20 sections, the same scores; kept as a fallback, not mapped. Xinference doesn't relaunch its models after a restart: on 2026-10-27 its model list was empty until the owner relaunched both. |
 
 Ollama settings on Unraid (owner, 2026-10-02): `OLLAMA_CONTEXT_LENGTH=262144`, kept for the
 owner's other tools. A request that sets no context gets it, which for the main model would not
@@ -53,7 +113,7 @@ reloads the model for rAIndeer. Weights loaded together: intake (main, small, em
 agents (main, verify, small, embed) about 29.2 GB, plus the context caches; Ollama unloads idle
 models when a load doesn't fit.
 
-Thinking is off for every chat alias (`think: false` in `infra/litellm/config.dev.yaml`, sent as
+Thinking is off for every chat alias (`think: false` in `infra/litellm/config.local.yaml`, sent as
 Ollama's `think` field; task 2.1). With it on, all six chat aliases answered with a separate thinking
 block (`reasoning_content`, not inside `content`, so JSON output stayed intact), which cost tokens
 and time: `raindeer-small` spent 6449 tokens and 140 s on a one-sentence answer, 9 s without.
@@ -74,6 +134,15 @@ chosen by the owner from the extraction eval on 2026-10-16 (ADR-0015 amendment 2
 Median per golden scan end to end: 9 s on hosted OCR + text, 27 s on vision transcription + text
 (its OCR stage alone 23 s). A golden scan page costs the vision alias about 4,200
 prompt tokens (task 3.9).
+
+## Legal corpus (ADR-0020, ADR-0021)
+
+| What | Value |
+| --- | --- |
+| Finlex open data API | `https://opendata.finlex.fi/finlex/avoindata/v1`, public, no key; needs `RAINDEER_FINLEX_USER_AGENT` (set in `.env`, 2026-10-26) |
+| Raw XML snapshots | SeaweedFS bucket `corpus` (`RAINDEER_S3_CORPUS_BUCKET`), created by the entrypoint after a restart (2026-10-26) |
+| Dev database | the seven acts in both languages, synced from the recorded fixtures (migration 0007; last run `evals/reports/corpus-sync-2026-10-28.md`: its sync wrote nothing new, its backfill added 1,777 refs and 1,188 chunks (5.15)); 1,188 chunks re-embedded on Voyage `voyage-4` from the cassette in 5.16b (2026-10-29) |
+| Recorded inputs | Finlex fixtures `evals/fixtures/corpus/finlex/`; embedding cassette `evals/fixtures/llm/corpus/embeddings.json.gz`; retrieval query cassette `evals/fixtures/llm/retrieval/queries.json.gz` |
 
 ## Compose stack ports
 

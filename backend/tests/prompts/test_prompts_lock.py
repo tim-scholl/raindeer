@@ -57,6 +57,14 @@ def test_changed_file_fails(root: Path, lock: Path) -> None:
     assert check_lock(root, lock) == ["greet v1: changed since it was locked"]
 
 
+def test_a_text_format_is_locked_like_a_prompt(root: Path, lock: Path) -> None:
+    write_prompt(root, "chunk", "v1", "role: embed\ntemplate: '{text}'\n")
+
+    assert check_lock(root, lock) == ["chunk v1: not in the lock file"]
+    assert update_lock(root, lock) == [("chunk", "v1")]
+    assert check_lock(root, lock) == []
+
+
 def test_unlocked_file_fails(root: Path, lock: Path) -> None:
     write_prompt(root, "greet", "v2", PROMPT_V2)
 

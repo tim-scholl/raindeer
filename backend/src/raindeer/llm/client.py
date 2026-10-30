@@ -59,6 +59,7 @@ from raindeer.llm.types import (
     Usage,
 )
 from raindeer.security.pii import RedactedText
+from raindeer.security.public import PublicText
 
 logger = structlog.get_logger(__name__)
 
@@ -85,7 +86,7 @@ class _RerankItem(BaseModel):
 
 
 class _RerankResponse(BaseModel):
-    # LiteLLM's documented rerank answer; `model` only if the gateway reports one.
+    # LiteLLM's rerank answer; `model` only if the gateway reports one (v1.103.0 doesn't, task 5.5).
     model: str | None = None
     results: list[_RerankItem]
 
@@ -409,8 +410,8 @@ class LlmClient:
         top_n: int | None = None,
     ) -> RerankResult:
         """Scores for `documents` against `query` through LiteLLM's rerank route, best first,
-        each pointing back to its input index. Built on a hand-written fixture; not yet
-        verified against a live reranker (phase 5)."""
+        each pointing back to its input index. Checked live in task 5.5: the gateway honours
+        `top_n` and reports no model, so `model` is None."""
         self._check_egress(alias, ctx, texts=[query, *documents])
         started = time.perf_counter()
         body: dict[str, object] = {
@@ -543,6 +544,11 @@ class LlmClient:
             pages_processed=pages_processed,
         )
 
+    def requires_redaction(self, alias: Alias) -> bool:
+        """Whether text to `alias` must be redacted or public: an external alias that isn't
+        approved (ADR-0017). Callers redact their messages for it; the guard checks."""
+        return alias in self._external_aliases and alias not in APPROVED_EXTERNAL_ALIASES
+
     def _check_egress(
         self,
         alias: Alias,
@@ -553,12 +559,13 @@ class LlmClient:
         documents: int = 0,
     ) -> None:
         """Refuse content that may not leave the local environment (ADR-0017): for an external
-        alias that isn't approved, text must be `RedactedText`, and images and documents need
-        synthetic mode. Runs before tracing, so a refused call leaves no trace."""
-        if alias not in self._external_aliases or alias in APPROVED_EXTERNAL_ALIASES:
+        alias that isn't approved, text must be `RedactedText` or `PublicText` (ADR-0022), and
+        images and documents need synthetic mode. Runs before tracing, so a refused call leaves
+        no trace."""
+        if not self.requires_redaction(alias):
             return
         reason: str | None = None
-        if any(not isinstance(text, RedactedText) for text in texts):
+        if any(not isinstance(text, RedactedText | PublicText) for text in texts):
             reason = "unredacted_text"
         elif images and not self._synthetic_data_only:
             reason = "image"

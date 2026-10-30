@@ -1,7 +1,8 @@
 """Classification of a document from its text (ADR-0016): one type or `other`, and a draft flag.
 
-`Alias.SMALL` reads the first `CLASSIFY_PAGES` pages, identifiers redacted (ADR-0017), and answers
-with structured output; no confidence. The answer decides where intake stops: `other` fails with
+`Alias.SMALL` reads the first `CLASSIFY_PAGES` pages, identifiers redacted (ADR-0017; names and
+addresses too on a hosted alias, `intake.egress`), and answers with structured output; no
+confidence. The answer decides where intake stops: `other` fails with
 `not_recognized`; a type that isn't extracted, or any unsigned draft or offer, with
 `unsupported_type` (ADR-0016, amendment 2026-10-13). A document with image pages is classified
 the same way, from its OCR text (`intake.paths`; ADR-0016, amendment 2026-10-15).
@@ -19,6 +20,7 @@ from pydantic import BaseModel, ConfigDict
 from raindeer.domain.extraction import EXTRACTION_MODELS
 from raindeer.domain.kinds import DocumentType
 from raindeer.domain.statuses import DocumentFailureReason
+from raindeer.intake.egress import outbound
 from raindeer.intake.extract import model_text
 from raindeer.llm.aliases import Alias
 from raindeer.llm.client import LlmClient
@@ -88,7 +90,7 @@ async def classify(
     text = model_text(pages[:CLASSIFY_PAGES])[:CLASSIFY_MAX_CHARS]
     result = await client.structured(
         prompt.alias,
-        prompt.render(document_text=text),
+        await outbound(client, prompt.alias, prompt.render(document_text=text)),
         ClassifierAnswer,
         prompt.context(correlation_id),
         temperature=prompt.temperature,

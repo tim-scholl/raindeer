@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 
-from raindeer.api import commands, health, queries, uploads
+from raindeer.api import commands, corpus, health, queries, uploads
 from raindeer.commands import registry
 from raindeer.commands._framework import CommandServices
 from raindeer.config import Settings, get_settings
@@ -61,5 +61,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health.router)
     app.include_router(commands.build_router(registry))
     app.include_router(queries.router)
+    app.include_router(corpus.router)
     app.include_router(uploads.router)
     return app
