@@ -1,5 +1,6 @@
 """The pure steps of `search_corpus` (task 5.10, ADR-0021): the full-text query, reciprocal rank
-fusion of the FTS and vector stages, and the rerank merge. The stages themselves are database
+fusion of the FTS and vector stages, the rerank merge, and the vector order served when the
+reranker is unavailable (task 5.17). The stages themselves are database
 reads (`CorpusRepository`); `corpus/tools.py` runs them in order.
 
 Each stage ranks section versions, not chunks: a section split into several chunks counts once,
@@ -55,22 +56,23 @@ class SearchHit(DomainModel):
 
 class SearchStages(DomainModel):
     """Every stage of one search, for the retrieval eval (task 5.13): each stage's candidates
-    best first, and the rerank window in the order the hits are served."""
+    best first, and the candidates in the order the hits are served."""
 
     fts: tuple[Candidate, ...]
     vector: tuple[Candidate, ...]
     # Every candidate of either stage; the first RERANK_CANDIDATES go to the reranker.
     fused: tuple[Ranked, ...]
-    # The rerank window reranked, or in fused order when `reranked` is False.
+    # The rerank window reranked or, when `reranked` is False, the first RERANK_CANDIDATES of
+    # the fused list in vector order.
     ordered: tuple[Ranked, ...]
     reranked: bool
-    # The window's chunk texts by chunk id.
+    # The chunk texts of the window and of `ordered`, by chunk id.
     chunk_texts: dict[UUID, str]
 
 
 class SearchResult(DomainModel):
     hits: tuple[SearchHit, ...]
-    # Whether the reranker ordered the hits: False when it was unavailable (the fused order)
+    # Whether the reranker ordered the hits: False when it was unavailable (the vector order)
     # or when there was nothing to rerank.
     reranked: bool
 
@@ -134,3 +136,14 @@ def apply_rerank(fused: Sequence[Ranked], scores: Sequence[tuple[int, float]]) -
         for position, (index, score) in enumerate(scores, 1)
     ]
     return reranked + [ranked for index, ranked in enumerate(fused) if index not in scored]
+
+
+def vector_order(fused: Sequence[Ranked]) -> list[Ranked]:
+    """`fused` in the vector stage's order, then the FTS-only candidates in fused order: served
+    when the reranker is unavailable, since the vector stage alone ranks better than the fusion
+    (task 5.13b, ADR-0021 amendment 2026-10-30)."""
+    by_vector = sorted(
+        (ranked for ranked in fused if ranked.vector is not None),
+        key=lambda ranked: ranked.vector or 0,
+    )
+    return by_vector + [ranked for ranked in fused if ranked.vector is None]

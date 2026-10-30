@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from structlog.testing import capture_logs
 
 from corpus_support import SEEDED_AT, seed_section_version
+from raindeer.corpus import tools
 from raindeer.corpus.ingest_chunks import chunk_format, format_id
 from raindeer.corpus.search import Candidate, Ranked, SearchResult, or_query
 from raindeer.corpus.tools import (
@@ -40,7 +41,9 @@ from raindeer.domain.corpus import (
     SectionVersion,
 )
 from raindeer.domain.ids import new_id
-from raindeer.llm.types import CallContext
+from raindeer.llm.aliases import Alias
+from raindeer.llm.errors import ModelRequestError
+from raindeer.llm.types import CallContext, RerankResult
 from raindeer.security.pii import RedactedText
 from raindeer.security.public import PublicText
 
@@ -263,7 +266,7 @@ async def test_search_with_nothing_in_force_is_empty_and_reranks_nothing(
     assert reranker.calls == []
 
 
-async def test_search_returns_the_fused_order_when_the_reranker_is_down(
+async def test_search_returns_the_vector_order_when_the_reranker_is_down(
     session: AsyncSession, corpus: Corpus
 ) -> None:
     reranker = FakeReranker({"hallintopäätöksestä": 0.9})
@@ -272,12 +275,62 @@ async def test_search_returns_the_fused_order_when_the_reranker_is_down(
         result = await search(session, reranker)
 
     assert not result.reranked
-    assert ids(result) == [corpus.s35.id, corpus.s49.id, corpus.s4.id]
-    assert [hit.ranks.reranked for hit in result.hits] == [None, None, None]
+    # The vector stage's order (§ 4, § 49, § 35), not the fused one (§ 35, § 49, § 4).
+    assert ids(result) == [corpus.s4.id, corpus.s49.id, corpus.s35.id]
+    ranks = [(h.ranks.fts, h.ranks.vector, h.ranks.fused, h.ranks.reranked) for h in result.hits]
+    assert ranks == [(None, 1, 3, None), (2, 2, 2, None), (1, 3, 1, None)]
     warnings = [log for log in logs if log["log_level"] == "warning"]
     assert [log["event"] for log in warnings] == ["corpus_search_rerank_unavailable"]
     # The query is user text: it never goes into the log.
     assert all(QUERY not in str(log) for log in logs)
+
+
+async def test_without_the_reranker_a_vector_hit_fused_below_the_window_is_served(
+    session: AsyncSession, corpus: Corpus, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A window of 2 holds § 35 and § 49; § 4, first by vector, is fused third.
+    monkeypatch.setattr(tools, "RERANK_CANDIDATES", 2)
+    reranker = FakeReranker()
+    reranker.down = True
+    result = await search(session, reranker, k=2)
+
+    assert ids(result) == [corpus.s4.id, corpus.s49.id]
+    assert result.hits[0].ranks.fused == 3
+    assert result.hits[0].chunk_text == "TEST Ruokakuntaan kuuluvat samassa asunnossa asuvat."
+
+
+async def test_without_the_reranker_fts_only_hits_follow_the_vector_hits(
+    session: AsyncSession, corpus: Corpus, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The vector stage keeps § 4 and § 49; § 35 is found by FTS only, and fused first.
+    monkeypatch.setattr(tools, "VECTOR_CANDIDATES", 2)
+    reranker = FakeReranker()
+    reranker.down = True
+    result = await search(session, reranker)
+
+    assert ids(result) == [corpus.s4.id, corpus.s49.id, corpus.s35.id]
+    last = result.hits[-1].ranks
+    assert (last.fts, last.vector) == (1, None)
+
+
+class RejectingReranker(FakeReranker):
+    async def rerank(
+        self,
+        alias: Alias,
+        query: str,
+        documents: Sequence[str],
+        ctx: CallContext,
+        *,
+        top_n: int | None = None,
+    ) -> RerankResult:
+        raise ModelRequestError(alias, status_code=401, reason="TEST rejected", attempts=1)
+
+
+async def test_a_rejected_rerank_request_fails_the_search(
+    session: AsyncSession, corpus: Corpus
+) -> None:
+    with pytest.raises(ModelRequestError):
+        await search(session, RejectingReranker())
 
 
 async def test_search_never_serves_a_superseded_wording_or_another_chunk_format(

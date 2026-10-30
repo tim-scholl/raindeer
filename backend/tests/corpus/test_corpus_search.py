@@ -1,5 +1,6 @@
-"""The pure search steps (task 5.10, ADR-0021): the OR-ed full-text query, reciprocal rank fusion
-and the rerank merge. The database stages and the tools are in test_corpus_tools.py."""
+"""The pure search steps (task 5.10, ADR-0021): the OR-ed full-text query, reciprocal rank fusion,
+the rerank merge and the vector order served without the reranker (task 5.17). The database
+stages and the tools are in test_corpus_tools.py."""
 
 from uuid import UUID
 
@@ -11,6 +12,7 @@ from raindeer.corpus.search import (
     apply_rerank,
     fuse,
     or_query,
+    vector_order,
 )
 
 
@@ -18,7 +20,7 @@ def candidate(n: int, chunk: int | None = None) -> Candidate:
     return Candidate(section_version_id=UUID(int=n), chunk_id=UUID(int=1000 + (chunk or n)))
 
 
-A, B, C, D = (candidate(n) for n in (1, 2, 3, 4))
+A, B, C, D, E = (candidate(n) for n in (1, 2, 3, 4, 5))
 
 
 # --- or_query ------------------------------------------------------------------------------------
@@ -105,3 +107,23 @@ def test_apply_rerank_puts_unscored_candidates_last_in_fused_order() -> None:
 def test_apply_rerank_refuses_an_index_out_of_range() -> None:
     with pytest.raises(ValueError, match="index"):
         apply_rerank(fuse([A], []), [(1, 0.4)])
+
+
+# --- vector_order --------------------------------------------------------------------------------
+
+
+def test_vector_order_ranks_vector_hits_by_vector_rank_then_fts_only_ones_in_fused_order() -> None:
+    fused = fuse([A, B, C, E], [D, C, B])
+    assert [r.candidate for r in fused] == [B, C, A, D, E]
+    assert [r.candidate for r in vector_order(fused)] == [D, C, B, A, E]
+
+
+def test_vector_order_keeps_each_stages_rank() -> None:
+    fused = fuse([A, B, C], [D, C, B])
+    ordered = vector_order(fused)
+    assert sorted(ordered, key=lambda r: r.fused) == fused
+    assert all(r.reranked is None for r in ordered)
+
+
+def test_vector_order_of_nothing_is_empty() -> None:
+    assert vector_order([]) == []

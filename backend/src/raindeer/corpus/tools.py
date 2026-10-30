@@ -33,6 +33,7 @@ from raindeer.corpus.search import (
     apply_rerank,
     fuse,
     or_query,
+    vector_order,
 )
 from raindeer.db.repositories.corpus import CorpusRepository
 from raindeer.domain.base import DomainModel
@@ -126,8 +127,8 @@ async def search_corpus(
 ) -> SearchResult:
     """The `k` sections served on `as_of` in `language` that best answer `query`.
 
-    When the reranker is unavailable, the fused order comes back with `reranked: false` and a
-    warning is logged (the eval gates the reranked pipeline). An unavailable embedder raises
+    When the reranker is unavailable, the vector stage's order comes back with `reranked: false`
+    and a warning is logged (the eval gates the reranked pipeline). An unavailable embedder raises
     `ModelUnavailableError`; a rejected request (`ModelRequestError`: a bad key, the budget cap)
     raises from either, so a misconfigured reranker isn't taken for a degraded one (ADR-0022).
 
@@ -212,7 +213,11 @@ async def search_stages(
             candidates=len(window),
             correlation_id=correlation_id,
         )
-        ordered, reranked = window, False
+        # The whole fused list, so a vector hit fused below the window is served too.
+        ordered, reranked = vector_order(fused)[:RERANK_CANDIDATES], False
+        missing = [r.candidate.chunk_id for r in ordered if r.candidate.chunk_id not in texts]
+        if missing:
+            texts = {**texts, **await corpus.chunk_texts(missing)}
     else:
         ordered = apply_rerank(window, [(hit.index, hit.score) for hit in result.hits])
         reranked = True

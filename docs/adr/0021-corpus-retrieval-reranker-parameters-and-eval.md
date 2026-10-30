@@ -241,3 +241,25 @@ exit code (owner, task 5.9).**
 - The eval's query cassette is gzip-compressed (`evals/fixtures/llm/retrieval/queries.json.gz`).
   A recording also writes `outcomes.json` next to it, each question's ranks by stage and by
   accepted section; a replay that ranks differently exits 1, as the extraction eval does.
+
+**2026-10-30 — The vector order when the reranker is unavailable (owner, task 5.17).**
+- When the rerank call fails as unavailable (`ModelUnavailableError`: a connection error, a
+  timeout, 408, 429 or 5xx after the retries), `search_corpus` serves the vector stage's order,
+  not the fused order: the candidates the vector stage found by vector rank, then the FTS-only
+  ones in fused order (`vector_order`). The order is built from the whole fused list, not only
+  the rerank window, so a vector hit fused below the window is served; the first 20 make up
+  `ordered`, since `k` is at most 20. Each hit keeps its rank at every stage and `reranked`
+  stays false. A hit keeps the chunk the fusion chose (the FTS stage's when it ranked the
+  section as high or higher), so the text shown may not be the chunk that earned the vector
+  rank; the order and the eval count sections, not chunks. The statements of the fallback
+  above (Decision, Consequences, the amendments of task 5.10 and 5.16) read as this order; the
+  5.13b amendment's "fused order, which is served when the reranker is unavailable, 0.767" is
+  the fused order's figure from before this change.
+- Why: on the recorded run (`evals/reports/eval-retrieval-2026-10-29.md`) the vector stage alone
+  ranks better than the fusion: recall@5 0.933 against 0.767 Finnish, 1.000 against 0.714
+  Swedish. The tuned fusion (k = 5, FTS top 10) serves the rerank window, which the reranker
+  orders well; without the reranker the FTS stage's noise costs more than it adds.
+- Unchanged: a reranker answering keeps the reranked path, a `ModelRequestError` still fails
+  the search, and an unavailable embedder still fails it (the embed call goes first, so a capped
+  gateway fails the whole search; this covers rerank-only failures). The retrieval eval still
+  fails a run with an unreranked question; its vector stage already measures this order.

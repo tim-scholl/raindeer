@@ -1621,7 +1621,7 @@ Notes:
 ---
 
 ## 5.17 Vector order when the reranker is unavailable
-Status: todo
+Status: done
 Depends on: 5.13
 Suggested model: sonnet medium
 
@@ -1650,9 +1650,21 @@ Files: `backend/src/raindeer/corpus/search.py`, `backend/src/raindeer/corpus/too
 `docs/adr/0021-corpus-retrieval-reranker-parameters-and-eval.md`
 
 Done when:
-- [ ] With the reranker down, `search_corpus` serves the vector order, including a vector hit
+- [x] With the reranker down, `search_corpus` serves the vector order, including a vector hit
   outside the rerank window (tests); the reranked path and the 4xx failure unchanged (tests)
-- [ ] `just eval retrieval` replays the committed recording with exit 0; ADR-0021 amended;
+- [x] `just eval retrieval` replays the committed recording with exit 0; ADR-0021 amended;
   `just lint test` green
 
 Notes:
+- 2026-10-30 (Opus 5.5): owner approved the plan with `ordered` capped at the rerank window
+  (`vector_order(fused)[:RERANK_CANDIDATES]`): built from the whole fused list, and `k` is at
+  most 20, so nothing servable is lost. The fallback reads the chunk texts the window lacks.
+  Tests first: three pure `vector_order` tests; the down test now expects § 4, § 49, § 35;
+  a window of 2 (monkeypatched) serves § 4 from fused rank 3 with its text; a vector stage of 2
+  puts the FTS-only § 35 last; a `ModelRequestError` from the reranker fails the search (no
+  test covered it before; it passed before the change). A hit keeps the chunk `fuse` chose, so
+  its text can be the FTS stage's chunk (noted in the ADR). `just lint test` green (5,542
+  backend, frontend green); `just eval retrieval` replay exit 0 (recall@5 0.967 Finnish
+  reranked, unchanged). Reviewer: nothing blocking; the ADR's override sentence narrowed so the
+  5.13b fused figure stays the fused order's, and a stale `SearchStages` docstring fixed;
+  corpus tests rerun after the fixes (38 passed).
