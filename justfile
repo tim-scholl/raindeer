@@ -56,6 +56,35 @@ token user:
 worker:
     {{ uv_run }} python -m raindeer.worker
 
+# Run the API and the worker in demo mode: fixed clock, intake replayed from cassettes (ADR-0024)
+[working-directory('backend')]
+demo-up:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # The cassettes were recorded with only raindeer-ocr external: other aliases would be
+    # redacted differently and miss them (ADR-0022). Nothing leaves the machine in replay.
+    export RAINDEER_FIXED_NOW=2026-10-05T09:00+03:00 RAINDEER_SYNTHETIC_DATA_ONLY=true \
+        RAINDEER_LLM_REPLAY_MODE=replay \
+        RAINDEER_LLM_CASSETTES={{ quote(justfile_directory() / "evals/fixtures/llm/intake") }} \
+        RAINDEER_LLM_EXTERNAL_ALIASES=raindeer-ocr \
+        RAINDEER_INTAKE_OCR=hosted RAINDEER_INTAKE_IMAGE_PATH=ocr
+    trap 'kill $(jobs -p) 2>/dev/null' EXIT
+    {{ uv_run }} python -m raindeer.worker &
+    worker=$!
+    {{ uv_run }} uvicorn --factory raindeer.api.app:create_app --host 127.0.0.1 --port 8100 &
+    api=$!
+    # Either one stopping (the worker refusing to start, say) stops both; macOS bash has no `wait -n`.
+    while kill -0 "$worker" 2>/dev/null && kill -0 "$api" 2>/dev/null; do sleep 1; done
+
+# Fill a dev realm user's empty case file with Aleksi's story (ADR-0024), e.g. `just seed eero.testi`
+[working-directory('backend')]
+seed user:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # A plain assignment, so `set -e` stops here when no token comes back.
+    token="$(just token {{ quote(user) }})"
+    RAINDEER_SEED_TOKEN="$token" {{ uv_run }} python -m raindeer.dev.seed
+
 # Run backend, frontend and infra script linters, format checks and type checks
 lint: lint-backend lint-frontend lint-infra
 

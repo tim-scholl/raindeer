@@ -9,7 +9,7 @@ from fastapi.exceptions import RequestValidationError
 
 from raindeer.api import commands, corpus, health, queries, uploads
 from raindeer.commands import registry
-from raindeer.commands._framework import CommandServices
+from raindeer.commands._framework import CommandServices, clock_from_settings
 from raindeer.config import Settings, get_settings
 from raindeer.db.engine import create_engine, create_session_factory
 from raindeer.log import configure_logging
@@ -29,6 +29,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     key_provider: KeyProvider = EnvKeyProvider.from_settings(settings)
     token_validator = TokenValidator.from_settings(settings)
     catalog = load_catalog()
+    clock = clock_from_settings(settings)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -45,6 +46,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             key_provider=key_provider,
             document_store=document_store,
             jobs=jobs,
+            clock=clock,
         )
         try:
             yield

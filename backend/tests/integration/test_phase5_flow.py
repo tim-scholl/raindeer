@@ -21,7 +21,7 @@ from typing import Final
 
 import httpx
 import pytest
-from integration_support import KEY, TEST_MASTER_KEY, SettableClock
+from integration_support import KEY, TEST_MASTER_KEY
 from pydantic import SecretStr
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession, async_sessionmaker
@@ -43,6 +43,7 @@ from raindeer.corpus.statutes import STATUTES
 from raindeer.corpus.tools import Expansion, expand, get_section, search_corpus
 from raindeer.db.models import Base
 from raindeer.db.repositories.corpus import CorpusRepository
+from raindeer.dev.support import SettableClock
 from raindeer.domain.corpus import Language, LocatedSection, SectionVersion
 from raindeer.domain.ids import new_id
 from raindeer.evals.corpus_fixtures import read_manifest

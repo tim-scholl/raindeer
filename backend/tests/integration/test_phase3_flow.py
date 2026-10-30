@@ -19,15 +19,19 @@ from typing import Any, Final
 from uuid import UUID
 
 import pytest
-from integration_support import (
+from integration_support import Steps, copy_table, public_tables
+from sqlalchemy import text
+
+from raindeer.commands._crosscheck import CROSSCHECK_JOB, CROSSCHECK_TASK
+from raindeer.commands._intake import INTAKE_JOB, INTAKE_TASK
+from raindeer.db.repositories import ExtractionRepository, UserKeyRepository
+from raindeer.dev.seed import ALEKSI_OTHERS, ALEKSI_STORY
+from raindeer.dev.support import (
     Api,
     Rendering,
-    Steps,
-    copy_table,
     intake_models,
     job_queue,
     pdf_rendering,
-    public_tables,
     recorded,
     review_input,
     run_jobs,
@@ -35,11 +39,6 @@ from integration_support import (
     upload_golden,
     user_id_of,
 )
-from sqlalchemy import text
-
-from raindeer.commands._crosscheck import CROSSCHECK_JOB, CROSSCHECK_TASK
-from raindeer.commands._intake import INTAKE_JOB, INTAKE_TASK
-from raindeer.db.repositories import ExtractionRepository, UserKeyRepository
 from raindeer.domain.actors import ActorKind
 from raindeer.domain.kinds import DocumentType, ParsePath
 from raindeer.domain.models import Extraction
@@ -54,21 +53,6 @@ from raindeer.storage.memory import InMemoryDocumentStore
 
 USER, SYSTEM = ActorKind.USER, ActorKind.SYSTEM
 GOLDEN = load_golden(GOLDEN_DIR)
-# Task 3.3 notes: the order Aleksi's documents arrived in, the cross-check story first. The
-# register extract in its first design only: the second would read the same incomes again.
-ALEKSI_STORY: Final = (
-    "aleksi-yleistuki",
-    "aleksi-payslip-2026-08",
-    "aleksi-housing-allowance-revised",
-    "aleksi-payslip-2026-09",
-    "aleksi-incomes-register",
-)
-ALEKSI_OTHERS: Final = (
-    "aleksi-rental-agreement",
-    "aleksi-dental-invoice",
-    "aleksi-employment-services-letter",
-    "aleksi-grocery-receipt",
-)
 REVISED_DECISION: Final = "aleksi-housing-allowance-revised"
 SEPTEMBER: Final = "2026-09-01"
 EARNED, OTHER = "income.earned_monthly_gross", "income.other_monthly"

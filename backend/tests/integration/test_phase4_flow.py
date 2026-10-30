@@ -25,9 +25,13 @@ from uuid import UUID
 import httpx
 import pytest
 import yaml
-from integration_support import (
+from integration_support import Steps
+
+from raindeer.commands._crosscheck import CROSSCHECK_JOB, CROSSCHECK_TASK
+from raindeer.commands._intake import INTAKE_JOB
+from raindeer.db.repositories import NotificationRepository, UserKeyRepository
+from raindeer.dev.support import (
     Api,
-    Steps,
     intake_models,
     job_queue,
     pdf_rendering,
@@ -37,10 +41,6 @@ from integration_support import (
     upload_golden,
     user_id_of,
 )
-
-from raindeer.commands._crosscheck import CROSSCHECK_JOB, CROSSCHECK_TASK
-from raindeer.commands._intake import INTAKE_JOB
-from raindeer.db.repositories import NotificationRepository, UserKeyRepository
 from raindeer.domain.actors import ActorKind
 from raindeer.domain.ids import new_id
 from raindeer.domain.kinds import DeadlineKind, Locale, NotificationChannel, ObligationKind

@@ -41,6 +41,7 @@ from raindeer.llm.errors import (
     ModelUnavailableError,
     StructuredOutputError,
 )
+from raindeer.llm.replay import CassetteDirectoryTransport
 from raindeer.llm.tracing import ModelTracer
 from raindeer.llm.types import (
     CallContext,
@@ -148,7 +149,8 @@ class LlmClient:
         tracer: ModelTracer | None = None,
     ) -> Self:
         """A client configured from settings. Pass `tracer` to share one between clients;
-        otherwise each builds its own from the settings."""
+        otherwise each builds its own from the settings. Without a `transport`, replay mode
+        answers from the cassettes in `llm_cassettes` (ADR-0024)."""
         if settings.llm_base_url is None:
             raise LlmConfigMissingError(
                 "RAINDEER_LLM_BASE_URL is not set (ADR-0012; see infra/compose/.env.example)"
@@ -157,6 +159,16 @@ class LlmClient:
             raise LlmConfigMissingError(
                 "RAINDEER_LLM_API_KEY is not set (ADR-0012; see infra/compose/.env.example)"
             )
+        if transport is None and settings.llm_replay_mode != "live":
+            # Otherwise the client would call the gateway live while the mode says it doesn't.
+            if settings.llm_cassettes is None:
+                raise LlmConfigMissingError(
+                    "RAINDEER_LLM_REPLAY_MODE=replay needs RAINDEER_LLM_CASSETTES (ADR-0024)"
+                    if settings.llm_replay_mode == "replay"
+                    else "RAINDEER_LLM_REPLAY_MODE=record records only through a transport "
+                    "passed in (the evals, the smoke suite)"
+                )
+            transport = CassetteDirectoryTransport(settings.llm_cassettes)
         return cls(
             base_url=settings.llm_base_url,
             api_key=settings.llm_api_key,

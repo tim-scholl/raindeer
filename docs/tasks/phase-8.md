@@ -14,16 +14,19 @@ Decisions: ADR-0003 (custom Next.js, BFF), ADR-0008 (commands, idempotency, prop
 ADR-0009 (deletion signs the user out), ADR-0010 (access tokens), ADR-0011 (findings rendered
 from kind and payload through i18n), ADR-0015 (upload limits; HEIC), ADR-0016 (document review),
 ADR-0023 (session, proxy, client, i18n; proposed), ADR-0024 (demo clock, replayed intake, seed;
-proposed).
+accepted 2026-10-30).
 
 Owner of phase 8: Parke (planning, 2026-10-30), who accepts its ADRs and dependencies and signs
 off its strings. Phase 7 (Tim) runs in parallel.
 
-Branches (multi-developer rules, `docs/workflow-README.md` §4): backend changes the frontend
-needs (8.1, 8.2) go on short task branches from `main` and merge to `main` early, because phase 7
-changes the same API; the frontend tasks go on `phase-8/frontend`, rebased on `main` after each
-of those merges. On phase 8 branches the session log goes into the task's Notes and the commit
-message; `STATUS.md` is updated on `main` after a merge, not on the branch.
+Branches (owner, 2026-10-30, amended from the plan's early merges): the whole phase, backend
+tasks 8.1 and 8.2 included, goes on one branch, `phase-8/frontend`, merged to `main` in one PR at
+the end. Tim can't merge to `main`; phase 7 merges when Parke approves its PR. The changes are
+additive (a query, settings, the clock, the demo tooling), so their conflicts with phase 7 are
+resolved once, when `main` with phase 7 is merged into `phase-8/frontend` before 8.13;
+`backend/openapi.json` is regenerated then (`just openapi`). As in `docs/workflow-README.md` §4,
+the session log goes into the task's Notes and the commit message; `STATUS.md` is updated on
+`main` after the merge, not on the branch.
 
 Decisions from planning (owner, 2026-10-30):
 - The seed replays the real intake on the recorded cassettes (ADR-0024), no live model calls.
@@ -65,16 +68,16 @@ Phase done when:
 - [ ] CI `frontend` green (lint, typecheck, Prettier, Vitest, build); CI `backend` green with the
   8.1 and 8.2 changes
 
-Suggested order: 8.1 → 8.2 (backend, merged to `main`) → 8.3 → 8.4 → 8.5 → 8.6–8.12 (parallel)
-→ 8.13 (after phase 7's contract) → 8.14.
+Suggested order: 8.1 → 8.2 (backend) → 8.3 → 8.4 → 8.5 → 8.6–8.12 (parallel) → 8.14 → phase 7
+merged to `main` and merged into `phase-8/frontend` → 8.13 → the phase PR.
 
 ---
 
 ## 8.1 API additions for the frontend: `GET /v1/me` and readable schema names
-Status: in review (merge to `main` open)
+Status: done except telling Tim (merges with the phase)
 Depends on: phase 5 merged (PR #7)
 Suggested model: sonnet medium
-Branch: `phase-8/plan` (owner, 2026-10-30: committed with the plan, pushed and merged together)
+Branch: `phase-8/frontend` (committed with the plan on `phase-8/plan`, renamed 2026-10-30)
 
 - `GET /v1/me` (query, no write): locale, plain language, email reminders, the required
   onboarding questions still missing, and the onboarding catalog version. A first request
@@ -93,7 +96,8 @@ Done when:
 - [x] `backend/openapi.json` has no component name containing `_` brackets or `-Input`/`-Output`
   for the types above; a test lists the component names and fails on a new one of those forms
 - [x] Every existing API test passes unchanged; `just lint test` green
-- [ ] Merged to `main`, and Tim told that `openapi.json` changed (phase 7 regenerates it)
+- [ ] Tim told that `openapi.json` changes (component names) when phase 8 merges; the task merges
+  with the phase, not on its own (owner, 2026-10-30)
 
 Notes:
 - 2026-10-30, Opus 5.5, Parke. `GET /v1/me` (`queries/me.py`): `locale`, `plain_language`,
@@ -115,14 +119,14 @@ Notes:
   confirmed fact (fine at this size). Two `delete_account` failures in the reviewer's run came
   from running alongside the session's own full run on the same test database; the session's
   run passed. `just lint test` green (5554 backend, frontend green).
-- Open: merge to `main` and tell Tim that `openapi.json` changed (component names); on `main`,
-  close the parked OpenAPI-names item in `STATUS.md`.
+- Open: tell Tim that `openapi.json` changes (component names); after the phase merge, close the
+  parked OpenAPI-names item in `STATUS.md` on `main`.
 
 ## 8.2 Demo mode: fixed clock, replayed worker and `just seed`
-Status: todo
-Depends on: 8.1, owner: ADR-0024 accepted
+Status: done
+Depends on: 8.1, owner: ADR-0024 accepted (2026-10-30)
 Suggested model: opus high
-Branch: `phase-8/8.2-demo-seed` from `main`, merged to `main` on its own PR
+Branch: `phase-8/frontend`
 
 - `RAINDEER_FIXED_NOW`: a frozen `Clock` for the API and the worker, refused at startup without
   `RAINDEER_SYNTHETIC_DATA_ONLY=true`, warning logged while set (ADR-0024).
@@ -143,19 +147,62 @@ Files: `backend/src/raindeer/config.py`, `backend/src/raindeer/commands/_framewo
 `backend/tests/integration/integration_support.py`, `infra/compose/.env.example`, `README.md`.
 
 Done when:
-- [ ] The API and the worker refuse to start with `RAINDEER_FIXED_NOW` and without synthetic data;
+- [x] The API and the worker refuse to start with `RAINDEER_FIXED_NOW` and without synthetic data;
   with both, `GET /v1/now` reports `today` = 2026-10-05 (tests)
-- [ ] The worker in replay mode with the cassette directory takes an uploaded golden Aleksi PDF
+- [x] The worker in replay mode with the cassette directory takes an uploaded golden Aleksi PDF
   from `received` to `extracted` without a network call; a document without a recorded answer
   ends `failed` with the model-outage reason (tests)
-- [ ] `just seed eero.testi` on an empty case file leaves Now with the housing allowance
+- [x] `just seed eero.testi` on an empty case file leaves Now with the housing allowance
   deadline proposed (2026-10-23), the September income mismatch finding and the documents
   reviewed; run twice, the second run refuses and writes nothing (integration test plus a manual
   run on the dev database, output in Notes)
-- [ ] `test_phase3_flow.py` passes on the moved helpers; `just lint test` green
-- [ ] Merged to `main`
+- [x] `test_phase3_flow.py` passes on the moved helpers; `just lint test` green
 
 Notes:
+- 2026-10-30, Opus 5.5, Parke. Settings `fixed_now` (aware datetime) and `llm_cassettes`; a
+  model validator refuses the first without `synthetic_data_only` and the second outside replay
+  mode, so both processes stop at `get_settings()`. `clock_from_settings` (command framework)
+  gives `FrozenClock` and logs `fixed_clock` at warning; `create_app` and the worker use it.
+- Replay: `MultiCassetteTransport` moved to `raindeer.llm.replay`; `CassetteDirectoryTransport`
+  loads every cassette under the directory (skipping `outcomes.json`, `pages.json`). A miss is
+  logged with its hash and raised as a connection error, so the client reports the model
+  unavailable and intake fails `models_unavailable` on the last attempt (in `demo-up`, after the
+  queue's hour of retries). `LlmClient.from_settings` without a transport now refuses replay and
+  record mode unless the directory is set: before, the worker in replay mode called the gateway
+  live.
+- Date check (asked by the task): no prompt reads the date (no template variable in
+  `prompts/`; classify says "received" in prose only), so the cassettes don't depend on the
+  clock. Validation's `date_range` rules read `received_on`, the upload's clock date: the seed
+  uploads on each golden receipt date. An upload in `demo-up` gets 2026-10-05 instead; the
+  requests still match the cassettes, but a date rule may judge differently from the golden file
+  (for 8.7's manual checks). Deadlines come from the decision's own dates (sent, served), not
+  from `received_on`.
+- Found: the cassettes match only with `RAINDEER_LLM_EXTERNAL_ALIASES=raindeer-ocr` (as recorded;
+  the dev `.env` lists every alias, which redacts differently). `demo-up` sets it; nothing leaves
+  the machine in replay. Added to ADR-0024, with the lost-job sweep not running on a frozen clock.
+- Seed (`raindeer.dev.seed`): in-process app with the dev database and S3, the user's token from
+  `just token`, an in-memory queue run inline and a settable clock. Onboarding on the first
+  receipt date (2026-04-20), the nine golden Aleksi PDFs in the phase 3 order on their receipt
+  dates, intake on the cassettes, reviews and cross-checks at 2026-10-05 09:00. Refused when the
+  case file has documents or facts, or without `RAINDEER_SYNTHETIC_DATA_ONLY=true`; a failure
+  partway prints how to start over (delete the account). The onboarding answers are agent-chosen
+  synthetic values from his documents: 1 adult, 0 children, rental at 780,00 €, `tampere`,
+  `unemployed`, yleistuki and housing allowance yes, toimeentulotuki no.
+- Helpers moved from `tests/integration/integration_support.py` to `raindeer.dev.support` (`Api`
+  takes a token callable; the tests pass a stub-signed one); `Steps` and the table dumps stay in
+  the tests. Phases 1, 3, 4 and 5 flow tests pass on them.
+- Manual run on the dev database (2026-10-30): `just seed eero.testi` →
+  `seeded: today 2026-10-05, findings ['deadline_found', 'income_mismatch']`; again →
+  `seed refused: the case file of user 01a18ea2-… isn't empty; nothing written` (exit 1). With
+  `just demo-up`, `GET /v1/now` as eero.testi: today 2026-10-05, `deadline_found` due 2026-10-23
+  and `income_mismatch`; the API and the worker each logged `fixed_clock`; stopping one stops both.
+- Reviewer: nothing blocking in the code. Fixed: the Notes, the seed's synthetic-data check and
+  partial-run message, the record-mode message, `demo-up` stopping both processes, the ADR note,
+  a stray scratch file. Not done: logging cassettes that fail to load (the two non-cassette JSON
+  files would warn on every start); `raindeer.dev` imports `httpx` from the dev group, as
+  `raindeer.evals` does with reportlab. Not checked: a fresh upload through the running demo
+  worker (covered by the replay tests; 8.7 checks it in the UI).
+- `just lint test` green (5575 backend, frontend green).
 
 ## 8.3 Frontend foundation: dependencies, generated client, i18n, tokens and shell
 Status: todo
@@ -436,7 +483,7 @@ Notes:
 
 ## 8.13 Chat panel against phase 7's contract
 Status: blocked
-Depends on: 8.5, phase 7's API contract task merged to `main`, owner: the chat library chosen
+Depends on: 8.5, phase 7 merged to `main` and `main` merged into `phase-8/frontend`, owner: the chat library chosen
 with that contract (ADR-0023 lists assistant-ui and the AI SDK)
 Suggested model: opus high
 
@@ -461,7 +508,8 @@ Notes:
 
 ## 8.14 The Aleksi story end to end, accessibility pass and wrap-up
 Status: todo
-Depends on: 8.6–8.12 (8.13 optional for the phase; its criterion is checked separately)
+Depends on: 8.6–8.12 (8.13 comes after it, once phase 7 is merged; its criterion is checked
+separately)
 Suggested model: opus high
 
 - Playwright story on the demo stack (fixed clock, replayed worker) as in the phase criterion,

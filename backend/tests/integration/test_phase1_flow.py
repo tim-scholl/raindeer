@@ -12,12 +12,13 @@ from typing import Any
 from uuid import UUID
 
 import pytest
-from integration_support import Api, Steps, copy_table, public_tables
+from integration_support import Steps, copy_table, public_tables
 from sqlalchemy import text
 
 from raindeer.commands._framework import Actor, dispatch
 from raindeer.db.models import Base
 from raindeer.db.repositories import UserKeyRepository, UserRepository
+from raindeer.dev.support import Api
 from raindeer.domain.actors import ActorKind
 from raindeer.domain.ids import new_id
 from raindeer.security.crypto import DecryptionError, FieldCipher

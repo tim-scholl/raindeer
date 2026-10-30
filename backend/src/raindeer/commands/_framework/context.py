@@ -8,9 +8,11 @@ from typing import Any, Protocol, Self
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
+import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from raindeer.commands._framework.jobs import JobQueue
+from raindeer.config import Settings
 from raindeer.domain.actors import ActorKind
 from raindeer.domain.base import DomainModel
 from raindeer.domain.refs import ResultRef
@@ -57,6 +59,25 @@ class Clock(Protocol):
 class SystemClock:
     def now(self) -> datetime:
         return datetime.now(UTC)
+
+
+@dataclass(frozen=True, slots=True)
+class FrozenClock:
+    """Always the same instant: the demo clock (ADR-0024)."""
+
+    at: datetime
+
+    def now(self) -> datetime:
+        return self.at
+
+
+def clock_from_settings(settings: Settings) -> Clock:
+    """The system clock, or the demo clock `RAINDEER_FIXED_NOW` with a warning: the API and the
+    worker log it at startup (ADR-0024)."""
+    if settings.fixed_now is None:
+        return SystemClock()
+    structlog.get_logger(__name__).warning("fixed_clock", now=settings.fixed_now.isoformat())
+    return FrozenClock(settings.fixed_now)
 
 
 class CommandResult(DomainModel):

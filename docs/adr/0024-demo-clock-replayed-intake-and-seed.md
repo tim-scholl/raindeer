@@ -1,6 +1,6 @@
 # ADR-0024: Demo clock, replayed intake and the case-file seed
 
-- Status: Proposed
+- Status: Accepted (owner, 2026-10-30)
 - Date: 2026-10-30
 
 ## Context
@@ -27,7 +27,10 @@ and missed deadlines are shown by changing the value and restarting.
 `RAINDEER_LLM_CASSETTES` (a directory) makes the worker answer every model call from the
 cassettes in it (as `MultiCassetteTransport` does in the tests). A request with no recorded answer
 fails the document as a model outage does; nothing calls a live model. Replay is still refused
-without a cassette path (`ReplayTransport`).
+without a cassette path (`ReplayTransport`). The replayed worker runs with the external aliases the
+cassettes were recorded with (`raindeer-ocr` only, as in the tests): with the dev `.env`'s list the
+requests are redacted differently and miss every cassette; in replay nothing leaves the machine
+(task 8.2).
 
 **Seed.** `just seed <user>` (dev realm users only, e.g. `eero.testi`) fills that user's case file
 with the Aleksi story up to the first Now view: onboarding answers, every golden Aleksi PDF
@@ -42,7 +45,9 @@ copy.
 
 Screens and the end-to-end test run on realistic data at no model cost, and the story's dates
 stay valid however late the demo is. A frozen clock hides time-dependent bugs, so the reminder
-and missed-deadline behaviour stays covered by the phase 4 tests on a settable clock. A prompt
+and missed-deadline behaviour stays covered by the phase 4 tests on a settable clock. The lost-job
+sweep doesn't run on a frozen clock (its grace periods never pass); a worker that died is still
+recovered by Procrastinate's stalled-job retry (task 8.2). A prompt
 change that breaks the cassettes breaks the seed and the replayed worker as it already breaks CI;
 re-recording costs model calls once. The fixed clock must never be set outside synthetic
 development: the startup check is the guard.

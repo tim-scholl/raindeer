@@ -4,7 +4,7 @@ import asyncio
 
 import structlog
 
-from raindeer.commands._framework import CommandServices
+from raindeer.commands._framework import CommandServices, clock_from_settings
 from raindeer.config import get_settings
 from raindeer.db.engine import create_engine, create_session_factory
 from raindeer.intake.ocr import ocr_provider_from_settings
@@ -46,6 +46,7 @@ async def main() -> None:
         key_provider=key_provider,
         document_store=document_store,
         jobs=ProcrastinateJobQueue(app),
+        clock=clock_from_settings(settings),
     )
     models = IntakeModels(
         llm=llm,
