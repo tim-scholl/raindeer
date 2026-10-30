@@ -1373,6 +1373,11 @@ Notes:
   allmänt bostadsbidrag (938/2014) 7 §" resolve to § 7, in force on each decision date, in its
   language.
 - Left out: a parameter (5.11, phase 6) and a deadline's provenance (5.12, deferred).
+- CI after the owner's push (2026-10-30): the `backend` job hit its 15-minute timeout, cancelled
+  while the tests ran; no test failed. Locally the suite takes 5 min 56 s, spread over about 5,400
+  fast tests (those over 2 s add up to about 2 minutes, mostly the full-corpus fixture syncs). The
+  owner chose to raise the job's `timeout-minutes` to 30 in `.github/workflows/ci.yml`; sharing one
+  synced corpus per test module, or `pytest-xdist`, stay options if CI keeps slowing down.
 - Found while wrapping up: the owner-actions line in `STATUS.md` still listed 5.7's 24 flags and
   5.8's rules as open, though both were signed off 2026-10-30 (5.7 and 5.8 notes); corrected.
 
