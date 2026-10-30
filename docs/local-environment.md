@@ -135,6 +135,15 @@ Median per golden scan end to end: 9 s on hosted OCR + text, 27 s on vision tran
 (its OCR stage alone 23 s). A golden scan page costs the vision alias about 4,200
 prompt tokens (task 3.9).
 
+## Legal corpus (ADR-0020, ADR-0021)
+
+| What | Value |
+| --- | --- |
+| Finlex open data API | `https://opendata.finlex.fi/finlex/avoindata/v1`, public, no key; needs `RAINDEER_FINLEX_USER_AGENT` (set in `.env`, 2026-10-26) |
+| Raw XML snapshots | SeaweedFS bucket `corpus` (`RAINDEER_S3_CORPUS_BUCKET`), created by the entrypoint after a restart (2026-10-26) |
+| Dev database | the seven acts in both languages, synced from the recorded fixtures (migration 0007; last run `evals/reports/corpus-sync-2026-10-28.md`: its sync wrote nothing new, its backfill added 1,777 refs and 1,188 chunks (5.15)); 1,188 chunks re-embedded on Voyage `voyage-4` from the cassette in 5.16b (2026-10-29) |
+| Recorded inputs | Finlex fixtures `evals/fixtures/corpus/finlex/`; embedding cassette `evals/fixtures/llm/corpus/embeddings.json.gz`; retrieval query cassette `evals/fixtures/llm/retrieval/queries.json.gz` |
+
 ## Compose stack ports
 
 All published on `127.0.0.1` only (`infra/compose/docker-compose.yml`); API and web run on the host.

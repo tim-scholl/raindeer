@@ -452,6 +452,8 @@ Outcome (task 4.12, 2026-10-17): 45 table-driven cases pass; each golden Kela de
 
 Re-planned (owner, 2026-10-28): task 5.11 (parameter seed, `get_parameter`) moves to phase 6; task 5.12 (deadline sources linked to the corpus) is deferred, since it only improves provenance; task 5.16 switches the models to hosted providers before 5.13 records the eval.
 
+Outcome (task 5.14, 2026-10-30): the seven acts in Finnish and Swedish, with every consolidated version Finlex lists, sync from the recorded fixtures through the corpus commands, and a second sync writes nothing. `get_section` passes 30 table-driven cases, including 938/2014 § 38 on both sides of 1.1.2027. Recall@5 is 0.967 on the 30 Finnish questions with the reranked pipeline on Voyage (`evals/reports/eval-retrieval-2026-10-29.md`), and every alias runs on a hosted provider (ADR-0022). The end-to-end test is `backend/tests/integration/test_phase5_flow.py`. The owner signed off the history, the flags and the reference rules. CI waits for the owner's push of the commits after `ee83620`; the phase criteria with their evidence are in `docs/tasks/phase-5.md`.
+
 Planned (2026-10-24): `docs/tasks/phase-5.md`, ADR-0020 and ADR-0021 (proposed). Owner: seven acts (the four above plus 150/1930, 13/2003 and 731/2001, which the deadline table cites), in Finnish and Swedish; a local reranker; a small parameter seed, the full set in phase 6.
 
 ### Phase 6 — Rules and scenarios

@@ -230,6 +230,34 @@ committed report `evals/reports/eval-extraction-<date>.{md,json}`; replay, live 
 write `.local.` reports, which git ignores. A prompt change needs a new prompt version and a
 `--record` run with the owner.
 
+`just eval retrieval` asks the 30 Finnish and the Swedish questions of
+`evals/golden/retrieval/questions.yaml` against the corpus fixtures and reports recall and MRR per
+stage (FTS, vector, fused, reranked) and language; the gate is recall@5 on the Finnish questions,
+reranked (`evals/retrieval/suite.yaml`). It syncs the fixtures into the test database
+(`RAINDEER_TEST_DATABASE_URL`) inside a transaction it rolls back, so the database must hold no
+corpus acts.
+
+### 11. Legal corpus
+
+Seven acts, in Finnish and Swedish, with every consolidated version Finlex lists (ADR-0020). The
+raw XML of each version is stored once in the `corpus` bucket; each section's wordings become
+section versions with their own validity, plus references, chunks and embeddings.
+
+```sh
+just corpus-sync --fixtures --report            # from the recorded fixtures, replays the embeddings
+just corpus-sync --statute 938/2014             # from Finlex (live, public data), embeds live
+just corpus-fixtures --statute 938/2014         # re-record the Finlex fixtures (live)
+```
+
+A sync from Finlex needs `RAINDEER_FINLEX_USER_AGENT` and the gateway settings; `--fixtures` needs
+no network. Running a sync again writes nothing unless Finlex changed. Exit codes: 0 synced and
+embedded, 1 Finlex didn't serve a listed version, 2 a missing setting, 3 the embedding model was
+unavailable (run it again to fill the vectors), 4 the fixture cassette has no answer.
+
+The corpus is public data for any signed-in user: `GET /v1/corpus/section-versions/{id}` returns
+one wording with its validity and Finlex link. `get_section`, `search_corpus` and `expand`
+(`raindeer.corpus.tools`) are the retrieval tools phase 7's agents use.
+
 ### Troubleshooting
 
 - A port is already taken: another local service uses it. Stop it; the ports are fixed in

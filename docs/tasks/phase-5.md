@@ -21,24 +21,35 @@ laki säädettyjen määräaikain laskemisesta 150/1930, laki sähköisestä asi
 viranomaistoiminnassa 13/2003, laki Kansaneläkelaitoksesta 731/2001. Languages `fin` and `swe`.
 
 Phase done when:
-- [ ] The seven acts in both languages, with every consolidated version the Finlex API lists, are
+- [x] The seven acts in both languages, with every consolidated version the Finlex API lists, are
   ingested through the corpus commands from the recorded fixtures, each raw XML stored once in
   the `corpus` bucket; a second sync writes nothing, and a fixture with one changed section adds
-  only that section version (tests)
-- [ ] `get_section` returns the right wording for past dates: at least 15 table-driven cases
+  only that section version (tests) (task 5.14: `test_phase5_flow.py` and 5.7's
+  `test_every_fixture_syncs_once_and_a_second_run_writes_only_events`,
+  `test_a_changed_section_text_adds_one_wording_and_supersedes_one`; the tests store the XML under
+  the bucket's keys in memory, the S3 store has its `seaweedfs` tests, the dev bucket was filled by
+  the owner's syncs of 2026-10-27/28)
+- [x] `get_section` returns the right wording for past dates: at least 15 table-driven cases
   with derivations from Finlex's amendment data, including 938/2014 § 38 on 31.12.2026 and on
   1.1.2027, a section unchanged since enactment, a section amended more than once, a repealed
   section, a Swedish case and a date before the section's earliest known wording (`not_covered`);
   the consistency check against every consolidated version passes, or each disagreement is listed
-  and signed off by the owner
+  and signed off by the owner (task 5.14: 30 cases in `tests/corpus/cases/*.yaml`, checked by
+  `test_the_cases_cover_the_phase_criterion` and on the database by
+  `test_the_table_cases_pass_through_get_section_on_the_database`; § 38 on both dates also in
+  `test_phase5_flow.py`; the 42 disagreements signed off 2026-10-27 (5.4), the 24 flags of rules
+  (A) and (B) on 2026-10-30 (5.7))
 - [x] Retrieval eval: recall@5 ≥ 0.9 on the 30 Finnish questions with the reranked pipeline,
   report committed (`evals/reports/eval-retrieval-<date>.md`) with recall and MRR per stage and
   language, the Swedish questions reported; the questions were signed off before the search was
   tuned (task 5.13b, 2026-10-29: 0.967 on Voyage, `evals/reports/eval-retrieval-2026-10-29.md`;
   questions signed off the same day before the tuning)
-- [ ] `raindeer-rerank` is mapped to a local reranker; the smoke suite's rerank checks pass live
+- [x] `raindeer-rerank` is mapped to a local reranker; the smoke suite's rerank checks pass live
   and are recorded; the client's rerank call is verified against it (route, response shape,
-  reported model) — from 5.16 a hosted reranker or none (re-plan 2026-10-28)
+  reported model) — from 5.16 a hosted reranker or none (re-plan 2026-10-28) (5.5: the local
+  `bge-reranker-v2-m3`, `evals/reports/smoke-models-2026-10-27-rerank.md`; 5.16b: Voyage
+  `rerank-2.5`, both rerank checks pass live in `evals/reports/smoke-models-2026-10-29.md`, cassettes
+  recorded again; the search reranks on the replayed answers in `test_phase5_flow.py`)
 - [x] `citations.section_version_id` has its foreign key to `section_versions` (migration 0007;
   task 5.1, applied to the dev database 2026-10-26)
 - Deferred (re-plan 2026-10-28, task 5.12): every Finlex `LegalSource` of the deadline table
@@ -51,12 +62,22 @@ Phase done when:
   the hosted embedding and rerank models (task 5.16, ADR-0022; re-plan 2026-10-28) (5.16b: every
   alias live on the development mapping, 1.61 of 15 USD; 5.13b: the retrieval eval recorded on
   `voyage-4` and `rerank-2.5`, 2026-10-29)
-- [ ] No model call in ingestion except embeddings; corpus tables are written only by the corpus
+- [x] No model call in ingestion except embeddings; corpus tables are written only by the corpus
   commands (test); the pure modules (`corpus.akn`, `corpus.history`, `corpus.references`,
   `corpus.chunking`) pass a purity test; mypy strict covers `raindeer.corpus.*` and
-  `raindeer.commands.corpus.*`; tests and CI never call Finlex or a model
+  `raindeer.commands.corpus.*`; tests and CI never call Finlex or a model (task 5.14:
+  `sync_statute` takes no model client, only `embed_chunks` an embedder; the sync modules
+  (`corpus.ingest`, `ingest_refs`, `ingest_chunks`, `commands.corpus.ingest_statute`) import no
+  `raindeer.llm`, checked by grep, not by a test; `test_corpus_write_path.py` for the write path,
+  `test_corpus_pure.py` for the pure modules; the strict
+  overrides in `backend/pyproject.toml` list `raindeer.corpus.*` and `raindeer.commands.*`;
+  `tests/conftest.py` makes every real `httpx2` transport fail the test, and the Finlex client
+  and the gateway both use `httpx2`)
 - [ ] ADR-0020 and ADR-0021 accepted by the owner; `just lint test` and CI green; owner ran
-  `just migrate` (migration 0007)
+  `just migrate` (migration 0007) — open for CI only: both ADRs accepted 2026-10-24, migration
+  0007 run 2026-10-26, `just lint test` green locally (task 5.14, 2026-10-30: 5,543 backend
+  tests); the branch on the remote ends at `ee83620` (pushed by the owner 2026-10-30), so CI
+  hasn't run on the commits after it (`5b33b87`, 5.17 and 5.14; owner checklist, "End of phase 5")
 
 Who runs what: Finlex is public and needs no key, so any developer can record the Finlex
 fixtures (5.2; a network call with approval). Live model calls run on the owner's machine only
@@ -1315,7 +1336,7 @@ Notes:
 ---
 
 ## 5.14 Phase 5 integration test and wrap-up
-Status: todo
+Status: in progress — done locally (2026-10-30); waits for CI after the owner pushes the commits after `ee83620`
 Depends on: 5.1–5.10, 5.13, 5.15, 5.16, 5.17 (5.11 moved, 5.12 deferred: their steps below are left
 out of the integration test; re-plan 2026-10-28)
 Suggested model: sonnet medium
@@ -1330,11 +1351,30 @@ Suggested model: sonnet medium
 Files: `backend/tests/integration/test_phase5_flow.py`, `docs/**`, `README.md`, `STATUS.md`
 
 Done when:
-- [ ] The integration test passes locally and in CI
-- [ ] Every phase criterion above ticked with evidence, or left open with the reason
-- [ ] `just lint test` and CI green
+- [ ] The integration test passes locally and in CI — passes locally (1 test, about 15 s, no
+  network, none skipped); CI not run yet (not pushed)
+- [x] Every phase criterion above ticked with evidence, or left open with the reason — seven ticked;
+  the last (ADRs, lint, CI, migration) open for CI only; 5.11's and 5.12's criteria moved or
+  deferred by the re-plan
+- [ ] `just lint test` and CI green — `just lint test` green (2026-10-30: ruff and mypy clean, 5,543
+  backend tests, frontend green); CI not run yet
 
 Notes:
+- The test syncs the fixtures inside one transaction that is rolled back, as the retrieval eval
+  does: the corpus is shared public data, so it isn't committed like the case-file tests' rows.
+  The section endpoint is called over HTTP with a signed token, on an app that reads through that
+  transaction. The XML goes to the in-memory snapshot store (CI has no SeaweedFS).
+- The search asks the retrieval eval's fi-01 and fi-09 on their date (27.10.2026), replayed from
+  the eval's query cassette; both put 938/2014 § 35 first, reranked, as in
+  `evals/fixtures/llm/retrieval/outcomes.json`.
+- `expand` on § 35 (27.10.2026): it cites no other section of the corpus; § 37 cites it ("35
+  §:ssä säädetyn määräajan", checked in `fin@20240836`).
+- `legal_basis`: sanna's "Laki yleisestä asumistuesta (938/2014) 7 §" and mikael's "Lagen om
+  allmänt bostadsbidrag (938/2014) 7 §" resolve to § 7, in force on each decision date, in its
+  language.
+- Left out: a parameter (5.11, phase 6) and a deadline's provenance (5.12, deferred).
+- Found while wrapping up: the owner-actions line in `STATUS.md` still listed 5.7's 24 flags and
+  5.8's rules as open, though both were signed off 2026-10-30 (5.7 and 5.8 notes); corrected.
 
 ---
 
