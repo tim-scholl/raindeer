@@ -491,6 +491,8 @@ Re-planned (owner, 2026-10-28): runs alongside phase 8, on hosted models (5.16).
 
 Re-planned (owner, 2026-10-28): starts right after phase 5, alongside phase 7, by a co-developer. A seed command for a synthetic case file comes first, so most screens are built and tested without model calls. The chat panel builds against phase 7's API contract and is completed in the alignment session after both phases, which is the MVP checkpoint.
 
+Planned (2026-10-30): `docs/tasks/phase-8.md`, ADR-0023 (session, proxy, client, i18n) and ADR-0024 (demo clock, replayed intake, seed), both proposed. Owner of phase 8: Parke. A fixed demo clock (2026-10-05) keeps the Aleksi story's dates valid; Benefits and What if show the existing views with empty states until phase 6.
+
 ### Phase 9 — Hardening
 
 - Security review against OWASP ASVS level 2; rate limits; malware scanning of uploads.

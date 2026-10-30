@@ -1,0 +1,464 @@
+# Phase 8 — Frontend
+
+Goal: the Next.js PWA that shows the case file: sign-in through Keycloak behind a
+backend-for-frontend, onboarding, upload and document review, Now, Timeline, decision detail,
+Drafts, Your file with provenance, and Benefits and What if as far as data exists without the
+rules engine; every user action through the same commands the API offers, every value with its
+origin, every string in fi, sv and en. The chat panel is built against phase 7's API contract and
+completed in the alignment session after phases 7 and 8 (the MVP checkpoint).
+Spec: `docs/implementation-plan.md` → Phase 8, Revised order, Command layer and API, Stack
+decisions (frontend rows); `docs/product-concept.md` → Design principles, User flow, Object model,
+Technical stack → Frontend; `docs/design/prototype/` (visual reference; no onboarding, upload,
+document list or Your file screens there — those follow the same tokens and components).
+Decisions: ADR-0003 (custom Next.js, BFF), ADR-0008 (commands, idempotency, propose semantics),
+ADR-0009 (deletion signs the user out), ADR-0010 (access tokens), ADR-0011 (findings rendered
+from kind and payload through i18n), ADR-0015 (upload limits; HEIC), ADR-0016 (document review),
+ADR-0023 (session, proxy, client, i18n; proposed), ADR-0024 (demo clock, replayed intake, seed;
+proposed).
+
+Owner of phase 8: Parke (planning, 2026-10-30), who accepts its ADRs and dependencies and signs
+off its strings. Phase 7 (Tim) runs in parallel.
+
+Branches (multi-developer rules, `docs/workflow-README.md` §4): backend changes the frontend
+needs (8.1, 8.2) go on short task branches from `main` and merge to `main` early, because phase 7
+changes the same API; the frontend tasks go on `phase-8/frontend`, rebased on `main` after each
+of those merges. On phase 8 branches the session log goes into the task's Notes and the commit
+message; `STATUS.md` is updated on `main` after a merge, not on the branch.
+
+Decisions from planning (owner, 2026-10-30):
+- The seed replays the real intake on the recorded cassettes (ADR-0024), no live model calls.
+- The demo and end-to-end "today" is a fixed clock, `2026-10-05T09:00+03:00`, allowed only with
+  synthetic data (ADR-0024).
+- Benefits and What if render the existing views with honest empty states; their full screens
+  come with phase 6. No illustrative amount or date from the prototype is ever rendered
+  (AGENTS.md rule 1).
+- HEIC needs no converter: the file input accepts only PDF, JPEG and PNG, and iOS converts HEIC
+  photos to JPEG for such an input (checked on a phone in 8.7); anything else shows the API's
+  415 as a readable message.
+- Parked items closed for the university project (not deployed, one user at a time): the views'
+  READ COMMITTED reads, the export held in memory (the UI downloads the existing JSON), deleting
+  the Keycloak account with `delete_account` (the UI signs out and links Keycloak's account
+  console).
+
+Phase done when:
+- [ ] The Aleksi story passes end to end in Playwright against the local stack on the fixed demo
+  clock, with intake replayed: sign in, onboarding, upload and review a document, Now with the
+  findings, decision detail, track the deadline, start a reconsideration draft from the decision,
+  fill a field, mark it ready and submitted, Your file with a value's provenance, switch the
+  language, export, delete the account (`just e2e`, 8.14)
+- [ ] axe reports no serious or critical violation on every page and dialog the story visits, at
+  desktop and mobile widths (8.14)
+- [ ] Every user-facing string comes from `src/messages/{fi,sv,en}`; a test fails on a key missing
+  in any locale; every finding kind (`new_decision`, `income_mismatch`, `deadline_found`,
+  `possible_entitlement`, `rule_change`, `agent_proposal`, `document_review`) renders a title in
+  all three locales from kind and payload (ADR-0011) (8.5); the Finnish and Swedish texts are
+  signed off by the owner
+- [ ] No amount, date or deadline on any screen is produced by the frontend: each comes from an
+  API field and carries its provenance (`Sourced` values show their badge) (8.5, reviewed in 8.14)
+- [ ] The frontend uses only the generated client; `just lint` fails when `schema.d.ts` doesn't
+  match `backend/openapi.json` (8.3)
+- [ ] The app installs as a PWA (manifest, service worker, offline page) and every screen works
+  at 360 px width without horizontal scrolling (8.12, 8.14)
+- [ ] The chat panel renders streamed text, citations and object cards from phase 7's contract on
+  recorded or mocked streams, scoped to the object in view (8.13); wiring to the live agents is
+  the alignment session's
+- [ ] CI `frontend` green (lint, typecheck, Prettier, Vitest, build); CI `backend` green with the
+  8.1 and 8.2 changes
+
+Suggested order: 8.1 → 8.2 (backend, merged to `main`) → 8.3 → 8.4 → 8.5 → 8.6–8.12 (parallel)
+→ 8.13 (after phase 7's contract) → 8.14.
+
+---
+
+## 8.1 API additions for the frontend: `GET /v1/me` and readable schema names
+Status: todo
+Depends on: phase 5 merged (PR #7)
+Suggested model: sonnet medium
+Branch: `phase-8/8.1-api-for-frontend` from `main`, merged to `main` on its own PR
+
+- `GET /v1/me` (query, no write): locale, plain language, email reminders, whether onboarding has
+  required answers missing, and the onboarding catalog version answered. A first request
+  registers the user as every endpoint does (ADR-0010).
+- Readable OpenAPI component names for the generated client (STATUS parked item from 1.9):
+  `Sourced_date_` → `SourcedDate` and the like through explicit model titles, and one schema
+  instead of the `-Input`/`-Output` split for `Money`, `DatePeriod` and the fact value types
+  where the shapes are equal (`separate_input_output_schemas=False` or per-model config,
+  whichever leaves the API's validation unchanged).
+- Regenerate and commit `backend/openapi.json` (`just openapi`).
+
+Files: `backend/src/raindeer/queries/me.py`, `backend/src/raindeer/api/queries.py`,
+`backend/src/raindeer/api/app.py` or the models' configs, `backend/openapi.json`, tests.
+
+Done when:
+- [ ] `GET /v1/me` returns the preferences after `update_preferences` and the onboarding state
+  after `answer_onboarding`; 401 without a token (tests)
+- [ ] `backend/openapi.json` has no component name containing `_` brackets or `-Input`/`-Output`
+  for the types above; a test lists the component names and fails on a new one of those forms
+- [ ] Every existing API test passes unchanged; `just lint test` green
+- [ ] Merged to `main`, and Tim told that `openapi.json` changed (phase 7 regenerates it)
+
+Notes:
+
+## 8.2 Demo mode: fixed clock, replayed worker and `just seed`
+Status: todo
+Depends on: 8.1, owner: ADR-0024 accepted
+Suggested model: opus high
+Branch: `phase-8/8.2-demo-seed` from `main`, merged to `main` on its own PR
+
+- `RAINDEER_FIXED_NOW`: a frozen `Clock` for the API and the worker, refused at startup without
+  `RAINDEER_SYNTHETIC_DATA_ONLY=true`, warning logged while set (ADR-0024).
+- `RAINDEER_LLM_CASSETTES`: in `replay` mode the worker answers from every cassette in the
+  directory; move `MultiCassetteTransport` from the tests into `raindeer.llm.replay`.
+- `just seed <user>`: Aleksi's case file through commands, in-process, on the cassettes, each
+  upload on its golden receipt date; refuses a non-empty case file. Move the shared helpers of
+  `tests/integration/integration_support.py` into `raindeer.dev` so the phase 3 flow test and
+  the seed share them.
+- `just demo-up`: API and worker with the demo settings (fixed clock, replay, cassette directory);
+  README quick start gets the three commands.
+- Check first whether any prompt or validation reads the current date (a fixed clock different
+  from the golden receipt date could miss the cassette); record the answer in Notes.
+
+Files: `backend/src/raindeer/config.py`, `backend/src/raindeer/commands/_framework/context.py`,
+`backend/src/raindeer/api/app.py`, `backend/src/raindeer/worker/__main__.py`,
+`backend/src/raindeer/llm/replay.py`, `backend/src/raindeer/dev/` (new), `justfile`,
+`backend/tests/integration/integration_support.py`, `infra/compose/.env.example`, `README.md`.
+
+Done when:
+- [ ] The API and the worker refuse to start with `RAINDEER_FIXED_NOW` and without synthetic data;
+  with both, `GET /v1/now` reports `today` = 2026-10-05 (tests)
+- [ ] The worker in replay mode with the cassette directory takes an uploaded golden Aleksi PDF
+  from `received` to `extracted` without a network call; a document without a recorded answer
+  ends `failed` with the model-outage reason (tests)
+- [ ] `just seed eero.testi` on an empty case file leaves Now with the housing allowance
+  deadline proposed (2026-10-23), the September income mismatch finding and the documents
+  reviewed; run twice, the second run refuses and writes nothing (integration test plus a manual
+  run on the dev database, output in Notes)
+- [ ] `test_phase3_flow.py` passes on the moved helpers; `just lint test` green
+- [ ] Merged to `main`
+
+Notes:
+
+## 8.3 Frontend foundation: dependencies, generated client, i18n, tokens and shell
+Status: todo
+Depends on: 8.1 merged, owner: ADR-0023 accepted and its dependencies approved
+Suggested model: opus high
+Branch: `phase-8/frontend`
+
+- Add the approved dependencies with pinned versions; remove the stray `cn` package.
+- `openapi-typescript` → `src/lib/api/schema.d.ts` from `backend/openapi.json` (`pnpm gen:api`,
+  checked in `just lint`); `openapi-fetch` client on `/api/v1`; TanStack Query provider;
+  `useCommand` (idempotency key per action, view invalidation, error mapping to messages).
+- `next-intl` without routing, messages per area in `src/messages/<locale>/`, the key-parity test.
+- Design tokens from `docs/design/prototype/README.md` as Tailwind theme variables, Newsreader and
+  Public Sans through `next/font`; light only (the prototype has no dark theme).
+- App shell: navigation (Now, Benefits, Timeline, Documents, What if, Drafts, Your file),
+  desktop side or top bar and mobile bottom bar as in `Main.dc.html` and `M_Now.dc.html`, skip
+  link, landmarks, focus styles; empty route pages for each view.
+
+Files: `frontend/package.json`, `frontend/src/lib/api/`, `frontend/src/i18n/`,
+`frontend/src/messages/`, `frontend/src/app/layout.tsx`, `frontend/src/app/(app)/…`,
+`frontend/src/app/globals.css`, `frontend/src/components/shell/`, `justfile`.
+
+Done when:
+- [ ] `just lint` fails when `schema.d.ts` is stale (checked by editing `openapi.json` locally)
+- [ ] The key-parity test fails on a key missing in one locale (checked) and passes on the files
+- [ ] `useCommand` sends a new `idempotency-key` header (UUID) per action and invalidates the views (Vitest)
+- [ ] The shell renders every navigation entry in fi, sv and en; axe finds no violation on it
+  (Vitest with `axe-core`)
+- [ ] `just lint test` and `pnpm build` green; CI `frontend` green
+
+Notes:
+
+## 8.4 Sign-in through the BFF and the API proxy
+Status: todo
+Depends on: 8.3, owner: `RAINDEER_WEB_SESSION_KEY` (new) and the existing `KEYCLOAK_WEB_CLIENT_SECRET` in the
+frontend's local env (the agent stops and asks; values never printed)
+Suggested model: opus high
+
+- Login, callback and logout routes with `openid-client` (code + PKCE + state) against
+  `raindeer-web`; encrypted session cookie, refresh before expiry, logout through Keycloak's
+  end-session endpoint (ADR-0023).
+- `app/api/v1/[...path]/route.ts`: streaming proxy with the bearer token, `Cookie` stripped,
+  `Origin` check on `POST`; 401 from the API after a failed refresh sends the user to sign in.
+- Signed-out pages redirect to sign-in; the signup "deal" screen (concept, user flow step 1) is
+  the first page after the first sign-in, before onboarding (8.6 fills it).
+- Playwright set up (`just e2e`, local stack and `just api` required; not in CI, which has no
+  Keycloak): sign in as `aino.testi`, see the empty Now, sign out.
+
+Files: `frontend/src/app/auth/…`, `frontend/src/app/api/v1/[...path]/route.ts`,
+`frontend/src/lib/session/`, `frontend/middleware.ts` or `proxy.ts` (Next.js 16 name),
+`frontend/e2e/`, `frontend/playwright.config.ts`, `frontend/.env.example`, `justfile`.
+
+Done when:
+- [ ] Unit tests: the cookie round-trips encrypted and is refused when tampered with; refresh
+  happens under 30 s left; a `POST` with a foreign `Origin` gets 403; the proxy never forwards
+  `Cookie` and streams a multipart body unchanged
+- [ ] `just e2e` signs in, loads `/v1/now` through the proxy, signs out, and a second visit asks to
+  sign in again
+- [ ] No token appears in browser JavaScript (`document.cookie` has no session value; the
+  Playwright test checks) or in the Next.js log
+- [ ] `just lint test` green
+
+Notes:
+
+## 8.5 Object components: values with provenance, findings, actions
+Status: todo
+Depends on: 8.4
+Suggested model: opus high
+
+- Formatting components: `Amount`, `DateValue`, `DueDate` (days remaining, calm wording), `Period`,
+  all from API values through `Intl`; `ProvenanceBadge` for the five provenance kinds (document,
+  calculated, estimated, told by you, unknown) opening the provenance drawer
+  (`GET /v1/provenance/{type}/{id}`).
+- `FindingCard` rendered from kind and payload for every finding kind, with the view's `actions`
+  as buttons (accept, dismiss, or the follow-up such as Track); `document_review` links to the
+  document's review.
+- Cards for deadline, obligation, draft reply and draft summary entries, shared by Now, Timeline
+  and the chat panel (8.13).
+- Component tests on fixtures taken from the API's response shapes (typed by `schema.d.ts`).
+
+Files: `frontend/src/components/objects/`, `frontend/src/components/provenance/`,
+`frontend/src/messages/*/objects.json`, tests.
+
+Done when:
+- [ ] Every finding kind renders a title and body in fi, sv and en from its payload (tests, one
+  per kind and locale)
+- [ ] A test fails if any card renders an amount or date not taken from its props (cards get
+  values only as API types; reviewed)
+- [ ] The provenance drawer shows the origin chain of a fact from a document and of one told by
+  the user (component tests on fixtures)
+- [ ] Action buttons call `useCommand` with the command the view lists and nothing else (tests)
+- [ ] axe finds no violation on each component (Vitest)
+
+Notes:
+
+## 8.6 Onboarding and preferences
+Status: todo
+Depends on: 8.5
+Suggested model: sonnet medium
+Parallel: yes
+
+- The deal screen (reads what you give it, never logs in or sends for you), language and
+  plain-language choice (`update_preferences`).
+- The questionnaire from `GET /v1/catalog` → `onboarding`: one question per screen, `show_if`
+  rules, value types and units, back and skip for optional questions; `answer_onboarding` per
+  answer; question texts in fi, sv and en keyed by question id (the catalog's `text_en` is the
+  English working text).
+- After onboarding: the upload checklist (documents to bring, where to find them) leading to 8.7.
+
+Files: `frontend/src/app/(app)/onboarding/`, `frontend/src/messages/*/onboarding.json`, tests.
+
+Done when:
+- [ ] Every catalog question has text in all three locales (test reads the catalog fixture)
+- [ ] `show_if` hides and shows questions as the catalog says (tests on each rule form)
+- [ ] Answers appear in Your file as told by you after reload (Playwright, or Vitest on fixtures
+  if 8.11 isn't merged yet)
+- [ ] Keyboard-only completion works; axe clean
+
+Notes:
+
+## 8.7 Documents: upload, processing, review
+Status: todo
+Depends on: 8.5, 8.2 (demo worker for manual checks)
+Suggested model: opus high
+Parallel: yes
+
+- Documents list (`GET /v1/documents`) with status and failure reason; upload by file picker and
+  drag and drop (`accept` PDF, JPEG, PNG), the API's 413/415/422 shown as messages; duplicate
+  upload goes to the existing document.
+- Polling while a document is `received` or `parsing`; "processing delayed" after a while; retry
+  for `failed` (`retry_document`).
+- Document detail (`GET /v1/documents/{id}`): the original file (download), proposed facts and
+  decisions, missing values; the review form that builds `review_document`'s input (ADR-0016):
+  confirm, correct or dismiss each value, fill missing ones.
+- Check on a phone (or the iOS simulator) that a HEIC photo arrives as JPEG; note the result.
+
+Files: `frontend/src/app/(app)/documents/`, `frontend/src/components/review/`,
+`frontend/src/messages/*/documents.json`, tests.
+
+Done when:
+- [ ] Uploading a golden Aleksi PDF with the demo worker running shows it through `parsing` to the
+  review, and submitting the review leaves the document `reviewed` and its facts confirmed
+  (Playwright)
+- [ ] The review form produces a valid `review_document` input for each document type's fixture
+  (Vitest against the generated type and a recorded API response)
+- [ ] A 415 and a 413 show readable messages (tests); the HEIC check is in Notes
+- [ ] axe clean on list, detail and review
+
+Notes:
+
+## 8.8 Now
+Status: todo
+Depends on: 8.5, 8.2 (seeded data)
+Suggested model: sonnet medium
+Parallel: yes
+
+- `GET /v1/now`: findings inbox, coming up, open deadline count, drafts needing action, reminders,
+  benefits summary and expected monthly total when present (hidden when null), layouts after
+  `Main.dc.html` and `M_Now.dc.html`.
+- Accepting or dismissing a finding and tracking a deadline update the view in place.
+
+Files: `frontend/src/app/(app)/now/`, `frontend/src/messages/*/now.json`, tests.
+
+Done when:
+- [ ] On the seeded case file Now shows the deadline found on 23 October with Track, the income
+  mismatch and the review cards (Playwright on the seed, or Vitest on the recorded response)
+- [ ] Track moves the deadline from the inbox to coming up without a reload (test)
+- [ ] An empty case file shows the onboarding prompt, not empty boxes (test)
+- [ ] Desktop and 360 px layouts match the prototype's structure (screenshots in Notes); axe clean
+
+Notes:
+
+## 8.9 Timeline and decision detail
+Status: todo
+Depends on: 8.5
+Suggested model: sonnet medium
+Parallel: yes
+
+- Timeline (`GET /v1/timeline`): deadlines, obligations and draft replies by date, after
+  `Timeline.dc.html`; complete or dismiss where the entry's actions allow.
+- Decision detail (`GET /v1/decisions/{id}`): authority, benefit, period, amount, income basis,
+  legal basis, appeal instructions, each with provenance; corrected fields marked; its deadlines
+  with Track; citations linking to the section version (`/v1/corpus/section-versions/{id}`).
+- "Draft request" starts a reconsideration draft from the decision (`create_draft` with the
+  source object) and opens it in Drafts.
+- An explanation area left empty with a slot for phase 7's explanation (no placeholder text that
+  reads as an explanation).
+
+Files: `frontend/src/app/(app)/timeline/`, `frontend/src/app/(app)/decisions/[id]/`,
+`frontend/src/messages/*/timeline.json`, `…/decision.json`, tests.
+
+Done when:
+- [ ] The seeded housing allowance decision shows every field with its badge and the deadline
+  with Track (test on the recorded response)
+- [ ] "Draft request" creates one draft linked to the decision; a second click doesn't create a
+  second (idempotency key per click, tests)
+- [ ] A citation opens the cited section's text in the right language
+- [ ] Desktop and mobile layouts after `Decision.dc.html` and `M_Decision.dc.html`; axe clean
+
+Notes:
+
+## 8.10 Drafts
+Status: todo
+Depends on: 8.5
+Suggested model: sonnet medium
+Parallel: yes
+
+- `GET /v1/drafts`: list by status, after `Drafts.dc.html` and `M_Drafts.dc.html`; new draft from
+  the catalog's draft types.
+- Draft detail: fields editor (`update_draft_fields`, the API's per-call limits shown as
+  messages), body and translation shown read-only when present (phase 7 generates them), status
+  steps from `next_statuses` (`advance_draft_status`), reply due date when awaiting a reply.
+- "Submitted" asks for confirmation that the user sent it themselves (rAIndeer never sends).
+
+Files: `frontend/src/app/(app)/drafts/`, `frontend/src/messages/*/drafts.json`, tests.
+
+Done when:
+- [ ] A draft goes drafting → ready → submitted → awaiting reply → answered through the UI, and
+  editing a ready draft returns it to drafting as the API does (tests)
+- [ ] Only the statuses the API lists are offered (test)
+- [ ] axe clean; 360 px layout works
+
+Notes:
+
+## 8.11 Your file, provenance and account
+Status: todo
+Depends on: 8.5
+Suggested model: sonnet medium
+Parallel: yes
+
+- `GET /v1/file`: facts by category with validity and provenance; confirm, correct (typed input
+  per value type) or dismiss where the actions allow; superseded values reachable from the
+  current one.
+- Settings: language, plain language, email reminders (`update_preferences`); switching the
+  language re-renders without a reload.
+- Export (`export_case_file`, downloaded as JSON) and account deletion (`delete_account` after a
+  typed confirmation, then sign-out, ADR-0009), with a link to Keycloak's account console for
+  the sign-in account itself.
+
+Files: `frontend/src/app/(app)/file/`, `frontend/src/app/(app)/settings/`,
+`frontend/src/messages/*/file.json`, `…/settings.json`, tests.
+
+Done when:
+- [ ] Correcting a fact shows the new value with "told by you" and the old one as superseded
+  (test)
+- [ ] Export downloads a file; deletion signs the user out, and signing in again shows an empty
+  case file (Playwright)
+- [ ] axe clean
+
+Notes:
+
+## 8.12 Benefits, What if and the PWA
+Status: todo
+Depends on: 8.5
+Suggested model: sonnet medium
+Parallel: yes
+
+- Benefits (`GET /v1/benefits`): the list when rows exist (status, amount with provenance, latest
+  decision), otherwise an empty state saying benefit status is calculated once the rules are in
+  place; links to decisions under Documents.
+- What if: the catalog's scenario types listed as coming, saved scenarios (`GET /v1/scenarios`)
+  if any; no form, no numbers (phase 6).
+- PWA with Serwist: manifest (name, icons, theme from the tokens), service worker caching the
+  app shell only (no API responses: the case file stays off the device cache), offline page.
+
+Files: `frontend/src/app/(app)/benefits/`, `frontend/src/app/(app)/what-if/`,
+`frontend/src/app/manifest.ts`, `frontend/src/app/sw.ts`, `frontend/next.config.ts`,
+`frontend/public/icons/`, tests.
+
+Done when:
+- [ ] Neither page renders an amount or date that isn't an API field (reviewed; tests on empty
+  and filled fixtures)
+- [ ] Chrome's installability check passes on `pnpm build && pnpm start` (screenshot or
+  Lighthouse output in Notes); the service worker caches no `/api/` response (test)
+- [ ] axe clean
+
+Notes:
+
+## 8.13 Chat panel against phase 7's contract
+Status: blocked
+Depends on: 8.5, phase 7's API contract task merged to `main`, owner: the chat library chosen
+with that contract (ADR-0023 lists assistant-ui and the AI SDK)
+Suggested model: opus high
+
+- Scoped chat panel (side panel on desktop, sheet on mobile, after `Decision.dc.html`): the
+  object in view sent with the question; streamed text, citations, tool calls and object cards
+  rendered with 8.5's components; proposals shown as findings to confirm, never as done.
+- Streams through the 8.4 proxy unchanged; tested on recorded or mocked streams in phase 7's
+  format; the AI disclosure line (AI Act Art. 50) visible in the panel.
+- Wiring to the live agents and the Aleksi chat step belong to the alignment session.
+
+Files: `frontend/src/components/chat/`, `frontend/src/messages/*/chat.json`, tests.
+
+Done when:
+- [ ] A recorded stream renders text, a citation and an object card of each type phase 7's
+  contract defines (tests)
+- [ ] The request carries the object in view (test)
+- [ ] An agent proposal renders as something to confirm and calls no command by itself (test)
+- [ ] Keyboard and screen-reader use of the panel: focus moves to new answers politely
+  (`aria-live`), axe clean
+
+Notes:
+
+## 8.14 The Aleksi story end to end, accessibility pass and wrap-up
+Status: todo
+Depends on: 8.6–8.12 (8.13 optional for the phase; its criterion is checked separately)
+Suggested model: opus high
+
+- Playwright story on the demo stack (fixed clock, replayed worker) as in the phase criterion,
+  as `aino.testi`, ending with account deletion so it can run again.
+- axe on every page and dialog the story visits, at 1280 px and 360 px; fix what it finds.
+- Swedish and Finnish strings collected for the owner's sign-off (list in Notes).
+- Phase criteria ticked with evidence; `docs/implementation-plan.md` Phase 8 outcome line;
+  hand-off notes for the alignment session (what the chat panel expects, open gaps).
+
+Files: `frontend/e2e/aleksi.spec.ts`, fixes across `frontend/src/`, `docs/tasks/phase-8.md`,
+`docs/implementation-plan.md`.
+
+Done when:
+- [ ] `just e2e` passes the story twice in a row on one stack
+- [ ] axe reports no serious or critical violation (report in Notes)
+- [ ] Every phase criterion above ticked with evidence, or left open with the reason
+- [ ] CI `frontend` and `backend` green on the phase branch; PR opened by the owner
+
+Notes:
