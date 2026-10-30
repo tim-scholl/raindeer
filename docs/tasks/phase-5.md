@@ -1637,6 +1637,12 @@ Notes:
     - `invoice_date` missing on Aleksi's dental invoice on the three text paths (critical, to
       review); `entries[3].gross` missing once on Jari's restyled register (text layer).
     - Better: the dental invoice's `amount_due` now found on both direct-vision paths.
+    - Owner decision 2026-10-30 (task 5.14 session, as the agent recommended): the 413 on
+      direct vision, the vision transcription's Finnish letters and the missing `invoice_date`
+      (flagged for review, not proposed wrong) are accepted; the hosted OCR + text default
+      stays (ADR-0022 amendment 2026-10-30). Two become tasks for phase 7's planning, at its
+      start: statute and company names kept out of the redaction, and a budget 429 failing as a
+      rejected request instead of being retried (`STATUS.md`, "Later / parked ideas").
   - The cap, checked with `max_budget` set below the spend for one run: the gateway refuses
     master-key requests with 429, which the client takes as transient (three tries, then
     `ModelUnavailableError`): a capped reranker falls back to the fused order quietly, a capped
