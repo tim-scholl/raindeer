@@ -73,11 +73,9 @@ Phase done when:
   overrides in `backend/pyproject.toml` list `raindeer.corpus.*` and `raindeer.commands.*`;
   `tests/conftest.py` makes every real `httpx2` transport fail the test, and the Finlex client
   and the gateway both use `httpx2`)
-- [ ] ADR-0020 and ADR-0021 accepted by the owner; `just lint test` and CI green; owner ran
-  `just migrate` (migration 0007) — open for CI only: both ADRs accepted 2026-10-24, migration
-  0007 run 2026-10-26, `just lint test` green locally (task 5.14, 2026-10-30: 5,543 backend
-  tests); the branch on the remote ends at `ee83620` (pushed by the owner 2026-10-30), so CI
-  hasn't run on the commits after it (`5b33b87`, 5.17 and 5.14; owner checklist, "End of phase 5")
+- [x] ADR-0020 and ADR-0021 accepted by the owner; `just lint test` and CI green; owner ran
+  `just migrate` (migration 0007) — both ADRs accepted 2026-10-24, migration 0007 run 2026-10-26,
+  `just lint test` green locally (task 5.14, 2026-10-30: 5,543 backend tests); CI: merged as PR #7 (`cfb6aba`, 2026-10-31), which `main`'s branch protection allows only with `backend` and `frontend` green (the run itself not read by the agent: no `gh`); the backend job's timeout raised to 30 minutes first (`14e5501`)
 
 Who runs what: Finlex is public and needs no key, so any developer can record the Finlex
 fixtures (5.2; a network call with approval). Live model calls run on the owner's machine only
@@ -1336,7 +1334,7 @@ Notes:
 ---
 
 ## 5.14 Phase 5 integration test and wrap-up
-Status: in progress — done locally (2026-10-30); waits for CI after the owner pushes the commits after `ee83620`
+Status: done (2026-10-31: phase 5 merged as PR #7)
 Depends on: 5.1–5.10, 5.13, 5.15, 5.16, 5.17 (5.11 moved, 5.12 deferred: their steps below are left
 out of the integration test; re-plan 2026-10-28)
 Suggested model: sonnet medium
@@ -1351,13 +1349,13 @@ Suggested model: sonnet medium
 Files: `backend/tests/integration/test_phase5_flow.py`, `docs/**`, `README.md`, `STATUS.md`
 
 Done when:
-- [ ] The integration test passes locally and in CI — passes locally (1 test, about 15 s, no
-  network, none skipped); CI not run yet (not pushed)
-- [x] Every phase criterion above ticked with evidence, or left open with the reason — seven ticked;
-  the last (ADRs, lint, CI, migration) open for CI only; 5.11's and 5.12's criteria moved or
+- [x] The integration test passes locally and in CI — passes locally (1 test, about 15 s, no
+  network, none skipped); CI: merged as PR #7 (`cfb6aba`, 2026-10-31), which `main`'s branch protection allows only with `backend` and `frontend` green (the run itself not read by the agent: no `gh`); the backend job's timeout raised to 30 minutes first (`14e5501`)
+- [x] Every phase criterion above ticked with evidence, or left open with the reason — all eight
+  ticked (the CI one with PR #7); 5.11's and 5.12's criteria moved or
   deferred by the re-plan
-- [ ] `just lint test` and CI green — `just lint test` green (2026-10-30: ruff and mypy clean, 5,543
-  backend tests, frontend green); CI not run yet
+- [x] `just lint test` and CI green — `just lint test` green (2026-10-30: ruff and mypy clean, 5,543
+  backend tests, frontend green); CI: merged as PR #7 (`cfb6aba`, 2026-10-31), which `main`'s branch protection allows only with `backend` and `frontend` green (the run itself not read by the agent: no `gh`); the backend job's timeout raised to 30 minutes first (`14e5501`)
 
 Notes:
 - The test syncs the fixtures inside one transaction that is rolled back, as the retrieval eval
