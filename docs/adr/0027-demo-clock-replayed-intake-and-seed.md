@@ -1,6 +1,6 @@
-# ADR-0024: Demo clock, replayed intake and the case-file seed
+# ADR-0027: Demo clock, replayed intake and the case-file seed
 
-- Status: Accepted (owner, 2026-10-30)
+- Status: Accepted (owner, 2026-10-30); amended 2026-11-02 (seed)
 - Date: 2026-10-30
 
 ## Context
@@ -32,7 +32,7 @@ cassettes were recorded with (`raindeer-ocr` only, as in the tests): with the de
 requests are redacted differently and miss every cassette; in replay nothing leaves the machine
 (task 8.2).
 
-**Seed.** `just seed <user>` (dev realm users only, e.g. `eero.testi`) fills that user's case file
+**Seed** (replaced 2026-11-02, see the amendment). `just seed <user>` (dev realm users only, e.g. `eero.testi`) fills that user's case file
 with the Aleksi story up to the first Now view: onboarding answers, every golden Aleksi PDF
 uploaded through `POST /v1/uploads`, intake run on the recorded cassettes, each document
 reviewed as the golden file says. It runs in-process like the phase 3 flow test, against the dev
@@ -60,3 +60,17 @@ development: the startup check is the guard.
   validation, and the end-to-end upload would still need a model.
 - A clock offset instead of a fixed instant: time moves during a demo, but the story's state
   drifts between runs and the end-to-end assertions depend on the hour they run.
+
+## Amendment (2026-11-02): phase 7's seed replaces this one
+
+Numbered ADR-0024 at planning; renumbered when phase 7's ADR-0023 to ADR-0025 reached `main`
+first (PR #8). Task 7.2 merged `just seed <persona> --user <test user>` (`raindeer.evals.seed`):
+it records the golden extractions through the commands without a model call, for five personas,
+and the agent tests and eval use it. Two seeds of one story would drift, so `raindeer.dev` and
+`just seed <user>` are removed and the helpers stay in `tests/integration/integration_support.py`
+(`MultiCassetteTransport` stays in `raindeer.llm.replay`, used by the worker in replay). The demo
+runs `just seed aleksi --user eero.testi` and then `just demo-up`: Aleksi is seeded on
+2026-10-04, before the demo instant, and his appeal deadline is left proposed. What the
+alternative above warned of now holds for the seeded documents: their parsing and validation are
+checked against the golden file by the seed, but no upload runs intake; a document uploaded in
+the demo still goes through the replayed worker (task 8.7's manual checks). Owner (Parke), 2026-11-02.

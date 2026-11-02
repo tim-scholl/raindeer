@@ -12,6 +12,7 @@ ALIASES_FILE = SRC / "raindeer" / "llm" / "aliases.py"
 NOT_ALIASES = {
     "raindeer-api",  # the OIDC audience (ADR-0010)
     "raindeer-notifier",  # the Keycloak client that reads email addresses (ADR-0019)
+    "raindeer-dev",  # the dev realm's password-grant client the seed command uses (ADR-0010)
 }
 
 # Model families and provider names that must not appear in backend/src. Matched

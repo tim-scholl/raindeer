@@ -108,16 +108,16 @@ logs a `worker_heartbeat` line once a minute.
 `just down` stops every service, including the optional ones. Data stays in `data/`
 (git-ignored); delete a service's subdirectory there to start it from scratch.
 
-**Demo mode** (ADR-0024), for the frontend without model costs: instead of `just api` and
+**Demo mode** (ADR-0027), for the frontend without model costs: instead of `just api` and
 `just worker`,
 
 ```sh
-just seed eero.testi   # Aleksi's case file for a dev realm user (refused unless it's empty)
-just demo-up           # API and worker on the clock 2026-10-05 09:00, intake from the cassettes
+just seed aleksi --user eero.testi   # Aleksi's case file ("A seeded case file" below)
+just demo-up                         # API and worker on the clock 2026-10-05 09:00, intake from the cassettes
 cd frontend && pnpm dev
 ```
 
-Only on synthetic data: the fixed clock (`RAINDEER_FIXED_NOW`) is refused without
+On the demo clock Aleksi's appeal deadline (2026-10-23) is still ahead and left proposed. Only on synthetic data: the fixed clock (`RAINDEER_FIXED_NOW`) is refused without
 `RAINDEER_SYNTHETIC_DATA_ONLY=true`. An upload in demo mode is answered from
 `evals/fixtures/llm/intake/`; a file nobody recorded fails with `models_unavailable` after the
 worker's retries.
@@ -163,6 +163,22 @@ curl -X POST http://127.0.0.1:8100/v1/commands/update_preferences \
 Every route with its typed input and response is in `backend/openapi.json`, or interactively at
 http://127.0.0.1:8100/docs while `just api` runs. After changing a route or model, run
 `just openapi`: the tests fail while the committed file is stale.
+
+#### A seeded case file
+
+`just seed <persona> --user <test user>` replaces a realm test user's case file with a synthetic
+persona's (`aleksi`, `sanna`, `jari`, `mikael`, `iida`; `evals/personas/`): onboarding answers,
+the persona's golden documents read as intake would and reviewed, the income cross-check and
+the found deadlines. It runs through the commands, on the persona's dates, with no model call
+and no worker job. It needs `just up` and `just migrate`. Stop `just worker` while it runs: the
+documents carry their past receipt dates, so the intake sweeper could take one before the seed
+does and call the models. Tracked deadlines already past today become missed at the worker's next
+daily run. One persona at a time per test user:
+
+```sh
+just seed aleksi --user aino.testi
+just seed mikael --user eero.testi
+```
 
 ### 7. Model smoke suite
 

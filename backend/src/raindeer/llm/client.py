@@ -150,7 +150,7 @@ class LlmClient:
     ) -> Self:
         """A client configured from settings. Pass `tracer` to share one between clients;
         otherwise each builds its own from the settings. Without a `transport`, replay mode
-        answers from the cassettes in `llm_cassettes` (ADR-0024)."""
+        answers from the cassettes in `llm_cassettes` (ADR-0027)."""
         if settings.llm_base_url is None:
             raise LlmConfigMissingError(
                 "RAINDEER_LLM_BASE_URL is not set (ADR-0012; see infra/compose/.env.example)"
@@ -163,7 +163,7 @@ class LlmClient:
             # Otherwise the client would call the gateway live while the mode says it doesn't.
             if settings.llm_cassettes is None:
                 raise LlmConfigMissingError(
-                    "RAINDEER_LLM_REPLAY_MODE=replay needs RAINDEER_LLM_CASSETTES (ADR-0024)"
+                    "RAINDEER_LLM_REPLAY_MODE=replay needs RAINDEER_LLM_CASSETTES (ADR-0027)"
                     if settings.llm_replay_mode == "replay"
                     else "RAINDEER_LLM_REPLAY_MODE=record records only through a transport "
                     "passed in (the evals, the smoke suite)"

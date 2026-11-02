@@ -191,3 +191,18 @@ first live run.
   met) and a capped embedder stops the search. Open for the owner (STATUS, "Needs owner
   review"); task 5.13 checks that every measured query was reranked before it reports reranked
   figures.
+
+**2026-10-30 — The extraction eval's regressions on the hosted mapping (owner, task 5.14 session).**
+- Accepted: Cerebras refuses a direct-vision request of five page images (413, payload too
+  large), so direct vision isn't usable on long scans; Qwen's vision transcription drops or
+  garbles Finnish letters. Neither path is the default; hosted OCR + text stays the default image
+  path (ADR-0015 amendment 2026-10-16). A page cap or smaller images come back as a task only if
+  direct vision is wanted again.
+- Accepted: `invoice_date` missing on one invoice on the text paths, flagged for review, not
+  proposed wrong.
+- To fix at the start of phase 7 (tasks to plan): the redaction before hosted aliases replaces
+  statute names ("Lagen om allmänt bostadsbidrag") and company names ("Ravintola Kalliola Oy")
+  with `[NAME]`; the corpus acts' names and company forms are to be kept. A capped gateway's 429
+  is to fail as a rejected request (`ModelRequestError`, no retry), not as an outage, so a spent
+  budget stops the search instead of the reranker falling back (since task 5.17 to the vector
+  order) without saying why.

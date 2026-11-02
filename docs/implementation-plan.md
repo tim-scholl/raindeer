@@ -64,7 +64,7 @@ These follow the frameworks table in the concept doc, narrowed to one choice per
 | Object storage | S3-compatible: SeaweedFS locally (ADR-0007), managed storage in production | MinIO Community Edition is unmaintained upstream |
 | Encryption | `cryptography` (AES-GCM), envelope encryption | `KeyProvider` interface: local key file in dev, cloud KMS in production |
 | Identity | Keycloak (OIDC, passkeys) | FTN broker (Idura or Signicat) added later as an identity provider in Keycloak |
-| Agents | Pydantic AI | OpenAI-compatible provider pointed at LiteLLM |
+| Agents | Own tool loop over the LLM client (ADR-0023) | Not Pydantic AI (owner, 2026-11-02): keeps the egress guard, replay and tracing in one client |
 | LLM gateway | LiteLLM proxy | Role aliases in `config.yaml`; its own Postgres database; local or shared instance (ADR-0012) |
 | Document parsing | Docling + an OCR engine, PyMuPDF | `OcrProvider` interface: a local engine or hosted OCR through the gateway |
 | PII | Microsoft Presidio | Custom Finnish recognizers: henkilötunnus with checksum, IBAN, phone, address |
@@ -452,7 +452,7 @@ Outcome (task 4.12, 2026-10-17): 45 table-driven cases pass; each golden Kela de
 
 Re-planned (owner, 2026-10-28): task 5.11 (parameter seed, `get_parameter`) moves to phase 6; task 5.12 (deadline sources linked to the corpus) is deferred, since it only improves provenance; task 5.16 switches the models to hosted providers before 5.13 records the eval.
 
-Outcome (task 5.14, 2026-10-30): the seven acts in Finnish and Swedish, with every consolidated version Finlex lists, sync from the recorded fixtures through the corpus commands, and a second sync writes nothing. `get_section` passes 30 table-driven cases, including 938/2014 § 38 on both sides of 1.1.2027. Recall@5 is 0.967 on the 30 Finnish questions with the reranked pipeline on Voyage (`evals/reports/eval-retrieval-2026-10-29.md`), and every alias runs on a hosted provider (ADR-0022). The end-to-end test is `backend/tests/integration/test_phase5_flow.py`. The owner signed off the history, the flags and the reference rules. CI waits for the owner's push of the commits after `ee83620`; the phase criteria with their evidence are in `docs/tasks/phase-5.md`.
+Outcome (task 5.14, 2026-10-30): the seven acts in Finnish and Swedish, with every consolidated version Finlex lists, sync from the recorded fixtures through the corpus commands, and a second sync writes nothing. `get_section` passes 30 table-driven cases, including 938/2014 § 38 on both sides of 1.1.2027. Recall@5 is 0.967 on the 30 Finnish questions with the reranked pipeline on Voyage (`evals/reports/eval-retrieval-2026-10-29.md`), and every alias runs on a hosted provider (ADR-0022). The end-to-end test is `backend/tests/integration/test_phase5_flow.py`. The owner signed off the history, the flags and the reference rules. Merged to `main` as PR #7 (2026-10-31); the phase criteria with their evidence are in `docs/tasks/phase-5.md`.
 
 Planned (2026-10-24): `docs/tasks/phase-5.md`, ADR-0020 and ADR-0021 (proposed). Owner: seven acts (the four above plus 150/1930, 13/2003 and 731/2001, which the deadline table cites), in Finnish and Swedish; a local reranker; a small parameter seed, the full set in phase 6.
 
@@ -479,6 +479,8 @@ Re-planned (owner, 2026-10-28): after phases 7 and 8 and their alignment, not be
 
 Re-planned (owner, 2026-10-28): runs alongside phase 8, on hosted models (5.16). Its first task fixes the API contract for explanations and chat and merges to `main` early, so the frontend can build against it. Explanations of rules results wait for phase 6.
 
+Planned (2026-10-31): `docs/tasks/phase-7.md`, ADR-0023, ADR-0024 and ADR-0025 (proposed). Owner: an own tool loop over the LLM client instead of Pydantic AI (ADR-0023, accepted 2026-11-02 with ADR-0024 and ADR-0025; the stack table's "Agents" row updated), chat answers shown whole after verification; values in model text as slots the system fills; explanations stored and produced on demand; a fourth draft type, `appeal` (valitus), with the synthetic Kela letters corrected; the seed command for synthetic case files built here and merged to `main` with the contract.
+
 ### Phase 8 — Frontend
 
 - Generated API client; login with Keycloak (OIDC with PKCE).
@@ -491,7 +493,7 @@ Re-planned (owner, 2026-10-28): runs alongside phase 8, on hosted models (5.16).
 
 Re-planned (owner, 2026-10-28): starts right after phase 5, alongside phase 7, by a co-developer. A seed command for a synthetic case file comes first, so most screens are built and tested without model calls. The chat panel builds against phase 7's API contract and is completed in the alignment session after both phases, which is the MVP checkpoint.
 
-Planned (2026-10-30): `docs/tasks/phase-8.md`, ADR-0023 (session, proxy, client, i18n) and ADR-0024 (demo clock, replayed intake, seed), both proposed. Owner of phase 8: Parke. A fixed demo clock (2026-10-05) keeps the Aleksi story's dates valid; Benefits and What if show the existing views with empty states until phase 6.
+Planned (2026-10-30): `docs/tasks/phase-8.md`, ADR-0026 (session, proxy, client, i18n) and ADR-0027 (demo clock, replayed intake, seed), both proposed. Owner of phase 8: Parke. A fixed demo clock (2026-10-05) keeps the Aleksi story's dates valid; Benefits and What if show the existing views with empty states until phase 6.
 
 ### Phase 9 — Hardening
 

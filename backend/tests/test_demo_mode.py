@@ -1,4 +1,4 @@
-"""Demo mode's settings (ADR-0024): the fixed clock only with synthetic data, the cassette
+"""Demo mode's settings (ADR-0027): the fixed clock only with synthetic data, the cassette
 directory only in replay mode. The API's use of the clock is in tests/queries/test_queries_api.py,
 the worker's replayed intake in tests/commands/test_commands_intake_job.py."""
 

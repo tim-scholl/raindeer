@@ -81,7 +81,7 @@ class Settings(BaseSettings):
     # Tests force replay (tests/conftest.py).
     llm_replay_mode: LlmReplayMode = "live"
     # In replay mode, a client built from settings answers from every cassette under this
-    # directory, the worker's intake included (ADR-0024). Only with `llm_replay_mode=replay`.
+    # directory, the worker's intake included (ADR-0027). Only with `llm_replay_mode=replay`.
     llm_cassettes: Path | None = None
     # Prompt and response text in traces (ADR-0014). Off by default; only with a local Langfuse.
     llm_trace_content: bool = False
@@ -93,7 +93,7 @@ class Settings(BaseSettings):
     # Declares that this instance holds only synthetic data (ADR-0017): images and documents may
     # then go to any external alias. Off by default.
     synthetic_data_only: bool = False
-    # The demo clock (ADR-0024): the API and the worker take this instant as "now", and time
+    # The demo clock (ADR-0027): the API and the worker take this instant as "now", and time
     # doesn't move. Only with synthetic data.
     fixed_now: AwareDatetime | None = None
     # OCR for image pages (ADR-0015): `hosted` sends them to the OCR alias, `vision` has the
@@ -217,10 +217,10 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _demo_settings_only_in_demo(self) -> Self:
-        # Startup check of ADR-0024: a frozen clock would misdate real users' deadlines.
+        # Startup check of ADR-0027: a frozen clock would misdate real users' deadlines.
         if self.fixed_now is not None and not self.synthetic_data_only:
             raise ValueError(
-                "RAINDEER_FIXED_NOW needs RAINDEER_SYNTHETIC_DATA_ONLY=true (ADR-0024)"
+                "RAINDEER_FIXED_NOW needs RAINDEER_SYNTHETIC_DATA_ONLY=true (ADR-0027)"
             )
         if self.llm_cassettes is not None and self.llm_replay_mode != "replay":
             raise ValueError("RAINDEER_LLM_CASSETTES needs RAINDEER_LLM_REPLAY_MODE=replay")

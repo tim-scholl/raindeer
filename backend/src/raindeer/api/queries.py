@@ -12,8 +12,10 @@ from uuid import UUID
 import structlog
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 
+from raindeer.api.commands import NOT_IMPLEMENTED_RESPONSE
 from raindeer.api.deps import Principal, get_command_services, get_principal
-from raindeer.commands._framework import CommandServices
+from raindeer.commands._framework import CommandServices, NotImplementedYetError
+from raindeer.domain.kinds import Locale
 from raindeer.domain.refs import ObjectType
 from raindeer.queries._view import ViewContext, ViewNotFoundError, open_view
 from raindeer.queries.benefits import BenefitsView, load_benefits
@@ -26,7 +28,8 @@ from raindeer.queries.documents import (
     load_document_file,
     load_documents,
 )
-from raindeer.queries.drafts import DraftsView, load_drafts
+from raindeer.queries.drafts import DraftDetail, DraftsView, load_draft, load_drafts
+from raindeer.queries.explanations import ExplanationView
 from raindeer.queries.file import FileView, load_file
 from raindeer.queries.me import MeView, load_me
 from raindeer.queries.now import NowView, load_now
@@ -143,6 +146,16 @@ async def get_decision(
         return await load_decision(ctx, decision_id)
 
 
+@router.get(
+    "/decisions/{decision_id}/explanation",
+    operation_id="get_explanation",
+    responses={**_DETAIL_RESPONSES, **NOT_IMPLEMENTED_RESPONSE},
+)
+async def get_explanation(decision_id: UUID, locale: Locale, _: Signed_in) -> ExplanationView:
+    # The read lands in task 7.12 (ADR-0024); `locale` is the UI's, as in request_explanation.
+    raise NotImplementedYetError("GET /v1/decisions/{id}/explanation lands in task 7.12")
+
+
 @router.get("/scenarios", operation_id="list_scenarios")
 async def list_scenarios(principal: Signed_in, services: Services) -> ScenariosView:
     async with _view(services, principal) as ctx:
@@ -153,6 +166,12 @@ async def list_scenarios(principal: Signed_in, services: Services) -> ScenariosV
 async def list_drafts(principal: Signed_in, services: Services) -> DraftsView:
     async with _view(services, principal) as ctx:
         return await load_drafts(ctx)
+
+
+@router.get("/drafts/{draft_id}", operation_id="get_draft", responses=_DETAIL_RESPONSES)
+async def get_draft(draft_id: UUID, principal: Signed_in, services: Services) -> DraftDetail:
+    async with _view(services, principal) as ctx:
+        return await load_draft(ctx, draft_id)
 
 
 @router.get("/file", operation_id="get_file")

@@ -1,4 +1,4 @@
-# ADR-0023: Frontend session, API proxy, generated client and i18n
+# ADR-0026: Frontend session, API proxy, generated client and i18n
 
 - Status: Proposed
 - Date: 2026-10-30

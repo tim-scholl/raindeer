@@ -383,7 +383,7 @@ async def test_a_run_after_a_lost_one_takes_a_parsing_document_over(
     assert len(await read_decisions(services, user_id)) == 2
 
 
-# --- The demo worker (ADR-0024) -------------------------------------------------------------
+# --- The demo worker (ADR-0027) -------------------------------------------------------------
 
 
 def _replay_models(cassettes: Path) -> IntakeModels:

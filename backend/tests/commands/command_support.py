@@ -805,6 +805,18 @@ async def agent_parent(ctx: CommandContext, input: Note) -> Sequence[ResultRef]:
     return []
 
 
+# Published with the agents' API contract (task 7.1); their handlers answer not_implemented.
+# Each task that builds one removes it here; the matrix and concurrency tests cover it from then.
+NOT_IMPLEMENTED = frozenset(
+    {
+        "discard_draft",  # 7.7
+        "request_explanation",  # 7.12
+        "post_chat_message",  # 7.13
+        "generate_draft_text",  # 7.14
+    }
+)
+
+
 async def command_input(services: CommandServices, user_id: UUID, name: str) -> dict[str, Any]:
     """A valid input for the user command `name`, seeding the objects it acts on."""
     answers = {
@@ -856,6 +868,13 @@ async def command_input(services: CommandServices, user_id: UUID, name: str) -> 
         case "retry_document":
             document = await seed_document(services, user_id, DocumentStatus.FAILED)
             return {"document_id": str(document.id)}
+        case "request_explanation":
+            decision = await seed_source(services, user_id, ObjectType.DECISION)
+            return {"decision_id": str(decision.id), "locale": "fi"}
+        case "post_chat_message":
+            return {"message": "TEST question", "locale": "fi"}
+        case "generate_draft_text" | "discard_draft":
+            return {"draft_id": str((await seed_draft(services, user_id)).id)}
         case "register_document":
             return {
                 "document_id": str(new_id()),

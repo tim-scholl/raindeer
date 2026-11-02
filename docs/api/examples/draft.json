@@ -1,0 +1,114 @@
+{
+  "id": "019a3c10-0000-7000-8000-000000000003",
+  "type": "reconsideration_request",
+  "status": "drafting",
+  "fields": {
+    "grounds": "TEST rendered grounds",
+    "own_words": "TEST Lisäselvitys liitteenä.",
+    "recipient": "kela"
+  },
+  "body": "TEST rendered letter",
+  "translation": null,
+  "source_object": {
+    "type": "decision",
+    "id": "019a3c10-0000-7000-8000-000000000008"
+  },
+  "submitted_at": null,
+  "reply_due": null,
+  "next_statuses": [
+    "ready"
+  ],
+  "actions": [
+    "update_draft_fields",
+    "advance_draft_status"
+  ],
+  "created_at": "2026-11-02T09:30:00Z",
+  "updated_at": "2026-11-02T09:30:00Z",
+  "spec_version": 1,
+  "field_details": [
+    {
+      "name": "income_basis",
+      "kind": "slot",
+      "text": null,
+      "value": {
+        "type": "slot",
+        "slot": "decision.income_basis_monthly",
+        "ref": null,
+        "value": {
+          "type": "money",
+          "value": {
+            "cents": 91000,
+            "currency": "EUR"
+          }
+        },
+        "unit": "eur_per_month",
+        "provenance": "document"
+      },
+      "claims": [],
+      "user_edited": false
+    },
+    {
+      "name": "grounds",
+      "kind": "drafted",
+      "text": "TEST rendered grounds",
+      "value": null,
+      "claims": [
+        {
+          "kind": "case",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Päätöksessä tuloiksi on merkitty "
+            },
+            {
+              "type": "slot",
+              "slot": "decision.income_basis_monthly",
+              "ref": null,
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 91000,
+                  "currency": "EUR"
+                }
+              },
+              "unit": "eur_per_month",
+              "provenance": "document"
+            },
+            {
+              "type": "text",
+              "text": " kuukaudessa."
+            }
+          ],
+          "citations": [
+            {
+              "type": "object",
+              "object": {
+                "type": "decision",
+                "id": "019a3c10-0000-7000-8000-000000000008"
+              }
+            }
+          ]
+        }
+      ],
+      "user_edited": false
+    },
+    {
+      "name": "own_words",
+      "kind": "user_text",
+      "text": "TEST Lisäselvitys liitteenä.",
+      "value": null,
+      "claims": [],
+      "user_edited": false
+    },
+    {
+      "name": "recipient",
+      "kind": "choice",
+      "text": "kela",
+      "value": null,
+      "claims": [],
+      "user_edited": false
+    }
+  ],
+  "removed_claims": 0,
+  "text_status": "ready"
+}

@@ -40,7 +40,7 @@ def test_the_catalog_file_is_the_repositorys_onboarding_spec() -> None:
 def test_types_without_specs(body: Any) -> None:
     assert body["document_types"] == []
     assert body["scenario_types"] == []
-    assert body["draft_types"] == [{"code": code.value} for code in DraftType]
+    assert body["draft_types"] == [{"code": code.value, "spec": None} for code in DraftType]
 
 
 def test_onboarding_follows_the_spec_file(body: Any) -> None:

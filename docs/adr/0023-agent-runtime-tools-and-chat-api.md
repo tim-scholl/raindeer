@@ -1,0 +1,172 @@
+# ADR-0023: Agent runtime, tools and the chat API
+
+- Status: Accepted
+- Date: 2026-10-31 (accepted 2026-11-02)
+- Amends: ADR-0013 (Pydantic AI in phase 7), ADR-0017 and ADR-0022 (messages built from public
+  and redacted parts)
+
+## Context
+
+Phase 7 adds four agents: the explainer, the verifier, the chat agent and the drafter
+(implementation plan, phase 7). The plan names Pydantic AI for them and ADR-0013 says it comes in
+phase 7 on the client's transport. Phase 7 runs alongside phase 8, so its first task fixes the
+API contract the frontend builds against (re-plan 2026-10-28).
+
+What the code has (read in phase 7 planning, 2026-10-31):
+- `LlmClient.chat` takes `system`, `user` and `assistant` messages with text and images, and
+  tools as `ToolSpec`; it returns text or tool calls. It can't send an assistant message that
+  carries tool calls, or a tool result, so a multi-step tool loop can't be written on it. It
+  doesn't stream.
+- The egress guard sends an external alias only `RedactedText` or `PublicText` (ADR-0017,
+  ADR-0022), and every alias is external on both hosted mappings. A message mixing corpus text
+  (public) with a user's values (to be redacted) is a plain `str`; redacting all of it replaces
+  statute names with `[NAME]` (ADR-0022 amendment 2026-10-30).
+- `chat_messages` exists (thread, context object, role, encrypted content and tool calls), with
+  no command writing it. Citations have an owner reference and a section version.
+
+AGENTS.md rule 7 requires every factual claim shown to pass the verifier. A chat answer can
+therefore only be shown once it is complete and checked: streaming its tokens to the user would
+show unverified text.
+
+## Decision
+
+**Own tool loop, no Pydantic AI (owner, 2026-10-31).** `raindeer.agents` runs a small loop over
+`LlmClient`: send the messages and the tools, run the tool calls the model made, append their
+results, repeat until the model answers without tool calls or a step limit is reached (6 for
+chat; the explainer and drafter run fixed steps, below). The client gains:
+- an assistant message with tool calls and a `tool` message with the call id and the result;
+- nothing else: no streaming, since nothing streams model tokens to the user.
+
+Tool arguments are validated with the tool's Pydantic model; an invalid call goes back to the
+model once as a tool error, then the turn fails. Replay, tracing (one parent observation per
+agent run, ADR-0014) and the egress guard stay where they are. ADR-0013's sentence on Pydantic AI
+is superseded.
+
+**Outbound messages built from parts.** `raindeer.security` gains `OutboundText`, made only by a
+function that joins `PublicText` and `RedactedText` parts (and fixed separators from the prompt
+file, which are public). The guard accepts it like the other two. Agents build a message from
+parts: prompt text and corpus passages as public, every case-file value, tool result and user
+message through `redact`. Statute names therefore reach the model as written, and nothing the
+user wrote or the case file holds leaves unredacted. A test holds the constructor's callers to
+`raindeer.agents`.
+
+**Tools.** One registry in `raindeer.agents.tools`, each tool a typed function with a Pydantic
+argument model, a description and a result model:
+- read tools over the view queries (`queries/`) and the corpus tools (`corpus/tools.py`):
+  the object in view, the user's decisions, deadlines, facts and drafts, `get_section`,
+  `search_corpus`, `expand`. Read tools open their own short read transaction; no transaction
+  is held across a model call;
+- command tools: a command from the registry, dispatched with `Actor(agent, <agent name>)` in the
+  user's request, under its declared `agent_mode` (ADR-0008): `propose` records a proposal,
+  `direct` runs, `forbidden` is never offered. Each call gets an idempotency key derived from the
+  chat turn's id and the call's position, so a replayed turn doesn't act twice.
+The tools offered to each agent are listed with the agent; the catalog (`GET /v1/catalog`) lists
+the command tools, so forms and chat stay on the same commands.
+
+**Chat persistence through commands.** `post_chat_message` (user only) stores the user's
+question and its context object; `record_chat_answer` (agent, `direct`) stores the verified
+answer with its tool calls and claims, and its citations (ADR-0024). A turn that fails stores the
+answer with status `failed` and no text. Threads are per user; a thread keeps its context object.
+The last 10 messages of a thread go to the model, redacted.
+
+**API contract** (task 7.1 commits it to `backend/openapi.json` and merges it to `main` before the
+agents exist; the routes answer 501 until their task lands):
+- `POST /v1/chat` with `{thread_id?, context?: ObjectRef, message, locale}`, answered as
+  `text/event-stream`. Events, in order: the user message's id; zero or more `status` events
+  (`thinking`, `searching`, `checking`), each tool call with its name and the object references
+  it returned (the frontend renders object cards from those), one `answer` event with the
+  verified answer as structured claims (ADR-0024: text runs, value slots, citation ids), and
+  `done` (or `error` with a fixed code). The event names and framing follow the Vercel AI SDK's
+  UI message stream where it fits (custom data parts for `status` and `answer`), so assistant-ui
+  can consume it; task 7.1 checks the protocol against the AI SDK version phase 8 pins and
+  agrees it with the co-developer. Not verified yet: that assistant-ui renders custom data parts
+  as typed components without a custom runtime.
+- `GET /v1/chat/threads?context_type=&context_id=` and `GET /v1/chat/threads/{id}`.
+- `GET /v1/decisions/{id}/explanation` and the command `request_explanation` (ADR-0024).
+- `POST /v1/commands/generate_draft_text`, `GET /v1/drafts/{id}`,
+  `GET /v1/drafts/{id}/export?format=docx|pdf`, and the draft specs in `GET /v1/catalog`
+  (ADR-0025).
+- Example responses and one recorded SSE transcript per event sequence under
+  `docs/api/examples/`, for the frontend's mocks.
+
+**Out of scope, honestly.** Before any tool call, the chat agent classifies the question on
+`raindeer-small` against the catalog: in scope, or out of scope with a referral from
+`docs/catalog/referrals.yaml` (codes, organisations and when to refer; texts in the i18n files as
+for findings, ADR-0011). An out-of-scope answer is the referral alone, with no model-written
+claims.
+
+## Consequences
+
+No new dependency, and the loop is small enough to read in one sitting; we own tool schemas,
+argument validation and the stream encoder that Pydantic AI would have given us. The type-based
+egress guard keeps covering agents without a second mechanism in the transport. Chat answers
+arrive whole after verification, typically 10–30 s on the development mapping (an estimate from
+the phase 5 smoke latencies, not measured); the status events show progress meanwhile. The
+contract merges before its implementation, so later tasks may only add to it; a change after the
+merge is agreed with the co-developer. Redacting every tool result costs a spaCy pass per call
+(about a second on first load, then fast; ADR-0017).
+
+## Alternatives considered
+
+- Pydantic AI behind a custom `Model` over `LlmClient`: its loop and AI SDK adapter, but coupled
+  to its model internals, and its streaming would be unused under rule 7.
+- Pydantic AI with its own OpenAI provider on the shared transport: closest to the plan, but the
+  egress guard would have to move into the transport and lose the text types.
+- Streaming the answer and verifying afterwards: shows unverified claims (rule 7).
+- Redacting whole messages: mangles statute names and company forms in the passages.
+- MCP for the tools: nothing outside the backend calls them yet (ADR-0021 left it for later).
+
+## Amendments
+
+**2026-11-02 — The chat stream's framing and the contract as merged (task 7.1; to be confirmed by
+the phase 8 developer).** Checked against the AI SDK's stream protocol and data-part
+docs (ai-sdk.dev, read 2026-11-02; the pages name no version). Phase 8 pins no AI SDK version yet
+(no `ai` or assistant-ui in `frontend/package.json`, no phase 8 branch), so the check is against
+the current UI message stream, protocol `v1`:
+- Framing: header `x-vercel-ai-ui-message-stream: v1`, one JSON part per `data:` line, then
+  `data: [DONE]`. Field names on the wire follow the SDK (`messageId`, `errorText`); our own data
+  payloads are snake_case like the rest of the API.
+- Parts, in order: `start` (the assistant message's id); `data-user-message`, transient (the
+  stored question's id and thread id); `data-status`, transient, always id `status` so the client
+  replaces it (`thinking`, `searching`, `checking`); `data-tool` per tool call, id the call's id,
+  with the tool's name and the case-file objects it returned (no arguments, since the model's
+  arguments can echo case-file values); `data-answer`, id `answer` (`ChatAnswer`: `answer` or
+  `referral`, claims, removed count, referral code, objects); `finish`. Or `error` with a fixed
+  code (`agent_failed`, `model_unavailable`, `budget_exceeded`), which ends the turn. No
+  `text-*` parts: nothing streams model tokens.
+- A refusal before the turn starts is an HTTP status, not a stream: 401, 404 (thread or context
+  object), 409 (idempotency), 422 (body), and 501 until task 7.13. So `POST /v1/chat` returns its
+  own streaming response; FastAPI's native SSE routes start the stream before the endpoint runs
+  and can't refuse that way. The schema shows `ChatStreamEvent` (one part) under
+  `text/event-stream`.
+- The request body is `{thread_id?, context?, message, locale}` with an `Idempotency-Key` header,
+  as for commands; the SDK's default transport sends `{messages}`, so the frontend shapes the
+  request itself (the transport's request hook). `post_chat_message` has no
+  `/v1/commands` route: it runs only as the start of a chat turn.
+- A repeated `Idempotency-Key` with the same body doesn't run the turn again: a finished turn
+  replays from the stored messages as `start`, `data-user-message`, `data-answer`, `finish` (no
+  status or tool parts), a failed one as `start`, `data-user-message`, `error`; a turn still
+  running answers 409. The same key with another body is 409 `idempotency_conflict`, as for
+  commands. So a client retries a cut-off stream with the same key.
+- `data-tool` ids are assigned by the server from the call's position in the turn (`call-1`,
+  `call-2`, …, the position the command tools' idempotency keys use), never the provider's call
+  id. `GET /v1/chat/threads` filters by `context_type` and `context_id` together, over the same
+  object types a chat context may have.
+- The thread id reaches the client only in the transient `data-user-message`, so the client reads
+  it in `useChat`'s `onData` to send the next question to the same thread.
+- Not verified: how assistant-ui renders `data-*` parts as typed components, and whether
+  `transient` parts reach it outside `useChat`'s `onData`. Phase 8 starts from the merge that carries
+  this contract (M1, owner 2026-11-02); its developer confirms the framing against the version
+  they pin as a first step, and a change is amended here before task 7.13 replaces the 501.
+
+Other choices in the merged contract: `GET /v1/decisions/{id}/explanation` takes a required
+`locale` query parameter, the same locale as `request_explanation` and the chat request, so a
+user without a locale preference can be served. A claim's citations are shown inline
+(`LegalCitationView` with the stored citation's id, statute, section key, label and `as_of`;
+an object reference; or a catalog entry), so a popover needs no second request. Each claim cites
+one kind of source, its own (`legal` cites section versions only, `case` objects, `catalog`
+entries). A text run with any Unicode digit is refused by its type, `TextRun` (`domain/claims.py`).
+`GET /v1/drafts/{id}` is built in task 7.1 already (no task had it): the fields as stored,
+untyped until the specs (7.9), without claims until the drafter (7.14). Routes and commands
+whose task hasn't landed answer `501 not_implemented` (`NotImplementedYetError`, mapped once
+with the other command errors).

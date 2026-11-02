@@ -51,12 +51,17 @@ prompts-lock:
 token user:
     @{{ uv_run }} python ../infra/keycloak/dev_token.py {{ quote(user) }}
 
+# Replace a test user's case file with a persona's (no model call): `just seed aleksi --user aino.testi`
+[working-directory('backend')]
+seed persona *args:
+    {{ uv_run }} python -m raindeer.evals.seed {{ quote(persona) }} {{ args }}
+
 # Run the background worker (Procrastinate)
 [working-directory('backend')]
 worker:
     {{ uv_run }} python -m raindeer.worker
 
-# Run the API and the worker in demo mode: fixed clock, intake replayed from cassettes (ADR-0024)
+# Run the API and the worker in demo mode: fixed clock, intake replayed from cassettes (ADR-0027)
 [working-directory('backend')]
 demo-up:
     #!/usr/bin/env bash
@@ -75,15 +80,6 @@ demo-up:
     api=$!
     # Either one stopping (the worker refusing to start, say) stops both; macOS bash has no `wait -n`.
     while kill -0 "$worker" 2>/dev/null && kill -0 "$api" 2>/dev/null; do sleep 1; done
-
-# Fill a dev realm user's empty case file with Aleksi's story (ADR-0024), e.g. `just seed eero.testi`
-[working-directory('backend')]
-seed user:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    # A plain assignment, so `set -e` stops here when no token comes back.
-    token="$(just token {{ quote(user) }})"
-    RAINDEER_SEED_TOKEN="$token" {{ uv_run }} python -m raindeer.dev.seed
 
 # Run backend, frontend and infra script linters, format checks and type checks
 lint: lint-backend lint-frontend lint-infra

@@ -13,7 +13,7 @@ document list or Your file screens there — those follow the same tokens and co
 Decisions: ADR-0003 (custom Next.js, BFF), ADR-0008 (commands, idempotency, propose semantics),
 ADR-0009 (deletion signs the user out), ADR-0010 (access tokens), ADR-0011 (findings rendered
 from kind and payload through i18n), ADR-0015 (upload limits; HEIC), ADR-0016 (document review),
-ADR-0023 (session, proxy, client, i18n; proposed), ADR-0024 (demo clock, replayed intake, seed;
+ADR-0026 (session, proxy, client, i18n; proposed), ADR-0027 (demo clock, replayed intake, seed;
 accepted 2026-10-30).
 
 Owner of phase 8: Parke (planning, 2026-10-30), who accepts its ADRs and dependencies and signs
@@ -29,9 +29,9 @@ the session log goes into the task's Notes and the commit message; `STATUS.md` i
 `main` after the merge, not on the branch.
 
 Decisions from planning (owner, 2026-10-30):
-- The seed replays the real intake on the recorded cassettes (ADR-0024), no live model calls.
+- The seed replays the real intake on the recorded cassettes (ADR-0027), no live model calls.
 - The demo and end-to-end "today" is a fixed clock, `2026-10-05T09:00+03:00`, allowed only with
-  synthetic data (ADR-0024).
+  synthetic data (ADR-0027).
 - Benefits and What if render the existing views with honest empty states; their full screens
   come with phase 6. No illustrative amount or date from the prototype is ever rendered
   (AGENTS.md rule 1).
@@ -124,12 +124,12 @@ Notes:
 
 ## 8.2 Demo mode: fixed clock, replayed worker and `just seed`
 Status: done
-Depends on: 8.1, owner: ADR-0024 accepted (2026-10-30)
+Depends on: 8.1, owner: ADR-0027 accepted (2026-10-30)
 Suggested model: opus high
 Branch: `phase-8/frontend`
 
 - `RAINDEER_FIXED_NOW`: a frozen `Clock` for the API and the worker, refused at startup without
-  `RAINDEER_SYNTHETIC_DATA_ONLY=true`, warning logged while set (ADR-0024).
+  `RAINDEER_SYNTHETIC_DATA_ONLY=true`, warning logged while set (ADR-0027).
 - `RAINDEER_LLM_CASSETTES`: in `replay` mode the worker answers from every cassette in the
   directory; move `MultiCassetteTransport` from the tests into `raindeer.llm.replay`.
 - `just seed <user>`: Aleksi's case file through commands, in-process, on the cassettes, each
@@ -179,7 +179,7 @@ Notes:
   from `received_on`.
 - Found: the cassettes match only with `RAINDEER_LLM_EXTERNAL_ALIASES=raindeer-ocr` (as recorded;
   the dev `.env` lists every alias, which redacts differently). `demo-up` sets it; nothing leaves
-  the machine in replay. Added to ADR-0024, with the lost-job sweep not running on a frozen clock.
+  the machine in replay. Added to ADR-0027, with the lost-job sweep not running on a frozen clock.
 - Seed (`raindeer.dev.seed`): in-process app with the dev database and S3, the user's token from
   `just token`, an in-memory queue run inline and a settable clock. Onboarding on the first
   receipt date (2026-04-20), the nine golden Aleksi PDFs in the phase 3 order on their receipt
@@ -206,7 +206,7 @@ Notes:
 
 ## 8.3 Frontend foundation: dependencies, generated client, i18n, tokens and shell
 Status: todo
-Depends on: 8.1 merged, owner: ADR-0023 accepted and its dependencies approved
+Depends on: 8.1 merged, owner: ADR-0026 accepted and its dependencies approved
 Suggested model: opus high
 Branch: `phase-8/frontend`
 
@@ -243,7 +243,7 @@ Suggested model: opus high
 
 - Login, callback and logout routes with `openid-client` (code + PKCE + state) against
   `raindeer-web`; encrypted session cookie, refresh before expiry, logout through Keycloak's
-  end-session endpoint (ADR-0023).
+  end-session endpoint (ADR-0026).
 - `app/api/v1/[...path]/route.ts`: streaming proxy with the bearer token, `Cookie` stripped,
   `Origin` check on `POST`; 401 from the API after a failed refresh sends the user to sign in.
 - Signed-out pages redirect to sign-in; the signup "deal" screen (concept, user flow step 1) is
@@ -484,7 +484,7 @@ Notes:
 ## 8.13 Chat panel against phase 7's contract
 Status: blocked
 Depends on: 8.5, phase 7 merged to `main` and `main` merged into `phase-8/frontend`, owner: the chat library chosen
-with that contract (ADR-0023 lists assistant-ui and the AI SDK)
+with that contract (ADR-0026 lists assistant-ui and the AI SDK)
 Suggested model: opus high
 
 - Scoped chat panel (side panel on desktop, sheet on mobile, after `Decision.dc.html`): the

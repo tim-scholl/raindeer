@@ -8,7 +8,7 @@ interactions sorted by request hash, no timestamps. A cassette named `*.json.gz`
 gzip-compressed, for the large corpus embedding cassettes (ADR-0021).
 
 `CassetteDirectoryTransport` answers from every cassette in a directory, for the demo worker
-(`RAINDEER_LLM_CASSETTES`, ADR-0024).
+(`RAINDEER_LLM_CASSETTES`, ADR-0027).
 """
 
 import asyncio
@@ -168,7 +168,7 @@ class MultiCassetteTransport(httpx2.AsyncBaseTransport):
 
 
 class CassetteDirectoryTransport(MultiCassetteTransport):
-    """Every cassette under `directory` (ADR-0024). A request none recorded fails as a gateway
+    """Every cassette under `directory` (ADR-0027). A request none recorded fails as a gateway
     that can't be reached: the client reports the model unavailable, and intake fails the
     document as in an outage."""
 

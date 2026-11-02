@@ -298,7 +298,7 @@ def test_record_and_replay_need_a_cassette() -> None:
         ReplayTransport("record", None)
 
 
-# --- A directory of cassettes (ADR-0024) ------------------------------------------------
+# --- A directory of cassettes (ADR-0027) ------------------------------------------------
 
 
 async def _record_embedding(cassette: Path, body: dict[str, Any]) -> None:

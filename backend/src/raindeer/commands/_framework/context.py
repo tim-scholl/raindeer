@@ -63,7 +63,7 @@ class SystemClock:
 
 @dataclass(frozen=True, slots=True)
 class FrozenClock:
-    """Always the same instant: the demo clock (ADR-0024)."""
+    """Always the same instant: the demo clock (ADR-0027)."""
 
     at: datetime
 
@@ -73,7 +73,7 @@ class FrozenClock:
 
 def clock_from_settings(settings: Settings) -> Clock:
     """The system clock, or the demo clock `RAINDEER_FIXED_NOW` with a warning: the API and the
-    worker log it at startup (ADR-0024)."""
+    worker log it at startup (ADR-0027)."""
     if settings.fixed_now is None:
         return SystemClock()
     structlog.get_logger(__name__).warning("fixed_clock", now=settings.fixed_now.isoformat())
