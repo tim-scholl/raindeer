@@ -1,9 +1,9 @@
 # Status
 
-_Last updated: 2026-11-02 (ADR-0023–0025 reviewed and amended, still proposed)_
+_Last updated: 2026-11-02 (ADR-0023–0025 accepted; next: task 7.1)_
 
-**Phase:** 7 — Agents, planned 2026-10-31 (17 tasks); waiting for the owner to accept ADR-0023, ADR-0024 and ADR-0025
-**Next:** after the ADRs: 7.1 (the agents' API contract) and, in parallel, 7.2 (seed command), 7.3 (redaction keeps statute and company names), 7.4 (a spent budget fails as a rejected request) and 7.5 (Kela letters' appeal route); then M1, the first merge to `main` (7.1 and 7.2), for phase 8
+**Phase:** 7 — Agents, planned 2026-10-31 (17 tasks); ADR-0023, ADR-0024 and ADR-0025 accepted 2026-11-02
+**Next:** 7.1 (the agents' API contract) and, in parallel, 7.2 (seed command), 7.3 (redaction keeps statute and company names), 7.4 (a spent budget fails as a rejected request) and 7.5 (Kela letters' appeal route); then M1, the first merge to `main` (7.1 and 7.2), for phase 8
 **Then:** phase 7 (owner) alongside phase 8 (a co-developer) → alignment session (MVP checkpoint) → phase 6 (with 5.11) → phase 9 as showcase readiness. Re-plan 2026-10-28 (`docs/implementation-plan.md`, "Revised order"): university project, about 100 € for hosted models, artificial data, no lawyer review; 5.11 moved to phase 6, 5.12 deferred
 **Branch:** `phase-7/agents`, created from `main` at `cfb6aba` on 2026-10-31, pushed; it carries 5.16b's decisions (`32c3db5` on the old phase 5 branch, cherry-picked: it missed PR #7). Merges to `main` at M1 (7.1, 7.2), M2 (7.12, 7.13) and M3 (phase end)
 ## Owner actions needed
@@ -46,7 +46,7 @@ _Last updated: 2026-11-02 (ADR-0023–0025 reviewed and amended, still proposed)
 - [ ] Phase 5: sign off the section-history flags and consistency disagreements (5.4, 5.7), the reference parser's rules (5.8) and the parameter seed (5.11, moved to phase 6 on 2026-10-28) — the eval questions (5.6) signed off 2026-10-29 after Olli's review; 5.3's parser choices and 5.4's history signed off 2026-10-27 (two flag rules added to 5.7); 5.7's 24 flags and 5.8's reference rules signed off 2026-10-30; open only for 5.11's seed, moved to phase 6
 - [x] Phase 5 (task 5.14): push `phase-5/legal-corpus` (the commits after `ee83620`: `5b33b87`, 5.17 and 5.14), confirm CI `backend` and `frontend` are green (the phase 5 integration test runs in `backend`, about 15 s, no network), and open the phase 5 PR — merged as PR #7 (2026-10-31)
 - [ ] Phase 5: check the Finlex open data terms of use (the API pages state no licence; statutes aren't protected by copyright) — before staging, not blocking phase 5; no staging in the university project (2026-10-28), worth a look before the showcase
-- [ ] Phase 7: review and accept or amend ADR-0023 (own tool loop instead of Pydantic AI, tools, chat API and SSE), ADR-0024 (claims, value slots, verifier, stored explanations) and ADR-0025 (draft specs, the `appeal` draft type, drafter, export) — before task 7.1
+- [x] Phase 7: review and accept or amend ADR-0023 (own tool loop instead of Pydantic AI, tools, chat API and SSE), ADR-0024 (claims, value slots, verifier, stored explanations) and ADR-0025 (draft specs, the `appeal` draft type, drafter, export) — before task 7.1 — accepted 2026-11-02 after the review's amendments
 - [ ] Phase 7: approve the redaction rule of task 7.3 (statute names and company forms kept: an egress change) and the re-recording set of task 7.5 (ADR-0022 amendment)
 - [ ] Phase 7: sign off the agent eval questions, the referral catalog, the labelled claims and the thresholds (7.8, before 7.16), the draft specs' texts, recipients and citations (7.9), and rate a sample of 20 recorded answers (7.16)
 - [ ] Phase 7: approve `python-docx` and `reportlab` as runtime dependencies, capped at the minor version — before task 7.15
@@ -57,9 +57,7 @@ Full list: `docs/owner-checklist.md`
 
 ## Decisions needed
 
-- Phase 7, ADR-0024: the easy-language mode per language (proposed: selkokieli, lättläst svenska, plain English) — before 7.12
-- Phase 7, ADR-0025: the total cap on a draft's fields (proposed: 20,000 characters) — before 7.10
-- The full data policy for hosted providers (ADR-0012) stays settled by the re-plan (owner, 2026-10-28): artificial data only
+- None open. Phase 7's (2026-11-02, with ADR-0023–0025): explanations cite the law as of the decision's period start; easy language is selkokieli, lättläst svenska or plain English; a draft's fields are capped at 20,000 characters in total. The full data policy for hosted providers (ADR-0012) stays settled by the re-plan (owner, 2026-10-28): artificial data only
 
 ## Needs owner review
 
@@ -108,6 +106,7 @@ Dropped 2026-10-28 (owner): deployment-only items (tz data in a slim image, the 
 
 ## Session log
 
+- 2026-11-02 — ADR-0023, ADR-0024 and ADR-0025 accepted by the owner (docs only), Opus 5.5, with the two proposals left in them confirmed: easy language per locale (selkokieli, lättläst svenska, plain English) and the 20,000-character draft cap. Statuses, the plan's stack table ("Agents": own tool loop), the owner checklist, `docs/tasks/phase-7.md` and STATUS updated. Next: task 7.1.
 - 2026-11-02 — ADR-0023–0025 reviewed with the owner (docs only), Opus 5.5. The agent re-read the three ADRs and raised six points. Owner decided: a decision's explanation cites the law as of the start of its period (decision date without one), since a decision issued before a change in the law for a later period is applied under the new wording; numbers written as words stay unchecked in code (an accepted gap, the rated sample would show them); an agent discards directly only drafts an agent created in the same thread, else it proposes; agents keep to `choice` fields. Fixed without a decision: a `failed` explanation may be requested again; editing a drafted field drops its citations. ADR-0024, ADR-0025, `docs/tasks/phase-7.md` (7.7, 7.10, 7.12) and STATUS updated; the ADRs stay Proposed until the owner accepts them.
 - 2026-10-31 — Phase 7 planned (docs only, `/plan-phase 7`), Opus 5.5. Read the plan, the concept, the ADRs, the earlier task notes and the code (read only). Found: `LlmClient` has no tool-result messages and no streaming; Pydantic AI isn't a dependency and would bypass the type-based egress guard; a message mixing corpus text and case-file values can't leave as public or redacted text; the prototype's explanation contains amounts (rule 1); `DraftType` has no valitus, which Aleksi's housing allowance decision needs (4.3); GDPR Art. 15 and the openness act aren't in the corpus; the realm has two test users. Owner decided as recommended: an own tool loop over `LlmClient` (no Pydantic AI; answers shown whole after verification), an `appeal` draft type with the synthetic letters corrected in phase 7, the seed command built in phase 7 and merged early with the API contract, explanations stored and produced on demand. Written: `docs/tasks/phase-7.md` (17 tasks, merges M1–M3), ADR-0023, ADR-0024 and ADR-0025 (proposed); STATUS owner actions, decisions and parked items updated.
 - 2026-10-31 — Phase 5 closed, `phase-7/agents` created (docs only), Opus 5.5. Phase 5 merged as PR #7 (`cfb6aba`, merge commit) without the local `32c3db5` (5.16b's decisions); on the owner's go, `phase-7/agents` cut from `main` and the commit cherry-picked. 5.14 marked done: its CI criteria rest on PR #7's merge under the required `backend` and `frontend` checks (the run not read: no `gh`). Owner checklist, plan outcome and STATUS updated.

@@ -1,7 +1,7 @@
 # ADR-0025: Draft catalog specs, the drafter and DOCX/PDF export
 
-- Status: Proposed
-- Date: 2026-10-31
+- Status: Accepted
+- Date: 2026-10-31 (accepted 2026-11-02)
 - Amends: ADR-0008 (draft commands: field validation, the agent's edits, the body)
 - Builds on: ADR-0024 (claims and slots)
 
@@ -50,7 +50,7 @@ specs:
 
 **Commands.**
 - `update_draft_fields` accepts only the spec's fields, enforces their limits and a total of
-  20,000 characters per draft (owner to confirm). An agent may set only `choice` fields; it
+  20,000 characters per draft (owner, 2026-11-02). An agent may set only `choice` fields; it
   can't write text into a draft except through the drafter (owner, 2026-11-02: what the user
   wants to add in their own words, they type in the draft). An edit of a `drafted` field drops
   that field's citations: the text is now the user's, and the draft view shows it as such.

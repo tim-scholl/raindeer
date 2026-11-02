@@ -13,8 +13,9 @@ principles, User flow (step 5), Object model, Legal knowledge pipeline (retrieva
 source-checking). Prototype: `docs/design/prototype/Decision.dc.html` (modes, scoped chat),
 `Drafts.dc.html`.
 Decisions: ADR-0006, ADR-0008, ADR-0009, ADR-0011, ADR-0013, ADR-0014, ADR-0017, ADR-0020,
-ADR-0021, ADR-0022, and the proposed ADR-0023 (agent runtime, tools, chat API), ADR-0024 (claims,
-value slots, verifier, stored explanations) and ADR-0025 (draft specs, drafter, export).
+ADR-0021, ADR-0022, and ADR-0023 (agent runtime, tools, chat API), ADR-0024 (claims,
+value slots, verifier, stored explanations) and ADR-0025 (draft specs, drafter, export),
+accepted 2026-11-02.
 Branch: `phase-7/agents`, from `main` at `cfb6aba` (phase 5 merged, PR #7). One developer (the
 owner); phase 8 runs in parallel on its own branch (a co-developer).
 
@@ -59,8 +60,7 @@ Phase done when:
 Who runs what: any developer with the provider keys may make live calls and record, within their
 gateway's cap (ADR-0022); tests and CI replay. The owner accepts the ADRs, approves the redaction
 rule (7.3), the re-recording set (7.5) and the new dependencies (7.15), signs off the eval
-questions, referral catalog and thresholds (7.8) and the draft specs (7.9), confirms ADR-0024's
-easy-language modes, runs `just migrate` (7.12) and opens the pull requests to
+questions, referral catalog and thresholds (7.8) and the draft specs (7.9), runs `just migrate` (7.12) and opens the pull requests to
 `main`. The phase 8 developer agrees the SSE protocol and the examples in 7.1.
 
 Merges to `main` (re-plan 2026-10-28: API changes reach `main` in small merges): M1 after 7.1 and
@@ -100,7 +100,7 @@ worktree is used.
 
 ## 7.1 The agents' API contract, merged early
 Status: todo
-Depends on: owner: ADR-0023, ADR-0024 and ADR-0025 accepted (or amended)
+Depends on: owner: ADR-0023, ADR-0024 and ADR-0025 accepted (2026-11-02)
 Suggested model: opus high
 
 - Pure models in `domain/claims.py`: a claim (kind, parts of text runs and value slots, citation
@@ -357,7 +357,7 @@ Suggested model: sonnet high
   `appeal` route) and picks the type from a decision's appeal type when the button asks for
   "the appeal".
 - `update_draft_fields` accepts only spec fields within their limits and a 20,000-character total
-  (owner to confirm); an agent may set only `choice` fields; an edit of a `drafted` field drops
+  (ADR-0025); an agent may set only `choice` fields; an edit of a `drafted` field drops
   that field's citations (ADR-0025).
 - `body` is rendered from the template, fields and resolved slots by every command that changes
   a field (pure renderer in `drafts/render.py`).
@@ -397,8 +397,7 @@ Done when:
 
 ## 7.12 Explanations of decisions
 Status: todo
-Depends on: 7.11, 7.2; owner: `just migrate` after this task (0008); confirms ADR-0024's
-easy-language modes
+Depends on: 7.11, 7.2; owner: `just migrate` after this task (0008)
 Suggested model: opus high
 Parallel: yes (with 7.13, 7.14, 7.15)
 

@@ -1,7 +1,7 @@
 # ADR-0024: Verified claims, value slots and stored explanations
 
-- Status: Proposed
-- Date: 2026-10-31
+- Status: Accepted
+- Date: 2026-10-31 (accepted 2026-11-02)
 - Builds on: ADR-0006 (engines compute), ADR-0011 (model text), ADR-0020 (section versions),
   ADR-0021 (corpus tools), ADR-0023 (agent runtime)
 
@@ -80,7 +80,7 @@ provision couldn't be found in the corpus.
 
 **Modes.** Headline, plain language, easy language and legal detail are generated in one
 structured call per locale. Easy language is selkokieli in Finnish, lättläst svenska in Swedish
-and plain English in English (owner to confirm). Corpus passages are Finnish or Swedish; an
+and plain English in English (owner, 2026-11-02). Corpus passages are Finnish or Swedish; an
 English explanation cites the Finnish wording.
 
 **Referrals.** An out-of-scope chat question gets a referral from `docs/catalog/referrals.yaml`

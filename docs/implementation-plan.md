@@ -64,7 +64,7 @@ These follow the frameworks table in the concept doc, narrowed to one choice per
 | Object storage | S3-compatible: SeaweedFS locally (ADR-0007), managed storage in production | MinIO Community Edition is unmaintained upstream |
 | Encryption | `cryptography` (AES-GCM), envelope encryption | `KeyProvider` interface: local key file in dev, cloud KMS in production |
 | Identity | Keycloak (OIDC, passkeys) | FTN broker (Idura or Signicat) added later as an identity provider in Keycloak |
-| Agents | Pydantic AI | OpenAI-compatible provider pointed at LiteLLM |
+| Agents | Own tool loop over the LLM client (ADR-0023) | Not Pydantic AI (owner, 2026-11-02): keeps the egress guard, replay and tracing in one client |
 | LLM gateway | LiteLLM proxy | Role aliases in `config.yaml`; its own Postgres database; local or shared instance (ADR-0012) |
 | Document parsing | Docling + an OCR engine, PyMuPDF | `OcrProvider` interface: a local engine or hosted OCR through the gateway |
 | PII | Microsoft Presidio | Custom Finnish recognizers: henkilötunnus with checksum, IBAN, phone, address |
@@ -479,7 +479,7 @@ Re-planned (owner, 2026-10-28): after phases 7 and 8 and their alignment, not be
 
 Re-planned (owner, 2026-10-28): runs alongside phase 8, on hosted models (5.16). Its first task fixes the API contract for explanations and chat and merges to `main` early, so the frontend can build against it. Explanations of rules results wait for phase 6.
 
-Planned (2026-10-31): `docs/tasks/phase-7.md`, ADR-0023, ADR-0024 and ADR-0025 (proposed). Owner: an own tool loop over the LLM client instead of Pydantic AI (ADR-0023, replacing the stack table's "Agents" row once accepted), chat answers shown whole after verification; values in model text as slots the system fills; explanations stored and produced on demand; a fourth draft type, `appeal` (valitus), with the synthetic Kela letters corrected; the seed command for synthetic case files built here and merged to `main` with the contract.
+Planned (2026-10-31): `docs/tasks/phase-7.md`, ADR-0023, ADR-0024 and ADR-0025 (proposed). Owner: an own tool loop over the LLM client instead of Pydantic AI (ADR-0023, accepted 2026-11-02 with ADR-0024 and ADR-0025; the stack table's "Agents" row updated), chat answers shown whole after verification; values in model text as slots the system fills; explanations stored and produced on demand; a fourth draft type, `appeal` (valitus), with the synthetic Kela letters corrected; the seed command for synthetic case files built here and merged to `main` with the contract.
 
 ### Phase 8 — Frontend
 

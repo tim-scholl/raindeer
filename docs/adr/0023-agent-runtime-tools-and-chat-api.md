@@ -1,7 +1,7 @@
 # ADR-0023: Agent runtime, tools and the chat API
 
-- Status: Proposed
-- Date: 2026-10-31
+- Status: Accepted
+- Date: 2026-10-31 (accepted 2026-11-02)
 - Amends: ADR-0013 (Pydantic AI in phase 7), ADR-0017 and ADR-0022 (messages built from public
   and redacted parts)
 
