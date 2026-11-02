@@ -118,8 +118,8 @@ merge is agreed with the co-developer. Redacting every tool result costs a spaCy
 
 ## Amendments
 
-**2026-11-02 — The chat stream's framing and the contract as merged (task 7.1; proposed to the
-phase 8 developer, not yet agreed).** Checked against the AI SDK's stream protocol and data-part
+**2026-11-02 — The chat stream's framing and the contract as merged (task 7.1; to be confirmed by
+the phase 8 developer).** Checked against the AI SDK's stream protocol and data-part
 docs (ai-sdk.dev, read 2026-11-02; the pages name no version). Phase 8 pins no AI SDK version yet
 (no `ai` or assistant-ui in `frontend/package.json`, no phase 8 branch), so the check is against
 the current UI message stream, protocol `v1`:
@@ -155,8 +155,9 @@ the current UI message stream, protocol `v1`:
 - The thread id reaches the client only in the transient `data-user-message`, so the client reads
   it in `useChat`'s `onData` to send the next question to the same thread.
 - Not verified: how assistant-ui renders `data-*` parts as typed components, and whether
-  `transient` parts reach it outside `useChat`'s `onData`. The phase 8 developer confirms the
-  framing against the version they pin; a change is made here, before the agents land.
+  `transient` parts reach it outside `useChat`'s `onData`. Phase 8 starts from the merge that carries
+  this contract (M1, owner 2026-11-02); its developer confirms the framing against the version
+  they pin as a first step, and a change is amended here before task 7.13 replaces the 501.
 
 Other choices in the merged contract: `GET /v1/decisions/{id}/explanation` takes a required
 `locale` query parameter, the same locale as `request_explanation` and the chat request, so a

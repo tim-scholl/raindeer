@@ -32,7 +32,8 @@ Owner decisions at planning (2026-10-31):
 Phase done when:
 - [ ] The agents' API contract (ADR-0023) is on `main` before the agents: routes, request and
   response models, the SSE events, examples under `docs/api/examples/` validated by a test, and
-  the seed command; the SSE protocol agreed with the phase 8 developer (task 7.1, 7.2)
+  the seed command (task 7.1, 7.2); the SSE framing written into ADR-0023 (7.1) and confirmed by
+  the phase 8 developer, who starts from M1, before 7.13 lands
 - [ ] `just eval agents` on the recorded run (thresholds confirmed by the owner before 7.16):
   - no digit in any model-written text run shown, and every value slot resolves to a stored
     object (code check, all answers, explanations and drafted paragraphs);
@@ -61,7 +62,8 @@ Who runs what: any developer with the provider keys may make live calls and reco
 gateway's cap (ADR-0022); tests and CI replay. The owner accepts the ADRs, approves the redaction
 rule (7.3), the re-recording set (7.5) and the new dependencies (7.15), signs off the eval
 questions, referral catalog and thresholds (7.8) and the draft specs (7.9), runs `just migrate` (7.12) and opens the pull requests to
-`main`. The phase 8 developer agrees the SSE protocol and the examples in 7.1.
+`main`. The phase 8 developer starts from M1 (owner, 2026-11-02) and, as phase 8's first step,
+confirms the SSE framing and the examples against the AI SDK version they pin, before 7.13.
 
 Merges to `main` (re-plan 2026-10-28: API changes reach `main` in small merges): M1 after 7.1 and
 7.2 (with whichever of 7.3–7.5 are done), M2 after 7.12 and 7.13 (real explanation and chat
@@ -99,7 +101,7 @@ worktree is used.
 ---
 
 ## 7.1 The agents' API contract, merged early
-Status: implemented (2026-11-02); open: the phase 8 developer's agreement on the SSE framing, and M1
+Status: implemented (2026-11-02); done once M1 is merged
 Depends on: owner: ADR-0023, ADR-0024 and ADR-0025 accepted (2026-11-02)
 Suggested model: opus high
 
@@ -113,8 +115,9 @@ Suggested model: opus high
   registered with their inputs and agent modes. Handlers that don't exist yet answer 501
   `not_implemented` (one error type, mapped once).
 - SSE event models and their encoder. Check the framing against the Vercel AI SDK UI message
-  stream of the version phase 8 pins, agree it with the phase 8 developer, and record the outcome
-  in ADR-0023 (amendment or acceptance note).
+  stream and record it in ADR-0023 (amendment). The phase 8 developer confirms it against the
+  version they pin once phase 8 starts from M1 (owner, 2026-11-02); a change is amended before
+  7.13 replaces the 501.
 - `docs/api/examples/`: one JSON example per new response and one SSE transcript per sequence
   (answer, referral, error), each validated against the models by a test, for the frontend's
   mocks. `backend/openapi.json` regenerated (`just openapi`).
@@ -135,9 +138,8 @@ Done when:
   (`tests/queries/test_queries_agents_examples.py`: every file is mapped to a model and equals its
   re-serialisation; each SSE transcript parses, follows the part order and re-encodes byte for
   byte)
-- [ ] The SSE framing is agreed with the phase 8 developer and written into ADR-0023 — written
-  into ADR-0023 as a proposal (amendment 2026-11-02); not agreed yet: phase 8 has no branch and
-  pins no AI SDK version
+- [x] The SSE framing is written into ADR-0023 (amendment 2026-11-02); the phase 8 developer's
+  confirmation moved to phase 8's start, before 7.13 (owner, 2026-11-02: phase 8 forks from M1)
 - [ ] `just lint test` green; M1 opened by the owner (with 7.2) and merged to `main` — `just lint
   test` green 2026-11-02 (5,652 backend, frontend green); M1 waits for 7.2 and the owner
 
@@ -160,6 +162,8 @@ Notes:
   names the resolver accepts are listed in 7.11. `SlotUnit` has `days` and `eur_per_month`.
 - The examples were generated from the models with the encoder (a scratch script, not
   committed); later tasks edit them by hand and the test keeps them honest.
+- Owner (2026-11-02, after the commit): phase 8 starts from M1, so the co-developer confirms the
+  SSE framing then; the criterion was reworded and 7.13 depends on the confirmation.
 - Reviewer (2026-11-02): nothing blocking. Applied: a repeated `Idempotency-Key` on
   `POST /v1/chat` replays the stored turn (ADR-0023 amendment); `data-tool` ids are the server's
   (`call-N`); the thread filter takes the chat context's object types only; the draft examples
@@ -468,7 +472,8 @@ Done when:
 
 ## 7.13 The chat agent and its stream
 Status: todo
-Depends on: 7.6, 7.11, 7.8 (referral catalog)
+Depends on: 7.6, 7.11, 7.8 (referral catalog); the phase 8 developer's confirmation of the SSE
+framing (ADR-0023 amendment 2026-11-02), or its amendment
 Suggested model: opus high
 Parallel: yes (with 7.12, 7.14, 7.15)
 
