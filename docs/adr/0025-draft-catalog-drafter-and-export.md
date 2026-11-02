@@ -94,3 +94,16 @@ reconsideration; they are corrected in a phase 7 task so the appeal route is ext
 - Storing exported files: nothing needs them once the body is stored; they would be one more copy
   of personal data.
 - Asking for the henkilötunnus in the draft: convenient, but the product promises not to store it.
+
+## Amendments
+
+**2026-11-02 — The drafter runs as a worker job (owner, task 7.1 review).** ADR-0023 holds no
+transaction across a model call, and drafting with its verification takes about as long as an
+explanation, so `generate_draft_text` doesn't draft inside the request: like
+`request_explanation` (ADR-0024), it marks the draft's text `preparing` and enqueues a job, unless
+one is already `preparing`; the job runs the drafter and the verifier and stores the verified
+paragraphs, their citations and the re-rendered body through a system command. `GET
+/v1/drafts/{id}` shows `text_status` (`none`, `preparing`, `ready`, `failed`); a `failed` run may
+be requested again. Where the status is stored (a column on `drafts`, so a migration) is decided
+in task 7.14. The alternative, drafting inside the request, would hold the command's transaction
+and the user's lock across the model calls, or need a second command to store the result anyway.

@@ -142,6 +142,7 @@ async def test_a_draft_in_detail(
     assert {key: detail[key] for key in item} == item
     assert detail["spec_version"] is None
     assert detail["removed_claims"] == 0
+    assert detail["text_status"] == "none"
     assert detail["field_details"] == [
         {
             "name": name,

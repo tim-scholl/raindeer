@@ -8,6 +8,7 @@ draft with its fields as the catalog spec types them. Until the specs (task 7.9)
 """
 
 from datetime import datetime
+from enum import StrEnum
 from uuid import UUID
 
 from pydantic import AwareDatetime, JsonValue, NonNegativeInt
@@ -69,6 +70,18 @@ class DraftFieldView(ViewModel):
     user_edited: bool
 
 
+class DraftTextStatus(StrEnum):
+    """The drafter's run for this draft (ADR-0025 amendment 2026-11-02): a worker job, so the
+    view says when it is still writing."""
+
+    # Never requested, or the type has no drafted field.
+    NONE = "none"
+    PREPARING = "preparing"
+    READY = "ready"
+    # The run broke or every claim failed; it may be requested again.
+    FAILED = "failed"
+
+
 class DraftDetail(DraftItem):
     # The catalog spec version the fields follow; None while the type has no spec.
     spec_version: NonNegativeInt | None
@@ -76,6 +89,7 @@ class DraftDetail(DraftItem):
     field_details: list[DraftFieldView]
     # Claims the verifier removed from the drafted fields (ADR-0024).
     removed_claims: NonNegativeInt
+    text_status: DraftTextStatus
 
 
 def _texts(fields: dict[str, JsonValue]) -> dict[str, str]:
@@ -129,5 +143,10 @@ async def load_draft(ctx: ViewContext, draft_id: UUID) -> DraftDetail:
         for name, text in sorted(item.fields.items())
     ]
     return DraftDetail(
-        **item.model_dump(), spec_version=None, field_details=details, removed_claims=0
+        **item.model_dump(),
+        spec_version=None,
+        field_details=details,
+        removed_claims=0,
+        # The drafter's status is stored from task 7.14.
+        text_status=DraftTextStatus.NONE,
     )

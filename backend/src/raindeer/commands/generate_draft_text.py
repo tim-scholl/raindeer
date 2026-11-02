@@ -1,8 +1,9 @@
 """generate_draft_text: the drafter writes a draft's `drafted` fields as verified claims (user;
 an agent's call runs directly, ADR-0025).
 
-Refuses a draft without the source its spec requires. The contract is published in task 7.1;
-the handler lands in task 7.14 and answers `not_implemented` until then.
+It marks the draft's text `preparing` and enqueues the drafter as a worker job (ADR-0025
+amendment 2026-11-02). Refuses a draft without the source its spec requires. The contract is
+published in task 7.1; the handler lands in task 7.14 and answers `not_implemented` until then.
 """
 
 from collections.abc import Sequence

@@ -165,8 +165,8 @@ Notes:
   (`call-N`); the thread filter takes the chat context's object types only; the draft examples
   follow toimeentulotuki's reconsideration route (1412/1997 § 24, task 4.3), not 938/2014, and
   the drafted grounds are a `case` claim; a referral answer must carry its code and no claims;
-  draft field names are identifiers in spec order. Raised for the owner (STATUS, "Decisions
-  needed"): whether `generate_draft_text` runs as a job with a `preparing` state on the draft.
+  draft field names are identifiers in spec order. Owner decided after the review: the drafter
+  runs as a worker job, and `DraftDetail` gained `text_status` (ADR-0025 amendment, 7.14).
   Left as additive later: a failed message's error code in the thread view, the data request's
   fixed `legal_text` in the spec view, SSE keep-alive comments in the test parser.
 - No live call, spend 0.
@@ -503,6 +503,11 @@ Parallel: yes (with 7.12, 7.13, 7.15)
   and the spec's required citations; prompt `draft_<type>` v1 on `raindeer-draft` for the
   `drafted` fields; the verifier; the kept paragraphs stored in their fields with their
   citations; the body re-rendered.
+- As a worker job (ADR-0025 amendment 2026-11-02): `generate_draft_text` sets `text_status`
+  `preparing` and enqueues the drafter; a system command stores the result and sets `ready` or
+  `failed`; `GET /v1/drafts/{id}` shows the stored status (7.1 returns `none`). Storing the status
+  needs a column on `drafts`: in 7.12's migration 0008 if 7.12 hasn't run on the owner's
+  database yet, else a migration of its own (owner runs `just migrate`).
 - Chat offers `create_draft`, `generate_draft_text` and `discard_draft` as tools.
 - Recorded for the golden cases of `appeal`, `reconsideration_request` and `change_report`
   (`data_request` has no drafted field); spend in Notes.

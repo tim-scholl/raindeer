@@ -5565,6 +5565,9 @@
             "type": "integer",
             "minimum": 0.0,
             "title": "Removed Claims"
+          },
+          "text_status": {
+            "$ref": "#/components/schemas/DraftTextStatus"
           }
         },
         "additionalProperties": false,
@@ -5585,7 +5588,8 @@
           "updated_at",
           "spec_version",
           "field_details",
-          "removed_claims"
+          "removed_claims",
+          "text_status"
         ],
         "title": "DraftDetail"
       },
@@ -6030,6 +6034,17 @@
           "updated_at"
         ],
         "title": "DraftSummary"
+      },
+      "DraftTextStatus": {
+        "type": "string",
+        "enum": [
+          "none",
+          "preparing",
+          "ready",
+          "failed"
+        ],
+        "title": "DraftTextStatus",
+        "description": "The drafter's run for this draft (ADR-0025 amendment 2026-11-02): a worker job, so the\nview says when it is still writing."
       },
       "DraftType": {
         "type": "string",
