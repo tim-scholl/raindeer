@@ -6,9 +6,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 
-from raindeer.api import commands, corpus, health, queries, uploads
+from raindeer.api import chat, commands, corpus, drafts, health, queries, uploads
 from raindeer.commands import registry
-from raindeer.commands._framework import CommandServices
+from raindeer.commands._framework import CommandServices, NotImplementedYetError
 from raindeer.config import Settings, get_settings
 from raindeer.db.engine import create_engine, create_session_factory
 from raindeer.log import configure_logging
@@ -58,9 +58,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.token_validator = token_validator
     app.state.catalog = catalog
     app.add_exception_handler(RequestValidationError, commands.request_validation_error)
+    app.add_exception_handler(NotImplementedYetError, commands.command_error)
     app.include_router(health.router)
     app.include_router(commands.build_router(registry))
     app.include_router(queries.router)
+    app.include_router(drafts.router)
+    app.include_router(chat.router)
     app.include_router(corpus.router)
     app.include_router(uploads.router)
     return app

@@ -1,0 +1,22 @@
+data: {"type":"start","messageId":"019a3c10-0000-7000-8000-000000000007"}
+
+data: {"type":"data-user-message","id":"user-message","data":{"message_id":"019a3c10-0000-7000-8000-000000000006","thread_id":"019a3c10-0000-7000-8000-000000000005"},"transient":true}
+
+data: {"type":"data-status","id":"status","data":{"status":"thinking"},"transient":true}
+
+data: {"type":"data-status","id":"status","data":{"status":"searching"},"transient":true}
+
+data: {"type":"data-tool","id":"call-1","data":{"name":"get_decision","objects":[{"type":"decision","id":"019a3c10-0000-7000-8000-000000000001"}]}}
+
+data: {"type":"data-tool","id":"call-2","data":{"name":"list_deadlines","objects":[{"type":"deadline","id":"019a3c10-0000-7000-8000-000000000002"}]}}
+
+data: {"type":"data-tool","id":"call-3","data":{"name":"get_section","objects":[]}}
+
+data: {"type":"data-status","id":"status","data":{"status":"checking"},"transient":true}
+
+data: {"type":"data-answer","id":"answer","data":{"kind":"answer","claims":[{"kind":"legal","parts":[{"type":"text","text":"Voit valittaa päätöksestä sosiaaliturvan muutoksenhakulautakuntaan. "},{"type":"text","text":"Valitus lähetetään Kelaan."}],"citations":[{"type":"section_version","citation_id":"019a3c10-0000-7000-8000-000000000203","section_version_id":"019a3c10-0000-7000-8000-000000000101","statute_id":"938/2014","section_key":"34","label":"34 §","heading":null,"language":"fin","as_of":"2026-11-01"}]},{"kind":"case","parts":[{"type":"text","text":"Valitusaikasi päättyy "},{"type":"slot","slot":"deadline.due_date","ref":"019a3c10-0000-7000-8000-000000000002","value":{"type":"date","value":"2026-12-07"},"unit":null,"provenance":"calculated"},{"type":"text","text":"."}],"citations":[{"type":"object","object":{"type":"deadline","id":"019a3c10-0000-7000-8000-000000000002"}}]}],"removed_claims":0,"referral":null,"objects":[{"type":"decision","id":"019a3c10-0000-7000-8000-000000000001"},{"type":"deadline","id":"019a3c10-0000-7000-8000-000000000002"}]}}
+
+data: {"type":"finish"}
+
+data: [DONE]
+

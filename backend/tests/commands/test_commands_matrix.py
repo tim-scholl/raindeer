@@ -8,7 +8,14 @@ from typing import Any
 from uuid import UUID
 
 import pytest
-from command_support import command_input, read_events, register, seed_fact, seed_source
+from command_support import (
+    NOT_IMPLEMENTED,
+    command_input,
+    read_events,
+    register,
+    seed_fact,
+    seed_source,
+)
 
 from raindeer.commands import registry
 from raindeer.commands._framework import (
@@ -22,9 +29,11 @@ from raindeer.commands._framework import (
 from raindeer.domain.ids import new_id
 from raindeer.domain.refs import ObjectType
 
-USER_COMMANDS = sorted(spec.name for spec in registry if spec.http_routable)
+ROUTABLE_COMMANDS = sorted(spec.name for spec in registry if spec.http_routable)
+USER_COMMANDS = [name for name in ROUTABLE_COMMANDS if name not in NOT_IMPLEMENTED]
+# Refused before the handler runs, so these include the unimplemented ones.
 USER_ONLY_COMMANDS = [
-    name for name in USER_COMMANDS if registry.get(name).agent_mode is AgentMode.FORBIDDEN
+    name for name in ROUTABLE_COMMANDS if registry.get(name).agent_mode is AgentMode.FORBIDDEN
 ]
 # Commands whose input names no object of the user's, so there is no other user's object to
 # try. The objects of create_draft and add_obligation are optional; their sources are tested

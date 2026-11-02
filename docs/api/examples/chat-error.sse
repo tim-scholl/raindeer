@@ -1,0 +1,12 @@
+data: {"type":"start","messageId":"019a3c10-0000-7000-8000-000000000007"}
+
+data: {"type":"data-user-message","id":"user-message","data":{"message_id":"019a3c10-0000-7000-8000-000000000006","thread_id":"019a3c10-0000-7000-8000-000000000005"},"transient":true}
+
+data: {"type":"data-status","id":"status","data":{"status":"thinking"},"transient":true}
+
+data: {"type":"data-status","id":"status","data":{"status":"searching"},"transient":true}
+
+data: {"type":"error","errorText":"model_unavailable"}
+
+data: [DONE]
+

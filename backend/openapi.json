@@ -663,6 +663,76 @@
         }
       }
     },
+    "/v1/commands/discard_draft": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Discard Draft",
+        "operationId": "discard_draft",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscardDraft"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Actor not permitted"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "409": {
+            "description": "Invalid transition or idempotency conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/commands/dismiss_deadline": {
       "post": {
         "tags": [
@@ -984,6 +1054,146 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ExportResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Actor not permitted"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "409": {
+            "description": "Invalid transition or idempotency conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/commands/generate_draft_text": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Generate Draft Text",
+        "operationId": "generate_draft_text",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateDraftText"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Actor not permitted"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "409": {
+            "description": "Invalid transition or idempotency conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/commands/request_explanation": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Request Explanation",
+        "operationId": "request_explanation",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestExplanation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
                 }
               }
             }
@@ -1657,6 +1867,71 @@
         }
       }
     },
+    "/v1/decisions/{decision_id}/explanation": {
+      "get": {
+        "tags": [
+          "views"
+        ],
+        "summary": "Get Explanation",
+        "operationId": "get_explanation",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "decision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Decision Id"
+            }
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Locale"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExplanationView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "501": {
+            "description": "not_implemented: its task hasn't landed"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/scenarios": {
       "get": {
         "tags": [
@@ -1713,6 +1988,60 @@
             "HTTPBearer": []
           }
         ]
+      }
+    },
+    "/v1/drafts/{draft_id}": {
+      "get": {
+        "tags": [
+          "views"
+        ],
+        "summary": "Get Draft",
+        "operationId": "get_draft",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/file": {
@@ -1833,6 +2162,293 @@
             "HTTPBearer": []
           }
         ]
+      }
+    },
+    "/v1/drafts/{draft_id}/export": {
+      "get": {
+        "tags": [
+          "views"
+        ],
+        "summary": "Export Draft",
+        "operationId": "export_draft",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Draft Id"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ExportFormat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The letter as an attachment",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "501": {
+            "description": "not_implemented: its task hasn't landed"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chat": {
+      "post": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Post Chat",
+        "operationId": "post_chat",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostChatMessage"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One part per `data:` line, then `data: [DONE]` (AI SDK UI message stream v1; examples in docs/api/examples/)",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatStreamEvent"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "501": {
+            "description": "not_implemented: its task hasn't landed"
+          },
+          "404": {
+            "description": "Thread or context object not found"
+          },
+          "409": {
+            "description": "Idempotency conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chat/threads": {
+      "get": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "List Chat Threads",
+        "operationId": "list_chat_threads",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "context_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "document",
+                    "decision",
+                    "benefit",
+                    "fact",
+                    "deadline",
+                    "obligation",
+                    "finding",
+                    "scenario",
+                    "draft"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Context Type"
+            }
+          },
+          {
+            "name": "context_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Context Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatThreadsView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "501": {
+            "description": "not_implemented: its task hasn't landed"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chat/threads/{thread_id}": {
+      "get": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Get Chat Thread",
+        "operationId": "get_chat_thread",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "thread_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Thread Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatThreadDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "501": {
+            "description": "not_implemented: its task hasn't landed"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/corpus/section-versions/{section_version_id}": {
@@ -2145,6 +2761,33 @@
         ],
         "title": "AnswerOnboarding",
         "description": "One or more answers; questions left out keep their earlier answer."
+      },
+      "AnswerPart": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "data-answer",
+            "title": "Type",
+            "default": "data-answer"
+          },
+          "id": {
+            "type": "string",
+            "const": "answer",
+            "title": "Id",
+            "default": "answer"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ChatAnswer"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "id",
+          "data"
+        ],
+        "title": "AnswerPart"
       },
       "AppealCorrection": {
         "properties": {
@@ -2523,6 +3166,28 @@
         ],
         "title": "BooleanValue"
       },
+      "CatalogCitationView": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "catalog",
+            "title": "Type"
+          },
+          "entry": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$",
+            "title": "Entry"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "entry"
+        ],
+        "title": "CatalogCitationView"
+      },
       "CatalogView": {
         "properties": {
           "document_types": {
@@ -2559,6 +3224,102 @@
           "onboarding"
         ],
         "title": "CatalogView"
+      },
+      "ChatAnswer": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ChatAnswerKind"
+          },
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimView"
+            },
+            "type": "array",
+            "title": "Claims"
+          },
+          "removed_claims": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Removed Claims"
+          },
+          "referral": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Referral"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "objects": {
+            "items": {
+              "$ref": "#/components/schemas/ObjectRef"
+            },
+            "type": "array",
+            "title": "Objects"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "claims",
+          "removed_claims",
+          "referral",
+          "objects"
+        ],
+        "title": "ChatAnswer"
+      },
+      "ChatAnswerKind": {
+        "type": "string",
+        "enum": [
+          "answer",
+          "referral"
+        ],
+        "title": "ChatAnswerKind"
+      },
+      "ChatContext": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "document",
+              "decision",
+              "benefit",
+              "fact",
+              "deadline",
+              "obligation",
+              "finding",
+              "scenario",
+              "draft"
+            ],
+            "title": "Type"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "id"
+        ],
+        "title": "ChatContext",
+        "description": "The object in view when the user asked."
+      },
+      "ChatErrorCode": {
+        "type": "string",
+        "enum": [
+          "agent_failed",
+          "model_unavailable",
+          "budget_exceeded"
+        ],
+        "title": "ChatErrorCode",
+        "description": "Why a turn ended without an answer; texts come from the i18n files."
       },
       "ChatMessage": {
         "properties": {
@@ -2649,6 +3410,63 @@
         ],
         "title": "ChatMessageStatus"
       },
+      "ChatMessageView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ChatMessageStatus"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatAnswer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "role",
+          "status",
+          "text",
+          "answer",
+          "created_at"
+        ],
+        "title": "ChatMessageView"
+      },
       "ChatRole": {
         "type": "string",
         "enum": [
@@ -2657,6 +3475,150 @@
           "tool"
         ],
         "title": "ChatRole"
+      },
+      "ChatStatus": {
+        "type": "string",
+        "enum": [
+          "thinking",
+          "searching",
+          "checking"
+        ],
+        "title": "ChatStatus"
+      },
+      "ChatStreamEvent": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/StartPart"
+          },
+          {
+            "$ref": "#/components/schemas/UserMessagePart"
+          },
+          {
+            "$ref": "#/components/schemas/StatusPart"
+          },
+          {
+            "$ref": "#/components/schemas/ToolPart"
+          },
+          {
+            "$ref": "#/components/schemas/AnswerPart"
+          },
+          {
+            "$ref": "#/components/schemas/FinishPart"
+          },
+          {
+            "$ref": "#/components/schemas/ErrorPart"
+          }
+        ],
+        "title": "ChatStreamEvent",
+        "description": "One `data:` line of the chat stream, for the API schema.",
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "data-answer": "#/components/schemas/AnswerPart",
+            "data-status": "#/components/schemas/StatusPart",
+            "data-tool": "#/components/schemas/ToolPart",
+            "data-user-message": "#/components/schemas/UserMessagePart",
+            "error": "#/components/schemas/ErrorPart",
+            "finish": "#/components/schemas/FinishPart",
+            "start": "#/components/schemas/StartPart"
+          }
+        }
+      },
+      "ChatThreadDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "context_object": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObjectRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/ChatMessageView"
+            },
+            "type": "array",
+            "title": "Messages"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "context_object",
+          "messages"
+        ],
+        "title": "ChatThreadDetail"
+      },
+      "ChatThreadSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "context_object": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObjectRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Message Count"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "last_message_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Message At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "context_object",
+          "message_count",
+          "created_at",
+          "last_message_at"
+        ],
+        "title": "ChatThreadSummary"
+      },
+      "ChatThreadsView": {
+        "properties": {
+          "threads": {
+            "items": {
+              "$ref": "#/components/schemas/ChatThreadSummary"
+            },
+            "type": "array",
+            "title": "Threads"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "threads"
+        ],
+        "title": "ChatThreadsView",
+        "description": "Most recently active first."
       },
       "Citation": {
         "properties": {
@@ -2763,6 +3725,99 @@
           "rejected"
         ],
         "title": "CitationStatus"
+      },
+      "ClaimKind": {
+        "type": "string",
+        "enum": [
+          "legal",
+          "case",
+          "catalog"
+        ],
+        "title": "ClaimKind"
+      },
+      "ClaimView": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ClaimKind"
+          },
+          "parts": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TextRun"
+                },
+                {
+                  "$ref": "#/components/schemas/ResolvedSlot"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "slot": "#/components/schemas/ResolvedSlot",
+                  "text": "#/components/schemas/TextRun"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Parts"
+          },
+          "citations": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/LegalCitationView"
+                },
+                {
+                  "$ref": "#/components/schemas/ObjectCitationView"
+                },
+                {
+                  "$ref": "#/components/schemas/CatalogCitationView"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "catalog": "#/components/schemas/CatalogCitationView",
+                  "object": "#/components/schemas/ObjectCitationView",
+                  "section_version": "#/components/schemas/LegalCitationView"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Citations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "parts",
+          "citations"
+        ],
+        "title": "ClaimView"
+      },
+      "ClaimsView": {
+        "properties": {
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimView"
+            },
+            "type": "array",
+            "title": "Claims"
+          },
+          "removed_claims": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Removed Claims"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "claims",
+          "removed_claims"
+        ],
+        "title": "ClaimsView"
       },
       "CodeValue-Input": {
         "properties": {
@@ -3889,6 +4944,21 @@
         ],
         "title": "DeliveryMethodCorrection"
       },
+      "DiscardDraft": {
+        "properties": {
+          "draft_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Draft Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft_id"
+        ],
+        "title": "DiscardDraft"
+      },
       "DismissDeadline": {
         "properties": {
           "deadline_id": {
@@ -4376,6 +5446,282 @@
         ],
         "title": "Draft"
       },
+      "DraftDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "type": {
+            "$ref": "#/components/schemas/DraftType"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DraftStatus"
+          },
+          "fields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Fields"
+          },
+          "body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "translation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation"
+          },
+          "source_object": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObjectRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sourced_AwareDatetime_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reply_due": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DueDate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_statuses": {
+            "items": {
+              "$ref": "#/components/schemas/DraftStatus"
+            },
+            "type": "array",
+            "title": "Next Statuses"
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/UserAction"
+            },
+            "type": "array",
+            "title": "Actions"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "spec_version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spec Version"
+          },
+          "field_details": {
+            "items": {
+              "$ref": "#/components/schemas/DraftFieldView"
+            },
+            "type": "array",
+            "title": "Field Details"
+          },
+          "removed_claims": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Removed Claims"
+          },
+          "text_status": {
+            "$ref": "#/components/schemas/DraftTextStatus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "status",
+          "fields",
+          "body",
+          "translation",
+          "source_object",
+          "submitted_at",
+          "reply_due",
+          "next_statuses",
+          "actions",
+          "created_at",
+          "updated_at",
+          "spec_version",
+          "field_details",
+          "removed_claims",
+          "text_status"
+        ],
+        "title": "DraftDetail"
+      },
+      "DraftFieldKind": {
+        "type": "string",
+        "enum": [
+          "user_text",
+          "choice",
+          "drafted",
+          "slot"
+        ],
+        "title": "DraftFieldKind",
+        "description": "Who writes a draft field (ADR-0025)."
+      },
+      "DraftFieldSpec": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Name"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DraftFieldKind"
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required"
+          },
+          "max_length": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Length"
+          },
+          "codes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "pattern": "^[a-z0-9][a-z0-9_]*$"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "kind",
+          "required",
+          "max_length",
+          "codes"
+        ],
+        "title": "DraftFieldSpec"
+      },
+      "DraftFieldView": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Name"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DraftFieldKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResolvedSlot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimView"
+            },
+            "type": "array",
+            "title": "Claims"
+          },
+          "user_edited": {
+            "type": "boolean",
+            "title": "User Edited"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "kind",
+          "text",
+          "value",
+          "claims",
+          "user_edited"
+        ],
+        "title": "DraftFieldView"
+      },
       "DraftItem": {
         "properties": {
           "id": {
@@ -4556,6 +5902,99 @@
         ],
         "title": "DraftSource"
       },
+      "DraftSourceSpec": {
+        "properties": {
+          "object_type": {
+            "$ref": "#/components/schemas/ObjectType"
+          },
+          "appeal_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AppealType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "object_type",
+          "appeal_type"
+        ],
+        "title": "DraftSourceSpec",
+        "description": "An object a draft may start from."
+      },
+      "DraftSpecView": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Version"
+          },
+          "languages": {
+            "items": {
+              "$ref": "#/components/schemas/Locale"
+            },
+            "type": "array",
+            "title": "Languages"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/DraftSourceSpec"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "recipient_codes": {
+            "items": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9][a-z0-9_]*$"
+            },
+            "type": "array",
+            "title": "Recipient Codes"
+          },
+          "submit_to_codes": {
+            "items": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9][a-z0-9_]*$"
+            },
+            "type": "array",
+            "title": "Submit To Codes"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/DraftFieldSpec"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "required_citations": {
+            "items": {
+              "$ref": "#/components/schemas/RequiredCitation"
+            },
+            "type": "array",
+            "title": "Required Citations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "languages",
+          "sources",
+          "recipient_codes",
+          "submit_to_codes",
+          "fields",
+          "required_citations"
+        ],
+        "title": "DraftSpecView",
+        "description": "A draft type's catalog spec (ADR-0025), without its templates and golden cases."
+      },
       "DraftStatus": {
         "type": "string",
         "enum": [
@@ -4596,6 +6035,17 @@
         ],
         "title": "DraftSummary"
       },
+      "DraftTextStatus": {
+        "type": "string",
+        "enum": [
+          "none",
+          "preparing",
+          "ready",
+          "failed"
+        ],
+        "title": "DraftTextStatus",
+        "description": "The drafter's run for this draft (ADR-0025 amendment 2026-11-02): a worker job, so the\nview says when it is still writing."
+      },
       "DraftType": {
         "type": "string",
         "enum": [
@@ -4612,12 +6062,23 @@
         "properties": {
           "code": {
             "$ref": "#/components/schemas/DraftType"
+          },
+          "spec": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DraftSpecView"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "code"
+          "code",
+          "spec"
         ],
         "title": "DraftTypeEntry"
       },
@@ -4678,6 +6139,143 @@
         ],
         "title": "EndObligation"
       },
+      "ErrorPart": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "error",
+            "title": "Type",
+            "default": "error"
+          },
+          "errorText": {
+            "$ref": "#/components/schemas/ChatErrorCode"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "errorText"
+        ],
+        "title": "ErrorPart"
+      },
+      "ExplanationModes": {
+        "properties": {
+          "headline": {
+            "$ref": "#/components/schemas/ClaimView"
+          },
+          "plain_language": {
+            "$ref": "#/components/schemas/ClaimsView"
+          },
+          "easy_language": {
+            "$ref": "#/components/schemas/ClaimsView"
+          },
+          "legal_detail": {
+            "$ref": "#/components/schemas/ClaimsView"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "headline",
+          "plain_language",
+          "easy_language",
+          "legal_detail"
+        ],
+        "title": "ExplanationModes",
+        "description": "The four modes of the decision view (prototype `Decision.dc.html`)."
+      },
+      "ExplanationState": {
+        "type": "string",
+        "enum": [
+          "none",
+          "preparing",
+          "ready",
+          "failed"
+        ],
+        "title": "ExplanationState"
+      },
+      "ExplanationView": {
+        "properties": {
+          "decision_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Decision Id"
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ExplanationState"
+          },
+          "explanation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation Id"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "modes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExplanationModes"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unresolved_legal_basis": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unresolved Legal Basis"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decision_id",
+          "locale",
+          "status",
+          "explanation_id",
+          "as_of",
+          "modes",
+          "unresolved_legal_basis",
+          "updated_at"
+        ],
+        "title": "ExplanationView"
+      },
       "ExportBundle": {
         "properties": {
           "schema_version": {
@@ -4728,6 +6326,14 @@
         "additionalProperties": false,
         "type": "object",
         "title": "ExportCaseFile"
+      },
+      "ExportFormat": {
+        "type": "string",
+        "enum": [
+          "docx",
+          "pdf"
+        ],
+        "title": "ExportFormat"
       },
       "ExportResult": {
         "properties": {
@@ -5798,6 +7404,22 @@
         ],
         "title": "FindingStatus"
       },
+      "FinishPart": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "finish",
+            "title": "Type",
+            "default": "finish"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "title": "FinishPart"
+      },
       "FinlexLink": {
         "properties": {
           "version_number": {
@@ -5822,6 +7444,21 @@
         ],
         "title": "FinlexLink",
         "description": "The newest consolidated version showing the wording, in Finlex's open data API."
+      },
+      "GenerateDraftText": {
+        "properties": {
+          "draft_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Draft Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft_id"
+        ],
+        "title": "GenerateDraftText"
       },
       "HTTPValidationError": {
         "properties": {
@@ -6002,6 +7639,73 @@
           "value"
         ],
         "title": "LegalBasisCorrection"
+      },
+      "LegalCitationView": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "section_version",
+            "title": "Type"
+          },
+          "citation_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Citation Id"
+          },
+          "section_version_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Section Version Id"
+          },
+          "statute_id": {
+            "type": "string",
+            "pattern": "^[1-9]\\d*/\\d{4}$",
+            "title": "Statute Id"
+          },
+          "section_key": {
+            "type": "string",
+            "pattern": "^(\\d+[a-z]{0,2}:)?\\d+[a-z]{0,2}$",
+            "title": "Section Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "heading": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heading"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "citation_id",
+          "section_version_id",
+          "statute_id",
+          "section_key",
+          "label",
+          "heading",
+          "language",
+          "as_of"
+        ],
+        "title": "LegalCitationView",
+        "description": "A section version, as served on `as_of`; its label and statute number come from the\ncorpus, never from the model."
       },
       "Locale": {
         "type": "string",
@@ -6464,6 +8168,25 @@
           "reminders"
         ],
         "title": "NowView"
+      },
+      "ObjectCitationView": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "object",
+            "title": "Type"
+          },
+          "object": {
+            "$ref": "#/components/schemas/ObjectRef"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "object"
+        ],
+        "title": "ObjectCitationView"
       },
       "ObjectRef": {
         "properties": {
@@ -6960,6 +8683,48 @@
         ],
         "title": "PossibleEntitlementPayload"
       },
+      "PostChatMessage": {
+        "properties": {
+          "thread_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thread Id"
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Message"
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message",
+          "locale"
+        ],
+        "title": "PostChatMessage"
+      },
       "ProvenanceEvent": {
         "properties": {
           "event_id": {
@@ -7109,6 +8874,22 @@
         ],
         "title": "ReceivedVia"
       },
+      "Referral": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_]*$",
+            "title": "Code"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "Referral"
+      },
       "ReminderItem": {
         "properties": {
           "id": {
@@ -7143,6 +8924,133 @@
         ],
         "title": "ReminderItem",
         "description": "A reminder sent in the app (ADR-0019); `id` is the notification's."
+      },
+      "RequestExplanation": {
+        "properties": {
+          "decision_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Decision Id"
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decision_id",
+          "locale"
+        ],
+        "title": "RequestExplanation"
+      },
+      "RequiredCitation": {
+        "properties": {
+          "statute_id": {
+            "type": "string",
+            "pattern": "^[1-9]\\d*/\\d{4}$",
+            "title": "Statute Id"
+          },
+          "section_key": {
+            "type": "string",
+            "pattern": "^(\\d+[a-z]{0,2}:)?\\d+[a-z]{0,2}$",
+            "title": "Section Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "statute_id",
+          "section_key"
+        ],
+        "title": "RequiredCitation"
+      },
+      "ResolvedSlot": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "slot",
+            "title": "Type",
+            "default": "slot"
+          },
+          "slot": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$",
+            "title": "Slot"
+          },
+          "ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MoneyValue-Output"
+              },
+              {
+                "$ref": "#/components/schemas/IntegerValue-Output"
+              },
+              {
+                "$ref": "#/components/schemas/BooleanValue-Output"
+              },
+              {
+                "$ref": "#/components/schemas/DateValue-Output"
+              },
+              {
+                "$ref": "#/components/schemas/PeriodValue-Output"
+              },
+              {
+                "$ref": "#/components/schemas/CodeValue-Output"
+              }
+            ],
+            "title": "Value",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "boolean": "#/components/schemas/BooleanValue-Output",
+                "code": "#/components/schemas/CodeValue-Output",
+                "date": "#/components/schemas/DateValue-Output",
+                "integer": "#/components/schemas/IntegerValue-Output",
+                "money": "#/components/schemas/MoneyValue-Output",
+                "period": "#/components/schemas/PeriodValue-Output"
+              }
+            }
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SlotUnit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/ProvenanceKind"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "slot",
+          "ref",
+          "value",
+          "unit",
+          "provenance"
+        ],
+        "title": "ResolvedSlot",
+        "description": "A slot with the stored value it names and where that value comes from."
       },
       "ResultRef": {
         "properties": {
@@ -7633,6 +9541,15 @@
         "title": "ShowIfIn",
         "description": "Ask only if the answer to `fact_key` is one of these codes."
       },
+      "SlotUnit": {
+        "type": "string",
+        "enum": [
+          "days",
+          "eur_per_month"
+        ],
+        "title": "SlotUnit",
+        "description": "How the frontend formats an integer or money slot; dates and periods need none."
+      },
       "Sourced_AwareDatetime_": {
         "properties": {
           "value": {
@@ -7705,6 +9622,98 @@
         ],
         "title": "Sourced[date]"
       },
+      "StartPart": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "start",
+            "title": "Type",
+            "default": "start"
+          },
+          "messageId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Messageid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "messageId"
+        ],
+        "title": "StartPart"
+      },
+      "StatusPart": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "data-status",
+            "title": "Type",
+            "default": "data-status"
+          },
+          "id": {
+            "type": "string",
+            "const": "status",
+            "title": "Id",
+            "default": "status"
+          },
+          "data": {
+            "$ref": "#/components/schemas/StatusUpdate"
+          },
+          "transient": {
+            "type": "boolean",
+            "const": true,
+            "title": "Transient",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "id",
+          "data",
+          "transient"
+        ],
+        "title": "StatusPart"
+      },
+      "StatusUpdate": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/ChatStatus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "StatusUpdate"
+      },
+      "TextRun": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "text",
+            "title": "Type",
+            "default": "text"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "text"
+        ],
+        "title": "TextRun"
+      },
       "TimelineView": {
         "properties": {
           "today": {
@@ -7745,6 +9754,57 @@
           "entries"
         ],
         "title": "TimelineView"
+      },
+      "ToolPart": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "data-tool",
+            "title": "Type",
+            "default": "data-tool"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^call-[1-9][0-9]{0,2}$",
+            "title": "Id"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ToolResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "id",
+          "data"
+        ],
+        "title": "ToolPart"
+      },
+      "ToolResult": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Name"
+          },
+          "objects": {
+            "items": {
+              "$ref": "#/components/schemas/ObjectRef"
+            },
+            "type": "array",
+            "title": "Objects"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "objects"
+        ],
+        "title": "ToolResult",
+        "description": "A tool call as the client sees it: no arguments, only what it returned of the user's."
       },
       "TrackDeadline": {
         "properties": {
@@ -7893,6 +9953,61 @@
         ],
         "title": "UserAction",
         "description": "User commands a view offers on an object; each is a routable command (tested)."
+      },
+      "UserMessage": {
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Message Id"
+          },
+          "thread_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Thread Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message_id",
+          "thread_id"
+        ],
+        "title": "UserMessage"
+      },
+      "UserMessagePart": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "data-user-message",
+            "title": "Type",
+            "default": "data-user-message"
+          },
+          "id": {
+            "type": "string",
+            "const": "user-message",
+            "title": "Id",
+            "default": "user-message"
+          },
+          "data": {
+            "$ref": "#/components/schemas/UserMessage"
+          },
+          "transient": {
+            "type": "boolean",
+            "const": true,
+            "title": "Transient",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "id",
+          "data",
+          "transient"
+        ],
+        "title": "UserMessagePart"
       },
       "UserStatus": {
         "type": "string",

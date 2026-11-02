@@ -96,3 +96,20 @@ task 5.16).**
   `RAINDEER_SYNTHETIC_DATA_ONLY=true`; the `Settings` default stays `false`.
 - Besides the local allowlist, the config test holds an allowlist of hosted providers, each
   with its key variable.
+
+**2026-11-02 — statute and company names are kept (owner, task 7.3; ADR-0022 amendment
+2026-10-30).** The Finnish NER model also tags names that aren't people's: on the hosted mapping
+"Lagen om allmänt bostadsbidrag" and "Ravintola Kalliola Oy" reached the model as `[NAME]`.
+`redact` now keeps two kinds of name inside a span the model tags as a person:
+- what lies within the name of a corpus act, in Finnish or Swedish and in the forms the reference
+  parser reads (`corpus.references.ACT_NAMES`, built from the titles in `corpus/statutes.py`);
+- a line of the span that ends in a company form, or that a company form follows on the same
+  line: Oy, Oyj, Ab, Abp, Ky, Kb, also inflected ("Oy:n") or in capitals. Tmi, Ay and Hb aren't
+  on the list, since a sole trader's or partnership's name is often a person's. The list changes
+  only by an owner decision.
+The rest of the span, line by line, is still replaced when it holds a letter, so a person named
+beside an act or on the line before a company stays redacted. A span with nothing kept is
+replaced whole, as before. Accepted with the rule: a company named after a person ("Jari Salonen
+Oy", "Salonen Ky") reaches the model as written, since the form makes it a company's name. A
+company name with the form in front ("Asunto Oy Kalliolan Helmi") isn't covered. Measured in the extraction eval (`--live`, task 7.3): redaction recall per
+category no lower than on 2026-10-29.

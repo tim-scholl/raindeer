@@ -379,3 +379,151 @@ def test_a_missing_spacy_model_raises_instead_of_downloading(
 def test_amounts_dates_and_benefit_terms_survive_redaction() -> None:
     text = "Yleistuki on 1 234,56 euroa kuukaudessa ajalla 1.9.2026\N{EN DASH}31.8.2027. Kela."
     assert redact(text) == text
+
+
+# --- statute and company names kept (task 7.3, ADR-0017 amendment 2026-11-02) ----------------
+
+# Excerpts of the synthetic documents as intake sends them. The message's first line matters:
+# "Ravintola Kalliola Oy" is tagged as a name only after "Payslip:".
+DECISION_EXCERPT = (
+    "Decision letter:\n\nTillämpade bestämmelser\n"
+    "\N{EN DASH} Lagen om allmänt bostadsbidrag (938/2014) 7 §\n"
+)
+PAYSLIP_EXCERPT = (
+    "Payslip:\n\nTEST · sivu 1\nRavintola Kalliola Oy\nY-tunnus TEST-0000006\n"
+    "PALKKALASKELMA\nMaksupäivä 18.9.2026\nJari Salonen\n00530 Helsinki\n"
+    "Työntekijä Jari Salonen"
+)
+
+
+def test_a_corpus_act_name_reaches_the_model() -> None:
+    assert "Lagen om allmänt bostadsbidrag (938/2014) 7 §" in redact(DECISION_EXCERPT)
+
+
+def test_a_company_name_reaches_the_model_and_the_employee_does_not() -> None:
+    redacted = redact(PAYSLIP_EXCERPT)
+    assert "Ravintola Kalliola Oy" in redacted
+    assert "Salonen" not in redacted
+    assert "Jari" not in redacted
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Hakija Mikael Lindqvist. Lagen om allmänt bostadsbidrag (938/2014) 7 §",
+        "Työnantaja: Ravintola Kalliola Oy, yhteyshenkilö Mikael Lindqvist",
+        "Tmi Mikael Lindqvist\nY-tunnus TEST-0000009",
+    ],
+)
+def test_a_person_beside_an_act_or_company_name_is_still_redacted(text: str) -> None:
+    redacted = redact(text)
+    assert "Mikael" not in redacted
+    assert "Lindqvist" not in redacted
+
+
+def _parts(text: str, name: str) -> list[str]:
+    """What `redact` would replace of a name span covering `name` in `text`."""
+    analysed = pii._title_case_capitals(text)
+    start = text.index(name)
+    parts = pii._name_parts(analysed, start, start + len(name), pii._act_name_ranges(analysed))
+    return [text[part_start:part_end] for part_start, part_end in parts]
+
+
+# The corpus acts' names as decisions and statutes write them (`corpus.references.ACT_NAMES`).
+@pytest.mark.parametrize(
+    "act_name",
+    [
+        "Laki yleisestä asumistuesta",
+        "yleisestä asumistuesta annetun lain",
+        "Lagen om allmänt bostadsbidrag",
+        "lag om allmänt bostadsbidrag",
+        "Hallintolain",
+        "förvaltningslagen",
+        "Laki toimeentulotuesta",
+        "Lag om utkomststöd",
+        "Yleistukilaki",
+        "Lag om Folkpensionsanstalten",
+        "kansaneläkelaitoksesta annetun lain",
+    ],
+)
+def test_a_name_span_within_a_corpus_act_name_is_kept(act_name: str) -> None:
+    assert _parts(f"Sovelletut säännökset: {act_name} 7 §", act_name) == []
+
+
+@pytest.mark.parametrize("form", ["Oy", "Oyj", "Ab", "Abp", "Ky", "Kb"])
+def test_a_name_span_ending_in_a_company_form_is_kept(form: str) -> None:
+    text = f"Maksaja: Ravintola Kalliola {form}, TEST-0000006"
+    assert _parts(text, f"Ravintola Kalliola {form}") == []
+    # The model's span may stop before the form.
+    assert _parts(text, "Ravintola Kalliola") == []
+
+
+@pytest.mark.parametrize(
+    ("text", "name"),
+    [
+        ("Palkan maksaa Ravintola Kalliola Oy:n kassa.", "Ravintola Kalliola"),
+        ("Maksaja: RAVINTOLA KALLIOLA OY", "RAVINTOLA KALLIOLA"),
+    ],
+)
+def test_inflected_and_capitalised_company_forms_count(text: str, name: str) -> None:
+    assert _parts(text, name) == []
+
+
+def test_a_company_named_after_a_person_is_kept() -> None:
+    # Accepted with the rule (ADR-0017 amendment 2026-11-02): the form makes it a company's name.
+    assert _parts("Maksaja: Jari Salonen Oy", "Jari Salonen") == []
+
+
+@pytest.mark.parametrize("form", ["Tmi", "Ay", "Hb"])
+def test_sole_trader_and_partnership_names_are_still_redacted(form: str) -> None:
+    # Owner, task 7.3: such a name is often a person's.
+    assert _parts(f"Maksaja: Salonen {form}", "Salonen") == ["Salonen"]
+    assert _parts(f"Maksaja: {form} Jari Salonen", "Jari Salonen") == ["Jari Salonen"]
+
+
+@pytest.mark.parametrize(
+    ("text", "name", "redacted"),
+    [
+        # A person and an act name in one span: the person's part is still redacted.
+        (
+            "Hakija Mikael Lindqvist, Lagen om allmänt bostadsbidrag (938/2014) 7 §",
+            "Mikael Lindqvist, Lagen om allmänt bostadsbidrag",
+            ["Mikael Lindqvist"],
+        ),
+        # A span over two lines: the company's line is kept, the person's isn't.
+        (
+            "Iida Testilä\nKirjakauppa Esimerkki Oy",
+            "Iida Testilä\nKirjakauppa Esimerkki",
+            ["Iida Testilä"],
+        ),
+        (
+            "Tillämpade bestämmelser\n\N{EN DASH} Lagen om allmänt bostadsbidrag (938/2014) 7 §",
+            "Tillämpade bestämmelser\n\N{EN DASH} Lagen om allmänt bostadsbidrag",
+            ["Tillämpade bestämmelser"],
+        ),
+    ],
+)
+def test_only_the_protected_part_of_a_name_span_is_kept(
+    text: str, name: str, redacted: list[str]
+) -> None:
+    assert _parts(text, name) == redacted
+
+
+def test_kept_lines_between_crlf_line_breaks_leave_the_persons_around_them() -> None:
+    text = "Iida Testilä\r\nKirjakauppa Esimerkki Oy\r\nJari Salonen"
+    assert _parts(text, text) == ["Iida Testilä", "Jari Salonen"]
+
+
+def test_overlapping_kept_ranges_and_ones_reaching_outside_the_span() -> None:
+    analysed = "Hakija Jari Salonen ja Iida Testilä"
+    start, end = analysed.index("Hakija"), len(analysed)
+    kept = [(0, 11), (5, 12), (19, 23)]
+    parts = pii._name_parts(analysed, start, end, kept)
+    assert [analysed[part_start:part_end] for part_start, part_end in parts] == [
+        "Salonen",
+        "Iida Testilä",
+    ]
+
+
+def test_a_name_span_with_nothing_protected_is_replaced_whole() -> None:
+    assert _parts("Laskun päivämäärä 22.9.2026\r\n", "22.9.2026\r\n") == ["22.9.2026\r\n"]

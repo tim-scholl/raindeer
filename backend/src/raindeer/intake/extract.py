@@ -132,7 +132,7 @@ def _checked(
     received_on: date,
 ) -> TextExtraction:
     """The answer after validation, grounded on `text`."""
-    output = _collapsed(result.output)
+    output = collapsed(result.output)
     checked = validate_extraction(document_specs()[document_type], output, text, received_on)
     issues = tuple(
         FieldIssue(field=path, reason=reason.value)
@@ -150,7 +150,7 @@ def _checked(
     )
 
 
-def _collapsed[T: BaseModel](output: T) -> T:
+def collapsed[T: BaseModel](output: T) -> T:
     """`output` with every whitespace run in its text values as one space: a line break inside a
     name or an address is the document's layout, not its content (task 3.9)."""
     return type(output).model_validate(_collapse(output.model_dump()))

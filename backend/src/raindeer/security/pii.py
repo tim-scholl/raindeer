@@ -324,6 +324,74 @@ def _with_adjacent_name_word(analysed: str, start: int, end: int) -> tuple[int, 
     return start, end
 
 
+# Company forms that end a company's name (owner, task 7.3). Tmi, Ay and Hb stay out: a sole
+# trader's or partnership's name is often a person's. Matched on the analysed text, where "OY"
+# reads "Oy"; an inflection follows a colon ("Oy:n").
+_COMPANY_FORMS = ["Oy", "Oyj", "Ab", "Abp", "Ky", "Kb"]
+_COMPANY_FORM = "(?:" + "|".join(_COMPANY_FORMS) + r")(?::\w+)?"
+_ENDS_IN_COMPANY_FORM = re.compile(r"(?<!\S)" + _COMPANY_FORM + "$")
+_FOLLOWED_BY_COMPANY_FORM = re.compile(" " + _COMPANY_FORM + r"(?![\w-])")
+_LINE = re.compile(r"[^\r\n]+")
+
+
+@cache
+def _act_names() -> re.Pattern[str]:
+    """The corpus acts' names in the forms the reference parser reads, Finnish and Swedish.
+    Imported here, so importing this module doesn't load the corpus package."""
+    from raindeer.corpus.references import ACT_NAMES
+
+    names = "|".join(ACT_NAMES.values())
+    return re.compile(rf"(?<![\w-])(?:{names})(?![\w-])", re.IGNORECASE)
+
+
+def _act_name_ranges(analysed: str) -> list[tuple[int, int]]:
+    return [match.span() for match in _act_names().finditer(analysed)]
+
+
+def _company_line_ranges(analysed: str, start: int, end: int) -> list[tuple[int, int]]:
+    """The lines of a name span that end in a company form, or that a form follows."""
+    ranges = []
+    for line in _LINE.finditer(analysed, start, end):
+        if _ENDS_IN_COMPANY_FORM.search(line.group(0)) or _FOLLOWED_BY_COMPANY_FORM.match(
+            analysed, line.end()
+        ):
+            ranges.append(line.span())
+    return ranges
+
+
+def _name_parts(
+    analysed: str, start: int, end: int, act_names: list[tuple[int, int]]
+) -> list[tuple[int, int]]:
+    """The parts of a name span to replace (ADR-0017 amendment 2026-11-02): the span less what
+    lies within a corpus act's name or on a company's line. Each remaining line is trimmed to its
+    letters and digits and dropped when it holds no letter. A span with nothing kept comes back
+    whole, as before."""
+    kept = [
+        (max(start, kept_start), min(end, kept_end))
+        for kept_start, kept_end in act_names + _company_line_ranges(analysed, start, end)
+        if kept_start < end and kept_end > start
+    ]
+    if not kept:
+        return [(start, end)]
+    parts = []
+    position = start
+    for kept_start, kept_end in [*sorted(kept), (end, end)]:
+        for line in _LINE.finditer(analysed, position, max(position, kept_start)):
+            part_start, part_end = _trimmed(analysed, *line.span())
+            if any(char.isalpha() for char in analysed[part_start:part_end]):
+                parts.append((part_start, part_end))
+        position = max(position, kept_end)
+    return parts
+
+
+def _trimmed(text: str, start: int, end: int) -> tuple[int, int]:
+    while start < end and not text[start].isalnum():
+        start += 1
+    while end > start and not text[end - 1].isalnum():
+        end -= 1
+    return start, end
+
+
 def _merged_spans(spans: list[tuple[int, int, str]]) -> list[tuple[int, int, str]]:
     """Overlapping spans joined; the joined span takes the placeholder of its longest part."""
     merged: list[tuple[int, int, str]] = []
@@ -348,11 +416,15 @@ def redact(text: str) -> RedactedText:
     results = _analyzer().analyze(
         text=analysed, language=_LANGUAGE, entities=[_PERSON, _STREET_ADDRESS]
     )
+    act_names = _act_name_ranges(analysed)
     spans: list[tuple[int, int, str]] = []
     for result in results:
         if result.entity_type == _PERSON:
             start, end = _with_adjacent_name_word(analysed, result.start, result.end)
-            spans.append((start, end, Placeholder.NAME.value))
+            spans += [
+                (part_start, part_end, Placeholder.NAME.value)
+                for part_start, part_end in _name_parts(analysed, start, end, act_names)
+            ]
         else:
             spans.append((result.start, result.end, Placeholder.ADDRESS.value))
     for start, end, placeholder in reversed(_merged_spans(spans)):

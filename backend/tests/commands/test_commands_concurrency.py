@@ -13,6 +13,7 @@ from uuid import UUID
 import pytest
 from command_support import (
     EFFECTS,
+    NOT_IMPLEMENTED,
     NOW,
     TEST_PROVIDER,
     Committed,
@@ -390,11 +391,12 @@ async def test_draft_commands_lock_the_draft(committed: Committed, command: str)
 
 # Every command a user or an agent can call. A new command fails
 # `test_every_command_path_takes_the_user_lock` until `command_support.command_input` seeds it.
+# Commands whose handler hasn't landed run nothing to lock yet.
 _COMMAND_PATHS = [
     (spec.name, kind)
     for spec in registry
     for kind in sorted(spec.actors)
-    if kind is not ActorKind.SYSTEM
+    if kind is not ActorKind.SYSTEM and spec.name not in NOT_IMPLEMENTED
 ]
 
 
@@ -552,7 +554,10 @@ async def test_deletion_waits_for_a_row_being_inserted(committed: Committed) -> 
         assert rows.scalar_one() == 0
 
 
-@pytest.mark.parametrize("command", [spec.name for spec in registry if spec.http_routable])
+@pytest.mark.parametrize(
+    "command",
+    [spec.name for spec in registry if spec.http_routable and spec.name not in NOT_IMPLEMENTED],
+)
 async def test_concurrent_duplicates_of_every_user_command_replay(
     committed: Committed, command: str
 ) -> None:
