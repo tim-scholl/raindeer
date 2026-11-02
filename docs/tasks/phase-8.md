@@ -4,8 +4,10 @@ Goal: the Next.js PWA that shows the case file: sign-in through Keycloak behind 
 backend-for-frontend, onboarding, upload and document review, Now, Timeline, decision detail,
 Drafts, Your file with provenance, and Benefits and What if as far as data exists without the
 rules engine; every user action through the same commands the API offers, every value with its
-origin, every string in fi, sv and en. The chat panel is built against phase 7's API contract and
-completed in the alignment session after phases 7 and 8 (the MVP checkpoint).
+origin, every string in fi, sv and en. The chat panel, explanations and drafts are built against
+phase 7's API contract (on `main` since M1, PR #8: routes, view models, `docs/api/examples/`; the
+agents answer 501 until their phase 7 tasks land) and completed in the alignment session after
+phases 7 and 8 (the MVP checkpoint).
 Spec: `docs/implementation-plan.md` → Phase 8, Revised order, Command layer and API, Stack
 decisions (frontend rows); `docs/product-concept.md` → Design principles, User flow, Object model,
 Technical stack → Frontend; `docs/design/prototype/` (visual reference; no onboarding, upload,
@@ -14,7 +16,9 @@ Decisions: ADR-0003 (custom Next.js, BFF), ADR-0008 (commands, idempotency, prop
 ADR-0009 (deletion signs the user out), ADR-0010 (access tokens), ADR-0011 (findings rendered
 from kind and payload through i18n), ADR-0015 (upload limits; HEIC), ADR-0016 (document review),
 ADR-0026 (session, proxy, client, i18n; proposed), ADR-0027 (demo clock, replayed intake, seed;
-accepted 2026-10-30).
+accepted 2026-10-30, amended 2026-11-02); phase 7's ADR-0023 (chat API and stream), ADR-0024
+(claims, value slots, explanations) and ADR-0025 (draft specs, drafter, export). Phase 8's two
+ADRs were numbered 0023 and 0024 at planning; phase 7's reached `main` first.
 
 Owner of phase 8: Parke (planning, 2026-10-30), who accepts its ADRs and dependencies and signs
 off its strings. Phase 7 (Tim) runs in parallel.
@@ -22,14 +26,17 @@ off its strings. Phase 7 (Tim) runs in parallel.
 Branches (owner, 2026-10-30, amended from the plan's early merges): the whole phase, backend
 tasks 8.1 and 8.2 included, goes on one branch, `phase-8/frontend`, merged to `main` in one PR at
 the end. Tim can't merge to `main`; phase 7 merges when Parke approves its PR. The changes are
-additive (a query, settings, the clock, the demo tooling), so their conflicts with phase 7 are
-resolved once, when `main` with phase 7 is merged into `phase-8/frontend` before 8.13;
-`backend/openapi.json` is regenerated then (`just openapi`). As in `docs/workflow-README.md` §4,
+additive (a query, settings, the clock, the demo tooling). Re-planned (owner, 2026-11-02): Tim
+merged phase 7's contract and seed (7.1, 7.2) to `main` as M1 before phase 8's frontend started,
+and `main` was merged into `phase-8/frontend` then (ADRs renumbered, 8.2's seed replaced by 7.2's,
+`backend/openapi.json` regenerated); later phase 7 merges (M2, M3) are merged in the same way. As in `docs/workflow-README.md` §4,
 the session log goes into the task's Notes and the commit message; `STATUS.md` is updated on
 `main` after the merge, not on the branch.
 
 Decisions from planning (owner, 2026-10-30):
 - The seed replays the real intake on the recorded cassettes (ADR-0027), no live model calls.
+  Replaced 2026-11-02 (owner): phase 7's `just seed <persona> --user` writes the golden
+  extractions through the commands (task 7.2, ADR-0027 amendment).
 - The demo and end-to-end "today" is a fixed clock, `2026-10-05T09:00+03:00`, allowed only with
   synthetic data (ADR-0027).
 - Benefits and What if render the existing views with honest empty states; their full screens
@@ -46,7 +53,8 @@ Decisions from planning (owner, 2026-10-30):
 Phase done when:
 - [ ] The Aleksi story passes end to end in Playwright against the local stack on the fixed demo
   clock, with intake replayed: sign in, onboarding, upload and review a document, Now with the
-  findings, decision detail, track the deadline, start a reconsideration draft from the decision,
+  findings, decision detail, track the deadline, start the draft the decision's appeal route gives
+(an `appeal` for Aleksi's housing allowance decision, ADR-0025; tasks 7.5 and 7.9),
   fill a field, mark it ready and submitted, Your file with a value's provenance, switch the
   language, export, delete the account (`just e2e`, 8.14)
 - [ ] axe reports no serious or critical violation on every page and dialog the story visits, at
@@ -68,8 +76,8 @@ Phase done when:
 - [ ] CI `frontend` green (lint, typecheck, Prettier, Vitest, build); CI `backend` green with the
   8.1 and 8.2 changes
 
-Suggested order: 8.1 → 8.2 (backend) → 8.3 → 8.4 → 8.5 → 8.6–8.12 (parallel) → 8.14 → phase 7
-merged to `main` and merged into `phase-8/frontend` → 8.13 → the phase PR.
+Suggested order: 8.1 → 8.2 (backend) → 8.3 (first the chat stream's framing confirmed for
+phase 7) → 8.4 → 8.5 → 8.6–8.13 (parallel; 8.13 on the recorded streams) → 8.14 → the phase PR.
 
 ---
 
@@ -203,6 +211,13 @@ Notes:
   `raindeer.evals` does with reportlab. Not checked: a fresh upload through the running demo
   worker (covered by the replay tests; 8.7 checks it in the UI).
 - `just lint test` green (5575 backend, frontend green).
+- 2026-11-02, Opus 5.5, Parke: `main` at M1 merged in. Task 7.2's `just seed <persona> --user`
+  replaces this task's `just seed <user>` (owner): `raindeer.dev` removed, the helpers back in
+  `tests/integration/integration_support.py`, `MultiCassetteTransport` kept in
+  `raindeer.llm.replay`; ADR-0027 amended, README demo steps now `just seed aleksi --user
+  eero.testi` then `just demo-up` (Aleksi seeded on 2026-10-04, his deadline left proposed). The
+  third criterion holds through 7.2's own tests (`tests/integration/test_seed.py`); not rerun by
+  hand on the dev database. `just lint test` green (5,746 backend).
 
 ## 8.3 Frontend foundation: dependencies, generated client, i18n, tokens and shell
 Status: todo
@@ -217,6 +232,12 @@ Branch: `phase-8/frontend`
 - `next-intl` without routing, messages per area in `src/messages/<locale>/`, the key-parity test.
 - Design tokens from `docs/design/prototype/README.md` as Tailwind theme variables, Newsreader and
   Public Sans through `next/font`; light only (the prototype has no dark theme).
+- First (phase 7 waits for it before 7.13): pin the AI SDK (`ai`, `@ai-sdk/react`) and
+  assistant-ui as ADR-0026 lists them, and confirm ADR-0023's stream framing (amendment
+  2026-11-02) against them: `useChat` consumes `docs/api/examples/chat-*.sse` with a custom
+  transport sending `{thread_id?, context?, message, locale}` and the `Idempotency-Key` header;
+  `data-user-message` (transient) reaches `onData`; assistant-ui renders the `data-*` parts.
+  Record the result for Tim as an ADR-0023 amendment proposal, or "confirmed", in Notes.
 - App shell: navigation (Now, Benefits, Timeline, Documents, What if, Drafts, Your file),
   desktop side or top bar and mobile bottom bar as in `Main.dc.html` and `M_Now.dc.html`, skip
   link, landmarks, focus styles; empty route pages for each view.
@@ -226,6 +247,8 @@ Files: `frontend/package.json`, `frontend/src/lib/api/`, `frontend/src/i18n/`,
 `frontend/src/app/globals.css`, `frontend/src/components/shell/`, `justfile`.
 
 Done when:
+- [ ] The stream framing is confirmed against the pinned AI SDK, or the needed change is proposed
+  as an ADR-0023 amendment and sent to Tim (a Vitest test replays the three example streams)
 - [ ] `just lint` fails when `schema.d.ts` is stale (checked by editing `openapi.json` locally)
 - [ ] The key-parity test fails on a key missing in one locale (checked) and passes on the files
 - [ ] `useCommand` sends a new `idempotency-key` header (UUID) per action and invalidates the views (Vitest)
@@ -281,6 +304,9 @@ Suggested model: opus high
   document's review.
 - Cards for deadline, obligation, draft reply and draft summary entries, shared by Now, Timeline
   and the chat panel (8.13).
+- `Claims`: a claim list (ADR-0024) rendered as text runs and value slots, each slot formatted
+  from its resolved value with its provenance, each claim's citations opening the section version;
+  shared by the explanation (8.9), drafted fields (8.10) and chat answers (8.13).
 - Component tests on fixtures taken from the API's response shapes (typed by `schema.d.ts`).
 
 Files: `frontend/src/components/objects/`, `frontend/src/components/provenance/`,
@@ -294,6 +320,8 @@ Done when:
 - [ ] The provenance drawer shows the origin chain of a fact from a document and of one told by
   the user (component tests on fixtures)
 - [ ] Action buttons call `useCommand` with the command the view lists and nothing else (tests)
+- [ ] `Claims` renders `docs/api/examples/explanation-ready.json`'s claims with every slot from
+  its resolved value and no other number (test)
 - [ ] axe finds no violation on each component (Vitest)
 
 Notes:
@@ -386,10 +414,13 @@ Parallel: yes
 - Decision detail (`GET /v1/decisions/{id}`): authority, benefit, period, amount, income basis,
   legal basis, appeal instructions, each with provenance; corrected fields marked; its deadlines
   with Track; citations linking to the section version (`/v1/corpus/section-versions/{id}`).
-- "Draft request" starts a reconsideration draft from the decision (`create_draft` with the
+- "Draft request" starts the draft type the catalog gives for the decision's `appeal.type`
+  (`appeal` or `reconsideration_request`, ADR-0025) from the decision (`create_draft` with the
   source object) and opens it in Drafts.
-- An explanation area left empty with a slot for phase 7's explanation (no placeholder text that
-  reads as an explanation).
+- Explanation (`GET /v1/decisions/{id}/explanation?locale=`, ADR-0024): the modes as tabs with
+  `Claims` (8.5) when ready; when `none` or `failed`, a button sends `request_explanation`. Built
+  on `docs/api/examples/explanation-*.json`: the route answers 501 until task 7.12, shown as an
+  empty area with no text that reads as an explanation.
 
 Files: `frontend/src/app/(app)/timeline/`, `frontend/src/app/(app)/decisions/[id]/`,
 `frontend/src/messages/*/timeline.json`, `…/decision.json`, tests.
@@ -397,8 +428,10 @@ Files: `frontend/src/app/(app)/timeline/`, `frontend/src/app/(app)/decisions/[id
 Done when:
 - [ ] The seeded housing allowance decision shows every field with its badge and the deadline
   with Track (test on the recorded response)
-- [ ] "Draft request" creates one draft linked to the decision; a second click doesn't create a
-  second (idempotency key per click, tests)
+- [ ] "Draft request" creates one draft of the catalog's type, linked to the decision; a second
+  click doesn't create a second (idempotency key per click, tests)
+- [ ] The explanation renders the ready example, offers the request on `none`, and shows the empty
+  area on 501 (tests)
 - [ ] A citation opens the cited section's text in the right language
 - [ ] Desktop and mobile layouts after `Decision.dc.html` and `M_Decision.dc.html`; axe clean
 
@@ -412,9 +445,13 @@ Parallel: yes
 
 - `GET /v1/drafts`: list by status, after `Drafts.dc.html` and `M_Drafts.dc.html`; new draft from
   the catalog's draft types.
-- Draft detail: fields editor (`update_draft_fields`, the API's per-call limits shown as
-  messages), body and translation shown read-only when present (phase 7 generates them), status
-  steps from `next_statuses` (`advance_draft_status`), reply due date when awaiting a reply.
+- Draft detail (`GET /v1/drafts/{id}`, after `docs/api/examples/draft.json`): fields editor from
+  the type's spec in `GET /v1/catalog` (`draft-spec.json`; `update_draft_fields`, the API's limits
+  shown as messages), drafted fields with their claims (8.5), body and translation read-only when
+  present, `text_status` while the drafter runs (`generate_draft_text`, a worker job), status
+  steps from `next_statuses` (`advance_draft_status`), reply due date when awaiting a reply,
+  discard (`discard_draft`), DOCX and PDF download (`GET /v1/drafts/{id}/export?format=`). The
+  drafter and export answer 501 until tasks 7.14 and 7.15; the buttons show that as unavailable.
 - "Submitted" asks for confirmation that the user sent it themselves (rAIndeer never sends).
 
 Files: `frontend/src/app/(app)/drafts/`, `frontend/src/messages/*/drafts.json`, tests.
@@ -423,6 +460,8 @@ Done when:
 - [ ] A draft goes drafting → ready → submitted → awaiting reply → answered through the UI, and
   editing a ready draft returns it to drafting as the API does (tests)
 - [ ] Only the statuses the API lists are offered (test)
+- [ ] The fields follow the spec; `text_status` shows while drafting; a 501 from the drafter or the
+  export shows as unavailable, not as an error page (tests on the examples)
 - [ ] axe clean; 360 px layout works
 
 Notes:
@@ -482,16 +521,19 @@ Done when:
 Notes:
 
 ## 8.13 Chat panel against phase 7's contract
-Status: blocked
-Depends on: 8.5, phase 7 merged to `main` and `main` merged into `phase-8/frontend`, owner: the chat library chosen
-with that contract (ADR-0026 lists assistant-ui and the AI SDK)
+Status: todo
+Depends on: 8.5, 8.3's stream confirmation (the contract is on `main` since M1, merged in
+2026-11-02)
 Suggested model: opus high
 
 - Scoped chat panel (side panel on desktop, sheet on mobile, after `Decision.dc.html`): the
   object in view sent with the question; streamed text, citations, tool calls and object cards
   rendered with 8.5's components; proposals shown as findings to confirm, never as done.
-- Streams through the 8.4 proxy unchanged; tested on recorded or mocked streams in phase 7's
-  format; the AI disclosure line (AI Act Art. 50) visible in the panel.
+- Streams through the 8.4 proxy unchanged; tested on `docs/api/examples/chat-{answer,referral,
+  error}.sse` (ADR-0023 amendment); the thread from `data-user-message` used for the next question,
+  earlier threads from `GET /v1/chat/threads?context_type=&context_id=`; a cut-off stream retried
+  with the same `Idempotency-Key`; `POST /v1/chat` answers 501 until task 7.13. The AI disclosure
+  line (AI Act Art. 50) visible in the panel.
 - Wiring to the live agents and the Aleksi chat step belong to the alignment session.
 
 Files: `frontend/src/components/chat/`, `frontend/src/messages/*/chat.json`, tests.
@@ -508,8 +550,7 @@ Notes:
 
 ## 8.14 The Aleksi story end to end, accessibility pass and wrap-up
 Status: todo
-Depends on: 8.6–8.12 (8.13 comes after it, once phase 7 is merged; its criterion is checked
-separately)
+Depends on: 8.6–8.13 (the live agents are the alignment session's)
 Suggested model: opus high
 
 - Playwright story on the demo stack (fixed clock, replayed worker) as in the phase criterion,

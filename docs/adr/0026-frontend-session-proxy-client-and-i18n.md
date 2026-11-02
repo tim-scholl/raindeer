@@ -61,8 +61,9 @@ and payload through i18n files (ADR-0011). The frontend is still the phase 0 sca
 
 **Dependencies** (owner approval needed; versions pinned in the task that adds them):
 runtime `openid-client`, `jose`, `openapi-fetch`, `@tanstack/react-query`, `next-intl`; later
-`@serwist/next` (8.12) and `@assistant-ui/react` with the AI SDK (8.13, chosen against phase 7's
-stream contract); dev `openapi-typescript`, `jsdom`, `@testing-library/react`,
+`@serwist/next` (8.12) and `@assistant-ui/react` with the AI SDK (`ai`, `@ai-sdk/react`;
+pinned in 8.3, where phase 7's stream framing, ADR-0023, is confirmed against them, and used in
+8.13); dev `openapi-typescript`, `jsdom`, `@testing-library/react`,
 `@testing-library/user-event`, `axe-core`, `@playwright/test`, `@axe-core/playwright`. The stray
 `cn` package is removed.
 
