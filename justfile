@@ -51,6 +51,11 @@ prompts-lock:
 token user:
     @{{ uv_run }} python ../infra/keycloak/dev_token.py {{ quote(user) }}
 
+# Replace a test user's case file with a persona's (no model call): `just seed aleksi --user aino.testi`
+[working-directory('backend')]
+seed persona *args:
+    {{ uv_run }} python -m raindeer.evals.seed {{ quote(persona) }} {{ args }}
+
 # Run the background worker (Procrastinate)
 [working-directory('backend')]
 worker:

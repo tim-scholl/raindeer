@@ -150,6 +150,22 @@ Every route with its typed input and response is in `backend/openapi.json`, or i
 http://127.0.0.1:8100/docs while `just api` runs. After changing a route or model, run
 `just openapi`: the tests fail while the committed file is stale.
 
+#### A seeded case file
+
+`just seed <persona> --user <test user>` replaces a realm test user's case file with a synthetic
+persona's (`aleksi`, `sanna`, `jari`, `mikael`, `iida`; `evals/personas/`): onboarding answers,
+the persona's golden documents read as intake would and reviewed, the income cross-check and
+the found deadlines. It runs through the commands, on the persona's dates, with no model call
+and no worker job. It needs `just up` and `just migrate`. Stop `just worker` while it runs: the
+documents carry their past receipt dates, so the intake sweeper could take one before the seed
+does and call the models. Tracked deadlines already past today become missed at the worker's next
+daily run. One persona at a time per test user:
+
+```sh
+just seed aleksi --user aino.testi
+just seed mikael --user eero.testi
+```
+
 ### 7. Model smoke suite
 
 `just smoke-models` checks what each role alias's model can do (JSON schema, tool calling,

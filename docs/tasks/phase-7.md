@@ -176,7 +176,7 @@ Notes:
 - No live call, spend 0.
 
 ## 7.2 Seed command for synthetic persona case files
-Status: todo
+Status: implemented (2026-11-02); done once M1 is merged
 Depends on: phase 5 merged (PR #7)
 Suggested model: sonnet high
 Parallel: yes (with 7.1, 7.3, 7.4, 7.5)
@@ -194,14 +194,50 @@ Parallel: yes (with 7.1, 7.3, 7.4, 7.5)
 Files: `backend/src/raindeer/evals/seed.py`, `evals/personas/`, `justfile`, tests.
 
 Done when:
-- [ ] Seeding Aleksi gives a Now view with his two Kela decisions, the found deadline and the
+- [x] Seeding Aleksi gives a Now view with his two Kela decisions, the found deadline and the
   income mismatch finding that `test_phase3_flow.py` expects from the same documents (integration
   test against the views)
-- [ ] Seeding twice gives the same case file (test); no request reaches the model transport
+- [x] Seeding twice gives the same case file (test); no request reaches the model transport
   (test with an empty cassette)
-- [ ] The five personas seed into the dev stack (`just up`), one persona at a time per realm test
+- [x] The five personas seed into the dev stack (`just up`), one persona at a time per realm test
   user (`aino.testi`, `eero.testi`; no realm change); commands listed in the README
-- [ ] `just lint test` green; in M1 with 7.1
+- [ ] `just lint test` green; in M1 with 7.1 (green 2026-11-02; M1 open)
+
+Notes:
+- Owner at the plan (2026-11-02): approved as proposed. The seed runs on its own clock (each
+  document on its golden receipt date at 09:00 UTC; reviews, cross-checks and tracking on the
+  persona's `seeded_on`): with today's date Aleksi's appeal deadline (2026-10-23) isn't proposed.
+  It also runs `record_crosscheck` (system, `crosscheck`, through `worker.tasks.run_crosscheck`)
+  after each review, as the worker would; without it there is no mismatch. Its own in-memory job
+  queue drops the intake jobs, so no worker calls the models. `--user` resolves the realm user's
+  subject with the dev client's password grant (as `just token`); the token's payload is read
+  unverified. Found deadlines are tracked unless the persona lists them as untracked (Aleksi's).
+- Agent's choice: `register_user` runs as `Actor.system("seed")`, not `first_sign_in`, so a
+  seeded case file says so in its events.
+- An extraction is recorded as intake records a correct model answer: the golden payload
+  collapsed (`intake.extract.collapsed`, renamed from `_collapsed` for this), validated by
+  `validate_extraction` on the PDF's text layer as the model is sent it, issues from that
+  result, alias and prompt version from `extract_prompt`, parse path `text_layer`. A failure
+  golden gets `fail_document` with its reason and type. The rename touched intake, so
+  `just eval extraction` ran on replay: all gates pass.
+- Criterion 2's guard differs from "an empty cassette": the test patches `httpx2.AsyncClient.send`
+  to fail, which catches any model request, a replayed one included (`CommandServices` has no
+  model client, so the guard is mostly structural).
+- The Now view has no benefits before phase 6 (`recompute_benefits` is empty), as in
+  `test_phase3_flow`; "his two Kela decisions" is tested as the two letters' active rows
+  (yleistuki, and the housing allowance's August and September rows).
+- Dev stack (2026-11-02): all five seeded (`sanna`, `iida`, `mikael` on `eero.testi`; `jari`,
+  `aleksi` on `aino.testi`; left: Aleksi on `aino.testi`, Mikael on `eero.testi`). Through
+  `just api`: Aleksi's Now view shows `deadline_found` (due 2026-10-23) and `income_mismatch`
+  (1 650,00 € against 1 410,10 €); Mikael's has one tracked deadline. Sanna's, Jari's and
+  Mikael's tracked deadlines are past today and turn missed at the worker's next daily run;
+  the worker should be off while seeding (README).
+- The alias guard test (`test_no_model_names.py`) lists `raindeer-dev`, the realm's dev client
+  id, as no alias.
+- Reviewer (2026-11-02): nothing blocking. Applied: the collapse step, the STATUS review item for
+  the onboarding answers, a raise instead of skipping a deadline without a decision and instead
+  of an `assert`, the seed-twice test compares the events too, the README's worker note.
+- No live call, spend 0.
 
 ## 7.3 Redaction keeps statute names and company forms
 Status: todo

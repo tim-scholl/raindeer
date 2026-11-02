@@ -1,9 +1,9 @@
 # Status
 
-_Last updated: 2026-11-02 (task 7.1 implemented; done once M1 is merged)_
+_Last updated: 2026-11-02 (tasks 7.1 and 7.2 implemented; done once M1 is merged)_
 
 **Phase:** 7 — Agents, planned 2026-10-31 (17 tasks); ADR-0023, ADR-0024 and ADR-0025 accepted 2026-11-02
-**Next:** 7.2 (seed command; 7.1 is implemented and waits only for M1) and, in parallel, 7.3 (redaction keeps statute and company names), 7.4 (a spent budget fails as a rejected request) and 7.5 (Kela letters' appeal route); then M1, the first merge to `main` (7.1 and 7.2), for phase 8
+**Next:** M1, the first merge to `main` (7.1 and 7.2 are implemented and wait only for it), for phase 8; alongside, 7.3 (redaction keeps statute and company names), 7.4 (a spent budget fails as a rejected request) and 7.5 (Kela letters' appeal route)
 **Then:** phase 7 (owner) alongside phase 8 (a co-developer) → alignment session (MVP checkpoint) → phase 6 (with 5.11) → phase 9 as showcase readiness. Re-plan 2026-10-28 (`docs/implementation-plan.md`, "Revised order"): university project, about 100 € for hosted models, artificial data, no lawyer review; 5.11 moved to phase 6, 5.12 deferred
 **Branch:** `phase-7/agents`, created from `main` at `cfb6aba` on 2026-10-31, pushed; it carries 5.16b's decisions (`32c3db5` on the old phase 5 branch, cherry-picked: it missed PR #7). Merges to `main` at M1 (7.1, 7.2), M2 (7.12, 7.13) and M3 (phase end)
 ## Owner actions needed
@@ -63,7 +63,8 @@ Full list: `docs/owner-checklist.md`
 
 Cleaned up 2026-10-28 (owner): the items signed off in phases 4 and 5 and the ones drafted in phases 1–3 and in use since (PRs #3–#5) are closed as approved; their details stay in the task notes and the git history.
 
-- None open. 5.16b's extraction-eval regressions decided 2026-10-30 (owner): three accepted, two become phase 7 tasks 7.3 and 7.4 (ADR-0022 amendment 2026-10-30)
+- Task 7.2: the five personas' onboarding answers in `evals/personas/` (made up to fit the documents: household, rent, municipality number, situation, benefits received) and which found deadline stays untracked (Aleksi's housing allowance letter only)
+- 5.16b's extraction-eval regressions decided 2026-10-30 (owner): three accepted, two become phase 7 tasks 7.3 and 7.4 (ADR-0022 amendment 2026-10-30)
 
 ## Later / parked ideas
 
@@ -106,6 +107,7 @@ Dropped 2026-10-28 (owner): deployment-only items (tz data in a slim image, the 
 
 ## Session log
 
+- 2026-11-02 — Task 7.2 Seed command for synthetic persona case files (implemented; open: M1), Opus 5.5. Owner approved the plan. `raindeer.evals.seed`: five TEST personas in `evals/personas/` (onboarding answers, golden documents in arrival order, untracked deadlines), `seed_persona` resets the subject's case file and rebuilds it through commands only (upload's stored file and `register_document`, intake's `start_document_intake` and `record_extraction` with the golden payload validated on the text layer, or `fail_document`; reviews, the cross-check job, `track_deadline`) on the personas' dates with its own job queue; `just seed <persona> --user <test user>` (README). Tests first: persona files, Aleksi's Now view as in `test_phase3_flow`, seeding twice, all five personas, no model request. All five seeded into the dev stack and checked through the API. `intake.extract._collapsed` made public for the seed (extraction eval on replay: all gates pass). Review: nothing blocking, items applied. `just lint test` green. No live call.
 - 2026-11-02 — Task 7.1 follow-ups (docs and one field), Opus 5.5. Owner decided the drafter runs as a worker job: `text_status` on `DraftDetail`, ADR-0025 amended, 7.14 updated (`683a2a2`). Owner: phase 8 hasn't started and forks from M1, so the SSE confirmation moves to phase 8's start, before 7.13; 7.1's criterion, the phase criterion, 7.13's dependencies, ADR-0023's amendment and the owner checklist updated. 7.1 is done once M1 is merged.
 - 2026-11-02 — Task 7.1 The agents' API contract (implemented; open: the SSE agreement and M1), Opus 5.5. Owner approved the plan. Claims (`domain/claims.py`: text runs refuse any Unicode digit, a claim cites only its own kind of source), view models for explanations, chat threads and answers, draft detail and draft specs; four commands registered with their agent modes and stubbed (`NotImplementedYetError` → 501, mapped once); `POST /v1/chat` (SSE in the AI SDK UI message stream `v1` framing, checked against ai-sdk.dev; FastAPI's native SSE not used because it can't refuse before streaming), the thread routes, the explanation route (required `locale` query, changed from the plan) and the export answer 501; `GET /v1/drafts/{id}` implemented since no task owned it. `docs/api/examples/` (six JSON, three SSE transcripts) validated by a test, byte for byte for the streams; `backend/openapi.json` regenerated (additions only). ADR-0023 amended with the framing as a proposal (phase 8 has no branch, no AI SDK pinned). Reviewer: nothing blocking; applied: replay on a repeated key specified, server-assigned tool call ids, the thread filter's types narrowed, the draft examples moved to toimeentulotuki's reconsideration route (1412/1997 § 24), a referral answer checked to carry its code and no claims; owner decided the drafter runs as a worker job: `text_status` on `DraftDetail`, ADR-0025 amended, 7.14 updated. `just lint test` green. No live call, spend 0.
 - 2026-11-02 — ADR-0023, ADR-0024 and ADR-0025 accepted by the owner (docs only), Opus 5.5, with the two proposals left in them confirmed: easy language per locale (selkokieli, lättläst svenska, plain English) and the 20,000-character draft cap. Statuses, the plan's stack table ("Agents": own tool loop), the owner checklist, `docs/tasks/phase-7.md` and STATUS updated. Next: task 7.1.

@@ -1,0 +1,26 @@
+# Persona case file for `just seed jari` (task 7.2). TEST: synthetic and fictional, no real
+# person. Onboarding answers made up to fit the documents (owner review, STATUS.md).
+test: true
+persona: jari
+locale: fi
+# Reviews, the cross-check and tracking run on this day; the documents on their receipt dates.
+seeded_on: 2026-10-04
+onboarding:
+  - {key: household.adults, value: {type: integer, value: 1}}
+  - {key: household.children, value: {type: integer, value: 0}}
+  - {key: housing.type, value: {type: code, value: rental}}
+  - {key: housing.rent_monthly, value: {type: money, value: {cents: 66200, currency: EUR}}}
+  # Helsinki
+  - {key: housing.municipality, value: {type: code, value: "091"}}
+  - {key: situation.main, value: {type: code, value: unemployed}}
+  - {key: benefits.receives_yleistuki, value: {type: boolean, value: true}}
+  - {key: benefits.receives_housing_allowance, value: {type: boolean, value: false}}
+  - {key: benefits.receives_toimeentulotuki, value: {type: boolean, value: true}}
+# Golden document ids, in the order they arrived (receipt dates never go back).
+documents:
+  - jari-health-invoice
+  - jari-water-invoice
+  - jari-payslip-misprint
+  - jari-toimeentulotuki
+  - jari-incomes-register
+untracked_deadlines: []
