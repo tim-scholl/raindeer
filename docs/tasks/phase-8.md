@@ -15,7 +15,8 @@ document list or Your file screens there — those follow the same tokens and co
 Decisions: ADR-0003 (custom Next.js, BFF), ADR-0008 (commands, idempotency, propose semantics),
 ADR-0009 (deletion signs the user out), ADR-0010 (access tokens), ADR-0011 (findings rendered
 from kind and payload through i18n), ADR-0015 (upload limits; HEIC), ADR-0016 (document review),
-ADR-0026 (session, proxy, client, i18n; proposed), ADR-0027 (demo clock, replayed intake, seed;
+ADR-0026 (session, proxy, client, i18n;
+accepted 2026-11-02), ADR-0027 (demo clock, replayed intake, seed;
 accepted 2026-10-30, amended 2026-11-02); phase 7's ADR-0023 (chat API and stream), ADR-0024
 (claims, value slots, explanations) and ADR-0025 (draft specs, drafter, export). Phase 8's two
 ADRs were numbered 0023 and 0024 at planning; phase 7's reached `main` first.

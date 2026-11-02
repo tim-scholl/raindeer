@@ -1,6 +1,6 @@
 # ADR-0026: Frontend session, API proxy, generated client and i18n
 
-- Status: Proposed
+- Status: Accepted (owner, 2026-11-02)
 - Date: 2026-10-30
 
 ## Context
