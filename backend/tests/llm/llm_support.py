@@ -174,8 +174,13 @@ def embedding_response(vectors_by_index: dict[int, list[float]]) -> httpx2.Respo
     )
 
 
-def fixture_response(name: str) -> httpx2.Response:
-    return httpx2.Response(200, json=json.loads((FIXTURES / name).read_text()))
+def fixture_response(name: str, status: int = 200) -> httpx2.Response:
+    return httpx2.Response(status, json=json.loads((FIXTURES / name).read_text()))
+
+
+def budget_exceeded_response() -> httpx2.Response:
+    """The gateway's answer once its budget cap is spent (task 7.4)."""
+    return fixture_response("budget_exceeded_response.json", status=429)
 
 
 def error_response(status: int, message: str = "error") -> httpx2.Response:

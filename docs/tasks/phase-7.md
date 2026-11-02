@@ -304,7 +304,7 @@ Notes:
   1.18 USD); not read from the gateway's spend log.
 
 ## 7.4 A spent budget fails as a rejected request
-Status: todo
+Status: done
 Depends on: —
 Suggested model: sonnet medium
 Parallel: yes (with 7.1, 7.2, 7.3, 7.5)
@@ -321,9 +321,37 @@ capped reranker falls back quietly (ADR-0022, Errors, isn't met).
 Files: `backend/src/raindeer/llm/client.py`, `backend/tests/llm/`, an ADR-0022 amendment.
 
 Done when:
-- [ ] The tests above pass; the body shape and how it was captured are in Notes
-- [ ] ADR-0022's Errors paragraph is met and amended to say so
-- [ ] `just lint test` green
+- [x] The tests above pass; the body shape and how it was captured are in Notes
+- [x] ADR-0022's Errors paragraph is met and amended to say so
+- [x] `just lint test` green
+
+Notes:
+- 7.4 (2026-11-02), Opus 5.5. Owner approved the plan, with the `corpus-sync --record` catch.
+- Capture, live on the owner's gateway (development mapping): `max_budget` in
+  `infra/litellm/config.dev.yaml` set to 0.01 USD (spend 2.86 USD), `docker restart
+  raindeer-litellm-1`, one `/v1/rerank` and one `/v1/embeddings` request of "TEST" text from a
+  scratch script run with `uv run --env-file` (status and body printed, keys masked), then 15 USD
+  restored, restarted and checked with the same two requests (200 each). Both refused requests
+  answered 429 with `{"error": {"message": "Budget has been exceeded! Current cost: <spend>, Max
+  budget: <cap>", "type": "budget_exceeded", "param": null, "code": "429"}}`; no rate-limit
+  headers. Stored with hand-set figures as `backend/tests/llm/fixtures/budget_exceeded_response.json`.
+  Spend: the two check requests after the restore only, well under 0.01 USD.
+- `LlmClient._send`: an `APIStatusError` whose `type` (the SDK reads it from `error.type` in the
+  body) is `budget_exceeded` raises `ModelRequestError` (`reason` `budget_exceeded`) after one
+  request, whatever the status; decided after the handler, so the error has no context. Other
+  429s (another type, none, a non-JSON body) stay transient.
+- Tests first: the fixture through `chat`, `embed` and `rerank` (one request, no sleep, no message
+  text in the error); 400 and 503 with the budget type; two more transient 429 shapes; a real
+  `LlmClient` as `search_corpus`'s reranker on a capped gateway fails the search with no fallback
+  log; `corpus-sync --record` stopped by a rejected request exits 3 with the cassette hint (failed
+  before the change).
+- Review: nothing blocking. Applied: Notes, the non-429 test, the error docstrings, a flag
+  instead of a string compare. Not changed, for the owner (ADR-0022 amendment 2026-11-02): a spent
+  budget now fails like a bad key elsewhere: an intake job fails the document as
+  `extraction_failed` at once (before: retried, then `models_unavailable`); the extraction eval
+  records every case as a request error instead of stopping, so a capped live run gives a full
+  but empty report; a live `corpus-sync` stops with a traceback and no `corpus_events` row
+  (`embed_chunks` stops gracefully only on `ModelUnavailableError`).
 
 ## 7.5 Synthetic Kela letters name the right appeal route
 Status: todo

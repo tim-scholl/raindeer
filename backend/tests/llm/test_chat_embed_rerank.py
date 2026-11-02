@@ -5,6 +5,8 @@ import pytest
 from llm_support import (
     CTX,
     ScriptedGateway,
+    SleepRecorder,
+    budget_exceeded_response,
     chat_response,
     embedding_response,
     fixture_response,
@@ -179,6 +181,31 @@ async def test_rerank_maps_scores_to_input_indices() -> None:
         "documents": documents,
         "top_n": 3,
     }
+
+
+async def test_embed_on_a_spent_budget_is_a_request_error_without_retries() -> None:
+    gateway = ScriptedGateway([budget_exceeded_response()])
+    sleep = SleepRecorder()
+    async with make_client(gateway, sleep=sleep) as client:
+        with pytest.raises(ModelRequestError) as caught:
+            await client.embed(Alias.EMBED, ["TEST a"], CTX)
+
+    assert (caught.value.reason, caught.value.attempts) == ("budget_exceeded", 1)
+    assert len(gateway.requests) == 1
+    assert sleep.delays == []
+
+
+async def test_rerank_on_a_spent_budget_is_a_request_error_without_retries() -> None:
+    # Not `ModelUnavailableError`, which the search would take for an outage and fall back.
+    gateway = ScriptedGateway([budget_exceeded_response()])
+    sleep = SleepRecorder()
+    async with make_client(gateway, sleep=sleep) as client:
+        with pytest.raises(ModelRequestError) as caught:
+            await client.rerank(Alias.RERANK, "TEST", ["TEST a", "TEST b"], CTX)
+
+    assert (caught.value.reason, caught.value.attempts) == ("budget_exceeded", 1)
+    assert len(gateway.requests) == 1
+    assert sleep.delays == []
 
 
 async def test_rerank_index_out_of_range_is_a_request_error() -> None:

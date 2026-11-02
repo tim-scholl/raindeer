@@ -7,13 +7,17 @@ similarity to it is the `cos` it is seeded with, so the vector stage's order is 
 """
 
 import hashlib
+import json
 import math
 from collections.abc import Sequence
 from datetime import date
+from pathlib import Path
 from uuid import UUID
 
+import httpx2
 import pytest
 from fakes import FakeEmbedder, FakeReranker
+from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import AsyncSession
 from structlog.testing import capture_logs
 
@@ -42,6 +46,7 @@ from raindeer.domain.corpus import (
 )
 from raindeer.domain.ids import new_id
 from raindeer.llm.aliases import Alias
+from raindeer.llm.client import LlmClient
 from raindeer.llm.errors import ModelRequestError
 from raindeer.llm.types import CallContext, RerankResult
 from raindeer.security.pii import RedactedText
@@ -331,6 +336,40 @@ async def test_a_rejected_rerank_request_fails_the_search(
 ) -> None:
     with pytest.raises(ModelRequestError):
         await search(session, RejectingReranker())
+
+
+BUDGET_EXCEEDED = Path(__file__).parents[1] / "llm" / "fixtures" / "budget_exceeded_response.json"
+
+
+async def test_a_capped_reranker_fails_the_search(session: AsyncSession, corpus: Corpus) -> None:
+    # The real client on a gateway whose budget is spent (task 7.4): before, its 429 was retried
+    # as unavailable and the search fell back to the vector order without saying why.
+    body = json.loads(BUDGET_EXCEEDED.read_text())
+    requests: list[str] = []
+
+    def capped(request: httpx2.Request) -> httpx2.Response:
+        requests.append(request.url.path)
+        return httpx2.Response(429, json=body)
+
+    client = LlmClient(
+        base_url="http://gateway.test",
+        api_key=SecretStr("sk-test-key-not-a-secret"),
+        transport=httpx2.MockTransport(capped),
+    )
+    async with client:
+        with capture_logs() as logs, pytest.raises(ModelRequestError) as caught:
+            await search_corpus(
+                CorpusRepository(session),
+                QUERY,
+                AS_OF,
+                Language.FIN,
+                embedder=query_embedder(),
+                reranker=client,
+            )
+
+    assert caught.value.reason == "budget_exceeded"
+    assert requests == ["/v1/rerank"]
+    assert "corpus_search_rerank_unavailable" not in [log["event"] for log in logs]
 
 
 async def test_search_never_serves_a_superseded_wording_or_another_chunk_format(

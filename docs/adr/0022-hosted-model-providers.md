@@ -137,9 +137,10 @@ record within the caps. Tests and CI still never call a model.
 raises `ModelRequestError` and fails the search, as the embedder's does: only
 `ModelUnavailableError` (connection, timeout, 408, 429, 5xx) degrades to the fused order. So a
 misconfigured reranker isn't taken for a degraded one, and task 5.13's measured run can't report
-unreranked figures as reranked. Not verified: that the gateway's cap answers with a 4xx. If it
-answers 429, the client retries it as unavailable and the reranker falls back quietly; task
-5.16b checks it.
+unreranked figures as reranked. The cap answers 429 with the error type `budget_exceeded`
+(5.16b; the body captured in 7.4): the client raises that as `ModelRequestError` (`reason`
+`budget_exceeded`) without retries, while any other 429 stays unavailable (corrected in task 7.4,
+2026-11-02; amendment below).
 
 ## Consequences
 
@@ -206,3 +207,22 @@ first live run.
   is to fail as a rejected request (`ModelRequestError`, no retry), not as an outage, so a spent
   budget stops the search instead of the reranker falling back (since task 5.17 to the vector
   order) without saying why.
+
+**2026-11-02 — A spent budget is a rejected request (task 7.4).**
+- The cap's answer, captured live with `max_budget` set to 0.01 USD below the spend (2.86 USD)
+  for one rerank and one embed request, then restored to 15 USD: both routes answer 429 with
+  `{"error": {"message": "Budget has been exceeded! Current cost: …, Max budget: …", "type":
+  "budget_exceeded", "param": null, "code": "429"}}`. Stored with hand-set figures as
+  `backend/tests/llm/fixtures/budget_exceeded_response.json`.
+- `LlmClient._send` matches the error type, not the message: a `budget_exceeded` answer raises
+  `ModelRequestError` (`reason` `budget_exceeded`) after one request, whatever its status (LiteLLM
+  also sends some budget errors as 400); a 429 with another type, none or a non-JSON body
+  (LiteLLM's rate limits and cooldowns) is still retried as unavailable. A capped reranker now
+  fails the search, as a capped embedder does, so the Errors paragraph is met.
+- Elsewhere a spent budget now fails as a bad key already did: an intake job fails the document
+  as `extraction_failed` on its first attempt (before: retried, then `models_unavailable`); the
+  extraction eval records each case as a request error instead of stopping; a live `corpus-sync`
+  stops with a traceback and no `corpus_events` row (before: exit 3 with the reason). Recorded in
+  task 7.4's Notes for the owner; not changed here.
+- `corpus-sync --fixtures --record` stopped by a rejected request prints the partial-cassette hint
+  as it does for an unavailable model.
