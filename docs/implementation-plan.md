@@ -479,6 +479,8 @@ Re-planned (owner, 2026-10-28): after phases 7 and 8 and their alignment, not be
 
 Re-planned (owner, 2026-10-28): runs alongside phase 8, on hosted models (5.16). Its first task fixes the API contract for explanations and chat and merges to `main` early, so the frontend can build against it. Explanations of rules results wait for phase 6.
 
+Planned (2026-10-31): `docs/tasks/phase-7.md`, ADR-0023, ADR-0024 and ADR-0025 (proposed). Owner: an own tool loop over the LLM client instead of Pydantic AI (ADR-0023, replacing the stack table's "Agents" row once accepted), chat answers shown whole after verification; values in model text as slots the system fills; explanations stored and produced on demand; a fourth draft type, `appeal` (valitus), with the synthetic Kela letters corrected; the seed command for synthetic case files built here and merged to `main` with the contract.
+
 ### Phase 8 — Frontend
 
 - Generated API client; login with Keycloak (OIDC with PKCE).
