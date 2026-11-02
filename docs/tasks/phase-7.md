@@ -353,6 +353,63 @@ Notes:
   but empty report; a live `corpus-sync` stops with a traceback and no `corpus_events` row
   (`embed_chunks` stops gracefully only on `ModelUnavailableError`).
 
+## 7.4b A spent budget isn't the document's fault
+Status: done
+Depends on: 7.4
+Suggested model: sonnet medium
+Parallel: yes (with 7.5)
+
+From 7.4's review (owner, 2026-11-02): outside the search, a spent budget (`ModelRequestError`,
+`reason` `budget_exceeded`) now fails like a bad key, which blames the document or the eval case
+for the gateway's state.
+
+- Intake: `run_pipeline` ends a document `models_unavailable` at once on a spent budget, not
+  `extraction_failed`; no job retry (it can't help). The user can retry it once the cap is raised.
+- Extraction eval: the runner stops on a spent budget, as on an unavailable model, instead of
+  recording every case as a request error.
+- `embed_chunks`: a spent budget stops the run like an unavailable model (batches stored before
+  stay, the `corpus_events` row is written, the outcome says why), so a live `corpus-sync` exits
+  3 with the reason.
+- The reason code becomes a public name in `llm/errors.py`, used by the client and the three
+  callers. A bad key or a malformed request keeps failing as it does now.
+
+Files: `backend/src/raindeer/llm/errors.py`, `llm/client.py`, `intake/pipeline.py`,
+`evals/extraction/runner.py`, `commands/corpus/embed_chunks.py`, their tests, the ADR-0022
+amendment of 2026-11-02, STATUS.
+
+Done when:
+- [x] Tests first for each caller pass: a spent budget gives `models_unavailable` after one
+  request, stops the extraction eval, and stops `embed_chunks` with its event row; a rejected
+  request of another kind behaves as before
+- [x] `just eval extraction` on replay unchanged (intake touched)
+- [x] `just lint test` green
+
+Notes:
+- 7.4b (2026-11-02), Opus 5.5, in 7.4's session (owner's choice). Owner approved the plan.
+- `llm/errors.py`: `BUDGET_EXCEEDED`, the reason code, public; the client's private copy removed.
+- `intake/pipeline.py`: a `ModelRequestError` with that reason returns `models_unavailable`
+  (logged `intake_budget_exceeded`); any other stays `extraction_failed`. The job records it on
+  its first attempt, with no queue retry; `retry_document` sends it again.
+- `evals/extraction/runner.py`: `_stop_on_spent_budget` in each of the four `EXTRACTION_FAILURES`
+  handlers raises the error again, so the run stops as on an unavailable model (nothing in the
+  runner catches that either). Tests reach all four: the budget at the first call stops a PDF in
+  the classify handler and a scan in the OCR handler; with OCR and classification replayed from
+  their cassettes, the budget at extraction stops a PDF and a scan in the two extract handlers
+  (all four tests fail with the helper made a no-op).
+- `commands/corpus/embed_chunks.py`: the budget error stops the run like an outage (`unavailable`
+  is `budget_exceeded`, the event row written); a live `corpus-sync` then exits 3 with the reason
+  through the existing outcome path. Any other rejection is still raised.
+- Tests first: through the intake job on a gateway answering the captured body (one request,
+  `models_unavailable`, no `IntakeRetryError`) and a 401 (`extraction_failed`); the eval runner
+  with every client on a rejecting gateway (budget raises after one request, PDF and scan; a 401
+  records every model stage as `ModelRequestError` and finishes); `embed_chunks` with a budget
+  and another rejection. The 401 cases passed before the change, the budget ones failed.
+- 7.16 gets the same rule for the agents eval (a line in its task).
+- Review: nothing blocking. Applied: the extract-handler tests (the first notes had the coverage
+  wrong), the exit-code and worker docstrings. Left: the two test files' shared fixture path and
+  rejecting transport (a helper in `tests/llm` is optional); phase 8, when it maps chat errors,
+  compares with `llm.errors.BUDGET_EXCEEDED`, not `ChatErrorCode`'s own string.
+
 ## 7.5 Synthetic Kela letters name the right appeal route
 Status: todo
 Depends on: owner present or keys for the recording; owner decides the recording set (below)
@@ -647,11 +704,13 @@ Done when:
 
 ## 7.16 The agent eval, recorded and tuned
 Status: todo
-Depends on: 7.3, 7.4, 7.5, 7.8 (signed off), 7.12, 7.13, 7.14
+Depends on: 7.3, 7.4, 7.4b, 7.5, 7.8 (signed off), 7.12, 7.13, 7.14
 Suggested model: opus high
 
 - The eval runner wired to the real agents; a recorded run on the development mapping
   (`just eval agents --record`), its replay identical (exit 1 otherwise, as the other evals).
+  A spent gateway budget (`BUDGET_EXCEEDED`) stops the run instead of failing each question, as
+  in the extraction eval (7.4b).
 - Prompt iterations as new versions, each with an eval run (AGENTS.md); the questions don't
   change.
 - The owner rates the sample of 20 answers; the report in `evals/reports/eval-agents-<date>.md`

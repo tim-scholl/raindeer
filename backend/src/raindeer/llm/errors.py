@@ -7,6 +7,10 @@ body.
 
 from raindeer.llm.aliases import Alias
 
+# `ModelRequestError.reason` when the gateway's `max_budget` is spent (task 7.4). Callers that
+# would blame a document or a case for a rejection check it: the gateway's state isn't theirs.
+BUDGET_EXCEEDED = "budget_exceeded"
+
 
 class LlmError(Exception):
     """Base of all model call errors."""

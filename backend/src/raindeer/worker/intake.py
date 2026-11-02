@@ -9,7 +9,8 @@ Failures: the pipeline's typed failures, and an extraction `record_extraction` r
 document `failed` at once. Anything else (a model
 that is unavailable, the database or the store down, a bug) is raised for the queue to retry with
 backoff, as `IntakeRetryError` without the cause's message; on the last attempt the document fails
-with `models_unavailable`, or `extraction_failed` for any other cause (owner, task 3.11).
+with `models_unavailable`, or `extraction_failed` for any other cause (owner, task 3.11). A spent
+gateway budget is one of the pipeline's typed failures: `models_unavailable` at once (task 7.4b).
 
 `sweep` puts a dead worker's jobs back in the queue, then queues the job again for documents
 whose job was lost: still `received` after `RECEIVED_GRACE`, or `parsing` after `PARSING_GRACE`,

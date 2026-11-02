@@ -2,7 +2,7 @@
 statute's transaction; `embed_chunks` embeds them afterwards with the fake embedder. A fixture
 edited for a test carries the word TEST in its changed text."""
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Sequence
 from datetime import UTC, datetime
 
 import pytest
@@ -22,7 +22,8 @@ from raindeer.db.repositories.corpus import CorpusRepository
 from raindeer.domain.corpus import Chunk
 from raindeer.domain.ids import new_id
 from raindeer.llm.aliases import Alias
-from raindeer.llm.types import CallContext
+from raindeer.llm.errors import BUDGET_EXCEEDED, ModelRequestError
+from raindeer.llm.types import CallContext, EmbedResult
 from raindeer.security.public import PublicText
 
 NOW = datetime(2026, 10, 28, 12, 0, tzinfo=UTC)
@@ -177,6 +178,38 @@ async def test_an_outage_leaves_chunks_without_vectors_and_the_next_run_fills_th
     filled = await embed(session_factory, FakeEmbedder())
     assert filled.counts["chunks_embedded"] == pending
     assert all(chunk.embedding is not None for chunk in await stored_chunks(session_factory))
+
+
+class RejectingEmbedder(FakeEmbedder):
+    def __init__(self, reason: str) -> None:
+        super().__init__()
+        self.reason = reason
+
+    async def embed(self, alias: Alias, inputs: Sequence[str], ctx: CallContext) -> EmbedResult:
+        raise ModelRequestError(alias, status_code=429, reason=self.reason, attempts=1)
+
+
+async def test_a_spent_budget_stops_the_run_like_an_outage(
+    session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    await sync(session_factory, "13/2003")
+    pending = await count_rows(session_factory, "chunks")
+
+    outcome = await embed(session_factory, RejectingEmbedder(BUDGET_EXCEEDED))
+
+    assert outcome.unavailable == BUDGET_EXCEEDED
+    assert outcome.counts["chunks_left"] == pending
+    async with session_factory() as session:
+        event = await CorpusRepository(session).get_event(outcome.event_id)
+    assert event is not None and event.result == outcome.counts
+
+
+async def test_another_rejected_request_is_raised(
+    session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    await sync(session_factory, "13/2003")
+    with pytest.raises(ModelRequestError):
+        await embed(session_factory, RejectingEmbedder("status 401"))
 
 
 async def test_an_outage_mid_run_keeps_the_batches_already_embedded(

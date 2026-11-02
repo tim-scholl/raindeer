@@ -219,10 +219,10 @@ first live run.
   also sends some budget errors as 400); a 429 with another type, none or a non-JSON body
   (LiteLLM's rate limits and cooldowns) is still retried as unavailable. A capped reranker now
   fails the search, as a capped embedder does, so the Errors paragraph is met.
-- Elsewhere a spent budget now fails as a bad key already did: an intake job fails the document
-  as `extraction_failed` on its first attempt (before: retried, then `models_unavailable`); the
-  extraction eval records each case as a request error instead of stopping; a live `corpus-sync`
-  stops with a traceback and no `corpus_events` row (before: exit 3 with the reason). Recorded in
-  task 7.4's Notes for the owner; not changed here.
+- Elsewhere a spent budget isn't the caller's own failure (task 7.4b, owner): intake fails the
+  document `models_unavailable` at once, without the queue's retries (a bad key stays
+  `extraction_failed`); the extraction eval stops instead of reporting every case failed; corpus
+  embedding stops like an outage, with its `corpus_events` row, so a live `corpus-sync` exits 3
+  with the reason. Callers check `BUDGET_EXCEEDED` in `llm/errors.py`.
 - `corpus-sync --fixtures --record` stopped by a rejected request prints the partial-cassette hint
   as it does for an unavailable model.

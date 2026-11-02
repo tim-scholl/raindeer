@@ -35,6 +35,7 @@ from pydantic import BaseModel, SecretStr, ValidationError
 from raindeer.config import Settings
 from raindeer.llm.aliases import APPROVED_EXTERNAL_ALIASES, DEFAULT_EXTERNAL_ALIASES, Alias
 from raindeer.llm.errors import (
+    BUDGET_EXCEEDED,
     EgressRefusedError,
     LlmConfigMissingError,
     ModelRequestError,
@@ -66,10 +67,6 @@ logger = structlog.get_logger(__name__)
 # 408 and 429 count as unavailable too: a timeout and a temporary limit, both worth a retry
 # (task 2.2 Notes, reading ADR-0013's "timeouts").
 _TRANSIENT_4XX = frozenset({408, 429})
-# The error type LiteLLM sends, with a 429, once the gateway's `max_budget` is spent (captured
-# live in task 7.4). Not temporary: rejected at once, so a spent budget isn't taken for an outage
-# (ADR-0022, Errors).
-_BUDGET_EXCEEDED = "budget_exceeded"
 
 # Sent after an answer fails validation; the error list leaves out the answer's values.
 _CORRECTION = (
@@ -614,11 +611,13 @@ class LlmClient:
             try:
                 result = await call()
             except APIStatusError as error:
-                # Whatever the status: LiteLLM also sends some budget errors as 400.
-                budget = error.type == _BUDGET_EXCEEDED
+                # LiteLLM's error type once its `max_budget` is spent, sent with a 429 (captured
+                # in task 7.4). Not temporary, whatever the status (some budget errors come as
+                # 400): rejected at once, so it isn't taken for an outage (ADR-0022, Errors).
+                budget = error.type == BUDGET_EXCEEDED
                 failure = (
                     error.status_code,
-                    _BUDGET_EXCEEDED if budget else f"status {error.status_code}",
+                    BUDGET_EXCEEDED if budget else f"status {error.status_code}",
                 )
             except APIConnectionError as error:  # includes APITimeoutError
                 failure = (None, type(error).__name__)

@@ -12,7 +12,8 @@ transaction is open during a model call and a model outage leaves the text searc
 - `embed_model` is the model the gateway reports. LiteLLM reports the alias, so a new model
   behind the embed alias is re-embedded on purpose with `reembed` (ADR-0021 amendment, 5.9);
 - `ModelUnavailableError` stops the run: batches stored before stay, the rest wait for the next
-  run, and the outcome says why. A `reembed` cut short leaves every chunk with a vector, old or
+  run, and the outcome says why. So does a spent gateway budget (`ModelRequestError`, `reason`
+  `budget_exceeded`, task 7.4b). A `reembed` cut short leaves every chunk with a vector, old or
   new, so only another `reembed` finishes it. Any other error is raised (a bug or a cassette
   miss);
 - one `corpus_events` row with the counts, also when nothing was pending or the model was down.
@@ -35,7 +36,7 @@ from raindeer.domain.base import DomainModel
 from raindeer.domain.corpus import Chunk, CorpusEvent, Sha256Hex
 from raindeer.domain.ids import new_id
 from raindeer.llm.aliases import Alias
-from raindeer.llm.errors import ModelUnavailableError
+from raindeer.llm.errors import BUDGET_EXCEEDED, ModelRequestError, ModelUnavailableError
 from raindeer.llm.types import CallContext, EmbedResult
 from raindeer.prompts.registry import TextFormat
 from raindeer.security.public import public_text
@@ -127,6 +128,11 @@ async def embed_chunks(
                 text_format.alias, [public_text(by_hash[h][0].text) for h in batch], context
             )
         except ModelUnavailableError as error:
+            unavailable = error.reason
+            break
+        except ModelRequestError as error:
+            if error.reason != BUDGET_EXCEEDED:
+                raise
             unavailable = error.reason
             break
         requests += 1
