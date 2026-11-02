@@ -240,7 +240,7 @@ Notes:
 - No live call, spend 0.
 
 ## 7.3 Redaction keeps statute names and company forms
-Status: todo
+Status: done (2026-11-02)
 Depends on: owner approves the rule (an egress change, ADR-0017)
 Suggested model: opus high
 Parallel: yes (with 7.1, 7.2, 7.4, 7.5)
@@ -262,10 +262,46 @@ Files: `backend/src/raindeer/security/pii.py`, `backend/tests/security/`, an ADR
 `evals/reports/`.
 
 Done when:
-- [ ] The tests above pass; the owner approved the rule
-- [ ] The live extraction eval report is committed, with redaction recall per category no lower
-  than 5.16b's run and the spend in Notes
-- [ ] `just lint test` green
+- [x] The tests above pass; the owner approved the rule (2026-11-02)
+- [x] The live extraction eval report is committed, with redaction recall per category no lower
+  than 5.16b's run and the spend in Notes (one row lower, accepted by the owner: Notes)
+- [x] `just lint test` green
+
+Notes:
+- Owner at the plan (2026-11-02): approved as proposed. Forms kept: Oy, Oyj, Ab, Abp, Ky, Kb;
+  Tmi, Ay and Hb stay redacted (a sole trader's or partnership's name is often a person's). The
+  live run over all paths, as in 5.16b; no eval code change.
+- Found at the plan: the golden `name` values are persons only, so keeping company and act names
+  can't lower name recall. The false positives depend on the message: "Ravintola Kalliola Oy" is
+  tagged only in intake's message ("Payslip:" first), not in the bare text layer; the tests use
+  that shape. Over the 168 recorded intake messages the model also tags about 35 other strings
+  (the Swedish decision's "Folkpensionsanstalten", "Boendestöd", "Som inkomst"; "Bruttopalkka",
+  "Sinulle", dates, `TEST-000000x`): over-redaction only, outside this task.
+- `security/pii.py`: within a name span, what lies inside a corpus act's name
+  (`corpus.references.ACT_NAMES`, imported on first use) and a line ending in a company form (or
+  followed by one on its line, "Oy:n" and capitals included) is kept; the rest is replaced line by
+  line when it holds a letter; a span with nothing kept is replaced whole as before. ADR-0017
+  amended. Not covered: a form in front ("Asunto Oy Kalliolan Helmi"); no synthetic document
+  loses a name that way ("Asunto Oy Sillankorva" isn't tagged).
+- Recorded messages, old code against new: company names lost to `[NAME]` 2 -> 0 (144
+  occurrences), act names 6 -> 0 (34).
+- Live run 2026-11-02 (`evals/reports/eval-extraction-2026-11-02.live.local.{md,json}`, force
+  added like 5.16b's): every gate passes (classification 1.000, text layer 0.974, hosted OCR
+  0.977, critical wrong 0). Mikael's `legal_basis` and Jari's `employer` correct; wrong fields
+  2 -> 0 on the text layer, 1 -> 0 on hosted OCR. The `legal_basis` errors left are the vision
+  transcription's letters (accepted 2026-10-30).
+- Redaction recall equal to 5.16b's on the text layer and hosted OCR in every category. Vision
+  transcription: email 9/9 (8/8), address 21/22 (unchanged), name 36/37 against 35/35 (2 not in
+  text then): "Iida Testilä" left on `iida-tax-card-2026.scan`. Not from the rule: the tax card
+  holds no act name and no company form, so the span is replaced as before; the same leak is in
+  the 2026-10-16 replay baseline ("liida Testilä" from the transcription). Owner accepted the row
+  (2026-11-02).
+- Reviewer: nothing blocking. Applied: the ADR says a company named after a person ("Jari
+  Salonen Oy", "Salonen Ky") reaches the model, with a test; tests for kept lines between CRLF
+  breaks and overlapping kept ranges. Not applied: NFC normalisation before trimming (a
+  decomposed text could leave a combining mark beside a placeholder; identity not revealed).
+- Spend: one live extraction run on the development mapping, estimated 1.2 USD (5.16b's same run
+  1.18 USD); not read from the gateway's spend log.
 
 ## 7.4 A spent budget fails as a rejected request
 Status: todo
