@@ -140,6 +140,13 @@ same numbering, footer IDs and figures. Amounts use English number format (1,234
 the Finnish day.month.year form. Each page is marked "UNOFFICIAL ENGLISH TRANSLATION" in the TEST band.
 Names of people, companies, streets and Finnish services (Kela, OmaKela, OmaVero) are not translated.
 
+## Alternative layout
+
+`alt-layout/` and `alt-layout/en/` hold the same documents again, file for file and with the same names,
+in other templates. Texts, amounts, dates and footer IDs are unchanged. The templates, what differs in
+extracted text and how the copies are made are described in
+[student-demo](../student-demo/README.md#alternative-layout).
+
 ## Regenerating
 
 ```sh
@@ -148,4 +155,5 @@ uv run make_student_documents.py
 
 Renders both languages: the Finnish files here and the English ones in `en/`.
 A standalone script with its own inline dependency (`reportlab`), not a backend dependency. Output is
-byte-reproducible. It also prints the income-limit table and the option comparison above.
+byte-reproducible. It also prints the income-limit table and the option comparison above. Then rerun
+`../make_alt_layouts.py` in `evals/fixtures/documents` to update `alt-layout/`.

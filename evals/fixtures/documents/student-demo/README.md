@@ -146,6 +146,38 @@ same numbering, footer IDs and figures. Amounts use English number format (1,234
 the Finnish day.month.year form. Each page is marked "UNOFFICIAL ENGLISH TRANSLATION" in the TEST band.
 Names of people, companies, streets and Finnish services (Kela, OmaKela, OmaVero) are not translated.
 
+## Alternative layout
+
+`alt-layout/` and `alt-layout/en/` hold the same documents again, file for file and with the same names,
+in other templates, as if the senders had changed their layouts. They test that reading a document
+doesn't depend on one layout. Texts, amounts, dates and footer IDs are unchanged, so everything above
+applies to both.
+
+| Document | Template in `alt-layout/` |
+| --- | --- |
+| Kela decisions | Date, decision ID and the applicant's details in a shaded sidebar beside the address; benefits table with the amount column before the period; the income and appeal sections boxed |
+| Tax cards | Page 1 is the payer's part, in a dashed slip under the address; page 2 the taxpayer's. Rates read across, each label above its figure |
+| Payslips | Landscape, monospaced; employee details in a grid of boxes; earnings and deductions side by side, the deduction's rate before its basis; year to date across |
+| Employment contracts, job offer | Sections as a form, the title in a shaded column; signature boxes. The offer letter has the sender in a coloured band, the address on the right and the terms as a bulleted list |
+| Leases, rental offer | Serif, justified, two columns under a centred title; the parties sign one below the other. The offer letter's date is at the top right |
+| Incomes Register extract | Landscape; search criteria across; the note first; columns reordered: payer, income type, period, payment date, tax withheld, amount |
+| Incomes Register report | No cover page: its details in a box on page 1. Each payment's amount and the month total side by side in one row, not in two row blocks |
+
+Every page keeps the TEST band, footer and watermark. Page numbers read "1 (2)" at the top right.
+
+Text extracted from a copy has the same words and numbers as its original, except for page labels and
+page counts (the footer ID and the report's period line repeat on every page), and the report, which
+prints each income-type label once per payment instead of twice.
+
+`../make_alt_layouts.py` renders the copies of both demos. It runs this folder's
+`make_student_documents.py` with its layout helpers swapped for ones that record the content, then lays
+that content out again, so content changes here carry over on its next run. Only the report's own labels
+are repeated in it. Run it in `evals/fixtures/documents` after regenerating:
+
+```sh
+uv run make_alt_layouts.py
+```
+
 ## Regenerating
 
 ```sh
@@ -154,4 +186,4 @@ uv run make_student_documents.py
 
 Renders both languages: the Finnish files here and the English ones in `en/`.
 A standalone script with its own inline dependency (`reportlab`), not a backend dependency. Output is
-byte-reproducible.
+byte-reproducible. Then rerun `../make_alt_layouts.py` (see "Alternative layout").
