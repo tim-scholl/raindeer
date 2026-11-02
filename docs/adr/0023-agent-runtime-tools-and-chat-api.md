@@ -115,3 +115,57 @@ merge is agreed with the co-developer. Redacting every tool result costs a spaCy
 - Streaming the answer and verifying afterwards: shows unverified claims (rule 7).
 - Redacting whole messages: mangles statute names and company forms in the passages.
 - MCP for the tools: nothing outside the backend calls them yet (ADR-0021 left it for later).
+
+## Amendments
+
+**2026-11-02 — The chat stream's framing and the contract as merged (task 7.1; proposed to the
+phase 8 developer, not yet agreed).** Checked against the AI SDK's stream protocol and data-part
+docs (ai-sdk.dev, read 2026-11-02; the pages name no version). Phase 8 pins no AI SDK version yet
+(no `ai` or assistant-ui in `frontend/package.json`, no phase 8 branch), so the check is against
+the current UI message stream, protocol `v1`:
+- Framing: header `x-vercel-ai-ui-message-stream: v1`, one JSON part per `data:` line, then
+  `data: [DONE]`. Field names on the wire follow the SDK (`messageId`, `errorText`); our own data
+  payloads are snake_case like the rest of the API.
+- Parts, in order: `start` (the assistant message's id); `data-user-message`, transient (the
+  stored question's id and thread id); `data-status`, transient, always id `status` so the client
+  replaces it (`thinking`, `searching`, `checking`); `data-tool` per tool call, id the call's id,
+  with the tool's name and the case-file objects it returned (no arguments, since the model's
+  arguments can echo case-file values); `data-answer`, id `answer` (`ChatAnswer`: `answer` or
+  `referral`, claims, removed count, referral code, objects); `finish`. Or `error` with a fixed
+  code (`agent_failed`, `model_unavailable`, `budget_exceeded`), which ends the turn. No
+  `text-*` parts: nothing streams model tokens.
+- A refusal before the turn starts is an HTTP status, not a stream: 401, 404 (thread or context
+  object), 409 (idempotency), 422 (body), and 501 until task 7.13. So `POST /v1/chat` returns its
+  own streaming response; FastAPI's native SSE routes start the stream before the endpoint runs
+  and can't refuse that way. The schema shows `ChatStreamEvent` (one part) under
+  `text/event-stream`.
+- The request body is `{thread_id?, context?, message, locale}` with an `Idempotency-Key` header,
+  as for commands; the SDK's default transport sends `{messages}`, so the frontend shapes the
+  request itself (the transport's request hook). `post_chat_message` has no
+  `/v1/commands` route: it runs only as the start of a chat turn.
+- A repeated `Idempotency-Key` with the same body doesn't run the turn again: a finished turn
+  replays from the stored messages as `start`, `data-user-message`, `data-answer`, `finish` (no
+  status or tool parts), a failed one as `start`, `data-user-message`, `error`; a turn still
+  running answers 409. The same key with another body is 409 `idempotency_conflict`, as for
+  commands. So a client retries a cut-off stream with the same key.
+- `data-tool` ids are assigned by the server from the call's position in the turn (`call-1`,
+  `call-2`, …, the position the command tools' idempotency keys use), never the provider's call
+  id. `GET /v1/chat/threads` filters by `context_type` and `context_id` together, over the same
+  object types a chat context may have.
+- The thread id reaches the client only in the transient `data-user-message`, so the client reads
+  it in `useChat`'s `onData` to send the next question to the same thread.
+- Not verified: how assistant-ui renders `data-*` parts as typed components, and whether
+  `transient` parts reach it outside `useChat`'s `onData`. The phase 8 developer confirms the
+  framing against the version they pin; a change is made here, before the agents land.
+
+Other choices in the merged contract: `GET /v1/decisions/{id}/explanation` takes a required
+`locale` query parameter, the same locale as `request_explanation` and the chat request, so a
+user without a locale preference can be served. A claim's citations are shown inline
+(`LegalCitationView` with the stored citation's id, statute, section key, label and `as_of`;
+an object reference; or a catalog entry), so a popover needs no second request. Each claim cites
+one kind of source, its own (`legal` cites section versions only, `case` objects, `catalog`
+entries). A text run with any Unicode digit is refused by its type, `TextRun` (`domain/claims.py`).
+`GET /v1/drafts/{id}` is built in task 7.1 already (no task had it): the fields as stored,
+untyped until the specs (7.9), without claims until the drafter (7.14). Routes and commands
+whose task hasn't landed answer `501 not_implemented` (`NotImplementedYetError`, mapped once
+with the other command errors).

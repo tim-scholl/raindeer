@@ -1,4 +1,6 @@
-"""GET /v1/drafts: every draft with its text, status steps and dates.
+"""GET /v1/drafts: every draft with its text, status steps and dates; GET /v1/drafts/{id}: one
+draft with its fields as the catalog spec types them. Until the specs (task 7.9) and the drafter
+(task 7.14) exist, every field is untyped text without claims.
 
 `submitted_at` is when the user marked the draft submitted, not a confirmed delivery (task 1.8).
 `reply_due` is set by the deadline engine on submitting, for a type its table has a period for
@@ -8,20 +10,24 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import AwareDatetime, JsonValue
+from pydantic import AwareDatetime, JsonValue, NonNegativeInt
 
 from raindeer.db.repositories import DraftRepository
-from raindeer.domain.drafts import DraftType
+from raindeer.domain.claims import ResolvedSlot
+from raindeer.domain.drafts import DraftFieldKind, DraftType
 from raindeer.domain.fact_keys import ProvenanceKind
+from raindeer.domain.findings import Identifier
 from raindeer.domain.models import Draft
 from raindeer.domain.refs import ObjectRef
 from raindeer.domain.statuses import DraftStatus
+from raindeer.queries._claims import ClaimView
 from raindeer.queries._view import (
     DueDate,
     Sourced,
     UserAction,
     ViewContext,
     ViewModel,
+    ViewNotFoundError,
     draft_actions,
     draft_next_statuses,
 )
@@ -47,6 +53,29 @@ class DraftItem(ViewModel):
 
 class DraftsView(ViewModel):
     drafts: list[DraftItem]
+
+
+class DraftFieldView(ViewModel):
+    name: Identifier
+    # None while the draft's type has no spec.
+    kind: DraftFieldKind | None
+    # The text as stored: the user's, a choice's code, or a drafted field's rendered claims.
+    text: str | None
+    # A `slot` field's value, resolved from the source object.
+    value: ResolvedSlot | None
+    # A `drafted` field's verified claims; empty once the user edited it.
+    claims: list[ClaimView]
+    # A drafted field the user changed: their text now, shown without citations.
+    user_edited: bool
+
+
+class DraftDetail(DraftItem):
+    # The catalog spec version the fields follow; None while the type has no spec.
+    spec_version: NonNegativeInt | None
+    # In the spec's order; by name while the type has no spec.
+    field_details: list[DraftFieldView]
+    # Claims the verifier removed from the drafted fields (ADR-0024).
+    removed_claims: NonNegativeInt
 
 
 def _texts(fields: dict[str, JsonValue]) -> dict[str, str]:
@@ -88,3 +117,17 @@ async def load_drafts(ctx: ViewContext) -> DraftsView:
     drafts = await ctx.repo(DraftRepository).list()
     drafts.sort(key=lambda draft: (draft.updated_at, draft.id), reverse=True)
     return DraftsView(drafts=[draft_item(ctx, draft) for draft in drafts])
+
+
+async def load_draft(ctx: ViewContext, draft_id: UUID) -> DraftDetail:
+    draft = await ctx.repo(DraftRepository).get(draft_id)
+    if draft is None:
+        raise ViewNotFoundError(f"no draft {draft_id} for this user")
+    item = draft_item(ctx, draft)
+    details = [
+        DraftFieldView(name=name, kind=None, text=text, value=None, claims=[], user_edited=False)
+        for name, text in sorted(item.fields.items())
+    ]
+    return DraftDetail(
+        **item.model_dump(), spec_version=None, field_details=details, removed_claims=0
+    )

@@ -125,3 +125,31 @@ async def test_most_recently_changed_first(
     ids = [d["id"] for d in await get()]
 
     assert ids == [str(newer.id), str(same_time.id), str(older.id)]
+
+
+async def test_a_draft_in_detail(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed, get = await _drafts(services, sign_in, client)
+    draft = await seed.draft(fields={"years": "", "grounds": "TEST grounds"}, body="TEST body")
+    (item,) = await get()
+
+    response = await client.get(f"/v1/drafts/{draft.id}")
+
+    assert response.status_code == 200
+    detail = response.json()
+    # The list item, plus the fields as the spec types them: untyped text until specs exist.
+    assert {key: detail[key] for key in item} == item
+    assert detail["spec_version"] is None
+    assert detail["removed_claims"] == 0
+    assert detail["field_details"] == [
+        {
+            "name": name,
+            "kind": None,
+            "text": text,
+            "value": None,
+            "claims": [],
+            "user_edited": False,
+        }
+        for name, text in [("grounds", "TEST grounds"), ("years", "")]
+    ]

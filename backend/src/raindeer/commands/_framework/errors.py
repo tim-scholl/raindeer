@@ -43,3 +43,9 @@ class IdempotencyConflictError(CommandError):
     """The idempotency key was already used for this command with another input."""
 
     code = "idempotency_conflict"
+
+
+class NotImplementedYetError(CommandError):
+    """A route or command whose contract is published before its task builds it (ADR-0023)."""
+
+    code = "not_implemented"

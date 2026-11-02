@@ -1,0 +1,219 @@
+{
+  "decision_id": "019a3c10-0000-7000-8000-000000000001",
+  "locale": "fi",
+  "status": "ready",
+  "explanation_id": "019a3c10-0000-7000-8000-000000000004",
+  "as_of": "2026-11-01",
+  "modes": {
+    "headline": {
+      "kind": "case",
+      "parts": [
+        {
+          "type": "text",
+          "text": "Kela myönsi sinulle yleistä asumistukea "
+        },
+        {
+          "type": "slot",
+          "slot": "decision.amount",
+          "ref": null,
+          "value": {
+            "type": "money",
+            "value": {
+              "cents": 45200,
+              "currency": "EUR"
+            }
+          },
+          "unit": "eur_per_month",
+          "provenance": "document"
+        },
+        {
+          "type": "text",
+          "text": "."
+        }
+      ],
+      "citations": [
+        {
+          "type": "object",
+          "object": {
+            "type": "decision",
+            "id": "019a3c10-0000-7000-8000-000000000001"
+          }
+        }
+      ]
+    },
+    "plain_language": {
+      "claims": [
+        {
+          "kind": "case",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Tuki maksetaan ajalla "
+            },
+            {
+              "type": "slot",
+              "slot": "decision.period",
+              "ref": null,
+              "value": {
+                "type": "period",
+                "value": {
+                  "start": "2026-11-01",
+                  "end": "2027-10-31"
+                }
+              },
+              "unit": null,
+              "provenance": "document"
+            },
+            {
+              "type": "text",
+              "text": "."
+            }
+          ],
+          "citations": [
+            {
+              "type": "object",
+              "object": {
+                "type": "decision",
+                "id": "019a3c10-0000-7000-8000-000000000001"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "legal",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Tuen määrään vaikuttavat asumismenot, ruokakunnan koko ja tulot."
+            }
+          ],
+          "citations": [
+            {
+              "type": "section_version",
+              "citation_id": "019a3c10-0000-7000-8000-000000000201",
+              "section_version_id": "019a3c10-0000-7000-8000-000000000102",
+              "statute_id": "938/2014",
+              "section_key": "17",
+              "label": "17 §",
+              "heading": null,
+              "language": "fin",
+              "as_of": "2026-11-01"
+            }
+          ]
+        },
+        {
+          "kind": "legal",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Jos olet eri mieltä, voit valittaa sosiaaliturvan muutoksenhakulautakuntaan. "
+            },
+            {
+              "type": "text",
+              "text": "Valitusaika on "
+            },
+            {
+              "type": "slot",
+              "slot": "decision.appeal.period_days",
+              "ref": null,
+              "value": {
+                "type": "integer",
+                "value": 30
+              },
+              "unit": "days",
+              "provenance": "document"
+            },
+            {
+              "type": "text",
+              "text": " siitä, kun sait päätöksen."
+            }
+          ],
+          "citations": [
+            {
+              "type": "section_version",
+              "citation_id": "019a3c10-0000-7000-8000-000000000200",
+              "section_version_id": "019a3c10-0000-7000-8000-000000000101",
+              "statute_id": "938/2014",
+              "section_key": "34",
+              "label": "34 §",
+              "heading": null,
+              "language": "fin",
+              "as_of": "2026-11-01"
+            }
+          ]
+        }
+      ],
+      "removed_claims": 1
+    },
+    "easy_language": {
+      "claims": [
+        {
+          "kind": "case",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Saat asumistukea "
+            },
+            {
+              "type": "slot",
+              "slot": "decision.amount",
+              "ref": null,
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 45200,
+                  "currency": "EUR"
+                }
+              },
+              "unit": "eur_per_month",
+              "provenance": "document"
+            },
+            {
+              "type": "text",
+              "text": "."
+            }
+          ],
+          "citations": [
+            {
+              "type": "object",
+              "object": {
+                "type": "decision",
+                "id": "019a3c10-0000-7000-8000-000000000001"
+              }
+            }
+          ]
+        }
+      ],
+      "removed_claims": 0
+    },
+    "legal_detail": {
+      "claims": [
+        {
+          "kind": "legal",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Asumistuen määrä lasketaan hyväksyttävistä asumismenoista vähentämällä perusomavastuu."
+            }
+          ],
+          "citations": [
+            {
+              "type": "section_version",
+              "citation_id": "019a3c10-0000-7000-8000-000000000202",
+              "section_version_id": "019a3c10-0000-7000-8000-000000000102",
+              "statute_id": "938/2014",
+              "section_key": "17",
+              "label": "17 §",
+              "heading": null,
+              "language": "fin",
+              "as_of": "2026-11-01"
+            }
+          ]
+        }
+      ],
+      "removed_claims": 0
+    }
+  },
+  "unresolved_legal_basis": [],
+  "updated_at": "2026-11-02T09:30:00Z"
+}

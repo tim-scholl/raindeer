@@ -99,7 +99,7 @@ worktree is used.
 ---
 
 ## 7.1 The agents' API contract, merged early
-Status: todo
+Status: implemented (2026-11-02); open: the phase 8 developer's agreement on the SSE framing, and M1
 Depends on: owner: ADR-0023, ADR-0024 and ADR-0025 accepted (2026-11-02)
 Suggested model: opus high
 
@@ -125,11 +125,51 @@ Files: `backend/src/raindeer/domain/claims.py`, `backend/src/raindeer/api/chat.p
 (four input modules), `backend/openapi.json`, `docs/api/examples/`, tests.
 
 Done when:
-- [ ] Every route and command above is in `backend/openapi.json` with typed bodies; the 501s are
-  tested over HTTP
-- [ ] Every example under `docs/api/examples/` validates against its model (test)
-- [ ] The SSE framing is agreed with the phase 8 developer and written into ADR-0023
-- [ ] `just lint test` green; M1 opened by the owner (with 7.2) and merged to `main`
+- [x] Every route and command above is in `backend/openapi.json` with typed bodies; the 501s are
+  tested over HTTP (`tests/queries/test_queries_agents_contract.py`: every stub route and command
+  route answers 501 `{"detail": "not_implemented"}`, `POST /v1/chat` as JSON before any stream,
+  invalid input is 422 first, no principal is 401; the schema test checks each body's and
+  response's component; `tests/commands/test_commands_not_implemented.py`: a refused stub stores
+  no event, for users and agents)
+- [x] Every example under `docs/api/examples/` validates against its model (test)
+  (`tests/queries/test_queries_agents_examples.py`: every file is mapped to a model and equals its
+  re-serialisation; each SSE transcript parses, follows the part order and re-encodes byte for
+  byte)
+- [ ] The SSE framing is agreed with the phase 8 developer and written into ADR-0023 — written
+  into ADR-0023 as a proposal (amendment 2026-11-02); not agreed yet: phase 8 has no branch and
+  pins no AI SDK version
+- [ ] `just lint test` green; M1 opened by the owner (with 7.2) and merged to `main` — `just lint
+  test` green 2026-11-02 (5,652 backend, frontend green); M1 waits for 7.2 and the owner
+
+Notes:
+- Owner at the plan (2026-11-02): approved as proposed. Changed during the session, with the
+  reason given in the session: `GET /v1/decisions/{id}/explanation` takes a required `locale`
+  query parameter (the same as `request_explanation`; a user may have no locale preference).
+- `GET /v1/drafts/{id}` is implemented, not a 501: no later task owned it (7.10 lists only the
+  commands, 7.15 only the export). It returns the stored fields untyped, without claims;
+  7.10 (field kinds from the specs) and 7.14 (drafted fields' claims, `removed_claims`) fill it in.
+- The SSE framing follows the AI SDK UI message stream `v1` as documented at ai-sdk.dev
+  (2026-11-02, no version stated): `start`, transient `data-user-message` and `data-status`,
+  `data-tool` (name and returned objects, no arguments), `data-answer`, `finish`, or `error` with a
+  fixed code; then `data: [DONE]`. Refusals before the turn are HTTP statuses, which is why
+  `POST /v1/chat` doesn't use FastAPI 0.141's native SSE routes (they start the stream before the
+  endpoint runs). Not verified: how assistant-ui renders `data-*` parts.
+- The command matrix and concurrency tests skip the four stubs through `NOT_IMPLEMENTED` in
+  `tests/commands/command_support.py`; each task that builds one removes it there.
+- `ValueSlot.ref` names the object a slot reads from; slot names are dotted identifiers, and the
+  names the resolver accepts are listed in 7.11. `SlotUnit` has `days` and `eur_per_month`.
+- The examples were generated from the models with the encoder (a scratch script, not
+  committed); later tasks edit them by hand and the test keeps them honest.
+- Reviewer (2026-11-02): nothing blocking. Applied: a repeated `Idempotency-Key` on
+  `POST /v1/chat` replays the stored turn (ADR-0023 amendment); `data-tool` ids are the server's
+  (`call-N`); the thread filter takes the chat context's object types only; the draft examples
+  follow toimeentulotuki's reconsideration route (1412/1997 § 24, task 4.3), not 938/2014, and
+  the drafted grounds are a `case` claim; a referral answer must carry its code and no claims;
+  draft field names are identifiers in spec order. Raised for the owner (STATUS, "Decisions
+  needed"): whether `generate_draft_text` runs as a job with a `preparing` state on the draft.
+  Left as additive later: a failed message's error code in the thread view, the data request's
+  fixed `legal_text` in the spec view, SSE keep-alive comments in the test parser.
+- No live call, spend 0.
 
 ## 7.2 Seed command for synthetic persona case files
 Status: todo

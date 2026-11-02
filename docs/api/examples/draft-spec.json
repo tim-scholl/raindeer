@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "languages": [
+    "fi",
+    "sv"
+  ],
+  "sources": [
+    {
+      "object_type": "decision",
+      "appeal_type": "reconsideration"
+    }
+  ],
+  "recipient_codes": [
+    "kela"
+  ],
+  "submit_to_codes": [
+    "kela_eservice",
+    "kela_office"
+  ],
+  "fields": [
+    {
+      "name": "income_basis",
+      "kind": "slot",
+      "required": true,
+      "max_length": null,
+      "codes": null
+    },
+    {
+      "name": "grounds",
+      "kind": "drafted",
+      "required": true,
+      "max_length": 4000,
+      "codes": null
+    },
+    {
+      "name": "own_words",
+      "kind": "user_text",
+      "required": false,
+      "max_length": 4000,
+      "codes": null
+    },
+    {
+      "name": "recipient",
+      "kind": "choice",
+      "required": true,
+      "max_length": null,
+      "codes": [
+        "kela"
+      ]
+    }
+  ],
+  "required_citations": [
+    {
+      "statute_id": "1412/1997",
+      "section_key": "24"
+    }
+  ]
+}

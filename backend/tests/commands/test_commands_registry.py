@@ -33,6 +33,8 @@ EXPECTED_POLICIES: dict[str, tuple[frozenset[ActorKind], AgentMode]] = {
     "correct_fact": (frozenset({USER}), AgentMode.FORBIDDEN),
     "create_draft": (frozenset({USER, AGENT}), AgentMode.DIRECT),
     "delete_account": (frozenset({USER}), AgentMode.FORBIDDEN),
+    # Runs directly only for a draft an agent created in the same thread (ADR-0025).
+    "discard_draft": (frozenset({USER, AGENT}), AgentMode.PROPOSE),
     "dismiss_deadline": (frozenset({USER, AGENT}), AgentMode.PROPOSE),
     "dismiss_fact": (frozenset({USER}), AgentMode.FORBIDDEN),
     "dismiss_finding": (frozenset({USER}), AgentMode.FORBIDDEN),
@@ -40,14 +42,18 @@ EXPECTED_POLICIES: dict[str, tuple[frozenset[ActorKind], AgentMode]] = {
     "export_case_file": (frozenset({USER}), AgentMode.FORBIDDEN),
     # The intake job only (ADR-0015, ADR-0016).
     "fail_document": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
+    "generate_draft_text": (frozenset({USER, AGENT}), AgentMode.DIRECT),
     # The daily job only (ADR-0018).
     "mark_deadlines_missed": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
     "mark_notification_sent": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
+    # Only from POST /v1/chat (ADR-0023).
+    "post_chat_message": (frozenset({USER}), AgentMode.FORBIDDEN),
     # The cross-check job only (ADR-0016).
     "record_crosscheck": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
     "record_extraction": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
     "register_document": (frozenset({USER, SYSTEM}), AgentMode.FORBIDDEN),
     "register_user": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
+    "request_explanation": (frozenset({USER}), AgentMode.FORBIDDEN),
     "retry_document": (frozenset({USER}), AgentMode.FORBIDDEN),
     # Agents can't review documents until an ADR gives them a propose mode (ADR-0016).
     "review_document": (frozenset({USER}), AgentMode.FORBIDDEN),

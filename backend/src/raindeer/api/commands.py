@@ -25,6 +25,7 @@ from raindeer.commands._framework import (
     CommandSpec,
     IdempotencyConflictError,
     InvalidInputError,
+    NotImplementedYetError,
     ObjectNotFoundError,
     Registry,
     TransitionNotAllowedError,
@@ -39,8 +40,9 @@ logger = structlog.get_logger(__name__)
 
 EXPORT_COMMAND = "export_case_file"
 # User commands with a route of their own: register_document runs only after its file was
-# stored (`POST /v1/uploads`), so it has no route that takes the input alone.
-OWN_ROUTE_COMMANDS = frozenset({"register_document"})
+# stored (`POST /v1/uploads`), and post_chat_message only as the start of a chat turn
+# (`POST /v1/chat`), so neither has a route that takes the input alone.
+OWN_ROUTE_COMMANDS = frozenset({"register_document", "post_chat_message"})
 
 ERROR_STATUS: dict[type[CommandError], int] = {
     UnknownCommandError: status.HTTP_404_NOT_FOUND,
@@ -49,6 +51,7 @@ ERROR_STATUS: dict[type[CommandError], int] = {
     ObjectNotFoundError: status.HTTP_404_NOT_FOUND,
     TransitionNotAllowedError: status.HTTP_409_CONFLICT,
     IdempotencyConflictError: status.HTTP_409_CONFLICT,
+    NotImplementedYetError: status.HTTP_501_NOT_IMPLEMENTED,
 }
 
 _ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
@@ -56,6 +59,12 @@ _ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
     status.HTTP_403_FORBIDDEN: {"description": "Actor not permitted"},
     status.HTTP_404_NOT_FOUND: {"description": "Object missing or owned by another user"},
     status.HTTP_409_CONFLICT: {"description": "Invalid transition or idempotency conflict"},
+}
+
+
+# For routes published before their task lands (ADR-0023); dropped from a route when it does.
+NOT_IMPLEMENTED_RESPONSE: dict[int | str, dict[str, Any]] = {
+    status.HTTP_501_NOT_IMPLEMENTED: {"description": "not_implemented: its task hasn't landed"},
 }
 
 
@@ -149,6 +158,12 @@ async def _dispatch(
         raise HTTPException(error_status(error), detail=detail) from None
     except CommandError as error:
         raise HTTPException(error_status(error), detail=error.code) from None
+
+
+async def command_error(request: Request, error: Exception) -> JSONResponse:
+    """A command error raised by a route outside dispatch, e.g. `not_implemented`."""
+    assert isinstance(error, CommandError)
+    return JSONResponse(status_code=error_status(error), content={"detail": error.code})
 
 
 async def request_validation_error(request: Request, error: Exception) -> JSONResponse:

@@ -3,20 +3,23 @@
 The onboarding spec is read from `docs/catalog/onboarding.yaml` when the app starts; each
 question gets its value type, unit and codes from the fact key registry, not from the YAML.
 The working texts (`text_en`, `help_en`) are for review and are not served; the UI takes its
-texts from the i18n files. Draft types are codes until their specs arrive (phase 7); document
-and scenario types stay empty until phases 3 and 6.
+texts from the i18n files. Draft types are codes until their specs arrive (task 7.9: `spec` stays
+None until then); document and scenario types stay empty until phases 3 and 6.
 """
 
 from pathlib import Path
 from typing import Literal, Self
 
 import yaml
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, NonNegativeInt, PositiveInt, field_validator, model_validator
 
-from raindeer.domain.drafts import DraftType
+from raindeer.domain.corpus import SectionKey, StatuteId
+from raindeer.domain.drafts import DraftFieldKind, DraftType
 from raindeer.domain.fact_keys import FACT_KEYS, Unit, fact_key
-from raindeer.domain.kinds import DocumentType, ScenarioType
-from raindeer.domain.values import FactValueType
+from raindeer.domain.findings import Identifier
+from raindeer.domain.kinds import AppealType, DocumentType, Locale, ScenarioType
+from raindeer.domain.refs import ObjectType
+from raindeer.domain.values import Code, FactValueType
 from raindeer.queries._view import ViewModel
 
 # Read from the repository checkout; an API image without the repo needs another way to ship
@@ -111,8 +114,47 @@ class ScenarioTypeEntry(ViewModel):
     code: ScenarioType
 
 
+class DraftSourceSpec(ViewModel):
+    """An object a draft may start from."""
+
+    object_type: ObjectType
+    # Set for a decision: the appeal route it must name (an `appeal` needs `appeal`).
+    appeal_type: AppealType | None
+
+
+class DraftFieldSpec(ViewModel):
+    name: Identifier
+    kind: DraftFieldKind
+    required: bool
+    max_length: PositiveInt | None
+    # The codes a `choice` field takes; None for the other kinds.
+    codes: list[Code] | None
+
+
+class RequiredCitation(ViewModel):
+    statute_id: StatuteId
+    section_key: SectionKey
+
+
+class DraftSpecView(ViewModel):
+    """A draft type's catalog spec (ADR-0025), without its templates and golden cases."""
+
+    version: NonNegativeInt
+    # The languages the letter can be written in.
+    languages: list[Locale]
+    # Empty: the draft starts from nothing.
+    sources: list[DraftSourceSpec]
+    # One code: fixed; several: the user picks. Texts come from the i18n files.
+    recipient_codes: list[Code]
+    submit_to_codes: list[Code]
+    fields: list[DraftFieldSpec]
+    required_citations: list[RequiredCitation]
+
+
 class DraftTypeEntry(ViewModel):
     code: DraftType
+    # None until the type's spec exists.
+    spec: DraftSpecView | None
 
 
 class CatalogView(ViewModel):
@@ -153,6 +195,6 @@ def load_catalog(onboarding_path: Path | None = None) -> CatalogView:
     return CatalogView(
         document_types=[],
         scenario_types=[],
-        draft_types=[DraftTypeEntry(code=code) for code in DraftType],
+        draft_types=[DraftTypeEntry(code=code, spec=None) for code in DraftType],
         onboarding=onboarding,
     )
