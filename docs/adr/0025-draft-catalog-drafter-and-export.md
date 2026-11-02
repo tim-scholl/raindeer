@@ -51,7 +51,9 @@ specs:
 **Commands.**
 - `update_draft_fields` accepts only the spec's fields, enforces their limits and a total of
   20,000 characters per draft (owner to confirm). An agent may set only `choice` fields; it
-  can't write text into a draft except through the drafter.
+  can't write text into a draft except through the drafter (owner, 2026-11-02: what the user
+  wants to add in their own words, they type in the draft). An edit of a `drafted` field drops
+  that field's citations: the text is now the user's, and the draft view shows it as such.
 - `generate_draft_text` (user; agent `direct`, ADR-0008's deferral) runs the drafter for the
   spec's `drafted` fields: retrieval from the source object's legal basis and the spec's required
   citations, one structured call on `raindeer-draft`, the verifier per claim. Verified paragraphs
@@ -59,8 +61,12 @@ specs:
   as for chat. It refuses a draft without its required source.
 - `body` is the template rendered with the fields and resolved slots, recomputed by every command
   that changes a field. No model writes the body, so an edit can't leave it stale.
-- `discard_draft` (user; agent `direct`): a draft in `drafting` or `ready` becomes `discarded`, so
-  a draft an agent created can be undone (STATUS "Later": undo for direct agent actions).
+- `discard_draft`: a draft in `drafting` or `ready` becomes `discarded`, so a draft an agent
+  created can be undone (STATUS "Later": undo for direct agent actions). The user may discard any
+  draft. An agent's call runs directly only for a draft an agent created in the same chat thread
+  (its `create_draft` event has an agent actor and the thread's recorded tool calls name it);
+  for any other draft it records a proposal the user accepts (owner, 2026-11-02). The command
+  handles its proposals itself, as ADR-0008's amendment of 2026-09-29 allows.
 
 **Export.** `GET /v1/drafts/{id}/export?format=docx|pdf` renders the stored body and the spec's
 layout on request, with `python-docx` and `reportlab` as runtime dependencies (owner approval;

@@ -39,13 +39,17 @@ it) and the frontend formats it for the locale. A slot that doesn't resolve fail
 model's text runs may contain no digit at all (checked in code, Unicode digits included); section
 labels and statute numbers are rendered from the cited section versions, not written by the
 model. A value no stored object or engine holds, such as a difference or an estimate, can't be
-said until an engine computes it (phase 6).
+said until an engine computes it (phase 6). Numbers written as words ("kolmekymmentä päivää")
+are not checked in code (owner, 2026-11-02): an accepted gap; the prompts ask for slots, and the
+owner's rating of recorded answers in the phase 7 eval would show such a number.
 
 **Citations enforced in code.** A `legal` claim may cite only section versions returned by
 `get_section`, `search_corpus` or `expand` in the same run; anything else fails the claim before
 the verifier sees it. Each cited section version must be served on the claim's `as_of`, checked
-against its validity; for a decision, `as_of` is the decision date (owner to confirm: a legal
-choice). A `case` claim may cite only objects a tool returned in the run, which are the user's
+against its validity. For a decision, `as_of` is the start of its period, or its decision date
+when it has no period (owner, 2026-11-02): a decision issued before a change in the law for a
+period after it is applied under the new wording (938/2014 § 38 changes on 1.1.2027). A period
+that spans a change is cited as of its start, a known simplification. A `case` claim may cite only objects a tool returned in the run, which are the user's
 own.
 
 **The verifier.** `raindeer-verify` (another model family than explain and draft, ADR-0022) gets
@@ -62,14 +66,14 @@ the verifier alias; removed claims store nothing.
 and encrypted `content` (the four modes as claim lists) and `removed_claims`. `ObjectType` gains
 `explanation`; its citations point to it. The user command `request_explanation` creates the
 row as `preparing` and enqueues a worker job, unless one for that decision, locale and prompt
-version exists; the job runs the explainer and verifier and writes the result through the system
+version is `preparing` or `ready`; a `failed` one may be requested again. The job runs the explainer and verifier and writes the result through the system
 command `record_explanation`. `GET /v1/decisions/{id}/explanation` returns the newest one for the
 user's locale with its claims, resolved slots and citations, or `none`. A new decision version
 (supersession) or a new prompt version means a new explanation on the next request; old ones stay
 until the decision is deleted with the account.
 
 **The explainer's sources.** The decision's `legal_basis` strings resolve to sections through the
-reference parser (`corpus/references.py`) and `get_section` as of the decision date; when none
+reference parser (`corpus/references.py`) and `get_section` as of the decision's `as_of` (above); when none
 resolves, `search_corpus` with the benefit's tag is the fallback. A section that is
 `not_covered` or repealed on that date is not cited; the explanation says that the cited
 provision couldn't be found in the corpus.

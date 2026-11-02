@@ -60,7 +60,7 @@ Who runs what: any developer with the provider keys may make live calls and reco
 gateway's cap (ADR-0022); tests and CI replay. The owner accepts the ADRs, approves the redaction
 rule (7.3), the re-recording set (7.5) and the new dependencies (7.15), signs off the eval
 questions, referral catalog and thresholds (7.8) and the draft specs (7.9), confirms ADR-0024's
-`as_of` rule and easy-language modes, runs `just migrate` (7.12) and opens the pull requests to
+easy-language modes, runs `just migrate` (7.12) and opens the pull requests to
 `main`. The phase 8 developer agrees the SSE protocol and the examples in 7.1.
 
 Merges to `main` (re-plan 2026-10-28: API changes reach `main` in small merges): M1 after 7.1 and
@@ -282,8 +282,10 @@ From STATUS "Later" (tasks 1.6, 1.7, 1.8 reviews):
   deadline step) gets the open finding back instead of a second one (ADR-0008 amendment).
 - `accept_finding` whose follow-up no longer fits (object gone, step not allowed, input refused)
   answers one 409 `proposal_outdated`, the finding left in the inbox.
-- `discard_draft` (user; agent `direct`) and `DraftStatus.DISCARDED` from `drafting` or `ready`;
-  discarded drafts leave the views.
+- `discard_draft` and `DraftStatus.DISCARDED` from `drafting` or `ready`; discarded drafts leave
+  the views. Agent mode `propose`, handling its proposals itself (ADR-0025): an agent's call runs
+  directly for a draft an agent created in the same chat thread, and records a proposal for any
+  other draft.
 
 Files: `backend/src/raindeer/commands/{_framework/propose,accept_finding,discard_draft}.py`,
 `backend/src/raindeer/domain/{statuses,lifecycles}.py`, `backend/src/raindeer/queries/drafts.py`,
@@ -355,7 +357,8 @@ Suggested model: sonnet high
   `appeal` route) and picks the type from a decision's appeal type when the button asks for
   "the appeal".
 - `update_draft_fields` accepts only spec fields within their limits and a 20,000-character total
-  (owner to confirm); an agent may set only `choice` fields.
+  (owner to confirm); an agent may set only `choice` fields; an edit of a `drafted` field drops
+  that field's citations (ADR-0025).
 - `body` is rendered from the template, fields and resolved slots by every command that changes
   a field (pure renderer in `drafts/render.py`).
 
@@ -394,17 +397,18 @@ Done when:
 
 ## 7.12 Explanations of decisions
 Status: todo
-Depends on: 7.11, 7.2; owner: `just migrate` after this task (0008); confirms ADR-0024's `as_of`
-rule and easy-language modes
+Depends on: 7.11, 7.2; owner: `just migrate` after this task (0008); confirms ADR-0024's
+easy-language modes
 Suggested model: opus high
 Parallel: yes (with 7.13, 7.14, 7.15)
 
 - Migration 0008: `explanations` (ADR-0024), `ObjectType.EXPLANATION`, repository, encrypted
   `content`.
 - `request_explanation` (user) and the worker job; `record_explanation` (system) stores the result
-  or `failed`.
+  or `failed`; a `failed` explanation may be requested again.
 - The explainer: `legal_basis` → sections through the reference parser and `get_section` as of
-  the decision date, `search_corpus` with the benefit tag as fallback; `not_covered` and repealed
+  the start of the decision's period (its decision date without a period; ADR-0024),
+  `search_corpus` with the benefit tag as fallback; `not_covered` and repealed
   sections said, not cited; prompt `explain_decision` v1 on `raindeer-explain`, four modes in one
   structured call; the verifier.
 - `GET /v1/decisions/{id}/explanation` filled in (the 7.1 contract).
@@ -418,8 +422,8 @@ Files: `backend/src/raindeer/db/migrations/versions/0008_explanations.py`,
 
 Done when:
 - [ ] Replayed: each golden Kela decision gets a `ready` explanation with a headline and a
-  verified citation of its legal basis; a second request reuses it; a failed headline stores
-  `failed`
+  verified citation of its legal basis, cited as of its period's start; a second request reuses
+  it; a failed headline stores `failed`, and a new request after it runs again
 - [ ] The explanation's content and claims are ciphertext in the database (test)
 - [ ] `just lint test` green; owner ran `just migrate`
 

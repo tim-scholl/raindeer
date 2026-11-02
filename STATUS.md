@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-10-31 (phase 7 planned: `docs/tasks/phase-7.md`, ADR-0023–0025 proposed)_
+_Last updated: 2026-11-02 (ADR-0023–0025 reviewed and amended, still proposed)_
 
 **Phase:** 7 — Agents, planned 2026-10-31 (17 tasks); waiting for the owner to accept ADR-0023, ADR-0024 and ADR-0025
 **Next:** after the ADRs: 7.1 (the agents' API contract) and, in parallel, 7.2 (seed command), 7.3 (redaction keeps statute and company names), 7.4 (a spent budget fails as a rejected request) and 7.5 (Kela letters' appeal route); then M1, the first merge to `main` (7.1 and 7.2), for phase 8
@@ -57,7 +57,7 @@ Full list: `docs/owner-checklist.md`
 
 ## Decisions needed
 
-- Phase 7, ADR-0024: the date a decision's explanation cites the law as of (proposed: the decision date) and the easy-language mode per language (proposed: selkokieli, lättläst svenska, plain English) — before 7.12
+- Phase 7, ADR-0024: the easy-language mode per language (proposed: selkokieli, lättläst svenska, plain English) — before 7.12
 - Phase 7, ADR-0025: the total cap on a draft's fields (proposed: 20,000 characters) — before 7.10
 - The full data policy for hosted providers (ADR-0012) stays settled by the re-plan (owner, 2026-10-28): artificial data only
 
@@ -108,6 +108,7 @@ Dropped 2026-10-28 (owner): deployment-only items (tz data in a slim image, the 
 
 ## Session log
 
+- 2026-11-02 — ADR-0023–0025 reviewed with the owner (docs only), Opus 5.5. The agent re-read the three ADRs and raised six points. Owner decided: a decision's explanation cites the law as of the start of its period (decision date without one), since a decision issued before a change in the law for a later period is applied under the new wording; numbers written as words stay unchecked in code (an accepted gap, the rated sample would show them); an agent discards directly only drafts an agent created in the same thread, else it proposes; agents keep to `choice` fields. Fixed without a decision: a `failed` explanation may be requested again; editing a drafted field drops its citations. ADR-0024, ADR-0025, `docs/tasks/phase-7.md` (7.7, 7.10, 7.12) and STATUS updated; the ADRs stay Proposed until the owner accepts them.
 - 2026-10-31 — Phase 7 planned (docs only, `/plan-phase 7`), Opus 5.5. Read the plan, the concept, the ADRs, the earlier task notes and the code (read only). Found: `LlmClient` has no tool-result messages and no streaming; Pydantic AI isn't a dependency and would bypass the type-based egress guard; a message mixing corpus text and case-file values can't leave as public or redacted text; the prototype's explanation contains amounts (rule 1); `DraftType` has no valitus, which Aleksi's housing allowance decision needs (4.3); GDPR Art. 15 and the openness act aren't in the corpus; the realm has two test users. Owner decided as recommended: an own tool loop over `LlmClient` (no Pydantic AI; answers shown whole after verification), an `appeal` draft type with the synthetic letters corrected in phase 7, the seed command built in phase 7 and merged early with the API contract, explanations stored and produced on demand. Written: `docs/tasks/phase-7.md` (17 tasks, merges M1–M3), ADR-0023, ADR-0024 and ADR-0025 (proposed); STATUS owner actions, decisions and parked items updated.
 - 2026-10-31 — Phase 5 closed, `phase-7/agents` created (docs only), Opus 5.5. Phase 5 merged as PR #7 (`cfb6aba`, merge commit) without the local `32c3db5` (5.16b's decisions); on the owner's go, `phase-7/agents` cut from `main` and the commit cherry-picked. 5.14 marked done: its CI criteria rest on PR #7's merge under the required `backend` and `frontend` checks (the run not read: no `gh`). Owner checklist, plan outcome and STATUS updated.
 - 2026-10-30 — 5.16b's extraction-eval regressions decided (docs only), Opus 5.5. The agent summarised the five findings with a recommendation each; owner approved as recommended: the direct-vision 413 on five pages, the vision transcription's Finnish letters and the missing `invoice_date` accepted; the redaction of statute and company names and a budget 429 failing as a rejected request become phase 7's first tasks. Checked: `[NAME] (938/2014) 7 §` still resolves to § 7. ADR-0022 amended, 5.16 notes and STATUS updated.
