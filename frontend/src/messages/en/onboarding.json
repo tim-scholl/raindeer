@@ -1,0 +1,117 @@
+{
+  "title": "About your situation",
+  "progress": "Question {number} of {total}",
+  "optional": "You can skip this question.",
+  "back": "Back",
+  "skip": "Skip",
+  "next": "Next",
+  "loading": "Loading the questions…",
+  "loadError": "The questions could not be loaded. Refresh the page to try again.",
+  "units": {
+    "persons": "persons",
+    "eur": "€",
+    "eur_per_month": "€ per month"
+  },
+  "invalid": {
+    "money": "Enter an amount in euros, for example 850 or 850,50.",
+    "integer": "Enter a whole number, for example 2.",
+    "boolean": "Choose yes or no.",
+    "date": "Enter a date.",
+    "code": "Choose one of the options.",
+    "period": "Enter a start date.",
+    "municipality": "Choose a municipality from the list."
+  },
+  "municipalityHint": "Start typing and choose from the list.",
+  "questions": {
+    "household_adults": {
+      "text": "How many adults live in your household, including you?",
+      "help": "Count the people who live with you and share costs with you."
+    },
+    "household_children": {
+      "text": "How many children live in your household?"
+    },
+    "housing_type": {
+      "text": "What kind of home do you live in?",
+      "codes": {
+        "rental": "A rental home",
+        "right_of_occupancy": "A right-of-occupancy home",
+        "owner_occupied": "A home I own",
+        "subtenant": "I sublet from another tenant",
+        "other": "Something else"
+      }
+    },
+    "housing_rent": {
+      "text": "How much do you pay in rent per month?"
+    },
+    "housing_utilities": {
+      "text": "How much do you pay per month for water, heating and similar charges on top of the rent?",
+      "help": "Leave this out if these are included in your rent."
+    },
+    "housing_municipality": {
+      "text": "Which municipality do you live in?"
+    },
+    "situation_main": {
+      "text": "What is your main situation right now?",
+      "codes": {
+        "unemployed": "Unemployed",
+        "part_time_work": "Working part time",
+        "full_time_work": "Working full time",
+        "student": "Studying",
+        "other": "Something else"
+      }
+    },
+    "situation_since": {
+      "text": "Since when?"
+    },
+    "benefits_yleistuki": {
+      "text": "Do you currently receive yleistuki?"
+    },
+    "benefits_housing_allowance": {
+      "text": "Do you currently receive housing allowance?"
+    },
+    "benefits_toimeentulotuki": {
+      "text": "Do you currently receive toimeentulotuki?"
+    },
+    "expenses_kind": {
+      "text": "Have you recently had a large one-off expense? If so, what kind?",
+      "codes": {
+        "health_care": "Health care",
+        "dental": "Dental care",
+        "housing": "Housing",
+        "other": "Something else"
+      }
+    },
+    "expenses_amount": {
+      "text": "How much was it?"
+    }
+  },
+  "checklist": {
+    "title": "Bring your documents",
+    "body": "Thank you. Next, upload the documents you have. Each one you add makes your file more accurate. Bring the ones you have; you can add more later.",
+    "upload": "Upload documents",
+    "types": {
+      "kela_decision": {
+        "name": "Kela decisions",
+        "where": "OmaKela: Messages and decisions. Open the decision and download it as PDF."
+      },
+      "incomes_register_extract": {
+        "name": "Incomes Register extract",
+        "where": "incomesregister.fi: My income information. Download the extract as PDF."
+      },
+      "rental_agreement": {
+        "name": "Rental agreement",
+        "where": "Your own copy, on paper or as PDF. If you can't find it, ask your landlord."
+      },
+      "payslip": {
+        "name": "Payslips",
+        "where": "Your employer's payroll service or your online bank."
+      },
+      "invoice": {
+        "name": "Invoices for large expenses",
+        "where": "For example a dentist's invoice: take a photo of the paper or upload the PDF."
+      }
+    }
+  },
+  "yes": "Yes",
+  "no": "No"
+}

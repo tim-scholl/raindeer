@@ -1,0 +1,117 @@
+{
+  "title": "Din situation",
+  "progress": "Fråga {number} av {total}",
+  "optional": "Du kan hoppa över den här frågan.",
+  "back": "Tillbaka",
+  "skip": "Hoppa över",
+  "next": "Nästa",
+  "loading": "Frågorna laddas…",
+  "loadError": "Frågorna kunde inte laddas. Uppdatera sidan och försök igen.",
+  "units": {
+    "persons": "personer",
+    "eur": "€",
+    "eur_per_month": "€ per månad"
+  },
+  "invalid": {
+    "money": "Ange ett belopp i euro, till exempel 850 eller 850,50.",
+    "integer": "Ange ett heltal, till exempel 2.",
+    "boolean": "Välj ja eller nej.",
+    "date": "Ange ett datum.",
+    "code": "Välj ett av alternativen.",
+    "period": "Ange ett startdatum.",
+    "municipality": "Välj en kommun i listan."
+  },
+  "municipalityHint": "Börja skriva och välj i listan.",
+  "questions": {
+    "household_adults": {
+      "text": "Hur många vuxna bor i ditt hushåll, du själv medräknad?",
+      "help": "Räkna de personer som bor med dig och delar kostnader med dig."
+    },
+    "household_children": {
+      "text": "Hur många barn bor i ditt hushåll?"
+    },
+    "housing_type": {
+      "text": "Vilken typ av bostad bor du i?",
+      "codes": {
+        "rental": "En hyresbostad",
+        "right_of_occupancy": "En bostadsrättsbostad (asumisoikeus)",
+        "owner_occupied": "En ägarbostad",
+        "subtenant": "Jag är andrahandshyresgäst",
+        "other": "Något annat"
+      }
+    },
+    "housing_rent": {
+      "text": "Hur mycket betalar du i hyra per månad?"
+    },
+    "housing_utilities": {
+      "text": "Hur mycket betalar du per månad för vatten, uppvärmning och liknande avgifter utöver hyran?",
+      "help": "Lämna bort det här om avgifterna ingår i hyran."
+    },
+    "housing_municipality": {
+      "text": "I vilken kommun bor du?"
+    },
+    "situation_main": {
+      "text": "Vilken är din huvudsakliga situation just nu?",
+      "codes": {
+        "unemployed": "Arbetslös",
+        "part_time_work": "Arbetar deltid",
+        "full_time_work": "Arbetar heltid",
+        "student": "Studerar",
+        "other": "Något annat"
+      }
+    },
+    "situation_since": {
+      "text": "Sedan när?"
+    },
+    "benefits_yleistuki": {
+      "text": "Får du för närvarande allmänt stöd (yleistuki)?"
+    },
+    "benefits_housing_allowance": {
+      "text": "Får du för närvarande bostadsbidrag?"
+    },
+    "benefits_toimeentulotuki": {
+      "text": "Får du för närvarande utkomststöd?"
+    },
+    "expenses_kind": {
+      "text": "Har du nyligen haft en stor engångsutgift? Om ja, vilken typ?",
+      "codes": {
+        "health_care": "Hälso- och sjukvård",
+        "dental": "Tandvård",
+        "housing": "Boende",
+        "other": "Något annat"
+      }
+    },
+    "expenses_amount": {
+      "text": "Hur stor var den?"
+    }
+  },
+  "checklist": {
+    "title": "Ta med dina dokument",
+    "body": "Tack. Ladda sedan upp de dokument du har. Varje dokument gör dina uppgifter mer exakta. Ta med dem du har; du kan lägga till fler senare.",
+    "upload": "Ladda upp dokument",
+    "types": {
+      "kela_decision": {
+        "name": "FPA:s beslut",
+        "where": "MittFPA: Meddelanden och beslut. Öppna beslutet och ladda ner det som PDF."
+      },
+      "incomes_register_extract": {
+        "name": "Utdrag ur inkomstregistret",
+        "where": "inkomstregistret.fi: Mina inkomstuppgifter. Ladda ner utdraget som PDF."
+      },
+      "rental_agreement": {
+        "name": "Hyresavtal",
+        "where": "Ditt eget exemplar på papper eller som PDF. Om du inte hittar det, be hyresvärden om det."
+      },
+      "payslip": {
+        "name": "Lönespecifikationer",
+        "where": "Arbetsgivarens lönetjänst eller din nätbank."
+      },
+      "invoice": {
+        "name": "Fakturor för stora utgifter",
+        "where": "Till exempel en tandläkarfaktura: fotografera pappersfakturan eller ladda upp PDF-filen."
+      }
+    }
+  },
+  "yes": "Ja",
+  "no": "Nej"
+}

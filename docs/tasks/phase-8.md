@@ -458,7 +458,7 @@ Notes:
 - `just lint test` green (5,746 backend, 117 frontend), `pnpm build` green.
 
 ## 8.6 Onboarding and preferences
-Status: todo
+Status: done
 Depends on: 8.5
 Suggested model: sonnet medium
 Parallel: yes
@@ -477,13 +477,56 @@ Parallel: yes
 Files: `frontend/src/app/(app)/onboarding/`, `frontend/src/messages/*/onboarding.json`, tests.
 
 Done when:
-- [ ] Every catalog question has text in all three locales (test reads the catalog fixture)
-- [ ] `show_if` hides and shows questions as the catalog says (tests on each rule form)
-- [ ] Answers appear in Your file as told by you after reload (Playwright, or Vitest on fixtures
-  if 8.11 isn't merged yet)
-- [ ] Keyboard-only completion works; axe clean
+- [x] Every catalog question has text in all three locales (test reads the catalog fixture)
+- [x] `show_if` hides and shows questions as the catalog says (tests on each rule form)
+- [x] Answers appear in Your file as told by you after reload (Playwright, or Vitest on fixtures
+  if 8.11 isn't merged yet) — Vitest on fixtures: the questionnaire reloads from `GET /v1/file`'s
+  confirmed facts (provenance `user`) and resumes; the Your file page is 8.11's
+- [x] Keyboard-only completion works; axe clean (jsdom; the real-browser run is 8.14's)
 
 Notes:
+- 2026-11-03, Opus 5.5, Parke. Deal screen `src/app/welcome/` (the deal in three points, then
+  `preferences-form.tsx`: language and plain language through `update_preferences`, then a full
+  load of `/onboarding` so the root layout renders the new locale). Questionnaire
+  `src/app/(app)/onboarding/`: `questions.ts` (pure: `shown` as `queries/me.py`, `visible`,
+  `parseCents` by string arithmetic, `answerOf`/`draftOf`), `answer-input.tsx` (text with unit
+  for integers and money, radios for booleans and codes, date input, municipality by name),
+  `questionnaire.tsx` (one question per screen, Back, Skip for optional questions, one
+  `answer_onboarding` per answer, an unchanged answer not resent, resume from the confirmed facts
+  of `GET /v1/file`), `checklist.tsx` (the five extracted types with where to find them, to
+  `/documents`). Messages in `onboarding.json`, question texts and code labels keyed by question
+  id; the deal in `auth.json`.
+- Owner decisions (at the plan): the municipality question uses a bundled list
+  (`onboarding/municipalities.json`: Statistics Finland's classification `kunta_1_20260101`,
+  308 municipalities with fi and sv names, from data.stat.fi, CC BY 4.0; Finnish names in English)
+  picked by name through a native datalist, its answer the three-digit number; the checklist
+  lists all five types whatever the answers; `email_reminders` is left for 8.11.
+- Locale (ADR-0026): a `raindeer_locale` cookie carries the preference so a render needs no API
+  call. The callback sets it from `GET /v1/me` only once onboarding is done (registration gives
+  every user `fi`, so until the deal screen asks, the browser's language applies); the deal
+  screen sets it after `update_preferences`. `request.ts`: cookie, then `Accept-Language`, then
+  `fi`. The `shortcut:` from 8.4 is gone.
+- The catalog fixture: `docs/api/examples/onboarding-catalog.json`, kept equal to the served
+  catalog by `test_queries_agents_examples.py`; the frontend tests every question's text and
+  every code's label against it in fi, sv and en. The API sends a question's codes sorted by name,
+  so the radios follow the messages' order ("other" last).
+- Focus: after Next, Skip or Back it moves to the new question's field (a screen reader reads
+  the group's legend with it); after the last answer to the checklist's title.
+- Reviewer: nothing blocking. Fixed: a failed background refetch no longer replaces the
+  interview with the load error; Back and Skip are disabled while an answer is being saved; a
+  refused answer's message is cleared on moving; focus on the checklist; a callback test for the
+  cookie rule. Known limits, not fixed: emptying an optional question that has an answer (or
+  skipping it) keeps the earlier fact (removing it would be `dismiss_fact`, the owner's call);
+  skipped optional questions are asked again after a reload (skips aren't stored); the deal
+  screen preselects the rendered locale, not the saved one, so a user who hasn't finished
+  onboarding and signs in on another browser sees that browser's language; logout keeps
+  `raindeer_locale`; the unchanged check compares JSON (the API's key order matches today);
+  the housing utilities question ("on top of the rent") is also asked of owner-occupiers
+  (catalog wording, for the owner's content review).
+- `shortcut:` comment: no input for a `period` answer (no catalog question asks for one).
+- The fi and sv texts in `onboarding.json` and the new `auth.json` keys (questions, code labels,
+  where-to-find texts) are the agent's drafts, for the owner's sign-off.
+- `just lint test` green (5,748 backend, 169 frontend), `pnpm build` green.
 
 ## 8.7 Documents: upload, processing, review
 Status: todo

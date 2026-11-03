@@ -14,4 +14,13 @@ describe("pickLocale", () => {
   ])("%s → %s", (header, locale) => {
     expect(pickLocale(header)).toBe(locale);
   });
+
+  it("takes the user's preference first", () => {
+    expect(pickLocale("en", "sv")).toBe("sv");
+  });
+
+  it("ignores a preference that isn't a locale", () => {
+    expect(pickLocale("en", "de")).toBe("en");
+    expect(pickLocale(null, "")).toBe("fi");
+  });
 });

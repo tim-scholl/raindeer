@@ -12,6 +12,7 @@ response model, so an example can't drift from `backend/openapi.json`.
 | `chat-thread.json` | `GET /v1/chat/threads/{id}` | `ChatThreadDetail` |
 | `draft.json` | `GET /v1/drafts/{id}` | `DraftDetail` (with a spec, as from task 7.10) |
 | `draft-spec.json` | `GET /v1/catalog` → `draft_types[].spec` | `DraftSpecView` |
+| `onboarding-catalog.json` | `GET /v1/catalog` → `onboarding` | `OnboardingCatalog` (equal to `docs/catalog/onboarding.yaml` as served; task 8.6) |
 | `chat-answer.sse` | `POST /v1/chat`: an answer with tool calls | `ChatStreamEvent` per `data:` line |
 | `chat-referral.sse` | `POST /v1/chat`: an out-of-scope question | `ChatStreamEvent` per `data:` line |
 | `chat-error.sse` | `POST /v1/chat`: a turn that fails | `ChatStreamEvent` per `data:` line |

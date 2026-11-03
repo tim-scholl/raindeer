@@ -2,8 +2,9 @@
 import auth from "./auth.json";
 import errors from "./errors.json";
 import objects from "./objects.json";
+import onboarding from "./onboarding.json";
 import provenance from "./provenance.json";
 import shell from "./shell.json";
 
-const messages = { auth, errors, objects, provenance, shell };
+const messages = { auth, errors, objects, onboarding, provenance, shell };
 export default messages;
