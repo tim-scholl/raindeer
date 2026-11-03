@@ -98,7 +98,8 @@
     },
     "deadline_found": {
       "title": "Tidsfrist hittad: {date}",
-      "body": "{fromDecision, select, true {Beräknad enligt regel utifrån ditt beslut, inte läst av AI.} other {Beräknad enligt regel, inte läst av AI.}}"
+      "body": "{fromDecision, select, true {Beräknad enligt regel utifrån ditt beslut, inte läst av AI.} other {Beräknad enligt regel, inte läst av AI.}}",
+      "link": "Öppna beslutet"
     },
     "possible_entitlement": {
       "title": "Du kan ha rätt till {benefit}",

@@ -1,0 +1,58 @@
+{
+  "title": "Beslut om {benefit}",
+  "unknownBenefit": "Beslut",
+  "loading": "Beslutet läses in…",
+  "fields": {
+    "title": "Vad beslutet säger",
+    "authority": "Myndighet",
+    "benefit": "Förmån",
+    "decisionDate": "Beslutsdatum",
+    "sentDate": "Skickat",
+    "deliveryMethod": "Delgivning",
+    "period": "Period",
+    "amount": "Belopp",
+    "incomeBasis": "Inkomst som använts",
+    "legalBasis": "Lagrum",
+    "appeal": "Ändringssökande",
+    "notGiven": "Finns inte i dokumentet",
+    "corrected": "Rättat av dig"
+  },
+  "delivery": {
+    "post": "Per post",
+    "electronic": "Elektroniskt",
+    "in_person": "Personligen"
+  },
+  "appeal": {
+    "title": "Om du inte håller med",
+    "type": {
+      "reconsideration": "Begäran om omprövning",
+      "appeal": "Besvär"
+    },
+    "to": "Till {recipient}, inom {days}",
+    "none": "Beslutet har ingen anvisning om ändringssökande.",
+    "draft": "Skriv en begäran",
+    "unavailable": "Det går inte att skriva den här begäran ännu."
+  },
+  "document": {
+    "title": "Originaldokument",
+    "open": "Öppna dokumentet"
+  },
+  "citations": {
+    "title": "Rättskällor",
+    "open": "Läs paragrafen"
+  },
+  "explanation": {
+    "title": "Vad detta betyder",
+    "modes": {
+      "label": "Förklaringssätt",
+      "plain_language": "Allmänspråk",
+      "easy_language": "Lättläst",
+      "legal_detail": "Juridiska detaljer"
+    },
+    "none": "Beslutet har inte förklarats ännu.",
+    "failed": "Förklaringen kunde inte tas fram.",
+    "request": "Förklara beslutet",
+    "preparing": "Förklaringen tas fram…",
+    "removed": "{count, plural, one {# påstående utelämnades eftersom dess källa} other {# påståenden utelämnades eftersom deras källa}} inte kunde kontrolleras."
+  }
+}

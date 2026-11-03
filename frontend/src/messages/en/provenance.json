@@ -89,6 +89,7 @@
   "event": "{command} by {actor}, {date}",
   "catalog": "rAIndeer's guide",
   "section": {
+    "loadingTitle": "Section of the law",
     "title": "{label}, {statute}",
     "validFrom": "In force from {date}",
     "validUntil": "In force from {from}, no longer in force from {to}",

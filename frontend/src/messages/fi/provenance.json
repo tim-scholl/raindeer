@@ -89,6 +89,7 @@
   "event": "{command}, tekijä: {actor}, {date}",
   "catalog": "rAIndeerin ohje",
   "section": {
+    "loadingTitle": "Lain pykälä",
     "title": "{label}, {statute}",
     "validFrom": "Voimassa {date} alkaen",
     "validUntil": "Voimassa {from} alkaen, ei enää voimassa {to} alkaen",

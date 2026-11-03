@@ -38,6 +38,13 @@ export function useValueFormat() {
         month: "short",
         timeZone: "UTC",
       }),
+    /** "October 2026": the month an API date falls in, as Timeline groups entries. */
+    month: (value: string) =>
+      format.dateTime(day(value), {
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      }),
     /** A moment (an event, a reminder), in the configured zone, Europe/Helsinki. */
     timestamp: (value: string) =>
       format.dateTime(new Date(value), {

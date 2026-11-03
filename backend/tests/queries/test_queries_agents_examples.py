@@ -26,6 +26,7 @@ from raindeer.queries.documents import DocumentDetail
 from raindeer.queries.drafts import DraftDetail
 from raindeer.queries.explanations import ExplanationView
 from raindeer.queries.now import NowView
+from raindeer.queries.timeline import TimelineView
 
 EXAMPLES = Path(__file__).resolve().parents[3] / "docs" / "api" / "examples"
 JSON_EXAMPLES: dict[str, type[BaseModel]] = {
@@ -42,8 +43,10 @@ JSON_EXAMPLES: dict[str, type[BaseModel]] = {
     "document-rental-agreement.json": DocumentDetail,
     "document-kela-decision.json": DocumentDetail,
     "decision-proposed.json": DecisionDetail,
+    "decision-seeded.json": DecisionDetail,
     "now-seeded.json": NowView,
     "now-tracked.json": NowView,
+    "timeline-tracked.json": TimelineView,
 }
 SSE_EXAMPLES = ["chat-answer.sse", "chat-referral.sse", "chat-error.sse"]
 PART: TypeAdapter[ChatStreamPart] = TypeAdapter(ChatStreamPart)

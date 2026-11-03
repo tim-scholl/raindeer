@@ -1,0 +1,7 @@
+{
+  "title": "Aikajana",
+  "intro": "Määräaikasi, velvollisuutesi ja odottamasi vastaukset päivämäärän mukaan.",
+  "loading": "Ladataan aikajanaa…",
+  "empty": "Aikajanallasi ei ole vielä mitään. Päätöstesi määräajat ja vastausta odottavat luonnokset näkyvät täällä.",
+  "today": "Tänään on <date></date>"
+}

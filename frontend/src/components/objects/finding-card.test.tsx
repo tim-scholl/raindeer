@@ -104,6 +104,11 @@ describe("FindingCard", () => {
       ["track_deadline", { deadline_id: ids.deadline }],
       ["dismiss_deadline", { deadline_id: ids.deadline }],
     ]);
+    expect(
+      screen
+        .getByRole("link", { name: "Open the decision" })
+        .getAttribute("href"),
+    ).toBe(`/decisions/${ids.decision}`);
   });
 
   it("accepts or dismisses the finding itself", async () => {

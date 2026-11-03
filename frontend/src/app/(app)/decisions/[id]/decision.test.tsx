@@ -1,0 +1,382 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { sectionVersion } from "@/components/objects/fixtures";
+import type { components } from "@/lib/api/schema";
+import { expectOnlyValues, renderIn, violations } from "@/test-utils";
+
+import { Decision } from "./decision";
+
+type S = components["schemas"];
+
+// openapi-fetch takes `globalThis.fetch` when the client is created, at import.
+const fetchMock = vi.hoisted(() => {
+  const mock = vi.fn<(request: Request) => Promise<Response>>();
+  globalThis.fetch = mock as unknown as typeof fetch;
+  return mock;
+});
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+
+const read = <T,>(name: string) =>
+  JSON.parse(
+    readFileSync(
+      join(import.meta.dirname, "../../../../../../docs/api/examples", name),
+      "utf8",
+    ),
+  ) as T;
+
+// Aleksi's seeded housing allowance decision on the demo clock, its found deadline untracked.
+const seeded = read<S["DecisionDetail"]>("decision-seeded.json");
+const ready = read<S["ExplanationView"]>("explanation-ready.json");
+const none = read<S["ExplanationView"]>("explanation-none.json");
+const spec = read<S["DraftSpecView"]>("draft-spec.json");
+const [deadline] = seeded.deadlines as [S["DeadlineEntry"]];
+
+// The catalog as from task 7.9: a spec starting from a decision with a reconsideration route.
+const catalog = {
+  draft_types: [
+    { code: "change_report", spec: null },
+    { code: "reconsideration_request", spec },
+  ],
+} as unknown as S["CatalogView"];
+const noSpecs = {
+  draft_types: [{ code: "reconsideration_request", spec: null }],
+} as unknown as S["CatalogView"];
+
+const DRAFT = "0190a000-0000-7000-8000-0000000000d1";
+
+/**
+ * The decision, its explanation (a view, or a status the route answers with), the catalog and
+ * a section version; a command answers as the API does, after `hold` when given, and records
+ * its body.
+ */
+function serve({
+  decision = seeded,
+  explanation = 501,
+  drafts = catalog,
+  hold,
+}: {
+  decision?: S["DecisionDetail"];
+  explanation?: S["ExplanationView"] | number | (() => S["ExplanationView"]);
+  drafts?: S["CatalogView"];
+  hold?: Promise<void>;
+} = {}) {
+  const commands: [string, unknown][] = [];
+  fetchMock.mockImplementation(async (request) => {
+    const url = new URL(request.url);
+    if (url.pathname === `/api/v1/decisions/${decision.id}`)
+      return Response.json(decision);
+    if (url.pathname === `/api/v1/decisions/${decision.id}/explanation`) {
+      const view =
+        typeof explanation === "function" ? explanation() : explanation;
+      return typeof view === "number"
+        ? Response.json({ detail: "not_implemented" }, { status: view })
+        : Response.json(view);
+    }
+    if (url.pathname === "/api/v1/catalog") return Response.json(drafts);
+    if (url.pathname === `/api/v1/corpus/section-versions/${sectionVersion.id}`)
+      return Response.json(sectionVersion);
+    const command = url.pathname.match(/^\/api\/v1\/commands\/(\w+)$/)?.[1];
+    if (command && request.method === "POST") {
+      commands.push([command, await request.json()]);
+      await hold;
+      return Response.json({
+        event_id: "e",
+        replayed: false,
+        objects: [{ type: "draft", id: DRAFT, status: "drafting" }],
+      });
+    }
+    return Response.json({ detail: "not_found" }, { status: 404 });
+  });
+  return commands;
+}
+
+const section = (name: string) =>
+  screen.getByRole("region", { name: new RegExp(`^${name}`) });
+
+const title = () =>
+  screen.findByRole("heading", {
+    level: 1,
+    name: "Decision on housing allowance",
+  });
+
+describe("Decision", () => {
+  beforeEach(() => {
+    fetchMock.mockReset();
+    push.mockReset();
+  });
+
+  it("shows every field of the seeded decision with its badge, and the deadline with Track", async () => {
+    serve();
+    const { container } = renderIn("en", <Decision id={seeded.id} />);
+    await title();
+    const fields = section("What the decision says");
+    for (const label of [
+      "Authority",
+      "Benefit",
+      "Decision date",
+      "Sent",
+      "Delivered",
+      "Period",
+      "Amount",
+      "Income used",
+      "Legal basis",
+      "How to appeal",
+    ])
+      expect(within(fields).getByText(label)).toBeTruthy();
+    // Nothing corrected: every field is the document's, its badge opening the decision's origin.
+    expect(
+      within(fields).getAllByRole("button", { name: /^From a document/ }),
+    ).toHaveLength(10);
+    expect(within(fields).queryByText("Corrected by you")).toBeNull();
+
+    const appeal = section("If you disagree");
+    expect(
+      within(appeal).getByRole("heading", { name: "Reconsideration request" }),
+    ).toBeTruthy();
+    expect(
+      within(appeal).getByRole("button", { name: "Track deadline" }),
+    ).toBeTruthy();
+    expect(
+      within(appeal).getByRole("button", { name: /^Calculated/ }),
+    ).toBeTruthy();
+    expect(
+      within(section("Original document"))
+        .getByRole("link", { name: "Open the document" })
+        .getAttribute("href"),
+    ).toBe(`/documents/${seeded.document_id}`);
+
+    expectOnlyValues(container, [
+      "September 15, 2026",
+      "September 16, 2026",
+      "September 1, 2026 – April 30, 2027",
+      "€412.00",
+      "€1,650.00 a month",
+      "Laki yleisestä asumistuesta (938/2014) 17 §",
+      "Laki yleisestä asumistuesta (938/2014) 22 §",
+      "Kela, PL 10, 00056 KELA",
+      "30 days",
+      "Oct 23",
+      "October 23, 2026",
+      "in 18 days",
+    ]);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("tracks the deadline", async () => {
+    const commands = serve();
+    renderIn("en", <Decision id={seeded.id} />);
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Track deadline" }),
+    );
+    expect(commands).toEqual([
+      ["track_deadline", { deadline_id: deadline.id }],
+    ]);
+  });
+
+  it("marks a corrected field as the user's", async () => {
+    serve({
+      // As the API gives a corrected value: its provenance is the user.
+      decision: {
+        ...seeded,
+        corrected_fields: ["amount", "authority"],
+        amount: { ...seeded.amount!, provenance: "user" },
+      },
+    });
+    renderIn("en", <Decision id={seeded.id} />);
+    await title();
+    const fields = section("What the decision says");
+    expect(
+      within(fields).getAllByRole("button", { name: /^Told by you/ }),
+    ).toHaveLength(2);
+    expect(within(fields).getAllByText("Corrected by you")).toHaveLength(2);
+    expect(
+      within(fields).getAllByRole("button", { name: /^From a document/ }),
+    ).toHaveLength(8);
+  });
+
+  it("starts one draft of the catalog's type from the decision and opens it", async () => {
+    let release!: () => void;
+    const commands = serve({
+      hold: new Promise((resolve) => (release = resolve)),
+    });
+    renderIn("en", <Decision id={seeded.id} />);
+    const draft = await screen.findByRole("button", { name: "Draft request" });
+    await vi.waitFor(() => expect(draft.hasAttribute("disabled")).toBe(false));
+
+    const user = userEvent.setup();
+    await user.click(draft);
+    await user.click(draft);
+    release();
+
+    await vi.waitFor(() =>
+      expect(push).toHaveBeenCalledWith(`/drafts/${DRAFT}`),
+    );
+    expect(commands).toEqual([
+      [
+        "create_draft",
+        {
+          type: "reconsideration_request",
+          source_object: { type: "decision", id: seeded.id },
+        },
+      ],
+    ]);
+    const keys = fetchMock.mock.calls
+      .map(([request]) => request)
+      .filter((request) => request.method === "POST")
+      .map((request) => request.headers.get("idempotency-key"));
+    expect(keys).toHaveLength(1);
+  });
+
+  it("offers no draft when the catalog has no type for the decision's appeal route", async () => {
+    serve({ drafts: noSpecs });
+    renderIn("en", <Decision id={seeded.id} />);
+    await screen.findByText("Drafting this request isn't available yet.");
+    expect(
+      screen
+        .getByRole("button", { name: "Draft request" })
+        .hasAttribute("disabled"),
+    ).toBe(true);
+  });
+
+  it("says the draft is unavailable when the catalog doesn't load", async () => {
+    serve();
+    const served = fetchMock.getMockImplementation()!;
+    fetchMock.mockImplementation(async (request) =>
+      new URL(request.url).pathname === "/api/v1/catalog"
+        ? Response.json({ detail: "unknown" }, { status: 500 })
+        : served(request),
+    );
+    renderIn("en", <Decision id={seeded.id} />);
+    await screen.findByText("Drafting this request isn't available yet.");
+  });
+
+  it("matches the route: an appeal decision doesn't start a reconsideration request", async () => {
+    serve({
+      decision: {
+        ...seeded,
+        appeal: { ...seeded.appeal!, type: "appeal" },
+      },
+    });
+    renderIn("en", <Decision id={seeded.id} />);
+    await screen.findByText("Drafting this request isn't available yet.");
+  });
+
+  it("shows an empty explanation area while the route answers 501", async () => {
+    serve({ explanation: 501 });
+    const { container } = renderIn("en", <Decision id={seeded.id} />);
+    await title();
+    const area = section("What this means");
+    await vi.waitFor(() =>
+      expect(area.querySelector("[data-explanation=unavailable]")).toBeTruthy(),
+    );
+    // Only the heading: nothing that reads as an explanation.
+    expect(area.textContent).toBe("What this means");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("renders the ready explanation with its modes", async () => {
+    serve({ explanation: ready });
+    const { container } = renderIn("en", <Decision id={seeded.id} />);
+    const area = await screen.findByRole("region", { name: "What this means" });
+    await within(area).findByText(/Kela myönsi sinulle/);
+    expect(within(area).getByText(/Tuen määrään vaikuttavat/)).toBeTruthy();
+    expect(
+      within(area).getByText(
+        "1 statement was left out because the source couldn't be checked.",
+      ),
+    ).toBeTruthy();
+
+    const easy = within(area).getByRole("button", { name: "Easy language" });
+    await userEvent.click(easy);
+    expect(easy.getAttribute("aria-pressed")).toBe("true");
+    expect(within(area).getByText(/Saat asumistukea/)).toBeTruthy();
+    expect(within(area).queryByText(/Tuen määrään vaikuttavat/)).toBeNull();
+    expect(within(area).queryByText(/left out/)).toBeNull();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("asks for the explanation in the user's locale", async () => {
+    serve({ explanation: ready });
+    renderIn("sv", <Decision id={seeded.id} />);
+    await screen.findByRole("heading", { level: 1 });
+    await vi.waitFor(() => {
+      const url = fetchMock.mock.calls
+        .map(([request]) => new URL(request.url))
+        .find((url) => url.pathname.endsWith("/explanation"));
+      expect(url?.searchParams.get("locale")).toBe("sv");
+    });
+  });
+
+  it("offers the request when there is no explanation", async () => {
+    let view = none;
+    const commands = serve({ explanation: () => view });
+    renderIn("en", <Decision id={seeded.id} />);
+    await screen.findByText("This decision hasn't been explained yet.");
+    view = { ...none, status: "preparing" };
+    await userEvent.click(
+      screen.getByRole("button", { name: "Explain this decision" }),
+    );
+    expect(commands).toEqual([
+      ["request_explanation", { decision_id: seeded.id, locale: "en" }],
+    ]);
+    expect(await screen.findByText("Preparing the explanation…")).toBeTruthy();
+  });
+
+  it("offers the request again when the explanation failed", async () => {
+    serve({ explanation: { ...none, status: "failed" } });
+    renderIn("en", <Decision id={seeded.id} />);
+    await screen.findByText("The explanation couldn't be prepared.");
+    expect(
+      screen.getByRole("button", { name: "Explain this decision" }),
+    ).toBeTruthy();
+  });
+
+  it("opens a citation's section in the language of its text", async () => {
+    serve({
+      decision: {
+        ...seeded,
+        citations: [
+          {
+            id: "0190a000-0000-7000-8000-0000000000e1",
+            section_version_id: sectionVersion.id,
+            claim: "TEST: the appeal route",
+          },
+        ],
+      },
+    });
+    renderIn("en", <Decision id={seeded.id} />);
+    const sources = await screen.findByRole("region", {
+      name: "Legal sources",
+    });
+    expect(within(sources).getByText("TEST: the appeal route")).toBeTruthy();
+    await userEvent.click(
+      within(sources).getByRole("button", { name: "Read the section" }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "34 §, 938/2014",
+    });
+    const heading = await within(dialog).findByRole("heading", {
+      name: "Muutoksenhaku",
+    });
+    expect(heading.closest("[lang]")?.getAttribute("lang")).toBe("fi");
+    expect(await violations(document.body)).toEqual([]);
+  });
+
+  it("renders in Finnish", async () => {
+    serve();
+    renderIn("fi", <Decision id={seeded.id} />);
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Päätös: asumistuki",
+      }),
+    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Laadi pyyntö" })).toBeTruthy();
+  });
+});

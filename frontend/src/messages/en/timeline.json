@@ -1,0 +1,7 @@
+{
+  "title": "Timeline",
+  "intro": "Your deadlines, obligations and replies you're waiting for, by date.",
+  "loading": "Loading your timeline…",
+  "empty": "Nothing on your timeline yet. Deadlines from your decisions and drafts awaiting a reply show here.",
+  "today": "Today is <date></date>"
+}

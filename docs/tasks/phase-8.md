@@ -731,7 +731,7 @@ Notes:
   owner's sign-off.
 
 ## 8.9 Timeline and decision detail
-Status: todo
+Status: done
 Depends on: 8.5
 Suggested model: sonnet medium
 Parallel: yes
@@ -753,16 +753,59 @@ Files: `frontend/src/app/(app)/timeline/`, `frontend/src/app/(app)/decisions/[id
 `frontend/src/messages/*/timeline.json`, `…/decision.json`, tests.
 
 Done when:
-- [ ] The seeded housing allowance decision shows every field with its badge and the deadline
+- [x] The seeded housing allowance decision shows every field with its badge and the deadline
   with Track (test on the recorded response)
-- [ ] "Draft request" creates one draft of the catalog's type, linked to the decision; a second
+- [x] "Draft request" creates one draft of the catalog's type, linked to the decision; a second
   click doesn't create a second (idempotency key per click, tests)
-- [ ] The explanation renders the ready example, offers the request on `none`, and shows the empty
+- [x] The explanation renders the ready example, offers the request on `none`, and shows the empty
   area on 501 (tests)
-- [ ] A citation opens the cited section's text in the right language
-- [ ] Desktop and mobile layouts after `Decision.dc.html` and `M_Decision.dc.html`; axe clean
+- [x] A citation opens the cited section's text in the right language
+- [x] Desktop and mobile layouts after `Decision.dc.html` and `M_Decision.dc.html`; axe clean
 
 Notes:
+- 2026-11-03, Opus 5.5, Parke. New recorded examples: `docs/api/examples/decision-seeded.json`
+  (Aleksi's housing allowance decision, September's row, its found deadline proposed with Track)
+  and `timeline-tracked.json` (after `track_deadline`), from `seed_persona("aleksi")` on the
+  integration harness at the demo clock (a scratch test, not committed); checked by
+  `test_queries_agents_examples.py`. The seeded decision has no citations (phase 7 writes them),
+  so the citation is tested on a copy with one added.
+- `decisions/[id]/decision.tsx`: the fields with their badges, each opening the decision's origin;
+  dates and amounts carry the view's provenance, the others (authority, benefit, delivery, legal
+  basis, appeal) follow `decision_provenance` (`queries/_items.py`): corrected is the user's, and
+  marked "corrected by you". Null fields say "not in the document". Its deadlines are
+  `DeadlineCard`s (Track, Dismiss). "Draft request" takes the catalog draft type whose
+  `spec.sources` has `{decision, appeal.type}` and opens `/drafts/{id}` (that route comes with
+  8.10); disabled while pending or after success, so a second click sends nothing. Every spec in
+  the catalog is null until 7.9, so the button shows as unavailable on the stack today.
+- `explanation.tsx`: headline, then the modes as a group of `aria-pressed` buttons (as the
+  prototype's segmented control, no Tabs dependency), `removed_claims` as a note. `none` and
+  `failed` offer `request_explanation` (disabled after success); `preparing` polls every 5 s; a
+  501 is an empty area and isn't retried.
+- `SectionVersionSheet` takes a section version id (the decision's citations have no label); the
+  title comes from the fetched version and the text carries `lang` (`fin` → `fi`, `swe` → `sv`):
+  the cited version's own language, which is the owner's reading of "the right language".
+- Timeline (owner, at the plan): a list grouped by month, not the prototype's lanes (the view has
+  no decisions or payments); the API sorts the entries. Links added for the story: Now's
+  `deadline_found` card to its decision, the document detail's decisions to theirs.
+- Not built: the prototype's "how the amount was calculated" and mismatch panels (phase 6 and
+  Now), the scoped chat (8.13), `as_of` and `unresolved_legal_basis` of the explanation.
+- Tests: `decision.test.tsx` (14: fields and badges with only the API's values, corrected fields,
+  Track, the draft with one POST and one key, no matching type, a catalog error, the explanation's
+  states and locale, the citation's sheet and `lang`, Finnish), `timeline.test.tsx` (5), the
+  finding card's decision link; axe on each.
+- Screenshots on `just demo-up` after `just seed aleksi --user aino.testi` (Finnish), by a scratch
+  Playwright script that also followed Now's link to the decision, tracked the deadline and
+  checked no horizontal scroll at 360 px: `docs/tasks/screenshots/8.9-decision-desktop.png`,
+  `8.9-decision-mobile.png` (the mobile bar sits mid-page in a full-page capture),
+  `8.9-timeline-desktop.png`, `8.9-timeline-mobile.png`. The owner's `just api` and Next dev were
+  stopped for them (owner's go) and the demo stack stopped after; aino.testi holds Aleksi's
+  seeded case file with the deadline tracked.
+- Reviewer: nothing blocking. Fixed: no retries on the explanation's 501 (production retries 3
+  times), the request button disabled after success, the draft's note also on a catalog error.
+- `just lint test` green (5,759 backend, 241 frontend); after the review fixes the frontend's
+  lint, typecheck, Prettier and Vitest again (242). Backend run with `NO_PROXY=127.0.0.1,localhost`.
+- The fi and sv texts in `decision.json`, `timeline.json`, `provenance.section.loadingTitle` and
+  `objects.finding.deadline_found.link` are the agent's drafts, for the owner's sign-off.
 
 ## 8.10 Drafts
 Status: todo

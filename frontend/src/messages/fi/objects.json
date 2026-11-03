@@ -98,7 +98,8 @@
     },
     "deadline_found": {
       "title": "Määräaika löytyi: {date}",
-      "body": "{fromDecision, select, true {Laskettu säännön mukaan päätöksestäsi, tekoäly ei lukenut sitä.} other {Laskettu säännön mukaan, tekoäly ei lukenut sitä.}}"
+      "body": "{fromDecision, select, true {Laskettu säännön mukaan päätöksestäsi, tekoäly ei lukenut sitä.} other {Laskettu säännön mukaan, tekoäly ei lukenut sitä.}}",
+      "link": "Avaa päätös"
     },
     "possible_entitlement": {
       "title": "Saatat olla oikeutettu: {benefit}",

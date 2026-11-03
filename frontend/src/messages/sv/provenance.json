@@ -89,6 +89,7 @@
   "event": "{command} av {actor}, {date}",
   "catalog": "rAIndeers guide",
   "section": {
+    "loadingTitle": "Lagparagraf",
     "title": "{label}, {statute}",
     "validFrom": "Gäller från {date}",
     "validUntil": "Gäller från {from}, gäller inte längre från {to}",

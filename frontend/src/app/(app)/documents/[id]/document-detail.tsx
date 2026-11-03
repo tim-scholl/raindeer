@@ -162,7 +162,10 @@ function Decisions({ decisions }: { decisions: S["DecisionSummary"][] }) {
       <ul className="flex flex-col gap-3">
         {decisions.map((decision) => (
           <li key={decision.id} className={card}>
-            <span className="font-medium first-letter:uppercase">
+            <Link
+              href={`/decisions/${decision.id}`}
+              className="w-fit font-medium first-letter:uppercase"
+            >
               {t("detail.decision", {
                 benefit: decision.benefit
                   ? tObjects(`benefit.${decision.benefit}`)
@@ -171,7 +174,7 @@ function Decisions({ decisions }: { decisions: S["DecisionSummary"][] }) {
                   ? t(`authority.${decision.authority}`)
                   : t("detail.unknownAuthority"),
               })}
-            </span>
+            </Link>
             {decision.decision_date && (
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                 <span>

@@ -65,7 +65,7 @@ function Citation({
   switch (citation.type) {
     case "section_version":
       return (
-        <SectionVersionSheet citation={citation}>
+        <SectionVersionSheet id={citation.section_version_id}>
           <button type="button" className={citationClass}>
             {citation.statute_id} {citation.label}
           </button>

@@ -136,6 +136,14 @@ function useFindingText(payload: S["FindingItem"]["payload"]): {
             <span>
               <ProvenanceBadge kind="calculated" of={payload.deadline} />
             </span>
+            {payload.source_decision && (
+              <Link
+                href={`/decisions/${payload.source_decision.id}`}
+                className={linkClass}
+              >
+                {t("finding.deadline_found.link")}
+              </Link>
+            )}
           </>
         ),
       };

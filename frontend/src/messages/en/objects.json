@@ -98,7 +98,8 @@
     },
     "deadline_found": {
       "title": "Deadline found: {date}",
-      "body": "{fromDecision, select, true {Computed by rule from your decision, not read by the AI.} other {Computed by rule, not read by the AI.}}"
+      "body": "{fromDecision, select, true {Computed by rule from your decision, not read by the AI.} other {Computed by rule, not read by the AI.}}",
+      "link": "Open the decision"
     },
     "possible_entitlement": {
       "title": "You may be entitled to {benefit}",

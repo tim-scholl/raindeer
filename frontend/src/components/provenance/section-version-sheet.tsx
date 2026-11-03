@@ -18,12 +18,15 @@ import { unwrap } from "@/lib/api/use-command";
 
 type S = components["schemas"];
 
-/** `children` opens the cited section version (`GET /v1/corpus/section-versions/{id}`). */
+// Finlex's language codes as the `lang` the cited text is read in.
+const lang: Record<S["Language"], string> = { fin: "fi", swe: "sv" };
+
+/** `children` opens section version `id` (`GET /v1/corpus/section-versions/{id}`). */
 export function SectionVersionSheet({
-  citation,
+  id,
   children,
 }: {
-  citation: S["LegalCitationView"];
+  id: string;
   children: ReactElement;
 }) {
   const t = useTranslations("provenance");
@@ -35,15 +38,7 @@ export function SectionVersionSheet({
         aria-describedby={undefined}
         className="w-full overflow-y-auto sm:max-w-md"
       >
-        <SheetHeader className="pr-14">
-          <SheetTitle>
-            {t("section.title", {
-              label: citation.label,
-              statute: citation.statute_id,
-            })}
-          </SheetTitle>
-        </SheetHeader>
-        <SectionText id={citation.section_version_id} />
+        <SectionText id={id} />
       </SheetContent>
     </Sheet>
   );
@@ -61,17 +56,28 @@ function SectionText({ id }: { id: string }) {
         }),
       ),
   });
+  const header = (title: string) => (
+    <SheetHeader className="pr-14">
+      <SheetTitle>{title}</SheetTitle>
+    </SheetHeader>
+  );
   if (isError)
     return (
-      <p role="alert" className="px-4">
-        {t("error")}
-      </p>
+      <>
+        {header(t("section.loadingTitle"))}
+        <p role="alert" className="px-4">
+          {t("error")}
+        </p>
+      </>
     );
   if (!data)
     return (
-      <p role="status" className="px-4">
-        {t("loading")}
-      </p>
+      <>
+        {header(t("section.loadingTitle"))}
+        <p role="status" className="px-4">
+          {t("loading")}
+        </p>
+      </>
     );
   const flags = [
     data.temporary && t("section.temporary"),
@@ -80,35 +86,42 @@ function SectionText({ id }: { id: string }) {
     data.superseded_at !== null && t("section.superseded"),
   ].filter(Boolean);
   return (
-    <div className="flex flex-col gap-3 px-4 pb-6">
-      <p className="text-muted-foreground">{data.statute_title}</p>
-      {data.chapter_heading && (
-        <p className="text-muted-foreground">{data.chapter_heading}</p>
+    <>
+      {header(
+        t("section.title", { label: data.label, statute: data.statute_id }),
       )}
-      {data.heading && <h3 className="font-semibold">{data.heading}</h3>}
-      {data.subsections.map((text, index) => (
-        <p key={index}>{text}</p>
-      ))}
-      <p className="text-muted-foreground">
-        {data.valid_to === null
-          ? t("section.validFrom", { date: format.date(data.valid_from) })
-          : // `valid_to` is the first day the section no longer applies (corpus/history.py).
-            t("section.validUntil", {
-              from: format.date(data.valid_from),
-              to: format.date(data.valid_to),
-            })}
-        {flags.map((flag) => ` · ${flag}`)}
-      </p>
-      {data.finlex && (
-        <a
-          href={data.finlex.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="w-fit font-medium"
-        >
-          {t("section.finlex")}
-        </a>
-      )}
-    </div>
+      <div className="flex flex-col gap-3 px-4 pb-6">
+        <div lang={lang[data.language]} className="flex flex-col gap-3">
+          <p className="text-muted-foreground">{data.statute_title}</p>
+          {data.chapter_heading && (
+            <p className="text-muted-foreground">{data.chapter_heading}</p>
+          )}
+          {data.heading && <h3 className="font-semibold">{data.heading}</h3>}
+          {data.subsections.map((text, index) => (
+            <p key={index}>{text}</p>
+          ))}
+        </div>
+        <p className="text-muted-foreground">
+          {data.valid_to === null
+            ? t("section.validFrom", { date: format.date(data.valid_from) })
+            : // `valid_to` is the first day the section no longer applies (corpus/history.py).
+              t("section.validUntil", {
+                from: format.date(data.valid_from),
+                to: format.date(data.valid_to),
+              })}
+          {flags.map((flag) => ` · ${flag}`)}
+        </p>
+        {data.finlex && (
+          <a
+            href={data.finlex.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-fit font-medium"
+          >
+            {t("section.finlex")}
+          </a>
+        )}
+      </div>
+    </>
   );
 }
