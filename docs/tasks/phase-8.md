@@ -44,7 +44,7 @@ Decisions from planning (owner, 2026-10-30):
   come with phase 6. No illustrative amount or date from the prototype is ever rendered
   (AGENTS.md rule 1).
 - HEIC needs no converter: the file input accepts only PDF, JPEG and PNG, and iOS converts HEIC
-  photos to JPEG for such an input (checked on a phone in 8.7); anything else shows the API's
+  photos to JPEG for such an input (the phone check was dropped in 8.7a, owner, 2026-11-03); anything else shows the API's
   415 as a readable message.
 - Parked items closed for the university project (not deployed, one user at a time): the views'
   READ COMMITTED reads, the export held in memory (the UI downloads the existing JSON), deleting
@@ -542,10 +542,10 @@ one session each. Decisions at the plan (owner, 2026-11-03):
   confirms or dismisses the whole decision) (8.7b).
 - The Playwright test starts from an empty case file: it deletes `aino.testi`'s case file
   (`delete_account`) and signs in again (8.7b).
-- The HEIC check on a phone or the iOS simulator is the owner's (8.7a).
+- The HEIC check on a phone or the iOS simulator is the owner's (8.7a). Dropped (owner, 2026-11-03): HEIC isn't a supported type, so a HEIC file gets the 415 message; no phone check for now.
 
 ## 8.7a Documents: list, upload, processing and detail
-Status: in progress
+Status: done
 Depends on: 8.5, 8.2 (demo worker for manual checks)
 Suggested model: opus high
 Parallel: yes
@@ -557,7 +557,7 @@ Parallel: yes
   `delayed`; retry for `failed` (`retry_document`).
 - Document detail (`GET /v1/documents/{id}`): the original file (download), proposed facts and
   decisions, missing values, read only; the review form is 8.7b's.
-- Check on a phone (or the iOS simulator) that a HEIC photo arrives as JPEG; note the result.
+- ~~Check on a phone (or the iOS simulator) that a HEIC photo arrives as JPEG; note the result.~~ Dropped (owner, 2026-11-03).
 
 Files: `frontend/src/app/(app)/documents/`, `frontend/src/messages/*/documents.json`, tests.
 
@@ -568,7 +568,7 @@ Done when:
   `delayed` and a failure reason show, and a `failed` document offers retry
 - [x] The detail shows the read values with their provenance and links the original file
 - [x] axe clean on list and detail (jsdom; the real-browser run is 8.14's)
-- [ ] The HEIC check is in Notes (owner) — open: needs a phone or the iOS simulator
+- [x] ~~The HEIC check is in Notes (owner)~~ — dropped (owner, 2026-11-03): HEIC is not a supported type and gets the 415 message (tested); not checked on a phone
 
 Notes:
 - 2026-11-03, Opus 5.5, Parke. `src/app/(app)/documents/`: `upload.tsx` (a label-wrapped file
