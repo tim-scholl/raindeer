@@ -487,6 +487,7 @@ Notes:
   in the figures, synthetic mode described where it is set, the retrieval eval's replay left on
   the local set (out of scope), stale comments and a test name; the board-name question added to
   "Needs owner review". Spend stays an estimate.
+- Owner (2026-11-03): each letter keeps the board's name as its act gives it.
 
 ## 7.6 Agent runtime: the tool loop, outbound parts and the tool registry
 Status: todo
