@@ -12,7 +12,7 @@ import type { components } from "@/lib/api/schema";
 import { ApiError, errorKey, unwrap, useCommand } from "@/lib/api/use-command";
 import { cn } from "@/lib/utils";
 
-import { Section } from "./section";
+import { Section } from "@/components/objects/section";
 
 type S = components["schemas"];
 type Mode = Exclude<keyof S["ExplanationModes"], "headline">;

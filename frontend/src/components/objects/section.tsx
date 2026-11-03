@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 const card = "rounded-[14px] border border-border bg-card";
 
-/** A titled card of the decision page. */
+/** A titled card of the decision and draft pages. */
 export function Section({
   title,
   children,

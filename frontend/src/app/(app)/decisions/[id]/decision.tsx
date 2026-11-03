@@ -19,7 +19,7 @@ import { errorKey, unwrap, useCommand } from "@/lib/api/use-command";
 import { cn } from "@/lib/utils";
 
 import { Explanation } from "./explanation";
-import { Section } from "./section";
+import { Section } from "@/components/objects/section";
 
 type S = components["schemas"];
 

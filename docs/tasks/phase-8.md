@@ -808,7 +808,7 @@ Notes:
   `objects.finding.deadline_found.link` are the agent's drafts, for the owner's sign-off.
 
 ## 8.10 Drafts
-Status: todo
+Status: done
 Depends on: 8.5
 Suggested model: sonnet medium
 Parallel: yes
@@ -827,14 +827,61 @@ Parallel: yes
 Files: `frontend/src/app/(app)/drafts/`, `frontend/src/messages/*/drafts.json`, tests.
 
 Done when:
-- [ ] A draft goes drafting → ready → submitted → awaiting reply → answered through the UI, and
+- [x] A draft goes drafting → ready → submitted → awaiting reply → answered through the UI, and
   editing a ready draft returns it to drafting as the API does (tests)
-- [ ] Only the statuses the API lists are offered (test)
-- [ ] The fields follow the spec; `text_status` shows while drafting; a 501 from the drafter or the
+- [x] Only the statuses the API lists are offered (test)
+- [x] The fields follow the spec; `text_status` shows while drafting; a 501 from the drafter or the
   export shows as unavailable, not as an error page (tests on the examples)
-- [ ] axe clean; 360 px layout works
+- [x] axe clean; 360 px layout works
 
 Notes:
+- 2026-11-03, Opus 5.5, Parke. List and detail are two routes (owner, at the plan): `/drafts`
+  groups `GET /v1/drafts` by status in lifecycle order (the API's order within a group) and
+  starts a draft of a catalog type without a source (`create_draft`, disabled after success);
+  `/drafts/[id]` is the detail, which 8.9's "Draft request" already opens.
+- `drafts/[id]/fields.tsx`: the fields in `field_details`' order, typed by the catalog spec: a
+  slot's value with its badge (read-only), a drafted field's claims (`Claims`, 8.5) with "Edit:
+  <field>" switching to its text, `user_text` as a textarea with the spec's `max_length` (else the
+  API's 10,000) and the limit as a hint, a choice from the spec's codes. Save sends only the changed
+  fields; on a ready draft a note says saving returns it to drafting (the API does it). Required
+  fields are marked, not blocked: the API decides (7.10). The detail waits for the catalog, since
+  without the spec choices, limits and "required" would be wrong; a failed catalog is an alert.
+  Field names and codes without a message show as the name (they're placeholders until 7.9).
+- `drafts/[id]/draft.tsx`: the steps (`aria-current="step"`), one button per `next_statuses`
+  entry; "Submitted" opens an inline confirmation that rAIndeer never sends (focus on its "yes",
+  back to the opener on cancel, to the next step's button after a step). `submitted_at` with its
+  badge, `reply_due` when the API gives one. `text_status`: `preparing` polls every 5 s; `none` or
+  `failed` offers `generate_draft_text` for a type with drafted fields. Export downloads the blob
+  under the Content-Disposition name. The drafter, export and `discard_draft` (7.7, shown for
+  drafting and ready though the view lists no action for it) answer 501: "not available yet" and
+  the button disabled, never an alert.
+- `Section` moved from `decisions/[id]/` to `components/objects/section.tsx` (two screens use it).
+- On the demo stack a reconsideration request gets no reply date (the deadline table has no reply
+  period for it), and every catalog spec is null until 7.9, so a draft there has no fields to
+  fill: the fields are tested on `draft.json` and `draft-spec.json`. The story's "fill a field"
+  waits for 7.9.
+- Not built (owner, at the plan): the prototype's copy button, "where to send"
+  (`submit_to_codes`) and attachments; a free-form field editor for a type without a spec.
+- Tests: `draft.test.tsx` (11: the fields per spec with only the API's values, the whole
+  lifecycle with the command bodies and the focus, cancelling the submission, editing a ready
+  draft sending only the changed field, a drafted field's edit, the drafter preparing and its 501,
+  export and discard 501, the download's name, the catalog error, no spec, Finnish),
+  `drafts.test.tsx` (4); axe on each state.
+- Screenshots on `just demo-up` as aino.testi (Finnish), by a scratch Playwright script that
+  started a reconsideration request, walked it to answered, clicked PDF (unavailable) and checked
+  no horizontal scroll at 360 px: `docs/tasks/screenshots/8.10-draft-desktop.png` (the submit
+  confirmation), `8.10-draft-mobile.png`, `8.10-drafts-desktop.png`, `8.10-drafts-mobile.png`. The
+  live run found the submitted date missing (`{date}` instead of `<date></date>` for `t.rich`),
+  fixed and now asserted. aino.testi holds two reconsideration requests (submitted, answered) from
+  the runs; the demo stack was stopped after.
+- Reviewer: the same date bug (blocking, fixed). Also fixed: the download URL revoked after the
+  click's task, the catalog awaited, each "Edit" button named after its field, focus returned when
+  a confirmation closes, the confirmation labelled by its question, `Section` shared. Not changed:
+  `preparing`'s status region appears with its text (as the explanation's), a `create_draft`
+  result without a draft leaves the button disabled.
+- `just lint test` green (5,759 backend, 257 frontend). Backend run with
+  `NO_PROXY=127.0.0.1,localhost`.
+- The fi and sv texts in `drafts.json` are the agent's drafts, for the owner's sign-off.
 
 ## 8.11 Your file, provenance and account
 Status: todo

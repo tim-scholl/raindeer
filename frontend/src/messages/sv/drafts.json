@@ -1,0 +1,72 @@
+{
+  "title": "Utkast och begäranden",
+  "intro": "Allt här skickar du själv. rAIndeer förbereder, följer upp och påminner, men skickar aldrig något för din räkning.",
+  "loading": "Utkasten laddas…",
+  "empty": "Inga utkast ännu. Börja ett här, eller från ett besluts besvärsanvisning.",
+  "unavailable": "Det här är inte tillgängligt ännu.",
+  "new": {
+    "title": "Börja ett utkast",
+    "type": "Typ",
+    "start": "Börja utkast"
+  },
+  "detail": {
+    "loading": "Utkastet laddas…",
+    "back": "Alla utkast"
+  },
+  "fields": {
+    "title": "Uppgifter",
+    "required": "obligatorisk",
+    "limit": "Högst {count, number} tecken.",
+    "choose": "Välj",
+    "notAvailable": "Inte tillgängligt från källan",
+    "edit": "Redigera: {field}",
+    "edited": "Redigerad av dig",
+    "save": "Spara",
+    "reopens": "När du sparar en ändring blir utkastet ett utkast igen, så att du kan granska det på nytt.",
+    "none": "Det här utkastet har ännu inga uppgifter att fylla i."
+  },
+  "field": {
+    "income_basis": "Inkomster som beslutet använde",
+    "grounds": "Grunder",
+    "own_words": "Med egna ord",
+    "recipient": "Mottagare"
+  },
+  "code": {
+    "kela": "FPA"
+  },
+  "text": {
+    "title": "Brev",
+    "translation": "Översättning",
+    "preparing": "Texten skrivs…",
+    "failed": "Texten kunde inte skrivas.",
+    "write": "Skriv texten",
+    "removed": "{count, plural, one {# påstående utelämnades} other {# påståenden utelämnades}} eftersom källan inte kunde kontrolleras.",
+    "empty": "Ingen text ännu."
+  },
+  "status": {
+    "title": "Status",
+    "steps": "Steg",
+    "submittedAt": "Du markerade det som skickat <date></date>",
+    "replyDue": "Svar väntas",
+    "advance": {
+      "drafting": "Tillbaka till redigering",
+      "ready": "Markera som klart",
+      "submitted": "Jag har skickat det",
+      "awaiting": "Markera som väntar på svar",
+      "answered": "Svar mottaget"
+    },
+    "confirmSubmit": "rAIndeer skickar aldrig något. Bekräfta att du skickade det här själv.",
+    "confirmSubmitYes": "Ja, jag skickade det själv",
+    "cancel": "Avbryt"
+  },
+  "export": {
+    "title": "Ladda ner",
+    "docx": "Word (DOCX)",
+    "pdf": "PDF"
+  },
+  "discard": {
+    "action": "Kasta utkastet",
+    "confirm": "Kasta det här utkastet? Det kan inte återställas.",
+    "yes": "Ja, kasta"
+  }
+}

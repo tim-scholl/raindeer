@@ -2,6 +2,7 @@
 import auth from "./auth.json";
 import decision from "./decision.json";
 import documents from "./documents.json";
+import drafts from "./drafts.json";
 import errors from "./errors.json";
 import now from "./now.json";
 import objects from "./objects.json";
@@ -14,6 +15,7 @@ const messages = {
   auth,
   decision,
   documents,
+  drafts,
   errors,
   now,
   objects,

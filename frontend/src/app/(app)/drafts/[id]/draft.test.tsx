@@ -1,0 +1,395 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { components } from "@/lib/api/schema";
+import { expectOnlyValues, renderIn, violations } from "@/test-utils";
+
+import { Draft } from "./draft";
+
+type S = components["schemas"];
+
+// openapi-fetch takes `globalThis.fetch` when the client is created, at import.
+const fetchMock = vi.hoisted(() => {
+  const mock = vi.fn<(request: Request) => Promise<Response>>();
+  globalThis.fetch = mock as unknown as typeof fetch;
+  return mock;
+});
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+
+const read = <T,>(name: string) =>
+  JSON.parse(
+    readFileSync(
+      join(import.meta.dirname, "../../../../../../docs/api/examples", name),
+      "utf8",
+    ),
+  ) as T;
+
+// A drafting reconsideration request with every field kind, as from tasks 7.9 and 7.14.
+const example = read<S["DraftDetail"]>("draft.json");
+const spec = read<S["DraftSpecView"]>("draft-spec.json");
+const catalog = {
+  draft_types: [{ code: "reconsideration_request", spec }],
+} as unknown as S["CatalogView"];
+
+// The API's lifecycle (DRAFT_LIFECYCLE), so the fake moves the draft as the API does.
+const next: Record<S["DraftStatus"], S["DraftStatus"][]> = {
+  drafting: ["ready"],
+  ready: ["drafting", "submitted"],
+  submitted: ["awaiting"],
+  awaiting: ["answered"],
+  answered: [],
+};
+const withStatus = (
+  draft: S["DraftDetail"],
+  status: S["DraftStatus"],
+): S["DraftDetail"] => ({
+  ...draft,
+  status,
+  next_statuses: next[status],
+  actions: [
+    ...(status === "drafting" || status === "ready"
+      ? (["update_draft_fields"] as const)
+      : []),
+    ...(next[status].length > 0 ? (["advance_draft_status"] as const) : []),
+  ],
+});
+const submittedAt = "2026-10-05T06:00:00Z";
+const replyDue: S["DueDate"] = {
+  value: "2026-11-20",
+  provenance: "calculated",
+  days_remaining: 46,
+};
+
+/**
+ * The draft and the catalog; `advance_draft_status` and `update_draft_fields` change the draft
+ * as the API does, the drafter, the export and discard answer 501 (until phase 7) unless
+ * `exported` gives a file. Returns the commands' bodies.
+ */
+function serve(
+  start: S["DraftDetail"] = example,
+  { exported }: { exported?: Response } = {},
+) {
+  let draft = start;
+  const commands: [string, unknown][] = [];
+  fetchMock.mockImplementation(async (request) => {
+    const url = new URL(request.url);
+    if (url.pathname === `/api/v1/drafts/${draft.id}`)
+      return Response.json(draft);
+    if (url.pathname === `/api/v1/drafts/${draft.id}/export`)
+      return (
+        exported ??
+        Response.json({ detail: "not_implemented" }, { status: 501 })
+      );
+    if (url.pathname === "/api/v1/catalog") return Response.json(catalog);
+    const command = url.pathname.match(/^\/api\/v1\/commands\/(\w+)$/)?.[1];
+    if (command && request.method === "POST") {
+      const body = (await request.json()) as {
+        status?: S["DraftStatus"];
+        fields?: Record<string, string>;
+      };
+      commands.push([command, body]);
+      if (command === "advance_draft_status" && body.status) {
+        draft = withStatus(draft, body.status);
+        if (body.status === "submitted")
+          draft = {
+            ...draft,
+            submitted_at: { value: submittedAt, provenance: "user" },
+            reply_due: replyDue,
+          };
+      } else if (command === "update_draft_fields")
+        draft = withStatus(
+          { ...draft, fields: { ...draft.fields, ...body.fields } },
+          "drafting",
+        );
+      else return Response.json({ detail: "not_implemented" }, { status: 501 });
+      return Response.json({
+        event_id: "e",
+        replayed: false,
+        objects: [{ type: "draft", id: draft.id, status: draft.status }],
+      });
+    }
+    return Response.json({ detail: "not_found" }, { status: 404 });
+  });
+  return commands;
+}
+
+const section = (name: string) =>
+  screen.getByRole("region", { name: new RegExp(`^${name}`) });
+
+const title = () =>
+  screen.findByRole("heading", { level: 1, name: "Reconsideration request" });
+
+const current = () =>
+  within(screen.getByRole("list", { name: "Steps" }))
+    .getAllByRole("listitem")
+    .find((item) => item.getAttribute("aria-current") === "step")?.textContent;
+
+const advanceLabels = [
+  "Back to editing",
+  "Mark as ready",
+  "I've submitted it",
+  "Mark as awaiting reply",
+  "Reply received",
+];
+const offered = () =>
+  advanceLabels.filter((name) => screen.queryByRole("button", { name }));
+
+describe("Draft", () => {
+  beforeEach(() => {
+    fetchMock.mockReset();
+    push.mockReset();
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it("shows the fields as the spec types them", async () => {
+    serve();
+    const { container } = renderIn("en", <Draft id={example.id} />);
+    await title();
+    const fields = section("Details");
+    // The slot's value with its origin, the drafted field's claims with theirs.
+    expect(
+      within(fields).getByText("Income used in the decision"),
+    ).toBeTruthy();
+    expect(within(fields).getAllByText("From a document")).toHaveLength(2);
+    expect(within(fields).getByText(/Päätöksessä tuloiksi/)).toBeTruthy();
+    expect(
+      within(fields).getByRole("button", { name: "Decision" }),
+    ).toBeTruthy();
+    // Text up to the spec's limit, a choice of the spec's codes only.
+    const ownWords = within(fields).getByRole("textbox", {
+      name: "In your own words",
+    });
+    expect(ownWords.getAttribute("maxlength")).toBe("4000");
+    expect((ownWords as HTMLTextAreaElement).value).toBe(
+      "TEST Lisäselvitys liitteenä.",
+    );
+    expect(ownWords.getAttribute("aria-describedby")).toBeTruthy();
+    const recipient = within(fields).getByRole("combobox", {
+      name: "Recipient (required)",
+    });
+    expect(
+      within(recipient)
+        .getAllByRole("option")
+        .map((o) => o.textContent),
+    ).toEqual(["Choose", "Kela"]);
+    expect((recipient as HTMLSelectElement).value).toBe("kela");
+    expectOnlyValues(fields, ["€910.00 a month", "4,000"]);
+    // The body read-only.
+    expect(
+      within(section("Letter")).getByText("TEST rendered letter"),
+    ).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("goes drafting → ready → submitted → awaiting → answered, offering only the API's statuses", async () => {
+    const user = userEvent.setup();
+    const commands = serve();
+    const { container } = renderIn("en", <Draft id={example.id} />);
+    await title();
+    expect(current()).toBe("Draft");
+    expect(offered()).toEqual(["Mark as ready"]);
+
+    await user.click(screen.getByRole("button", { name: "Mark as ready" }));
+    await waitFor(() => expect(current()).toBe("Ready to submit"));
+    expect(offered()).toEqual(["Back to editing", "I've submitted it"]);
+
+    // Submitting asks first: rAIndeer never sends.
+    await user.click(screen.getByRole("button", { name: "I've submitted it" }));
+    const confirm = screen.getByRole("button", {
+      name: "Yes, I sent it myself",
+    });
+    expect(document.activeElement).toBe(confirm);
+    expect(screen.getByText(/never sends anything/)).toBeTruthy();
+    expect(commands).toHaveLength(1);
+    expect(await violations(container)).toEqual([]);
+    await user.click(confirm);
+    await waitFor(() => expect(current()).toBe("Submitted"));
+    // The time the API stored, in Helsinki time, with the user's badge.
+    expect(
+      within(section("Status")).getByText("October 5, 2026 at 9:00 AM"),
+    ).toBeTruthy();
+    expect(
+      within(section("Status")).getByText(/You marked it submitted on/),
+    ).toBeTruthy();
+    expect(within(section("Status")).getByText("Told by you")).toBeTruthy();
+    // Focus on the next step's button, not lost with the confirmation.
+    await waitFor(() =>
+      expect(document.activeElement?.textContent).toBe(
+        "Mark as awaiting reply",
+      ),
+    );
+    expect(screen.getByText("Reply expected")).toBeTruthy();
+    expect(offered()).toEqual(["Mark as awaiting reply"]);
+
+    await user.click(
+      screen.getByRole("button", { name: "Mark as awaiting reply" }),
+    );
+    await waitFor(() => expect(current()).toBe("Waiting for a reply"));
+    await user.click(screen.getByRole("button", { name: "Reply received" }));
+    await waitFor(() => expect(current()).toBe("Answered"));
+    expect(offered()).toEqual([]);
+    // Answered, the fields are what the user sent: read-only.
+    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+    expect(screen.queryByRole("textbox")).toBeNull();
+
+    expect(commands).toEqual(
+      ["ready", "submitted", "awaiting", "answered"].map((status) => [
+        "advance_draft_status",
+        { draft_id: example.id, status },
+      ]),
+    );
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("cancels the submission without sending anything", async () => {
+    const user = userEvent.setup();
+    const commands = serve(withStatus(example, "ready"));
+    renderIn("en", <Draft id={example.id} />);
+    await title();
+    await user.click(screen.getByRole("button", { name: "I've submitted it" }));
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(commands).toEqual([]);
+    expect(document.activeElement?.textContent).toBe("I've submitted it");
+    expect(offered()).toEqual(["Back to editing", "I've submitted it"]);
+  });
+
+  it("returns a ready draft to drafting when a field is edited, sending only the changed field", async () => {
+    const user = userEvent.setup();
+    const commands = serve(withStatus(example, "ready"));
+    renderIn("en", <Draft id={example.id} />);
+    await title();
+    expect(screen.getByText(/returns the draft to Draft/)).toBeTruthy();
+    const save = screen.getByRole("button", { name: "Save" });
+    expect(save.hasAttribute("disabled")).toBe(true);
+    const ownWords = screen.getByRole("textbox", { name: "In your own words" });
+    await user.clear(ownWords);
+    await user.type(ownWords, "TEST new words");
+    await user.click(save);
+    await waitFor(() => expect(current()).toBe("Draft"));
+    expect(commands).toEqual([
+      [
+        "update_draft_fields",
+        { draft_id: example.id, fields: { own_words: "TEST new words" } },
+      ],
+    ]);
+    expect(offered()).toEqual(["Mark as ready"]);
+  });
+
+  it("edits a drafted field's text in place of its claims", async () => {
+    const user = userEvent.setup();
+    serve();
+    renderIn("en", <Draft id={example.id} />);
+    await title();
+    await user.click(screen.getByRole("button", { name: "Edit: Grounds" }));
+    const grounds = screen.getByRole("textbox", { name: "Grounds (required)" });
+    expect((grounds as HTMLTextAreaElement).value).toBe(
+      "TEST rendered grounds",
+    );
+    expect(screen.queryByText(/Päätöksessä tuloiksi/)).toBeNull();
+  });
+
+  it("shows the drafter running, and its 501 as unavailable", async () => {
+    const user = userEvent.setup();
+    serve({ ...example, text_status: "preparing", body: null });
+    const { unmount } = renderIn("en", <Draft id={example.id} />);
+    await title();
+    expect(screen.getByRole("status").textContent).toBe("Writing the text…");
+    unmount();
+
+    serve({ ...example, text_status: "none", body: null });
+    const { container } = renderIn("en", <Draft id={example.id} />);
+    await title();
+    const write = screen.getByRole("button", { name: "Write the text" });
+    await user.click(write);
+    await screen.findByText("This isn't available yet.");
+    expect(write.hasAttribute("disabled")).toBe(true);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("shows the export's and discard's 501 as unavailable, not as an error", async () => {
+    const user = userEvent.setup();
+    const commands = serve();
+    renderIn("en", <Draft id={example.id} />);
+    await title();
+    const pdf = within(section("Download")).getByRole("button", {
+      name: "PDF",
+    });
+    await user.click(pdf);
+    await within(section("Download")).findByText("This isn't available yet.");
+    expect(pdf.hasAttribute("disabled")).toBe(true);
+
+    await user.click(screen.getByRole("button", { name: "Discard draft" }));
+    await user.click(screen.getByRole("button", { name: "Yes, discard" }));
+    await waitFor(() =>
+      expect(screen.getAllByText("This isn't available yet.")).toHaveLength(2),
+    );
+    expect(commands).toEqual([["discard_draft", { draft_id: example.id }]]);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("downloads the export under the API's file name", async () => {
+    const user = userEvent.setup();
+    serve(example, {
+      exported: new Response("TEST", {
+        headers: {
+          "content-type": "application/pdf",
+          "content-disposition":
+            'attachment; filename="reconsideration_request-2026-10-05.pdf"',
+        },
+      }),
+    });
+    URL.createObjectURL = vi.fn(() => "blob:test");
+    URL.revokeObjectURL = vi.fn();
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(function (this: HTMLAnchorElement) {
+        expect(this.download).toBe("reconsideration_request-2026-10-05.pdf");
+      });
+    renderIn("en", <Draft id={example.id} />);
+    await title();
+    await user.click(screen.getByRole("button", { name: "PDF" }));
+    await waitFor(() => expect(click).toHaveBeenCalledOnce());
+  });
+
+  it("waits for the catalog's spec, and says when it can't be loaded", async () => {
+    serve();
+    const draftOnly = fetchMock.getMockImplementation()!;
+    fetchMock.mockImplementation(async (request) =>
+      new URL(request.url).pathname === "/api/v1/catalog"
+        ? Response.json({ detail: "api_unavailable" }, { status: 502 })
+        : draftOnly(request),
+    );
+    renderIn("en", <Draft id={example.id} />);
+    expect((await screen.findByRole("alert")).textContent).toMatch(
+      /can't be reached/,
+    );
+    expect(screen.queryByRole("textbox")).toBeNull();
+  });
+
+  it("says there is nothing to fill while the type has no spec", async () => {
+    serve({ ...example, spec_version: null, field_details: [], fields: {} });
+    renderIn("en", <Draft id={example.id} />);
+    await title();
+    expect(
+      screen.getByText("This draft has no details to fill in yet."),
+    ).toBeTruthy();
+  });
+
+  it("renders in Finnish", async () => {
+    serve();
+    const { container } = renderIn("fi", <Draft id={example.id} />);
+    await screen.findByRole("heading", { level: 1, name: "Oikaisuvaatimus" });
+    expect(
+      screen.getByRole("button", { name: "Merkitse valmiiksi" }),
+    ).toBeTruthy();
+    expect(screen.getByText("Omin sanoin")).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
+  });
+});
