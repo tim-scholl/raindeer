@@ -17,6 +17,13 @@
     "toimeentulotuki": "social assistance",
     "other": "another benefit"
   },
+  "benefitStatus": {
+    "paid": "Paid",
+    "changed": "Changed",
+    "maybe_eligible": "Maybe eligible",
+    "ended": "Ended",
+    "not_relevant": "Not relevant"
+  },
   "documentType": {
     "unclassified": "unrecognised document",
     "kela_decision": "Kela decision",

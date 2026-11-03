@@ -2,6 +2,7 @@
 import auth from "./auth.json";
 import documents from "./documents.json";
 import errors from "./errors.json";
+import now from "./now.json";
 import objects from "./objects.json";
 import onboarding from "./onboarding.json";
 import provenance from "./provenance.json";
@@ -11,6 +12,7 @@ const messages = {
   auth,
   documents,
   errors,
+  now,
   objects,
   onboarding,
   provenance,

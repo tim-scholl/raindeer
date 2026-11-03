@@ -671,7 +671,7 @@ Notes:
 - The fi and sv texts under `documents.review` are the agent's drafts, for the owner's sign-off.
 
 ## 8.8 Now
-Status: todo
+Status: done
 Depends on: 8.5, 8.2 (seeded data)
 Suggested model: sonnet medium
 Parallel: yes
@@ -684,13 +684,51 @@ Parallel: yes
 Files: `frontend/src/app/(app)/now/`, `frontend/src/messages/*/now.json`, tests.
 
 Done when:
-- [ ] On the seeded case file Now shows the deadline found on 23 October with Track, the income
+- [x] On the seeded case file Now shows the deadline found on 23 October with Track, the income
   mismatch and the review cards (Playwright on the seed, or Vitest on the recorded response)
-- [ ] Track moves the deadline from the inbox to coming up without a reload (test)
-- [ ] An empty case file shows the onboarding prompt, not empty boxes (test)
-- [ ] Desktop and 360 px layouts match the prototype's structure (screenshots in Notes); axe clean
+- [x] Track moves the deadline from the inbox to coming up without a reload (test)
+- [x] An empty case file shows the onboarding prompt, not empty boxes (test)
+- [x] Desktop and 360 px layouts match the prototype's structure (screenshots in Notes); axe clean
 
 Notes:
+- 2026-11-03, Opus 5.5, Parke. `docs/api/examples/now-seeded.json` and `now-tracked.json`:
+  `seed_persona("aleksi")` on the integration harness read at the demo clock, before and after
+  `track_deadline` on the found deadline (a scratch test, not committed); checked as `NowView` by
+  `test_queries_agents_examples.py`. Seeded Now has two findings (`income_mismatch`,
+  `deadline_found` for 2026-10-23), nothing coming up, no benefits (no rules engine before phase 6).
+- `now/now.tsx`: the 8.5 components in `Main.dc.html`'s order: the date from `today`, summary
+  cards (expected monthly total with its badge, hidden when null; open deadlines with the next
+  tracked one as a `DueDate`), the findings with an "N new" pill, then coming up, benefits, drafts
+  needing action and reminders (each hidden when empty). One column below `lg`. "In place" is
+  `useCommand`'s invalidation of every view. The onboarding prompt shows only when `/v1/file` has
+  no fact and the view is empty; a file with facts and nothing new shows the sections' own empty
+  lines. `objects.benefitStatus` added for the benefit rows (for 8.12 to reuse).
+- Owner decisions (at the plan): the seed reviews every document, so the review card is tested on
+  a copy of the recorded response with one `document_review` finding added; not built: the
+  prototype's "possibly unclaimed" card, "built from N documents", Undo, the Ask bar (8.13).
+  Reminders are titled by `about.type` (the view has no name for the object); finding amounts
+  still carry no badge (plain `Money` in payloads, as in 8.5).
+- Tests (`now.test.tsx`): the seeded view with Track and the mismatch and no number besides the
+  API's (`expectOnlyValues`), the review card's link, Track moving the deadline to coming up and
+  the count to 1 without a reload, the empty file's prompt, a file with facts without it, the
+  total, benefits and reminders, Finnish with its singular ("1 uusi"); axe on seeded, empty and
+  full views.
+- Screenshots on `just demo-up` after `just seed aleksi --user aino.testi` (Finnish, his locale),
+  taken by a scratch Playwright script that also checked no horizontal scroll at 360 px and
+  tracked the deadline on the real stack: `docs/tasks/screenshots/8.8-now-desktop.png`,
+  `8.8-now-mobile.png`, `8.8-now-mobile-tracked.png` (the mobile bar sits mid-page in a full-page
+  capture). At 360 px the page also shows the open deadlines card, which `M_Now.dc.html` leaves out.
+- Reviewer: nothing blocking. Fixed: the empty-file false positive (a file with documents and no
+  new finding), the next deadline's date as `DueDate` with its badge instead of plain text, fi and
+  sv plurals for "N new", two summary columns instead of three.
+- `just lint` green, frontend 223 tests green, `pnpm build` green. Backend: 125 of 5,755 tests
+  failed in this session because the local HTTP stubs on 127.0.0.1 (JWKS, Mailpit) weren't
+  reachable from the sandbox; they fail the same with the diff stashed; to rerun by the owner.
+  The examples test (31) passes.
+- The owner's `just api` and Next dev were stopped for the screenshots (owner's go) and the demo
+  stack stopped after; aino.testi now holds Aleksi's seeded case file with the deadline tracked.
+- The fi and sv texts in `now.json` and `objects.benefitStatus` are the agent's drafts, for the
+  owner's sign-off.
 
 ## 8.9 Timeline and decision detail
 Status: todo

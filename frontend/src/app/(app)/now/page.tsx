@@ -1,8 +1,5 @@
-import { getTranslations } from "next-intl/server";
+import { Now } from "./now";
 
-import { PageTitle } from "@/components/shell/page-title";
-
-export default async function Page() {
-  const t = await getTranslations("shell.nav");
-  return <PageTitle>{t("now")}</PageTitle>;
+export default function Page() {
+  return <Now />;
 }

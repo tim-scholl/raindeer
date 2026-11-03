@@ -1,6 +1,6 @@
 # API examples: the agents' contract and the document review
 
-Example responses for the routes of ADR-0023 and the document review (task 8.7b), for the
+Example responses for the routes of ADR-0023, the document review (task 8.7b) and Now (task 8.8), for the
 frontend's mocks. All data is artificial:
 ids, amounts, dates and codes are made up, and texts that stand for user input start with `TEST`.
 `backend/tests/queries/test_queries_agents_examples.py` validates every file here against its
@@ -16,6 +16,7 @@ response model, so an example can't drift from `backend/openapi.json`.
 | `onboarding-catalog.json` | `GET /v1/catalog` → `onboarding` | `OnboardingCatalog` (equal to `docs/catalog/onboarding.yaml` as served; task 8.6) |
 | `document-payslip.json`, `document-incomes-register-extract.json`, `document-invoice.json`, `document-rental-agreement.json`, `document-kela-decision.json` | `GET /v1/documents/{id}`: one per extracted type, awaiting its review | `DocumentDetail` |
 | `decision-proposed.json` | `GET /v1/decisions/{id}`: the Kela decision's proposed row | `DecisionDetail` |
+| `now-seeded.json`, `now-tracked.json` | `GET /v1/now`: Aleksi's seeded case file on the demo clock, before and after tracking his found deadline | `NowView` |
 | `chat-answer.sse` | `POST /v1/chat`: an answer with tool calls | `ChatStreamEvent` per `data:` line |
 | `chat-referral.sse` | `POST /v1/chat`: an out-of-scope question | `ChatStreamEvent` per `data:` line |
 | `chat-error.sse` | `POST /v1/chat`: a turn that fails | `ChatStreamEvent` per `data:` line |
@@ -28,7 +29,9 @@ of task 7.9 are signed off.
 The document and decision examples are recorded, not written: the golden PDFs (`evals/fixtures/documents`)
 uploaded through the API with intake replayed from the cassettes, as `tests/integration/test_phase3_flow.py`
 does (the payslip, register extract, invoice and Kela decision are Aleksi's, the rental agreement
-Iida's: it has a missing value). Re-record them when intake's output or these views change.
+Iida's: it has a missing value). The Now examples are `just seed aleksi`'s case file (`seed_persona`
+on the integration harness) read at the demo clock, 2026-10-05T09:00+03:00, then after `track_deadline`
+on the found deadline. Re-record them when intake's output, the seed or these views change.
 
 Claims show values only as resolved slots (`"type": "slot"`): the frontend formats `value` for the
 locale and shows `provenance` as the badge. Text runs never contain digits.

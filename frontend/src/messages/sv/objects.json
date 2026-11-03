@@ -17,6 +17,13 @@
     "toimeentulotuki": "utkomststöd",
     "other": "en annan förmån"
   },
+  "benefitStatus": {
+    "paid": "Betalas",
+    "changed": "Ändrad",
+    "maybe_eligible": "Möjlig",
+    "ended": "Upphört",
+    "not_relevant": "Gäller inte dig"
+  },
   "documentType": {
     "unclassified": "okänt dokument",
     "kela_decision": "FPA-beslut",

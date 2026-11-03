@@ -17,6 +17,13 @@
     "toimeentulotuki": "toimeentulotuki",
     "other": "muu etuus"
   },
+  "benefitStatus": {
+    "paid": "Maksussa",
+    "changed": "Muuttunut",
+    "maybe_eligible": "Mahdollinen",
+    "ended": "Päättynyt",
+    "not_relevant": "Ei koske sinua"
+  },
   "documentType": {
     "unclassified": "tunnistamaton asiakirja",
     "kela_decision": "Kelan päätös",
