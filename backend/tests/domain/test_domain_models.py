@@ -73,7 +73,8 @@ PLAN_STATUSES: dict[type[StrEnum], set[str]] = {
     DeadlineStatus: {"proposed", "tracked", "dismissed", "done", "missed"},
     FindingStatus: {"new", "accepted", "dismissed"},
     ScenarioStatus: {"saved", "confirmed"},
-    DraftStatus: {"drafting", "ready", "submitted", "awaiting", "answered"},
+    # ADR-0025 amendment 2026-11-03: a draft no longer needed is discarded.
+    DraftStatus: {"drafting", "ready", "submitted", "awaiting", "answered", "discarded"},
     BenefitStatus: {"paid", "changed", "maybe_eligible", "ended", "not_relevant"},
     # ADR-0016: decisions read from a document start proposed.
     DecisionStatus: {"proposed", "active", "dismissed", "superseded"},

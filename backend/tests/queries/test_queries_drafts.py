@@ -87,11 +87,15 @@ async def test_a_new_draft_has_no_dates(
 @pytest.mark.parametrize(
     ("status", "next_statuses", "actions"),
     [
-        (DraftStatus.DRAFTING, ["ready"], ["update_draft_fields", "advance_draft_status"]),
+        (
+            DraftStatus.DRAFTING,
+            ["ready"],
+            ["update_draft_fields", "advance_draft_status", "discard_draft"],
+        ),
         (
             DraftStatus.READY,
             ["drafting", "submitted"],
-            ["update_draft_fields", "advance_draft_status"],
+            ["update_draft_fields", "advance_draft_status", "discard_draft"],
         ),
         (DraftStatus.SUBMITTED, ["awaiting"], ["advance_draft_status"]),
         (DraftStatus.AWAITING, ["answered"], ["advance_draft_status"]),
@@ -112,6 +116,19 @@ async def test_next_steps_by_status(
     (item,) = await get()
 
     assert (item["next_statuses"], item["actions"]) == (next_statuses, actions)
+
+
+async def test_a_discarded_draft_leaves_the_views(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed, get = await _drafts(services, sign_in, client)
+    kept = await seed.draft()
+    discarded = await seed.draft(DraftStatus.DISCARDED)
+
+    assert [d["id"] for d in await get()] == [str(kept.id)]
+    response = await client.get(f"/v1/drafts/{discarded.id}")
+    # Like a draft that was never there (task 7.7); the export still holds it.
+    assert (response.status_code, response.json()) == (404, {"detail": "not_found"})
 
 
 async def test_most_recently_changed_first(

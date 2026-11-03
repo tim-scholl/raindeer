@@ -38,6 +38,7 @@ from raindeer.commands._framework import (
     IdempotencyConflictError,
     InvalidInputError,
     ObjectNotFoundError,
+    ProposalOutdatedError,
     TransitionNotAllowedError,
     UnknownCommandError,
 )
@@ -334,6 +335,21 @@ async def test_accepting_a_proposal_returns_what_its_command_changed(
     assert accepted.correlation_id == followed_up.correlation_id
 
 
+async def test_accepting_an_outdated_proposal_is_one_409(
+    app: FastAPI, client: httpx.AsyncClient, services: CommandServices
+) -> None:
+    user_id = await register(services)
+    _sign_in(app, user_id)
+    # The fact was resolved without closing the proposal: its follow-up no longer fits.
+    fact = await seed_fact(services, user_id, FactStatus.DISMISSED)
+    proposal = await seed_proposal(services, user_id, fact.id)
+
+    response = await _post(client, "accept_finding", {"finding_id": str(proposal.id)}, new_id())
+
+    assert (response.status_code, response.json()) == (409, {"detail": "proposal_outdated"})
+    assert len(await read_events(services, user_id)) == 1
+
+
 def test_openapi_types_draft_inputs(app: FastAPI) -> None:
     schemas = app.openapi()["components"]["schemas"]
     create, advance = (
@@ -479,6 +495,7 @@ def test_every_command_error_has_an_http_status() -> None:
         (ObjectNotFoundError("x"), 404),
         (TransitionNotAllowedError("x"), 409),
         (IdempotencyConflictError("x"), 409),
+        (ProposalOutdatedError("x"), 409),
     ],
 )
 def test_error_statuses_follow_the_adr(error: CommandError, status: int) -> None:

@@ -33,6 +33,7 @@ from raindeer.commands._framework import (
     ObjectNotFoundError,
     TransitionNotAllowedError,
     dispatch,
+    recorded_proposal,
 )
 from raindeer.commands.corpus.embed_chunks import Embedder
 from raindeer.corpus import tools as corpus_tools
@@ -387,7 +388,8 @@ CORPUS_TOOLS: tuple[Tool[Any], ...] = (
 
 
 class CommandOutput(BaseModel):
-    # `proposed`: recorded for the user to confirm; `done`: the change is made.
+    # `proposed`: recorded for the user to confirm, or already waiting in the inbox (deduped);
+    # `done`: the change is made.
     outcome: str
     objects: list[ResultRef]
     replayed: bool
@@ -410,7 +412,6 @@ def command_tool(spec: CommandSpec[Any]) -> Tool[CommandInput]:
     description = COMMAND_DESCRIPTIONS.get(spec.name)
     if description is None:
         raise ValueError(f"{spec.name} has no tool description")
-    outcome = "proposed" if spec.agent_mode is AgentMode.PROPOSE else "done"
 
     async def run(ctx: ToolContext, input: CommandInput) -> ToolOutput:
         try:
@@ -425,6 +426,8 @@ def command_tool(spec: CommandSpec[Any]) -> Tool[CommandInput]:
             )
         except _REFUSALS as error:
             return await error_output(error.code)
+        # From the result, not the agent mode: discard_draft runs an agent's own draft directly.
+        outcome = "proposed" if recorded_proposal(spec, result) else "done"
         output = CommandOutput(
             outcome=outcome, objects=list(result.objects), replayed=result.replayed
         )

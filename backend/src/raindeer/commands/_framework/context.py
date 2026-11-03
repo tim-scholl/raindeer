@@ -75,6 +75,7 @@ class CommandContext:
     """One command's view of the world. Built by the dispatcher; handlers never commit."""
 
     __slots__ = (
+        "_acted_directly",
         "_cipher",
         "_effects",
         "_key",
@@ -132,7 +133,8 @@ class CommandContext:
         self._cipher: FieldCipher | None = None
         self._nested = nested
         self._effects = effects
-        self._proposals = 0
+        self._proposals: list[ResultRef] = []
+        self._acted_directly = False
 
     @property
     def user_id(self) -> UUID:
@@ -182,9 +184,22 @@ class CommandContext:
         """Run command `name` as the user in this transaction, with its own event (ADR-0008)."""
         return await self._nested(self, name, input)
 
-    def note_proposal(self) -> None:
-        self._proposals += 1
+    def note_proposal(self, finding: ResultRef) -> None:
+        self._proposals.append(finding)
 
     @property
-    def proposals_recorded(self) -> int:
-        return self._proposals
+    def proposals_recorded(self) -> tuple[ResultRef, ...]:
+        """The `agent_proposal` findings this call recorded or was given back (deduped)."""
+        return tuple(self._proposals)
+
+    def act_directly(self) -> None:
+        """Run this agent call as called instead of proposing it: only for a command that
+        handles its proposals and whose own rule allows it (discard_draft, ADR-0025)."""
+        if not self.proposing or self._proposals:
+            raise RuntimeError("only a proposing call that has proposed nothing can act directly")
+        self.proposing = False
+        self._acted_directly = True
+
+    @property
+    def acted_directly(self) -> bool:
+        return self._acted_directly

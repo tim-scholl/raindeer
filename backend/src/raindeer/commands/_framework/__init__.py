@@ -16,11 +16,16 @@ from raindeer.commands._framework.errors import (
     InvalidInputError,
     NotImplementedYetError,
     ObjectNotFoundError,
+    ProposalOutdatedError,
     TransitionNotAllowedError,
     UnknownCommandError,
 )
 from raindeer.commands._framework.jobs import DeferredJob, InMemoryJobQueue, JobQueue
-from raindeer.commands._framework.propose import record_proposal
+from raindeer.commands._framework.propose import (
+    open_proposals,
+    record_proposal,
+    recorded_proposal,
+)
 from raindeer.commands._framework.registry import (
     AgentMode,
     CommandInput,
@@ -49,12 +54,15 @@ __all__ = [
     "JobQueue",
     "NotImplementedYetError",
     "ObjectNotFoundError",
+    "ProposalOutdatedError",
     "Registry",
     "SystemClock",
     "TransitionNotAllowedError",
     "UnknownCommandError",
     "command",
     "dispatch",
+    "open_proposals",
     "record_proposal",
+    "recorded_proposal",
     "registry",
 ]

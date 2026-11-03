@@ -33,6 +33,8 @@ from raindeer.queries._view import (
     draft_next_statuses,
 )
 
+_DISCARDED = DraftStatus.DISCARDED
+
 
 class DraftItem(ViewModel):
     id: UUID
@@ -127,15 +129,16 @@ def draft_item(ctx: ViewContext, draft: Draft) -> DraftItem:
 
 
 async def load_drafts(ctx: ViewContext) -> DraftsView:
-    """Most recently changed first."""
-    drafts = await ctx.repo(DraftRepository).list()
+    """Most recently changed first; discarded drafts are left out (task 7.7)."""
+    drafts = [d for d in await ctx.repo(DraftRepository).list() if d.status is not _DISCARDED]
     drafts.sort(key=lambda draft: (draft.updated_at, draft.id), reverse=True)
     return DraftsView(drafts=[draft_item(ctx, draft) for draft in drafts])
 
 
 async def load_draft(ctx: ViewContext, draft_id: UUID) -> DraftDetail:
     draft = await ctx.repo(DraftRepository).get(draft_id)
-    if draft is None:
+    # A discarded draft is gone from the views; the export still holds it.
+    if draft is None or draft.status is _DISCARDED:
         raise ViewNotFoundError(f"no draft {draft_id} for this user")
     item = draft_item(ctx, draft)
     details = [

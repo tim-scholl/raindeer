@@ -52,12 +52,13 @@ AGENT = Actor.agent("test_agent")
 # Format byte, nonce and tag; the ciphertext itself is at least one byte of JSON (ADR-0009).
 MIN_CIPHERTEXT_BYTES = 1 + 12 + 16 + 1
 
-_DRAFTING, _READY, _SUBMITTED, _AWAITING, _ANSWERED = (
+_DRAFTING, _READY, _SUBMITTED, _AWAITING, _ANSWERED, _DISCARDED = (
     DraftStatus.DRAFTING,
     DraftStatus.READY,
     DraftStatus.SUBMITTED,
     DraftStatus.AWAITING,
     DraftStatus.ANSWERED,
+    DraftStatus.DISCARDED,
 )
 # The steps `advance_draft_status` takes; every other pair of statuses is refused.
 STEPS = {
@@ -75,6 +76,7 @@ EDITS: list[tuple[DraftStatus, DraftStatus | None]] = [
     (_SUBMITTED, None),
     (_AWAITING, None),
     (_ANSWERED, None),
+    (_DISCARDED, None),
 ]
 # Every object type, and whether a draft can start from it (owner's decision, 2026-09-30).
 SOURCE_TYPES: dict[ObjectType, bool] = {
@@ -411,6 +413,12 @@ async def test_transitions(
     services.clock.value = LATER  # type: ignore[attr-defined]
     input = {"draft_id": str(draft.id), "status": target.value}
 
+    if target is _DISCARDED:
+        # Only discard_draft discards, so its proposals and the inbox stay in step.
+        with pytest.raises(InvalidInputError):
+            await _run(services, "advance_draft_status", user_id, input)
+        assert await read_drafts(services, user_id) == [draft]
+        return
     if (before, target) not in STEPS:
         with pytest.raises(TransitionNotAllowedError):
             await _run(services, "advance_draft_status", user_id, input)
@@ -687,6 +695,7 @@ _ID = str(new_id())
         ("advance_draft_status", {"draft_id": _ID}),
         ("advance_draft_status", {"status": "ready"}),
         ("advance_draft_status", {"draft_id": _ID, "status": "sent"}),
+        ("advance_draft_status", {"draft_id": _ID, "status": "discarded"}),
         ("advance_draft_status", {"draft_id": "not-a-uuid", "status": "ready"}),
         ("advance_draft_status", {"draft_id": _ID, "status": "submitted", "submitted_at": "x"}),
     ],

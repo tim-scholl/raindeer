@@ -129,11 +129,12 @@ DRAFT_LIFECYCLE = Lifecycle(
     "draft",
     DraftStatus,
     {
-        _DR.DRAFTING: frozenset({_DR.READY}),
-        _DR.READY: frozenset({_DR.DRAFTING, _DR.SUBMITTED}),
+        _DR.DRAFTING: frozenset({_DR.READY, _DR.DISCARDED}),
+        _DR.READY: frozenset({_DR.DRAFTING, _DR.SUBMITTED, _DR.DISCARDED}),
         _DR.SUBMITTED: frozenset({_DR.AWAITING}),
         _DR.AWAITING: frozenset({_DR.ANSWERED}),
         _DR.ANSWERED: frozenset(),
+        _DR.DISCARDED: frozenset(),
     },
 )
 

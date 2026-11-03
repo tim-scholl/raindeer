@@ -559,7 +559,7 @@ Notes:
 - No live model call; no spend.
 
 ## 7.7 Agent proposals: dedupe, one 409, and discarding a draft
-Status: todo
+Status: done (2026-11-03)
 Depends on: 7.1 (ADR-0025 for `discard_draft`)
 Suggested model: sonnet high
 Parallel: yes (with 7.8, 7.9)
@@ -580,9 +580,35 @@ Files: `backend/src/raindeer/commands/{_framework/propose,accept_finding,discard
 tests, ADR-0008 amendment.
 
 Done when:
-- [ ] Tests for each behaviour, as user and agent, including the transitions table for the new
+- [x] Tests for each behaviour, as user and agent, including the transitions table for the new
   status
-- [ ] `just lint test` green
+- [x] `just lint test` green
+
+Notes:
+- 7.7 (2026-11-03), Opus 5.5. Owner approved the plan with its three choices: the thread found
+  from correlation ids, a discarded draft's detail 404, closed discard proposals `accepted`.
+  ADR-0008 and ADR-0025 amended (2026-11-03); 7.13's text now asks for one correlation id per
+  turn; the plan's data model lists `discarded`.
+- Dedupe: `record_proposal` returns an open finding with the same command and input (any agent);
+  `answer_onboarding` compares the key and value of the proposed fact behind each open
+  `confirm_fact` proposal and returns that fact and finding. A closed proposal doesn't count.
+- 409: `accept_finding` wraps its follow-up's refusals (not found, transition, input, actor,
+  unknown command) in `ProposalOutdatedError`, the cause kept. An agent's obligation whose date
+  has passed is now a 409 `proposal_outdated` on accepting, not a 422 at `first_due`.
+- `discard_draft`: `CommandContext.act_directly()` lets a `handles_proposals` command run an
+  agent's call as called; the dispatcher checks that a proposing call lists each proposal and a
+  direct one lists no `new` finding, so `recorded_proposal(spec, result)` tells the tool
+  `proposed` or `done`, on a replay too. `ChatMessageRepository.thread_of` joins messages to
+  their origin events by correlation id; more than one thread counts as none (review).
+  `advance_draft_status` refuses `discarded` (422); views offer `discard_draft`.
+- Files beyond the list: `_framework/{context,dispatch,errors,__init__}.py`,
+  `commands/{answer_onboarding,advance_draft_status}.py`, `api/commands.py`,
+  `db/repositories/case_file.py`, `queries/_view.py`, `agents/tools.py`, `openapi.json`.
+- Review: nothing blocking. Applied: `thread_of` fails closed on two threads, discard proposals
+  matched by `draft_id`, a cross-user dedupe test. Left: `seed_chat_turn` in both test support
+  modules (the test directories don't import each other); no index on `events.correlation_id`
+  (parked for 7.13).
+- No live model call; no spend.
 
 ## 7.8 Agent eval set: questions, out-of-scope prompts, referral catalog
 Status: todo
@@ -726,7 +752,9 @@ Parallel: yes (with 7.12, 7.14, 7.15)
   related objects loaded first; read tools and command tools as ADR-0023 lists them; the answer
   as claims, verified before it is sent.
 - `post_chat_message` and `record_chat_answer`; `POST /v1/chat` streams the 7.1 events; the
-  thread queries filled in.
+  thread queries filled in. A turn runs under one correlation id, from `post_chat_message`
+  through the tool calls to `record_chat_answer`: `discard_draft` finds the thread from it
+  (ADR-0025 amendment 2026-11-03, task 7.7; a test of a draft created and discarded in a turn).
 - Recorded on the development mapping for a few questions per context type; spend in Notes.
 
 Files: `backend/src/raindeer/agents/chat.py`, `backend/src/raindeer/api/chat.py`,

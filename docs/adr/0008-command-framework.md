@@ -4,8 +4,8 @@
 - Date: 2026-09-28
 - Amended: 2026-09-29 (one route per command; handler result shape), 2026-09-30 (fact commands
   and their proposals; deadline and finding commands; draft commands), 2026-10-01 (export,
-  deletion and the user lock), 2026-10-02 (concurrent duplicates after a refusal); see
-  Amendments
+  deletion and the user lock), 2026-10-02 (concurrent duplicates after a refusal), 2026-11-03
+  (agent proposals: dedupe, an outdated proposal, acting directly); see Amendments
 
 ## Context
 
@@ -221,3 +221,24 @@ dispatcher runs; 422 bodies list only location and error type, never the submitt
 - The refused attempt was rolled back, so its after-commit effects are dropped; only the
   winner's run.
 
+**2026-11-03 — Agent proposals: dedupe, an outdated proposal, acting directly (owner-approved,
+task 7.7).**
+- An agent proposing what an open (`new`) proposal already proposes gets that finding back
+  instead of a second one, whichever agent made the first. `record_proposal` compares the
+  command and its canonical input, which covers the same deadline step and every proposal on
+  the generic path; `answer_onboarding` compares the key and value of the proposed fact behind
+  each open `confirm_fact` proposal, and returns that fact and finding instead of a new fact.
+  The agent's call is still recorded as an event, whose result names the open finding. An
+  accepted or dismissed proposal no longer counts: the same proposal again is a new one.
+- `accept_finding` whose follow-up is refused (object gone, step not allowed, input refused,
+  a command the user may not call or that no longer exists) answers one 409
+  `proposal_outdated` instead of the follow-up's own error. Nothing is written, so the finding
+  stays in the inbox for the user to dismiss. The concurrent-duplicate replay (2026-10-02)
+  doesn't apply: a duplicate accept is refused on the finding's own status first.
+- A command that handles its proposals may let an agent's call run as called, where its own
+  rule allows it (`discard_draft`, ADR-0025 amendment 2026-11-03), through
+  `CommandContext.act_directly()`. The dispatcher checks that an agent's call in propose mode
+  either recorded proposals and lists each in its result, or acted directly and lists no `new`
+  finding. So whether a proposal was recorded can be read from the result, a replayed one too
+  (`recorded_proposal`), which is what the agent's command tool tells the model (`proposed` or
+  `done`), instead of guessing from the agent mode. No column was added to `events`.

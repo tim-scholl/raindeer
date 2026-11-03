@@ -16,6 +16,7 @@ from agent_support import (
     completion,
     last_tool_result,
     make_client,
+    seed_chat_turn,
     tool_call,
     tool_context,
 )
@@ -193,6 +194,32 @@ async def test_a_direct_command_runs_as_the_agent(services: CommandServices) -> 
     async with open_view(services, user_id) as view:
         draft = await view.repo(DraftRepository).get(draft_ref.id)
     assert draft is not None and draft.status is DraftStatus.DRAFTING
+
+
+@pytest.mark.parametrize("in_the_turn", [True, False])
+async def test_discarding_tells_the_model_what_happened(
+    services: CommandServices, in_the_turn: bool
+) -> None:
+    # discard_draft is a `propose` command that runs directly for an agent's own draft of the
+    # thread: the tool reads which one happened from the result, not from the agent mode.
+    user_id, _, _ = await _aleksi(services)
+    ctx = tool_context(services, user_id)
+    await seed_chat_turn(services, user_id, ctx.correlation_id)
+    created_in = ctx if in_the_turn else replace(ctx, correlation_id=new_id())
+    create = command_tool(services.registry.get("create_draft"))
+    data_request = CreateDraft(type=DraftType.DATA_REQUEST)
+    created = await create.run(replace(created_in, position=1), data_request)
+    (draft_ref,) = created.objects
+    discard = command_tool(services.registry.get("discard_draft"))
+
+    output = await discard.run(replace(ctx, position=2), discard.arguments(draft_id=draft_ref.id))
+
+    assert output.error is None
+    assert json.loads(output.text)["outcome"] == ("done" if in_the_turn else "proposed")
+    async with open_view(services, user_id) as view:
+        draft = await view.repo(DraftRepository).get(draft_ref.id)
+    expected = DraftStatus.DISCARDED if in_the_turn else DraftStatus.DRAFTING
+    assert draft is not None and draft.status is expected
 
 
 async def test_a_command_refusal_goes_back_to_the_model(services: CommandServices) -> None:

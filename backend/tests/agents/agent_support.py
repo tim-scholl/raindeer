@@ -21,12 +21,18 @@ from raindeer.agents.runtime import AgentRun
 from raindeer.agents.tools import Tool, ToolContext
 from raindeer.commands import registry
 from raindeer.commands._framework import CommandServices, InMemoryJobQueue
+from raindeer.db.repositories import ChatMessageRepository, EventRepository, UserKeyRepository
+from raindeer.domain.actors import ActorKind
 from raindeer.domain.corpus import Language
 from raindeer.domain.ids import new_id
+from raindeer.domain.kinds import ChatRole
+from raindeer.domain.models import ChatMessage, Event
+from raindeer.domain.statuses import ChatMessageStatus
 from raindeer.llm.aliases import DEFAULT_EXTERNAL_ALIASES, Alias
 from raindeer.llm.client import LlmClient
 from raindeer.llm.tracing import ModelTracer
 from raindeer.llm.types import CallContext
+from raindeer.security.crypto import FieldCipher, event_payload_hash
 from raindeer.security.keys import EnvKeyProvider
 from raindeer.storage.memory import InMemoryDocumentStore
 
@@ -191,3 +197,38 @@ def last_tool_result(messages: list[dict[str, Any]]) -> Any:
     """The JSON of the newest tool message the model was sent."""
     tool = [m for m in messages if m["role"] == "tool"][-1]
     return json.loads(tool["content"])
+
+
+async def seed_chat_turn(services: CommandServices, user_id: UUID, correlation_id: UUID) -> UUID:
+    """A user's question in a new thread, as `post_chat_message` will store it (task 7.13): its
+    event carries the turn's correlation id. Returns the thread id."""
+    thread_id = new_id()
+    async with services.session_factory() as session, session.begin():
+        wrapped = await UserKeyRepository(session).get(user_id)
+        assert wrapped is not None
+        key = TEST_PROVIDER.unwrap(wrapped.wrapped, wrapped.key_version, user_id)
+        event = Event(
+            id=new_id(),
+            user_id=user_id,
+            command="post_chat_message",
+            actor_kind=ActorKind.USER,
+            actor_id=str(user_id),
+            idempotency_key=new_id(),
+            payload_hash=event_payload_hash(key, b"{}"),
+            correlation_id=correlation_id,
+            created_at=NOW,
+        )
+        await EventRepository(session, user_id).add(event)
+        message = ChatMessage(
+            id=new_id(),
+            user_id=user_id,
+            origin_event_id=event.id,
+            created_at=NOW,
+            updated_at=NOW,
+            thread_id=thread_id,
+            role=ChatRole.USER,
+            content="TEST kysymys",
+            status=ChatMessageStatus.COMPLETE,
+        )
+        await ChatMessageRepository(session, FieldCipher(key, user_id)).add(message)
+    return thread_id

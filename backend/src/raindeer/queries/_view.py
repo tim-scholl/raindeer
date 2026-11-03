@@ -71,6 +71,7 @@ class UserAction(StrEnum):
     DISMISS_FINDING = "dismiss_finding"
     UPDATE_DRAFT_FIELDS = "update_draft_fields"
     ADVANCE_DRAFT_STATUS = "advance_draft_status"
+    DISCARD_DRAFT = "discard_draft"
     RETRY_DOCUMENT = "retry_document"
 
 
@@ -165,8 +166,8 @@ def document_actions(status: DocumentStatus) -> list[UserAction]:
 
 
 def draft_next_statuses(status: DraftStatus) -> list[DraftStatus]:
-    """Targets `advance_draft_status` accepts, in lifecycle order."""
-    allowed = DRAFT_LIFECYCLE.allowed(status)
+    """Targets `advance_draft_status` accepts, in lifecycle order; `discard_draft` discards."""
+    allowed = DRAFT_LIFECYCLE.allowed(status) - {DraftStatus.DISCARDED}
     return [target for target in DraftStatus if target in allowed]
 
 
@@ -179,4 +180,6 @@ def draft_actions(status: DraftStatus) -> list[UserAction]:
         actions.append(UserAction.UPDATE_DRAFT_FIELDS)
     if draft_next_statuses(status):
         actions.append(UserAction.ADVANCE_DRAFT_STATUS)
+    if DRAFT_LIFECYCLE.can_transition(status, DraftStatus.DISCARDED):
+        actions.append(UserAction.DISCARD_DRAFT)
     return actions
