@@ -753,8 +753,8 @@ Notes:
   in every command through the corpus tools, a cycle 7.10 would have hit); a field named
   `recipient` must be the recipient choice; a slot needs every source to be a decision; a
   decision source must name its benefits; `{benefit_name}` required once; Helsinki's date in the
-  corpus test; a mis-cited comment and one Finnish phrase fixed. Left for the owner: whether
-  `DraftSourceSpec` also serves a source's `benefits` (STATUS.md, "Decisions needed").
+  corpus test; a mis-cited comment and one Finnish phrase fixed. Owner (2026-11-04):
+  `DraftSourceSpec` serves a source's `benefits`, added in 7.10.
 - Waiting for the owner's sign-off of templates, recipients, where to submit and citations
   (STATUS.md, "Needs owner review"). No live call, no spend.
 
@@ -764,8 +764,11 @@ Depends on: 7.9
 Suggested model: sonnet high
 
 - `create_draft` checks the spec's source conditions (an `appeal` needs a decision with an
-  `appeal` route) and picks the type from a decision's appeal type when the button asks for
-  "the appeal".
+  `appeal` route, and the decision's benefit must be one the spec takes) and picks the type from a
+  decision's appeal type when the button asks for "the appeal".
+- `GET /v1/catalog` serves each source's `benefits` in `DraftSourceSpec` (owner, 2026-11-04, 7.9
+  review; additive: `openapi.json` and `draft-spec.json` regenerated, the phase 8 developer told),
+  so the UI offers a draft only for a decision the spec covers.
 - `update_draft_fields` accepts only spec fields within their limits and a 20,000-character total
   (ADR-0025); an agent may set only `choice` fields; an edit of a `drafted` field drops
   that field's citations (ADR-0025).
@@ -773,7 +776,8 @@ Suggested model: sonnet high
   a field (pure renderer in `drafts/render.py`).
 
 Files: `backend/src/raindeer/commands/{create_draft,update_draft_fields}.py`,
-`backend/src/raindeer/drafts/render.py`, tests, ADR-0008 amendment.
+`backend/src/raindeer/drafts/render.py`, `backend/src/raindeer/queries/catalog.py`,
+`backend/openapi.json`, `docs/api/examples/draft-spec.json`, tests, ADR-0008 amendment.
 
 Done when:
 - [ ] Tests: each refusal (422 with location and type only), the total cap, the agent's limit,
