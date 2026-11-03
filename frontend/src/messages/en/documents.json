@@ -45,13 +45,13 @@
     "facts": "Values read",
     "decisions": "Decisions",
     "missing": "Values not found",
-    "missingHint": "These weren't found in the document. You can give them in the review.",
+    "missingHint": "These weren't found in the document. Give each one, or skip it if the document doesn't say.",
     "noValues": "Nothing was read from this document.",
-    "proposed": "To check",
     "decision": "{benefit} · {authority}",
     "unknownBenefit": "Benefit not read",
     "unknownAuthority": "sender not read",
-    "decisionDate": "Decided {date}"
+    "decisionDate": "Decided {date}",
+    "reviewDone": "Review saved."
   },
   "factKey": {
     "expenses": {
@@ -77,5 +77,61 @@
     "kela": "Kela",
     "employment_services": "Employment services",
     "other": "another authority"
+  },
+  "review": {
+    "title": "Your review",
+    "intro": "Check what was read from the document. Nothing is saved until you send the review.",
+    "loading": "Loading the decision…",
+    "fact": {
+      "confirm": "Right",
+      "correct": "Change",
+      "dismiss": "Remove"
+    },
+    "decision": {
+      "confirm": "Keep, with my changes",
+      "dismiss": "Remove this decision"
+    },
+    "newValue": "Correct value",
+    "value": "Value",
+    "month": "Month it is for (YYYY-MM)",
+    "date": "Date it is from",
+    "skip": "Skip: the document doesn't say",
+    "notGiven": "Not given",
+    "field": {
+      "authority": "Sender",
+      "benefit": "Benefit",
+      "decision_date": "Decision date",
+      "sent_date": "Date sent",
+      "delivery_method": "How it arrived",
+      "period_start": "Period starts",
+      "period_end": "Period ends (empty if it continues)",
+      "amount": "Amount",
+      "income_basis_monthly": "Income used, a month"
+    },
+    "delivery": {
+      "post": "By post",
+      "electronic": "Electronically",
+      "in_person": "In person"
+    },
+    "legalBasis": "Legal basis",
+    "appeal": "{type} within {days, plural, one {# day} other {# days}}, to {recipient}",
+    "appealType": {
+      "reconsideration": "Request for reconsideration",
+      "appeal": "Appeal"
+    },
+    "fix": "Some answers need checking.",
+    "submit": "Send the review",
+    "sending": "Sending…",
+    "error": {
+      "amount": "Enter an amount in euros, for example 850,50.",
+      "choose": "Choose one.",
+      "month": "Enter the month as YYYY-MM, for example 2026-09.",
+      "date": "Enter a date.",
+      "periodStart": "Enter the start, or clear the end.",
+      "periodEnd": "Enter an end on or after the start, or leave it empty."
+    },
+    "unit": {
+      "eur": "€"
+    }
   }
 }

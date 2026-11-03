@@ -1,0 +1,68 @@
+{
+  "document": {
+    "id": "01a1a211-2000-7a5d-a12b-5bd9ff4db0e8",
+    "type": "invoice",
+    "status": "extracted",
+    "mime": "application/pdf",
+    "pages": 1,
+    "received_via": "upload",
+    "received_at": "2026-09-24T09:00:00Z",
+    "created_at": "2026-09-24T09:00:00Z",
+    "failure_reason": null,
+    "delayed": false,
+    "actions": []
+  },
+  "decisions": [],
+  "facts": [
+    {
+      "id": "01a1a211-21c1-734a-aef3-a331e6dbdaaa",
+      "key": "expenses.large_recent_amount",
+      "category": "expenses",
+      "value": {
+        "type": "money",
+        "value": {
+          "cents": 124560,
+          "currency": "EUR"
+        }
+      },
+      "unit": "eur",
+      "provenance": "document",
+      "source_id": "01a1a211-2000-7a5d-a12b-5bd9ff4db0e8",
+      "valid_from": "2026-09-22",
+      "valid_to": null,
+      "status": "proposed",
+      "supersedes_id": null,
+      "created_at": "2026-10-05T09:00:00Z",
+      "updated_at": "2026-10-05T09:00:00Z",
+      "actions": [
+        "confirm_fact",
+        "correct_fact",
+        "dismiss_fact"
+      ]
+    },
+    {
+      "id": "01a1a211-21c2-73e5-aad2-cf6a75a7d672",
+      "key": "expenses.large_recent_kind",
+      "category": "expenses",
+      "value": {
+        "type": "code",
+        "value": "dental"
+      },
+      "unit": null,
+      "provenance": "document",
+      "source_id": "01a1a211-2000-7a5d-a12b-5bd9ff4db0e8",
+      "valid_from": "2026-09-22",
+      "valid_to": null,
+      "status": "proposed",
+      "supersedes_id": null,
+      "created_at": "2026-10-05T09:00:00Z",
+      "updated_at": "2026-10-05T09:00:00Z",
+      "actions": [
+        "confirm_fact",
+        "correct_fact",
+        "dismiss_fact"
+      ]
+    }
+  ],
+  "missing_values": []
+}

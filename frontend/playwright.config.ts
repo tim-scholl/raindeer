@@ -7,6 +7,8 @@ export const NEXT_LOG = "test-results/next.log";
 export default defineConfig({
   testDir: "e2e",
   timeout: 60_000,
+  // One test user: documents.spec.ts deletes its case file, which another test can't share.
+  workers: 1,
   use: {
     baseURL: "http://localhost:3100",
     locale: "en-FI",

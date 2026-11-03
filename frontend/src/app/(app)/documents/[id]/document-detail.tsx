@@ -1,12 +1,15 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useMessages, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 
 import { useValueFormat } from "@/components/objects/format";
 import { Period, Timestamp } from "@/components/objects/values";
 import { ProvenanceBadge } from "@/components/provenance/provenance-badge";
+import { useFactLabel, useFactValue } from "@/components/review/labels";
+import { ReviewForm } from "@/components/review/review-form";
 import { PageTitle } from "@/components/shell/page-title";
 import { buttonVariants } from "@/components/ui/button";
 import { api } from "@/lib/api/client";
@@ -25,22 +28,15 @@ type S = components["schemas"];
 const card =
   "flex flex-col gap-1 rounded-[10px] border border-border bg-card px-4 py-3";
 
-/** A fact key's label; documents give only the keys the messages name. */
-function useFactLabel() {
-  const labels = useMessages().documents.factKey as Record<
-    string,
-    Record<string, string> | undefined
-  >;
-  return (key: string) => {
-    const [category, name] = key.split(".");
-    return labels[category]?.[name] ?? key;
-  };
-}
-
-/** What intake read from one document, read only; the review is task 8.7b's. */
+/** What intake read from one document: its review while it awaits one, read only after. */
 export function DocumentDetail({ id }: { id: string }) {
   const t = useTranslations("documents.detail");
   const tErrors = useTranslations("errors");
+  const [done, setDone] = useState(false);
+  const status = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (done) status.current?.focus();
+  }, [done]);
   const query = useQuery({
     queryKey: ["documents", id],
     queryFn: () =>
@@ -69,9 +65,7 @@ export function DocumentDetail({ id }: { id: string }) {
       </div>
     );
 
-  const { document, facts, decisions, missing_values } = query.data;
-  const read =
-    document.status === "extracted" || document.status === "reviewed";
+  const { document, facts, decisions } = query.data;
   return (
     <div className="flex max-w-2xl flex-col gap-6">
       {back}
@@ -98,28 +92,32 @@ export function DocumentDetail({ id }: { id: string }) {
       >
         {t("download")}
       </a>
-      {facts.length > 0 && <Facts facts={facts} />}
-      {decisions.length > 0 && <Decisions decisions={decisions} />}
-      {missing_values.length > 0 && <Missing missing={missing_values} />}
-      {read &&
-        facts.length + decisions.length + missing_values.length === 0 && (
-          <p className="text-muted-foreground">{t("noValues")}</p>
-        )}
+      {done && (
+        // Focused: the review that had the focus is gone.
+        <p role="status" tabIndex={-1} ref={status} className="font-medium">
+          {t("reviewDone")}
+        </p>
+      )}
+      {document.status === "extracted" ? (
+        <ReviewForm detail={query.data} onDone={() => setDone(true)} />
+      ) : (
+        <>
+          {facts.length > 0 && <Facts facts={facts} />}
+          {decisions.length > 0 && <Decisions decisions={decisions} />}
+          {document.status === "reviewed" &&
+            facts.length + decisions.length === 0 && (
+              <p className="text-muted-foreground">{t("noValues")}</p>
+            )}
+        </>
+      )}
     </div>
   );
 }
 
 function Facts({ facts }: { facts: S["FactItem"][] }) {
   const t = useTranslations("documents");
-  const codes = useMessages().documents.code;
-  const format = useValueFormat();
   const label = useFactLabel();
-  const valueOf = ({ value, unit }: S["FactItem"]) =>
-    value.type === "code"
-      ? Object.hasOwn(codes, value.value)
-        ? t(`code.${value.value as keyof typeof codes}`)
-        : value.value
-      : format.slot(value, unit === "eur_per_month" ? unit : null);
+  const valueOf = useFactValue();
   return (
     <section aria-labelledby="facts-title" className="flex flex-col gap-3">
       <h2 id="facts-title" className="font-heading text-xl font-medium">
@@ -137,9 +135,6 @@ function Facts({ facts }: { facts: S["FactItem"][] }) {
                 kind={fact.provenance}
                 of={{ type: "fact", id: fact.id }}
               />
-              {fact.status === "proposed" && (
-                <span className="text-sm">{t("detail.proposed")}</span>
-              )}
             </span>
             {fact.valid_from && (
               <span className="text-sm text-muted-foreground">
@@ -187,36 +182,6 @@ function Decisions({ decisions }: { decisions: S["DecisionSummary"][] }) {
                 <ProvenanceBadge
                   kind={decision.decision_date.provenance}
                   of={{ type: "decision", id: decision.id }}
-                />
-              </span>
-            )}
-            {decision.status === "proposed" && (
-              <span className="text-sm">{t("detail.proposed")}</span>
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-function Missing({ missing }: { missing: S["MissingValueItem"][] }) {
-  const t = useTranslations("documents.detail");
-  const label = useFactLabel();
-  return (
-    <section aria-labelledby="missing-title" className="flex flex-col gap-3">
-      <h2 id="missing-title" className="font-heading text-xl font-medium">
-        {t("missing")}
-      </h2>
-      <p className="text-sm text-muted-foreground">{t("missingHint")}</p>
-      <ul className="flex flex-col gap-3">
-        {missing.map((value) => (
-          <li key={`${value.key} ${value.field}`} className={card}>
-            {label(value.key)}
-            {value.validity_known && value.valid_from && (
-              <span className="text-sm text-muted-foreground">
-                <Period
-                  value={{ start: value.valid_from, end: value.valid_to }}
                 />
               </span>
             )}

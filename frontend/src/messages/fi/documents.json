@@ -45,13 +45,13 @@
     "facts": "Luetut tiedot",
     "decisions": "Päätökset",
     "missing": "Tiedot, joita ei löytynyt",
-    "missingHint": "Näitä ei löytynyt asiakirjasta. Voit antaa ne tarkistuksessa.",
+    "missingHint": "Näitä ei löytynyt asiakirjasta. Anna kukin arvo tai ohita se, jos asiakirjassa ei kerrota sitä.",
     "noValues": "Tästä asiakirjasta ei luettu mitään.",
-    "proposed": "Tarkistettava",
     "decision": "{benefit} · {authority}",
     "unknownBenefit": "Etuutta ei luettu",
     "unknownAuthority": "lähettäjää ei luettu",
-    "decisionDate": "Päätetty {date}"
+    "decisionDate": "Päätetty {date}",
+    "reviewDone": "Tarkistus tallennettu."
   },
   "factKey": {
     "expenses": {
@@ -77,5 +77,61 @@
     "kela": "Kela",
     "employment_services": "Työvoimapalvelut",
     "other": "muu viranomainen"
+  },
+  "review": {
+    "title": "Tarkistuksesi",
+    "intro": "Tarkista, mitä asiakirjasta luettiin. Mitään ei tallenneta ennen kuin lähetät tarkistuksen.",
+    "loading": "Ladataan päätöstä…",
+    "fact": {
+      "confirm": "Oikein",
+      "correct": "Korjaa",
+      "dismiss": "Poista"
+    },
+    "decision": {
+      "confirm": "Säilytä muutoksineni",
+      "dismiss": "Poista tämä päätös"
+    },
+    "newValue": "Oikea arvo",
+    "value": "Arvo",
+    "month": "Kuukausi, jota se koskee (VVVV-KK)",
+    "date": "Päivä, josta alkaen",
+    "skip": "Ohita: asiakirjassa ei kerrota tätä",
+    "notGiven": "Ei annettu",
+    "field": {
+      "authority": "Lähettäjä",
+      "benefit": "Etuus",
+      "decision_date": "Päätöspäivä",
+      "sent_date": "Lähetyspäivä",
+      "delivery_method": "Miten se tuli",
+      "period_start": "Kausi alkaa",
+      "period_end": "Kausi päättyy (tyhjä, jos jatkuu)",
+      "amount": "Määrä",
+      "income_basis_monthly": "Huomioitu tulo kuukaudessa"
+    },
+    "delivery": {
+      "post": "Postitse",
+      "electronic": "Sähköisesti",
+      "in_person": "Henkilökohtaisesti"
+    },
+    "legalBasis": "Oikeusperuste",
+    "appeal": "{type} {days} päivän kuluessa: {recipient}",
+    "appealType": {
+      "reconsideration": "Oikaisuvaatimus",
+      "appeal": "Valitus"
+    },
+    "fix": "Osa vastauksista pitää tarkistaa.",
+    "submit": "Lähetä tarkistus",
+    "sending": "Lähetetään…",
+    "error": {
+      "amount": "Anna summa euroina, esimerkiksi 850,50.",
+      "choose": "Valitse yksi.",
+      "month": "Anna kuukausi muodossa VVVV-KK, esimerkiksi 2026-09.",
+      "date": "Anna päivämäärä.",
+      "periodStart": "Anna alkupäivä tai tyhjennä loppupäivä.",
+      "periodEnd": "Anna loppupäivä, joka ei ole ennen alkupäivää, tai jätä se tyhjäksi."
+    },
+    "unit": {
+      "eur": "€"
+    }
   }
 }

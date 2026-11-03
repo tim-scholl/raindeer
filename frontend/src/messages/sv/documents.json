@@ -45,13 +45,13 @@
     "facts": "Lästa uppgifter",
     "decisions": "Beslut",
     "missing": "Uppgifter som inte hittades",
-    "missingHint": "De här hittades inte i dokumentet. Du kan ge dem i granskningen.",
+    "missingHint": "De här hittades inte i dokumentet. Ange vart och ett, eller hoppa över det om dokumentet inte säger något.",
     "noValues": "Ingenting lästes ur det här dokumentet.",
-    "proposed": "Att granska",
     "decision": "{benefit} · {authority}",
     "unknownBenefit": "Förmånen lästes inte",
     "unknownAuthority": "avsändaren lästes inte",
-    "decisionDate": "Beslutat {date}"
+    "decisionDate": "Beslutat {date}",
+    "reviewDone": "Granskningen har sparats."
   },
   "factKey": {
     "expenses": {
@@ -77,5 +77,61 @@
     "kela": "FPA",
     "employment_services": "Arbetskraftsservice",
     "other": "en annan myndighet"
+  },
+  "review": {
+    "title": "Din granskning",
+    "intro": "Kontrollera vad som lästes ur dokumentet. Inget sparas förrän du skickar granskningen.",
+    "loading": "Beslutet laddas…",
+    "fact": {
+      "confirm": "Rätt",
+      "correct": "Ändra",
+      "dismiss": "Ta bort"
+    },
+    "decision": {
+      "confirm": "Behåll, med mina ändringar",
+      "dismiss": "Ta bort det här beslutet"
+    },
+    "newValue": "Rätt värde",
+    "value": "Värde",
+    "month": "Månaden det gäller (ÅÅÅÅ-MM)",
+    "date": "Datum det gäller från",
+    "skip": "Hoppa över: dokumentet säger inget om det",
+    "notGiven": "Inte angivet",
+    "field": {
+      "authority": "Avsändare",
+      "benefit": "Förmån",
+      "decision_date": "Beslutsdatum",
+      "sent_date": "Avsändningsdatum",
+      "delivery_method": "Hur det kom",
+      "period_start": "Perioden börjar",
+      "period_end": "Perioden slutar (tomt om den fortsätter)",
+      "amount": "Belopp",
+      "income_basis_monthly": "Inkomst som beaktats, per månad"
+    },
+    "delivery": {
+      "post": "Per post",
+      "electronic": "Elektroniskt",
+      "in_person": "Personligen"
+    },
+    "legalBasis": "Rättslig grund",
+    "appeal": "{type} inom {days, plural, one {# dag} other {# dagar}}, till {recipient}",
+    "appealType": {
+      "reconsideration": "Begäran om omprövning",
+      "appeal": "Besvär"
+    },
+    "fix": "Några svar behöver kontrolleras.",
+    "submit": "Skicka granskningen",
+    "sending": "Skickas…",
+    "error": {
+      "amount": "Ange ett belopp i euro, till exempel 850,50.",
+      "choose": "Välj ett alternativ.",
+      "month": "Ange månaden som ÅÅÅÅ-MM, till exempel 2026-09.",
+      "date": "Ange ett datum.",
+      "periodStart": "Ange början, eller töm slutet.",
+      "periodEnd": "Ange ett slut som inte är före början, eller lämna det tomt."
+    },
+    "unit": {
+      "eur": "€"
+    }
   }
 }

@@ -1,5 +1,6 @@
-"""docs/api/examples/ validates against the agents' contract (task 7.1), and the chat stream's
-framing follows the AI SDK UI message stream: `data:` lines, then `data: [DONE]`."""
+"""docs/api/examples/ validates against the agents' contract (task 7.1) and the review's views
+(task 8.7b), and the chat stream's framing follows the AI SDK UI message stream: `data:` lines,
+then `data: [DONE]`."""
 
 import json
 from collections.abc import AsyncIterator
@@ -20,6 +21,8 @@ from raindeer.api.chat import (
 from raindeer.domain.ids import new_id
 from raindeer.queries.catalog import DraftSpecView, OnboardingCatalog, load_catalog
 from raindeer.queries.chat import ChatThreadDetail, ChatThreadsView
+from raindeer.queries.decisions import DecisionDetail
+from raindeer.queries.documents import DocumentDetail
 from raindeer.queries.drafts import DraftDetail
 from raindeer.queries.explanations import ExplanationView
 
@@ -32,6 +35,12 @@ JSON_EXAMPLES: dict[str, type[BaseModel]] = {
     "draft.json": DraftDetail,
     "draft-spec.json": DraftSpecView,
     "onboarding-catalog.json": OnboardingCatalog,
+    "document-payslip.json": DocumentDetail,
+    "document-incomes-register-extract.json": DocumentDetail,
+    "document-invoice.json": DocumentDetail,
+    "document-rental-agreement.json": DocumentDetail,
+    "document-kela-decision.json": DocumentDetail,
+    "decision-proposed.json": DecisionDetail,
 }
 SSE_EXAMPLES = ["chat-answer.sse", "chat-referral.sse", "chat-error.sse"]
 PART: TypeAdapter[ChatStreamPart] = TypeAdapter(ChatStreamPart)

@@ -1,4 +1,5 @@
 import type { components } from "@/lib/api/schema";
+import { centsText, parseCents } from "@/lib/money";
 
 import municipalities from "./municipalities.json";
 
@@ -36,29 +37,12 @@ export const visible = (catalog: Catalog, answers: Answers) =>
     .flatMap((section) => section.questions)
     .filter((question) => shown(question, answers));
 
-/**
- * Euros as typed (`850`, `850,50`, `1 200.5`) in cents, by string arithmetic so no float rounds
- * a cent away; null when it isn't a non-negative amount with at most two decimals.
- */
-export function parseCents(text: string): number | null {
-  const match = /^(\d+)(?:[.,](\d{1,2}))?$/.exec(text.replace(/\s/g, ""));
-  if (!match) return null;
-  const cents =
-    Number(match[1]) * 100 + Number((match[2] ?? "").padEnd(2, "0"));
-  return Number.isSafeInteger(cents) ? cents : null;
-}
-
 /** An answer as the text its input shows, to prefill the field. */
 export function draftOf(answer: Answer | undefined): string {
   if (!answer) return "";
   switch (answer.type) {
-    case "money": {
-      const { cents } = answer.value;
-      const rest = cents % 100;
-      return rest
-        ? `${Math.floor(cents / 100)},${String(rest).padStart(2, "0")}`
-        : String(cents / 100);
-    }
+    case "money":
+      return centsText(answer.value.cents);
     case "integer":
       return String(answer.value);
     case "boolean":

@@ -600,7 +600,7 @@ Notes:
 - `just lint test` green (5,748 backend, 182 frontend), `pnpm build` green.
 
 ## 8.7b Documents: the review
-Status: todo
+Status: done
 Depends on: 8.7a
 Suggested model: opus high
 Parallel: yes
@@ -618,14 +618,57 @@ Files: `frontend/src/components/review/`, `frontend/src/app/(app)/documents/[id]
 `backend/src/raindeer/queries/documents.py`, tests.
 
 Done when:
-- [ ] Uploading a golden Aleksi PDF with the demo worker running shows it through `parsing` to the
+- [x] Uploading a golden Aleksi PDF with the demo worker running shows it through `parsing` to the
   review, and submitting the review leaves the document `reviewed` and its facts confirmed
-  (Playwright)
-- [ ] The review form produces a valid `review_document` input for each document type's fixture
-  (Vitest against the generated type and a recorded API response)
-- [ ] axe clean on the review
+  (Playwright: `e2e/documents.spec.ts` on `just demo-up`, also with `--repeat-each 2`)
+- [x] The review form produces a valid `review_document` input for each document type's fixture
+  (Vitest against the generated type and a recorded API response: `review.test.ts`; "valid" is
+  the TypeScript type and the expected inputs, the backend model is exercised by the Playwright run)
+- [x] axe clean on the review (jsdom, every recorded type; the real-browser run is 8.14's)
 
 Notes:
+- 2026-11-03, Opus 5.5, Parke. Owner approved at the plan: `value_type` on `MissingValueItem`
+  next to `periodic` (the review picks a money field or a code list without a key-to-type table of
+  its own); `parseCents` moved to `src/lib/money.ts` with a `centsText` for prefills.
+- Backend: `MissingValueItem.value_type` and `.periodic` from the fact key's spec; tests for a
+  monthly money key and a one-off code key.
+- `docs/api/examples/`: `document-{payslip,incomes-register-extract,invoice,rental-agreement,
+  kela-decision}.json` and `decision-proposed.json`, recorded through the integration harness on
+  the replayed cassettes (a scratch test, not committed): Aleksi's payslip 2026-09, register
+  extract, dental invoice and yleistuki, Iida's rental agreement (its utilities are a missing
+  value). Replayed intake gives no missing value with an unknown validity, so that branch is
+  tested on a copy of the payslip example with one added.
+- `src/components/review/`: `review.ts` (pure: the draft to `review_document`'s input, or the
+  ids of the fields without an answer; decision corrections only for the fields the user changed,
+  in the API's order; a month for a periodic key's unknown validity, sent as its first day; the
+  required decision fields, an end without a start or before it, amounts as `parseCents` reads
+  them), `review-form.tsx` (a fieldset per value with confirm, change, remove; a missing value
+  with its input, the month or date when unknown, and skip; a decision with keep or remove and its
+  fields prefilled from `GET /v1/decisions/{id}`, `legal_basis` and `appeal` shown; fields marked
+  after a first send, `role="alert"` for the summary and the API's refusal), `labels.ts` (the
+  fact label and value hooks, moved from the detail). The detail shows the review while the
+  document is `extracted` and "Review saved." (`role="status"`) after; the read-only parts only an
+  extracted document reached (missing values, "To check") are gone.
+- e2e: `documents.spec.ts` deletes `aino.testi`'s case file, signs in again, uploads the golden
+  payslip, sees it being read, opens it, sends the review and checks the document `reviewed` and
+  its fact confirmed. `e2e/support.ts` shares the sign-in with `sign-in.spec.ts`, whose deal-screen
+  step looked for a link (a button leading to onboarding since 8.6). `workers: 1`: both specs use
+  the one test user, and this one deletes its case file.
+- Reviewer: nothing blocking. Fixed: a "change" back to the value read is sent as a confirmation
+  (a correction would make the document's value the user's and drop a one-off key's `valid_to`);
+  months and dates must exist (`2026-13`, `2026-02-31`); each field says what to enter (WCAG 3.3.3)
+  and the € is in the messages and the field's description; the first field without an answer
+  takes the focus after a send, "Review saved." after a saved one (the form is gone); the
+  authority, benefit and delivery lists are checked against the API's enums; the missing values'
+  hint reworded for the review. Not fixed (owner, 2026-11-03): a refusal by the command
+  (`month_taken`) shows the generic message and marks no field (`shortcut:` comment).
+- `shortcut:` comments: only money and code values have inputs (no document maps another type);
+  Safari and Firefox show the month field as text (the format is in its label); every document
+  code offered for any code key; the command's refusals not mapped to fields.
+- The local stack for Playwright: the owner's `just api` and Next dev stopped (owner's go),
+  `just demo-up` run and stopped after.
+- `just lint test` green (5,755 backend, 215 frontend), `pnpm build` green, `just e2e` 2 passed.
+- The fi and sv texts under `documents.review` are the agent's drafts, for the owner's sign-off.
 
 ## 8.8 Now
 Status: todo

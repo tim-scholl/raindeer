@@ -235,9 +235,9 @@ describe("DocumentDetail", () => {
     fetchMock.mockReset();
   });
 
-  // Synthetic: what intake proposes from a Kela decision before its review.
+  // Synthetic: a reviewed Kela decision and a value read with it.
   const detail: S["DocumentDetail"] = {
-    document: documentItem(),
+    document: documentItem({ status: "reviewed" }),
     decisions: [
       {
         id: "0190a000-0000-7000-8000-000000000010",
@@ -245,7 +245,7 @@ describe("DocumentDetail", () => {
         authority: "kela",
         benefit: "housing_allowance",
         decision_date: { value: "2026-09-12", provenance: "document" },
-        status: "proposed",
+        status: "active",
       },
     ],
     facts: [
@@ -259,22 +259,14 @@ describe("DocumentDetail", () => {
         source_id: DOC,
         valid_from: "2026-09-01",
         valid_to: "2026-09-30",
-        status: "proposed",
+        status: "confirmed",
         supersedes_id: null,
         created_at: "2026-10-05T06:00:00Z",
         updated_at: "2026-10-05T06:00:00Z",
-        actions: ["confirm_fact", "correct_fact", "dismiss_fact"],
+        actions: ["correct_fact"],
       },
     ],
-    missing_values: [
-      {
-        key: "housing.utilities_monthly",
-        field: "utilities",
-        valid_from: null,
-        valid_to: null,
-        validity_known: false,
-      },
-    ],
+    missing_values: [],
   };
 
   it("shows the read values with their provenance and links the file", async () => {
@@ -290,7 +282,6 @@ describe("DocumentDetail", () => {
     expect(
       screen.getAllByRole("button", { name: /From a document/ }),
     ).toHaveLength(2);
-    expect(screen.getByText("Utilities")).toBeTruthy();
     expect(
       screen
         .getByRole("link", { name: "Download the original" })

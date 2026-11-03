@@ -337,6 +337,40 @@ async def test_a_document_awaiting_review_lists_the_values_to_ask_for(
             "valid_from": None,
             "valid_to": None,
             "validity_known": False,
+            "value_type": "money",
+            "periodic": True,
+        }
+    ]
+
+
+async def test_a_missing_value_names_its_type_and_whether_it_takes_a_month(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed = await _seeder(services, sign_in)
+    document = await seed.document(type=DocumentType.INVOICE)
+    payload = {
+        "issuer": "TEST Hammaslääkäri Oy",
+        "invoice_date": "2026-09-14",
+        "due_date": "2026-09-28",
+        "amount_due": {"cents": 18_000},
+        "category": None,
+    }
+    await seed.extraction(
+        document.id, DocumentType.INVOICE, payload, (("category", "not_in_text"),)
+    )
+
+    body = (await client.get(f"/v1/documents/{document.id}")).json()
+
+    # A one-off code: the review offers its codes and keeps the document's date.
+    assert body["missing_values"] == [
+        {
+            "key": "expenses.large_recent_kind",
+            "field": "category",
+            "valid_from": "2026-09-14",
+            "valid_to": None,
+            "validity_known": True,
+            "value_type": "code",
+            "periodic": False,
         }
     ]
 

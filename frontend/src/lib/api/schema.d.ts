@@ -2747,6 +2747,9 @@ export interface components {
             valid_to: string | null;
             /** Validity Known */
             validity_known: boolean;
+            value_type: components["schemas"]["FactValueType"];
+            /** Periodic */
+            periodic: boolean;
         };
         /**
          * Money

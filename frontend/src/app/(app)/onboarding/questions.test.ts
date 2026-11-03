@@ -7,7 +7,6 @@ import {
   answerOf,
   draftOf,
   municipalities,
-  parseCents,
   shown,
   visible,
   type Question,
@@ -81,27 +80,6 @@ describe("shown", () => {
       "housing_utilities",
     ]);
   });
-});
-
-describe("parseCents", () => {
-  it.each([
-    ["850", 85000],
-    ["850,5", 85050],
-    ["850,50", 85050],
-    ["850.05", 85005],
-    ["1 200", 120000],
-    ["0", 0],
-    ["0,10", 10],
-  ])("reads %s as %i cents", (text, cents) => {
-    expect(parseCents(text)).toBe(cents);
-  });
-
-  it.each(["", "-5", "8,505", "abc", "1e3", ",5", "9".repeat(20)])(
-    "refuses %j",
-    (text) => {
-      expect(parseCents(text)).toBeNull();
-    },
-  );
 });
 
 describe("answerOf and draftOf", () => {

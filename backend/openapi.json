@@ -7898,6 +7898,13 @@
           "validity_known": {
             "type": "boolean",
             "title": "Validity Known"
+          },
+          "value_type": {
+            "$ref": "#/components/schemas/FactValueType"
+          },
+          "periodic": {
+            "type": "boolean",
+            "title": "Periodic"
           }
         },
         "additionalProperties": false,
@@ -7907,7 +7914,9 @@
           "field",
           "valid_from",
           "valid_to",
-          "validity_known"
+          "validity_known",
+          "value_type",
+          "periodic"
         ],
         "title": "MissingValueItem",
         "description": "A value the review asks for: `review_document` answers it by `key` and `field`."

@@ -1,27 +1,12 @@
 import { readFileSync } from "node:fs";
-import { parseEnv } from "node:util";
 
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 import { NEXT_LOG } from "../playwright.config";
 
-const JWT = /eyJ[\w-]+\.[\w-]+/;
-// Only this value from infra/compose/.env (as for `just token`); the rest stays out of the run.
-function testUserPassword(): string | undefined {
-  try {
-    return parseEnv(readFileSync("../infra/compose/.env", "utf8"))
-      .KEYCLOAK_TEST_USER_PASSWORD;
-  } catch {
-    return process.env.KEYCLOAK_TEST_USER_PASSWORD;
-  }
-}
-const password = testUserPassword();
+import { acceptDeal, password, signIn } from "./support";
 
-async function signIn(page: Page) {
-  await page.getByLabel(/username/i).fill("aino.testi");
-  await page.getByLabel("Password", { exact: true }).fill(password!);
-  await page.getByRole("button", { name: /sign in/i }).click();
-}
+const JWT = /eyJ[\w-]+\.[\w-]+/;
 
 test("signs in through the BFF, calls the API through the proxy and signs out", async ({
   page,
@@ -35,8 +20,7 @@ test("signs in through the BFF, calls the API through the proxy and signs out", 
 
   // The deal screen comes first while onboarding isn't done (a seeded user skips it).
   await page.waitForURL(/\/(welcome|now)$/);
-  if (page.url().endsWith("/welcome"))
-    await page.getByRole("link", { name: "Continue" }).click();
+  if (page.url().endsWith("/welcome")) await acceptDeal(page, "/now");
   await expect(
     page.getByRole("heading", { level: 1, name: "Now" }),
   ).toBeVisible();
