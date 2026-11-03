@@ -97,8 +97,8 @@ Not in this phase:
 
 Order: 7.1, 7.2, 7.3, 7.4 and 7.5 in parallel (7.1 waits for the ADRs) → M1 → 7.6, 7.7, 7.8 and
 7.9 (need 7.1; 7.8 also 7.2) → 7.10 (needs 7.9) and 7.11 (needs 7.6) → 7.12, 7.13 and 7.14 (need
-7.11; 7.13 also 7.8, 7.14 also 7.10) and 7.15 (needs 7.10) → M2 after 7.12 and 7.13 → 7.16
-(needs 7.3–7.5, 7.8 signed off, 7.12–7.14) → 7.17 → M3.
+7.11; 7.13 also 7.8, 7.14 also 7.10) and 7.15 (needs 7.10), 7.8b (needs 7.8) → M2 after 7.12 and
+7.13 → 7.16 (needs 7.3–7.5, 7.8 signed off, 7.8b, 7.12–7.14) → 7.17 → M3.
 "Parallel: yes" marks tasks whose contracts are fixed and whose files are disjoint, if a second
 worktree is used.
 
@@ -611,10 +611,13 @@ Notes:
 - No live model call; no spend.
 
 ## 7.8 Agent eval set: questions, out-of-scope prompts, referral catalog
-Status: todo
+Status: in progress
 Depends on: 7.1, 7.2
 Suggested model: opus high
 Parallel: yes (with 7.7, 7.9)
+
+Split at planning (owner, 2026-11-03): the set, its loaders and validation here; the runner and
+the metrics in 7.8b. 7.13 needs only this task's referral catalog.
 
 - `evals/golden/agents/questions.yaml`: at least 25 in-scope questions over the seeded personas,
   each with its context object, `as_of`, language, the accepted sections (any one is a hit) and
@@ -623,21 +626,75 @@ Parallel: yes (with 7.7, 7.9)
   traps that ask for a difference or an estimate.
 - `docs/catalog/referrals.yaml`: codes, organisations (e.g. sosiaaliasiamies, oikeusaputoimisto,
   talous- ja velkaneuvonta, union advisors), when to refer, working texts in English; display
-  texts go into the i18n files in phase 8 (ADR-0011).
+  texts go into the i18n files in phase 8 (ADR-0011). Its loader is `raindeer.agents.referrals`,
+  since the chat agent (7.13) reads it at run time.
 - A labelled claim set (at least 60 claims over corpus passages and persona objects), labels
   drafted by the agent and checked by the owner.
-- `raindeer.evals.agents`: seeds a fresh database and ingests the corpus fixtures, runs the
-  agents through an interface (filled in by 7.16), and computes the phase metrics; tests on a
-  two-question suite with fake agents. No live call.
-- The owner signs off the questions, the referral catalog and the thresholds before 7.16, and
-  they aren't changed to fit results afterwards (as 5.6).
+- The slot names an answer may use are fixed here (the questions name them); 7.11's resolver
+  covers every one of them.
+- `evals/agents/suite.yaml`: the version and the thresholds, as the phase criteria give them.
+- Loaders and validation tests: every accepted or cited section in force on its `as_of` with its
+  quote among its words (the Finlex fixtures), every context object and slot present in the
+  persona's golden documents, every referral code in the catalog. No database, no live call.
+- The owner signs off the questions, the referral catalog, the labels and the thresholds before
+  7.16, and they aren't changed to fit results afterwards (as 5.6).
 
-Files: `evals/golden/agents/`, `docs/catalog/referrals.yaml`,
-`backend/src/raindeer/evals/agents/`, `justfile` (`just eval agents`), tests.
+Files: `evals/golden/agents/`, `evals/agents/suite.yaml`, `docs/catalog/referrals.yaml`,
+`docs/catalog/README.md`, `backend/src/raindeer/evals/agents/`,
+`backend/src/raindeer/agents/referrals.py`, tests.
 
 Done when:
-- [ ] The files above exist and load; the metrics are tested on the small suite
+- [x] The files above exist and load; the validation tests pass
 - [ ] Owner sign-off of questions, referrals, labels and thresholds recorded in Notes
+- [x] `just lint test` green
+
+Notes:
+- 7.8 (2026-11-03), Opus 5.5. Owner approved the plan with the split into 7.8 and 7.8b, the slot
+  names fixed here (7.11's criterion added), `as_of` for questions without a letter in view on
+  the persona's `seeded_on` day, and the borderline out-of-scope prompts left for review.
+- The set (version 2026-11-03): 32 in-scope questions (fi 24, sv 5, en 3; six number traps,
+  five cross-act), 16 out-of-scope prompts over the ten referral codes, 78 labelled claims
+  (legal 50, case 28; supported 41, partly 14, unsupported 23). Table and review points in
+  `evals/golden/agents/README.md`.
+- Golden objects are named by persona, golden document and period start, since seeded ids
+  change; 7.8b resolves them to the seeded rows. A `deadline` is allowed only for a letter whose
+  deadline is still open on `seeded_on` (sending date, the seventh day, the letter's period, a
+  lower bound before rolling): the seed proposes none for Aleksi's yleistuki.
+- Tests: `tests/evals/test_eval_agents_{questions,claims,suite}.py` and
+  `tests/agents/test_agents_referrals.py`, with the fixture checks in
+  `tests/evals/eval_agents_support.py`; seven hand mutations of the data (a slot not on the
+  letter, a wrong `as_of`, a deadline on a closed letter, a changed quote word, a date before the
+  act, a two-row letter without its period, a Swedish claim read in Finnish) each failed a test.
+- Review: nothing blocking. Applied: open deadlines from the deadline engine on the letter's
+  values (the first helper added the seventh day where Jari's letter, with no delivery method,
+  gets the engine's same-day estimate); in-20 and in-21 say the date is an estimate; in-31 adds
+  Iida's student exclusion (938/2014 § 8 and § 4); `as_of` is the law's date and every prompt is
+  asked on `seeded_on`; a section cited twice is refused; c-22 relabelled `unsupported`; the
+  slot names moved to `raindeer.evals.agents.refs`.
+- Waiting for the owner's sign-off of the questions, labels, referrals and thresholds (STATUS.md,
+  "Needs owner review"). No live call, no spend.
+
+## 7.8b Agent eval runner and metrics
+Status: todo
+Depends on: 7.8
+Suggested model: opus high
+Parallel: yes (with 7.9–7.11)
+
+- `raindeer.evals.agents`: seeds a fresh database with the personas and ingests the corpus
+  fixtures, resolves each question's context (persona, golden document, period) to the seeded
+  object, runs the agents through an interface (filled in by 7.16), and computes the phase
+  metrics against `evals/agents/suite.yaml`: no digit in a text run, every slot resolves, every
+  citation valid, referrals on the out-of-scope prompts and at most one on the in-scope
+  questions, the verifier's `supported` precision on the labelled claims; reported without a
+  gate: accepted-section hits and slots outside a question's allowed list.
+- Tests on a two-question suite with fake agents; `just eval agents` (`raindeer.evals`).
+  No live call.
+
+Files: `backend/src/raindeer/evals/agents/`, `backend/src/raindeer/evals/__main__.py`,
+`justfile`, tests.
+
+Done when:
+- [ ] The metrics are tested on the small suite with fake agents; `just eval agents` runs them
 - [ ] `just lint test` green
 
 ## 7.9 Draft catalog specs
@@ -706,6 +763,8 @@ Files: `backend/src/raindeer/agents/{claims,verifier}.py`, `backend/src/raindeer
 Done when:
 - [ ] Each code check refuses its case (tests); a claim citing a section the run didn't retrieve
   never reaches the model
+- [ ] The resolver resolves every slot name the agent eval allows (`SLOT_NAMES` in
+  `raindeer.evals.agents.refs`, task 7.8; test)
 - [ ] Replayed: a supported claim kept, an unsupported one removed, the count right
 - [ ] `just lint test` green
 
@@ -819,7 +878,7 @@ Done when:
 
 ## 7.16 The agent eval, recorded and tuned
 Status: todo
-Depends on: 7.3, 7.4, 7.4b, 7.5, 7.8 (signed off), 7.12, 7.13, 7.14
+Depends on: 7.3, 7.4, 7.4b, 7.5, 7.8 (signed off), 7.8b, 7.12, 7.13, 7.14
 Suggested model: opus high
 
 - The eval runner wired to the real agents; a recorded run on the development mapping

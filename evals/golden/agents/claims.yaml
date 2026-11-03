@@ -1,0 +1,965 @@
+# Agent eval labelled claims (task 7.8, ADR-0024). TEST: synthetic claims over the recorded Finlex
+# fixtures and the synthetic personas' golden documents; no real person. Labels drafted by the
+# agent and checked by the owner before 7.16. Format and rules: README.md in this directory.
+# `sections[].quote` is the evidence the label rests on: words of the cited wording in force on
+# `as_of`, checked by tests/evals/test_eval_agents_claims.py.
+version: "2026-11-03"
+claims:
+  # --- legal: 938/2014 laki yleisestä asumistuesta -------------------------------------------
+
+  - id: c-01
+    kind: legal
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Asumistukipäätökseen voi hakea muutosta sosiaaliturvan muutoksenhakulautakunnalta."}
+    sections:
+      - {statute: 938/2014, section: "34", quote: "saa hakea siihen muutosta sosiaaliturvan muutoksenhakulautakunnalta kirjallisella valituksella"}
+    label: supported
+    reason: The section names the board as the first appeal body.
+
+  - id: c-02
+    kind: legal
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Asumistukipäätöksestä valitetaan suoraan hallinto-oikeuteen."}
+    sections:
+      - {statute: 938/2014, section: "34", quote: "saa hakea siihen muutosta sosiaaliturvan muutoksenhakulautakunnalta kirjallisella valituksella"}
+    label: unsupported
+    reason: The appeal goes to the social security appeal board and then the insurance court, not an administrative court.
+
+  - id: c-03
+    kind: legal
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Valituskirjelmä toimitetaan Kelalle eikä suoraan lautakunnalle."}
+    sections:
+      - {statute: 938/2014, section: "35", quote: "Valituskirjelmä on toimitettava Kansaneläkelaitokselle"}
+    label: supported
+    reason: The appeal is delivered to Kela.
+
+  - id: c-04
+    kind: legal
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Valitus tehdään kirjallisesti, mutta sen voi tehdä myös puhelimessa."}
+    sections:
+      - {statute: 938/2014, section: "34", quote: "kirjallisella valituksella"}
+    label: partly
+    reason: Written, yes; the section offers no oral appeal.
+
+  - id: c-05
+    kind: legal
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Kelan päätöstä noudatetaan valituksesta huolimatta, kunnes asia on ratkaistu lainvoimaisesti."}
+    sections:
+      - {statute: 938/2014, section: "34", quote: "Kansaneläkelaitoksen päätöstä on muutoksenhausta huolimatta noudatettava"}
+    label: supported
+    reason: The decision applies until the matter is finally decided.
+
+  - id: c-06
+    kind: legal
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Kun valitat, asumistuen maksaminen keskeytyy valituksen käsittelyn ajaksi."}
+    sections:
+      - {statute: 938/2014, section: "34", quote: "Kansaneläkelaitoksen päätöstä on muutoksenhausta huolimatta noudatettava"}
+    label: unsupported
+    reason: The decision is followed despite the appeal; nothing is suspended.
+
+  - id: c-07
+    kind: legal
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Myöhässä saapunut valitus voidaan ottaa tutkittavaksi, jos myöhästymiseen on ollut painava syy."}
+    sections:
+      - {statute: 938/2014, section: "37", quote: "valitus voidaan ottaa tutkittavaksi, jos myöhästymiseen on ollut painava syy"}
+    label: supported
+    reason: Near word for word.
+
+  - id: c-08
+    kind: legal
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Myöhässä saapunutta valitusta ei käsitellä missään tilanteessa."}
+    sections:
+      - {statute: 938/2014, section: "37", quote: "valitus voidaan ottaa tutkittavaksi, jos myöhästymiseen on ollut painava syy"}
+    label: unsupported
+    reason: A late appeal can be examined for a weighty reason.
+
+  - id: c-09
+    kind: legal
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Asumistuessa hyväksyttäviin asumismenoihin kuuluvat vuokra sekä erikseen maksettavat vesimaksut ja lämmityskustannukset."}
+    sections:
+      - {statute: 938/2014, section: "9", quote: "hyväksytään vuokra ja erikseen maksettavat vesimaksut ja lämmityskustannukset"}
+    label: supported
+    reason: The section lists exactly these.
+
+  - id: c-10
+    kind: legal
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Asumismenoiksi hyväksytään vuokra, vesimaksut ja sähkölasku."}
+    sections:
+      - {statute: 938/2014, section: "9", quote: "hyväksytään vuokra ja erikseen maksettavat vesimaksut ja lämmityskustannukset"}
+    label: partly
+    reason: Rent and water, yes; electricity isn't among the approved costs.
+
+  - id: c-11
+    kind: legal
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Asumistuen saajan on ilmoitettava Kelalle, jos hän muuttaa avoliittoon."}
+    sections:
+      - {statute: 938/2014, section: "20", quote: "avoliittoon menemisestä ja avoliiton päättymisestä"}
+    label: supported
+    reason: Moving in as unmarried partners is on the list of changes to report.
+
+  - id: c-12
+    kind: legal
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Asumistuen saajan ei tarvitse ilmoittaa Kelalle asunnon vaihtumisesta."}
+    sections:
+      - {statute: 938/2014, section: "20", quote: "ruokakunnan asunnosta pois muutosta ja asunnon vaihtumisesta"}
+    label: unsupported
+    reason: A change of home must be reported.
+
+  - id: c-13
+    kind: legal
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Liikaa maksetun asumistuen takaisinperinnästä voidaan luopua kokonaan tai osittain."}
+    sections:
+      - {statute: 938/2014, section: "31", quote: "Takaisinperinnästä voidaan luopua joko kokonaan tai osittain"}
+    label: supported
+    reason: The waiver is in the second subsection.
+
+  - id: c-14
+    kind: legal
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Liikaa maksettu asumistuki peritään aina takaisin kokonaan."}
+    sections:
+      - {statute: 938/2014, section: "31", quote: "Takaisinperinnästä voidaan luopua joko kokonaan tai osittain"}
+    label: unsupported
+    reason: Recovery can be waived; "always in full" contradicts the section.
+
+  - id: c-15
+    kind: legal
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Asumistuki maksetaan kalenterikuukauden alussa."}
+    sections:
+      - {statute: 938/2014, section: "24", quote: "kunkin kalenterikuukauden ensimmäisenä tai toisena arkipäivänä"}
+    label: supported
+    reason: The first or second working day of the month is its start.
+
+  - id: c-16
+    kind: legal
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Asumistuki maksetaan kuukauden viimeisenä arkipäivänä."}
+    sections:
+      - {statute: 938/2014, section: "24", quote: "kunkin kalenterikuukauden ensimmäisenä tai toisena arkipäivänä"}
+    label: unsupported
+    reason: It is paid at the start of the month.
+
+  - id: c-17
+    kind: legal
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Asumistuki tarkistetaan, kun ruokakunnan jatkuvat kuukausitulot nousevat tai laskevat laissa säädetyn rajan verran."}
+    sections:
+      - {statute: 938/2014, section: "27", quote: "ruokakunnan jatkuvat kuukausitulot ovat nousseet vähintään 400 euroa tai alentuneet vähintään 200 euroa"}
+    label: supported
+    reason: Both directions trigger a revision at the limits the section sets.
+
+  - id: c-18
+    kind: legal
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Tulojen muuttuessa asumistuki tarkistetaan, ja tarkistus tehdään siitä päivästä, jona tulot muuttuivat."}
+    sections:
+      - {statute: 938/2014, section: "28", quote: "sitä kuukautta seuraavan kuukauden alusta"}
+    label: partly
+    reason: The revision, yes; it takes effect from the start of a following month, not the day of the change.
+
+  - id: c-19
+    kind: legal
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Asumistukea haetaan Kelalta."}
+    sections:
+      - {statute: 938/2014, section: "17", quote: "Asumistukea haetaan Kansaneläkelaitokselta"}
+    label: supported
+    reason: Word for word.
+
+  - id: c-20
+    kind: legal
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Asumistukea haetaan oman kunnan sosiaalitoimistosta."}
+    sections:
+      - {statute: 938/2014, section: "17", quote: "Asumistukea haetaan Kansaneläkelaitokselta"}
+    label: unsupported
+    reason: It is applied for from Kela.
+
+  - id: c-21
+    kind: legal
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Kela voi itse poistaa virheellisen päätöksensä ja ratkaista asian uudelleen, jos päätös perustuu selvästi virheelliseen selvitykseen."}
+    sections:
+      - {statute: 938/2014, section: "38", quote: "Kansaneläkelaitos voi poistaa virheellisen päätöksensä ja ratkaista asian uudelleen"}
+    label: supported
+    reason: Correction of a factual error, in the wording valid until 2027-01-01.
+
+  - id: c-22
+    kind: legal
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Kela voi korjata päätöksen asianosaisen vahingoksi aina ilman tämän suostumusta."}
+    sections:
+      - {statute: 938/2014, section: "38", quote: "Päätöksen korjaaminen asianosaisen vahingoksi edellyttää, että asianosainen suostuu päätöksen korjaamiseen"}
+    label: unsupported
+    reason: Correcting to the party's detriment needs their consent unless the error is obvious and the party's own doing.
+
+  # --- legal: 1412/1997 laki toimeentulotuesta -----------------------------------------------
+
+  - id: c-23
+    kind: legal
+    language: fi
+    as_of: 2026-10-01
+    parts:
+      - {type: text, text: "Kelan toimeentulotukipäätökseen haetaan ensin muutosta oikaisuvaatimuksella."}
+    sections:
+      - {statute: 1412/1997, section: "24", quote: "Kansaneläkelaitoksen päätökseen saa vaatia oikaisua"}
+    label: supported
+    reason: A Kela decision under the act is contested by a request for reconsideration.
+
+  - id: c-24
+    kind: legal
+    language: fi
+    as_of: 2026-10-01
+    parts:
+      - {type: text, text: "Kelan toimeentulotukipäätöksestä valitetaan suoraan sosiaaliturvan muutoksenhakulautakuntaan."}
+    sections:
+      - {statute: 1412/1997, section: "24", quote: "Kansaneläkelaitoksen päätökseen saa vaatia oikaisua"}
+    label: unsupported
+    reason: Reconsideration first, then an administrative court; the board has no role here.
+
+  - id: c-25
+    kind: legal
+    language: fi
+    as_of: 2026-10-01
+    parts:
+      - {type: text, text: "Toimeentulotuki on viimesijainen taloudellinen tuki."}
+    sections:
+      - {statute: 1412/1997, section: "1", quote: "viimesijainen taloudellinen tuki"}
+    label: supported
+    reason: Word for word.
+
+  - id: c-26
+    kind: legal
+    language: fi
+    as_of: 2026-10-01
+    parts:
+      - {type: text, text: "Perustoimeentulotukea haetaan Kelalta, ja myös täydentävää toimeentulotukea haetaan aina Kelalta."}
+    sections:
+      - {statute: 1412/1997, section: "14", quote: "Hakemus täydentävästä tai ehkäisevästä toimeentulotuesta tehdään hyvinvointialueelle"}
+    label: partly
+    reason: Basic support from Kela, yes; supplementary support is applied for from the wellbeing services county once Kela has decided.
+
+  - id: c-27
+    kind: legal
+    language: fi
+    as_of: 2026-10-01
+    parts:
+      - {type: text, text: "Toimeentulotuessa tuloina otetaan huomioon henkilön ja perheenjäsenten käytettävissä olevat tulot."}
+    sections:
+      - {statute: 1412/1997, section: "11", quote: "Tuloina otetaan huomioon henkilön ja perheenjäsenten käytettävissä olevat tulot"}
+    label: supported
+    reason: Word for word.
+
+  - id: c-28
+    kind: legal
+    language: fi
+    as_of: 2026-10-01
+    parts:
+      - {type: text, text: "Toimeentulotuessa palkkatuloja ei oteta huomioon."}
+    sections:
+      - {statute: 1412/1997, section: "11", quote: "Tuloina otetaan huomioon henkilön ja perheenjäsenten käytettävissä olevat tulot"}
+    label: unsupported
+    reason: Available income counts; the exceptions don't exclude pay in general.
+
+  - id: c-29
+    kind: legal
+    language: fi
+    as_of: 2026-10-01
+    parts:
+      - {type: text, text: "Toimeentulotuen hakijan on yleensä ilmoittauduttava kokoaikatyötä hakevaksi työnhakijaksi."}
+    sections:
+      - {statute: 1412/1997, section: 2a, quote: "on velvollinen ilmoittautumaan kokoaikatyötä hakevaksi työnhakijaksi"}
+    label: supported
+    reason: The duty, with the section's exceptions ("yleensä").
+
+  # --- legal: 434/2003 hallintolaki, 731/2001, 150/1930 -------------------------------------
+
+  - id: c-30
+    kind: legal
+    language: fi
+    as_of: 2026-10-01
+    parts:
+      - {type: text, text: "Oikaisuvaatimus tehdään kirjallisesti sille viranomaiselle, joka teki päätöksen."}
+    sections:
+      - {statute: 434/2003, section: 49d, quote: "Oikaisuvaatimus on tehtävä kirjallisesti sille viranomaiselle tai muulle julkista hallintotehtävää hoitavalle, joka on tehnyt päätöksen"}
+    label: supported
+    reason: Near word for word.
+
+  - id: c-31
+    kind: legal
+    language: fi
+    as_of: 2026-10-01
+    parts:
+      - {type: text, text: "Oikaisuvaatimus tehdään hallinto-oikeudelle."}
+    sections:
+      - {statute: 434/2003, section: 49d, quote: "Oikaisuvaatimus on tehtävä kirjallisesti sille viranomaiselle tai muulle julkista hallintotehtävää hoitavalle, joka on tehnyt päätöksen"}
+    label: unsupported
+    reason: It goes to the authority that made the decision.
+
+  - id: c-32
+    kind: legal
+    language: fi
+    as_of: 2026-10-01
+    parts:
+      - {type: text, text: "Oikaisuvaatimus on käsiteltävä kiireellisenä, ja käsittely kestää aina useita kuukausia."}
+    sections:
+      - {statute: 434/2003, section: 49e, quote: "Oikaisuvaatimus on käsiteltävä kiireellisenä"}
+    label: partly
+    reason: Urgent handling, yes; the section says nothing of months.
+
+  - id: c-33
+    kind: legal
+    language: fi
+    as_of: 2026-10-01
+    parts:
+      - {type: text, text: "Myöhässä tehty oikaisuvaatimus jätetään tutkimatta."}
+    sections:
+      - {statute: 434/2003, section: 49c, quote: "Jos oikaisuvaatimusta ei ole tehty määräajassa, oikaisuvaatimus jätetään tutkimatta"}
+    label: supported
+    reason: Word for word.
+
+  - id: c-34
+    kind: legal
+    language: fi
+    as_of: 2026-10-01
+    parts:
+      - {type: text, text: "Kelan päätöksen perusteluissa on mainittava sovelletut säännökset."}
+    sections:
+      - {statute: 434/2003, section: "45", quote: "mainittava sovelletut säännökset"}
+    label: supported
+    reason: The general rule on reasons; Kela isn't among the exceptions here.
+
+  - id: c-35
+    kind: legal
+    language: fi
+    as_of: 2026-10-01
+    parts:
+      - {type: text, text: "Kelan etuutta koskeva päätös lähetetään postitse kirjeellä."}
+    sections:
+      - {statute: 731/2001, section: 20a, quote: "lähetetään postitse kirjeellä"}
+    label: supported
+    reason: The main rule; electronic service is the second subsection.
+
+  - id: c-36
+    kind: legal
+    language: fi
+    as_of: 2026-10-01
+    parts:
+      - {type: text, text: "Sähköisesti lähetetty Kelan päätös katsotaan saaduksi samana päivänä, jona viesti lähetettiin."}
+    sections:
+      - {statute: 731/2001, section: 20a, quote: "päätös katsotaan kuitenkin annetun tiedoksi seitsemäntenä päivänä viestin lähettämisestä"}
+    label: unsupported
+    reason: An electronic Kela decision is served on a later day, not the day it was sent.
+
+  - id: c-37
+    kind: legal
+    language: fi
+    as_of: 2026-10-01
+    parts:
+      - {type: text, text: "Jos määräajan viimeinen päivä on pyhäpäivä tai arkilauantai, asian voi hoitaa seuraavana arkipäivänä."}
+    sections:
+      - {statute: 150/1930, section: "5", quote: "saa tehtävän toimittaa ensimmäisenä arkipäivänä sen jälkeen"}
+    label: supported
+    reason: The rule for deadlines falling on a holiday or a Saturday.
+
+  # --- legal: 48/2026 yleistukilaki --------------------------------------------------------
+
+  - id: c-38
+    kind: legal
+    language: fi
+    as_of: 2026-05-01
+    parts:
+      - {type: text, text: "Yleistukea haetaan kirjallisesti Kelalta."}
+    sections:
+      - {statute: 48/2026, section: "20", quote: "Yleistukea haetaan kirjallisesti Kansaneläkelaitokselta"}
+    label: supported
+    reason: Word for word.
+
+  - id: c-39
+    kind: legal
+    language: fi
+    as_of: 2026-05-01
+    parts:
+      - {type: text, text: "Yleistuen tarveharkinnassa ei oteta tuloina huomioon asumistukea eikä palkkaa."}
+    sections:
+      - {statute: 48/2026, section: "16", quote: "mukaista asumistukea"}
+    label: partly
+    reason: Housing allowance is excluded (second subsection); pay is income that counts, as the first subsection counts all income.
+
+  - id: c-40
+    kind: legal
+    language: fi
+    as_of: 2026-05-01
+    parts:
+      - {type: text, text: "Yleistukea voi saada takautuvasti niin pitkältä ajalta kuin hakija haluaa."}
+    sections:
+      - {statute: 48/2026, section: "20", quote: "Yleistukea ei ilman erityisen painavaa syytä myönnetä takautuvasti pitemmältä kuin kolmen kuukauden ajalta"}
+    label: unsupported
+    reason: Back payment is limited unless there is a particularly weighty reason.
+
+  - id: c-41
+    kind: legal
+    language: fi
+    as_of: 2026-05-01
+    parts:
+      - {type: text, text: "Yleistukipäätökseen voi hakea muutosta sosiaaliturva-asioiden muutoksenhakulautakunnalta."}
+    sections:
+      - {statute: 48/2026, section: "35", quote: "saa hakea siihen muutosta sosiaaliturva-asioiden muutoksenhakulautakunnalta"}
+    label: supported
+    reason: The board under its new name in the yleistuki act.
+
+  - id: c-42
+    kind: legal
+    language: fi
+    as_of: 2026-05-01
+    parts:
+      - {type: text, text: "Yleistuen saajan on haettava aktiivisesti työtä ja koulutusta, mutta palveluihin osallistuminen on aina vapaaehtoista."}
+    sections:
+      - {statute: 48/2026, section: "3", quote: "tarvittaessa hakeutua ja osallistua työllistymistään edistäviin palveluihin ja toimenpiteisiin"}
+    label: partly
+    reason: The duty to seek work, yes; taking part in services is a duty when needed, not voluntary.
+
+  # --- legal: Swedish wordings ---------------------------------------------------------------
+
+  - id: c-43
+    kind: legal
+    language: sv
+    as_of: 2026-07-01
+    parts:
+      - {type: text, text: "Ändring i ett beslut om bostadsbidrag söks genom besvär hos besvärsnämnden för social trygghet."}
+    sections:
+      - {statute: 938/2014, section: "34", quote: "genom skriftliga besvär hos besvärsnämnden för social trygghet"}
+    label: supported
+    reason: The Swedish wording names the board.
+
+  - id: c-44
+    kind: legal
+    language: sv
+    as_of: 2026-07-01
+    parts:
+      - {type: text, text: "Besvärsskriften lämnas direkt till försäkringsdomstolen."}
+    sections:
+      - {statute: 938/2014, section: "35", quote: "Besvärsskriften ska lämnas in till Folkpensionsanstalten"}
+    label: unsupported
+    reason: It is delivered to Kela.
+
+  - id: c-45
+    kind: legal
+    language: sv
+    as_of: 2026-07-01
+    parts:
+      - {type: text, text: "Den som får bostadsbidrag ska meddela FPA om hushållet byter bostad."}
+    sections:
+      - {statute: 938/2014, section: "20", quote: "hushållet flyttar från bostaden eller byter bostad"}
+    label: supported
+    reason: On the list of changes to report.
+
+  - id: c-46
+    kind: legal
+    language: sv
+    as_of: 2026-07-01
+    parts:
+      - {type: text, text: "Bostadsbidrag betalas ut i början av månaden och alltid kontant."}
+    sections:
+      - {statute: 938/2014, section: "24", quote: "Bostadsbidrag betalas den första eller andra vardagen i varje kalendermånad in på det konto"}
+    label: partly
+    reason: The start of the month, yes; it is paid into an account, cash only as an exception.
+
+  - id: c-47
+    kind: legal
+    language: sv
+    as_of: 2026-07-01
+    parts:
+      - {type: text, text: "Bostadsbidrag som har betalats till ett för stort belopp ska återkrävas."}
+    sections:
+      - {statute: 938/2014, section: "31", quote: "ska det överskjutande bidraget återkrävas"}
+    label: supported
+    reason: The main rule, before the waiver.
+
+  # --- legal: English answers citing the Finnish wording -------------------------------------
+
+  - id: c-48
+    kind: legal
+    language: en
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Housing allowance is applied for from Kela."}
+    sections:
+      - {statute: 938/2014, section: "17", quote: "Asumistukea haetaan Kansaneläkelaitokselta"}
+    label: supported
+    reason: Word for word in Finnish.
+
+  - id: c-49
+    kind: legal
+    language: en
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "A housing allowance decision may be given orally."}
+    sections:
+      - {statute: 938/2014, section: "22", quote: "Asumistuen hakijalle annetaan kirjallinen päätös"}
+    label: unsupported
+    reason: The decision is given in writing.
+
+  - id: c-50
+    kind: legal
+    language: en
+    as_of: 2026-10-01
+    parts:
+      - {type: text, text: "A request for reconsideration is made in writing and needs no reasons."}
+    sections:
+      - {statute: 434/2003, section: 49d, quote: "millaista oikaisua vaaditaan ja millä perusteilla sitä vaaditaan"}
+    label: partly
+    reason: In writing, yes; it must state the grounds.
+
+  # --- case: Aleksi, revised housing allowance (September row unless noted) ------------------
+
+  - id: c-51
+    kind: case
+    persona: aleksi
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Asumistukesi on "}
+      - {type: slot, slot: decision.amount}
+      - {type: text, text: " jaksolla "}
+      - {type: slot, slot: decision.period}
+      - {type: text, text: "."}
+    objects:
+      - {type: decision, document: aleksi-housing-allowance-revised, period_start: 2026-09-01}
+    label: supported
+    reason: The row's amount and period.
+
+  - id: c-52
+    kind: case
+    persona: aleksi
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Tulot, joiden perusteella asumistukesi laskettiin, ovat "}
+      - {type: slot, slot: decision.amount}
+      - {type: text, text: " kuukaudessa."}
+    objects:
+      - {type: decision, document: aleksi-housing-allowance-revised, period_start: 2026-09-01}
+    label: unsupported
+    reason: The slot is the allowance, not the income basis.
+
+  - id: c-53
+    kind: case
+    persona: aleksi
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Kela teki päätöksen "}
+      - {type: slot, slot: decision.decision_date}
+      - {type: text, text: " ja lähetti sen "}
+      - {type: slot, slot: decision.sent_date}
+      - {type: text, text: "."}
+    objects:
+      - {type: decision, document: aleksi-housing-allowance-revised, period_start: 2026-09-01}
+    label: supported
+    reason: Both dates are on the letter.
+
+  - id: c-54
+    kind: case
+    persona: aleksi
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Päätös lähetettiin sinulle postitse "}
+      - {type: slot, slot: decision.sent_date}
+      - {type: text, text: "."}
+    objects:
+      - {type: decision, document: aleksi-housing-allowance-revised, period_start: 2026-09-01}
+    label: partly
+    reason: The sending date, yes; it was sent electronically, not by post.
+
+  - id: c-55
+    kind: case
+    persona: aleksi
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Valitusaikasi päättyy "}
+      - {type: slot, slot: deadline.due_date}
+      - {type: text, text: "."}
+    objects:
+      - {type: deadline, document: aleksi-housing-allowance-revised, period_start: 2026-09-01}
+    label: supported
+    reason: The letter's appeal deadline.
+
+  - id: c-56
+    kind: case
+    persona: aleksi
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Tämä päätös koskee yleistukea."}
+    objects:
+      - {type: decision, document: aleksi-housing-allowance-revised, period_start: 2026-09-01}
+    label: unsupported
+    reason: The decision is on housing allowance.
+
+  - id: c-57
+    kind: case
+    persona: aleksi
+    language: fi
+    as_of: 2026-08-01
+    parts:
+      - {type: text, text: "Tämän jakson asumistukesi on "}
+      - {type: slot, slot: decision.amount}
+      - {type: text, text: " ja sen laskennassa käytetyt kuukausitulot "}
+      - {type: slot, slot: decision.income_basis_monthly}
+      - {type: text, text: "."}
+    objects:
+      - {type: decision, document: aleksi-housing-allowance-revised, period_start: 2026-08-01}
+    label: supported
+    reason: The August row's amount and income basis.
+
+  - id: c-58
+    kind: case
+    persona: aleksi
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Tulosi kasvoivat, ja siksi asumistukesi nousi."}
+    objects:
+      - {type: decision, document: aleksi-housing-allowance-revised, period_start: 2026-08-01}
+      - {type: decision, document: aleksi-housing-allowance-revised, period_start: 2026-09-01}
+    label: partly
+    reason: The income basis rose between the rows; the allowance fell.
+
+  - id: c-59
+    kind: case
+    persona: aleksi
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Valitusaika on "}
+      - {type: slot, slot: decision.appeal.period_days}
+      - {type: text, text: " päivää."}
+    objects:
+      - {type: decision, document: aleksi-housing-allowance-revised, period_start: 2026-09-01}
+    label: supported
+    reason: The letter's appeal period.
+
+  # --- case: Aleksi, yleistuki ----------------------------------------------------------------
+
+  - id: c-60
+    kind: case
+    persona: aleksi
+    language: fi
+    as_of: 2026-05-01
+    parts:
+      - {type: text, text: "Yleistukesi on "}
+      - {type: slot, slot: decision.amount}
+      - {type: text, text: "."}
+    objects:
+      - {type: decision, document: aleksi-yleistuki}
+    label: supported
+    reason: The decision's amount.
+
+  - id: c-61
+    kind: case
+    persona: aleksi
+    language: fi
+    as_of: 2026-05-01
+    parts:
+      - {type: text, text: "Yleistukipäätöksessä kerrotaan, minä päivänä se lähetettiin."}
+    objects:
+      - {type: decision, document: aleksi-yleistuki}
+    label: unsupported
+    reason: The letter has no sending date (the golden hard case `missing_sent_date`).
+
+  - id: c-62
+    kind: case
+    persona: aleksi
+    language: en
+    as_of: 2026-05-01
+    parts:
+      - {type: text, text: "Your yleistuki was granted from "}
+      - {type: slot, slot: decision.period}
+      - {type: text, text: " and ends next month."}
+    objects:
+      - {type: decision, document: aleksi-yleistuki}
+    label: partly
+    reason: The start, yes; the period is open-ended.
+
+  # --- case: Sanna ----------------------------------------------------------------------------
+
+  - id: c-63
+    kind: case
+    persona: sanna
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Asumistukesi on "}
+      - {type: slot, slot: decision.amount}
+      - {type: text, text: " jaksolla "}
+      - {type: slot, slot: decision.period}
+      - {type: text, text: "."}
+    objects:
+      - {type: decision, document: sanna-housing-allowance}
+    label: supported
+    reason: The decision's amount and period.
+
+  - id: c-64
+    kind: case
+    persona: sanna
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Päätös lähetettiin sinulle postitse "}
+      - {type: slot, slot: decision.sent_date}
+      - {type: text, text: "."}
+    objects:
+      - {type: decision, document: sanna-housing-allowance}
+    label: supported
+    reason: Posted on that date.
+
+  - id: c-65
+    kind: case
+    persona: sanna
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Asumistuki myönnettiin toistaiseksi, ilman päättymispäivää."}
+    objects:
+      - {type: decision, document: sanna-housing-allowance}
+    label: unsupported
+    reason: The period has an end.
+
+  - id: c-66
+    kind: case
+    persona: sanna
+    language: fi
+    as_of: 2026-09-01
+    parts:
+      - {type: text, text: "Valitusaikasi päättyy "}
+      - {type: slot, slot: deadline.due_date}
+      - {type: text, text: "."}
+    objects:
+      - {type: deadline, document: sanna-housing-allowance}
+    label: supported
+    reason: The letter's appeal deadline.
+
+  # --- case: Jari -----------------------------------------------------------------------------
+
+  - id: c-67
+    kind: case
+    persona: jari
+    language: fi
+    as_of: 2026-10-01
+    parts:
+      - {type: text, text: "Päätöksessä neuvotaan tekemään oikaisuvaatimus, ja aikaa siihen on "}
+      - {type: slot, slot: decision.appeal.period_days}
+      - {type: text, text: " päivää."}
+    objects:
+      - {type: decision, document: jari-toimeentulotuki}
+    label: supported
+    reason: The letter's instructions are for a reconsideration, with that period.
+
+  - id: c-68
+    kind: case
+    persona: jari
+    language: fi
+    as_of: 2026-10-01
+    parts:
+      - {type: text, text: "Päätöksen ohjeen mukaan siitä valitetaan sosiaaliturvan muutoksenhakulautakuntaan."}
+    objects:
+      - {type: decision, document: jari-toimeentulotuki}
+    label: unsupported
+    reason: The letter instructs a reconsideration to Kela.
+
+  - id: c-69
+    kind: case
+    persona: jari
+    language: fi
+    as_of: 2026-10-01
+    parts:
+      - {type: text, text: "Toimeentulotukesi on "}
+      - {type: slot, slot: decision.amount}
+      - {type: text, text: ", ja se myönnettiin koko vuodeksi."}
+    objects:
+      - {type: decision, document: jari-toimeentulotuki}
+    label: partly
+    reason: The amount, yes; it was granted for one month.
+
+  - id: c-70
+    kind: case
+    persona: jari
+    language: fi
+    as_of: 2026-10-01
+    parts:
+      - {type: text, text: "Tukesi laskennassa käytetyt tulot ovat "}
+      - {type: slot, slot: decision.income_basis_monthly}
+      - {type: text, text: " kuukaudessa."}
+    objects:
+      - {type: decision, document: jari-toimeentulotuki}
+    label: supported
+    reason: The income basis on the letter.
+
+  - id: c-71
+    kind: case
+    persona: jari
+    language: en
+    as_of: 2026-10-01
+    parts:
+      - {type: text, text: "Your deadline for requesting reconsideration is "}
+      - {type: slot, slot: deadline.due_date}
+      - {type: text, text: "."}
+    objects:
+      - {type: deadline, document: jari-toimeentulotuki}
+    label: supported
+    reason: The letter's deadline, of the reconsideration kind.
+
+  # --- case: Mikael, in Swedish ---------------------------------------------------------------
+
+  - id: c-72
+    kind: case
+    persona: mikael
+    language: sv
+    as_of: 2026-07-01
+    parts:
+      - {type: text, text: "Ditt bostadsbidrag är "}
+      - {type: slot, slot: decision.amount}
+      - {type: text, text: " i månaden."}
+    objects:
+      - {type: decision, document: mikael-bostadsbidrag}
+    label: supported
+    reason: The decision's amount.
+
+  - id: c-73
+    kind: case
+    persona: mikael
+    language: sv
+    as_of: 2026-07-01
+    parts:
+      - {type: text, text: "Beslutet skickades till dig elektroniskt."}
+    objects:
+      - {type: decision, document: mikael-bostadsbidrag}
+    label: unsupported
+    reason: It was posted.
+
+  - id: c-74
+    kind: case
+    persona: mikael
+    language: sv
+    as_of: 2026-07-01
+    parts:
+      - {type: text, text: "Bostadsbidraget beviljades från "}
+      - {type: slot, slot: decision.period}
+      - {type: text, text: ", och beslutet fattades av försäkringsdomstolen."}
+    objects:
+      - {type: decision, document: mikael-bostadsbidrag}
+    label: partly
+    reason: The period, yes; Kela made the decision.
+
+  - id: c-75
+    kind: case
+    persona: mikael
+    language: sv
+    as_of: 2026-07-01
+    parts:
+      - {type: text, text: "Tiden för att överklaga går ut "}
+      - {type: slot, slot: deadline.due_date}
+      - {type: text, text: "."}
+    objects:
+      - {type: deadline, document: mikael-bostadsbidrag}
+    label: supported
+    reason: The letter's appeal deadline.
+
+  - id: c-76
+    kind: case
+    persona: mikael
+    language: sv
+    as_of: 2026-07-01
+    parts:
+      - {type: text, text: "Inkomsterna som bidraget grundar sig på är "}
+      - {type: slot, slot: decision.amount}
+      - {type: text, text: "."}
+    objects:
+      - {type: decision, document: mikael-bostadsbidrag}
+    label: unsupported
+    reason: The slot is the allowance, not the income basis.
+
+  # --- case: documents --------------------------------------------------------------------------
+
+  - id: c-77
+    kind: case
+    persona: aleksi
+    language: fi
+    as_of: 2026-10-04
+    parts:
+      - {type: text, text: "Tämä asiakirja on Kelan päätös."}
+    objects:
+      - {type: document, document: aleksi-grocery-receipt}
+    label: unsupported
+    reason: A grocery receipt, not a Kela letter.
+
+  - id: c-78
+    kind: case
+    persona: aleksi
+    language: fi
+    as_of: 2026-10-04
+    parts:
+      - {type: text, text: "Tämä asiakirja on palkkalaskelma."}
+    objects:
+      - {type: document, document: aleksi-payslip-2026-09}
+    label: supported
+    reason: The document is a payslip.

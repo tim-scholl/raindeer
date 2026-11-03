@@ -10,6 +10,7 @@ One YAML file per type, written when the phase that needs it is planned:
 - `documents/<type>.yaml` — phase 3 (fields to extract, validation rules, golden cases)
 - `scenarios/<type>.yaml` — phase 6 (inputs, rules used, outputs)
 - `drafts/<type>.yaml` — phase 7 (fields, required facts, recipient, where to submit, template, required citations)
+- `referrals.yaml` — phase 7 (where an out-of-scope chat question is referred)
 
 ## Document specs
 
@@ -56,6 +57,23 @@ hints, the two extraction prompts under `backend/src/raindeer/prompts/` (with `v
 one or more golden sources and `just documents`, then `just eval extraction --record` with the
 owner (it records the cassettes the tests replay) and the report reviewed against the
 thresholds.
+
+## Referrals
+
+`referrals.yaml` lists where the chat refers a question outside the catalog (ADR-0023,
+ADR-0024). An out-of-scope answer is one entry alone: the scope check (task 7.13) picks a code,
+the frontend shows the entry's i18n text, and no model writes anything. `raindeer.agents.referrals`
+loads the file.
+
+- `code`: snake_case, unique; the i18n key and the code in `ChatAnswer.referral`
+- `organisation`: the organisation's name in `fi`, `sv` and `en`
+- `when`, `not_when`: the requests to refer, and the near ones that stay in scope; for the scope
+  check prompt and the agent eval (`evals/golden/agents/questions.yaml` uses every code)
+- `text`: the working text in English; the display texts go into the i18n files in phase 8
+  (ADR-0011), with any contact details the owner checks
+
+Adding a referral: the entry, an out-of-scope prompt for it in the agent eval, and its i18n
+texts. The owner signs off codes, organisations and when to refer.
 
 ## Scope
 

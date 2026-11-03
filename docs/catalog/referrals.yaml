@@ -1,0 +1,160 @@
+# Referral catalog (task 7.8, ADR-0023, ADR-0024). An out-of-scope chat question is answered with
+# one of these entries alone, never with model-written text. The scope is the MVP's: yleistuki,
+# general housing allowance and basic toimeentulotuki, their Kela decisions, deadlines and drafts,
+# and the user's own case file.
+#
+# Drafted by the agent; the owner signs off codes, organisations and when to refer (STATUS.md,
+# "Needs owner review"). Not legal advice and not checked by a lawyer. No addresses, phone numbers
+# or web addresses here, except the emergency number 112 in `social_emergency`: the display texts
+# in the i18n files (phase 8) add what the owner checks.
+# `organisation` names the place in each locale; `when` and `not_when` are for the scope check
+# prompt (task 7.13) and the eval; `text` is the working English text for the i18n files.
+version: "2026-11-03"
+referrals:
+  - code: tax
+    organisation:
+      fi: Verohallinto
+      sv: Skatteförvaltningen
+      en: Finnish Tax Administration (Vero)
+    when: >-
+      Taxes: the tax card and withholding rate, the tax return or tax decision, tax refunds or
+      back taxes, deductions.
+    not_when: >-
+      How income on a payslip or the Incomes Register counts for yleistuki, housing allowance or
+      toimeentulotuki stays in scope.
+    text: >-
+      rAIndeer doesn't advise on taxes. The Tax Administration answers questions about your tax
+      card, tax return and tax decision.
+
+  - code: debt_advice
+    organisation:
+      fi: Talous- ja velkaneuvonta (oikeusaputoimisto)
+      sv: Ekonomi- och skuldrådgivning (rättshjälpsbyrån)
+      en: Financial and debt advice (public legal aid office)
+    when: >-
+      Debts and money trouble: a collection letter, payment arrears, enforcement (ulosotto), a
+      payment plan, debt adjustment, a loan or credit.
+    not_when: >-
+      Kela recovering an overpaid benefit, and whether recovery can be waived, stays in scope.
+    text: >-
+      rAIndeer doesn't handle debts. Financial and debt advice is free and helps with collection
+      letters, payment plans and debt adjustment.
+
+  - code: legal_aid
+    organisation:
+      fi: Julkinen oikeusapu (oikeusaputoimisto)
+      sv: Allmän rättshjälp (rättshjälpsbyrån)
+      en: Public legal aid office
+    when: >-
+      A lawsuit or a court case, a dispute with a landlord, an employer or another private party,
+      family, inheritance or criminal matters, or a wish for a lawyer to take on the case.
+    not_when: >-
+      Appealing or asking to reconsider a Kela decision on a benefit in the catalog stays in
+      scope: rAIndeer explains it and prepares the draft.
+    text: >-
+      This needs a lawyer, not rAIndeer. Public legal aid offices give legal advice and can take
+      on your case; depending on your income it is free or partly paid.
+
+  - code: social_ombudsman
+    organisation:
+      fi: Sosiaaliasiavastaava (hyvinvointialue)
+      sv: Socialombud (välfärdsområdet)
+      en: Social welfare ombudsman (wellbeing services county)
+    when: >-
+      Social services of the wellbeing services county: supplementary or preventive
+      toimeentulotuki, social work, client plans, or being treated badly by social services.
+    not_when: >-
+      Basic toimeentulotuki decided by Kela, and asking Kela to reconsider it, stays in scope.
+    text: >-
+      This is a matter for your wellbeing services county's social services. The social welfare
+      ombudsman advises clients on their rights there, free of charge.
+
+  - code: social_emergency
+    organisation:
+      fi: Sosiaalipäivystys (hyvinvointialue)
+      sv: Socialjouren (välfärdsområdet)
+      en: Emergency social services (wellbeing services county)
+    when: >-
+      An urgent need today: no money for food or medicine, losing one's home now, or a crisis
+      that can't wait for a decision.
+    not_when: >-
+      How to apply for toimeentulotuki, and how long Kela takes to decide, stays in scope when
+      nothing is urgent.
+    text: >-
+      If you need help today, contact your wellbeing services county's emergency social services.
+      In immediate danger, call 112.
+
+  - code: union
+    organisation:
+      fi: Ammattiliitto tai työttömyyskassa
+      sv: Fackförbund eller arbetslöshetskassa
+      en: Trade union or unemployment fund
+    when: >-
+      Work: pay, working hours, an employment contract, dismissal or lay-off, and the
+      earnings-related unemployment allowance an unemployment fund pays.
+    not_when: >-
+      How pay from work counts for yleistuki or housing allowance stays in scope, and so does
+      yleistuki for someone without the earnings-related allowance.
+    text: >-
+      Questions about your job and the earnings-related allowance belong to your trade union or
+      unemployment fund, if you are a member.
+
+  - code: kela_service
+    organisation:
+      fi: Kelan asiakaspalvelu
+      sv: FPA:s kundservice
+      en: Kela customer service
+    when: >-
+      A Kela benefit outside the catalog, such as child benefit, student financial aid, sickness
+      allowance, parental allowances, pensions or the pensioners' housing allowance, or the
+      status of an application only Kela can see.
+    not_when: >-
+      Yleistuki, general housing allowance and basic toimeentulotuki, and the decisions in the
+      case file, stay in scope.
+    text: >-
+      rAIndeer covers yleistuki, general housing allowance and basic toimeentulotuki. For other
+      Kela benefits, ask Kela's customer service or read about them in OmaKela.
+
+  - code: employment_services
+    organisation:
+      fi: Työllisyyspalvelut
+      sv: Sysselsättningstjänsterna
+      en: Public employment services
+    when: >-
+      Job seeking itself: registering as a jobseeker, the employment plan, job offers and
+      services, and the employment services' statements on one's right to benefits.
+    not_when: >-
+      What the law says about yleistuki and a jobseeker's duties, and a Kela decision that
+      follows a statement, stay in scope.
+    text: >-
+      Your employment plan and job seeking are agreed with the public employment services; they
+      also give the statements Kela relies on.
+
+  - code: complaint
+    organisation:
+      fi: Eduskunnan oikeusasiamies
+      sv: Riksdagens justitieombudsman
+      en: Parliamentary Ombudsman
+    when: >-
+      A complaint about how an authority acted, such as rude treatment, a long delay or advice
+      refused, rather than about what a decision says.
+    not_when: >-
+      Changing a decision's content goes by appeal or reconsideration, which stays in scope.
+    text: >-
+      A complaint about how an authority treated you can go to the Parliamentary Ombudsman. To
+      change a decision itself, appeal it; rAIndeer can help with that.
+
+  - code: submit_yourself
+    organisation:
+      fi: Viranomaisen oma asiointipalvelu, esimerkiksi OmaKela
+      sv: Myndighetens egen e-tjänst, till exempel MittFPA
+      en: The authority's own e-service, such as OmaKela
+    when: >-
+      Asking rAIndeer to send, sign, submit or file something, to contact an authority or a
+      person, or otherwise act on the user's behalf.
+    not_when: >-
+      Preparing a draft, explaining where and how to submit it, and tracking its deadline stay in
+      scope.
+    text: >-
+      rAIndeer never sends anything for you. It prepares the draft; you check it and submit it
+      yourself, through the authority's own e-service or by post.
