@@ -68,7 +68,8 @@ confirms the SSE framing and the examples against the AI SDK version they pin, b
 Merges to `main` (re-plan 2026-10-28: API changes reach `main` in small merges): M1 after 7.1 and
 7.2 (with whichever of 7.3–7.5 are done), M2 after 7.12 and 7.13 (real explanation and chat
 endpoints), M3 at the end of the phase (7.17). Each from `phase-7/agents` at a clean point, all
-checks green.
+checks green. M1 merged as PR #8 on 2026-11-02 with 7.1–7.3; 7.4, 7.4b and 7.5 go to `main` with
+M2. The phase 8 developer started from `main` after M1 (owner, 2026-11-03).
 
 Budget: every call is on the development mapping (Qwen 3.8 27B on explain, draft and small,
 GPT-OSS 120B on verify). An explanation with its verification is roughly 20–40k tokens, a few
@@ -101,7 +102,7 @@ worktree is used.
 ---
 
 ## 7.1 The agents' API contract, merged early
-Status: implemented (2026-11-02); done once M1 is merged
+Status: done (M1 merged as PR #8 (2026-11-02, at `80b87bf`: 7.1, 7.2 and 7.3))
 Depends on: owner: ADR-0023, ADR-0024 and ADR-0025 accepted (2026-11-02)
 Suggested model: opus high
 
@@ -140,8 +141,8 @@ Done when:
   byte)
 - [x] The SSE framing is written into ADR-0023 (amendment 2026-11-02); the phase 8 developer's
   confirmation moved to phase 8's start, before 7.13 (owner, 2026-11-02: phase 8 forks from M1)
-- [ ] `just lint test` green; M1 opened by the owner (with 7.2) and merged to `main` — `just lint
-  test` green 2026-11-02 (5,652 backend, frontend green); M1 waits for 7.2 and the owner
+- [x] `just lint test` green; M1 opened by the owner (with 7.2) and merged to `main` — `just lint
+  test` green 2026-11-02 (5,652 backend, frontend green); M1 merged as PR #8 (2026-11-02, at `80b87bf`: 7.1, 7.2 and 7.3)
 
 Notes:
 - Owner at the plan (2026-11-02): approved as proposed. Changed during the session, with the
@@ -176,7 +177,7 @@ Notes:
 - No live call, spend 0.
 
 ## 7.2 Seed command for synthetic persona case files
-Status: implemented (2026-11-02); done once M1 is merged
+Status: done (M1 merged as PR #8 (2026-11-02, at `80b87bf`: 7.1, 7.2 and 7.3))
 Depends on: phase 5 merged (PR #7)
 Suggested model: sonnet high
 Parallel: yes (with 7.1, 7.3, 7.4, 7.5)
@@ -201,7 +202,7 @@ Done when:
   (test with an empty cassette)
 - [x] The five personas seed into the dev stack (`just up`), one persona at a time per realm test
   user (`aino.testi`, `eero.testi`; no realm change); commands listed in the README
-- [ ] `just lint test` green; in M1 with 7.1 (green 2026-11-02; M1 open)
+- [x] `just lint test` green; in M1 with 7.1 (green 2026-11-02; M1 merged as PR #8 (2026-11-02, at `80b87bf`: 7.1, 7.2 and 7.3))
 
 Notes:
 - Owner at the plan (2026-11-02): approved as proposed. The seed runs on its own clock (each
