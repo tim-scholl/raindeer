@@ -1,0 +1,81 @@
+{
+  "upload": {
+    "title": "Lägg till ett dokument",
+    "hint": "PDF, JPEG eller PNG, högst 20 MB. Släpp en fil här eller välj en.",
+    "choose": "Välj en fil",
+    "uploading": "Skickar…",
+    "oneAtATime": "Lägg till en fil i taget.",
+    "error": {
+      "file_too_large": "Filen är större än 20 MB. Prova en mindre skanning eller ett foto.",
+      "unsupported_type": "Den här filtypen kan inte läsas. Använd PDF, JPEG eller PNG.",
+      "invalid_form": "Filen kom inte fram. Försök igen.",
+      "one_file_required": "Lägg till en fil i taget.",
+      "too_many_pages": "PDF-filen har för många sidor. Skicka bara sidorna i det här dokumentet.",
+      "encrypted_pdf": "PDF-filen är lösenordsskyddad. Spara den utan lösenord och försök igen.",
+      "unreadable_pdf": "PDF-filen kan inte öppnas. Den kan vara skadad.",
+      "storage_unavailable": "Filen kunde inte sparas just nu. Försök igen om en stund."
+    },
+    "added": "Dokumentet har lagts till. Det läses nu."
+  },
+  "list": {
+    "loading": "Dina dokument laddas…",
+    "empty": "Inga dokument ännu. Lägg till ditt första ovan.",
+    "received": "Mottaget {date}",
+    "newDocument": "Nytt dokument"
+  },
+  "status": {
+    "received": "Väntar på att läsas",
+    "parsing": "Läses",
+    "extracted": "Klart för din granskning",
+    "reviewed": "Granskat",
+    "failed": "Kunde inte läsas"
+  },
+  "delayed": "Läsningen tar längre tid än vanligt. Den fortsätter av sig själv.",
+  "failure": {
+    "unreadable": "Texten i filen kunde inte läsas.",
+    "not_recognized": "Dokumenttypen kändes inte igen.",
+    "unsupported_type": "Den här typen av dokument stöds inte ännu.",
+    "extraction_failed": "Uppgifterna kunde inte läsas ur dokumentet.",
+    "models_unavailable": "Lästjänsten var inte tillgänglig."
+  },
+  "detail": {
+    "loading": "Dokumentet laddas…",
+    "back": "Alla dokument",
+    "download": "Ladda ner originalet",
+    "facts": "Lästa uppgifter",
+    "decisions": "Beslut",
+    "missing": "Uppgifter som inte hittades",
+    "missingHint": "De här hittades inte i dokumentet. Du kan ge dem i granskningen.",
+    "noValues": "Ingenting lästes ur det här dokumentet.",
+    "proposed": "Att granska",
+    "decision": "{benefit} · {authority}",
+    "unknownBenefit": "Förmånen lästes inte",
+    "unknownAuthority": "avsändaren lästes inte",
+    "decisionDate": "Beslutat {date}"
+  },
+  "factKey": {
+    "expenses": {
+      "large_recent_amount": "Nylig stor utgift",
+      "large_recent_kind": "Typ av utgift"
+    },
+    "housing": {
+      "rent_monthly": "Hyra",
+      "utilities_monthly": "Boendets tilläggskostnader"
+    },
+    "income": {
+      "earned_monthly_gross": "Förvärvsinkomst, brutto",
+      "other_monthly": "Övriga inkomster"
+    }
+  },
+  "code": {
+    "health_care": "Hälsovård",
+    "dental": "Tandvård",
+    "housing": "Boende",
+    "other": "Övrigt"
+  },
+  "authority": {
+    "kela": "FPA",
+    "employment_services": "Arbetskraftsservice",
+    "other": "en annan myndighet"
+  }
+}

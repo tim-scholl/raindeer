@@ -532,23 +532,90 @@ Notes:
 - `just lint test` green (5,748 backend, 170 frontend), `pnpm build` green.
 
 ## 8.7 Documents: upload, processing, review
-Status: todo
+
+Split (owner, 2026-11-03) into 8.7a (list, upload, processing, detail) and 8.7b (the review),
+one session each. Decisions at the plan (owner, 2026-11-03):
+- `MissingValueItem` gets `periodic: bool` (the fact key's), so the review asks a month for a
+  monthly key and a date for any other when the document's validity is unknown (8.7b).
+- The review corrects a decision's authority, benefit, decision date, sent date, delivery method,
+  period, amount and income basis; `legal_basis` and `appeal` are shown, not edited (the user
+  confirms or dismisses the whole decision) (8.7b).
+- The Playwright test starts from an empty case file: it deletes `aino.testi`'s case file
+  (`delete_account`) and signs in again (8.7b).
+- The HEIC check on a phone or the iOS simulator is the owner's (8.7a).
+
+## 8.7a Documents: list, upload, processing and detail
+Status: in progress
 Depends on: 8.5, 8.2 (demo worker for manual checks)
 Suggested model: opus high
 Parallel: yes
 
 - Documents list (`GET /v1/documents`) with status and failure reason; upload by file picker and
-  drag and drop (`accept` PDF, JPEG, PNG), the API's 413/415/422 shown as messages; duplicate
+  drag and drop (`accept` PDF, JPEG, PNG), the API's 413/415/422/503 shown as messages; duplicate
   upload goes to the existing document.
-- Polling while a document is `received` or `parsing`; "processing delayed" after a while; retry
-  for `failed` (`retry_document`).
+- Polling while a document is `received` or `parsing`; "processing delayed" when the API says
+  `delayed`; retry for `failed` (`retry_document`).
 - Document detail (`GET /v1/documents/{id}`): the original file (download), proposed facts and
-  decisions, missing values; the review form that builds `review_document`'s input (ADR-0016):
-  confirm, correct or dismiss each value, fill missing ones.
+  decisions, missing values, read only; the review form is 8.7b's.
 - Check on a phone (or the iOS simulator) that a HEIC photo arrives as JPEG; note the result.
 
-Files: `frontend/src/app/(app)/documents/`, `frontend/src/components/review/`,
-`frontend/src/messages/*/documents.json`, tests.
+Files: `frontend/src/app/(app)/documents/`, `frontend/src/messages/*/documents.json`, tests.
+
+Done when:
+- [x] A 415 and a 413 show readable messages, and a duplicate upload opens the existing document
+  (tests)
+- [x] The list polls while a document is `received` or `parsing` and stops after (tests);
+  `delayed` and a failure reason show, and a `failed` document offers retry
+- [x] The detail shows the read values with their provenance and links the original file
+- [x] axe clean on list and detail (jsdom; the real-browser run is 8.14's)
+- [ ] The HEIC check is in Notes (owner) — open: needs a phone or the iOS simulator
+
+Notes:
+- 2026-11-03, Opus 5.5, Parke. `src/app/(app)/documents/`: `upload.tsx` (a label-wrapped file
+  input and a drop zone; `POST /v1/uploads` as `FormData` through openapi-fetch's
+  `bodySerializer`, which leaves the boundary to the browser; the API's refusal codes from
+  `documents.upload.error`, anything else from `errors`; a duplicate opens the document already
+  there; several dropped files ask for one at a time instead of uploading any; a `role="status"`
+  line says "uploading" and "added"), `document-status.tsx` (status, `delayed`, failure reason,
+  retry through `ActionButtons`; `processing` and `POLL_MS`, 3 s), `documents.tsx` (the list,
+  refetched while any document is `received` or `parsing`), `[id]/document-detail.tsx` (read
+  only: facts with value, validity and provenance badge, decisions with benefit, authority and
+  decision date, missing values, the original file as a download link through the proxy).
+- Labels: fact keys in `documents.factKey`, nested by category (next-intl refuses dots in keys),
+  for the six keys the document specs map; `expenses.large_recent_kind`'s codes and the
+  authorities in `documents.json` too. A document still being read shows "New document" instead
+  of `unclassified`'s "unrecognised document".
+- Test setup: Vitest 5's jsdom fetch shim can't read a jsdom 30 Blob's bytes, so any request
+  with a file in its `FormData` failed in tests; `vitest.setup.ts` rebuilds such a body as Node's
+  `FormData` (through jsdom's `implForWrapper`), to drop when Vitest catches up.
+- Reviewer: nothing blocking. Fixed: the upload's progress and success announced (WCAG 4.1.3),
+  the decision date labelled, the pending label dimmed and `aria-disabled`, the shim's versions
+  named. Known limits, not fixed: the download link saves the API's JSON error if the file is
+  gone or storage is down (`shortcut:` comment); a fact key without a label shows the raw key
+  (none today); no `h1` while the detail loads; the drop zone's highlight flickers over its
+  children.
+- Not run: a live browser check through the proxy (blocked in this session: it reads the test
+  user's password from `infra/compose/.env`); 8.7b's Playwright run covers upload to review.
+- The fi and sv texts in `documents.json` are the agent's drafts, for the owner's sign-off.
+- `just lint test` green (5,748 backend, 182 frontend), `pnpm build` green.
+
+## 8.7b Documents: the review
+Status: todo
+Depends on: 8.7a
+Suggested model: opus high
+Parallel: yes
+
+- The review form on the document detail that builds `review_document`'s input (ADR-0016):
+  confirm, correct or dismiss each proposed value, fill or skip each missing one, confirm (with
+  field corrections) or dismiss each proposed decision; the decision's values from
+  `GET /v1/decisions/{id}`.
+- `periodic` on `MissingValueItem` (backend, `backend/openapi.json` regenerated).
+- Recorded detail responses per extracted type in `docs/api/examples/`, checked against their
+  models by `test_queries_agents_examples.py`.
+
+Files: `frontend/src/components/review/`, `frontend/src/app/(app)/documents/[id]/`,
+`frontend/src/messages/*/documents.json`, `frontend/e2e/documents.spec.ts`, `docs/api/examples/`,
+`backend/src/raindeer/queries/documents.py`, tests.
 
 Done when:
 - [ ] Uploading a golden Aleksi PDF with the demo worker running shows it through `parsing` to the
@@ -556,8 +623,7 @@ Done when:
   (Playwright)
 - [ ] The review form produces a valid `review_document` input for each document type's fixture
   (Vitest against the generated type and a recorded API response)
-- [ ] A 415 and a 413 show readable messages (tests); the HEIC check is in Notes
-- [ ] axe clean on list, detail and review
+- [ ] axe clean on the review
 
 Notes:
 

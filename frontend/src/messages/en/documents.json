@@ -1,0 +1,81 @@
+{
+  "upload": {
+    "title": "Add a document",
+    "hint": "PDF, JPEG or PNG, up to 20 MB. Drop a file here or choose one.",
+    "choose": "Choose a file",
+    "uploading": "Uploading…",
+    "oneAtATime": "Add one file at a time.",
+    "error": {
+      "file_too_large": "The file is larger than 20 MB. Try a smaller scan or a photo.",
+      "unsupported_type": "This file type can't be read. Use a PDF, JPEG or PNG.",
+      "invalid_form": "The file didn't arrive. Please try again.",
+      "one_file_required": "Add one file at a time.",
+      "too_many_pages": "The PDF has too many pages. Upload only the pages of this document.",
+      "encrypted_pdf": "The PDF is password protected. Save it without the password and try again.",
+      "unreadable_pdf": "The PDF can't be opened. It may be damaged.",
+      "storage_unavailable": "The file couldn't be saved right now. Please try again in a moment."
+    },
+    "added": "Document added. It is being read now."
+  },
+  "list": {
+    "loading": "Loading your documents…",
+    "empty": "No documents yet. Add your first one above.",
+    "received": "Received {date}",
+    "newDocument": "New document"
+  },
+  "status": {
+    "received": "Waiting to be read",
+    "parsing": "Being read",
+    "extracted": "Ready for your review",
+    "reviewed": "Reviewed",
+    "failed": "Couldn't be read"
+  },
+  "delayed": "Reading is taking longer than usual. It continues on its own.",
+  "failure": {
+    "unreadable": "The text in the file couldn't be read.",
+    "not_recognized": "The document type wasn't recognised.",
+    "unsupported_type": "This type of document isn't supported yet.",
+    "extraction_failed": "The values couldn't be read from the document.",
+    "models_unavailable": "The reading service wasn't available."
+  },
+  "detail": {
+    "loading": "Loading the document…",
+    "back": "All documents",
+    "download": "Download the original",
+    "facts": "Values read",
+    "decisions": "Decisions",
+    "missing": "Values not found",
+    "missingHint": "These weren't found in the document. You can give them in the review.",
+    "noValues": "Nothing was read from this document.",
+    "proposed": "To check",
+    "decision": "{benefit} · {authority}",
+    "unknownBenefit": "Benefit not read",
+    "unknownAuthority": "sender not read",
+    "decisionDate": "Decided {date}"
+  },
+  "factKey": {
+    "expenses": {
+      "large_recent_amount": "Recent large expense",
+      "large_recent_kind": "Kind of expense"
+    },
+    "housing": {
+      "rent_monthly": "Rent",
+      "utilities_monthly": "Utilities"
+    },
+    "income": {
+      "earned_monthly_gross": "Earned income, gross",
+      "other_monthly": "Other income"
+    }
+  },
+  "code": {
+    "health_care": "Health care",
+    "dental": "Dental care",
+    "housing": "Housing",
+    "other": "Other"
+  },
+  "authority": {
+    "kela": "Kela",
+    "employment_services": "Employment services",
+    "other": "another authority"
+  }
+}
