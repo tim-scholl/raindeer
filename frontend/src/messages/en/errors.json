@@ -5,5 +5,6 @@
   "not_found": "Not found. It may have been removed.",
   "invalid_transition": "This can no longer be done. Refresh the view.",
   "idempotency_conflict": "This is already being handled. Refresh the view.",
-  "not_implemented": "This is not available yet."
+  "not_implemented": "This is not available yet.",
+  "api_unavailable": "The service can't be reached right now. Please try again in a moment."
 }

@@ -72,6 +72,7 @@ describe("useCommand", () => {
       "invalid_input",
     ],
     [403, { detail: "some_new_code" }, "some_new_code", "unknown"],
+    [502, { detail: "api_unavailable" }, "api_unavailable", "api_unavailable"],
     [502, "Bad Gateway", "unknown", "unknown"],
   ])("maps %i to the %s message", async (status, body, code, key) => {
     fetchMock.mockImplementation(async () =>

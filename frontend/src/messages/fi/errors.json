@@ -5,5 +5,6 @@
   "not_found": "Kohdetta ei löytynyt. Se on ehkä poistettu.",
   "invalid_transition": "Tätä ei voi enää tehdä. Päivitä näkymä.",
   "idempotency_conflict": "Toiminto on jo käsittelyssä. Päivitä näkymä.",
-  "not_implemented": "Tämä toiminto ei ole vielä käytössä."
+  "not_implemented": "Tämä toiminto ei ole vielä käytössä.",
+  "api_unavailable": "Palveluun ei juuri nyt saada yhteyttä. Yritä hetken kuluttua uudelleen."
 }

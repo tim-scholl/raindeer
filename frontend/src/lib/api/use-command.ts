@@ -39,6 +39,8 @@ const knownCodes = new Set<string>([
   "invalid_transition",
   "idempotency_conflict",
   "not_implemented",
+  // The BFF's proxy when the API doesn't answer (`api/v1/[...path]/route.ts`).
+  "api_unavailable",
 ] satisfies ErrorKey[]);
 
 /** The `errors` message for a failed command; `unknown` for anything the API didn't name. */

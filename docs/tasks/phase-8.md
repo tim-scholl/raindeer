@@ -524,9 +524,12 @@ Notes:
   the housing utilities question ("on top of the rent") is also asked of owner-occupiers
   (catalog wording, for the owner's content review).
 - `shortcut:` comment: no input for a `period` answer (no catalog question asks for one).
+- After the review (owner, 2026-11-03): the proxy's `api_unavailable` (502 when the API is down)
+  has its own message in `errors.json` instead of "Something went wrong" (found when the deal
+  screen's save failed with the API stopped).
 - The fi and sv texts in `onboarding.json` and the new `auth.json` keys (questions, code labels,
   where-to-find texts) are the agent's drafts, for the owner's sign-off.
-- `just lint test` green (5,748 backend, 169 frontend), `pnpm build` green.
+- `just lint test` green (5,748 backend, 170 frontend), `pnpm build` green.
 
 ## 8.7 Documents: upload, processing, review
 Status: todo
