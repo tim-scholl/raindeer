@@ -25,6 +25,7 @@ from openai.types.chat import (
     ChatCompletionContentPartParam,
     ChatCompletionFunctionToolParam,
     ChatCompletionMessage,
+    ChatCompletionMessageFunctionToolCallParam,
     ChatCompletionMessageParam,
 )
 from openai.types.completion_usage import CompletionUsage
@@ -59,6 +60,7 @@ from raindeer.llm.types import (
     ToolSpec,
     Usage,
 )
+from raindeer.security.outbound import OutboundText
 from raindeer.security.pii import RedactedText
 from raindeer.security.public import PublicText
 
@@ -170,6 +172,11 @@ class LlmClient:
             external_aliases=settings.llm_external_aliases,
             synthetic_data_only=settings.synthetic_data_only,
         )
+
+    @property
+    def tracer(self) -> ModelTracer:
+        """For a parent observation over several calls (`ModelTracer.run`, an agent run)."""
+        return self._tracer
 
     async def aclose(self) -> None:
         await self._http.aclose()
@@ -560,13 +567,17 @@ class LlmClient:
         documents: int = 0,
     ) -> None:
         """Refuse content that may not leave the local environment (ADR-0017): for an external
-        alias that isn't approved, text must be `RedactedText` or `PublicText` (ADR-0022), and
-        images and documents need synthetic mode. Runs before tracing, so a refused call leaves
-        no trace."""
+        alias that isn't approved, text must be `RedactedText`, `PublicText` (ADR-0022) or
+        `OutboundText` joined from them (ADR-0023), and images and documents need synthetic
+        mode. Empty text carries nothing and passes. Runs before tracing, so a refused call
+        leaves no trace."""
         if not self.requires_redaction(alias):
             return
         reason: str | None = None
-        if any(not isinstance(text, RedactedText | PublicText) for text in texts):
+        if any(
+            text and not isinstance(text, RedactedText | PublicText | OutboundText)
+            for text in texts
+        ):
             reason = "unredacted_text"
         elif images and not self._synthetic_data_only:
             reason = "image"
@@ -650,7 +661,12 @@ def _or_omit(temperature: float | None) -> float | Omit:
 
 
 def _texts(messages: Sequence[Message]) -> list[str]:
-    return [message.content for message in messages]
+    # A tool call's arguments go back to the model in a tool loop, so they are text it is sent.
+    return [
+        text
+        for message in messages
+        for text in (message.content, *(call.arguments for call in message.tool_calls))
+    ]
 
 
 def _images(messages: Sequence[Message]) -> int:
@@ -669,8 +685,31 @@ def _message_param(message: Message) -> ChatCompletionMessageParam:
             return {"role": "user", "content": parts}
         case "user":
             return {"role": "user", "content": message.content}
+        case "assistant" if message.tool_calls:
+            # No text next to the calls is sent as null, as the model returned it.
+            return {
+                "role": "assistant",
+                "content": message.content or None,
+                "tool_calls": [_tool_call_param(call) for call in message.tool_calls],
+            }
         case "assistant":
             return {"role": "assistant", "content": message.content}
+        case "tool":
+            # Checked by `Message`; repeated here for the type checker.
+            assert message.tool_call_id is not None
+            return {
+                "role": "tool",
+                "tool_call_id": message.tool_call_id,
+                "content": message.content,
+            }
+
+
+def _tool_call_param(call: ToolCall) -> ChatCompletionMessageFunctionToolCallParam:
+    return {
+        "type": "function",
+        "id": call.id,
+        "function": {"name": call.name, "arguments": call.arguments},
+    }
 
 
 def _image_param(image: ImagePart) -> ChatCompletionContentPartImageParam:
@@ -710,6 +749,12 @@ def _traced_messages(messages: Sequence[Message]) -> list[dict[str, object]]:
     traced: list[dict[str, object]] = []
     for message in messages:
         entry: dict[str, object] = {"role": message.role, "content": message.content}
+        if message.tool_calls:
+            entry["tool_calls"] = [
+                {"name": call.name, "arguments": call.arguments} for call in message.tool_calls
+            ]
+        if message.tool_call_id is not None:
+            entry["tool_call_id"] = message.tool_call_id
         if message.images:
             entry["images"] = [
                 {"media_type": image.media_type, "bytes": len(image.data)}

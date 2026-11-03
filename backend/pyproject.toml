@@ -81,6 +81,7 @@ module = [
     "raindeer.storage.*",
     "raindeer.notifications.*",
     "raindeer.corpus.*",
+    "raindeer.agents.*",
 ]
 disallow_any_generics = true
 disallow_subclassing_any = true

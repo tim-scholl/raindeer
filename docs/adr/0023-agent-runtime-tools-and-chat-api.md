@@ -170,3 +170,34 @@ entries). A text run with any Unicode digit is refused by its type, `TextRun` (`
 untyped until the specs (7.9), without claims until the drafter (7.14). Routes and commands
 whose task hasn't landed answer `501 not_implemented` (`NotImplementedYetError`, mapped once
 with the other command errors).
+
+**2026-11-03 — The runtime as built (task 7.6; owner approved the four choices in the plan).**
+- **Handles for ids.** Tool results reach the model redacted, and `redact_identifiers` takes
+  some UUIDs for phone numbers: 4,323 of 200,000 generated ids came back with a `[PHONE]` part
+  (measured in 7.6, e.g. `01a1a135-0443-7348-…`). The model therefore sees `ref-1`, `ref-2`, …
+  per run (`agents/handles.py`), for case-file objects and section versions alike; its arguments
+  are mapped back before validation; an unknown handle, or an id written out, is an invalid
+  call. So it can name only what a tool returned in that run, which the citation check
+  (ADR-0024) builds on. A free-text argument that is exactly a handle is mapped too (accepted).
+- **The model's own output goes back redacted.** In a tool loop the assistant's text and
+  tool-call arguments are sent again; the guard now checks the arguments too, and the runtime
+  redacts both like any text. No exception for model output: a type that let it pass would have
+  to know whether a local alias (which sees unredacted text) wrote it. Empty text carries nothing
+  and passes the guard. A tool name the model made up goes on as `unknown_tool`, in its turn and
+  in the run's records, since the guard doesn't check names.
+- **The loop's edges.** Calls made on the last allowed step aren't run: their results could
+  never reach the model, and a direct command would change the case file for a failed turn. A
+  call's position counts in the turn: a second run under the same turn id starts at
+  `first_position`, so idempotency keys and `call-N` ids don't collide.
+- **One parent observation per run** is `ModelTracer.run`: a context variable makes every call
+  inside it nest under the run's span, tool calls' embed and rerank included, without a parent
+  argument on the client.
+- **`search_corpus` keeps one read transaction across its embed and rerank calls** (corpus
+  tables only, about a second). The rule above holds for the agent's model calls, which a test
+  checks; splitting the corpus search's stages is parked (STATUS, Later).
+- Corpus results go to the model as `Passage` JSON made public by `corpus.tools.public_result`
+  (the corpus is already a `PublicText` source); case-file results as redacted JSON. A command
+  tool's refusal (not found, invalid transition or input, not implemented) goes back as a tool
+  error with its code; any other error fails the run. The corrective tool error lists error
+  types and places, not values or messages (a message can quote the value). Tool descriptions for
+  commands live in `agents/tools.py`; a test requires one for every command agents may call.

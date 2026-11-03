@@ -494,7 +494,7 @@ Notes:
 - Owner (2026-11-03): each letter keeps the board's name as its act gives it.
 
 ## 7.6 Agent runtime: the tool loop, outbound parts and the tool registry
-Status: todo
+Status: done (2026-11-03)
 Depends on: 7.1
 Suggested model: opus high
 
@@ -518,9 +518,45 @@ Files: `backend/src/raindeer/llm/{client,types}.py`, `backend/src/raindeer/secur
 `backend/src/raindeer/agents/{runtime,tools}.py`, tests.
 
 Done when:
-- [ ] The tests above pass; mypy strict covers `raindeer.agents.*` (`backend/pyproject.toml`)
-- [ ] The egress tests cover `OutboundText`: a part that is plain `str` is refused
-- [ ] `just lint test` green
+- [x] The tests above pass; mypy strict covers `raindeer.agents.*` (`backend/pyproject.toml`)
+- [x] The egress tests cover `OutboundText`: a part that is plain `str` is refused
+- [x] `just lint test` green
+
+Notes:
+- 7.6 (2026-11-03), Opus 5.5. Owner approved the plan with its four choices, written into
+  ADR-0023's amendment of the same day: handles for ids, the model's own output redacted, the
+  run's parent observation through `ModelTracer.run`, `search_corpus`'s transaction left as is.
+- Handles: identifier redaction took 4,323 of 200,000 generated UUIDs for phone numbers (a
+  `[PHONE]` part, e.g. `01a1a135-0443-7348-…`). Tool results therefore carry `ref-N`
+  (`agents/handles.py`); arguments are mapped back, and an unknown handle or a written-out id
+  is the call's corrective error.
+- Client: `Message` takes role `tool` with `tool_call_id`, and `tool_calls` on an assistant
+  message (empty text sent as null). The three existing shapes are pinned by a body test; the
+  committed smoke and intake cassettes replay unchanged in the full suite. The guard checks
+  tool-call arguments too, and lets empty text pass.
+- Files beyond the list: `llm/tracing.py` (`ModelTracer.run`, a context variable),
+  `corpus/tools.py` (`Passage`, `PassageSearch`, `PassageLinks` and `public_result`, the corpus
+  being a `PublicText` source already), `agents/handles.py`. `raindeer.corpus` now imports
+  `raindeer.agents.handles` (no cycle; parked in STATUS).
+- Tools: `get_decision`, `get_document`, `get_draft`, `list_deadlines` (the timeline),
+  `list_facts`, `list_drafts`, `list_benefits` over the views; `get_section`, `search_corpus`,
+  `expand` with `as_of` and the language from the run; one tool per agent-allowed command, with
+  its description in `COMMAND_DESCRIPTIONS` (a test requires one each). Which tools each agent
+  gets is decided with that agent (7.12–7.14).
+- Runtime: the caller builds the first messages (`outbound_text`, `redacted`); the guard refuses
+  plain text (test). Failures: `step_limit` (the last step's calls aren't run), `cut_off`,
+  `invalid_arguments` (the second invalid call in a run), `no_answer`. Command refusals (not
+  found, invalid transition or input, not implemented) go back as a tool error; any other error
+  fails the run. `first_position` lets a second run in one turn continue the call positions.
+- Tests: `tests/agents/` (runtime with a scripted gateway and fake tools; tools on Aleksi's
+  seeded case file, with a session counter showing none open while the model answers; handles),
+  `tests/security/test_security_outbound.py`, additions to the egress, chat and tracing tests.
+- Review: nothing blocking. Applied: last-step calls not run, positions per turn, written-out
+  ids refused, made-up tool names replaced, `get_section` no longer reads a validation error as
+  not found. Left: the command tool's `outcome` comes from the agent mode, so 7.7's
+  `discard_draft` must set it when it runs directly (noted there); model-written dates and
+  amounts in `add_obligation` and `answer_onboarding` proposals (STATUS, Needs owner review).
+- No live model call; no spend.
 
 ## 7.7 Agent proposals: dedupe, one 409, and discarding a draft
 Status: todo
@@ -536,7 +572,8 @@ From STATUS "Later" (tasks 1.6, 1.7, 1.8 reviews):
 - `discard_draft` and `DraftStatus.DISCARDED` from `drafting` or `ready`; discarded drafts leave
   the views. Agent mode `propose`, handling its proposals itself (ADR-0025): an agent's call runs
   directly for a draft an agent created in the same chat thread, and records a proposal for any
-  other draft.
+  other draft. The agent's command tool (7.6, `agents/tools.py`) tells the model `proposed` for
+  every `propose` command; the direct path must report `done`.
 
 Files: `backend/src/raindeer/commands/{_framework/propose,accept_finding,discard_draft}.py`,
 `backend/src/raindeer/domain/{statuses,lifecycles}.py`, `backend/src/raindeer/queries/drafts.py`,

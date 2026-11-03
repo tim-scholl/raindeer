@@ -40,15 +40,33 @@ class PdfDocument:
 
 
 @dataclass(frozen=True)
+class ToolCall:
+    id: str
+    name: str
+    # Raw JSON as the model wrote it; whether it matches the tool's schema is the caller's check.
+    arguments: str = field(repr=False)
+
+
+@dataclass(frozen=True)
 class Message:
-    role: Literal["system", "user", "assistant"]
+    role: Literal["system", "user", "assistant", "tool"]
     content: str = field(repr=False)
     # Sent after the text. The chat format takes images in user messages only.
     images: tuple[ImagePart, ...] = ()
+    # An assistant message sent back in a tool loop: the calls the model made (ADR-0023).
+    tool_calls: tuple[ToolCall, ...] = ()
+    # A tool message: the provider's id of the call whose result it holds.
+    tool_call_id: str | None = None
 
     def __post_init__(self) -> None:
         if self.images and self.role != "user":
             raise ValueError(f"images can only go with a user message, not a {self.role} message")
+        if self.tool_calls and self.role != "assistant":
+            raise ValueError("only an assistant message carries tool calls")
+        if (self.tool_call_id is not None) != (self.role == "tool"):
+            if self.role == "tool":
+                raise ValueError("a tool message needs the id of the call it answers")
+            raise ValueError("only a tool message answers a call")
 
 
 @dataclass(frozen=True)
@@ -58,14 +76,6 @@ class ToolSpec:
     name: str
     description: str
     parameters: type[BaseModel]
-
-
-@dataclass(frozen=True)
-class ToolCall:
-    id: str
-    name: str
-    # Raw JSON as the model wrote it; whether it matches the tool's schema is the caller's check.
-    arguments: str = field(repr=False)
 
 
 @dataclass(frozen=True)

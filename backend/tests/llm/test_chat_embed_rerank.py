@@ -1,5 +1,7 @@
 """Chat with tools, embeddings in input order, rerank mapped to input indices (ADR-0013)."""
 
+from collections.abc import Callable
+
 import httpx2
 import pytest
 from llm_support import (
@@ -118,6 +120,87 @@ async def test_chat_with_tools_returns_typed_tool_calls() -> None:
             },
         }
     ]
+
+
+async def test_chat_sends_the_existing_message_shapes_as_before() -> None:
+    # The cassettes match on the body: these three shapes must not change (task 7.6).
+    gateway = ScriptedGateway([chat_response("TEST")])
+    messages = [
+        Message("system", "TEST system"),
+        Message("user", "TEST user"),
+        Message("assistant", "TEST assistant"),
+    ]
+    async with make_client(gateway) as client:
+        await client.chat(Alias.EXPLAIN, messages, CTX)
+
+    assert gateway.requests[0].body["messages"] == [
+        {"role": "system", "content": "TEST system"},
+        {"role": "user", "content": "TEST user"},
+        {"role": "assistant", "content": "TEST assistant"},
+    ]
+
+
+async def test_chat_sends_the_tool_calls_back_with_their_results() -> None:
+    # A tool loop's second step (ADR-0023).
+    call = ToolCall(id="call_1", name="look_up_deadline", arguments='{"decision_id": "ref-1"}')
+    messages = [
+        Message("user", "TEST: when?"),
+        Message("assistant", "", tool_calls=(call,)),
+        Message("tool", '{"due": "TEST"}', tool_call_id="call_1"),
+    ]
+    gateway = ScriptedGateway([chat_response("TEST answer")])
+    async with make_client(gateway) as client:
+        await client.chat(Alias.EXPLAIN, messages, CTX, tools=[DEADLINE_TOOL])
+
+    assert gateway.requests[0].body["messages"] == [
+        {"role": "user", "content": "TEST: when?"},
+        {
+            "role": "assistant",
+            "content": None,
+            "tool_calls": [
+                {
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                        "name": "look_up_deadline",
+                        "arguments": '{"decision_id": "ref-1"}',
+                    },
+                }
+            ],
+        },
+        {"role": "tool", "tool_call_id": "call_1", "content": '{"due": "TEST"}'},
+    ]
+
+
+async def test_an_assistant_text_next_to_its_tool_calls_is_sent() -> None:
+    call = ToolCall(id="call_1", name="look_up_deadline", arguments="{}")
+    gateway = ScriptedGateway([chat_response("TEST")])
+    async with make_client(gateway) as client:
+        await client.chat(
+            Alias.EXPLAIN, [Message("assistant", "TEST looking", tool_calls=(call,))], CTX
+        )
+
+    assert gateway.requests[0].body["messages"][0]["content"] == "TEST looking"
+
+
+@pytest.mark.parametrize(
+    ("make", "error"),
+    [
+        (lambda: Message("tool", "TEST"), "a tool message needs the id of the call it answers"),
+        (
+            lambda: Message("user", "TEST", tool_call_id="call_1"),
+            "only a tool message answers a call",
+        ),
+        (
+            lambda: Message("user", "TEST", tool_calls=(ToolCall("c", "t", "{}"),)),
+            "only an assistant message carries tool calls",
+        ),
+    ],
+    ids=["tool-without-id", "id-on-user", "calls-on-user"],
+)
+def test_tool_fields_only_go_with_their_role(make: Callable[[], Message], error: str) -> None:
+    with pytest.raises(ValueError, match=error):
+        make()
 
 
 async def test_chat_without_choices_is_a_request_error() -> None:
