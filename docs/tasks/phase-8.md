@@ -721,10 +721,10 @@ Notes:
 - Reviewer: nothing blocking. Fixed: the empty-file false positive (a file with documents and no
   new finding), the next deadline's date as `DueDate` with its badge instead of plain text, fi and
   sv plurals for "N new", two summary columns instead of three.
-- `just lint` green, frontend 223 tests green, `pnpm build` green. Backend: 125 of 5,755 tests
-  failed in this session because the local HTTP stubs on 127.0.0.1 (JWKS, Mailpit) weren't
-  reachable from the sandbox; they fail the same with the diff stashed; to rerun by the owner.
-  The examples test (31) passes.
+- `just lint test` green (5,757 backend, 223 frontend), `pnpm build` green. A first backend run
+  failed 125 tests (JWKS and Keycloak stubs on 127.0.0.1): macOS's system proxy (127.0.0.1:10808)
+  excepted `localhost` but not `127.0.0.1`, so urllib sent the stub requests to the proxy; green
+  with `NO_PROXY=127.0.0.1,localhost` and with the proxy off.
 - The owner's `just api` and Next dev were stopped for the screenshots (owner's go) and the demo
   stack stopped after; aino.testi now holds Aleksi's seeded case file with the deadline tracked.
 - The fi and sv texts in `now.json` and `objects.benefitStatus` are the agent's drafts, for the
