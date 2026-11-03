@@ -13,7 +13,7 @@ export type Answers = Partial<Record<string, Answer>>;
 // Statistics Finland's municipalities 2026 (kunta_1_20260101, data.stat.fi, CC BY 4.0): the
 // registry's `housing.municipality` is a three-digit municipality number without a code list.
 export { municipalities };
-const MUNICIPALITY = "housing.municipality";
+export const MUNICIPALITY = "housing.municipality";
 
 /** The codes `question` accepts; null for any. */
 const codesOf = (question: Question) =>

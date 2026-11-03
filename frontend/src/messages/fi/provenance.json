@@ -13,6 +13,7 @@
   "loading": "Ladataan…",
   "error": "Tietoja ei voitu ladata. Yritä myöhemmin uudelleen.",
   "earlier": "Aiempi arvo, jonka yllä oleva korvasi",
+  "value": "Arvo: {value}",
   "objectType": {
     "user": "Tilisi",
     "document": "Asiakirja",

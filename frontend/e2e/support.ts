@@ -27,3 +27,13 @@ export async function acceptDeal(page: Page, path: string) {
   await page.waitForURL(/\/onboarding$/);
   await page.goto(path);
 }
+
+/** A request to the API through the app's proxy, with the page's session. */
+export const api = (page: Page, path: string, init?: RequestInit) =>
+  page.evaluate(
+    async ({ path, init }) => {
+      const response = await fetch(`/api${path}`, init);
+      return { status: response.status, body: await response.json() };
+    },
+    { path, init },
+  );

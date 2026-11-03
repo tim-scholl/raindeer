@@ -13,6 +13,7 @@
   "loading": "Loading…",
   "error": "This couldn't be loaded. Try again later.",
   "earlier": "An earlier value, replaced by the one above",
+  "value": "Value: {value}",
   "objectType": {
     "user": "Your account",
     "document": "Document",

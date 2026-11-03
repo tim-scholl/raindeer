@@ -8880,6 +8880,47 @@
             "type": "string",
             "title": "Status"
           },
+          "value": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/MoneyValue"
+                  },
+                  {
+                    "$ref": "#/components/schemas/IntegerValue"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BooleanValue"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DateValue"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PeriodValue"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CodeValue"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "type",
+                  "mapping": {
+                    "boolean": "#/components/schemas/BooleanValue",
+                    "code": "#/components/schemas/CodeValue",
+                    "date": "#/components/schemas/DateValue",
+                    "integer": "#/components/schemas/IntegerValue",
+                    "money": "#/components/schemas/MoneyValue",
+                    "period": "#/components/schemas/PeriodValue"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
           "source": {
             "anyOf": [
               {
@@ -8927,6 +8968,7 @@
           "type",
           "id",
           "status",
+          "value",
           "source",
           "source_object",
           "rule",

@@ -1,0 +1,39 @@
+{
+  "intro": "What rAIndeer knows about you, and where each value comes from. Correct anything that is wrong.",
+  "loading": "Loading your file…",
+  "empty": "Your file is empty. Values appear here when you answer the questions or upload a document.",
+  "category": {
+    "household": "Household",
+    "housing": "Housing",
+    "income": "Income",
+    "situation": "Your situation",
+    "benefits": "Benefits you receive",
+    "expenses": "Expenses"
+  },
+  "proposed": "Waiting for you to check it",
+  "correct": "Correct",
+  "cancel": "Cancel",
+  "save": "Save the correction",
+  "saving": "Saving…",
+  "newValue": "Correct value for {label}",
+  "persons": "{count, plural, one {# person} other {# persons}}",
+  "factKey": {
+    "household": {
+      "adults": "Adults in the household",
+      "children": "Children in the household"
+    },
+    "housing": {
+      "type": "Kind of home",
+      "municipality": "Municipality"
+    },
+    "situation": {
+      "main": "Main situation",
+      "since": "Situation since"
+    },
+    "benefits": {
+      "receives_yleistuki": "Receives yleistuki",
+      "receives_housing_allowance": "Receives housing allowance",
+      "receives_toimeentulotuki": "Receives toimeentulotuki"
+    }
+  }
+}

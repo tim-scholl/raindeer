@@ -19,6 +19,10 @@ import type { components } from "@/lib/api/schema";
 import { unwrap } from "@/lib/api/use-command";
 
 type S = components["schemas"];
+/** A fact's value as its screen shows it, label and unit included. */
+export type FactValueText = (
+  value: NonNullable<S["ProvenanceStep"]["value"]>,
+) => string;
 
 // Narrows an API string to a message key; typed messages refuse `t.has` with a plain string.
 const isKey = <K extends string>(
@@ -32,9 +36,11 @@ const sourceHref = { document: "/documents", decision: "/decisions" } as const;
 /** `children` opens a side sheet with `of`'s origin chain (`GET /v1/provenance/…`). */
 export function ProvenanceDrawer({
   of,
+  value,
   children,
 }: {
   of: S["ObjectRef"];
+  value?: FactValueText;
   children: ReactElement;
 }) {
   const t = useTranslations("provenance");
@@ -50,13 +56,13 @@ export function ProvenanceDrawer({
           <SheetDescription>{t("description")}</SheetDescription>
         </SheetHeader>
         {/* The sheet mounts its content only while open, so the chain loads on demand. */}
-        <Chain of={of} />
+        <Chain of={of} value={value} />
       </SheetContent>
     </Sheet>
   );
 }
 
-function Chain({ of }: { of: S["ObjectRef"] }) {
+function Chain({ of, value }: { of: S["ObjectRef"]; value?: FactValueText }) {
   const t = useTranslations("provenance");
   const { data, isError } = useQuery({
     queryKey: ["provenance", of.type, of.id],
@@ -82,7 +88,7 @@ function Chain({ of }: { of: S["ObjectRef"] }) {
   return (
     <ol className="flex flex-col gap-5 px-4 pb-6">
       {data.chain.map((step, index) => (
-        <Step key={step.id} step={step} earlier={index > 0} />
+        <Step key={step.id} step={step} earlier={index > 0} value={value} />
       ))}
     </ol>
   );
@@ -91,9 +97,11 @@ function Chain({ of }: { of: S["ObjectRef"] }) {
 function Step({
   step,
   earlier,
+  value,
 }: {
   step: S["ProvenanceStep"];
   earlier: boolean;
+  value?: FactValueText;
 }) {
   const t = useTranslations("provenance");
   const labels = useMessages().provenance;
@@ -117,6 +125,11 @@ function Step({
           </span>
         )}
       </p>
+      {value && step.value && (
+        <p className="tabular-nums">
+          {t("value", { value: value(step.value) })}
+        </p>
+      )}
       {step.source && <p>{t(`source.${step.source}`)}</p>}
       {source && isKey(sourceHref, source.type) && (
         <Link

@@ -69,7 +69,7 @@ export async function unwrap<T>(
 /**
  * Runs command `name` (ADR-0008). Each `mutate` call is one user action with its own idempotency
  * key, kept across retries of that action; a success invalidates every view, since a command can
- * change any of them.
+ * change any of them, except after `delete_account`.
  */
 export function useCommand<N extends CommandName>(name: N) {
   const queryClient = useQueryClient();
@@ -100,7 +100,9 @@ export function useCommand<N extends CommandName>(name: N) {
         }),
       );
     },
-    onSuccess: () => queryClient.invalidateQueries(),
+    // After a deletion the session ends: a refetch would register its subject again (ADR-0009).
+    onSuccess: () =>
+      name === "delete_account" ? undefined : queryClient.invalidateQueries(),
   });
   type Options = MutateOptions<
     CommandOutput<N>,

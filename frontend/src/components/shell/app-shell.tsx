@@ -9,6 +9,7 @@ import {
   House,
   LogOut,
   PenLine,
+  Settings,
   Split,
   type LucideIcon,
 } from "lucide-react";
@@ -26,7 +27,8 @@ type NavKey =
   | "documents"
   | "whatIf"
   | "drafts"
-  | "yourFile";
+  | "yourFile"
+  | "settings";
 
 // `secondary` entries sit under "More" in the mobile bar, which has room for four (M_Now.dc.html).
 const items: {
@@ -42,6 +44,7 @@ const items: {
   { key: "whatIf", href: "/what-if", icon: Split },
   { key: "drafts", href: "/drafts", icon: PenLine },
   { key: "yourFile", href: "/your-file", icon: FolderOpen, secondary: true },
+  { key: "settings", href: "/settings", icon: Settings, secondary: true },
 ];
 
 const isCurrent = (pathname: string, href: string) =>

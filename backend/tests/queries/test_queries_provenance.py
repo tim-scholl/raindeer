@@ -27,6 +27,11 @@ def _money(cents: int) -> dict[str, Any]:
     return {"type": "money", "value": {"cents": cents}}
 
 
+def _shown(cents: int) -> dict[str, Any]:
+    """A money value as a fact step shows it."""
+    return {"type": "money", "value": {"cents": cents, "currency": "EUR"}}
+
+
 async def _run(
     services: CommandServices,
     user_id: UUID,
@@ -94,6 +99,7 @@ async def test_an_onboarding_answer(
                 "type": "fact",
                 "id": str(fact_id),
                 "status": "confirmed",
+                "value": _shown(78_000),
                 "source": "onboarding_answer",
                 "source_object": None,
                 "rule": None,
@@ -123,6 +129,7 @@ async def test_a_corrected_fact(
             "type": "fact",
             "id": str(new_id_),
             "status": "confirmed",
+            "value": _shown(80_000),
             "source": "correction",
             "source_object": None,
             "rule": None,
@@ -133,6 +140,7 @@ async def test_a_corrected_fact(
             "type": "fact",
             "id": str(old_id),
             "status": "superseded",
+            "value": _shown(78_000),
             "source": "onboarding_answer",
             "source_object": None,
             "rule": None,
@@ -157,6 +165,7 @@ async def test_a_confirmed_agent_proposed_fact(
             "type": "fact",
             "id": str(fact_id),
             "status": "confirmed",
+            "value": _shown(78_000),
             # The user confirmed it, but the value is the agent's, not the user's answer.
             "source": "agent_proposal",
             "source_object": None,
@@ -238,6 +247,7 @@ async def test_an_object_other_than_a_fact(
                 "type": "draft",
                 "id": str(draft_id),
                 "status": "drafting",
+                "value": None,
                 "source": None,
                 "source_object": None,
                 "rule": None,

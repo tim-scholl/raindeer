@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { acceptDeal, password, signIn } from "./support";
+import { acceptDeal, api, password, signIn } from "./support";
 
 // A golden document: the demo worker (`just demo-up`) replays its intake from the cassettes.
 const PAYSLIP = "../evals/fixtures/documents/aleksi-payslip-2026-09.pdf";
@@ -15,15 +15,6 @@ async function signInToDocuments(page: Page) {
     page.getByRole("heading", { level: 1, name: "Documents" }),
   ).toBeVisible();
 }
-
-const api = (page: Page, path: string, init?: RequestInit) =>
-  page.evaluate(
-    async ({ path, init }) => {
-      const response = await fetch(`/api${path}`, init);
-      return { status: response.status, body: await response.json() };
-    },
-    { path, init },
-  );
 
 test("an uploaded payslip goes through reading to its review, and the review confirms it", async ({
   page,

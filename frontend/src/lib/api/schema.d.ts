@@ -3117,6 +3117,8 @@ export interface components {
             id: string;
             /** Status */
             status: string;
+            /** Value */
+            value: (components["schemas"]["MoneyValue"] | components["schemas"]["IntegerValue"] | components["schemas"]["BooleanValue"] | components["schemas"]["DateValue"] | components["schemas"]["PeriodValue"] | components["schemas"]["CodeValue"]) | null;
             source: components["schemas"]["FactSource"] | null;
             source_object: components["schemas"]["ObjectRef"] | null;
             rule: components["schemas"]["DeadlineRule"] | null;

@@ -13,6 +13,7 @@
   "loading": "Laddar…",
   "error": "Det gick inte att ladda. Försök igen senare.",
   "earlier": "Ett tidigare värde, ersatt av det ovan",
+  "value": "Värde: {value}",
   "objectType": {
     "user": "Ditt konto",
     "document": "Dokument",

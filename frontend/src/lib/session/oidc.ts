@@ -5,6 +5,8 @@ import { appOrigin, type LoginState, type Session } from "./cookie";
 const issuer =
   process.env.RAINDEER_OIDC_ISSUER ?? "http://localhost:8080/realms/raindeer";
 const CLIENT_ID = "raindeer-web";
+/** Keycloak's account console: the sign-in account, which deleting the case file keeps. */
+export const accountConsoleUrl = `${issuer}/account`;
 const redirectUri = `${appOrigin}/auth/callback`;
 
 let configuration: Promise<client.Configuration> | undefined;

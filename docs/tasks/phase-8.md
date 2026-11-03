@@ -884,7 +884,7 @@ Notes:
 - The fi and sv texts in `drafts.json` are the agent's drafts, for the owner's sign-off.
 
 ## 8.11 Your file, provenance and account
-Status: todo
+Status: done (2026-11-03)
 Depends on: 8.5
 Suggested model: sonnet medium
 Parallel: yes
@@ -898,17 +898,62 @@ Parallel: yes
   typed confirmation, then sign-out, ADR-0009), with a link to Keycloak's account console for
   the sign-in account itself.
 
-Files: `frontend/src/app/(app)/file/`, `frontend/src/app/(app)/settings/`,
+Files: `frontend/src/app/(app)/your-file/` (the route 8.3's shell links), `frontend/src/app/(app)/settings/`,
 `frontend/src/messages/*/file.json`, `…/settings.json`, tests.
 
 Done when:
-- [ ] Correcting a fact shows the new value with "told by you" and the old one as superseded
+- [x] Correcting a fact shows the new value with "told by you" and the old one as superseded
   (test)
-- [ ] Export downloads a file; deletion signs the user out, and signing in again shows an empty
+- [x] Export downloads a file; deletion signs the user out, and signing in again shows an empty
   case file (Playwright)
-- [ ] axe clean
+- [x] axe clean
 
 Notes:
+- API addition (owner, at the plan, option A): `ProvenanceStep.value`, the fact's value on each
+  fact step (None otherwise), so a replaced value can be shown; `GET /v1/file` lists only open
+  facts and the chain had no values. `backend/openapi.json` and `schema.d.ts` regenerated;
+  `test_queries_provenance.py` asserts the values (onboarding answer, correction and the fact it
+  replaced, confirmed agent proposal, `None` on a draft).
+- Your file (`/your-file`): facts by category in the registry's order, each with its label, value,
+  provenance badge, validity and "waiting for you to check it" when proposed; confirm and dismiss
+  through `ActionButtons`, correct through a form with onboarding's `AnswerInput`, `answerOf` and
+  `draftOf` (the catalog's question for the key; a key outside the catalog gets a question of its
+  own type). A period, or a code outside the catalog, isn't correctable (shortcut comment: no
+  document key is one today). The badge takes an optional value formatter, so the provenance
+  drawer shows "Value: …" on each fact step, the replaced one included; the other call sites are
+  unchanged.
+- Labels: `file.factKey` names the onboarding keys and falls back to `documents.factKey` (one
+  messages file per screen area, ADR-0026, instead of the plan's move to `objects`). Codes show
+  their onboarding labels, a municipality its name in the locale, persons counted.
+- Settings (`/settings`, a secondary nav entry under Your file): `PreferencesForm` has a
+  `settings` mode with email reminders that sets the locale cookie and calls `router.refresh()`,
+  so the root layout renders the new locale without a reload; "Saved." clears on the next change.
+  Export: the bundle as `raindeer-case-file.json`. Deletion: the localized word (DELETE, POISTA,
+  RADERA) typed, `delete_account`, then a hidden same-origin POST to `/auth/logout`; Keycloak's
+  account console (`${issuer}/account`) linked for the sign-in account.
+- `useCommand` no longer invalidates the views after `delete_account`: the refetch of `me` with
+  the still-valid token registered the subject again before the sign-out (the tombstone keeps no
+  `keycloak_sub`). Tested: the deletion makes no `/v1/me` request (fails without the fix).
+- Tests: `your-file.test.tsx` (4: categories, values, badges and actions; a correction from a
+  document's value to one told by you, the focus on the new row, the drawer's replaced value; an
+  invalid value's message and the focus after cancel; the empty file in Finnish),
+  `settings.test.tsx` (3: preferences saved and re-rendered in place, the download, the typed
+  deletion and sign-out without a refetch); axe on each. `e2e/your-file.spec.ts`: a told value,
+  axe (serious and critical) on Your file and Settings, the download's name and content, the
+  deletion, Keycloak's logout confirmation, an empty file after signing in again; green with
+  `sign-in.spec.ts`. `documents.spec.ts` needs `just demo-up` and wasn't run (a plain `just api`
+  was up); its `api` helper moved to `e2e/support.ts`, and its `delete_account` call passed.
+- Reviewer: the re-registration after deletion (blocking, fixed); the focus lost after a
+  correction (the row remounts with the new fact's id; now the new row's "Correct" takes it,
+  through `mutateAsync`), the "told by you" check that couldn't fail (the fixture now starts from
+  a document), "Saved." kept after a change, the delete error linked to its input: fixed. Not
+  changed: the object URL revoked on the next task (as in 8.10), `field` imported from Drafts.
+- Not checked: screenshots and the 360 px width (8.14's pass); `<html lang>` after
+  `router.refresh()` in a real browser.
+- `just lint test` green (5,759 backend, 264 frontend). Backend run with
+  `NO_PROXY=127.0.0.1,localhost`.
+- The fi and sv texts in `file.json` and `settings.json` (and `shell.nav.settings`,
+  `provenance.value`) are the agent's drafts, for the owner's sign-off.
 
 ## 8.12 Benefits, What if and the PWA
 Status: todo

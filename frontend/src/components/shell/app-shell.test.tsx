@@ -50,6 +50,7 @@ describe("AppShell", () => {
         [shell.nav.whatIf, "/what-if"],
         [shell.nav.drafts, "/drafts"],
         [shell.nav.yourFile, "/your-file"],
+        [shell.nav.settings, "/settings"],
       ]);
       expect(
         within(nav).getByRole("link", { current: "page" }).textContent,
@@ -89,7 +90,7 @@ describe("AppShell", () => {
       within(list)
         .getAllByRole("link")
         .map((link) => link.textContent),
-    ).toEqual(["Benefits", "Timeline", "Your file"]);
+    ).toEqual(["Benefits", "Timeline", "Your file", "Settings"]);
     expect(await violations(container)).toEqual([]);
 
     await userEvent.click(within(list).getByRole("link", { name: "Timeline" }));

@@ -12,6 +12,7 @@ const fetchMock = vi.hoisted(() => {
   globalThis.fetch = mock as unknown as typeof fetch;
   return mock;
 });
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
 const me = {
   locale: "fi",
