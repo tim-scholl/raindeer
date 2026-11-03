@@ -69,7 +69,10 @@ Merges to `main` (re-plan 2026-10-28: API changes reach `main` in small merges):
 7.2 (with whichever of 7.3–7.5 are done), M2 after 7.12 and 7.13 (real explanation and chat
 endpoints), M3 at the end of the phase (7.17). Each from `phase-7/agents` at a clean point, all
 checks green. M1 merged as PR #8 on 2026-11-02 with 7.1–7.3; 7.4, 7.4b and 7.5 go to `main` with
-M2. The phase 8 developer started from `main` after M1 (owner, 2026-11-03).
+M2 (owner, 2026-11-03: no extra merge). The phase 8 developer started from `main` after M1
+(owner, 2026-11-03); until M2, `main`'s housing allowance and yleistuki letters still name a
+reconsideration (same dates, marked as estimates), so nothing in phase 8 should depend on their
+deadline kind or reminder text.
 
 Budget: every call is on the development mapping (Qwen 3.8 27B on explain, draft and small,
 GPT-OSS 120B on verify). An explanation with its verification is roughly 20–40k tokens, a few
