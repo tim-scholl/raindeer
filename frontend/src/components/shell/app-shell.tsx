@@ -7,6 +7,7 @@ import {
   FileText,
   FolderOpen,
   House,
+  LogOut,
   PenLine,
   Split,
   type LucideIcon,
@@ -49,6 +50,7 @@ const isCurrent = (pathname: string, href: string) =>
 /** Navigation as in Main.dc.html (desktop side bar) and M_Now.dc.html (mobile bottom bar). */
 export function AppShell({ children }: { children: ReactNode }) {
   const t = useTranslations("shell");
+  const tAuth = useTranslations("auth");
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
   const moreCurrent = items.some(
@@ -87,12 +89,16 @@ export function AppShell({ children }: { children: ReactNode }) {
               )}
             >
               <NavLink
-                {...item}
+                href={item.href}
+                icon={item.icon}
                 label={t(`nav.${item.key}`)}
                 current={isCurrent(pathname, item.href)}
               />
             </li>
           ))}
+          <li className="max-md:hidden">
+            <SignOut label={tAuth("signOut")} className={barClass} />
+          </li>
           <li className="flex-1 md:hidden">
             <button
               type="button"
@@ -121,7 +127,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               .map((item) => (
                 <li key={item.key}>
                   <NavLink
-                    {...item}
+                    href={item.href}
+                    icon={item.icon}
                     label={t(`nav.${item.key}`)}
                     current={isCurrent(pathname, item.href)}
                     layout="row"
@@ -129,6 +136,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                   />
                 </li>
               ))}
+            <li>
+              <SignOut label={tAuth("signOut")} className={rowClass} />
+            </li>
           </ul>
         )}
       </nav>
@@ -179,5 +189,17 @@ function NavLink({
       <Icon aria-hidden size={20} strokeWidth={1.7} />
       {label}
     </Link>
+  );
+}
+
+// A form POST, so the logout route can check the Origin (ADR-0026).
+function SignOut({ label, className }: { label: string; className: string }) {
+  return (
+    <form action="/auth/logout" method="post">
+      <button type="submit" className={cn(className, "w-full")}>
+        <LogOut aria-hidden size={20} strokeWidth={1.7} />
+        {label}
+      </button>
+    </form>
   );
 }

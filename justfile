@@ -120,6 +120,11 @@ test-backend:
 test-frontend:
     pnpm test
 
+# Run the Playwright end-to-end tests against the local stack (`just up` and `just api` first; not in CI)
+[working-directory('frontend')]
+e2e *args:
+    pnpm exec playwright test {{ args }}
+
 # Regenerate the synthetic test documents (PDF and scan) and golden files from evals/documents/sources
 [working-directory('backend')]
 documents:

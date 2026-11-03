@@ -7,7 +7,9 @@ const NodeRequest = globalThis.Request;
 globalThis.Request = class extends NodeRequest {
   constructor(input: RequestInfo | URL, init?: RequestInit) {
     super(
-      typeof input === "string" ? new URL(input, location.href) : input,
+      typeof input === "string" && typeof location !== "undefined"
+        ? new URL(input, location.href)
+        : input,
       init,
     );
   }

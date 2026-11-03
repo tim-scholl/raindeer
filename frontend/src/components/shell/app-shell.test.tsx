@@ -60,6 +60,12 @@ describe("AppShell", () => {
           .getAttribute("href"),
       ).toBe("#main");
       expect(screen.getByRole("main").id).toBe("main");
+      const signOut = within(nav).getByRole("button", {
+        name: messages[locale].auth.signOut,
+      });
+      expect(signOut.closest("form")?.getAttribute("action")).toBe(
+        "/auth/logout",
+      );
       expect(await violations(container)).toEqual([]);
     },
   );
