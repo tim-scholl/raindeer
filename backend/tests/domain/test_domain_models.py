@@ -247,7 +247,7 @@ def test_agent_proposal_finding() -> None:
 
 
 def test_draft_types_v1() -> None:
-    assert len(DraftType) == 6
+    assert len(DraftType) == 7
     draft = models.Draft(
         **shared(type=DraftType.RECONSIDERATION_REQUEST, status=DraftStatus.DRAFTING)
     )

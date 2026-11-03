@@ -15,44 +15,61 @@
   ],
   "submit_to_codes": [
     "kela_eservice",
+    "kela_post",
     "kela_office"
   ],
   "fields": [
     {
-      "name": "income_basis",
+      "name": "decision_date",
       "kind": "slot",
       "required": true,
       "max_length": null,
       "codes": null
     },
     {
+      "name": "demand",
+      "kind": "drafted",
+      "required": true,
+      "max_length": 1500,
+      "codes": null
+    },
+    {
       "name": "grounds",
       "kind": "drafted",
       "required": true,
-      "max_length": 4000,
+      "max_length": 6000,
       "codes": null
     },
     {
       "name": "own_words",
       "kind": "user_text",
       "required": false,
-      "max_length": 4000,
+      "max_length": 6000,
       "codes": null
     },
     {
-      "name": "recipient",
-      "kind": "choice",
-      "required": true,
-      "max_length": null,
-      "codes": [
-        "kela"
-      ]
+      "name": "attachments",
+      "kind": "user_text",
+      "required": false,
+      "max_length": 1000,
+      "codes": null
     }
   ],
   "required_citations": [
     {
       "statute_id": "1412/1997",
-      "section_key": "24"
+      "section_key": "24",
+      "benefit": null
+    },
+    {
+      "statute_id": "434/2003",
+      "section_key": "49c",
+      "benefit": null
+    },
+    {
+      "statute_id": "434/2003",
+      "section_key": "49d",
+      "benefit": null
     }
   ]
 }

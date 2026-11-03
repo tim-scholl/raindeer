@@ -1,0 +1,186 @@
+# Appeal (valitus) against a Kela decision on general housing allowance or yleistuki (task 7.9,
+# ADR-0025). The appeal goes to the social security appeals board and is delivered to Kela within
+# the decision's appeal period (938/2014 §§ 34-35, 48/2026 §§ 35-36, task 4.3).
+#
+# Drafted by the agent for the owner's sign-off (STATUS.md, "Needs owner review"): templates,
+# recipient, where to submit and citations. Not legal advice and not checked by a lawyer.
+# Format: docs/catalog/README.md, "Draft specs". Quotes: the wording in force on 2026-11-03 in the
+# recorded Finlex fixtures (evals/fixtures/corpus/finlex).
+
+type: appeal
+version: 1
+description: >-
+  An appeal (valitus) to the social security appeals board against a Kela decision on general
+  housing allowance or yleistuki, delivered to Kela. Starts from a decision whose appeal
+  instructions name an appeal. The drafter writes the demand and its grounds; the user adds their
+  own words and attachments.
+languages: [fi, sv]
+
+sources:
+  - object_type: decision
+    appeal_type: appeal
+    benefits: [housing_allowance, yleistuki]
+
+benefit_names:
+  housing_allowance: {fi: yleinen asumistuki, sv: allmänt bostadsbidrag}
+  yleistuki: {fi: yleistuki, sv: allmänt stöd}
+
+# The board as 48/2026 § 35 names it; 938/2014 § 34 still gives its earlier name ("sosiaaliturvan
+# muutoksenhakulautakunta"). The Swedish name is the same in both acts.
+recipients:
+  - code: social_security_appeal_board
+    name:
+      fi: Sosiaaliturva-asioiden muutoksenhakulautakunta
+      sv: Besvärsnämnden för social trygghet
+      en: Social Security Appeal Board
+
+# The appeal is delivered to Kela, not to the board (938/2014 § 35, 48/2026 § 36).
+where_to_submit:
+  - code: kela_eservice
+    text:
+      fi: Kelan asiointipalvelussa OmaKelassa.
+      sv: I FPA:s e-tjänst MittFPA.
+      en: In Kela's e-service OmaKela.
+  - code: kela_post
+    text:
+      fi: Postitse Kelaan päätöksen valitusosoituksessa mainittuun osoitteeseen.
+      sv: Per post till FPA under den adress som anges i besvärsanvisningen i beslutet.
+      en: By post to Kela, at the address given in the decision's appeal instructions.
+  - code: kela_office
+    text:
+      fi: Kelan palvelupisteeseen.
+      sv: Till FPA:s serviceställe.
+      en: At a Kela service point.
+
+fields:
+  - name: decision_date
+    kind: slot
+    slot: decision.decision_date
+    description: The date of the decision appealed, from the stored decision.
+  - name: demand
+    kind: drafted
+    max_length: 1500
+    description: How the user asks the decision to be changed.
+  - name: grounds
+    kind: drafted
+    max_length: 6000
+    description: Why, citing the decision and the act; verified claims (ADR-0024).
+  - name: own_words
+    kind: user_text
+    required: false
+    max_length: 6000
+    description: Anything the user adds in their own words.
+  - name: attachments
+    kind: user_text
+    required: false
+    max_length: 1000
+    description: Attachments the user lists, besides the copy of the decision.
+
+templates:
+  fi: |
+    VALITUS
+
+    Vastaanottaja: {recipient}
+    Valitus toimitetaan Kansaneläkelaitokselle.
+
+    Valittaja
+    Nimi: ______________________________
+    Henkilötunnus: ______________________________
+    Osoite: ______________________________
+    Puhelinnumero: ______________________________
+
+    Päätös, johon haen muutosta
+    Päätöksen antaja: Kansaneläkelaitos (Kela)
+    Päätöksen päivämäärä: {decision_date}
+    Etuus: {benefit_name}
+
+    Vaatimukset
+    {demand}
+
+    Perustelut
+    {grounds}
+
+    {own_words}
+
+    Liitteet
+    - Jäljennös päätöksestä, johon haen muutosta
+    {attachments}
+
+    Päiväys ja allekirjoitus
+    Paikka ja päivämäärä: ______________________________
+    Allekirjoitus: ______________________________
+    Nimenselvennys: ______________________________
+  sv: |
+    BESVÄR
+
+    Mottagare: {recipient}
+    Besväret lämnas in till Folkpensionsanstalten.
+
+    Ändringssökande
+    Namn: ______________________________
+    Personbeteckning: ______________________________
+    Adress: ______________________________
+    Telefonnummer: ______________________________
+
+    Beslut som överklagas
+    Beslutet har fattats av: Folkpensionsanstalten (FPA)
+    Beslutets datum: {decision_date}
+    Förmån: {benefit_name}
+
+    Yrkanden
+    {demand}
+
+    Grunder
+    {grounds}
+
+    {own_words}
+
+    Bilagor
+    - Kopia av beslutet som överklagas
+    {attachments}
+
+    Datum och underskrift
+    Ort och datum: ______________________________
+    Underskrift: ______________________________
+    Namnförtydligande: ______________________________
+
+required_citations:
+  - statute: 938/2014
+    section: "34"
+    benefit: housing_allowance
+    quote:
+      fi: saa hakea siihen muutosta sosiaaliturvan muutoksenhakulautakunnalta kirjallisella valituksella
+      sv: får söka ändring i beslutet genom skriftliga besvär hos besvärsnämnden för social trygghet
+  - statute: 938/2014
+    section: "35"
+    benefit: housing_allowance
+    quote:
+      fi: Valituskirjelmä on toimitettava Kansaneläkelaitokselle viimeistään 30 päivänä
+      sv: Besvärsskriften ska lämnas in till Folkpensionsanstalten senast den trettionde dagen
+  - statute: 48/2026
+    section: "35"
+    benefit: yleistuki
+    quote:
+      fi: saa hakea siihen muutosta sosiaaliturva-asioiden muutoksenhakulautakunnalta
+      sv: får söka ändring i beslutet hos besvärsnämnden för social trygghet
+  - statute: 48/2026
+    section: "36"
+    benefit: yleistuki
+    quote:
+      fi: Valituskirjelmä on toimitettava Kansaneläkelaitokselle viimeistään 30 päivänä
+      sv: Besvärsskriften ska lämnas in till Folkpensionsanstalten senast den trettionde dagen
+
+# The persona's decision and its letter language; the drafter's golden runs are task 7.14's.
+golden_cases:
+  - persona: aleksi
+    document: aleksi-housing-allowance-revised
+    period_start: 2026-09-01
+    language: fi
+  - persona: mikael
+    document: mikael-bostadsbidrag
+    period_start: 2026-07-01
+    language: sv
+  - persona: aleksi
+    document: aleksi-yleistuki
+    period_start: 2026-05-01
+    language: fi

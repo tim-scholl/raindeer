@@ -1,11 +1,14 @@
-"""Draft type codes v1 and field kinds. Field specs arrive with the catalog in phase 7
-(docs/catalog/drafts/)."""
+"""Draft type codes v1, field kinds and the limits the catalog specs work within
+(docs/catalog/drafts/, ADR-0025)."""
 
 from enum import StrEnum
+from typing import Final
 
 
 class DraftType(StrEnum):
     RECONSIDERATION_REQUEST = "reconsideration_request"
+    # Valitus: to the appeals board, sent to Kela (ADR-0025).
+    APPEAL = "appeal"
     CHANGE_REPORT = "change_report"
     # GDPR Art. 15 request for one's own data.
     DATA_REQUEST = "data_request"
@@ -25,3 +28,11 @@ class DraftFieldKind(StrEnum):
     DRAFTED = "drafted"
     # A value the system resolves from the source object.
     SLOT = "slot"
+
+
+# The slots a draft's `slot` field may name, all read from the source decision; task 7.11's
+# resolver covers them.
+DRAFT_SLOTS: Final = frozenset({"decision.decision_date"})
+
+# Characters of field text per draft, across all its fields (owner, 2026-11-02).
+DRAFT_TEXT_LIMIT: Final = 20_000

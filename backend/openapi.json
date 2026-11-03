@@ -6051,6 +6051,7 @@
         "type": "string",
         "enum": [
           "reconsideration_request",
+          "appeal",
           "change_report",
           "data_request",
           "benefit_application_preparation",
@@ -8956,13 +8957,24 @@
             "type": "string",
             "pattern": "^(\\d+[a-z]{0,2}:)?\\d+[a-z]{0,2}$",
             "title": "Section Key"
+          },
+          "benefit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BenefitCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "statute_id",
-          "section_key"
+          "section_key",
+          "benefit"
         ],
         "title": "RequiredCitation"
       },

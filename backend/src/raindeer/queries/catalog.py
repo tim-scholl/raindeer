@@ -3,8 +3,9 @@
 The onboarding spec is read from `docs/catalog/onboarding.yaml` when the app starts; each
 question gets its value type, unit and codes from the fact key registry, not from the YAML.
 The working texts (`text_en`, `help_en`) are for review and are not served; the UI takes its
-texts from the i18n files. Draft types are codes until their specs arrive (task 7.9: `spec` stays
-None until then); document and scenario types stay empty until phases 3 and 6.
+texts from the i18n files. A draft type with a spec in `docs/catalog/drafts` carries it, without
+its templates, texts and golden cases (task 7.9); the other draft types are codes. Document and
+scenario types stay empty until phases 3 and 6.
 """
 
 from pathlib import Path
@@ -17,9 +18,10 @@ from raindeer.domain.corpus import SectionKey, StatuteId
 from raindeer.domain.drafts import DraftFieldKind, DraftType
 from raindeer.domain.fact_keys import FACT_KEYS, Unit, fact_key
 from raindeer.domain.findings import Identifier
-from raindeer.domain.kinds import AppealType, DocumentType, Locale, ScenarioType
+from raindeer.domain.kinds import AppealType, BenefitCode, DocumentType, Locale, ScenarioType
 from raindeer.domain.refs import ObjectType
 from raindeer.domain.values import Code, FactValueType
+from raindeer.drafts.catalog import DraftSpec, DraftSpecError, load_draft_specs
 from raindeer.queries._view import ViewModel
 
 # Read from the repository checkout; an API image without the repo needs another way to ship
@@ -134,6 +136,8 @@ class DraftFieldSpec(ViewModel):
 class RequiredCitation(ViewModel):
     statute_id: StatuteId
     section_key: SectionKey
+    # Needed for a source decision about this benefit; None: for every draft of the type.
+    benefit: BenefitCode | None
 
 
 class DraftSpecView(ViewModel):
@@ -177,7 +181,36 @@ def _question(spec: _QuestionSpec) -> OnboardingQuestion:
     )
 
 
-def load_catalog(onboarding_path: Path | None = None) -> CatalogView:
+def _draft_spec_view(spec: DraftSpec) -> DraftSpecView:
+    return DraftSpecView(
+        version=spec.version,
+        languages=list(spec.languages),
+        sources=[
+            DraftSourceSpec(object_type=s.object_type, appeal_type=s.appeal_type)
+            for s in spec.sources
+        ],
+        recipient_codes=[r.code for r in spec.recipients],
+        submit_to_codes=[s.code for s in spec.where_to_submit],
+        fields=[
+            DraftFieldSpec(
+                name=f.name,
+                kind=f.kind,
+                required=f.required,
+                max_length=f.max_length,
+                codes=list(spec.choice_codes(f)) if f.kind is DraftFieldKind.CHOICE else None,
+            )
+            for f in spec.fields
+        ],
+        required_citations=[
+            RequiredCitation(statute_id=c.statute, section_key=c.section, benefit=c.benefit)
+            for c in spec.required_citations
+        ],
+    )
+
+
+def load_catalog(
+    onboarding_path: Path | None = None, drafts_dir: Path | None = None
+) -> CatalogView:
     """Read and check the catalog files. Raises CatalogError, so a broken spec stops startup."""
     onboarding_path = onboarding_path or ONBOARDING_SPEC
     try:
@@ -185,6 +218,10 @@ def load_catalog(onboarding_path: Path | None = None) -> CatalogView:
         spec = _OnboardingSpec.model_validate(raw)
     except (OSError, yaml.YAMLError, ValueError) as error:
         raise CatalogError(f"{onboarding_path}: {error}") from error
+    try:
+        draft_specs = load_draft_specs(drafts_dir)
+    except DraftSpecError as error:
+        raise CatalogError(str(error)) from error
     onboarding = OnboardingCatalog(
         version=spec.version,
         sections=[
@@ -195,6 +232,12 @@ def load_catalog(onboarding_path: Path | None = None) -> CatalogView:
     return CatalogView(
         document_types=[],
         scenario_types=[],
-        draft_types=[DraftTypeEntry(code=code, spec=None) for code in DraftType],
+        draft_types=[
+            DraftTypeEntry(
+                code=code,
+                spec=_draft_spec_view(draft_specs[code]) if code in draft_specs else None,
+            )
+            for code in DraftType
+        ],
         onboarding=onboarding,
     )

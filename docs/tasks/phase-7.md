@@ -698,7 +698,7 @@ Done when:
 - [ ] `just lint test` green
 
 ## 7.9 Draft catalog specs
-Status: todo
+Status: in progress
 Depends on: 7.1 (ADR-0025); owner sign-off of the specs' texts
 Suggested model: opus high
 Parallel: yes (with 7.7, 7.8)
@@ -715,9 +715,48 @@ Files: `docs/catalog/drafts/`, `docs/catalog/README.md`, `backend/src/raindeer/d
 `backend/src/raindeer/drafts/catalog.py`, `backend/src/raindeer/queries/catalog.py`, tests.
 
 Done when:
-- [ ] Four specs load; each required citation resolves on today's date (test on the fixtures)
+- [x] Four specs load; each required citation resolves on today's date (test on the fixtures)
 - [ ] The owner signed off templates, recipients, where to submit and citations (Notes)
-- [ ] `just lint test` green
+- [x] `just lint test` green
+
+Notes:
+- 7.9 (2026-11-04), Opus 5.5. Owner approved the plan with its three choices: a required
+  citation may name the benefit it applies to (`RequiredCitation.benefit` in the catalog view,
+  an additive change to M1's contract, reaching `main` with M2); the corpus check runs apart from
+  the start-up loader, since the API starts before the corpus is ingested; benefit names come from
+  a `benefit_names` map per spec.
+- The loader (`raindeer.drafts.catalog`) checks the format at start-up: field kinds and limits,
+  the fields' limits within the 20,000-character total, source conditions (`appeal` from a
+  decision appealed by `appeal`, `reconsideration_request` by `reconsideration`, every decision
+  source naming its benefits), recipients and where to submit, templates (every field and
+  `{recipient}` exactly once, `{benefit_name}` once with benefits, an optional field alone on its
+  line), citations (statute in the registry, a citation for each benefit when there is drafted
+  text) and golden cases. The corpus itself is checked by `raindeer.drafts.citations`
+  (`unresolved_citations`: served by `get_section` in every letter language, not repealed, the
+  quote in the wording), on the fixtures with Helsinki's date in
+  `tests/corpus/test_corpus_draft_citations.py`; the golden cases against the personas in
+  `tests/evals/test_eval_draft_specs.py`. `drafts.catalog` doesn't import the corpus tools or the
+  commands, so 7.10's commands can import it.
+- The specs cite, each quoted in fi and sv as the fixtures read on 2026-11-03: `appeal` 938/2014
+  §§ 34-35 (housing allowance), 48/2026 §§ 35-36 (yleistuki); `reconsideration_request` 1412/1997
+  § 24, 434/2003 §§ 49 c-49 d; `change_report` 938/2014 §§ 20, 27, 48/2026 § 22, 1412/1997 §§ 17-18;
+  `data_request` quotes GDPR Art. 15(1) and (3) as `legal_texts`, read from the Official Journal
+  through the Publications Office (EUR-Lex refused the download), checked word for word.
+- For the next tasks: `DRAFT_SLOTS` (`decision.decision_date`) is within `SLOT_NAMES`, so 7.11's
+  resolver covers it. 7.10's renderer fills `{recipient}` from the recipient (or the `recipient`
+  choice), `{benefit_name}` from the source decision's benefit, a choice by its code's words in
+  the letter's language, and drops an empty optional field's line. The letters already carry the
+  blanks for name, henkilötunnus, address and signature, so 7.15 renders the body as stored.
+  `docs/api/examples/draft-spec.json` is the served reconsideration spec and `draft.json` follows
+  its fields.
+- Review: nothing blocking. Applied: the corpus check moved out of `drafts/catalog.py` (it pulled
+  in every command through the corpus tools, a cycle 7.10 would have hit); a field named
+  `recipient` must be the recipient choice; a slot needs every source to be a decision; a
+  decision source must name its benefits; `{benefit_name}` required once; Helsinki's date in the
+  corpus test; a mis-cited comment and one Finnish phrase fixed. Left for the owner: whether
+  `DraftSourceSpec` also serves a source's `benefits` (STATUS.md, "Decisions needed").
+- Waiting for the owner's sign-off of templates, recipients, where to submit and citations
+  (STATUS.md, "Needs owner review"). No live call, no spend.
 
 ## 7.10 Draft commands follow the specs
 Status: todo
@@ -864,8 +903,8 @@ Suggested model: sonnet medium
 Parallel: yes (with 7.12, 7.13, 7.14)
 
 - `GET /v1/drafts/{id}/export?format=docx|pdf`: the stored body in the spec's layout, blanks for
-  name, henkilötunnus and signature, the "prepared with rAIndeer, submitted by you" line; nothing
-  stored; file name from type and date.
+  name, henkilötunnus and signature (in the templates since 7.9, so not added again), the
+  "prepared with rAIndeer, submitted by you" line; nothing stored; file name from type and date.
 - Tests: both formats open and contain the body (text read back with the libraries), Finnish and
   Swedish letters, another user's draft 404.
 

@@ -18,8 +18,9 @@ response model, so an example can't drift from `backend/openapi.json`.
 
 The `.sse` files are the stream byte for byte (the test re-encodes them), in the Vercel AI SDK's UI
 message stream framing; the parts and their order are described in `backend/src/raindeer/api/chat.py`
-and ADR-0023. The draft spec's codes (`kela`, `kela_eservice`, …) are placeholders until the specs
-of task 7.9 are signed off.
+and ADR-0023. `draft-spec.json` is the served view of `docs/catalog/drafts/reconsideration_request.yaml`
+(task 7.9), and `draft.json` follows its fields; the codes may change with the owner's sign-off of
+the specs.
 
 Claims show values only as resolved slots (`"type": "slot"`): the frontend formats `value` for the
 locale and shows `provenance` as the badge. Text runs never contain digits.

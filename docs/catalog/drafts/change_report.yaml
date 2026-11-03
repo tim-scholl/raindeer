@@ -1,0 +1,196 @@
+# Change report (muutosilmoitus) to Kela about a change in the circumstances behind a decision on
+# general housing allowance, yleistuki or basic toimeentulotuki (task 7.9, ADR-0025). Each act
+# makes the recipient report such changes to Kela (938/2014 § 20, 48/2026 § 22, 1412/1997 § 17)
+# and has Kela review the benefit (938/2014 § 27, 1412/1997 § 18).
+#
+# Not covered: the changes in 48/2026 § 22(3) that go to the employment authority instead, and a
+# report to the wellbeing services county (supplementary toimeentulotuki).
+#
+# Drafted by the agent for the owner's sign-off (STATUS.md, "Needs owner review"): templates,
+# recipient, where to submit and citations. Not legal advice and not checked by a lawyer.
+# Format: docs/catalog/README.md, "Draft specs". Quotes: the wording in force on 2026-11-03 in the
+# recorded Finlex fixtures (evals/fixtures/corpus/finlex).
+
+type: change_report
+version: 1
+description: >-
+  A report to Kela that the user's circumstances have changed, from a decision on general housing
+  allowance, yleistuki or basic toimeentulotuki. The user picks the kind of change and writes
+  what changed and when; the drafter writes the paragraph asking Kela to review the benefit.
+languages: [fi, sv]
+
+# Any appeal route: the report doesn't contest the decision.
+sources:
+  - object_type: decision
+    benefits: [housing_allowance, yleistuki, toimeentulotuki]
+
+benefit_names:
+  housing_allowance: {fi: yleinen asumistuki, sv: allmänt bostadsbidrag}
+  yleistuki: {fi: yleistuki, sv: allmänt stöd}
+  toimeentulotuki: {fi: perustoimeentulotuki, sv: grundläggande utkomststöd}
+
+recipients:
+  - code: kela
+    name:
+      fi: Kansaneläkelaitos (Kela)
+      sv: Folkpensionsanstalten (FPA)
+      en: Kela (the Social Insurance Institution of Finland)
+
+where_to_submit:
+  - code: kela_eservice
+    text:
+      fi: Kelan asiointipalvelussa OmaKelassa.
+      sv: I FPA:s e-tjänst MittFPA.
+      en: In Kela's e-service OmaKela.
+  - code: kela_post
+    text:
+      fi: Postitse Kelaan päätöksessä mainittuun osoitteeseen.
+      sv: Per post till FPA under den adress som anges i beslutet.
+      en: By post to Kela, at the address given in the decision.
+  - code: kela_office
+    text:
+      fi: Kelan palvelupisteeseen.
+      sv: Till FPA:s serviceställe.
+      en: At a Kela service point.
+
+fields:
+  - name: decision_date
+    kind: slot
+    slot: decision.decision_date
+    description: The date of the decision in force, from the stored decision.
+  - name: change_kind
+    kind: choice
+    description: The kind of change, as the acts list them (938/2014 § 20, 48/2026 § 22(4)).
+    codes:
+      income: {fi: Tulot ovat muuttuneet., sv: Inkomsterna har förändrats.}
+      work: {fi: Työ on alkanut tai päättynyt., sv: Ett arbete har börjat eller upphört.}
+      housing_costs: {fi: Asumismenot ovat muuttuneet., sv: Boendeutgifterna har förändrats.}
+      household: {fi: Ruokakunnan tai perheen kokoonpano on muuttunut., sv: Hushållets eller familjens sammansättning har förändrats.}
+      moving: {fi: Olen muuttanut tai muuttamassa., sv: Jag har flyttat eller ska flytta.}
+      other: {fi: Muu muutos., sv: En annan förändring.}
+  - name: change_date
+    kind: user_text
+    max_length: 100
+    description: When the change happened or happens, as the user writes it.
+  - name: change_description
+    kind: user_text
+    max_length: 4000
+    description: What changed, in the user's own words.
+  - name: review_request
+    kind: drafted
+    max_length: 2000
+    description: That the change is reported under the act and Kela is asked to review the benefit; verified claims.
+  - name: attachments
+    kind: user_text
+    required: false
+    max_length: 1000
+    description: Attachments the user lists, such as a payslip or a rental agreement.
+
+templates:
+  fi: |
+    MUUTOSILMOITUS
+
+    Vastaanottaja: {recipient}
+
+    Ilmoittaja
+    Nimi: ______________________________
+    Henkilötunnus: ______________________________
+    Osoite: ______________________________
+    Puhelinnumero: ______________________________
+
+    Etuus, jota muutos koskee
+    Etuus: {benefit_name}
+    Voimassa olevan päätöksen päivämäärä: {decision_date}
+
+    Muutos
+    {change_kind}
+    Muutoksen ajankohta: {change_date}
+
+    {change_description}
+
+    {review_request}
+
+    {attachments}
+
+    Päiväys ja allekirjoitus
+    Paikka ja päivämäärä: ______________________________
+    Allekirjoitus: ______________________________
+    Nimenselvennys: ______________________________
+  sv: |
+    ANMÄLAN OM FÖRÄNDRING
+
+    Mottagare: {recipient}
+
+    Anmälare
+    Namn: ______________________________
+    Personbeteckning: ______________________________
+    Adress: ______________________________
+    Telefonnummer: ______________________________
+
+    Förmån som förändringen gäller
+    Förmån: {benefit_name}
+    Datum för beslutet som gäller: {decision_date}
+
+    Förändring
+    {change_kind}
+    Tidpunkt för förändringen: {change_date}
+
+    {change_description}
+
+    {review_request}
+
+    {attachments}
+
+    Datum och underskrift
+    Ort och datum: ______________________________
+    Underskrift: ______________________________
+    Namnförtydligande: ______________________________
+
+required_citations:
+  - statute: 938/2014
+    section: "20"
+    benefit: housing_allowance
+    quote:
+      fi: Asumistuen saajan on ilmoitettava Kansaneläkelaitokselle
+      sv: Den som får bostadsbidrag ska till Folkpensionsanstalten anmäla om att
+  - statute: 938/2014
+    section: "27"
+    benefit: housing_allowance
+    quote:
+      fi: Asumistukea on tarkistettava myös, jos
+      sv: Bostadsbidraget ska justeras också, om
+  - statute: 48/2026
+    section: "22"
+    benefit: yleistuki
+    quote:
+      fi: hänen tulee viipymättä ilmoittaa muutoksesta Kansaneläkelaitokselle
+      sv: ska stödmottagaren omedelbart underrätta Folkpensionsanstalten om förändringen
+  - statute: 1412/1997
+    section: "17"
+    benefit: toimeentulotuki
+    quote:
+      fi: Toimeentulotuen saajan on välittömästi ilmoitettava Kansaneläkelaitokselle ja hyvinvointialueelle
+      sv: Mottagaren av utkomststöd ska omedelbart underrätta Folkpensionsanstalten och välfärdsområdet
+  - statute: 1412/1997
+    section: "18"
+    benefit: toimeentulotuki
+    quote:
+      fi: Toimeentulotuki tarkistetaan, jos henkilön tai perheen olosuhteissa tai tuen tarpeessa tapahtuu tai on tapahtunut muutoksia.
+      sv: Utkomststödet justeras om en persons eller familjs förhållanden eller behov av stöd förändras eller har förändrats.
+
+golden_cases:
+  - persona: aleksi
+    document: aleksi-yleistuki
+    period_start: 2026-05-01
+    language: fi
+    choices: {change_kind: work}
+  - persona: aleksi
+    document: aleksi-housing-allowance-revised
+    period_start: 2026-09-01
+    language: fi
+    choices: {change_kind: income}
+  - persona: mikael
+    document: mikael-bostadsbidrag
+    period_start: 2026-07-01
+    language: sv
+    choices: {change_kind: housing_costs}
