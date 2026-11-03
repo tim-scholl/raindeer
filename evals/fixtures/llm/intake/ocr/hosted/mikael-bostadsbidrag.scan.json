@@ -19,7 +19,7 @@
               {
                 "blocks": [
                   {
-                    "bottom_right_x": 891,
+                    "bottom_right_x": 892,
                     "bottom_right_y": 84,
                     "confidence_scores": null,
                     "content": "TEST – SYNTETISKT TESTDOKUMENT, INTE ETT VERKLIGT DOKUMENT",
@@ -28,7 +28,7 @@
                     "type": "header"
                   },
                   {
-                    "bottom_right_x": 263,
+                    "bottom_right_x": 265,
                     "bottom_right_y": 234,
                     "confidence_scores": null,
                     "content": "# FPA",
@@ -164,7 +164,7 @@
                   },
                   {
                     "bottom_right_x": 268,
-                    "bottom_right_y": 986,
+                    "bottom_right_y": 988,
                     "confidence_scores": null,
                     "content": "# Beslut",
                     "top_left_x": 171,
@@ -200,8 +200,8 @@
                     "type": "text"
                   },
                   {
-                    "bottom_right_x": 1232,
-                    "bottom_right_y": 1290,
+                    "bottom_right_x": 1233,
+                    "bottom_right_y": 1292,
                     "confidence_scores": null,
                     "content": "Som boendeutgift har hyran 640,00 € per månad beaktats. Vatten och värme ingår i hyran.",
                     "top_left_x": 167,
@@ -300,8 +300,8 @@
       ]
     },
     {
-      "body_sha256": "5be3fe3cf779452390c377141e3a5c2cee49257d4c0cbf278954daf05b21d2ba",
-      "hash": "ada9b05a9aa61432f8dd5199d6a6f33869752d3cffc2500dbe10d934509e095e",
+      "body_sha256": "f4f855400d9cccea2ccbcc08413693aa20af2874fb92a9cf80aad5e37a7e402b",
+      "hash": "ae9ac76176d7f471d7320877baa0f182425e6f3b97209609ba8e16fd9d0dd41f",
       "method": "POST",
       "path": "/v1/ocr",
       "responses": [
@@ -335,10 +335,10 @@
                     "type": "title"
                   },
                   {
-                    "bottom_right_x": 1477,
-                    "bottom_right_y": 316,
+                    "bottom_right_x": 1402,
+                    "bottom_right_y": 318,
                     "confidence_scores": null,
-                    "content": "Om du är missnöjd med beslutet kan du begära omprövning. Begäran om omprövning ska göras inom 30 dagar från det att du fick del av beslutet.",
+                    "content": "Om du är missnöjd med beslutet kan du söka ändring i det genom besvär hos besvärsnämnden för social trygghet. Besvären ska lämnas in till FPA inom 30 dagar från det att du fick del av beslutet.",
                     "top_left_x": 159,
                     "top_left_y": 239,
                     "type": "text"
@@ -353,39 +353,39 @@
                     "type": "text"
                   },
                   {
-                    "bottom_right_x": 940,
+                    "bottom_right_x": 874,
                     "bottom_right_y": 459,
                     "confidence_scores": null,
-                    "content": "Du kan begära omprövning i MittFPA eller skriftligen på adressen:",
+                    "content": "Du kan anföra besvär i MittFPA eller skriftligen på adressen:",
                     "top_left_x": 162,
-                    "top_left_y": 419,
+                    "top_left_y": 421,
                     "type": "text"
                   },
                   {
-                    "bottom_right_x": 462,
+                    "bottom_right_x": 464,
                     "bottom_right_y": 503,
                     "confidence_scores": null,
-                    "content": "**FPA, PB 10, 00056 FPA**",
+                    "content": "FPA, PB 10, 00056 FPA",
                     "top_left_x": 162,
-                    "top_left_y": 468,
+                    "top_left_y": 471,
                     "type": "text"
                   },
                   {
-                    "bottom_right_x": 1217,
+                    "bottom_right_x": 1142,
                     "bottom_right_y": 550,
                     "confidence_scores": null,
-                    "content": "Ange vilket beslut du begär omprövning av, vilken ändring du kräver och på vilka grunder.",
+                    "content": "Ange vilket beslut du söker ändring i, vilken ändring du kräver och på vilka grunder.",
                     "top_left_x": 161,
                     "top_left_y": 510,
                     "type": "text"
                   },
                   {
-                    "bottom_right_x": 1449,
+                    "bottom_right_x": 1469,
                     "bottom_right_y": 632,
                     "confidence_scores": null,
-                    "content": "FPA ger ett beslut med anledning av begäran om omprövning. I det beslutet får ändring sökas genom besvär. Anvisning om besvär ges i samband med beslutet om omprövning.",
+                    "content": "Om FPA godkänner alla yrkanden i dina besvär rättar FPA själv beslutet. Annars sänder FPA besvären och sitt utlåtande till besvärsnämnden för social trygghet för behandling.",
                     "top_left_x": 161,
-                    "top_left_y": 555,
+                    "top_left_y": 553,
                     "type": "text"
                   },
                   {
@@ -409,14 +409,14 @@
                 "hyperlinks": [],
                 "images": [],
                 "index": 0,
-                "markdown": "TEST – SYNTETISKT TESTDOKUMENT, INTE ETT VERKLIGT DOKUMENT\n\n# ANVISNING OM ÄNDRINGSSÖKANDE\n\nOm du är missnöjd med beslutet kan du begära omprövning. Begäran om omprövning ska göras inom 30 dagar från det att du fick del av beslutet.\n\nOm inte något annat visas anses du ha fått del av ett beslut som skickats per post den sjunde dagen efter att det skickades.\n\nDu kan begära omprövning i MittFPA eller skriftligen på adressen:\n\n**FPA, PB 10, 00056 FPA**\n\nAnge vilket beslut du begär omprövning av, vilken ändring du kräver och på vilka grunder.\n\nFPA ger ett beslut med anledning av begäran om omprövning. I det beslutet får ändring sökas genom besvär. Anvisning om besvär ges i samband med beslutet om omprövning.\n\nTEST · sida 2",
+                "markdown": "TEST – SYNTETISKT TESTDOKUMENT, INTE ETT VERKLIGT DOKUMENT\n\n# ANVISNING OM ÄNDRINGSSÖKANDE\n\nOm du är missnöjd med beslutet kan du söka ändring i det genom besvär hos besvärsnämnden för social trygghet. Besvären ska lämnas in till FPA inom 30 dagar från det att du fick del av beslutet.\n\nOm inte något annat visas anses du ha fått del av ett beslut som skickats per post den sjunde dagen efter att det skickades.\n\nDu kan anföra besvär i MittFPA eller skriftligen på adressen:\n\nFPA, PB 10, 00056 FPA\n\nAnge vilket beslut du söker ändring i, vilken ändring du kräver och på vilka grunder.\n\nOm FPA godkänner alla yrkanden i dina besvär rättar FPA själv beslutet. Annars sänder FPA besvären och sitt utlåtande till besvärsnämnden för social trygghet för behandling.\n\nTEST · sida 2",
                 "tables": []
               }
             ],
             "tables": null,
             "usage_info": {
               "credits": null,
-              "doc_size_bytes": 1731150,
+              "doc_size_bytes": 1733078,
               "pages_processed": 1,
               "pages_processed_annotation": null
             }

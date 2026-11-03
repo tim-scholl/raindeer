@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# VUOKRASOPIMUS ASUINHUONEISTOSTA\n\nSopimusnumero TEST-VS-2024-0621\n\n# 1. Sopijapuolet\n\nVuokranantaja: Opiskelija-asunnot Esimerkki sr, Y-tunnus TEST-0000009, Esimerkkikatu 1, 00100 Helsinki.\n\nVuokralainen: Iida Testilä, henkilötunnus [HETU].\n\n# 2. Vuokrakohde\n\nOsoite: Opiskelijakatu 5 B 18, 00560 Helsinki. Opiskelija-asunto, yksiö 1 h + kk + kph, pinta-ala 24,5 m², 2. kerros. Huoneistossa asuu 1 henkilö.\n\n# 3. Sopimuksen voimassaolo\n\nSopimus on voimassa toistaiseksi 1.8.2024 alkaen.\n\n# 4. Vuokra ja sen maksaminen\n\nVuokra on 500,00 € kuukaudessa. Vesimaksu: sisältyy vuokraan. Vuokra maksetaan kuukausittain etukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille [IBAN].\n\n# 5. Vakuus\n\nVuokralainen maksaa vakuutena 500,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde on päättynyt ja vuokralaisen velvoitteet on täytetty.\n\n# 6. Muut ehdot\n\nVuokraa tarkistetaan kerran vuodessa elokuun 1. päivästä alkaen. Vuokranantaja ilmoittaa uuden vuokran kirjallisesti viimeistään kaksi kuukautta ennen muutosta.\n\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3) kuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta. Irtisanomisaika lasketaan sen kalenterikuukauden viimeisestä päivästä, jonka aikana irtisanominen on tapahtunut.\n\nAsunto on opiskelija-asunto. Vuokralaisen on opiskeltava päätoimisesti, ja hänen on toimitettava vuokranantajalle opiskelutodistus kerran lukuvuodessa.\n\nHuoneistossa tupakointi on kielletty. Vuokralaisella on oltava kotivakuutus.\n\nMuilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).\n\n# 7. Allekirjoitukset\n\nTätä sopimusta on tehty kaksi samasanaista kappaletta, yksi kummallekin sopijapuolelle.\n\nHelsingissä 21.6.2024\n\nOpiskelija-asunnot Esimerkki sr\n\nVuokranantaja\n\nIida Testilä\n\nVuokralainen\n\nTEST · sivu 1\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# VUOKRASOPIMUS ASUINHUONEISTOSTA\n\nSopimusnumero TEST-VS-2024-0621\n\n# 1. Sopijapuolet\n\nVuokranantaja: Opiskelija-asunnot Esimerkki sr, Y-tunnus TEST-0000009, [ADDRESS], 00100 Helsinki.\n\nVuokralainen: [NAME], henkilötunnus [HETU].\n\n# 2. Vuokrakohde\n\nOsoite: [ADDRESS], 00560 Helsinki. Opiskelija-asunto, yksiö 1 h + kk + kph, pinta-ala 24,5 m², 2. kerros. Huoneistossa asuu 1 henkilö.\n\n# 3. Sopimuksen voimassaolo\n\nSopimus on voimassa toistaiseksi 1.8.2024 alkaen.\n\n# 4. Vuokra ja sen maksaminen\n\nVuokra on 500,00 € kuukaudessa. Vesimaksu: sisältyy vuokraan. Vuokra maksetaan kuukausittain etukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille [IBAN].\n\n# 5. Vakuus\n\nVuokralainen maksaa vakuutena 500,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde on päättynyt ja vuokralaisen velvoitteet on täytetty.\n\n# 6. Muut ehdot\n\nVuokraa tarkistetaan kerran vuodessa elokuun 1. päivästä alkaen. Vuokranantaja ilmoittaa uuden vuokran kirjallisesti viimeistään kaksi kuukautta ennen muutosta.\n\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3) kuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta. Irtisanomisaika lasketaan sen kalenterikuukauden viimeisestä päivästä, jonka aikana irtisanominen on tapahtunut.\n\nAsunto on opiskelija-asunto. Vuokralaisen on opiskeltava päätoimisesti, ja hänen on toimitettava vuokranantajalle opiskelutodistus kerran lukuvuodessa.\n\nHuoneistossa tupakointi on kielletty. Vuokralaisella on oltava kotivakuutus.\n\nMuilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).\n\n# 7. Allekirjoitukset\n\nTätä sopimusta on tehty kaksi samasanaista kappaletta, yksi kummallekin sopijapuolelle.\n\nHelsingissä 21.6.2024\n\nOpiskelija-asunnot Esimerkki sr\n\nVuokranantaja\n\n[NAME]\n\nVuokralainen\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "2519d332e2d3bac6618fede0258a2613693405979e18ce23592173f3cf3d85e4",
+      "hash": "81d80663b1ddde0462e81b05fdad02495b3742b3c467d8f4ed66f78559721307",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"rental_agreement\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"rental_agreement\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. User text is Finnish. Need analyze.\n\nDocument text: TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Title VUOKRASOPIMUS ASUINHUONEISTOSTA. It is a residential lease. Contains vuokranantaja, vuokralainen, vuokrasopimus, vakuus. So document_type rental_agreement.\n\nDraft? Need true only when text itself says document not in force yet: calls itself offer or draft, or says not signed (tarjous, luonnos, ei allekirjoitettu; anbud, utkast). Here says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean not in force? It says synthetic test document, not real document. But draft definition specifically: text itself says document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, but not necessarily draft? It is a test document. Could be considered not in force? The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. A signature section with place/date/names is not sign of draft. Here there is signature section with names but no actual signature? It says Allekirjoitukset, Helsingissä 21.6.2024, parties names. No explicit \"ei allekirjoitettu\". It says TEST synthetic test document, not real document. Does that count as not in force yet? It is not a real document, but maybe a test/sample. The draft flag likely false unless explicit draft/offer/not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" could be a disclaimer that it's not a real document, but not that it's a draft. It is a lease document, maybe sample. The schema wants draft true only when text itself says not in force yet. \"EI OIKEA ASIAKIRJA\" says not a real document, which implies not in force? But the examples: offer or draft, not signed. It doesn't say \"luonnos\". It says test document. Could be considered not in force? Need decide.\n\nThe task: sort documents person received. Personal identifiers placeholders. This is synthetic test document. It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. That likely is a test artifact, not a real lease. But classification by what document is: rental_agreement. Draft? If it's a test document, maybe not a draft? The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" = not a real document. Is that \"not in force yet\"? It says not real, not that it's a draft. It might be a sample/test, not in force. But the strict condition: calls itself an offer or a draft, or says it is not signed. It doesn't. So draft false.\n\nNeed output JSON string only: {\"document_type\":\"rental_agreement\",\"draft\":false}. Ensure no extra text. Final only JSON.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. User text is Finnish. Need analyze.\n\nDocument text: TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Title VUOKRASOPIMUS ASUINHUONEISTOSTA. It is a residential lease. Contains vuokranantaja, vuokralainen, vuokrasopimus, vakuus. So document_type rental_agreement.\n\nDraft? Need true only when text itself says document not in force yet: calls itself offer or draft, or says not signed (tarjous, luonnos, ei allekirjoitettu; anbud, utkast). Here says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean not in force? It says synthetic test document, not real document. But draft definition specifically: text itself says document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, but not necessarily draft? It is a test document. Could be considered not in force? The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. A signature section with place/date/names is not sign of draft. Here there is signature section with names but no actual signature? It says Allekirjoitukset, Helsingissä 21.6.2024, parties names. No explicit \"ei allekirjoitettu\". It says TEST synthetic test document, not real document. Does that count as not in force yet? It is not a real document, but maybe a test/sample. The draft flag likely false unless explicit draft/offer/not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" could be a disclaimer that it's not a real document, but not that it's a draft. It is a lease document, maybe sample. The schema wants draft true only when text itself says not in force yet. \"EI OIKEA ASIAKIRJA\" says not a real document, which implies not in force? But the examples: offer or draft, not signed. It doesn't say \"luonnos\". It says test document. Could be considered not in force? Need decide.\n\nThe task: sort documents person received. Personal identifiers placeholders. This is synthetic test document. It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. That likely is a test artifact, not a real lease. But classification by what document is: rental_agreement. Draft? If it's a test document, maybe not a draft? The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" = not a real document. Is that \"not in force yet\"? It says not real, not that it's a draft. It might be a sample/test, not in force. But the strict condition: calls itself an offer or a draft, or says it is not signed. It doesn't. So draft false.\n\nNeed output JSON string only: {\"document_type\":\"rental_agreement\",\"draft\":false}. Ensure no extra text. Final only JSON.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100170,
-            "id": "chatcmpl-e24ba33f-f5f3-456f-8fdb-56fdd99700c2",
+            "created": 1793699216,
+            "id": "chatcmpl-a4b490e7-5fcd-46c4-8456-504e10783955",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 1.214557562,
+              "created": 1793699216.5743682,
+              "prompt_time": 0.059643352999999996,
+              "queue_time": 1.4293425380000002,
+              "total_time": 2.705916166305542
+            },
             "usage": {
-              "completion_tokens": 22,
-              "prompt_tokens": 1599,
-              "total_tokens": 1621
+              "completion_tokens": 765,
+              "completion_tokens_details": {
+                "reasoning_tokens": 750
+              },
+              "prompt_tokens": 1806,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2571
             }
           },
           "status": 200

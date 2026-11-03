@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST - SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKela\nKansaneläkelaitos\nAsumisen tuet\n\nPÄÄTÖS\nPäätöspäivä                    15.9.2026\nLähetyspäivä                  16.9.2026\nPäätöksen tunnistee           TEST-AT-2026-091504\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nYleinen asumistuki\nTarkistuspäätös\n\nHakija                    Aleksi Niemelä\nHenkilötunnus           140392-937D\nHakemus saapunut        8.9.2026\n\nOlemme tarkistaneet yleisen asumistukesi, koska tulosi ovat muuttuneet. Asumistuen määrä muuttuu alla olevan taulukon mukaisesti.\n\nPäätös\n\n| Ajanjakso              | Asumistuki kuukaudessa | Huomioitu tulo kuukaudessa |\n|------------------------|------------------------|----------------------------|\n| 1.8.2026 - 31.8.2026   | 455,00 €               | 905,00 €                   |\n| 1.9.2026 - 30.4.2027   | 412,00 €               | 1 650,00 €                 |\n\nPerustelut\nAsumistuen määrään vaikuttavat ruokakunnan tulot, asumismenot, ruokakunnan koko ja asunnon sijaintikunta. Ruokakuntaasi kuuluu yksi henkilö.\n\nAsumismenoina on otettu huomioon vuokra 780,00 € ja vesimaksu 25,00 € kuukaudessa, yhteensä 805,00 € kuukaudessa.\n\nElokuun tulona on huomioitu toteutunut palkkasi. Syyskuusta alkaen tulona on huomioitu ilmoittamasi arvio ansiotuloistasi.\n\nEnnen tätä päätöstä sinulle maksettiin asumistukea 468,00 € kuukaudessa. Elokuulta liikaa maksettu tuki vähennetään seuraavasta maksusta.\n\nIlmoita Keralle, jos tulosi muuttuvat yli 400,00 € kuukaudessa tai jos asumismenosi muuttuvat.\n\nSovelletut säännökset\n– Laki yleisestä asumistuesta (938/2014) 17 §\n– Laki yleisestä asumistuesta (938/2014) 22 §\n\nPäätös on lähetetty sinulle sähköisesti OmaKelaan.\n\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\nTEST · sivu 1",
+                  "content": "\n\nTEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKela\nKansaneläkelaitos\nAsumisen tuet\n\nPÄÄTÖS\n\nPäätöspäivä 15.9.2026\nLähetyspäivä 16.9.2026\nPäätöksen tunniste TEST-AT-2026-091504\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nYleinen asumistuki\n\nTarkistuspäätös\n\nHakija Aleksi Niemelä\nHenkilötunnus 140392-937D\nHakemus saapunut 8.9.2026\n\nOlemme tarkistaneet yleisen asumistukesi, koska tulosi ovat muuttuneet. Asumistuuen määrä muuttuu alla olevan taulukon mukaisesti.\n\nPäätös\n\n| Ajanjakso | Asumistuki kuukaudessa | Huomioitu tulo kuukaudessa |\n|---|---|---|\n| 1.8.2026 - 31.8.2026 | 455,00 € | 905,00 € |\n| 1.9.2026 - 30.4.2027 | 412,00 € | 1 650,00 € |\n\nPerustelut\n\nAsumistuuen määrään vaikuttavat ruokakunnan tulot, asumismenot, ruokakunnan koko ja asunnon sijaintikunta. Ruokakuntaasi kuuluu yksi henkilö.\nAsumismenoina on otettu huomioon vuokra 780,00 € ja vesimaksu 25,00 € kuukaudessa, yhteensä 805,00 € kuukaudessa.\nElokuen tulona on huomioitu toteutunut palkkasi. Syyskuusta alkaen tulona on huomioitu ilmoittamasi arvio ansiotuloistasi.\nEnnen tätä päätöstä sinulle maksettiin asumistukea 468,00 € kuukaudessa. Elokuelta liikaa maksettu tuki vähennetään seuraavasta maksusta.\nIlmoita Kelaalle, jos tulosi muuttuvat yli 400,00 € kuukaudessa tai jos asumismenosi muuttuvat.\n\nSovelletut säännökset\n– Laki yleisestä asumistuesta (938/2014) 17 §\n– Laki yleisestä asumistuesta (938/2014) 22 §\n\nPäätös on lähetetty sinulle sähköisesti OmaKelaan.\n\nLisätietoja saat osoitteesta nela.fi ja OmaKelasta.\n\nTEST · sivu 1",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of the scanned document page. The document is in Finnish (with one header line in Finnish too). I need to transcribe exactly what is printed, preserving layout: heading lines, the decision block, the table as a Markdown table, paragraphs, and footer.\n\nLet me carefully read each element.\n\nTop header: \"TEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\"\n\nLeft column:\nKela\nKansaneläkelaitos\nAsumisen tuet\n\nRight column heading: PÄÄTÖS\nPäätöspäivä 15.9.2026\nLähetyspäivä 16.9.2026\nPäätöksen tunniste TEST-AT-2026-091504\n\nAddress block:\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nSection: Yleinen asumistuki\nTarkistuspäätös\n\nHakija Aleksi Niemelä\nHenkilötunnus 140392-937D\nHakemus saapunut 8.9.2026\n\nParagraph: Olemme tarkistaneet yleisen asumistukesi, koska tulosi ovat muuttuneet. Asumistuuen määrä muuttuu alla olevan taulukon mukaisesti.\n\nPäätös\nTable:\nAjanjakso | Asumistuki kuukaudessa | Huomioitu tulo kuukaudessa\n1.8.2026 - 31.8.2026 | 455,00 € | 905,00 €\n1.9.2026 - 30.4.2027 | 412,00 € | 1 650,00 €\n\nPerustelut\nParagraphs:\nAsumistuuen määrään vaikuttavat ruokakunnan tulot, asumismenot, ruokakunnan koko ja asunnon sijaintikunta. Ruokakuntaasi kuuluu yksi henkilö.\nAsumismenoina on otettu huomioon vuokra 780,00 € ja vesimaksu 25,00 € kuukaudessa, yhteensää 805,00 € kuukaudessa.\nElokuen tulona on huomioitu toteutunut palkkasi. Syyskuusta alkaen tulona on huomioitu ilmoittamasi arvio ansiotuloistasi.\nEnnen tätä päätöstä sinulle maksettiin asumistukea 468,00 € kuukaudessa. Elokuelta liikaa maksettu tuki vähennetään seuraavasta maksusta.\nIlmoita Kelaalle, jos tulosi muuttuvat yli 400,00 € kuukaudessa tai jos asumismenosi muuttuvat.\n\nSovellutet säännökset (Sovelletut säännökset)\n– Laki yleisestä asumistuesta (938/2014) 17 §\n– Laki yleisestä asumistuesta (938/2014) 22 §\n\nPäätös on lähetetty sinulle sähköisesti OmaKelaan.\n\nLisätietoja saat osoitteesta nela.fi ja OmaKelasta.\n\nFooter: TEST · sivu 1\n\nI'll write it in reading order. The table as Markdown.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of the scanned document page. The document is in Finnish (with one header line in Finnish too). I need to transcribe exactly what is printed, preserving layout: heading lines, the decision block, the table as a Markdown table, paragraphs, and footer.\n\nLet me carefully read each element.\n\nTop header: \"TEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\"\n\nLeft column:\nKela\nKansaneläkelaitos\nAsumisen tuet\n\nRight column heading: PÄÄTÖS\nPäätöspäivä 15.9.2026\nLähetyspäivä 16.9.2026\nPäätöksen tunniste TEST-AT-2026-091504\n\nAddress block:\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nSection: Yleinen asumistuki\nTarkistuspäätös\n\nHakija Aleksi Niemelä\nHenkilötunnus 140392-937D\nHakemus saapunut 8.9.2026\n\nParagraph: Olemme tarkistaneet yleisen asumistukesi, koska tulosi ovat muuttuneet. Asumistuuen määrä muuttuu alla olevan taulukon mukaisesti.\n\nPäätös\nTable:\nAjanjakso | Asumistuki kuukaudessa | Huomioitu tulo kuukaudessa\n1.8.2026 - 31.8.2026 | 455,00 € | 905,00 €\n1.9.2026 - 30.4.2027 | 412,00 € | 1 650,00 €\n\nPerustelut\nParagraphs:\nAsumistuuen määrään vaikuttavat ruokakunnan tulot, asumismenot, ruokakunnan koko ja asunnon sijaintikunta. Ruokakuntaasi kuuluu yksi henkilö.\nAsumismenoina on otettu huomioon vuokra 780,00 € ja vesimaksu 25,00 € kuukaudessa, yhteensää 805,00 € kuukaudessa.\nElokuen tulona on huomioitu toteutunut palkkasi. Syyskuusta alkaen tulona on huomioitu ilmoittamasi arvio ansiotuloistasi.\nEnnen tätä päätöstä sinulle maksettiin asumistukea 468,00 € kuukaudessa. Elokuelta liikaa maksettu tuki vähennetään seuraavasta maksusta.\nIlmoita Kelaalle, jos tulosi muuttuvat yli 400,00 € kuukaudessa tai jos asumismenosi muuttuvat.\n\nSovellutet säännökset (Sovelletut säännökset)\n– Laki yleisestä asumistuesta (938/2014) 17 §\n– Laki yleisestä asumistuesta (938/2014) 22 §\n\nPäätös on lähetetty sinulle sähköisesti OmaKelaan.\n\nLisätietoja saat osoitteesta nela.fi ja OmaKelasta.\n\nFooter: TEST · sivu 1\n\nI'll write it in reading order. The table as Markdown.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099352,
-            "id": "chatcmpl-74c4250f-b5b8-4a20-ad56-6abd3ec9c86b",
+            "created": 1793698944,
+            "id": "chatcmpl-4724a0de-458d-40b0-b68c-d782df2e6108",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 1.168255711,
+              "created": 1793698944.9154077,
+              "prompt_time": 0.570225609,
+              "queue_time": 0.45894039399999986,
+              "total_time": 2.1998660564422607
+            },
             "usage": {
-              "completion_tokens": 707,
-              "prompt_tokens": 3988,
-              "total_tokens": 4695
+              "completion_tokens": 1486,
+              "completion_tokens_details": {
+                "reasoning_tokens": 796
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 1551
+              },
+              "total_tokens": 3266
             }
           },
           "status": 200
@@ -35,8 +56,8 @@
       ]
     },
     {
-      "body_sha256": "be05b5d23217d6b95d5e139f901e67d71961ecd6d0c43faa6236d1f7c9a35826",
-      "hash": "d6f41ab9d5738096eb0aa3970a0568a3d0a69ced0df76cc74b8f29b25b24425f",
+      "body_sha256": "34a77e6e52bfe8011d055e34a98981409601e31b0b0ba070dba9e3b97d56bf82",
+      "hash": "784ef1506496a094e02239a8b1a5dd779ce41d71ca8108b24696da830ab56824",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -48,19 +69,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nMUUTOKSENHAKUOHJE\n\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on tehtävä 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\n\nEllei muuta näytetä, katsotaan, että olet saanut sähköisesti lähetetyn päätöksen tiedoksi kolmantena päivänä sen lähettämisestä.\n\nVoit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:\n\nKela, PL 10, 00056 KELA\n\nKerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.\n\nKela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. Ohje valituksen tekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.\n\nTämä päätös on tehty automaattisesti.\n\nTEST - sivu 2",
+                  "content": "\n\nTEST – SYNTTEETTINEN TESTIASIARKIRJA, EI OIKEA ASIARKIRJA\n\nMUUTOKSENHAKUOHJE\n\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta valittamalla sosiaaliturvan\nmuutoksenhakulautakunnalta. Valitus on toimitettava Kelaan 30 päivän kuluessa siitä, kun olet saanut\npäätöksestä tiedon.\nEllei muuta näytetä, katsotaan, että olet saanut sähköisesti lähetetyn päätöksen tiedoksi kolmantena päivänä\nsen lähettämisestä.\n\nVoit tehdä valituksen OmaKelassa tai kirjallisesti osoitteeseen:\nKela, PL 10, 00056 KELA\nKerro, mihin päätökseen haet muutosta, millaista muutosta vaadit ja millä perusteella.\nJos Kela hyväksyy valituksesi vaatimukset kaikilta osin, se oikaisee päätöksen itse. Muuten Kela toimittaa\nvalituksen ja lausuntonsa sosiaaliturvan muutoksenhakulautakunnalle käsiteltäväksi.\n\nTämä päätös on tehty automaattisesti.\n\nTEST · sivu 2",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of the provided image. The document is in Finnish. I need to transcribe all text exactly as printed, preserving formatting like bolding where appropriate (though plain text is usually standard unless markdown is requested, the prompt says \"Write a table as a Markdown table\" implying markdown is okay, but generally plain text transcription is safest for letters. I will use standard text representation).\n\nWait, looking at the image, there is a header \"TEST – SYNTTEETTINEN TESTIASIARKIRJA, EI OIKEA ASIARKIRJA\".\nThen a heading \"MUUTOKSENHAKUOHJE\".\nThen paragraphs of text.\nOne line is bolded: \"Kela, PL 10, 00056 KELA\".\nAnother line is bolded: \"Tämä päätös on tehty automaattisesti.\"\nFooter: \"TEST · sivu 2\".\n\nLet's transcribe carefully.\n\nHeader: TEST – SYNTTEETTINEN TESTIASIARKIRJA, EI OIKEA ASIARKIRJA\n\nHeading: MUUTOKSENHAKUOHJE\n\nParagraph 1:\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta valittamalla sosiaaliturvan\nmuutoksenhakulautakunnalta. Valitus on toimitettava Kelaan 30 päivän kuluessa siitä, kun olet saanut\npäätöksestä tiedon.\n\nParagraph 2:\nEllei muuta näytetä, katsotaan, että olet saanut sähköisesti lähetetyn päätöksen tiedoksi kolmantena päivänä\nsen lähettämisestä.\n\nParagraph 3:\nVoit tehdä valituksen OmaKelassa tai kirjallisesti osoitteeseen:\nKela, PL 10, 00056 KELA (This part looks bolded in the image)\n\nParagraph 4:\nKerro, mihin päätökseen haet muutosta, millaista muutosta vaadit ja millä perusteella.\n\nParagraph 5:\nJos Kela hyväksyy valituksesi vaatimukset kaikilta osin, se oikaisee päätöksen itse. Muuten Kela toimittaa\nvalituksen ja lausuntonsa sosiaaliturvan muutoksenhakulautakunnalle käsiteltäväksi.\n\nParagraph 6 (Bold):\nTämä päätös on tehty automaattisesti.\n\nFooter:\nTEST · sivu 2\n\nI will format the bold text as bold in markdown to match the visual emphasis, or just plain text. The prompt says \"Write out all the text... in reading order\". It doesn't explicitly demand markdown for non-table text, but standard practice for these tasks is often just plain text or markdown. I'll stick to plain text but maybe use bold markers if it helps clarity, or just plain text. Actually, looking at previous similar tasks, plain text is usually preferred unless it's a table. I'll just write the text. Wait, the prompt says \"Put headings on their own lines.\"\n\nLet's re-read the text to ensure accuracy.\n\"TEST – SYNTTEETTINEN TESTIASIARKIRJA, EI OIKEA ASIARKIRJA\"\n\"MUUTOKSENHAKUOHJE\"\n\"Jos olet tyytymätön päätökseen, voit hakea siihen muutosta valittamalla sosiaaliturvan\"\n\"muutoksenhakulautakunnalta. Valitus on toimitettava Kelaan 30 päivän kuluessa siitä, kun olet saanut\"\n\"päätöksestä tiedon.\"\n\"Ellei muuta näytetä, katsotaan, että olet saanut sähköisesti lähetetyn päätöksen tiedoksi kolmantena päivänä\"\n\"sen lähettämisestä.\"\n\"Voit tehdä valituksen OmaKelassa tai kirjallisesti osoitteeseen:\"\n\"Kela, PL 10, 00056 KELA\" (This line is bold in the image)\n\"Kerro, mihin päätökseen haet muutosta, millaista muutosta vaadit ja millä perusteella.\"\n\"Jos Kela hyväksyy valituksesi vaatimukset kaikilta osin, se oikaisee päätöksen itse. Muuten Kela toimittaa\"\n\"valituksen ja lausuntonsa sosiaaliturvan muutoksenhakulautakunnalle käsiteltäväksi.\"\n\"Tämä päätös on tehty automaattisesti.\" (This line is bold)\n\nFooter: \"TEST · sivu 2\"\n\nI will output the text now.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of the provided image. The document is in Finnish. I need to transcribe all text exactly as printed, preserving formatting like bolding where appropriate (though plain text is usually standard unless markdown is requested, the prompt says \"Write a table as a Markdown table\" implying markdown is okay, but generally plain text transcription is safest for letters. I will use standard text representation).\n\nWait, looking at the image, there is a header \"TEST – SYNTTEETTINEN TESTIASIARKIRJA, EI OIKEA ASIARKIRJA\".\nThen a heading \"MUUTOKSENHAKUOHJE\".\nThen paragraphs of text.\nOne line is bolded: \"Kela, PL 10, 00056 KELA\".\nAnother line is bolded: \"Tämä päätös on tehty automaattisesti.\"\nFooter: \"TEST · sivu 2\".\n\nLet's transcribe carefully.\n\nHeader: TEST – SYNTTEETTINEN TESTIASIARKIRJA, EI OIKEA ASIARKIRJA\n\nHeading: MUUTOKSENHAKUOHJE\n\nParagraph 1:\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta valittamalla sosiaaliturvan\nmuutoksenhakulautakunnalta. Valitus on toimitettava Kelaan 30 päivän kuluessa siitä, kun olet saanut\npäätöksestä tiedon.\n\nParagraph 2:\nEllei muuta näytetä, katsotaan, että olet saanut sähköisesti lähetetyn päätöksen tiedoksi kolmantena päivänä\nsen lähettämisestä.\n\nParagraph 3:\nVoit tehdä valituksen OmaKelassa tai kirjallisesti osoitteeseen:\nKela, PL 10, 00056 KELA (This part looks bolded in the image)\n\nParagraph 4:\nKerro, mihin päätökseen haet muutosta, millaista muutosta vaadit ja millä perusteella.\n\nParagraph 5:\nJos Kela hyväksyy valituksesi vaatimukset kaikilta osin, se oikaisee päätöksen itse. Muuten Kela toimittaa\nvalituksen ja lausuntonsa sosiaaliturvan muutoksenhakulautakunnalle käsiteltäväksi.\n\nParagraph 6 (Bold):\nTämä päätös on tehty automaattisesti.\n\nFooter:\nTEST · sivu 2\n\nI will format the bold text as bold in markdown to match the visual emphasis, or just plain text. The prompt says \"Write out all the text... in reading order\". It doesn't explicitly demand markdown for non-table text, but standard practice for these tasks is often just plain text or markdown. I'll stick to plain text but maybe use bold markers if it helps clarity, or just plain text. Actually, looking at previous similar tasks, plain text is usually preferred unless it's a table. I'll just write the text. Wait, the prompt says \"Put headings on their own lines.\"\n\nLet's re-read the text to ensure accuracy.\n\"TEST – SYNTTEETTINEN TESTIASIARKIRJA, EI OIKEA ASIARKIRJA\"\n\"MUUTOKSENHAKUOHJE\"\n\"Jos olet tyytymätön päätökseen, voit hakea siihen muutosta valittamalla sosiaaliturvan\"\n\"muutoksenhakulautakunnalta. Valitus on toimitettava Kelaan 30 päivän kuluessa siitä, kun olet saanut\"\n\"päätöksestä tiedon.\"\n\"Ellei muuta näytetä, katsotaan, että olet saanut sähköisesti lähetetyn päätöksen tiedoksi kolmantena päivänä\"\n\"sen lähettämisestä.\"\n\"Voit tehdä valituksen OmaKelassa tai kirjallisesti osoitteeseen:\"\n\"Kela, PL 10, 00056 KELA\" (This line is bold in the image)\n\"Kerro, mihin päätökseen haet muutosta, millaista muutosta vaadit ja millä perusteella.\"\n\"Jos Kela hyväksyy valituksesi vaatimukset kaikilta osin, se oikaisee päätöksen itse. Muuten Kela toimittaa\"\n\"valituksen ja lausuntonsa sosiaaliturvan muutoksenhakulautakunnalle käsiteltäväksi.\"\n\"Tämä päätös on tehty automaattisesti.\" (This line is bold)\n\nFooter: \"TEST · sivu 2\"\n\nI will output the text now.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099363,
-            "id": "chatcmpl-39650eff-805e-4cf8-bbe4-a8a5618c5856",
+            "created": 1793698948,
+            "id": "chatcmpl-50f4845a-3823-4e2b-960a-262acb4f0a07",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 1.086375635,
+              "created": 1793698948.4119203,
+              "prompt_time": 0.377197119,
+              "queue_time": 5.772411143999999,
+              "total_time": 7.238425254821777
+            },
             "usage": {
-              "completion_tokens": 280,
-              "prompt_tokens": 3988,
-              "total_tokens": 4268
+              "completion_tokens": 1298,
+              "completion_tokens_details": {
+                "reasoning_tokens": 1008
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 1551
+              },
+              "total_tokens": 3078
             }
           },
           "status": 200

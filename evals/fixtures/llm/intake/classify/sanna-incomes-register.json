@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nRaportti tulonsaajalle 5.10.2026\nklo 8.52\nTULOREKISTERI\nTULOREKISTERIOTE\nTulonsaaja: Sanna Heikkilä\nTunniste [HETU]\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.9.2026–30.9.2026\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 2\nTulorekisteriote Aikaväli: 1.9.2026-30.9.2026\nMaksetut palkat\nMaksaja: Kirjapaino Aaltonen Oy, TEST-0000012\nMaksupäivä Tulon tai maksun tyyppi Summa\nSyyskuu 2026\n10.9.2026 Suoritukset yhteensä 740,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 740,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 740,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 740,00\nSairausvakuutusmaksun perusteena olevat tulot 740,00\nTyöntekijän työeläkevakuutusmaksut 54,02\nTyöntekijän työttömyysvakuutusmaksut 6,59\nEnnakonpidätykset 159,10\nKuukausi yhteensä Suoritukset yhteensä 740,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 740,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 740,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 740,00\nSairausvakuutusmaksun perusteena olevat tulot 740,00\nTyöntekijän työeläkevakuutusmaksut 54,02\nTyöntekijän työttömyysvakuutusmaksut 6,59\nEnnakonpidätykset 159,10\nMaksaja: Siivouspalvelu Kirkas Oy, TEST-0000013\nMaksupäivä Tulon tai maksun tyyppi Summa\nSyyskuu 2026\n25.9.2026 Suoritukset yhteensä 500,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 500,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 500,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 500,00\nSairausvakuutusmaksun perusteena olevat tulot 500,00\nTyöntekijän työeläkevakuutusmaksut 36,50\nTyöntekijän työttömyysvakuutusmaksut 4,45\nEnnakonpidätykset 60,00\nKuukausi yhteensä Suoritukset yhteensä 500,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 500,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 500,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 500,00\nSairausvakuutusmaksun perusteena olevat tulot 500,00\nTyöntekijän työeläkevakuutusmaksut 36,50\nTyöntekijän työttömyysvakuutusmaksut 4,45\nEnnakonpidätykset 60,00\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nRaportti tulonsaajalle 5.10.2026\nklo 8.52\nTULOREKISTERI\nTULOREKISTERIOTE\nTulonsaaja: [NAME]\nTunniste [HETU]\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.9.2026–30.9.2026\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 2\nTulorekisteriote Aikaväli: 1.9.2026-30.9.2026\nMaksetut palkat\nMaksaja: Kirjapaino Aaltonen Oy, [NAME]\nMaksupäivä Tulon tai maksun tyyppi Summa\nSyyskuu 2026\n10.9.2026 Suoritukset yhteensä 740,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 740,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 740,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 740,00\nSairausvakuutusmaksun perusteena olevat tulot 740,00\nTyöntekijän työeläkevakuutusmaksut 54,02\nTyöntekijän työttömyysvakuutusmaksut 6,59\nEnnakonpidätykset 159,10\nKuukausi yhteensä Suoritukset yhteensä 740,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 740,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 740,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 740,00\nSairausvakuutusmaksun perusteena olevat tulot 740,00\nTyöntekijän työeläkevakuutusmaksut 54,02\nTyöntekijän työttömyysvakuutusmaksut 6,59\nEnnakonpidätykset 159,10\nMaksaja: Siivouspalvelu Kirkas Oy, TEST-0000013\nMaksupäivä Tulon tai maksun tyyppi Summa\nSyyskuu 2026\n25.9.2026 Suoritukset yhteensä 500,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 500,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 500,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 500,00\nSairausvakuutusmaksun perusteena olevat tulot 500,00\nTyöntekijän työeläkevakuutusmaksut 36,50\nTyöntekijän työttömyysvakuutusmaksut 4,45\nEnnakonpidätykset 60,00\nKuukausi yhteensä Suoritukset yhteensä 500,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 500,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 500,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 500,00\nSairausvakuutusmaksun perusteena olevat tulot 500,00\nTyöntekijän työeläkevakuutusmaksut 36,50\nTyöntekijän työttömyysvakuutusmaksut 4,45\nEnnakonpidätykset 60,00\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "7b907edd9d4ccc1675c748465231f46d3fd9b57dcbf0cb0452530e7986f7402f",
+      "hash": "56a021e4b2a83ae712031b5ec2bf939a2ab98b5cc5bcabecb0af212e4ff557d7",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"incomes_register_extract\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"incomes_register_extract\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish, says TEST synthetic test document. It is TULOREKISTERI TULOREKISTERIOTE, report to income recipient, period, paid wages, payers, payment dates, amounts. This is incomes_register_extract. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" means test synthetic test document, not real document. Does that count as not in force? It says not a real document, but not explicitly draft/offer/not signed. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" = not a real document. Is that \"not in force yet\"? It is a test document, synthetic, not real. Could be considered not in force? But specific criteria: calls itself offer or draft, or not signed. It doesn't say luonnos, tarjous, ei allekirjoitettu. It says test document, not real document. Need decide. Likely draft false because it's an extract, not a draft. The test header may be synthetic but not a draft. The document is an incomes register extract. Draft false.\n\nNeed final JSON string only. Ensure no extra text. {\"document_type\":\"incomes_register_extract\",\"draft\":false}\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish, says TEST synthetic test document. It is TULOREKISTERI TULOREKISTERIOTE, report to income recipient, period, paid wages, payers, payment dates, amounts. This is incomes_register_extract. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" means test synthetic test document, not real document. Does that count as not in force? It says not a real document, but not explicitly draft/offer/not signed. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" = not a real document. Is that \"not in force yet\"? It is a test document, synthetic, not real. Could be considered not in force? But specific criteria: calls itself offer or draft, or not signed. It doesn't say luonnos, tarjous, ei allekirjoitettu. It says test document, not real document. Need decide. Likely draft false because it's an extract, not a draft. The test header may be synthetic but not a draft. The document is an incomes register extract. Draft false.\n\nNeed final JSON string only. Ensure no extra text. {\"document_type\":\"incomes_register_extract\",\"draft\":false}\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099276,
-            "id": "chatcmpl-11ee6044-d7d7-4ef3-a15c-cf1bf1b6ff7e",
+            "created": 1793698905,
+            "id": "chatcmpl-791b2202-5f9c-41e8-97f3-f73aa71edaa6",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.230115502,
+              "created": 1793698905.6491718,
+              "prompt_time": 0.052979546,
+              "queue_time": 0.002646253999999987,
+              "total_time": 0.2876420021057129
+            },
             "usage": {
-              "completion_tokens": 22,
-              "prompt_tokens": 1879,
-              "total_tokens": 1901
+              "completion_tokens": 380,
+              "completion_tokens_details": {
+                "reasoning_tokens": 365
+              },
+              "prompt_tokens": 2096,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2476
             }
           },
           "status": 200

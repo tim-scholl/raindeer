@@ -19,7 +19,7 @@ from llm_support import (
 )
 from pydantic import SecretStr
 
-from raindeer.llm.aliases import DEFAULT_EXTERNAL_ALIASES, RECORDED_EXTERNAL_ALIASES, Alias
+from raindeer.llm.aliases import DEFAULT_EXTERNAL_ALIASES, LOCAL_EXTERNAL_ALIASES, Alias
 from raindeer.llm.client import LlmClient
 from raindeer.llm.replay import CassetteMissError, ReplayTransport
 from raindeer.llm.smoke.runner import CaseResult, Outcome, exit_code, run_case, run_suite
@@ -485,5 +485,5 @@ def _client_on(transport: httpx2.AsyncBaseTransport) -> LlmClient:
         max_retries=1,
         sleep=SleepRecorder(),
         # As the cassettes were recorded (ADR-0022).
-        external_aliases=RECORDED_EXTERNAL_ALIASES,
+        external_aliases=LOCAL_EXTERNAL_ALIASES,
     )

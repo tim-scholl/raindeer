@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nEsimerkki Vuokrakodit Oy\nEsimerkkikatu 1\n00100 Helsinki\nVuo kratarjous\n25.9.2026\n\nHei, kiitos kiinnostuksestasi asuntoon Esimerkkitie 8 A 12. Tarjoamme asuntoa sinulle 1.11.2026 alkaen alla olevan sopimusluonnoksen ehdoin. Tarjous on voimassa 5.10.2026 asti. Vahvista vastaanotto vastaamalla tähän viestiin, niin lähetämme sopimuksen sähköisesti allekirjoitettavaksi.\nSopimusluonnos on seuraavalla sivulla.\n\nYstävällisin terveisin\nEsimerkki Vuokrakodit Oy\n\nTEST · sivu 1",
+                  "content": "\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Esimerkki Vuokrakodit Oy\n\nEsimerkkikatu 1\n00100 Helsinki\n\n# Vuokratarjous\n\n25.9.2026\n\nHei, kiitos kiinnostuksestasi asuntoon Esimerkkitie 8 A 12. Tarjoamme asuntoa sinulle 1.11.2026 alkaen alla olevan sopimusluonnoksen ehdoin. Tarjous on voimassa 5.10.2026 asti. Vahvista vastaanotto vastaamalla tähän viestiin, niin lähetämme sopimuksen sähköisesti allekirjoitettavaksi.\n\nSopimusluonnos on seuraavalla sivulla.\n\nYstävällisin terveisin\nEsimerkki Vuokrakodit Oy\n\nTEST · sivu 1",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of the document. I will transcribe the text exactly as it appears, preserving the layout, headings, and body text in Finnish.\n\n1.  **Header**: \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\"\n2.  **Title/Address Block**:\n    *   Left: \"Esimerkki Vuokrakodit Oy\", \"Esimerkkikatu 1\", \"00100 Helsinki\"\n    *   Right: \"Vuokratarjous\", \"25.9.2026\"\n3.  **Body Text**: The paragraph starting with \"Hei, kiitos kiinnostuksestasi...\"\n4.  **Closing**: \"Ystävällisin terveisin\", \"Esimerkki Vuokrakodit Oy\"\n5.  **Footer**: \"TEST · sivu 1\"\n\nI will format this cleanly to match the visual structure.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of the document. I will transcribe the text exactly as it appears, preserving the layout, headings, and body text in Finnish.\n\n1.  **Header**: \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\"\n2.  **Title/Address Block**:\n    *   Left: \"Esimerkki Vuokrakodit Oy\", \"Esimerkkikatu 1\", \"00100 Helsinki\"\n    *   Right: \"Vuokratarjous\", \"25.9.2026\"\n3.  **Body Text**: The paragraph starting with \"Hei, kiitos kiinnostuksestasi...\"\n4.  **Closing**: \"Ystävällisin terveisin\", \"Esimerkki Vuokrakodit Oy\"\n5.  **Footer**: \"TEST · sivu 1\"\n\nI will format this cleanly to match the visual structure.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100215,
-            "id": "chatcmpl-7b40ccd9-1902-4dec-addb-e898763a87e9",
+            "created": 1793699239,
+            "id": "chatcmpl-a1a631f6-18d7-4567-8ae3-22ba3a14d066",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.724461446,
+              "created": 1793699239.7877257,
+              "prompt_time": 0.081507746,
+              "queue_time": 0.31594920000000004,
+              "total_time": 1.1237781047821045
+            },
             "usage": {
-              "completion_tokens": 213,
-              "prompt_tokens": 3988,
-              "total_tokens": 4201
+              "completion_tokens": 428,
+              "completion_tokens_details": {
+                "reasoning_tokens": 214
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2208
             }
           },
           "status": 200
@@ -48,19 +69,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# VUOKRASOPIMUS ASUINHUONEISTOSTA – LUONNOS\n\nSopimusnumero TEST-VS-2026-0926\nLUONNOS – EI ALLEKIRJOITETTU. Sopimus syntyy, kun molemmat osapuolet ovat allekirjoittaneet sen.\n\n**1. Sopijapuolet**\nVuokranantaja: Esimerkki Vuokrakodit Oy, Y-tunnus TEST-0000011, Esimerkkikatu 1, 00100 Helsinki.\nVuokralainen: Iida Testilä, henkilötunnus 150503A927C.\n\n**2. Vuokrakohde**\nOsoite: Esimerkkitie 8 A 12, 00510 Helsinki. Yksiö 1 h + kt + kph + parveke, pinta-ala 33,0 m², 2. kerros.\nHuoneistossa asuu 1 henkilö.\n\n**3. Sopimuksen voimassaolo**\nSopimus on voimassa toistaiseksi 1.11.2026 alkaen.\n\n**4. Vuokra ja sen maksaminen**\nVuokra on 750,00 € kuukaudessa. Vesimaksu: sisältyy vuokraan. Vuokra maksetaan kuukausittain etukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille FI65 9999 0000 4444 55.\n\n**5. Vakuus**\nVuokralainen maksaa vakuutena 1 500,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde on päättynyt ja vuokralaisen velvoitteet on täytetty.\n\n**6. Muut ehdot**\nVuokraa tarkistetaan kerran vuodessa tammikuun 1. päivästä alkaen, ensimmäisen kerran 1.1.2028. Vuokra muuttuu elinkustannusindeksin muutoksen mukaisesti.\n\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3) kuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta. Irtisanomisaika lasketaan sen kalenterikuukauden viimeisestä päivästä, jonka aikana irtisanominen on tapahtunut.\n\nHuoneistossa ja parvekkeella tupakointi on kielletty. Vuokralaisella on oltava kotivakuutus.\n\nMuilta osin noudatetaan lakia asuinharjoneiston vuokrauksesta (481/1995).\n\n**7. Allekirjoitukset**\nTätä sopimusta on tehty kaksi samasanaista kappaletta, yksi kummallekin sopijapuolelle.\n\nHelsingissä ____________\n\n______________________________       ______________________________\nEsimerkki Vuokrakodit Oy                 Iida Testilä\nVuokranantaja                          Vuokralainen\n\nTEST · sivu 2",
+                  "content": "\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# VUOKRASOPIMUS ASUINHUONEISTOSTA – LUONNOS\n\nSopimusnumero TEST-VS-2026-0926\nLUONNOS – EI ALLEKIRJOITETTU. Sopimus syntyy, kun molemmat osapuolet ovat allekirjoittaneet sen.\n\n**1. Sopijapuoleet**\nVuokranantaja: Esimerkki Vuokrakodit Oy, Y-tunnus TEST-0000011, Esimerkkikatu 1, 00100 Helsinki.\nVuokralainen: Iida Testilä, henkilötunnus 150503A927C.\n\n**2. Vuokrakohde**\nOsoite: Esimerkitie 8 A 12, 00510 Helsinki. Yksiö 1 h + kt + kph + parveke, pinta-ala 33,0 m², 2. kerros. Huoneistossa asuu 1 henkilö.\n\n**3. Sopimuksen voimassaolo**\nSopimus on voimassa toistaiseksi 1.11.2026 alkaen.\n\n**4. Vuokra ja sen maksaminen**\nVuokra on 750,00 € kuukaudessa. Vesimaksu: sisältyy vuokraan. Vuokra maksetaan kuukausittain etukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille FI65 9999 0000 4444 55.\n\n**5. Vakuus**\nVuokralainen maksaa vakuutena 1 500,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde on päättynyt ja vuokralaisen velvoitteet on täytetty.\n\n**6. Muut ehdot**\nVuurkrata tarkistetaa... Vuokraa tarkistetaan kerran vuodessa tammikuun 1. päivästä alkaen, ensimmäisen kerran 1.1.2028. Vuokra muuttuu elinkustannusindeksin muutoksen mukaisesti.\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3) kuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta. Irtisanomisaika lasketaan sen kalenterikuukauden viimeisestä päivästä, jonka aikana irtisanominen on tapahtunut.\nHuoneistossa ja parvekkeella tupakointi on kielletty. Vuokralaisella on oltava kotivakuutus.\nMuilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).\n\n**7. Allekirjoitukset**\nTätä sopimusta on tehty kaksi samanaista kappaletta, yksi kummallekin sopijapuolelle.\nHelsingissä ______________\n\nEsimerrkki Vuokrakodit Oy                    Iida Testilä\nVuokranantaja                                 Vuokralainen\n\nTEST - sivu 2",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of a Finnish document (a draft tenancy agreement). I need to copy all text exactly, preserving punctuation, special characters (ä, ö), and structure. No translation, no additions. I will read top to bottom.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of a Finnish document (a draft tenancy agreement). I need to copy all text exactly, preserving punctuation, special characters (ä, ö), and structure. No translation, no additions. I will read top to bottom.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100233,
-            "id": "chatcmpl-3fb44cb8-75ad-4aff-8c4c-8186e6d2b7db",
+            "created": 1793699242,
+            "id": "chatcmpl-9039eb4e-6a0c-44d0-bfb8-d7cbdd011d43",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.978177587,
+              "created": 1793699242.0253463,
+              "prompt_time": 0.075479621,
+              "queue_time": 0.39556502699999996,
+              "total_time": 1.4515888690948486
+            },
             "usage": {
-              "completion_tokens": 797,
-              "prompt_tokens": 3988,
-              "total_tokens": 4785
+              "completion_tokens": 848,
+              "completion_tokens_details": {
+                "reasoning_tokens": 52
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2628
             }
           },
           "status": 200

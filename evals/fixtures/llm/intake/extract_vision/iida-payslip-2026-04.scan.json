@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"employer\": \"Kirjakauppa Esimerkki Oy\",\n  \"pay_period\": {\n    \"start\": \"2026-04-01\",\n    \"end\": \"2026-04-30\"\n  },\n  \"payment_date\": \"2026-04-30\",\n  \"gross\": {\n    \"cents\": 160000,\n    \"currency\": \"EUR\"\n  },\n  \"deductions\": [\n    {\n      \"kind\": \"withholding_tax\",\n      \"amount\": {\n        \"cents\": 800,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"pension\",\n      \"amount\": {\n        \"cents\": 11680,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"unemployment_insurance\",\n      \"amount\": {\n        \"cents\": 1424,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"health_insurance\",\n      \"amount\": {\n        \"cents\": 1408,\n        \"currency\": \"EUR\"\n      }\n    }\n  ],\n  \"net\": {\n    \"cents\": 144688,\n    \"currency\": \"EUR\"\n  }\n}",
+                  "content": "\n\n{\"employer\": \"Kirjakauppa Esimerkki Oy\", \"pay_period\": {\"start\": \"2026-04-01\", \"end\": \"2026-04-30\"}, \"payment_date\": \"2026-04-30\", \"gross\": {\"cents\": 160000, \"currency\": \"EUR\"}, \"deductions\": [{\"kind\": \"withholding_tax\", \"amount\": {\"cents\": 800, \"currency\": \"EUR\"}}, {\"kind\": \"pension\", \"amount\": {\"cents\": 11680, \"currency\": \"EUR\"}}, {\"kind\": \"unemployment_insurance\", \"amount\": {\"cents\": 1424, \"currency\": \"EUR\"}}, {\"kind\": \"health_insurance\", \"amount\": {\"cents\": 1408, \"currency\": \"EUR\"}}], \"net\": {\"cents\": 144688, \"currency\": \"EUR\"}}",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants the payslip extracted into JSON. Let me read the document carefully.\n\nEmployer: \"Kirjakauppa Esimerkki Oy\"\n\nPay period (Palkkakausi): 1.4.2026 - 30.4.2026 → start 2026-04-01, end 2026-04-30\n\nPayment date (Maksupäivä): 30.4.2026 → 2026-04-30\n\nGross (Bruttopalkka): 1 600,00 € → 160000 cents\n\nDeductions (Vähennykset), in order printed:\n1. Ennakonpidätys → withholding_tax, 8,00 € → 800 cents\n2. Työntekijän eläkevakuutusmaksu (TyEL) → pension, 116,80 € → 11680 cents\n3. Työttömyysvakuutusmaksu → unemployment_insurance, 14,24 € → 1424 cents\n4. Sairausvakuutuksen päivärahamaksu → health_insurance, 14,08 € → 1408 cents\n\n(Vähennykset yhteensä is the total, not a deduction, so exclude.)\n\nNet (Maksetaan tilille / nettopalkka): 1 446,88 € → 144688 cents\n\nI'll ignore the Kertymät (year-to-date) section.\n\nNow produce JSON.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants the payslip extracted into JSON. Let me read the document carefully.\n\nEmployer: \"Kirjakauppa Esimerkki Oy\"\n\nPay period (Palkkakausi): 1.4.2026 - 30.4.2026 → start 2026-04-01, end 2026-04-30\n\nPayment date (Maksupäivä): 30.4.2026 → 2026-04-30\n\nGross (Bruttopalkka): 1 600,00 € → 160000 cents\n\nDeductions (Vähennykset), in order printed:\n1. Ennakonpidätys → withholding_tax, 8,00 € → 800 cents\n2. Työntekijän eläkevakuutusmaksu (TyEL) → pension, 116,80 € → 11680 cents\n3. Työttömyysvakuutusmaksu → unemployment_insurance, 14,24 € → 1424 cents\n4. Sairausvakuutuksen päivärahamaksu → health_insurance, 14,08 € → 1408 cents\n\n(Vähennykset yhteensä is the total, not a deduction, so exclude.)\n\nNet (Maksetaan tilille / nettopalkka): 1 446,88 € → 144688 cents\n\nI'll ignore the Kertymät (year-to-date) section.\n\nNow produce JSON.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100128,
-            "id": "chatcmpl-0c5fefe0-8830-4f0c-8ff4-7bbf5e2c20a6",
+            "created": 1793699191,
+            "id": "chatcmpl-c3332ec0-1d07-4bc9-bc02-9cfe6fcec154",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.338720237,
+              "created": 1793699191.9665365,
+              "prompt_time": 0.066689945,
+              "queue_time": 0.0026259560000000404,
+              "total_time": 0.41962456703186035
+            },
             "usage": {
-              "completion_tokens": 328,
-              "prompt_tokens": 4287,
-              "total_tokens": 4615
+              "completion_tokens": 587,
+              "completion_tokens_details": {
+                "reasoning_tokens": 369
+              },
+              "prompt_tokens": 2789,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 1551
+              },
+              "total_tokens": 3376
             }
           },
           "status": 200

@@ -579,7 +579,9 @@
     },
     "extract/ocr_hosted/aleksi-dental-invoice.scan": {
       "error": null,
-      "fields": {}
+      "fields": {
+        "invoice_date": "review"
+      }
     },
     "extract/ocr_hosted/aleksi-housing-allowance-revised.scan": {
       "error": null,
@@ -695,7 +697,10 @@
     },
     "extract/ocr_vision/aleksi-dental-invoice.scan": {
       "error": null,
-      "fields": {}
+      "fields": {
+        "invoice_date": "review",
+        "issuer": "wrong"
+      }
     },
     "extract/ocr_vision/aleksi-housing-allowance-revised.scan": {
       "error": null,
@@ -726,13 +731,20 @@
     "extract/ocr_vision/aleksi-yleistuki.scan": {
       "error": null,
       "fields": {
+        "legal_basis": "wrong",
         "periods[0].income_basis_monthly": "review",
         "sent_date": "review"
       }
     },
     "extract/ocr_vision/iida-incomes-register.restyled.scan": {
       "error": null,
-      "fields": {}
+      "fields": {
+        "entries[0].payer": "wrong",
+        "entries[1].payer": "wrong",
+        "entries[2].payer": "wrong",
+        "entries[3].payer": "wrong",
+        "entries[4].payer": "wrong"
+      }
     },
     "extract/ocr_vision/iida-incomes-register.scan": {
       "error": null,
@@ -755,14 +767,13 @@
     },
     "extract/ocr_vision/jari-health-invoice.scan": {
       "error": null,
-      "fields": {}
+      "fields": {
+        "issuer": "wrong"
+      }
     },
     "extract/ocr_vision/jari-incomes-register.restyled.scan": {
       "error": null,
-      "fields": {
-        "entries[0].income_type": "review",
-        "entries[1].income_type": "review"
-      }
+      "fields": {}
     },
     "extract/ocr_vision/jari-incomes-register.scan": {
       "error": null,
@@ -782,7 +793,8 @@
     "extract/ocr_vision/jari-toimeentulotuki.scan": {
       "error": null,
       "fields": {
-        "delivery_method": "review"
+        "delivery_method": "review",
+        "legal_basis": "wrong"
       }
     },
     "extract/ocr_vision/jari-water-invoice.scan": {
@@ -802,7 +814,9 @@
     },
     "extract/ocr_vision/sanna-housing-allowance.scan": {
       "error": null,
-      "fields": {}
+      "fields": {
+        "legal_basis": "wrong"
+      }
     },
     "extract/ocr_vision/sanna-incomes-register.restyled.scan": {
       "error": null,
@@ -814,7 +828,9 @@
     },
     "extract/text_layer/aleksi-dental-invoice": {
       "error": null,
-      "fields": {}
+      "fields": {
+        "invoice_date": "review"
+      }
     },
     "extract/text_layer/aleksi-housing-allowance-revised": {
       "error": null,
@@ -882,7 +898,9 @@
     },
     "extract/text_layer/jari-incomes-register.restyled": {
       "error": null,
-      "fields": {}
+      "fields": {
+        "entries[3].gross": "review"
+      }
     },
     "extract/text_layer/jari-payslip-misprint": {
       "error": null,
@@ -930,9 +948,7 @@
     },
     "extract/vision_hosted/aleksi-dental-invoice.scan": {
       "error": null,
-      "fields": {
-        "amount_due": "review"
-      }
+      "fields": {}
     },
     "extract/vision_hosted/aleksi-housing-allowance-revised.scan": {
       "error": null,
@@ -968,20 +984,187 @@
       }
     },
     "extract/vision_hosted/iida-incomes-register.restyled.scan": {
-      "error": null,
-      "fields": {}
+      "error": "ModelRequestError",
+      "fields": {
+        "entries[0].gross": "missing",
+        "entries[0].income_type": "missing",
+        "entries[0].payer": "missing",
+        "entries[0].payment_date": "missing",
+        "entries[10].earning_period": "missing",
+        "entries[10].gross": "missing",
+        "entries[10].income_type": "missing",
+        "entries[10].payer": "missing",
+        "entries[10].payment_date": "missing",
+        "entries[11].earning_period": "missing",
+        "entries[11].gross": "missing",
+        "entries[11].income_type": "missing",
+        "entries[11].payer": "missing",
+        "entries[11].payment_date": "missing",
+        "entries[12].earning_period": "missing",
+        "entries[12].gross": "missing",
+        "entries[12].income_type": "missing",
+        "entries[12].payer": "missing",
+        "entries[12].payment_date": "missing",
+        "entries[13].earning_period": "missing",
+        "entries[13].gross": "missing",
+        "entries[13].income_type": "missing",
+        "entries[13].payer": "missing",
+        "entries[13].payment_date": "missing",
+        "entries[14].earning_period": "missing",
+        "entries[14].gross": "missing",
+        "entries[14].income_type": "missing",
+        "entries[14].payer": "missing",
+        "entries[14].payment_date": "missing",
+        "entries[15].earning_period": "missing",
+        "entries[15].gross": "missing",
+        "entries[15].income_type": "missing",
+        "entries[15].payer": "missing",
+        "entries[15].payment_date": "missing",
+        "entries[16].earning_period": "missing",
+        "entries[16].gross": "missing",
+        "entries[16].income_type": "missing",
+        "entries[16].payer": "missing",
+        "entries[16].payment_date": "missing",
+        "entries[17].earning_period": "missing",
+        "entries[17].gross": "missing",
+        "entries[17].income_type": "missing",
+        "entries[17].payer": "missing",
+        "entries[17].payment_date": "missing",
+        "entries[18].earning_period": "missing",
+        "entries[18].gross": "missing",
+        "entries[18].income_type": "missing",
+        "entries[18].payer": "missing",
+        "entries[18].payment_date": "missing",
+        "entries[1].gross": "missing",
+        "entries[1].income_type": "missing",
+        "entries[1].payer": "missing",
+        "entries[1].payment_date": "missing",
+        "entries[2].gross": "missing",
+        "entries[2].income_type": "missing",
+        "entries[2].payer": "missing",
+        "entries[2].payment_date": "missing",
+        "entries[3].gross": "missing",
+        "entries[3].income_type": "missing",
+        "entries[3].payer": "missing",
+        "entries[3].payment_date": "missing",
+        "entries[4].gross": "missing",
+        "entries[4].income_type": "missing",
+        "entries[4].payer": "missing",
+        "entries[4].payment_date": "missing",
+        "entries[5].gross": "missing",
+        "entries[5].income_type": "missing",
+        "entries[5].payer": "missing",
+        "entries[5].payment_date": "missing",
+        "entries[6].gross": "missing",
+        "entries[6].income_type": "missing",
+        "entries[6].payer": "missing",
+        "entries[6].payment_date": "missing",
+        "entries[7].gross": "missing",
+        "entries[7].income_type": "missing",
+        "entries[7].payer": "missing",
+        "entries[7].payment_date": "missing",
+        "entries[8].gross": "missing",
+        "entries[8].income_type": "missing",
+        "entries[8].payer": "missing",
+        "entries[8].payment_date": "missing",
+        "entries[9].earning_period": "missing",
+        "entries[9].gross": "missing",
+        "entries[9].income_type": "missing",
+        "entries[9].payer": "missing",
+        "entries[9].payment_date": "missing",
+        "reporting_period": "missing"
+      }
     },
     "extract/vision_hosted/iida-incomes-register.scan": {
-      "error": null,
+      "error": "ModelRequestError",
       "fields": {
-        "entries[11].earning_period": "wrong",
-        "entries[12].earning_period": "wrong",
-        "entries[13].earning_period": "wrong",
-        "entries[14].earning_period": "wrong",
-        "entries[15].earning_period": "wrong",
-        "entries[16].earning_period": "wrong",
-        "entries[17].earning_period": "wrong",
-        "entries[18].earning_period": "wrong"
+        "entries[0].gross": "missing",
+        "entries[0].income_type": "missing",
+        "entries[0].payer": "missing",
+        "entries[0].payment_date": "missing",
+        "entries[10].earning_period": "missing",
+        "entries[10].gross": "missing",
+        "entries[10].income_type": "missing",
+        "entries[10].payer": "missing",
+        "entries[10].payment_date": "missing",
+        "entries[11].earning_period": "missing",
+        "entries[11].gross": "missing",
+        "entries[11].income_type": "missing",
+        "entries[11].payer": "missing",
+        "entries[11].payment_date": "missing",
+        "entries[12].earning_period": "missing",
+        "entries[12].gross": "missing",
+        "entries[12].income_type": "missing",
+        "entries[12].payer": "missing",
+        "entries[12].payment_date": "missing",
+        "entries[13].earning_period": "missing",
+        "entries[13].gross": "missing",
+        "entries[13].income_type": "missing",
+        "entries[13].payer": "missing",
+        "entries[13].payment_date": "missing",
+        "entries[14].earning_period": "missing",
+        "entries[14].gross": "missing",
+        "entries[14].income_type": "missing",
+        "entries[14].payer": "missing",
+        "entries[14].payment_date": "missing",
+        "entries[15].earning_period": "missing",
+        "entries[15].gross": "missing",
+        "entries[15].income_type": "missing",
+        "entries[15].payer": "missing",
+        "entries[15].payment_date": "missing",
+        "entries[16].earning_period": "missing",
+        "entries[16].gross": "missing",
+        "entries[16].income_type": "missing",
+        "entries[16].payer": "missing",
+        "entries[16].payment_date": "missing",
+        "entries[17].earning_period": "missing",
+        "entries[17].gross": "missing",
+        "entries[17].income_type": "missing",
+        "entries[17].payer": "missing",
+        "entries[17].payment_date": "missing",
+        "entries[18].earning_period": "missing",
+        "entries[18].gross": "missing",
+        "entries[18].income_type": "missing",
+        "entries[18].payer": "missing",
+        "entries[18].payment_date": "missing",
+        "entries[1].gross": "missing",
+        "entries[1].income_type": "missing",
+        "entries[1].payer": "missing",
+        "entries[1].payment_date": "missing",
+        "entries[2].gross": "missing",
+        "entries[2].income_type": "missing",
+        "entries[2].payer": "missing",
+        "entries[2].payment_date": "missing",
+        "entries[3].gross": "missing",
+        "entries[3].income_type": "missing",
+        "entries[3].payer": "missing",
+        "entries[3].payment_date": "missing",
+        "entries[4].gross": "missing",
+        "entries[4].income_type": "missing",
+        "entries[4].payer": "missing",
+        "entries[4].payment_date": "missing",
+        "entries[5].gross": "missing",
+        "entries[5].income_type": "missing",
+        "entries[5].payer": "missing",
+        "entries[5].payment_date": "missing",
+        "entries[6].gross": "missing",
+        "entries[6].income_type": "missing",
+        "entries[6].payer": "missing",
+        "entries[6].payment_date": "missing",
+        "entries[7].gross": "missing",
+        "entries[7].income_type": "missing",
+        "entries[7].payer": "missing",
+        "entries[7].payment_date": "missing",
+        "entries[8].gross": "missing",
+        "entries[8].income_type": "missing",
+        "entries[8].payer": "missing",
+        "entries[8].payment_date": "missing",
+        "entries[9].earning_period": "missing",
+        "entries[9].gross": "missing",
+        "entries[9].income_type": "missing",
+        "entries[9].payer": "missing",
+        "entries[9].payment_date": "missing",
+        "reporting_period": "missing"
       }
     },
     "extract/vision_hosted/iida-payslip-2026-04.scan": {
@@ -1057,9 +1240,7 @@
     },
     "extract/vision_vision/aleksi-dental-invoice.scan": {
       "error": null,
-      "fields": {
-        "amount_due": "review"
-      }
+      "fields": {}
     },
     "extract/vision_vision/aleksi-housing-allowance-revised.scan": {
       "error": null,
@@ -1095,20 +1276,187 @@
       }
     },
     "extract/vision_vision/iida-incomes-register.restyled.scan": {
-      "error": null,
-      "fields": {}
+      "error": "ModelRequestError",
+      "fields": {
+        "entries[0].gross": "missing",
+        "entries[0].income_type": "missing",
+        "entries[0].payer": "missing",
+        "entries[0].payment_date": "missing",
+        "entries[10].earning_period": "missing",
+        "entries[10].gross": "missing",
+        "entries[10].income_type": "missing",
+        "entries[10].payer": "missing",
+        "entries[10].payment_date": "missing",
+        "entries[11].earning_period": "missing",
+        "entries[11].gross": "missing",
+        "entries[11].income_type": "missing",
+        "entries[11].payer": "missing",
+        "entries[11].payment_date": "missing",
+        "entries[12].earning_period": "missing",
+        "entries[12].gross": "missing",
+        "entries[12].income_type": "missing",
+        "entries[12].payer": "missing",
+        "entries[12].payment_date": "missing",
+        "entries[13].earning_period": "missing",
+        "entries[13].gross": "missing",
+        "entries[13].income_type": "missing",
+        "entries[13].payer": "missing",
+        "entries[13].payment_date": "missing",
+        "entries[14].earning_period": "missing",
+        "entries[14].gross": "missing",
+        "entries[14].income_type": "missing",
+        "entries[14].payer": "missing",
+        "entries[14].payment_date": "missing",
+        "entries[15].earning_period": "missing",
+        "entries[15].gross": "missing",
+        "entries[15].income_type": "missing",
+        "entries[15].payer": "missing",
+        "entries[15].payment_date": "missing",
+        "entries[16].earning_period": "missing",
+        "entries[16].gross": "missing",
+        "entries[16].income_type": "missing",
+        "entries[16].payer": "missing",
+        "entries[16].payment_date": "missing",
+        "entries[17].earning_period": "missing",
+        "entries[17].gross": "missing",
+        "entries[17].income_type": "missing",
+        "entries[17].payer": "missing",
+        "entries[17].payment_date": "missing",
+        "entries[18].earning_period": "missing",
+        "entries[18].gross": "missing",
+        "entries[18].income_type": "missing",
+        "entries[18].payer": "missing",
+        "entries[18].payment_date": "missing",
+        "entries[1].gross": "missing",
+        "entries[1].income_type": "missing",
+        "entries[1].payer": "missing",
+        "entries[1].payment_date": "missing",
+        "entries[2].gross": "missing",
+        "entries[2].income_type": "missing",
+        "entries[2].payer": "missing",
+        "entries[2].payment_date": "missing",
+        "entries[3].gross": "missing",
+        "entries[3].income_type": "missing",
+        "entries[3].payer": "missing",
+        "entries[3].payment_date": "missing",
+        "entries[4].gross": "missing",
+        "entries[4].income_type": "missing",
+        "entries[4].payer": "missing",
+        "entries[4].payment_date": "missing",
+        "entries[5].gross": "missing",
+        "entries[5].income_type": "missing",
+        "entries[5].payer": "missing",
+        "entries[5].payment_date": "missing",
+        "entries[6].gross": "missing",
+        "entries[6].income_type": "missing",
+        "entries[6].payer": "missing",
+        "entries[6].payment_date": "missing",
+        "entries[7].gross": "missing",
+        "entries[7].income_type": "missing",
+        "entries[7].payer": "missing",
+        "entries[7].payment_date": "missing",
+        "entries[8].gross": "missing",
+        "entries[8].income_type": "missing",
+        "entries[8].payer": "missing",
+        "entries[8].payment_date": "missing",
+        "entries[9].earning_period": "missing",
+        "entries[9].gross": "missing",
+        "entries[9].income_type": "missing",
+        "entries[9].payer": "missing",
+        "entries[9].payment_date": "missing",
+        "reporting_period": "missing"
+      }
     },
     "extract/vision_vision/iida-incomes-register.scan": {
-      "error": null,
+      "error": "ModelRequestError",
       "fields": {
-        "entries[11].earning_period": "wrong",
-        "entries[12].earning_period": "wrong",
-        "entries[13].earning_period": "wrong",
-        "entries[14].earning_period": "wrong",
-        "entries[15].earning_period": "wrong",
-        "entries[16].earning_period": "wrong",
-        "entries[17].earning_period": "wrong",
-        "entries[18].earning_period": "wrong"
+        "entries[0].gross": "missing",
+        "entries[0].income_type": "missing",
+        "entries[0].payer": "missing",
+        "entries[0].payment_date": "missing",
+        "entries[10].earning_period": "missing",
+        "entries[10].gross": "missing",
+        "entries[10].income_type": "missing",
+        "entries[10].payer": "missing",
+        "entries[10].payment_date": "missing",
+        "entries[11].earning_period": "missing",
+        "entries[11].gross": "missing",
+        "entries[11].income_type": "missing",
+        "entries[11].payer": "missing",
+        "entries[11].payment_date": "missing",
+        "entries[12].earning_period": "missing",
+        "entries[12].gross": "missing",
+        "entries[12].income_type": "missing",
+        "entries[12].payer": "missing",
+        "entries[12].payment_date": "missing",
+        "entries[13].earning_period": "missing",
+        "entries[13].gross": "missing",
+        "entries[13].income_type": "missing",
+        "entries[13].payer": "missing",
+        "entries[13].payment_date": "missing",
+        "entries[14].earning_period": "missing",
+        "entries[14].gross": "missing",
+        "entries[14].income_type": "missing",
+        "entries[14].payer": "missing",
+        "entries[14].payment_date": "missing",
+        "entries[15].earning_period": "missing",
+        "entries[15].gross": "missing",
+        "entries[15].income_type": "missing",
+        "entries[15].payer": "missing",
+        "entries[15].payment_date": "missing",
+        "entries[16].earning_period": "missing",
+        "entries[16].gross": "missing",
+        "entries[16].income_type": "missing",
+        "entries[16].payer": "missing",
+        "entries[16].payment_date": "missing",
+        "entries[17].earning_period": "missing",
+        "entries[17].gross": "missing",
+        "entries[17].income_type": "missing",
+        "entries[17].payer": "missing",
+        "entries[17].payment_date": "missing",
+        "entries[18].earning_period": "missing",
+        "entries[18].gross": "missing",
+        "entries[18].income_type": "missing",
+        "entries[18].payer": "missing",
+        "entries[18].payment_date": "missing",
+        "entries[1].gross": "missing",
+        "entries[1].income_type": "missing",
+        "entries[1].payer": "missing",
+        "entries[1].payment_date": "missing",
+        "entries[2].gross": "missing",
+        "entries[2].income_type": "missing",
+        "entries[2].payer": "missing",
+        "entries[2].payment_date": "missing",
+        "entries[3].gross": "missing",
+        "entries[3].income_type": "missing",
+        "entries[3].payer": "missing",
+        "entries[3].payment_date": "missing",
+        "entries[4].gross": "missing",
+        "entries[4].income_type": "missing",
+        "entries[4].payer": "missing",
+        "entries[4].payment_date": "missing",
+        "entries[5].gross": "missing",
+        "entries[5].income_type": "missing",
+        "entries[5].payer": "missing",
+        "entries[5].payment_date": "missing",
+        "entries[6].gross": "missing",
+        "entries[6].income_type": "missing",
+        "entries[6].payer": "missing",
+        "entries[6].payment_date": "missing",
+        "entries[7].gross": "missing",
+        "entries[7].income_type": "missing",
+        "entries[7].payer": "missing",
+        "entries[7].payment_date": "missing",
+        "entries[8].gross": "missing",
+        "entries[8].income_type": "missing",
+        "entries[8].payer": "missing",
+        "entries[8].payment_date": "missing",
+        "entries[9].earning_period": "missing",
+        "entries[9].gross": "missing",
+        "entries[9].income_type": "missing",
+        "entries[9].payer": "missing",
+        "entries[9].payment_date": "missing",
+        "reporting_period": "missing"
       }
     },
     "extract/vision_vision/iida-payslip-2026-04.scan": {
@@ -1132,10 +1480,7 @@
     },
     "extract/vision_vision/jari-incomes-register.restyled.scan": {
       "error": null,
-      "fields": {
-        "entries[0].income_type": "review",
-        "entries[1].income_type": "review"
-      }
+      "fields": {}
     },
     "extract/vision_vision/jari-incomes-register.scan": {
       "error": null,

@@ -44,7 +44,7 @@ values:
   legal_basis:
     - Laki yleistuesta 2 luku 5 §
   appeal:
-    type: reconsideration
+    type: appeal
     recipient: Kela, PL 10, 00056 KELA
     period_days: 30
   periods:

@@ -74,21 +74,22 @@ GOLDEN = load_golden(GOLDEN_DIR)
 GOLDEN_CASES: Final = Path(__file__).parents[1] / "engines" / "deadlines" / "cases" / "golden.yaml"
 APP_URL: Final = "http://localhost:3100"
 
+APPEAL: Final = DeadlineKind.APPEAL.value
 RECONSIDERATION: Final = DeadlineKind.RECONSIDERATION_REQUEST.value
 # Each golden Kela decision's deadline as the rules table gives it (task 4.3 notes): the date,
-# the kind and the assumptions of an estimate. The housing allowance and yleistuki letters name
-# a reconsideration where the acts give a valitus, so their letter's 30 days are an estimate.
+# the kind and the assumptions of an estimate. Housing allowance and yleistuki letters name a
+# valitus (task 7.5), toimeentulotuki's a reconsideration.
 KELA_DEADLINES: Final = {
     # Electronic, sent 16.9.2026 -> served 23.9. (Kela's 7th day) -> 23.10.2026.
-    "aleksi-housing-allowance-revised": ("2026-10-23", ["letter_period_only"]),
+    "aleksi-housing-allowance-revised": ("2026-10-23", APPEAL, []),
     # Post, sent 4.9. -> served 11.9. -> Sunday 11.10. -> 12.10.2026.
-    "sanna-housing-allowance": ("2026-10-12", ["letter_period_only"]),
+    "sanna-housing-allowance": ("2026-10-12", APPEAL, []),
     # Post, sent 12.6. -> served 19.6. (Midsummer Eve) -> Sunday 19.7. -> 20.7.2026.
-    "mikael-bostadsbidrag": ("2026-07-20", ["letter_period_only"]),
+    "mikael-bostadsbidrag": ("2026-07-20", APPEAL, []),
     # No sending date: decided 8.5. -> served 15.5. -> Sunday 14.6. -> 15.6.2026.
-    "aleksi-yleistuki": ("2026-06-15", ["sent_date_from_decision_date", "letter_period_only"]),
+    "aleksi-yleistuki": ("2026-06-15", APPEAL, ["sent_date_from_decision_date"]),
     # No delivery method: sent 29.9., in person the earliest -> 29.10.2026 (434/2003 § 49 c).
-    "jari-toimeentulotuki": ("2026-10-29", ["shortest_delivery"]),
+    "jari-toimeentulotuki": ("2026-10-29", RECONSIDERATION, ["shortest_delivery"]),
 }
 YLEISTUKI, REVISED = "aleksi-yleistuki", "aleksi-housing-allowance-revised"
 
@@ -278,10 +279,10 @@ def test_the_expected_dates_are_the_golden_cases() -> None:
     """The dates written here are the ones the engine's golden cases compute (task 4.3)."""
     cases = _golden_cases()
     assert set(cases) == set(KELA_DEADLINES)
-    for document, (due, assumptions) in KELA_DEADLINES.items():
+    for document, (due, kind, assumptions) in KELA_DEADLINES.items():
         case = cases[document]
         assert (case["due_date"].isoformat(), case["assumptions"]) == (due, assumptions)
-        assert case["kind"] == RECONSIDERATION
+        assert case["kind"] == kind
 
 
 @pytest.mark.parametrize("document", list(KELA_DEADLINES))
@@ -299,7 +300,7 @@ async def test_a_reviewed_golden_kela_decision_gets_its_deadline(api: Api, docum
     assert rows and "proposed" not in {d["status"] for d in detail["decisions"]}
     (card,) = _deadline_cards(await api.get("/v1/now"))
     payload = card["payload"]
-    due, assumptions = KELA_DEADLINES[document]
+    due, kind, assumptions = KELA_DEADLINES[document]
     assert (payload["due_date"], payload["assumptions"]) == (due, assumptions)
     assert (payload["due_date"], payload["assumptions"]) == (
         expected["due_date"].isoformat(),
@@ -314,7 +315,7 @@ async def test_a_reviewed_golden_kela_decision_gets_its_deadline(api: Api, docum
     deadlines = [e for e in timeline["entries"] if e["kind"] == "deadline"]
     assert [e["id"] for e in deadlines] == [deadline_id]
     (entry,) = deadlines
-    assert (entry["status"], entry["deadline_kind"]) == ("proposed", expected["kind"])
+    assert (entry["status"], entry["deadline_kind"]) == ("proposed", kind)
     assert (entry["due"]["value"], entry["assumptions"]) == (due, assumptions)
     # Nothing is reminded before the user tracks it.
     assert entry["next_reminder_at"] is None
@@ -380,8 +381,8 @@ async def _flow(
         _check_email(
             message,
             mailbox.address,
-            "Muistutus: Oikaisuvaatimuksen määräaika, 15.6.2026",
-            DeadlineKind.RECONSIDERATION_REQUEST,
+            "Muistutus: Valituksen määräaika, 15.6.2026",
+            DeadlineKind.APPEAL,
             yleistuki_due,
             lead,
         )
@@ -439,8 +440,8 @@ async def _flow(
         _check_email(
             message,
             mailbox.address,
-            "Muistutus: Oikaisuvaatimuksen määräaika, 23.10.2026",
-            DeadlineKind.RECONSIDERATION_REQUEST,
+            "Muistutus: Valituksen määräaika, 23.10.2026",
+            DeadlineKind.APPEAL,
             revised_due,
             lead,
         )

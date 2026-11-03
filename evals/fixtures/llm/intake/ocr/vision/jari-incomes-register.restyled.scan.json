@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST - SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRaportti tulonsaajalle\n3.10.2026\nklo 14.07\n\nTULOREKISTERI\n\nTULOREKISTERIOTE\n\nTulonsaaja: Jari Salonen\n\nTunniste 090201A927K\n\nMaakoodi: FI Suomi\n\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\n\nAikaväli: 1.7.2026-30.9.2026\n\nTEST · sivu 1",
+                  "content": "\n\nTEST – SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRaportti tuloonsaajalle\n3.10.2026\nklo 14.07\n\nTULOREKISTERI\nTULOREKISTERIOTE\n\nTuloonsaaja: Jari Salonen\nTunniste 090201A927K\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.7.2026–30.9.2026\n\nTEST · sivu 1",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of the document. I need to transcribe all text exactly as printed, in reading order. There is a \"TEST\" watermark in the background which I should omit as it's a watermark, but actually the instruction says \"all the text printed on the page\". The watermark is part of the image. However, typically watermarks like \"TEST\" are considered part of the document. Let me look carefully. The top header says \"TEST - SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\". The footer says \"TEST · sivu 1\". The large watermark in the middle says \"TEST\". I will include the header and footer text. The watermark is a large overlay; I'll omit it as it's a watermark rather than document content, but the header/footer \"TEST\" are printed text. Actually, to be safe, I'll transcribe the readable document text in reading order. The watermark \"TEST\" is superimposed; I'll leave it out as it's not in reading order of content. Let me transcribe.\n\nReading order:\n- Top left: TEST – SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n- Header: Raporti tuloonsaajalle ... wait \"Raporti tuloonsaajalle\"? Let me read: \"Raporti tuloonsaajalle\" - actually it says \"Raporti tuloonsaajalle\"? The image shows \"Raporti tuloonsaajalle\" - hmm the text is \"Raporti tuloonsaajalle\"? Let me look: \"Raporti tuloonsaajalle\" - the OCR shows \"Raporti tuloonsaajalle\" but the image text reads \"Raporti tuloonsaajalle\"? The visible text: \"Raporti tuloonsaajalle\" - I see \"Raporti tuloonsaajalle\". Wait the image shows \"Raporti tuloonsaajalle\"? The text in image: \"Raporti tuloonsaajalle\" - actually it's \"Raporti tuloonsaajalle\". Let me look at the letters: \"R a p o r t t i   t u l o n s a a j a l l e\". Yes \"Raporti tuloonsaajalle\" no, \"Raporti\" with double t? The image shows \"Raporti tuloonsaajalle\"? It shows \"Raporti tuloonsaajalle\" - I'll transcribe as \"Raporti tuloonsaajalle\"? The image clearly shows \"Raporti tuloonsaajalle\"? The text reads \"Raporti tuloonsaajalle\". Hmm the first word: \"Raporti\" - I see \"Raporti\" with letters R-a-p-o-r-t-t-i? The image shows \"Raporti tuloonsaajalle\". Actually it shows \"Raporti tuloonsaajalle\" - the first word appears as \"Raporti\" but with double t: \"Raporti\". Let me settle: \"Raporti tuloonsaajalle\". The image text: \"Raporti tuloonsaajalle\". I'll go with \"Raporti tuloonsaajalle\"? The visible is \"Raporti tuloonsaajalle\". Wait I keep flip-flopping. The image shows: \"Raporti tuloonsaajalle\" - first word R,a,p,o,r,t,t,i = \"Raporti\"? That's 8 letters: R-a-p-o-r-t-t-i = Raporti? No, R-a-p-o-r-t-t-i would be \"Raporti\" only if it's R-a-p-o-r-t-i (7). Let me look at the image: \"Raporti\" - the rendered text in my view is \"Raporti tuloonsaajalle\"? The provided image text reads \"Raporti tuloonsaajalle\". I'll trust \"Raporti tuloonsaajalle\". Hmm but the standard Finnish phrase is \"Raportti tuloonsaajalle\" (Report to the income recipient). Yes! \"Raportti\" with double t. The image shows \"Raporti tuloonsaajalle\"? The standard is \"Raportti\". The image likely shows \"Raportti tuloonsaajalle\". Looking carefully at the image, the first word has \"Raporti\" then \"t\"... Actually the image shows \"Raporti tuloonsaajalle\" where the \"tt\" might be present. The Finnish word is \"Raportti\". I'll transcribe as \"Raportti tuloonsaajalle\".\n\nRight side: 3.10.2026 / klo 14.07\n\nCenter: TULOREKISTERI\nTULOREKISTERIOTE\n\nBox:\nTuloonsaaja: Jari Salonen\nTunniste 090201A927K\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.7.2026–30.9.2026\n\nFooter: TEST · sivu 1\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of the document. I need to transcribe all text exactly as printed, in reading order. There is a \"TEST\" watermark in the background which I should omit as it's a watermark, but actually the instruction says \"all the text printed on the page\". The watermark is part of the image. However, typically watermarks like \"TEST\" are considered part of the document. Let me look carefully. The top header says \"TEST - SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\". The footer says \"TEST · sivu 1\". The large watermark in the middle says \"TEST\". I will include the header and footer text. The watermark is a large overlay; I'll omit it as it's a watermark rather than document content, but the header/footer \"TEST\" are printed text. Actually, to be safe, I'll transcribe the readable document text in reading order. The watermark \"TEST\" is superimposed; I'll leave it out as it's not in reading order of content. Let me transcribe.\n\nReading order:\n- Top left: TEST – SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n- Header: Raporti tuloonsaajalle ... wait \"Raporti tuloonsaajalle\"? Let me read: \"Raporti tuloonsaajalle\" - actually it says \"Raporti tuloonsaajalle\"? The image shows \"Raporti tuloonsaajalle\" - hmm the text is \"Raporti tuloonsaajalle\"? Let me look: \"Raporti tuloonsaajalle\" - the OCR shows \"Raporti tuloonsaajalle\" but the image text reads \"Raporti tuloonsaajalle\"? The visible text: \"Raporti tuloonsaajalle\" - I see \"Raporti tuloonsaajalle\". Wait the image shows \"Raporti tuloonsaajalle\"? The text in image: \"Raporti tuloonsaajalle\" - actually it's \"Raporti tuloonsaajalle\". Let me look at the letters: \"R a p o r t t i   t u l o n s a a j a l l e\". Yes \"Raporti tuloonsaajalle\" no, \"Raporti\" with double t? The image shows \"Raporti tuloonsaajalle\"? It shows \"Raporti tuloonsaajalle\" - I'll transcribe as \"Raporti tuloonsaajalle\"? The image clearly shows \"Raporti tuloonsaajalle\"? The text reads \"Raporti tuloonsaajalle\". Hmm the first word: \"Raporti\" - I see \"Raporti\" with letters R-a-p-o-r-t-t-i? The image shows \"Raporti tuloonsaajalle\". Actually it shows \"Raporti tuloonsaajalle\" - the first word appears as \"Raporti\" but with double t: \"Raporti\". Let me settle: \"Raporti tuloonsaajalle\". The image text: \"Raporti tuloonsaajalle\". I'll go with \"Raporti tuloonsaajalle\"? The visible is \"Raporti tuloonsaajalle\". Wait I keep flip-flopping. The image shows: \"Raporti tuloonsaajalle\" - first word R,a,p,o,r,t,t,i = \"Raporti\"? That's 8 letters: R-a-p-o-r-t-t-i = Raporti? No, R-a-p-o-r-t-t-i would be \"Raporti\" only if it's R-a-p-o-r-t-i (7). Let me look at the image: \"Raporti\" - the rendered text in my view is \"Raporti tuloonsaajalle\"? The provided image text reads \"Raporti tuloonsaajalle\". I'll trust \"Raporti tuloonsaajalle\". Hmm but the standard Finnish phrase is \"Raportti tuloonsaajalle\" (Report to the income recipient). Yes! \"Raportti\" with double t. The image shows \"Raporti tuloonsaajalle\"? The standard is \"Raportti\". The image likely shows \"Raportti tuloonsaajalle\". Looking carefully at the image, the first word has \"Raporti\" then \"t\"... Actually the image shows \"Raporti tuloonsaajalle\" where the \"tt\" might be present. The Finnish word is \"Raportti\". I'll transcribe as \"Raportti tuloonsaajalle\".\n\nRight side: 3.10.2026 / klo 14.07\n\nCenter: TULOREKISTERI\nTULOREKISTERIOTE\n\nBox:\nTuloonsaaja: Jari Salonen\nTunniste 090201A927K\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.7.2026–30.9.2026\n\nFooter: TEST · sivu 1\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100341,
-            "id": "chatcmpl-99a89944-ce30-404b-bcd0-e221fe30ff02",
+            "created": 1793699297,
+            "id": "chatcmpl-d3be1502-ba32-4f32-8baa-a7bab897ee6d",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 1.225028827,
+              "created": 1793699297.8383849,
+              "prompt_time": 0.063530227,
+              "queue_time": 0.34215264700000003,
+              "total_time": 1.632918119430542
+            },
             "usage": {
-              "completion_tokens": 155,
-              "prompt_tokens": 3988,
-              "total_tokens": 4143
+              "completion_tokens": 1268,
+              "completion_tokens_details": {
+                "reasoning_tokens": 1112
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 3048
             }
           },
           "status": 200
@@ -48,19 +69,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTulorekisteriote\nAikaväli: 1.7.2026-30.9.2026\n2(2)\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| | Ennakonpidätysket | 99,36 |\n| Kuukausi yhteensä | Yleistuki, ajalle 1.7.2026–31.7.2026 | 662,40 |\n| | Ennakonpidätysket | 99,36 |\n| Syyskuu 2026 |  |  |\n| 3.9.2026 | Yleistuki, ajalle 1.8.2026–31.8.2026 | 401,20 |\n| | Ennakonpidätysket | 60,18 |\n| Kuukausi yhteensä | Yleistuki, ajalle 1.8.2026–31.8.2026 | 401,20 |\n| | Ennakonpidätysket | 60,18 |\n\nMuut maksetut tulot\nMaksaja: Vakuutusosakeyhtiö Esimerkki, TEST-0000014\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 |  |  |\n| 25.9.2026 | Vakuutuskorvaus | 150,00 |\n| | Ennakonpidätysket | 0,00 |\n| Kuukausi yhteensä | Vakuutuskorvaus | 150,00 |\n| | Ennakonpidätysket | 0,00 |\n\nTEST · sivu 3",
+                  "content": "\n\nTEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTulorekisteriote\nAikaväli: 1.7.2026-30.9.2026\n2(2)\n\nMaksupäivä\nTulon tai maksun tyyppi\nSumma\nEnnakonpidätykset\n99,36\nKuukausi yhteensä\nYleistuki, ajalle 1.7.2026–31.7.2026\n662,40\nEnnakonpidätykset\n99,36\nSyyskuu 2026\n3.9.2026\nYleistuki, ajalle 1.8.2026–31.8.2026\n401,20\nEnnakonpidätykset\n60,18\nKuukausi yhteensä\nYleistuki, ajalle 1.8.2026–31.8.2026\n401,20\nEnnakonpidätykset\n60,18\n\nMuut maksetut tulot\nMaksaja: Vakuutusosakeyhtiö Esimerkki, TEST-0000014\n\nMaksupäivä\nTulon tai maksun tyyppi\nSumma\nSyyskuu 2026\n25.9.2026\nVakuutuskorvaus\n150,00\nEnnakonpidätykset\n0,00\nKuukausi yhteensä\nVakuutuskorvaus\n150,00\nEnnakonpidätykset\n0,00\n\nTEST · sivu 3",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of a Finnish document. I need to capture all text exactly, including the header, tables, and footer, preserving the structure. The document contains two tables with income details. I will transcribe row by row, maintaining the layout as much as possible with plain text and table representation.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of a Finnish document. I need to capture all text exactly, including the header, tables, and footer, preserving the structure. The document contains two tables with income details. I will transcribe row by row, maintaining the layout as much as possible with plain text and table representation.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100371,
-            "id": "chatcmpl-d038cc95-8593-4824-80b9-c85b0d91b692",
+            "created": 1793699303,
+            "id": "chatcmpl-15e46db4-c426-4e7f-91e4-2b2cfe9729cf",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.510890108,
+              "created": 1793699303.0811746,
+              "prompt_time": 0.071944889,
+              "queue_time": 0.300122215,
+              "total_time": 0.8851377964019775
+            },
             "usage": {
-              "completion_tokens": 484,
-              "prompt_tokens": 3988,
-              "total_tokens": 4472
+              "completion_tokens": 488,
+              "completion_tokens_details": {
+                "reasoning_tokens": 64
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2268
             }
           },
           "status": 200
@@ -81,19 +123,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTulorekisteriote\nAikaväli: 1.7.2026-30.9.2026\n1(2)\n\nMasketut pal kat\nMaksaja: Ravintola Kalliola Oy, TEST-0000006\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Elokuu 2026 |  |  |\n| 20.8.2026 | Suoritukset yhteensä | 384,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 384,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 384,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 384,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 384,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 28,03 |\n|  | Työntekijän työttömyysvakuutusmaksut | 3,42 |\n|  | Ennakonpidätykset | 57,60 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 384,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 384,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 384,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 384,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 384,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 28,03 |\n|  | Työntekijän työttömyysvakuutusmaksut | 3,42 |\n|  | Ennakonpidätykset | 57,60 |\n| Syyskuu 2026 |  |  |\n| 18.9.2026 | Suoritukset yhteensä | 512,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 512,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 512,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 512,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 512,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 37,38 |\n|  | Työntekijän työttömyysvakuutusmaksut | 4,56 |\n|  | Ennakonpidätykset | 76,80 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 512,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 512,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 512,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 512,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 512,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 37,38 |\n|  | Työntekijän työttömyysvakuutusmaksut | 4,56 |\n|  | Ennakonpidätykset | 76,80 |\n\nMasketut etuudet\nMaksaja: Kansaneläkelaitos\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Heinäkuu 2026 |  |  |\n| 3.7.2026 | Yleistuki, ajalle 1.6.2026-30.6.2026 | 640,00 |\n|  | Ennakonpidätykset | 96,00 |\n| Kuukausi yhteensä | Yleistuki, ajalle 1.6.2026-30.6.2026 | 640,00 |\n|  | Ennakonpidätykset | 96,00 |\n| Elokuu 2026 |  |  |\n| 4.8.2026 | Yleistuki, ajalle 1.7.2026-31.7.2026 | 662,40 |\n\nTEST - sivu 2",
+                  "content": "\n\nTEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTulorekisteriote\n\nAikaväli: 1.7.2026–30.9.2026\n\n1(2)\n\n## Maksetut palkat\n\n**Maksaja: Ravintola Kalliola Oy, TEST-0000006**\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Elokkuu 2026 | | |\n| 20.8.2026 | Suorituskes yhteensä | 384,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 384,00 |\n| | Työtapaturma- ja ammatiltautuvakuutusmaksun perusteena olevat tulot | 384,00 |\n| | Työttmyysvakuutusmaksun perusteena olevat tulot | 384,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 384,00 |\n| | Työntekijän työeläkevakuutusmaksut | 28,03 |\n| | Työntekijän työllmyysvakuutusmaksut | 3,42 |\n| | Ennakonpidätysset | 57,60 |\n| Kuukausi yhteensä | Suorituskes yhteensä | 384,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 384,00 |\n| | Työtapaturma- ja ammatittaativakuutusmaksun perusteena olevat tulot | 384,00 |\n| | Työtmyysvakuutusmaksun perusteena olevat tulot | 384,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 384,00 |\n| | Työntekijän työeläkevakuutusmaksut | 28,03 |\n| | Työntekijän työttmyysvakuutusmaksut | 3,42 |\n| | Ennakonpidätysset | 57,60 |\n| Syyskuu 2026 | | |\n| 18.9.2026 | Suorituskes yhteensä | 512,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 512,00 |\n| | Työtapaturma- ja ammatittaativakuutusmaksun perusteena olevat tulot | 512,00 |\n| | Työttmyysvakuutusmaksun perusteena olevat tulot | 512,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 512,00 |\n| | Työntekijän työeläkevakuutusmaksut | 37,38 |\n| | Työntekijän työttmyysvakuutusmaksut | 4,56 |\n| | Ennakonpidätysset | 76,80 |\n| Kuukausi yhteensä | Suorituskes yhteensä | 512,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 512,00 |\n| | Työtapaturma- ja ammatittaativakuutusmaksun perusteena olevat tulot | 512,00 |\n| | Työttmyysvakuutusmaksun perusteena olevat tulot | 512,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 512,00 |\n| | Työntekijän työeläkevakuutusmaksut | 37,38 |\n| | Työntekijän työttmyysvakuutusmaksut | 4,56 |\n| | Ennakonpidätysset | 76,80 |\n\n## Maksetut etuudet\n\n**Maksaja: Kansaneläkelaitos**\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Heinäkuu 2026 | | |\n| 3.7.2026 | Yleisutuki, ajalle 1.6.2026–30.6.2026 | 640,00 |\n| | Ennakonpidätysset | 96,00 |\n| Kuukausi yhteensä | Yleisutuki, ajalle 1.6.2026–30.6.2026 | 640,00 |\n| | Ennakonpidätysset | 96,00 |\n| Elokkuu 2026 | | |\n| 4.8.2026 | Yleisutuki, ajalle 1.7.2026–31.7.2026 | 662,40 |\n\nTEST · sivu 2",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a full transcription of a Finnish payslip/ledger extract. I need to read carefully, preserve all numbers, dates, and the structure. The document has two main tables: \"Maksetut palkat\" and \"Maksetut etuudet\". I'll transcribe headings and table rows in order. The layout uses a month header (e.g., \"Elokuu 2026\") followed by a date and then rows. I'll represent as a Markdown table with columns Maksupäivä, Tulon tai maksun tyyppi, Summa. Note that month headers span across; I'll place them as printed. Let me transcribe exactly.\n\nI'll structure the tables. The first table header row: Maksupäivä | Tulon tai maksun tyyppi | Summa. Then rows. The month \"Elokuu 2026\" appears under Maksupäivä column as a subheader. I'll include it as a row.\n\nLet me write it out line by line as a markdown table.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a full transcription of a Finnish payslip/ledger extract. I need to read carefully, preserve all numbers, dates, and the structure. The document has two main tables: \"Maksetut palkat\" and \"Maksetut etuudet\". I'll transcribe headings and table rows in order. The layout uses a month header (e.g., \"Elokuu 2026\") followed by a date and then rows. I'll represent as a Markdown table with columns Maksupäivä, Tulon tai maksun tyyppi, Summa. Note that month headers span across; I'll place them as printed. Let me transcribe exactly.\n\nI'll structure the tables. The first table header row: Maksupäivä | Tulon tai maksun tyyppi | Summa. Then rows. The month \"Elokuu 2026\" appears under Maksupäivä column as a subheader. I'll include it as a row.\n\nLet me write it out line by line as a markdown table.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100360,
-            "id": "chatcmpl-3af35eb4-79c4-403d-ab20-ed5532c160e1",
+            "created": 1793699300,
+            "id": "chatcmpl-6decdff4-0789-4063-98e2-23e2531b318f",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 1.022626927,
+              "created": 1793699300.7504833,
+              "prompt_time": 0.053847662,
+              "queue_time": 0.29191222100000025,
+              "total_time": 1.3704614639282227
+            },
             "usage": {
-              "completion_tokens": 1281,
-              "prompt_tokens": 3988,
-              "total_tokens": 5269
+              "completion_tokens": 1479,
+              "completion_tokens_details": {
+                "reasoning_tokens": 228
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 3259
             }
           },
           "status": 200

@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Payslip:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nKirjakauppa Esimerkki Oy\nY-tunnus TEST-0000007\nKirjakuja 4\n00100 Helsinki\nPALKKALASKELMA\nMaksupäivä 30.4.2026\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\nTyöntekijä Iida Testilä\nHenkilötunnus [HETU]\nTehtävä Myyjä, osa-aikainen\nTyösuhde Määräaikainen 2.1.2026 - 30.4.2026\nPalkkakausi 1.4.2026 - 30.4.2026\nMaksupäivä 30.4.2026\nTilinumero [IBAN]\nVerokortti Perusprosentti 0,5 %, tuloraja 9 500,00\neuroa\nPalkanosat\nPalkkalaji Määrä Yksikköhinta Yhteensä\nTuntipalkka 100,00 h 16,00 € 1 600,00 €\nBruttopalkka 1 600,00 €\nVähennykset\nVähennys Peruste % Yhteensä\nEnnakonpidätys 1 600,00 0,50 % 8,00 €\nTyöntekijän eläkevakuutusmaksu (TyEL) 1 600,00 7,30 % 116,80 €\nTyöttömyysvakuutusmaksu 1 600,00 0,89 % 14,24 €\nSairausvakuutuksen päivärahamaksu 1 600,00 0,88 % 14,08 €\nVähennykset yhteensä 153,12 €\nMaksetaan tilille (nettopalkka) 1 446,88 €\nKertymät tältä työnantajalta 1.1.2026 - 30.4.2026\nKertymä Yhteensä\nBruttopalkka 6 400,00 €\nEnnakonpidätys 32,00 €\nTehdyt tunnit 400,00 h\nPalkkatiedot on ilmoitettu tulorekisteriin.\n",
+            "content": "Payslip:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nKirjakauppa Esimerkki Oy\nY-tunnus TEST-0000007\n[ADDRESS]\n00100 Helsinki\nPALKKALASKELMA\nMaksupäivä 30.4.2026\n[NAME]\n[ADDRESS]\n00560 Helsinki\nTyöntekijä [NAME]\nHenkilötunnus [HETU]\nTehtävä Myyjä, osa-aikainen\nTyösuhde Määräaikainen 2.1.2026 - 30.4.2026\nPalkkakausi 1.4.2026 - 30.4.2026\nMaksupäivä 30.4.2026\nTilinumero [IBAN]\nVerokortti Perusprosentti 0,5 %, tuloraja 9 500,00\neuroa\nPalkanosat\nPalkkalaji Määrä Yksikköhinta Yhteensä\nTuntipalkka 100,00 h 16,00 € 1 600,00 €\n[NAME] 1 600,00 €\nVähennykset\nVähennys Peruste % Yhteensä\nEnnakonpidätys 1 600,00 0,50 % 8,00 €\nTyöntekijän eläkevakuutusmaksu (TyEL) 1 600,00 7,30 % 116,80 €\nTyöttömyysvakuutusmaksu 1 600,00 0,89 % 14,24 €\nSairausvakuutuksen päivärahamaksu 1 600,00 0,88 % 14,08 €\nVähennykset yhteensä 153,12 €\nMaksetaan tilille (nettopalkka) 1 446,88 €\nKertymät tältä työnantajalta 1.1.2026 - 30.4.2026\nKertymä Yhteensä\n[NAME] 6 400,00 €\nEnnakonpidätys 32,00 €\nTehdyt tunnit 400,00 h\nPalkkatiedot on ilmoitettu tulorekisteriin.\n",
             "role": "user"
           }
         ],
@@ -198,7 +198,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "c6965c2ee09669d154a83ebb12025bd87c0f5536b759186c7f03f5e0a7f6d058",
+      "hash": "2aebe4978bbef7a12d6f1023fb231d44c52eee14ba45351f981e617487b45676",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -210,19 +210,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"employer\": \"Kirjakauppa Esimerkki Oy\",\n  \"pay_period\": {\n    \"start\": \"2026-04-01\",\n    \"end\": \"2026-04-30\"\n  },\n  \"payment_date\": \"2026-04-30\",\n  \"gross\": {\n    \"cents\": 160000,\n    \"currency\": \"EUR\"\n  },\n  \"deductions\": [\n    {\n      \"kind\": \"withholding_tax\",\n      \"amount\": {\n        \"cents\": 800,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"pension\",\n      \"amount\": {\n        \"cents\": 11680,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"unemployment_insurance\",\n      \"amount\": {\n        \"cents\": 1424,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"health_insurance\",\n      \"amount\": {\n        \"cents\": 1408,\n        \"currency\": \"EUR\"\n      }\n    }\n  ],\n  \"net\": {\n    \"cents\": 144688,\n    \"currency\": \"EUR\"\n  }\n}",
+                  "content": "\n\n{\"employer\":\"Kirjakauppa Esimerkki Oy\",\"pay_period\":{\"start\":\"2026-04-01\",\"end\":\"2026-04-30\"},\"payment_date\":\"2026-04-30\",\"gross\":{\"cents\":160000,\"currency\":\"EUR\"},\"deductions\":[{\"kind\":\"withholding_tax\",\"amount\":{\"cents\":800,\"currency\":\"EUR\"}},{\"kind\":\"pension\",\"amount\":{\"cents\":11680,\"currency\":\"EUR\"}},{\"kind\":\"unemployment_insurance\",\"amount\":{\"cents\":1424,\"currency\":\"EUR\"}},{\"kind\":\"health_insurance\",\"amount\":{\"cents\":1408,\"currency\":\"EUR\"}}],\"net\":{\"cents\":144688,\"currency\":\"EUR\"}}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request: extract payslip into JSON string matching schema. Need produce final only JSON no extra text. Need analyze in same language as user's request? User request is English mostly with Finnish payslip. We can think in English. Need ensure values.\n\nPayslip:\nEmployer: Kirjakauppa Esimerkki Oy\nPay period: Palkkakausi 1.4.2026 - 30.4.2026 => start 2026-04-01 end 2026-04-30.\nPayment date: Maksupäivä 30.4.2026 => 2026-04-30.\nGross: Palkanosat total [NAME] 1 600,00 €? The line [NAME] 1 600,00 € likely total gross. Also Tuntipalkka 100h *16 = 1600. Gross = 160000 cents.\nDeductions in order printed:\nEnnakonpidätys 8,00 => withholding_tax 800\nTyöntekijän eläkevakuutusmaksu (TyEL) 116,80 => pension 11680\nTyöttömyysvakuutusmaksu 14,24 => unemployment_insurance 1424\nSairausvakuutuksen päivärahamaksu 14,08 => health_insurance 1408\nNet: Maksetaan tilille (nettopalkka) 1 446,88 => 144688.\nIgnore kertymat.\nNeed JSON object string. Ensure no floats. Deductions array.\nPotential issue: employer name as printed: \"Kirjakauppa Esimerkki Oy\". Yes.\nNeed output only JSON. Could include schema? No.\nDouble-check currency EUR.\nNeed maybe gross from [NAME] line? It's placeholder for employee name? In payslip, after Tuntipalkka line, \"[NAME] 1 600,00 €\" likely total. Use 1600.\nNo additional text.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request: extract payslip into JSON string matching schema. Need produce final only JSON no extra text. Need analyze in same language as user's request? User request is English mostly with Finnish payslip. We can think in English. Need ensure values.\n\nPayslip:\nEmployer: Kirjakauppa Esimerkki Oy\nPay period: Palkkakausi 1.4.2026 - 30.4.2026 => start 2026-04-01 end 2026-04-30.\nPayment date: Maksupäivä 30.4.2026 => 2026-04-30.\nGross: Palkanosat total [NAME] 1 600,00 €? The line [NAME] 1 600,00 € likely total gross. Also Tuntipalkka 100h *16 = 1600. Gross = 160000 cents.\nDeductions in order printed:\nEnnakonpidätys 8,00 => withholding_tax 800\nTyöntekijän eläkevakuutusmaksu (TyEL) 116,80 => pension 11680\nTyöttömyysvakuutusmaksu 14,24 => unemployment_insurance 1424\nSairausvakuutuksen päivärahamaksu 14,08 => health_insurance 1408\nNet: Maksetaan tilille (nettopalkka) 1 446,88 => 144688.\nIgnore kertymat.\nNeed JSON object string. Ensure no floats. Deductions array.\nPotential issue: employer name as printed: \"Kirjakauppa Esimerkki Oy\". Yes.\nNeed output only JSON. Could include schema? No.\nDouble-check currency EUR.\nNeed maybe gross from [NAME] line? It's placeholder for employee name? In payslip, after Tuntipalkka line, \"[NAME] 1 600,00 €\" likely total. Use 1600.\nNo additional text.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099229,
-            "id": "chatcmpl-27606503-f437-4d23-afbc-aad28eb6cb9c",
+            "created": 1793698875,
+            "id": "chatcmpl-34295eae-794f-4d19-8069-82cdc38da0ce",
             "model": "raindeer-extract",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.398828943,
+              "created": 1793698875.5419366,
+              "prompt_time": 0.025736613,
+              "queue_time": 0.0024991930000000107,
+              "total_time": 0.43343687057495117
+            },
             "usage": {
-              "completion_tokens": 328,
-              "prompt_tokens": 1114,
-              "total_tokens": 1442
+              "completion_tokens": 669,
+              "completion_tokens_details": {
+                "reasoning_tokens": 498
+              },
+              "prompt_tokens": 1841,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2510
             }
           },
           "status": 200

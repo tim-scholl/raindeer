@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Pirkanmaan työllisyysalue\n\n1.10.2026\n\nKelloportinkatu 1\n\n33100 Tampere\n\nAleksi Niemelä\n\nKalevantie 41 B 23\n\n33100 Tampere\n\n## Kutsu työnhakukeskusteluun\n\nSinulle on varattu aika työnhakukeskusteluun. Keskustelussa käymme läpi työnhakusi tilanteen ja sovimme seuraavista toimista.\n\nAika: tiistai 13.10.2026 klo 10.00\n\nPaikka: puhelinaika, soitamme sinulle.\n\nJos aika ei sovi, ilmoita siitä yhteyshenkilölle viimeistään edellisenä päivänä.\n\n### Yhteyshenkilö\n\nRiikka Laine\n\nPuh. [PHONE]\n\nSähköposti [EMAIL]\n\nYstävällisin terveisin\n\nPirkanmaan työllisyysalue\n\nTyöllisyyspalvelut\n\nTEST - sivu 1\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Pirkanmaan työllisyysalue\n\n1.10.2026\n\n[ADDRESS]\n\n33100 Tampere\n\n[NAME]\n\n[ADDRESS]\n\n33100 Tampere\n\n## Kutsu työnhakukeskusteluun\n\nSinulle on varattu aika työnhakukeskusteluun. Keskustelussa käymme läpi työnhakusi tilanteen ja sovimme seuraavista toimista.\n\nAika: tiistai 13.10.2026 klo 10.00\n\nPaikka: puhelinaika, soitamme sinulle.\n\nJos aika ei sovi, ilmoita siitä yhteyshenkilölle viimeistään edellisenä päivänä.\n\n### Yhteyshenkilö\n\n[NAME]\n\nPuh. [PHONE]\n\nSähköposti [EMAIL]\n\nYstävällisin terveisin\n\nPirkanmaan työllisyysalue\n\nTyöllisyyspalvelut\n\nTEST - sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "55d6bb3f5a7bdfd3b67a0cc2cbe291ce78ad6749e5ed326c1d757db0c0001169",
+      "hash": "89223597fc05aeb78c9753836d8c63ed1999ede608b815dc53129832474982c7",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"employment_services_letter\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"employment_services_letter\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish synthetic test document from Pirkanmaan työllisyysalue, Työllisyyspalvelut, Kutsu työnhakukeskusteluun. This is employment_services_letter: letter from public employment services, invitation to job search discussion. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean not in force? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not a real document, but not necessarily draft/offer. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" means test synthetic test document, not real document. Does that count as not in force? It is not a real document, but not explicitly draft/offer/not signed. It might be a test document, not in force? The schema likely expects draft false unless explicit tarjous/luonnos/ei allekirjoitettu. \"EI OIKEA ASIAKIRJA\" could be considered not a real document, but not \"not in force yet\". It is a test document, maybe not in force. But strict: only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. It doesn't call itself draft or offer, nor not signed. It says not real document. Could be not in force? Hmm. Need decide. The document is an invitation from TE. It is a letter. Draft false likely. The test header may be synthetic, but classification should be by content. It is not a draft. Return {\"document_type\":\"employment_services_letter\",\"draft\":false}. Ensure JSON string only.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish synthetic test document from Pirkanmaan työllisyysalue, Työllisyyspalvelut, Kutsu työnhakukeskusteluun. This is employment_services_letter: letter from public employment services, invitation to job search discussion. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean not in force? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not a real document, but not necessarily draft/offer. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" means test synthetic test document, not real document. Does that count as not in force? It is not a real document, but not explicitly draft/offer/not signed. It might be a test document, not in force? The schema likely expects draft false unless explicit tarjous/luonnos/ei allekirjoitettu. \"EI OIKEA ASIAKIRJA\" could be considered not a real document, but not \"not in force yet\". It is a test document, maybe not in force. But strict: only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. It doesn't call itself draft or offer, nor not signed. It says not real document. Could be not in force? Hmm. Need decide. The document is an invitation from TE. It is a letter. Draft false likely. The test header may be synthetic, but classification should be by content. It is not a draft. Return {\"document_type\":\"employment_services_letter\",\"draft\":false}. Ensure JSON string only.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099313,
-            "id": "chatcmpl-f0c301d1-895c-46d1-bc73-0c6158e89a20",
+            "created": 1793698925,
+            "id": "chatcmpl-da246d4f-6150-4c64-b675-6d6a3b54f4cc",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.301842755,
+              "created": 1793698925.4374676,
+              "prompt_time": 0.015084651000000001,
+              "queue_time": 0.0025453359999999536,
+              "total_time": 0.32131266593933105
+            },
             "usage": {
-              "completion_tokens": 21,
-              "prompt_tokens": 1101,
-              "total_tokens": 1122
+              "completion_tokens": 452,
+              "completion_tokens_details": {
+                "reasoning_tokens": 438
+              },
+              "prompt_tokens": 1311,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 1763
             }
           },
           "status": 200

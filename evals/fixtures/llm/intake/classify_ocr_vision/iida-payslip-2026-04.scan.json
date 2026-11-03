@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKirjakauppa Esimerkki Oy\nY-tunnus TEST-0000007\nKirjakuja 4\n00100 Helsinki\n\nPALKKALASKELMA\nMakspäivä 30.4.2026\n\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\n\nTyöntekijä       Iida Testilä\nHenkilötunnus    [HETU]\nTehtävä          Myyjä, osa-aikainen\nTyösuhte         Määräaikainen 2.1.2026 - 30.4.2026\nPalkkakausi      1.4.2026 - 30.4.2026\nMakspäivä        30.4.2026\nTilinumero       [IBAN]\nVerokortti       Perusprosentti 0,5 %, tuloaraja 9 500,00 euroa\n\nPalkanosat\nPalkkalaji                     Määrä      Yksikköhinta   Yhteensä\nTuntipalkka                    100,00 h   16,00 €        1 600,00 €\nBruttopalkka                                          1 600,00 €\n\nVähennykset\nVähennys                                      Peruste   %       Yhteensä\nEnnakonpidäty                                 1 600,00  0,50 %  8,00 €\nTyöntekijän eläkevakuutusmaksu (TyEL)        1 600,00  7,30 %  116,80 €\nTyöttömyysvakuutusmaksu                       1 600,00  0,89 %  14,24 €\nSairausvakuutuksen päivärahmaksu              1 600,00  0,88 %  14,08 €\nVähennykset yhteensä                                                  153,12 €\n\nMaksetaan tilille (nettopalkka) 1 446,88 €\n\nKertymät tältä työnantajalta 1.1.2026 - 30.4.2026\nKertymä                    Yhteensä\nBruttopalkka               6 400,00 €\nEnnakonpidäty              32,00 €\nTehdyt tunnit              400,00 h\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Kirjakauppa Esimerkki Oy\n\nY-tunnus TEST-0000007\n[ADDRESS]\n00100 Helsinki\n\n# PALKKALASKELMA\n\nMaksupäivä 30.4.2026\n\n[NAME]\n[ADDRESS]\n00560 Helsinki\n\n**Työantaja** [NAME]\n**Henkilötunnus** [HETU]\n**Tehtävä** Myyjä, osa-aikainen\n**Työsuhde** Määräaikainen 2.1.2026 - 30.4.2026\n**Palkkakausi** 1.4.2026 - 30.4.2026\n**Maksupäivä** 30.4.2026\n**Tilinnumero** [IBAN]\n**Verokortti** Perusprosentti 0,5 %, tuloraja 9 500,00 euroa\n\n## Palkanosat\n\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n|---|---|---|---|\n| Tuntipalkka | 100,00 h | 16,00 € | 1 600,00 € |\n| Bruttopalkka | | | 1 600,00 € |\n\n## Vähennykset\n\n| Vähennys | Peruste | % | Yhteensä |\n|---|---|---|---|\n| Ennakonpidätys | 1 600,00 | 0,50 % | 8,00 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 1 600,00 | 7,30 % | 116,80 € |\n| Työttömyysvakuutusmaksu | 1 600,00 | 0,89 % | 14,24 € |\n| Sairausvakuutuksen päivärahamaksu | 1 600,00 | 0,88 % | 14,08 € |\n| Vähennykset yhteensä | | | 153,12 € |\n\n**Maksetaan tilille (nettopalkka) 1 446,88 €**\n\n**Kertymät tältä työnantajalta 1.1.2026 - 30.4.2026**\n\n| Kertymä | Yhteensä |\n|---|---|\n| Bruttopalkka | 6 400,00 € |\n| Ennakonpidätys | 32,00 € |\n| Tehdyt tunnit | 400,00 h |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST - sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "7567208cd9c06ff249f951a116accf4a9aed5a04377ab88500c3ea06b0ef12cd",
+      "hash": "c4855cc35f0b658ba3d1a95a4c19748fc0ef7b1eaebb58bb93d1c24a30d947f3",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"payslip\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"payslip\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish synthetic test document. It says PALKKALASKELMA, employer, pay period, gross, net, ennakonpidätys, maksupäivä. Clearly payslip. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not a real document, but not necessarily draft/offer/not signed. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe not in force? But not one of listed terms. Need decide. It is a test document, synthetic, not real. Could be considered not in force? But draft specifically offer/draft/not signed. It doesn't say luonnos, ei allekirjoitettu, tarjous. It says test, not real. I'd set draft false because not explicitly draft/offer/not signed. However \"not in force yet\" maybe \"not real document\" means not in force? But it's a payslip for a pay period, likely final. The test header may be meta. The schema wants draft boolean. I think false.\n\nNeed output JSON string only: {\"document_type\":\"payslip\",\"draft\":false}. Ensure no extra.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish synthetic test document. It says PALKKALASKELMA, employer, pay period, gross, net, ennakonpidätys, maksupäivä. Clearly payslip. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not a real document, but not necessarily draft/offer/not signed. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe not in force? But not one of listed terms. Need decide. It is a test document, synthetic, not real. Could be considered not in force? But draft specifically offer/draft/not signed. It doesn't say luonnos, ei allekirjoitettu, tarjous. It says test, not real. I'd set draft false because not explicitly draft/offer/not signed. However \"not in force yet\" maybe \"not real document\" means not in force? But it's a payslip for a pay period, likely final. The test header may be meta. The schema wants draft boolean. I think false.\n\nNeed output JSON string only: {\"document_type\":\"payslip\",\"draft\":false}. Ensure no extra.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100111,
-            "id": "chatcmpl-437308b3-a10b-46cd-ba95-7141fe4b6fce",
+            "created": 1793699189,
+            "id": "chatcmpl-4fda323a-bf86-4a3f-9f21-63d9785f098f",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.232932865,
+              "created": 1793699189.151798,
+              "prompt_time": 0.032868761999999996,
+              "queue_time": 0.0026474350000000313,
+              "total_time": 0.27019524574279785
+            },
             "usage": {
-              "completion_tokens": 21,
-              "prompt_tokens": 1491,
-              "total_tokens": 1512
+              "completion_tokens": 370,
+              "completion_tokens_details": {
+                "reasoning_tokens": 356
+              },
+              "prompt_tokens": 1767,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2137
             }
           },
           "status": 200

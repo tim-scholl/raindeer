@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTETISKT TESTDOKUMENT, INTE ETT VERKLIGT DOKUMENT\n\nFPA\n\nFolkpensionsanstalten\nBoendestöd\n\nMikael Lindqvist\nHandelsesplanaden 18 B 9\n65100 Vasa\n\nBESLUT\n\nBeslutsdatum\n11.6.2026\nAvsändningsdatum\n12.6.2026\nBeslutets identifierare\nTEST-BB-2026-061137\n\nAllmänt bostadsbidrag\n\nBeslut om beviljande\nSökande\nMikael Lindqvist\nPersonbeteckning\n051179-958C\nAnsökan inkommen\n29.5.2026\n\nDu har beviljats allmänt bostadsbidrag på basis av din ansökan.\n\nBeslut\n\nPeriod\nBostadsbidrag per månad\nBeaktad inkomst per månad\nfr.o.m. 1.7.2026\n296,00 €\n2 150,00 €\n\nMotivering\n\nBostadsbidragets belopp påverkas av hushållets inkomster, boendeutgifter, hushållets storlek och bostadens kommun. Hushållet består av en person.\nSom boendeutgift har hyran 640,00 € per månad beaktats. Vatten och värme ingår i hyran.\nSom inkomst har dina förvärvsinkomster beaktats.\nMeddela FPA om dina inkomster ändras med mer än 400,00 € per månad eller om dina boendeutgifter ändras.\n\nTillämpade bestämmelser\n– Lagen om allmänt bostadsbidrag (938/2014) 7 §\n\nBeslutet har skickats till dig per post.\n\nMer information finns på fpa.fi och i MittFPA.\n\nTEST · sida 1",
+                  "content": "\n\nTEST – SYNTETISKT TESTDOKUMENT, INTE ETT VERKLIGT DOKUMENT\n\nFPA\nFolkpensionsanstalten\nBoendestöd\n\nBESLUT\nBeslutsdatum 11.6.2026\nAvsändningsdatum 12.6.2026\nBeslutets identifierare TEST-BB-2026-061137\n\nMikael Lindqvist\nHandel sesplanaden 18 B 9\n65100 Vasa\n\nAllmänt bostadsbidrag\n\nBeslut om beviljande\nSökande Mikael Lindqvist\nPersonbeteckning 051179-958C\nAnsökan inkommen 29.5.2026\n\nDu har beviljats allmänt bostadsbidrag på basis av din ansökan.\n\nBeslut\n\n| Period | Bostadsbidrag per månad | Beaktad inkomst per månad |\n|---|---|---|\n| fr.o.m. 1.7.2026 | 296,00 € | 2 150,00 € |\n\nMotivering\nBostadsbidragets belopp påverkas av hushållets inkomster, boendeutgifter, hushållets storlek och bostadens kommun. Hushållet består av en person.\nSom boendeutgift har hyran 640,00 € per månad beaktats. Vatten och värme ingår i hyran.\nSom inkomst har dina förvärvsinkomster beaktats.\nMeddela FPA om dina inkomster ändras med mer än 400,00 € per månad eller om dina boendeutgifter ändras.\n\nTillämpade bestämmelser\n– Lagen om allmänt bostadsbidrag (938/2014) 7 §\n\nBeslutet har skickats till dig per post.\n\nMer information finns på fpa.fi och i MittFPA.\n\nTEST · sida 1",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of the document. I need to carefully read all text in reading order, preserving the language (Swedish), names, dates, numbers, and codes exactly. There's a header line, the FPA logo/text, BESLUT section with dates, recipient address, section headings, a table, body text, and a footer.\n\nLet me transcribe carefully. The header says \"TEST - SYNTETISKT TESTDOKUMENT, INTE ETT VERKLIGT DOKUMENT\". Then FPA logo with \"Folkpensionsanstalten Boendestöd\". Then BESLUT with Beslutsdatum 11.6.2026, Avsändningsdatum 12.6.2026, Beslutets identifierare TEST-BB-2026-061137.\n\nThen recipient: Mikael Lindqvist, Handel sesplanaden 18 B 9, 65100 Vasa.\n\nThen heading \"Allmänt bostadsbidrag\", \"Beslut om beviljande\", table-like rows: Sökande Mikael Lindqvist; Personbeteckning 051179-958C; Ansökan inkommen 29.5.2026.\n\nThen sentence: \"Du har beviljats allmänt bostadsbidrag på basis av din ansökan.\"\n\nThen heading \"Beslut\" with table columns: Period, Bostadsbidrag per månad, Beaktad inkomst per månad. Row: fr.o.m. 1.7.2026, 296,00 €, 2 150,00 €.\n\nThen \"Motivering\" paragraph.\n\nThen \"Tillämpade bestämmelser\" with line.\n\nThen \"Beslutet har skickats till dig per post.\"\n\nThen \"Mer information finns på fpa.fi och i MittFPA.\"\n\nFooter: TEST · sida 1.\n\nI'll format the table as markdown. The reading order: I'll just present sequentially. Let me produce final.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of the document. I need to carefully read all text in reading order, preserving the language (Swedish), names, dates, numbers, and codes exactly. There's a header line, the FPA logo/text, BESLUT section with dates, recipient address, section headings, a table, body text, and a footer.\n\nLet me transcribe carefully. The header says \"TEST - SYNTETISKT TESTDOKUMENT, INTE ETT VERKLIGT DOKUMENT\". Then FPA logo with \"Folkpensionsanstalten Boendestöd\". Then BESLUT with Beslutsdatum 11.6.2026, Avsändningsdatum 12.6.2026, Beslutets identifierare TEST-BB-2026-061137.\n\nThen recipient: Mikael Lindqvist, Handel sesplanaden 18 B 9, 65100 Vasa.\n\nThen heading \"Allmänt bostadsbidrag\", \"Beslut om beviljande\", table-like rows: Sökande Mikael Lindqvist; Personbeteckning 051179-958C; Ansökan inkommen 29.5.2026.\n\nThen sentence: \"Du har beviljats allmänt bostadsbidrag på basis av din ansökan.\"\n\nThen heading \"Beslut\" with table columns: Period, Bostadsbidrag per månad, Beaktad inkomst per månad. Row: fr.o.m. 1.7.2026, 296,00 €, 2 150,00 €.\n\nThen \"Motivering\" paragraph.\n\nThen \"Tillämpade bestämmelser\" with line.\n\nThen \"Beslutet har skickats till dig per post.\"\n\nThen \"Mer information finns på fpa.fi och i MittFPA.\"\n\nFooter: TEST · sida 1.\n\nI'll format the table as markdown. The reading order: I'll just present sequentially. Let me produce final.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100632,
-            "id": "chatcmpl-41b10b4f-8c87-4400-9c60-af5d5cbee373",
+            "created": 1793699391,
+            "id": "chatcmpl-a2f4025d-e9ae-41f0-8e41-caeabeefa3d8",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.944336547,
+              "created": 1793699391.7416208,
+              "prompt_time": 0.026314258,
+              "queue_time": 0.000454418000000012,
+              "total_time": 0.973175048828125
+            },
             "usage": {
-              "completion_tokens": 469,
-              "prompt_tokens": 3988,
-              "total_tokens": 4457
+              "completion_tokens": 940,
+              "completion_tokens_details": {
+                "reasoning_tokens": 459
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2720
             }
           },
           "status": 200
@@ -35,8 +56,8 @@
       ]
     },
     {
-      "body_sha256": "c61bb6133fe550312d7f84ed10f95fb551eb95bdae08980c99324915bbdfc791",
-      "hash": "4500dc6fef1f5012695c059ff48e463cca53090f43e59d994fae6302be70b39f",
+      "body_sha256": "3e94fca88b429a670a8938daf41c3765b407cee683101bc142c9fe7a98c4f4a3",
+      "hash": "721f08f06b8ed3218937006d5e68972bd2a8bb9023e4c1c17a039fa4aded0335",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -48,19 +69,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST - SYNTETISKT TESTDOKUMENT, INTE ETT VERKLIGT DOKUMENT\n\nANVISNING OM ÄNDRINGSSÖKANDE\n\nOm du är missnöjd med beslutet kan du begära omprövning. Begäran om omprövning ska göras inom 30 dagar från det att du fick del av beslutet.\nOm inte något annat visas anses du ha fått del av ett beslut som skickats per post den sjunde dagen efter att det skickades.\nDu kan begära omprövning i MittFPA eller skriftligen på adressen:\nFPA, PB 10, 00056 FPA\nAnge vilket beslut du begär omprövning av, vilken ändring du kräver och på vilka grunder.\nFPA ger ett beslut med anledning av begäran om omprövning. I det beslutet får ändring sökas genom besvär. Anvisning om besvär ges i samband med beslutet om omprövning.\n\nTEST · sida 2",
+                  "content": "\n\nTEST – SYNTETISKT TESTDOKUMENT, INTE ETT VERKLIGT DOKUMENT\n\nANVISNING OM ÄNDRINGSSÖKANDE\n\nOm du är missnöjd med beslutet kan du söka ändring i det genom besvär hos besvärnämnden för social trygghet. Besvåren ska lämnas in till FPA inom 30 dagar från det att du fick del av beslutet.\nOm inte något annat visas anses du ha fått del av ett beslut som skickats per post den sjunde dagen efter att det skickades.\n\nDu kan anföra besvär i MittFPA eller skriftligen på adressen:\n\nFPA, PB 10, 00056 FPA\n\nAnge vilket beslut du söker ändring i, vilken ändring du kräver och på vilka grunder.\nOm FPA godkänner alla yrkanden i dina besvär rättar FPA själv beslutet. Annars sänder FPA besvåren och sitt utlåtande till besvärnämnden för social trygghet för behandling.\n\nTEST · sida 2",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of the page. The page is in Swedish (with a Swedish header line that's actually in Swedish too, despite the system prompt mentioning Finnish/Swedish). I need to transcribe exactly as printed, in reading order, preserving punctuation, case, and special characters. No translation, no comments. There's a header line, a bold title, several paragraphs, a bold address line, and a footer. Let me read carefully.\n\nHeader: \"TEST – SYNTETISKT TESTDOKUMENT, INTE ETT VERKLIGT DOKUMENT\"\nTitle (bold): \"ANVISNING OM ÄNDRINGSSÖKANDE\"\nPara 1: \"Om du är missnöjd med beslutet kan du söka ändring i det genom besvär hos besvärnämnden för social trygghet. Besvåren ska lämnas in till FPA inom 30 dagar från det att du fick del av beslutet.\"\nPara 2: \"Om inte något annat visas anses du ha fått del av ett beslut som skickats per post den sjunde dagen efter att det skickades.\"\nPara 3: \"Du kan anföra besvär i MittFPA eller skriftligen på adressen:\"\nBold: \"FPA, PB 10, 00056 FPA\"\nPara 4: \"Ange vilket beslut du söker ändring i, vilken ändring du kräver och på vilka grunder.\"\nPara 5: \"Om FPA godkänner alla yrkanden i dina besvär rättar FPA själv beslutet. Annars sänder FPA besvåren och sitt utlåtande till besvärnämnden för social trygghet för behandling.\"\nFooter: \"TEST · sida 2\"\n\nI'll lay these out on their own lines.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of the page. The page is in Swedish (with a Swedish header line that's actually in Swedish too, despite the system prompt mentioning Finnish/Swedish). I need to transcribe exactly as printed, in reading order, preserving punctuation, case, and special characters. No translation, no comments. There's a header line, a bold title, several paragraphs, a bold address line, and a footer. Let me read carefully.\n\nHeader: \"TEST – SYNTETISKT TESTDOKUMENT, INTE ETT VERKLIGT DOKUMENT\"\nTitle (bold): \"ANVISNING OM ÄNDRINGSSÖKANDE\"\nPara 1: \"Om du är missnöjd med beslutet kan du söka ändring i det genom besvär hos besvärnämnden för social trygghet. Besvåren ska lämnas in till FPA inom 30 dagar från det att du fick del av beslutet.\"\nPara 2: \"Om inte något annat visas anses du ha fått del av ett beslut som skickats per post den sjunde dagen efter att det skickades.\"\nPara 3: \"Du kan anföra besvär i MittFPA eller skriftligen på adressen:\"\nBold: \"FPA, PB 10, 00056 FPA\"\nPara 4: \"Ange vilket beslut du söker ändring i, vilken ändring du kräver och på vilka grunder.\"\nPara 5: \"Om FPA godkänner alla yrkanden i dina besvär rättar FPA själv beslutet. Annars sänder FPA besvåren och sitt utlåtande till besvärnämnden för social trygghet för behandling.\"\nFooter: \"TEST · sida 2\"\n\nI'll lay these out on their own lines.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100642,
-            "id": "chatcmpl-84be61c4-697c-4c07-b2cb-f837f1c15e60",
+            "created": 1793699393,
+            "id": "chatcmpl-3be06e8f-6e9a-46d5-8ad8-b4d8d489aca2",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.542838571,
+              "created": 1793699393.56971,
+              "prompt_time": 0.033675101,
+              "queue_time": 0.0002209779999999828,
+              "total_time": 0.5793190002441406
+            },
             "usage": {
-              "completion_tokens": 237,
-              "prompt_tokens": 3988,
-              "total_tokens": 4225
+              "completion_tokens": 651,
+              "completion_tokens_details": {
+                "reasoning_tokens": 399
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2431
             }
           },
           "status": 200

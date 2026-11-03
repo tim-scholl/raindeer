@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Lääkäriasema Kivijärvi Oy\n\nMannerheimintie 140\n\n00270 Helsinki\n\nY-tunnus TEST-0000003\n\nPuh. [PHONE]\n\nSähköposti [EMAIL]\n\n# LASKU\n\nLaskun päivämäärä 27.8.2026\n\nLaskun numero TEST-80412\n\nEräpäivä 17.9.2026\n\nViitenumero 80412 00017\n\nSaajan tilinumero [IBAN]\n\nJari Salonen\n\nSiltasaarenkatu 9 C 41\n\n00530 Helsinki\n\n|  Erittely | Summa  |\n| --- | --- |\n|  Lääkärin vastaanotto, yleislääkäri 20 min | 89,00 €  |\n|  Laboratoriotutkimukset | 64,50 €  |\n|  Toimistomaksu | 15,00 €  |\n\nMaksettava yhteensä\n\n168,50 €\n\nKela-korvaus on vähennetty laskusta. Huomautukset laskusta 14 päivän kuluessa.\n\nTEST - sivu 1\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Lääkäriasema Kivijärvi Oy\n\n[ADDRESS]\n\n00270 Helsinki\n\nY-tunnus TEST-0000003\n\nPuh. [PHONE]\n\nSähköposti [EMAIL]\n\n# LASKU\n\nLaskun päivämäärä 27.8.2026\n\nLaskun numero TEST-80412\n\nEräpäivä 17.9.2026\n\nViitenumero 80412 00017\n\nSaajan tilinumero [IBAN]\n\n[NAME]\n\n[ADDRESS]\n\n00530 Helsinki\n\n|  Erittely | Summa  |\n| --- | --- |\n|  Lääkärin vastaanotto, yleislääkäri 20 min | 89,00 €  |\n|  Laboratoriotutkimukset | 64,50 €  |\n|  Toimistomaksu | 15,00 €  |\n\nMaksettava yhteensä\n\n168,50 €\n\nKela-korvaus on vähennetty laskusta. Huomautukset laskusta 14 päivän kuluessa.\n\nTEST - sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "d10a1be87617b15975fd52db397c5518c14e160c6ec0fccb664740b2205fa028",
+      "hash": "d6ab8566ef854b5e29b40cbd204e5f363bc3f6b357b45dc664e889ad9984c769",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"invoice\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"invoice\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish invoice from Lääkäriasema Kivijärvi Oy, LASKU, laskun päivämäärä, eräpäivä, viitenumero, maksettava yhteensä. It says TEST synthetic test document, not real. But classification by what document is: invoice. Draft? It is an invoice, not draft. It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that make draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, but not necessarily draft? It is a test invoice. The schema wants draft boolean. Should draft be false? It is a test document, not in force? The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" says synthetic test document, not real document. Does that count as not in force yet? It is not a real document, but not explicitly draft/offer/not signed. It is a test invoice. I think draft false because it's an invoice with due date, not a draft. But maybe \"EI OIKEA ASIAKIRJA\" means not a real document, could be considered not in force? The draft definition is narrow: only when text says not in force yet: offer/draft/not signed. It doesn't say luonnos, ei allekirjoitettu, tarjous. It says test, synthetic, not real. That might imply not in force, but not one of listed? \"not in force yet\" maybe test document not real, but not yet? It is a test document, likely not a real invoice. However classification tasks likely expect invoice, draft false. Need output JSON string only. Ensure no extra. {\"document_type\":\"invoice\",\"draft\":false}.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish invoice from Lääkäriasema Kivijärvi Oy, LASKU, laskun päivämäärä, eräpäivä, viitenumero, maksettava yhteensä. It says TEST synthetic test document, not real. But classification by what document is: invoice. Draft? It is an invoice, not draft. It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that make draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, but not necessarily draft? It is a test invoice. The schema wants draft boolean. Should draft be false? It is a test document, not in force? The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" says synthetic test document, not real document. Does that count as not in force yet? It is not a real document, but not explicitly draft/offer/not signed. It is a test invoice. I think draft false because it's an invoice with due date, not a draft. But maybe \"EI OIKEA ASIAKIRJA\" means not a real document, could be considered not in force? The draft definition is narrow: only when text says not in force yet: offer/draft/not signed. It doesn't say luonnos, ei allekirjoitettu, tarjous. It says test, synthetic, not real. That might imply not in force, but not one of listed? \"not in force yet\" maybe test document not real, but not yet? It is a test document, likely not a real invoice. However classification tasks likely expect invoice, draft false. Need output JSON string only. Ensure no extra. {\"document_type\":\"invoice\",\"draft\":false}.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100301,
-            "id": "chatcmpl-d43c830d-071f-4c3c-83a8-05cb192edb32",
+            "created": 1793699280,
+            "id": "chatcmpl-ef7025fb-e391-49c5-b6f3-cca0d84ccf0d",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.279386303,
+              "created": 1793699280.3577,
+              "prompt_time": 0.016968693,
+              "queue_time": 0.00257621600000002,
+              "total_time": 0.30063819885253906
+            },
             "usage": {
-              "completion_tokens": 19,
-              "prompt_tokens": 1158,
-              "total_tokens": 1177
+              "completion_tokens": 470,
+              "completion_tokens_details": {
+                "reasoning_tokens": 458
+              },
+              "prompt_tokens": 1368,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 1838
             }
           },
           "status": 200

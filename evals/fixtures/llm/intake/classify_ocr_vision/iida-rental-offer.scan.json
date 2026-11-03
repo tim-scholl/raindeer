@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nEsimerkki Vuokrakodit Oy\nEsimerkkikatu 1\n00100 Helsinki\nVuo kratarjous\n25.9.2026\n\nHei, kiitos kiinnostuksestasi asuntoon Esimerkkitie 8 A 12. Tarjoamme asuntoa sinulle 1.11.2026 alkaen alla olevan sopimusluonnoksen ehdoin. Tarjous on voimassa 5.10.2026 asti. Vahvista vastaanotto vastaamalla tähän viestiin, niin lähetämme sopimuksen sähköisesti allekirjoitettavaksi.\nSopimusluonnos on seuraavalla sivulla.\n\nYstävällisin terveisin\nEsimerkki Vuokrakodit Oy\n\nTEST · sivu 1\n\n---\n\nTEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# VUOKRASOPIMUS ASUINHUONEISTOSTA – LUONNOS\n\nSopimusnumero TEST-VS-2026-0926\nLUONNOS – EI ALLEKIRJOITETTU. Sopimus syntyy, kun molemmat osapuolet ovat allekirjoittaneet sen.\n\n**1. Sopijapuolet**\nVuokranantaja: Esimerkki Vuokrakodit Oy, Y-tunnus TEST-0000011, Esimerkkikatu 1, 00100 Helsinki.\nVuokralainen: Iida Testilä, henkilötunnus [HETU].\n\n**2. Vuokrakohde**\nOsoite: Esimerkkitie 8 A 12, 00510 Helsinki. Yksiö 1 h + kt + kph + parveke, pinta-ala 33,0 m², 2. kerros.\nHuoneistossa asuu 1 henkilö.\n\n**3. Sopimuksen voimassaolo**\nSopimus on voimassa toistaiseksi 1.11.2026 alkaen.\n\n**4. Vuokra ja sen maksaminen**\nVuokra on 750,00 € kuukaudessa. Vesimaksu: sisältyy vuokraan. Vuokra maksetaan kuukausittain etukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille [IBAN].\n\n**5. Vakuus**\nVuokralainen maksaa vakuutena 1 500,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde on päättynyt ja vuokralaisen velvoitteet on täytetty.\n\n**6. Muut ehdot**\nVuokraa tarkistetaan kerran vuodessa tammikuun 1. päivästä alkaen, ensimmäisen kerran 1.1.2028. Vuokra muuttuu elinkustannusindeksin muutoksen mukaisesti.\n\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3) kuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta. Irtisanomisaika lasketaan sen kalenterikuukauden viimeisestä päivästä, jonka aikana irtisanominen on tapahtunut.\n\nHuoneistossa ja parvekkeella tupakointi on kielletty. Vuokralaisella on oltava kotivakuutus.\n\nMuilta osin noudatetaan lakia asuinharjoneiston vuokrauksesta (481/1995).\n\n**7. Allekirjoitukset**\nTätä sopimusta on tehty kaksi samasanaista kappaletta, yksi kummallekin sopijapuolelle.\n\nHelsingissä ____________\n\n______________________________       ______________________________\nEsimerkki Vuokrakodit Oy                 Iida Testilä\nVuokranantaja                          Vuokralainen\n\nTEST · sivu 2\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Esimerkki Vuokrakodit Oy\n\n[ADDRESS]\n00100 Helsinki\n\n# Vuokratarjous\n\n25.9.2026\n\nHei, kiitos kiinnostuksestasi asuntoon [ADDRESS]. Tarjoamme asuntoa sinulle 1.11.2026 alkaen alla olevan sopimusluonnoksen ehdoin. Tarjous on voimassa 5.10.2026 asti. Vahvista vastaanotto vastaamalla tähän viestiin, niin lähetämme sopimuksen sähköisesti allekirjoitettavaksi.\n\nSopimusluonnos on seuraavalla sivulla.\n\nYstävällisin terveisin\nEsimerkki Vuokrakodit Oy\n\nTEST · sivu 1\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# VUOKRASOPIMUS ASUINHUONEISTOSTA – LUONNOS\n\nSopimusnumero TEST-VS-2026-0926\nLUONNOS – EI ALLEKIRJOITETTU. Sopimus syntyy, kun molemmat osapuolet ovat allekirjoittaneet sen.\n\n**1. Sopijapuoleet**\nVuokranantaja: Esimerkki Vuokrakodit Oy, Y-tunnus TEST-0000011, [ADDRESS], 00100 Helsinki.\nVuokralainen: [NAME], henkilötunnus [HETU].\n\n**2. Vuokrakohde**\nOsoite: [ADDRESS], 00510 Helsinki. Yksiö 1 h + kt + kph + parveke, pinta-ala 33,0 m², 2. kerros. Huoneistossa asuu 1 henkilö.\n\n**3. Sopimuksen voimassaolo**\nSopimus on voimassa toistaiseksi 1.11.2026 alkaen.\n\n**4. Vuokra ja sen maksaminen**\nVuokra on 750,00 € kuukaudessa. Vesimaksu: sisältyy vuokraan. Vuokra maksetaan kuukausittain etukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille [IBAN].\n\n**5. Vakuus**\nVuokralainen maksaa vakuutena 1 500,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde on päättynyt ja vuokralaisen velvoitteet on täytetty.\n\n**6. Muut ehdot**\nVuurkrata tarkistetaa... Vuokraa tarkistetaan kerran vuodessa tammikuun 1. päivästä alkaen, ensimmäisen kerran 1.1.2028. Vuokra muuttuu elinkustannusindeksin muutoksen mukaisesti.\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3) kuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta. Irtisanomisaika lasketaan sen kalenterikuukauden viimeisestä päivästä, jonka aikana irtisanominen on tapahtunut.\nHuoneistossa ja parvekkeella tupakointi on kielletty. Vuokralaisella on oltava kotivakuutus.\nMuilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).\n\n**7. Allekirjoitukset**\nTätä sopimusta on tehty kaksi samanaista kappaletta, yksi kummallekin sopijapuolelle.\nHelsingissä ______________\n\nEsimerrkki Vuokrakodit Oy                    [NAME]\nVuokranantaja                                 Vuokralainen\n\nTEST - sivu 2\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "ac4b8c92926156a148a0437207f39d995c8541b4d5df42b16ecd32fea6c7584a",
+      "hash": "9faddbc5475d43861cb922ebbe524ae68ea5ff56e9a484689d74879ba26d0e1f",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"rental_agreement\",\n  \"draft\": true\n}",
+                  "content": "\n\n{\"document_type\":\"rental_agreement\",\"draft\":true}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need classify document. User asks in English? System says user request language? User document text Finnish, prompt English. Need final JSON only. Need analyze.\n\nDocument: first page is \"Vuokratarjous\" rental offer, says offers apartment from 1.11.2026 under terms of attached contract draft. \"Sopimusluonnos on seuraavalla sivulla.\" Second page: \"VUOKRASOPIMUS ASUINHUONEISTOSTA – LUONNOS\" and \"LUONNOS – EI ALLEKIRJOITETTU.\" So it's a rental offer with draft lease attached. According to instructions: A job offer or a rental offer with a draft contract attached is a draft, whatever its type; give the type of the attached contract, or other when no type above fits it. So document_type should be rental_agreement (attached contract type) and draft true. Need output JSON string only. Ensure no extra text.\n\nNeed maybe consider first page is offer, second page draft lease. Yes.\n\nFinal: {\"document_type\":\"rental_agreement\",\"draft\":true}\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need classify document. User asks in English? System says user request language? User document text Finnish, prompt English. Need final JSON only. Need analyze.\n\nDocument: first page is \"Vuokratarjous\" rental offer, says offers apartment from 1.11.2026 under terms of attached contract draft. \"Sopimusluonnos on seuraavalla sivulla.\" Second page: \"VUOKRASOPIMUS ASUINHUONEISTOSTA – LUONNOS\" and \"LUONNOS – EI ALLEKIRJOITETTU.\" So it's a rental offer with draft lease attached. According to instructions: A job offer or a rental offer with a draft contract attached is a draft, whatever its type; give the type of the attached contract, or other when no type above fits it. So document_type should be rental_agreement (attached contract type) and draft true. Need output JSON string only. Ensure no extra text.\n\nNeed maybe consider first page is offer, second page draft lease. Yes.\n\nFinal: {\"document_type\":\"rental_agreement\",\"draft\":true}\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100234,
-            "id": "chatcmpl-169d7704-6cc1-458e-b0bc-88e445eb93a8",
+            "created": 1793699243,
+            "id": "chatcmpl-1ba3d84e-93eb-45f0-a60b-5aec63d21a53",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.19870931,
+              "created": 1793699243.8937109,
+              "prompt_time": 0.032981186,
+              "queue_time": 0.010193764999999994,
+              "total_time": 0.24387621879577637
+            },
             "usage": {
-              "completion_tokens": 22,
-              "prompt_tokens": 1819,
-              "total_tokens": 1841
+              "completion_tokens": 260,
+              "completion_tokens_details": {
+                "reasoning_tokens": 245
+              },
+              "prompt_tokens": 2013,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2273
             }
           },
           "status": 200

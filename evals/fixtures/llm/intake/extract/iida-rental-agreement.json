@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Rental agreement:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nVUOKRASOPIMUS ASUINHUONEISTOSTA\nSopimusnumero TEST-VS-2024-0621\n1. Sopijapuolet\nVuokranantaja: Opiskelija-asunnot Esimerkki sr, Y-tunnus TEST-0000009, Esimerkkikatu 1, 00100 Helsinki.\nVuokralainen: Iida Testilä, henkilötunnus [HETU].\n2. Vuokrakohde\nOsoite: Opiskelijakatu 5 B 18, 00560 Helsinki. Opiskelija-asunto, yksiö 1 h + kk + kph, pinta-ala 24,5 m², 2.\nkerros. Huoneistossa asuu 1 henkilö.\n3. Sopimuksen voimassaolo\nSopimus on voimassa toistaiseksi 1.8.2024 alkaen.\n4. Vuokra ja sen maksaminen\nVuokra on 500,00 € kuukaudessa. Vesimaksu: sisältyy vuokraan. Vuokra maksetaan kuukausittain etukäteen\nviimeistään kuukauden 2. päivänä vuokranantajan tilille [IBAN].\n5. Vakuus\nVuokralainen maksaa vakuutena 500,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde on\npäättynyt ja vuokralaisen velvoitteet on täytetty.\n6. Muut ehdot\nVuokraa tarkistetaan kerran vuodessa elokuun 1. päivästä alkaen. Vuokranantaja ilmoittaa uuden vuokran\nkirjallisesti viimeistään kaksi kuukautta ennen muutosta.\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3)\nkuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta. Irtisanomisaika lasketaan\nsen kalenterikuukauden viimeisestä päivästä, jonka aikana irtisanominen on tapahtunut.\nAsunto on opiskelija-asunto. Vuokralaisen on opiskeltava päätoimisesti, ja hänen on toimitettava\nvuokranantajalle opiskelutodistus kerran lukuvuodessa.\nHuoneistossa tupakointi on kielletty. Vuokralaisella on oltava kotivakuutus.\nMuilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).\n7. Allekirjoitukset\nTätä sopimusta on tehty kaksi samasanaista kappaletta, yksi kummallekin sopijapuolelle.\nHelsingissä 21.6.2024\n________________________\nOpiskelija-asunnot Esimerkki sr\nVuokranantaja\n________________________\nIida Testilä\nVuokralainen\n",
+            "content": "Rental agreement:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nVUOKRASOPIMUS ASUINHUONEISTOSTA\nSopimusnumero TEST-VS-2024-0621\n1. Sopijapuolet\nVuokranantaja: Opiskelija-asunnot Esimerkki sr, Y-tunnus TEST-0000009, [ADDRESS], 00100 Helsinki.\nVuokralainen: [NAME], henkilötunnus [HETU].\n2. Vuokrakohde\nOsoite: [ADDRESS], 00560 Helsinki. Opiskelija-asunto, yksiö 1 h + kk + kph, pinta-ala 24,5 m², 2.\nkerros. Huoneistossa asuu 1 henkilö.\n3. Sopimuksen voimassaolo\nSopimus on voimassa toistaiseksi 1.8.2024 alkaen.\n4. Vuokra ja sen maksaminen\nVuokra on 500,00 € kuukaudessa. Vesimaksu: sisältyy vuokraan. Vuokra maksetaan kuukausittain etukäteen\nviimeistään kuukauden 2. päivänä vuokranantajan tilille [IBAN].\n5. Vakuus\nVuokralainen maksaa vakuutena 500,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde on\npäättynyt ja vuokralaisen velvoitteet on täytetty.\n6. Muut ehdot\nVuokraa tarkistetaan kerran vuodessa elokuun 1. päivästä alkaen. Vuokranantaja ilmoittaa uuden vuokran\nkirjallisesti viimeistään kaksi kuukautta ennen muutosta.\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3)\nkuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta. Irtisanomisaika lasketaan\nsen kalenterikuukauden viimeisestä päivästä, jonka aikana irtisanominen on tapahtunut.\nAsunto on opiskelija-asunto. Vuokralaisen on opiskeltava päätoimisesti, ja hänen on toimitettava\nvuokranantajalle opiskelutodistus kerran lukuvuodessa.\nHuoneistossa tupakointi on kielletty. Vuokralaisella on oltava kotivakuutus.\nMuilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).\n7. Allekirjoitukset\nTätä sopimusta on tehty kaksi samasanaista kappaletta, yksi kummallekin sopijapuolelle.\nHelsingissä 21.6.2024\n________________________\nOpiskelija-asunnot Esimerkki sr\nVuokranantaja\n________________________\n[NAME]\nVuokralainen\n",
             "role": "user"
           }
         ],
@@ -138,7 +138,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "2edec41d4b6d58c40623d4285c902a74404e10ddea39ee4e4b15a2555385ba6a",
+      "hash": "585141ec08738126e71b3ee751e62eb7cf97f665c9f44f25be949a6465c90356",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -150,19 +150,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"signed_date\": \"2024-06-21\",\n  \"start_date\": \"2024-08-01\",\n  \"end_date\": null,\n  \"rent_monthly\": {\n    \"cents\": 50000,\n    \"currency\": \"EUR\"\n  },\n  \"utilities_monthly\": null,\n  \"deposit\": {\n    \"cents\": 50000,\n    \"currency\": \"EUR\"\n  },\n  \"municipality\": \"Helsinki\"\n}",
+                  "content": "\n\n{\n  \"signed_date\": \"2024-06-21\",\n  \"start_date\": \"2024-08-01\",\n  \"end_date\": null,\n  \"rent_monthly\": {\n    \"cents\": 50000,\n    \"currency\": \"EUR\"\n  },\n  \"utilities_monthly\": null,\n  \"deposit\": {\n    \"cents\": 50000,\n    \"currency\": \"EUR\"\n  },\n  \"municipality\": \"Helsinki\"\n}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request: extract rental agreement into JSON string only. Need analyze in same language as user's request? User request is English mostly with Finnish document. Need final JSON only.\n\nWe need parse:\nTEST synthetic. Fields:\nsigned_date: date agreement signed, usually next to signatures. It says Helsingissä 21.6.2024. So 2024-06-21.\nstart_date: tenancy starts: \"Sopimus on voimassa toistaiseksi 1.8.2024 alkaen.\" => 2024-08-01.\nend_date: toistaiseksi = until further notice => null.\nrent_monthly: 500,00 € => 50000 cents EUR.\nutilities_monthly: Vesimaksu: sisältyy vuokraan. included => null.\ndeposit: 500,00 € => 50000.\nmunicipality: home address: [ADDRESS], 00560 Helsinki. Municipality as printed without street address or postal code: Helsinki.\n\nNeed output JSON object as JSON string? They say Return a JSON object as a JSON string that matches schema. Do not include additional text. So final should be raw JSON object, not quoted string? Usually output JSON object. \"as a JSON string\" maybe means textual JSON. We'll output object.\n\nEnsure no floats. Money object with cents integer, currency EUR. Could include currency default but okay.\n\nNeed final only JSON.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request: extract rental agreement into JSON string only. Need analyze in same language as user's request? User request is English mostly with Finnish document. Need final JSON only.\n\nWe need parse:\nTEST synthetic. Fields:\nsigned_date: date agreement signed, usually next to signatures. It says Helsingissä 21.6.2024. So 2024-06-21.\nstart_date: tenancy starts: \"Sopimus on voimassa toistaiseksi 1.8.2024 alkaen.\" => 2024-08-01.\nend_date: toistaiseksi = until further notice => null.\nrent_monthly: 500,00 € => 50000 cents EUR.\nutilities_monthly: Vesimaksu: sisältyy vuokraan. included => null.\ndeposit: 500,00 € => 50000.\nmunicipality: home address: [ADDRESS], 00560 Helsinki. Municipality as printed without street address or postal code: Helsinki.\n\nNeed output JSON object as JSON string? They say Return a JSON object as a JSON string that matches schema. Do not include additional text. So final should be raw JSON object, not quoted string? Usually output JSON object. \"as a JSON string\" maybe means textual JSON. We'll output object.\n\nEnsure no floats. Money object with cents integer, currency EUR. Could include currency default but okay.\n\nNeed final only JSON.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099236,
-            "id": "chatcmpl-d1a4114e-cb76-485d-8679-bab1704d6961",
+            "created": 1793698878,
+            "id": "chatcmpl-061846e0-40e9-4748-b12b-e93191d8d5d0",
             "model": "raindeer-extract",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.223455702,
+              "created": 1793698878.5603697,
+              "prompt_time": 0.046256545,
+              "queue_time": 0.0035045189999999837,
+              "total_time": 0.2754323482513428
+            },
             "usage": {
-              "completion_tokens": 128,
-              "prompt_tokens": 1135,
-              "total_tokens": 1263
+              "completion_tokens": 469,
+              "completion_tokens_details": {
+                "reasoning_tokens": 340
+              },
+              "prompt_tokens": 1609,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 2078
             }
           },
           "status": 200

@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST - SYNTIETIITINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# TYÖSOPIMUS\nTEST-TS-2025-1215\n\n## 1. Sopijapuolelet\nTyönantaja: Kirjakauppa Esimerkki Oy, Y-tunnus TEST-0000007, Kirjakuja 4, 00100 Helsinki.\nTyöntekijä: Iida Testilä, henkilötunnus 150503A927C, Opiskelijakatu 5 B 18, 00560 Helsinki.\n\n## 2. Työsuhteen kesto\nTyösuhte on määräaikainen ajalle 2.1.2026 - 30.4.2026. Määrääaikaisuuden peruste on työntekijän oma toive opintojen ohella tehtävästä työstä kevätlukukauden ajan.\n\n## 3. Työtehtävät\nMyyjä, osa-aikainen. Työpaikka on työnantajan myymälä Helsingissä.\n\n## 4. Työaika\nTyöaika on vaihteleva, vähintään 15 ja enintään 30 tuntia viikossa. Työvuorot sovitaan työntekijän opintojen mukaan.\n\n## 5. Palkka\nTuntipalkka on 16,00 euroa. Palkkakausi on kalenterikuukausi, ja palkka maksetaan kuukauden viimeisenä pankkipäivänä tehtyjen tuntien mukaan.\n\n## 6. Vuosiloma\nVuosiloma ja lomakorvaus määräytyvät vuosilomalain mukaan.\n\n## 7. Muut ehdot\nTyöntekijä toimittaa verokortin työnantajalle ennen ensimmäistä palkanmaksua. Muilta osin noudatetaan työsopimuslakia (55/2001).\n\n## 8. Allekirjoitukset\nHelsingissä 15.12.2025\n\nHanna Kivelä\nTyönantaja, Kirjakauppa Esimerkki Oy\n\nIida Testilä\nTyöntekijä\n\nTEST · sivu 1",
+                  "content": "\n\nTEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# TYÖSOPIMUS\n\nTEST-TS-2025-1215\n\n## 1. Sopijapuolet\n\nTyönantaja: Kirjakauppa Esimerkki Oy, Y-tunnus TEST-0000007, Kirjakatu 4, 00100 Helsinki.\nTyöntekijä: Iida Testilä, henkilötunnus 150503A927C, Opiskelijakatu 5 B 18, 00560 Helsinki.\n\n## 2. Työsuhdeteen kesto\n\nTyösuhde on määräaikainen ajalle 2.1.2026 - 30.4.2026. Määräaikaisuuden peruste on työntekijän oma toive opintojen ohella tehtävästä työstä kevätlukukauden ajan.\n\n## 3. Työtehtävät\n\nMyyjä, osa-aikainen. Työpaikka on työnantajan myymälä Helsingissä.\n\n## 4. Työaika\n\nTyöaika on vaihteleva, vähintään 15 ja enintään 30 tuntia viikossa. Työvuorot sovitaan työntekijän opintojen mukaan.\n\n## 5. Palkka\n\nTuntipalkka on 16,00 euroa. Palkkakausi on kalenterikuukausi, ja palkka maksetaan kuukauden viimeisenä pankkipäivänä tehtyjen tuntien mukaan.\n\n## 6. Vuosiloma\n\nVuosiloma ja lomakorvaus määräytyvät vuosilomalain mukaan.\n\n## 7. Muut ehdot\n\nTyöntekijä toimittaa verokortin työnantajalle ennen ensimmäistä palkanmaksua. Muilta osin noudatetaan työsopimuslakia (55/2001).\n\n## 8. Allekirjoitukset\n\nHelsingissä 15.12.2025\n\nHanna Kivela\nTyönantaja, Kirjakauppa Esimerkki Oy\n\nIida Testilä\nTyöntekijä\n\nTEST · sivu 1",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a faithful transcription of the document. I will read through the text from top to bottom, preserving all headings, paragraphs, names, dates, and the signature blocks exactly as printed. I will not add any explanations or corrections.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a faithful transcription of the document. I will read through the text from top to bottom, preserving all headings, paragraphs, names, dates, and the signature blocks exactly as printed. I will not add any explanations or corrections.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099670,
-            "id": "chatcmpl-0d28386e-d09b-47c0-8a31-4179974758b4",
+            "created": 1793699061,
+            "id": "chatcmpl-09d42886-7b7e-4821-83a5-acf484dbc081",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.588606099,
+              "created": 1793699061.9675925,
+              "prompt_time": 0.055992311,
+              "queue_time": 0.3083948219999999,
+              "total_time": 0.9547622203826904
+            },
             "usage": {
-              "completion_tokens": 537,
-              "prompt_tokens": 3988,
-              "total_tokens": 4525
+              "completion_tokens": 587,
+              "completion_tokens_details": {
+                "reasoning_tokens": 50
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2367
             }
           },
           "status": 200

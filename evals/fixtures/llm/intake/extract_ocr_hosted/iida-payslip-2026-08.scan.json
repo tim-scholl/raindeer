@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Payslip:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Datatiimi Oy\n\nY-tunnus TEST-0000008\n\nDatakatu 3\n\n00180 Helsinki\n\n# PALKKALASKELMA\n\nMaksupäivä 31.8.2026\n\nIida Testilä\n\nOpiskelijakatu 5 B 18\n\n00560 Helsinki\n\nTyöntekijä Iida Testilä\n\nHenkilötunnus [HETU]\n\nTehtävä Kesätyöntekijä, ohjelmistokehitys\n\nTyösuhde Määräaikainen 1.5.2026 - 31.8.2026\n\nPalkkakausi 1.8.2026 - 31.8.2026\n\nMaksupäivä 31.8.2026\n\nTilinumero [IBAN]\n\nVerokortti Perusprosentti 2,0 %, tuloraja 20 700,00 euroa\n\nPalkanosat\n\n|  Palkkalaji | Määrä | Yksikköhinta | Yhteensä  |\n| --- | --- | --- | --- |\n|  Kuukausipalkka | 1 kk | 3 000,00 € | 3 000,00 €  |\n|  Bruttopalkka |  |  | 3 000,00 €  |\n\nVähennykset\n\n|  Vähennys | Peruste | % | Yhteensä  |\n| --- | --- | --- | --- |\n|  Ennakonpidätys | 3 000,00 | 2,00 % | 60,00 €  |\n|  Työntekijän eläkevakuutusmaksu (TyEL) | 3 000,00 | 7,30 % | 219,00 €  |\n|  Työttömyysvakuutusmaksu | 3 000,00 | 0,89 % | 26,70 €  |\n|  Sairausvakuutuksen päivärahamaksu | 3 000,00 | 0,88 % | 26,40 €  |\n|  Vähennykset yhteensä |  |  | 332,10 €  |\n\nMaksetaan tilille (nettopalkka) 2 667,90 €\n\nKertymät tältä työnantajalta 1.1.2026 - 31.8.2026\n\n|  Kertymä | Yhteensä  |\n| --- | --- |\n|  Bruttopalkka | 12 000,00 €  |\n|  Ennakonpidätys | 240,00 €  |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST - sivu 1\n",
+            "content": "Payslip:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Datatiimi Oy\n\nY-tunnus TEST-0000008\n\n[ADDRESS]\n\n00180 Helsinki\n\n# PALKKALASKELMA\n\nMaksupäivä 31.8.2026\n\n[NAME]\n\n[ADDRESS]\n\n00560 Helsinki\n\nTyöntekijä [NAME]\n\nHenkilötunnus [HETU]\n\nTehtävä Kesätyöntekijä, ohjelmistokehitys\n\nTyösuhde Määräaikainen 1.5.2026 - 31.8.2026\n\nPalkkakausi 1.8.2026 - 31.8.2026\n\nMaksupäivä 31.8.2026\n\nTilinumero [IBAN]\n\nVerokortti Perusprosentti 2,0 %, tuloraja 20 700,00 euroa\n\nPalkanosat\n\n|  Palkkalaji | Määrä | Yksikköhinta | Yhteensä  |\n| --- | --- | --- | --- |\n|  Kuukausipalkka | 1 kk | 3 000,00 € | 3 000,00 €  |\n|  Bruttopalkka |  |  | 3 000,00 €  |\n\nVähennykset\n\n|  Vähennys | Peruste | % | Yhteensä  |\n| --- | --- | --- | --- |\n|  Ennakonpidätys | 3 000,00 | 2,00 % | 60,00 €  |\n|  Työntekijän eläkevakuutusmaksu (TyEL) | 3 000,00 | 7,30 % | 219,00 €  |\n|  Työttömyysvakuutusmaksu | 3 000,00 | 0,89 % | 26,70 €  |\n|  Sairausvakuutuksen päivärahamaksu | 3 000,00 | 0,88 % | 26,40 €  |\n|  Vähennykset yhteensä |  |  | 332,10 €  |\n\nMaksetaan tilille (nettopalkka) 2 667,90 €\n\nKertymät tältä työnantajalta 1.1.2026 - 31.8.2026\n\n|  Kertymä | Yhteensä  |\n| --- | --- |\n|  Bruttopalkka | 12 000,00 €  |\n|  Ennakonpidätys | 240,00 €  |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST - sivu 1\n",
             "role": "user"
           }
         ],
@@ -198,7 +198,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "d71cb4e9f144775a09efc8f03e02e348dbb4a9be4211c4cedd0ef233a379e282",
+      "hash": "2c90b3523c8405138bceca138f8d5063ebf3a40e52b3f1ef82e5c451b4238502",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -210,19 +210,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"employer\": \"Datatiimi Oy\",\n  \"pay_period\": {\n    \"start\": \"2026-08-01\",\n    \"end\": \"2026-08-31\"\n  },\n  \"payment_date\": \"2026-08-31\",\n  \"gross\": {\n    \"cents\": 300000,\n    \"currency\": \"EUR\"\n  },\n  \"deductions\": [\n    {\n      \"kind\": \"withholding_tax\",\n      \"amount\": {\n        \"cents\": 6000,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"pension\",\n      \"amount\": {\n        \"cents\": 21900,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"unemployment_insurance\",\n      \"amount\": {\n        \"cents\": 2670,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"health_insurance\",\n      \"amount\": {\n        \"cents\": 2640,\n        \"currency\": \"EUR\"\n      }\n    }\n  ],\n  \"net\": {\n    \"cents\": 266790,\n    \"currency\": \"EUR\"\n  }\n}",
+                  "content": "\n\n{\"employer\":\"Datatiimi Oy\",\"pay_period\":{\"start\":\"2026-08-01\",\"end\":\"2026-08-31\"},\"payment_date\":\"2026-08-31\",\"gross\":{\"cents\":300000,\"currency\":\"EUR\"},\"deductions\":[{\"kind\":\"withholding_tax\",\"amount\":{\"cents\":6000,\"currency\":\"EUR\"}},{\"kind\":\"pension\",\"amount\":{\"cents\":21900,\"currency\":\"EUR\"}},{\"kind\":\"unemployment_insurance\",\"amount\":{\"cents\":2670,\"currency\":\"EUR\"}},{\"kind\":\"health_insurance\",\"amount\":{\"cents\":2640,\"currency\":\"EUR\"}}],\"net\":{\"cents\":266790,\"currency\":\"EUR\"}}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request: extract payslip into JSON string matching schema. Need produce final only JSON no extra text. Need analyze in English? User request is English-ish with Finnish payslip. Need think in English? I did some English. Need maybe full analysis in English. Let's reason.\n\nPayslip:\nEmployer: Datatiimi Oy (as printed). Could include Y-tunnus? employer name as printed likely \"Datatiimi Oy\".\nPay period: Palkkakausi 1.8.2026 - 31.8.2026 => start 2026-08-01 end 2026-08-31.\nPayment date: Maksupäivä 31.8.2026 => 2026-08-31.\nGross: Bruttopalkka 3 000,00 € => 300000 cents.\nDeductions in order printed:\nEnnakonpidätys 60,00 => withholding_tax 6000.\nTyöntekijän eläkevakuutusmaksu (TyEL) 219,00 => pension 21900.\nTyöttömyysvakuutusmaksu 26,70 => unemployment_insurance 2670.\nSairausvakuutuksen päivärahamaksu 26,40 => health_insurance 2640.\nDo not include total Vähennykset yhteensä.\nNet: Maksetaan tilille (nettopalkka) 2 667,90 => 266790.\nIgnore kertymat.\nNeed JSON string. Ensure no floats. Money object with cents integer currency EUR. Deductions array objects kind amount.\nSchema requires all fields. Additional false.\nPotential issue: employer maybe \"Datatiimi Oy\" not include test header. Yes.\nNeed final JSON only.\nDouble-check dates: 1.8.2026 -> 2026-08-01. 31.8.2026 -> 2026-08-31.\nMoney: 3 000,00 = 300000. 60,00=6000. 219,00=21900. 26,70=2670. 26,40=2640. 2 667,90=266790.\nNeed maybe currency default but include.\nFinal:\n{\"employer\":\"Datatiimi Oy\",\"pay_period\":{\"start\":\"2026-08-01\",\"end\":\"2026-08-31\"},\"payment_date\":\"2026-08-31\",\"gross\":{\"cents\":300000,\"currency\":\"EUR\"},\"deductions\":[{\"kind\":\"withholding_tax\",\"amount\":{\"cents\":6000,\"currency\":\"EUR\"}},{\"kind\":\"pension\",\"amount\":{\"cents\":21900,\"currency\":\"EUR\"}},{\"kind\":\"unemployment_insurance\",\"amount\":{\"cents\":2670,\"currency\":\"EUR\"}},{\"kind\":\"health_insurance\",\"amount\":{\"cents\":2640,\"currency\":\"EUR\"}}],\"net\":{\"cents\":266790,\"currency\":\"EUR\"}}\nNo extra. Ensure valid JSON.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request: extract payslip into JSON string matching schema. Need produce final only JSON no extra text. Need analyze in English? User request is English-ish with Finnish payslip. Need think in English? I did some English. Need maybe full analysis in English. Let's reason.\n\nPayslip:\nEmployer: Datatiimi Oy (as printed). Could include Y-tunnus? employer name as printed likely \"Datatiimi Oy\".\nPay period: Palkkakausi 1.8.2026 - 31.8.2026 => start 2026-08-01 end 2026-08-31.\nPayment date: Maksupäivä 31.8.2026 => 2026-08-31.\nGross: Bruttopalkka 3 000,00 € => 300000 cents.\nDeductions in order printed:\nEnnakonpidätys 60,00 => withholding_tax 6000.\nTyöntekijän eläkevakuutusmaksu (TyEL) 219,00 => pension 21900.\nTyöttömyysvakuutusmaksu 26,70 => unemployment_insurance 2670.\nSairausvakuutuksen päivärahamaksu 26,40 => health_insurance 2640.\nDo not include total Vähennykset yhteensä.\nNet: Maksetaan tilille (nettopalkka) 2 667,90 => 266790.\nIgnore kertymat.\nNeed JSON string. Ensure no floats. Money object with cents integer currency EUR. Deductions array objects kind amount.\nSchema requires all fields. Additional false.\nPotential issue: employer maybe \"Datatiimi Oy\" not include test header. Yes.\nNeed final JSON only.\nDouble-check dates: 1.8.2026 -> 2026-08-01. 31.8.2026 -> 2026-08-31.\nMoney: 3 000,00 = 300000. 60,00=6000. 219,00=21900. 26,70=2670. 26,40=2640. 2 667,90=266790.\nNeed maybe currency default but include.\nFinal:\n{\"employer\":\"Datatiimi Oy\",\"pay_period\":{\"start\":\"2026-08-01\",\"end\":\"2026-08-31\"},\"payment_date\":\"2026-08-31\",\"gross\":{\"cents\":300000,\"currency\":\"EUR\"},\"deductions\":[{\"kind\":\"withholding_tax\",\"amount\":{\"cents\":6000,\"currency\":\"EUR\"}},{\"kind\":\"pension\",\"amount\":{\"cents\":21900,\"currency\":\"EUR\"}},{\"kind\":\"unemployment_insurance\",\"amount\":{\"cents\":2670,\"currency\":\"EUR\"}},{\"kind\":\"health_insurance\",\"amount\":{\"cents\":2640,\"currency\":\"EUR\"}}],\"net\":{\"cents\":266790,\"currency\":\"EUR\"}}\nNo extra. Ensure valid JSON.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100153,
-            "id": "chatcmpl-7b9c2aa7-ec0d-48d7-8593-d77a5c73583c",
+            "created": 1793699204,
+            "id": "chatcmpl-093f3480-77d5-4e64-bc9f-5c1e7c568b93",
             "model": "raindeer-extract",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.500001217,
+              "created": 1793699204.3353045,
+              "prompt_time": 0.044122231,
+              "queue_time": 0.9362811619999999,
+              "total_time": 1.4829785823822021
+            },
             "usage": {
-              "completion_tokens": 324,
-              "prompt_tokens": 1210,
-              "total_tokens": 1534
+              "completion_tokens": 930,
+              "completion_tokens_details": {
+                "reasoning_tokens": 763
+              },
+              "prompt_tokens": 1942,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2872
             }
           },
           "status": 200

@@ -244,17 +244,17 @@
                     "type": "title"
                   },
                   {
-                    "bottom_right_x": 1515,
-                    "bottom_right_y": 1503,
+                    "bottom_right_x": 1513,
+                    "bottom_right_y": 1501,
                     "confidence_scores": null,
                     "content": "|  Tieto | Euroa  |\n| --- | --- |\n|  Arvioidut palkkatulot 1-4/2026 (osa-aikatyö) | 6 400,00  |\n|  Arvioidut palkkatulot 5-8/2026 (kesätyö) | 12 000,00  |\n|  Arvioidut etuudet 2026 (opintoraha) | 2 235,04  |\n|  Arvioidut tulot yhteensä | 20 635,04  |",
                     "table_id": null,
-                    "top_left_x": 167,
+                    "top_left_x": 169,
                     "top_left_y": 1243,
                     "type": "table"
                   },
                   {
-                    "bottom_right_x": 1411,
+                    "bottom_right_x": 1409,
                     "bottom_right_y": 1583,
                     "confidence_scores": null,
                     "content": "Tuloja maksettu 1.1.-14.4.2026: 5 917,52 euroa, josta pidätetty veroa 29,60 euroa. Uusi perusprosentti on laskettu niin, että jo pidätetty vero otetaan huomioon.",
@@ -426,7 +426,7 @@
                   },
                   {
                     "bottom_right_x": 965,
-                    "bottom_right_y": 445,
+                    "bottom_right_y": 447,
                     "confidence_scores": null,
                     "content": "20 700,00 euroa",
                     "top_left_x": 767,

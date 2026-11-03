@@ -31,6 +31,7 @@ from raindeer.evals.text_path import (
     format_extraction,
 )
 from raindeer.intake.ocr import TranscriptionCutOffError
+from raindeer.llm.aliases import DEFAULT_EXTERNAL_ALIASES
 from raindeer.llm.errors import ModelRequestError, StructuredOutputError
 
 CASES = scan_pdf_cases()
@@ -38,7 +39,12 @@ EXTRACTED = [case for case in CASES if case.extracted]
 # Where intake stops with a typed failure instead of a payload; the job maps each to a reason.
 TYPED_FAILURES = (StructuredOutputError, ModelRequestError, TranscriptionCutOffError)
 # Path and scan of each recorded typed failure, so a change either way shows up here.
-EXPECTED_FAILURES: dict[tuple[ImagePath, str], type[Exception]] = {}
+# Direct vision of the five-page register scans: the hosted vision provider answers 413, payload
+# too large (ADR-0022 amendments 2026-10-30 and 2026-11-03).
+EXPECTED_FAILURES: dict[tuple[ImagePath, str], type[Exception]] = {
+    ("vision", "iida-incomes-register.scan"): ModelRequestError,
+    ("vision", "iida-incomes-register.restyled.scan"): ModelRequestError,
+}
 
 
 @pytest.fixture
@@ -47,6 +53,10 @@ def settings() -> Settings:
         database_url="postgresql://test",  # type: ignore[arg-type]
         llm_base_url="http://gateway.test",
         llm_api_key="sk-test-key-not-a-secret",  # type: ignore[arg-type]
+        # As recorded, whatever the environment says: another set would redact differently.
+        llm_external_aliases=DEFAULT_EXTERNAL_ALIASES,
+        # The golden documents are synthetic: their page images may be sent.
+        synthetic_data_only=True,
     )
 
 

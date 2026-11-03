@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRaportti tulonsaajalle\n5.10.2026\nklo 8.52\n\nTULOREKISTERI\n\nTULOREKISTERIOTE\nTulonsaaja: Sanna Heikkilä\nTunniste [HETU]\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.9.2026–30.9.2026\n\nTEST - sivu 1\n\n---\n\nTEST - SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTulorekisteriote Aikaväli: 1.9.2026-30.9.2026\n\nMaksitut palkat\nMaksaja: Kirjapaino Aaltonen Oy, TEST-0000012\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 |  |  |\n| 10.9.2026 | Suoritukset yhteensä | 740,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Työntekijän työeläkevakuutusmaksut | 54,02 |\n| | Työntekijän työttömyysvakuutusmaksut | 6,59 |\n| | Ennakonpidätykset | 159,10 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 740,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Työntekijän työeläkevakuutusmaksut | 54,02 |\n| | Työntekijän työttömyysvakuutusmaksut | 6,59 |\n| | Ennakonpidätykset | 159,10 |\n\nMaksaja: Siivouspalvelu Kirkas Oy, TEST-0000013\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 |  |  |\n| 25.9.2026 | Suoritukset yhteensä | 500,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Työntekijän työeläkevakuutusmaksut | 36,50 |\n| | Työntekijän työttömyysvakuutusmaksut | 4,45 |\n| | Ennakonpidätykset | 60,00 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 500,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Työntekijän työeläkevakuutusmaksut | 36,50 |\n| | Työntekijän työttömyysvakuutusmaksut | 4,45 |\n| | Ennakonpidätykset | 60,00 |\n\nTEST · sivu 2\n",
+            "content": "Document text:\n\nTEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRaportti tuloonsaajalle\n5.10.2026\nklo 8.52\n\nTULOREKISTERI\n\nTULOREKISTERIOTE\nTuloonsaaja: [NAME]\nTunniste [HETU]\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.9.2026–30.9.2026\n\nTEST · sivu 1\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTulorekisteriote Aikaväli: 1.9.2026-30.9.2026\n\n# Maksetut palkat\n\n**Maksaja: Kirjapaino Aaltonen Oy, TEST-0000012**\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| **Syyskuu 2026** | | |\n| 10.9.2026 | Suoritukset yhteensä | 740,00 |\n| | Työeläkevakutusmaksun perusteena olevat tulot | 740,00 |\n| | Työtapaturma- ja ammattiautuvakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Työntekijän työeläkevakutusmaksut | 54,02 |\n| | Työntekijän työttömyysvakuutusmaksut | 6,59 |\n| | Ennakonpidätykset | 159,10 |\n| | Kuukausi yhteensä | Suoritukset yhteensä | 740,00 |\n| | | Työeläkevakutusmaksun perusteena olevat tulot | 740,00 |\n| | | Työtapaturma- ja ammattiautuvakuutusmaksun perusteena olevat tulot | 740,00 |\n| | | Työttömyysvakuutusmaksun perusteena olevat tulot | 740,00 |\n| | | Sairausvakuutusmaksun perusteena olevat tulot | 740,00 |\n| | | Työntekijän työeläkevakutusmaksut | 54,02 |\n| | | Työntekijän työttömyysvakuutusmaksut | 6,59 |\n| | | Ennakonpidätykset | 159,10 |\n\n**Maksaja: Siivouspalvelu Kirkas Oy, TEST-0000013**\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| **Syyskuu 2026** | | |\n| 25.9.2026 | Suoritukset yhteensä | 500,00 |\n| | Työeläkevakutusmaksun perusteena olevat tulot | 500,00 |\n| | Työtapaturma- ja ammattiautuvakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Työntekijän työeläkevakutusmaksut | 36,50 |\n| | Työntekijän työttömyysvakuutusmaksut | 4,45 |\n| | Ennakonpidätykset | 60,00 |\n| | Kuukausi yhteensä | Suoritukset yhteensä | 500,00 |\n| | | Työeläkevakutusmaksun perusteena olevat tulot | 500,00 |\n| | | Työtapaturma- ja ammattiautuvakuutusmaksun perusteena olevat tulot | 500,00 |\n| | | Työttömyysvakuutusmaksun perusteena olevat tulot | 500,00 |\n| | | Sairausvakuutusmaksun perusteena olevat tulot | 500,00 |\n| | | Työntekijän työeläkevakutusmaksut | 36,50 |\n| | | Työntekijän työttömyysvakuutusmaksut | 4,45 |\n| | | Ennakonpidätykset | 60,00 |\n\nTEST · sivu 2\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "49c2a520fea155d0b2d9ef1023205c597c8af212af94cbc498ae306ff3c8377f",
+      "hash": "a7e695fcdd98e413845695f4eea6659c89e1cf159f313ce96311fd06490788d4",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"incomes_register_extract\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"incomes_register_extract\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish, says TEST synthetic test document. It is TULOREKISTERIOTE, report to income recipient, period, paid wages, payers, payment dates, income types. This matches incomes_register_extract. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not a real document, but not necessarily draft/offer/not signed. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe test. Does that count as not in force? It is a test document, synthetic, not real. But draft definition specifically offer/draft/not signed. It doesn't say luonnos, ei allekirjoitettu, anbud, utkast. It says test, not real. Could be considered not in force? Need decide. The document is an extract from incomes register, likely not draft. The test header may indicate synthetic test data, but classification likely incomes_register_extract, draft false. Need output JSON string only. Ensure no extra text.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish, says TEST synthetic test document. It is TULOREKISTERIOTE, report to income recipient, period, paid wages, payers, payment dates, income types. This matches incomes_register_extract. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not a real document, but not necessarily draft/offer/not signed. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe test. Does that count as not in force? It is a test document, synthetic, not real. But draft definition specifically offer/draft/not signed. It doesn't say luonnos, ei allekirjoitettu, anbud, utkast. It says test, not real. Could be considered not in force? Need decide. The document is an extract from incomes register, likely not draft. The test header may indicate synthetic test data, but classification likely incomes_register_extract, draft false. Need output JSON string only. Ensure no extra text.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100849,
-            "id": "chatcmpl-a49922e9-7241-46df-a534-54525e79f3aa",
+            "created": 1793699466,
+            "id": "chatcmpl-eaa87e16-9434-41b3-8e08-7300a8d205b2",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.221659496,
+              "created": 1793699466.9532166,
+              "prompt_time": 0.06743372,
+              "queue_time": 0.002665535999999996,
+              "total_time": 0.2935295104980469
+            },
             "usage": {
-              "completion_tokens": 22,
-              "prompt_tokens": 2043,
-              "total_tokens": 2065
+              "completion_tokens": 332,
+              "completion_tokens_details": {
+                "reasoning_tokens": 317
+              },
+              "prompt_tokens": 2284,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2616
             }
           },
           "status": 200

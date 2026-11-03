@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST - SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTulorekisteriote Aikaväli: 1.9.2026-30.9.2026\n\nMaksitut palkat\nMaksaja: Kirjapaino Aaltonen Oy, TEST-0000012\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 |  |  |\n| 10.9.2026 | Suoritukset yhteensä | 740,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Työntekijän työeläkevakuutusmaksut | 54,02 |\n| | Työntekijän työttömyysvakuutusmaksut | 6,59 |\n| | Ennakonpidätykset | 159,10 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 740,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Työntekijän työeläkevakuutusmaksut | 54,02 |\n| | Työntekijän työttömyysvakuutusmaksut | 6,59 |\n| | Ennakonpidätykset | 159,10 |\n\nMaksaja: Siivouspalvelu Kirkas Oy, TEST-0000013\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 |  |  |\n| 25.9.2026 | Suoritukset yhteensä | 500,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Työntekijän työeläkevakuutusmaksut | 36,50 |\n| | Työntekijän työttömyysvakuutusmaksut | 4,45 |\n| | Ennakonpidätykset | 60,00 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 500,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Työntekijän työeläkevakuutusmaksut | 36,50 |\n| | Työntekijän työttömyysvakuutusmaksut | 4,45 |\n| | Ennakonpidätykset | 60,00 |\n\nTEST · sivu 2",
+                  "content": "\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTulorekisteriote Aikaväli: 1.9.2026-30.9.2026\n\n# Maksetut palkat\n\n**Maksaja: Kirjapaino Aaltonen Oy, TEST-0000012**\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| **Syyskuu 2026** | | |\n| 10.9.2026 | Suoritukset yhteensä | 740,00 |\n| | Työeläkevakutusmaksun perusteena olevat tulot | 740,00 |\n| | Työtapaturma- ja ammattiautuvakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 740,00 |\n| | Työntekijän työeläkevakutusmaksut | 54,02 |\n| | Työntekijän työttömyysvakuutusmaksut | 6,59 |\n| | Ennakonpidätykset | 159,10 |\n| | Kuukausi yhteensä | Suoritukset yhteensä | 740,00 |\n| | | Työeläkevakutusmaksun perusteena olevat tulot | 740,00 |\n| | | Työtapaturma- ja ammattiautuvakuutusmaksun perusteena olevat tulot | 740,00 |\n| | | Työttömyysvakuutusmaksun perusteena olevat tulot | 740,00 |\n| | | Sairausvakuutusmaksun perusteena olevat tulot | 740,00 |\n| | | Työntekijän työeläkevakutusmaksut | 54,02 |\n| | | Työntekijän työttömyysvakuutusmaksut | 6,59 |\n| | | Ennakonpidätykset | 159,10 |\n\n**Maksaja: Siivouspalvelu Kirkas Oy, TEST-0000013**\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| **Syyskuu 2026** | | |\n| 25.9.2026 | Suoritukset yhteensä | 500,00 |\n| | Työeläkevakutusmaksun perusteena olevat tulot | 500,00 |\n| | Työtapaturma- ja ammattiautuvakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 500,00 |\n| | Työntekijän työeläkevakutusmaksut | 36,50 |\n| | Työntekijän työttömyysvakuutusmaksut | 4,45 |\n| | Ennakonpidätykset | 60,00 |\n| | Kuukausi yhteensä | Suoritukset yhteensä | 500,00 |\n| | | Työeläkevakutusmaksun perusteena olevat tulot | 500,00 |\n| | | Työtapaturma- ja ammattiautuvakuutusmaksun perusteena olevat tulot | 500,00 |\n| | | Työttömyysvakuutusmaksun perusteena olevat tulot | 500,00 |\n| | | Sairausvakuutusmaksun perusteena olevat tulot | 500,00 |\n| | | Työntekijän työeläkevakutusmaksut | 36,50 |\n| | | Työntekijän työttömyysvakuutusmaksut | 4,45 |\n| | | Ennakonpidätykset | 60,00 |\n\nTEST · sivu 2",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of the provided document image. I need to transcribe everything exactly as printed, preserving the Finnish language, names, dates, amounts, and structure. The document contains two tables under headings. I'll use Markdown tables for the tabular data, with one printed row per line. I'll preserve the header text and footer text.\n\nLet me carefully transcribe row by row, keeping the three columns where applicable (Maksupäivä, Tulon tai maksun tyyppi, Summa). Note that the date and \"Kuukausi yhteensä\" labels span/align with multiple rows in the layout, but I'll just put the printed content in the columns as it appears.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of the provided document image. I need to transcribe everything exactly as printed, preserving the Finnish language, names, dates, amounts, and structure. The document contains two tables under headings. I'll use Markdown tables for the tabular data, with one printed row per line. I'll preserve the header text and footer text.\n\nLet me carefully transcribe row by row, keeping the three columns where applicable (Maksupäivä, Tulon tai maksun tyyppi, Summa). Note that the date and \"Kuukausi yhteensä\" labels span/align with multiple rows in the layout, but I'll just put the printed content in the columns as it appears.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100848,
-            "id": "chatcmpl-8a123482-40c6-486d-b98a-c11ef510c5e2",
+            "created": 1793699465,
+            "id": "chatcmpl-224eee16-bf82-40ac-ac63-ff4c00561d3e",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.712989028,
+              "created": 1793699465.4202142,
+              "prompt_time": 0.07508954100000001,
+              "queue_time": 0.330052252,
+              "total_time": 1.1201457977294922
+            },
             "usage": {
-              "completion_tokens": 1059,
-              "prompt_tokens": 3988,
-              "total_tokens": 5047
+              "completion_tokens": 1231,
+              "completion_tokens_details": {
+                "reasoning_tokens": 148
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 3011
             }
           },
           "status": 200
@@ -48,19 +69,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRaportti tulonsaajalle\n5.10.2026\nklo 8.52\n\nTULOREKISTERI\n\nTULOREKISTERIOTE\nTulonsaaja: Sanna Heikkilä\nTunniste 220788-9462\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.9.2026–30.9.2026\n\nTEST - sivu 1",
+                  "content": "\n\nTEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRaportti tuloonsaajalle\n5.10.2026\nklo 8.52\n\nTULOREKISTERI\n\nTULOREKISTERIOTE\nTuloonsaaja: Sanna Heikkilä\nTunniste 220788-9462\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.9.2026–30.9.2026\n\nTEST · sivu 1",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of the document. I will transcribe the text exactly as it appears, preserving the layout and structure.\n\nHeader:\nTEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTitle block:\nRaportti tuloonsaajalle\n5.10.2026\nklo 8.52\n\nMain heading:\nTULOREKISTERI\n\nSubheading and details:\nTULOREKISTERIOTE\nTuloonsaaja: Sanna Heikkilä\nTunniste 220788-9462\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.9.2026–30.9.2026\n\nFooter:\nTEST · sivu 1\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of the document. I will transcribe the text exactly as it appears, preserving the layout and structure.\n\nHeader:\nTEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTitle block:\nRaportti tuloonsaajalle\n5.10.2026\nklo 8.52\n\nMain heading:\nTULOREKISTERI\n\nSubheading and details:\nTULOREKISTERIOTE\nTuloonsaaja: Sanna Heikkilä\nTunniste 220788-9462\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.9.2026–30.9.2026\n\nFooter:\nTEST · sivu 1\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100832,
-            "id": "chatcmpl-82c93921-b10f-49bc-8f9d-c6ebb3534be5",
+            "created": 1793699463,
+            "id": "chatcmpl-935023ae-7db1-49d8-a377-a3dc3770bcef",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.253386512,
+              "created": 1793699463.474761,
+              "prompt_time": 0.077685355,
+              "queue_time": 0.315666882,
+              "total_time": 0.9762692451477051
+            },
             "usage": {
-              "completion_tokens": 156,
-              "prompt_tokens": 3988,
-              "total_tokens": 4144
+              "completion_tokens": 363,
+              "completion_tokens_details": {
+                "reasoning_tokens": 205
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2143
             }
           },
           "status": 200

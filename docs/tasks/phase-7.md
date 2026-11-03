@@ -411,7 +411,7 @@ Notes:
   compares with `llm.errors.BUDGET_EXCEEDED`, not `ChatErrorCode`'s own string.
 
 ## 7.5 Synthetic Kela letters name the right appeal route
-Status: todo
+Status: done
 Depends on: owner present or keys for the recording; owner decides the recording set (below)
 Suggested model: sonnet high
 Parallel: yes (with 7.1–7.4)
@@ -437,11 +437,56 @@ Files: `evals/documents/`, `backend/src/raindeer/evals/documents/renderers/kela_
 `backend/tests/integration/test_phase{3,4}_flow.py`, an ADR-0022 amendment.
 
 Done when:
-- [ ] The four letters show the valitus route; their golden extractions say `appeal`
-- [ ] `just eval extraction` replays green on the recorded set the owner chose; the report is
+- [x] The four letters show the valitus route; their golden extractions say `appeal`
+- [x] `just eval extraction` replays green on the recorded set the owner chose; the report is
   committed and the spend in Notes
-- [ ] The housing allowance letters' deadlines come from the table with exact dates (tests)
-- [ ] `just lint test` green
+- [x] The housing allowance letters' deadlines come from the table with exact dates (tests)
+- [x] `just lint test` green
+
+Notes:
+- 7.5 (2026-11-03), Opus 5.5. Owner approved the plan and chose a full record over the task's
+  set: with every alias external, classify and extract on the vision transcripts are redacted
+  too, so the old `*_ocr_vision` cassettes would miss, and direct vision works on the two-page
+  letters (ADR-0022 amendment 2026-11-03).
+- Letters: `appeal.type: appeal`; the recipient stays the Kela / FPA address, where the acts
+  send it (938/2014 § 35, 48/2026 § 36). The renderer's valitus text names the board as each act
+  does: 938/2014 § 34 "sosiaaliturvan muutoksenhakulautakunta", 48/2026 § 35 "sosiaaliturva-
+  asioiden muutoksenhakulautakunta" (the Finnish names differ in the corpus fixtures; Swedish
+  "besvärsnämnden för social trygghet" in both). Its next step is Kela's self-rectification
+  (938/2014 § 36, 48/2026 § 38). `jari-toimeentulotuki` renders unchanged. Tests first: the
+  layout test's phrases per appeal type and a test that each benefit's letter names the act's
+  route and board (failed before the sources changed).
+- Recording, on the development mapping: `just record-ocr` for the four scans (recall: hosted
+  1.000 each, vision 0.948–0.990), then `just eval extraction --record` over every document and
+  path. All gates pass; the figures equal the 2026-11-02 live run but for vision transcription +
+  text (295/302 critical, 10 wrong non-critical) and direct vision with vision transcription
+  grounding (180/302 critical, was 178). Committed baseline
+  `evals/reports/eval-extraction-2026-11-03.{md,json}`; the replay reproduces it (timings aside).
+  The five-page register scans' direct-vision requests are recorded with their 413. The four
+  letters: no critical field wrong on any path.
+- Spend: one full record run plus OCR of four scans, estimated 1.2–1.5 USD (7.3's live run over
+  the same paths 1.2 USD); not read from the gateway's spend log.
+- Replays on `DEFAULT_EXTERNAL_ALIASES`: the extraction eval, the intake cassette tests, the
+  intake job and integration tests; synthetic mode where the vision paths run (the extraction CLI,
+  the extraction replay test, the OCR and image-path cassette tests). `RECORDED_EXTERNAL_ALIASES`
+  is renamed `LOCAL_EXTERNAL_ALIASES` (it still names the local mapping, checked against
+  `config.local.yaml`); `tests/conftest.py`, the mock-gateway tests and the retrieval eval's
+  replay (its own 5.13b cassette; `just eval retrieval` also replayed green on the default set)
+  keep it. A first run with
+  conftest switched too failed 86 tests (settings-built clients refused plain text and images), so
+  conftest went back. Two replayed expectations follow the hosted answers: direct vision of the
+  five-page register scans is an expected `ModelRequestError`, and the one-document replay test
+  uses the revised housing allowance letter, since the dental invoice's date is now flagged.
+- Deadlines: the four golden cases use the table's rows with the same dates and kind `appeal`;
+  the housing allowance letters lose `letter_period_only`, yleistuki keeps
+  `sent_date_from_decision_date`. Phase 3 and 4 flows and the seed test updated (the reminder
+  subject is "Valituksen määräaika"). The query tests' hand-made samples keep naming a
+  reconsideration (they test the estimate path); only their comments changed. Persona files
+  unchanged: the seed reads the regenerated golden files. ADR-0018 note added.
+- Review: nothing blocking. Applied: the task status and lint box, both changed vision paths named
+  in the figures, synthetic mode described where it is set, the retrieval eval's replay left on
+  the local set (out of scope), stale comments and a test name; the board-name question added to
+  "Needs owner review". Spend stays an estimate.
 
 ## 7.6 Agent runtime: the tool loop, outbound parts and the tool registry
 Status: todo

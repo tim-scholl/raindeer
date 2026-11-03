@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nKirjakauppa Esimerkki Oy\nY-tunnus TEST-0000007\nKirjakuja 4\n00100 Helsinki\nPALKKALASKELMA\nMaksupäivä 30.4.2026\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\nTyöntekijä Iida Testilä\nHenkilötunnus [HETU]\nTehtävä Myyjä, osa-aikainen\nTyösuhde Määräaikainen 2.1.2026 - 30.4.2026\nPalkkakausi 1.4.2026 - 30.4.2026\nMaksupäivä 30.4.2026\nTilinumero [IBAN]\nVerokortti Perusprosentti 0,5 %, tuloraja 9 500,00\neuroa\nPalkanosat\nPalkkalaji Määrä Yksikköhinta Yhteensä\nTuntipalkka 100,00 h 16,00 € 1 600,00 €\nBruttopalkka 1 600,00 €\nVähennykset\nVähennys Peruste % Yhteensä\nEnnakonpidätys 1 600,00 0,50 % 8,00 €\nTyöntekijän eläkevakuutusmaksu (TyEL) 1 600,00 7,30 % 116,80 €\nTyöttömyysvakuutusmaksu 1 600,00 0,89 % 14,24 €\nSairausvakuutuksen päivärahamaksu 1 600,00 0,88 % 14,08 €\nVähennykset yhteensä 153,12 €\nMaksetaan tilille (nettopalkka) 1 446,88 €\nKertymät tältä työnantajalta 1.1.2026 - 30.4.2026\nKertymä Yhteensä\nBruttopalkka 6 400,00 €\nEnnakonpidätys 32,00 €\nTehdyt tunnit 400,00 h\nPalkkatiedot on ilmoitettu tulorekisteriin.\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nKirjakauppa Esimerkki Oy\nY-tunnus TEST-0000007\n[ADDRESS]\n00100 Helsinki\nPALKKALASKELMA\nMaksupäivä 30.4.2026\n[NAME]\n[ADDRESS]\n00560 Helsinki\nTyöntekijä [NAME]\nHenkilötunnus [HETU]\nTehtävä Myyjä, osa-aikainen\nTyösuhde Määräaikainen 2.1.2026 - 30.4.2026\nPalkkakausi 1.4.2026 - 30.4.2026\nMaksupäivä 30.4.2026\nTilinumero [IBAN]\nVerokortti Perusprosentti 0,5 %, tuloraja 9 500,00\neuroa\nPalkanosat\nPalkkalaji Määrä Yksikköhinta Yhteensä\nTuntipalkka 100,00 h 16,00 € 1 600,00 €\n[NAME] 1 600,00 €\nVähennykset\nVähennys Peruste % Yhteensä\nEnnakonpidätys 1 600,00 0,50 % 8,00 €\nTyöntekijän eläkevakuutusmaksu (TyEL) 1 600,00 7,30 % 116,80 €\nTyöttömyysvakuutusmaksu 1 600,00 0,89 % 14,24 €\nSairausvakuutuksen päivärahamaksu 1 600,00 0,88 % 14,08 €\nVähennykset yhteensä 153,12 €\nMaksetaan tilille (nettopalkka) 1 446,88 €\nKertymät tältä työnantajalta 1.1.2026 - 30.4.2026\nKertymä Yhteensä\n[NAME] 6 400,00 €\nEnnakonpidätys 32,00 €\nTehdyt tunnit 400,00 h\nPalkkatiedot on ilmoitettu tulorekisteriin.\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "fc184c1ec212730527f7e05dbbefd2aa71570b9f9df330942d04b2a22a565573",
+      "hash": "008059c3e8b14c3fd7cdc8c4a41d68dade6eb7a794771e4a2df512f03ecd0c69",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"payslip\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"payslip\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish synthetic test document. It says PALKKALASKELMA, pay period, gross, deductions, net, ennakonpidätys, maksupäivä. Clearly payslip. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not a real document, but not necessarily draft/offer/not signed. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe test. Does that count as not in force? It is a test document, not real. But draft definition specifically offer/draft/not signed. It doesn't say luonnos, ei allekirjoitettu, tarjous. It says synthetic test document, not real document. Could be considered not in force? But likely draft false because it's a payslip, not draft. Need be careful: \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" might indicate it's not a real document, but not a draft. The schema wants draft boolean. I'd set false. document_type payslip.\nNeed final JSON string only. Ensure no extra.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish synthetic test document. It says PALKKALASKELMA, pay period, gross, deductions, net, ennakonpidätys, maksupäivä. Clearly payslip. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not a real document, but not necessarily draft/offer/not signed. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe test. Does that count as not in force? It is a test document, not real. But draft definition specifically offer/draft/not signed. It doesn't say luonnos, ei allekirjoitettu, tarjous. It says synthetic test document, not real document. Could be considered not in force? But likely draft false because it's a payslip, not draft. Need be careful: \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" might indicate it's not a real document, but not a draft. The schema wants draft boolean. I'd set false. document_type payslip.\nNeed final JSON string only. Ensure no extra.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099226,
-            "id": "chatcmpl-a2ce5262-0900-4840-94d9-102313f424ab",
+            "created": 1793698874,
+            "id": "chatcmpl-9bcdb2fd-5a09-435e-b471-63aa81fac005",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.24115123,
+              "created": 1793698874.9575968,
+              "prompt_time": 0.026410267,
+              "queue_time": 0.0025316360000000038,
+              "total_time": 0.2719085216522217
+            },
             "usage": {
-              "completion_tokens": 21,
-              "prompt_tokens": 1456,
-              "total_tokens": 1477
+              "completion_tokens": 366,
+              "completion_tokens_details": {
+                "reasoning_tokens": 352
+              },
+              "prompt_tokens": 1663,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2029
             }
           },
           "status": 200

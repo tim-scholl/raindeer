@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKoodipaja Oy\nY-tunnus TEST-0000010\nKoodikuja 2\n00150 Helsinki\n\nTYÖTARJOUS\n24.9.2026\n\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\n\nTyötarjous: osa-aikainen ohjelmistokehittäjä\nHei, kiitos haastattelusta. Tarjoamme sinulle osa-aikaista, toistaiseksi voimassa olevaa työtä\nohjelmistokehittäjänä 1.10.2026 alkaen.\n\nTuntipalkka     20,00 euroa\nTyöaika        Vaihteleva, 10-25 tuntia viikossa opintojesi mukaan\nPalkanmaksu    Kerran kuukaudessa, kuukauden viimeisenä pankkipäivänä\nKoeaika        3 kuukautta\n\nVastaathan tarjoukseen viimeistään 2.10.2026. Jos hyväksyt tarjouksen, toimita meille verokorttisi ennen\nensimmäistä palkanmaksua.\nSopimusluonnos on seuraavalla sivulla.\n\nYstävällisin terveisin\nNoora Kallio\nKoodipaja Oy\n\nTEST · sivu 1",
+                  "content": "\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKoodipaja Oy\nY-tunnus TEST-0000010\nKoodikuja 2\n00150 Helsinki\n\nTYÖTARJOUS\n24.9.2026\n\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\n\nTyötarjous: osa-aikainen ohjelmistokehittäjä\nHei, kiitos haastattelusta. Tarjoamme sinulle osa-aikaista, toistaiseksi voimassa olevaa työtä\nohjelmistokehittäjänä 1.10.2026 alkaen.\nTuntipalkka 20,00 euroa\nTyöaika Vaihteleva, 10-25 tuntia viikossa opintojesi mukaan\nPalkanmaksu Kerran kuukaudessa, kuukauden viimeisenä pankkipäivänä\nKoeaika 3 kuukautta\nVastaathan tarjoukseen viimeistään 2.10.2026. Jos hyväksyt tarjouksen, toimita meille verokorttisi ennen\nensimmäistä palkanmaksua.\nSopimusluonnos on seuraavalla sivulla.\n\nYstävällisin terveisin\nNoora Kallio\nKoodipaja Oy\n\nTEST - sivu 1",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a direct transcription of the document. I will transcribe all text exactly as printed, preserving layout, punctuation, and special characters. I'll maintain the structure with line breaks matching the visual layout.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a direct transcription of the document. I will transcribe all text exactly as printed, preserving layout, punctuation, and special characters. I'll maintain the structure with line breaks matching the visual layout.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100076,
-            "id": "chatcmpl-48d286b9-fa12-4e6e-be25-eaf4b6f5e6f2",
+            "created": 1793699175,
+            "id": "chatcmpl-9afd6870-d100-43fa-adfd-334a60c944bf",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.607211377,
+              "created": 1793699175.0306466,
+              "prompt_time": 0.056111451,
+              "queue_time": 1.995528475,
+              "total_time": 2.6608591079711914
+            },
             "usage": {
-              "completion_tokens": 345,
-              "prompt_tokens": 3988,
-              "total_tokens": 4333
+              "completion_tokens": 388,
+              "completion_tokens_details": {
+                "reasoning_tokens": 44
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2168
             }
           },
           "status": 200
@@ -48,19 +69,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTYÖSOPIMUS – LUONNOS\nLUONNOS – EI ALLEKIRJOITETTU. TEST-TS-2026-0925\n\n1. Sopijapuolet\nTyönantaja: Koodipaja Oy, Y-tunnus TEST-0000010, Koodikuja 2, 00150 Helsinki.\nTyöntekijä: Iida Testilä, henkilötunnus 150503A927C, Opiskelijakatu 5 B 18, 00560 Helsinki.\n\n2. Työsuhteen kesto\nTyösuhde on voimassa toistaiseksi 1.10.2026 alkaen. Koeaika on kolme (3) kuukautta.\n\n3. Työtehtävät\nOhjelmistokehittäjä (osa-aikainen). Työ tehdään työnantajan toimistossa tai etänä erikseen sovittavalla tavalla.\n\n4. Työaika\nTyöaika on vaihteleva, vähintään 10 ja enintään 25 tuntia viikossa. Työvuorot sovitaan työntekijän opintojen mukaan viimeistään viikkoa etukäteen.\n\n5. Palkka\nTuntipalkka on 20,00 euroa. Palkkakausi on kalenterikuukausi, ja palkka maksetaan kuukauden viimeisenä pankkipäivänä tehtyjen tuntien mukaan.\n\n6. Vuosiloma\nVuosiloma ja lomakorvaua määrätyvät vuosilomalain mukaan.\n\n7. Muut ehdot\nTyöntekijä toimittaa verokortin työnantajalle ennen ensimmäistä palkanmaksua. Muilta osin noudatetaan työsopimuslakia (55/2001).\n\n8. Allekirjoitukset\nHelsingissä __________________\n\nTyönantaja, Koodipaja Oy                          Työntekijä\n\nTEST · sivu 2",
+                  "content": "\n\nTEST – SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# TYÖSOPIMUS – LUONNOS\n\nLUONNOS – EI ALLEKIRJOITETTU. TEST-TS-2026-0925\n\n## 1. Sopijapuolet\n\nTyönantaja: Koodipaja Oy, Y-tunnus TEST-0000010, Koodikuja 2, 00150 Helsinki.\n\nTyöntekijä: Ilida Testilä, henkilötunnus 150503A927C, Opiskelijakatu 5 B 18, 00560 Helsinki.\n\n## 2. Työsuhteen kesto\n\nTyösuhde on voimassa toistaiseksi 1.10.2026 alkaen. Koeaika on kolme (3) kuukautta.\n\n## 3. Työtehtävät\n\nOhjelmistokehittäjä (osa-aikainen). Työ tehdään työnantajan toimistossa tai etänä erikseen sovittavalla tavalla.\n\n## 4. Työaika\n\nTyöaika on vaihteleva, vähintään 10 ja enintään 25 tuntia viikossa. Työvuorot sovitaan työntekijän opintojen mukaan viimeistään viikkoa etukäteen.\n\n## 5. Palkka\n\nTuntipalkka on 20,00 euroa. Palkkakausi on kalenterikuukausi, ja palkka maksetaan kuukauden viimeisenä pankkipäivänä tehtyjen tuntien mukaan.\n\n## 6. Vuosiloma\n\nVuosiloma ja lomakorvaus määräytyvät vuosilomalain mukaan.\n\n## 7. Muut ehdot\n\nTyöntekijä toimittaa verokortin työnantajalle ennen ensimmäistä palkanmaksua. Muilta osin noudatetaan työ sopimuslakia (55/2001).\n\n## 8. Allekirjoitukset\n\nHelsingissä \\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\n\n\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_          \\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\n\nTyönantaja, Koodipaja Oy                Työntekijä\n\nTEST · sivu 2",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a verbatim transcription of the document. I will read the text from top to bottom, preserving all Finnish characters, punctuation, and structure. The document is a draft employment agreement. I'll include the header, the title, the numbered sections, the signature lines, and the footer.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a verbatim transcription of the document. I will read the text from top to bottom, preserving all Finnish characters, punctuation, and structure. The document is a draft employment agreement. I'll include the header, the title, the numbered sections, the signature lines, and the footer.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100090,
-            "id": "chatcmpl-5dd58916-2624-4c60-bb47-fdf4393f7517",
+            "created": 1793699178,
+            "id": "chatcmpl-7937e9a3-d509-46b2-adbc-c2beca5a2546",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.892586572,
+              "created": 1793699178.642727,
+              "prompt_time": 0.06773181,
+              "queue_time": 0.3024452030000001,
+              "total_time": 1.2646303176879883
+            },
             "usage": {
-              "completion_tokens": 506,
-              "prompt_tokens": 3988,
-              "total_tokens": 4494
+              "completion_tokens": 658,
+              "completion_tokens_details": {
+                "reasoning_tokens": 62
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2438
             }
           },
           "status": 200

@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKirjakauppa Esimerkki Oy\nY-tunnus TEST-0000007\nKirjakuja 4\n00100 Helsinki\n\nPALKKALASKELMA\nMakspäivä 30.4.2026\n\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\n\nTyöntekijä       Iida Testilä\nHenkilötunnus    150503A927C\nTehtävä          Myyjä, osa-aikainen\nTyösuhte         Määräaikainen 2.1.2026 - 30.4.2026\nPalkkakausi      1.4.2026 - 30.4.2026\nMakspäivä        30.4.2026\nTilinumero       FI84 9999 0000 5555 66\nVerokortti       Perusprosentti 0,5 %, tuloaraja 9 500,00 euroa\n\nPalkanosat\nPalkkalaji                     Määrä      Yksikköhinta   Yhteensä\nTuntipalkka                    100,00 h   16,00 €        1 600,00 €\nBruttopalkka                                          1 600,00 €\n\nVähennykset\nVähennys                                      Peruste   %       Yhteensä\nEnnakonpidäty                                 1 600,00  0,50 %  8,00 €\nTyöntekijän eläkevakuutusmaksu (TyEL)        1 600,00  7,30 %  116,80 €\nTyöttömyysvakuutusmaksu                       1 600,00  0,89 %  14,24 €\nSairausvakuutuksen päivärahmaksu              1 600,00  0,88 %  14,08 €\nVähennykset yhteensä                                                  153,12 €\n\nMaksetaan tilille (nettopalkka) 1 446,88 €\n\nKertymät tältä työnantajalta 1.1.2026 - 30.4.2026\nKertymä                    Yhteensä\nBruttopalkka               6 400,00 €\nEnnakonpidäty              32,00 €\nTehdyt tunnit              400,00 h\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1",
+                  "content": "\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Kirjakauppa Esimerkki Oy\n\nY-tunnus TEST-0000007\nKirjakuja 4\n00100 Helsinki\n\n# PALKKALASKELMA\n\nMaksupäivä 30.4.2026\n\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\n\n**Työantaja** Iida Testilä\n**Henkilötunnus** 150503A927C\n**Tehtävä** Myyjä, osa-aikainen\n**Työsuhde** Määräaikainen 2.1.2026 - 30.4.2026\n**Palkkakausi** 1.4.2026 - 30.4.2026\n**Maksupäivä** 30.4.2026\n**Tilinnumero** FI84 9999 0000 5555 66\n**Verokortti** Perusprosentti 0,5 %, tuloraja 9 500,00 euroa\n\n## Palkanosat\n\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n|---|---|---|---|\n| Tuntipalkka | 100,00 h | 16,00 € | 1 600,00 € |\n| Bruttopalkka | | | 1 600,00 € |\n\n## Vähennykset\n\n| Vähennys | Peruste | % | Yhteensä |\n|---|---|---|---|\n| Ennakonpidätys | 1 600,00 | 0,50 % | 8,00 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 1 600,00 | 7,30 % | 116,80 € |\n| Työttömyysvakuutusmaksu | 1 600,00 | 0,89 % | 14,24 € |\n| Sairausvakuutuksen päivärahamaksu | 1 600,00 | 0,88 % | 14,08 € |\n| Vähennykset yhteensä | | | 153,12 € |\n\n**Maksetaan tilille (nettopalkka) 1 446,88 €**\n\n**Kertymät tältä työnantajalta 1.1.2026 - 30.4.2026**\n\n| Kertymä | Yhteensä |\n|---|---|\n| Bruttopalkka | 6 400,00 € |\n| Ennakonpidätys | 32,00 € |\n| Tehdyt tunnit | 400,00 h |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST - sivu 1",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of a Finnish payslip. I need to read all text in order, preserving exact formatting, numbers, and characters. I'll transcribe headers, address block, employee details, and the three tables (Palkanosat, Vähennykset, Kertymät) as Markdown tables, then the footer.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of a Finnish payslip. I need to read all text in order, preserving exact formatting, numbers, and characters. I'll transcribe headers, address block, employee details, and the three tables (Palkanosat, Vähennykset, Kertymät) as Markdown tables, then the footer.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100110,
-            "id": "chatcmpl-b611c245-53eb-4bf4-8073-16333bf31878",
+            "created": 1793699187,
+            "id": "chatcmpl-54cd7801-5f14-467e-895f-f7bf14f196e6",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.911781894,
+              "created": 1793699187.5303376,
+              "prompt_time": 0.082352964,
+              "queue_time": 0.322022606,
+              "total_time": 1.3182387351989746
+            },
             "usage": {
-              "completion_tokens": 678,
-              "prompt_tokens": 3988,
-              "total_tokens": 4666
+              "completion_tokens": 822,
+              "completion_tokens_details": {
+                "reasoning_tokens": 72
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2602
             }
           },
           "status": 200

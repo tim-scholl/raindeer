@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVarastopalvelu Kide Oy\nY-tunnus TEST-0000005\nTeollisuuskatu 14\n33540 Tampere\nPuh. [PHONE]\n\nPALKKALASKELMA\nMaksupäivä 14.8.2026\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nTyöntekijä        Aleksi Niemelä\nHenkilötunnus     [HETU]\nTehtävä           Varastotyöntekijä, osa-aikainen\nTyösuhde          Määräaikainen 1.7.2026 - 31.12.2026\nPalkkakausi       1.7.2026 - 31.7.2026\nMaksupäivä        14.8.2026\nTilinumero        [IBAN]\nVerokortti        Muutosverokortti 2026, 18,5 %\n\nPalkanosat\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n|---|---|---|---|\n| Tuntipalkka | 60,00 h | 13,50 € | 810,00 € |\n| Ilタlisä | 38,00 h | 2,50 € | 95,00 € |\n| Bruttopalkka | | | 905,00 € |\n\nVähennykset\n| Vähennys | Peruste | % | Yhteensä |\n|---|---|---|---|\n| Ennakonpidätys | 905,00 | 18,50 % | 167,43 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 905,00 | 7,30 % | 66,07 € |\n| Työttömyysvakuutusmaksu | 905,00 | 0,89 % | 8,05 € |\n| Sairausvakuutuksen päivärahamaksu | 905,00 | 0,88 % | 7,96 € |\n| Vähennykset yhteensä | | | 249,51 € |\n\nMaksetaan tilille (nettopalikka) 655,49 €\n\nKertymät tältä työnantajalta 1.1.2026 - 14.8.2026\n| Kertymä | Yhteensä |\n|---|---|\n| Bruttopalkka | 905,00 € |\n| Ennakonpidätys | 167,43 € |\n| Tehdyt tunnit | 60,00 h |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
+            "content": "Document text:\n\nTEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVarastopalvelu Kide Oy\n\nY-tunnus TEST-0000005\n[ADDRESS]\n33540 Tampere\nPuh. [PHONE]\n\nPALKKALASKELMA\n\nMaksupäivä 14.8.2026\n\n[NAME]\n[ADDRESS]\n33100 Tampere\n\nTyöntekijä\nHenkilötunnus\nTehtävä\nTyösuhde\nPalkkakausi\nMaksupäivä\nTilinumero\nVerokortti\n[NAME]\n[HETU]\nVarastotyöntekijä, osa-aikainen\nMääräaikainen 1.7.2026 - 31.12.2026\n1.7.2026 - 31.7.2026\n14.8.2026\n[IBAN]\nMuutosesverokortti 2026, 18,5 %\n\nPalkanosat\n\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n|---|---|---|---|\n| Tuntipalkka | 60,00 h | 13,50 € | 810,00 € |\n| Iltalisä | 38,00 h | 2,50 € | 95,00 € |\n| Bruttopalkka | | | 905,00 € |\n\nVähennykset\n\n| Vähennys | Peruste | % | Yhteensä |\n|---|---|---|---|\n| Ennakonpidätys | 905,00 | 18,50 % | 167,43 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 905,00 | 7,30 % | 66,07 € |\n| Työttömysvakuutusmaksu | 905,00 | 0,89 % | 8,05 € |\n| Sairausvakuutuksen päivärahamaksu | 905,00 | 0,88 % | 7,96 € |\n| Vähennykset yhteensä | | | 249,51 € |\n\nMaksetaan tilille (nettopalkka) 655,49 €\n\nKertymät tältä työnantajalta 1.1.2026 - 14.8.2026\n\n| Kertymä | Yhteensä |\n|---|---|\n| Bruttopalkka | 905,00 € |\n| Ennakonpidätys | 167,43 € |\n| Tehdyt tunnit | 60,00 h |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST - sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "98e43ec5a56e310a030fca8374421554bb9bd0dfc98260eb471afc1e243f35a8",
+      "hash": "1c3fbc54a6ff236d4ae4dbb78a966e7b0faaee0f5041f2df3c7673b0cdffc730",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"payslip\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"payslip\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish synthetic test document. It says PALKKALASKELMA, pay period, bruttopalkka, nettopalkka, ennakonpidätys, maksupäivä. So payslip. Draft? It says TEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not a real document, but not necessarily draft/offer/not signed. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe test. Does that count as not in force? It is a test document, not real. But draft definition narrow: offer/draft/not signed. It doesn't say luonnos, ei allekirjoitettu, tarjous. It says synthetic test document, not real document. Could be considered not in force? But likely draft false because it's a payslip, not draft. Need choose. The header says TEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. That explicitly says not a real document. But draft is about not in force yet, not fake. It might be a test document, not in force? However schema likely expects draft false unless explicit draft. The text doesn't call itself draft. So false.\n\nNeed output JSON string only: {\"document_type\":\"payslip\",\"draft\":false}. Ensure no extra.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish synthetic test document. It says PALKKALASKELMA, pay period, bruttopalkka, nettopalkka, ennakonpidätys, maksupäivä. So payslip. Draft? It says TEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not a real document, but not necessarily draft/offer/not signed. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe test. Does that count as not in force? It is a test document, not real. But draft definition narrow: offer/draft/not signed. It doesn't say luonnos, ei allekirjoitettu, tarjous. It says synthetic test document, not real document. Could be considered not in force? But likely draft false because it's a payslip, not draft. Need choose. The header says TEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. That explicitly says not a real document. But draft is about not in force yet, not fake. It might be a test document, not in force? However schema likely expects draft false unless explicit draft. The text doesn't call itself draft. So false.\n\nNeed output JSON string only: {\"document_type\":\"payslip\",\"draft\":false}. Ensure no extra.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099513,
-            "id": "chatcmpl-75643ad5-d03a-40c4-8952-83abb0e8a865",
+            "created": 1793699013,
+            "id": "chatcmpl-a17f4de9-0bc3-4846-b1d8-3baa90a7d680",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.228511605,
+              "created": 1793699013.6741202,
+              "prompt_time": 0.026036194,
+              "queue_time": 0.002753334999999968,
+              "total_time": 0.259202241897583
+            },
             "usage": {
-              "completion_tokens": 21,
-              "prompt_tokens": 1565,
-              "total_tokens": 1586
+              "completion_tokens": 408,
+              "completion_tokens_details": {
+                "reasoning_tokens": 394
+              },
+              "prompt_tokens": 1772,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2180
             }
           },
           "status": 200

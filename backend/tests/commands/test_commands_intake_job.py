@@ -58,7 +58,7 @@ from raindeer.intake.extract import TextExtraction
 from raindeer.intake.facts import plan_facts
 from raindeer.intake.ocr import ocr_provider
 from raindeer.intake.pipeline import IntakeModels
-from raindeer.llm.aliases import RECORDED_EXTERNAL_ALIASES, Alias
+from raindeer.llm.aliases import DEFAULT_EXTERNAL_ALIASES, Alias
 from raindeer.llm.client import LlmClient
 from raindeer.llm.replay import CassetteMissError, ReplayTransport
 from raindeer.llm.tracing import ModelTracer
@@ -83,7 +83,7 @@ SETTINGS = Settings(
     # No retries inside the client: the job's retries are the queue's.
     llm_max_retries=0,
     # As recorded: built at import, before conftest sets the variable (ADR-0022).
-    llm_external_aliases=RECORDED_EXTERNAL_ALIASES,
+    llm_external_aliases=DEFAULT_EXTERNAL_ALIASES,
     synthetic_data_only=False,
 )
 

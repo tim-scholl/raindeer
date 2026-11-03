@@ -20,10 +20,10 @@ class Alias(StrEnum):
 # Every alias: the development and showcase mappings are hosted (ADR-0022).
 DEFAULT_EXTERNAL_ALIASES = frozenset(Alias)
 
-# The external aliases the committed phase 2-3 cassettes were recorded under: the local mapping,
-# where only raindeer-ocr is hosted. Their replays use this set, since another set redacts the
-# requests differently and misses the cassettes (ADR-0022).
-RECORDED_EXTERNAL_ALIASES = frozenset({Alias.OCR})
+# The local mapping's external aliases (infra/litellm/config.local.yaml): only raindeer-ocr is
+# hosted there. The phase 2-3 cassettes were recorded under it until task 7.5 recorded them again
+# under DEFAULT_EXTERNAL_ALIASES (ADR-0022).
+LOCAL_EXTERNAL_ALIASES = frozenset({Alias.OCR})
 
 # External aliases the owner approved as data-safe for their provider (ADR-0017): they may receive
 # unredacted text, images and documents. The approval names the provider, which a test checks in

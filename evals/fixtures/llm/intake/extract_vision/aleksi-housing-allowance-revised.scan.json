@@ -2,8 +2,8 @@
   "format": 1,
   "interactions": [
     {
-      "body_sha256": "d5c20be0fe5eec81d9598eb0282a0f9cbcdd5a446b50d74e4e35a596b59d5222",
-      "hash": "1fea817204332e6b57bb742eb90bb7e1b8089fc48e248bd90733421bd9a511d5",
+      "body_sha256": "36367a5985e0e91c4395129a0018f3b11a6d5bd85d94dc529e0d62dec7580ca2",
+      "hash": "f7d6afb30e3a711545a895266748f65c00527be4f8c29fbf907df2cd348791c0",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"authority\": \"kela\",\n  \"benefit\": \"housing_allowance\",\n  \"decision_date\": \"2026-09-15\",\n  \"sent_date\": \"2026-09-16\",\n  \"delivery_method\": \"electronic\",\n  \"legal_basis\": [\n    \"Laki yleisestä asumistuesta (938/2014) 17 §\",\n    \"Laki yleisestä asumistuesta (938/2014) 22 §\"\n  ],\n  \"appeal\": {\n    \"type\": \"reconsideration\",\n    \"recipient\": \"Kela, PL 10, 00056 KELA\",\n    \"period_days\": 30\n  },\n  \"periods\": [\n    {\n      \"period\": {\n        \"start\": \"2026-08-01\",\n        \"end\": \"2026-08-31\"\n      },\n      \"amount\": {\n        \"cents\": 45500,\n        \"currency\": \"EUR\"\n      },\n      \"income_basis_monthly\": {\n        \"cents\": 90500,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"period\": {\n        \"start\": \"2026-09-01\",\n        \"end\": \"2027-04-30\"\n      },\n      \"amount\": {\n        \"cents\": 41200,\n        \"currency\": \"EUR\"\n      },\n      \"income_basis_monthly\": {\n        \"cents\": 165000,\n        \"currency\": \"EUR\"\n      }\n    }\n  ]\n}",
+                  "content": "\n\n{\"authority\": \"kela\", \"benefit\": \"housing_allowance\", \"decision_date\": \"2026-09-15\", \"sent_date\": \"2026-09-16\", \"delivery_method\": \"electronic\", \"legal_basis\": [\"Laki yleisestä asumistuesta (938/2014) 17 §\", \"Laki yleisestä asumistuesta (938/2014) 22 §\"], \"appeal\": {\"type\": \"appeal\", \"recipient\": \"Kela, PL 10, 00056 KELA\", \"period_days\": 30}, \"periods\": [{\"period\": {\"start\": \"2026-08-01\", \"end\": \"2026-08-31\"}, \"amount\": {\"cents\": 45500, \"currency\": \"EUR\"}, \"income_basis_monthly\": {\"cents\": 90500, \"currency\": \"EUR\"}}, {\"period\": {\"start\": \"2026-09-01\", \"end\": \"2027-04-30\"}, \"amount\": {\"cents\": 41200, \"currency\": \"EUR\"}, \"income_basis_monthly\": {\"cents\": 165000, \"currency\": \"EUR\"}}]}",
+                  "provider_specific_fields": {
+                    "reasoning": "Let me extract the values from the two pages.\n\nPage 1:\n- Authority: Kela / Kansaneläkelaitos → kela\n- Benefit: Yleinen asumistuki → housing_allowance\n- Päätöspäivä (decision_date): 15.9.2026 → 2026-09-15\n- Lähetyspäivä (sent_date): 16.9.2026 → 2026-09-16\n- Delivery method: \"Päätös on lähetetty sinulle sähköisesti OmaKelaan.\" → electronic\n- Legal basis (Sovelletut säännökset):\n  - Laki yleisestä asumistuesta (938/2014) 17 §\n  - Laki yleisestä asumistuesta (938/2014) 22 §\n- Periods:\n  - 1.8.2026 - 31.8.2026, amount 455,00 €, income 905,00 €\n  - 1.9.2026 - 30.4.2027, amount 412,00 €, income 1 650,00 €\n\nPage 2 (Muutoksenhakuohje):\n- The first step named: \"valittamalla sosiaaliturvan muutoksenhakulautakunnalta. Valitus on toimitettava Kelaan...\" So the first step is valitus → appeal.\n- Recipient: \"Kela, PL 10, 00056 KELA\"\n- Period: 30 päivän → 30 days.\n\nLet me double check the appeal type. The text says \"voit hakea siihen muutosta valittamalla sosiaaliturvan muutoksenhakulautakunnalta. Valitus on toimitettava Kelaan 30 päivän kuluessa...\" So the first step is valitus (appeal). Good.\n\nRecipient address as printed on one line: \"Kela, PL 10, 00056 KELA\"\n\nNow money conversions:\n- 455,00 € = 45500 cents\n- 905,00 € = 90500 cents\n- 412,00 € = 41200 cents\n- 1 650,00 € = 165000 cents\n\nLegal basis items as printed without leading dash:\n- \"Laki yleisestä asumistuesta (938/2014) 17 §\"\n- \"Laki yleisestä asumistuesta (938/2014) 22 §\"\n\nNow build JSON.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "Let me extract the values from the two pages.\n\nPage 1:\n- Authority: Kela / Kansaneläkelaitos → kela\n- Benefit: Yleinen asumistuki → housing_allowance\n- Päätöspäivä (decision_date): 15.9.2026 → 2026-09-15\n- Lähetyspäivä (sent_date): 16.9.2026 → 2026-09-16\n- Delivery method: \"Päätös on lähetetty sinulle sähköisesti OmaKelaan.\" → electronic\n- Legal basis (Sovelletut säännökset):\n  - Laki yleisestä asumistuesta (938/2014) 17 §\n  - Laki yleisestä asumistuesta (938/2014) 22 §\n- Periods:\n  - 1.8.2026 - 31.8.2026, amount 455,00 €, income 905,00 €\n  - 1.9.2026 - 30.4.2027, amount 412,00 €, income 1 650,00 €\n\nPage 2 (Muutoksenhakuohje):\n- The first step named: \"valittamalla sosiaaliturvan muutoksenhakulautakunnalta. Valitus on toimitettava Kelaan...\" So the first step is valitus → appeal.\n- Recipient: \"Kela, PL 10, 00056 KELA\"\n- Period: 30 päivän → 30 days.\n\nLet me double check the appeal type. The text says \"voit hakea siihen muutosta valittamalla sosiaaliturvan muutoksenhakulautakunnalta. Valitus on toimitettava Kelaan 30 päivän kuluessa...\" So the first step is valitus (appeal). Good.\n\nRecipient address as printed on one line: \"Kela, PL 10, 00056 KELA\"\n\nNow money conversions:\n- 455,00 € = 45500 cents\n- 905,00 € = 90500 cents\n- 412,00 € = 41200 cents\n- 1 650,00 € = 165000 cents\n\nLegal basis items as printed without leading dash:\n- \"Laki yleisestä asumistuesta (938/2014) 17 §\"\n- \"Laki yleisestä asumistuesta (938/2014) 22 §\"\n\nNow build JSON.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099389,
-            "id": "chatcmpl-8c930454-0332-4091-8a33-27402387f085",
+            "created": 1793698963,
+            "id": "chatcmpl-7b73b92f-3f8d-47b8-8158-04716b959af9",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.58245615,
+              "created": 1793698963.9500487,
+              "prompt_time": 0.175367004,
+              "queue_time": 0.634785687,
+              "total_time": 1.3953588008880615
+            },
             "usage": {
-              "completion_tokens": 413,
-              "prompt_tokens": 8251,
-              "total_tokens": 8664
+              "completion_tokens": 932,
+              "completion_tokens_details": {
+                "reasoning_tokens": 629
+              },
+              "prompt_tokens": 4846,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 3102
+              },
+              "total_tokens": 5778
             }
           },
           "status": 200

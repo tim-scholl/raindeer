@@ -191,7 +191,7 @@
                   },
                   {
                     "bottom_right_x": 389,
-                    "bottom_right_y": 218,
+                    "bottom_right_y": 215,
                     "confidence_scores": null,
                     "content": "# Maksetut palkat",
                     "top_left_x": 161,
@@ -222,8 +222,8 @@
                     "bottom_right_y": 1033,
                     "confidence_scores": null,
                     "content": "Maksaja: Siivouspalvelu Kirkas Oy, TEST-0000013",
-                    "top_left_x": 169,
-                    "top_left_y": 995,
+                    "top_left_x": 167,
+                    "top_left_y": 993,
                     "type": "text"
                   },
                   {
@@ -242,7 +242,7 @@
                     "confidence_scores": null,
                     "content": "TEST · sivu 2",
                     "top_left_x": 1373,
-                    "top_left_y": 2234,
+                    "top_left_y": 2231,
                     "type": "footer"
                   }
                 ],

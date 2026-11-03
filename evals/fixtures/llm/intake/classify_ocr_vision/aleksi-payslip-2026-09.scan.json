@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVarastopalvelu Kide Oy\nY-tunnus TEST-0000005\nTeollisuuskatu 14\n33540 Tampere\nPuh. [PHONE]\n\nPALKKALASKELMA\nMaksupäivä 15.9.2026\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nTyöntekijä             Aleksi Niemelä\nHenkilötunnus          [HETU]\nTehtävä                Varastotyöntekijä, osa-aikainen\nTyösuhte               Määräaikainen 1.7.2026 - 31.12.2026\nPalkkaus               1.8.2026 - 31.8.2026\nMaksupäivä             15.9.2026\nTilinnumero            [IBAN]\nVerokortti             Muutosverokortti 2026, 18,5 %\n\nPalkanosat\n| Palkkalaji            | Määrä    | Yksikköhinta | Yhteensä  |\n|-----------------------|----------|--------------|-----------|\n| Tuntipalkka           | 58,00 h  | 13,50 €      | 783,00 €  |\n| Iltalisä              | 11,80 h  | 2,50 €       | 29,50 €   |\n| Bruttompalkka         |          |              | 812,50 €  |\n\nVähennykset\n| Vähennys                                         | Peruste  | %      | Yhteensä  |\n|--------------------------------------------------|----------|--------|-----------|\n| Ennakonpidätys                                   | 812,50   | 18,50 % | 150,31 €  |\n| Työntekijän eläkevakuutusmaksu (TyEL)           | 812,50   | 7,30 %  | 59,31 €   |\n| Työttömyysvakuutusmaksu                          | 812,50   | 0,89 %  | 7,23 €    |\n| Sairausvakuutuksen päivärahamaksu                | 812,50   | 0,88 %  | 7,15 €    |\n| Vähennykset yhteensä                             |          |        | 224,00 €  |\n\nMaksetaan tilille (nettopalkka) 588,50 €\n\nKertymät tältä työnantajalta 1.1.2026 - 15.9.2026\n| Kertymä       | Yhteensä  |\n|---------------|-----------|\n| Bruttompalkka | 1 717,50 € |\n| Ennakonpidätys| 317,74 €  |\n| Tehdyt tunnit | 118,00 h  |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVarastopalvelu Kide Oy\nY-tunnus TEST-0000005\n[ADDRESS]\n33540 Tampere\nPuh. [PHONE]\n\nPALKKALASKIELMA\nMaksupäivä 15.9.2026\n\n[NAME]\n[ADDRESS]\n33100 Tampere\n\nTyöntekijä [NAME]\nHenkilötunnus [HETU]\nTehtävä Varastotyöntekijä, osa-aikainen\nTyösuhde Määräaikainen 1.7.2026 - 31.12.2026\nPalkkakausi 1.8.2026 - 31.8.2026\nMaksupäivä 15.9.2026\nTilinumero [IBAN]\nVerokortti Muutosverokortti 2026, 18,5 %\n\nPalkanosat\n\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n|---|---|---|---|\n| Tuntipalkka | 58,00 h | 13,50 € | 783,00 € |\n| Iltalisä | 11,80 h | 2,50 € | 29,50 € |\n| Bruttopalkka | | | 812,50 € |\n\nVähennykset\n\n| Vähennys | Peruste | % | Yhteensä |\n|---|---|---|---|\n| Ennakonpidätys | 812,50 | 18,50 % | 150,31 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 812,50 | 7,30 % | 59,31 € |\n| Työttömyysvakuutusmaksu | 812,50 | 0,89 % | 7,23 € |\n| Sairausvakuutuksen päivärahamaksu | 812,50 | 0,88 % | 7,15 € |\n| Vähennykset yhteensä | | | 224,00 € |\n\nMaksetaan tilille (nettopalkka) 588,50 €\n\nKertymät tältä työnantajalta 1.1.2026 - 15.9.2026\n\n| Kertymä | Yhteensä |\n|---|---|\n| Bruttopalkka | 1 717,50 € |\n| Ennakonpidätys | 317,74 € |\n| Tehdyt tunnit | 118,00 h |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "56dcb9d473f9c7d58ef7e5a87f91b9747bd6ae19157e1b3d4df640573b7cced2",
+      "hash": "b65970bcde35c009caf9b5b1429cc5aa48f260e512ffcec1c9e7bfffb27a4b4b",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"payslip\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"payslip\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish synthetic test document. It says PALKKALASKIELMA, pay period, bruttopalkka, nettopalkka, ennakonpidätys, maksupäivä. Clearly payslip. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not a real document, but not necessarily draft/offer/not signed. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe test. Does that count as not in force? It is a test document, not real. But draft definition narrow: offer/draft/not signed. It doesn't say luonnos, ei allekirjoitettu, tarjous. It says synthetic test document, not real document. Could be considered not in force? But likely draft false because it's a payslip, not draft. Need choose by what document is. It is payslip. Draft false. Need output JSON string no extra. Ensure schema. {\"document_type\":\"payslip\",\"draft\":false}.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish synthetic test document. It says PALKKALASKIELMA, pay period, bruttopalkka, nettopalkka, ennakonpidätys, maksupäivä. Clearly payslip. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not a real document, but not necessarily draft/offer/not signed. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe test. Does that count as not in force? It is a test document, not real. But draft definition narrow: offer/draft/not signed. It doesn't say luonnos, ei allekirjoitettu, tarjous. It says synthetic test document, not real document. Could be considered not in force? But likely draft false because it's a payslip, not draft. Need choose by what document is. It is payslip. Draft false. Need output JSON string no extra. Ensure schema. {\"document_type\":\"payslip\",\"draft\":false}.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099551,
-            "id": "chatcmpl-803d54bd-37f8-4eaa-8faa-7fd6a0d121e0",
+            "created": 1793699024,
+            "id": "chatcmpl-5eae5041-d262-4091-af5d-01fcdd536cb5",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.189391006,
+              "created": 1793699024.3579645,
+              "prompt_time": 0.028164695,
+              "queue_time": 0.0025902650000000083,
+              "total_time": 0.22195816040039062
+            },
             "usage": {
-              "completion_tokens": 21,
-              "prompt_tokens": 1611,
-              "total_tokens": 1632
+              "completion_tokens": 338,
+              "completion_tokens_details": {
+                "reasoning_tokens": 324
+              },
+              "prompt_tokens": 1769,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2107
             }
           },
           "status": 200

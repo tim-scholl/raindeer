@@ -29,7 +29,7 @@
                   },
                   {
                     "bottom_right_x": 699,
-                    "bottom_right_y": 246,
+                    "bottom_right_y": 243,
                     "confidence_scores": null,
                     "content": "# Kuntokeskus Aurajoki",
                     "top_left_x": 162,
@@ -177,7 +177,7 @@
                     "bottom_right_y": 1271,
                     "confidence_scores": null,
                     "content": "Liikunnallista syksyä!",
-                    "top_left_x": 166,
+                    "top_left_x": 167,
                     "top_left_y": 1236,
                     "type": "text"
                   },

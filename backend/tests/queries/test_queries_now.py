@@ -150,7 +150,7 @@ async def test_a_reviewed_decision_leaves_a_card_with_its_deadline_and_assumptio
     (card,) = (await get())["findings"]
     payload = card["payload"]
     # Kela post, sent 16.9.2026 -> served 23.9. -> the letter's 30 days: Fri 23.10.2026, an
-    # estimate while the letter names a reconsideration (task 4.3 notes).
+    # estimate while the sample names a reconsideration (task 4.3 notes).
     assert (payload["kind"], payload["due_date"]) == ("deadline_found", "2026-10-23")
     assert payload["assumptions"] == ["letter_period_only"]
     assert payload["source_decision"] == {"type": "decision", "id": str(decision.id)}

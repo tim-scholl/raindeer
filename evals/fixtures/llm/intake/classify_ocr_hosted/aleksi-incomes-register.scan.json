@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Raportti tulonsaajalle\n\n2.10.2026\n\nklo 10.41\n\n# TULOREKISTERI\n\n# TULOREKISTERIOTE\n\nTulonsaaja: Aleksi Niemelä\n\nTunniste [HETU]\n\nMaakoodi: FI Suomi\n\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\n\nAikaväli: 1.9.2026–30.9.2026\n\nTEST · sivu 1\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTulorekisteriote Aikaväli: 1.9.2026-30.9.2026\n\n# Maksetut palkat\n\nMaksaja: Varastopalvelu Kide Oy, TEST-0000005\n\n|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  **Syyskuu 2026**  |   |   |\n|  15.9.2026 | Suoritukset yhteensä | 812,50  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työntekijän työeläkevakuutusmaksut | 59,31  |\n|   | Työntekijän työttömyysvakuutusmaksut | 7,23  |\n|   | Ennakonpidätykset | 150,31  |\n|  Kuukausi yhteensä | Suoritukset yhteensä | 812,50  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työntekijän työeläkevakuutusmaksut | 59,31  |\n|   | Työntekijän työttömyysvakuutusmaksut | 7,23  |\n|   | Ennakonpidätykset | 150,31  |\n\n# Maksetut etuudet\n\nMaksaja: Kansaneläkelaitos\n\n|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  **Syyskuu 2026**  |   |   |\n|  3.9.2026 | Yleistuki, ajalle 1.8.2026–31.8.2026 | 597,60  |\n|   | Ennakonpidätykset | 110,56  |\n|  Kuukausi yhteensä | Yleistuki, ajalle 1.8.2026–31.8.2026 | 597,60  |\n|   | Ennakonpidätykset | 110,56  |\n\nTEST · sivu 2\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Raportti tulonsaajalle\n\n2.10.2026\n\nklo 10.41\n\n# TULOREKISTERI\n\n# TULOREKISTERIOTE\n\nTulonsaaja: [NAME]\n\nTunniste [HETU]\n\nMaakoodi: FI Suomi\n\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\n\nAikaväli: 1.9.2026–30.9.2026\n\nTEST · sivu 1\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTulorekisteriote Aikaväli: 1.9.2026-30.9.2026\n\n# Maksetut palkat\n\nMaksaja: Varastopalvelu Kide Oy, TEST-0000005\n\n|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  **Syyskuu 2026**  |   |   |\n|  15.9.2026 | Suoritukset yhteensä | 812,50  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työntekijän työeläkevakuutusmaksut | 59,31  |\n|   | Työntekijän työttömyysvakuutusmaksut | 7,23  |\n|   | Ennakonpidätykset | 150,31  |\n|  Kuukausi yhteensä | Suoritukset yhteensä | 812,50  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työntekijän työeläkevakuutusmaksut | 59,31  |\n|   | Työntekijän työttömyysvakuutusmaksut | 7,23  |\n|   | Ennakonpidätykset | 150,31  |\n\n# Maksetut etuudet\n\nMaksaja: Kansaneläkelaitos\n\n|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  **Syyskuu 2026**  |   |   |\n|  3.9.2026 | Yleistuki, ajalle 1.8.2026–31.8.2026 | 597,60  |\n|   | Ennakonpidätykset | 110,56  |\n|  Kuukausi yhteensä | Yleistuki, ajalle 1.8.2026–31.8.2026 | 597,60  |\n|   | Ennakonpidätykset | 110,56  |\n\nTEST · sivu 2\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "c89889217d7ce9976301012f04d1315d702ad43b096bd2e15f2531a576df0382",
+      "hash": "d54db6107dea686da47891f95ad14ae2b7ebaecf306acebf0b3c38f1eb5fa52d",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"incomes_register_extract\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"incomes_register_extract\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish, says TEST synthetic test document. It has headings TULOREKISTERI, TULOREKISTERIOTE, Tulonsaaja, Tunniste, Aikaväli, Maksetut palkat, Maksetut etuudet, Maksupäivä, Ennakonpidätykset. This is clearly incomes_register_extract. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean not in force? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, synthetic test document. Is that draft? It says not a real document, but not necessarily draft/offer/not signed. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" could be interpreted as not a real document, maybe not in force? But not explicitly draft/offer/not signed. It is a test document, synthetic, not real. Does that count as not in force yet? It says not a real document, not that it's a draft. Need be strict: draft false unless offer/draft/not signed. It doesn't say tarjous, luonnos, ei allekirjoitettu, anbud, utkast. So draft false. Need output JSON string only. Ensure no extra text. {\"document_type\":\"incomes_register_extract\",\"draft\":false}\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish, says TEST synthetic test document. It has headings TULOREKISTERI, TULOREKISTERIOTE, Tulonsaaja, Tunniste, Aikaväli, Maksetut palkat, Maksetut etuudet, Maksupäivä, Ennakonpidätykset. This is clearly incomes_register_extract. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean not in force? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, synthetic test document. Is that draft? It says not a real document, but not necessarily draft/offer/not signed. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" could be interpreted as not a real document, maybe not in force? But not explicitly draft/offer/not signed. It is a test document, synthetic, not real. Does that count as not in force yet? It says not a real document, not that it's a draft. Need be strict: draft false unless offer/draft/not signed. It doesn't say tarjous, luonnos, ei allekirjoitettu, anbud, utkast. So draft false. Need output JSON string only. Ensure no extra text. {\"document_type\":\"incomes_register_extract\",\"draft\":false}\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099446,
-            "id": "chatcmpl-4a52f402-063a-46a4-bd21-9f533c48d036",
+            "created": 1793698995,
+            "id": "chatcmpl-e6bad9bf-f788-45ac-bbb4-51eaa6a554fe",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.21741904,
+              "created": 1793698995.2649572,
+              "prompt_time": 0.040204995,
+              "queue_time": 0.002715584000000021,
+              "total_time": 0.26224803924560547
+            },
             "usage": {
-              "completion_tokens": 22,
-              "prompt_tokens": 1797,
-              "total_tokens": 1819
+              "completion_tokens": 394,
+              "completion_tokens_details": {
+                "reasoning_tokens": 379
+              },
+              "prompt_tokens": 2021,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2415
             }
           },
           "status": 200

@@ -2,8 +2,8 @@
   "format": 1,
   "interactions": [
     {
-      "body_sha256": "7d5e5be60656d42af712917fb6638fc85d12f64e0c13aa7a8aa835964bd9ca89",
-      "hash": "a1da223587c55df1ba30472e429dd3a111506c6f4f52ee6d7e969bfa10977039",
+      "body_sha256": "c060cccedd601a504ebe3e436337e25943249ae55a66000f491b8c6bb02e6fc2",
+      "hash": "16d77b447b73d8dc5e4c6f0da5e583c0cb514cab18debcae9bad242f4ddfc92b",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"authority\": \"kela\",\n  \"benefit\": \"housing_allowance\",\n  \"decision_date\": \"2026-06-11\",\n  \"sent_date\": \"2026-06-12\",\n  \"delivery_method\": \"post\",\n  \"legal_basis\": [\n    \"Lagen om allmänt bostadsbidrag (938/2014) 7 §\"\n  ],\n  \"appeal\": {\n    \"type\": \"reconsideration\",\n    \"recipient\": \"FPA, PB 10, 00056 FPA\",\n    \"period_days\": 30\n  },\n  \"periods\": [\n    {\n      \"period\": {\n        \"start\": \"2026-07-01\",\n        \"end\": null\n      },\n      \"amount\": {\n        \"cents\": 29600,\n        \"currency\": \"EUR\"\n      },\n      \"income_basis_monthly\": {\n        \"cents\": 215000,\n        \"currency\": \"EUR\"\n      }\n    }\n  ]\n}",
+                  "content": "\n\n{\"authority\": \"kela\", \"benefit\": \"housing_allowance\", \"decision_date\": \"2026-06-11\", \"sent_date\": \"2026-06-12\", \"delivery_method\": \"post\", \"legal_basis\": [\"Lagen om allmänt bostadsbidrag (938/2014) 7 §\"], \"appeal\": {\"type\": \"appeal\", \"recipient\": \"FPA, PB 10, 00056 FPA\", \"period_days\": 30}, \"periods\": [{\"period\": {\"start\": \"2026-07-01\", \"end\": null}, \"amount\": {\"cents\": 29600, \"currency\": \"EUR\"}, \"income_basis_monthly\": {\"cents\": 215000, \"currency\": \"EUR\"}}]}",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants extraction from a Swedish FPA decision letter. Let me read carefully.\n\nPage 1:\n- Header: FPA, Folkpensionsanstalten, Boendestöd\n- BESLUT\n- Beslutsdatum: 11.6.2026\n- Avsändningsdatum: 12.6.2026\n- Beslutets identifierare: TEST-BB-2026-061137\n- Recipient: Mikael Lindqvist, Handelsesplanaden 18 B 9, 65100 Vasa\n- Title: Allmänt bostadsbidrag\n- Beslut om beviljande\n- Sökande: Mikael Lindqvist\n- Personbeteckning: 051179-958C\n- Ansökan inkommen: 29.5.2026\n- Beslut table: Period | Bostadsbidrag per månad | Beaktad inkomst per månad\n  - fr.o.m. 1.7.2026 | 296,00 € | 2 150,00 €\n- Motivering: ... hyran 640,00 € ...\n- Tillämpade bestämmelser: – Lagen om allmänt bostadsbidrag (938/2014) 7 §\n- Beslutet har skickats till dig per post.\n\nPage 2:\n- ANVISNING OM ÄNDRINGSSÖKANDE\n- \"Om du är missnöjd med beslutet kan du söka ändring i det genom besvär hos besvärsnämnden för social trygghet. Besvären ska lämnas in till FPA inom 30 dagar från det att du fick del av beslutet.\"\n- Address: FPA, PB 10, 00056 FPA\n\nNow mapping fields:\n- authority: FPA / Folkpensionsanstalten -> kela\n- benefit: bostadsbidrag -> housing_allowance\n- decision_date: 11.6.2026 -> 2026-06-11\n- sent_date: 12.6.2026 -> 2026-06-12\n- delivery_method: \"per post\" -> post\n- legal_basis: [\"Lagen om allmänt bostadsbidrag (938/2014) 7 §\"]\n- appeal: type: first step named is \"besvär\" -> appeal. recipient: \"FPA, PB 10, 00056 FPA\". period_days: 30.\n- periods: one row. period start 2026-07-01, end null (fr.o.m. open-ended). amount 296,00 € -> 29600 cents. income_basis_monthly 2 150,00 € -> 215000 cents.\n\nLet me double check the appeal type. The text says \"söka ändring i det genom besvär hos besvärsnämnden\". The first step named is besvär (appeal). There's no oikaisuvaatimus/omprövning step. So type = appeal.\n\nRecipient as printed on one line: \"FPA, PB 10, 00056 FPA\".\n\nAll good. Construct JSON.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants extraction from a Swedish FPA decision letter. Let me read carefully.\n\nPage 1:\n- Header: FPA, Folkpensionsanstalten, Boendestöd\n- BESLUT\n- Beslutsdatum: 11.6.2026\n- Avsändningsdatum: 12.6.2026\n- Beslutets identifierare: TEST-BB-2026-061137\n- Recipient: Mikael Lindqvist, Handelsesplanaden 18 B 9, 65100 Vasa\n- Title: Allmänt bostadsbidrag\n- Beslut om beviljande\n- Sökande: Mikael Lindqvist\n- Personbeteckning: 051179-958C\n- Ansökan inkommen: 29.5.2026\n- Beslut table: Period | Bostadsbidrag per månad | Beaktad inkomst per månad\n  - fr.o.m. 1.7.2026 | 296,00 € | 2 150,00 €\n- Motivering: ... hyran 640,00 € ...\n- Tillämpade bestämmelser: – Lagen om allmänt bostadsbidrag (938/2014) 7 §\n- Beslutet har skickats till dig per post.\n\nPage 2:\n- ANVISNING OM ÄNDRINGSSÖKANDE\n- \"Om du är missnöjd med beslutet kan du söka ändring i det genom besvär hos besvärsnämnden för social trygghet. Besvären ska lämnas in till FPA inom 30 dagar från det att du fick del av beslutet.\"\n- Address: FPA, PB 10, 00056 FPA\n\nNow mapping fields:\n- authority: FPA / Folkpensionsanstalten -> kela\n- benefit: bostadsbidrag -> housing_allowance\n- decision_date: 11.6.2026 -> 2026-06-11\n- sent_date: 12.6.2026 -> 2026-06-12\n- delivery_method: \"per post\" -> post\n- legal_basis: [\"Lagen om allmänt bostadsbidrag (938/2014) 7 §\"]\n- appeal: type: first step named is \"besvär\" -> appeal. recipient: \"FPA, PB 10, 00056 FPA\". period_days: 30.\n- periods: one row. period start 2026-07-01, end null (fr.o.m. open-ended). amount 296,00 € -> 29600 cents. income_basis_monthly 2 150,00 € -> 215000 cents.\n\nLet me double check the appeal type. The text says \"söka ändring i det genom besvär hos besvärsnämnden\". The first step named is besvär (appeal). There's no oikaisuvaatimus/omprövning step. So type = appeal.\n\nRecipient as printed on one line: \"FPA, PB 10, 00056 FPA\".\n\nAll good. Construct JSON.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100665,
-            "id": "chatcmpl-95c58c27-7ab1-44fd-9bb3-275ce1a20869",
+            "created": 1793699399,
+            "id": "chatcmpl-714a9945-1299-4985-8be1-2045f412e904",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 1.000505015,
+              "created": 1793699399.3666248,
+              "prompt_time": 0.129062279,
+              "queue_time": 0.4645130139999998,
+              "total_time": 1.5965285301208496
+            },
             "usage": {
-              "completion_tokens": 269,
-              "prompt_tokens": 8251,
-              "total_tokens": 8520
+              "completion_tokens": 968,
+              "completion_tokens_details": {
+                "reasoning_tokens": 771
+              },
+              "prompt_tokens": 4846,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 3102
+              },
+              "total_tokens": 5814
             }
           },
           "status": 200

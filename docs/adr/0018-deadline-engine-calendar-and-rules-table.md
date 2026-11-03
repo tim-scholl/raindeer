@@ -195,3 +195,9 @@ without its card and without a new column; the views read them from there. A dea
 provenance shows its rule id, table version and inputs, and its source decision. When any row's
 date has passed, the letter gets no deadline (a later row's date would be late for it; agent,
 after review, for owner review).
+
+**2026-11-03 — the golden letters name the acts' appeal route (task 7.5).** The housing allowance
+and yleistuki letters now name a valitus to the appeals board, sent to Kela, so their deadlines
+come from `appeal.kela.housing_allowance.appeal` and `appeal.kela.yleistuki.appeal` with the same
+dates: the housing allowance ones exact, yleistuki's still an estimate for its missing sending
+date. `appeal.letter_period` stays for letters that name a route the act doesn't give.

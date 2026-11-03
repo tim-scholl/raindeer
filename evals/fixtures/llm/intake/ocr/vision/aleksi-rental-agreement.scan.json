@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# VUOKRASOPIMUS ASUINHUONEISTOSTA\n\nSopimusnumero TEST-VS-2026-0420\n\n## 1. Sopijapuolet\n\nVuokranantaja: Marjatta Koskinen, henkilötunnus 170364-9717, Satakunnankatu 22 A 5, 33210 Tampere, puh. 040 916 7788, sähköposti marjatta.koskinen@example.com.\n\nVuokralainen: Aleksi Niemelä, henkilötunnus 140392-937D, puh. 040 912 3456, sähköposti aleksi.niemela@example.com.\n\n## 2. Vuokrakohde\n\nOsoite: Kalevantie 41 B 23, 33100 Tampere. Yksiö 1h + Kk + kph, 34,5 m², 3. kerros. Huoneistossa asuu 1 henkilö.\n\n## 3. Sopimuksen voimassaolo\n\nSopimus on voimassa toistaiseksi 1.5.2026 alkaen.\n\n## 4. Vuokra ja sen maksaminen\n\nVuokra on 780,00 € kuukaudessa. Vesimaksu (kiinteä): 25,00 € kuukaudessa. Vuokra maksetaan kuukausittain etukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille FI07 9710 0056 7890 15.\n\n## 5. Vuokran tarkistaminen\n\nVuokraa tarkistetaan kerran vuodessa toukokuun 1. päivästä alkaen elinkustannusindeksin muutoksen mukaisesti. Vuokranantaja ilmoittaa uuden vuokran kirjallisesti viimeistään kaksi kuukautta ennen muutosta. Ensimäinen tarkistus tehdään 1.5.2027.\n\n## 6. Vakuus\n\nVuokralainen maksaa vakuutena 1 560,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde on päättynyt ja vuokralaisen velvoitteet on täytetty.\n\n## 7. Muut ehdot\n\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3) kuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta.\n\nHuoneistossa ei saa tupakoida. Vuokralaisella on oltava kotivakuutus.\n\nMuilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).\n\n## 8. Allekirjoitukset\n\nTätä sopimusta on tehty kaksi samansanaista kappaletta, yksi kummallekin sopijapuolelle.\n\nTampereella 20.4.2026\n\nMarjatta Koskinen\nVuokranantaja\n\nAleksi Niemelä\nVuokralainen\n\nTEST · sivu 1",
+                  "content": "\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# VUOKRASOPIMUS ASUINHUONEISTOSTA\n\nSopimusnumero TEST-VS-2026-0420\n\n**1. Sopijapuolet**\n\nVuokranantaja: Marjatta Koskinen, henkilötunnus 170364-9717, Satakunnankatu 22 A 5, 33210 Tampere, puh. 040 916 7788, sähköposti marjatta.koskinen@example.com.\n\nVuokralainen: Aleksi Niemelä, henkilötunnus 140392-937D, puh. 040 912 3456, sähköposti aleksi.niemela@example.com.\n\n**2. Vuokarakohde**\n\nOsoite: Kalevantie 41 B 23, 33100 Tampere. Yksiö 1h + kk + kph, 34,5 m², 3. kerros. Huoneistossa asuu 1 henkilö.\n\n**3. Sopimuksen voimassaolo**\n\nSopimus on voimassa toistaiseksi 1.5.2026 alkaen.\n\n**4. Vuokra ja sen maksaminen**\n\nVuokra on 780,00 € kuukaudessa. Vesimaksu (kiinteä): 25,00 € kuukaudessa. Vuokra maksetaan kuukausittain etukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille FI07 9710 0056 7890 15.\n\n**5. Vuokran tarkistaminen**\n\nVuokraa tarkistetaan kerran vuodessa toukokuun 1. päivästä alkaen elinkustannusindeksin muutoksen mukaisesti. Vuokranantaja ilmoittaa uuden vuokran kirjallisesti viimeistään kaksi kuukautta ennen muutosta. Ensimmäinen tarkistus tehdään 1.5.2027.\n\n**6. Vakuus**\n\nVuokralainen maksaa vakuutena 1 560,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde on päättynyt ja vuokralaisen velvoitteet on täytetty.\n\n**7. Muut ehdot**\n\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3) kuukautta, jos vuokrasuhte on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta.\n\nHuoneistossa ei saa tupakoida. Vuokralaisella on oltava kotivakuutus.\n\nMuilta osin noudatetaan lakia asuinvuokrasta (481/1995).\n\n**8. Allekirjoitukset**\n\nTätä sopimusta on tehty kaksi samaaaniaista kappaletta, yksi kummallekin sopijapuolelle.\n\nTampereella 20.4.2026\n\nMarjatta Koskinen\nVuokranantaja\n\nAleksi Niemelä\nVuokralainen\n\nTEST · sivu 1",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a faithful transcription of the document image. I need to read all text exactly as printed, preserving Finnish characters, punctuation, spacing, and structure. I'll include the header, the main title, the contract number, all numbered sections with their paragraphs, the date and location, the signature lines with names and roles, and the footer. I will not translate or add anything.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a faithful transcription of the document image. I need to read all text exactly as printed, preserving Finnish characters, punctuation, spacing, and structure. I'll include the header, the main title, the contract number, all numbered sections with their paragraphs, the date and location, the signature lines with names and roles, and the footer. I will not translate or add anything.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099589,
-            "id": "chatcmpl-b6571813-ff40-4099-873a-1c1cbd6bd59e",
+            "created": 1793699033,
+            "id": "chatcmpl-3140618e-07cc-42e9-bbaf-16b02fe80814",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 1.038714075,
+              "created": 1793699033.0144784,
+              "prompt_time": 0.06862259000000001,
+              "queue_time": 0.34963344500000026,
+              "total_time": 1.4590697288513184
+            },
             "usage": {
-              "completion_tokens": 802,
-              "prompt_tokens": 3988,
-              "total_tokens": 4790
+              "completion_tokens": 881,
+              "completion_tokens_details": {
+                "reasoning_tokens": 80
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2661
             }
           },
           "status": 200

@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Payslip:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVarastopalvelu Kide Oy\nY-tunnus TEST-0000005\nTeollisuuskatu 14\n33540 Tampere\nPuh. [PHONE]\n\nPALKKALASKELMA\nMaksupäivä 15.9.2026\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nTyöntekijä             Aleksi Niemelä\nHenkilötunnus          [HETU]\nTehtävä                Varastotyöntekijä, osa-aikainen\nTyösuhte               Määräaikainen 1.7.2026 - 31.12.2026\nPalkkaus               1.8.2026 - 31.8.2026\nMaksupäivä             15.9.2026\nTilinnumero            [IBAN]\nVerokortti             Muutosverokortti 2026, 18,5 %\n\nPalkanosat\n| Palkkalaji            | Määrä    | Yksikköhinta | Yhteensä  |\n|-----------------------|----------|--------------|-----------|\n| Tuntipalkka           | 58,00 h  | 13,50 €      | 783,00 €  |\n| Iltalisä              | 11,80 h  | 2,50 €       | 29,50 €   |\n| Bruttompalkka         |          |              | 812,50 €  |\n\nVähennykset\n| Vähennys                                         | Peruste  | %      | Yhteensä  |\n|--------------------------------------------------|----------|--------|-----------|\n| Ennakonpidätys                                   | 812,50   | 18,50 % | 150,31 €  |\n| Työntekijän eläkevakuutusmaksu (TyEL)           | 812,50   | 7,30 %  | 59,31 €   |\n| Työttömyysvakuutusmaksu                          | 812,50   | 0,89 %  | 7,23 €    |\n| Sairausvakuutuksen päivärahamaksu                | 812,50   | 0,88 %  | 7,15 €    |\n| Vähennykset yhteensä                             |          |        | 224,00 €  |\n\nMaksetaan tilille (nettopalkka) 588,50 €\n\nKertymät tältä työnantajalta 1.1.2026 - 15.9.2026\n| Kertymä       | Yhteensä  |\n|---------------|-----------|\n| Bruttompalkka | 1 717,50 € |\n| Ennakonpidätys| 317,74 €  |\n| Tehdyt tunnit | 118,00 h  |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
+            "content": "Payslip:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVarastopalvelu Kide Oy\nY-tunnus TEST-0000005\n[ADDRESS]\n33540 Tampere\nPuh. [PHONE]\n\nPALKKALASKIELMA\nMaksupäivä 15.9.2026\n\n[NAME]\n[ADDRESS]\n33100 Tampere\n\nTyöntekijä [NAME]\nHenkilötunnus [HETU]\nTehtävä Varastotyöntekijä, osa-aikainen\nTyösuhde Määräaikainen 1.7.2026 - 31.12.2026\nPalkkakausi 1.8.2026 - 31.8.2026\nMaksupäivä 15.9.2026\nTilinumero [IBAN]\nVerokortti Muutosverokortti 2026, 18,5 %\n\nPalkanosat\n\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n|---|---|---|---|\n| Tuntipalkka | 58,00 h | 13,50 € | 783,00 € |\n| Iltalisä | 11,80 h | 2,50 € | 29,50 € |\n| Bruttopalkka | | | 812,50 € |\n\nVähennykset\n\n| Vähennys | Peruste | % | Yhteensä |\n|---|---|---|---|\n| Ennakonpidätys | 812,50 | 18,50 % | 150,31 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 812,50 | 7,30 % | 59,31 € |\n| Työttömyysvakuutusmaksu | 812,50 | 0,89 % | 7,23 € |\n| Sairausvakuutuksen päivärahamaksu | 812,50 | 0,88 % | 7,15 € |\n| Vähennykset yhteensä | | | 224,00 € |\n\nMaksetaan tilille (nettopalkka) 588,50 €\n\nKertymät tältä työnantajalta 1.1.2026 - 15.9.2026\n\n| Kertymä | Yhteensä |\n|---|---|\n| Bruttopalkka | 1 717,50 € |\n| Ennakonpidätys | 317,74 € |\n| Tehdyt tunnit | 118,00 h |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -198,7 +198,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "fea4f9d5bc3652c775c6184b8e2613d9bae3334640b2b6ec3cf8395a60d07b13",
+      "hash": "bc6d8522acf9fd2a13e9272a8cda196bdc22da0ef3f978f7127dd2f7c7ccc7f0",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -210,19 +210,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"employer\": \"Varastopalvelu Kide Oy\",\n  \"pay_period\": {\n    \"start\": \"2026-08-01\",\n    \"end\": \"2026-08-31\"\n  },\n  \"payment_date\": \"2026-09-15\",\n  \"gross\": {\n    \"cents\": 81250,\n    \"currency\": \"EUR\"\n  },\n  \"deductions\": [\n    {\n      \"kind\": \"withholding_tax\",\n      \"amount\": {\n        \"cents\": 15031,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"pension\",\n      \"amount\": {\n        \"cents\": 5931,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"unemployment_insurance\",\n      \"amount\": {\n        \"cents\": 723,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"health_insurance\",\n      \"amount\": {\n        \"cents\": 715,\n        \"currency\": \"EUR\"\n      }\n    }\n  ],\n  \"net\": {\n    \"cents\": 58850,\n    \"currency\": \"EUR\"\n  }\n}",
+                  "content": "\n\n{\"employer\":\"Varastopalvelu Kide Oy\",\"pay_period\":{\"start\":\"2026-08-01\",\"end\":\"2026-08-31\"},\"payment_date\":\"2026-09-15\",\"gross\":{\"cents\":81250,\"currency\":\"EUR\"},\"deductions\":[{\"kind\":\"withholding_tax\",\"amount\":{\"cents\":15031,\"currency\":\"EUR\"}},{\"kind\":\"pension\",\"amount\":{\"cents\":5931,\"currency\":\"EUR\"}},{\"kind\":\"unemployment_insurance\",\"amount\":{\"cents\":723,\"currency\":\"EUR\"}},{\"kind\":\"health_insurance\",\"amount\":{\"cents\":715,\"currency\":\"EUR\"}}],\"net\":{\"cents\":58850,\"currency\":\"EUR\"}}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request: extract payslip into JSON string only. Need analyze in English? User request is English-ish with Finnish payslip. Need produce final JSON only.\n\nWe need parse payslip.\nEmployer: Varastopalvelu Kide Oy.\nPay period: Palkkakausi 1.8.2026 - 31.8.2026 => start 2026-08-01 end 2026-08-31.\nPayment date: Maksupäivä 15.9.2026 => 2026-09-15.\nGross: Bruttopalkka 812,50 € => 81250 cents.\nDeductions in order printed:\nEnnakonpidätys 150,31 € => withholding_tax 15031.\nTyöntekijän eläkevakuutusmaksu (TyEL) 59,31 € => pension 5931.\nTyöttömyysvakuutusmaksu 7,23 € => unemployment_insurance 723.\nSairausvakuutuksen päivärahamaksu 7,15 € => health_insurance 715.\nNet: Maksetaan tilille (nettopalkka) 588,50 € => 58850.\nNeed ignore kertymat.\nReturn JSON object string no extra text. Ensure schema: deductions array of objects kind amount. Money cents integer currency EUR optional but include? Schema requires cents only, currency default. We can include currency. Additional properties false for Money: only cents and currency. OK.\nNeed ensure no floats. JSON string? They say Return a JSON object as a JSON string. Final should be raw JSON object, no code fences? \"Do not include any additional text before or after the JSON object.\" So output JSON.\n\nDouble-check amounts: 812.50 - 150.31 -59.31 -7.23 -7.15 = 588.50 yes.\nPotential employer name includes TEST? No employer is Varastopalvelu Kide Oy.\nPay period maybe employment period? Use Palkkakausi.\nPayment date appears twice.\nNeed maybe deductions kind null? No.\nFinal:\n{\"employer\":\"Varastopalvelu Kide Oy\",\"pay_period\":{\"start\":\"2026-08-01\",\"end\":\"2026-08-31\"},\"payment_date\":\"2026-09-15\",\"gross\":{\"cents\":81250,\"currency\":\"EUR\"},\"deductions\":[{\"kind\":\"withholding_tax\",\"amount\":{\"cents\":15031,\"currency\":\"EUR\"}},{\"kind\":\"pension\",\"amount\":{\"cents\":5931,\"currency\":\"EUR\"}},{\"kind\":\"unemployment_insurance\",\"amount\":{\"cents\":723,\"currency\":\"EUR\"}},{\"kind\":\"health_insurance\",\"amount\":{\"cents\":715,\"currency\":\"EUR\"}}],\"net\":{\"cents\":58850,\"currency\":\"EUR\"}}\n\nNeed ensure JSON valid. final only.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request: extract payslip into JSON string only. Need analyze in English? User request is English-ish with Finnish payslip. Need produce final JSON only.\n\nWe need parse payslip.\nEmployer: Varastopalvelu Kide Oy.\nPay period: Palkkakausi 1.8.2026 - 31.8.2026 => start 2026-08-01 end 2026-08-31.\nPayment date: Maksupäivä 15.9.2026 => 2026-09-15.\nGross: Bruttopalkka 812,50 € => 81250 cents.\nDeductions in order printed:\nEnnakonpidätys 150,31 € => withholding_tax 15031.\nTyöntekijän eläkevakuutusmaksu (TyEL) 59,31 € => pension 5931.\nTyöttömyysvakuutusmaksu 7,23 € => unemployment_insurance 723.\nSairausvakuutuksen päivärahamaksu 7,15 € => health_insurance 715.\nNet: Maksetaan tilille (nettopalkka) 588,50 € => 58850.\nNeed ignore kertymat.\nReturn JSON object string no extra text. Ensure schema: deductions array of objects kind amount. Money cents integer currency EUR optional but include? Schema requires cents only, currency default. We can include currency. Additional properties false for Money: only cents and currency. OK.\nNeed ensure no floats. JSON string? They say Return a JSON object as a JSON string. Final should be raw JSON object, no code fences? \"Do not include any additional text before or after the JSON object.\" So output JSON.\n\nDouble-check amounts: 812.50 - 150.31 -59.31 -7.23 -7.15 = 588.50 yes.\nPotential employer name includes TEST? No employer is Varastopalvelu Kide Oy.\nPay period maybe employment period? Use Palkkakausi.\nPayment date appears twice.\nNeed maybe deductions kind null? No.\nFinal:\n{\"employer\":\"Varastopalvelu Kide Oy\",\"pay_period\":{\"start\":\"2026-08-01\",\"end\":\"2026-08-31\"},\"payment_date\":\"2026-09-15\",\"gross\":{\"cents\":81250,\"currency\":\"EUR\"},\"deductions\":[{\"kind\":\"withholding_tax\",\"amount\":{\"cents\":15031,\"currency\":\"EUR\"}},{\"kind\":\"pension\",\"amount\":{\"cents\":5931,\"currency\":\"EUR\"}},{\"kind\":\"unemployment_insurance\",\"amount\":{\"cents\":723,\"currency\":\"EUR\"}},{\"kind\":\"health_insurance\",\"amount\":{\"cents\":715,\"currency\":\"EUR\"}}],\"net\":{\"cents\":58850,\"currency\":\"EUR\"}}\n\nNeed ensure JSON valid. final only.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099559,
-            "id": "chatcmpl-265e7691-a604-494c-878d-0de6806a32b8",
+            "created": 1793699025,
+            "id": "chatcmpl-e032c06a-a0bc-450d-9a05-0386125d7896",
             "model": "raindeer-extract",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.508024253,
+              "created": 1793699025.742002,
+              "prompt_time": 0.030843140999999998,
+              "queue_time": 0.002584796000000056,
+              "total_time": 0.5439925193786621
+            },
             "usage": {
-              "completion_tokens": 324,
-              "prompt_tokens": 1269,
-              "total_tokens": 1593
+              "completion_tokens": 867,
+              "completion_tokens_details": {
+                "reasoning_tokens": 700
+              },
+              "prompt_tokens": 1947,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2814
             }
           },
           "status": 200

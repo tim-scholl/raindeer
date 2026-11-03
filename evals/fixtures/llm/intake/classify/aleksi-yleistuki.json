@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nKela\nKansaneläkelaitos\nTyöttömyysturva\nPÄÄTÖS\nPäätöspäivä 8.5.2026\nPäätöksen tunniste TEST-YT-2026-050811\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\nYleistuki\nMyönteinen päätös\nHakija Aleksi Niemelä\nHenkilötunnus [HETU]\nHakemus saapunut 27.4.2026\nSinulle on myönnetty yleistukea hakemuksesi perusteella.\nPäätös\nAjanjakso Yleistuki päivältä\n1.5.2026 alkaen 37,21 €\nPerustelut\nAnsiopäivärahaoikeutesi on päättynyt huhtikuussa 2026. Täytät yleistuen saamisen edellytykset, koska olet\nilmoittautunut työnhakijaksi.\nYleistukea maksetaan enintään viideltä päivältä kalenteriviikossa. Tuki maksetaan tilillesi jälkikäteen neljän\nviikon jaksoissa.\nOsa-aikatyön palkka sovitellaan yleistukeen. Ilmoita palkkasi OmaKelassa tai tulorekisterin kautta.\nSovelletut säännökset\n– Laki yleistuesta 2 luku 5 §\nPäätös on lähetetty sinulle postitse.\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 2\nMUUTOKSENHAKUOHJE\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on\ntehtävä 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\nEllei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen tiedoksi seitsemäntenä päivänä\nsen lähettämisestä.\nVoit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:\nKela, PL 10, 00056 KELA\nKerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.\nKela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. Ohje valituksen\ntekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nKela\nKansaneläkelaitos\nTyöttömyysturva\nPÄÄTÖS\nPäätöspäivä 8.5.2026\nPäätöksen tunniste TEST-YT-2026-050811\n[NAME]\n[ADDRESS]\n33100 Tampere\nYleistuki\nMyönteinen päätös\nHakija [NAME]\nHenkilötunnus [HETU]\nHakemus saapunut 27.4.2026\n[NAME] on myönnetty yleistukea hakemuksesi perusteella.\nPäätös\nAjanjakso Yleistuki päivältä\n1.5.2026 alkaen 37,21 €\nPerustelut\nAnsiopäivärahaoikeutesi on päättynyt huhtikuussa 2026. Täytät yleistuen saamisen edellytykset, koska olet\nilmoittautunut työnhakijaksi.\nYleistukea maksetaan enintään viideltä päivältä kalenteriviikossa. Tuki maksetaan tilillesi jälkikäteen neljän\nviikon jaksoissa.\nOsa-aikatyön palkka sovitellaan yleistukeen. Ilmoita palkkasi OmaKelassa tai tulorekisterin kautta.\nSovelletut säännökset\n– Laki yleistuesta 2 luku 5 §\nPäätös on lähetetty sinulle postitse.\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 2\nMUUTOKSENHAKUOHJE\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta valittamalla sosiaaliturva-asioiden\nmuutoksenhakulautakunnalta. Valitus on toimitettava Kelaan 30 päivän kuluessa siitä, kun olet saanut\npäätöksestä tiedon.\nEllei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen tiedoksi seitsemäntenä päivänä\nsen lähettämisestä.\nVoit tehdä valituksen OmaKelassa tai kirjallisesti osoitteeseen:\nKela, PL 10, 00056 KELA\nKerro, mihin päätökseen haet muutosta, millaista muutosta vaadit ja millä perusteella.\nJos Kela hyväksyy valituksesi vaatimukset kaikilta osin, se oikaisee päätöksen itse. Muuten Kela toimittaa\nvalituksen ja lausuntonsa sosiaaliturva-asioiden muutoksenhakulautakunnalle käsiteltäväksi.\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "3209cb323cfc544ae236d92c020166fba41f42bc3273ebe213003b02bd2b0693",
+      "hash": "b62d752da1ad0430216cd5a873bad56256da023b86c6d45a8629036cd5fb7820",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"kela_decision\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"kela_decision\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish Kela decision on yleistuki, with muutoksenhakuohje. It says TEST synthetic test document, not real. But document type by content: kela_decision. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean not in force? The draft definition: true only when text itself says document is not in force yet: calls itself an offer or a draft, or says it is not signed. Here says synthetic test document, not real document. Is that \"not in force yet\"? It says not real, but not necessarily draft/offer/not signed. It is a decision with decision date. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe not in force? But not one of listed signs. Need decide. It is a test document, synthetic, not real. Could be considered not in force? But draft specifically about not in force yet, offer/draft/not signed. A test document not real might be not in force, but not \"yet\". The safe classification likely draft false because it's a decision, not called draft/offer/not signed. However \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" explicitly says not a real document. Does that make draft? The schema draft boolean. The prompt: draft is true only when the text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"not real\" is not \"not in force yet\". It might be a synthetic test, not a real decision, but still not draft. I'd set false. Need output JSON string only. Ensure no extra. {\"document_type\":\"kela_decision\",\"draft\":false}\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish Kela decision on yleistuki, with muutoksenhakuohje. It says TEST synthetic test document, not real. But document type by content: kela_decision. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean not in force? The draft definition: true only when text itself says document is not in force yet: calls itself an offer or a draft, or says it is not signed. Here says synthetic test document, not real document. Is that \"not in force yet\"? It says not real, but not necessarily draft/offer/not signed. It is a decision with decision date. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe not in force? But not one of listed signs. Need decide. It is a test document, synthetic, not real. Could be considered not in force? But draft specifically about not in force yet, offer/draft/not signed. A test document not real might be not in force, but not \"yet\". The safe classification likely draft false because it's a decision, not called draft/offer/not signed. However \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" explicitly says not a real document. Does that make draft? The schema draft boolean. The prompt: draft is true only when the text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"not real\" is not \"not in force yet\". It might be a synthetic test, not a real decision, but still not draft. I'd set false. Need output JSON string only. Ensure no extra. {\"document_type\":\"kela_decision\",\"draft\":false}\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099179,
-            "id": "chatcmpl-687193a4-d35f-4918-8ac2-e884bbeab29f",
+            "created": 1793698857,
+            "id": "chatcmpl-a8f91ac4-f4c7-467d-a22b-7af53ad8f04a",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.281305791,
+              "created": 1793698857.6192129,
+              "prompt_time": 0.041097394,
+              "queue_time": 0.0046814639999999685,
+              "total_time": 0.3290896415710449
+            },
             "usage": {
-              "completion_tokens": 21,
-              "prompt_tokens": 1530,
-              "total_tokens": 1551
+              "completion_tokens": 448,
+              "completion_tokens_details": {
+                "reasoning_tokens": 434
+              },
+              "prompt_tokens": 1759,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2207
             }
           },
           "status": 200

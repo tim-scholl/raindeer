@@ -25,7 +25,7 @@ from raindeer.intake.extract import (
     vision_prompt,
 )
 from raindeer.intake.parsing import PageImage
-from raindeer.llm.aliases import DEFAULT_EXTERNAL_ALIASES, RECORDED_EXTERNAL_ALIASES, Alias
+from raindeer.llm.aliases import DEFAULT_EXTERNAL_ALIASES, LOCAL_EXTERNAL_ALIASES, Alias
 from raindeer.llm.client import LlmClient
 from raindeer.llm.errors import EgressRefusedError
 
@@ -58,7 +58,7 @@ class Gateway:
         self.requests: list[dict[str, Any]] = []
 
     def client(
-        self, external: frozenset[Alias] = RECORDED_EXTERNAL_ALIASES, *, synthetic: bool = False
+        self, external: frozenset[Alias] = LOCAL_EXTERNAL_ALIASES, *, synthetic: bool = False
     ) -> LlmClient:
         return LlmClient(
             base_url="http://gateway.test",

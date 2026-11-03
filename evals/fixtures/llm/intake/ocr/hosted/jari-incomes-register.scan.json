@@ -351,7 +351,7 @@
                     "confidence_scores": null,
                     "content": "|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  **Heinäkuu 2026**  |   |   |\n|  3.7.2026 | Yleistuki, ajalle 1.6.2026–30.6.2026 | 640,00  |\n|   | Ennakonpidätykset | 96,00  |\n|  Kuukausi yhteensä | Yleistuki, ajalle 1.6.2026–30.6.2026 | 640,00  |\n|   | Ennakonpidätykset | 96,00  |\n|  **Elokuu 2026**  |   |   |\n|  4.8.2026 | Yleistuki, ajalle 1.7.2026–31.7.2026 | 662,40  |\n|   | Ennakonpidätykset | 99,36  |\n|  Kuukausi yhteensä | Yleistuki, ajalle 1.7.2026–31.7.2026 | 662,40  |",
                     "table_id": null,
-                    "top_left_x": 175,
+                    "top_left_x": 174,
                     "top_left_y": 1763,
                     "type": "table"
                   },

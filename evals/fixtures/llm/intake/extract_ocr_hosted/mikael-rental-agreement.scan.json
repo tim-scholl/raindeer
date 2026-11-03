@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Rental agreement:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# ASUINHUONEISTON VUOKRASOPIMUS\n\n# 1. Vuokranantaja\n\nBörje Holm\n\nHenkilötunnus [HETU]\n\nKoulukatu 30 A 2\n\n65100 Vaasa\n\nPuh. [PHONE]\n\nSähköposti [EMAIL]\n\nTilinumero [IBAN]\n\n# 2. Vuokralainen\n\nMikael Lindqvist\n\nHenkilötunnus [HETU]\n\nPuh. [PHONE]\n\nSähköposti [EMAIL]\n\n# 3. Vuokrattava huoneisto\n\nOsoite Kauppapuistikko 18 B 9, 65100 Vaasa\n\nKunta Vaasa\n\nHuoneisto 2h + k, 48,0 m², 2. kerros\n\n# 4. Vuokrasopimuksen voimassaolo\n\nVuokrasuhde alkaa 1.3.2026\n\nSopimuksen laji Määräaikainen vuokrasopimus\n\nVuokrasuhde päättyy 28.2.2027\n\n# 5. Vuokra, maksut ja vakuus\n\nVuokra 640,00 € / kk\n\nVesi ja lämmitys Sisältyvät vuokraan\n\nMaksupäivä Kuukauden 5. päivään mennessä vuokranantajan tilille\n\nVuokravakuus Ei vakuutta\n\n# 6. Muut ehdot\n\nMääräaikainen sopimus päättyy ilman irtisanomista sopimuskauden lopussa.\n\nSähkösopimus on vuokralaisen omissa nimissä.\n\nVaasassa 10.2.2026\n\nBörje Holm\n\nVuokranantaja\n\nMikael Lindqvist\n\nVuokralainen\n\nTEST · sivu 1\n",
+            "content": "Rental agreement:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# ASUINHUONEISTON VUOKRASOPIMUS\n\n# 1. Vuokranantaja\n\n[NAME]\n\nHenkilötunnus [HETU]\n\n[ADDRESS]\n\n65100 Vaasa\n\nPuh. [PHONE]\n\nSähköposti [EMAIL]\n\nTilinumero [IBAN]\n\n# 2. Vuokralainen\n\n[NAME]\n\nHenkilötunnus [HETU]\n\nPuh. [PHONE]\n\nSähköposti [EMAIL]\n\n# 3. Vuokrattava huoneisto\n\nOsoite Kauppapuistikko 18 B 9, 65100 Vaasa\n\nKunta Vaasa\n\nHuoneisto 2h + k, 48,0 m², 2. kerros\n\n# 4. Vuokrasopimuksen voimassaolo\n\nVuokrasuhde alkaa 1.3.2026\n\nSopimuksen laji Määräaikainen vuokrasopimus\n\nVuokrasuhde päättyy 28.2.2027\n\n# 5. Vuokra, maksut ja vakuus\n\nVuokra 640,00 € / kk\n\nVesi ja lämmitys Sisältyvät vuokraan\n\nMaksupäivä Kuukauden 5. päivään mennessä vuokranantajan tilille\n\nVuokravakuus Ei vakuutta\n\n# 6. Muut ehdot\n\nMääräaikainen sopimus päättyy ilman irtisanomista sopimuskauden lopussa.\n\nSähkösopimus on vuokralaisen omissa nimissä.\n\nVaasassa 10.2.2026\n\n[NAME]\n\nVuokranantaja\n\n[NAME]\n\nVuokralainen\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -138,7 +138,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "d3e9a86e200898abc984108d500e248eb4f760dc97f01a27f301e83ca3d6bc00",
+      "hash": "dd860f4f60afbf781e592a9551db619f77def68f595f8ab537f41a794e6395d2",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -150,19 +150,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"signed_date\": \"2026-02-10\",\n  \"start_date\": \"2026-03-01\",\n  \"end_date\": \"2027-02-28\",\n  \"rent_monthly\": {\n    \"cents\": 64000,\n    \"currency\": \"EUR\"\n  },\n  \"utilities_monthly\": null,\n  \"deposit\": null,\n  \"municipality\": \"Vaasa\"\n}",
+                  "content": "\n\n{\"signed_date\":\"2026-02-10\",\"start_date\":\"2026-03-01\",\"end_date\":\"2027-02-28\",\"rent_monthly\":{\"cents\":64000,\"currency\":\"EUR\"},\"utilities_monthly\":null,\"deposit\":null,\"municipality\":\"Vaasa\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request: extract rental agreement into JSON string only. Need analyze in same language as user's request? User request is English mostly with Finnish document. Need final JSON only.\n\nWe need parse:\nTEST synthetic.\nFields:\nsigned_date: date agreement signed, usually next to signatures. Document: \"Vaasassa 10.2.2026\" before signatures. So signed_date 2026-02-10.\nstart_date: \"Vuokrasuhde alkaa 1.3.2026\" => 2026-03-01.\nend_date: fixed-term ends \"Vuokrasuhde päättyy 28.2.2027\" => 2027-02-28.\nrent_monthly: \"Vuokra 640,00 € / kk\" => 64000 cents EUR.\nutilities_monthly: \"Vesi ja lämmitys Sisältyvät vuokraan\" => included in rent, so null.\ndeposit: \"Vuokravakuus Ei vakuutta\" => null.\nmunicipality: \"Kunta Vaasa\" or address 65100 Vaasa. as printed without street address/postal code: \"Vaasa\".\nNeed output JSON object string no extra text. Ensure no floats. Use required all.\n\nDouble-check if signed_date could be null? It says Vaasassa 10.2.2026, likely place/date of signing. Yes.\n\nNeed final only JSON.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request: extract rental agreement into JSON string only. Need analyze in same language as user's request? User request is English mostly with Finnish document. Need final JSON only.\n\nWe need parse:\nTEST synthetic.\nFields:\nsigned_date: date agreement signed, usually next to signatures. Document: \"Vaasassa 10.2.2026\" before signatures. So signed_date 2026-02-10.\nstart_date: \"Vuokrasuhde alkaa 1.3.2026\" => 2026-03-01.\nend_date: fixed-term ends \"Vuokrasuhde päättyy 28.2.2027\" => 2027-02-28.\nrent_monthly: \"Vuokra 640,00 € / kk\" => 64000 cents EUR.\nutilities_monthly: \"Vesi ja lämmitys Sisältyvät vuokraan\" => included in rent, so null.\ndeposit: \"Vuokravakuus Ei vakuutta\" => null.\nmunicipality: \"Kunta Vaasa\" or address 65100 Vaasa. as printed without street address/postal code: \"Vaasa\".\nNeed output JSON object string no extra text. Ensure no floats. Use required all.\n\nDouble-check if signed_date could be null? It says Vaasassa 10.2.2026, likely place/date of signing. Yes.\n\nNeed final only JSON.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100684,
-            "id": "chatcmpl-9e099a80-2987-409a-8d95-a7a9d1bdc6fc",
+            "created": 1793699408,
+            "id": "chatcmpl-0d2ad080-cf3d-4498-a35c-a8fca91fece7",
             "model": "raindeer-extract",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.187826473,
+              "created": 1793699408.8484948,
+              "prompt_time": 0.051114096,
+              "queue_time": 0.15769059200000002,
+              "total_time": 0.39862990379333496
+            },
             "usage": {
-              "completion_tokens": 116,
-              "prompt_tokens": 825,
-              "total_tokens": 941
+              "completion_tokens": 421,
+              "completion_tokens_details": {
+                "reasoning_tokens": 343
+              },
+              "prompt_tokens": 1301,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 1722
             }
           },
           "status": 200

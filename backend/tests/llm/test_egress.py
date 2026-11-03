@@ -24,7 +24,7 @@ from raindeer.config import Settings
 from raindeer.llm.aliases import (
     APPROVED_EXTERNAL_ALIASES,
     DEFAULT_EXTERNAL_ALIASES,
-    RECORDED_EXTERNAL_ALIASES,
+    LOCAL_EXTERNAL_ALIASES,
     Alias,
 )
 from raindeer.llm.client import LlmClient
@@ -109,7 +109,7 @@ async def test_plain_text_to_a_local_alias_is_sent(
     name: str, call: Call, alias: Alias, reply: Callable[[], Any]
 ) -> None:
     gateway = ScriptedGateway([reply()])
-    async with make_client(gateway) as client:  # as recorded: only raindeer-ocr is external
+    async with make_client(gateway) as client:  # the local mapping: only raindeer-ocr is external
         await call(client, alias, SENTINEL)
     assert len(gateway.requests) == 1
 
@@ -159,8 +159,8 @@ async def test_a_registry_prompt_with_its_user_message_redacted_is_sent() -> Non
         (Alias.EXTRACT, EXTERNAL, True),
         (Alias.EMBED, EXTERNAL, True),
         (Alias.OCR, EXTERNAL, False),  # approved
-        (Alias.EXTRACT, RECORDED_EXTERNAL_ALIASES, False),  # local
-        (Alias.OCR, RECORDED_EXTERNAL_ALIASES, False),
+        (Alias.EXTRACT, LOCAL_EXTERNAL_ALIASES, False),  # local
+        (Alias.OCR, LOCAL_EXTERNAL_ALIASES, False),
     ],
 )
 async def test_requires_redaction_for_external_aliases_that_are_not_approved(
@@ -294,13 +294,13 @@ async def test_a_refused_call_leaves_no_trace() -> None:
 # --- settings --------------------------------------------------------------------------------
 
 
-def test_the_approved_default_and_recorded_external_aliases() -> None:
+def test_the_approved_default_and_local_external_aliases() -> None:
     # Changing a set needs a reviewed commit that cites ADR-0017 or ADR-0022.
     assert frozenset({Alias.OCR}) == APPROVED_EXTERNAL_ALIASES
     # Every alias is hosted on the development and showcase mappings (ADR-0022).
     assert frozenset(Alias) == DEFAULT_EXTERNAL_ALIASES
-    # The committed phase 2-3 cassettes were recorded on the local mapping.
-    assert frozenset({Alias.OCR}) == RECORDED_EXTERNAL_ALIASES
+    # Only raindeer-ocr is hosted on the local mapping.
+    assert frozenset({Alias.OCR}) == LOCAL_EXTERNAL_ALIASES
 
 
 def test_settings_default_to_every_alias_and_no_synthetic_mode(

@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVerohallinto\n\nPL 999\n00000 TESTIKAUPUNKI\n\nVEROKORTTI 2026\n14.4.2026\nMuutosverokortti\n\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\n\nVerokortti palkkaa ja etuuksia varten\nOlet tehnyt uuden verokortin OmaVerossa 14.4.2026, koska arvioit tulojesi kasvavan kesätyön vuoksi.\n\nNimi\nIida Testilä\nHenkilötunnus\n150503A927C\nKotikunta 2026\nHelsinki\n\nVerokorttisi\n\nEnnakonpidätysprosentti (perusprosentti)\n2,0 %\nTuloraja 1.1.2026 - 31.12.2026\n20 700,00 euroa\nLisäprosentti\n20,0 %\nVoimassa\n14.4.2026 - 31.1.2027\n\nPerusprosentin mukaan pidätetään veroa tuloista siihen asti, kunnes tulosi ylittävät tuloajan. Tulorajan ylittävästä osasta pidätetään veroa lisäprosentin mukaan. Tuloraja koskee kaikkia tuloja, jotka saat vuoden aikana kaikilta maksajilta.\n\nVerokortin laskennassa käytetyt tiedot\n\nTieto\nEuroa\nArvioidut palkkatulot 1-4/2026 (osa-aikatyö)\n6 400,00\nArvioidut palkkatulot 5-8/2026 (kesätyö)\n12 000,00\nArvioidut etuudet 2026 (opintoraha)\n2 235,04\nArvioidut tulot yhteensä\n20 635,04\n\nTuloja maksettu 1.1.-14.4.2026: 5 917,52 euroa, josta pidätetty veroa 29,60 euroa. Uusi perusprosentti on laskettu niin, että jo pidätetty vero otetaan huomioon.\n\nArvioidut verot vuodelta 2026 yhteensä noin 290 euroa. Laskelmassa on otettu huomioon Helsingin tuloeroprosentti 5,30 % ja automaattiset vähennykset. Palkastasi pidätetään lisäksi työteknjan työeläkemaksu ja työttömyysvakuutusmaksu; ne eivät sisälly ennakonpidätysprosenttiin.\nJos tulosi muuttuvat, voit tehdä uuden verokortin OmaVerossa.\n\nTEST · sivu 1",
+                  "content": "\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVerohallinto\nPL 999\n00000 TESTIKAUPUNKI\n\nVEROKORTTI 2026\n14.4.2026\nMuutosverokortti\n\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\n\nVerokortti palkkaa ja etuuksia varten\nOlet tehnyt uuden verokortin OmaVerossa 14.4.2026, koska arvioit tulojesi kasvavan kesätyön vuoksi.\nNimi                                                                                         Iida Testilä\nHenkilötunnus                                                                         150503A927C\nKotikunta 2026                                                                         Helsinki\n\nVerokorttisi\nEnnakonpidätysprosentti (perusprosentti)                              2,0 %\nTuloraja 1.1.2026 - 31.12.2026                                        20 700,00 euroa\nLisäprosentti                                                            20,0 %\nVoimassa                                                                  14.4.2026 - 31.1.2027\n\nPerusprosentin mukaan pidätetään veroa tuloista siihen asti, kunnes tulosi ylittävät tulorajan. Tulorajan ylittävästä osasta pidätetään veroa lisäprosentin mukaan. Tuloraja koskee kaikkia tuloja, jotka saat vuoden aikana kaikilta maksajilta.\n\nVerokortin laskennassa käytetyt tiedot\n\n| Tieto | Euroa |\n|---|---|\n| Arvioidut palkkatulot 1–4/2026 (osa-aikatyö) | 6 400,00 |\n| Arvioidut palkkatulot 5–8/2026 (kesätyö) | 12 000,00 |\n| Arvioidut etuudet 2026 (opintoraha) | 2 235,04 |\n| Arvioidut tulot yhteensä | 20 635,04 |\n\nTuloja maksettu 1.1.–14.4.2026: 5 917,52 euroa, josta pidätetty veroa 29,60 euroa. Uusi perusprosentti on laskettu niin, että jo pidätetty vero otetaan huomioon.\nArvioidut verot vuodelta 2026 yhteensä noin 290 euroa. Laskelmassa on otettu huomioon Helsingin tulovero-prosentti 5,30 % ja automaattiset vähennykset. Palkastasi pidätetään lisäksi työntekijän työeläkemaksu ja työttömyysvakuutusmaksu; ne eivät sisälly ennakonpidätysprosenttiin.\nJos tulosi muuttuvat, voit tehdä uuden verokortin OmaVerossa.\n\nTEST · sivu 1",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of the document. I will transcribe all visible text, preserving the layout and content as faithfully as possible, including Finnish characters. I will use a Markdown table for the tabular section.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of the document. I will transcribe all visible text, preserving the layout and content as faithfully as possible, including Finnish characters. I will use a Markdown table for the tabular section.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100287,
-            "id": "chatcmpl-f943e7b8-7f92-477a-b5c8-5c2ad97339d6",
+            "created": 1793699271,
+            "id": "chatcmpl-6a586e09-9f42-4cb0-9a29-4bcad81eefe6",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.807652776,
+              "created": 1793699271.037353,
+              "prompt_time": 0.065011142,
+              "queue_time": 0.31741120200000006,
+              "total_time": 1.2035083770751953
+            },
             "usage": {
-              "completion_tokens": 716,
-              "prompt_tokens": 3988,
-              "total_tokens": 4704
+              "completion_tokens": 786,
+              "completion_tokens_details": {
+                "reasoning_tokens": 45
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2566
             }
           },
           "status": 200
@@ -48,19 +69,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVEROKORTTI PALKANMAKSAJALLE 2026\n\nAnna tämä sivu palkanmaksajallesi. Palkanmaksaja ei tarvitse verokortin muita sivuja.\n\n| | |\n|---|---|\n| Nimi | Iida Testilä |\n| Henkilötunnus | 150503A927C |\n| Ennakonpidätysprosentti (perusprosentti) | 2,0 % |\n| Tuloraja 1.1.2026 - 31.12.2026 | 20 700,00 euroa |\n| Lisäprosentti | 20,0 % |\n| Voimassa | 14.4.2026 - 31.1.2027 |\n\nPalkanmaksaja: pidätä veroa perusprosentin mukaan, kunnes tulojaan asti maksetut tulot ylittävät, ja sen jälkeen lisäprosentin mukaan.\n\nTEST · sivu 2",
+                  "content": "\n\nTEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n**VEROKORTTI PALKANMAKSAJALLE 2026**\nAnna tämä sivu palkanmaksajallesi. Palkanmaksaja ei tarvitse verokortin muita sivuja.\n\n**Nimi** lida Testilä\n**Henkilötunnus** 150503A927C\n**Ennakonpidätysprosentti (perusprosentti)** 2,0 %\n**Tuloraja 1.1.2026 - 31.12.2026** 20 700,00 euroa\n**Lisäprosentti** 20,0 %\n**Voimassa** 14.4.2026 - 31.1.2027\n\nPalkanmaksaja: pidätä veroa perusprosentin mukaan, kunnes tulojaan asti maksetut tulot ylittävät, ja sen jälkeen lisäprosentin mukaan.\n\nTEST · sivu 2",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of the document. I will transcribe the text exactly as it appears, preserving the Finnish language, formatting, and content.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of the document. I will transcribe the text exactly as it appears, preserving the Finnish language, formatting, and content.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100297,
-            "id": "chatcmpl-cfcb2edf-f6c5-45f9-a13c-e42eb9d6eb42",
+            "created": 1793699273,
+            "id": "chatcmpl-d2727d1b-c0b0-454f-8234-7649bbb8d441",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.328913612,
+              "created": 1793699273.0968485,
+              "prompt_time": 0.071052211,
+              "queue_time": 0.38861463399999996,
+              "total_time": 0.790210485458374
+            },
             "usage": {
-              "completion_tokens": 271,
-              "prompt_tokens": 3988,
-              "total_tokens": 4259
+              "completion_tokens": 291,
+              "completion_tokens_details": {
+                "reasoning_tokens": 32
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2071
             }
           },
           "status": 200

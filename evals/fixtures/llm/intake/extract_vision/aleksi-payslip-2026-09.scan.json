@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"employer\": \"Varastopalvelu Kide Oy\",\n  \"pay_period\": {\n    \"start\": \"2026-08-01\",\n    \"end\": \"2026-08-31\"\n  },\n  \"payment_date\": \"2026-09-15\",\n  \"gross\": {\n    \"cents\": 81250,\n    \"currency\": \"EUR\"\n  },\n  \"deductions\": [\n    {\n      \"kind\": \"withholding_tax\",\n      \"amount\": {\n        \"cents\": 15031,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"pension\",\n      \"amount\": {\n        \"cents\": 5931,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"unemployment_insurance\",\n      \"amount\": {\n        \"cents\": 723,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"health_insurance\",\n      \"amount\": {\n        \"cents\": 715,\n        \"currency\": \"EUR\"\n      }\n    }\n  ],\n  \"net\": {\n    \"cents\": 58850,\n    \"currency\": \"EUR\"\n  }\n}",
+                  "content": "\n\n{\"employer\": \"Varastopalvelu Kide Oy\", \"pay_period\": {\"start\": \"2026-08-01\", \"end\": \"2026-08-31\"}, \"payment_date\": \"2026-09-15\", \"gross\": {\"cents\": 81250, \"currency\": \"EUR\"}, \"deductions\": [{\"kind\": \"withholding_tax\", \"amount\": {\"cents\": 15031, \"currency\": \"EUR\"}}, {\"kind\": \"pension\", \"amount\": {\"cents\": 5931, \"currency\": \"EUR\"}}, {\"kind\": \"unemployment_insurance\", \"amount\": {\"cents\": 723, \"currency\": \"EUR\"}}, {\"kind\": \"health_insurance\", \"amount\": {\"cents\": 715, \"currency\": \"EUR\"}}], \"net\": {\"cents\": 58850, \"currency\": \"EUR\"}}",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants the payslip extracted into JSON. Let me read the values carefully from the image.\n\nEmployer: \"Varastopalvelu Kide Oy\"\nPay period (Palkkakausi): 1.8.2026 - 31.8.2026 → start 2026-08-01, end 2026-08-31\nPayment date (Maksupäivä): 15.9.2026 → 2026-09-15\nGross (Bruttopalkka): 812,50 € → 81250 cents\n\nDeductions (Vähennykset), in order printed:\n- Ennakonpidätys: 150,31 € → withholding_tax, 15031 cents\n- Työntekijän eläkevakuutusmaksu (TyEL): 59,31 € → pension, 5931 cents\n- Työttömyysvakuutusmaksu: 7,23 € → unemployment_insurance, 723 cents\n- Sairausvakuutuksen päivärahamaksu: 7,15 € → health_insurance, 715 cents\n\nNet (Maksetaan tilille / nettopalkka): 588,50 € → 58850 cents\n\nI'll ignore the kertymät (cumulative) section.\n\nNow produce the JSON string.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants the payslip extracted into JSON. Let me read the values carefully from the image.\n\nEmployer: \"Varastopalvelu Kide Oy\"\nPay period (Palkkakausi): 1.8.2026 - 31.8.2026 → start 2026-08-01, end 2026-08-31\nPayment date (Maksupäivä): 15.9.2026 → 2026-09-15\nGross (Bruttopalkka): 812,50 € → 81250 cents\n\nDeductions (Vähennykset), in order printed:\n- Ennakonpidätys: 150,31 € → withholding_tax, 15031 cents\n- Työntekijän eläkevakuutusmaksu (TyEL): 59,31 € → pension, 5931 cents\n- Työttömyysvakuutusmaksu: 7,23 € → unemployment_insurance, 723 cents\n- Sairausvakuutuksen päivärahamaksu: 7,15 € → health_insurance, 715 cents\n\nNet (Maksetaan tilille / nettopalkka): 588,50 € → 58850 cents\n\nI'll ignore the kertymät (cumulative) section.\n\nNow produce the JSON string.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099568,
-            "id": "chatcmpl-251c9aea-01ed-4400-8726-86c014aa960d",
+            "created": 1793699027,
+            "id": "chatcmpl-ce9c3adb-1c70-454d-ba2c-44b7e38246b3",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.298509668,
+              "created": 1793699027.2416592,
+              "prompt_time": 0.070355551,
+              "queue_time": 0.0024646569999999812,
+              "total_time": 0.37653541564941406
+            },
             "usage": {
-              "completion_tokens": 324,
-              "prompt_tokens": 4287,
-              "total_tokens": 4611
+              "completion_tokens": 554,
+              "completion_tokens_details": {
+                "reasoning_tokens": 340
+              },
+              "prompt_tokens": 2789,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 1551
+              },
+              "total_tokens": 3343
             }
           },
           "status": 200

@@ -125,7 +125,7 @@ async def test_seeding_aleksi_gives_the_phase3_now_view(api: Api) -> None:
     }
     assert mismatch["severity"] == "attention"
     deadline = deadline_card["payload"]
-    assert (deadline["due_date"], deadline["assumptions"]) == ("2026-10-23", ["letter_period_only"])
+    assert (deadline["due_date"], deadline["assumptions"]) == ("2026-10-23", [])
     assert deadline["source_decision"]["id"] in decision_ids
 
 

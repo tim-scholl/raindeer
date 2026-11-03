@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Invoice:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nHammaslääkäriasema\nLumikallio Oy\nHämeenkatu 18\n33200 Tampere\nY-tunnus TEST-0000001\nPuh. [PHONE]\nSähköposti [EMAIL]\nLASKU\nLaskun päivämäärä 22.9.2026\nLaskun numero TEST-24117\nEräpäivä 13.10.2026\nViitenumero 24117 00035\nSaajan tilinumero [IBAN]\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\nErittely Summa\nHammaslääkärin tutkimus 62,00 €\nJuurihoito, poskihammas (3 käyntiä) 948,00 €\nRöntgenkuvat 85,60 €\nPaikkaus, 2 pintaa 150,00 €\nMaksettava yhteensä 1\n245,60 €\nHammashoito. Kela-korvaus on vähennetty laskusta, jos se on ollut mahdollista. Huomautukset laskusta 14 päivän kuluessa.\n",
+            "content": "Invoice:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nHammaslääkäriasema\nLumikallio Oy\n[ADDRESS]\n33200 Tampere\nY-tunnus TEST-0000001\nPuh. [PHONE]\nSähköposti [EMAIL]\nLASKU\nLaskun päivämäärä [NAME]\nLaskun numero TEST-24117\nEräpäivä 13.10.2026\nViitenumero 24117 00035\nSaajan tilinumero [IBAN]\n[NAME]\n[ADDRESS]\n33100 Tampere\nErittely Summa\nHammaslääkärin tutkimus 62,00 €\nJuurihoito, poskihammas (3 käyntiä) 948,00 €\nRöntgenkuvat 85,60 €\nPaikkaus, 2 pintaa 150,00 €\nMaksettava yhteensä 1\n245,60 €\nHammashoito. Kela-korvaus on vähennetty laskusta, jos se on ollut mahdollista. Huomautukset laskusta 14 päivän kuluessa.\n",
             "role": "user"
           }
         ],
@@ -125,7 +125,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "9ac861a78884b71c6be3ccb262d995f8511d8f6fbad985b55d6f1bb4682893f9",
+      "hash": "d380772d4ae6e3463a7b0504439f0eff0b64566ccd07cf3eba762f7def68d18f",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -137,19 +137,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"issuer\": \"Hammaslääkäriasema Lumikallio Oy\",\n  \"invoice_date\": \"2026-09-22\",\n  \"due_date\": \"2026-10-13\",\n  \"amount_due\": {\n    \"cents\": 124560,\n    \"currency\": \"EUR\"\n  },\n  \"category\": \"dental\"\n}",
+                  "content": "\n\n{\"issuer\":\"Hammaslääkäriasema Lumikallio Oy\",\"invoice_date\":null,\"due_date\":\"2026-10-13\",\"amount_due\":{\"cents\":124560,\"currency\":\"EUR\"},\"category\":\"dental\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request: extract invoice into JSON string only. Need analyze in English? User request is English-ish with Finnish invoice. Need produce final JSON only.\n\nWe need parse:\nIssuer: who issued invoice, as printed, without business ID. Letterhead:\nHammaslääkäriasema\nLumikallio Oy\n[ADDRESS]\n33200 Tampere\nY-tunnus TEST-0000001\n...\nName may run over two lines in letterhead; give all of it. So issuer likely \"Hammaslääkäriasema Lumikallio Oy\" (two lines). Without business ID. Could include address? No, issuer name only. \"Hammaslääkäriasema Lumikallio Oy\".\n\ninvoice_date: \"Laskun päivämäärä [NAME]\" weird placeholder [NAME] instead of date? It says copy only what invoice prints. If doesn't state value, null. Here [NAME] is placeholder? Personal identifiers replaced by placeholders such as [IBAN] and [EMAIL]; ignore them. But [NAME] maybe placeholder for date? It prints [NAME], not a date. So invoice_date null? Need not guess. Yes null.\n\ndue_date: Eräpäivä 13.10.2026 -> 2026-10-13.\n\namount_due: Maksettava yhteensä 1\n245,60 € (amount continues next line). So 1 245,60 € = 124560 cents EUR.\n\ncategory: dental (hammaslääkäri, hammashoito). So dental.\n\nNeed output JSON object string no extra. Ensure no floats. {\"issuer\":\"Hammaslääkäriasema Lumikallio Oy\",\"invoice_date\":null,\"due_date\":\"2026-10-13\",\"amount_due\":{\"cents\":124560,\"currency\":\"EUR\"},\"category\":\"dental\"}\n\nDouble-check if issuer should include \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\"? No, that's test header. Issuer is dental clinic. \"Hammaslääkäriasema Lumikallio Oy\". Could be \"Hammaslääkäriasema\\nLumikallio Oy\" but JSON string can have space. Rule: name may run over two lines; give all of it. So combine with space.\n\nNeed final only JSON. Ensure valid.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request: extract invoice into JSON string only. Need analyze in English? User request is English-ish with Finnish invoice. Need produce final JSON only.\n\nWe need parse:\nIssuer: who issued invoice, as printed, without business ID. Letterhead:\nHammaslääkäriasema\nLumikallio Oy\n[ADDRESS]\n33200 Tampere\nY-tunnus TEST-0000001\n...\nName may run over two lines in letterhead; give all of it. So issuer likely \"Hammaslääkäriasema Lumikallio Oy\" (two lines). Without business ID. Could include address? No, issuer name only. \"Hammaslääkäriasema Lumikallio Oy\".\n\ninvoice_date: \"Laskun päivämäärä [NAME]\" weird placeholder [NAME] instead of date? It says copy only what invoice prints. If doesn't state value, null. Here [NAME] is placeholder? Personal identifiers replaced by placeholders such as [IBAN] and [EMAIL]; ignore them. But [NAME] maybe placeholder for date? It prints [NAME], not a date. So invoice_date null? Need not guess. Yes null.\n\ndue_date: Eräpäivä 13.10.2026 -> 2026-10-13.\n\namount_due: Maksettava yhteensä 1\n245,60 € (amount continues next line). So 1 245,60 € = 124560 cents EUR.\n\ncategory: dental (hammaslääkäri, hammashoito). So dental.\n\nNeed output JSON object string no extra. Ensure no floats. {\"issuer\":\"Hammaslääkäriasema Lumikallio Oy\",\"invoice_date\":null,\"due_date\":\"2026-10-13\",\"amount_due\":{\"cents\":124560,\"currency\":\"EUR\"},\"category\":\"dental\"}\n\nDouble-check if issuer should include \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\"? No, that's test header. Issuer is dental clinic. \"Hammaslääkäriasema Lumikallio Oy\". Could be \"Hammaslääkäriasema\\nLumikallio Oy\" but JSON string can have space. Rule: name may run over two lines; give all of it. So combine with space.\n\nNeed final only JSON. Ensure valid.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099155,
-            "id": "chatcmpl-9ae4112d-c201-43cd-89e1-722f7eb25b9b",
+            "created": 1793698843,
+            "id": "chatcmpl-6ead4846-3b40-4a53-9605-5b342e35f417",
             "model": "raindeer-extract",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.563797889,
+              "created": 1793698843.0859003,
+              "prompt_time": 0.042512394,
+              "queue_time": 0.002510793999999983,
+              "total_time": 0.6106653213500977
+            },
             "usage": {
-              "completion_tokens": 99,
-              "prompt_tokens": 699,
-              "total_tokens": 798
+              "completion_tokens": 600,
+              "completion_tokens_details": {
+                "reasoning_tokens": 542
+              },
+              "prompt_tokens": 1141,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 1741
             }
           },
           "status": 200

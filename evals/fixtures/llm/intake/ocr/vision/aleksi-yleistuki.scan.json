@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKela\nKansaneläkelaitos\nTyöttömyysturva\n\nPÄÄTÖS\nPäätöspäivä\nPäätöksen tunniste\n8.5.2026\nTEST-YT-2026-050811\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nYleistuki\n\nMyönteinen päätös\nHakija\nHenkilötunnus\nHakemus saapunut\nAleksi Niemelä\n140392-937D\n27.4.2026\n\nSinulle on myönnetty yleistukea hakemuksesi perusteella.\n\nPäätös\nAjanjakso\nYleistuki päivältä\n1.5.2026 alkaen\n37,21 €\n\nPerustelut\nAnsiopäivärahaooikeutesi on päättynyt huhtikuussa 2026. Täytät yleistuen saamisen edellytykset, koska olet ilmoittautunut työnhakijaksi.\n\nYleistukea maksetaan enintään viideltä päivältä kalenteriviikossa. Tuki maksetaan tilillesi jälkikäteen neljän viikon jaksoissa.\n\nOsa-aikatyön palkka sovitellaan yleistukeen. Ilmoita palkkasi OmaKelassa tai tulorekisterin kautta.\n\nSovelletut säännökset\n- Laki yleistuesta 2 luku 5 §\n\nPäätös on lähetetty sinulle postitse.\n\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\nTEST · sivu 1",
+                  "content": "\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKela\n\nKansaneläkelaitos\nTyötöntymysturva\n\nPÄÄTÖS\n\nPäätöspäivä\n8.5.2026\nPäätöksen tunnistc\nTEST-YT-2026-050811\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nYleistuki\n\nMyönteinen päätös\n\nHakija\nAleksi Niemelä\nHenkilötunnus\n140392-937D\nHakemus saapunut\n27.4.2026\n\nSinulle on myönnetty yleistukea hakemuksesi perusteella.\n\nPäätös\n\nAjanjakso\nYleistuki päivältä\n1.5.2026 alkaen\n37,21 €\n\nPerustelut\n\nAnsiopäiväraha-oikeutesi on päättynyt huhtikuussa 2026. Täytät yleistuen saamisen edellytykset, koska olet ilmoittautunut työnhakijaksi.\n\nYleistukea maksetaan enintään viideltä päivältä kalenteriviikossa. Tuki maksetaan tilillesi jälkikäteen neljän\nviikon jaksossa.\n\nOsa-aikatyön palkka sovitellaan yleistukeen. Ilmoita palkkasi OmaKelassa tai tulorekisterin kautta.\n\nSovelletut säännökset\n\n– Laki yleistuestä 2 luku 5 §\n\nPäätös on lähetetty sinulle postitse.\n\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\nTEST - sivu 1",
+                  "provider_specific_fields": {
+                    "reasoning": "I'm looking at a Kela (Finnish social security agency) decision document for a supplementary benefit, which is marked as a test/synthetic document rather than an actual case file in Tampere. The document shows a decision date of May 8, 2026, with the applicant being Aleksi Niemelä from Kalevantie 41 B 23, whose supplementary benefit request received approval.\n\nThe decision grants a supplementary benefit starting May 1, 2026, at €37.21 per day. The reasoning section explains that this falls within the maximum 5-day calendar period, with payments distributed over four weekly installments, and part-time work compensation can be adjusted against the benefit amount. The decision references Chapter 2, Section 5 of the Supplementary Benefit Act and will be sent by mail, with additional details available through kela.fi or OmaKela.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "I'm looking at a Kela (Finnish social security agency) decision document for a supplementary benefit, which is marked as a test/synthetic document rather than an actual case file in Tampere. The document shows a decision date of May 8, 2026, with the applicant being Aleksi Niemelä from Kalevantie 41 B 23, whose supplementary benefit request received approval.\n\nThe decision grants a supplementary benefit starting May 1, 2026, at €37.21 per day. The reasoning section explains that this falls within the maximum 5-day calendar period, with payments distributed over four weekly installments, and part-time work compensation can be adjusted against the benefit amount. The decision references Chapter 2, Section 5 of the Supplementary Benefit Act and will be sent by mail, with additional details available through kela.fi or OmaKela.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099621,
-            "id": "chatcmpl-110eaf69-b53e-463a-9405-3a81a6fcec49",
+            "created": 1793699046,
+            "id": "chatcmpl-926bcd1a-3b50-4453-9c79-8a98fe8366a5",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.728161393,
+              "created": 1793699046.6578593,
+              "prompt_time": 0.219374148,
+              "queue_time": 0.921311814,
+              "total_time": 1.8707966804504395
+            },
             "usage": {
-              "completion_tokens": 430,
-              "prompt_tokens": 3988,
-              "total_tokens": 4418
+              "completion_tokens": 627,
+              "completion_tokens_details": {
+                "reasoning_tokens": 190
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2407
             }
           },
           "status": 200
@@ -35,8 +56,8 @@
       ]
     },
     {
-      "body_sha256": "fb69fe2ad6d45b51feda84b11e5dd15a375f2609198d8474c3d20d3a1f034659",
-      "hash": "3af7880dd89a4538c50ba7baeb78339a9fe1ee3a9bc41ee2e0930e6c8bd86bb0",
+      "body_sha256": "f3979cc845f59e668f30defafb44443bb7e5fbca33a923bb1fdc8c96fc62cfd7",
+      "hash": "3469f1f6cb8fbfd6e71c954263ad05fdae992ca381b01bf422ea14a9c00165ed",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -48,19 +69,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nMUUTOKSENHAkuohje\n\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on tehtävä 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\nEllei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen tiedoksi seitsemäntenä päivänä sen lähettämisestä.\nVoit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:\nKela, PL 10, 00056 KELA\nKerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.\nKela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. Ohje valituksen tekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.\n\nTEST · sivu 2",
+                  "content": "\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nMUUTOKSENHAKUOHJE\n\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta valittamalla sosiaaliturva-asioiden muutoksenhakulautakunnalta. Valitus on toimitettava Kelaan 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\nEllei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen tiedoksisi seitsemäntenä päivänä sen lähettämisestä.\nVoit tehdä valituksen OmaKela:ssa tai kirjallisesti osoitteeseen:\nKela, PL 10, 00056 KELA\nKerro, mihin päätökseen haet muutosta, millaista muutosta vaadit ja millä perusteella.\nJos Kela hyväksyy valituksesi vaatimukset kaikilta osin, se oikaisee päätöksen itse. Muuten Kela toimittaa valituksen ja lausuntonsa sosiaaliturva-asioiden muutoksenhakulautakunnalle käsiteltäväksi.\n\nTEST - sivu 2",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of the page. I need to copy all printed text in reading order, preserving the original language (Finnish/Swedish here), exact punctuation, spacing, and special characters. The page has a header line, a bold title, several paragraphs, a bold address line, and a footer. No tables. I'll transcribe exactly as shown, including the top \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" and bottom \"TEST - sivu 2\". I must not add anything.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of the page. I need to copy all printed text in reading order, preserving the original language (Finnish/Swedish here), exact punctuation, spacing, and special characters. The page has a header line, a bold title, several paragraphs, a bold address line, and a footer. No tables. I'll transcribe exactly as shown, including the top \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" and bottom \"TEST - sivu 2\". I must not add anything.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099631,
-            "id": "chatcmpl-ba44cc29-1555-4084-be6c-05b82690c512",
+            "created": 1793699049,
+            "id": "chatcmpl-68a3dd09-63e3-48b0-bdf4-01f78e8faf28",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.427772417,
+              "created": 1793699049.3736815,
+              "prompt_time": 0.02833,
+              "queue_time": 0.0002684189999999642,
+              "total_time": 0.4587247371673584
+            },
             "usage": {
-              "completion_tokens": 267,
-              "prompt_tokens": 3988,
-              "total_tokens": 4255
+              "completion_tokens": 408,
+              "completion_tokens_details": {
+                "reasoning_tokens": 123
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2188
             }
           },
           "status": 200

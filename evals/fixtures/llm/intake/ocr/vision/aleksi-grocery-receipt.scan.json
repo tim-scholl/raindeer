@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST - SYNTEETTIEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nLähikauppa Kalevanpuisto\n\nKalevantie 30\n\n33100 Tampere\n\nY-tunnus TEST-0000002\n\n3.10.2026 klo 17.42\n\n| Tuote | EUR |\n| --- | --- |\n| Ruisleipä | 2,49 |\n| Maito 1 l | 1,15 |\n| Kahvi 500 g | 6,99 |\n| Banaani 1,02 kg | 2,03 |\n| Kaurahiutale | 1,89 |\n\nYHTEENSÄ 14,55\n\nKORTTIMAKSU 14,55\n\nKortti *** 4821\n\nALV 14 % sisältyy hintaan\n\nKanta-asiakas Aleksi Niemelä\n\nKIITOS KÄYNNISTÄ!\n\nTEST · sivu 1",
+                  "content": "\n\nTEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nLähikauppa Kalevanpuisto\nKalevantie 30\n33100 Tampere\nY-tunnus TEST-0000002\n\n3.10.2026 klo 17.42\n\n| Tuote | EUR |\n|---|---|\n| Ruisleipä | 2,49 |\n| Maito 1 l | 1,15 |\n| Kahvi 500 g | 6,99 |\n| Banaani 1,02 kg | 2,03 |\n| Kaurahiutale | 1,89 |\n\nYHTEENSÄ 14,55\n\nKORTTIMAKSU 14,55\nKortti *** 4821\nALV 14 % sisältyy hintaan\n\nKanta-asiakas Aleksi Niemelä\n\nKIITOS KÄYNNISTÄ!\n\nTEST · sivu 1",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of the receipt image. I need to transcribe all text exactly as printed, preserving Finnish characters, numbers, and layout. I'll present the table items clearly. The header line is small at the top. I'll transcribe line by line.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of the receipt image. I need to transcribe all text exactly as printed, preserving Finnish characters, numbers, and layout. I'll present the table items clearly. The header line is small at the top. I'll transcribe line by line.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099330,
-            "id": "chatcmpl-cc58d6be-082d-48c4-914f-989d1a70672a",
+            "created": 1793698932,
+            "id": "chatcmpl-6826be80-9015-42a9-bb80-d65d82182f5e",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.400931943,
+              "created": 1793698932.2093673,
+              "prompt_time": 0.042518706,
+              "queue_time": 0.21884163499999998,
+              "total_time": 0.6640331745147705
+            },
             "usage": {
-              "completion_tokens": 245,
-              "prompt_tokens": 1132,
-              "total_tokens": 1377
+              "completion_tokens": 305,
+              "completion_tokens_details": {
+                "reasoning_tokens": 57
+              },
+              "prompt_tokens": 1169,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 940
+              },
+              "total_tokens": 1474
             }
           },
           "status": 200

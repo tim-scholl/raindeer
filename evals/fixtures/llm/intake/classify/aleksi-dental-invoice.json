@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nHammaslääkäriasema\nLumikallio Oy\nHämeenkatu 18\n33200 Tampere\nY-tunnus TEST-0000001\nPuh. [PHONE]\nSähköposti [EMAIL]\nLASKU\nLaskun päivämäärä 22.9.2026\nLaskun numero TEST-24117\nEräpäivä 13.10.2026\nViitenumero 24117 00035\nSaajan tilinumero [IBAN]\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\nErittely Summa\nHammaslääkärin tutkimus 62,00 €\nJuurihoito, poskihammas (3 käyntiä) 948,00 €\nRöntgenkuvat 85,60 €\nPaikkaus, 2 pintaa 150,00 €\nMaksettava yhteensä 1\n245,60 €\nHammashoito. Kela-korvaus on vähennetty laskusta, jos se on ollut mahdollista. Huomautukset laskusta 14 päivän kuluessa.\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nHammaslääkäriasema\nLumikallio Oy\n[ADDRESS]\n33200 Tampere\nY-tunnus TEST-0000001\nPuh. [PHONE]\nSähköposti [EMAIL]\nLASKU\nLaskun päivämäärä [NAME]\nLaskun numero TEST-24117\nEräpäivä 13.10.2026\nViitenumero 24117 00035\nSaajan tilinumero [IBAN]\n[NAME]\n[ADDRESS]\n33100 Tampere\nErittely Summa\nHammaslääkärin tutkimus 62,00 €\nJuurihoito, poskihammas (3 käyntiä) 948,00 €\nRöntgenkuvat 85,60 €\nPaikkaus, 2 pintaa 150,00 €\nMaksettava yhteensä 1\n245,60 €\nHammashoito. Kela-korvaus on vähennetty laskusta, jos se on ollut mahdollista. Huomautukset laskusta 14 päivän kuluessa.\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "d9be25be9ee4497fd709f195b86495b79e63649e0ea1d3572dc9e2322faf27f3",
+      "hash": "cd9cae8d60a45ab12826657758ef3da79ed472c42500eb5eeb91d9ebacf58479",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"invoice\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"invoice\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish invoice from dental clinic: LASKU, laskun päivämäärä, eräpäivä, viitenumero, maksettava yhteensä. It says TEST synthetic test document, not real. But document type by what it is: invoice. Draft? It is an invoice, not draft. It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that make draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, but not necessarily draft? It is a test invoice. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" could be considered not in force? It says not a real document. But likely not draft because it's an invoice with due date. Need decide. The schema requires document_type and draft. I'd output invoice false. Need ensure JSON string only. final: {\"document_type\":\"invoice\",\"draft\":false}.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish invoice from dental clinic: LASKU, laskun päivämäärä, eräpäivä, viitenumero, maksettava yhteensä. It says TEST synthetic test document, not real. But document type by what it is: invoice. Draft? It is an invoice, not draft. It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that make draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, but not necessarily draft? It is a test invoice. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" could be considered not in force? It says not a real document. But likely not draft because it's an invoice with due date. Need decide. The schema requires document_type and draft. I'd output invoice false. Need ensure JSON string only. final: {\"document_type\":\"invoice\",\"draft\":false}.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099144,
-            "id": "chatcmpl-172a2820-75e5-40a0-b27a-7c18aded42f1",
+            "created": 1793698841,
+            "id": "chatcmpl-961f5caf-6654-4fe0-b6b3-520bc9886be1",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.274894551,
+              "created": 1793698841.9710495,
+              "prompt_time": 0.054369433,
+              "queue_time": 0.04941610099999999,
+              "total_time": 0.3802328109741211
+            },
             "usage": {
-              "completion_tokens": 19,
-              "prompt_tokens": 1169,
-              "total_tokens": 1188
+              "completion_tokens": 301,
+              "completion_tokens_details": {
+                "reasoning_tokens": 289
+              },
+              "prompt_tokens": 1373,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 1674
             }
           },
           "status": 200

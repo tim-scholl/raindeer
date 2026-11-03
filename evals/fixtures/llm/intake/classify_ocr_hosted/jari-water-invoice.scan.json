@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Asunto Oy Sillankorva\n\nSiltasaarenkatu 9\n\n00530 Helsinki\n\nY-tunnus TEST-0000004\n\nSähköposti [EMAIL]\n\n# LASKU\n\nLaskun päivämäärä 5.9.2026\n\nLaskun numero TEST-2026-0907\n\nEräpäivä 30.9.2026\n\nViitenumero 20260 90741\n\nSaajan tilinumero [IBAN]\n\nJari Salonen\n\nSiltasaarenkatu 9 C 41\n\n00530 Helsinki\n\nErittely\n\nSumma\n\nVesimaksun tasauslasku 1.1.–30.6.2026\n\n186,40 €\n\nMaksettava yhteensä\n\n186,40 €\n\nVesimaksu tasataan kahdesti vuodessa mittarilukemien mukaan.\n\nTEST · sivu 1\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Asunto Oy Sillankorva\n\n[ADDRESS]\n\n00530 Helsinki\n\nY-tunnus TEST-0000004\n\nSähköposti [EMAIL]\n\n# LASKU\n\nLaskun päivämäärä 5.9.2026\n\nLaskun numero TEST-2026-0907\n\nEräpäivä 30.9.2026\n\nViitenumero 20260 90741\n\nSaajan tilinumero [IBAN]\n\n[NAME]\n\n[ADDRESS]\n\n00530 Helsinki\n\nErittely\n\nSumma\n\nVesimaksun tasauslasku 1.1.–30.6.2026\n\n186,40 €\n\nMaksettava yhteensä\n\n186,40 €\n\nVesimaksu tasataan kahdesti vuodessa mittarilukemien mukaan.\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "b88cac03dfce7d36008e0dcffc2e0cde7b9906a77a97f526dcabdf4bdb41c4d1",
+      "hash": "d1c2c8385be86c4f2862627eb213b57f8f026cf9d4f02433e70da4a0381741bf",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"invoice\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"invoice\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish synthetic test document. It says LASKU, laskun päivämäärä, eräpäivä, viitenumero, maksettava yhteensä. It's an invoice. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not real document, but not explicitly draft/offer/not signed. Need decide. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" means test synthetic test document, not real document. Does that imply not in force? It is a test document, not real. But not one of listed terms. Could be considered not in force? The schema likely expects draft false unless explicit draft. It says not real document, maybe not in force? But \"not in force yet\" specifically. A test document is not real, but not necessarily draft. It is a synthetic test invoice. The safe classification: invoice, draft false. Need output JSON string only. Ensure no extra.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish synthetic test document. It says LASKU, laskun päivämäärä, eräpäivä, viitenumero, maksettava yhteensä. It's an invoice. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not real document, but not explicitly draft/offer/not signed. Need decide. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" means test synthetic test document, not real document. Does that imply not in force? It is a test document, not real. But not one of listed terms. Could be considered not in force? The schema likely expects draft false unless explicit draft. It says not real document, maybe not in force? But \"not in force yet\" specifically. A test document is not real, but not necessarily draft. It is a synthetic test invoice. The safe classification: invoice, draft false. Need output JSON string only. Ensure no extra.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100592,
-            "id": "chatcmpl-bb102649-cc86-423a-b7a5-06153a80fd51",
+            "created": 1793699376,
+            "id": "chatcmpl-4be7fb83-6bad-4978-a4d9-e17685d3b6e4",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.19794841,
+              "created": 1793699376.3545125,
+              "prompt_time": 0.014235679000000001,
+              "queue_time": 0.002635144000000006,
+              "total_time": 0.21677565574645996
+            },
             "usage": {
-              "completion_tokens": 19,
-              "prompt_tokens": 1096,
-              "total_tokens": 1115
+              "completion_tokens": 334,
+              "completion_tokens_details": {
+                "reasoning_tokens": 322
+              },
+              "prompt_tokens": 1307,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 1641
             }
           },
           "status": 200

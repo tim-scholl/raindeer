@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Ravintola Kalliola Oy\n\nY-tunnus TEST-0000006\nHelsinginkatu 21\n00510 Helsinki\nPuh. 09 921 3300\n\nJari Salonen\nSiltasaarenkatu 9 C 41\n00530 Helsinki\n\n# PALKKALASKELMA\n\nMaksupäivä 18.9.2026\n\n| | |\n|---|---|\n| Työntekijä | Jari Salonen |\n| Henkilötunnus | 090201A927K |\n| Tehtävä | Tarjoilija, tunti palkkainen |\n| Työsuhde | Toistaiseksi voimassa oleva 1.8.2026 alkaen |\n| Palkkakausi | 1.9.2026 - 15.9.2026 |\n| Maksupäivä | 18.9.2026 |\n| Tilinumero | FI19 9710 0045 6789 04 |\n| Verokortti | Verokortti 2026, 15,0 % |\n\n## Palkanosat\n\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n|---|---|---|---|\n| Tunti palkka | 40,00 h | 12,80 € | 512,00 € |\n| Bruttopalkka | | | 512,00 € |\n\n## Vähennykset\n\n| Vähennys | Peruste | % | Yhteensä |\n|---|---|---|---|\n| Ennakonpidätys | 512,00 | 15,00 % | 76,80 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 512,00 | 7,30 % | 37,38 € |\n| Työttömyysvakuutusmaksu | 512,00 | 0,89 % | 4,56 € |\n| Sairausvakuutuksen päivärahamaksu | 512,00 | 0,88 % | 4,51 € |\n| Vähennykset yhteensä | | | 123,25 € |\n\nMaksetaan tilille (nettopalkka) 388,57 €\n\n## Kertymät tältä työnantajalta 1.1.2026 - 18.9.2026\n\n| Kertymä | Yhteensä |\n|---|---|\n| Bruttopalkka | 896,00 € |\n| Ennakonpidätys | 134,40 € |\n| Tehdyt tunnit | 70,00 h |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1",
+                  "content": "\n\nTEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Ravintola Kalliola Oy\n\nY-tunnus TEST-0000006\nHelsinginkatu 21\n00510 Helsinki\nPuh. 09 921 3300\n\n# PALKKALASKELMA\n\nMaksupäivä 18.9.2026\n\nJari Salonen\nSiltasaarenkatu 9 C 41\n00530 Helsinki\n\n| | Työntekijä | Jari Salonen |\n| | Henkilötunnus | 090201A927K |\n| | Tehtävä | Tarjoilija, tuntipalkkainen |\n| | Työsuhde | Toistaiseksi voimassa oleva 1.8.2026 alkaen |\n| | Palkkakaus | 1.9.2026 - 15.9.2026 |\n| | Maksupäivä | 18.9.2026 |\n| | Tilinumero | FI19 9710 0045 6789 04 |\n| | Verokortti | Verokortti 2026, 15,0 % |\n\n## Palkanosat\n\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n|---|---|---|---|\n| Tuntipalkka | 40,00 h | 12,80 € | 512,00 € |\n| Bruttopalkka | | | 512,00 € |\n\n## Vähennykset\n\n| Vähennys | Peruste | % | Yhteensä |\n|---|---|---|---|\n| Ennakonpidätys | 512,00 | 15,00 % | 76,80 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 512,00 | 7,30 % | 37,38 € |\n| Työttömyysvakuutusmaksu | 512,00 | 0,89 % | 4,56 € |\n| Sairausvakuutuksen päivärahamaksu | 512,00 | 0,88 % | 4,51 € |\n| Vähennykset yhteensä | | | 123,25 € |\n\nMaksetaan tilille (nettopalkka) 388,57 €\n\n## Kertymät tältä työnantajalta 1.1.2026 - 18.9.2026\n\n| Kertymä | Yhteensä |\n|---|---|\n| Bruttopalkka | 896,00 € |\n| Ennakonpidätys | 134,40 € |\n| Tehdyt tunnit | 70,00 h |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of a Finnish payslip. I need to transcribe all text exactly as printed, preserving layout, numbers, and characters. I'll use Markdown tables for the tabular sections and keep headings on their own lines. I'll read carefully through the document from top to bottom.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of a Finnish payslip. I need to transcribe all text exactly as printed, preserving layout, numbers, and characters. I'll use Markdown tables for the tabular sections and keep headings on their own lines. I'll read carefully through the document from top to bottom.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100518,
-            "id": "chatcmpl-8f689c26-afb1-4bcd-88d5-78b749c518aa",
+            "created": 1793699349,
+            "id": "chatcmpl-ee143434-175e-4aeb-9bb7-af7e9df7d1a5",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.847277682,
+              "created": 1793699349.3148916,
+              "prompt_time": 0.069508796,
+              "queue_time": 0.28699477800000006,
+              "total_time": 1.2055997848510742
+            },
             "usage": {
-              "completion_tokens": 751,
-              "prompt_tokens": 3988,
-              "total_tokens": 4739
+              "completion_tokens": 813,
+              "completion_tokens_details": {
+                "reasoning_tokens": 62
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2593
             }
           },
           "status": 200

@@ -22,7 +22,7 @@ from raindeer.evals.ocr import PROVIDERS, scan_cases
 from raindeer.evals.ocr import cassette_path as ocr_cassette_path
 from raindeer.evals.text_path import cassette_path as text_cassette_path
 from raindeer.evals.text_path import pdf_cases
-from raindeer.llm.aliases import RECORDED_EXTERNAL_ALIASES
+from raindeer.llm.aliases import DEFAULT_EXTERNAL_ALIASES
 from raindeer.llm.client import LlmClient
 from raindeer.llm.errors import BUDGET_EXCEEDED, ModelRequestError
 from raindeer.llm.replay import ReplayTransport
@@ -40,7 +40,9 @@ def settings() -> Settings:
         llm_base_url="http://gateway.test",
         llm_api_key="sk-test-key-not-a-secret",  # type: ignore[arg-type]
         # As recorded, whatever the environment says: another would redact differently.
-        llm_external_aliases=RECORDED_EXTERNAL_ALIASES,
+        llm_external_aliases=DEFAULT_EXTERNAL_ALIASES,
+        # The golden documents are synthetic: the vision paths may send their page images.
+        synthetic_data_only=True,
     )
 
 

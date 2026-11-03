@@ -50,7 +50,7 @@ from raindeer.evals.documents.golden import load_golden
 from raindeer.evals.documents.paths import GOLDEN_DIR
 from raindeer.evals.retrieval.cli import QUERY_CASSETTE
 from raindeer.evals.retrieval.questions import load_questions
-from raindeer.llm.aliases import RECORDED_EXTERNAL_ALIASES
+from raindeer.llm.aliases import LOCAL_EXTERNAL_ALIASES
 from raindeer.llm.client import LlmClient
 from raindeer.llm.replay import ReplayTransport
 from raindeer.llm.tracing import ModelTracer
@@ -97,7 +97,7 @@ def replaying(cassette: Path) -> LlmClient:
         api_key=SecretStr("replay-only-not-a-key"),
         transport=ReplayTransport("replay", cassette),
         tracer=ModelTracer.disabled(),
-        external_aliases=RECORDED_EXTERNAL_ALIASES,
+        external_aliases=LOCAL_EXTERNAL_ALIASES,
     )
 
 
