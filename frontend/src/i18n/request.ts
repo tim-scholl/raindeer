@@ -9,5 +9,10 @@ import { pickLocale } from "./locale";
 // session exists; moved from 8.4 to 8.6 with the preferences (owner, 2026-11-03).
 export default getRequestConfig(async () => {
   const locale = pickLocale((await headers()).get("accept-language"));
-  return { locale, messages: await loadMessages(locale) };
+  // Timestamps show in Helsinki time (AGENTS.md); date-only values are formatted in UTC.
+  return {
+    locale,
+    messages: await loadMessages(locale),
+    timeZone: "Europe/Helsinki",
+  };
 });

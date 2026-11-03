@@ -1,0 +1,121 @@
+{
+  "value": {
+    "perMonth": "{amount} i månaden",
+    "days": "{count, plural, one {# dag} other {# dagar}}",
+    "from": "från {start}",
+    "yes": "Ja",
+    "no": "Nej"
+  },
+  "due": {
+    "today": "i dag",
+    "in": "{days, plural, one {i morgon} other {om # dagar}}",
+    "ago": "{days, plural, one {i går} other {för # dagar sedan}}"
+  },
+  "benefit": {
+    "yleistuki": "allmänt stöd",
+    "housing_allowance": "bostadsbidrag",
+    "toimeentulotuki": "utkomststöd",
+    "other": "en annan förmån"
+  },
+  "documentType": {
+    "unclassified": "okänt dokument",
+    "kela_decision": "FPA-beslut",
+    "incomes_register_extract": "utdrag ur inkomstregistret",
+    "payslip": "lönespecifikation",
+    "rental_agreement": "hyresavtal",
+    "employment_services_letter": "brev från arbetskraftsservicen",
+    "invoice": "faktura",
+    "receipt": "kvitto"
+  },
+  "deadlineKind": {
+    "reconsideration_request": "Begäran om omprövning",
+    "appeal": "Besvär",
+    "information_reply": "Svar med tilläggsutredning",
+    "change_report": "Anmälan om ändring",
+    "other": "Tidsfrist"
+  },
+  "deadlineStatus": {
+    "proposed": "Hittad, följs inte",
+    "tracked": "Följs",
+    "dismissed": "Avfärdad",
+    "done": "Klar",
+    "missed": "Har gått ut"
+  },
+  "assumption": {
+    "sent_date_from_decision_date": "Brevet saknar avsändningsdatum, så beslutsdatumet användes.",
+    "shortest_delivery": "Utgår från den kortaste leveranstiden för sättet det skickades på.",
+    "letter_period_differs": "Tidsfristen i brevet skiljer sig från lagens; lagens tidsfrist användes.",
+    "letter_period_only": "Använder tidsfristen som brevet anger."
+  },
+  "obligationKind": {
+    "job_applications": "Jobbansökningar",
+    "income_reporting": "Anmäl dina inkomster",
+    "other": "Återkommande uppgift"
+  },
+  "draftType": {
+    "reconsideration_request": "Begäran om omprövning",
+    "change_report": "Anmälan om ändring",
+    "data_request": "Begäran om uppgifter",
+    "benefit_application_preparation": "Ansökan om förmån",
+    "decision_grounds_request": "Begäran om motivering till ett beslut",
+    "information_request_reply": "Svar på en begäran om tilläggsutredning"
+  },
+  "draftStatus": {
+    "drafting": "Utkast",
+    "ready": "Klar att skicka",
+    "submitted": "Skickad",
+    "awaiting": "Väntar på svar",
+    "answered": "Besvarad"
+  },
+  "action": {
+    "accept_finding": "Godkänn",
+    "dismiss_finding": "Avfärda",
+    "track_deadline": "Följ tidsfristen",
+    "dismiss_deadline": "Avfärda",
+    "complete_deadline": "Markera som klar",
+    "confirm_fact": "Bekräfta",
+    "dismiss_fact": "Avfärda",
+    "retry_document": "Försök igen"
+  },
+  "finding": {
+    "new_decision": {
+      "title": "Nytt beslut: {benefit}",
+      "bodyChanged": "Ändras från {previous} till {amount} i månaden.",
+      "bodyAmount": "{amount} i månaden.",
+      "bodyNoAmount": "Öppna beslutet för att se vad det säger.",
+      "link": "Granska beslutet"
+    },
+    "income_mismatch": {
+      "title": "Dina inkomster stämmer inte med beslutet",
+      "body": "För {period} utgår beslutet från {expected}. Dina dokument visar {observed}."
+    },
+    "deadline_found": {
+      "title": "Tidsfrist hittad: {date}",
+      "body": "{fromDecision, select, true {Beräknad enligt regel utifrån ditt beslut, inte läst av AI.} other {Beräknad enligt regel, inte läst av AI.}}"
+    },
+    "possible_entitlement": {
+      "title": "Du kan ha rätt till {benefit}",
+      "bodyAmount": "Uppskattat till {amount} i månaden. Det är en uppskattning, inte ett beslut.",
+      "bodyNoAmount": "Kontrollera om du kan ansöka."
+    },
+    "rule_change": {
+      "title": "En regel ändras {date}",
+      "body": "{count, plural, =0 {Den påverkar ännu inget i din mapp.} one {Den påverkar en sak i din mapp.} other {Den påverkar # saker i din mapp.}}"
+    },
+    "agent_proposal": {
+      "title": "En föreslagen ändring i din mapp",
+      "body": "{command, select, track_deadline {En assistent föreslår att du följer en tidsfrist.} dismiss_deadline {En assistent föreslår att du avfärdar en tidsfrist.} other {En assistent föreslår en ändring.}} Inget ändras förrän du godkänner den."
+    },
+    "document_review": {
+      "title": "Kontrollera det som lästes: {documentType}",
+      "body": "{toCheck, plural, =0 {Inget att kontrollera} one {En uppgift att kontrollera} other {# uppgifter att kontrollera}}, {missing, plural, =0 {inga saknas} one {en saknas} other {# saknas}}.",
+      "link": "Kontrollera dokumentet"
+    }
+  },
+  "entry": {
+    "reminder": "Påminnelse {date}",
+    "replyExpected": "Svar väntas",
+    "updated": "Uppdaterad {date}",
+    "openDraft": "Öppna utkastet"
+  }
+}

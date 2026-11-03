@@ -54,6 +54,16 @@ function errorCode(status: number, body: unknown): string {
   return status === 422 ? "invalid_input" : "unknown";
 }
 
+/** An `api` call's data, or an `ApiError` thrown for TanStack Query when the API refused it. */
+export async function unwrap<T>(
+  request: Promise<{ data?: T; error?: unknown; response: Response }>,
+): Promise<T> {
+  const { data, error, response } = await request;
+  if (!response.ok)
+    throw new ApiError(response.status, errorCode(response.status, error));
+  return data as T;
+}
+
 /**
  * Runs command `name` (ADR-0008). Each `mutate` call is one user action with its own idempotency
  * key, kept across retries of that action; a success invalidates every view, since a command can
@@ -81,13 +91,12 @@ export function useCommand<N extends CommandName>(name: N) {
         error?: unknown;
         response: Response;
       }>;
-      const { data, error, response } = await post(`/v1/commands/${name}`, {
-        body: input,
-        params: { header: { "idempotency-key": key } },
-      });
-      if (!response.ok)
-        throw new ApiError(response.status, errorCode(response.status, error));
-      return data as CommandOutput<N>;
+      return unwrap(
+        post(`/v1/commands/${name}`, {
+          body: input,
+          params: { header: { "idempotency-key": key } },
+        }),
+      );
     },
     onSuccess: () => queryClient.invalidateQueries(),
   });

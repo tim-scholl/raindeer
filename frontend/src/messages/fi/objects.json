@@ -1,0 +1,121 @@
+{
+  "value": {
+    "perMonth": "{amount} kuukaudessa",
+    "days": "{count, plural, one {# päivä} other {# päivää}}",
+    "from": "{start} alkaen",
+    "yes": "Kyllä",
+    "no": "Ei"
+  },
+  "due": {
+    "today": "tänään",
+    "in": "{days, plural, one {huomenna} other {# päivän päästä}}",
+    "ago": "{days, plural, one {eilen} other {# päivää sitten}}"
+  },
+  "benefit": {
+    "yleistuki": "yleistuki",
+    "housing_allowance": "asumistuki",
+    "toimeentulotuki": "toimeentulotuki",
+    "other": "muu etuus"
+  },
+  "documentType": {
+    "unclassified": "tunnistamaton asiakirja",
+    "kela_decision": "Kelan päätös",
+    "incomes_register_extract": "tulorekisteriote",
+    "payslip": "palkkalaskelma",
+    "rental_agreement": "vuokrasopimus",
+    "employment_services_letter": "työvoimapalvelujen kirje",
+    "invoice": "lasku",
+    "receipt": "kuitti"
+  },
+  "deadlineKind": {
+    "reconsideration_request": "Oikaisuvaatimus",
+    "appeal": "Valitus",
+    "information_reply": "Lisäselvityksen vastaus",
+    "change_report": "Muutosilmoitus",
+    "other": "Määräaika"
+  },
+  "deadlineStatus": {
+    "proposed": "Löydetty, ei seurannassa",
+    "tracked": "Seurannassa",
+    "dismissed": "Ohitettu",
+    "done": "Tehty",
+    "missed": "Mennyt"
+  },
+  "assumption": {
+    "sent_date_from_decision_date": "Kirjeessä ei ole lähetyspäivää, joten käytettiin päätöksen päivämäärää.",
+    "shortest_delivery": "Olettaa lyhimmän toimitusajan lähetystavan mukaan.",
+    "letter_period_differs": "Kirjeen määräaika poikkeaa laissa säädetystä; käytettiin lain määräaikaa.",
+    "letter_period_only": "Käyttää kirjeessä mainittua määräaikaa."
+  },
+  "obligationKind": {
+    "job_applications": "Työhakemukset",
+    "income_reporting": "Tulojen ilmoittaminen",
+    "other": "Toistuva tehtävä"
+  },
+  "draftType": {
+    "reconsideration_request": "Oikaisuvaatimus",
+    "change_report": "Muutosilmoitus",
+    "data_request": "Tietopyyntö",
+    "benefit_application_preparation": "Etuushakemus",
+    "decision_grounds_request": "Päätöksen perustelujen pyyntö",
+    "information_request_reply": "Vastaus lisäselvityspyyntöön"
+  },
+  "draftStatus": {
+    "drafting": "Luonnos",
+    "ready": "Valmis lähetettäväksi",
+    "submitted": "Lähetetty",
+    "awaiting": "Odottaa vastausta",
+    "answered": "Vastattu"
+  },
+  "action": {
+    "accept_finding": "Hyväksy",
+    "dismiss_finding": "Ohita",
+    "track_deadline": "Seuraa määräaikaa",
+    "dismiss_deadline": "Ohita",
+    "complete_deadline": "Merkitse tehdyksi",
+    "confirm_fact": "Vahvista",
+    "dismiss_fact": "Ohita",
+    "retry_document": "Yritä uudelleen"
+  },
+  "finding": {
+    "new_decision": {
+      "title": "Uusi päätös: {benefit}",
+      "bodyChanged": "Muuttuu {previous} → {amount} kuukaudessa.",
+      "bodyAmount": "{amount} kuukaudessa.",
+      "bodyNoAmount": "Avaa päätös nähdäksesi, mitä siinä sanotaan.",
+      "link": "Tarkastele päätöstä"
+    },
+    "income_mismatch": {
+      "title": "Tulosi eivät vastaa päätöstä",
+      "body": "Ajalta {period} päätöksessä on arvioitu {expected}. Asiakirjoissasi on {observed}."
+    },
+    "deadline_found": {
+      "title": "Määräaika löytyi: {date}",
+      "body": "{fromDecision, select, true {Laskettu säännön mukaan päätöksestäsi, tekoäly ei lukenut sitä.} other {Laskettu säännön mukaan, tekoäly ei lukenut sitä.}}"
+    },
+    "possible_entitlement": {
+      "title": "Saatat olla oikeutettu: {benefit}",
+      "bodyAmount": "Arvio {amount} kuukaudessa. Tämä on arvio, ei päätös.",
+      "bodyNoAmount": "Tarkista, voitko hakea."
+    },
+    "rule_change": {
+      "title": "Sääntö muuttuu {date}",
+      "body": "{count, plural, =0 {Se ei vielä koske mitään kansiossasi.} one {Se koskee yhtä asiaa kansiossasi.} other {Se koskee # asiaa kansiossasi.}}"
+    },
+    "agent_proposal": {
+      "title": "Ehdotettu muutos kansioosi",
+      "body": "{command, select, track_deadline {Avustaja ehdottaa määräajan ottamista seurantaan.} dismiss_deadline {Avustaja ehdottaa määräajan ohittamista.} other {Avustaja ehdottaa muutosta.}} Mikään ei muutu, ennen kuin hyväksyt sen."
+    },
+    "document_review": {
+      "title": "Tarkista luetut tiedot: {documentType}",
+      "body": "{toCheck, plural, =0 {Ei tarkistettavaa} one {Yksi tieto tarkistettavana} other {# tietoa tarkistettavana}}, {missing, plural, =0 {ei puuttuvia} one {yksi puuttuu} other {# puuttuu}}.",
+      "link": "Tarkista asiakirja"
+    }
+  },
+  "entry": {
+    "reminder": "Muistutus {date}",
+    "replyExpected": "Vastausta odotetaan",
+    "updated": "Päivitetty {date}",
+    "openDraft": "Avaa luonnos"
+  }
+}

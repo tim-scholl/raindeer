@@ -385,7 +385,7 @@ Notes:
   `auth.json` are the agent's drafts, for the owner's sign-off.
 
 ## 8.5 Object components: values with provenance, findings, actions
-Status: todo
+Status: done
 Depends on: 8.4
 Suggested model: opus high
 
@@ -407,18 +407,55 @@ Files: `frontend/src/components/objects/`, `frontend/src/components/provenance/`
 `frontend/src/messages/*/objects.json`, tests.
 
 Done when:
-- [ ] Every finding kind renders a title and body in fi, sv and en from its payload (tests, one
+- [x] Every finding kind renders a title and body in fi, sv and en from its payload (tests, one
   per kind and locale)
-- [ ] A test fails if any card renders an amount or date not taken from its props (cards get
+- [x] A test fails if any card renders an amount or date not taken from its props (cards get
   values only as API types; reviewed)
-- [ ] The provenance drawer shows the origin chain of a fact from a document and of one told by
+- [x] The provenance drawer shows the origin chain of a fact from a document and of one told by
   the user (component tests on fixtures)
-- [ ] Action buttons call `useCommand` with the command the view lists and nothing else (tests)
-- [ ] `Claims` renders `docs/api/examples/explanation-ready.json`'s claims with every slot from
+- [x] Action buttons call `useCommand` with the command the view lists and nothing else (tests)
+- [x] `Claims` renders `docs/api/examples/explanation-ready.json`'s claims with every slot from
   its resolved value and no other number (test)
-- [ ] axe finds no violation on each component (Vitest)
+- [x] axe finds no violation on each component (Vitest)
 
 Notes:
+- 2026-11-03, Opus 5.5, Parke. `src/components/objects/`: `format.ts` (`useValueFormat`: money
+  from cents, dates at UTC midnight with `timeZone: "UTC"` so a calendar date never moves a day,
+  timestamps in Europe/Helsinki, now set in `src/i18n/request.ts`), `values.tsx` (`Amount`,
+  `DateValue`, `Timestamp`, `Period`, `DueDate` with the API's `days_remaining` in calm words and
+  its badge), `finding-card.tsx`, `entry-cards.tsx` (deadline, obligation, draft reply, draft
+  summary, `TimelineEntryCard` by kind), `action-buttons.tsx`, `claims.tsx`, `fixtures.ts` (typed
+  by `schema.d.ts`, synthetic). `src/components/provenance/`: badge, drawer
+  (`GET /v1/provenance/…`), section version sheet (`GET /v1/corpus/section-versions/{id}`).
+  `src/components/ui/button.tsx` and `sheet.tsx` from `shadcn add` (no new dependency), adapted:
+  the house `cn`, the close label from i18n, 44 px buttons as the prototype's `.btn`.
+- next-intl's rich values take only strings, numbers and dates, so values are formatted to text
+  (`useValueFormat`) and passed into the messages; components wrap the same functions.
+- Owner decisions (at the plan): links to `/documents/{id}` (8.7), `/decisions/{id}` (8.9),
+  `/drafts/{id}` (8.10); a finding's model-written `title`/`body` isn't shown (uncited, rule 7);
+  the provenance history labels 15 commands, others "Changed". Action buttons run only the actions
+  that need just the object's id (`inputKey` in `action-buttons.tsx`); the draft actions and
+  `correct_fact` belong to their screens. A slot's badge doesn't open the drawer (a slot has no
+  object id); an object citation opens that object's chain.
+- The "no other number" check: `expectOnlyValues` (`src/test-utils.tsx`) removes the expected
+  formatted values, written as literals, from a card's text and fails on any digit left; a test
+  proves it fails on a stray one. Run on every Finnish finding card, the entry cards and the
+  example explanation's claims. `renderIn` throws on a missing message.
+- Reviewer: nothing blocking. Fixed: a section version's `valid_to` is exclusive
+  (`corpus/history.py`), so it shows as "no longer in force from" instead of an inclusive range;
+  the agent proposal names the proposed command (`select` on `track_deadline`,
+  `dismiss_deadline`, else generic) so Accept isn't blind (rule 3); axe on the value components,
+  the plain badge and the object citation dialog; date, boolean and code slots tested; catalog
+  citations no longer look like buttons. Kept: `isKey` instead of `t.has` (typed messages refuse
+  a plain string). Not done: Accept and Dismiss can both be clicked before the refetch (each
+  button has its own command); amounts in finding cards carry no badge (finding payloads are
+  plain `Money`, not `Sourced`; the task text doesn't ask; noted for 8.8 and 8.9).
+- `shortcut:` comments: a `code` slot shows the raw code until 7.11 lists its code slots; a
+  catalog citation shows one label until 8.13 renders the entry's.
+- Not checked: colour contrast (axe in jsdom applies no CSS; 8.14's Playwright and axe run does),
+  the cards on a real page (8.8 places them). The fi and sv texts in `objects.json` and
+  `provenance.json` are the agent's drafts, for the owner's sign-off.
+- `just lint test` green (5,746 backend, 117 frontend), `pnpm build` green.
 
 ## 8.6 Onboarding and preferences
 Status: todo

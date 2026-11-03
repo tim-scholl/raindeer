@@ -1,0 +1,68 @@
+import { useFormatter, useTranslations } from "next-intl";
+
+import type { components } from "@/lib/api/schema";
+
+type S = components["schemas"];
+
+// API dates are calendar dates: formatted at UTC midnight, they can't move a day in any zone.
+const day = (value: string) => new Date(`${value}T00:00:00Z`);
+const dateOnly = { dateStyle: "long", timeZone: "UTC" } as const;
+
+/**
+ * Formats API values as text for the locale; messages take them as arguments. Nothing here
+ * computes a value (AGENTS.md rule 1).
+ */
+export function useValueFormat() {
+  const format = useFormatter();
+  const t = useTranslations("objects.value");
+  const date = (value: string) => format.dateTime(day(value), dateOnly);
+  const amount = (value: S["Money"], unit?: S["SlotUnit"] | null) => {
+    const text = format.number(value.cents / 100, {
+      style: "currency",
+      currency: value.currency,
+    });
+    return unit === "eur_per_month" ? t("perMonth", { amount: text }) : text;
+  };
+  const period = (value: S["DatePeriod"]) =>
+    value.end === null
+      ? t("from", { start: date(value.start) })
+      : format.dateTimeRange(day(value.start), day(value.end), dateOnly);
+  return {
+    amount,
+    date,
+    period,
+    /** "23 Oct": the date column of Now's and Timeline's entries. */
+    shortDate: (value: string) =>
+      format.dateTime(day(value), {
+        day: "numeric",
+        month: "short",
+        timeZone: "UTC",
+      }),
+    /** A moment (an event, a reminder), in the configured zone, Europe/Helsinki. */
+    timestamp: (value: string) =>
+      format.dateTime(new Date(value), {
+        dateStyle: "long",
+        timeStyle: "short",
+      }),
+    /** A claim slot's resolved value (ADR-0024), by its type and unit. */
+    slot(value: S["ResolvedSlot"]["value"], unit: S["SlotUnit"] | null) {
+      switch (value.type) {
+        case "money":
+          return amount(value.value, unit);
+        case "integer":
+          return unit === "days"
+            ? t("days", { count: value.value })
+            : format.number(value.value);
+        case "boolean":
+          return t(value.value ? "yes" : "no");
+        case "date":
+          return date(value.value);
+        case "period":
+          return period(value.value);
+        case "code":
+          // shortcut: the raw code; labels come when the resolver (task 7.11) lists its code slots.
+          return value.value;
+      }
+    },
+  };
+}

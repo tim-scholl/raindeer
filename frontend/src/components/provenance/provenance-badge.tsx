@@ -1,0 +1,46 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+
+import type { components } from "@/lib/api/schema";
+import { cn } from "@/lib/utils";
+
+import { ProvenanceDrawer } from "./provenance-drawer";
+
+type S = components["schemas"];
+
+const tone: Record<S["ProvenanceKind"], string> = {
+  document: "bg-primary/10 text-primary",
+  calculated: "bg-secondary text-secondary-foreground",
+  estimated: "bg-warning text-warning-foreground",
+  user: "bg-secondary text-secondary-foreground",
+  unknown: "border border-dashed border-input text-muted-foreground",
+};
+
+/** Where a value comes from; with `of`, a button opening that object's origin chain. */
+export function ProvenanceBadge({
+  kind,
+  of,
+}: {
+  kind: S["ProvenanceKind"];
+  of?: S["ObjectRef"];
+}) {
+  const t = useTranslations("provenance");
+  const label = t(`kind.${kind}`);
+  const className = cn(
+    "inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold whitespace-nowrap",
+    tone[kind],
+  );
+  if (!of) return <span className={className}>{label}</span>;
+  return (
+    <ProvenanceDrawer of={of}>
+      <button
+        type="button"
+        aria-label={`${label}. ${t("showOrigin")}`}
+        className={cn(className, "underline-offset-2 hover:underline")}
+      >
+        {label}
+      </button>
+    </ProvenanceDrawer>
+  );
+}
