@@ -1,0 +1,9 @@
+{
+  "unknown": "Jokin meni vikaan. Yritä uudelleen.",
+  "invalid_input": "Tarkista tiedot ja yritä uudelleen.",
+  "actor_not_permitted": "Sinulla ei ole oikeutta tähän toimintoon.",
+  "not_found": "Kohdetta ei löytynyt. Se on ehkä poistettu.",
+  "invalid_transition": "Tätä ei voi enää tehdä. Päivitä näkymä.",
+  "idempotency_conflict": "Toiminto on jo käsittelyssä. Päivitä näkymä.",
+  "not_implemented": "Tämä toiminto ei ole vielä käytössä."
+}

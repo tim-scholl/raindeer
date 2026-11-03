@@ -170,3 +170,31 @@ entries). A text run with any Unicode digit is refused by its type, `TextRun` (`
 untyped until the specs (7.9), without claims until the drafter (7.14). Routes and commands
 whose task hasn't landed answer `501 not_implemented` (`NotImplementedYetError`, mapped once
 with the other command errors).
+
+**2026-11-03 — The stream's framing confirmed by phase 8 (task 8.3; Parke).** Against the
+versions phase 8 pins: `ai` 7.0.154, `@ai-sdk/react` 4.0.158, `@assistant-ui/react` 0.15.31 and
+`@assistant-ui/react-ai-sdk` 1.4.20 (ADR-0026 amendment 2026-11-03). The three example streams
+(`docs/api/examples/chat-*.sse`) replay unchanged (`frontend/src/lib/chat/transport.test.tsx`);
+nothing in the 2026-11-02 framing changes, so task 7.13 can build on it as written:
+- `useChat` with `DefaultChatTransport` and its `prepareSendMessagesRequest` hook sends
+  `{thread_id?, context?, message, locale}` and the `Idempotency-Key` header
+  (`frontend/src/lib/chat/transport.ts`). The thread goes as `sendMessage(…, { body: { thread_id } })`.
+- Transient parts (`data-user-message`, `data-status`) reach only `onData`, never the message's
+  parts, so assistant-ui never sees them: the status line and the thread id are read in `onData`
+  (answers the "not verified" item above). `data-tool` and `data-answer` stay on the assistant
+  message in order, under the `start` part's `messageId`.
+- assistant-ui renders them as typed components without a custom runtime: `useAISDKRuntime` over
+  `useChat`, and `MessagePrimitive.Parts components={{ data: { by_name: { tool, answer } } }}`
+  (the converter turns `data-tool` into a data part named `tool`).
+- `error` ends the turn with `useChat`'s `status` `error` and `error.message` the code
+  (`model_unavailable`).
+- The SDK's transport doesn't check the `x-vercel-ai-ui-message-stream` header; the API still
+  sends it.
+- Retries: the transport keeps the key and the request as first sent per question, so
+  `regenerate` (which passes no body of its own) resends the same body, thread included, under
+  the same key: the case the 2026-11-02 amendment replays from the stored messages. One
+  transport per chat, so the keys survive re-renders.
+- Open for Tim (7.13): a failed turn replays as `error` under its key, so "try again" after
+  `model_unavailable` would show the same error again. Either the UI sends a failed question
+  again under a new key (8.13 would do this unless 7.13 decides otherwise), or a failed turn's key
+  runs the turn again.

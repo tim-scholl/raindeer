@@ -1,9 +1,9 @@
 # Status
 
-_Last updated: 2026-11-02 (`main` with phase 7's M1 merged into `phase-8/frontend`; phase 8's ADRs renumbered 0026 and 0027; tasks 7.1 and 7.2 merged in PR #8, 7.3 done)_
+_Last updated: 2026-11-03 (task 8.3 done on `phase-8/frontend`; `main` with phase 7's M1 merged into `phase-8/frontend`; phase 8's ADRs renumbered 0026 and 0027; tasks 7.1 and 7.2 merged in PR #8, 7.3 done)_
 
-**Phase:** 7 — Agents, planned 2026-10-31 (17 tasks); ADR-0023, ADR-0024 and ADR-0025 accepted 2026-11-02. Phase 8 (Parke) on `phase-8/frontend`: 8.1 and 8.2 done, `main` at M1 (PR #8) merged in; ADR-0026 (session, proxy, client, i18n) and ADR-0027 (demo clock, replayed intake) are phase 8's (numbered 0023 and 0024 at planning)
-**Next:** phase 8: task 8.3, which first confirms the chat stream's framing (ADR-0023 amendment) against the pinned AI SDK, before 7.13; 8.1 and 8.2 to `main` in a PR. Phase 7: 7.4 (a spent budget fails as a rejected request) and 7.5 (Kela letters' appeal route)
+**Phase:** 7 — Agents, planned 2026-10-31 (17 tasks); ADR-0023, ADR-0024 and ADR-0025 accepted 2026-11-02. Phase 8 (Parke) on `phase-8/frontend`: 8.1 to 8.3 done, `main` at M1 (PR #8) merged in; ADR-0026 (session, proxy, client, i18n) and ADR-0027 (demo clock, replayed intake) are phase 8's (numbered 0023 and 0024 at planning)
+**Next:** phase 8: task 8.4 (sign-in through the BFF and the API proxy); 8.3 done 2026-11-03, the chat stream's framing confirmed for 7.13 (ADR-0023 amendment 2026-11-03); 8.1 to 8.3 to `main` in a PR. Phase 7: 7.4 (a spent budget fails as a rejected request) and 7.5 (Kela letters' appeal route)
 **Then:** phase 7 (owner) alongside phase 8 (a co-developer) → alignment session (MVP checkpoint) → phase 6 (with 5.11) → phase 9 as showcase readiness. Re-plan 2026-10-28 (`docs/implementation-plan.md`, "Revised order"): university project, about 100 € for hosted models, artificial data, no lawyer review; 5.11 moved to phase 6, 5.12 deferred
 **Branch:** `phase-7/agents`, created from `main` at `cfb6aba` on 2026-10-31, pushed; it carries 5.16b's decisions (`32c3db5` on the old phase 5 branch, cherry-picked: it missed PR #7). Merges to `main` at M1 (7.1, 7.2), M2 (7.12, 7.13) and M3 (phase end)
 ## Owner actions needed
@@ -68,6 +68,7 @@ Full list: `docs/owner-checklist.md`
 
 Cleaned up 2026-10-28 (owner): the items signed off in phases 4 and 5 and the ones drafted in phases 1–3 and in use since (PRs #3–#5) are closed as approved; their details stay in the task notes and the git history.
 
+- Task 8.3: the shell's and the error messages' Finnish and Swedish texts (`frontend/src/messages/{fi,sv}/{shell,errors}.json`), drafted by the agent
 - Task 7.2: the five personas' onboarding answers in `evals/personas/` (made up to fit the documents: household, rent, municipality number, situation, benefits received) and which found deadline stays untracked (Aleksi's housing allowance letter only)
 - 5.16b's extraction-eval regressions decided 2026-10-30 (owner): three accepted, two become phase 7 tasks 7.3 and 7.4 (ADR-0022 amendment 2026-10-30)
 

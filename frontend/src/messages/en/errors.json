@@ -1,0 +1,9 @@
+{
+  "unknown": "Something went wrong. Please try again.",
+  "invalid_input": "Check the details and try again.",
+  "actor_not_permitted": "You are not allowed to do this.",
+  "not_found": "Not found. It may have been removed.",
+  "invalid_transition": "This can no longer be done. Refresh the view.",
+  "idempotency_conflict": "This is already being handled. Refresh the view.",
+  "not_implemented": "This is not available yet."
+}

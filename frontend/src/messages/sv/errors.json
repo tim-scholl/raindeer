@@ -1,0 +1,9 @@
+{
+  "unknown": "Något gick fel. Försök igen.",
+  "invalid_input": "Kontrollera uppgifterna och försök igen.",
+  "actor_not_permitted": "Du har inte behörighet till den här åtgärden.",
+  "not_found": "Hittades inte. Det kan ha tagits bort.",
+  "invalid_transition": "Det här går inte längre. Uppdatera vyn.",
+  "idempotency_conflict": "Åtgärden behandlas redan. Uppdatera vyn.",
+  "not_implemented": "Den här funktionen finns inte ännu."
+}

@@ -1,0 +1,15 @@
+{
+  "tagline": "Tiedä, mihin sinulla on oikeus.",
+  "skipToContent": "Siirry sisältöön",
+  "navLabel": "Päävalikko",
+  "more": "Lisää",
+  "nav": {
+    "now": "Nyt",
+    "benefits": "Etuudet",
+    "timeline": "Aikajana",
+    "documents": "Asiakirjat",
+    "whatIf": "Entä jos",
+    "drafts": "Luonnokset",
+    "yourFile": "Oma kansio"
+  }
+}

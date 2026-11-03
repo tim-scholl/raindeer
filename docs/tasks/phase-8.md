@@ -221,7 +221,7 @@ Notes:
   hand on the dev database. `just lint test` green (5,746 backend).
 
 ## 8.3 Frontend foundation: dependencies, generated client, i18n, tokens and shell
-Status: todo
+Status: done except CI `frontend` (pending the push)
 Depends on: 8.1 merged, owner: ADR-0026 accepted and its dependencies approved
 Suggested model: opus high
 Branch: `phase-8/frontend`
@@ -248,16 +248,60 @@ Files: `frontend/package.json`, `frontend/src/lib/api/`, `frontend/src/i18n/`,
 `frontend/src/app/globals.css`, `frontend/src/components/shell/`, `justfile`.
 
 Done when:
-- [ ] The stream framing is confirmed against the pinned AI SDK, or the needed change is proposed
+- [x] The stream framing is confirmed against the pinned AI SDK, or the needed change is proposed
   as an ADR-0023 amendment and sent to Tim (a Vitest test replays the three example streams)
-- [ ] `just lint` fails when `schema.d.ts` is stale (checked by editing `openapi.json` locally)
-- [ ] The key-parity test fails on a key missing in one locale (checked) and passes on the files
-- [ ] `useCommand` sends a new `idempotency-key` header (UUID) per action and invalidates the views (Vitest)
-- [ ] The shell renders every navigation entry in fi, sv and en; axe finds no violation on it
+- [x] `just lint` fails when `schema.d.ts` is stale (checked by editing `openapi.json` locally)
+- [x] The key-parity test fails on a key missing in one locale (checked) and passes on the files
+- [x] `useCommand` sends a new `idempotency-key` header (UUID) per action and invalidates the views (Vitest)
+- [x] The shell renders every navigation entry in fi, sv and en; axe finds no violation on it
   (Vitest with `axe-core`)
-- [ ] `just lint test` and `pnpm build` green; CI `frontend` green
+- [ ] `just lint test` and `pnpm build` green; CI `frontend` green — local part green (see Notes); CI pending the push
 
 Notes:
+- 2026-11-03, Opus 5.5, Parke. Stream framing **confirmed** for Tim, no change needed: ADR-0023
+  amendment 2026-11-03 (sent with this commit; task 7.13 builds on the 2026-11-02 framing as
+  written). `src/lib/chat/transport.test.tsx` replays the three example streams through `useChat`
+  and through assistant-ui (`useAISDKRuntime`, data parts by name). Found: transient parts reach
+  only `onData`, so 8.13 reads the status line and the thread id there.
+- Owner decisions (2026-11-03, at planning): `cn` stays (it is the house `cn`'s implementation, a
+  `clsx` + `tailwind-merge` replacement; the ADR called it stray); `@assistant-ui/react-ai-sdk`
+  added; the mobile bar keeps the prototype's four tabs (Now, Documents, What if, Drafts) plus
+  "More" with Benefits, Timeline and Your file. ADR-0026 amendment 2026-11-03.
+- Versions pinned exactly, about a week old: pnpm 12's release-age policy refused the day-old
+  latest ones, and no exception was added (`pnpm-workspace.yaml` only sets `allowBuilds`; the
+  build scripts of next-intl's optional `@parcel/watcher` and `@swc/core` stay off).
+- Client: `openapi-fetch` with base URL `/api` (the generated paths start with `/v1`).
+  `useCommand(name)` types the input and result from `schema.d.ts`; the key is made per `mutate`
+  call and passed as a mutation variable, so a retry of the same action keeps it; a success
+  invalidates every query. `ApiError` carries the status and the API's code; `errorKey` maps the
+  codes the API returns to `errors.<code>`, anything else (a new code, a 5xx, a network error) to
+  `errors.unknown`.
+- i18n: `next-intl` without routing; `src/messages/<locale>/<area>.json`, gathered per locale in
+  `src/messages/<locale>/index.ts` (a new area adds one import per locale), and typed through
+  `AppConfig` from the English files. The locale is `Accept-Language` among fi, sv, en, else fi
+  (`pickLocale`, tested); the user's preference from `GET /v1/me` waits for 8.4's session
+  (`shortcut:` comment in `src/i18n/request.ts`). The shell and error texts in fi and sv are the
+  agent's drafts, for the owner's sign-off.
+- Tokens: the prototype's colours as the shadcn variables in `globals.css` (ground → background,
+  card, border, input as the button border, accent as the hover tint, side bar as `#EDE9E0`,
+  `warning` added); dark theme removed; `:focus-visible` outline in the accent colour; Public Sans
+  and Newsreader (with its optical-size axis) through `next/font`.
+- Shell: one `nav` landmark for both layouts (two would repeat the label for screen readers and
+  in axe); skip link to `main#main`; empty pages under `src/app/(app)/` with the entry's name as
+  the heading; `/` redirects to `/now`. Checked by `next start` with curl: `lang` and texts
+  follow `Accept-Language`. Not checked in a browser at 360 px or desktop width: 8.14's
+  Playwright and axe run does that with real CSS (jsdom applies none).
+- Vitest: `vitest.config.mts` (jsdom, Vite's own tsconfig paths, no plugin) and
+  `vitest.setup.ts`, which resolves relative `Request` URLs as a browser does.
+- `just lint-frontend` regenerates the types to stdout and diffs them against `schema.d.ts`;
+  checked by renaming a property in `backend/openapi.json` (fails, exit 1) and restoring it.
+- Reviewer: nothing blocking. Fixed: a resend (`regenerate`) of a later question dropped its
+  `thread_id` under the same key (the API would answer 409), so the transport keeps the whole
+  request per question, tested on a second turn; ADR-0023's retry line corrected and the failed
+  turn's replay raised for Tim; the "More" list follows its button in the DOM (focus order) and
+  `aria-controls` is set only while it is open; `mutate` passes TanStack's per-call options.
+- `just lint test` green (5,746 backend, 26 frontend), `pnpm build` green; CI `frontend` runs on
+  the next push.
 
 ## 8.4 Sign-in through the BFF and the API proxy
 Status: todo

@@ -86,3 +86,22 @@ that generated file, and a conflict is resolved by regenerating it, never by han
   preference stored in the case file, and links would carry it twice.
 - Orval or openapi-react-query: generate hooks too; more generated surface than the one
   `useCommand` hook and a few query hooks need.
+
+## Amendments
+
+**2026-11-03 — `cn` stays; the assistant-ui AI SDK runtime is added (task 8.3, owner Parke).**
+- The `cn` package isn't stray: `src/lib/utils.ts` re-exports it, and it replaces `clsx` with
+  `tailwind-merge` (a later Tailwind class wins, as its test checks). Removing it would add those
+  two packages instead; it stays.
+- `@assistant-ui/react-ai-sdk` (runtime) is approved with the other assistant-ui and AI SDK
+  packages: it holds `useAISDKRuntime`, which connects `useChat` to assistant-ui; without it the
+  bridge is a hand-written external-store runtime.
+- Versions are pinned exactly, about a week old at pinning (pnpm's release-age policy refuses
+  anything newer than a day, and no exception is added): `ai` 7.0.154, `@ai-sdk/react`
+  4.0.158, `@assistant-ui/react` 0.15.31, `@assistant-ui/react-ai-sdk` 1.4.20,
+  `@tanstack/react-query` 5.105.0, `openapi-fetch` 0.17.0, `next-intl` 4.14.9, `openid-client`
+  6.8.8, `jose` 6.2.13; dev `openapi-typescript` 7.13.0, `jsdom` 30.1.3,
+  `@testing-library/react` 16.3.3, `@testing-library/user-event` 14.6.8, `axe-core` 4.14.0,
+  `@playwright/test` 1.64.1, `@axe-core/playwright` 4.14.0. `@serwist/next` comes with 8.12.
+- The client's base URL is `/api`: the generated paths already start with `/v1`, so requests go
+  to the proxy's `/api/v1/*`.

@@ -91,12 +91,13 @@ lint-backend:
     uv run ruff format --check
     uv run mypy src
 
-# Run ESLint, the TypeScript check and the Prettier check in frontend/
+# Run ESLint, the TypeScript check, the Prettier check and the generated API types' drift check in frontend/
 [working-directory('frontend')]
 lint-frontend:
     pnpm lint
     pnpm typecheck
     pnpm format:check
+    pnpm --silent exec openapi-typescript ../backend/openapi.json 2>/dev/null | diff -q src/lib/api/schema.d.ts - >/dev/null || { echo "src/lib/api/schema.d.ts is stale: run pnpm gen:api" >&2; exit 1; }
 
 # Run Ruff and mypy on the Python scripts in infra/ and ShellCheck on every tracked shell script
 [working-directory('backend')]
