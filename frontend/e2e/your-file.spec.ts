@@ -1,26 +1,15 @@
 import { readFile } from "node:fs/promises";
 
-import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-import { acceptDeal, api, password, signIn } from "./support";
-
-/** Signs in from `path`; a new user accepts the deal screen first. */
-async function signInTo(page: Page, path: string) {
-  await page.goto(path);
-  await signIn(page);
-  await page.waitForURL(new RegExp(`/(welcome|${path.slice(1)})$`));
-  if (page.url().endsWith("/welcome")) await acceptDeal(page, path);
-}
-
-async function expectNoSeriousViolations(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(
-    violations
-      .filter((v) => v.impact === "serious" || v.impact === "critical")
-      .map((v) => v.id),
-  ).toEqual([]);
-}
+import {
+  acceptDeal,
+  api,
+  expectNoSeriousViolations,
+  password,
+  signIn,
+  signInTo,
+} from "./support";
 
 test("the file downloads, and deleting it signs out to an empty file", async ({
   page,

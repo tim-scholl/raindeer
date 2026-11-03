@@ -183,6 +183,18 @@ describe("API proxy", () => {
     expect(response.headers.get("content-disposition")).toContain("a.pdf");
   });
 
+  it("keeps responses out of the browser's cache unless the API says otherwise", async () => {
+    const response = await GET(await request("/api/v1/file"));
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    fetchMock.mockResolvedValue(
+      new Response("{}", {
+        headers: { "cache-control": "private, max-age=60" },
+      }),
+    );
+    const cached = await GET(await request("/api/v1/catalog"));
+    expect(cached.headers.get("cache-control")).toBe("private, max-age=60");
+  });
+
   it("answers 502 when the API can't be reached", async () => {
     fetchMock.mockRejectedValue(new TypeError("fetch failed"));
     const response = await GET(await request("/api/v1/now"));

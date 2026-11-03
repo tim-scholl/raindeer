@@ -956,7 +956,7 @@ Notes:
   `provenance.value`) are the agent's drafts, for the owner's sign-off.
 
 ## 8.12 Benefits, What if and the PWA
-Status: todo
+Status: done (2026-11-03)
 Depends on: 8.5
 Suggested model: sonnet medium
 Parallel: yes
@@ -974,13 +974,62 @@ Files: `frontend/src/app/(app)/benefits/`, `frontend/src/app/(app)/what-if/`,
 `frontend/public/icons/`, tests.
 
 Done when:
-- [ ] Neither page renders an amount or date that isn't an API field (reviewed; tests on empty
+- [x] Neither page renders an amount or date that isn't an API field (reviewed; tests on empty
   and filled fixtures)
-- [ ] Chrome's installability check passes on `pnpm build && pnpm start` (screenshot or
+- [x] Chrome's installability check passes on `pnpm build && pnpm start` (screenshot or
   Lighthouse output in Notes); the service worker caches no `/api/` response (test)
-- [ ] axe clean
+- [x] axe clean
 
 Notes:
+- Serwist in configurator mode (owner, at the plan; ADR-0026 amendment 2026-11-03): Next 16
+  builds with Turbopack, which the webpack plugin can't join, so `serwist.config.mjs` and
+  `serwist build serwist.config.mjs` run after `next build` (the `build` script); `next.config.ts`
+  is unchanged. Dev dependencies, pinned: `@serwist/next`, `@serwist/cli`, `serwist` 9.5.13 and
+  `esbuild` 0.28.2 (`@serwist/cli`'s peer, approved by the owner mid-task; `allowBuilds:
+  esbuild: false`).
+- `src/app/sw.ts` precaches the app shell only: the build's static files, `public/` (icons) and
+  `/offline` (36 URLs); `precachePrerendered: false`; no `defaultCache` (it caches API and page
+  responses); one network-only route, so navigations that fail offline fall back to `/offline`.
+  Registered in the root layout in production only (`ServiceWorker`).
+- `/offline` sits outside `(app)`, excluded from the auth proxy's matcher (matcher test), and
+  shows fi, sv and en at once, each with its `lang`: it is precached once, not per locale.
+- Manifest (`src/app/manifest.ts`): name, description from `pwa.json`, `start_url` `/now`,
+  `--primary` as theme and `--background` as background colour; icons 192, 512 and maskable 512,
+  rendered once from `public/icons/icon.svg` with Playwright's Chromium (no image dependency).
+- Benefits (`/benefits`): per row the benefit, its status, the monthly amount and period with
+  their badges (the benefit's provenance), the latest decision linked to `/decisions/{id}` with
+  its date and badge; a null field is left out; `rules_version` and `basis` not shown. Empty: the
+  rules-in-place text and a link to Documents. No query writes benefits before phase 6.
+- What if (`/what-if`): the API's four `ScenarioType`s as "Coming" (no catalog specs until phase
+  6), saved scenarios by type, status and `created_at`; no form, no numbers.
+- Tests: `benefits.test.tsx` (2: filled, with `expectOnlyValues` on the API's amount, period and
+  date; empty in Finnish), `what-if.test.tsx` (2: no form and no digits; a saved scenario in
+  Swedish), `offline.test.tsx`, four matcher cases in `proxy.test.ts`; axe on each.
+  `e2e/pwa.spec.ts` with `playwright.pwa.config.ts` (`pnpm build` and `next start` on 3100;
+  `pnpm exec playwright test -c playwright.pwa.config.ts`, local stack up): the worker controls
+  the page; Chrome's `Page.getInstallabilityErrors` (CDP; Lighthouse 12 has no PWA audit)
+  returns `[]`; after Now, Benefits, What if and Your file load their `/api/v1/*` data, Cache
+  Storage holds only `/_next/static/`, `/icons/` and `/offline`; offline, `/timeline` shows the
+  offline page; axe (serious, critical) on Benefits, What if and the offline page. Passed
+  2026-11-03, again after the review's fixes, with `your-file.spec.ts` and `sign-in.spec.ts`. Checked that it can fail: with a `NetworkFirst` route for `/api/` the spec failed,
+  listing `/api/v1/now`, `/benefits`, `/scenarios`, `/catalog`, `/file`.
+- Reviewer (nothing blocking), all fixed: the API proxy now defaults to `Cache-Control:
+  no-store` when the API sends none (only chat and the provenance query set it), so the browser's
+  HTTP cache doesn't keep the case file either (`route.test.ts`); matcher cases `/offlinex` and
+  `/offline/x` stay behind sign-in; `NO_UPDATE_NOTIFIER=1` for `serwist build` (its update check
+  calls the npm registry); "Try again" reloads the URL that failed (a button, not a link to
+  `/now`); a failed registration is caught; the note's status label comes from
+  `objects.benefitStatus` as an argument; a decision without a date is tested; Finnish
+  `comingTitle` "Pian tulossa", so it differs from the "Tulossa" badge. Not changed:
+  `/// <reference lib="webworker" />` makes worker globals visible to the app's types (typecheck
+  passes; a separate tsconfig for one file isn't worth it).
+- `signInTo` and `expectNoSeriousViolations` moved from `your-file.spec.ts` to `e2e/support.ts`.
+- Vitest gotcha: `beforeEach(() => fetchMock.mockReset())` returns the mock, which Vitest runs
+  as a teardown (a fetch with no request); the new tests use a block body.
+- `just lint test` green (5,759 backend, 278 frontend after the review), backend with `NO_PROXY=127.0.0.1,localhost`.
+- Not checked: the 360 px width and screenshots (8.14's pass); installing on a phone.
+- The fi and sv texts in `benefits.json`, `whatIf.json` and `pwa.json` are the agent's drafts,
+  for the owner's sign-off.
 
 ## 8.13 Chat panel against phase 7's contract
 Status: todo

@@ -1,0 +1,15 @@
+{
+  "title": "Dina förmåner",
+  "intro": "Vad som gäller dig och vad som har ändrats, utifrån dina dokument.",
+  "loading": "Dina förmåner laddas…",
+  "empty": "Dina förmåners status räknas ut när reglerna för förmånerna är på plats. Fram till dess finns dina beslut under Dokument.",
+  "toDocuments": "Gå till Dokument",
+  "note": "”{status}” betyder att reglerna tyder på förmånen, men du måste ansöka själv.",
+  "fields": {
+    "amount": "Per månad",
+    "period": "Period",
+    "decision": "Senaste beslut"
+  },
+  "decisionOf": "Beslut <date></date>",
+  "decisionOpen": "Öppna beslutet"
+}

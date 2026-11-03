@@ -75,6 +75,9 @@ async function forward(request: NextRequest): Promise<Response> {
     status: upstream.status,
     headers: pick(upstream.headers, RESPONSE_HEADERS),
   });
+  // The case file stays out of the browser's HTTP cache too, unless the API says otherwise.
+  if (!response.headers.has("cache-control"))
+    response.headers.set("cache-control", "no-store");
   if (fresh.sealed)
     response.cookies.set(SESSION_COOKIE, fresh.sealed, cookieOptions);
   return response;

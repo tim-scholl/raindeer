@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 
-import type { Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page } from "@playwright/test";
 
 // Only this value from infra/compose/.env (as for `just token`); the rest stays out of the run.
 function testUserPassword(): string | undefined {
@@ -37,3 +38,20 @@ export const api = (page: Page, path: string, init?: RequestInit) =>
     },
     { path, init },
   );
+
+/** Signs in from `path`; a new user accepts the deal screen first. */
+export async function signInTo(page: Page, path: string) {
+  await page.goto(path);
+  await signIn(page);
+  await page.waitForURL(new RegExp(`/(welcome|${path.slice(1)})$`));
+  if (page.url().endsWith("/welcome")) await acceptDeal(page, path);
+}
+
+export async function expectNoSeriousViolations(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(
+    violations
+      .filter((v) => v.impact === "serious" || v.impact === "critical")
+      .map((v) => v.id),
+  ).toEqual([]);
+}

@@ -6,6 +6,8 @@ export const NEXT_LOG = "test-results/next.log";
 
 export default defineConfig({
   testDir: "e2e",
+  // On a production build: playwright.pwa.config.ts.
+  testIgnore: "pwa.spec.ts",
   timeout: 60_000,
   // One test user: documents.spec.ts deletes its case file, which another test can't share.
   workers: 1,

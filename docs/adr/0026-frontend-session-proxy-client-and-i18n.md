@@ -105,3 +105,17 @@ that generated file, and a conflict is resolved by regenerating it, never by han
   `@playwright/test` 1.64.1, `@axe-core/playwright` 4.14.0. `@serwist/next` comes with 8.12.
 - The client's base URL is `/api`: the generated paths already start with `/v1`, so requests go
   to the proxy's `/api/v1/*`.
+
+**2026-11-03 — Serwist in configurator mode (task 8.12, owner Parke).**
+- Next 16 builds with Turbopack, and `@serwist/next`'s next.config plugin is a webpack plugin
+  (it would need `next build --webpack`). Serwist's configurator mode is used instead:
+  `serwist.config.mjs` (`@serwist/next/config`) and `serwist build` after `next build`, which
+  compiles `src/app/sw.ts` with esbuild into `public/sw.js` (git-ignored). `next.config.ts` is
+  unchanged.
+- Dependencies, all dev (build time only), pinned exactly: `@serwist/next` 9.5.13,
+  `@serwist/cli` 9.5.13, `serwist` 9.5.13 and `esbuild` 0.28.2 (`@serwist/cli`'s peer; its
+  install script stays off in `allowBuilds`, the platform binary comes as an optional package).
+- The worker precaches the app shell only (the build's static files, `public/`, `/offline`) and
+  caches nothing at runtime: Serwist's `defaultCache` would keep API and page responses, the
+  case file, on the device. The API proxy answers `Cache-Control: no-store` when the API sends
+  no `Cache-Control`, so the browser's HTTP cache doesn't keep them either.

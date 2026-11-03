@@ -1,0 +1,31 @@
+{
+  "title": "Entä jos",
+  "intro": "Katso, miten elämäsi muutos vaikuttaisi etuuksiisi, ennen kuin päätät.",
+  "loading": "Ladataan skenaarioitasi…",
+  "comingTitle": "Pian tulossa",
+  "coming": "Simulaatiot lasketaan, kun etuuksien säännöt ovat käytössä. Näitä muutoksia voit kokeilla:",
+  "soon": "Tulossa",
+  "type": {
+    "take_job": {
+      "title": "Otan työn vastaan",
+      "body": "Miten palkka muuttaisi etuuksiasi kuukausittain."
+    },
+    "job_ends": {
+      "title": "Työni päättyy",
+      "body": "Mitä voisit saada ja mitä hakea."
+    },
+    "move_or_rent_change": {
+      "title": "Muutan tai vuokrani muuttuu",
+      "body": "Miten uusi koti tai vuokra vaikuttaa asumistukeesi."
+    },
+    "household_change": {
+      "title": "Kotitalouteni muuttuu",
+      "body": "Yhteen muutto, ero tai lapsi kotitalouteen."
+    }
+  },
+  "savedTitle": "Tallennetut skenaariot",
+  "status": {
+    "saved": "Tallennettu",
+    "confirmed": "Vahvistettu"
+  }
+}

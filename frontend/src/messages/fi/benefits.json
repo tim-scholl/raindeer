@@ -1,0 +1,15 @@
+{
+  "title": "Etuutesi",
+  "intro": "Mikä koskee sinua ja mikä on muuttunut, asiakirjojesi perusteella.",
+  "loading": "Ladataan etuuksiasi…",
+  "empty": "Etuuksiesi tilanne lasketaan, kun etuuksien säännöt ovat käytössä. Siihen asti päätöksesi ovat kohdassa Asiakirjat.",
+  "toDocuments": "Siirry asiakirjoihin",
+  "note": "”{status}” tarkoittaa, että säännöt viittaavat etuuteen, mutta sinun on haettava itse.",
+  "fields": {
+    "amount": "Kuukaudessa",
+    "period": "Ajanjakso",
+    "decision": "Viimeisin päätös"
+  },
+  "decisionOf": "Päätös <date></date>",
+  "decisionOpen": "Avaa päätös"
+}

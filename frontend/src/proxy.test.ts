@@ -1,11 +1,12 @@
 // @vitest-environment node
 import { base64url } from "jose";
+import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SESSION_COOKIE, seal } from "@/lib/session/cookie";
 
-import { proxy } from "./proxy";
+import { config, proxy } from "./proxy";
 
 beforeEach(() => {
   vi.stubEnv(
@@ -42,4 +43,17 @@ describe("proxy", () => {
       );
     },
   );
+
+  it.each([
+    ["/now", true],
+    ["/offline", false],
+    ["/offlinex", true],
+    ["/offline/x", true],
+    ["/sw.js", false],
+    ["/manifest.webmanifest", false],
+    ["/icons/icon-192.png", false],
+    ["/api/v1/me", false],
+  ])("%s goes through the proxy: %s", (url, matches) => {
+    expect(unstable_doesMiddlewareMatch({ config, url })).toBe(matches);
+  });
 });
