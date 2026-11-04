@@ -1,0 +1,97 @@
+{
+  "title": "Drafts and requests",
+  "intro": "Everything here is sent by you. rAIndeer prepares, tracks and reminds; it never submits on your behalf.",
+  "loading": "Loading drafts…",
+  "empty": "No drafts yet. Start one here, or from a decision's appeal instructions.",
+  "unavailable": "This isn't available yet.",
+  "letterLanguage": {
+    "fi": "Letter in Finnish",
+    "sv": "Letter in Swedish",
+    "en": "Letter in English"
+  },
+  "new": {
+    "title": "Start a draft",
+    "type": "Type",
+    "start": "Start draft"
+  },
+  "detail": {
+    "loading": "Loading the draft…",
+    "back": "All drafts"
+  },
+  "fields": {
+    "title": "Details",
+    "required": "required",
+    "limit": "Up to {count, number} characters.",
+    "total": "All texts together can be up to {count, number} characters.",
+    "choose": "Choose",
+    "notAvailable": "Not available from the source",
+    "edit": "Edit: {field}",
+    "edited": "Edited by you",
+    "save": "Save",
+    "reopens": "Saving a change returns the draft to Draft, so you can check it again.",
+    "none": "This draft has no details to fill in yet."
+  },
+  "field": {
+    "decision_date": "Date of the decision",
+    "demand": "Demand",
+    "grounds": "Grounds",
+    "own_words": "In your own words",
+    "attachments": "Attachments",
+    "change_kind": "What changed",
+    "change_date": "Date of the change",
+    "change_description": "Describe the change",
+    "review_request": "Request to review the decision",
+    "recipient": "Recipient",
+    "reply_format": "How you want the reply"
+  },
+  "code": {
+    "kela": "Kela",
+    "tax_administration": "Finnish Tax Administration",
+    "incomes_register_unit": "Finnish Tax Administration, Incomes Register Unit",
+    "employment_area": "Employment area (municipal employment services)",
+    "wellbeing_services_county": "Wellbeing services county",
+    "electronic": "Electronically",
+    "paper": "On paper by post",
+    "income": "Income",
+    "work": "Work started or ended",
+    "housing_costs": "Housing costs",
+    "household": "Household or family",
+    "moving": "Moving",
+    "other": "Something else"
+  },
+  "text": {
+    "title": "Letter",
+    "translation": "Translation",
+    "preparing": "Writing the text…",
+    "failed": "The text couldn't be written.",
+    "write": "Write the text",
+    "removed": "{count, plural, one {# statement was} other {# statements were}} left out because the source couldn't be checked.",
+    "empty": "No text yet."
+  },
+  "status": {
+    "title": "Status",
+    "steps": "Steps",
+    "submittedAt": "You marked it submitted on <date></date>",
+    "replyDue": "Reply expected",
+    "advance": {
+      "drafting": "Back to editing",
+      "ready": "Mark as ready",
+      "submitted": "I've submitted it",
+      "awaiting": "Mark as awaiting reply",
+      "answered": "Reply received"
+    },
+    "confirmSubmit": "rAIndeer never sends anything. Confirm that you sent this yourself.",
+    "confirmSubmitYes": "Yes, I sent it myself",
+    "cancel": "Cancel"
+  },
+  "export": {
+    "title": "Download",
+    "docx": "Word (DOCX)",
+    "pdf": "PDF"
+  },
+  "discard": {
+    "action": "Discard draft",
+    "confirm": "Discard this draft? It can't be restored.",
+    "yes": "Yes, discard"
+  }
+}

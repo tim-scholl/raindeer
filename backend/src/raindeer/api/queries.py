@@ -31,6 +31,7 @@ from raindeer.queries.documents import (
 from raindeer.queries.drafts import DraftDetail, DraftsView, load_draft, load_drafts
 from raindeer.queries.explanations import ExplanationView
 from raindeer.queries.file import FileView, load_file
+from raindeer.queries.me import MeView, load_me
 from raindeer.queries.now import NowView, load_now
 from raindeer.queries.provenance import ProvenanceView, load_provenance
 from raindeer.queries.scenarios import ScenariosView, load_scenarios
@@ -196,3 +197,10 @@ async def get_catalog(_: Signed_in, request: Request) -> CatalogView:
     # Loaded and checked once at startup (create_app).
     catalog: CatalogView = request.app.state.catalog
     return catalog
+
+
+@router.get("/me", operation_id="get_me")
+async def get_me(principal: Signed_in, services: Services, request: Request) -> MeView:
+    catalog: CatalogView = request.app.state.catalog
+    async with _view(services, principal) as ctx:
+        return await load_me(ctx, principal.user_id, catalog.onboarding)

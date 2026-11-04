@@ -1,0 +1,97 @@
+{
+  "title": "Utkast och begäranden",
+  "intro": "Allt här skickar du själv. rAIndeer förbereder, följer upp och påminner, men skickar aldrig något för din räkning.",
+  "loading": "Utkasten laddas…",
+  "empty": "Inga utkast ännu. Börja ett här, eller från ett besluts besvärsanvisning.",
+  "unavailable": "Det här är inte tillgängligt ännu.",
+  "letterLanguage": {
+    "fi": "Brev på finska",
+    "sv": "Brev på svenska",
+    "en": "Brev på engelska"
+  },
+  "new": {
+    "title": "Börja ett utkast",
+    "type": "Typ",
+    "start": "Börja utkast"
+  },
+  "detail": {
+    "loading": "Utkastet laddas…",
+    "back": "Alla utkast"
+  },
+  "fields": {
+    "title": "Uppgifter",
+    "required": "obligatorisk",
+    "limit": "Högst {count, number} tecken.",
+    "total": "Texterna får tillsammans vara högst {count, number} tecken.",
+    "choose": "Välj",
+    "notAvailable": "Inte tillgängligt från källan",
+    "edit": "Redigera: {field}",
+    "edited": "Redigerad av dig",
+    "save": "Spara",
+    "reopens": "När du sparar en ändring blir utkastet ett utkast igen, så att du kan granska det på nytt.",
+    "none": "Det här utkastet har ännu inga uppgifter att fylla i."
+  },
+  "field": {
+    "decision_date": "Beslutets datum",
+    "demand": "Yrkande",
+    "grounds": "Grunder",
+    "own_words": "Med egna ord",
+    "attachments": "Bilagor",
+    "change_kind": "Vad har förändrats",
+    "change_date": "Datum för förändringen",
+    "change_description": "Beskriv förändringen",
+    "review_request": "Begäran om att se över beslutet",
+    "recipient": "Mottagare",
+    "reply_format": "Hur du vill få svaret"
+  },
+  "code": {
+    "kela": "FPA",
+    "tax_administration": "Skatteförvaltningen",
+    "incomes_register_unit": "Skatteförvaltningen, Inkomstregisterenheten",
+    "employment_area": "Sysselsättningsområde (kommunens sysselsättningstjänster)",
+    "wellbeing_services_county": "Välfärdsområde",
+    "electronic": "Elektroniskt",
+    "paper": "På papper per post",
+    "income": "Inkomster",
+    "work": "Ett arbete började eller upphörde",
+    "housing_costs": "Boendeutgifter",
+    "household": "Hushåll eller familj",
+    "moving": "Flytt",
+    "other": "En annan förändring"
+  },
+  "text": {
+    "title": "Brev",
+    "translation": "Översättning",
+    "preparing": "Texten skrivs…",
+    "failed": "Texten kunde inte skrivas.",
+    "write": "Skriv texten",
+    "removed": "{count, plural, one {# påstående utelämnades} other {# påståenden utelämnades}} eftersom källan inte kunde kontrolleras.",
+    "empty": "Ingen text ännu."
+  },
+  "status": {
+    "title": "Status",
+    "steps": "Steg",
+    "submittedAt": "Du markerade det som skickat <date></date>",
+    "replyDue": "Svar väntas",
+    "advance": {
+      "drafting": "Tillbaka till redigering",
+      "ready": "Markera som klart",
+      "submitted": "Jag har skickat det",
+      "awaiting": "Markera som väntar på svar",
+      "answered": "Svar mottaget"
+    },
+    "confirmSubmit": "rAIndeer skickar aldrig något. Bekräfta att du skickade det här själv.",
+    "confirmSubmitYes": "Ja, jag skickade det själv",
+    "cancel": "Avbryt"
+  },
+  "export": {
+    "title": "Ladda ner",
+    "docx": "Word (DOCX)",
+    "pdf": "PDF"
+  },
+  "discard": {
+    "action": "Ta bort utkastet",
+    "confirm": "Ta bort det här utkastet? Det kan inte återställas.",
+    "yes": "Ja, ta bort"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "title": "What if",
+  "intro": "See how a change in your life would affect your benefits, before you decide.",
+  "loading": "Loading your scenarios…",
+  "comingTitle": "Coming soon",
+  "coming": "Simulations are calculated once the benefit rules are in place. These are the changes you'll be able to try:",
+  "soon": "Coming",
+  "type": {
+    "take_job": {
+      "title": "I take a job",
+      "body": "How pay would change your benefits, month by month."
+    },
+    "job_ends": {
+      "title": "My job ends",
+      "body": "What you could receive and what to apply for."
+    },
+    "move_or_rent_change": {
+      "title": "I move or my rent changes",
+      "body": "How a new home or rent affects your housing allowance."
+    },
+    "household_change": {
+      "title": "My household changes",
+      "body": "Moving in together, separating or a child joining the household."
+    }
+  },
+  "savedTitle": "Saved scenarios",
+  "status": {
+    "saved": "Saved",
+    "confirmed": "Confirmed"
+  }
+}

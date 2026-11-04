@@ -1,0 +1,39 @@
+{
+  "intro": "Mitä rAIndeer tietää sinusta ja mistä kukin tieto on peräisin. Korjaa, jos jokin on väärin.",
+  "loading": "Ladataan tietojasi…",
+  "empty": "Tiedoissasi ei ole vielä mitään. Tiedot näkyvät täällä, kun vastaat kysymyksiin tai lataat asiakirjan.",
+  "category": {
+    "household": "Talous",
+    "housing": "Asuminen",
+    "income": "Tulot",
+    "situation": "Tilanteesi",
+    "benefits": "Saamasi etuudet",
+    "expenses": "Menot"
+  },
+  "proposed": "Odottaa, että tarkistat sen",
+  "correct": "Korjaa",
+  "cancel": "Peruuta",
+  "save": "Tallenna korjaus",
+  "saving": "Tallennetaan…",
+  "newValue": "Oikea arvo: {label}",
+  "persons": "{count, plural, one {# henkilö} other {# henkilöä}}",
+  "factKey": {
+    "household": {
+      "adults": "Aikuisia taloudessa",
+      "children": "Lapsia taloudessa"
+    },
+    "housing": {
+      "type": "Asunnon tyyppi",
+      "municipality": "Kunta"
+    },
+    "situation": {
+      "main": "Pääasiallinen tilanne",
+      "since": "Tilanne alkaen"
+    },
+    "benefits": {
+      "receives_yleistuki": "Saa yleistukea",
+      "receives_housing_allowance": "Saa asumistukea",
+      "receives_toimeentulotuki": "Saa toimeentulotukea"
+    }
+  }
+}

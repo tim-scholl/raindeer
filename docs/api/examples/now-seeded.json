@@ -1,0 +1,115 @@
+{
+  "today": "2026-10-05",
+  "findings": [
+    {
+      "id": "01a1a242-5d40-7642-b651-76f4771c237b",
+      "kind": "income_mismatch",
+      "severity": "attention",
+      "payload": {
+        "kind": "income_mismatch",
+        "period": {
+          "start": "2026-09-01",
+          "end": "2026-09-30"
+        },
+        "expected": {
+          "cents": 165000,
+          "currency": "EUR"
+        },
+        "expected_source": {
+          "type": "decision",
+          "id": "01a1a242-5c4c-7692-bf3c-405f74b24e97"
+        },
+        "observed": {
+          "cents": 141010,
+          "currency": "EUR"
+        },
+        "observed_sources": [
+          {
+            "type": "fact",
+            "id": "01a1a242-5c76-77f2-bffc-ca71c4f63e7d"
+          },
+          {
+            "type": "fact",
+            "id": "01a1a242-5c76-77f2-bffc-ca71c4f63e7e"
+          }
+        ]
+      },
+      "title": null,
+      "body": null,
+      "related_objects": [
+        {
+          "type": "decision",
+          "id": "01a1a242-5c4c-7692-bf3c-405f74b24e97"
+        },
+        {
+          "type": "fact",
+          "id": "01a1a242-5c76-77f2-bffc-ca71c4f63e7d"
+        },
+        {
+          "type": "fact",
+          "id": "01a1a242-5c76-77f2-bffc-ca71c4f63e7e"
+        }
+      ],
+      "created_at": "2026-10-04T09:00:00Z",
+      "actions": [
+        "accept_finding",
+        "dismiss_finding"
+      ],
+      "actions_on": {
+        "type": "finding",
+        "id": "01a1a242-5d40-7642-b651-76f4771c237b"
+      }
+    },
+    {
+      "id": "01a1a242-5cf5-7ff4-981c-9f4cf310c83f",
+      "kind": "deadline_found",
+      "severity": "attention",
+      "payload": {
+        "kind": "deadline_found",
+        "deadline": {
+          "type": "deadline",
+          "id": "01a1a242-5cf3-7dcb-b264-72aed2c224c1"
+        },
+        "due_date": "2026-10-23",
+        "source_decision": {
+          "type": "decision",
+          "id": "01a1a242-5c4c-7692-bf3c-405f74b24e97"
+        },
+        "assumptions": [
+          "letter_period_only"
+        ]
+      },
+      "title": null,
+      "body": null,
+      "related_objects": [
+        {
+          "type": "deadline",
+          "id": "01a1a242-5cf3-7dcb-b264-72aed2c224c1"
+        },
+        {
+          "type": "decision",
+          "id": "01a1a242-5c4c-7692-bf3c-405f74b24e96"
+        },
+        {
+          "type": "decision",
+          "id": "01a1a242-5c4c-7692-bf3c-405f74b24e97"
+        }
+      ],
+      "created_at": "2026-10-04T09:00:00Z",
+      "actions": [
+        "track_deadline",
+        "dismiss_deadline"
+      ],
+      "actions_on": {
+        "type": "deadline",
+        "id": "01a1a242-5cf3-7dcb-b264-72aed2c224c1"
+      }
+    }
+  ],
+  "open_deadline_count": 0,
+  "coming_up": [],
+  "benefits": [],
+  "expected_monthly_total": null,
+  "drafts_needing_action": [],
+  "reminders": []
+}

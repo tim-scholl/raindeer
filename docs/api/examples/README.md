@@ -1,6 +1,8 @@
-# API examples: the agents' contract
+# API examples: the agents' contract and the document review
 
-Example responses for the routes of ADR-0023, for the frontend's mocks. All data is artificial:
+Example responses for the routes of ADR-0023, the document review (task 8.7b), Now (task 8.8), and
+the decision and Timeline (task 8.9), for the
+frontend's mocks. All data is artificial:
 ids, amounts, dates and codes are made up, and texts that stand for user input start with `TEST`.
 `backend/tests/queries/test_queries_agents_examples.py` validates every file here against its
 response model, so an example can't drift from `backend/openapi.json`.
@@ -12,6 +14,12 @@ response model, so an example can't drift from `backend/openapi.json`.
 | `chat-thread.json` | `GET /v1/chat/threads/{id}` | `ChatThreadDetail` |
 | `draft.json` | `GET /v1/drafts/{id}` | `DraftDetail` (with a spec, as from task 7.10) |
 | `draft-spec.json` | `GET /v1/catalog` → `draft_types[].spec` | `DraftSpecView` |
+| `onboarding-catalog.json` | `GET /v1/catalog` → `onboarding` | `OnboardingCatalog` (equal to `docs/catalog/onboarding.yaml` as served; task 8.6) |
+| `document-payslip.json`, `document-incomes-register-extract.json`, `document-invoice.json`, `document-rental-agreement.json`, `document-kela-decision.json` | `GET /v1/documents/{id}`: one per extracted type, awaiting its review | `DocumentDetail` |
+| `decision-proposed.json` | `GET /v1/decisions/{id}`: the Kela decision's proposed row | `DecisionDetail` |
+| `decision-seeded.json` | `GET /v1/decisions/{id}`: Aleksi's seeded housing allowance decision (September's row) on the demo clock, its found deadline untracked | `DecisionDetail` |
+| `now-seeded.json`, `now-tracked.json` | `GET /v1/now`: Aleksi's seeded case file on the demo clock, before and after tracking his found deadline | `NowView` |
+| `timeline-tracked.json` | `GET /v1/timeline`: the same case file after tracking that deadline | `TimelineView` |
 | `chat-answer.sse` | `POST /v1/chat`: an answer with tool calls | `ChatStreamEvent` per `data:` line |
 | `chat-referral.sse` | `POST /v1/chat`: an out-of-scope question | `ChatStreamEvent` per `data:` line |
 | `chat-error.sse` | `POST /v1/chat`: a turn that fails | `ChatStreamEvent` per `data:` line |
@@ -21,6 +29,14 @@ message stream framing; the parts and their order are described in `backend/src/
 and ADR-0023. `draft-spec.json` is the served view of `docs/catalog/drafts/reconsideration_request.yaml`
 (task 7.9), and `draft.json` follows its fields; the codes may change with the owner's sign-off of
 the specs.
+
+The document and decision examples are recorded, not written: the golden PDFs (`evals/fixtures/documents`)
+uploaded through the API with intake replayed from the cassettes, as `tests/integration/test_phase3_flow.py`
+does (the payslip, register extract, invoice and Kela decision are Aleksi's, the rental agreement
+Iida's: it has a missing value). The Now examples are `just seed aleksi`'s case file (`seed_persona`
+on the integration harness) read at the demo clock, 2026-10-05T09:00+03:00, then after `track_deadline`
+on the found deadline; the decision and Timeline examples come from a second such run (task 8.9), so
+their ids differ from Now's. Re-record them when intake's output, the seed or these views change.
 
 Claims show values only as resolved slots (`"type": "slot"`): the frontend formats `value` for the
 locale and shows `provenance` as the badge. Text runs never contain digits.

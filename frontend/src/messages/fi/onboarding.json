@@ -1,0 +1,117 @@
+{
+  "title": "Tilanteesi",
+  "progress": "Kysymys {number}/{total}",
+  "optional": "Voit ohittaa tämän kysymyksen.",
+  "back": "Takaisin",
+  "skip": "Ohita",
+  "next": "Seuraava",
+  "loading": "Ladataan kysymyksiä…",
+  "loadError": "Kysymyksiä ei voitu ladata. Päivitä sivu ja yritä uudelleen.",
+  "units": {
+    "persons": "henkeä",
+    "eur": "€",
+    "eur_per_month": "€ kuukaudessa"
+  },
+  "invalid": {
+    "money": "Anna summa euroina, esimerkiksi 850 tai 850,50.",
+    "integer": "Anna kokonaisluku, esimerkiksi 2.",
+    "boolean": "Valitse kyllä tai ei.",
+    "date": "Anna päivämäärä.",
+    "code": "Valitse yksi vaihtoehdoista.",
+    "period": "Anna alkupäivä.",
+    "municipality": "Valitse kunta luettelosta."
+  },
+  "municipalityHint": "Ala kirjoittaa ja valitse luettelosta.",
+  "questions": {
+    "household_adults": {
+      "text": "Montako aikuista taloudessasi asuu, sinut mukaan lukien?",
+      "help": "Laske ihmiset, jotka asuvat kanssasi ja jakavat kanssasi kulut."
+    },
+    "household_children": {
+      "text": "Montako lasta taloudessasi asuu?"
+    },
+    "housing_type": {
+      "text": "Millaisessa asunnossa asut?",
+      "codes": {
+        "rental": "Vuokra-asunnossa",
+        "right_of_occupancy": "Asumisoikeusasunnossa",
+        "owner_occupied": "Omistusasunnossa",
+        "subtenant": "Alivuokralaisena",
+        "other": "Muussa"
+      }
+    },
+    "housing_rent": {
+      "text": "Paljonko maksat vuokraa kuukaudessa?"
+    },
+    "housing_utilities": {
+      "text": "Paljonko maksat kuukaudessa vedestä, lämmityksestä ja vastaavista maksuista vuokran lisäksi?",
+      "help": "Jätä tämä pois, jos ne sisältyvät vuokraan."
+    },
+    "housing_municipality": {
+      "text": "Missä kunnassa asut?"
+    },
+    "situation_main": {
+      "text": "Mikä on pääasiallinen tilanteesi nyt?",
+      "codes": {
+        "unemployed": "Työtön",
+        "part_time_work": "Osa-aikatyössä",
+        "full_time_work": "Kokoaikatyössä",
+        "student": "Opiskelija",
+        "other": "Muu"
+      }
+    },
+    "situation_since": {
+      "text": "Mistä lähtien?"
+    },
+    "benefits_yleistuki": {
+      "text": "Saatko tällä hetkellä yleistukea?"
+    },
+    "benefits_housing_allowance": {
+      "text": "Saatko tällä hetkellä asumistukea?"
+    },
+    "benefits_toimeentulotuki": {
+      "text": "Saatko tällä hetkellä toimeentulotukea?"
+    },
+    "expenses_kind": {
+      "text": "Onko sinulla ollut äskettäin suuri kertaluonteinen meno? Jos on, millainen?",
+      "codes": {
+        "health_care": "Terveydenhoito",
+        "dental": "Hammashoito",
+        "housing": "Asuminen",
+        "other": "Muu"
+      }
+    },
+    "expenses_amount": {
+      "text": "Kuinka suuri se oli?"
+    }
+  },
+  "checklist": {
+    "title": "Tuo asiakirjasi",
+    "body": "Kiitos. Lataa seuraavaksi asiakirjat, jotka sinulla on. Jokainen asiakirja tarkentaa tietojasi. Tuo ne, jotka sinulla on; voit lisätä muita myöhemmin.",
+    "upload": "Lataa asiakirjoja",
+    "types": {
+      "kela_decision": {
+        "name": "Kelan päätökset",
+        "where": "OmaKela: Viestit ja päätökset. Avaa päätös ja lataa se PDF-tiedostona."
+      },
+      "incomes_register_extract": {
+        "name": "Tulorekisteriote",
+        "where": "tulorekisteri.fi: Omat tulotiedot. Lataa ote PDF-tiedostona."
+      },
+      "rental_agreement": {
+        "name": "Vuokrasopimus",
+        "where": "Oma kappaleesi paperilla tai PDF-tiedostona. Jos et löydä sitä, pyydä vuokranantajalta."
+      },
+      "payslip": {
+        "name": "Palkkalaskelmat",
+        "where": "Työnantajasi palkkapalvelu tai verkkopankkisi."
+      },
+      "invoice": {
+        "name": "Suurten menojen laskut",
+        "where": "Esimerkiksi hammaslääkärin lasku: valokuvaa paperinen lasku tai lataa PDF."
+      }
+    }
+  },
+  "yes": "Kyllä",
+  "no": "Ei"
+}

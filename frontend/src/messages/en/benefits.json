@@ -1,0 +1,15 @@
+{
+  "title": "Your benefits",
+  "intro": "What applies to you and what has changed, from your documents.",
+  "loading": "Loading your benefits…",
+  "empty": "Your benefit status is calculated once the benefit rules are in place. Until then, your decisions are under Documents.",
+  "toDocuments": "Go to Documents",
+  "note": "\"{status}\" means the rules suggest it, but you still need to apply yourself.",
+  "fields": {
+    "amount": "Per month",
+    "period": "Period",
+    "decision": "Latest decision"
+  },
+  "decisionOf": "Decision of <date></date>",
+  "decisionOpen": "Open the decision"
+}

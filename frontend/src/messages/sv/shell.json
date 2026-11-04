@@ -1,0 +1,16 @@
+{
+  "tagline": "Vet vad du har rätt till.",
+  "skipToContent": "Hoppa till innehållet",
+  "navLabel": "Huvudmeny",
+  "more": "Mer",
+  "nav": {
+    "now": "Nu",
+    "benefits": "Förmåner",
+    "timeline": "Tidslinje",
+    "documents": "Dokument",
+    "whatIf": "Tänk om",
+    "drafts": "Utkast",
+    "yourFile": "Din mapp",
+    "settings": "Inställningar"
+  }
+}

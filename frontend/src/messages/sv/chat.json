@@ -1,0 +1,28 @@
+{
+  "title": "{type, select, decision {Fråga om det här beslutet} document {Fråga om det här dokumentet} draft {Fråga om det här utkastet} other {Fråga om det här}}",
+  "close": "Stäng",
+  "intro": "Fråga vad du vill. Svaren bygger på dina handlingar och lagen, och anger sina källor.",
+  "disclosure": "Svaren skapas av AI. Stöd för beslut, inte juridisk rådgivning.",
+  "loading": "Tidigare frågor läses in…",
+  "question": "Din fråga",
+  "send": "Fråga",
+  "you": "Du frågade:",
+  "answer": "Svar:",
+  "status": {
+    "thinking": "Tänker…",
+    "searching": "Går igenom dina handlingar och lagen…",
+    "checking": "Kontrollerar svaret mot källorna…"
+  },
+  "tool": "{name, select, get_decision {Läste beslutet} list_deadlines {Kontrollerade dina tidsfrister} list_decisions {Kontrollerade dina beslut} list_facts {Kontrollerade dina uppgifter} list_drafts {Kontrollerade dina utkast} get_section {Läste en paragraf i lagen} search_corpus {Sökte i lagen} expand {Läste paragraferna omkring} other {Slog upp något}}",
+  "removed": "{count, plural, one {Ett påstående lämnades bort eftersom dess källa inte kunde kontrolleras.} other {# påståenden lämnades bort eftersom deras källor inte kunde kontrolleras.}}",
+  "referral": "{code, select, legal_aid {rAIndeer kan inte svara på det här. En statlig rättshjälpsbyrå kan ge dig råd.} other {rAIndeer kan inte svara på det här. Fråga myndigheten som handlägger ditt ärende.}}",
+  "objects": "Nämns i svaret",
+  "origin": "Var det här kommer ifrån",
+  "error": {
+    "agent_failed": "Assistenten kunde inte svara den här gången.",
+    "model_unavailable": "Assistenten är inte tillgänglig just nu.",
+    "budget_exceeded": "Assistenten har nått sin användningsgräns för tillfället.",
+    "cutOff": "Svaret kom inte fram."
+  },
+  "retry": "Försök igen"
+}

@@ -1,0 +1,137 @@
+{
+  "upload": {
+    "title": "Lisää asiakirja",
+    "hint": "PDF, JPEG tai PNG, enintään 20 Mt. Pudota tiedosto tähän tai valitse se.",
+    "choose": "Valitse tiedosto",
+    "uploading": "Lähetetään…",
+    "oneAtATime": "Lisää yksi tiedosto kerrallaan.",
+    "error": {
+      "file_too_large": "Tiedosto on yli 20 Mt. Kokeile pienempää skannausta tai valokuvaa.",
+      "unsupported_type": "Tätä tiedostotyyppiä ei voi lukea. Käytä PDF-, JPEG- tai PNG-tiedostoa.",
+      "invalid_form": "Tiedosto ei tullut perille. Yritä uudelleen.",
+      "one_file_required": "Lisää yksi tiedosto kerrallaan.",
+      "too_many_pages": "PDF:ssä on liian monta sivua. Lähetä vain tämän asiakirjan sivut.",
+      "encrypted_pdf": "PDF on suojattu salasanalla. Tallenna se ilman salasanaa ja yritä uudelleen.",
+      "unreadable_pdf": "PDF:ää ei voi avata. Se voi olla vioittunut.",
+      "storage_unavailable": "Tiedostoa ei voitu tallentaa juuri nyt. Yritä hetken kuluttua uudelleen."
+    },
+    "added": "Asiakirja lisätty. Sitä luetaan nyt."
+  },
+  "list": {
+    "loading": "Ladataan asiakirjojasi…",
+    "empty": "Ei vielä asiakirjoja. Lisää ensimmäinen yllä.",
+    "received": "Vastaanotettu {date}",
+    "newDocument": "Uusi asiakirja"
+  },
+  "status": {
+    "received": "Odottaa lukemista",
+    "parsing": "Luetaan",
+    "extracted": "Valmis tarkistettavaksi",
+    "reviewed": "Tarkistettu",
+    "failed": "Ei voitu lukea"
+  },
+  "delayed": "Lukeminen kestää tavallista kauemmin. Se jatkuu itsestään.",
+  "failure": {
+    "unreadable": "Tiedoston tekstiä ei voitu lukea.",
+    "not_recognized": "Asiakirjan tyyppiä ei tunnistettu.",
+    "unsupported_type": "Tämän tyyppisiä asiakirjoja ei vielä tueta.",
+    "extraction_failed": "Asiakirjasta ei voitu lukea tietoja.",
+    "models_unavailable": "Lukupalvelu ei ollut käytettävissä."
+  },
+  "detail": {
+    "loading": "Ladataan asiakirjaa…",
+    "back": "Kaikki asiakirjat",
+    "download": "Lataa alkuperäinen",
+    "facts": "Luetut tiedot",
+    "decisions": "Päätökset",
+    "missing": "Tiedot, joita ei löytynyt",
+    "missingHint": "Näitä ei löytynyt asiakirjasta. Anna kukin arvo tai ohita se, jos asiakirjassa ei kerrota sitä.",
+    "noValues": "Tästä asiakirjasta ei luettu mitään.",
+    "decision": "{benefit} · {authority}",
+    "unknownBenefit": "Etuutta ei luettu",
+    "unknownAuthority": "lähettäjää ei luettu",
+    "decisionDate": "Päätetty {date}",
+    "reviewDone": "Tarkistus tallennettu."
+  },
+  "factKey": {
+    "expenses": {
+      "large_recent_amount": "Viimeaikainen suuri meno",
+      "large_recent_kind": "Menon laji"
+    },
+    "housing": {
+      "rent_monthly": "Vuokra",
+      "utilities_monthly": "Asumisen lisäkulut"
+    },
+    "income": {
+      "earned_monthly_gross": "Ansiotulot, brutto",
+      "other_monthly": "Muut tulot"
+    }
+  },
+  "code": {
+    "health_care": "Terveydenhuolto",
+    "dental": "Hammashoito",
+    "housing": "Asuminen",
+    "other": "Muu"
+  },
+  "authority": {
+    "kela": "Kela",
+    "employment_services": "Työvoimapalvelut",
+    "other": "muu viranomainen"
+  },
+  "review": {
+    "title": "Tarkistuksesi",
+    "intro": "Tarkista, mitä asiakirjasta luettiin. Mitään ei tallenneta ennen kuin lähetät tarkistuksen.",
+    "loading": "Ladataan päätöstä…",
+    "fact": {
+      "confirm": "Oikein",
+      "correct": "Korjaa",
+      "dismiss": "Poista"
+    },
+    "decision": {
+      "confirm": "Säilytä muutoksineni",
+      "dismiss": "Poista tämä päätös"
+    },
+    "newValue": "Oikea arvo",
+    "value": "Arvo",
+    "month": "Kuukausi, jota se koskee (VVVV-KK)",
+    "date": "Päivä, josta alkaen",
+    "skip": "Ohita: asiakirjassa ei kerrota tätä",
+    "notGiven": "Ei annettu",
+    "field": {
+      "authority": "Lähettäjä",
+      "benefit": "Etuus",
+      "decision_date": "Päätöspäivä",
+      "sent_date": "Lähetyspäivä",
+      "delivery_method": "Miten se tuli",
+      "period_start": "Kausi alkaa",
+      "period_end": "Kausi päättyy (tyhjä, jos jatkuu)",
+      "amount": "Määrä",
+      "income_basis_monthly": "Huomioitu tulo kuukaudessa"
+    },
+    "delivery": {
+      "post": "Postitse",
+      "electronic": "Sähköisesti",
+      "in_person": "Henkilökohtaisesti"
+    },
+    "legalBasis": "Oikeusperuste",
+    "appeal": "{type} {days} päivän kuluessa: {recipient}",
+    "appealType": {
+      "reconsideration": "Oikaisuvaatimus",
+      "appeal": "Valitus"
+    },
+    "fix": "Osa vastauksista pitää tarkistaa.",
+    "submit": "Lähetä tarkistus",
+    "sending": "Lähetetään…",
+    "error": {
+      "amount": "Anna summa euroina, esimerkiksi 850,50.",
+      "choose": "Valitse yksi.",
+      "month": "Anna kuukausi muodossa VVVV-KK, esimerkiksi 2026-09.",
+      "date": "Anna päivämäärä.",
+      "periodStart": "Anna alkupäivä tai tyhjennä loppupäivä.",
+      "periodEnd": "Anna loppupäivä, joka ei ole ennen alkupäivää, tai jätä se tyhjäksi."
+    },
+    "unit": {
+      "eur": "€"
+    }
+  }
+}

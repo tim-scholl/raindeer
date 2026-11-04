@@ -11,7 +11,6 @@ from typing import Any, Final
 from uuid import UUID
 
 import httpx
-import httpx2
 from sqlalchemy import text
 
 from auth_support import new_rsa_key, signed_token
@@ -31,7 +30,7 @@ from raindeer.intake.ocr import ocr_provider
 from raindeer.intake.pipeline import IntakeModels
 from raindeer.llm.aliases import DEFAULT_EXTERNAL_ALIASES
 from raindeer.llm.client import LlmClient
-from raindeer.llm.replay import CassetteMissError, ReplayTransport
+from raindeer.llm.replay import MultiCassetteTransport
 from raindeer.llm.tracing import ModelTracer
 from raindeer.worker.intake import run_intake
 from raindeer.worker.tasks import run_crosscheck
@@ -59,24 +58,6 @@ class SettableClock:
 
     def now(self) -> datetime:
         return self.value or datetime.now(UTC)
-
-
-class MultiCassetteTransport(httpx2.AsyncBaseTransport):
-    """Answers each model request from the first of several cassettes that recorded it: intake's
-    OCR, classification and extraction were recorded one stage and document per cassette."""
-
-    def __init__(self, cassettes: Sequence[Path]) -> None:
-        self._transports = [ReplayTransport("replay", path) for path in cassettes]
-
-    async def handle_async_request(self, request: httpx2.Request) -> httpx2.Response:
-        miss: CassetteMissError | None = None
-        for transport in self._transports:
-            try:
-                return await transport.handle_async_request(request)
-            except CassetteMissError as error:
-                miss = error
-        assert miss is not None, "no cassettes given"
-        raise miss
 
 
 @dataclass

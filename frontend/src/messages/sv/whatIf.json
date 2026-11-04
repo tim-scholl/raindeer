@@ -1,0 +1,31 @@
+{
+  "title": "Tänk om",
+  "intro": "Se hur en förändring i ditt liv skulle påverka dina förmåner, innan du bestämmer dig.",
+  "loading": "Dina scenarier laddas…",
+  "comingTitle": "Kommer snart",
+  "coming": "Simuleringar räknas ut när reglerna för förmånerna är på plats. Det här är förändringarna du kommer att kunna pröva:",
+  "soon": "Kommer",
+  "type": {
+    "take_job": {
+      "title": "Jag tar emot ett jobb",
+      "body": "Hur lönen skulle ändra dina förmåner, månad för månad."
+    },
+    "job_ends": {
+      "title": "Mitt jobb tar slut",
+      "body": "Vad du kunde få och vad du kan ansöka om."
+    },
+    "move_or_rent_change": {
+      "title": "Jag flyttar eller min hyra ändras",
+      "body": "Hur ett nytt hem eller en ny hyra påverkar ditt bostadsbidrag."
+    },
+    "household_change": {
+      "title": "Mitt hushåll ändras",
+      "body": "Att flytta ihop, separera eller ett barn som kommer till hushållet."
+    }
+  },
+  "savedTitle": "Sparade scenarier",
+  "status": {
+    "saved": "Sparat",
+    "confirmed": "Bekräftat"
+  }
+}

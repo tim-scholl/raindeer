@@ -19,6 +19,7 @@ from pydantic import ValidationError
 from raindeer.config import Settings
 from raindeer.llm.replay import (
     MAX_STORED_BODY_BYTES,
+    CassetteDirectoryTransport,
     CassetteMissError,
     ReplayTransport,
     transport_from_settings,
@@ -295,6 +296,42 @@ def test_record_and_replay_need_a_cassette() -> None:
         ReplayTransport("replay", None)
     with pytest.raises(ValueError, match="cassette"):
         ReplayTransport("record", None)
+
+
+# --- A directory of cassettes (ADR-0027) ------------------------------------------------
+
+
+async def _record_embedding(cassette: Path, body: dict[str, Any]) -> None:
+    async with _client(ReplayTransport("record", cassette, inner=_server().transport())) as client:
+        await client.post("/v1/embeddings", json=body)
+
+
+async def test_a_cassette_directory_answers_from_every_cassette_under_it(tmp_path: Path) -> None:
+    other = {**EMBED_BODY, "input": ["TEST: three"]}
+    await _record_embedding(tmp_path / "one.json", EMBED_BODY)
+    await _record_embedding(tmp_path / "stage" / "two.json.gz", other)
+    # Kept with the cassettes in evals/fixtures/llm/intake, but not cassettes.
+    (tmp_path / "outcomes.json").write_text('{"format": 1, "outcomes": {}}')
+
+    async with _client(CassetteDirectoryTransport(tmp_path)) as client:
+        for body in (EMBED_BODY, other):
+            assert (await client.post("/v1/embeddings", json=body)).status_code == 200
+
+
+async def test_a_request_no_cassette_recorded_fails_as_an_unreachable_gateway(
+    tmp_path: Path,
+) -> None:
+    await _record_embedding(tmp_path / "one.json", EMBED_BODY)
+
+    async with _client(CassetteDirectoryTransport(tmp_path)) as client:
+        with pytest.raises(httpx2.ConnectError):
+            await client.post("/v1/chat/completions", json=CHAT_BODY)
+
+
+def test_a_directory_without_cassettes_is_refused(tmp_path: Path) -> None:
+    (tmp_path / "pages.json").write_text("[]")
+    with pytest.raises(ValueError, match="no cassettes"):
+        CassetteDirectoryTransport(tmp_path)
 
 
 # --- Settings and the pytest guard -------------------------------------------------------

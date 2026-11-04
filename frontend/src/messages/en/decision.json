@@ -1,0 +1,59 @@
+{
+  "title": "Decision on {benefit}",
+  "unknownBenefit": "Decision",
+  "loading": "Loading the decision…",
+  "fields": {
+    "title": "What the decision says",
+    "authority": "Authority",
+    "benefit": "Benefit",
+    "decisionDate": "Decision date",
+    "sentDate": "Sent",
+    "deliveryMethod": "Delivered",
+    "period": "Period",
+    "amount": "Amount",
+    "incomeBasis": "Income used",
+    "legalBasis": "Legal basis",
+    "appeal": "How to appeal",
+    "notGiven": "Not in the document",
+    "corrected": "Corrected by you"
+  },
+  "delivery": {
+    "post": "By post",
+    "electronic": "Electronically",
+    "in_person": "In person"
+  },
+  "appeal": {
+    "title": "If you disagree",
+    "type": {
+      "reconsideration": "Reconsideration request",
+      "appeal": "Appeal"
+    },
+    "to": "To {recipient}, within {days}",
+    "none": "The decision gives no appeal instructions.",
+    "draft": "Draft request",
+    "unavailable": "Drafting this request isn't available yet.",
+    "noDraft": "No draft can be started from this decision."
+  },
+  "document": {
+    "title": "Original document",
+    "open": "Open the document"
+  },
+  "citations": {
+    "title": "Legal sources",
+    "open": "Read the section"
+  },
+  "explanation": {
+    "title": "What this means",
+    "modes": {
+      "label": "Explanation style",
+      "plain_language": "Plain language",
+      "easy_language": "Easy language",
+      "legal_detail": "Legal detail"
+    },
+    "none": "This decision hasn't been explained yet.",
+    "failed": "The explanation couldn't be prepared.",
+    "request": "Explain this decision",
+    "preparing": "Preparing the explanation…",
+    "removed": "{count, plural, one {# statement was} other {# statements were}} left out because the source couldn't be checked."
+  }
+}

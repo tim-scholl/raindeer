@@ -17,10 +17,11 @@ from raindeer.db.repositories import (
     DocumentRepository,
     ExtractionRepository,
 )
-from raindeer.domain.fact_keys import ProvenanceKind
+from raindeer.domain.fact_keys import ProvenanceKind, fact_key
 from raindeer.domain.kinds import DocumentType, ReceivedVia
 from raindeer.domain.models import Document
 from raindeer.domain.statuses import DecisionStatus, DocumentFailureReason, DocumentStatus
+from raindeer.domain.values import FactValueType
 from raindeer.intake.catalog import document_specs
 from raindeer.intake.facts import plan_stored
 from raindeer.queries._items import (
@@ -73,6 +74,9 @@ class MissingValueItem(ViewModel):
     valid_from: date | None
     valid_to: date | None
     validity_known: bool
+    # The fact key's: the input to offer, and whether an unknown validity is a month.
+    value_type: FactValueType
+    periodic: bool
 
 
 class DocumentDetail(ViewModel):
@@ -145,6 +149,8 @@ async def _missing_values(ctx: ViewContext, document: Document) -> list[MissingV
             valid_from=slot.valid_from,
             valid_to=slot.valid_to,
             validity_known=slot.validity_known,
+            value_type=(spec := fact_key(slot.key)).value_type,
+            periodic=spec.periodic,
         )
         for slot in plan_stored(extraction, document_specs()).missing
     ]

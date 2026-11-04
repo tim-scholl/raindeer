@@ -1,0 +1,132 @@
+{
+  "value": {
+    "perMonth": "{amount} a month",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "from": "from {start}",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "due": {
+    "today": "today",
+    "in": "{days, plural, one {tomorrow} other {in # days}}",
+    "ago": "{days, plural, one {yesterday} other {# days ago}}"
+  },
+  "benefit": {
+    "yleistuki": "general support",
+    "housing_allowance": "housing allowance",
+    "toimeentulotuki": "social assistance",
+    "other": "another benefit"
+  },
+  "benefitStatus": {
+    "paid": "Paid",
+    "changed": "Changed",
+    "maybe_eligible": "Maybe eligible",
+    "ended": "Ended",
+    "not_relevant": "Not relevant"
+  },
+  "documentType": {
+    "unclassified": "unrecognised document",
+    "kela_decision": "Kela decision",
+    "incomes_register_extract": "Incomes Register extract",
+    "payslip": "payslip",
+    "rental_agreement": "rental agreement",
+    "employment_services_letter": "employment services letter",
+    "invoice": "invoice",
+    "receipt": "receipt"
+  },
+  "deadlineKind": {
+    "reconsideration_request": "Reconsideration request",
+    "appeal": "Appeal",
+    "information_reply": "Reply with information",
+    "change_report": "Report a change",
+    "other": "Deadline"
+  },
+  "deadlineStatus": {
+    "proposed": "Found, not tracked",
+    "tracked": "Tracked",
+    "dismissed": "Dismissed",
+    "done": "Done",
+    "missed": "Passed"
+  },
+  "assumption": {
+    "sent_date_from_decision_date": "The letter has no sending date, so the decision date was used.",
+    "shortest_delivery": "Assumes the shortest delivery time for the way it was sent.",
+    "letter_period_differs": "The period in the letter differs from the one in the law; the law's period was used.",
+    "letter_period_only": "Uses the period the letter states."
+  },
+  "obligationKind": {
+    "job_applications": "Job applications",
+    "income_reporting": "Report your income",
+    "other": "Recurring task"
+  },
+  "draftType": {
+    "reconsideration_request": "Reconsideration request",
+    "change_report": "Change report",
+    "data_request": "Data request",
+    "benefit_application_preparation": "Benefit application",
+    "decision_grounds_request": "Request for the grounds of a decision",
+    "information_request_reply": "Reply to a request for information",
+    "appeal": "Appeal"
+  },
+  "draftStatus": {
+    "drafting": "Draft",
+    "ready": "Ready to submit",
+    "submitted": "Submitted",
+    "awaiting": "Waiting for a reply",
+    "answered": "Answered",
+    "discarded": "Discarded"
+  },
+  "action": {
+    "accept_finding": "Accept",
+    "dismiss_finding": "Dismiss",
+    "track_deadline": "Track deadline",
+    "dismiss_deadline": "Dismiss",
+    "complete_deadline": "Mark done",
+    "confirm_fact": "Confirm",
+    "dismiss_fact": "Dismiss",
+    "retry_document": "Try again",
+    "discard_draft": "Discard draft"
+  },
+  "finding": {
+    "new_decision": {
+      "title": "New decision: {benefit}",
+      "bodyChanged": "Changes from {previous} to {amount} a month.",
+      "bodyAmount": "{amount} a month.",
+      "bodyNoAmount": "Open the decision to see what it says.",
+      "link": "Review decision"
+    },
+    "income_mismatch": {
+      "title": "Your income doesn't match the decision",
+      "body": "For {period}, the decision assumes {expected}. Your documents show {observed}."
+    },
+    "deadline_found": {
+      "title": "Deadline found: {date}",
+      "body": "{fromDecision, select, true {Computed by rule from your decision, not read by the AI.} other {Computed by rule, not read by the AI.}}",
+      "link": "Open the decision"
+    },
+    "possible_entitlement": {
+      "title": "You may be entitled to {benefit}",
+      "bodyAmount": "Estimated at {amount} a month. This is an estimate, not a decision.",
+      "bodyNoAmount": "Check whether you can apply."
+    },
+    "rule_change": {
+      "title": "A rule changes on {date}",
+      "body": "{count, plural, =0 {It doesn't affect anything in your file yet.} one {It affects one item in your file.} other {It affects # items in your file.}}"
+    },
+    "agent_proposal": {
+      "title": "A suggested change to your file",
+      "body": "{command, select, track_deadline {An assistant suggests tracking a deadline.} dismiss_deadline {An assistant suggests dismissing a deadline.} other {An assistant suggests a change.}} Nothing changes until you accept it."
+    },
+    "document_review": {
+      "title": "Check what was read: {documentType}",
+      "body": "{toCheck, plural, =0 {Nothing to check} one {One value to check} other {# values to check}}, {missing, plural, =0 {none missing} one {one missing} other {# missing}}.",
+      "link": "Review document"
+    }
+  },
+  "entry": {
+    "reminder": "Reminder {date}",
+    "replyExpected": "Reply expected",
+    "updated": "Updated {date}",
+    "openDraft": "Open draft"
+  }
+}

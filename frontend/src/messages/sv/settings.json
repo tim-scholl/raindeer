@@ -1,0 +1,21 @@
+{
+  "title": "Inställningar",
+  "emailReminders": "Påminnelser per e-post",
+  "emailRemindersHint": "Ett e-postmeddelande före en tidsfrist du följer.",
+  "save": "Spara",
+  "saved": "Sparat.",
+  "account": {
+    "title": "Ditt konto",
+    "export": "Ladda ner dina uppgifter",
+    "exportHint": "Allt rAIndeer har om dig, som en JSON-fil.",
+    "exporting": "Filen förbereds…",
+    "deleteTitle": "Radera dina uppgifter",
+    "deleteBody": "Detta raderar dina dokument, uppgifter, tidsfrister och utkast för gott och loggar ut dig. Det går inte att ångra.",
+    "confirmWord": "RADERA",
+    "confirmLabel": "Skriv {word} för att bekräfta",
+    "delete": "Radera mina uppgifter",
+    "deleting": "Raderar…",
+    "signInAccount": "Ditt inloggningskonto finns kvar. Hantera eller radera det i kontokonsolen.",
+    "accountConsole": "Öppna kontokonsolen"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Tidslinje",
+  "intro": "Dina tidsfrister, skyldigheter och svar du väntar på, efter datum.",
+  "loading": "Tidslinjen läses in…",
+  "empty": "Det finns inget på din tidslinje ännu. Tidsfrister från dina beslut och utkast som väntar på svar visas här.",
+  "today": "I dag är det <date></date>"
+}

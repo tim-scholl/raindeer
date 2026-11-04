@@ -1,0 +1,39 @@
+{
+  "intro": "Vad rAIndeer vet om dig och var varje uppgift kommer ifrån. Rätta det som är fel.",
+  "loading": "Dina uppgifter laddas…",
+  "empty": "Dina uppgifter är tomma. Uppgifter visas här när du svarar på frågorna eller laddar upp ett dokument.",
+  "category": {
+    "household": "Hushåll",
+    "housing": "Boende",
+    "income": "Inkomster",
+    "situation": "Din situation",
+    "benefits": "Förmåner du får",
+    "expenses": "Utgifter"
+  },
+  "proposed": "Väntar på att du kontrollerar den",
+  "correct": "Rätta",
+  "cancel": "Avbryt",
+  "save": "Spara rättelsen",
+  "saving": "Sparar…",
+  "newValue": "Rätt värde för {label}",
+  "persons": "{count, plural, one {# person} other {# personer}}",
+  "factKey": {
+    "household": {
+      "adults": "Vuxna i hushållet",
+      "children": "Barn i hushållet"
+    },
+    "housing": {
+      "type": "Typ av bostad",
+      "municipality": "Kommun"
+    },
+    "situation": {
+      "main": "Huvudsaklig situation",
+      "since": "Situationen sedan"
+    },
+    "benefits": {
+      "receives_yleistuki": "Får allmänt stöd (yleistuki)",
+      "receives_housing_allowance": "Får bostadsbidrag",
+      "receives_toimeentulotuki": "Får utkomststöd"
+    }
+  }
+}

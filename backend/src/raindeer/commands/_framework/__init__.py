@@ -6,7 +6,9 @@ from raindeer.commands._framework.context import (
     Clock,
     CommandContext,
     CommandResult,
+    FrozenClock,
     SystemClock,
+    clock_from_settings,
 )
 from raindeer.commands._framework.dispatch import CommandServices, dispatch
 from raindeer.commands._framework.errors import (
@@ -48,6 +50,7 @@ __all__ = [
     "CommandServices",
     "CommandSpec",
     "DeferredJob",
+    "FrozenClock",
     "IdempotencyConflictError",
     "InMemoryJobQueue",
     "InvalidInputError",
@@ -59,6 +62,7 @@ __all__ = [
     "SystemClock",
     "TransitionNotAllowedError",
     "UnknownCommandError",
+    "clock_from_settings",
     "command",
     "dispatch",
     "open_proposals",

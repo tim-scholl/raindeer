@@ -1,0 +1,59 @@
+{
+  "title": "Päätös: {benefit}",
+  "unknownBenefit": "Päätös",
+  "loading": "Ladataan päätöstä…",
+  "fields": {
+    "title": "Mitä päätöksessä sanotaan",
+    "authority": "Viranomainen",
+    "benefit": "Etuus",
+    "decisionDate": "Päätöspäivä",
+    "sentDate": "Lähetetty",
+    "deliveryMethod": "Toimitustapa",
+    "period": "Ajanjakso",
+    "amount": "Määrä",
+    "incomeBasis": "Käytetyt tulot",
+    "legalBasis": "Lainkohdat",
+    "appeal": "Muutoksenhaku",
+    "notGiven": "Ei asiakirjassa",
+    "corrected": "Korjasit tämän"
+  },
+  "delivery": {
+    "post": "Postitse",
+    "electronic": "Sähköisesti",
+    "in_person": "Henkilökohtaisesti"
+  },
+  "appeal": {
+    "title": "Jos olet eri mieltä",
+    "type": {
+      "reconsideration": "Oikaisuvaatimus",
+      "appeal": "Valitus"
+    },
+    "to": "Vastaanottaja {recipient}, aikaa {days}",
+    "none": "Päätöksessä ei ole muutoksenhakuohjetta.",
+    "draft": "Laadi pyyntö",
+    "unavailable": "Tämän pyynnön laatiminen ei ole vielä käytettävissä.",
+    "noDraft": "Tästä päätöksestä ei voi aloittaa luonnosta."
+  },
+  "document": {
+    "title": "Alkuperäinen asiakirja",
+    "open": "Avaa asiakirja"
+  },
+  "citations": {
+    "title": "Oikeuslähteet",
+    "open": "Lue pykälä"
+  },
+  "explanation": {
+    "title": "Mitä tämä tarkoittaa",
+    "modes": {
+      "label": "Selitystapa",
+      "plain_language": "Yleiskieli",
+      "easy_language": "Selkokieli",
+      "legal_detail": "Oikeudelliset yksityiskohdat"
+    },
+    "none": "Päätöstä ei ole vielä selitetty.",
+    "failed": "Selitystä ei voitu laatia.",
+    "request": "Selitä päätös",
+    "preparing": "Selitystä laaditaan…",
+    "removed": "{count, plural, one {# väite jätettiin pois, koska sen lähdettä} other {# väitettä jätettiin pois, koska niiden lähdettä}} ei voitu tarkistaa."
+  }
+}

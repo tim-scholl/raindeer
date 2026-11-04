@@ -1,0 +1,41 @@
+{
+  "title": "Your situation now",
+  "loading": "Loading your situation…",
+  "expected": {
+    "label": "Expected each month",
+    "note": "Your paid benefits together"
+  },
+  "deadlines": {
+    "label": "Open deadlines",
+    "next": "Next: {what}"
+  },
+  "findings": {
+    "title": "Findings to review",
+    "new": "{count} new",
+    "empty": "Nothing new to review."
+  },
+  "comingUp": {
+    "title": "Coming up",
+    "timeline": "Open timeline",
+    "empty": "Nothing coming up."
+  },
+  "benefits": {
+    "title": "Your benefits",
+    "all": "All benefits"
+  },
+  "drafts": {
+    "title": "Drafts to finish",
+    "all": "All drafts"
+  },
+  "reminders": {
+    "title": "Reminders",
+    "about": "{type, select, deadline {Deadline} obligation {Obligation} other {Reminder}}",
+    "sent": "Sent {days, plural, one {# day} other {# days}} before"
+  },
+  "empty": {
+    "title": "Your file is still empty",
+    "body": "Answer a few questions about your situation and add your first document. Then this page shows what needs your attention.",
+    "onboarding": "Answer the questions",
+    "documents": "Add a document"
+  }
+}
