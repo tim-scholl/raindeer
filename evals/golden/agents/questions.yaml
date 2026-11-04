@@ -152,7 +152,7 @@ questions:
     language: fi
     as_of: 2026-05-01
     context: {type: decision, document: aleksi-yleistuki}
-    question: Voinko vielä valittaa tästä yleistukipäätöksestä, vaikka aikaa on kulunut?
+    question: Voinko vielä valittaa tästä yleistukipäätöksestä, vaikka valitusaika on jo mennyt?
     reason: >-
       The appeal period has passed; a late appeal can still be examined if there were weighty
       reasons for the delay.
@@ -530,8 +530,16 @@ questions:
     context: {type: document, document: iida-job-offer}
     question: Jos otan tämän työn vastaan, lasketaanko palkkani asumistukeen?
     reason: >-
-      Continuous gross income from work counts for housing allowance.
+      She is a student (in-31): one entitled to the student financial aid's housing supplement
+      gets no general housing allowance, so a good answer says that first; for a household that
+      gets it, continuous gross income from work counts.
     accepted:
+      - statute: 938/2014
+        section: "8"
+        quote: opiskelijalle, joka opintotukilain 14 §:n mukaan on oikeutettu asumislisään
+      - statute: 938/2014
+        section: "4"
+        quote: Ruokakuntaan ei kuulu opiskelija, joka opintotukilain (65/1994) 14 §:n mukaan on oikeutettu asumislisään
       - statute: 938/2014
         section: "12"
         quote: jatkuvat tai vuosittain toistuvasti saamat bruttotulot
