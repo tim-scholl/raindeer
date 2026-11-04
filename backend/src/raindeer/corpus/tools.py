@@ -40,6 +40,7 @@ from raindeer.corpus.search import (
     or_query,
     vector_order,
 )
+from raindeer.corpus.statutes import STATUTES
 from raindeer.db.repositories.corpus import CorpusRepository
 from raindeer.domain.base import DomainModel
 from raindeer.domain.corpus import (
@@ -143,6 +144,15 @@ class PassageLinks(DomainModel):
 
 
 type AgentCorpusResult = Passage | PassageSearch | PassageLinks | Unserved
+
+
+def passage_text(found: Passage, language: Language) -> PublicText:
+    """A passage as the verifier reads it (task 7.11): its act's title and number, its label and
+    heading, then its subsections, one per line. Corpus text only, so public (ADR-0022)."""
+    title = STATUTES[found.statute_id].titles[language]
+    heading = f" {found.heading}" if found.heading else ""
+    lines = [f"{title} ({found.statute_id}), {found.label}{heading}", *found.subsections]
+    return public_text("\n".join(lines))
 
 
 def public_result(result: AgentCorpusResult, handles: Handles) -> PublicText:

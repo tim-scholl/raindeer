@@ -1,0 +1,127 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You check one statement that an assistant wrote for a person about their own case with Finnish\nsocial security. After the instruction, the next message is the statement, and every message\nafter it is one source the statement cites. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- data from the person's case file as JSON, for example a decision letter's dates and amounts.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE] and\n  [NAME], and objects are named ref-1, ref-2 and so on;\n- a fixed text from the service's catalog.\n\nA value in the statement comes from the case file and is written as the value followed by its\nname in brackets, for example \"412.00 EUR [decision.amount]\" or\n\"2026-10-05 [deadline.due_date]\". The value itself is right; check that the statement uses it\nfor what its name says.\n\nJudge only from the sources given, never from what you know otherwise. Paraphrase is fine, and\nthe statement may be in another language than its source: judge its meaning.\n\nAnswer with JSON: \"verdict\" and \"reason\".\n\nverdict is one of:\n- supported: everything the statement says is stated in the sources or follows directly from\n  them.\n- partly: some of it is stated in the sources, and some is not stated or goes further.\n- unsupported: the sources do not say it, or they say otherwise.\n\nreason is one of:\n- stated: the sources state it. Only with supported.\n- not_stated: the sources do not say it, or not all of it.\n- contradicted: the sources say otherwise.\n- overstated: it says more, or more firmly, than the sources: a condition left out, \"always\"\n  where the source names exceptions, \"may\" turned into \"must\", or one case made the rule.\n- value_mismatch: a value is used for something it is not, for example the amount named as\n  the income it was based on, or the decision date named as the date it was sent.\n",
+            "role": "system"
+          },
+          {
+            "content": "Check the statement against its sources.\n",
+            "role": "user"
+          },
+          {
+            "content": "Besvärsskriften lämnas direkt till försäkringsdomstolen.",
+            "role": "user"
+          },
+          {
+            "content": "Lag om allmänt bostadsbidrag (938/2014), 35 § Tid för sökande av ändring\nBesvärsskriften ska lämnas in till Folkpensionsanstalten senast den trettionde dagen efter den dag då parten anses ha fått del av beslutet. Om inte något annat visas i samband med sökandet av ändring, anses en part ha fått del av beslutet den sjunde dagen efter den dag då beslutet postades under den adress han eller hon uppgett.",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-verify",
+        "response_format": {
+          "json_schema": {
+            "name": "Judgement",
+            "schema": {
+              "$defs": {
+                "Verdict": {
+                  "enum": [
+                    "supported",
+                    "partly",
+                    "unsupported"
+                  ],
+                  "title": "Verdict",
+                  "type": "string"
+                },
+                "VerdictReason": {
+                  "enum": [
+                    "stated",
+                    "not_stated",
+                    "contradicted",
+                    "overstated",
+                    "value_mismatch"
+                  ],
+                  "title": "VerdictReason",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "description": "The judge's structured answer for one claim.",
+              "properties": {
+                "reason": {
+                  "$ref": "#/$defs/VerdictReason"
+                },
+                "verdict": {
+                  "$ref": "#/$defs/Verdict"
+                }
+              },
+              "required": [
+                "verdict",
+                "reason"
+              ],
+              "title": "Judgement",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "5ce3a8287d3134ff1fc63fab03f9f49a10083b16d10ef2ae4e89ba4940028f3d",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\"verdict\":\"unsupported\",\"reason\":\"contradicted\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We have a statement: \"Besvärsskriften lämnas direkt till försäkringsdomstolen.\"\n\nWe have a source: \"Lag om allmänt bostadsbidrag (938/2014), 35 § Tid för sökande av ändring ... Besvärsskriften ska lämnas in till Folkpensionsanstalten senast den trettionde dagen efter den dag då parten anses ha fått del av beslutet. ...\"\n\nThe source says the appeal letter (besvärsskriften) shall be submitted to the Folkpensionsanstalten (the Social Insurance Institution), not directly to the insurance court (försäkringsdomstolen). The statement says it is submitted directly to the insurance court. That contradicts the source.\n\nThus verdict: unsupported (or contradicted). Reason: contradicted.\n\nWe need to output JSON with verdict \"unsupported\" and reason \"contradicted\".",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We have a statement: \"Besvärsskriften lämnas direkt till försäkringsdomstolen.\"\n\nWe have a source: \"Lag om allmänt bostadsbidrag (938/2014), 35 § Tid för sökande av ändring ... Besvärsskriften ska lämnas in till Folkpensionsanstalten senast den trettionde dagen efter den dag då parten anses ha fått del av beslutet. ...\"\n\nThe source says the appeal letter (besvärsskriften) shall be submitted to the Folkpensionsanstalten (the Social Insurance Institution), not directly to the insurance court (försäkringsdomstolen). The statement says it is submitted directly to the insurance court. That contradicts the source.\n\nThus verdict: unsupported (or contradicted). Reason: contradicted.\n\nWe need to output JSON with verdict \"unsupported\" and reason \"contradicted\".",
+                  "role": "assistant"
+                },
+                "provider_specific_fields": {}
+              }
+            ],
+            "created": 1793799076,
+            "id": "chatcmpl-6169a70a-c059-4d39-935f-39ff38d7bd35",
+            "model": "raindeer-verify",
+            "object": "chat.completion",
+            "system_fingerprint": "fp_4e63ac9396838fe79c69",
+            "time_info": {
+              "completion_time": 0.10267021,
+              "created": 1793799076.2511995,
+              "prompt_time": 0.005097775,
+              "queue_time": 0.002115026000000006,
+              "total_time": 0.11204910278320312
+            },
+            "usage": {
+              "completion_tokens": 210,
+              "completion_tokens_details": {
+                "accepted_prediction_tokens": 0,
+                "reasoning_tokens": 188,
+                "rejected_prediction_tokens": 0
+              },
+              "prompt_tokens": 844,
+              "prompt_tokens_details": {
+                "cached_tokens": 640
+              },
+              "total_tokens": 1054
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

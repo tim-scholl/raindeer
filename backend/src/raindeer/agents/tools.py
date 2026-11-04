@@ -122,6 +122,8 @@ class ToolOutput:
     objects: tuple[ObjectRef, ...] = ()
     # A fixed code when the call was refused (`not_found`, `invalid_transition`, ...).
     error: str | None = None
+    # The section versions a corpus tool returned: what a `legal` claim may cite (ADR-0024).
+    passages: tuple[Passage, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -186,7 +188,10 @@ async def _get_decision(ctx: ToolContext, args: DecisionArguments) -> ToolOutput
     found = await _in_view(ctx, lambda view: load_decision(view, args.decision_id))
     if found is None:
         return await error_output(ObjectNotFoundError.code)
-    return await case_output(ctx, found, [ObjectRef(type=ObjectType.DECISION, id=found.id)])
+    objects = [ObjectRef(type=ObjectType.DECISION, id=found.id)]
+    # Its deadlines are in the result too: a claim may name their due dates (task 7.11).
+    objects += [ObjectRef(type=ObjectType.DEADLINE, id=d.id) for d in found.deadlines]
+    return await case_output(ctx, found, objects)
 
 
 async def _get_document(ctx: ToolContext, args: DocumentArguments) -> ToolOutput:
@@ -309,7 +314,19 @@ class ExpandArguments(_Arguments):
 
 
 async def _corpus_output(ctx: ToolContext, result: AgentCorpusResult) -> ToolOutput:
-    return ToolOutput(text=public_result(result, ctx.handles))
+    return ToolOutput(text=public_result(result, ctx.handles), passages=_passages(result))
+
+
+def _passages(result: AgentCorpusResult) -> tuple[Passage, ...]:
+    match result:
+        case Passage():
+            return (result,)
+        case PassageSearch():
+            return result.passages
+        case PassageLinks():
+            return result.references + result.referenced_by
+        case _:
+            return ()
 
 
 async def _get_section(ctx: ToolContext, args: SectionArguments) -> ToolOutput:

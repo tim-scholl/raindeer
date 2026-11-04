@@ -823,7 +823,7 @@ Notes:
 - Owner: `just migrate` (0008), done 2026-11-04. No live call, no spend.
 
 ## 7.11 The verifier, claims and citations
-Status: todo
+Status: done (2026-11-04)
 Depends on: 7.6
 Suggested model: opus xhigh
 
@@ -842,12 +842,65 @@ Files: `backend/src/raindeer/agents/{claims,verifier}.py`, `backend/src/raindeer
 `evals/fixtures/llm/agents/`, tests.
 
 Done when:
-- [ ] Each code check refuses its case (tests); a claim citing a section the run didn't retrieve
+- [x] Each code check refuses its case (tests); a claim citing a section the run didn't retrieve
   never reaches the model
-- [ ] The resolver resolves every slot name the agent eval allows (`SLOT_NAMES` in
+- [x] The resolver resolves every slot name the agent eval allows (`SLOT_NAMES` in
   `raindeer.evals.agents.refs`, task 7.8; test)
-- [ ] Replayed: a supported claim kept, an unsupported one removed, the count right
-- [ ] `just lint test` green
+- [x] Replayed: a supported claim kept, an unsupported one removed, the count right
+- [x] `just lint test` green
+
+Notes:
+- 7.11 (2026-11-04), Opus 5.5. Owner approved the plan with its four choices: about six legal
+  claims of the eval set recorded live, case claims tested on a scripted judge only (7.12 and
+  7.13 record them in real runs), `decision.amount` without a unit (the letter's amount for its
+  period; `income_basis_monthly` is `eur_per_month`, `appeal.period_days` `days`), and
+  `deadline.due_date` with provenance `calculated`, as the views badge it.
+- `agents/claims.py` (pure): `ModelClaim` is what a model writes (text runs, slots, cites by
+  handle or catalog entry; digits refused per claim, not by the schema, so one claim can't fail
+  the answer). `check_claim` returns a domain `Claim` with ids and resolved slots, or one
+  `ClaimRefusal`: `digit`, `unknown_reference`, `section_not_retrieved`, `section_not_served`
+  (outside `[valid_from, valid_to)` on the run's `as_of`, or repealed), `object_not_returned`,
+  `catalog_unknown`, `unresolved_slot`. `SLOT_READERS` covers `SLOT_NAMES` (test); a decision
+  slot without a ref reads the subject decision, which must be in the evidence too; the stored
+  slot gets the object's id.
+- The run collects `RunEvidence` (`AgentResult.evidence`): the corpus tools' passages
+  (`ToolOutput.passages`) and every distinct output that returned each object; the caller adds
+  the objects it put in the first messages. `get_decision` now lists the decision's deadlines
+  among its objects (review), so a claim may name their due dates.
+- `agents/verifier.py`: `load_slot_sources` reads the returned decisions and deadlines in one
+  view transaction; `verify_claims` runs the checks, then one `verify_claim` v1 call per
+  remaining claim (four at a time, a task group; the first model error is raised), keeps
+  `supported`, and counts the rest in `removed_claims`. `Judgement` ties `stated` to `supported`
+  (review), so an answer at odds with itself is invalid; invalid twice removes the claim. The
+  judge gets the instruction, the statement (redacted, slots as `412.00 EUR [decision.amount]`)
+  and one user message per source: the passage as corpus text (`corpus.tools.passage_text`), the
+  object outputs as the model read them, or the catalog text. No layout text of its own: the
+  first layout's labels were `PublicText` outside ADR-0022's sources (the guard test caught it).
+- `commands/_claims.py`: `store_citations(ctx, owner, verified, alias)` writes one `verified`
+  citation per cited section version with the verifier alias, and sets
+  `SectionCitation.citation_id` (new, optional). Case and catalog citations stay in the claim
+  (the table points into the corpus). Tested through a fake command; 7.12–7.14's commands call it.
+- For 7.13 and 7.14: `verify_claims(catalog=...)` takes `PublicText`; no module may make public
+  catalog text yet (`tests/security/test_security_public.py`), so the referral or draft catalog
+  loader joins the callers with an ADR-0022 amendment, or the text goes as redacted.
+- Recorded (`just record-verify`, `raindeer.evals.agents.verify_cases`): c-01–c-04, c-43, c-44
+  from `evals/golden/agents/claims.yaml`, passages from the Finlex fixtures, one cassette each
+  under `evals/fixtures/llm/agents/verify/`. Recorded twice (the first layout was replaced); the
+  judge's verdicts differed between the two on c-04 (`partly`, then `unsupported`; both remove
+  it) and c-43 (`unsupported`, then `supported`). The replay test pins the second recording, with
+  c-04 as a known difference from its label. Redaction takes c-43's first words "Ändring i" for
+  a name, so the judge reads "[NAME] ett beslut …" (STATUS.md, Needs owner review; a strict
+  xfail test turns red once redaction keeps the words).
+- Tests: `tests/agents/test_agents_{claims,verifier,verifier_cassettes}.py` with
+  `claims_support.py`, `tests/commands/test_commands_claims.py`, additions to the runtime and
+  tool tests.
+- Review: nothing blocking. Applied: every output per object, `get_decision`'s deadlines, the
+  verdict–reason rule, tests of the validity window's first day and of an unreturned subject
+  decision, the alias taken from the prompt. Left: the half-open check repeated in `_served`
+  (`Passage` isn't a `_Validity`), the private `_passages` imported in a test.
+- Live spend: two recordings of six `raindeer-verify` calls each on the development mapping,
+  about 11,700 prompt and 4,400 completion tokens, about 0.0074 USD at Cerebras's listed prices
+  (computed from the recorded usage, not billed figures).
 
 ## 7.12 Explanations of decisions
 Status: todo

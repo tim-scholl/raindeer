@@ -155,6 +155,21 @@ async def test_the_list_tools_return_the_objects_they_show(
         assert ctx.handles.handle(ref.id) in output.text
 
 
+async def test_get_decision_returns_the_decision_and_its_deadlines(
+    services: CommandServices,
+) -> None:
+    # A claim may name a due date the model read in the decision (task 7.11).
+    user_id, deadline_id, decision_id = await _aleksi(services)
+    tool: Tool[Any] = TOOLS["get_decision"]
+
+    output = await tool.run(
+        tool_context(services, user_id), tool.arguments(decision_id=decision_id)
+    )
+
+    assert ObjectRef(type=ObjectType.DECISION, id=decision_id) in output.objects
+    assert ObjectRef(type=ObjectType.DEADLINE, id=deadline_id) in output.objects
+
+
 async def test_get_section_returns_public_text(services: CommandServices) -> None:
     async with services.session_factory() as session, session.begin():
         version = await seed_section_version(session, subsections=("TEST momentti Matti.",))
@@ -171,6 +186,9 @@ async def test_get_section_returns_public_text(services: CommandServices) -> Non
     assert data["section_version_id"] == ctx.handles.handle(version.id)
     assert data["valid_from"] <= AS_OF.isoformat()
     assert json.loads(missing.text) == {"unserved": "not_found"}
+    # What a legal claim may cite (task 7.11): the passage returned, none for an unserved one.
+    assert [p.section_version_id for p in found.passages] == [version.id]
+    assert missing.passages == ()
 
 
 # --- command tools ------------------------------------------------------------------------------
@@ -299,3 +317,31 @@ async def test_a_replayed_turn_does_not_act_twice(services: CommandServices) -> 
     assert outputs[0].objects == outputs[1].objects
     # Another call position in the same turn is another call.
     assert json.loads(other_position.text)["replayed"] is False
+
+
+def test_every_corpus_result_lists_its_passages() -> None:
+    # What `search_corpus` and `expand` return is what a legal claim may cite (task 7.11).
+    from datetime import date
+
+    from raindeer.agents.tools import _passages
+    from raindeer.corpus.tools import Passage, PassageLinks, PassageSearch, Unserved
+
+    def passage(key: str) -> Passage:
+        return Passage(
+            section_version_id=new_id(),
+            statute_id="938/2014",
+            section_key=key,
+            label=f"{key} §",
+            heading=None,
+            subsections=("TEST.",),
+            valid_from=date(2015, 1, 1),
+            valid_to=None,
+            repealed=False,
+        )
+
+    first, second, third = passage("1"), passage("2"), passage("3")
+    assert _passages(first) == (first,)
+    assert _passages(PassageSearch(passages=(first, second), reranked=True)) == (first, second)
+    links = PassageLinks(references=(first,), referenced_by=(second, third))
+    assert _passages(links) == (first, second, third)
+    assert _passages(Unserved.NOT_COVERED) == ()

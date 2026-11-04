@@ -24,6 +24,7 @@ from typing import Any
 import structlog
 from pydantic import BaseModel, ValidationError
 
+from raindeer.agents.claims import RunEvidence
 from raindeer.agents.handles import UnknownHandleError
 from raindeer.agents.tools import Tool, ToolContext, ToolOutput, redacted
 from raindeer.domain.refs import ObjectRef
@@ -104,6 +105,8 @@ class AgentResult:
     text: str = field(repr=False)
     steps: int
     tool_calls: tuple[ToolCallRecord, ...]
+    # What the tools returned, for the claims' checks and the verifier (ADR-0024, task 7.11).
+    evidence: RunEvidence
 
 
 type OnToolCall = Callable[[ToolCallRecord], Awaitable[None]]
@@ -132,6 +135,7 @@ async def run_agent(
     specs = [tool.spec for tool in run.tools]
     conversation = list(messages)
     records: list[ToolCallRecord] = []
+    evidence = RunEvidence(as_of=run.context.as_of, language=run.context.language)
     attempts = 0
     corrected = False
     with llm.tracer.run(
@@ -163,7 +167,9 @@ async def run_agent(
                         "correction_version": _CORRECTION_VERSION,
                     },
                 )
-                return AgentResult(text=result.text, steps=step, tool_calls=tuple(records))
+                return AgentResult(
+                    text=result.text, steps=step, tool_calls=tuple(records), evidence=evidence
+                )
             conversation.append(await _assistant_turn(result, tools))
             for call in result.tool_calls:
                 position = run.first_position + len(records)
@@ -175,6 +181,7 @@ async def run_agent(
                     corrected = True
                     output = await _correction(invalid.errors)
                 conversation.append(Message("tool", output.text, tool_call_id=call.id))
+                evidence.add(output)
                 name = call.name if call.name in tools else UNKNOWN_TOOL
                 record = ToolCallRecord(position, name, output.objects, output.error)
                 records.append(record)

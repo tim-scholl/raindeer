@@ -8,6 +8,7 @@ from typing import Any, Literal
 
 import pytest
 from agent_support import (
+    AS_OF,
     ScriptedModel,
     agent_run,
     completion,
@@ -130,6 +131,12 @@ async def test_a_two_step_run_answers_after_its_tool_calls() -> None:
     )
     assert result.tool_calls == expected
     assert tuple(heard) == expected
+    # The evidence keeps what each object was returned in, as the model read it (task 7.11).
+    assert list(result.evidence.objects) == [item]
+    assert tools.item_id not in result.evidence.passages
+    (output,) = result.evidence.objects[item]
+    assert '"ref-1"' in output
+    assert result.evidence.as_of == AS_OF
     # The tool got the id; the model only ever saw its handle.
     assert tools.received == [1, tools.item_id]
     assert str(tools.item_id) not in str(model.bodies)
