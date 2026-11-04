@@ -31,7 +31,8 @@
     "to": "Vastaanottaja {recipient}, aikaa {days}",
     "none": "Päätöksessä ei ole muutoksenhakuohjetta.",
     "draft": "Laadi pyyntö",
-    "unavailable": "Tämän pyynnön laatiminen ei ole vielä käytettävissä."
+    "unavailable": "Tämän pyynnön laatiminen ei ole vielä käytettävissä.",
+    "noDraft": "Tästä päätöksestä ei voi aloittaa luonnosta."
   },
   "document": {
     "title": "Alkuperäinen asiakirja",

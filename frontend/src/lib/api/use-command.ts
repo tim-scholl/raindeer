@@ -21,11 +21,18 @@ export type CommandOutput<N extends CommandName> =
 
 export type ErrorKey = keyof typeof errors;
 
-/** A refused command: the HTTP status and the API's error code (`{"detail": code}`). */
+/** Where and what kind of problem a 422 names (`{"detail": [{loc, type}]}`); never the value. */
+export type Problem = { loc: (string | number)[]; type: string };
+
+/**
+ * A refused command: the HTTP status, the API's error code (`{"detail": code}`) and, for a 422,
+ * its problems.
+ */
 export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly code: string,
+    readonly problems: Problem[] = [],
   ) {
     super(code);
     this.name = "ApiError";
@@ -68,6 +75,10 @@ export function errorKey(error: unknown): ErrorKey {
     : "unknown";
 }
 
+/** The `errors` message for one problem of a 422; `invalid_input` for a type without one. */
+export const problemKey = (problem: Problem): ErrorKey =>
+  knownCodes.has(problem.type) ? (problem.type as ErrorKey) : "invalid_input";
+
 /**
  * The API's error code from a refusal's status and parsed body; a 422 lists its problems
  * (`[{loc, type}]`), named by the first one's type when it has a message.
@@ -76,10 +87,18 @@ export function errorCode(status: number, body: unknown): string {
   const detail = (body as { detail?: unknown } | undefined)?.detail;
   if (typeof detail === "string") return detail;
   if (status !== 422) return "unknown";
-  const type = (detail as { type?: unknown }[] | undefined)?.[0]?.type;
-  return typeof type === "string" && knownCodes.has(type)
-    ? type
-    : "invalid_input";
+  const [first] = problems(body);
+  return first ? problemKey(first) : "invalid_input";
+}
+
+function problems(body: unknown): Problem[] {
+  const detail = (body as { detail?: unknown } | undefined)?.detail;
+  return Array.isArray(detail)
+    ? detail.filter(
+        (p): p is Problem =>
+          Array.isArray(p?.loc) && typeof p?.type === "string",
+      )
+    : [];
 }
 
 /** An `api` call's data, or an `ApiError` thrown for TanStack Query when the API refused it. */
@@ -88,7 +107,11 @@ export async function unwrap<T>(
 ): Promise<T> {
   const { data, error, response } = await request;
   if (!response.ok)
-    throw new ApiError(response.status, errorCode(response.status, error));
+    throw new ApiError(
+      response.status,
+      errorCode(response.status, error),
+      problems(error),
+    );
   return data as T;
 }
 
@@ -127,8 +150,13 @@ export function useCommand<N extends CommandName>(name: N) {
       );
     },
     // After a deletion the session ends: a refetch would register its subject again (ADR-0009).
+    // A discarded draft's detail answers 404: the views go stale, loaded when shown again.
     onSuccess: () =>
-      name === "delete_account" ? undefined : queryClient.invalidateQueries(),
+      name === "delete_account"
+        ? undefined
+        : queryClient.invalidateQueries(
+            name === "discard_draft" ? { refetchType: "none" } : undefined,
+          ),
   });
   type Options = MutateOptions<
     CommandOutput<N>,

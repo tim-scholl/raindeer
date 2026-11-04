@@ -22,6 +22,7 @@
     "title": "Tiedot",
     "required": "pakollinen",
     "limit": "Enintään {count, number} merkkiä.",
+    "total": "Tekstit voivat olla yhteensä enintään {count, number} merkkiä.",
     "choose": "Valitse",
     "notAvailable": "Ei saatavilla lähteestä",
     "edit": "Muokkaa: {field}",

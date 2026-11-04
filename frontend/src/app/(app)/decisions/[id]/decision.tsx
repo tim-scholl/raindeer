@@ -305,8 +305,13 @@ function DraftRequest({
       >
         {t("draft")}
       </Button>
-      {(catalog.isError || (catalog.data && !offered)) && (
+      {catalog.isError ? (
         <p className="text-sm text-muted-foreground">{t("unavailable")}</p>
+      ) : (
+        catalog.data &&
+        !offered && (
+          <p className="text-sm text-muted-foreground">{t("noDraft")}</p>
+        )
       )}
       {command.isError && (
         <p role="alert" className="text-sm text-destructive">

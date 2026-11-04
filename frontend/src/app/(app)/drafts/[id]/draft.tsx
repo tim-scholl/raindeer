@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -91,8 +91,7 @@ function DraftView({
         <div className="flex min-w-0 flex-col gap-5">
           <Status draft={draft} />
           <Export draftId={draft.id} />
-          {/* discard_draft's states (ADR-0025); the view lists no action for it until 7.7. */}
-          {(draft.status === "drafting" || draft.status === "ready") && (
+          {draft.actions.includes("discard_draft") && (
             <Discard draftId={draft.id} />
           )}
         </div>
@@ -380,6 +379,7 @@ function Export({ draftId }: { draftId: string }) {
 function Discard({ draftId }: { draftId: string }) {
   const t = useTranslations("drafts");
   const router = useRouter();
+  const queryClient = useQueryClient();
   const command = useCommand("discard_draft");
   const { confirming, open, close, opener } = useConfirm();
   return (
@@ -394,7 +394,14 @@ function Discard({ draftId }: { draftId: string }) {
             command.mutate(
               { draft_id: draftId },
               {
-                onSuccess: () => router.push("/drafts"),
+                onSuccess: () => {
+                  router.push("/drafts");
+                  // Gone: Back to its page loads the 404 instead of the cached draft.
+                  queryClient.removeQueries({
+                    queryKey: ["drafts", draftId],
+                    exact: true,
+                  });
+                },
                 onError: () => close(),
               },
             )

@@ -48,6 +48,8 @@ const spec: S["DraftSpecView"] = {
 };
 const example: S["DraftDetail"] = {
   ...served,
+  // As the API's draft_actions lists it for a drafting draft (the example predates 7.7).
+  actions: [...served.actions, "discard_draft"],
   fields: { ...served.fields, recipient: "kela" },
   field_details: [
     ...served.field_details,
@@ -86,6 +88,9 @@ const withStatus = (
       ? (["update_draft_fields"] as const)
       : []),
     ...(next[status].length > 0 ? (["advance_draft_status"] as const) : []),
+    ...(status === "drafting" || status === "ready"
+      ? (["discard_draft"] as const)
+      : []),
   ],
 });
 const submittedAt = "2026-10-05T06:00:00Z";
@@ -102,14 +107,27 @@ const replyDue: S["DueDate"] = {
  */
 function serve(
   start: S["DraftDetail"] = example,
-  { exported }: { exported?: Response } = {},
+  {
+    exported,
+    refused,
+    discards,
+  }: {
+    exported?: Response;
+    // update_draft_fields' 422 problems, as the API locates them.
+    refused?: { loc: string[]; type: string }[];
+    // discard_draft succeeds (task 7.7) and the detail answers 404 after.
+    discards?: boolean;
+  } = {},
 ) {
   let draft = start;
+  let discarded = false;
   const commands: [string, unknown][] = [];
   fetchMock.mockImplementation(async (request) => {
     const url = new URL(request.url);
     if (url.pathname === `/api/v1/drafts/${draft.id}`)
-      return Response.json(draft);
+      return discarded
+        ? Response.json({ detail: "not_found" }, { status: 404 })
+        : Response.json(draft);
     if (url.pathname === `/api/v1/drafts/${draft.id}/export`)
       return (
         exported ??
@@ -123,7 +141,10 @@ function serve(
         fields?: Record<string, string>;
       };
       commands.push([command, body]);
-      if (command === "advance_draft_status" && body.status) {
+      if (command === "update_draft_fields" && refused)
+        return Response.json({ detail: refused }, { status: 422 });
+      if (command === "discard_draft" && discards) discarded = true;
+      else if (command === "advance_draft_status" && body.status) {
         draft = withStatus(draft, body.status);
         if (body.status === "submitted")
           draft = {
@@ -212,6 +233,7 @@ describe("Draft", () => {
       "1,500",
       "6,000",
       "1,000",
+      "20,000",
     ]);
     expect(screen.getByText("Letter in Finnish")).toBeTruthy();
     // The body read-only.
@@ -470,6 +492,259 @@ describe("Draft", () => {
       { draft_id: example.id, fields: { demand: "TEST" } },
     ]);
     expect(await violations(container)).toEqual([]);
+  });
+
+  it.each<[string, string[], string, string]>([
+    [
+      "too_long",
+      ["own_words"],
+      "In your own words",
+      "A text is too long. Shorten it and try again.",
+    ],
+    [
+      "unknown_code",
+      ["recipient"],
+      "Recipient (required)",
+      "That choice isn't offered. Pick another one.",
+    ],
+    [
+      "agent_choice_only",
+      ["own_words"],
+      "In your own words",
+      "Only choices can be set here.",
+    ],
+    [
+      "string_too_long",
+      ["own_words"],
+      "In your own words",
+      "Check the details and try again.",
+    ],
+  ])("shows a %s refusal at its field", async (type, at, label, message) => {
+    const user = userEvent.setup();
+    serve(example, { refused: [{ loc: ["body", "fields", ...at], type }] });
+    const { container } = renderIn("en", <Draft id={example.id} />);
+    await title();
+    const fields = section("Details");
+    await user.type(
+      within(fields).getByRole("textbox", { name: "In your own words" }),
+      " TEST",
+    );
+    await user.click(within(fields).getByRole("button", { name: "Save" }));
+    const input = await within(fields).findByRole(
+      label.startsWith("Recipient") ? "combobox" : "textbox",
+      {
+        name: label,
+        description: new RegExp(message.replace(/[.?]/g, "\\$&")),
+      },
+    );
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    // Announced above the form as a summary, since the message itself is at the field.
+    expect(within(fields).getByRole("alert").textContent).toBe(
+      "Check the details and try again.",
+    );
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("shows a slot's refusal at the slot", async () => {
+    const user = userEvent.setup();
+    serve(example, {
+      refused: [
+        { loc: ["body", "fields", "decision_date"], type: "slot_field" },
+      ],
+    });
+    renderIn("en", <Draft id={example.id} />);
+    await title();
+    const fields = section("Details");
+    await user.type(
+      within(fields).getByRole("textbox", { name: "In your own words" }),
+      " TEST",
+    );
+    await user.click(within(fields).getByRole("button", { name: "Save" }));
+    // At the slot, not above the form, which has the summary.
+    const message = await within(fields).findByText(
+      "This detail comes from the decision and can't be edited.",
+    );
+    expect(message.previousElementSibling?.textContent).toBe(
+      "September 28, 2026From a document",
+    );
+    expect(within(fields).getByRole("alert").textContent).toBe(
+      "Check the details and try again.",
+    );
+  });
+
+  it("shows a refusal without problems above the form", async () => {
+    const user = userEvent.setup();
+    serve();
+    const served = fetchMock.getMockImplementation()!;
+    fetchMock.mockImplementation(async (request) =>
+      new URL(request.url).pathname.endsWith("/update_draft_fields")
+        ? Response.json({ detail: "invalid_transition" }, { status: 409 })
+        : served(request),
+    );
+    renderIn("en", <Draft id={example.id} />);
+    await title();
+    const fields = section("Details");
+    await user.type(
+      within(fields).getByRole("textbox", { name: "In your own words" }),
+      " TEST",
+    );
+    await user.click(within(fields).getByRole("button", { name: "Save" }));
+    expect((await within(fields).findByRole("alert")).textContent).toBe(
+      "This can no longer be done. Refresh the view.",
+    );
+  });
+
+  it.each<[string, string[], string]>([
+    [
+      "unknown_field",
+      ["fields"],
+      "This draft has no such detail. Refresh the view.",
+    ],
+    [
+      "total_too_long",
+      ["fields"],
+      "The texts are too long together (at most 20,000 characters). Shorten them and try again.",
+    ],
+    ["no_spec", ["fields"], "This kind of draft can't be started yet."],
+    [
+      "outdated_draft",
+      ["draft_id"],
+      "This draft no longer matches its decision and can't be edited. Start a new one.",
+    ],
+  ])("shows a %s refusal above the form", async (type, at, message) => {
+    const user = userEvent.setup();
+    serve(example, { refused: [{ loc: ["body", ...at], type }] });
+    const { container } = renderIn("en", <Draft id={example.id} />);
+    await title();
+    const fields = section("Details");
+    await user.type(
+      within(fields).getByRole("textbox", { name: "In your own words" }),
+      " TEST",
+    );
+    await user.click(within(fields).getByRole("button", { name: "Save" }));
+    const alert = await within(fields).findByRole("alert");
+    expect(alert.textContent).toBe(message);
+    // Above the form's first field.
+    expect(
+      alert.compareDocumentPosition(
+        within(fields).getByText("Date of the decision"),
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("shows every problem of one refusal, in Swedish too", async () => {
+    const user = userEvent.setup();
+    serve(example, {
+      refused: [
+        { loc: ["body", "fields", "own_words"], type: "too_long" },
+        { loc: ["body", "fields"], type: "total_too_long" },
+      ],
+    });
+    renderIn("sv", <Draft id={example.id} />);
+    const fields = await screen.findByRole("region", { name: /^Uppgifter/ });
+    await user.type(
+      within(fields).getByRole("textbox", { name: "Med egna ord" }),
+      " TEST",
+    );
+    await user.click(within(fields).getByRole("button", { name: "Spara" }));
+    expect(
+      await within(fields).findByText(
+        "En text är för lång. Korta den och försök igen.",
+      ),
+    ).toBeTruthy();
+    expect(
+      [...within(fields).getByRole("alert").children].map((p) => p.textContent),
+    ).toEqual([
+      "Texterna är för långa tillsammans (högst 20 000 tecken). Korta dem och försök igen.",
+      "Kontrollera uppgifterna och försök igen.",
+    ]);
+  });
+
+  it("clears a choice with an empty text, and says the total limit", async () => {
+    const user = userEvent.setup();
+    const commands = serve();
+    renderIn("en", <Draft id={example.id} />);
+    await title();
+    const fields = section("Details");
+    expect(
+      within(fields).getByText(
+        "All texts together can be up to 20,000 characters.",
+      ),
+    ).toBeTruthy();
+    await user.selectOptions(
+      within(fields).getByRole("combobox", { name: "Recipient (required)" }),
+      "",
+    );
+    await user.click(within(fields).getByRole("button", { name: "Save" }));
+    expect(commands).toEqual([
+      [
+        "update_draft_fields",
+        { draft_id: example.id, fields: { recipient: "" } },
+      ],
+    ]);
+  });
+
+  it("shows the letter as the API renders it after a save", async () => {
+    const user = userEvent.setup();
+    serve();
+    const served = fetchMock.getMockImplementation()!;
+    let saved = false;
+    fetchMock.mockImplementation(async (request) => {
+      const url = new URL(request.url);
+      if (url.pathname.endsWith("/update_draft_fields")) saved = true;
+      if (saved && url.pathname === `/api/v1/drafts/${example.id}`)
+        return Response.json({
+          ...example,
+          body: "TEST letter rendered again",
+        });
+      return served(request);
+    });
+    renderIn("en", <Draft id={example.id} />);
+    await title();
+    await user.type(
+      within(section("Details")).getByRole("textbox", {
+        name: "In your own words",
+      }),
+      " TEST",
+    );
+    await user.click(
+      within(section("Details")).getByRole("button", { name: "Save" }),
+    );
+    expect(
+      await within(section("Letter")).findByText("TEST letter rendered again"),
+    ).toBeTruthy();
+  });
+
+  it("discards from the view's actions and goes back to the drafts, without loading it again", async () => {
+    const user = userEvent.setup();
+    const commands = serve(example, { discards: true });
+    renderIn("en", <Draft id={example.id} />);
+    await title();
+    const loads = () =>
+      fetchMock.mock.calls.filter(
+        ([request]) =>
+          new URL(request.url).pathname === `/api/v1/drafts/${example.id}`,
+      ).length;
+    const before = loads();
+    await user.click(screen.getByRole("button", { name: "Discard draft" }));
+    await user.click(screen.getByRole("button", { name: "Yes, discard" }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/drafts"));
+    expect(commands).toEqual([["discard_draft", { draft_id: example.id }]]);
+    expect(loads()).toBe(before);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("offers no discard when the view lists none, and never a discarded step", async () => {
+    serve(withStatus(example, "submitted"));
+    renderIn("en", <Draft id={example.id} />);
+    await title();
+    expect(screen.queryByRole("button", { name: "Discard draft" })).toBeNull();
+    expect(
+      within(screen.getByRole("list", { name: "Steps" }))
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).not.toContain("Discarded");
   });
 
   it("renders in Finnish", async () => {

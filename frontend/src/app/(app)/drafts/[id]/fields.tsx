@@ -8,7 +8,14 @@ import { useValueFormat } from "@/components/objects/format";
 import { ProvenanceBadge } from "@/components/provenance/provenance-badge";
 import { Button } from "@/components/ui/button";
 import type { components } from "@/lib/api/schema";
-import { errorKey, useCommand } from "@/lib/api/use-command";
+import {
+  ApiError,
+  errorKey,
+  problemKey,
+  useCommand,
+  type ErrorKey,
+  type Problem,
+} from "@/lib/api/use-command";
 import { cn } from "@/lib/utils";
 
 import { Section } from "@/components/objects/section";
@@ -18,6 +25,14 @@ type S = components["schemas"];
 
 // update_draft_fields' own limit, for a field the spec gives none (or a type without a spec).
 const API_MAX_LENGTH = 10_000;
+// The merged fields' limit (ADR-0008 amendment 2026-11-04, `total_too_long`).
+const TOTAL_MAX_LENGTH = 20_000;
+
+// The field a 422 problem is about (`["body", "fields", name]`); null for the request's others.
+const fieldOf = ({ loc }: Problem) =>
+  loc.length === 3 && loc[0] === "body" && loc[1] === "fields"
+    ? String(loc[2])
+    : null;
 
 /** A field's or code's label; a name or code without a message shows as itself. */
 function useLabels() {
@@ -82,6 +97,22 @@ export function Fields({
     ),
   );
   const dirty = Object.keys(changed).length > 0;
+  // Each problem at its field; the others above the form, with a summary when any is at a field
+  // so the alert names that too.
+  const problems =
+    command.error instanceof ApiError ? command.error.problems : [];
+  const shown = (problem: Problem) =>
+    details.some((field) => field.name === fieldOf(problem));
+  const above: ErrorKey[] = !command.isError
+    ? []
+    : problems.length === 0
+      ? [errorKey(command.error)]
+      : [
+          ...new Set([
+            ...problems.filter((p) => !shown(p)).map(problemKey),
+            ...(problems.some(shown) ? (["invalid_input"] as const) : []),
+          ]),
+        ];
   const save = (event: FormEvent) => {
     event.preventDefault();
     if (dirty)
@@ -96,11 +127,25 @@ export function Fields({
         <p className="pb-2 text-muted-foreground">{t("none")}</p>
       ) : (
         <form onSubmit={save} className="flex flex-col gap-4 pb-2">
+          {above.length > 0 && (
+            <div role="alert" className="text-sm text-destructive">
+              {above.map((key) => (
+                <p key={key}>{tErrors(key)}</p>
+              ))}
+            </div>
+          )}
           {details.map((field) => (
             <Field
               key={field.name}
               field={field}
               spec={spec?.fields.find((f) => f.name === field.name)}
+              errors={[
+                ...new Set(
+                  problems
+                    .filter((p) => fieldOf(p) === field.name)
+                    .map((p) => tErrors(problemKey(p))),
+                ),
+              ]}
               editable={editable}
               text={edits[field.name]}
               onChange={(text) =>
@@ -110,6 +155,9 @@ export function Fields({
           ))}
           {editable && (
             <>
+              <p className="text-sm text-muted-foreground">
+                {t("total", { count: TOTAL_MAX_LENGTH })}
+              </p>
               {draft.status === "ready" && (
                 <p className="text-sm text-muted-foreground">{t("reopens")}</p>
               )}
@@ -122,11 +170,6 @@ export function Fields({
               </Button>
             </>
           )}
-          {command.isError && (
-            <p role="alert" className="text-sm text-destructive">
-              {tErrors(errorKey(command.error))}
-            </p>
-          )}
         </form>
       )}
     </Section>
@@ -136,12 +179,15 @@ export function Fields({
 function Field({
   field,
   spec,
+  errors,
   editable,
   text,
   onChange,
 }: {
   field: S["DraftFieldView"];
   spec: S["DraftFieldSpec"] | undefined;
+  // The last save's messages for this field.
+  errors: string[];
   editable: boolean;
   // The user's unsaved text; undefined while unchanged.
   text: string | undefined;
@@ -168,6 +214,12 @@ function Field({
   );
   const heading = <span className="text-sm font-medium">{label}</span>;
   const row = "flex min-w-0 flex-col gap-1";
+  const invalid = errors.length > 0;
+  const error = invalid && (
+    <span id={`${id}-error`} className="text-sm text-destructive">
+      {errors.join(" ")}
+    </span>
+  );
 
   if (field.kind === "slot")
     return (
@@ -183,6 +235,7 @@ function Field({
         ) : (
           <span className="text-muted-foreground">{t("notAvailable")}</span>
         )}
+        {error}
       </div>
     );
 
@@ -211,6 +264,7 @@ function Field({
             {t("edit", { field: labels.field(field.name) })}
           </Button>
         )}
+        {error}
       </div>
     );
 
@@ -223,6 +277,8 @@ function Field({
         <select
           id={id}
           value={value}
+          aria-invalid={invalid || undefined}
+          aria-describedby={invalid ? `${id}-error` : undefined}
           onChange={(event) => onChange(event.target.value)}
           className={cn(fieldClass, "self-start")}
         >
@@ -233,6 +289,7 @@ function Field({
             </option>
           ))}
         </select>
+        {error}
       </div>
     );
 
@@ -249,7 +306,12 @@ function Field({
         value={value}
         rows={4}
         maxLength={spec?.max_length ?? API_MAX_LENGTH}
-        aria-describedby={spec?.max_length ? `${id}-limit` : undefined}
+        aria-invalid={invalid || undefined}
+        aria-describedby={
+          [spec?.max_length && `${id}-limit`, invalid && `${id}-error`]
+            .filter(Boolean)
+            .join(" ") || undefined
+        }
         onChange={(event) => onChange(event.target.value)}
         className={cn(fieldClass, "py-2 leading-relaxed")}
       />
@@ -258,6 +320,7 @@ function Field({
           {t("limit", { count: spec.max_length })}
         </span>
       )}
+      {error}
     </div>
   );
 }

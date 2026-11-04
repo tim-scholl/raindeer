@@ -31,7 +31,8 @@
     "to": "Till {recipient}, inom {days}",
     "none": "Beslutet har ingen anvisning om ändringssökande.",
     "draft": "Skriv en begäran",
-    "unavailable": "Det går inte att skriva den här begäran ännu."
+    "unavailable": "Det går inte att skriva den här begäran ännu.",
+    "noDraft": "Inget utkast kan påbörjas från det här beslutet."
   },
   "document": {
     "title": "Originaldokument",

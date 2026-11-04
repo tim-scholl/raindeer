@@ -246,7 +246,7 @@ describe("Decision", () => {
   it("offers no draft when the catalog has no type for the decision's appeal route", async () => {
     serve({ drafts: noSpecs });
     renderIn("en", <Decision id={seeded.id} />);
-    await screen.findByText("Drafting this request isn't available yet.");
+    await screen.findByText("No draft can be started from this decision.");
     expect(
       screen
         .getByRole("button", { name: "Draft request" })
@@ -274,7 +274,7 @@ describe("Decision", () => {
   ])("offers no draft for %s", async (_, change) => {
     serve({ decision: { ...covered, ...change } });
     renderIn("en", <Decision id={seeded.id} />);
-    await screen.findByText("Drafting this request isn't available yet.");
+    await screen.findByText("No draft can be started from this decision.");
   });
 
   it("offers the draft for a superseded decision", async () => {

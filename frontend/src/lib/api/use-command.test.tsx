@@ -16,13 +16,13 @@ const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const DEADLINE = "019a3c10-0000-7000-8000-000000000002";
 
-function setup() {
+function setup(name: "track_deadline" | "discard_draft" = "track_deadline") {
   const queryClient = new QueryClient();
   const invalidate = vi.spyOn(queryClient, "invalidateQueries");
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
-  const { result } = renderHook(() => useCommand("track_deadline"), {
+  const { result } = renderHook(() => useCommand(name), {
     wrapper,
   });
   return { result, invalidate };
@@ -116,6 +116,32 @@ describe("useCommand", () => {
     expect(error).toMatchObject({ status, code });
     expect(errorKey(error)).toBe(key);
     expect(invalidate).not.toHaveBeenCalled();
+  });
+
+  it("keeps a 422's problems with their places and types", async () => {
+    const problems = [
+      { loc: ["body", "fields", "own_words"], type: "too_long" },
+      { loc: ["body", "fields"], type: "total_too_long" },
+    ];
+    fetchMock.mockImplementation(async () =>
+      Response.json({ detail: problems }, { status: 422 }),
+    );
+    const { result } = setup();
+    const error = await act(() =>
+      result.current
+        .mutateAsync({ deadline_id: DEADLINE })
+        .catch((e: unknown) => e),
+    );
+    expect(error).toMatchObject({ code: "too_long", problems });
+  });
+
+  it("marks the views stale after a discard without loading them, since the draft is gone", async () => {
+    fetchMock.mockImplementation(async () =>
+      Response.json({ event_id: "e", replayed: false, objects: [] }),
+    );
+    const { result, invalidate } = setup("discard_draft");
+    await act(() => result.current.mutateAsync({ draft_id: DEADLINE }));
+    expect(invalidate).toHaveBeenCalledWith({ refetchType: "none" });
   });
 
   it("names any other failure unknown", () => {

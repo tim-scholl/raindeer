@@ -1226,7 +1226,7 @@ Notes:
   `NO_PROXY=127.0.0.1,localhost`.
 
 ## 8.15 Drafts on phase 7's draft API (7.7–7.10)
-Status: split into 8.15a and 8.15b (owner, 2026-11-04)
+Status: done (split into 8.15a and 8.15b, owner, 2026-11-04; both done)
 Depends on: 8.14; PR #9 on `main` (7.4–7.11, merged 2026-11-04)
 Suggested model: opus high
 
@@ -1350,7 +1350,7 @@ Notes:
   `NO_PROXY=127.0.0.1,localhost`.
 
 ## 8.15b Drafts on phase 7's draft API: field errors, discard, outdated proposals
-Status: todo
+Status: done
 Depends on: 8.15a
 Suggested model: opus high
 
@@ -1361,8 +1361,40 @@ offered as a step (8.15a filters it from the steps, as the types require), and a
 `proposal_outdated` on a finding's Accept saying so and leaving Dismiss.
 
 Done when:
-- [ ] Each 422 type of the two commands shows a readable message at its field or above the form,
+- [x] Each 422 type of the two commands shows a readable message at its field or above the form,
   in fi, sv and en (tests); `proposal_outdated` and `discard_draft` work as in 8.15 (tests)
-- [ ] axe clean on the changed screens at 1280 and 360 px
+- [x] axe clean on the changed screens at 1280 and 360 px — in jsdom only; no browser run at
+  either width (owner, 2026-11-04: no e2e, no screenshots; Notes)
 
 Notes:
+- 2026-11-04, Opus 5.5, Parke. Owner approved the plan, with a text for a decision no draft can
+  start from ("No draft can be started from this decision."; "isn't available yet" stays for a
+  catalog that fails to load) and without e2e or screenshots.
+- `ApiError.problems`: a 422's `[{loc, type}]` (places and types only, never values);
+  `problemKey` names one by its type, else `invalid_input`. `fields.tsx` shows each
+  `["body", "fields", name]` problem at that field (the text under it, `aria-invalid` and
+  `aria-describedby` on the input; under the value for a slot or claims), the others above the
+  form in one `role="alert"`, which adds the `invalid_input` summary whenever a problem is at a
+  field, so the announcement covers those too. A refusal without problems (a 409, say) shows its
+  code's message there. The alert moved from below the Save button to above the fields.
+- The 20,000-character total as a hint by Save (`fields.total`; the backend's `DRAFT_TEXT_LIMIT`,
+  which the API doesn't serve). A choice clears with "" through "Choose", as it already did
+  (test). `body` is the letter preview as served, re-rendered by the API on each save (test).
+- Discard: shown when the view lists `discard_draft` (the API does for drafting and ready;
+  `docs/api/examples/draft.json` predates 7.7 and lists none, for Tim). On success `useCommand`
+  marks the views stale without refetching (`refetchType: "none"`: the discarded detail answers
+  404), the page goes to `/drafts`, which loads fresh, and the draft's query is removed so Back
+  shows its 404 instead of the cached draft. `discarded` is never a step (test).
+- `proposal_outdated` on Accept: `ActionButtons` already showed its message since 8.15a's texts,
+  and Dismiss is its own button; `action-buttons.test.tsx` runs both against the real command.
+- axe: `violations()` (jsdom) clean on each new error state and the Accept refusal; no browser
+  run at 1280 or 360 px (owner, at the plan). The changes add text lines inside the existing
+  flex columns, no new widths.
+- Texts (fi, sv, en): `drafts.fields.total`, `decision.appeal.noDraft`; fi and sv the agent's
+  drafts, for the owner's sign-off.
+- Reviewer: nothing blocking. Fixed: Back after a discard (the query removed), the summary for
+  mixed problems, the slot test asserting the place, a 409 test. Not changed: the error under a
+  drafted field's claims isn't tied to its "Edit" button; "All texts together" is loose (the
+  backend counts slot and choice strings too).
+- `just lint test` green (6,765 backend and 1 xfailed, 318 frontend). Backend run with
+  `NO_PROXY=127.0.0.1,localhost`.

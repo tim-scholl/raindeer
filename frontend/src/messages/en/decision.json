@@ -31,7 +31,8 @@
     "to": "To {recipient}, within {days}",
     "none": "The decision gives no appeal instructions.",
     "draft": "Draft request",
-    "unavailable": "Drafting this request isn't available yet."
+    "unavailable": "Drafting this request isn't available yet.",
+    "noDraft": "No draft can be started from this decision."
   },
   "document": {
     "title": "Original document",
