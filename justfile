@@ -66,10 +66,12 @@ worker:
 demo-up:
     #!/usr/bin/env bash
     set -euo pipefail
-    # The cassettes were recorded under the default external aliases (task 7.5): other settings
-    # would redact differently and miss them (ADR-0022). Nothing leaves the machine in replay.
+    # The cassettes were recorded with every alias external (task 7.5, DEFAULT_EXTERNAL_ALIASES),
+    # set here over any .env: other settings would redact differently and miss them (ADR-0022).
+    # Nothing leaves the machine in replay.
     export RAINDEER_FIXED_NOW=2026-10-05T09:00+03:00 RAINDEER_SYNTHETIC_DATA_ONLY=true \
         RAINDEER_LLM_REPLAY_MODE=replay \
+        RAINDEER_LLM_EXTERNAL_ALIASES=raindeer-extract,raindeer-vision,raindeer-explain,raindeer-draft,raindeer-verify,raindeer-small,raindeer-embed,raindeer-rerank,raindeer-ocr \
         RAINDEER_LLM_CASSETTES={{ quote(justfile_directory() / "evals/fixtures/llm/intake") }} \
         RAINDEER_INTAKE_OCR=hosted RAINDEER_INTAKE_IMAGE_PATH=ocr
     trap 'kill $(jobs -p) 2>/dev/null' EXIT

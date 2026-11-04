@@ -1319,12 +1319,14 @@ Notes:
   fields with `kind` null; the spec-typed view is 7.14's, per 7.10's notes), so the appeal had
   nothing to fill. Owner, at the find: the editor (`fields.tsx`) lists the spec's fields in its
   order, typed by the spec, the view's entries merged by name, a slot without its value left out
-  (`shortcut:` comment); a no-op once 7.14 serves every field. Frontend only, so the phase 7
+  (`shortcut:` comment), only while the view has no `spec_version`: 7.14 sets it with the typed
+  fields, which turns the merge off. Frontend only, so the phase 7
   merges don't touch it. For Tim (7.14): a user may have written `demand` or `grounds` before the
   drafter exists (`user_edited`).
-- `just demo-up` no longer sets `RAINDEER_LLM_EXTERNAL_ALIASES=raindeer-ocr`: 7.5's cassettes
-  were recorded under `DEFAULT_EXTERNAL_ALIASES`, and the old setting missed classify's
-  (`llm.cassette_miss`), checked live.
+- `just demo-up` sets `RAINDEER_LLM_EXTERNAL_ALIASES` to every alias instead of `raindeer-ocr`:
+  7.5's cassettes were recorded under `DEFAULT_EXTERNAL_ALIASES` (every alias), and the old
+  setting missed classify's (`llm.cassette_miss`), checked live. Set explicitly so a shell or
+  `.env` with the local mapping's `raindeer-ocr` doesn't bring the miss back.
 - Texts (fi, sv, en): the 17 error codes, `draftType.appeal`, `draftStatus.discarded`,
   `action.discard_draft`, `letterLanguage`, labels for every field and code of the four specs
   (the unused `income_basis` label removed). The fi and sv texts are the agent's drafts, for the
@@ -1341,6 +1343,9 @@ Notes:
 - Reviewer: nothing blocking. Fixed: the save wait above, fi and sv `proposal_outdated` matched to
   the dismiss button ("Ohita", "Avfärda"), two stale comments. Not changed: "Drafting this
   request isn't available yet." also for a decision no spec covers (8.15b may word it).
+- Second review (the field merge and `demo-up`): nothing blocking; fixed: the merge gated on
+  `spec_version` null, the aliases set explicitly (above); `just e2e` again after: 4 passed, no
+  cassette miss. Not changed: on a submitted draft an empty optional field shows its label only.
 - `just lint test` green (6,765 backend and 1 xfailed, 300 frontend). Backend run with
   `NO_PROXY=127.0.0.1,localhost`.
 

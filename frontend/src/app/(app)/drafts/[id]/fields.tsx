@@ -53,25 +53,28 @@ export function Fields({
   const tErrors = useTranslations("errors");
   const command = useCommand("update_draft_fields");
   const [edits, setEdits] = useState<Record<string, string>>({});
-  // shortcut: until task 7.14 the view lists only the stored fields, untyped; the spec's fill the
-  // gaps, a slot without its value left out (the letter has it). A no-op once 7.14 types them.
-  const details: S["DraftFieldView"][] = spec
-    ? spec.fields.flatMap((field) => {
-        const detail = draft.field_details.find((d) => d.name === field.name);
-        if (!detail && field.kind === "slot") return [];
-        return [
-          {
-            name: field.name,
-            text: draft.fields[field.name] ?? null,
-            value: null,
-            claims: [],
-            user_edited: false,
-            ...detail,
-            kind: detail?.kind ?? field.kind,
-          },
-        ];
-      })
-    : draft.field_details;
+  // shortcut: until task 7.14 the view lists only the stored fields, untyped, and no
+  // `spec_version`; the spec's fields fill the gaps (a stored one outside the spec is dropped, as
+  // the API refuses it), a slot without its value left out (the letter has it). Off once 7.14
+  // sets `spec_version`.
+  const details: S["DraftFieldView"][] =
+    spec && draft.spec_version === null
+      ? spec.fields.flatMap((field) => {
+          const detail = draft.field_details.find((d) => d.name === field.name);
+          if (!detail && field.kind === "slot") return [];
+          return [
+            {
+              name: field.name,
+              text: draft.fields[field.name] ?? null,
+              value: null,
+              claims: [],
+              user_edited: false,
+              ...detail,
+              kind: detail?.kind ?? field.kind,
+            },
+          ];
+        })
+      : draft.field_details;
   const changed = Object.fromEntries(
     Object.entries(edits).filter(
       ([name, text]) =>
