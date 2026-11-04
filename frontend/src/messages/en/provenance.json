@@ -29,7 +29,8 @@
     "citation": "Citation",
     "event": "Event",
     "notification": "Reminder",
-    "chat_message": "Chat message"
+    "chat_message": "Chat message",
+    "explanation": "Explanation"
   },
   "status": {
     "proposed": "proposed",

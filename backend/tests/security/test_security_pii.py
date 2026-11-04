@@ -381,6 +381,25 @@ def test_amounts_dates_and_benefit_terms_survive_redaction() -> None:
     assert redact(text) == text
 
 
+# The decision JSON the agents read (task 7.12): the model tags this start date as a name.
+DECISION_JSON = (
+    '{"period": {"value": {"start": "2026-09-01", "end": "2027-08-31"}, '
+    '"provenance": "document"}, "decision_date": {"value": "2026-09-04"}}'
+)
+
+
+def test_an_iso_date_is_never_a_name() -> None:
+    # ADR-0017 amendment 2026-11-05 (owner, task 7.12).
+    assert redact(DECISION_JSON) == DECISION_JSON
+    assert redact('{"start": "2026-09-01"}') == '{"start": "2026-09-01"}'
+
+
+def test_a_name_next_to_an_iso_date_is_still_redacted() -> None:
+    redacted = redact('{"name": "Jari Salonen", "start": "2026-09-01"}')
+    assert "Salonen" not in redacted
+    assert "2026-09-01" in redacted
+
+
 # --- statute and company names kept (task 7.3, ADR-0017 amendment 2026-11-02) ----------------
 
 # Excerpts of the synthetic documents as intake sends them. The message's first line matters:

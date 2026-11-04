@@ -29,7 +29,8 @@
     "citation": "Källhänvisning",
     "event": "Händelse",
     "notification": "Påminnelse",
-    "chat_message": "Chattmeddelande"
+    "chat_message": "Chattmeddelande",
+    "explanation": "Förklaring"
   },
   "status": {
     "proposed": "föreslagen",

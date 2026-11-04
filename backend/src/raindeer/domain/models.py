@@ -19,6 +19,7 @@ from pydantic import (
 from raindeer.domain.actors import ActorKind
 from raindeer.domain.base import CaseObject, DomainModel, Timestamped
 from raindeer.domain.drafts import LETTER_LOCALES, DraftType
+from raindeer.domain.explanations import ExplainPromptVersion, ExplanationContent
 from raindeer.domain.extraction.common import IndexedFieldPath
 from raindeer.domain.fact_keys import ProvenanceKind, fact_key, validate_fact_value
 from raindeer.domain.findings import FindingKind, FindingPayload, Identifier, Severity
@@ -49,6 +50,8 @@ from raindeer.domain.statuses import (
     DocumentFailureReason,
     DocumentStatus,
     DraftStatus,
+    ExplanationFailure,
+    ExplanationStatus,
     ExtractionStatus,
     FactStatus,
     FindingStatus,
@@ -351,3 +354,32 @@ class ChatMessage(CaseObject):
     content: str
     tool_calls: tuple[dict[str, JsonValue], ...] = ()
     status: ChatMessageStatus
+
+
+class Explanation(CaseObject):
+    """One decision explained in one locale with one prompt version (ADR-0024, task 7.12)."""
+
+    decision_id: UUID
+    locale: Locale
+    prompt_version: ExplainPromptVersion
+    # The day the cited sections are served on: the decision period's start, or its decision
+    # date without a period (owner, 2026-11-02).
+    as_of: date
+    # Only when `ready`.
+    content: ExplanationContent | None = None
+    # How many written claims the verifier removed, over the four modes.
+    removed_claims: Annotated[int, Field(ge=0)] = 0
+    failure_reason: ExplanationFailure | None = None
+    status: ExplanationStatus
+
+    @model_validator(mode="after")
+    def _content_matches_status(self) -> Self:
+        ready = self.status is ExplanationStatus.READY
+        if ready != (self.content is not None):
+            raise ValueError("content must be set exactly when the explanation is ready")
+        if (self.status is ExplanationStatus.FAILED) != (self.failure_reason is not None):
+            raise ValueError("failure_reason must be set exactly when the explanation failed")
+        expected = 0 if self.content is None else self.content.removed_claims
+        if self.removed_claims != expected:
+            raise ValueError("removed_claims must count the content's removed claims")
+        return self

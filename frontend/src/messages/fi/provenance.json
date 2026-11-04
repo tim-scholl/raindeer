@@ -29,7 +29,8 @@
     "citation": "Lähdeviite",
     "event": "Tapahtuma",
     "notification": "Muistutus",
-    "chat_message": "Keskusteluviesti"
+    "chat_message": "Keskusteluviesti",
+    "explanation": "Selitys"
   },
   "status": {
     "proposed": "ehdotettu",

@@ -24,6 +24,7 @@ from raindeer.domain.models import (
     Decision,
     Document,
     Draft,
+    Explanation,
     Extraction,
     Fact,
     Finding,
@@ -40,7 +41,7 @@ from raindeer.storage import DocumentStore
 logger = structlog.get_logger(__name__)
 
 # Changes whenever a field is added, removed or changes meaning.
-EXPORT_SCHEMA_VERSION: Literal["3"] = "3"
+EXPORT_SCHEMA_VERSION: Literal["4"] = "4"
 
 
 class ExportedUser(ViewModel):
@@ -80,6 +81,8 @@ class ExportedObjects(ViewModel):
     citations: list[Citation]
     notifications: list[Notification]
     chat_messages: list[ChatMessage]
+    # Since schema version 4 (task 7.12).
+    explanations: list[Explanation]
 
 
 class ExportedFile(ViewModel):
@@ -92,7 +95,7 @@ class ExportedFile(ViewModel):
 
 
 class ExportBundle(ViewModel):
-    schema_version: Literal["3"]
+    schema_version: Literal["4"]
     exported_at: AwareDatetime
     user: ExportedUser
     objects: ExportedObjects

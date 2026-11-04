@@ -105,3 +105,22 @@ class NotificationStatus(StrEnum):
 class ChatMessageStatus(StrEnum):
     COMPLETE = "complete"
     FAILED = "failed"  # a streamed reply that ended with an error
+
+
+class ExplanationStatus(StrEnum):
+    PREPARING = "preparing"  # requested; the explainer job runs (ADR-0024)
+    READY = "ready"
+    FAILED = "failed"  # the headline failed or the run broke; it may be requested again
+
+
+class ExplanationFailure(StrEnum):
+    """Why an explanation is `failed`; set exactly then (task 7.12)."""
+
+    # The verifier removed the headline (ADR-0024).
+    HEADLINE_REMOVED = "headline_removed"
+    # The explain model's answer failed validation twice.
+    INVALID_ANSWER = "invalid_answer"
+    # The models stayed unavailable, or the gateway refused the request, through the retries.
+    MODELS_UNAVAILABLE = "models_unavailable"
+    # Anything else on the job's last attempt.
+    EXPLAINER_FAILED = "explainer_failed"

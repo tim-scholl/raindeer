@@ -149,6 +149,13 @@ record-text-path *args:
 record-verify *args:
     {{ uv_run }} python -m raindeer.evals.agents.verify_cases {{ args }}
 
+# Record the explainer's cassettes: every golden Kela decision of the seeded personas, on the
+# test database in a transaction that is rolled back (task 7.12); `--live` runs without writing
+# cassettes, `--case NAME` records only that case and replays the others
+[working-directory('backend')]
+record-explain *args:
+    {{ uv_run }} python -m raindeer.evals.agents.explain_cases {{ args }}
+
 # Record classification and extraction cassettes on the golden scans, on each image path (owner's
 # machine; OCR replays from record-ocr's cassettes); `--live`, `--stage`, `--path`, `--document`,
 # `--type` and `--missing` limit it

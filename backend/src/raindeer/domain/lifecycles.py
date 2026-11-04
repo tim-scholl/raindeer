@@ -9,6 +9,7 @@ from raindeer.domain.statuses import (
     DecisionStatus,
     DocumentStatus,
     DraftStatus,
+    ExplanationStatus,
     FactStatus,
     FindingStatus,
     NotificationStatus,
@@ -172,5 +173,17 @@ SCENARIO_LIFECYCLE = Lifecycle(
     {
         _SC.SAVED: frozenset({_SC.CONFIRMED}),
         _SC.CONFIRMED: frozenset(),
+    },
+)
+
+_EX = ExplanationStatus
+EXPLANATION_LIFECYCLE = Lifecycle(
+    "explanation",
+    ExplanationStatus,
+    {
+        # record_explanation; asking again after `failed` starts a new explanation (ADR-0024).
+        _EX.PREPARING: frozenset({_EX.READY, _EX.FAILED}),
+        _EX.READY: frozenset(),
+        _EX.FAILED: frozenset(),
     },
 )

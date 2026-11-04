@@ -15,7 +15,6 @@ from raindeer.commands._framework import CommandServices
 from raindeer.domain.ids import new_id
 
 GET_ROUTES = [
-    "/v1/decisions/{id}/explanation?locale=fi",
     "/v1/chat/threads",
     "/v1/chat/threads?context_type=decision&context_id={id}",
     "/v1/chat/threads/{id}",
@@ -24,7 +23,6 @@ GET_ROUTES = [
 ]
 CHAT_BODY = {"message": "TEST question", "locale": "fi"}
 COMMAND_BODIES: dict[str, Callable[[UUID], dict[str, Any]]] = {
-    "request_explanation": lambda id: {"decision_id": str(id), "locale": "sv"},
     "generate_draft_text": lambda id: {"draft_id": str(id)},
 }
 NOT_IMPLEMENTED = {"detail": "not_implemented"}
@@ -169,9 +167,10 @@ def test_the_contract_is_in_the_schema_with_typed_bodies(app: FastAPI) -> None:
         ("/v1/chat", "post"),
         ("/v1/chat/threads", "get"),
         ("/v1/chat/threads/{thread_id}", "get"),
-        ("/v1/decisions/{decision_id}/explanation", "get"),
         ("/v1/drafts/{draft_id}/export", "get"),
     ]
     for path, method in stub_paths:
         assert "501" in paths[path][method]["responses"], path
+    # Landed: the draft view (7.10), the explanation (7.12).
     assert "501" not in paths["/v1/drafts/{draft_id}"]["get"]["responses"]
+    assert "501" not in paths["/v1/decisions/{decision_id}/explanation"]["get"]["responses"]

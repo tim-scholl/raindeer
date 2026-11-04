@@ -969,7 +969,7 @@ Notes:
   (computed from the recorded usage, not billed figures).
 
 ## 7.12 Explanations of decisions
-Status: todo
+Status: done (2026-11-05), except the owner's `just migrate` (0009)
 Depends on: 7.11, 7.2; owner: `just migrate` after this task (0009)
 Suggested model: opus high
 Parallel: yes (with 7.13, 7.14, 7.15)
@@ -993,11 +993,75 @@ Files: `backend/src/raindeer/db/migrations/versions/0009_explanations.py`,
 `backend/src/raindeer/prompts/explain_decision/`, `evals/fixtures/llm/agents/`, tests.
 
 Done when:
-- [ ] Replayed: each golden Kela decision gets a `ready` explanation with a headline and a
+- [x] Replayed: each golden Kela decision gets a `ready` explanation with a headline and a
   verified citation of its legal basis, cited as of its period's start; a second request reuses
   it; a failed headline stores `failed`, and a new request after it runs again
-- [ ] The explanation's content and claims are ciphertext in the database (test)
-- [ ] `just lint test` green; owner ran `just migrate`
+- [x] The explanation's content and claims are ciphertext in the database (test)
+- [ ] `just lint test` green; owner ran `just migrate` — green; `just migrate` (0009) is the owner's
+
+Notes:
+- 7.12 (2026-11-05), Opus 5.5. Owner approved the plan with its six choices: the yleistuki letter
+  through the search fallback (the parser keeps "Laki yleistuesta" unresolved, task 5.8); slot
+  values stored as judged (`ShownClaim`); a request after `failed` starts a new explanation;
+  an unavailable model retried four times (about 30 s), then `failed`; `ready` needs only the
+  headline (ADR-0024); at most six claims per mode.
+- Six golden decisions, not five letters: Aleksi's revised housing allowance letter has two
+  periods. Cited as of 1.5. (Aleksi, yleistuki), 1.8. and 1.9. (Aleksi), 1.10. (Jari), 1.7.
+  (Mikael, Swedish) and 1.9.2026 (Sanna).
+- Storage: migration 0009 `explanations` (`content` encrypted, `removed_claims`,
+  `failure_reason`; a partial unique index keeps one `preparing` or `ready` explanation per
+  decision, locale and prompt version), `ObjectType.EXPLANATION`, `ExplanationRepository`,
+  `EXPLANATION_LIFECYCLE` (preparing → ready | failed). `domain/explanations.py`:
+  `ExplanationContent` (headline, three `ExplainedMode`s with their removed counts,
+  `unresolved_legal_basis`); `ShownClaim` in `domain/claims.py` (a claim with its resolved
+  slots, for 7.13 and 7.14 too). The export bundle includes explanations (schema version 4).
+- Commands: `request_explanation` (user; only a decision in force, `not_in_force` otherwise;
+  returns the `preparing` or `ready` one, re-queuing a `preparing` one's job so a lost job runs)
+  and `record_explanation` (system `explainer`; once, the transition checked before the
+  citations are stored through `store_citations`).
+- `agents/explainer.py`: fixed steps, no tool loop: `get_decision`, each `legal_basis` string
+  parsed in Finnish, else Swedish (a decision doesn't record its letter's language), each
+  section through `get_section` on `as_of`; a string with no section served (not found, not
+  covered, repealed) is unresolved; no section at all → `search_corpus` with the benefit tag and
+  the strings as the query. Then `explain_decision` v1 on `raindeer-explain` (four modes, one
+  structured call) and `verify_claims` over all claims; a removed headline is `failed`.
+  `worker/explanations.py`: the job, `EXPLAIN_RETRY` 4 retries; invalid answer, removed headline
+  and a refused request or spent budget fail at once.
+- `GET /v1/decisions/{id}/explanation` filled in; `queries/_claims.py` `ClaimViews` turns stored
+  claims into the views (labels from the corpus), for 7.13 and 7.14.
+- Found in recording: redaction took the ISO date `2026-09-01` in the decision JSON for a name
+  (`"start": "[NAME]"`), and the judge removed the headlines of Aleksi's September and Sanna's
+  decisions. Owner approved (2026-11-05) a rule: a span tagged as a person that is exactly an ISO
+  date is kept (ADR-0017 amendment 2026-11-05, tests in `test_security_pii.py`). The broader
+  rule "no name without a letter" was measured and not taken: it changed 14 recorded intake
+  requests (dates like "22.9.2026" in letters).
+- Recorded (`just record-explain`, `raindeer.evals.agents.explain_cases`): on the test database
+  in a rolled-back transaction (corpus fixtures, the corpus-sync embedding cassette, the seeded
+  personas), one gzipped cassette per decision under `evals/fixtures/llm/agents/explain/`. All
+  six `ready`: 12–16 claims kept, 0 or 1 removed, 1–7 verified legal citations; Aleksi's
+  yleistuki through the search fallback (1 citation). Replayed by
+  `tests/agents/test_agents_explainer_cassettes.py`.
+- Frontend: `objectType.explanation` labels (fi "Selitys", sv "Förklaring", en "Explanation"),
+  `openapi.json` and `schema.d.ts` regenerated.
+- Tests: `tests/commands/test_commands_explanations.py`, `tests/queries/test_queries_explanations.py`,
+  `tests/agents/test_agents_explainer.py` (scripted model), the cassette test, and additions to
+  the db samples (ciphertext), worker, registry, contract and export tests.
+- Live spend: two recordings on the development mapping. The second: 6 explain calls (16,435
+  prompt, 63,038 completion tokens; Qwen's reasoning), 89 verify calls (95,087 / 17,902), one
+  embed and one rerank: about 0.16 USD at the listed prices (computed from the recorded usage,
+  not billed figures). The first, before the redaction rule, was of the same size (its cassettes
+  were replaced): about 0.3 USD in all, above the plan's estimate of 0.10.
+- Review: blocking lint fixed. Applied: the job records `failed` (`explainer_failed`) when its
+  outcome can't be recorded on the last attempt; unresolved strings bounded (an extracted string
+  has no length limit); a `preparing` explanation's job is queued again only after
+  `REQUEUE_AFTER` (10 min), so a request while it runs doesn't pay for the models twice; the
+  cassette test checks per case that a cited section is one the legal basis names (Aleksi's
+  yleistuki: from 48/2026 through the fallback); the ISO-date pattern takes ASCII digits only.
+  Left: `removed_claims` is a plain count, not encrypted (ADR-0024 lists it beside `content`; a
+  count says nothing personal); a decision in force without a period or decision date is refused
+  as `not_in_force` (none exists: a decision in force has a decision date); the explain constants
+  live in `commands._explanations`, which the explainer and the query import.
+- Not run: `just eval agents` (task 7.8b builds it).
 
 ## 7.13 The chat agent and its stream
 Status: todo

@@ -228,3 +228,31 @@ class ChatMessageRow(CaseTable, Base):
     role: Mapped[str]
     content: Mapped[bytes]
     tool_calls: Mapped[bytes]
+
+
+class ExplanationRow(CaseTable, Base):
+    __tablename__ = "explanations"
+    __table_args__ = case_table_args(
+        __tablename__,
+        same_user_reference("decision_id", "decisions"),
+        Index("ix_explanations_user_id_decision_id", "user_id", "decision_id"),
+        # One preparing or ready explanation per decision, locale and prompt version; a failed
+        # one stays next to the one asked for after it (ADR-0024).
+        Index(
+            "uq_explanations_user_id_decision_id_locale_prompt_version",
+            "user_id",
+            "decision_id",
+            "locale",
+            "prompt_version",
+            unique=True,
+            postgresql_where=text("status IN ('preparing', 'ready')"),
+        ),
+    )
+
+    decision_id: Mapped[UUID]
+    locale: Mapped[str]
+    prompt_version: Mapped[str]
+    as_of: Mapped[date]
+    content: Mapped[bytes | None]
+    removed_claims: Mapped[int]
+    failure_reason: Mapped[str | None]

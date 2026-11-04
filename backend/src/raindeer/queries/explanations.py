@@ -13,9 +13,11 @@ from uuid import UUID
 
 from pydantic import AwareDatetime
 
+from raindeer.commands._explanations import PROMPT_VERSION
+from raindeer.db.repositories import DecisionRepository, ExplanationRepository
 from raindeer.domain.kinds import Locale
-from raindeer.queries._claims import ClaimsView, ClaimView
-from raindeer.queries._view import ViewModel
+from raindeer.queries._claims import ClaimsView, ClaimView, ClaimViews
+from raindeer.queries._view import ViewContext, ViewModel, ViewNotFoundError
 
 
 class ExplanationState(StrEnum):
@@ -51,3 +53,48 @@ class ExplanationView(ViewModel):
     # explanation says so instead of citing them.
     unresolved_legal_basis: list[str]
     updated_at: AwareDatetime | None
+
+
+async def load_explanation(ctx: ViewContext, decision_id: UUID, locale: Locale) -> ExplanationView:
+    """The decision's newest explanation in `locale` under the current prompt version. Raises
+    ViewNotFoundError for a decision that isn't the user's."""
+    if await ctx.repo(DecisionRepository).get(decision_id) is None:
+        raise ViewNotFoundError(f"no decision {decision_id}")
+    found = await ctx.repo(ExplanationRepository).newest(decision_id, locale, PROMPT_VERSION)
+    if found is None:
+        return ExplanationView(
+            decision_id=decision_id,
+            locale=locale,
+            status=ExplanationState.NONE,
+            explanation_id=None,
+            as_of=None,
+            modes=None,
+            unresolved_legal_basis=[],
+            updated_at=None,
+        )
+    content = found.content
+    modes = None
+    if content is not None:
+        views = await ClaimViews.load(ctx.session, content.claims(), found.as_of)
+        modes = ExplanationModes(
+            headline=views.claim(content.headline),
+            plain_language=views.claims(
+                content.plain_language.claims, content.plain_language.removed_claims
+            ),
+            easy_language=views.claims(
+                content.easy_language.claims, content.easy_language.removed_claims
+            ),
+            legal_detail=views.claims(
+                content.legal_detail.claims, content.legal_detail.removed_claims
+            ),
+        )
+    return ExplanationView(
+        decision_id=decision_id,
+        locale=locale,
+        status=ExplanationState(found.status.value),
+        explanation_id=found.id,
+        as_of=found.as_of,
+        modes=modes,
+        unresolved_legal_basis=[] if content is None else list(content.unresolved_legal_basis),
+        updated_at=found.updated_at,
+    )

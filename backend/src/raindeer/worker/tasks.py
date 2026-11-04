@@ -5,8 +5,9 @@ Job arguments and return values are ids and plain flags only, never document tex
 personal data: Procrastinate stores them unencrypted and logs them when a job fails.
 
 Tasks that write run commands as the system actor; the worker passes its `CommandServices`
-in the job context under `SERVICES`, what the intake job calls under `INTAKE_MODELS`, and the
-reminder job's email sender and directory under `REMINDER_SERVICES`.
+in the job context under `SERVICES`, what the intake job calls under `INTAKE_MODELS`, the
+reminder job's email sender and directory under `REMINDER_SERVICES`, and the explainer's models
+under `EXPLAINER_MODELS`.
 """
 
 from typing import Final
@@ -15,7 +16,9 @@ from uuid import UUID
 import structlog
 from procrastinate import App, JobContext, RetryStrategy, builtin_tasks
 
+from raindeer.agents.explainer import ExplainerModels
 from raindeer.commands._crosscheck import CROSSCHECK_JOB, CROSSCHECK_TASK
+from raindeer.commands._explanations import EXPLAIN_TASK
 from raindeer.commands._framework import (
     Actor,
     CommandServices,
@@ -26,6 +29,7 @@ from raindeer.commands._intake import INTAKE_TASK
 from raindeer.domain.ids import new_id
 from raindeer.intake.pipeline import IntakeModels
 from raindeer.worker.daily import DAILY_TASK, run_daily, scan_past_due
+from raindeer.worker.explanations import run_explanation
 from raindeer.worker.intake import run_intake, sweep
 from raindeer.worker.queue import ProcrastinateJobLookup
 from raindeer.worker.reminders import (
@@ -45,6 +49,7 @@ DAILY_SCAN_TASK = "raindeer.worker.daily_scan"
 SERVICES = "command_services"
 INTAKE_MODELS = "intake_models"
 REMINDER_SERVICES = "reminder_services"
+EXPLAINER_MODELS = "explainer_models"
 
 # Retries after the first run: waits of 3, 9, 27, ... 2187 s, about 55 minutes in all (ADR-0015:
 # "about an hour" for an unavailable model). The last run fails the document instead.
@@ -55,6 +60,10 @@ INTAKE_RETRY = RetryStrategy(max_attempts=INTAKE_RETRIES, exponential_wait=3)
 SEND_RETRY = RetryStrategy(max_attempts=5, wait=180)
 # The daily scan and job: four retries, waits of 2, 4, 8 and 16 s (about 30 s in all).
 DAILY_RETRY = RetryStrategy(max_attempts=4, exponential_wait=2)
+# The explainer: four retries, waits of 2, 4, 8 and 16 s (about 30 s in all); the last run
+# records the explanation as failed, and the user may ask again (task 7.12).
+EXPLAIN_RETRIES: Final = 4
+EXPLAIN_RETRY = RetryStrategy(max_attempts=EXPLAIN_RETRIES, exponential_wait=2)
 # Finished jobs, failed ones included, are kept this long; they hold ids only (owner, task 3.11).
 FINISHED_JOB_HOURS: Final = 72
 
@@ -84,6 +93,17 @@ def register(app: App) -> None:
             UUID(document_id),
             UUID(user_id),
             last_attempt=is_last_intake_attempt(context.job.attempts),
+        )
+
+    # Queued by request_explanation with the explanation's lock (ADR-0024).
+    @app.task(name=EXPLAIN_TASK, pass_context=True, retry=EXPLAIN_RETRY)
+    async def explain_decision(context: JobContext, explanation_id: str, user_id: str) -> None:
+        await run_explanation(
+            _services(context),
+            _explainer_models(context),
+            UUID(explanation_id),
+            UUID(user_id),
+            last_attempt=is_last_explain_attempt(context.job.attempts),
         )
 
     @app.periodic(cron="*/5 * * * *")
@@ -146,6 +166,11 @@ def is_last_intake_attempt(attempts: int) -> bool:
     return attempts >= INTAKE_RETRIES
 
 
+def is_last_explain_attempt(attempts: int) -> bool:
+    """`attempts` counts the earlier runs; `EXPLAIN_RETRY` retries no more after this one."""
+    return attempts >= EXPLAIN_RETRIES
+
+
 async def run_crosscheck(services: CommandServices, user_id: UUID) -> None:
     """Run the income cross-check for one user; a user deleted since is skipped.
 
@@ -183,4 +208,11 @@ def _intake_models(context: JobContext) -> IntakeModels:
     models = context.additional_context.get(INTAKE_MODELS)
     if not isinstance(models, IntakeModels):
         raise RuntimeError("the worker runs without intake models")
+    return models
+
+
+def _explainer_models(context: JobContext) -> ExplainerModels:
+    models = context.additional_context.get(EXPLAINER_MODELS)
+    if not isinstance(models, ExplainerModels):
+        raise RuntimeError("the worker runs without explainer models")
     return models

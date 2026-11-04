@@ -332,6 +332,7 @@ _COMPANY_FORM = "(?:" + "|".join(_COMPANY_FORMS) + r")(?::\w+)?"
 _ENDS_IN_COMPANY_FORM = re.compile(r"(?<!\S)" + _COMPANY_FORM + "$")
 _FOLLOWED_BY_COMPANY_FORM = re.compile(" " + _COMPANY_FORM + r"(?![\w-])")
 _LINE = re.compile(r"[^\r\n]+")
+_ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 
 
 @cache
@@ -420,6 +421,10 @@ def redact(text: str) -> RedactedText:
     spans: list[tuple[int, int, str]] = []
     for result in results:
         if result.entity_type == _PERSON:
+            # A date as the case file's JSON writes it is never a name (owner, task 7.12; ADR-0017
+            # amendment 2026-11-05): the model tags some, "2026-09-01" among them.
+            if _ISO_DATE.fullmatch(analysed, result.start, result.end):
+                continue
             start, end = _with_adjacent_name_word(analysed, result.start, result.end)
             spans += [
                 (part_start, part_end, Placeholder.NAME.value)

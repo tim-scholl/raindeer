@@ -105,6 +105,7 @@ SOURCE_TYPES: dict[ObjectType, bool] = {
     ObjectType.EVENT: False,
     ObjectType.NOTIFICATION: False,
     ObjectType.CHAT_MESSAGE: False,
+    ObjectType.EXPLANATION: False,
 }
 SOURCES = [type for type, allowed in SOURCE_TYPES.items() if allowed]
 NOT_SOURCES = [type for type, allowed in SOURCE_TYPES.items() if not allowed]

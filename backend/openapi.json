@@ -1916,9 +1916,6 @@
           "404": {
             "description": "Object missing or owned by another user"
           },
-          "501": {
-            "description": "not_implemented: its task hasn't landed"
-          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -3195,6 +3192,29 @@
         ],
         "title": "BooleanValue"
       },
+      "CatalogCitation": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "catalog",
+            "title": "Type",
+            "default": "catalog"
+          },
+          "entry": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$",
+            "title": "Entry"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "entry"
+        ],
+        "title": "CatalogCitation"
+      },
       "CatalogCitationView": {
         "properties": {
           "type": {
@@ -3754,6 +3774,69 @@
           "rejected"
         ],
         "title": "CitationStatus"
+      },
+      "Claim": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ClaimKind"
+          },
+          "parts": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TextRun"
+                },
+                {
+                  "$ref": "#/components/schemas/ValueSlot"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "slot": "#/components/schemas/ValueSlot",
+                  "text": "#/components/schemas/TextRun"
+                }
+              }
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Parts"
+          },
+          "citations": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/SectionCitation"
+                },
+                {
+                  "$ref": "#/components/schemas/ObjectCitation"
+                },
+                {
+                  "$ref": "#/components/schemas/CatalogCitation"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "catalog": "#/components/schemas/CatalogCitation",
+                  "object": "#/components/schemas/ObjectCitation",
+                  "section_version": "#/components/schemas/SectionCitation"
+                }
+              }
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Citations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "parts",
+          "citations"
+        ],
+        "title": "Claim"
       },
       "ClaimKind": {
         "type": "string",
@@ -6224,6 +6307,175 @@
         ],
         "title": "ErrorPart"
       },
+      "ExplainedMode": {
+        "properties": {
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/ShownClaim"
+            },
+            "type": "array",
+            "title": "Claims",
+            "default": []
+          },
+          "removed_claims": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Removed Claims",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "claims",
+          "removed_claims"
+        ],
+        "title": "ExplainedMode"
+      },
+      "Explanation": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "origin_event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Origin Event Id"
+          },
+          "decision_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Decision Id"
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          },
+          "prompt_version": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*/v[0-9]+$",
+            "title": "Prompt Version"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "content": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExplanationContent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "removed_claims": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Removed Claims",
+            "default": 0
+          },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExplanationFailure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/ExplanationStatus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "updated_at",
+          "user_id",
+          "origin_event_id",
+          "decision_id",
+          "locale",
+          "prompt_version",
+          "as_of",
+          "content",
+          "removed_claims",
+          "failure_reason",
+          "status"
+        ],
+        "title": "Explanation",
+        "description": "One decision explained in one locale with one prompt version (ADR-0024, task 7.12)."
+      },
+      "ExplanationContent": {
+        "properties": {
+          "headline": {
+            "$ref": "#/components/schemas/ShownClaim"
+          },
+          "plain_language": {
+            "$ref": "#/components/schemas/ExplainedMode"
+          },
+          "easy_language": {
+            "$ref": "#/components/schemas/ExplainedMode"
+          },
+          "legal_detail": {
+            "$ref": "#/components/schemas/ExplainedMode"
+          },
+          "unresolved_legal_basis": {
+            "items": {
+              "type": "string",
+              "maxLength": 500,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Unresolved Legal Basis",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "headline",
+          "plain_language",
+          "easy_language",
+          "legal_detail",
+          "unresolved_legal_basis"
+        ],
+        "title": "ExplanationContent",
+        "description": "The four modes of the decision view (prototype `Decision.dc.html`)."
+      },
+      "ExplanationFailure": {
+        "type": "string",
+        "enum": [
+          "headline_removed",
+          "invalid_answer",
+          "models_unavailable",
+          "explainer_failed"
+        ],
+        "title": "ExplanationFailure",
+        "description": "Why an explanation is `failed`; set exactly then (task 7.12)."
+      },
       "ExplanationModes": {
         "properties": {
           "headline": {
@@ -6259,6 +6511,15 @@
           "failed"
         ],
         "title": "ExplanationState"
+      },
+      "ExplanationStatus": {
+        "type": "string",
+        "enum": [
+          "preparing",
+          "ready",
+          "failed"
+        ],
+        "title": "ExplanationStatus"
       },
       "ExplanationView": {
         "properties": {
@@ -6345,7 +6606,7 @@
         "properties": {
           "schema_version": {
             "type": "string",
-            "const": "3",
+            "const": "4",
             "title": "Schema Version"
           },
           "exported_at": {
@@ -6599,6 +6860,13 @@
             },
             "type": "array",
             "title": "Chat Messages"
+          },
+          "explanations": {
+            "items": {
+              "$ref": "#/components/schemas/Explanation"
+            },
+            "type": "array",
+            "title": "Explanations"
           }
         },
         "additionalProperties": false,
@@ -6616,7 +6884,8 @@
           "drafts",
           "citations",
           "notifications",
-          "chat_messages"
+          "chat_messages",
+          "explanations"
         ],
         "title": "ExportedObjects",
         "description": "One list per case table, named like the table."
@@ -8270,6 +8539,26 @@
         ],
         "title": "NowView"
       },
+      "ObjectCitation": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "object",
+            "title": "Type",
+            "default": "object"
+          },
+          "object": {
+            "$ref": "#/components/schemas/ObjectRef"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "object"
+        ],
+        "title": "ObjectCitation"
+      },
       "ObjectCitationView": {
         "properties": {
           "type": {
@@ -8325,7 +8614,8 @@
           "citation",
           "event",
           "notification",
-          "chat_message"
+          "chat_message",
+          "explanation"
         ],
         "title": "ObjectType"
       },
@@ -9506,6 +9796,41 @@
         ],
         "title": "ScenariosView"
       },
+      "SectionCitation": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "section_version",
+            "title": "Type",
+            "default": "section_version"
+          },
+          "section_version_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Section Version Id"
+          },
+          "citation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Citation Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "section_version_id",
+          "citation_id"
+        ],
+        "title": "SectionCitation"
+      },
       "SectionVersionDetail": {
         "properties": {
           "id": {
@@ -9716,6 +10041,29 @@
         ],
         "title": "ShowIfIn",
         "description": "Ask only if the answer to `fact_key` is one of these codes."
+      },
+      "ShownClaim": {
+        "properties": {
+          "claim": {
+            "$ref": "#/components/schemas/Claim"
+          },
+          "slots": {
+            "items": {
+              "$ref": "#/components/schemas/ResolvedSlot"
+            },
+            "type": "array",
+            "title": "Slots",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "claim",
+          "slots"
+        ],
+        "title": "ShownClaim",
+        "description": "A kept claim with the values its slots had when the verifier judged it (task 7.12): what\nis stored and shown, so a later change to an object can't put an unjudged value in it."
       },
       "SlotUnit": {
         "type": "string",
@@ -10233,6 +10581,43 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "ValueSlot": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "slot",
+            "title": "Type",
+            "default": "slot"
+          },
+          "slot": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$",
+            "title": "Slot"
+          },
+          "ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "slot",
+          "ref"
+        ],
+        "title": "ValueSlot",
+        "description": "A value the model names but never spells; resolved from a stored object."
       }
     },
     "securitySchemes": {

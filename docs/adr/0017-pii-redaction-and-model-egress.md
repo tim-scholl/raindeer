@@ -113,3 +113,13 @@ replaced whole, as before. Accepted with the rule: a company named after a perso
 Oy", "Salonen Ky") reaches the model as written, since the form makes it a company's name. A
 company name with the form in front ("Asunto Oy Kalliolan Helmi") isn't covered. Measured in the extraction eval (`--live`, task 7.3): redaction recall per
 category no lower than on 2026-10-29.
+
+**2026-11-05 — an ISO date is never a name (owner, task 7.12).** The decision data the agents
+read is JSON with dates written `YYYY-MM-DD`, and the Finnish NER model tags some of them as a
+person when they stand alone as a value: `{"start": "2026-09-01"}` reached the explain and verify
+models as `{"start": "[NAME]"}`, and the judge removed every claim that named that period (two of
+the six golden decisions lost their headline). `redact` now skips a span the model tags as a
+person when it is exactly an ISO date. A date is not an identifier here: the redactor never
+removed dates on purpose. Other letterless spans (a date written "22.9.2026" in a letter) are
+unchanged, so the recorded intake requests stay as they were; only the explainer's cassettes were
+recorded after the change.

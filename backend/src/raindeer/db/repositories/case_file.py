@@ -23,6 +23,7 @@ from raindeer.domain.models import (
     Decision,
     Document,
     Draft,
+    Explanation,
     Extraction,
     Fact,
     Finding,
@@ -34,6 +35,7 @@ from raindeer.domain.refs import ObjectRef, ObjectType
 from raindeer.domain.statuses import (
     DeadlineStatus,
     DecisionStatus,
+    ExplanationStatus,
     FactStatus,
     FindingStatus,
     NotificationStatus,
@@ -304,6 +306,48 @@ class ChatMessageRepository(CaseRepository[ChatMessage]):
         return threads[0] if len(threads) == 1 else None
 
 
+class ExplanationRepository(CaseRepository[Explanation]):
+    table = _tables["explanations"]
+    model = Explanation
+    encrypted_columns = frozenset({"content"})
+
+    async def current_for_update(
+        self, decision_id: UUID, locale: str, prompt_version: str
+    ) -> Explanation | None:
+        """The decision's `preparing` or `ready` explanation in this locale and prompt version,
+        locked; at most one exists (a partial unique index, ADR-0024)."""
+        statement = (
+            self._select()
+            .where(
+                self.table.c.decision_id == decision_id,
+                self.table.c.locale == locale,
+                self.table.c.prompt_version == prompt_version,
+                self.table.c.status.in_(
+                    [ExplanationStatus.PREPARING.value, ExplanationStatus.READY.value]
+                ),
+            )
+            .with_for_update()
+        )
+        return await self._one(statement)
+
+    async def newest(
+        self, decision_id: UUID, locale: str, prompt_version: str
+    ) -> Explanation | None:
+        """The decision's latest explanation in this locale and prompt version, in any status
+        (UUIDv7 ids sort by time)."""
+        statement = (
+            self._select()
+            .where(
+                self.table.c.decision_id == decision_id,
+                self.table.c.locale == locale,
+                self.table.c.prompt_version == prompt_version,
+            )
+            .order_by(self.table.c.id.desc())
+            .limit(1)
+        )
+        return await self._one(statement)
+
+
 # The repository of each case object type: export reads every one, provenance looks objects up.
 CASE_REPOSITORIES: Mapping[ObjectType, type[CaseRepository[Any]]] = MappingProxyType(
     {
@@ -320,5 +364,6 @@ CASE_REPOSITORIES: Mapping[ObjectType, type[CaseRepository[Any]]] = MappingProxy
         ObjectType.CITATION: CitationRepository,
         ObjectType.NOTIFICATION: NotificationRepository,
         ObjectType.CHAT_MESSAGE: ChatMessageRepository,
+        ObjectType.EXPLANATION: ExplanationRepository,
     }
 )
