@@ -20,7 +20,7 @@ from raindeer.intake.classify import (
     classification_failure,
     classify,
 )
-from raindeer.llm.aliases import DEFAULT_EXTERNAL_ALIASES, RECORDED_EXTERNAL_ALIASES, Alias
+from raindeer.llm.aliases import DEFAULT_EXTERNAL_ALIASES, LOCAL_EXTERNAL_ALIASES, Alias
 from raindeer.llm.client import LlmClient
 from raindeer.prompts.registry import load
 
@@ -54,7 +54,7 @@ class Gateway:
         self.answer = json.dumps({"document_type": document_type, "draft": draft})
         self.requests: list[dict[str, Any]] = []
 
-    def client(self, external: frozenset[Alias] = RECORDED_EXTERNAL_ALIASES) -> LlmClient:
+    def client(self, external: frozenset[Alias] = LOCAL_EXTERNAL_ALIASES) -> LlmClient:
         return LlmClient(
             base_url="http://gateway.test",
             api_key=SecretStr("sk-test-key-not-a-secret"),

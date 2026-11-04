@@ -311,9 +311,9 @@ async def test_phase3_flow(api: Api) -> None:
         "observed_sources": [{"type": "fact", "id": source} for source in sources],
     }
     assert mismatch["severity"] == "attention"
-    # Kela electronic, sent 16.9.2026 -> served 23.9. -> the letter's 30 days (task 4.3).
+    # Kela electronic, sent 16.9.2026 -> served 23.9. -> 30 days (938/2014 § 35, task 7.5).
     deadline = deadline_card["payload"]
-    assert (deadline["due_date"], deadline["assumptions"]) == ("2026-10-23", ["letter_period_only"])
+    assert (deadline["due_date"], deadline["assumptions"]) == ("2026-10-23", [])
     assert deadline["source_decision"]["id"] in decision_ids
 
     # The export holds every uploaded file as it was sent.

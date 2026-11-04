@@ -172,6 +172,7 @@ class DraftRow(CaseTable, Base):
     __table_args__ = case_table_args(__tablename__)
 
     type: Mapped[str]
+    language: Mapped[str]
     fields: Mapped[bytes]
     body: Mapped[bytes | None]
     translation: Mapped[bytes | None]

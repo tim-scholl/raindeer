@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nTEST\nRaportti tulonsaajalle 28.9.2026\nklo 10.02\nTULOREKISTERI\nTULOREKISTERIOTE\nTulonsaaja: Iida Testilä\nTunniste [HETU]\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.1.2026–28.9.2026\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 2\nTEST\nTulorekisteriote Aikaväli: 1.1.2026-28.9.2026\n1(4)\nMaksetut palkat\nMaksaja: Kirjakauppa Esimerkki Oy, TEST-0000007\nMaksupäivä Tulon tai maksun tyyppi Summa\nTammikuu 2026\n30.1.2026 Suoritukset yhteensä 1 520,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 1 520,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 1 520,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 1 520,00\nSairausvakuutusmaksun perusteena olevat tulot 1 520,00\nTyöntekijän työeläkevakuutusmaksut 110,96\nTyöntekijän työttömyysvakuutusmaksut 13,53\nEnnakonpidätykset 7,60\nKuukausi yhteensä Suoritukset yhteensä 1 520,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 1 520,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 1 520,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 1 520,00\nSairausvakuutusmaksun perusteena olevat tulot 1 520,00\nTyöntekijän työeläkevakuutusmaksut 110,96\nTyöntekijän työttömyysvakuutusmaksut 13,53\nEnnakonpidätykset 7,60\nHelmikuu 2026\n27.2.2026 Suoritukset yhteensä 1 600,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 1 600,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 1 600,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 1 600,00\nSairausvakuutusmaksun perusteena olevat tulot 1 600,00\nTyöntekijän työeläkevakuutusmaksut 116,80\nTyöntekijän työttömyysvakuutusmaksut 14,24\nEnnakonpidätykset 8,00\nKuukausi yhteensä Suoritukset yhteensä 1 600,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 1 600,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 1 600,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 1 600,00\nSairausvakuutusmaksun perusteena olevat tulot 1 600,00\nTyöntekijän työeläkevakuutusmaksut 116,80\nTyöntekijän työttömyysvakuutusmaksut 14,24\nEnnakonpidätykset 8,00\nMaaliskuu 2026\n13.3.2026 Suoritukset yhteensä 760,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 760,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 760,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 760,00\nSairausvakuutusmaksun perusteena olevat tulot 760,00\nTyöntekijän työeläkevakuutusmaksut 55,48\nTyöntekijän työttömyysvakuutusmaksut 6,76\nEnnakonpidätykset 3,80\n31.3.2026 Suoritukset yhteensä 920,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 920,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 920,00\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nTEST\nRaportti tulonsaajalle 28.9.2026\nklo 10.02\nTULOREKISTERI\nTULOREKISTERIOTE\nTulonsaaja: [NAME]\nTunniste [HETU]\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.1.2026–28.9.2026\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 2\nTEST\nTulorekisteriote Aikaväli: 1.1.2026-28.9.2026\n1(4)\nMaksetut palkat\nMaksaja: Kirjakauppa Esimerkki Oy, [NAME]\nMaksupäivä Tulon tai maksun tyyppi Summa\nTammikuu 2026\n30.1.2026 Suoritukset yhteensä 1 520,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 1 520,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 1 520,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 1 520,00\nSairausvakuutusmaksun perusteena olevat tulot 1 520,00\nTyöntekijän työeläkevakuutusmaksut 110,96\nTyöntekijän työttömyysvakuutusmaksut 13,53\nEnnakonpidätykset 7,60\nKuukausi yhteensä Suoritukset yhteensä 1 520,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 1 520,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 1 520,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 1 520,00\nSairausvakuutusmaksun perusteena olevat tulot 1 520,00\nTyöntekijän työeläkevakuutusmaksut 110,96\nTyöntekijän työttömyysvakuutusmaksut 13,53\nEnnakonpidätykset 7,60\nHelmikuu 2026\n27.2.2026 Suoritukset yhteensä 1 600,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 1 600,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 1 600,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 1 600,00\nSairausvakuutusmaksun perusteena olevat tulot 1 600,00\nTyöntekijän työeläkevakuutusmaksut 116,80\nTyöntekijän työttömyysvakuutusmaksut 14,24\nEnnakonpidätykset 8,00\nKuukausi yhteensä Suoritukset yhteensä 1 600,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 1 600,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 1 600,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 1 600,00\nSairausvakuutusmaksun perusteena olevat tulot 1 600,00\nTyöntekijän työeläkevakuutusmaksut 116,80\nTyöntekijän työttömyysvakuutusmaksut 14,24\nEnnakonpidätykset 8,00\nMaaliskuu 2026\n13.3.2026 Suoritukset yhteensä 760,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 760,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 760,00\nTyöttömyysvakuutusmaksun perusteena olevat tulot 760,00\nSairausvakuutusmaksun perusteena olevat tulot 760,00\nTyöntekijän työeläkevakuutusmaksut 55,48\nTyöntekijän työttömyysvakuutusmaksut 6,76\nEnnakonpidätykset 3,80\n31.3.2026 Suoritukset yhteensä 920,00\nTyöeläkevakuutusmaksun perusteena olevat tulot 920,00\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 920,00\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "11b6dcb8cbed92a6e7eb192a2e28c26abdabd8830ba20a1ed50815124727b82f",
+      "hash": "1fd947c7b5d953eafce49b6733873ed8297d0e8960699a1bbd0cbd4dbd6992b3",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"incomes_register_extract\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"incomes_register_extract\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish, says TEST synthetic test document, but content: Raportti tulonsaajalle, TULOREKISTERI, TULOREKISTERIOTE, Tulonsaaja, Tunniste, Aikaväli, Maksetut palkat, Maksupäivä, etc. This is incomes_register_extract. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, synthetic test document. Is that draft? It says not a real document, but not necessarily not in force? It is a test document. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" could be considered not a real document, but not explicitly draft/offer/not signed. It says synthetic test document, not a real document. Does that imply not in force? Maybe not. Need decide. The document is an extract from incomes register, likely not draft. The test header may be synthetic but not draft. It doesn't call itself luonnos/tarjous/ei allekirjoitettu. So draft false.\n\nNeed output JSON string only: {\"document_type\":\"incomes_register_extract\",\"draft\":false}. Ensure no extra text.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish, says TEST synthetic test document, but content: Raportti tulonsaajalle, TULOREKISTERI, TULOREKISTERIOTE, Tulonsaaja, Tunniste, Aikaväli, Maksetut palkat, Maksupäivä, etc. This is incomes_register_extract. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, synthetic test document. Is that draft? It says not a real document, but not necessarily not in force? It is a test document. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" could be considered not a real document, but not explicitly draft/offer/not signed. It says synthetic test document, not a real document. Does that imply not in force? Maybe not. Need decide. The document is an extract from incomes register, likely not draft. The test header may be synthetic but not draft. It doesn't call itself luonnos/tarjous/ei allekirjoitettu. So draft false.\n\nNeed output JSON string only: {\"document_type\":\"incomes_register_extract\",\"draft\":false}. Ensure no extra text.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099204,
-            "id": "chatcmpl-b5f14f5f-48f4-47a8-b051-ced728bcda2f",
+            "created": 1793698867,
+            "id": "chatcmpl-8142c51a-1c3d-4155-b83d-b4e412f9b352",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.219235102,
+              "created": 1793698867.5592837,
+              "prompt_time": 0.068479174,
+              "queue_time": 0.002527906000000024,
+              "total_time": 0.29204535484313965
+            },
             "usage": {
-              "completion_tokens": 22,
-              "prompt_tokens": 2156,
-              "total_tokens": 2178
+              "completion_tokens": 379,
+              "completion_tokens_details": {
+                "reasoning_tokens": 364
+              },
+              "prompt_tokens": 2374,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2753
             }
           },
           "status": 200

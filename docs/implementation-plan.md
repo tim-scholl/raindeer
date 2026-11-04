@@ -265,7 +265,7 @@ The tables map one-to-one to the object model in the concept doc. Every user-own
 | `obligations` | kind, recurrence, next\_due, source | Recurrence as an RRULE string |
 | `findings` | kind, title, body†, severity, payload, related\_objects | Status new → accepted or dismissed |
 | `scenarios` | type, inputs†, results†, rules\_version | Status saved → confirmed |
-| `drafts` | type, fields†, body†, translation†, source\_object, submitted\_at, reply\_due | Status drafting → ready → submitted → awaiting → answered |
+| `drafts` | type, fields†, body†, translation†, source\_object, submitted\_at, reply\_due | Status drafting → ready → submitted → awaiting → answered; drafting or ready → discarded (ADR-0025) |
 | `citations` | owner\_type, owner\_id, section\_version\_id, claim†, verified, verifier\_alias | Links claims to exact corpus versions |
 | `events` | command, actor, payload\_hash, correlation\_id | Append-only; actor is user, agent name or system |
 | `notifications` | object\_ref, channel, send\_at, sent\_at | Created by the reminder job |

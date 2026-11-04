@@ -75,6 +75,9 @@ EXPECTED: dict[str, tuple[Lifecycle[Any], set[tuple[str, str]]]] = {
             ("ready", "submitted"),
             ("submitted", "awaiting"),
             ("awaiting", "answered"),
+            # discard_draft (ADR-0025): only a draft that hasn't been sent.
+            ("drafting", "discarded"),
+            ("ready", "discarded"),
         },
     ),
     "document": (
@@ -156,6 +159,7 @@ def test_terminal_statuses() -> None:
     assert FACT_LIFECYCLE.is_terminal(FactStatus.SUPERSEDED)
     assert not FACT_LIFECYCLE.is_terminal(FactStatus.CONFIRMED)
     assert DRAFT_LIFECYCLE.is_terminal(DraftStatus.ANSWERED)
+    assert DRAFT_LIFECYCLE.is_terminal(DraftStatus.DISCARDED)
     assert DEADLINE_LIFECYCLE.is_terminal(DeadlineStatus.DONE)
     assert not DEADLINE_LIFECYCLE.is_terminal(DeadlineStatus.MISSED)
 

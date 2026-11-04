@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Kela\n\nKansaneläkelaitos\n\nAsumisen tuet\n\n# PÄÄTÖS\n\nPäätöspäivä 4.9.2026\n\nLähetyspäivä 4.9.2026\n\nPäätöksen tunniste TEST-AT-2026-090422\n\nSanna Heikkilä\n\nPuistokatu 7 A 4\n\n20100 Turku\n\n# Yleinen asumistuki\n\n# Myönteinen päätös\n\nHakija Sanna Heikkilä\n\nHenkilötunnus [HETU]\n\nHakemus saapunut 21.8.2026\n\nSinulle on myönnetty yleistä asumistukea hakemuksesi perusteella.\n\n# Päätös\n\n|  Ajanjakso | Asumistuki kuukaudessa | Huomioitu tulo kuukaudessa  |\n| --- | --- | --- |\n|  1.9.2026–31.8.2027 | 318,00 € | 1 240,00 €  |\n\n# Perustelut\n\nAsumistuen määrään vaikuttavat ruokakunnan tulot, asumismenot, ruokakunnan koko ja asunnon sijaintikunta.\nRuokakuntaasi kuuluu yksi henkilö.\n\nAsumismenoina on otettu huomioon vuokra 690,00 € kuukaudessa.\n\nTulona on huomioitu ilmoittamasi ansiotulot kahdelta työnantajalta.\n\nIlmoita Kelalle, jos tulosi muuttuvat yli 400,00 € kuukaudessa tai jos asumismenosi muuttuvat.\n\n# Sovelletut säännökset\n\n– Laki yleisestä asumistuesta (938/2014) 7 §\n\nPäätös on lähetetty sinulle postitse.\n\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\nTEST · sivu 1\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# MUUTOKSENHAKUOHJE\n\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on tehtävä 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\n\nEllei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen tiedoksi seitsemäntenä päivänä sen lähettämisestä.\n\nVoit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:\n\nKela, PL 10, 00056 KELA\n\nKerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.\n\nKela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. Ohje valituksen tekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.\n\nTämä päätös on tehty automaattisesti.\n\nTEST · sivu 2\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Kela\n\nKansaneläkelaitos\n\nAsumisen tuet\n\n# PÄÄTÖS\n\nPäätöspäivä 4.9.2026\n\nLähetyspäivä 4.9.2026\n\nPäätöksen tunniste TEST-AT-2026-090422\n\n[NAME]\n\n[ADDRESS]\n\n20100 Turku\n\n# Yleinen asumistuki\n\n# Myönteinen päätös\n\nHakija [NAME]\n\nHenkilötunnus [HETU]\n\nHakemus saapunut 21.8.2026\n\nSinulle on myönnetty yleistä asumistukea hakemuksesi perusteella.\n\n# Päätös\n\n|  Ajanjakso | Asumistuki kuukaudessa | Huomioitu tulo kuukaudessa  |\n| --- | --- | --- |\n|  1.9.2026–31.8.2027 | 318,00 € | 1 240,00 €  |\n\n# Perustelut\n\nAsumistuen määrään vaikuttavat ruokakunnan tulot, asumismenot, ruokakunnan koko ja asunnon sijaintikunta.\nRuokakuntaasi kuuluu yksi henkilö.\n\nAsumismenoina on otettu huomioon vuokra 690,00 € kuukaudessa.\n\nTulona on huomioitu ilmoittamasi ansiotulot kahdelta työnantajalta.\n\nIlmoita Kelalle, jos tulosi muuttuvat yli 400,00 € kuukaudessa tai jos asumismenosi muuttuvat.\n\n# Sovelletut säännökset\n\n– Laki yleisestä asumistuesta (938/2014) 7 §\n\nPäätös on lähetetty sinulle postitse.\n\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\nTEST · sivu 1\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# MUUTOKSENHAKUOHJE\n\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta valittamalla sosiaaliturvan muutoksenhakulautakunnalta. Valitus on toimitettava Kelaan 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\n\nEllei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen tiedoksi seitsemäntenä päivänä sen lähettämisestä.\n\nVoit tehdä valituksen OmaKelassa tai kirjallisesti osoitteeseen:\n\nKela, PL 10, 00056 KELA\n\nKerro, mihin päätökseen haet muutosta, millaista muutosta vaadit ja millä perusteella.\n\nJos Kela hyväksyy valituksesi vaatimukset kaikilta osin, se oikaisee päätöksen itse. Muuten Kela toimittaa valituksen ja lausuntonsa sosiaaliturvan muutoksenhakulautakunnalle käsiteltäväksi.\n\nTämä päätös on tehty automaattisesti.\n\nTEST · sivu 2\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "78c34b95c16537b7f50836a5566e2eab0d51a8f797343350830fc370decd4fde",
+      "hash": "8476dd3612c61479c1adf82664969d57b244e3f8d643cbf9219a14ca60b63f56",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"kela_decision\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"kela_decision\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is synthetic test document but content: Kela decision on general housing allowance, päätös, muutoksenhakuohje. document_type kela_decision. draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? The instruction: draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not a real document, but not explicitly draft/offer/not signed. It is a decision with date, positive decision. The test header might indicate not real, but not draft. Need likely draft false. However \"EI OIKEA ASIAKIRJA\" could mean not a real document, but not necessarily draft. The schema wants draft true only when text itself says not in force yet: offer/draft/not signed. It doesn't say that. So false.\nNeed final JSON string no extra. Ensure valid.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is synthetic test document but content: Kela decision on general housing allowance, päätös, muutoksenhakuohje. document_type kela_decision. draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? The instruction: draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not a real document, but not explicitly draft/offer/not signed. It is a decision with date, positive decision. The test header might indicate not real, but not draft. Need likely draft false. However \"EI OIKEA ASIAKIRJA\" could mean not a real document, but not necessarily draft. The schema wants draft true only when text itself says not in force yet: offer/draft/not signed. It doesn't say that. So false.\nNeed final JSON string no extra. Ensure valid.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100714,
-            "id": "chatcmpl-398d71f6-e374-4aa0-a870-f14a9d110a87",
+            "created": 1793699424,
+            "id": "chatcmpl-6199c4eb-e7a9-4e7d-bb2c-95a0ad3e0b95",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.161014768,
+              "created": 1793699424.2307835,
+              "prompt_time": 0.030651269000000002,
+              "queue_time": 0.0024804360000000025,
+              "total_time": 0.19608640670776367
+            },
             "usage": {
-              "completion_tokens": 21,
-              "prompt_tokens": 1622,
-              "total_tokens": 1643
+              "completion_tokens": 251,
+              "completion_tokens_details": {
+                "reasoning_tokens": 237
+              },
+              "prompt_tokens": 1840,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2091
             }
           },
           "status": 200

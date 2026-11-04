@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# TYÖSOPIMUS\n\nTEST-TS-2025-1215\n\n# 1. Sopijapuolet\n\nTyönantaja: Kirjakauppa Esimerkki Oy, Y-tunnus TEST-0000007, Kirjakuja 4, 00100 Helsinki.\n\nTyöntekijä: Iida Testilä, henkilötunnus [HETU], Opiskelijakatu 5 B 18, 00560 Helsinki.\n\n# 2. Työsuhteen kesto\n\nTyösuhde on määräaikainen ajalle 2.1.2026 - 30.4.2026. Määräaikaisuuden peruste on työntekijän oma toive opintojen ohella tehtävästä työstä kevätlukukauden ajan.\n\n# 3. Työtehtävät\n\nMyyjä, osa-aikainen. Työpaikka on työnantajan myymälä Helsingissä.\n\n# 4. Työaika\n\nTyöaika on vaihteleva, vähintään 15 ja enintään 30 tuntia viikossa. Työvuorot sovitaan työntekijän opintojen mukaan.\n\n# 5. Palkka\n\nTuntipalkka on 16,00 euroa. Palkkakausi on kalenterikuukausi, ja palkka maksetaan kuukauden viimeisenä pankkipäivänä tehtyjen tuntien mukaan.\n\n# 6. Vuosiloma\n\nVuosiloma ja lomakorvaus määräytyvät vuosilomalain mukaan.\n\n# 7. Muut ehdot\n\nTyöntekijä toimittaa verokortin työnantajalle ennen ensimmäistä palkanmaksua. Muilta osin noudatetaan työsopimuslakia (55/2001).\n\n# 8. Allekirjoitukset\n\nHelsingissä 15.12.2025\n\nHanna Kivelä\n\nTyönantaja, Kirjakauppa Esimerkki Oy\n\nIida Testilä\n\nTyöntekijä\n\nTEST · sivu 1\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# TYÖSOPIMUS\n\nTEST-TS-2025-1215\n\n# 1. Sopijapuolet\n\nTyönantaja: Kirjakauppa Esimerkki Oy, Y-tunnus TEST-0000007, [ADDRESS], 00100 Helsinki.\n\nTyöntekijä: [NAME], henkilötunnus [HETU], [ADDRESS], 00560 Helsinki.\n\n# 2. Työsuhteen kesto\n\nTyösuhde on määräaikainen ajalle 2.1.2026 - 30.4.2026. Määräaikaisuuden peruste on työntekijän oma toive opintojen ohella tehtävästä työstä kevätlukukauden ajan.\n\n# 3. Työtehtävät\n\nMyyjä, osa-aikainen. Työpaikka on työnantajan myymälä Helsingissä.\n\n# 4. Työaika\n\nTyöaika on vaihteleva, vähintään 15 ja enintään 30 tuntia viikossa. Työvuorot sovitaan työntekijän opintojen mukaan.\n\n# 5. Palkka\n\nTuntipalkka on 16,00 euroa. Palkkakausi on kalenterikuukausi, ja palkka maksetaan kuukauden viimeisenä pankkipäivänä tehtyjen tuntien mukaan.\n\n# 6. Vuosiloma\n\nVuosiloma ja lomakorvaus määräytyvät vuosilomalain mukaan.\n\n# 7. Muut ehdot\n\nTyöntekijä toimittaa verokortin työnantajalle ennen ensimmäistä palkanmaksua. Muilta osin noudatetaan työsopimuslakia (55/2001).\n\n# 8. Allekirjoitukset\n\nHelsingissä 15.12.2025\n\n[NAME]\n\nTyönantaja, Kirjakauppa Esimerkki Oy\n\n[NAME]\n\nTyöntekijä\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "d50414286157b52f51e99be7403531345d79ed1af5120e7bc5d978e75cda3f8e",
+      "hash": "b7dcbe054827b3333aef1c66682a302a53cb8cf945f0326d8498a7daeeb51765",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"other\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"other\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need classify document. User asks in English? System says user request in English? Actually user: \"Document text: ...\" no explicit question but initial system says answer JSON. Need output JSON only. Need analyze.\n\nDocument is TEST synthetic test document, title TYÖSOPIMUS (employment contract). It has signature section with place date names, no explicit draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA (test synthetic test document, not real document). Does that make draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. It says not real document, but not draft/offer/not signed. It is an employment contract. According to schema, employment contract is other (signed or not). Draft? It has signature section, not sign of draft. It doesn't say tarjous, luonnos, ei allekirjoitettu. It says TEST, not real document. Does \"not real document\" imply not in force? The rule: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe not in force? But not one of listed. Need be strict: only if calls itself offer/draft/not signed. It doesn't. So draft false. document_type other.\n\nNeed final JSON string only. Ensure no extra. {\"document_type\":\"other\",\"draft\":false}\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need classify document. User asks in English? System says user request in English? Actually user: \"Document text: ...\" no explicit question but initial system says answer JSON. Need output JSON only. Need analyze.\n\nDocument is TEST synthetic test document, title TYÖSOPIMUS (employment contract). It has signature section with place date names, no explicit draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA (test synthetic test document, not real document). Does that make draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. It says not real document, but not draft/offer/not signed. It is an employment contract. According to schema, employment contract is other (signed or not). Draft? It has signature section, not sign of draft. It doesn't say tarjous, luonnos, ei allekirjoitettu. It says TEST, not real document. Does \"not real document\" imply not in force? The rule: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe not in force? But not one of listed. Need be strict: only if calls itself offer/draft/not signed. It doesn't. So draft false. document_type other.\n\nNeed final JSON string only. Ensure no extra. {\"document_type\":\"other\",\"draft\":false}\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099656,
-            "id": "chatcmpl-645e7a65-d366-4bd1-9a64-616e3819038d",
+            "created": 1793699060,
+            "id": "chatcmpl-4cf5859e-027e-4e6d-8a61-922e12f9030c",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.297001244,
+              "created": 1793699060.5002694,
+              "prompt_time": 0.021010294,
+              "queue_time": 0.002480804000000003,
+              "total_time": 0.32245969772338867
+            },
             "usage": {
-              "completion_tokens": 19,
-              "prompt_tokens": 1362,
-              "total_tokens": 1381
+              "completion_tokens": 351,
+              "completion_tokens_details": {
+                "reasoning_tokens": 339
+              },
+              "prompt_tokens": 1568,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 1919
             }
           },
           "status": 200

@@ -1,0 +1,127 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You check one statement that an assistant wrote for a person about their own case with Finnish\nsocial security. After the instruction, the next message is the statement, and every message\nafter it is one source the statement cites. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- data from the person's case file as JSON, for example a decision letter's dates and amounts.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE] and\n  [NAME], and objects are named ref-1, ref-2 and so on;\n- a fixed text from the service's catalog.\n\nA value in the statement comes from the case file and is written as the value followed by its\nname in brackets, for example \"412.00 EUR [decision.amount]\" or\n\"2026-10-05 [deadline.due_date]\". The value itself is right; check that the statement uses it\nfor what its name says.\n\nJudge only from the sources given, never from what you know otherwise. Paraphrase is fine, and\nthe statement may be in another language than its source: judge its meaning.\n\nAnswer with JSON: \"verdict\" and \"reason\".\n\nverdict is one of:\n- supported: everything the statement says is stated in the sources or follows directly from\n  them.\n- partly: some of it is stated in the sources, and some is not stated or goes further.\n- unsupported: the sources do not say it, or they say otherwise.\n\nreason is one of:\n- stated: the sources state it. Only with supported.\n- not_stated: the sources do not say it, or not all of it.\n- contradicted: the sources say otherwise.\n- overstated: it says more, or more firmly, than the sources: a condition left out, \"always\"\n  where the source names exceptions, \"may\" turned into \"must\", or one case made the rule.\n- value_mismatch: a value is used for something it is not, for example the amount named as\n  the income it was based on, or the decision date named as the date it was sent.\n",
+            "role": "system"
+          },
+          {
+            "content": "Check the statement against its sources.\n",
+            "role": "user"
+          },
+          {
+            "content": "[NAME] ett beslut om bostadsbidrag söks genom besvär hos besvärsnämnden för social trygghet.",
+            "role": "user"
+          },
+          {
+            "content": "Lag om allmänt bostadsbidrag (938/2014), 34 § Rätt att söka ändring\nFör sökande av ändring finns besvärsnämnden för social trygghet och försäkringsdomstolen. Bestämmelser om besvärsnämnden för social trygghet finns i lagen om besvärsnämnden för social trygghet (1299/2006) och bestämmelser om försäkringsdomstolen i lagen om försäkringsdomstolen (132/2003).\nDen som är missnöjd med ett beslut som Folkpensionsanstalten meddelat med stöd av denna lag får söka ändring i beslutet genom skriftliga besvär hos besvärsnämnden för social trygghet. I besvärsnämndens beslut får ändring sökas genom besvär hos försäkringsdomstolen så som bestäms i förvaltningsprocesslagen (586/1996). I försäkringsdomstolens beslut får ändring inte sökas genom besvär.\nFolkpensionsanstaltens beslut ska följas även om det överklagas till dess att ärendet har avgjorts genom ett lagakraftvunnet beslut.\nI ett beslut av Folkpensionsanstalten får ändring inte sökas genom besvär om beslutet är interimistiskt eller har meddelats med stöd av 25 § 2 mom.",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-verify",
+        "response_format": {
+          "json_schema": {
+            "name": "Judgement",
+            "schema": {
+              "$defs": {
+                "Verdict": {
+                  "enum": [
+                    "supported",
+                    "partly",
+                    "unsupported"
+                  ],
+                  "title": "Verdict",
+                  "type": "string"
+                },
+                "VerdictReason": {
+                  "enum": [
+                    "stated",
+                    "not_stated",
+                    "contradicted",
+                    "overstated",
+                    "value_mismatch"
+                  ],
+                  "title": "VerdictReason",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "description": "The judge's structured answer for one claim.",
+              "properties": {
+                "reason": {
+                  "$ref": "#/$defs/VerdictReason"
+                },
+                "verdict": {
+                  "$ref": "#/$defs/Verdict"
+                }
+              },
+              "required": [
+                "verdict",
+                "reason"
+              ],
+              "title": "Judgement",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "ff4af8485a17b24a399eabdf4c03598b8095cb24146faf14f6a809b2b002c2e8",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\"verdict\":\"supported\",\"reason\":\"stated\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need to judge the statement: \"[NAME] ett beslut om bostadsbidrag söks genom besvär hos besvärsnämnden för social trygghet.\"\n\nWe have a source: the text from the law (Lag om allmänt bostadsbidrag (938/2014), 34 § Rätt att söka ändring) which says: \"Den som är missnöjd med ett beslut som Folkpensionsanstalten meddelat med stöd av denna lag får söka ändring i beslutet genom skriftliga besvär hos besvärsnämnden för social trygghet.\"\n\nThus the statement says: \"[NAME] ett beslut om bostadsbidrag söks genom besvär hos besvärsnämnden för social trygghet.\" This is basically saying that a decision about housing allowance is sought via appeal to the appeal board. The source says that a dissatisfied person can seek change via written appeal to the board. So the statement is consistent: it says that a decision about housing allowance is sought through appeal to the board. The source says that you can appeal a decision of the Folkpensionsanstalten (which issues housing allowance) to the board. So the statement is supported.\n\nCheck if any nuance: The statement says \"[NAME] ett beslut om bostadsbidrag söks genom besvär hos besvärsnämnden för social trygghet.\" It might be missing \"genom skriftliga besvär\" but that's okay. It says \"söks\" (is sought) through appeal. The source says you can \"söka ändring i beslutet genom skriftliga besvär hos besvärsnämnden\". So the statement is essentially correct.\n\nThus verdict: supported, reason: stated.\n\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need to judge the statement: \"[NAME] ett beslut om bostadsbidrag söks genom besvär hos besvärsnämnden för social trygghet.\"\n\nWe have a source: the text from the law (Lag om allmänt bostadsbidrag (938/2014), 34 § Rätt att söka ändring) which says: \"Den som är missnöjd med ett beslut som Folkpensionsanstalten meddelat med stöd av denna lag får söka ändring i beslutet genom skriftliga besvär hos besvärsnämnden för social trygghet.\"\n\nThus the statement says: \"[NAME] ett beslut om bostadsbidrag söks genom besvär hos besvärsnämnden för social trygghet.\" This is basically saying that a decision about housing allowance is sought via appeal to the appeal board. The source says that a dissatisfied person can seek change via written appeal to the board. So the statement is consistent: it says that a decision about housing allowance is sought through appeal to the board. The source says that you can appeal a decision of the Folkpensionsanstalten (which issues housing allowance) to the board. So the statement is supported.\n\nCheck if any nuance: The statement says \"[NAME] ett beslut om bostadsbidrag söks genom besvär hos besvärsnämnden för social trygghet.\" It might be missing \"genom skriftliga besvär\" but that's okay. It says \"söks\" (is sought) through appeal. The source says you can \"söka ändring i beslutet genom skriftliga besvär hos besvärsnämnden\". So the statement is essentially correct.\n\nThus verdict: supported, reason: stated.\n\n",
+                  "role": "assistant"
+                },
+                "provider_specific_fields": {}
+              }
+            ],
+            "created": 1793799075,
+            "id": "chatcmpl-0cd6de94-b99c-46c0-a51c-c5edb2ff4ec1",
+            "model": "raindeer-verify",
+            "object": "chat.completion",
+            "system_fingerprint": "fp_4e63ac9396838fe79c69",
+            "time_info": {
+              "completion_time": 0.191737714,
+              "created": 1793799075.7283993,
+              "prompt_time": 0.010066677,
+              "queue_time": 0.002789126000000003,
+              "total_time": 0.21468687057495117
+            },
+            "usage": {
+              "completion_tokens": 373,
+              "completion_tokens_details": {
+                "accepted_prediction_tokens": 0,
+                "reasoning_tokens": 352,
+                "rejected_prediction_tokens": 0
+              },
+              "prompt_tokens": 1041,
+              "prompt_tokens_details": {
+                "cached_tokens": 640
+              },
+              "total_tokens": 1414
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

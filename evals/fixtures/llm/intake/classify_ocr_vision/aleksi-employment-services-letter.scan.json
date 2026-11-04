@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nPirkanmaan työllisyysalue\n1.10.2026\nKellogrintinkatu 1\n33100 Tampere\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nKutsu työnhakukeskusteluun\n\nSinulle on varattu aika työnhakukeskusteluun. Keskustelussa käymme läpi työnhakusi tilanteen ja sovimme seuraavista toimista.\nAika: tiistai 13.10.2026 klo 10.00\nPaikka: puhelin aika, soitamme sinulle.\nJos aika ei sovi, ilmoita siitä yhteyshenkilölle viimeistään edellisänä päivänä.\nYhteyshenkilö\nRiikka Laine\nPuh. [PHONE]\nSähköposti [EMAIL]\n\nYstävällisin terveisin\nPirkanmaan työllisyysalue\nTyöllisyyspalvelut\n\nTEST - sivu 1\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nPirkanmaan työllisyyssalue\n\n1.10.2026\n\n[ADDRESS]\n33100 Tampere\n\n[NAME]\n[ADDRESS]\n33100 Tampere\n\nKutsu työnhakukeskusteluun\n\nSinulle on varattu aika työnhakukeskusteluun. Keskustelussa käymme läpi työnhakusi tilanteen ja sovimme seuraavista toimista.\nAika: tiistai 13.10.2026 klo 10.00\nPaikka: puhelinaiка, soitamme sinulle.\nJos aika ei sovi, ilmoita siitä yhteyshenkilölle viimeistään edellisenä päivänä.\n\nYhteyshenkilö\n[NAME]\nPuh. [PHONE]\nSähköposti [EMAIL]\n\nYstävällisin terveisin\nPirkanmaan työllisyyssalue\nTyöllisyyspalvelut\n\nTEST - sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "ee528761a423ce72e10b632e9af24cab3accfb00c49c5421a95d9a8ce0af109a",
+      "hash": "29d498c8a5be8c19f6cd4a2a5dde853a578e14d98db1a711a71f90f95fbeabad",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"employment_services_letter\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"employment_services_letter\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish. It says TEST synthetic test document. Pirkanmaan työllisyyssalue, Kutsu työnhakukeskusteluun, Työllisyyspalvelut. This is employment services letter: invitation to job search discussion. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean not in force? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. It says synthetic test document, not real document. Is that equivalent to not in force? It says not a real document, but not explicitly draft/offer/not signed. Need decide. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" means test synthetic test document, not real document. Does that say not in force yet? It says not a real document, maybe not in force? But not one of listed terms. Could be a test document, not actual. But draft definition strict: only when text itself says not in force yet: calls itself offer or draft, or says not signed. \"EI OIKEA ASIAKIRJA\" = not a real document. Is that \"not in force yet\"? It might be a test, not an actual letter. But likely draft false because not explicitly draft/offer/not signed. Need choose document_type employment_services_letter. Draft false. Ensure JSON string only.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish. It says TEST synthetic test document. Pirkanmaan työllisyyssalue, Kutsu työnhakukeskusteluun, Työllisyyspalvelut. This is employment services letter: invitation to job search discussion. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean not in force? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. It says synthetic test document, not real document. Is that equivalent to not in force? It says not a real document, but not explicitly draft/offer/not signed. Need decide. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" means test synthetic test document, not real document. Does that say not in force yet? It says not a real document, maybe not in force? But not one of listed terms. Could be a test document, not actual. But draft definition strict: only when text itself says not in force yet: calls itself offer or draft, or says not signed. \"EI OIKEA ASIAKIRJA\" = not a real document. Is that \"not in force yet\"? It might be a test, not an actual letter. But likely draft false because not explicitly draft/offer/not signed. Need choose document_type employment_services_letter. Draft false. Ensure JSON string only.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099324,
-            "id": "chatcmpl-de223874-3f66-42c3-a2b2-5de7e309ed7a",
+            "created": 1793698928,
+            "id": "chatcmpl-fa0f8985-dc9e-4ad4-91bd-daba2e5c1db1",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.236507012,
+              "created": 1793698928.7483666,
+              "prompt_time": 0.016611204,
+              "queue_time": 0.002580436000000047,
+              "total_time": 0.2575032711029053
+            },
             "usage": {
-              "completion_tokens": 21,
-              "prompt_tokens": 1097,
-              "total_tokens": 1118
+              "completion_tokens": 377,
+              "completion_tokens_details": {
+                "reasoning_tokens": 363
+              },
+              "prompt_tokens": 1311,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 1688
             }
           },
           "status": 200

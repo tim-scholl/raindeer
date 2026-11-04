@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Rental agreement:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nVUOKRASOPIMUS ASUINHUONEISTOSTA\nSopimusnumero TEST-VS-2026-0420\n1. Sopijapuolet\nVuokranantaja: Marjatta Koskinen, henkilötunnus [HETU], Satakunnankatu 22 A 5, 33210 Tampere, puh.\n[PHONE], sähköposti [EMAIL].\nVuokralainen: Aleksi Niemelä, henkilötunnus [HETU], puh. [PHONE], sähköposti\n[EMAIL].\n2. Vuokrakohde\nOsoite: Kalevantie 41 B 23, 33100 Tampere. Yksiö 1h + kk + kph, 34,5 m², 3. kerros. Huoneistossa asuu 1\nhenkilö.\n3. Sopimuksen voimassaolo\nSopimus on voimassa toistaiseksi 1.5.2026 alkaen.\n4. Vuokra ja sen maksaminen\nVuokra on 780,00 € kuukaudessa. Vesimaksu (kiinteä): 25,00 € kuukaudessa. Vuokra maksetaan kuukausittain\netukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille [IBAN].\n5. Vuokran tarkistaminen\nVuokraa tarkistetaan kerran vuodessa toukokuun 1. päivästä alkaen elinkustannusindeksin muutoksen\nmukaisesti. Vuokranantaja ilmoittaa uuden vuokran kirjallisesti viimeistään kaksi kuukautta ennen muutosta.\nEnsimmäinen tarkistus tehdään 1.5.2027.\n6. Vakuus\nVuokralainen maksaa vakuutena 1 560,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde\non päättynyt ja vuokralaisen velvoitteet on täytetty.\n7. Muut ehdot\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3)\nkuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta.\nHuoneistossa ei saa tupakoida. Vuokralaisella on oltava kotivakuutus.\nMuilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).\n8. Allekirjoitukset\nTätä sopimusta on tehty kaksi samasanaista kappaletta, yksi kummallekin sopijapuolelle.\nTampereella 20.4.2026\n________________________\nMarjatta Koskinen\nVuokranantaja\n________________________\nAleksi Niemelä\nVuokralainen\n",
+            "content": "Rental agreement:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nVUOKRASOPIMUS ASUINHUONEISTOSTA\nSopimusnumero TEST-VS-2026-0420\n1. Sopijapuolet\nVuokranantaja: [NAME], henkilötunnus [HETU], [ADDRESS], [NAME], puh.\n[PHONE], sähköposti [EMAIL].\nVuokralainen: [NAME], henkilötunnus [HETU], puh. [PHONE], sähköposti\n[EMAIL].\n2. Vuokrakohde\nOsoite: [ADDRESS], 33100 Tampere. Yksiö 1h + kk + kph, 34,5 m², 3. kerros. Huoneistossa asuu 1\nhenkilö.\n3. Sopimuksen voimassaolo\nSopimus on voimassa toistaiseksi 1.5.2026 alkaen.\n4. Vuokra ja sen maksaminen\nVuokra on 780,00 € kuukaudessa. Vesimaksu (kiinteä): 25,00 € kuukaudessa. Vuokra maksetaan kuukausittain\netukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille [IBAN].\n5. Vuokran tarkistaminen\nVuokraa tarkistetaan kerran vuodessa toukokuun 1. päivästä alkaen elinkustannusindeksin muutoksen\nmukaisesti. Vuokranantaja ilmoittaa uuden vuokran kirjallisesti viimeistään kaksi kuukautta ennen muutosta.\nEnsimmäinen tarkistus tehdään 1.5.2027.\n6. Vakuus\nVuokralainen maksaa vakuutena 1 560,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde\non päättynyt ja vuokralaisen velvoitteet on täytetty.\n7. Muut ehdot\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3)\nkuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta.\nHuoneistossa ei saa tupakoida. Vuokralaisella on oltava kotivakuutus.\nMuilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).\n8. Allekirjoitukset\nTätä sopimusta on tehty kaksi samasanaista kappaletta, yksi kummallekin sopijapuolelle.\nTampereella 20.4.2026\n________________________\n[NAME]\nVuokranantaja\n________________________\n[NAME]\nVuokralainen\n",
             "role": "user"
           }
         ],
@@ -138,7 +138,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "db5bf618ecdac3b69028ee6170081c12baca1354373b3c972ce12931a75431b7",
+      "hash": "a780110d1da768d07aebab5db150df583fe1e77f407696d6612a9de78a31a143",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -150,19 +150,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"signed_date\": \"2026-04-20\",\n  \"start_date\": \"2026-05-01\",\n  \"end_date\": null,\n  \"rent_monthly\": {\n    \"cents\": 78000,\n    \"currency\": \"EUR\"\n  },\n  \"utilities_monthly\": {\n    \"cents\": 2500,\n    \"currency\": \"EUR\"\n  },\n  \"deposit\": {\n    \"cents\": 156000,\n    \"currency\": \"EUR\"\n  },\n  \"municipality\": \"Tampere\"\n}",
+                  "content": "\n\n{\"signed_date\":\"2026-04-20\",\"start_date\":\"2026-05-01\",\"end_date\":null,\"rent_monthly\":{\"cents\":78000,\"currency\":\"EUR\"},\"utilities_monthly\":{\"cents\":2500,\"currency\":\"EUR\"},\"deposit\":{\"cents\":156000,\"currency\":\"EUR\"},\"municipality\":\"Tampere\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request: extract rental agreement into JSON string matching schema. Need analyze in English? User request is English mostly with Finnish document. Need produce final only JSON object no extra text.\n\nWe need parse:\nTEST synthetic. Fields:\nsigned_date: date agreement signed, usually next to signatures. Document: \"Tampereella 20.4.2026\" before signatures. So signed_date 2026-04-20.\nstart_date: tenancy starts: \"Sopimus on voimassa toistaiseksi 1.5.2026 alkaen.\" => 2026-05-01.\nend_date: toistaiseksi = until further notice => null.\nrent_monthly: 780,00 € => 78000 cents EUR.\nutilities_monthly: Vesimaksu (kiinteä): 25,00 € kuukaudessa. Fixed monthly charges on top rent => 2500 cents.\ndeposit: 1 560,00 € => 156000 cents.\nmunicipality: home address: [ADDRESS], 33100 Tampere. Municipality as printed without street address or postal code: Tampere.\n\nNeed ensure JSON string? User says Return a JSON object as a JSON string. Final should be JSON object, no markdown. Need no additional text. Ensure no floats. Use null.\n\nDouble-check if signed_date could be null? It says Tampereella 20.4.2026, likely signed date. Yes.\n\nNeed maybe start_date not rent review date. Section 5 first review 1.5.2027 not start. Good.\n\nUtilities: only fixed water 25. If heating? not stated. Sum fixed monthly charges. 25.\n\nDeposit: security deposit. Yes.\n\nMunicipality: \"Tampere\" from address and signing place. Good.\n\nFinal JSON:\n{\"signed_date\":\"2026-04-20\",\"start_date\":\"2026-05-01\",\"end_date\":null,\"rent_monthly\":{\"cents\":78000,\"currency\":\"EUR\"},\"utilities_monthly\":{\"cents\":2500,\"currency\":\"EUR\"},\"deposit\":{\"cents\":156000,\"currency\":\"EUR\"},\"municipality\":\"Tampere\"}\n\nNeed ensure schema additionalProperties false, all required. Good.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request: extract rental agreement into JSON string matching schema. Need analyze in English? User request is English mostly with Finnish document. Need produce final only JSON object no extra text.\n\nWe need parse:\nTEST synthetic. Fields:\nsigned_date: date agreement signed, usually next to signatures. Document: \"Tampereella 20.4.2026\" before signatures. So signed_date 2026-04-20.\nstart_date: tenancy starts: \"Sopimus on voimassa toistaiseksi 1.5.2026 alkaen.\" => 2026-05-01.\nend_date: toistaiseksi = until further notice => null.\nrent_monthly: 780,00 € => 78000 cents EUR.\nutilities_monthly: Vesimaksu (kiinteä): 25,00 € kuukaudessa. Fixed monthly charges on top rent => 2500 cents.\ndeposit: 1 560,00 € => 156000 cents.\nmunicipality: home address: [ADDRESS], 33100 Tampere. Municipality as printed without street address or postal code: Tampere.\n\nNeed ensure JSON string? User says Return a JSON object as a JSON string. Final should be JSON object, no markdown. Need no additional text. Ensure no floats. Use null.\n\nDouble-check if signed_date could be null? It says Tampereella 20.4.2026, likely signed date. Yes.\n\nNeed maybe start_date not rent review date. Section 5 first review 1.5.2027 not start. Good.\n\nUtilities: only fixed water 25. If heating? not stated. Sum fixed monthly charges. 25.\n\nDeposit: security deposit. Yes.\n\nMunicipality: \"Tampere\" from address and signing place. Good.\n\nFinal JSON:\n{\"signed_date\":\"2026-04-20\",\"start_date\":\"2026-05-01\",\"end_date\":null,\"rent_monthly\":{\"cents\":78000,\"currency\":\"EUR\"},\"utilities_monthly\":{\"cents\":2500,\"currency\":\"EUR\"},\"deposit\":{\"cents\":156000,\"currency\":\"EUR\"},\"municipality\":\"Tampere\"}\n\nNeed ensure schema additionalProperties false, all required. Good.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099179,
-            "id": "chatcmpl-8133049f-46f8-46e5-b8cb-1f0f819428d5",
+            "created": 1793698855,
+            "id": "chatcmpl-014e0f6f-4a8f-4a5a-bf6a-9e1ce0eee4be",
             "model": "raindeer-extract",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.388186548,
+              "created": 1793698855.9264388,
+              "prompt_time": 0.057722912,
+              "queue_time": 0.912901358,
+              "total_time": 1.360870361328125
+            },
             "usage": {
-              "completion_tokens": 151,
-              "prompt_tokens": 1102,
-              "total_tokens": 1253
+              "completion_tokens": 629,
+              "completion_tokens_details": {
+                "reasoning_tokens": 539
+              },
+              "prompt_tokens": 1560,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 2189
             }
           },
           "status": 200

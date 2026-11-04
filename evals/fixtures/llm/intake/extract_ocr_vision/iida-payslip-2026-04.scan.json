@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Payslip:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKirjakauppa Esimerkki Oy\nY-tunnus TEST-0000007\nKirjakuja 4\n00100 Helsinki\n\nPALKKALASKELMA\nMakspäivä 30.4.2026\n\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\n\nTyöntekijä       Iida Testilä\nHenkilötunnus    [HETU]\nTehtävä          Myyjä, osa-aikainen\nTyösuhte         Määräaikainen 2.1.2026 - 30.4.2026\nPalkkakausi      1.4.2026 - 30.4.2026\nMakspäivä        30.4.2026\nTilinumero       [IBAN]\nVerokortti       Perusprosentti 0,5 %, tuloaraja 9 500,00 euroa\n\nPalkanosat\nPalkkalaji                     Määrä      Yksikköhinta   Yhteensä\nTuntipalkka                    100,00 h   16,00 €        1 600,00 €\nBruttopalkka                                          1 600,00 €\n\nVähennykset\nVähennys                                      Peruste   %       Yhteensä\nEnnakonpidäty                                 1 600,00  0,50 %  8,00 €\nTyöntekijän eläkevakuutusmaksu (TyEL)        1 600,00  7,30 %  116,80 €\nTyöttömyysvakuutusmaksu                       1 600,00  0,89 %  14,24 €\nSairausvakuutuksen päivärahmaksu              1 600,00  0,88 %  14,08 €\nVähennykset yhteensä                                                  153,12 €\n\nMaksetaan tilille (nettopalkka) 1 446,88 €\n\nKertymät tältä työnantajalta 1.1.2026 - 30.4.2026\nKertymä                    Yhteensä\nBruttopalkka               6 400,00 €\nEnnakonpidäty              32,00 €\nTehdyt tunnit              400,00 h\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
+            "content": "Payslip:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Kirjakauppa Esimerkki Oy\n\nY-tunnus TEST-0000007\n[ADDRESS]\n00100 Helsinki\n\n# PALKKALASKELMA\n\nMaksupäivä 30.4.2026\n\n[NAME]\n[ADDRESS]\n00560 Helsinki\n\n**Työantaja** [NAME]\n**Henkilötunnus** [HETU]\n**Tehtävä** Myyjä, osa-aikainen\n**Työsuhde** Määräaikainen 2.1.2026 - 30.4.2026\n**Palkkakausi** 1.4.2026 - 30.4.2026\n**Maksupäivä** 30.4.2026\n**Tilinnumero** [IBAN]\n**Verokortti** Perusprosentti 0,5 %, tuloraja 9 500,00 euroa\n\n## Palkanosat\n\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n|---|---|---|---|\n| Tuntipalkka | 100,00 h | 16,00 € | 1 600,00 € |\n| Bruttopalkka | | | 1 600,00 € |\n\n## Vähennykset\n\n| Vähennys | Peruste | % | Yhteensä |\n|---|---|---|---|\n| Ennakonpidätys | 1 600,00 | 0,50 % | 8,00 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 1 600,00 | 7,30 % | 116,80 € |\n| Työttömyysvakuutusmaksu | 1 600,00 | 0,89 % | 14,24 € |\n| Sairausvakuutuksen päivärahamaksu | 1 600,00 | 0,88 % | 14,08 € |\n| Vähennykset yhteensä | | | 153,12 € |\n\n**Maksetaan tilille (nettopalkka) 1 446,88 €**\n\n**Kertymät tältä työnantajalta 1.1.2026 - 30.4.2026**\n\n| Kertymä | Yhteensä |\n|---|---|\n| Bruttopalkka | 6 400,00 € |\n| Ennakonpidätys | 32,00 € |\n| Tehdyt tunnit | 400,00 h |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST - sivu 1\n",
             "role": "user"
           }
         ],
@@ -198,7 +198,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "b0c336b95d6a1cb855f1f33e0bfd1dcfcd73b23f65709b7f6d118015057ded7c",
+      "hash": "118528e343344f706b99206d4c69e5f74e2f1b3852c6e932b58447f9c45a0a7c",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -210,19 +210,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"employer\": \"Kirjakauppa Esimerkki Oy\",\n  \"pay_period\": {\n    \"start\": \"2026-04-01\",\n    \"end\": \"2026-04-30\"\n  },\n  \"payment_date\": \"2026-04-30\",\n  \"gross\": {\n    \"cents\": 160000,\n    \"currency\": \"EUR\"\n  },\n  \"deductions\": [\n    {\n      \"kind\": \"withholding_tax\",\n      \"amount\": {\n        \"cents\": 800,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"pension\",\n      \"amount\": {\n        \"cents\": 11680,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"unemployment_insurance\",\n      \"amount\": {\n        \"cents\": 1424,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"health_insurance\",\n      \"amount\": {\n        \"cents\": 1408,\n        \"currency\": \"EUR\"\n      }\n    }\n  ],\n  \"net\": {\n    \"cents\": 144688,\n    \"currency\": \"EUR\"\n  }\n}",
+                  "content": "\n\n{\"employer\":\"Kirjakauppa Esimerkki Oy\",\"pay_period\":{\"start\":\"2026-04-01\",\"end\":\"2026-04-30\"},\"payment_date\":\"2026-04-30\",\"gross\":{\"cents\":160000,\"currency\":\"EUR\"},\"deductions\":[{\"kind\":\"withholding_tax\",\"amount\":{\"cents\":800,\"currency\":\"EUR\"}},{\"kind\":\"pension\",\"amount\":{\"cents\":11680,\"currency\":\"EUR\"}},{\"kind\":\"unemployment_insurance\",\"amount\":{\"cents\":1424,\"currency\":\"EUR\"}},{\"kind\":\"health_insurance\",\"amount\":{\"cents\":1408,\"currency\":\"EUR\"}}],\"net\":{\"cents\":144688,\"currency\":\"EUR\"}}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request: extract payslip into JSON string only. Need analyze in English? User request is English-ish with Finnish payslip. Need produce final JSON only.\n\nWe need parse payslip.\nEmployer: \"Kirjakauppa Esimerkki Oy\" likely employer name as printed. There is also **Työantaja** [NAME] placeholder? The header says # Kirjakauppa Esimerkki Oy. The field Työantaja [NAME] is placeholder? Personal identifiers replaced by placeholders such as [HETU] and [IBAN]; ignore them. Employer name as printed: likely \"Kirjakauppa Esimerkki Oy\". The line **Työantaja** [NAME] maybe placeholder for employer? But header has company name. Need choose employer: \"Kirjakauppa Esimerkki Oy\".\n\npay_period: Palkkakausi 1.4.2026 - 30.4.2026 => start 2026-04-01 end 2026-04-30.\npayment_date: Maksupäivä 30.4.2026 => 2026-04-30.\ngross: Bruttopalkka 1 600,00 € => 160000 cents.\ndeductions in order printed:\nEnnakonpidätys 8,00 => withholding_tax 800.\nTyöntekijän eläkevakuutusmaksu (TyEL) 116,80 => pension 11680.\nTyöttömyysvakuutusmaksu 14,24 => unemployment_insurance 1424.\nSairausvakuutuksen päivärahamaksu 14,08 => health_insurance 1408.\nDo not include total.\nnet: Maksetaan tilille (nettopalkka) 1 446,88 € => 144688.\nIgnore kertymat.\nNeed JSON string no extra text. Ensure schema: deductions array of objects kind amount. Money cents integer currency EUR optional but include.\nPotential issue: employer line [NAME] placeholder? The instruction: Personal identifiers are replaced by placeholders such as [HETU] and [IBAN]; ignore them. [NAME] maybe employee name? It appears under employee address and also **Työantaja** [NAME]. Actually payslip:\n# Kirjakauppa Esimerkki Oy\n...\n# PALKKALASKELMA\nMaksupäivä 30.4.2026\n[NAME]\n[ADDRESS]\n00560 Helsinki\n**Työantaja** [NAME]\n**Henkilötunnus** [HETU]\n...\nThis is odd: [NAME] under employee? Then Työantaja [NAME] placeholder? But employer name printed in header. Use header.\nNeed final only JSON.\nDouble-check dates: 1.4.2026 -> 2026-04-01. 30.4.2026 -> 2026-04-30.\nMoney: 1 600,00 = 160000. 8,00=800. 116,80=11680. 14,24=1424. 14,08=1408. net 144688.\nNo additional text.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request: extract payslip into JSON string only. Need analyze in English? User request is English-ish with Finnish payslip. Need produce final JSON only.\n\nWe need parse payslip.\nEmployer: \"Kirjakauppa Esimerkki Oy\" likely employer name as printed. There is also **Työantaja** [NAME] placeholder? The header says # Kirjakauppa Esimerkki Oy. The field Työantaja [NAME] is placeholder? Personal identifiers replaced by placeholders such as [HETU] and [IBAN]; ignore them. Employer name as printed: likely \"Kirjakauppa Esimerkki Oy\". The line **Työantaja** [NAME] maybe placeholder for employer? But header has company name. Need choose employer: \"Kirjakauppa Esimerkki Oy\".\n\npay_period: Palkkakausi 1.4.2026 - 30.4.2026 => start 2026-04-01 end 2026-04-30.\npayment_date: Maksupäivä 30.4.2026 => 2026-04-30.\ngross: Bruttopalkka 1 600,00 € => 160000 cents.\ndeductions in order printed:\nEnnakonpidätys 8,00 => withholding_tax 800.\nTyöntekijän eläkevakuutusmaksu (TyEL) 116,80 => pension 11680.\nTyöttömyysvakuutusmaksu 14,24 => unemployment_insurance 1424.\nSairausvakuutuksen päivärahamaksu 14,08 => health_insurance 1408.\nDo not include total.\nnet: Maksetaan tilille (nettopalkka) 1 446,88 € => 144688.\nIgnore kertymat.\nNeed JSON string no extra text. Ensure schema: deductions array of objects kind amount. Money cents integer currency EUR optional but include.\nPotential issue: employer line [NAME] placeholder? The instruction: Personal identifiers are replaced by placeholders such as [HETU] and [IBAN]; ignore them. [NAME] maybe employee name? It appears under employee address and also **Työantaja** [NAME]. Actually payslip:\n# Kirjakauppa Esimerkki Oy\n...\n# PALKKALASKELMA\nMaksupäivä 30.4.2026\n[NAME]\n[ADDRESS]\n00560 Helsinki\n**Työantaja** [NAME]\n**Henkilötunnus** [HETU]\n...\nThis is odd: [NAME] under employee? Then Työantaja [NAME] placeholder? But employer name printed in header. Use header.\nNeed final only JSON.\nDouble-check dates: 1.4.2026 -> 2026-04-01. 30.4.2026 -> 2026-04-30.\nMoney: 1 600,00 = 160000. 8,00=800. 116,80=11680. 14,24=1424. 14,08=1408. net 144688.\nNo additional text.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100119,
-            "id": "chatcmpl-53e24a44-27ea-4a79-aaba-de5b3803f68d",
+            "created": 1793699190,
+            "id": "chatcmpl-3a556924-37ed-48c3-a677-8d6028d6bf3a",
             "model": "raindeer-extract",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.532403874,
+              "created": 1793699190.4510586,
+              "prompt_time": 0.034877767000000004,
+              "queue_time": 0.002701555999999994,
+              "total_time": 0.5719311237335205
+            },
             "usage": {
-              "completion_tokens": 328,
-              "prompt_tokens": 1149,
-              "total_tokens": 1477
+              "completion_tokens": 963,
+              "completion_tokens_details": {
+                "reasoning_tokens": 792
+              },
+              "prompt_tokens": 1945,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2908
             }
           },
           "status": 200

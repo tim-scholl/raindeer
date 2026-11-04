@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Invoice:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nHammaslääkäriasema\nLumikallio Oy\nHämeenkatu 18\n33200 Tampere\nY-tunnus TEST-0000001\nPuh. [PHONE]\nSähköposti [EMAIL]\n\nLASKU\nLaskun päivämäärä 22.9.2026\nLaskun numero TEST-24117\nEräpäivä 13.10.2026\nViitenumero 24117 00035\nSaajan tilinumero [IBAN]\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\n| Erittely | Summa |\n| --- | --- |\n| Hammaslääkärin tutkimus | 62,00 € |\n| Juurihoito, poskihampas (3 käyntiä) | 948,00 € |\n| Röntgenkuvat | 85,60 € |\n| Paikkaus, 2 pintaa | 150,00 € |\n\nMaksettava yhteensä 1\n245,60 €\n\nHammashoito. Kela-korvaus on vähennetty laskusta, jos se on ollut mahdollista. Huomautukset laskusta 14 päivän kuluessa.\n\nTEST · sivu 1\n",
+            "content": "Invoice:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nHammashoitolaitos\nHammaslääkäriasema\nLumikallio Oy\n[ADDRESS]\n33200 Tampere\nY-tunnus TEST-0000001\nPuh. [PHONE]\nSähköposti [EMAIL]\n\nLASKU\nLaskun päivämäärä [NAME]\nLaskun numero TEST-24117\nEräpäivä 13.10.2026\nViitenumero 24117 00035\nSajan tilinumero [IBAN]\n\n[NAME]\n[ADDRESS]\n33100 Tampere\n\n| Erittely | Summa |\n|---|---|\n| Hammaslääkärin tutkimus | 62,00 € |\n| Juurihoito, poskihampas (3 käyntiä) | 948,00 € |\n| Röntgenkuvat | 85,60 € |\n| Paikkaus, 2 pintaa | 150,00 € |\n\nMaksettava yhteensä 1\n245,60 €\n\nHammashoito. Kela-korvaus on vähenetty laskusta, jos se on ollut mahdollista. Huomautukset laskusta 14 päivän kuluessa.\n\nTEST - sivu 1\n",
             "role": "user"
           }
         ],
@@ -125,7 +125,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "695d8c2460ea4af7f8a34448bea6c9b232136ec793a241c06fae8bb88f07387e",
+      "hash": "ce4ec5a6a5c3f550272560c52350e79b3b9c6c09d923aff0a6b6c3e8e79d1d29",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -137,19 +137,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"issuer\": \"Hammaslääkäriasema Lumikallio Oy\",\n  \"invoice_date\": \"2026-09-22\",\n  \"due_date\": \"2026-10-13\",\n  \"amount_due\": {\n    \"cents\": 124560,\n    \"currency\": \"EUR\"\n  },\n  \"category\": \"dental\"\n}",
+                  "content": "\n\n{\"issuer\":\"Hammashoitolaitos Hammaslääkäriasema Lumikallio Oy\",\"invoice_date\":null,\"due_date\":\"2026-10-13\",\"amount_due\":{\"cents\":124560,\"currency\":\"EUR\"},\"category\":\"dental\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request: extract invoice into JSON string only. Need analyze in English? User request is English-ish with Finnish invoice. Need produce final JSON only.\n\nWe need parse invoice.\nIssuer: who issued invoice, as printed, without business ID. Letterhead:\nHammashoitolaitos\nHammaslääkäriasema\nLumikallio Oy\n[ADDRESS]\n33200 Tampere\nY-tunnus TEST-0000001\n...\nName may run over two lines in letterhead; give all of it. Here three lines? \"Hammashoitolaitos Hammaslääkäriasema Lumikallio Oy\" likely issuer full name. Without business ID. Should include all lines? \"Hammashoitolaitos Hammaslääkäriasema Lumikallio Oy\". Could be issuer as printed. Need maybe include address? No, issuer name only. It says name may run over two lines; give all of it. Here three lines? Maybe first two are descriptors, third company. But as printed issuer could be all three. We should output \"Hammashoitolaitos Hammaslääkäriasema Lumikallio Oy\".\n\ninvoice_date: \"Laskun päivämäärä [NAME]\" weird placeholder [NAME] instead of date? It says copy only what invoice prints. If doesn't state value, null. Here [NAME] is placeholder? Personal identifiers replaced by placeholders such as [IBAN] and [EMAIL]; ignore them. But [NAME] likely placeholder for date? It prints [NAME], not a date. We cannot guess. So invoice_date null.\n\ndue_date: 13.10.2026 -> 2026-10-13.\n\namount_due: \"Maksettava yhteensä 1\n245,60 €\" amount continues next line. So 1 245,60 € = 124560 cents.\n\ncategory: dental (hammaslääkäri, hammashoito). So dental.\n\nNeed JSON string only. Ensure no extra text. Schema requires all fields. amount_due object cents integer currency EUR.\n\nPotential issue: issuer maybe \"Hammashoitolaitos Hammaslääkäriasema Lumikallio Oy\" or just \"Lumikallio Oy\"? Rule: issuer: who issued the invoice, as printed, without its business ID. The name may run over two lines in the letterhead; give all of it. Letterhead has three lines before address. It might be full name: Hammashoitolaitos Hammaslääkäriasema Lumikallio Oy. Include all. If only company name? \"Lumikallio Oy\" is legal entity, but first two lines are part of letterhead name. \"give all of it\" suggests include all lines. Use spaces.\n\nNeed final: {\"issuer\":\"Hammashoitolaitos Hammaslääkäriasema Lumikallio Oy\",\"invoice_date\":null,\"due_date\":\"2026-10-13\",\"amount_due\":{\"cents\":124560,\"currency\":\"EUR\"},\"category\":\"dental\"}\n\nDouble-check no computation? Sum line items: 62+948+85.60+150=1245.60, matches. But we copy total.\n\nNeed ensure JSON valid. final only.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request: extract invoice into JSON string only. Need analyze in English? User request is English-ish with Finnish invoice. Need produce final JSON only.\n\nWe need parse invoice.\nIssuer: who issued invoice, as printed, without business ID. Letterhead:\nHammashoitolaitos\nHammaslääkäriasema\nLumikallio Oy\n[ADDRESS]\n33200 Tampere\nY-tunnus TEST-0000001\n...\nName may run over two lines in letterhead; give all of it. Here three lines? \"Hammashoitolaitos Hammaslääkäriasema Lumikallio Oy\" likely issuer full name. Without business ID. Should include all lines? \"Hammashoitolaitos Hammaslääkäriasema Lumikallio Oy\". Could be issuer as printed. Need maybe include address? No, issuer name only. It says name may run over two lines; give all of it. Here three lines? Maybe first two are descriptors, third company. But as printed issuer could be all three. We should output \"Hammashoitolaitos Hammaslääkäriasema Lumikallio Oy\".\n\ninvoice_date: \"Laskun päivämäärä [NAME]\" weird placeholder [NAME] instead of date? It says copy only what invoice prints. If doesn't state value, null. Here [NAME] is placeholder? Personal identifiers replaced by placeholders such as [IBAN] and [EMAIL]; ignore them. But [NAME] likely placeholder for date? It prints [NAME], not a date. We cannot guess. So invoice_date null.\n\ndue_date: 13.10.2026 -> 2026-10-13.\n\namount_due: \"Maksettava yhteensä 1\n245,60 €\" amount continues next line. So 1 245,60 € = 124560 cents.\n\ncategory: dental (hammaslääkäri, hammashoito). So dental.\n\nNeed JSON string only. Ensure no extra text. Schema requires all fields. amount_due object cents integer currency EUR.\n\nPotential issue: issuer maybe \"Hammashoitolaitos Hammaslääkäriasema Lumikallio Oy\" or just \"Lumikallio Oy\"? Rule: issuer: who issued the invoice, as printed, without its business ID. The name may run over two lines in the letterhead; give all of it. Letterhead has three lines before address. It might be full name: Hammashoitolaitos Hammaslääkäriasema Lumikallio Oy. Include all. If only company name? \"Lumikallio Oy\" is legal entity, but first two lines are part of letterhead name. \"give all of it\" suggests include all lines. Use spaces.\n\nNeed final: {\"issuer\":\"Hammashoitolaitos Hammaslääkäriasema Lumikallio Oy\",\"invoice_date\":null,\"due_date\":\"2026-10-13\",\"amount_due\":{\"cents\":124560,\"currency\":\"EUR\"},\"category\":\"dental\"}\n\nDouble-check no computation? Sum line items: 62+948+85.60+150=1245.60, matches. But we copy total.\n\nNeed ensure JSON valid. final only.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099302,
-            "id": "chatcmpl-ba3ee122-19ee-44d6-92bd-d686559634a6",
+            "created": 1793698919,
+            "id": "chatcmpl-91dee5f2-e190-485e-8092-73208cc68dae",
             "model": "raindeer-extract",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.487700629,
+              "created": 1793698919.5916681,
+              "prompt_time": 0.096300347,
+              "queue_time": 0.0025150659999999547,
+              "total_time": 0.5886402130126953
+            },
             "usage": {
-              "completion_tokens": 99,
-              "prompt_tokens": 720,
-              "total_tokens": 819
+              "completion_tokens": 808,
+              "completion_tokens_details": {
+                "reasoning_tokens": 743
+              },
+              "prompt_tokens": 1170,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 1978
             }
           },
           "status": 200

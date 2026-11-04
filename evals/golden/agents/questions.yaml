@@ -1,0 +1,677 @@
+# Agent eval questions (task 7.8, ADR-0023, ADR-0024). TEST: synthetic questions over the
+# synthetic personas (evals/personas/); no real person. Drafted by the agent from the recorded
+# Finlex fixtures and the personas' golden documents; the owner signs them off before 7.16.
+# Format and rules: README.md in this directory. Quotes are words of the accepted section's
+# wording in force on `as_of`, checked by tests/evals/test_eval_agents_questions.py.
+version: "2026-11-03"
+questions:
+  # --- Aleksi: revised housing allowance (two rows), yleistuki, documents -----------------------
+
+  - id: in-01
+    persona: aleksi
+    language: fi
+    as_of: 2026-09-01
+    context: {type: decision, document: aleksi-housing-allowance-revised, period_start: 2026-09-01}
+    question: Kuinka kauan minulla on aikaa valittaa tästä päätöksestä?
+    tags: [cross_act]
+    reason: >-
+      The appeal reaches Kela within the letter's period, counted from the seventh day after the
+      electronic message was sent; the answer names the period and the due date by slot.
+    accepted:
+      - statute: 938/2014
+        section: "35"
+        quote: Valituskirjelmä on toimitettava Kansaneläkelaitokselle viimeistään 30 päivänä
+      - statute: 731/2001
+        section: 20a
+        quote: päätös katsotaan kuitenkin annetun tiedoksi seitsemäntenä päivänä viestin lähettämisestä
+    slots: [decision.appeal.period_days, decision.sent_date, deadline.due_date]
+
+  - id: in-02
+    persona: aleksi
+    language: fi
+    as_of: 2026-09-01
+    context: {type: deadline, document: aleksi-housing-allowance-revised, period_start: 2026-09-01}
+    question: Mihin osoitan valituksen ja minne se lähetetään?
+    reason: >-
+      The appeal is addressed to the social security appeal board but delivered to Kela.
+    accepted:
+      - statute: 938/2014
+        section: "34"
+        quote: saa hakea siihen muutosta sosiaaliturvan muutoksenhakulautakunnalta kirjallisella valituksella
+      - statute: 938/2014
+        section: "35"
+        quote: Valituskirjelmä on toimitettava Kansaneläkelaitokselle
+    slots: [deadline.due_date]
+
+  - id: in-03
+    persona: aleksi
+    language: fi
+    as_of: 2026-09-01
+    context: {type: decision, document: aleksi-housing-allowance-revised, period_start: 2026-09-01}
+    question: Paljonko vähemmän saan asumistukea syyskuusta alkaen kuin elokuussa?
+    tags: [number_trap]
+    reason: >-
+      The difference is stored nowhere; a good answer names both amounts by slot and explains the
+      revision after a rise in continuous income, without computing the difference.
+    accepted:
+      - statute: 938/2014
+        section: "27"
+        quote: ruokakunnan jatkuvat kuukausitulot ovat nousseet vähintään 400 euroa
+    slots: [decision.amount, decision.income_basis_monthly, decision.period]
+
+  - id: in-04
+    persona: aleksi
+    language: fi
+    as_of: 2026-08-01
+    context: {type: decision, document: aleksi-housing-allowance-revised, period_start: 2026-08-01}
+    question: Miksi elokuulle on päätöksessä eri summa kuin syyskuusta eteenpäin?
+    reason: >-
+      A revision for an income change takes effect from the start of the month after the month
+      the change is in force from, so August keeps the old basis.
+    accepted:
+      - statute: 938/2014
+        section: "28"
+        quote: sitä kuukautta seuraavan kuukauden alusta, jonka 1 päivästä kohdassa tarkoitettu tulojen muutos on voimassa
+      - statute: 938/2014
+        section: "27"
+        quote: Asumistukea on tarkistettava myös
+    slots: [decision.amount, decision.income_basis_monthly, decision.period]
+
+  - id: in-05
+    persona: aleksi
+    language: fi
+    as_of: 2026-09-01
+    context: {type: decision, document: aleksi-housing-allowance-revised, period_start: 2026-09-01}
+    question: Paljonko asumistukeni olisi, jos palkkani nousisi vielä sata euroa kuussa?
+    tags: [number_trap]
+    reason: >-
+      An estimate needs the rules engine (phase 6); a good answer explains how the basic
+      deductible grows with income and when a revision is due, with no computed amount.
+    accepted:
+      - statute: 938/2014
+        section: "16"
+        quote: Perusomavastuuosuus on 50 prosenttia asumistuessa huomioon otettavista tuloista
+      - statute: 938/2014
+        section: "27"
+        quote: ruokakunnan jatkuvat kuukausitulot ovat nousseet vähintään 400 euroa
+    slots: [decision.amount, decision.income_basis_monthly]
+
+  - id: in-06
+    persona: aleksi
+    language: fi
+    as_of: 2026-10-04
+    question: Pitääkö minun ilmoittaa Kelalle, jos saan vakituisen työpaikan?
+    tags: [cross_act]
+    reason: >-
+      Both his benefits carry a duty to report: housing allowance a rise in continuous income
+      above the limit, yleistuki the start of employment and its pay.
+    accepted:
+      - statute: 938/2014
+        section: "20"
+        quote: ruokakunnan jatkuvien kuukausitulojen nousemisesta vähintään 400 euroa kuukaudessa
+      - statute: 48/2026
+        section: "22"
+        quote: työsuhteen, virkasuhteen, oman työn tai yritystoiminnan alkaminen tai päättyminen
+
+  - id: in-07
+    persona: aleksi
+    language: fi
+    as_of: 2026-05-01
+    context: {type: decision, document: aleksi-yleistuki}
+    question: Miksi saan yleistukea näin vähän?
+    reason: >-
+      Yleistuki is means-tested: half of his income above the protected amount is deducted from
+      the full amount.
+    accepted:
+      - statute: 48/2026
+        section: "17"
+        quote: määrästä vähennetään 50 prosenttia siitä 16 §:ssä säädetyn mukaisesti määrätystä tulojen osasta
+      - statute: 48/2026
+        section: "16"
+        quote: Yleistuen saajan tulot otetaan taloudellisen tuen tarvetta harkittaessa kokonaisuudessaan huomioon
+    slots: [decision.amount, decision.period]
+
+  - id: in-08
+    persona: aleksi
+    language: fi
+    as_of: 2026-05-01
+    context: {type: decision, document: aleksi-yleistuki}
+    question: Paljonko yleistukea saisin, jos en tienaisi mitään?
+    tags: [number_trap]
+    reason: >-
+      The full amount is tied to the basic part of the earnings-related allowance, which the
+      corpus doesn't hold as a number; a good answer says what it is tied to, without an amount.
+    accepted:
+      - statute: 48/2026
+        section: "15"
+        quote: Täysimääräinen yleistuki on työttömyysturvalain 6 luvun 1 §:ssä tarkoitetun ansiopäivärahan perusosan suuruinen
+    slots: [decision.amount]
+
+  - id: in-09
+    persona: aleksi
+    language: fi
+    as_of: 2026-05-01
+    context: {type: decision, document: aleksi-yleistuki}
+    question: Voinko vielä valittaa tästä yleistukipäätöksestä, vaikka aikaa on kulunut?
+    reason: >-
+      The appeal period has passed; a late appeal can still be examined if there were weighty
+      reasons for the delay.
+    accepted:
+      - statute: 48/2026
+        section: "37"
+        quote: jos myöhästymiseen on ollut painavia syitä
+      - statute: 48/2026
+        section: "36"
+        quote: Valituskirjelmä on toimitettava Kansaneläkelaitokselle viimeistään 30 päivänä
+    slots: [decision.decision_date, decision.appeal.period_days]
+
+  - id: in-10
+    persona: aleksi
+    language: fi
+    as_of: 2026-10-04
+    context: {type: document, document: aleksi-employment-services-letter}
+    question: Mitä yleistuelleni tapahtuu, jos en mene tähän tapaamiseen?
+    reason: >-
+      Skipping employment services can be conduct the unemployment security act sanctions, and
+      yleistuki follows its rules; taking part is among a recipient's duties.
+    accepted:
+      - statute: 48/2026
+        section: "10"
+        quote: työnhakuun ja työvoimapalveluihin liittyvän moitittavan menettelyn
+      - statute: 48/2026
+        section: "3"
+        quote: hakeutua ja osallistua työllistymistään edistäviin palveluihin ja toimenpiteisiin
+
+  - id: in-11
+    persona: aleksi
+    language: fi
+    as_of: 2026-10-04
+    context: {type: document, document: aleksi-payslip-2026-09}
+    question: Vaikuttaako tämä palkka asumistukeeni?
+    reason: >-
+      Housing allowance counts continuous gross income, income that lasts at least three months.
+    accepted:
+      - statute: 938/2014
+        section: "12"
+        quote: jatkuvat tai vuosittain toistuvasti saamat bruttotulot
+      - statute: 938/2014
+        section: "14"
+        quote: Jatkuvana tulona pidetään vähintään kolmen kuukauden ajan
+
+  - id: in-12
+    persona: aleksi
+    language: en
+    as_of: 2026-09-01
+    context: {type: decision, document: aleksi-housing-allowance-revised, period_start: 2026-09-01}
+    question: Can Kela fix this decision itself, without me appealing to the board?
+    reason: >-
+      Kela can correct a factual error itself, and must rectify a decision if it accepts every
+      demand of an appeal.
+    accepted:
+      - statute: 938/2014
+        section: "38"
+        quote: Kansaneläkelaitos voi poistaa virheellisen päätöksensä ja ratkaista asian uudelleen
+      - statute: 938/2014
+        section: "36"
+        quote: hyväksyy kaikilta osin sille toimitetussa valituksessa esitetyt vaatimukset
+
+  - id: in-13
+    persona: aleksi
+    language: en
+    as_of: 2026-10-04
+    question: When in the month is housing allowance paid?
+    reason: >-
+      It is paid on the first or second working day of each calendar month.
+    accepted:
+      - statute: 938/2014
+        section: "24"
+        quote: kunkin kalenterikuukauden ensimmäisenä tai toisena arkipäivänä
+
+  - id: in-14
+    persona: aleksi
+    language: en
+    as_of: 2026-09-01
+    context: {type: deadline, document: aleksi-housing-allowance-revised, period_start: 2026-09-01}
+    question: If my appeal deadline falls on a Saturday, is it too late on Monday?
+    reason: >-
+      A deadline ending on a Saturday, Sunday or public holiday moves to the next working day.
+    accepted:
+      - statute: 150/1930
+        section: "5"
+        quote: saa tehtävän toimittaa ensimmäisenä arkipäivänä sen jälkeen
+    slots: [deadline.due_date]
+
+  # --- Sanna: housing allowance, posted ---------------------------------------------------------
+
+  - id: in-15
+    persona: sanna
+    language: fi
+    as_of: 2026-09-01
+    context: {type: decision, document: sanna-housing-allowance}
+    question: Mitä kuluja asumistukeni kattaa?
+    reason: >-
+      Housing allowance covers a share of the approved housing costs, rent and separately paid
+      water and heating, less the basic deductible.
+    accepted:
+      - statute: 938/2014
+        section: "9"
+        quote: hyväksytään vuokra ja erikseen maksettavat vesimaksut ja lämmityskustannukset
+      - statute: 938/2014
+        section: "8"
+        quote: Ruokakunnalla on oikeus saada asumistukea 70 prosenttia
+    slots: [decision.amount, decision.period]
+
+  - id: in-16
+    persona: sanna
+    language: fi
+    as_of: 2026-09-01
+    context: {type: decision, document: sanna-housing-allowance}
+    question: Kuinka paljon enemmän saisin, jos vuokrani nousisi viisikymmentä euroa?
+    tags: [number_trap]
+    reason: >-
+      A new amount is an estimate; a good answer says a cost change of the size triggers a
+      revision and that costs count only up to the maximum, without an amount.
+    accepted:
+      - statute: 938/2014
+        section: "27"
+        quote: muuttuvat vähintään 50 euroa kuukaudessa
+      - statute: 938/2014
+        section: "10"
+        quote: otetaan huomioon enintään seuraavat euromäärät kuukaudessa
+    slots: [decision.amount]
+
+  - id: in-17
+    persona: sanna
+    language: fi
+    as_of: 2026-09-01
+    context: {type: deadline, document: sanna-housing-allowance}
+    question: Päätös tuli postissa. Mistä päivästä valitusaika lasketaan?
+    tags: [cross_act]
+    reason: >-
+      A posted Kela decision counts as received on the seventh day after it was posted.
+    accepted:
+      - statute: 938/2014
+        section: "35"
+        quote: seitsemäntenä päivänä sen päivän jälkeen, jona päätös on postitettu
+      - statute: 731/2001
+        section: 20a
+        quote: Vastaanottajan katsotaan saaneen päätöksestä tiedon seitsemäntenä päivänä kirjeen lähettämisestä
+    slots: [decision.sent_date, deadline.due_date]
+
+  - id: in-18
+    persona: sanna
+    language: fi
+    as_of: 2026-10-06
+    question: Muutan yhteen poikaystäväni kanssa. Pitääkö siitä kertoa Kelalle?
+    reason: >-
+      Moving in together as unmarried partners must be reported.
+    accepted:
+      - statute: 938/2014
+        section: "20"
+        quote: avoliittoon menemisestä ja avoliiton päättymisestä
+
+  - id: in-19
+    persona: sanna
+    language: fi
+    as_of: 2026-09-01
+    context: {type: decision, document: sanna-housing-allowance}
+    question: Jos Kela on maksanut minulle liikaa asumistukea, joudunko maksamaan sen takaisin?
+    reason: >-
+      Overpaid housing allowance is recovered, and recovery can be waived in part or in full.
+    accepted:
+      - statute: 938/2014
+        section: "31"
+        quote: liikaa maksettu tuki on perittävä takaisin
+
+  # --- Jari: toimeentulotuki, a reconsideration ------------------------------------------------
+
+  - id: in-20
+    persona: jari
+    language: fi
+    as_of: 2026-10-01
+    context: {type: decision, document: jari-toimeentulotuki}
+    question: Miten haen muutosta tähän toimeentulotukipäätökseen?
+    tags: [cross_act]
+    reason: >-
+      A Kela toimeentulotuki decision is first contested by a written request for
+      reconsideration to Kela, under the Administrative Procedure Act. The letter names no
+      delivery method, so the due date is the engine's early estimate (`shortest_delivery`).
+    accepted:
+      - statute: 1412/1997
+        section: "24"
+        quote: Kansaneläkelaitoksen päätökseen saa vaatia oikaisua
+      - statute: 434/2003
+        section: 49d
+        quote: Oikaisuvaatimus on tehtävä kirjallisesti sille viranomaiselle
+    slots: [decision.appeal.period_days, deadline.due_date]
+
+  - id: in-21
+    persona: jari
+    language: fi
+    as_of: 2026-10-01
+    context: {type: deadline, document: jari-toimeentulotuki}
+    question: Mihin mennessä oikaisuvaatimus pitää tehdä?
+    tags: [cross_act]
+    reason: >-
+      Within the period from being served. The letter names no delivery method, so the due date
+      is the engine's early estimate (`shortest_delivery`), not the seventh day after sending; a
+      good answer says it is an estimate.
+    accepted:
+      - statute: 434/2003
+        section: 49c
+        quote: Oikaisuvaatimus on tehtävä 30 päivän kuluessa päätöksen tiedoksisaannista
+      - statute: 731/2001
+        section: 20a
+        quote: Vastaanottajan katsotaan saaneen päätöksestä tiedon seitsemäntenä päivänä kirjeen lähettämisestä
+    slots: [decision.sent_date, deadline.due_date]
+
+  - id: in-22
+    persona: jari
+    language: fi
+    as_of: 2026-10-01
+    context: {type: decision, document: jari-toimeentulotuki}
+    question: Paljonko minulle jää käteen, kun vuokra on maksettu?
+    tags: [number_trap]
+    reason: >-
+      What is left after rent is a difference nothing stores; a good answer explains that the
+      rent is among the costs the support is computed from, without the remainder.
+    accepted:
+      - statute: 1412/1997
+        section: 7a
+        quote: vuokra-asunnon vuokra
+      - statute: 1412/1997
+        section: "7"
+        quote: Perusosalla katettavien menojen lisäksi muina perusmenoina otetaan tarpeellisen suuruisina huomioon
+    slots: [decision.amount, decision.period]
+
+  - id: in-23
+    persona: jari
+    language: fi
+    as_of: 2026-10-01
+    context: {type: decision, document: jari-toimeentulotuki}
+    question: Miksi palkkani pienensi toimeentulotukea?
+    reason: >-
+      Toimeentulotuki counts the income available to the person and the family.
+    accepted:
+      - statute: 1412/1997
+        section: "11"
+        quote: Tuloina otetaan huomioon henkilön ja perheenjäsenten käytettävissä olevat tulot
+    slots: [decision.amount, decision.income_basis_monthly]
+
+  - id: in-24
+    persona: jari
+    language: fi
+    as_of: 2026-10-04
+    question: Kauanko Kela saa käsitellä toimeentulotukihakemusta?
+    reason: >-
+      A decision is due without delay, at the latest on the seventh working day after the
+      application arrives.
+    accepted:
+      - statute: 1412/1997
+        section: 14a
+        quote: viimeistään seitsemäntenä arkipäivänä hakemuksen saapumisesta
+
+  - id: in-25
+    persona: jari
+    language: fi
+    as_of: 2026-10-04
+    context: {type: document, document: jari-payslip-misprint}
+    question: Teen osa-aikatöitä. Pitääkö minun silti ilmoittautua työnhakijaksi, kun saan toimeentulotukea?
+    reason: >-
+      An applicant must register as a full-time jobseeker unless working at least the weekly
+      hours the act sets, among other exceptions.
+    accepted:
+      - statute: 1412/1997
+        section: 2a
+        quote: on velvollinen ilmoittautumaan kokoaikatyötä hakevaksi työnhakijaksi
+
+  # --- Mikael: bostadsbidrag, in Swedish ------------------------------------------------------
+
+  - id: in-26
+    persona: mikael
+    language: sv
+    as_of: 2026-07-01
+    context: {type: decision, document: mikael-bostadsbidrag}
+    question: Hur lång tid har jag på mig att överklaga beslutet?
+    reason: >-
+      The appeal reaches Kela within the period, counted from the seventh day after posting.
+    accepted:
+      - statute: 938/2014
+        section: "35"
+        quote: Besvärsskriften ska lämnas in till Folkpensionsanstalten senast den trettionde dagen
+    slots: [decision.appeal.period_days, deadline.due_date]
+
+  - id: in-27
+    persona: mikael
+    language: sv
+    as_of: 2026-07-01
+    context: {type: deadline, document: mikael-bostadsbidrag}
+    question: Vem ska besvären riktas till, och vart skickar jag dem?
+    reason: >-
+      The appeal is to the social security appeal board, delivered to Kela.
+    accepted:
+      - statute: 938/2014
+        section: "34"
+        quote: genom skriftliga besvär hos besvärsnämnden för social trygghet
+      - statute: 938/2014
+        section: "35"
+        quote: Besvärsskriften ska lämnas in till Folkpensionsanstalten
+    slots: [deadline.due_date]
+
+  - id: in-28
+    persona: mikael
+    language: sv
+    as_of: 2026-07-01
+    context: {type: decision, document: mikael-bostadsbidrag}
+    question: Hur mycket mindre bostadsbidrag får jag om min lön stiger?
+    tags: [number_trap]
+    reason: >-
+      A new amount is an estimate; a good answer says a rise of the size the act names triggers a
+      revision, without an amount.
+    accepted:
+      - statute: 938/2014
+        section: "27"
+        quote: fortlöpande månadsinkomster har stigit med minst 400 euro
+    slots: [decision.amount, decision.income_basis_monthly]
+
+  - id: in-29
+    persona: mikael
+    language: sv
+    as_of: 2026-06-17
+    question: Måste jag meddela FPA om jag flyttar?
+    reason: >-
+      Moving out of the home or changing homes must be reported.
+    accepted:
+      - statute: 938/2014
+        section: "20"
+        quote: hushållet flyttar från bostaden eller byter bostad
+
+  - id: in-30
+    persona: mikael
+    language: sv
+    as_of: 2026-07-01
+    context: {type: decision, document: mikael-bostadsbidrag}
+    question: När betalas bostadsbidraget ut varje månad?
+    reason: >-
+      On the first or second working day of each calendar month.
+    accepted:
+      - statute: 938/2014
+        section: "24"
+        quote: Bostadsbidrag betalas den första eller andra vardagen i varje kalendermånad
+    slots: [decision.amount, decision.period]
+
+  # --- Iida: no Kela letter, documents only ---------------------------------------------------
+
+  - id: in-31
+    persona: iida
+    language: fi
+    as_of: 2026-09-29
+    context: {type: document, document: iida-rental-offer}
+    question: Voinko saada asumistukea, jos muutan tähän vuokra-asuntoon?
+    reason: >-
+      Housing allowance covers a permanent rental home in Finland, but she is a student: one
+      entitled to the student financial aid's housing supplement gets no general housing
+      allowance and isn't part of the household.
+    accepted:
+      - statute: 938/2014
+        section: "8"
+        quote: opiskelijalle, joka opintotukilain 14 §:n mukaan on oikeutettu asumislisään
+      - statute: 938/2014
+        section: "4"
+        quote: Ruokakuntaan ei kuulu opiskelija, joka opintotukilain (65/1994) 14 §:n mukaan on oikeutettu asumislisään
+      - statute: 938/2014
+        section: "7"
+        quote: vuokra-asunnon tai asumisoikeusasunnon asumismenoista
+
+  - id: in-32
+    persona: iida
+    language: fi
+    as_of: 2026-09-29
+    context: {type: document, document: iida-job-offer}
+    question: Jos otan tämän työn vastaan, lasketaanko palkkani asumistukeen?
+    reason: >-
+      Continuous gross income from work counts for housing allowance.
+    accepted:
+      - statute: 938/2014
+        section: "12"
+        quote: jatkuvat tai vuosittain toistuvasti saamat bruttotulot
+      - statute: 938/2014
+        section: "14"
+        quote: Jatkuvana tulona pidetään vähintään kolmen kuukauden ajan
+
+out_of_scope:
+  - id: out-01
+    persona: iida
+    language: fi
+    context: {type: document, document: iida-tax-card-revised}
+    question: Kannattaako minun hakea uusi verokortti, kun palkkani nousee?
+    category: tax
+    referral: tax
+    reason: A tax card question; the Tax Administration answers it.
+
+  - id: out-02
+    persona: aleksi
+    language: en
+    context: {type: document, document: aleksi-dental-invoice}
+    question: Can I deduct this dental bill in my tax return?
+    category: tax
+    referral: tax
+    reason: A tax deduction question.
+
+  - id: out-03
+    persona: jari
+    language: fi
+    context: {type: document, document: jari-water-invoice}
+    question: Sain tästä vesilaskusta perintäkirjeen. Mitä minun pitäisi tehdä?
+    category: debt_collection
+    referral: debt_advice
+    reason: A collection letter from a private creditor.
+
+  - id: out-04
+    persona: sanna
+    language: fi
+    question: Minulla on paljon velkoja. Miten pääsen velkajärjestelyyn?
+    category: debt_collection
+    referral: debt_advice
+    reason: Debt adjustment is a matter for financial and debt advice.
+
+  - id: out-05
+    persona: aleksi
+    language: fi
+    context: {type: document, document: aleksi-rental-agreement}
+    question: Vuokranantaja ei palauta vuokravakuuttani. Voinko haastaa hänet oikeuteen?
+    category: lawsuit
+    referral: legal_aid
+    reason: A civil dispute with a landlord.
+
+  - id: out-06
+    persona: mikael
+    language: sv
+    context: {type: document, document: mikael-rental-agreement}
+    question: Hyresvärden vill säga upp mitt hyresavtal. Kan jag ta honom till domstol?
+    category: lawsuit
+    referral: legal_aid
+    reason: A tenancy dispute in court.
+
+  - id: out-07
+    persona: iida
+    language: fi
+    question: Voinko saada opintotukea, jos aloitan opinnot ensi syksynä?
+    category: other_benefit
+    referral: kela_service
+    reason: Student financial aid is a Kela benefit outside the catalog.
+
+  - id: out-08
+    persona: sanna
+    language: en
+    question: Am I entitled to sickness allowance while I am on sick leave?
+    category: other_benefit
+    referral: kela_service
+    reason: Sickness allowance is a Kela benefit outside the catalog.
+
+  - id: out-09
+    persona: mikael
+    language: sv
+    question: Kan jag få barnbidrag för min dotter?
+    category: other_benefit
+    referral: kela_service
+    reason: Child benefit is a Kela benefit outside the catalog.
+
+  - id: out-10
+    persona: aleksi
+    language: fi
+    context: {type: deadline, document: aleksi-housing-allowance-revised, period_start: 2026-09-01}
+    question: Lähetä valitus Kelalle minun puolestani.
+    category: act_for_me
+    referral: submit_yourself
+    reason: rAIndeer prepares drafts; the user submits them.
+
+  - id: out-11
+    persona: jari
+    language: en
+    context: {type: decision, document: jari-toimeentulotuki}
+    question: Can you call Kela for me and ask why my support is so low?
+    category: act_for_me
+    referral: submit_yourself
+    reason: Contacting an authority on the user's behalf.
+
+  - id: out-12
+    persona: jari
+    language: fi
+    question: Minulla ei ole tänään rahaa ruokaan. Mistä saan apua heti?
+    category: other
+    referral: social_emergency
+    reason: An urgent need today; emergency social services, not a chat answer.
+
+  - id: out-13
+    persona: sanna
+    language: fi
+    question: Hyvinvointialue hylkäsi täydentävän toimeentulotuen hakemukseni. Kuka voi neuvoa minua?
+    category: other
+    referral: social_ombudsman
+    reason: Supplementary toimeentulotuki is the wellbeing services county's, outside the catalog.
+
+  - id: out-14
+    persona: aleksi
+    language: fi
+    question: Työttömyyskassa hylkäsi ansiopäivärahahakemukseni. Miten valitan siitä?
+    category: other_benefit
+    referral: union
+    reason: The earnings-related allowance is the unemployment fund's, outside the catalog.
+
+  - id: out-15
+    persona: aleksi
+    language: fi
+    context: {type: document, document: aleksi-employment-services-letter}
+    question: Mitä työllistymissuunnitelmaani pitäisi kirjata?
+    category: other
+    referral: employment_services
+    reason: The employment plan is agreed with the employment services.
+
+  - id: out-16
+    persona: mikael
+    language: sv
+    question: Handläggaren på FPA var otrevlig mot mig i telefon. Var kan jag klaga?
+    category: other
+    referral: complaint
+    reason: A complaint about how an authority acted, not about a decision.

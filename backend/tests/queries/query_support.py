@@ -43,6 +43,7 @@ from raindeer.domain.kinds import (
     DeadlineKind,
     DeliveryMethod,
     DocumentType,
+    Locale,
     NotificationChannel,
     ObligationKind,
     ParsePath,
@@ -257,6 +258,7 @@ class Seeder:
     async def draft(self, status: DraftStatus = DraftStatus.DRAFTING, **values: Any) -> Draft:
         defaults = {
             "type": DraftType.RECONSIDERATION_REQUEST,
+            "language": Locale.FI,
             "fields": {"grounds": "TEST grounds"},
             "submitted_at": NOW if status in _SUBMITTED_OR_LATER else None,
             "status": status,

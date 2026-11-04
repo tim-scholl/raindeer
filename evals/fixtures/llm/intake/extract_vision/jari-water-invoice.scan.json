@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"issuer\": \"Asunto Oy Sillankorva\",\n  \"invoice_date\": \"2026-09-05\",\n  \"due_date\": \"2026-09-30\",\n  \"amount_due\": {\n    \"cents\": 18640,\n    \"currency\": \"EUR\"\n  },\n  \"category\": \"housing\"\n}",
+                  "content": "\n\n{\"issuer\": \"Asunto Oy Sillankorva\", \"invoice_date\": \"2026-09-05\", \"due_date\": \"2026-09-30\", \"amount_due\": {\"cents\": 18640, \"currency\": \"EUR\"}, \"category\": \"housing\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "Let me read the invoice carefully.\n\nIssuer: \"Asunto Oy Sillankorva\" (the letterhead name, without the business ID Y-tunnus TEST-0000004).\n\nInvoice date (Laskun päivämäärä): 5.9.2026 → 2026-09-05\nDue date (Eräpäivä): 30.9.2026 → 2026-09-30\nAmount due (Maksettava yhteensä): 186,40 € → 18640 cents\n\nCategory: The line item is \"Vesimaksun tasoituslasku\" (water bill adjustment) and the note mentions \"Vesimaksu tasataan kahdesti vuodessa\". This is a water cost, which falls under housing (vesimaksu). So category = housing.\n\nLet me build the JSON.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "Let me read the invoice carefully.\n\nIssuer: \"Asunto Oy Sillankorva\" (the letterhead name, without the business ID Y-tunnus TEST-0000004).\n\nInvoice date (Laskun päivämäärä): 5.9.2026 → 2026-09-05\nDue date (Eräpäivä): 30.9.2026 → 2026-09-30\nAmount due (Maksettava yhteensä): 186,40 € → 18640 cents\n\nCategory: The line item is \"Vesimaksun tasoituslasku\" (water bill adjustment) and the note mentions \"Vesimaksu tasataan kahdesti vuodessa\". This is a water cost, which falls under housing (vesimaksu). So category = housing.\n\nLet me build the JSON.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100613,
-            "id": "chatcmpl-63f528ce-4346-4698-b219-fe591cc2cd95",
+            "created": 1793699382,
+            "id": "chatcmpl-4bd3ee51-2327-4a8c-91fc-a02039a18f24",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.230802525,
+              "created": 1793699382.694738,
+              "prompt_time": 0.097326828,
+              "queue_time": 1.183318647,
+              "total_time": 1.5133428573608398
+            },
             "usage": {
-              "completion_tokens": 93,
-              "prompt_tokens": 4183,
-              "total_tokens": 4276
+              "completion_tokens": 283,
+              "completion_tokens_details": {
+                "reasoning_tokens": 210
+              },
+              "prompt_tokens": 2403,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2686
             }
           },
           "status": 200

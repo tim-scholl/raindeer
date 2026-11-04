@@ -117,14 +117,17 @@ def test_an_unknown_suite_is_bad_usage(capsys: pytest.CaptureFixture[str]) -> No
 
 
 def test_a_replay_of_one_document_writes_a_local_report(tmp_path: Path) -> None:
-    code = extraction_main(["--document", "aleksi-dental-invoice", "--report-dir", str(tmp_path)])
+    # A document right on every path (the dental invoice's date is flagged for review since the
+    # hosted mapping's recording, task 7.5), so the run passes its gates.
+    document = "aleksi-housing-allowance-revised"
+    code = extraction_main(["--document", document, "--report-dir", str(tmp_path)])
 
     assert code == 0
     reports = sorted(path.name for path in tmp_path.iterdir())
     assert len(reports) == 2
     assert all(".replay.local." in name for name in reports)
     data = json.loads(next(tmp_path.glob("*.json")).read_text(encoding="utf-8"))
-    assert data["documents"] == ["aleksi-dental-invoice"]
+    assert data["documents"] == [document]
     assert set(data["paths_summary"]) == set(EVAL_PATHS)
 
 

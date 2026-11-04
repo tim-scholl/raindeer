@@ -19,7 +19,7 @@ from raindeer.intake.ocr import (
     ocr_provider_from_settings,
 )
 from raindeer.intake.parsing import PageImage
-from raindeer.llm.aliases import RECORDED_EXTERNAL_ALIASES, Alias
+from raindeer.llm.aliases import LOCAL_EXTERNAL_ALIASES, Alias
 from raindeer.llm.client import LlmClient
 from raindeer.llm.errors import ModelUnavailableError
 from raindeer.prompts.registry import load
@@ -43,7 +43,7 @@ class Gateway:
             api_key=SecretStr("sk-test-key-not-a-secret"),
             transport=httpx2.MockTransport(self._handle),
             max_retries=0,
-            external_aliases=RECORDED_EXTERNAL_ALIASES,
+            external_aliases=LOCAL_EXTERNAL_ALIASES,
         )
 
     def _handle(self, request: httpx2.Request) -> httpx2.Response:

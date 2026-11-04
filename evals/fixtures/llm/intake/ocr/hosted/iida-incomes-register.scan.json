@@ -100,7 +100,7 @@
                     "type": "text"
                   },
                   {
-                    "bottom_right_x": 737,
+                    "bottom_right_x": 735,
                     "bottom_right_y": 670,
                     "confidence_scores": null,
                     "content": "Tunnisteen tyyppi: Henkilötunnus (suomalainen)",
@@ -290,8 +290,8 @@
                     "type": "header"
                   },
                   {
-                    "bottom_right_x": 1525,
-                    "bottom_right_y": 2142,
+                    "bottom_right_x": 1527,
+                    "bottom_right_y": 2145,
                     "confidence_scores": null,
                     "content": "|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  30.6.2026 | Suoritukset yhteensä | 3 000,00  |\n|   |  Työeläkevakuutusmaksun perusteena olevat tulot | 3 000,00  |\n|   |  Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 3 000,00  |\n|   |  Työttömyysvakuutusmaksun perusteena olevat tulot | 3 000,00  |\n|   |  Sairausvakuutusmaksun perusteena olevat tulot | 3 000,00  |\n|   |  Työntekijän työeläkevakuutusmaksut | 219,00  |\n|   |  Työntekijän työttömyysvakuutusmaksut | 26,70  |\n|   |  Ennakonpidätykset | 60,00  |\n|  Kuukausi yhteensä | Suoritukset yhteensä | 3 000,00  |\n|   |  Työeläkevakuutusmaksun perusteena olevat tulot | 3 000,00  |\n|   |  Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 3 000,00  |\n|   |  Työttömyysvakuutusmaksun perusteena olevat tulot | 3 000,00  |\n|   |  Sairausvakuutusmaksun perusteena olevat tulot | 3 000,00  |\n|   |  Työntekijän työeläkevakuutusmaksut | 219,00  |\n|   |  Työntekijän työttömyysvakuutusmaksut | 26,70  |\n|   |  Ennakonpidätykset | 60,00  |\n|  **Heinäkuu 2026**  |   |   |\n|  31.7.2026 | Suoritukset yhteensä | 3 000,00  |\n|   |  Työeläkevakuutusmaksun perusteena olevat tulot | 3 000,00  |\n|   |  Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 3 000,00  |\n|   |  Työttömyysvakuutusmaksun perusteena olevat tulot | 3 000,00  |\n|   |  Sairausvakuutusmaksun perusteena olevat tulot | 3 000,00  |\n|   |  Työntekijän työeläkevakuutusmaksut | 219,00  |\n|   |  Työntekijän työttömyysvakuutusmaksut | 26,70  |\n|   |  Ennakonpidätykset | 60,00  |\n|  Kuukausi yhteensä | Suoritukset yhteensä | 3 000,00  |\n|   |  Työeläkevakuutusmaksun perusteena olevat tulot | 3 000,00  |\n|   |  Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 3 000,00  |\n|   |  Työttömyysvakuutusmaksun perusteena olevat tulot | 3 000,00  |\n|   |  Sairausvakuutusmaksun perusteena olevat tulot | 3 000,00  |\n|   |  Työntekijän työeläkevakuutusmaksut | 219,00  |\n|   |  Työntekijän työttömyysvakuutusmaksut | 26,70  |\n|   |  Ennakonpidätykset | 60,00  |\n|  **Elokuu 2026**  |   |   |\n|  31.8.2026 | Suoritukset yhteensä | 3 000,00  |\n|   |  Työeläkevakuutusmaksun perusteena olevat tulot | 3 000,00  |\n|   |  Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 3 000,00  |\n|   |  Työttömyysvakuutusmaksun perusteena olevat tulot | 3 000,00  |\n|   |  Sairausvakuutusmaksun perusteena olevat tulot | 3 000,00  |\n|   |  Työntekijän työeläkevakuutusmaksut | 219,00  |\n|   |  Työntekijän työttömyysvakuutusmaksut | 26,70  |\n|   |  Ennakonpidätykset | 60,00  |\n|  Kuukausi yhteensä | Suoritukset yhteensä | 3 000,00  |\n|   |  Työeläkevakuutusmaksun perusteena olevat tulot | 3 000,00  |\n|   |  Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 3 000,00  |\n|   |  Työttömyysvakuutusmaksun perusteena olevat tulot | 3 000,00  |\n|   |  Sairausvakuutusmaksun perusteena olevat tulot | 3 000,00  |\n|   |  Työntekijän työeläkevakuutusmaksut | 219,00  |\n|   |  Työntekijän työttömyysvakuutusmaksut | 26,70  |\n|   |  Ennakonpidätykset | 60,00  |",
                     "table_id": null,
@@ -378,7 +378,7 @@
                     "content": "|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  Kuukausi yhteensä | Sairausvakuutusmaksun perusteena olevat tulot | 920,00  |\n|   |  Työntekijän työeläkevakuutusmaksut | 67,16  |\n|   |  Työntekijän työttömyysvakuutusmaksut | 8,19  |\n|   |  Ennakonpidätykset | 4,60  |\n|   |  Suoritukset yhteensä | 1 680,00  |\n|   |  Työeläkevakuutusmaksun perusteena olevat tulot | 1 680,00  |\n|   |  Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 1 680,00  |\n|   |  Työttömyysvakuutusmaksun perusteena olevat tulot | 1 680,00  |\n|   |  Sairausvakuutusmaksun perusteena olevat tulot | 1 680,00  |\n|   |  Työntekijän työeläkevakuutusmaksut | 122,64  |\n|   |  Työntekijän työttömyysvakuutusmaksut | 14,95  |\n|   |  Ennakonpidätykset | 8,40  |\n|  **Huhtikuu 2026**  |   |   |\n|  30.4.2026 | Suoritukset yhteensä | 1 600,00  |\n|   |  Työeläkevakuutusmaksun perusteena olevat tulot | 1 600,00  |\n|   |  Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 1 600,00  |\n|   |  Työttömyysvakuutusmaksun perusteena olevat tulot | 1 600,00  |\n|   |  Sairausvakuutusmaksun perusteena olevat tulot | 1 600,00  |\n|   |  Työntekijän työeläkevakuutusmaksut | 116,80  |\n|   |  Työntekijän työttömyysvakuutusmaksut | 14,24  |\n|   |  Ennakonpidätykset | 8,00  |\n|  Kuukausi yhteensä | Suoritukset yhteensä | 1 600,00  |\n|   |  Työeläkevakuutusmaksun perusteena olevat tulot | 1 600,00  |\n|   |  Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 1 600,00  |\n|   |  Työttömyysvakuutusmaksun perusteena olevat tulot | 1 600,00  |\n|   |  Sairausvakuutusmaksun perusteena olevat tulot | 1 600,00  |\n|   |  Työntekijän työeläkevakuutusmaksut | 116,80  |\n|   |  Työntekijän työttömyysvakuutusmaksut | 14,24  |\n|   |  Ennakonpidätykset | 8,00  |",
                     "table_id": null,
                     "top_left_x": 166,
-                    "top_left_y": 164,
+                    "top_left_y": 162,
                     "type": "table"
                   },
                   {
@@ -473,8 +473,8 @@
                     "type": "header"
                   },
                   {
-                    "bottom_right_x": 609,
-                    "bottom_right_y": 126,
+                    "bottom_right_x": 611,
+                    "bottom_right_y": 129,
                     "confidence_scores": null,
                     "content": "Tulorekisteriote Aikaväli: 1.1.2026-28.9.2026",
                     "top_left_x": 162,
@@ -501,7 +501,7 @@
                   },
                   {
                     "bottom_right_x": 1525,
-                    "bottom_right_y": 2131,
+                    "bottom_right_y": 2133,
                     "confidence_scores": null,
                     "content": "|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  **Tammikuu 2026**  |   |   |\n|  30.1.2026 | Suoritukset yhteensä | 1 520,00  |\n|   |  Työeläkevakuutusmaksun perusteena olevat tulot | 1 520,00  |\n|   |  Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 1 520,00  |\n|   |  Työttömyysvakuutusmaksun perusteena olevat tulot | 1 520,00  |\n|   |  Sairausvakuutusmaksun perusteena olevat tulot | 1 520,00  |\n|   |  Työntekijän työeläkevakuutusmaksut | 110,96  |\n|   |  Työntekijän työttömyysvakuutusmaksut | 13,53  |\n|   |  Ennakonpidätykset | 7,60  |\n|  Kuukausi yhteensä | Suoritukset yhteensä | 1 520,00  |\n|   |  Työeläkevakuutusmaksun perusteena olevat tulot | 1 520,00  |\n|   |  Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 1 520,00  |\n|   |  Työttömyysvakuutusmaksun perusteena olevat tulot | 1 520,00  |\n|   |  Sairausvakuutusmaksun perusteena olevat tulot | 1 520,00  |\n|   |  Työntekijän työeläkevakuutusmaksut | 110,96  |\n|   |  Työntekijän työttömyysvakuutusmaksut | 13,53  |\n|   |  Ennakonpidätykset | 7,60  |\n|  **Helmikuu 2026**  |   |   |\n|  27.2.2026 | Suoritukset yhteensä | 1 600,00  |\n|   |  Työeläkevakuutusmaksun perusteena olevat tulot | 1 600,00  |\n|   |  Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 1 600,00  |\n|   |  Työttömyysvakuutusmaksun perusteena olevat tulot | 1 600,00  |\n|   |  Sairausvakuutusmaksun perusteena olevat tulot | 1 600,00  |\n|   |  Työntekijän työeläkevakuutusmaksut | 116,80  |\n|   |  Työntekijän työttömyysvakuutusmaksut | 14,24  |\n|   |  Ennakonpidätykset | 8,00  |\n|  Kuukausi yhteensä | Suoritukset yhteensä | 1 600,00  |\n|   |  Työeläkevakuutusmaksun perusteena olevat tulot | 1 600,00  |\n|   |  Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 1 600,00  |\n|   |  Työttömyysvakuutusmaksun perusteena olevat tulot | 1 600,00  |\n|   |  Sairausvakuutusmaksun perusteena olevat tulot | 1 600,00  |\n|   |  Työntekijän työeläkevakuutusmaksut | 116,80  |\n|   |  Työntekijän työttömyysvakuutusmaksut | 14,24  |\n|   |  Ennakonpidätykset | 8,00  |\n|  **Maaliskuu 2026**  |   |   |\n|  13.3.2026 | Suoritukset yhteensä | 760,00  |\n|   |  Työeläkevakuutusmaksun perusteena olevat tulot | 760,00  |\n|   |  Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 760,00  |\n|   |  Työttömyysvakuutusmaksun perusteena olevat tulot | 760,00  |\n|   |  Sairausvakuutusmaksun perusteena olevat tulot | 760,00  |\n|   |  Työntekijän työeläkevakuutusmaksut | 55,48  |\n|   |  Työntekijän työttömyysvakuutusmaksut | 6,76  |\n|   |  Ennakonpidätykset | 3,80  |\n|  31.3.2026 | Suoritukset yhteensä | 920,00  |\n|   |  Työeläkevakuutusmaksun perusteena olevat tulot | 920,00  |\n|   |  Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 920,00  |\n|   |  Työttömyysvakuutusmaksun perusteena olevat tulot | 920,00  |",
                     "table_id": null,

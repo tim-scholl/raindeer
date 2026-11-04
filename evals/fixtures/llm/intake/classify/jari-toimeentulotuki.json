@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nKela\nKansaneläkelaitos\nToimeentulotuki\nPÄÄTÖS\nPäätöspäivä 28.9.2026\nLähetyspäivä 29.9.2026\nPäätöksen tunniste TEST-TO-2026-092858\nJari Salonen\nSiltasaarenkatu 9 C 41\n00530 Helsinki\nPerustoimeentulotuki\nMyönteinen päätös\nHakija Jari Salonen\nHenkilötunnus [HETU]\nHakemus saapunut 22.9.2026\nSinulle on myönnetty perustoimeentulotukea lokakuulle 2026.\nPäätös\nAjanjakso Myönnetty tuki Huomioitu tulo kuukaudessa\n1.10.2026 -\n31.10.2026\n312,45 € 980,00 €\nPerustelut\nPerustoimeentulotuki on laskettu menojesi ja tulojesi erotuksena.\nMenoina on huomioitu perusosa 580,00 €, vuokra 662,00 € ja terveydenhuoltomenot 50,45 €. Menot ovat\nyhteensä 1 292,45 €.\nTuloina on huomioitu arvioitu palkka 512,00 € ja yleistuki 468,00 €.\nIlmoita Kelalle, jos tulosi tai menosi muuttuvat. Liitä hakemukseen palkkalaskelmat ja tiliotteet.\nSovelletut säännökset\n– Laki toimeentulotuesta (1412/1997) 7 a §\n– Laki toimeentulotuesta (1412/1997) 11 §\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 2\nMUUTOKSENHAKUOHJE\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on\ntehtävä 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\nVoit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:\nKela, PL 10, 00056 KELA\nKerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.\nKela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. Ohje valituksen\ntekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nKela\nKansaneläkelaitos\nToimeentulotuki\nPÄÄTÖS\nPäätöspäivä 28.9.2026\nLähetyspäivä 29.9.2026\nPäätöksen tunniste TEST-TO-2026-092858\n[NAME]\n[ADDRESS]\n00530 Helsinki\n[NAME]\nMyönteinen päätös\nHakija [NAME]\nHenkilötunnus [HETU]\nHakemus saapunut 22.9.2026\n[NAME] on myönnetty perustoimeentulotukea lokakuulle 2026.\nPäätös\nAjanjakso Myönnetty tuki Huomioitu tulo kuukaudessa\n1.10.2026 -\n31.10.2026\n312,45 € 980,00 €\nPerustelut\nPerustoimeentulotuki on laskettu menojesi ja tulojesi erotuksena.\nMenoina on huomioitu perusosa 580,00 €, vuokra 662,00 € ja terveydenhuoltomenot 50,45 €. Menot ovat\nyhteensä 1 292,45 €.\nTuloina on huomioitu arvioitu palkka 512,00 € ja yleistuki 468,00 €.\nIlmoita Kelalle, jos tulosi tai menosi muuttuvat. Liitä hakemukseen palkkalaskelmat ja tiliotteet.\nSovelletut säännökset\n– Laki toimeentulotuesta (1412/1997) 7 a §\n– Laki toimeentulotuesta (1412/1997) 11 §\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 2\nMUUTOKSENHAKUOHJE\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on\ntehtävä 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\nVoit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:\nKela, PL 10, 00056 KELA\nKerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.\nKela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. Ohje valituksen\ntekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "17c934834dc420213d049c9c15010309a207743e71c4cb32a78eb716426d0311",
+      "hash": "ad2a2dbdd79ef0385b77a3ffec2ba71391d986c799c290486d68e7af8787dec6",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"kela_decision\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"kela_decision\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish Kela decision on toimeentulotuki, with päätös, muutoksenhakuohje. It says TEST synthetic test document, not real. But document type by content: kela_decision. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean not in force? The draft definition: true only when text itself says document is not in force yet: calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, synthetic test document. Is that \"not in force yet\"? It says not a real document, but not necessarily draft/offer/not signed. It is a decision with date, positive decision. It might be a test document, but not draft. Need decide. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" could be interpreted as not a real document, maybe not in force? But not one of listed terms. It doesn't say luonnos, ei allekirjoitettu, offer. It says synthetic test document, not real document. Is that enough? The schema likely expects draft false unless explicit draft. It is a decision, likely final. The test header may be synthetic but not draft. Need output {\"document_type\":\"kela_decision\",\"draft\":false}. Ensure JSON string only. No extra.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish Kela decision on toimeentulotuki, with päätös, muutoksenhakuohje. It says TEST synthetic test document, not real. But document type by content: kela_decision. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean not in force? The draft definition: true only when text itself says document is not in force yet: calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, synthetic test document. Is that \"not in force yet\"? It says not a real document, but not necessarily draft/offer/not signed. It is a decision with date, positive decision. It might be a test document, but not draft. Need decide. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" could be interpreted as not a real document, maybe not in force? But not one of listed terms. It doesn't say luonnos, ei allekirjoitettu, offer. It says synthetic test document, not real document. Is that enough? The schema likely expects draft false unless explicit draft. It is a decision, likely final. The test header may be synthetic but not draft. Need output {\"document_type\":\"kela_decision\",\"draft\":false}. Ensure JSON string only. No extra.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099259,
-            "id": "chatcmpl-81f328b5-fde1-48ce-8064-069030285537",
+            "created": 1793698895,
+            "id": "chatcmpl-a0a4015b-4aa7-4c55-a543-4018f8858dae",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.243257299,
+              "created": 1793698895.3379195,
+              "prompt_time": 0.030783501999999997,
+              "queue_time": 0.0024093370000000114,
+              "total_time": 0.27828502655029297
+            },
             "usage": {
-              "completion_tokens": 21,
-              "prompt_tokens": 1582,
-              "total_tokens": 1603
+              "completion_tokens": 373,
+              "completion_tokens_details": {
+                "reasoning_tokens": 359
+              },
+              "prompt_tokens": 1794,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2167
             }
           },
           "status": 200

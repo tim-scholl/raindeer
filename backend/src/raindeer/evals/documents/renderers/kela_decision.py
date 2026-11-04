@@ -3,9 +3,8 @@
 The layout follows the co-developer's reference letters (task 3.3a): sender with its unit,
 "Päätöksen tunniste", an applicant block, and an appeal section with the channels, the service
 rule and the next step. Every value of the golden extraction is printed from `values`. The
-appeal texts are illustrative, not checked against Kela's. Known gap (task 4.3): the housing
-allowance and yleistuki letters name a reconsideration where the acts give a valitus; see
-"Later / parked ideas" in `STATUS.md`.
+appeal texts are illustrative, not checked against Kela's. A valitus names the board the act
+gives and is sent to Kela (task 7.5).
 """
 
 from datetime import date
@@ -16,7 +15,7 @@ from reportlab.lib.units import mm
 from reportlab.platypus import Flowable, PageBreak
 
 from raindeer.domain.extraction.kela_decision import KelaDecisionExtraction
-from raindeer.domain.kinds import AppealType, Authority, DeliveryMethod
+from raindeer.domain.kinds import AppealType, Authority, BenefitCode, DeliveryMethod
 from raindeer.evals.documents.formatting import (
     EN_DASH,
     MISSING,
@@ -124,8 +123,9 @@ _APPEAL: dict[Language, dict[AppealType, str]] = {
             "kun olet saanut päätöksestä tiedon."
         ),
         AppealType.APPEAL: (
-            "Päätökseen saa hakea muutosta valittamalla. Valitus on tehtävä {days} päivän "
-            "kuluessa siitä, kun olet saanut päätöksestä tiedon."
+            "Jos olet tyytymätön päätökseen, voit hakea siihen muutosta valittamalla {board}. "
+            "Valitus on toimitettava Kelaan {days} päivän kuluessa siitä, kun olet saanut "
+            "päätöksestä tiedon."
         ),
     },
     "sv": {
@@ -134,9 +134,29 @@ _APPEAL: dict[Language, dict[AppealType, str]] = {
             "ska göras inom {days} dagar från det att du fick del av beslutet."
         ),
         AppealType.APPEAL: (
-            "Ändring i beslutet får sökas genom besvär. Besvären ska anföras inom {days} dagar "
-            "från det att du fick del av beslutet."
+            "Om du är missnöjd med beslutet kan du söka ändring i det genom besvär hos {board}. "
+            "Besvären ska lämnas in till FPA inom {days} dagar från det att du fick del av "
+            "beslutet."
         ),
+    },
+}
+
+# The board a valitus goes to, as each act names it: (to appeal from it, to send to it).
+# 938/2014 § 34 and 48/2026 § 35 differ in Finnish; the Swedish texts agree.
+_BOARD: dict[Language, dict[BenefitCode, tuple[str, str]]] = {
+    "fi": {
+        BenefitCode.HOUSING_ALLOWANCE: (
+            "sosiaaliturvan muutoksenhakulautakunnalta",
+            "sosiaaliturvan muutoksenhakulautakunnalle",
+        ),
+        BenefitCode.YLEISTUKI: (
+            "sosiaaliturva-asioiden muutoksenhakulautakunnalta",
+            "sosiaaliturva-asioiden muutoksenhakulautakunnalle",
+        ),
+    },
+    "sv": {
+        BenefitCode.HOUSING_ALLOWANCE: ("besvärsnämnden för social trygghet",) * 2,
+        BenefitCode.YLEISTUKI: ("besvärsnämnden för social trygghet",) * 2,
     },
 }
 
@@ -201,16 +221,30 @@ _CONTENT: dict[Language, dict[AppealType, str]] = {
     },
 }
 
-# What follows a reconsideration request; an appeal has no next step in the letter.
-_NEXT_STEP: dict[Language, str] = {
-    "fi": (
-        "Kela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. "
-        "Ohje valituksen tekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä."
-    ),
-    "sv": (
-        "FPA ger ett beslut med anledning av begäran om omprövning. I det beslutet får ändring "
-        "sökas genom besvär. Anvisning om besvär ges i samband med beslutet om omprövning."
-    ),
+# What follows the request; for a valitus, Kela's self-rectification (938/2014 § 36, 48/2026 § 38).
+_NEXT_STEP: dict[Language, dict[AppealType, str]] = {
+    "fi": {
+        AppealType.RECONSIDERATION: (
+            "Kela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. "
+            "Ohje valituksen tekemisestä annetaan oikaisuvaatimukseen annetun päätöksen "
+            "yhteydessä."
+        ),
+        AppealType.APPEAL: (
+            "Jos Kela hyväksyy valituksesi vaatimukset kaikilta osin, se oikaisee päätöksen "
+            "itse. Muuten Kela toimittaa valituksen ja lausuntonsa {board} käsiteltäväksi."
+        ),
+    },
+    "sv": {
+        AppealType.RECONSIDERATION: (
+            "FPA ger ett beslut med anledning av begäran om omprövning. I det beslutet får "
+            "ändring sökas genom besvär. Anvisning om besvär ges i samband med beslutet om "
+            "omprövning."
+        ),
+        AppealType.APPEAL: (
+            "Om FPA godkänner alla yrkanden i dina besvär rättar FPA själv beslutet. Annars "
+            "sänder FPA besvären och sitt utlåtande till {board} för behandling."
+        ),
+    },
 }
 
 
@@ -319,10 +353,16 @@ def _appeal_page(values: KelaDecisionExtraction, language: Language) -> list[Flo
     if appeal.type is None or appeal.period_days is None or appeal.recipient is None:
         return []
     labels = _LABELS[language]
+    board_from, board_to = "", ""
+    if appeal.type is AppealType.APPEAL:
+        boards = _BOARD[language]
+        if values.benefit not in boards:
+            raise SourceError(f"no appeals board for {values.benefit} in {language}")
+        board_from, board_to = boards[values.benefit]
     flowables: list[Flowable] = [
         PageBreak(),
         text(labels["appeal_title"], TITLE),
-        text(_APPEAL[language][appeal.type].format(days=appeal.period_days)),
+        text(_APPEAL[language][appeal.type].format(days=appeal.period_days, board=board_from)),
     ]
     if values.delivery_method in _SERVICE_RULE[language]:
         flowables.append(text(_SERVICE_RULE[language][values.delivery_method]))
@@ -331,7 +371,6 @@ def _appeal_page(values: KelaDecisionExtraction, language: Language) -> list[Flo
         text(_CHANNELS[language][appeal.type]),
         text(appeal.recipient, BOLD),
         text(_CONTENT[language][appeal.type]),
+        text(_NEXT_STEP[language][appeal.type].format(board=board_to)),
     ]
-    if appeal.type is AppealType.RECONSIDERATION:
-        flowables.append(text(_NEXT_STEP[language]))
     return flowables

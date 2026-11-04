@@ -18,7 +18,7 @@ from pydantic import (
 
 from raindeer.domain.actors import ActorKind
 from raindeer.domain.base import CaseObject, DomainModel, Timestamped
-from raindeer.domain.drafts import DraftType
+from raindeer.domain.drafts import LETTER_LOCALES, DraftType
 from raindeer.domain.extraction.common import IndexedFieldPath
 from raindeer.domain.fact_keys import ProvenanceKind, fact_key, validate_fact_value
 from raindeer.domain.findings import FindingKind, FindingPayload, Identifier, Severity
@@ -273,6 +273,8 @@ _SUBMITTED_OR_LATER = {DraftStatus.SUBMITTED, DraftStatus.AWAITING, DraftStatus.
 
 class Draft(CaseObject):
     type: DraftType
+    # The letter's language; its template and the choices' words are in it (task 7.10).
+    language: Locale
     fields: dict[str, JsonValue] = Field(default_factory=dict)
     body: str | None = None
     translation: str | None = None
@@ -285,6 +287,12 @@ class Draft(CaseObject):
     def _submitted_at_matches_status(self) -> Self:
         if (self.status in _SUBMITTED_OR_LATER) != (self.submitted_at is not None):
             raise ValueError("submitted_at must be set exactly from status submitted on")
+        return self
+
+    @model_validator(mode="after")
+    def _written_in_an_official_language(self) -> Self:
+        if self.language not in LETTER_LOCALES:
+            raise ValueError("a letter is written in Finnish or Swedish")
         return self
 
 

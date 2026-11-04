@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Rental agreement:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nASUINHUONEISTON VUOKRASOPIMUS\n1. Vuokranantaja\nBörje Holm\nHenkilötunnus [HETU]\nKoulukatu 30 A 2\n65100 Vaasa\nPuh. [PHONE]\nSähköposti [EMAIL]\nTilinumero [IBAN]\n2. Vuokralainen\nMikael Lindqvist\nHenkilötunnus [HETU]\nPuh. [PHONE]\nSähköposti [EMAIL]\n3. Vuokrattava huoneisto\nOsoite Kauppapuistikko 18 B 9, 65100 Vaasa\nKunta Vaasa\nHuoneisto 2h + k, 48,0 m², 2. kerros\n4. Vuokrasopimuksen voimassaolo\nVuokrasuhde alkaa 1.3.2026\nSopimuksen laji Määräaikainen vuokrasopimus\nVuokrasuhde päättyy 28.2.2027\n5. Vuokra, maksut ja vakuus\nVuokra 640,00 € / kk\nVesi ja lämmitys Sisältyvät vuokraan\nMaksupäivä Kuukauden 5. päivään mennessä vuokranantajan tilille\nVuokravakuus Ei vakuutta\n6. Muut ehdot\nMääräaikainen sopimus päättyy ilman irtisanomista sopimuskauden lopussa.\nSähkösopimus on vuokralaisen omissa nimissä.\nVaasassa 10.2.2026\n________________________\nBörje Holm\nVuokranantaja\n________________________\nMikael Lindqvist\nVuokralainen\n",
+            "content": "Rental agreement:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nASUINHUONEISTON VUOKRASOPIMUS\n1. Vuokranantaja\n[NAME]\nHenkilötunnus [HETU]\n[ADDRESS]\n65100 Vaasa\nPuh. [PHONE]\nSähköposti [EMAIL]\nTilinumero [IBAN]\n2. Vuokralainen\n[NAME]\nHenkilötunnus [HETU]\nPuh. [PHONE]\nSähköposti [EMAIL]\n3. Vuokrattava huoneisto\nOsoite Kauppapuistikko 18 B 9, 65100 Vaasa\nKunta Vaasa\nHuoneisto 2h + k, 48,0 m², 2. kerros\n4. Vuokrasopimuksen voimassaolo\nVuokrasuhde alkaa 1.3.2026\nSopimuksen laji Määräaikainen vuokrasopimus\nVuokrasuhde päättyy 28.2.2027\n5. Vuokra, maksut ja vakuus\nVuokra 640,00 € / kk\nVesi ja lämmitys Sisältyvät vuokraan\nMaksupäivä Kuukauden 5. päivään mennessä vuokranantajan tilille\nVuokravakuus Ei vakuutta\n6. Muut ehdot\nMääräaikainen sopimus päättyy ilman irtisanomista sopimuskauden lopussa.\nSähkösopimus on vuokralaisen omissa nimissä.\nVaasassa 10.2.2026\n________________________\n[NAME]\nVuokranantaja\n________________________\n[NAME]\nVuokralainen\n",
             "role": "user"
           }
         ],
@@ -138,7 +138,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "445b2e2d3ae00bfb863899161557476759a1c8ce3919e2d247b9a78b0ff0c423",
+      "hash": "aadcb7c33c720a703cbc8d634c6b1509814aa17fe7333384a57ab7e544f596f7",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -150,19 +150,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"signed_date\": \"2026-02-10\",\n  \"start_date\": \"2026-03-01\",\n  \"end_date\": \"2027-02-28\",\n  \"rent_monthly\": {\n    \"cents\": 64000,\n    \"currency\": \"EUR\"\n  },\n  \"utilities_monthly\": null,\n  \"deposit\": null,\n  \"municipality\": \"Vaasa\"\n}",
+                  "content": "\n\n{\"signed_date\":\"2026-02-10\",\"start_date\":\"2026-03-01\",\"end_date\":\"2027-02-28\",\"rent_monthly\":{\"cents\":64000,\"currency\":\"EUR\"},\"utilities_monthly\":null,\"deposit\":null,\"municipality\":\"Vaasa\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request: extract rental agreement into JSON string only. Need analyze in same language as user's request? User request is English mostly with Finnish document. Need final JSON only.\n\nWe need parse:\nTEST synthetic. Fields:\nsigned_date: date agreement signed, usually next to signatures. At end: \"Vaasassa 10.2.2026\" then signatures. So signed_date 2026-02-10.\nstart_date: Vuokrasuhde alkaa 1.3.2026 => 2026-03-01.\nend_date: Määräaikainen, päättyy 28.2.2027 => 2027-02-28.\nrent_monthly: 640,00 € / kk => 64000 cents EUR.\nutilities_monthly: Vesi ja lämmitys Sisältyvät vuokraan => included, null.\ndeposit: Vuokravakuus Ei vakuutta => null.\nmunicipality: Kunta Vaasa; address Vaasa. => \"Vaasa\".\nNeed output JSON object as string? They say Return a JSON object as a JSON string. Do not include additional text. So final just JSON. Ensure no floats. Money object with cents integer, currency EUR. Could include currency default but okay. Schema additionalProperties false. Need all required.\n\nDouble-check signed_date: Could be date at bottom \"Vaasassa 10.2.2026\" yes.\nNo other dates. Payment day not start.\nUtilities: fixed monthly charges on top; included => null.\nDeposit none => null.\nMunicipality as printed without street address or postal code: \"Vaasa\".\n\nFinal:\n{\"signed_date\":\"2026-02-10\",\"start_date\":\"2026-03-01\",\"end_date\":\"2027-02-28\",\"rent_monthly\":{\"cents\":64000,\"currency\":\"EUR\"},\"utilities_monthly\":null,\"deposit\":null,\"municipality\":\"Vaasa\"}\nNeed no markdown. Ensure valid JSON.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request: extract rental agreement into JSON string only. Need analyze in same language as user's request? User request is English mostly with Finnish document. Need final JSON only.\n\nWe need parse:\nTEST synthetic. Fields:\nsigned_date: date agreement signed, usually next to signatures. At end: \"Vaasassa 10.2.2026\" then signatures. So signed_date 2026-02-10.\nstart_date: Vuokrasuhde alkaa 1.3.2026 => 2026-03-01.\nend_date: Määräaikainen, päättyy 28.2.2027 => 2027-02-28.\nrent_monthly: 640,00 € / kk => 64000 cents EUR.\nutilities_monthly: Vesi ja lämmitys Sisältyvät vuokraan => included, null.\ndeposit: Vuokravakuus Ei vakuutta => null.\nmunicipality: Kunta Vaasa; address Vaasa. => \"Vaasa\".\nNeed output JSON object as string? They say Return a JSON object as a JSON string. Do not include additional text. So final just JSON. Ensure no floats. Money object with cents integer, currency EUR. Could include currency default but okay. Schema additionalProperties false. Need all required.\n\nDouble-check signed_date: Could be date at bottom \"Vaasassa 10.2.2026\" yes.\nNo other dates. Payment day not start.\nUtilities: fixed monthly charges on top; included => null.\nDeposit none => null.\nMunicipality as printed without street address or postal code: \"Vaasa\".\n\nFinal:\n{\"signed_date\":\"2026-02-10\",\"start_date\":\"2026-03-01\",\"end_date\":\"2027-02-28\",\"rent_monthly\":{\"cents\":64000,\"currency\":\"EUR\"},\"utilities_monthly\":null,\"deposit\":null,\"municipality\":\"Vaasa\"}\nNeed no markdown. Ensure valid JSON.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099271,
-            "id": "chatcmpl-2e62d2de-2d16-4d4a-a00c-951083d837e2",
+            "created": 1793698902,
+            "id": "chatcmpl-14c62bda-36e5-46bb-a545-1e2c3e979b90",
             "model": "raindeer-extract",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.464523675,
+              "created": 1793698902.2882245,
+              "prompt_time": 0.044185755,
+              "queue_time": 0.0024783760000000044,
+              "total_time": 0.5128426551818848
+            },
             "usage": {
-              "completion_tokens": 116,
-              "prompt_tokens": 818,
-              "total_tokens": 934
+              "completion_tokens": 552,
+              "completion_tokens_details": {
+                "reasoning_tokens": 474
+              },
+              "prompt_tokens": 1294,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 1846
             }
           },
           "status": 200

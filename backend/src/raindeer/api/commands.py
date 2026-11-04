@@ -27,6 +27,7 @@ from raindeer.commands._framework import (
     InvalidInputError,
     NotImplementedYetError,
     ObjectNotFoundError,
+    ProposalOutdatedError,
     Registry,
     TransitionNotAllowedError,
     UnknownCommandError,
@@ -51,6 +52,7 @@ ERROR_STATUS: dict[type[CommandError], int] = {
     ObjectNotFoundError: status.HTTP_404_NOT_FOUND,
     TransitionNotAllowedError: status.HTTP_409_CONFLICT,
     IdempotencyConflictError: status.HTTP_409_CONFLICT,
+    ProposalOutdatedError: status.HTTP_409_CONFLICT,
     NotImplementedYetError: status.HTTP_501_NOT_IMPLEMENTED,
 }
 
@@ -58,7 +60,9 @@ _ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
     status.HTTP_401_UNAUTHORIZED: {"description": "Not authenticated"},
     status.HTTP_403_FORBIDDEN: {"description": "Actor not permitted"},
     status.HTTP_404_NOT_FOUND: {"description": "Object missing or owned by another user"},
-    status.HTTP_409_CONFLICT: {"description": "Invalid transition or idempotency conflict"},
+    status.HTTP_409_CONFLICT: {
+        "description": "Invalid transition, idempotency conflict, or an outdated proposal"
+    },
 }
 
 

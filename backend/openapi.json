@@ -88,7 +88,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition or idempotency conflict"
+            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
           },
           "422": {
             "description": "Validation Error",
@@ -158,7 +158,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition or idempotency conflict"
+            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
           },
           "422": {
             "description": "Validation Error",
@@ -228,7 +228,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition or idempotency conflict"
+            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
           },
           "422": {
             "description": "Validation Error",
@@ -298,7 +298,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition or idempotency conflict"
+            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
           },
           "422": {
             "description": "Validation Error",
@@ -368,7 +368,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition or idempotency conflict"
+            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
           },
           "422": {
             "description": "Validation Error",
@@ -438,7 +438,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition or idempotency conflict"
+            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
           },
           "422": {
             "description": "Validation Error",
@@ -508,7 +508,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition or idempotency conflict"
+            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
           },
           "422": {
             "description": "Validation Error",
@@ -578,7 +578,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition or idempotency conflict"
+            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
           },
           "422": {
             "description": "Validation Error",
@@ -648,7 +648,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition or idempotency conflict"
+            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
           },
           "422": {
             "description": "Validation Error",
@@ -718,7 +718,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition or idempotency conflict"
+            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
           },
           "422": {
             "description": "Validation Error",
@@ -788,7 +788,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition or idempotency conflict"
+            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
           },
           "422": {
             "description": "Validation Error",
@@ -858,7 +858,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition or idempotency conflict"
+            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
           },
           "422": {
             "description": "Validation Error",
@@ -928,7 +928,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition or idempotency conflict"
+            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
           },
           "422": {
             "description": "Validation Error",
@@ -998,7 +998,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition or idempotency conflict"
+            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
           },
           "422": {
             "description": "Validation Error",
@@ -1068,7 +1068,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition or idempotency conflict"
+            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
           },
           "422": {
             "description": "Validation Error",
@@ -1138,7 +1138,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition or idempotency conflict"
+            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
           },
           "422": {
             "description": "Validation Error",
@@ -1208,7 +1208,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition or idempotency conflict"
+            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
           },
           "422": {
             "description": "Validation Error",
@@ -1278,7 +1278,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition or idempotency conflict"
+            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
           },
           "422": {
             "description": "Validation Error",
@@ -1348,7 +1348,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition or idempotency conflict"
+            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
           },
           "422": {
             "description": "Validation Error",
@@ -1418,7 +1418,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition or idempotency conflict"
+            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
           },
           "422": {
             "description": "Validation Error",
@@ -1488,7 +1488,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition or idempotency conflict"
+            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
           },
           "422": {
             "description": "Validation Error",
@@ -1558,7 +1558,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition or idempotency conflict"
+            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
           },
           "422": {
             "description": "Validation Error",
@@ -3976,7 +3976,14 @@
       "CreateDraft": {
         "properties": {
           "type": {
-            "$ref": "#/components/schemas/DraftType"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DraftType"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "source_object": {
             "anyOf": [
@@ -3987,13 +3994,20 @@
                 "type": "null"
               }
             ]
+          },
+          "language": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Locale"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "type"
-        ],
         "title": "CreateDraft"
       },
       "DatePeriod-Input": {
@@ -5360,6 +5374,9 @@
           "type": {
             "$ref": "#/components/schemas/DraftType"
           },
+          "language": {
+            "$ref": "#/components/schemas/Locale"
+          },
           "fields": {
             "additionalProperties": {
               "$ref": "#/components/schemas/JsonValue"
@@ -5436,6 +5453,7 @@
           "user_id",
           "origin_event_id",
           "type",
+          "language",
           "fields",
           "body",
           "translation",
@@ -5455,6 +5473,9 @@
           },
           "type": {
             "$ref": "#/components/schemas/DraftType"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Locale"
           },
           "status": {
             "$ref": "#/components/schemas/DraftStatus"
@@ -5575,6 +5596,7 @@
         "required": [
           "id",
           "type",
+          "language",
           "status",
           "fields",
           "body",
@@ -5732,6 +5754,9 @@
           "type": {
             "$ref": "#/components/schemas/DraftType"
           },
+          "language": {
+            "$ref": "#/components/schemas/Locale"
+          },
           "status": {
             "$ref": "#/components/schemas/DraftStatus"
           },
@@ -5824,6 +5849,7 @@
         "required": [
           "id",
           "type",
+          "language",
           "status",
           "fields",
           "body",
@@ -5916,13 +5942,21 @@
                 "type": "null"
               }
             ]
+          },
+          "benefits": {
+            "items": {
+              "$ref": "#/components/schemas/BenefitCode"
+            },
+            "type": "array",
+            "title": "Benefits"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "object_type",
-          "appeal_type"
+          "appeal_type",
+          "benefits"
         ],
         "title": "DraftSourceSpec",
         "description": "An object a draft may start from."
@@ -6002,7 +6036,8 @@
           "ready",
           "submitted",
           "awaiting",
-          "answered"
+          "answered",
+          "discarded"
         ],
         "title": "DraftStatus"
       },
@@ -6050,6 +6085,7 @@
         "type": "string",
         "enum": [
           "reconsideration_request",
+          "appeal",
           "change_report",
           "data_request",
           "benefit_application_preparation",
@@ -8955,13 +8991,24 @@
             "type": "string",
             "pattern": "^(\\d+[a-z]{0,2}:)?\\d+[a-z]{0,2}$",
             "title": "Section Key"
+          },
+          "benefit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BenefitCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "statute_id",
-          "section_key"
+          "section_key",
+          "benefit"
         ],
         "title": "RequiredCitation"
       },
@@ -9949,6 +9996,7 @@
           "dismiss_finding",
           "update_draft_fields",
           "advance_draft_status",
+          "discard_draft",
           "retry_document"
         ],
         "title": "UserAction",

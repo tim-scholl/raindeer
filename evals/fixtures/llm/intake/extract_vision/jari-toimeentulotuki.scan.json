@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"authority\": \"kela\",\n  \"benefit\": \"toimeentulotuki\",\n  \"decision_date\": \"2026-09-28\",\n  \"sent_date\": \"2026-09-29\",\n  \"delivery_method\": null,\n  \"legal_basis\": [\n    \"Laki toimeentulotuesta (1412/1997) 7 a §\",\n    \"Laki toimeentulotuesta (1412/1997) 11 §\"\n  ],\n  \"appeal\": {\n    \"type\": \"reconsideration\",\n    \"recipient\": \"Kela, PL 10, 00056 KELA\",\n    \"period_days\": 30\n  },\n  \"periods\": [\n    {\n      \"period\": {\n        \"start\": \"2026-10-01\",\n        \"end\": \"2026-10-31\"\n      },\n      \"amount\": {\n        \"cents\": 31245,\n        \"currency\": \"EUR\"\n      },\n      \"income_basis_monthly\": {\n        \"cents\": 98000,\n        \"currency\": \"EUR\"\n      }\n    }\n  ]\n}",
+                  "content": "\n\n{\"authority\": \"kela\", \"benefit\": \"toimeentulotuki\", \"decision_date\": \"2026-09-28\", \"sent_date\": \"2026-09-29\", \"delivery_method\": null, \"legal_basis\": [\"Laki toimeentulotuesta (1412/1997) 7 a §\", \"Laki toimeentulotuesta (1412/1997) 11 §\"], \"appeal\": {\"type\": \"reconsideration\", \"recipient\": \"Kela, PL 10, 00056 KELA\", \"period_days\": 30}, \"periods\": [{\"period\": {\"start\": \"2026-10-01\", \"end\": \"2026-10-31\"}, \"amount\": {\"cents\": 31245, \"currency\": \"EUR\"}, \"income_basis_monthly\": {\"cents\": 98000, \"currency\": \"EUR\"}}]}",
+                  "provider_specific_fields": {
+                    "reasoning": "Let me extract the values from the decision letter.\n\nAuthority: Kela / Kansaneläkelaitos → kela\nBenefit: Perustoimeentulotuki → toimeentulotuki\nDecision date (Päätöspäivä): 28.9.2026 → 2026-09-28\nSent date (Lähetyspäivä): 29.9.2026 → 2026-09-29\nDelivery method: Not stated explicitly. The letter doesn't say postitse or sähköisesti. So null.\nLegal basis: \"Laki toimeentulotuesta (1412/1997) 7 a §\" and \"Laki toimeentulotuesta (1412/1997) 11 §\"\nAppeal: oikaisuvaatimus → reconsideration; recipient \"Kela, PL 10, 00056 KELA\"; period 30 days.\nPeriods: one row: 1.10.2026 - 31.10.2026, amount 312,45 €, income basis 980,00 €.\n\nLet me build the JSON.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "Let me extract the values from the decision letter.\n\nAuthority: Kela / Kansaneläkelaitos → kela\nBenefit: Perustoimeentulotuki → toimeentulotuki\nDecision date (Päätöspäivä): 28.9.2026 → 2026-09-28\nSent date (Lähetyspäivä): 29.9.2026 → 2026-09-29\nDelivery method: Not stated explicitly. The letter doesn't say postitse or sähköisesti. So null.\nLegal basis: \"Laki toimeentulotuesta (1412/1997) 7 a §\" and \"Laki toimeentulotuesta (1412/1997) 11 §\"\nAppeal: oikaisuvaatimus → reconsideration; recipient \"Kela, PL 10, 00056 KELA\"; period 30 days.\nPeriods: one row: 1.10.2026 - 31.10.2026, amount 312,45 €, income basis 980,00 €.\n\nLet me build the JSON.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100589,
-            "id": "chatcmpl-faf2d66c-9d97-4437-ab23-964ef260b25f",
+            "created": 1793699372,
+            "id": "chatcmpl-3105eeb3-cb9c-4b90-90b8-3d3502f48276",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.271462846,
+              "created": 1793699372.331019,
+              "prompt_time": 0.142217515,
+              "queue_time": 0.458562662,
+              "total_time": 0.8746740818023682
+            },
             "usage": {
-              "completion_tokens": 307,
-              "prompt_tokens": 8251,
-              "total_tokens": 8558
+              "completion_tokens": 519,
+              "completion_tokens_details": {
+                "reasoning_tokens": 286
+              },
+              "prompt_tokens": 4846,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 3102
+              },
+              "total_tokens": 5365
             }
           },
           "status": 200

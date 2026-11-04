@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nKuntokeskus Aurajoki\nLinnankatu 50\n20100 Turku\nSyyskuu 2026\nSanna Heikkilä\nPuistokatu 7 A 4\n20100 Turku\nJäsentiedote syksy 2026\nSyksyn ryhmäliikuntakausi alkaa maanantaina 7.9. Uusina tunteina ohjelmassa ovat kahvakuula ja venyttely.\nKuntosali on avoinna arkisin klo 6–22 ja viikonloppuisin klo 8–20.\nTarkista alla olevat jäsentietosi ja ilmoita muutoksista vastaanottoon.\nTunti Päivä Aika\nKahvakuula Maanantai 17.30\nVenyttely Keskiviikko 18.00\nSpinning Lauantai 10.00\nJäsentietosi\nSanna Heikkilä\nPuh. [PHONE]\nSähköposti [EMAIL]\nLiikunnallista syksyä!\nKuntokeskus Aurajoki\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nKuntokeskus Aurajoki\n[ADDRESS]\n20100 Turku\nSyyskuu 2026\n[NAME]\n[ADDRESS]\n20100 Turku\nJäsentiedote syksy 2026\nSyksyn ryhmäliikuntakausi alkaa maanantaina 7.9. Uusina tunteina ohjelmassa ovat kahvakuula ja venyttely.\nKuntosali on avoinna arkisin klo 6–22 ja viikonloppuisin klo 8–20.\nTarkista alla olevat jäsentietosi ja ilmoita muutoksista vastaanottoon.\nTunti Päivä Aika\nKahvakuula Maanantai 17.30\nVenyttely Keskiviikko 18.00\nSpinning Lauantai 10.00\nJäsentietosi\n[NAME]\nPuh. [PHONE]\nSähköposti [EMAIL]\nLiikunnallista syksyä!\nKuntokeskus Aurajoki\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "b6c8fec16ad2800588b287b068561d3a7856bd3ca5d542d3f71e56cee3c66a6d",
+      "hash": "523b4c5b58dfc46eb9f1f640f9487bff9306876f9a48da5316aa69959fd7b587",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"other\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"other\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need classify document. User text is Finnish. Need output JSON only. Need analyze.\n\nDocument: TEST synthetic test document. Kuntokeskus Aurajoki, Jäsentiedote syksy 2026. It's a newsletter/membership info from gym. Not any specific type. It mentions member info, schedule. Not invoice, receipt, decision, etc. So document_type other. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not a real document, but not necessarily draft/offer. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" means test synthetic test document, not real document. Does that count as not in force? It is not a real document, but not explicitly draft/offer/not signed. It might be a test document, not in force? The strict definition: only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. \"not real document\" could imply not in force? But likely not draft because it's a newsletter/test. Need decide. The document is a test synthetic document, not real. But draft flag is for legal force? It says \"not in force yet\" not \"not real\". A test document may not be in force, but not one of listed phrases. The safe is false unless explicit draft/offer/not signed. It says \"EI OIKEA ASIAKIRJA\" = not a real document. Could be considered not in force? But the instruction says only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. It doesn't call itself draft. So false.\n\nNeed output JSON string only: {\"document_type\":\"other\",\"draft\":false}. Ensure no extra.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need classify document. User text is Finnish. Need output JSON only. Need analyze.\n\nDocument: TEST synthetic test document. Kuntokeskus Aurajoki, Jäsentiedote syksy 2026. It's a newsletter/membership info from gym. Not any specific type. It mentions member info, schedule. Not invoice, receipt, decision, etc. So document_type other. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not a real document, but not necessarily draft/offer. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" means test synthetic test document, not real document. Does that count as not in force? It is not a real document, but not explicitly draft/offer/not signed. It might be a test document, not in force? The strict definition: only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. \"not real document\" could imply not in force? But likely not draft because it's a newsletter/test. Need decide. The document is a test synthetic document, not real. But draft flag is for legal force? It says \"not in force yet\" not \"not real\". A test document may not be in force, but not one of listed phrases. The safe is false unless explicit draft/offer/not signed. It says \"EI OIKEA ASIAKIRJA\" = not a real document. Could be considered not in force? But the instruction says only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. It doesn't call itself draft. So false.\n\nNeed output JSON string only: {\"document_type\":\"other\",\"draft\":false}. Ensure no extra.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099272,
-            "id": "chatcmpl-cd58fca9-7d63-48f2-80f4-b33269a01e09",
+            "created": 1793698903,
+            "id": "chatcmpl-caa716b3-f911-4b24-967a-204d10cd7bc2",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.353079795,
+              "created": 1793698903.105427,
+              "prompt_time": 0.015193097999999999,
+              "queue_time": 0.0025155760000000194,
+              "total_time": 0.37279510498046875
+            },
             "usage": {
-              "completion_tokens": 19,
-              "prompt_tokens": 1125,
-              "total_tokens": 1144
+              "completion_tokens": 499,
+              "completion_tokens_details": {
+                "reasoning_tokens": 487
+              },
+              "prompt_tokens": 1335,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 1834
             }
           },
           "status": 200

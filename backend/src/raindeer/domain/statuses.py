@@ -87,6 +87,7 @@ class DraftStatus(StrEnum):
     SUBMITTED = "submitted"
     AWAITING = "awaiting"
     ANSWERED = "answered"
+    DISCARDED = "discarded"  # discard_draft: no longer needed, never sent (ADR-0025)
 
 
 class CitationStatus(StrEnum):

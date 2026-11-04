@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST - SYNTEETTIEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nLähikauppa Kalevanpuisto\n\nKalevantie 30\n\n33100 Tampere\n\nY-tunnus TEST-0000002\n\n3.10.2026 klo 17.42\n\n| Tuote | EUR |\n| --- | --- |\n| Ruisleipä | 2,49 |\n| Maito 1 l | 1,15 |\n| Kahvi 500 g | 6,99 |\n| Banaani 1,02 kg | 2,03 |\n| Kaurahiutale | 1,89 |\n\nYHTEENSÄ 14,55\n\nKORTTIMAKSU 14,55\n\nKortti *** 4821\n\nALV 14 % sisältyy hintaan\n\nKanta-asiakas Aleksi Niemelä\n\nKIITOS KÄYNNISTÄ!\n\nTEST · sivu 1\n",
+            "content": "Document text:\n\nTEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nLähikauppa Kalevanpuisto\n[ADDRESS]\n33100 Tampere\nY-tunnus TEST-0000002\n\n3.10.2026 klo 17.42\n\n| Tuote | EUR |\n|---|---|\n| Ruisleipä | 2,49 |\n| Maito 1 l | 1,15 |\n| Kahvi 500 g | 6,99 |\n| Banaani 1,02 kg | 2,03 |\n| Kaurahiutale | 1,89 |\n\nYHTEENSÄ 14,55\n\nKORTTIMAKSU 14,55\nKortti *** 4821\nALV 14 % sisältyy hintaan\n\nKanta-asiakas [NAME]\n\nKIITOS KÄYNNISTÄ!\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "825b7b653856ce203d3c23e157e123a9763c8d67f78cbd93fc3feed8066c8741",
+      "hash": "1b4fc5d681555dacf9526a3f71e5f29d2093fe588ad16cb503c9986e12985697",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"receipt\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"receipt\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is synthetic test receipt from Lähikauppa Kalevanpuisto, items, total, card payment, thanks. It's a receipt. Draft false. Need output JSON string no extra. Ensure schema. {\"document_type\":\"receipt\",\"draft\":false}.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is synthetic test receipt from Lähikauppa Kalevanpuisto, items, total, card payment, thanks. It's a receipt. Draft false. Need output JSON string no extra. Ensure schema. {\"document_type\":\"receipt\",\"draft\":false}.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099331,
-            "id": "chatcmpl-5c8b3da3-f3a8-4f86-92bc-e32520d1ba4c",
+            "created": 1793698933,
+            "id": "chatcmpl-48cc05b3-3ea6-4e51-ab03-dd69a7ccf5e7",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.051970257,
+              "created": 1793698933.1469004,
+              "prompt_time": 0.119502656,
+              "queue_time": 1.3193586839999998,
+              "total_time": 1.4928736686706543
+            },
             "usage": {
-              "completion_tokens": 19,
-              "prompt_tokens": 1080,
-              "total_tokens": 1099
+              "completion_tokens": 83,
+              "completion_tokens_details": {
+                "reasoning_tokens": 71
+              },
+              "prompt_tokens": 1301,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 1384
             }
           },
           "status": 200

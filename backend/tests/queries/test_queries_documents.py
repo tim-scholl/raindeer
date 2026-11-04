@@ -203,7 +203,7 @@ async def test_a_decision_shows_its_letters_deadline_and_its_assumptions(
         body = (await client.get(f"/v1/decisions/{decision.id}")).json()
         (entry,) = body["deadlines"]
         assert (entry["id"], entry["source_decision_id"]) == (str(deadline.id), str(second.id))
-        # The letters name a reconsideration where the act gives a valitus: an estimate.
+        # The samples name a reconsideration where the act gives a valitus: an estimate.
         assert entry["assumptions"] == ["letter_period_only"]
         assert entry["due"]["value"] == "2026-10-23"
 

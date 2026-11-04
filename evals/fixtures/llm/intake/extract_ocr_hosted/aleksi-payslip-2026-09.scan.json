@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Payslip:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Varastopalvelu Kide Oy\n\nY-tunnus TEST-0000005\n\nTeollisuuskatu 14\n\n33540 Tampere\n\nPuh. [PHONE]\n\n# PALKKALASKELMA\n\nMaksupäivä 15.9.2026\n\nAleksi Niemelä\n\nKalevantie 41 B 23\n\n33100 Tampere\n\nTyöntekijä Aleksi Niemelä\n\nHenkilötunnus [HETU]\n\nTehtävä Varastotyöntekijä, osa-aikainen\n\nTyösuhde Määräaikainen 1.7.2026 - 31.12.2026\n\nPalkkakausi 1.8.2026 - 31.8.2026\n\nMaksupäivä 15.9.2026\n\nTilinumero [IBAN]\n\nVerokortti Muutosverokortti 2026, 18,5 %\n\nPalkanosat\n\n|  Palkkalaji | Määrä | Yksikköhinta | Yhteensä  |\n| --- | --- | --- | --- |\n|  Tuntipalkka | 58,00 h | 13,50 € | 783,00 €  |\n|  Iltalisä | 11,80 h | 2,50 € | 29,50 €  |\n|  Bruttopalkka |  |  | 812,50 €  |\n\nVähennykset\n\n|  Vähennys | Peruste | % | Yhteensä  |\n| --- | --- | --- | --- |\n|  Ennakonpidätys | 812,50 | 18,50 % | 150,31 €  |\n|  Työntekijän eläkevakuutusmaksu (TyEL) | 812,50 | 7,30 % | 59,31 €  |\n|  Työttömyysvakuutusmaksu | 812,50 | 0,89 % | 7,23 €  |\n|  Sairausvakuutuksen päivärahamaksu | 812,50 | 0,88 % | 7,15 €  |\n|  Vähennykset yhteensä |  |  | 224,00 €  |\n\nMaksetaan tilille (nettopalkka) 588,50 €\n\nKertymät tältä työnantajalta 1.1.2026 - 15.9.2026\n\n|  Kertymä | Yhteensä  |\n| --- | --- |\n|  Bruttopalkka | 1 717,50 €  |\n|  Ennakonpidätys | 317,74 €  |\n|  Tehdyt tunnit | 118,00 h  |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
+            "content": "Payslip:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Varastopalvelu Kide Oy\n\nY-tunnus TEST-0000005\n\n[ADDRESS]\n\n33540 Tampere\n\nPuh. [PHONE]\n\n# PALKKALASKELMA\n\nMaksupäivä 15.9.2026\n\n[NAME]\n\n[ADDRESS]\n\n33100 Tampere\n\nTyöntekijä [NAME]\n\nHenkilötunnus [HETU]\n\nTehtävä Varastotyöntekijä, osa-aikainen\n\nTyösuhde Määräaikainen 1.7.2026 - 31.12.2026\n\nPalkkakausi 1.8.2026 - 31.8.2026\n\nMaksupäivä 15.9.2026\n\nTilinumero [IBAN]\n\nVerokortti Muutosverokortti 2026, 18,5 %\n\nPalkanosat\n\n|  Palkkalaji | Määrä | Yksikköhinta | Yhteensä  |\n| --- | --- | --- | --- |\n|  Tuntipalkka | 58,00 h | 13,50 € | 783,00 €  |\n|  Iltalisä | 11,80 h | 2,50 € | 29,50 €  |\n|  Bruttopalkka |  |  | 812,50 €  |\n\nVähennykset\n\n|  Vähennys | Peruste | % | Yhteensä  |\n| --- | --- | --- | --- |\n|  Ennakonpidätys | 812,50 | 18,50 % | 150,31 €  |\n|  Työntekijän eläkevakuutusmaksu (TyEL) | 812,50 | 7,30 % | 59,31 €  |\n|  Työttömyysvakuutusmaksu | 812,50 | 0,89 % | 7,23 €  |\n|  Sairausvakuutuksen päivärahamaksu | 812,50 | 0,88 % | 7,15 €  |\n|  Vähennykset yhteensä |  |  | 224,00 €  |\n\nMaksetaan tilille (nettopalkka) 588,50 €\n\nKertymät tältä työnantajalta 1.1.2026 - 15.9.2026\n\n|  Kertymä | Yhteensä  |\n| --- | --- |\n|  Bruttopalkka | 1 717,50 €  |\n|  Ennakonpidätys | 317,74 €  |\n|  Tehdyt tunnit | 118,00 h  |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -198,7 +198,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "fe5c41aed09a0b655d1746d4a13662912294a9106eef94fc4887b1fd4c18f512",
+      "hash": "b0bcc8290925408279d54516f992632fff150bfcda05c7d51d442f6f64b27674",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -210,19 +210,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"employer\": \"Varastopalvelu Kide Oy\",\n  \"pay_period\": {\n    \"start\": \"2026-08-01\",\n    \"end\": \"2026-08-31\"\n  },\n  \"payment_date\": \"2026-09-15\",\n  \"gross\": {\n    \"cents\": 81250,\n    \"currency\": \"EUR\"\n  },\n  \"deductions\": [\n    {\n      \"kind\": \"withholding_tax\",\n      \"amount\": {\n        \"cents\": 15031,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"pension\",\n      \"amount\": {\n        \"cents\": 5931,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"unemployment_insurance\",\n      \"amount\": {\n        \"cents\": 723,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"health_insurance\",\n      \"amount\": {\n        \"cents\": 715,\n        \"currency\": \"EUR\"\n      }\n    }\n  ],\n  \"net\": {\n    \"cents\": 58850,\n    \"currency\": \"EUR\"\n  }\n}",
+                  "content": "\n\n{\"employer\":\"Varastopalvelu Kide Oy\",\"pay_period\":{\"start\":\"2026-08-01\",\"end\":\"2026-08-31\"},\"payment_date\":\"2026-09-15\",\"gross\":{\"cents\":81250,\"currency\":\"EUR\"},\"deductions\":[{\"kind\":\"withholding_tax\",\"amount\":{\"cents\":15031,\"currency\":\"EUR\"}},{\"kind\":\"pension\",\"amount\":{\"cents\":5931,\"currency\":\"EUR\"}},{\"kind\":\"unemployment_insurance\",\"amount\":{\"cents\":723,\"currency\":\"EUR\"}},{\"kind\":\"health_insurance\",\"amount\":{\"cents\":715,\"currency\":\"EUR\"}}],\"net\":{\"cents\":58850,\"currency\":\"EUR\"}}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request: extract payslip into JSON string matching schema. Need produce final only JSON no extra text. Need analyze in English? User request is English-ish with Finnish payslip. Need think in English? I did some English. Need maybe full analysis in English. Let's reason.\n\nPayslip:\nEmployer: Varastopalvelu Kide Oy\nPay period: Palkkakausi 1.8.2026 - 31.8.2026 => start 2026-08-01 end 2026-08-31.\nPayment date: Maksupäivä 15.9.2026 => 2026-09-15.\nGross: Bruttopalkka 812,50 € => 81250 cents.\nDeductions in order printed:\nEnnakonpidätys 150,31 € => withholding_tax 15031\nTyöntekijän eläkevakuutusmaksu (TyEL) 59,31 € => pension 5931\nTyöttömyysvakuutusmaksu 7,23 € => unemployment_insurance 723\nSairausvakuutuksen päivärahamaksu 7,15 € => health_insurance 715\nDo not include total Vähennykset yhteensä.\nNet: Maksetaan tilille (nettopalkka) 588,50 € => 58850.\nIgnore kertymät.\nNeed JSON object string. Ensure no floats. Deductions array objects kind amount.\nPotential issue: employer name as printed maybe \"Varastopalvelu Kide Oy\". Yes.\nNeed final only JSON. Ensure schema: additionalProperties false. Money requires cents, currency default but can include currency? Schema Money has currency const default, required cents. We can include currency \"EUR\" or omit. Better include? It says money as {\"cents\": integer, \"currency\": \"EUR\"}. Include currency.\nDeduction amount positive.\nNeed no text before/after. final JSON.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request: extract payslip into JSON string matching schema. Need produce final only JSON no extra text. Need analyze in English? User request is English-ish with Finnish payslip. Need think in English? I did some English. Need maybe full analysis in English. Let's reason.\n\nPayslip:\nEmployer: Varastopalvelu Kide Oy\nPay period: Palkkakausi 1.8.2026 - 31.8.2026 => start 2026-08-01 end 2026-08-31.\nPayment date: Maksupäivä 15.9.2026 => 2026-09-15.\nGross: Bruttopalkka 812,50 € => 81250 cents.\nDeductions in order printed:\nEnnakonpidätys 150,31 € => withholding_tax 15031\nTyöntekijän eläkevakuutusmaksu (TyEL) 59,31 € => pension 5931\nTyöttömyysvakuutusmaksu 7,23 € => unemployment_insurance 723\nSairausvakuutuksen päivärahamaksu 7,15 € => health_insurance 715\nDo not include total Vähennykset yhteensä.\nNet: Maksetaan tilille (nettopalkka) 588,50 € => 58850.\nIgnore kertymät.\nNeed JSON object string. Ensure no floats. Deductions array objects kind amount.\nPotential issue: employer name as printed maybe \"Varastopalvelu Kide Oy\". Yes.\nNeed final only JSON. Ensure schema: additionalProperties false. Money requires cents, currency default but can include currency? Schema Money has currency const default, required cents. We can include currency \"EUR\" or omit. Better include? It says money as {\"cents\": integer, \"currency\": \"EUR\"}. Include currency.\nDeduction amount positive.\nNeed no text before/after. final JSON.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099555,
-            "id": "chatcmpl-fd3de1e9-021c-4e26-881b-a8cbaab00cf5",
+            "created": 1793699025,
+            "id": "chatcmpl-65217305-50f4-4b06-a2e2-7ce49a7a5b5d",
             "model": "raindeer-extract",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.358618584,
+              "created": 1793699025.0244808,
+              "prompt_time": 0.031795897000000004,
+              "queue_time": 0.0026417749999999574,
+              "total_time": 0.3950839042663574
+            },
             "usage": {
-              "completion_tokens": 324,
-              "prompt_tokens": 1252,
-              "total_tokens": 1576
+              "completion_tokens": 645,
+              "completion_tokens_details": {
+                "reasoning_tokens": 478
+              },
+              "prompt_tokens": 1981,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2626
             }
           },
           "status": 200

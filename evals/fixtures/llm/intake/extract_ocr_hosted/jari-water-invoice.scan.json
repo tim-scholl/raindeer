@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Invoice:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Asunto Oy Sillankorva\n\nSiltasaarenkatu 9\n\n00530 Helsinki\n\nY-tunnus TEST-0000004\n\nSähköposti [EMAIL]\n\n# LASKU\n\nLaskun päivämäärä 5.9.2026\n\nLaskun numero TEST-2026-0907\n\nEräpäivä 30.9.2026\n\nViitenumero 20260 90741\n\nSaajan tilinumero [IBAN]\n\nJari Salonen\n\nSiltasaarenkatu 9 C 41\n\n00530 Helsinki\n\nErittely\n\nSumma\n\nVesimaksun tasauslasku 1.1.–30.6.2026\n\n186,40 €\n\nMaksettava yhteensä\n\n186,40 €\n\nVesimaksu tasataan kahdesti vuodessa mittarilukemien mukaan.\n\nTEST · sivu 1\n",
+            "content": "Invoice:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Asunto Oy Sillankorva\n\n[ADDRESS]\n\n00530 Helsinki\n\nY-tunnus TEST-0000004\n\nSähköposti [EMAIL]\n\n# LASKU\n\nLaskun päivämäärä 5.9.2026\n\nLaskun numero TEST-2026-0907\n\nEräpäivä 30.9.2026\n\nViitenumero 20260 90741\n\nSaajan tilinumero [IBAN]\n\n[NAME]\n\n[ADDRESS]\n\n00530 Helsinki\n\nErittely\n\nSumma\n\nVesimaksun tasauslasku 1.1.–30.6.2026\n\n186,40 €\n\nMaksettava yhteensä\n\n186,40 €\n\nVesimaksu tasataan kahdesti vuodessa mittarilukemien mukaan.\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -125,7 +125,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "052889c6373a4973bd786843db96802852eac0c785a94bbf4a5de386e3f627d2",
+      "hash": "75d8be8da8b4c496018535bb48a3a94d732ac43ac8132c73293d79326aad41a1",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -137,19 +137,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"issuer\": \"Asunto Oy Sillankorva\",\n  \"invoice_date\": \"2026-09-05\",\n  \"due_date\": \"2026-09-30\",\n  \"amount_due\": {\n    \"cents\": 18640,\n    \"currency\": \"EUR\"\n  },\n  \"category\": \"housing\"\n}",
+                  "content": "\n\n{\"issuer\":\"Asunto Oy Sillankorva\",\"invoice_date\":\"2026-09-05\",\"due_date\":\"2026-09-30\",\"amount_due\":{\"cents\":18640,\"currency\":\"EUR\"},\"category\":\"housing\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request: extract invoice into JSON string only. Need analyze in same language as user's request? User request is English-ish with Finnish invoice. Need final JSON only.\n\nNeed parse:\nIssuer: Asunto Oy Sillankorva? Header: \"# Asunto Oy Sillankorva\" then address, Y-tunnus. Rule issuer as printed without business ID. Name may run over two lines; give all of it. Here one line. So \"Asunto Oy Sillankorva\".\ninvoice_date: Laskun päivämäärä 5.9.2026 -> 2026-09-05.\ndue_date: Eräpäivä 30.9.2026 -> 2026-09-30.\namount_due: Maksettava yhteensä 186,40 € -> cents 18640 currency EUR.\ncategory: housing for rent, water or other housing costs (vesimaksu). So housing.\nReturn JSON object string no extra text. Ensure no floats. Could include currency. Schema requires all fields. Use null if missing but all present.\n\nNeed final only JSON. Ensure valid.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request: extract invoice into JSON string only. Need analyze in same language as user's request? User request is English-ish with Finnish invoice. Need final JSON only.\n\nNeed parse:\nIssuer: Asunto Oy Sillankorva? Header: \"# Asunto Oy Sillankorva\" then address, Y-tunnus. Rule issuer as printed without business ID. Name may run over two lines; give all of it. Here one line. So \"Asunto Oy Sillankorva\".\ninvoice_date: Laskun päivämäärä 5.9.2026 -> 2026-09-05.\ndue_date: Eräpäivä 30.9.2026 -> 2026-09-30.\namount_due: Maksettava yhteensä 186,40 € -> cents 18640 currency EUR.\ncategory: housing for rent, water or other housing costs (vesimaksu). So housing.\nReturn JSON object string no extra text. Ensure no floats. Could include currency. Schema requires all fields. Use null if missing but all present.\n\nNeed final only JSON. Ensure valid.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100604,
-            "id": "chatcmpl-401681d4-a943-41c4-8886-76091d7e7c18",
+            "created": 1793699379,
+            "id": "chatcmpl-14032b10-dd48-4bc8-a8e4-289b78633fca",
             "model": "raindeer-extract",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.178856565,
+              "created": 1793699379.2100787,
+              "prompt_time": 0.050464684999999995,
+              "queue_time": 0.8720839820000001,
+              "total_time": 1.103224515914917
+            },
             "usage": {
-              "completion_tokens": 93,
-              "prompt_tokens": 626,
-              "total_tokens": 719
+              "completion_tokens": 325,
+              "completion_tokens_details": {
+                "reasoning_tokens": 264
+              },
+              "prompt_tokens": 1075,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 1400
             }
           },
           "status": 200

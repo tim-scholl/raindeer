@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVarastopalvelu Kide Oy\nY-tunnus TEST-0000005\nTeollisuuskatu 14\n33540 Tampere\nPuh. 03 920 1100\n\nPALKKALASKELMA\nMaksupäivä 14.8.2026\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nTyöntekijä        Aleksi Niemelä\nHenkilötunnus     140392-937D\nTehtävä           Varastotyöntekijä, osa-aikainen\nTyösuhde          Määräaikainen 1.7.2026 - 31.12.2026\nPalkkakausi       1.7.2026 - 31.7.2026\nMaksupäivä        14.8.2026\nTilinumero        FI76 9710 0012 3456 71\nVerokortti        Muutosverokortti 2026, 18,5 %\n\nPalkanosat\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n|---|---|---|---|\n| Tuntipalkka | 60,00 h | 13,50 € | 810,00 € |\n| Ilタlisä | 38,00 h | 2,50 € | 95,00 € |\n| Bruttopalkka | | | 905,00 € |\n\nVähennykset\n| Vähennys | Peruste | % | Yhteensä |\n|---|---|---|---|\n| Ennakonpidätys | 905,00 | 18,50 % | 167,43 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 905,00 | 7,30 % | 66,07 € |\n| Työttömyysvakuutusmaksu | 905,00 | 0,89 % | 8,05 € |\n| Sairausvakuutuksen päivärahamaksu | 905,00 | 0,88 % | 7,96 € |\n| Vähennykset yhteensä | | | 249,51 € |\n\nMaksetaan tilille (nettopalikka) 655,49 €\n\nKertymät tältä työnantajalta 1.1.2026 - 14.8.2026\n| Kertymä | Yhteensä |\n|---|---|\n| Bruttopalkka | 905,00 € |\n| Ennakonpidätys | 167,43 € |\n| Tehdyt tunnit | 60,00 h |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1",
+                  "content": "\n\nTEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVarastopalvelu Kide Oy\n\nY-tunnus TEST-0000005\nTeollisuuskatu 14\n33540 Tampere\nPuh. 03 920 1100\n\nPALKKALASKELMA\n\nMaksupäivä 14.8.2026\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nTyöntekijä\nHenkilötunnus\nTehtävä\nTyösuhde\nPalkkakausi\nMaksupäivä\nTilinumero\nVerokortti\nAleksi Niemelä\n140392-937D\nVarastotyöntekijä, osa-aikainen\nMääräaikainen 1.7.2026 - 31.12.2026\n1.7.2026 - 31.7.2026\n14.8.2026\nFI76 9710 0012 3456 71\nMuutosesverokortti 2026, 18,5 %\n\nPalkanosat\n\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n|---|---|---|---|\n| Tuntipalkka | 60,00 h | 13,50 € | 810,00 € |\n| Iltalisä | 38,00 h | 2,50 € | 95,00 € |\n| Bruttopalkka | | | 905,00 € |\n\nVähennykset\n\n| Vähennys | Peruste | % | Yhteensä |\n|---|---|---|---|\n| Ennakonpidätys | 905,00 | 18,50 % | 167,43 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 905,00 | 7,30 % | 66,07 € |\n| Työttömysvakuutusmaksu | 905,00 | 0,89 % | 8,05 € |\n| Sairausvakuutuksen päivärahamaksu | 905,00 | 0,88 % | 7,96 € |\n| Vähennykset yhteensä | | | 249,51 € |\n\nMaksetaan tilille (nettopalkka) 655,49 €\n\nKertymät tältä työnantajalta 1.1.2026 - 14.8.2026\n\n| Kertymä | Yhteensä |\n|---|---|\n| Bruttopalkka | 905,00 € |\n| Ennakonpidätys | 167,43 € |\n| Tehdyt tunnit | 60,00 h |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST - sivu 1",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of a Finnish payslip. I need to carefully read all text, preserving layout, numbers, and special characters. I'll structure it logically: header, company info, employee info, then tables for Palkanosat, Vähennykset, and Kertymät, and footer.\n\nLet me transcribe exactly as printed.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of a Finnish payslip. I need to carefully read all text, preserving layout, numbers, and special characters. I'll structure it logically: header, company info, employee info, then tables for Palkanosat, Vähennykset, and Kertymät, and footer.\n\nLet me transcribe exactly as printed.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099512,
-            "id": "chatcmpl-2f52819b-9d73-41b0-9be8-34e4e176b4b7",
+            "created": 1793699012,
+            "id": "chatcmpl-a7869ffe-dbb5-4e46-8cd9-4497f4226648",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.802253715,
+              "created": 1793699012.2101102,
+              "prompt_time": 0.062153516,
+              "queue_time": 0.2999449190000001,
+              "total_time": 1.1662836074829102
+            },
             "usage": {
-              "completion_tokens": 765,
-              "prompt_tokens": 3988,
-              "total_tokens": 4753
+              "completion_tokens": 842,
+              "completion_tokens_details": {
+                "reasoning_tokens": 76
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2622
             }
           },
           "status": 200

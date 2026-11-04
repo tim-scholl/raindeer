@@ -18,6 +18,7 @@ from raindeer.domain.claims import ResolvedSlot
 from raindeer.domain.drafts import DraftFieldKind, DraftType
 from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.findings import Identifier
+from raindeer.domain.kinds import Locale
 from raindeer.domain.models import Draft
 from raindeer.domain.refs import ObjectRef
 from raindeer.domain.statuses import DraftStatus
@@ -33,12 +34,16 @@ from raindeer.queries._view import (
     draft_next_statuses,
 )
 
+_DISCARDED = DraftStatus.DISCARDED
+
 
 class DraftItem(ViewModel):
     id: UUID
     type: DraftType
+    # The letter's language: the body and the choices' words are in it.
+    language: Locale
     status: DraftStatus
-    # Field name to text; names and per-type checks come with the catalog specs (phase 7).
+    # Field name to text, the names the type's catalog spec gives (task 7.10).
     fields: dict[str, str]
     body: str | None
     translation: str | None
@@ -112,6 +117,7 @@ def draft_item(ctx: ViewContext, draft: Draft) -> DraftItem:
     return DraftItem(
         id=draft.id,
         type=draft.type,
+        language=draft.language,
         status=draft.status,
         fields=_texts(draft.fields),
         body=draft.body,
@@ -127,15 +133,16 @@ def draft_item(ctx: ViewContext, draft: Draft) -> DraftItem:
 
 
 async def load_drafts(ctx: ViewContext) -> DraftsView:
-    """Most recently changed first."""
-    drafts = await ctx.repo(DraftRepository).list()
+    """Most recently changed first; discarded drafts are left out (task 7.7)."""
+    drafts = [d for d in await ctx.repo(DraftRepository).list() if d.status is not _DISCARDED]
     drafts.sort(key=lambda draft: (draft.updated_at, draft.id), reverse=True)
     return DraftsView(drafts=[draft_item(ctx, draft) for draft in drafts])
 
 
 async def load_draft(ctx: ViewContext, draft_id: UUID) -> DraftDetail:
     draft = await ctx.repo(DraftRepository).get(draft_id)
-    if draft is None:
+    # A discarded draft is gone from the views; the export still holds it.
+    if draft is None or draft.status is _DISCARDED:
         raise ViewNotFoundError(f"no draft {draft_id} for this user")
     item = draft_item(ctx, draft)
     details = [

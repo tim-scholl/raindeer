@@ -65,7 +65,7 @@
                   },
                   {
                     "bottom_right_x": 829,
-                    "bottom_right_y": 410,
+                    "bottom_right_y": 412,
                     "confidence_scores": null,
                     "content": "Ennakonpidätysprosentti (perusprosentti) 0,5 %",
                     "top_left_x": 164,
@@ -307,7 +307,7 @@
                     "type": "title"
                   },
                   {
-                    "bottom_right_x": 833,
+                    "bottom_right_x": 834,
                     "bottom_right_y": 965,
                     "confidence_scores": null,
                     "content": "Ennakonpidätysprosentti (perusprosentti) 0,5 %",
@@ -365,7 +365,7 @@
                     "bottom_right_y": 1316,
                     "confidence_scores": null,
                     "content": "Tieto",
-                    "top_left_x": 175,
+                    "top_left_x": 174,
                     "top_left_y": 1285,
                     "type": "text"
                   },

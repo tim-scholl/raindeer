@@ -7,6 +7,7 @@ from types import MappingProxyType
 from typing import Any
 from uuid import UUID
 
+from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
 from raindeer.db.codec import to_json_value
@@ -282,6 +283,25 @@ class ChatMessageRepository(CaseRepository[ChatMessage]):
     model = ChatMessage
     encrypted_columns = frozenset({"content", "tool_calls"})
     ref_columns = MappingProxyType({"context_object": "context_object"})
+
+    async def thread_of(self, correlation_id: UUID) -> UUID | None:
+        """The thread of the chat turn whose commands carry `correlation_id`; None outside a
+        chat, and None if it names more than one thread, so a caller fails closed. A turn's
+        messages are written with its correlation id (ADR-0025, 2026-11-03)."""
+        events = _tables["events"]
+        statement = (
+            select(self.table.c.thread_id)
+            .distinct()
+            .join(
+                events,
+                (events.c.user_id == self.table.c.user_id)
+                & (events.c.id == self.table.c.origin_event_id),
+            )
+            .where(self.table.c.user_id == self.user_id, events.c.correlation_id == correlation_id)
+            .limit(2)
+        )
+        threads: list[UUID] = list((await self._session.execute(statement)).scalars())
+        return threads[0] if len(threads) == 1 else None
 
 
 # The repository of each case object type: export reads every one, provenance looks objects up.

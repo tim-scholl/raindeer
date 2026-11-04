@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Payslip:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nDatatiimi Oy\nY-tunnus TEST-0000008\nDatakatu 3\n00180 Helsinki\nPALKKALASKELMA\nMaksupäivä 31.8.2026\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\nTyöntekijä Iida Testilä\nHenkilötunnus [HETU]\nTehtävä Kesätyöntekijä, ohjelmistokehitys\nTyösuhde Määräaikainen 1.5.2026 - 31.8.2026\nPalkkakausi 1.8.2026 - 31.8.2026\nMaksupäivä 31.8.2026\nTilinumero [IBAN]\nVerokortti Perusprosentti 2,0 %, tuloraja 20 700,00\neuroa\nPalkanosat\nPalkkalaji Määrä Yksikköhinta Yhteensä\nKuukausipalkka 1 kk 3 000,00 € 3 000,00 €\nBruttopalkka 3 000,00 €\nVähennykset\nVähennys Peruste % Yhteensä\nEnnakonpidätys 3 000,00 2,00 % 60,00 €\nTyöntekijän eläkevakuutusmaksu (TyEL) 3 000,00 7,30 % 219,00 €\nTyöttömyysvakuutusmaksu 3 000,00 0,89 % 26,70 €\nSairausvakuutuksen päivärahamaksu 3 000,00 0,88 % 26,40 €\nVähennykset yhteensä 332,10 €\nMaksetaan tilille (nettopalkka) 2 667,90 €\nKertymät tältä työnantajalta 1.1.2026 - 31.8.2026\nKertymä Yhteensä\nBruttopalkka 12 000,00 €\nEnnakonpidätys 240,00 €\nPalkkatiedot on ilmoitettu tulorekisteriin.\n",
+            "content": "Payslip:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nDatatiimi Oy\nY-tunnus TEST-0000008\n[ADDRESS]\n00180 Helsinki\nPALKKALASKELMA\nMaksupäivä 31.8.2026\n[NAME]\n[ADDRESS]\n00560 Helsinki\nTyöntekijä [NAME]\nHenkilötunnus [HETU]\nTehtävä Kesätyöntekijä, ohjelmistokehitys\nTyösuhde Määräaikainen 1.5.2026 - 31.8.2026\nPalkkakausi 1.8.2026 - 31.8.2026\nMaksupäivä 31.8.2026\nTilinumero [IBAN]\nVerokortti Perusprosentti 2,0 %, tuloraja 20 700,00\neuroa\nPalkanosat\nPalkkalaji Määrä Yksikköhinta Yhteensä\nKuukausipalkka 1 kk 3 000,00 € 3 000,00 €\n[NAME] 3 000,00 €\nVähennykset\nVähennys Peruste % Yhteensä\nEnnakonpidätys 3 000,00 2,00 % 60,00 €\nTyöntekijän eläkevakuutusmaksu (TyEL) 3 000,00 7,30 % 219,00 €\nTyöttömyysvakuutusmaksu 3 000,00 0,89 % 26,70 €\nSairausvakuutuksen päivärahamaksu 3 000,00 0,88 % 26,40 €\nVähennykset yhteensä 332,10 €\nMaksetaan tilille (nettopalkka) 2 667,90 €\nKertymät tältä työnantajalta 1.1.2026 - 31.8.2026\nKertymä Yhteensä\n[NAME] 12 000,00 €\nEnnakonpidätys 240,00 €\nPalkkatiedot on ilmoitettu tulorekisteriin.\n",
             "role": "user"
           }
         ],
@@ -198,7 +198,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "dc28870cc4417229d2e6902288700adffb1fec3375df9d86c046a4e068c5b289",
+      "hash": "b15fad9a5c13bf1b45364789eeb769cde6b2de34d4efb23932f772062676f106",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -210,19 +210,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"employer\": \"Datatiimi Oy\",\n  \"pay_period\": {\n    \"start\": \"2026-08-01\",\n    \"end\": \"2026-08-31\"\n  },\n  \"payment_date\": \"2026-08-31\",\n  \"gross\": {\n    \"cents\": 300000,\n    \"currency\": \"EUR\"\n  },\n  \"deductions\": [\n    {\n      \"kind\": \"withholding_tax\",\n      \"amount\": {\n        \"cents\": 6000,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"pension\",\n      \"amount\": {\n        \"cents\": 21900,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"unemployment_insurance\",\n      \"amount\": {\n        \"cents\": 2670,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"health_insurance\",\n      \"amount\": {\n        \"cents\": 2640,\n        \"currency\": \"EUR\"\n      }\n    }\n  ],\n  \"net\": {\n    \"cents\": 266790,\n    \"currency\": \"EUR\"\n  }\n}",
+                  "content": "\n\n{\"employer\":\"Datatiimi Oy\",\"pay_period\":{\"start\":\"2026-08-01\",\"end\":\"2026-08-31\"},\"payment_date\":\"2026-08-31\",\"gross\":{\"cents\":300000,\"currency\":\"EUR\"},\"deductions\":[{\"kind\":\"withholding_tax\",\"amount\":{\"cents\":6000,\"currency\":\"EUR\"}},{\"kind\":\"pension\",\"amount\":{\"cents\":21900,\"currency\":\"EUR\"}},{\"kind\":\"unemployment_insurance\",\"amount\":{\"cents\":2670,\"currency\":\"EUR\"}},{\"kind\":\"health_insurance\",\"amount\":{\"cents\":2640,\"currency\":\"EUR\"}}],\"net\":{\"cents\":266790,\"currency\":\"EUR\"}}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request: extract payslip into JSON string matching schema. Need produce final only JSON no extra text. Need analyze in same language as user's request? User request is English mostly with Finnish payslip. We can think in English. Need ensure values.\n\nPayslip:\nEmployer: Datatiimi Oy\nPay period: Palkkakausi 1.8.2026 - 31.8.2026 => start 2026-08-01 end 2026-08-31.\nPayment date: Maksupäivä 31.8.2026 => 2026-08-31.\nGross: Palkanosat Kuukausipalkka 1 kk 3 000,00 € 3 000,00 €; [NAME] 3 000,00 € likely total gross? It prints [NAME] 3 000,00 € maybe total. Gross pay for period before deductions = 3000.00 EUR => 300000 cents.\nDeductions in order printed:\nEnnakonpidätys 60,00 € => withholding_tax 6000\nTyöntekijän eläkevakuutusmaksu (TyEL) 219,00 € => pension 21900\nTyöttömyysvakuutusmaksu 26,70 € => unemployment_insurance 2670\nSairausvakuutuksen päivärahamaksu 26,40 € => health_insurance 2640\nNet: Maksetaan tilille (nettopalkka) 2 667,90 € => 266790.\nIgnore kertymat.\nNeed JSON object string. Ensure no floats. Deductions array objects kind amount.\nPotential issue: employer name as printed: \"Datatiimi Oy\".\nSchema requires all fields. pay_period object start/end.\nReturn JSON only.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request: extract payslip into JSON string matching schema. Need produce final only JSON no extra text. Need analyze in same language as user's request? User request is English mostly with Finnish payslip. We can think in English. Need ensure values.\n\nPayslip:\nEmployer: Datatiimi Oy\nPay period: Palkkakausi 1.8.2026 - 31.8.2026 => start 2026-08-01 end 2026-08-31.\nPayment date: Maksupäivä 31.8.2026 => 2026-08-31.\nGross: Palkanosat Kuukausipalkka 1 kk 3 000,00 € 3 000,00 €; [NAME] 3 000,00 € likely total gross? It prints [NAME] 3 000,00 € maybe total. Gross pay for period before deductions = 3000.00 EUR => 300000 cents.\nDeductions in order printed:\nEnnakonpidätys 60,00 € => withholding_tax 6000\nTyöntekijän eläkevakuutusmaksu (TyEL) 219,00 € => pension 21900\nTyöttömyysvakuutusmaksu 26,70 € => unemployment_insurance 2670\nSairausvakuutuksen päivärahamaksu 26,40 € => health_insurance 2640\nNet: Maksetaan tilille (nettopalkka) 2 667,90 € => 266790.\nIgnore kertymat.\nNeed JSON object string. Ensure no floats. Deductions array objects kind amount.\nPotential issue: employer name as printed: \"Datatiimi Oy\".\nSchema requires all fields. pay_period object start/end.\nReturn JSON only.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099233,
-            "id": "chatcmpl-cc412939-b27a-4186-ac90-1d405a01123f",
+            "created": 1793698877,
+            "id": "chatcmpl-1d507708-e427-4920-88e2-abc063fafe13",
             "model": "raindeer-extract",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.267024292,
+              "created": 1793698877.0201938,
+              "prompt_time": 0.026872193000000003,
+              "queue_time": 0.0025772629999999963,
+              "total_time": 0.2989339828491211
+            },
             "usage": {
-              "completion_tokens": 324,
-              "prompt_tokens": 1103,
-              "total_tokens": 1427
+              "completion_tokens": 629,
+              "completion_tokens_details": {
+                "reasoning_tokens": 462
+              },
+              "prompt_tokens": 1831,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2460
             }
           },
           "status": 200

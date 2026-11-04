@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nVerohallinto\nPL 999\n00000 TESTIKAUPUNKI\nVEROKORTTI 2026\n22.11.2025\nPerusverokortti\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\nVerokortti palkkaa ja etuuksia varten\nTämä on vuoden 2026 verokorttisi. Se on laskettu vuoden 2024 verotuksessa vahvistettujen tulojesi perusteella.\nJos tulosi vuonna 2026 ovat suuremmat, tee uusi verokortti OmaVerossa.\nNimi Iida Testilä\nHenkilötunnus [HETU]\nKotikunta 2026 Helsinki\nVerokorttisi\nEnnakonpidätysprosentti (perusprosentti) 0,5 %\nTuloraja 1.1.2026 - 31.12.2026 9 500,00 euroa\nLisäprosentti 20,0 %\nVoimassa 1.1.2026 - 31.1.2027\nPerusprosentin mukaan pidätetään veroa tuloista siihen asti, kunnes tulosi ylittävät tulorajan. Tulorajan\nylittävästä osasta pidätetään veroa lisäprosentin mukaan. Tuloraja koskee kaikkia tuloja, jotka saat vuoden\naikana kaikilta maksajilta.\nVerokortin laskennassa käytetyt tiedot\nTieto Euroa\nVuoden 2024 verotuksen ansiotulot, tarkistettu vuoden 2026 tasoon 9 500,00\nVerokortti on voimassa vuoden 2026 alusta.\nArvioidut verot vuodelta 2026 yhteensä noin 21 euroa. Laskelmassa on otettu huomioon Helsingin\ntuloveroprosentti 5,30 % ja automaattiset vähennykset. Palkastasi pidätetään lisäksi työntekijän työeläkemaksu\nja työttömyysvakuutusmaksu; ne eivät sisälly ennakonpidätysprosenttiin.\nJos tulosi muuttuvat, voit tehdä uuden verokortin OmaVerossa.\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 2\nVEROKORTTI PALKANMAKSAJALLE 2026\nAnna tämä sivu palkanmaksajallesi. Palkanmaksaja ei tarvitse verokortin muita sivuja.\nNimi Iida Testilä\nHenkilötunnus [HETU]\nEnnakonpidätysprosentti (perusprosentti) 0,5 %\nTuloraja 1.1.2026 - 31.12.2026 9 500,00 euroa\nLisäprosentti 20,0 %\nVoimassa 1.1.2026 - 31.1.2027\nPalkanmaksaja: pidätä veroa perusprosentin mukaan, kunnes tulorajaan asti maksetut tulot ylittyvät, ja sen\njälkeen lisäprosentin mukaan.\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nVerohallinto\nPL 999\n00000 TESTIKAUPUNKI\nVEROKORTTI 2026\n22.11.2025\nPerusverokortti\n[NAME]\n[ADDRESS]\n00560 Helsinki\nVerokortti palkkaa ja etuuksia varten\nTämä on vuoden 2026 verokorttisi. Se on laskettu vuoden 2024 verotuksessa vahvistettujen tulojesi perusteella.\nJos tulosi vuonna 2026 ovat suuremmat, tee uusi verokortti OmaVerossa.\nNimi [NAME]\nHenkilötunnus [HETU]\nKotikunta 2026 Helsinki\nVerokorttisi\nEnnakonpidätysprosentti (perusprosentti) 0,5 %\nTuloraja 1.1.2026 - 31.12.2026 9 500,00 euroa\nLisäprosentti 20,0 %\nVoimassa 1.1.2026 - 31.1.2027\nPerusprosentin mukaan pidätetään veroa tuloista siihen asti, kunnes tulosi ylittävät tulorajan. Tulorajan\nylittävästä osasta pidätetään veroa lisäprosentin mukaan. Tuloraja koskee kaikkia tuloja, jotka saat vuoden\naikana kaikilta maksajilta.\nVerokortin laskennassa käytetyt tiedot\nTieto Euroa\nVuoden 2024 verotuksen ansiotulot, tarkistettu vuoden 2026 tasoon 9 500,00\nVerokortti on voimassa vuoden 2026 alusta.\nArvioidut verot vuodelta 2026 yhteensä noin 21 euroa. Laskelmassa on otettu huomioon Helsingin\ntuloveroprosentti 5,30 % ja automaattiset vähennykset. Palkastasi pidätetään lisäksi työntekijän työeläkemaksu\nja työttömyysvakuutusmaksu; ne eivät sisälly ennakonpidätysprosenttiin.\nJos tulosi muuttuvat, voit tehdä uuden verokortin OmaVerossa.\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 2\nVEROKORTTI PALKANMAKSAJALLE 2026\n[NAME] tämä sivu palkanmaksajallesi. Palkanmaksaja ei tarvitse verokortin muita sivuja.\nNimi [NAME]\nHenkilötunnus [HETU]\nEnnakonpidätysprosentti (perusprosentti) 0,5 %\nTuloraja 1.1.2026 - 31.12.2026 9 500,00 euroa\nLisäprosentti 20,0 %\nVoimassa 1.1.2026 - 31.1.2027\nPalkanmaksaja: pidätä veroa perusprosentin mukaan, kunnes tulorajaan asti maksetut tulot ylittyvät, ja sen\njälkeen lisäprosentin mukaan.\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "dc0e3712b35181f9a67002dc69c7fdf50285a6e01c4e3016b7253381f7eea08c",
+      "hash": "e2025e366d9c36b8214f156905fbf7c0f6475388db73e58ea81a06b47f81e679",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"other\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"other\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need classify document. User provided Finnish text. Need output JSON only. Need analyze in same language as user's request? User request is English? The prompt is English, document Finnish. We can think in English maybe. Need final JSON only.\n\nDocument is Verohallinto tax card 2026. According to schema, tax card is other. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean not in force? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not a real document, but not necessarily draft/offer/not signed. It is a test document. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document. Does that count as not in force? It is a synthetic test document, likely not a real tax card. But draft definition narrow: offer/draft/not signed. It doesn't call itself tarjous, luonnos, ei allekirjoitettu. It says test, synthetic test document, not real document. Could be considered not in force? But \"not in force yet\" maybe not; it's not a real document at all. The examples: job offer with draft contract. Here tax card is other. Draft? Need decide. The text says \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" = TEST - SYNTHETIC TEST DOCUMENT, NOT A REAL DOCUMENT. That explicitly says it is not a real document. Does that make draft true? The draft flag is for documents not in force yet, e.g. offer/draft/not signed. A test document is not a real document, but not necessarily a draft. However, if it's not a real document, it's not in force. But the instruction says \"draft is true only when the text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed\". \"not a real document\" is not one of those. It might be a synthetic test document, not in force, but not a draft. The word \"draft\" in output likely means preliminary version, not final. A test document could be considered not in force, but not a draft. Need be strict: only if calls itself offer/draft/not signed. It doesn't. So draft false.\n\nDocument type: other (tax card explicitly example). So {\"document_type\":\"other\",\"draft\":false}.\n\nNeed ensure JSON string only. final no extra.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need classify document. User provided Finnish text. Need output JSON only. Need analyze in same language as user's request? User request is English? The prompt is English, document Finnish. We can think in English maybe. Need final JSON only.\n\nDocument is Verohallinto tax card 2026. According to schema, tax card is other. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean not in force? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not a real document, but not necessarily draft/offer/not signed. It is a test document. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document. Does that count as not in force? It is a synthetic test document, likely not a real tax card. But draft definition narrow: offer/draft/not signed. It doesn't call itself tarjous, luonnos, ei allekirjoitettu. It says test, synthetic test document, not real document. Could be considered not in force? But \"not in force yet\" maybe not; it's not a real document at all. The examples: job offer with draft contract. Here tax card is other. Draft? Need decide. The text says \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" = TEST - SYNTHETIC TEST DOCUMENT, NOT A REAL DOCUMENT. That explicitly says it is not a real document. Does that make draft true? The draft flag is for documents not in force yet, e.g. offer/draft/not signed. A test document is not a real document, but not necessarily a draft. However, if it's not a real document, it's not in force. But the instruction says \"draft is true only when the text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed\". \"not a real document\" is not one of those. It might be a synthetic test document, not in force, but not a draft. The word \"draft\" in output likely means preliminary version, not final. A test document could be considered not in force, but not a draft. Need be strict: only if calls itself offer/draft/not signed. It doesn't. So draft false.\n\nDocument type: other (tax card explicitly example). So {\"document_type\":\"other\",\"draft\":false}.\n\nNeed ensure JSON string only. final no extra.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099237,
-            "id": "chatcmpl-7abe6007-3bcf-4f01-97b0-09b9ef14e6bb",
+            "created": 1793698879,
+            "id": "chatcmpl-a4649fa7-0638-4df8-bcaa-1d3bb0508381",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.55095748,
+              "created": 1793698879.8752923,
+              "prompt_time": 0.044014225000000004,
+              "queue_time": 0.0025264360000000208,
+              "total_time": 0.599982738494873
+            },
             "usage": {
-              "completion_tokens": 19,
-              "prompt_tokens": 1672,
-              "total_tokens": 1691
+              "completion_tokens": 617,
+              "completion_tokens_details": {
+                "reasoning_tokens": 605
+              },
+              "prompt_tokens": 1886,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2503
             }
           },
           "status": 200

@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Invoice:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nAsunto Oy Sillankorva\nSiltasaarenkatu 9\n00530 Helsinki\nY-tunnus TEST-0000004\nSähköposti [EMAIL]\nLASKU\nLaskun päivämäärä 5.9.2026\nLaskun numero TEST-2026-0907\nEräpäivä 30.9.2026\nViitenumero 20260 90741\nSaajan tilinumero [IBAN]\nJari Salonen\nSiltasaarenkatu 9 C 41\n00530 Helsinki\nErittely Summa\nVesimaksun tasauslasku 1.1.–30.6.2026 186,40 €\nMaksettava yhteensä 186,40 €\nVesimaksu tasataan kahdesti vuodessa mittarilukemien mukaan.\n",
+            "content": "Invoice:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nAsunto Oy Sillankorva\n[ADDRESS]\n00530 Helsinki\nY-tunnus TEST-0000004\nSähköposti [EMAIL]\nLASKU\nLaskun päivämäärä 5.9.2026\nLaskun numero TEST-2026-0907\nEräpäivä 30.9.2026\nViitenumero 20260 90741\nSaajan tilinumero [IBAN]\n[NAME]\n[ADDRESS]\n00530 Helsinki\nErittely Summa\nVesimaksun tasauslasku 1.1.–30.6.2026 186,40 €\nMaksettava yhteensä 186,40 €\nVesimaksu tasataan kahdesti vuodessa mittarilukemien mukaan.\n",
             "role": "user"
           }
         ],
@@ -125,7 +125,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "ec49fdb739d2ccfcdfa83c8d3ba14d164235cc43dcf601578296dd67ef2c5706",
+      "hash": "d5cc6afcadafa20d46ed2aa86fab5949be18c4c3b6ef3f460ebbfcdcb94bd80c",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -137,19 +137,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"issuer\": \"Asunto Oy Sillankorva\",\n  \"invoice_date\": \"2026-09-05\",\n  \"due_date\": \"2026-09-30\",\n  \"amount_due\": {\n    \"cents\": 18640,\n    \"currency\": \"EUR\"\n  },\n  \"category\": \"housing\"\n}",
+                  "content": "\n\n{\"issuer\":\"Asunto Oy Sillankorva\",\"invoice_date\":\"2026-09-05\",\"due_date\":\"2026-09-30\",\"amount_due\":{\"cents\":18640,\"currency\":\"EUR\"},\"category\":\"housing\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request: extract invoice into JSON string only. Need analyze in same language as user's request? User request is English mostly with Finnish invoice. Need final JSON only.\n\nWe need parse:\nIssuer: who issued invoice, as printed, without business ID. Letterhead: \"Asunto Oy Sillankorva\" then address etc. So issuer \"Asunto Oy Sillankorva\".\ninvoice_date: Laskun päivämäärä 5.9.2026 -> 2026-09-05.\ndue_date: Eräpäivä 30.9.2026 -> 2026-09-30.\namount_due: Maksettava yhteensä 186,40 € -> 18640 cents EUR.\ncategory: housing for rent, water or other housing costs. Vesimaksu water charge. So housing.\nNeed output JSON object string no extra. Ensure no floats. {\"issuer\":\"Asunto Oy Sillankorva\",\"invoice_date\":\"2026-09-05\",\"due_date\":\"2026-09-30\",\"amount_due\":{\"cents\":18640,\"currency\":\"EUR\"},\"category\":\"housing\"}\n\nDouble-check schema: additionalProperties false, required all. Money additionalProperties false, currency const default but can include. OK.\nNeed final only JSON.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request: extract invoice into JSON string only. Need analyze in same language as user's request? User request is English mostly with Finnish invoice. Need final JSON only.\n\nWe need parse:\nIssuer: who issued invoice, as printed, without business ID. Letterhead: \"Asunto Oy Sillankorva\" then address etc. So issuer \"Asunto Oy Sillankorva\".\ninvoice_date: Laskun päivämäärä 5.9.2026 -> 2026-09-05.\ndue_date: Eräpäivä 30.9.2026 -> 2026-09-30.\namount_due: Maksettava yhteensä 186,40 € -> 18640 cents EUR.\ncategory: housing for rent, water or other housing costs. Vesimaksu water charge. So housing.\nNeed output JSON object string no extra. Ensure no floats. {\"issuer\":\"Asunto Oy Sillankorva\",\"invoice_date\":\"2026-09-05\",\"due_date\":\"2026-09-30\",\"amount_due\":{\"cents\":18640,\"currency\":\"EUR\"},\"category\":\"housing\"}\n\nDouble-check schema: additionalProperties false, required all. Money additionalProperties false, currency const default but can include. OK.\nNeed final only JSON.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099265,
-            "id": "chatcmpl-9fe5560a-5087-44d5-81be-c9395400df57",
+            "created": 1793698898,
+            "id": "chatcmpl-f89e4c66-fb9c-4a02-8f35-621556094cc7",
             "model": "raindeer-extract",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.158287202,
+              "created": 1793698898.5594685,
+              "prompt_time": 0.037250163,
+              "queue_time": 0.002582793,
+              "total_time": 0.20019078254699707
+            },
             "usage": {
-              "completion_tokens": 93,
-              "prompt_tokens": 623,
-              "total_tokens": 716
+              "completion_tokens": 368,
+              "completion_tokens_details": {
+                "reasoning_tokens": 307
+              },
+              "prompt_tokens": 1072,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 1440
             }
           },
           "status": 200

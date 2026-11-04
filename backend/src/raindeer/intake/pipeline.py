@@ -8,7 +8,9 @@ outcome with a command. The outcome is the extraction, or a failure with its rea
   transcription cut off, egress refused): `extraction_failed`.
 
 `ModelUnavailableError` passes through: the job retries it, and only its last attempt fails the
-document with `models_unavailable`.
+document with `models_unavailable`. A spent gateway budget (a rejected request with `reason`
+`budget_exceeded`) fails it with `models_unavailable` at once: not the document's fault, and a
+retry by the queue can't help; the user retries it once the cap is raised (task 7.4b).
 """
 
 import asyncio
@@ -28,7 +30,12 @@ from raindeer.intake.ocr import OcrProvider, TranscriptionCutOffError
 from raindeer.intake.parsing import UnreadableDocumentError, parse
 from raindeer.intake.paths import extract_document, read_text
 from raindeer.llm.client import LlmClient
-from raindeer.llm.errors import EgressRefusedError, ModelRequestError, StructuredOutputError
+from raindeer.llm.errors import (
+    BUDGET_EXCEEDED,
+    EgressRefusedError,
+    ModelRequestError,
+    StructuredOutputError,
+)
 
 logger = structlog.get_logger(__name__)
 
@@ -92,6 +99,12 @@ async def run_pipeline(
     except UnreadableDocumentError as error:
         logger.info("intake_unreadable", error=type(error).__name__)
         return IntakeFailure(DocumentFailureReason.UNREADABLE, document_type)
+    except ModelRequestError as error:
+        if error.reason == BUDGET_EXCEEDED:
+            logger.warning("intake_budget_exceeded")
+            return IntakeFailure(DocumentFailureReason.MODELS_UNAVAILABLE, document_type)
+        logger.info("intake_extraction_failed", error=type(error).__name__)
+        return IntakeFailure(DocumentFailureReason.EXTRACTION_FAILED, document_type)
     except EXTRACTION_FAILURES as error:
         logger.info("intake_extraction_failed", error=type(error).__name__)
         return IntakeFailure(DocumentFailureReason.EXTRACTION_FAILED, document_type)

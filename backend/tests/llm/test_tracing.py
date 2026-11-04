@@ -260,6 +260,63 @@ async def test_structured_invalid_twice_marks_the_parent_failed(traced: Traced) 
     assert ANSWER_SENTINEL not in "".join(span_text(s) for s in spans)
 
 
+async def test_calls_inside_a_run_nest_under_its_span(traced: Traced) -> None:
+    # One parent observation per agent run (ADR-0014, ADR-0023): the calls of its steps and
+    # tools nest under it without being passed the parent.
+    gateway = ScriptedGateway(
+        [
+            chat_response("TEST answer"),
+            chat_response('{"text": "TEST"}'),
+            embedding_response({0: [0.1]}),
+            chat_response("TEST after"),
+        ]
+    )
+    async with make_client(gateway, tracer=traced.tracer) as client:
+        with traced.tracer.run("agent.test", Alias.EXPLAIN, CTX) as run:
+            await client.chat(Alias.EXPLAIN, MESSAGES, CTX)
+            await client.structured(Alias.EXTRACT, MESSAGES, Answer, CTX)
+            await client.embed(Alias.EMBED, ["TEST"], CTX)
+            run.finish(attempts=3, metadata={"steps": 1})
+        await client.chat(Alias.EXPLAIN, MESSAGES, CTX)
+
+    spans = traced.spans()
+    (parent,) = [s for s in spans if s.name == "agent.test"]
+    assert attribute(parent, "langfuse.observation.type") == "span"
+    _common(parent, Alias.EXPLAIN)
+    assert metadata(parent, "steps") == 1
+    first_chat, later_chat = [s for s in spans if s.name == "llm.chat"]
+    nested = [
+        first_chat,
+        *[s for s in spans if s.name in {"llm.structured", "llm.embed"}],
+    ]
+    for span in nested:
+        assert span.parent is not None and span.parent.span_id == parent.context.span_id
+    (answer,) = [s for s in spans if s.name == "llm.structured.answer"]
+    (structured,) = [s for s in spans if s.name == "llm.structured"]
+    assert answer.parent is not None and answer.parent.span_id == structured.context.span_id
+    assert later_chat.parent is None
+
+
+async def test_a_failed_run_is_recorded_with_its_error_class(traced: Traced) -> None:
+    with pytest.raises(RuntimeError), traced.tracer.run("agent.test", Alias.EXPLAIN, CTX):
+        raise RuntimeError(PROMPT_SENTINEL)
+
+    (span,) = traced.spans()
+    assert metadata(span, "error_class") == "RuntimeError"
+    assert PROMPT_SENTINEL not in span_text(span)
+
+
+async def test_another_tracers_run_is_not_a_parent(make_traced: Callable[..., Traced]) -> None:
+    outer, inner = make_traced(), make_traced()
+    gateway = ScriptedGateway([chat_response("TEST answer")])
+    async with make_client(gateway, tracer=inner.tracer) as client:
+        with outer.tracer.run("agent.test", Alias.EXPLAIN, CTX):
+            await client.chat(Alias.EXPLAIN, MESSAGES, CTX)
+
+    (span,) = inner.spans()
+    assert span.parent is None
+
+
 async def test_rejected_call_is_recorded_with_its_error_class_and_attempts(
     traced: Traced,
 ) -> None:

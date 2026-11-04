@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nRaportti tulonsaajalle 2.10.2026\nklo 10.41\nTULOREKISTERI\nTULOREKISTERIOTE\nTulonsaaja: Aleksi Niemelä\nTunniste [HETU]\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.9.2026–30.9.2026\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 2\nTulorekisteriote Aikaväli: 1.9.2026-30.9.2026\nMaksetut palkat\nMaksaja: Varastopalvelu Kide Oy, TEST-0000005\nMaksupäivä Tulon tai maksun tyyppi Summa\nSyyskuu 2026\n15.9.2026 Suoritukset yhteensä 812,50\nTyöeläkevakuutusmaksun perusteena olevat tulot 812,50\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 812,50\nTyöttömyysvakuutusmaksun perusteena olevat tulot 812,50\nSairausvakuutusmaksun perusteena olevat tulot 812,50\nTyöntekijän työeläkevakuutusmaksut 59,31\nTyöntekijän työttömyysvakuutusmaksut 7,23\nEnnakonpidätykset 150,31\nKuukausi yhteensä Suoritukset yhteensä 812,50\nTyöeläkevakuutusmaksun perusteena olevat tulot 812,50\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 812,50\nTyöttömyysvakuutusmaksun perusteena olevat tulot 812,50\nSairausvakuutusmaksun perusteena olevat tulot 812,50\nTyöntekijän työeläkevakuutusmaksut 59,31\nTyöntekijän työttömyysvakuutusmaksut 7,23\nEnnakonpidätykset 150,31\nMaksetut etuudet\nMaksaja: Kansaneläkelaitos\nMaksupäivä Tulon tai maksun tyyppi Summa\nSyyskuu 2026\n3.9.2026 Yleistuki, ajalle 1.8.2026–31.8.2026 597,60\nEnnakonpidätykset 110,56\nKuukausi yhteensä Yleistuki, ajalle 1.8.2026–31.8.2026 597,60\nEnnakonpidätykset 110,56\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nRaportti tulonsaajalle 2.10.2026\nklo 10.41\nTULOREKISTERI\nTULOREKISTERIOTE\nTulonsaaja: [NAME]\nTunniste [HETU]\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.9.2026–30.9.2026\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 2\nTulorekisteriote Aikaväli: 1.9.2026-30.9.2026\nMaksetut palkat\nMaksaja: Varastopalvelu Kide Oy, TEST-0000005\nMaksupäivä Tulon tai maksun tyyppi Summa\nSyyskuu 2026\n15.9.2026 Suoritukset yhteensä 812,50\nTyöeläkevakuutusmaksun perusteena olevat tulot 812,50\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 812,50\nTyöttömyysvakuutusmaksun perusteena olevat tulot 812,50\nSairausvakuutusmaksun perusteena olevat tulot 812,50\nTyöntekijän työeläkevakuutusmaksut 59,31\nTyöntekijän työttömyysvakuutusmaksut 7,23\nEnnakonpidätykset 150,31\nKuukausi yhteensä Suoritukset yhteensä 812,50\nTyöeläkevakuutusmaksun perusteena olevat tulot 812,50\nTyötapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 812,50\nTyöttömyysvakuutusmaksun perusteena olevat tulot 812,50\nSairausvakuutusmaksun perusteena olevat tulot 812,50\nTyöntekijän työeläkevakuutusmaksut 59,31\nTyöntekijän työttömyysvakuutusmaksut 7,23\nEnnakonpidätykset 150,31\nMaksetut etuudet\nMaksaja: Kansaneläkelaitos\nMaksupäivä Tulon tai maksun tyyppi Summa\nSyyskuu 2026\n3.9.2026 Yleistuki, ajalle 1.8.2026–31.8.2026 597,60\nEnnakonpidätykset 110,56\nKuukausi yhteensä Yleistuki, ajalle 1.8.2026–31.8.2026 597,60\nEnnakonpidätykset 110,56\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "01373caf78c5fef5ad0189e647c5512eb499d2e55f005a32993aa3531d4cd38d",
+      "hash": "0918b53f724af756c732ba4ea0c779e04ad66ab0e6dea4cd5f9fae1cf33d5613",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"incomes_register_extract\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"incomes_register_extract\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish, says TEST synthetic test document. It is TULOREKISTERI TULOREKISTERIOTE, report to income recipient, period, paid wages, benefits. This is incomes_register_extract. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not a real document, but not necessarily draft/offer/not signed. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe test. Does that count as not in force? It is a synthetic test document, not real. But draft definition specifically offer/draft/not signed. It doesn't call itself luonnos/tarjous/ei allekirjoitettu. It says test, synthetic, not real. Could be considered not in force? Need decide. The document is an extract, likely not draft. The test header may be metadata, but not draft. It is a report/extract. Draft false. Need output JSON string only. Ensure no extra. {\"document_type\":\"incomes_register_extract\",\"draft\":false}\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish, says TEST synthetic test document. It is TULOREKISTERI TULOREKISTERIOTE, report to income recipient, period, paid wages, benefits. This is incomes_register_extract. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not a real document, but not necessarily draft/offer/not signed. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe test. Does that count as not in force? It is a synthetic test document, not real. But draft definition specifically offer/draft/not signed. It doesn't call itself luonnos/tarjous/ei allekirjoitettu. It says test, synthetic, not real. Could be considered not in force? Need decide. The document is an extract, likely not draft. The test header may be metadata, but not draft. It is a report/extract. Draft false. Need output JSON string only. Ensure no extra. {\"document_type\":\"incomes_register_extract\",\"draft\":false}\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099161,
-            "id": "chatcmpl-99d00d06-c3aa-4490-8913-ee31aa680bf4",
+            "created": 1793698847,
+            "id": "chatcmpl-928bafce-4736-4f44-a104-54a30b5a70ad",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.216879443,
+              "created": 1793698847.7215633,
+              "prompt_time": 0.032690844,
+              "queue_time": 0.003943368000000003,
+              "total_time": 0.2555582523345947
+            },
             "usage": {
-              "completion_tokens": 22,
-              "prompt_tokens": 1626,
-              "total_tokens": 1648
+              "completion_tokens": 342,
+              "completion_tokens_details": {
+                "reasoning_tokens": 327
+              },
+              "prompt_tokens": 1850,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2192
             }
           },
           "status": 200

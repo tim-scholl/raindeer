@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKela\nKansaneläkelaitos\nTyöttömyysturva\n\nPÄÄTÖS\nPäätöspäivä\nPäätöksen tunniste\n8.5.2026\nTEST-YT-2026-050811\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nYleistuki\n\nMyönteinen päätös\nHakija\nHenkilötunnus\nHakemus saapunut\nAleksi Niemelä\n[HETU]\n27.4.2026\n\nSinulle on myönnetty yleistukea hakemuksesi perusteella.\n\nPäätös\nAjanjakso\nYleistuki päivältä\n1.5.2026 alkaen\n37,21 €\n\nPerustelut\nAnsiopäivärahaooikeutesi on päättynyt huhtikuussa 2026. Täytät yleistuen saamisen edellytykset, koska olet ilmoittautunut työnhakijaksi.\n\nYleistukea maksetaan enintään viideltä päivältä kalenteriviikossa. Tuki maksetaan tilillesi jälkikäteen neljän viikon jaksoissa.\n\nOsa-aikatyön palkka sovitellaan yleistukeen. Ilmoita palkkasi OmaKelassa tai tulorekisterin kautta.\n\nSovelletut säännökset\n- Laki yleistuesta 2 luku 5 §\n\nPäätös on lähetetty sinulle postitse.\n\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\nTEST · sivu 1\n\n---\n\nTEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nMUUTOKSENHAkuohje\n\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on tehtävä 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\nEllei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen tiedoksi seitsemäntenä päivänä sen lähettämisestä.\nVoit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:\nKela, PL 10, 00056 KELA\nKerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.\nKela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. Ohje valituksen tekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.\n\nTEST · sivu 2\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKela\n\nKansaneläkelaitos\nTyötöntymysturva\n\nPÄÄTÖS\n\nPäätöspäivä\n8.5.2026\nPäätöksen tunnistc\nTEST-YT-2026-050811\n\n[NAME]\n[ADDRESS]\n33100 Tampere\n\nYleistuki\n\nMyönteinen päätös\n\nHakija\n[NAME]\nHenkilötunnus\n[HETU]\nHakemus saapunut\n27.4.2026\n\nSinulle on myönnetty yleistukea hakemuksesi perusteella.\n\nPäätös\n\nAjanjakso\nYleistuki päivältä\n1.5.2026 alkaen\n37,21 €\n\nPerustelut\n\nAnsiopäiväraha-oikeutesi on päättynyt huhtikuussa 2026. Täytät yleistuen saamisen edellytykset, koska olet ilmoittautunut työnhakijaksi.\n\nYleistukea maksetaan enintään viideltä päivältä kalenteriviikossa. Tuki maksetaan tilillesi jälkikäteen neljän\nviikon jaksossa.\n\nOsa-aikatyön palkka sovitellaan yleistukeen. Ilmoita palkkasi OmaKelassa tai tulorekisterin kautta.\n\nSovelletut säännökset\n\n– Laki yleistuestä 2 luku 5 §\n\nPäätös on lähetetty sinulle postitse.\n\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\nTEST - sivu 1\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nMUUTOKSENHAKUOHJE\n\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta valittamalla sosiaaliturva-asioiden muutoksenhakulautakunnalta. Valitus on toimitettava Kelaan 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\nEllei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen tiedoksisi seitsemäntenä päivänä sen lähettämisestä.\nVoit tehdä valituksen OmaKela:ssa tai kirjallisesti osoitteeseen:\nKela, PL 10, 00056 KELA\nKerro, mihin päätökseen haet muutosta, millaista muutosta vaadit ja millä perusteella.\nJos Kela hyväksyy valituksesi vaatimukset kaikilta osin, se oikaisee päätöksen itse. Muuten Kela toimittaa valituksen ja lausuntonsa sosiaaliturva-asioiden muutoksenhakulautakunnalle käsiteltäväksi.\n\nTEST - sivu 2\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "c07efd4f79284c7ca89db5b9bcebc010e61c9b33a988fdb4be6486c4ae0c74d4",
+      "hash": "5a7c723cf25331cde46890da2570af11d56cf53fcafeac7c90fb00325f73dfe7",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"kela_decision\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"kela_decision\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish Kela decision on yleistuki, with muutoksenhakuohje. It says TEST synthetic test document, not real. But document type by content: kela_decision. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean not in force yet? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. It says test document, not real document. Is that \"not in force yet\"? It is a synthetic test document, not real. But schema draft likely for draft/offer. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe not in force? Need decide. The instruction: draft is true only when the text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. A test document not real? It doesn't call itself draft/offer/not signed. It says synthetic test document, not real document. Could be considered not in force? But not one of listed signs. It is a decision with decision date, positive decision. It is not a draft. The test header likely should not make draft true unless explicitly draft. So draft false.\n\nNeed output JSON string only: {\"document_type\":\"kela_decision\",\"draft\":false}. Ensure no extra.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish Kela decision on yleistuki, with muutoksenhakuohje. It says TEST synthetic test document, not real. But document type by content: kela_decision. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean not in force yet? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. It says test document, not real document. Is that \"not in force yet\"? It is a synthetic test document, not real. But schema draft likely for draft/offer. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe not in force? Need decide. The instruction: draft is true only when the text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. A test document not real? It doesn't call itself draft/offer/not signed. It says synthetic test document, not real document. Could be considered not in force? But not one of listed signs. It is a decision with decision date, positive decision. It is not a draft. The test header likely should not make draft true unless explicitly draft. So draft false.\n\nNeed output JSON string only: {\"document_type\":\"kela_decision\",\"draft\":false}. Ensure no extra.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099632,
-            "id": "chatcmpl-062e948e-9e5d-4b86-bc6c-3613c2b4922b",
+            "created": 1793699050,
+            "id": "chatcmpl-6858e436-2bf9-4035-a56e-47edf6d05d63",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.215464174,
+              "created": 1793699050.197927,
+              "prompt_time": 0.5845992799999999,
+              "queue_time": 0.671695363,
+              "total_time": 1.4757080078125
+            },
             "usage": {
-              "completion_tokens": 21,
-              "prompt_tokens": 1525,
-              "total_tokens": 1546
+              "completion_tokens": 327,
+              "completion_tokens_details": {
+                "reasoning_tokens": 313
+              },
+              "prompt_tokens": 1758,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2085
             }
           },
           "status": 200

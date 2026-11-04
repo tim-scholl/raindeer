@@ -1,8 +1,8 @@
 # Local mapping of role aliases to models (ADR-0004, ADR-0012, ADR-0013): the owner's Ollama and
 # Xinference on Unraid, reachable from the owner's machine only (docs/local-environment.md). No
 # cost. Picked with LITELLM_MAPPING=local in infra/compose/.env; the default is the hosted dev
-# mapping (config.dev.yaml, ADR-0022). The committed phase 2-3 cassettes were recorded on it, with
-# only raindeer-ocr external (RECORDED_EXTERNAL_ALIASES). On it, set
+# mapping (config.dev.yaml, ADR-0022). Only raindeer-ocr is external on it
+# (LOCAL_EXTERNAL_ALIASES); the cassettes are recorded on the hosted mapping since task 7.5. On it, set
 # RAINDEER_LLM_EXTERNAL_ALIASES=raindeer-ocr, or the local text aliases get redacted needlessly.
 # Code only knows the raindeer-* aliases. Hosts and API keys come from the environment (infra/compose/.env).
 # Langfuse tracing is not configured here: infra/litellm/entrypoint.sh adds the callback when its keys are set.

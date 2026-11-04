@@ -95,7 +95,8 @@ can't have seen, a redacted name, is reported for review rather than stored. The
 send public prompt text and page images, which need synthetic mode.
 
 **External aliases.** `DEFAULT_EXTERNAL_ALIASES` is every alias, both hosted mappings being
-fully hosted. `RECORDED_EXTERNAL_ALIASES` (`raindeer-ocr` only) is the set the committed phase
+fully hosted. `RECORDED_EXTERNAL_ALIASES` (`raindeer-ocr` only; renamed and no longer the
+recorded set since the 2026-11-03 amendment) is the set the committed phase
 2–3 cassettes were recorded under: their replays, the extraction eval's replay, the integration
 test and every test (`tests/conftest.py`) use it, so those cassettes stay valid without being
 recorded again. Cassettes recorded from task 5.16 on (the corpus embeddings, the smoke suite)
@@ -137,9 +138,10 @@ record within the caps. Tests and CI still never call a model.
 raises `ModelRequestError` and fails the search, as the embedder's does: only
 `ModelUnavailableError` (connection, timeout, 408, 429, 5xx) degrades to the fused order. So a
 misconfigured reranker isn't taken for a degraded one, and task 5.13's measured run can't report
-unreranked figures as reranked. Not verified: that the gateway's cap answers with a 4xx. If it
-answers 429, the client retries it as unavailable and the reranker falls back quietly; task
-5.16b checks it.
+unreranked figures as reranked. The cap answers 429 with the error type `budget_exceeded`
+(5.16b; the body captured in 7.4): the client raises that as `ModelRequestError` (`reason`
+`budget_exceeded`) without retries, while any other 429 stays unavailable (corrected in task 7.4,
+2026-11-02; amendment below).
 
 ## Consequences
 
@@ -206,3 +208,47 @@ first live run.
   is to fail as a rejected request (`ModelRequestError`, no retry), not as an outage, so a spent
   budget stops the search instead of the reranker falling back (since task 5.17 to the vector
   order) without saying why.
+
+**2026-11-02 — A spent budget is a rejected request (task 7.4).**
+- The cap's answer, captured live with `max_budget` set to 0.01 USD below the spend (2.86 USD)
+  for one rerank and one embed request, then restored to 15 USD: both routes answer 429 with
+  `{"error": {"message": "Budget has been exceeded! Current cost: …, Max budget: …", "type":
+  "budget_exceeded", "param": null, "code": "429"}}`. Stored with hand-set figures as
+  `backend/tests/llm/fixtures/budget_exceeded_response.json`.
+- `LlmClient._send` matches the error type, not the message: a `budget_exceeded` answer raises
+  `ModelRequestError` (`reason` `budget_exceeded`) after one request, whatever its status (LiteLLM
+  also sends some budget errors as 400); a 429 with another type, none or a non-JSON body
+  (LiteLLM's rate limits and cooldowns) is still retried as unavailable. A capped reranker now
+  fails the search, as a capped embedder does, so the Errors paragraph is met.
+- Elsewhere a spent budget isn't the caller's own failure (task 7.4b, owner): intake fails the
+  document `models_unavailable` at once, without the queue's retries (a bad key stays
+  `extraction_failed`); the extraction eval stops instead of reporting every case failed; corpus
+  embedding stops like an outage, with its `corpus_events` row, so a live `corpus-sync` exits 3
+  with the reason. Callers check `BUDGET_EXCEEDED` in `llm/errors.py`.
+- `corpus-sync --fixtures --record` stopped by a rejected request prints the partial-cassette hint
+  as it does for an unavailable model.
+
+**2026-11-03 — The phase 2–3 cassettes recorded on the hosted mapping (owner, task 7.5).**
+- The four corrected Kela letters changed their text and page images, so their cassettes had to
+  be recorded again; under "External aliases" that means all of them. The owner chose a full
+  record over the task's narrower set (text and hosted OCR for all, direct vision dropped for the
+  changed letters): under every alias external, classify and extract on the vision transcripts
+  are redacted too, so the old `*_ocr_vision` cassettes would miss; and direct vision works on the
+  two-page letters (only the five-page register scans hit the 413).
+- `just record-ocr` for the four scans (it keeps `pages.json`), then `just eval extraction
+  --record` over every document and path on the development mapping, 2026-11-03: all gates pass,
+  the same figures as the 2026-11-02 live run but for vision transcription + text (295/302
+  critical, 10 wrong non-critical fields) and direct vision with vision transcription grounding
+  (180/302 critical, was 178). Committed baseline
+  `evals/reports/eval-extraction-2026-11-03.{md,json}`; the two five-page scans' direct-vision
+  requests are recorded with their 413 and replay as `ModelRequestError` outcomes.
+- Every replay of these cassettes uses `DEFAULT_EXTERNAL_ALIASES`: the extraction eval, the
+  intake cassette tests, the intake job and integration tests; synthetic mode where the vision
+  paths run (the vision alias is now external), not on the job and integration tests' hosted-OCR
+  path. `RECORDED_EXTERNAL_ALIASES` is renamed `LOCAL_EXTERNAL_ALIASES`: it now only names the
+  local mapping's external set, which `config.local.yaml` is checked against; `tests/conftest.py`,
+  the mock-gateway tests and the retrieval eval's replay (its own cassette, not a phase 2–3 one)
+  keep it, so a client built from settings in a test still sends plain text.
+- The hosted mapping's answers change two replayed expectations: direct vision of the five-page
+  register scans is an expected `ModelRequestError`, and the dental invoice's `invoice_date` is
+  flagged for review (accepted 2026-10-30), so the one-document replay test uses another letter.

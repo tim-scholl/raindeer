@@ -274,6 +274,7 @@ def make_draft(owner: Owner) -> models.Draft:
     return models.Draft(
         **_shared(owner),
         type=DraftType.RECONSIDERATION_REQUEST,
+        language=Locale.SV,
         fields={"reason": SENTINEL},
         body=f"body {SENTINEL}",
         translation=f"translation {SENTINEL}",

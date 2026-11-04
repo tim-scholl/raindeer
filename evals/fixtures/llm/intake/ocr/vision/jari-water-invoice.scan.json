@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nAsunto Oy Sillankorva\nSiltasaarenkatu 9\n00530 Helsinki\nY-tunnus TEST-0000004\nSähköposti isannointi@example.org\n\nLASKE\nLaskun päivämäärä      5.9.2026\nLaskun numero         TEST-2026-0907\nEräpäivä              30.9.2026\nViitenumero           20260 90741\nSaajan tilinumero     FI39 9710 0090 1234 59\n\nJari Salonen\nSiltasaarenkatu 9 C 41\n00530 Helsinki\n\nErittely                                  Summa\nVesimaksun tasoituslasku 1.1.–30.6.2026  186,40 €\n\nMaksettava yhteensä                        186,40 €\n\nVesimaksu tasataan kahdesti vuodessa mittarilukemien mukaan.\n\nTEST · sivu 1",
+                  "content": "\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nAsunto Oy Sillankorva\n\nSiltasaarentie 9\n00530 Helsinki\nY-tunnus TEST-0000004\nSähköposti isannointi@example.org\n\nLASKU\n\nLaskun päivämäärä 5.9.2026\nLaskun numero TEST-2026-0907\nEräpäivä 30.9.2026\nViitenumero 20260 90741\nSaajan tilinumero FI39 9710 0090 1234 59\n\nJari Salonen\nSiltasaarentie 9 C 41\n00530 Helsinki\n\n| Erittely | Summa |\n|---|---|\n| Vesimaksun tasauselasku 1.1.–30.6.2026 | 186,40 € |\n\nMaksettava yhteensä 186,40 €\n\nVesimaksu tasataan kahdesti vuodessa mittarilukemiin mukaan.\n\nTEST · sivu 1",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of the document. I will transcribe all text exactly as it appears, preserving the layout structure where sensible (the header block, invoice details, recipient, table, totals, footer). I'll keep Finnish characters and punctuation exact.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of the document. I will transcribe all text exactly as it appears, preserving the layout structure where sensible (the header block, invoice details, recipient, table, totals, footer). I'll keep Finnish characters and punctuation exact.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100602,
-            "id": "chatcmpl-90f17f51-9b6b-41c0-8e4c-6d2853e62801",
+            "created": 1793699377,
+            "id": "chatcmpl-a697ed8e-f9b4-4cf9-b22b-7a47cf3b98b5",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.400596642,
+              "created": 1793699377.6507244,
+              "prompt_time": 0.050136564,
+              "queue_time": 0.30315181999999996,
+              "total_time": 0.7577962875366211
+            },
             "usage": {
-              "completion_tokens": 286,
-              "prompt_tokens": 3988,
-              "total_tokens": 4274
+              "completion_tokens": 342,
+              "completion_tokens_details": {
+                "reasoning_tokens": 53
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2122
             }
           },
           "status": 200

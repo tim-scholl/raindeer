@@ -38,7 +38,7 @@
                   },
                   {
                     "bottom_right_x": 1487,
-                    "bottom_right_y": 126,
+                    "bottom_right_y": 124,
                     "confidence_scores": null,
                     "content": "Aikaväli: 1.9.2026-30.9.2026",
                     "top_left_x": 1162,
@@ -47,7 +47,7 @@
                   },
                   {
                     "bottom_right_x": 1487,
-                    "bottom_right_y": 162,
+                    "bottom_right_y": 159,
                     "confidence_scores": null,
                     "content": "1(1)",
                     "top_left_x": 1444,
@@ -65,7 +65,7 @@
                   },
                   {
                     "bottom_right_x": 871,
-                    "bottom_right_y": 281,
+                    "bottom_right_y": 279,
                     "confidence_scores": null,
                     "content": "Maksaja: Varastopalvelu Kide Oy, TEST-0000005",
                     "top_left_x": 159,
@@ -84,7 +84,7 @@
                   },
                   {
                     "bottom_right_x": 498,
-                    "bottom_right_y": 1107,
+                    "bottom_right_y": 1105,
                     "confidence_scores": null,
                     "content": "# Maksetut etuudet",
                     "top_left_x": 169,

@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKoodipaja Oy\nY-tunnus TEST-0000010\nKoodikuja 2\n00150 Helsinki\n\nTYÖTARJOUS\n24.9.2026\n\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\n\nTyötarjous: osa-aikainen ohjelmistokehittäjä\nHei, kiitos haastattelusta. Tarjoamme sinulle osa-aikaista, toistaiseksi voimassa olevaa työtä\nohjelmistokehittäjänä 1.10.2026 alkaen.\n\nTuntipalkka     20,00 euroa\nTyöaika        Vaihteleva, 10-25 tuntia viikossa opintojesi mukaan\nPalkanmaksu    Kerran kuukaudessa, kuukauden viimeisenä pankkipäivänä\nKoeaika        3 kuukautta\n\nVastaathan tarjoukseen viimeistään 2.10.2026. Jos hyväksyt tarjouksen, toimita meille verokorttisi ennen\nensimmäistä palkanmaksua.\nSopimusluonnos on seuraavalla sivulla.\n\nYstävällisin terveisin\nNoora Kallio\nKoodipaja Oy\n\nTEST · sivu 1\n\n---\n\nTEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTYÖSOPIMUS – LUONNOS\nLUONNOS – EI ALLEKIRJOITETTU. TEST-TS-2026-0925\n\n1. Sopijapuolet\nTyönantaja: Koodipaja Oy, Y-tunnus TEST-0000010, Koodikuja 2, 00150 Helsinki.\nTyöntekijä: Iida Testilä, henkilötunnus [HETU], Opiskelijakatu 5 B 18, 00560 Helsinki.\n\n2. Työsuhteen kesto\nTyösuhde on voimassa toistaiseksi 1.10.2026 alkaen. Koeaika on kolme (3) kuukautta.\n\n3. Työtehtävät\nOhjelmistokehittäjä (osa-aikainen). Työ tehdään työnantajan toimistossa tai etänä erikseen sovittavalla tavalla.\n\n4. Työaika\nTyöaika on vaihteleva, vähintään 10 ja enintään 25 tuntia viikossa. Työvuorot sovitaan työntekijän opintojen mukaan viimeistään viikkoa etukäteen.\n\n5. Palkka\nTuntipalkka on 20,00 euroa. Palkkakausi on kalenterikuukausi, ja palkka maksetaan kuukauden viimeisenä pankkipäivänä tehtyjen tuntien mukaan.\n\n6. Vuosiloma\nVuosiloma ja lomakorvaua määrätyvät vuosilomalain mukaan.\n\n7. Muut ehdot\nTyöntekijä toimittaa verokortin työnantajalle ennen ensimmäistä palkanmaksua. Muilta osin noudatetaan työsopimuslakia (55/2001).\n\n8. Allekirjoitukset\nHelsingissä __________________\n\nTyönantaja, Koodipaja Oy                          Työntekijä\n\nTEST · sivu 2\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKoodipaja Oy\nY-tunnus TEST-0000010\n[ADDRESS]\n00150 Helsinki\n\nTYÖTARJOUS\n24.9.2026\n\n[NAME]\n[ADDRESS]\n00560 Helsinki\n\nTyötarjous: osa-aikainen ohjelmistokehittäjä\nHei, kiitos haastattelusta. Tarjoamme sinulle osa-aikaista, toistaiseksi voimassa olevaa työtä\nohjelmistokehittäjänä 1.10.2026 alkaen.\nTuntipalkka 20,00 euroa\nTyöaika Vaihteleva, 10-25 tuntia viikossa opintojesi mukaan\nPalkanmaksu Kerran kuukaudessa, kuukauden viimeisenä pankkipäivänä\nKoeaika 3 kuukautta\nVastaathan tarjoukseen viimeistään 2.10.2026. Jos hyväksyt tarjouksen, toimita meille verokorttisi ennen\nensimmäistä palkanmaksua.\nSopimusluonnos on seuraavalla sivulla.\n\nYstävällisin terveisin\n[NAME]\nKoodipaja Oy\n\nTEST - sivu 1\n\n---\n\nTEST – SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# TYÖSOPIMUS – LUONNOS\n\nLUONNOS – EI ALLEKIRJOITETTU. TEST-TS-2026-0925\n\n## 1. Sopijapuolet\n\nTyönantaja: Koodipaja Oy, Y-tunnus TEST-0000010, [ADDRESS], 00150 Helsinki.\n\nTyöntekijä: [NAME], henkilötunnus [HETU], [ADDRESS], 00560 Helsinki.\n\n## 2. Työsuhteen kesto\n\nTyösuhde on voimassa toistaiseksi 1.10.2026 alkaen. Koeaika on kolme (3) kuukautta.\n\n## 3. Työtehtävät\n\nOhjelmistokehittäjä (osa-aikainen). Työ tehdään työnantajan toimistossa tai etänä erikseen sovittavalla tavalla.\n\n## 4. Työaika\n\nTyöaika on vaihteleva, vähintään 10 ja enintään 25 tuntia viikossa. Työvuorot sovitaan työntekijän opintojen mukaan viimeistään viikkoa etukäteen.\n\n## 5. Palkka\n\nTuntipalkka on 20,00 euroa. Palkkakausi on kalenterikuukausi, ja palkka maksetaan kuukauden viimeisenä pankkipäivänä tehtyjen tuntien mukaan.\n\n## 6. Vuosiloma\n\nVuosiloma ja lomakorvaus määräytyvät vuosilomalain mukaan.\n\n## 7. Muut ehdot\n\nTyöntekijä toimittaa verokortin työnantajalle ennen ensimmäistä palkanmaksua. Muilta osin noudatetaan työ sopimuslakia (55/2001).\n\n## 8. Allekirjoitukset\n\nHelsingissä \\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\n\n\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_          \\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\n\nTyönantaja, Koodipaja Oy                Työntekijä\n\nTEST · sivu 2\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "c7e81d449100e7a0f9012bcb151effce0974fef669e01359706df44e0af29f88",
+      "hash": "3b8a6d00dfd4d6bfecd9f3e3aa7c34d768e268baee9003da90501b4cd5ffcf34",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"other\",\n  \"draft\": true\n}",
+                  "content": "\n\n{\"document_type\":\"other\",\"draft\":true}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need classify document. User provided Finnish/Swedish? Text Finnish. Need output JSON only. Need analyze.\n\nDocument text: first page is TYÖTARJOUS (job offer) from employer Koodipaja Oy, says \"Sopimusluonnos on seuraavalla sivulla.\" Then second page is TYÖSOPIMUS – LUONNOS, \"LUONNOS – EI ALLEKIRJOITETTU\". The task: sort documents. We get text of first pages of one document? It includes two pages? It says first pages of one document. Here includes job offer and draft employment contract attached.\n\nRules: draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. A job offer or rental offer with a draft contract attached is a draft, whatever its type; give the type of the attached contract, or other when no type above fits it. So a rental offer with a draft lease is rental_agreement and a draft, and a job offer (työtarjous) with a draft employment contract is other and a draft. Otherwise draft false.\n\nHere job offer with draft employment contract attached. Employment contract is not one of types (other). So document_type = other, draft = true. Need ensure not employment_services_letter because employer job offer never one. Not kela etc.\n\nNeed output JSON string only: {\"document_type\":\"other\",\"draft\":true}. Ensure no extra text.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need classify document. User provided Finnish/Swedish? Text Finnish. Need output JSON only. Need analyze.\n\nDocument text: first page is TYÖTARJOUS (job offer) from employer Koodipaja Oy, says \"Sopimusluonnos on seuraavalla sivulla.\" Then second page is TYÖSOPIMUS – LUONNOS, \"LUONNOS – EI ALLEKIRJOITETTU\". The task: sort documents. We get text of first pages of one document? It includes two pages? It says first pages of one document. Here includes job offer and draft employment contract attached.\n\nRules: draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. A job offer or rental offer with a draft contract attached is a draft, whatever its type; give the type of the attached contract, or other when no type above fits it. So a rental offer with a draft lease is rental_agreement and a draft, and a job offer (työtarjous) with a draft employment contract is other and a draft. Otherwise draft false.\n\nHere job offer with draft employment contract attached. Employment contract is not one of types (other). So document_type = other, draft = true. Need ensure not employment_services_letter because employer job offer never one. Not kela etc.\n\nNeed output JSON string only: {\"document_type\":\"other\",\"draft\":true}. Ensure no extra text.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100091,
-            "id": "chatcmpl-c730941b-cc7c-4ab0-a76a-66d88f00fa34",
+            "created": 1793699180,
+            "id": "chatcmpl-09729066-fee0-4bf8-ace9-f14998c08991",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.210605866,
+              "created": 1793699180.2554042,
+              "prompt_time": 0.054140423,
+              "queue_time": 0.002575956000000018,
+              "total_time": 0.26926159858703613
+            },
             "usage": {
-              "completion_tokens": 19,
-              "prompt_tokens": 1679,
-              "total_tokens": 1698
+              "completion_tokens": 330,
+              "completion_tokens_details": {
+                "reasoning_tokens": 318
+              },
+              "prompt_tokens": 1960,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2290
             }
           },
           "status": 200

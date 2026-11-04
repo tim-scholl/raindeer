@@ -16,8 +16,9 @@ also writes it to `evals/reports/corpus-sync-<date>.md`.
 Exit code 0 when every statute synced and every chunk has a vector; 1 when Finlex didn't serve a
 listed version (statutes synced before it stay written, nothing is embedded); 2 on a missing
 setting or a wrong option; 3 when the statutes are written but the embedding model was
-unavailable (the next run fills the vectors; a `--reembed` needs another `--reembed`), or a
-recording was cut short; 4 when the fixture cassette has no answer (statutes stay written).
+unavailable or the gateway's budget is spent (the next run fills the vectors; a `--reembed` needs
+another `--reembed`), or a recording was cut short; 4 when the fixture cassette has no answer
+(statutes stay written).
 """
 
 import argparse
@@ -52,7 +53,7 @@ from raindeer.domain.corpus import Language, StatuteId
 from raindeer.domain.ids import new_id
 from raindeer.evals.documents.paths import REPO_DIR
 from raindeer.llm.client import LlmClient
-from raindeer.llm.errors import LlmConfigMissingError, ModelUnavailableError
+from raindeer.llm.errors import LlmConfigMissingError, ModelRequestError, ModelUnavailableError
 from raindeer.llm.replay import CassetteMissError, ReplayTransport
 from raindeer.llm.tracing import ModelTracer
 
@@ -148,8 +149,9 @@ def _record_main() -> int:
     except LlmConfigMissingError as error:
         print(f"corpus-sync: {error}", file=sys.stderr)
         return 2
-    except ModelUnavailableError as error:
+    except (ModelUnavailableError, ModelRequestError) as error:
         # The transport rewrites the cassette after every answer, so it holds part of a run.
+        # A rejected request includes a spent gateway budget (task 7.4).
         print(
             f"corpus-sync: {error}; {EMBED_CASSETTE} holds a partial recording: restore it "
             f"with `git checkout -- {EMBED_CASSETTE}` or record again",

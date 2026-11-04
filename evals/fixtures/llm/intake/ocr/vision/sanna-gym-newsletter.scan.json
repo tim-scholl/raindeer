@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Kuntokeskus Aurajoki\n\nSyysskuu 2026\n\nLinnankatu 50\n20100 Turku\n\nSanna Heikkilä\nPuistokatu 7 A 4\n20100 Turku\n\n# Jäsentiedote syksy 2026\n\nSyksyn ryhmäliikuntakausi alkaa maanantaina 7.9. Uusina tunteina ohjelmassa ovat kahvakuula ja venyttely.\nKuntosali on avoinna arkisin klo 6–22 ja viikonloppuisin klo 8–20.\nTarkista alla olevat jäsentietosi ja ilmoita muutoksista vastaanottoon.\n\n| Tunti | Päivä | Aika |\n|---|---|---|\n| Kahvakuula | Maanantai | 17.30 |\n| Venyttely | Keskiviikko | 18.00 |\n| Spinning | Lauantai | 10.00 |\n\n**Jäsentietosi**\n\nSanna Heikkilä\nPuh. 050 913 2468\nSähköposti sanna.heikkila@example.com\n\nLiikunnallista syksyä!\nKuntokeskus Aurajoki\n\nTEST · sivu 1",
+                  "content": "\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKuntokeskus Aurajoki\n\nLinnankatu 50\n20100 Turku\n\nSanna Heikkilä\nPuistokatu 7 A 4\n20100 Turku\n\nJäsentiedote syksy 2026\n\nSyksyn ryhmäliikuntakausi alkaa maanantaina 7.9. Uusina tunteina ohjelmassa ovat kahvakuula ja venyttely.\nKuntosalı on avoinna arksin klo 6–22 ja viikonloppuisin klo 8–20.\nTarkista alla olevat jäsentietosi ja ilmoita muutoksista vastaanottoon.\n\n| Tunti | Päivä | Aika |\n|---|---|---|\n| Kahvakuula | Maanantai | 17.30 |\n| Venyttely | Keskiviikko | 18.00 |\n| Spinning | Lauantai | 10.00 |\n\nJäsentietosi\nSanna Heikkilä\nPuh. 050 913 2468\nSähköposti sanna.heikkila@example.com\n\nLiikunnallista syksyä!\nKuntokeskus Aurajoki\n\nTEST · sivu 1",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of the document. I will transcribe all visible text exactly as printed, preserving the layout, the table structure, and the special characters.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of the document. I will transcribe all visible text exactly as printed, preserving the layout, the table structure, and the special characters.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100707,
-            "id": "chatcmpl-9b8812c8-ece3-496a-8eec-b41a0a1bc10c",
+            "created": 1793699416,
+            "id": "chatcmpl-a3c59845-88a8-4fea-8cbd-cf86d3b0ba21",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.427613425,
+              "created": 1793699416.8030462,
+              "prompt_time": 0.07453779099999999,
+              "queue_time": 0.32923023799999995,
+              "total_time": 0.8336241245269775
+            },
             "usage": {
-              "completion_tokens": 331,
-              "prompt_tokens": 3988,
-              "total_tokens": 4319
+              "completion_tokens": 357,
+              "completion_tokens_details": {
+                "reasoning_tokens": 35
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2137
             }
           },
           "status": 200

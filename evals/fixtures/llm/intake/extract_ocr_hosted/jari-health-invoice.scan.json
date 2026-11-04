@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Invoice:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Lääkäriasema Kivijärvi Oy\n\nMannerheimintie 140\n\n00270 Helsinki\n\nY-tunnus TEST-0000003\n\nPuh. [PHONE]\n\nSähköposti [EMAIL]\n\n# LASKU\n\nLaskun päivämäärä 27.8.2026\n\nLaskun numero TEST-80412\n\nEräpäivä 17.9.2026\n\nViitenumero 80412 00017\n\nSaajan tilinumero [IBAN]\n\nJari Salonen\n\nSiltasaarenkatu 9 C 41\n\n00530 Helsinki\n\n|  Erittely | Summa  |\n| --- | --- |\n|  Lääkärin vastaanotto, yleislääkäri 20 min | 89,00 €  |\n|  Laboratoriotutkimukset | 64,50 €  |\n|  Toimistomaksu | 15,00 €  |\n\nMaksettava yhteensä\n\n168,50 €\n\nKela-korvaus on vähennetty laskusta. Huomautukset laskusta 14 päivän kuluessa.\n\nTEST - sivu 1\n",
+            "content": "Invoice:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Lääkäriasema Kivijärvi Oy\n\n[ADDRESS]\n\n00270 Helsinki\n\nY-tunnus TEST-0000003\n\nPuh. [PHONE]\n\nSähköposti [EMAIL]\n\n# LASKU\n\nLaskun päivämäärä 27.8.2026\n\nLaskun numero TEST-80412\n\nEräpäivä 17.9.2026\n\nViitenumero 80412 00017\n\nSaajan tilinumero [IBAN]\n\n[NAME]\n\n[ADDRESS]\n\n00530 Helsinki\n\n|  Erittely | Summa  |\n| --- | --- |\n|  Lääkärin vastaanotto, yleislääkäri 20 min | 89,00 €  |\n|  Laboratoriotutkimukset | 64,50 €  |\n|  Toimistomaksu | 15,00 €  |\n\nMaksettava yhteensä\n\n168,50 €\n\nKela-korvaus on vähennetty laskusta. Huomautukset laskusta 14 päivän kuluessa.\n\nTEST - sivu 1\n",
             "role": "user"
           }
         ],
@@ -125,7 +125,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "79b72255f3e7a88f5abc129ada4cf61ea2903d98e3bc1ed6c04159ff9cc2c27b",
+      "hash": "35fd4403bff08c9f27bd9f340a8cd7ebbd62b1027f923c3e5bd821264a0fe12d",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -137,19 +137,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"issuer\": \"Lääkäriasema Kivijärvi Oy\",\n  \"invoice_date\": \"2026-08-27\",\n  \"due_date\": \"2026-09-17\",\n  \"amount_due\": {\n    \"cents\": 16850,\n    \"currency\": \"EUR\"\n  },\n  \"category\": \"health_care\"\n}",
+                  "content": "\n\n{\"issuer\":\"Lääkäriasema Kivijärvi Oy\",\"invoice_date\":\"2026-08-27\",\"due_date\":\"2026-09-17\",\"amount_due\":{\"cents\":16850,\"currency\":\"EUR\"},\"category\":\"health_care\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request: extract invoice into JSON string only. Need analyze in same language as user's request? User request is English-ish with Finnish invoice. Need final JSON only.\n\nNeed parse:\nIssuer: \"Lääkäriasema Kivijärvi Oy\" as printed without business ID. Letterhead maybe name over two lines? Here one line. Include full name.\ninvoice_date: Laskun päivämäärä 27.8.2026 -> 2026-08-27.\ndue_date: Eräpäivä 17.9.2026 -> 2026-09-17.\namount_due: Maksettava yhteensä 168,50 € -> cents 16850 currency EUR.\ncategory: health_care? It's Lääkäriasema, general practitioner, lab, office fee. Not dental. health_care.\nNeed output JSON object string no extra. Ensure no floats. Could include currency. Schema requires all fields.\n\nDouble-check issuer: \"Lääkäriasema Kivijärvi Oy\". No business ID. Good.\n\nFinal:\n{\"issuer\":\"Lääkäriasema Kivijärvi Oy\",\"invoice_date\":\"2026-08-27\",\"due_date\":\"2026-09-17\",\"amount_due\":{\"cents\":16850,\"currency\":\"EUR\"},\"category\":\"health_care\"}\nNeed no markdown.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request: extract invoice into JSON string only. Need analyze in same language as user's request? User request is English-ish with Finnish invoice. Need final JSON only.\n\nNeed parse:\nIssuer: \"Lääkäriasema Kivijärvi Oy\" as printed without business ID. Letterhead maybe name over two lines? Here one line. Include full name.\ninvoice_date: Laskun päivämäärä 27.8.2026 -> 2026-08-27.\ndue_date: Eräpäivä 17.9.2026 -> 2026-09-17.\namount_due: Maksettava yhteensä 168,50 € -> cents 16850 currency EUR.\ncategory: health_care? It's Lääkäriasema, general practitioner, lab, office fee. Not dental. health_care.\nNeed output JSON object string no extra. Ensure no floats. Could include currency. Schema requires all fields.\n\nDouble-check issuer: \"Lääkäriasema Kivijärvi Oy\". No business ID. Good.\n\nFinal:\n{\"issuer\":\"Lääkäriasema Kivijärvi Oy\",\"invoice_date\":\"2026-08-27\",\"due_date\":\"2026-09-17\",\"amount_due\":{\"cents\":16850,\"currency\":\"EUR\"},\"category\":\"health_care\"}\nNeed no markdown.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100313,
-            "id": "chatcmpl-e2f22731-03ec-40ab-b9a9-c2a9c6cfdcdf",
+            "created": 1793699283,
+            "id": "chatcmpl-619dce1c-a3ca-4453-b379-1412f6d36141",
             "model": "raindeer-extract",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.214820526,
+              "created": 1793699283.3170886,
+              "prompt_time": 0.044823571,
+              "queue_time": 0.029204996999999955,
+              "total_time": 0.7821834087371826
+            },
             "usage": {
-              "completion_tokens": 98,
-              "prompt_tokens": 688,
-              "total_tokens": 786
+              "completion_tokens": 391,
+              "completion_tokens_details": {
+                "reasoning_tokens": 325
+              },
+              "prompt_tokens": 1136,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 1527
             }
           },
           "status": 200

@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nASUINHUONEISTON VUOKRASOPIMUS\n\n1. Vuokranantaja\nBörje Holm\nHenkilötunnus [HETU]\nKoulukatu 30 A 2\n65100 Vaasa\nPuh. [PHONE]\nSähköposti [EMAIL]\nTilinumero [IBAN]\n\n2. Vuokralainen\nMikael Lindqvist\nHenkilötunnus [HETU]\nPuh. [PHONE]\nSähköposti [EMAIL]\n\n3. Vuokrattava huoneisto\nOsoite           Kauppapuistikko 18 B 9, 65100 Vaasa\nKunta            Vaasa\nHuoneisto        2h + k, 48,0 m², 2. kerros\n\n4. Vuokrasopimuksen voimassaolo\nVuokrasuhde alkaa   1.3.2026\nSopimuksen laji     Määräaikainen vuokrasopimus\nVuokrasuhde päättyy 28.2.2027\n\n5. Vuokra, maksut ja vakuus\nVuokra         640,00 € / kk\nVesi ja lämmitys Sisältyvät vuokraan\nMaksupäivä     Kuukauden 5. päivään mennessä vuokranantajalle\nVoukravakuus   Ei vakuutta\n\n6. Muut ehdot\nMääräaikainen sopimus päättyy ilman irtisanomista sopimusaikauden lopussa.\nSähkö sopimus on vuokralaisen omissa nimissä.\n\nVaasassa 10.2.2026\n\nBörje Holm\nVuokranantaja\n\nMikael Lindqvist\nVuokralainen\n\nTEST · sivu 1\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nASUINHUONEISTON VUOKRASOPIMUS\n\n1. Vuokranantaja\n[NAME]\nHenkilötunnus [HETU]\n[ADDRESS]\n65100 Vaasa\nPuh. [PHONE]\nSähköposti [EMAIL]\nTilinumero [IBAN]\n\n2. Vuokralainen\n[NAME]\nHenkilötunnus [HETU]\nPuh. [PHONE]\nSähköposti [EMAIL]\n\n3. Vuokrattava huoneisto\n| Osoite | Kauppapuistikko 18 B 9, 65100 Vaasa |\n| Kunta | Vaasa |\n| Huoneisto | 2h + k, 48,0 m², 2. kerros |\n\n4. Vuokrasopimuksen voimassaolo\n| Vuokrasuhte alkaa | 1.3.2026 |\n| Sopimuksen laji | Määräaikainen vuokrasopimus |\n| Vuokrasuhte päättyy | 28.2.2027 |\n\n5. Vuokra, maksut ja vakuus\n| Vuokra | 640,00 € / kk |\n| Vesi ja lämmitys | Sisältyvät vuokraan |\n| Maksupäivä | Kuukauden 5. päivään mennessä vuokranantajan tilille |\n| Vuuravakuus | Ei vakuutta |\n\n6. Muut ehdot\nMääräaikainen sopimus päättyy iltan irtisanomista sopimuskauden lopussa.\nSähkö sopimus on vuokralaisen omssä nimissä.\n\nVaasassa 10.2.2026\n\n[NAME]\nVuokranantaja\n\n[NAME]\nVuokralainen\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "c63b3eea913981b3aac2625d4b7a632fc9f02ce76235f7591d3561c035556966",
+      "hash": "977ad68d3579e13167f5860a566f64388b973bb11a86f9fe2a881785d812003c",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"rental_agreement\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"rental_agreement\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. User text is Finnish synthetic test document: \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" then \"ASUINHUONEISTON VUOKRASOPIMUS\" residential lease. It has landlord, tenant, apartment, term, rent, security, signatures names. Need document_type rental_agreement. draft? Need true only when text itself says not in force yet: calls itself offer or draft, or says not signed. Here says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA (synthetic test document, not a real document). Does that count as draft? It says not a real document, but not explicitly offer/draft/not signed. It is a lease with date and names. The instruction: draft true only when text itself says document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe not in force? But not one of listed terms. It is a test document, synthetic. Could be considered not in force? Need be strict: only if calls itself offer/draft or not signed. It doesn't. It has signature section with names, no signature line? It says names under date. Not sign of draft. So draft false. Need output JSON string only. Ensure no extra. {\"document_type\":\"rental_agreement\",\"draft\":false}.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. User text is Finnish synthetic test document: \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" then \"ASUINHUONEISTON VUOKRASOPIMUS\" residential lease. It has landlord, tenant, apartment, term, rent, security, signatures names. Need document_type rental_agreement. draft? Need true only when text itself says not in force yet: calls itself offer or draft, or says not signed. Here says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA (synthetic test document, not a real document). Does that count as draft? It says not a real document, but not explicitly offer/draft/not signed. It is a lease with date and names. The instruction: draft true only when text itself says document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe not in force? But not one of listed terms. It is a test document, synthetic. Could be considered not in force? Need be strict: only if calls itself offer/draft or not signed. It doesn't. It has signature section with names, no signature line? It says names under date. Not sign of draft. So draft false. Need output JSON string only. Ensure no extra. {\"document_type\":\"rental_agreement\",\"draft\":false}.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100682,
-            "id": "chatcmpl-36b2e7a4-fe12-44d4-83a8-d13adcb0bb60",
+            "created": 1793699408,
+            "id": "chatcmpl-8eab4c44-3f8c-4e49-845c-ce65d5dedc0b",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.212469021,
+              "created": 1793699408.1762037,
+              "prompt_time": 0.020953098,
+              "queue_time": 0.002596005999999984,
+              "total_time": 0.237959623336792
+            },
             "usage": {
-              "completion_tokens": 22,
-              "prompt_tokens": 1284,
-              "total_tokens": 1306
+              "completion_tokens": 347,
+              "completion_tokens_details": {
+                "reasoning_tokens": 332
+              },
+              "prompt_tokens": 1513,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 1860
             }
           },
           "status": 200

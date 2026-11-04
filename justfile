@@ -116,6 +116,12 @@ record-ocr *args:
 record-text-path *args:
     {{ uv_run }} python -m raindeer.evals.text_path {{ args }}
 
+# Record the verifier's cassettes on a few labelled claims of the agent eval (task 7.11);
+# `--live` runs without writing cassettes, `--case ID` limits it
+[working-directory('backend')]
+record-verify *args:
+    {{ uv_run }} python -m raindeer.evals.agents.verify_cases {{ args }}
+
 # Record classification and extraction cassettes on the golden scans, on each image path (owner's
 # machine; OCR replays from record-ocr's cassettes); `--live`, `--stage`, `--path`, `--document`,
 # `--type` and `--missing` limit it

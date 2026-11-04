@@ -37,6 +37,7 @@ from raindeer.intake.ocr import ocr_provider
 from raindeer.intake.paths import OCR_PARSE_PATHS
 from raindeer.intake.pipeline import EXTRACTION_FAILURES
 from raindeer.llm.client import LlmClient
+from raindeer.llm.errors import BUDGET_EXCEEDED, ModelRequestError
 from raindeer.llm.replay import ReplayTransport
 from raindeer.llm.tracing import ModelTracer
 
@@ -180,6 +181,13 @@ def _client(settings: Settings, mode: LlmReplayMode, cassette: Path) -> LlmClien
     return LlmClient.from_settings(settings, transport=transport, tracer=ModelTracer.disabled())
 
 
+def _stop_on_spent_budget(error: Exception) -> None:
+    """A spent gateway budget isn't the case's failure: it stops the run, as an unavailable model
+    does, instead of reporting every case failed (task 7.4b)."""
+    if isinstance(error, ModelRequestError) and error.reason == BUDGET_EXCEEDED:
+        raise error
+
+
 @dataclass
 class _Runner:
     settings: Settings
@@ -221,6 +229,7 @@ class _Runner:
                     correlation_id=case.name,
                 )
         except EXTRACTION_FAILURES as error:
+            _stop_on_spent_budget(error)
             self._add(self._failed(case, "text_layer", type(error).__name__, started))
             return
         self._add(self._extracted(case, "text_layer", extraction, time.perf_counter() - started))
@@ -272,6 +281,7 @@ class _Runner:
                     scan_pages(case.pdf), correlation_id=case.name
                 )
         except EXTRACTION_FAILURES as error:
+            _stop_on_spent_budget(error)
             seconds = time.perf_counter() - started
             record = TextRecord(case, source_of(provider), None, type(error).__name__, seconds)
         else:
@@ -288,6 +298,7 @@ class _Runner:
             ) as llm:
                 result = await classify(llm, pages, correlation_id=case.name)
         except EXTRACTION_FAILURES as error:
+            _stop_on_spent_budget(error)
             seconds = time.perf_counter() - started
             self._add(ClassificationRecord(case, source, None, type(error).__name__, seconds))
             return
@@ -327,6 +338,7 @@ class _Runner:
                         correlation_id=case.name,
                     )
         except EXTRACTION_FAILURES as error:
+            _stop_on_spent_budget(error)
             return self._failed(case, path, type(error).__name__, started)
         return self._extracted(case, path, extraction, time.perf_counter() - started)
 

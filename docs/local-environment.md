@@ -50,8 +50,9 @@ Budget (owner, 2026-10-29, ADR-0022): about 100 €, 40 € development and test
 30 € reserve. Each developer's gateway on the development mapping stops at `max_budget` 15 USD;
 the showcase mapping at 35 USD; both with `budget_duration: 365d` (LiteLLM needs one; the window
 outlasts the project). After editing a mapping, `docker restart raindeer-litellm-1`: the file is
-mounted, so `just up` doesn't recreate the container. Past the cap the gateway answers 429
-(task 5.16b), which the client retries as transient before `ModelUnavailableError`.
+mounted, so `just up` doesn't recreate the container. Past the cap the gateway answers 429 with
+the error type `budget_exceeded` (tasks 5.16b, 7.4), which the client raises at once as
+`ModelRequestError` (`reason` `budget_exceeded`); other 429s are retried as transient.
 Providers' pages on 2026-10-29 match the table: Cerebras' Developer tier (pay as you go, "not
 intended for production use") lists only Qwen 3.8 27B and GPT-OSS 120B; Voyage gives
 `voyage-4` 200 M free tokens. Cerebras refuses a direct-vision request of five page images with

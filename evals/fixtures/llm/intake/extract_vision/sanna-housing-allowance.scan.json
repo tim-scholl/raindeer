@@ -2,8 +2,8 @@
   "format": 1,
   "interactions": [
     {
-      "body_sha256": "efb7f605e104d43a71ebcda78d9a2bbd3d46282a84919d4c1670c200ad57fa53",
-      "hash": "9df49a67e190971dae6d1d99a5c2868b3931e895e458cc76dd990b5cf2b459de",
+      "body_sha256": "963b5f4fd0d24acadd45a29ba10c71f037561736f4c9b240097751ca62b113c0",
+      "hash": "f0c5dc9349bfe2d3afa95534d77a0feefc21315990355261f2269094dab8d107",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"authority\": \"kela\",\n  \"benefit\": \"housing_allowance\",\n  \"decision_date\": \"2026-09-04\",\n  \"sent_date\": \"2026-09-04\",\n  \"delivery_method\": \"post\",\n  \"legal_basis\": [\n    \"Laki yleisestä asumistuesta (938/2014) 7 §\"\n  ],\n  \"appeal\": {\n    \"type\": \"reconsideration\",\n    \"recipient\": \"Kela, PL 10, 00056 KELA\",\n    \"period_days\": 30\n  },\n  \"periods\": [\n    {\n      \"period\": {\n        \"start\": \"2026-09-01\",\n        \"end\": \"2027-08-31\"\n      },\n      \"amount\": {\n        \"cents\": 31800,\n        \"currency\": \"EUR\"\n      },\n      \"income_basis_monthly\": {\n        \"cents\": 124000,\n        \"currency\": \"EUR\"\n      }\n    }\n  ]\n}",
+                  "content": "\n\n{\"authority\": \"kela\", \"benefit\": \"housing_allowance\", \"decision_date\": \"2026-09-04\", \"sent_date\": \"2026-09-04\", \"delivery_method\": \"post\", \"legal_basis\": [\"Laki yleisestä asumistuesta (938/2014) 7 §\"], \"appeal\": {\"type\": \"appeal\", \"recipient\": \"Kela, PL 10, 00056 KELA\", \"period_days\": 30}, \"periods\": [{\"period\": {\"start\": \"2026-09-01\", \"end\": \"2027-08-31\"}, \"amount\": {\"cents\": 31800, \"currency\": \"EUR\"}, \"income_basis_monthly\": {\"cents\": 124000, \"currency\": \"EUR\"}}]}",
+                  "provider_specific_fields": {
+                    "reasoning": "Let me extract the values from the two pages.\n\nPage 1:\n- Authority: Kela / Kansaneläkelaitos → kela\n- Benefit: Yleinen asumistuki → housing_allowance\n- Päätöspäivä (decision_date): 4.9.2026 → 2026-09-04\n- Lähetyspäivä (sent_date): 4.9.2026 → 2026-09-04\n- Delivery method: \"Päätös on lähetetty sinulle postitse.\" → post\n- Legal basis: \"Laki yleisestä asumistuesta (938/2014) 7 §\"\n- Period row: 1.9.2026–31.8.2027, Asumistuki kuukaudessa 318,00 €, Huomioitu tulo kuukaudessa 1 240,00 €\n\nPage 2 (Muutoksenhakuohje):\n- \"voit hakea siihen muutosta valittamalla sosiaaliturvan muutoksenhakulautakunnalta. Valitus on toimitettava Kelaan 30 päivän kuluessa...\"\n- The first step named is \"valittamalla\" / \"Valitus\" → appeal (valitus)\n- Recipient: \"Kela, PL 10, 00056 KELA\"\n- period_days: 30\n\nLet me double check the appeal type. The text says \"voit hakea siihen muutosta valittamalla sosiaaliturvan muutoksenhakulautakunnalta.\" So the first step is valitus (appeal). Good.\n\nRecipient address as printed on one line: \"Kela, PL 10, 00056 KELA\"\n\nNow periods: start 2026-09-01, end 2027-08-31, amount 31800 cents, income_basis_monthly 124000 cents.\n\nLegal basis: \"Laki yleisestä asumistuesta (938/2014) 7 §\"\n\nAll set.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "Let me extract the values from the two pages.\n\nPage 1:\n- Authority: Kela / Kansaneläkelaitos → kela\n- Benefit: Yleinen asumistuki → housing_allowance\n- Päätöspäivä (decision_date): 4.9.2026 → 2026-09-04\n- Lähetyspäivä (sent_date): 4.9.2026 → 2026-09-04\n- Delivery method: \"Päätös on lähetetty sinulle postitse.\" → post\n- Legal basis: \"Laki yleisestä asumistuesta (938/2014) 7 §\"\n- Period row: 1.9.2026–31.8.2027, Asumistuki kuukaudessa 318,00 €, Huomioitu tulo kuukaudessa 1 240,00 €\n\nPage 2 (Muutoksenhakuohje):\n- \"voit hakea siihen muutosta valittamalla sosiaaliturvan muutoksenhakulautakunnalta. Valitus on toimitettava Kelaan 30 päivän kuluessa...\"\n- The first step named is \"valittamalla\" / \"Valitus\" → appeal (valitus)\n- Recipient: \"Kela, PL 10, 00056 KELA\"\n- period_days: 30\n\nLet me double check the appeal type. The text says \"voit hakea siihen muutosta valittamalla sosiaaliturvan muutoksenhakulautakunnalta.\" So the first step is valitus (appeal). Good.\n\nRecipient address as printed on one line: \"Kela, PL 10, 00056 KELA\"\n\nNow periods: start 2026-09-01, end 2027-08-31, amount 31800 cents, income_basis_monthly 124000 cents.\n\nLegal basis: \"Laki yleisestä asumistuesta (938/2014) 7 §\"\n\nAll set.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100762,
-            "id": "chatcmpl-c1eb7f7c-37b5-4bab-8ae2-3f9c8c057414",
+            "created": 1793699434,
+            "id": "chatcmpl-ae96f3e8-7b74-463a-aba1-ff86f01a9caa",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.427689344,
+              "created": 1793699434.043744,
+              "prompt_time": 0.17261881299999998,
+              "queue_time": 0.581658547,
+              "total_time": 1.1844532489776611
+            },
             "usage": {
-              "completion_tokens": 276,
-              "prompt_tokens": 8251,
-              "total_tokens": 8527
+              "completion_tokens": 696,
+              "completion_tokens_details": {
+                "reasoning_tokens": 493
+              },
+              "prompt_tokens": 4846,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 3102
+              },
+              "total_tokens": 5542
             }
           },
           "status": 200

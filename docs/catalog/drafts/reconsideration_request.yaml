@@ -1,0 +1,166 @@
+# Reconsideration request (oikaisuvaatimus) against a Kela decision on basic toimeentulotuki
+# (task 7.9, ADR-0025). Kela's toimeentulotuki decisions are reconsidered first (1412/1997 § 24);
+# the request is made in writing to Kela within 30 days of service, naming the decision, the
+# change asked for and its grounds (434/2003 §§ 49 c-49 d).
+#
+# Drafted by the agent for the owner's sign-off (STATUS.md, "Needs owner review"): templates,
+# recipient, where to submit and citations. Not legal advice and not checked by a lawyer.
+# Format: docs/catalog/README.md, "Draft specs". Quotes: the wording in force on 2026-11-03 in the
+# recorded Finlex fixtures (evals/fixtures/corpus/finlex).
+
+type: reconsideration_request
+version: 1
+description: >-
+  A request to Kela to reconsider its decision on basic toimeentulotuki. Starts from a decision
+  whose appeal instructions name a reconsideration. The drafter writes the change asked for and
+  its grounds; the user adds their own words and attachments.
+languages: [fi, sv]
+
+sources:
+  - object_type: decision
+    appeal_type: reconsideration
+    benefits: [toimeentulotuki]
+
+# Kela decides basic toimeentulotuki; the supplementary and preventive kinds are the wellbeing
+# services county's (1412/1997 § 17(1) names both), outside the MVP. § 24(1) sends the appeal of
+# the county's decisions elsewhere.
+benefit_names:
+  toimeentulotuki: {fi: perustoimeentulotuki, sv: grundläggande utkomststöd}
+
+# The request goes to the authority that made the decision (434/2003 § 49 d).
+recipients:
+  - code: kela
+    name:
+      fi: Kansaneläkelaitos (Kela)
+      sv: Folkpensionsanstalten (FPA)
+      en: Kela (the Social Insurance Institution of Finland)
+
+where_to_submit:
+  - code: kela_eservice
+    text:
+      fi: Kelan asiointipalvelussa OmaKelassa.
+      sv: I FPA:s e-tjänst MittFPA.
+      en: In Kela's e-service OmaKela.
+  - code: kela_post
+    text:
+      fi: Postitse Kelaan päätöksen oikaisuvaatimusohjeessa mainittuun osoitteeseen.
+      sv: Per post till FPA under den adress som anges i anvisningen om omprövning i beslutet.
+      en: By post to Kela, at the address given in the decision's reconsideration instructions.
+  - code: kela_office
+    text:
+      fi: Kelan palvelupisteeseen.
+      sv: Till FPA:s serviceställe.
+      en: At a Kela service point.
+
+fields:
+  - name: decision_date
+    kind: slot
+    slot: decision.decision_date
+    description: The date of the decision, from the stored decision.
+  - name: demand
+    kind: drafted
+    max_length: 1500
+    description: The change the user asks for (434/2003 § 49 d).
+  - name: grounds
+    kind: drafted
+    max_length: 6000
+    description: Why, citing the decision and the acts; verified claims (ADR-0024).
+  - name: own_words
+    kind: user_text
+    required: false
+    max_length: 6000
+    description: Anything the user adds in their own words.
+  - name: attachments
+    kind: user_text
+    required: false
+    max_length: 1000
+    description: Attachments the user lists, besides the copy of the decision.
+
+templates:
+  fi: |
+    OIKAISUVAATIMUS
+
+    Vastaanottaja: {recipient}
+
+    Oikaisun vaatija
+    Nimi: ______________________________
+    Henkilötunnus: ______________________________
+    Osoite: ______________________________
+    Puhelinnumero: ______________________________
+
+    Päätös, johon vaadin oikaisua
+    Päätöksen antaja: Kansaneläkelaitos (Kela)
+    Päätöksen päivämäärä: {decision_date}
+    Etuus: {benefit_name}
+
+    Millaista oikaisua vaadin
+    {demand}
+
+    Perusteet
+    {grounds}
+
+    {own_words}
+
+    Liitteet
+    - Jäljennös päätöksestä, johon vaadin oikaisua
+    {attachments}
+
+    Päiväys ja allekirjoitus
+    Paikka ja päivämäärä: ______________________________
+    Allekirjoitus: ______________________________
+    Nimenselvennys: ______________________________
+  sv: |
+    BEGÄRAN OM OMPRÖVNING
+
+    Mottagare: {recipient}
+
+    Den som begär omprövning
+    Namn: ______________________________
+    Personbeteckning: ______________________________
+    Adress: ______________________________
+    Telefonnummer: ______________________________
+
+    Beslut som omprövning begärs i
+    Beslutet har fattats av: Folkpensionsanstalten (FPA)
+    Beslutets datum: {decision_date}
+    Förmån: {benefit_name}
+
+    Hurdan omprövning som begärs
+    {demand}
+
+    Grunder
+    {grounds}
+
+    {own_words}
+
+    Bilagor
+    - Kopia av beslutet som omprövning begärs i
+    {attachments}
+
+    Datum och underskrift
+    Ort och datum: ______________________________
+    Underskrift: ______________________________
+    Namnförtydligande: ______________________________
+
+required_citations:
+  - statute: 1412/1997
+    section: "24"
+    quote:
+      fi: Tässä laissa tarkoitettuun Kansaneläkelaitoksen päätökseen saa vaatia oikaisua.
+      sv: Omprövning av ett i denna lag avsett beslut av Folkpensionsanstalten får begäras.
+  - statute: 434/2003
+    section: 49c
+    quote:
+      fi: Oikaisuvaatimus on tehtävä 30 päivän kuluessa päätöksen tiedoksisaannista.
+      sv: En begäran om omprövning ska göras inom 30 dagar från delfåendet av beslutet.
+  - statute: 434/2003
+    section: 49d
+    quote:
+      fi: Oikaisuvaatimuskirjelmässä on ilmoitettava päätös, johon vaaditaan oikaisua, sekä se, millaista oikaisua vaaditaan ja millä perusteilla sitä vaaditaan.
+      sv: Av skrivelsen ska framgå vilket beslut som avses, hurdan omprövning som begärs och på vilka grunder omprövning begärs.
+
+golden_cases:
+  - persona: jari
+    document: jari-toimeentulotuki
+    period_start: 2026-10-01
+    language: fi

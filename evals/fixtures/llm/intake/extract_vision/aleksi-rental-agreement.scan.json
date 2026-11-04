@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"signed_date\": \"2026-04-20\",\n  \"start_date\": \"2026-05-01\",\n  \"end_date\": null,\n  \"rent_monthly\": {\n    \"cents\": 78000,\n    \"currency\": \"EUR\"\n  },\n  \"utilities_monthly\": {\n    \"cents\": 2500,\n    \"currency\": \"EUR\"\n  },\n  \"deposit\": {\n    \"cents\": 156000,\n    \"currency\": \"EUR\"\n  },\n  \"municipality\": \"Tampere\"\n}",
+                  "content": "\n\n{\"signed_date\":\"2026-04-20\",\"start_date\":\"2026-05-01\",\"end_date\":null,\"rent_monthly\":{\"cents\":78000,\"currency\":\"EUR\"},\"utilities_monthly\":{\"cents\":2500,\"currency\":\"EUR\"},\"deposit\":{\"cents\":156000,\"currency\":\"EUR\"},\"municipality\":\"Tampere\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "Let me extract the values from this Finnish rental agreement.\n\n- signed_date: \"Tampereella 20.4.2026\" next to signatures → 2026-04-20\n- start_date: \"Sopimus on voimassa toistaiseksi 1.5.2026 alkaen.\" → 2026-05-01\n- end_date: \"toistaiseksi\" = until further notice → null\n- rent_monthly: \"Vuokra on 780,00 € kuukaudessa.\" → 78000 cents\n- utilities_monthly: \"Vesimaksu (kiinteä): 25,00 € kuukaudessa.\" → fixed monthly charge → 2500 cents\n- deposit: \"Vakuutena 1 560,00 €\" → 156000 cents\n- municipality: address \"Kalevantie 41 B 23, 33100 Tampere\" → Tampere\n\nAll clear. Let me build the JSON.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "Let me extract the values from this Finnish rental agreement.\n\n- signed_date: \"Tampereella 20.4.2026\" next to signatures → 2026-04-20\n- start_date: \"Sopimus on voimassa toistaiseksi 1.5.2026 alkaen.\" → 2026-05-01\n- end_date: \"toistaiseksi\" = until further notice → null\n- rent_monthly: \"Vuokra on 780,00 € kuukaudessa.\" → 78000 cents\n- utilities_monthly: \"Vesimaksu (kiinteä): 25,00 € kuukaudessa.\" → fixed monthly charge → 2500 cents\n- deposit: \"Vakuutena 1 560,00 €\" → 156000 cents\n- municipality: address \"Kalevantie 41 B 23, 33100 Tampere\" → Tampere\n\nAll clear. Let me build the JSON.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099602,
-            "id": "chatcmpl-8cb2fbb6-ef76-4de2-a18c-7b7a747e35c0",
+            "created": 1793699038,
+            "id": "chatcmpl-10d211c5-2f3b-4ce7-a6df-005ee2a8f21a",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.31025462,
+              "created": 1793699038.5401285,
+              "prompt_time": 0.101985689,
+              "queue_time": 0.059929761000000026,
+              "total_time": 0.4743001461029053
+            },
             "usage": {
-              "completion_tokens": 151,
-              "prompt_tokens": 4164,
-              "total_tokens": 4315
+              "completion_tokens": 338,
+              "completion_tokens_details": {
+                "reasoning_tokens": 248
+              },
+              "prompt_tokens": 2413,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2751
             }
           },
           "status": 200

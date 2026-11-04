@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nPirkanmaan työllisyysalue\nKelloportinkatu 1\n33100 Tampere\n1.10.2026\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\nKutsu työnhakukeskusteluun\nSinulle on varattu aika työnhakukeskusteluun. Keskustelussa käymme läpi työnhakusi tilanteen ja sovimme\nseuraavista toimista.\nAika: tiistai 13.10.2026 klo 10.00\nPaikka: puhelinaika, soitamme sinulle.\nJos aika ei sovi, ilmoita siitä yhteyshenkilölle viimeistään edellisenä päivänä.\nYhteyshenkilö\nRiikka Laine\nPuh. [PHONE]\nSähköposti [EMAIL]\nYstävällisin terveisin\nPirkanmaan työllisyysalue\nTyöllisyyspalvelut\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nPirkanmaan työllisyysalue\n[ADDRESS]\n33100 Tampere\n1.10.2026\n[NAME]\n[ADDRESS]\n33100 Tampere\nKutsu työnhakukeskusteluun\n[NAME] on varattu aika työnhakukeskusteluun. Keskustelussa käymme läpi työnhakusi tilanteen ja sovimme\nseuraavista toimista.\nAika: tiistai 13.10.2026 klo 10.00\nPaikka: puhelinaika, soitamme sinulle.\nJos aika ei sovi, ilmoita siitä yhteyshenkilölle viimeistään edellisenä päivänä.\nYhteyshenkilö\n[NAME]\nPuh. [PHONE]\nSähköposti [EMAIL]\n[NAME] terveisin\nPirkanmaan työllisyysalue\nTyöllisyyspalvelut\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "a7fdc2e73ee74d4b44975a64942cc3c549c373bde8ea565fca7ac7f611a6da22",
+      "hash": "fd17ee8d019db73765e3f6f1c3f9bd5fca7f2cb3f05dfdd7c40597371e06b400",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"employment_services_letter\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"employment_services_letter\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need classify document. User text Finnish. Need output JSON only. Need analyze in same language? User request is English mostly with Finnish document. We can think in English? Need final JSON.\n\nDocument: TEST synthetic test document. Pirkanmaan työllisyysalue, Kutsu työnhakukeskusteluun. This is public employment services letter invitation to job search discussion. document_type employment_services_letter. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean not in force? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. It says synthetic test document, not real document. Is that draft? It is not a real document, but not necessarily draft? The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe not in force? But not one of listed terms. It is a test document. Could be considered not in force? Need decide. The document is a test synthetic document, not real. But draft definition narrow: offer/draft/not signed. It doesn't say luonnos, ei allekirjoitettu, anbud, utkast. It says test, not real. Does that imply not in force? Maybe yes? But \"draft is true only when the text itself says the document is not in force yet\". A test document is not in force? It says not a real document. But likely not draft because it's a test, not a draft. Need choose false? Let's inspect: \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" = TEST - SYNTHETIC TEST DOCUMENT, NOT A REAL DOCUMENT. It is not in force? It is a fake/test. But draft is about not in force yet, e.g. offer/draft. A test document may be not real, but not a draft. The schema likely expects draft false unless explicit draft. I'd output false.\n\nNeed ensure JSON string only. {\"document_type\":\"employment_services_letter\",\"draft\":false}\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need classify document. User text Finnish. Need output JSON only. Need analyze in same language? User request is English mostly with Finnish document. We can think in English? Need final JSON.\n\nDocument: TEST synthetic test document. Pirkanmaan työllisyysalue, Kutsu työnhakukeskusteluun. This is public employment services letter invitation to job search discussion. document_type employment_services_letter. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean not in force? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. It says synthetic test document, not real document. Is that draft? It is not a real document, but not necessarily draft? The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe not in force? But not one of listed terms. It is a test document. Could be considered not in force? Need decide. The document is a test synthetic document, not real. But draft definition narrow: offer/draft/not signed. It doesn't say luonnos, ei allekirjoitettu, anbud, utkast. It says test, not real. Does that imply not in force? Maybe yes? But \"draft is true only when the text itself says the document is not in force yet\". A test document is not in force? It says not a real document. But likely not draft because it's a test, not a draft. Need choose false? Let's inspect: \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" = TEST - SYNTHETIC TEST DOCUMENT, NOT A REAL DOCUMENT. It is not in force? It is a fake/test. But draft is about not in force yet, e.g. offer/draft. A test document may be not real, but not a draft. The schema likely expects draft false unless explicit draft. I'd output false.\n\nNeed ensure JSON string only. {\"document_type\":\"employment_services_letter\",\"draft\":false}\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099155,
-            "id": "chatcmpl-1c89e494-6d5c-4fd4-9f02-e6da70b1f98e",
+            "created": 1793698844,
+            "id": "chatcmpl-ca94c6bd-96be-4091-9aa5-17d3a5df8dcf",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.373010915,
+              "created": 1793698844.1540358,
+              "prompt_time": 0.047170602,
+              "queue_time": 0.335399564,
+              "total_time": 0.7574310302734375
+            },
             "usage": {
-              "completion_tokens": 21,
-              "prompt_tokens": 1100,
-              "total_tokens": 1121
+              "completion_tokens": 503,
+              "completion_tokens_details": {
+                "reasoning_tokens": 489
+              },
+              "prompt_tokens": 1309,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 1812
             }
           },
           "status": 200

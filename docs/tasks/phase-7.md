@@ -56,7 +56,8 @@ Phase done when:
   a `forbidden` command is never offered as a tool (tests); no model or provider name outside
   `infra/litellm` (existing test); tests and CI never call a model
 - [ ] ADR-0023, ADR-0024 and ADR-0025 accepted; `just lint test` and CI green; owner ran
-  `just migrate` (migration 0008); live spend per task in its Notes, within the development cap
+  `just migrate` (migrations 0008 and 0009); live spend per task in its Notes, within the
+  development cap
 
 Who runs what: any developer with the provider keys may make live calls and record, within their
 gateway's cap (ADR-0022); tests and CI replay. The owner accepts the ADRs, approves the redaction
@@ -68,7 +69,11 @@ confirms the SSE framing and the examples against the AI SDK version they pin, b
 Merges to `main` (re-plan 2026-10-28: API changes reach `main` in small merges): M1 after 7.1 and
 7.2 (with whichever of 7.3–7.5 are done), M2 after 7.12 and 7.13 (real explanation and chat
 endpoints), M3 at the end of the phase (7.17). Each from `phase-7/agents` at a clean point, all
-checks green.
+checks green. M1 merged as PR #8 on 2026-11-02 with 7.1–7.3; 7.4, 7.4b and 7.5 go to `main` with
+M2 (owner, 2026-11-03: no extra merge). The phase 8 developer started from `main` after M1
+(owner, 2026-11-03); until M2, `main`'s housing allowance and yleistuki letters still name a
+reconsideration (same dates, marked as estimates), so nothing in phase 8 should depend on their
+deadline kind or reminder text.
 
 Budget: every call is on the development mapping (Qwen 3.8 27B on explain, draft and small,
 GPT-OSS 120B on verify). An explanation with its verification is roughly 20–40k tokens, a few
@@ -93,15 +98,16 @@ Not in this phase:
 
 Order: 7.1, 7.2, 7.3, 7.4 and 7.5 in parallel (7.1 waits for the ADRs) → M1 → 7.6, 7.7, 7.8 and
 7.9 (need 7.1; 7.8 also 7.2) → 7.10 (needs 7.9) and 7.11 (needs 7.6) → 7.12, 7.13 and 7.14 (need
-7.11; 7.13 also 7.8, 7.14 also 7.10) and 7.15 (needs 7.10) → M2 after 7.12 and 7.13 → 7.16
-(needs 7.3–7.5, 7.8 signed off, 7.12–7.14) → 7.17 → M3.
+7.11; 7.13 also 7.8, 7.14 also 7.10) and 7.15 (needs 7.10), 7.8b (needs 7.8), 7.3b (needs 7.11,
+added 2026-11-04) → M2 after 7.12 and 7.13 → 7.16 (needs 7.3–7.5, 7.3b, 7.8 signed off, 7.8b,
+7.12–7.14) → 7.17 → M3.
 "Parallel: yes" marks tasks whose contracts are fixed and whose files are disjoint, if a second
 worktree is used.
 
 ---
 
 ## 7.1 The agents' API contract, merged early
-Status: implemented (2026-11-02); done once M1 is merged
+Status: done (M1 merged as PR #8 (2026-11-02, at `80b87bf`: 7.1, 7.2 and 7.3))
 Depends on: owner: ADR-0023, ADR-0024 and ADR-0025 accepted (2026-11-02)
 Suggested model: opus high
 
@@ -140,8 +146,8 @@ Done when:
   byte)
 - [x] The SSE framing is written into ADR-0023 (amendment 2026-11-02); the phase 8 developer's
   confirmation moved to phase 8's start, before 7.13 (owner, 2026-11-02: phase 8 forks from M1)
-- [ ] `just lint test` green; M1 opened by the owner (with 7.2) and merged to `main` — `just lint
-  test` green 2026-11-02 (5,652 backend, frontend green); M1 waits for 7.2 and the owner
+- [x] `just lint test` green; M1 opened by the owner (with 7.2) and merged to `main` — `just lint
+  test` green 2026-11-02 (5,652 backend, frontend green); M1 merged as PR #8 (2026-11-02, at `80b87bf`: 7.1, 7.2 and 7.3)
 
 Notes:
 - Owner at the plan (2026-11-02): approved as proposed. Changed during the session, with the
@@ -150,6 +156,7 @@ Notes:
 - `GET /v1/drafts/{id}` is implemented, not a 501: no later task owned it (7.10 lists only the
   commands, 7.15 only the export). It returns the stored fields untyped, without claims;
   7.10 (field kinds from the specs) and 7.14 (drafted fields' claims, `removed_claims`) fill it in.
+  (2026-11-04: the field kinds moved to 7.14 with the claims; 7.10 added `language`.)
 - The SSE framing follows the AI SDK UI message stream `v1` as documented at ai-sdk.dev
   (2026-11-02, no version stated): `start`, transient `data-user-message` and `data-status`,
   `data-tool` (name and returned objects, no arguments), `data-answer`, `finish`, or `error` with a
@@ -176,7 +183,7 @@ Notes:
 - No live call, spend 0.
 
 ## 7.2 Seed command for synthetic persona case files
-Status: implemented (2026-11-02); done once M1 is merged
+Status: done (M1 merged as PR #8 (2026-11-02, at `80b87bf`: 7.1, 7.2 and 7.3))
 Depends on: phase 5 merged (PR #7)
 Suggested model: sonnet high
 Parallel: yes (with 7.1, 7.3, 7.4, 7.5)
@@ -201,7 +208,7 @@ Done when:
   (test with an empty cassette)
 - [x] The five personas seed into the dev stack (`just up`), one persona at a time per realm test
   user (`aino.testi`, `eero.testi`; no realm change); commands listed in the README
-- [ ] `just lint test` green; in M1 with 7.1 (green 2026-11-02; M1 open)
+- [x] `just lint test` green; in M1 with 7.1 (green 2026-11-02; M1 merged as PR #8 (2026-11-02, at `80b87bf`: 7.1, 7.2 and 7.3))
 
 Notes:
 - Owner at the plan (2026-11-02): approved as proposed. The seed runs on its own clock (each
@@ -303,8 +310,57 @@ Notes:
 - Spend: one live extraction run on the development mapping, estimated 1.2 USD (5.16b's same run
   1.18 USD); not read from the gateway's spend log.
 
-## 7.4 A spent budget fails as a rejected request
+## 7.3b Redaction keeps the words of Swedish text
 Status: todo
+Depends on: 7.3, 7.11; owner approves the rule at the plan (an egress change, ADR-0017)
+Suggested model: opus high
+Parallel: yes (with 7.12–7.15)
+
+Found in 7.11 (owner, 2026-11-04: planned as a task before 7.16): `redact` runs the Finnish NER
+model (`fi_core_news_lg`) on every text, and on Swedish text it takes ordinary words for names.
+Measured on the agent eval's own texts, which hold no names: 2 of 10 Swedish claims and 1 of 8
+Swedish questions change, no Finnish (63 claims, 34 questions) or English text:
+- c-43 "Ändring i ett beslut om bostadsbidrag …" → "[NAME] ett beslut …";
+- c-45 "… om hushållet byter bostad." → "… om hushållet [NAME].";
+- in-27 "… och vart skickar jag dem?" → "… och vart [NAME]".
+
+Every agent's text goes through `redact` on its way to a hosted alias: the user's question, the
+model's own text in the loop (7.6) and each claim the verifier judges (7.11), so a mangled claim
+can be removed and a mangled question misread. The parked 7.3 strings in the Swedish intake text
+("Folkpensionsanstalten", "Boendestöd", "Som inkomst") look like the same cause.
+
+- Candidates, measured on the samples below before the owner picks (one or both):
+  - a name span none of whose words starts with a capital in the original text is kept (fixes
+    c-45 and in-27, not c-43; a name the user writes in lower case would reach the model);
+  - Swedish text analysed with a Swedish spaCy pipeline, `redact` taking the text's language
+    from its caller (the run's locale, the document's language); a new dependency the owner
+    approves (pinned like `fi-core-news-lg` in `backend/pyproject.toml`).
+- Tests first: c-43, c-45, in-27 and the three parked strings keep their words; the personas'
+  names in Swedish and Finnish sentences (first word of a sentence, after a preposition, in
+  capitals, inflected) are still replaced.
+- Over the agent eval's claims and questions (`evals/golden/agents/`): no text changed by
+  redaction (now 3 of 126).
+- Over the recorded intake messages, old code against new (as in 7.3): no golden name newly
+  kept; the other false positives counted before and after.
+- The extraction eval on the development mapping with `--live` (report, no cassette), as in
+  7.3: redaction recall per category no lower than 7.3's run (about 1.2 USD).
+- c-43 re-recorded (`just record-verify --case c-43`) and the strict xfail in
+  `tests/agents/test_agents_verifier_cassettes.py` removed.
+
+Files: `backend/src/raindeer/security/pii.py`, its callers if `redact` takes a language,
+`backend/pyproject.toml` and `uv.lock` (if a Swedish pipeline), `backend/tests/security/`, an
+ADR-0017 amendment, `evals/reports/`, `evals/fixtures/llm/agents/verify/c-43.json`,
+`backend/tests/agents/test_agents_verifier_cassettes.py`.
+
+Done when:
+- [ ] The tests above pass; the owner approved the rule (and a new dependency, if any)
+- [ ] The eval set's texts unchanged by redaction; the intake comparison in Notes
+- [ ] The live extraction eval report committed, recall per category no lower than 7.3's, spend
+  in Notes
+- [ ] c-43 re-recorded, the xfail gone; `just lint test` green
+
+## 7.4 A spent budget fails as a rejected request
+Status: done
 Depends on: —
 Suggested model: sonnet medium
 Parallel: yes (with 7.1, 7.2, 7.3, 7.5)
@@ -321,12 +377,97 @@ capped reranker falls back quietly (ADR-0022, Errors, isn't met).
 Files: `backend/src/raindeer/llm/client.py`, `backend/tests/llm/`, an ADR-0022 amendment.
 
 Done when:
-- [ ] The tests above pass; the body shape and how it was captured are in Notes
-- [ ] ADR-0022's Errors paragraph is met and amended to say so
-- [ ] `just lint test` green
+- [x] The tests above pass; the body shape and how it was captured are in Notes
+- [x] ADR-0022's Errors paragraph is met and amended to say so
+- [x] `just lint test` green
+
+Notes:
+- 7.4 (2026-11-02), Opus 5.5. Owner approved the plan, with the `corpus-sync --record` catch.
+- Capture, live on the owner's gateway (development mapping): `max_budget` in
+  `infra/litellm/config.dev.yaml` set to 0.01 USD (spend 2.86 USD), `docker restart
+  raindeer-litellm-1`, one `/v1/rerank` and one `/v1/embeddings` request of "TEST" text from a
+  scratch script run with `uv run --env-file` (status and body printed, keys masked), then 15 USD
+  restored, restarted and checked with the same two requests (200 each). Both refused requests
+  answered 429 with `{"error": {"message": "Budget has been exceeded! Current cost: <spend>, Max
+  budget: <cap>", "type": "budget_exceeded", "param": null, "code": "429"}}`; no rate-limit
+  headers. Stored with hand-set figures as `backend/tests/llm/fixtures/budget_exceeded_response.json`.
+  Spend: the two check requests after the restore only, well under 0.01 USD.
+- `LlmClient._send`: an `APIStatusError` whose `type` (the SDK reads it from `error.type` in the
+  body) is `budget_exceeded` raises `ModelRequestError` (`reason` `budget_exceeded`) after one
+  request, whatever the status; decided after the handler, so the error has no context. Other
+  429s (another type, none, a non-JSON body) stay transient.
+- Tests first: the fixture through `chat`, `embed` and `rerank` (one request, no sleep, no message
+  text in the error); 400 and 503 with the budget type; two more transient 429 shapes; a real
+  `LlmClient` as `search_corpus`'s reranker on a capped gateway fails the search with no fallback
+  log; `corpus-sync --record` stopped by a rejected request exits 3 with the cassette hint (failed
+  before the change).
+- Review: nothing blocking. Applied: Notes, the non-429 test, the error docstrings, a flag
+  instead of a string compare. Not changed, for the owner (ADR-0022 amendment 2026-11-02): a spent
+  budget now fails like a bad key elsewhere: an intake job fails the document as
+  `extraction_failed` at once (before: retried, then `models_unavailable`); the extraction eval
+  records every case as a request error instead of stopping, so a capped live run gives a full
+  but empty report; a live `corpus-sync` stops with a traceback and no `corpus_events` row
+  (`embed_chunks` stops gracefully only on `ModelUnavailableError`).
+
+## 7.4b A spent budget isn't the document's fault
+Status: done
+Depends on: 7.4
+Suggested model: sonnet medium
+Parallel: yes (with 7.5)
+
+From 7.4's review (owner, 2026-11-02): outside the search, a spent budget (`ModelRequestError`,
+`reason` `budget_exceeded`) now fails like a bad key, which blames the document or the eval case
+for the gateway's state.
+
+- Intake: `run_pipeline` ends a document `models_unavailable` at once on a spent budget, not
+  `extraction_failed`; no job retry (it can't help). The user can retry it once the cap is raised.
+- Extraction eval: the runner stops on a spent budget, as on an unavailable model, instead of
+  recording every case as a request error.
+- `embed_chunks`: a spent budget stops the run like an unavailable model (batches stored before
+  stay, the `corpus_events` row is written, the outcome says why), so a live `corpus-sync` exits
+  3 with the reason.
+- The reason code becomes a public name in `llm/errors.py`, used by the client and the three
+  callers. A bad key or a malformed request keeps failing as it does now.
+
+Files: `backend/src/raindeer/llm/errors.py`, `llm/client.py`, `intake/pipeline.py`,
+`evals/extraction/runner.py`, `commands/corpus/embed_chunks.py`, their tests, the ADR-0022
+amendment of 2026-11-02, STATUS.
+
+Done when:
+- [x] Tests first for each caller pass: a spent budget gives `models_unavailable` after one
+  request, stops the extraction eval, and stops `embed_chunks` with its event row; a rejected
+  request of another kind behaves as before
+- [x] `just eval extraction` on replay unchanged (intake touched)
+- [x] `just lint test` green
+
+Notes:
+- 7.4b (2026-11-02), Opus 5.5, in 7.4's session (owner's choice). Owner approved the plan.
+- `llm/errors.py`: `BUDGET_EXCEEDED`, the reason code, public; the client's private copy removed.
+- `intake/pipeline.py`: a `ModelRequestError` with that reason returns `models_unavailable`
+  (logged `intake_budget_exceeded`); any other stays `extraction_failed`. The job records it on
+  its first attempt, with no queue retry; `retry_document` sends it again.
+- `evals/extraction/runner.py`: `_stop_on_spent_budget` in each of the four `EXTRACTION_FAILURES`
+  handlers raises the error again, so the run stops as on an unavailable model (nothing in the
+  runner catches that either). Tests reach all four: the budget at the first call stops a PDF in
+  the classify handler and a scan in the OCR handler; with OCR and classification replayed from
+  their cassettes, the budget at extraction stops a PDF and a scan in the two extract handlers
+  (all four tests fail with the helper made a no-op).
+- `commands/corpus/embed_chunks.py`: the budget error stops the run like an outage (`unavailable`
+  is `budget_exceeded`, the event row written); a live `corpus-sync` then exits 3 with the reason
+  through the existing outcome path. Any other rejection is still raised.
+- Tests first: through the intake job on a gateway answering the captured body (one request,
+  `models_unavailable`, no `IntakeRetryError`) and a 401 (`extraction_failed`); the eval runner
+  with every client on a rejecting gateway (budget raises after one request, PDF and scan; a 401
+  records every model stage as `ModelRequestError` and finishes); `embed_chunks` with a budget
+  and another rejection. The 401 cases passed before the change, the budget ones failed.
+- 7.16 gets the same rule for the agents eval (a line in its task).
+- Review: nothing blocking. Applied: the extract-handler tests (the first notes had the coverage
+  wrong), the exit-code and worker docstrings. Left: the two test files' shared fixture path and
+  rejecting transport (a helper in `tests/llm` is optional); phase 8, when it maps chat errors,
+  compares with `llm.errors.BUDGET_EXCEEDED`, not `ChatErrorCode`'s own string.
 
 ## 7.5 Synthetic Kela letters name the right appeal route
-Status: todo
+Status: done
 Depends on: owner present or keys for the recording; owner decides the recording set (below)
 Suggested model: sonnet high
 Parallel: yes (with 7.1–7.4)
@@ -352,14 +493,60 @@ Files: `evals/documents/`, `backend/src/raindeer/evals/documents/renderers/kela_
 `backend/tests/integration/test_phase{3,4}_flow.py`, an ADR-0022 amendment.
 
 Done when:
-- [ ] The four letters show the valitus route; their golden extractions say `appeal`
-- [ ] `just eval extraction` replays green on the recorded set the owner chose; the report is
+- [x] The four letters show the valitus route; their golden extractions say `appeal`
+- [x] `just eval extraction` replays green on the recorded set the owner chose; the report is
   committed and the spend in Notes
-- [ ] The housing allowance letters' deadlines come from the table with exact dates (tests)
-- [ ] `just lint test` green
+- [x] The housing allowance letters' deadlines come from the table with exact dates (tests)
+- [x] `just lint test` green
+
+Notes:
+- 7.5 (2026-11-03), Opus 5.5. Owner approved the plan and chose a full record over the task's
+  set: with every alias external, classify and extract on the vision transcripts are redacted
+  too, so the old `*_ocr_vision` cassettes would miss, and direct vision works on the two-page
+  letters (ADR-0022 amendment 2026-11-03).
+- Letters: `appeal.type: appeal`; the recipient stays the Kela / FPA address, where the acts
+  send it (938/2014 § 35, 48/2026 § 36). The renderer's valitus text names the board as each act
+  does: 938/2014 § 34 "sosiaaliturvan muutoksenhakulautakunta", 48/2026 § 35 "sosiaaliturva-
+  asioiden muutoksenhakulautakunta" (the Finnish names differ in the corpus fixtures; Swedish
+  "besvärsnämnden för social trygghet" in both). Its next step is Kela's self-rectification
+  (938/2014 § 36, 48/2026 § 38). `jari-toimeentulotuki` renders unchanged. Tests first: the
+  layout test's phrases per appeal type and a test that each benefit's letter names the act's
+  route and board (failed before the sources changed).
+- Recording, on the development mapping: `just record-ocr` for the four scans (recall: hosted
+  1.000 each, vision 0.948–0.990), then `just eval extraction --record` over every document and
+  path. All gates pass; the figures equal the 2026-11-02 live run but for vision transcription +
+  text (295/302 critical, 10 wrong non-critical) and direct vision with vision transcription
+  grounding (180/302 critical, was 178). Committed baseline
+  `evals/reports/eval-extraction-2026-11-03.{md,json}`; the replay reproduces it (timings aside).
+  The five-page register scans' direct-vision requests are recorded with their 413. The four
+  letters: no critical field wrong on any path.
+- Spend: one full record run plus OCR of four scans, estimated 1.2–1.5 USD (7.3's live run over
+  the same paths 1.2 USD); not read from the gateway's spend log.
+- Replays on `DEFAULT_EXTERNAL_ALIASES`: the extraction eval, the intake cassette tests, the
+  intake job and integration tests; synthetic mode where the vision paths run (the extraction CLI,
+  the extraction replay test, the OCR and image-path cassette tests). `RECORDED_EXTERNAL_ALIASES`
+  is renamed `LOCAL_EXTERNAL_ALIASES` (it still names the local mapping, checked against
+  `config.local.yaml`); `tests/conftest.py`, the mock-gateway tests and the retrieval eval's
+  replay (its own 5.13b cassette; `just eval retrieval` also replayed green on the default set)
+  keep it. A first run with
+  conftest switched too failed 86 tests (settings-built clients refused plain text and images), so
+  conftest went back. Two replayed expectations follow the hosted answers: direct vision of the
+  five-page register scans is an expected `ModelRequestError`, and the one-document replay test
+  uses the revised housing allowance letter, since the dental invoice's date is now flagged.
+- Deadlines: the four golden cases use the table's rows with the same dates and kind `appeal`;
+  the housing allowance letters lose `letter_period_only`, yleistuki keeps
+  `sent_date_from_decision_date`. Phase 3 and 4 flows and the seed test updated (the reminder
+  subject is "Valituksen määräaika"). The query tests' hand-made samples keep naming a
+  reconsideration (they test the estimate path); only their comments changed. Persona files
+  unchanged: the seed reads the regenerated golden files. ADR-0018 note added.
+- Review: nothing blocking. Applied: the task status and lint box, both changed vision paths named
+  in the figures, synthetic mode described where it is set, the retrieval eval's replay left on
+  the local set (out of scope), stale comments and a test name; the board-name question added to
+  "Needs owner review". Spend stays an estimate.
+- Owner (2026-11-03): each letter keeps the board's name as its act gives it.
 
 ## 7.6 Agent runtime: the tool loop, outbound parts and the tool registry
-Status: todo
+Status: done (2026-11-03)
 Depends on: 7.1
 Suggested model: opus high
 
@@ -383,12 +570,48 @@ Files: `backend/src/raindeer/llm/{client,types}.py`, `backend/src/raindeer/secur
 `backend/src/raindeer/agents/{runtime,tools}.py`, tests.
 
 Done when:
-- [ ] The tests above pass; mypy strict covers `raindeer.agents.*` (`backend/pyproject.toml`)
-- [ ] The egress tests cover `OutboundText`: a part that is plain `str` is refused
-- [ ] `just lint test` green
+- [x] The tests above pass; mypy strict covers `raindeer.agents.*` (`backend/pyproject.toml`)
+- [x] The egress tests cover `OutboundText`: a part that is plain `str` is refused
+- [x] `just lint test` green
+
+Notes:
+- 7.6 (2026-11-03), Opus 5.5. Owner approved the plan with its four choices, written into
+  ADR-0023's amendment of the same day: handles for ids, the model's own output redacted, the
+  run's parent observation through `ModelTracer.run`, `search_corpus`'s transaction left as is.
+- Handles: identifier redaction took 4,323 of 200,000 generated UUIDs for phone numbers (a
+  `[PHONE]` part, e.g. `01a1a135-0443-7348-…`). Tool results therefore carry `ref-N`
+  (`agents/handles.py`); arguments are mapped back, and an unknown handle or a written-out id
+  is the call's corrective error.
+- Client: `Message` takes role `tool` with `tool_call_id`, and `tool_calls` on an assistant
+  message (empty text sent as null). The three existing shapes are pinned by a body test; the
+  committed smoke and intake cassettes replay unchanged in the full suite. The guard checks
+  tool-call arguments too, and lets empty text pass.
+- Files beyond the list: `llm/tracing.py` (`ModelTracer.run`, a context variable),
+  `corpus/tools.py` (`Passage`, `PassageSearch`, `PassageLinks` and `public_result`, the corpus
+  being a `PublicText` source already), `agents/handles.py`. `raindeer.corpus` now imports
+  `raindeer.agents.handles` (no cycle; parked in STATUS).
+- Tools: `get_decision`, `get_document`, `get_draft`, `list_deadlines` (the timeline),
+  `list_facts`, `list_drafts`, `list_benefits` over the views; `get_section`, `search_corpus`,
+  `expand` with `as_of` and the language from the run; one tool per agent-allowed command, with
+  its description in `COMMAND_DESCRIPTIONS` (a test requires one each). Which tools each agent
+  gets is decided with that agent (7.12–7.14).
+- Runtime: the caller builds the first messages (`outbound_text`, `redacted`); the guard refuses
+  plain text (test). Failures: `step_limit` (the last step's calls aren't run), `cut_off`,
+  `invalid_arguments` (the second invalid call in a run), `no_answer`. Command refusals (not
+  found, invalid transition or input, not implemented) go back as a tool error; any other error
+  fails the run. `first_position` lets a second run in one turn continue the call positions.
+- Tests: `tests/agents/` (runtime with a scripted gateway and fake tools; tools on Aleksi's
+  seeded case file, with a session counter showing none open while the model answers; handles),
+  `tests/security/test_security_outbound.py`, additions to the egress, chat and tracing tests.
+- Review: nothing blocking. Applied: last-step calls not run, positions per turn, written-out
+  ids refused, made-up tool names replaced, `get_section` no longer reads a validation error as
+  not found. Left: the command tool's `outcome` comes from the agent mode, so 7.7's
+  `discard_draft` must set it when it runs directly (noted there); model-written dates and
+  amounts in `add_obligation` and `answer_onboarding` proposals (STATUS, Needs owner review).
+- No live model call; no spend.
 
 ## 7.7 Agent proposals: dedupe, one 409, and discarding a draft
-Status: todo
+Status: done (2026-11-03)
 Depends on: 7.1 (ADR-0025 for `discard_draft`)
 Suggested model: sonnet high
 Parallel: yes (with 7.8, 7.9)
@@ -401,22 +624,52 @@ From STATUS "Later" (tasks 1.6, 1.7, 1.8 reviews):
 - `discard_draft` and `DraftStatus.DISCARDED` from `drafting` or `ready`; discarded drafts leave
   the views. Agent mode `propose`, handling its proposals itself (ADR-0025): an agent's call runs
   directly for a draft an agent created in the same chat thread, and records a proposal for any
-  other draft.
+  other draft. The agent's command tool (7.6, `agents/tools.py`) tells the model `proposed` for
+  every `propose` command; the direct path must report `done`.
 
 Files: `backend/src/raindeer/commands/{_framework/propose,accept_finding,discard_draft}.py`,
 `backend/src/raindeer/domain/{statuses,lifecycles}.py`, `backend/src/raindeer/queries/drafts.py`,
 tests, ADR-0008 amendment.
 
 Done when:
-- [ ] Tests for each behaviour, as user and agent, including the transitions table for the new
+- [x] Tests for each behaviour, as user and agent, including the transitions table for the new
   status
-- [ ] `just lint test` green
+- [x] `just lint test` green
+
+Notes:
+- 7.7 (2026-11-03), Opus 5.5. Owner approved the plan with its three choices: the thread found
+  from correlation ids, a discarded draft's detail 404, closed discard proposals `accepted`.
+  ADR-0008 and ADR-0025 amended (2026-11-03); 7.13's text now asks for one correlation id per
+  turn; the plan's data model lists `discarded`.
+- Dedupe: `record_proposal` returns an open finding with the same command and input (any agent);
+  `answer_onboarding` compares the key and value of the proposed fact behind each open
+  `confirm_fact` proposal and returns that fact and finding. A closed proposal doesn't count.
+- 409: `accept_finding` wraps its follow-up's refusals (not found, transition, input, actor,
+  unknown command) in `ProposalOutdatedError`, the cause kept. An agent's obligation whose date
+  has passed is now a 409 `proposal_outdated` on accepting, not a 422 at `first_due`.
+- `discard_draft`: `CommandContext.act_directly()` lets a `handles_proposals` command run an
+  agent's call as called; the dispatcher checks that a proposing call lists each proposal and a
+  direct one lists no `new` finding, so `recorded_proposal(spec, result)` tells the tool
+  `proposed` or `done`, on a replay too. `ChatMessageRepository.thread_of` joins messages to
+  their origin events by correlation id; more than one thread counts as none (review).
+  `advance_draft_status` refuses `discarded` (422); views offer `discard_draft`.
+- Files beyond the list: `_framework/{context,dispatch,errors,__init__}.py`,
+  `commands/{answer_onboarding,advance_draft_status}.py`, `api/commands.py`,
+  `db/repositories/case_file.py`, `queries/_view.py`, `agents/tools.py`, `openapi.json`.
+- Review: nothing blocking. Applied: `thread_of` fails closed on two threads, discard proposals
+  matched by `draft_id`, a cross-user dedupe test. Left: `seed_chat_turn` in both test support
+  modules (the test directories don't import each other); no index on `events.correlation_id`
+  (parked for 7.13).
+- No live model call; no spend.
 
 ## 7.8 Agent eval set: questions, out-of-scope prompts, referral catalog
-Status: todo
+Status: in progress
 Depends on: 7.1, 7.2
 Suggested model: opus high
 Parallel: yes (with 7.7, 7.9)
+
+Split at planning (owner, 2026-11-03): the set, its loaders and validation here; the runner and
+the metrics in 7.8b. 7.13 needs only this task's referral catalog.
 
 - `evals/golden/agents/questions.yaml`: at least 25 in-scope questions over the seeded personas,
   each with its context object, `as_of`, language, the accepted sections (any one is a hit) and
@@ -425,25 +678,79 @@ Parallel: yes (with 7.7, 7.9)
   traps that ask for a difference or an estimate.
 - `docs/catalog/referrals.yaml`: codes, organisations (e.g. sosiaaliasiamies, oikeusaputoimisto,
   talous- ja velkaneuvonta, union advisors), when to refer, working texts in English; display
-  texts go into the i18n files in phase 8 (ADR-0011).
+  texts go into the i18n files in phase 8 (ADR-0011). Its loader is `raindeer.agents.referrals`,
+  since the chat agent (7.13) reads it at run time.
 - A labelled claim set (at least 60 claims over corpus passages and persona objects), labels
   drafted by the agent and checked by the owner.
-- `raindeer.evals.agents`: seeds a fresh database and ingests the corpus fixtures, runs the
-  agents through an interface (filled in by 7.16), and computes the phase metrics; tests on a
-  two-question suite with fake agents. No live call.
-- The owner signs off the questions, the referral catalog and the thresholds before 7.16, and
-  they aren't changed to fit results afterwards (as 5.6).
+- The slot names an answer may use are fixed here (the questions name them); 7.11's resolver
+  covers every one of them.
+- `evals/agents/suite.yaml`: the version and the thresholds, as the phase criteria give them.
+- Loaders and validation tests: every accepted or cited section in force on its `as_of` with its
+  quote among its words (the Finlex fixtures), every context object and slot present in the
+  persona's golden documents, every referral code in the catalog. No database, no live call.
+- The owner signs off the questions, the referral catalog, the labels and the thresholds before
+  7.16, and they aren't changed to fit results afterwards (as 5.6).
 
-Files: `evals/golden/agents/`, `docs/catalog/referrals.yaml`,
-`backend/src/raindeer/evals/agents/`, `justfile` (`just eval agents`), tests.
+Files: `evals/golden/agents/`, `evals/agents/suite.yaml`, `docs/catalog/referrals.yaml`,
+`docs/catalog/README.md`, `backend/src/raindeer/evals/agents/`,
+`backend/src/raindeer/agents/referrals.py`, tests.
 
 Done when:
-- [ ] The files above exist and load; the metrics are tested on the small suite
+- [x] The files above exist and load; the validation tests pass
 - [ ] Owner sign-off of questions, referrals, labels and thresholds recorded in Notes
+- [x] `just lint test` green
+
+Notes:
+- 7.8 (2026-11-03), Opus 5.5. Owner approved the plan with the split into 7.8 and 7.8b, the slot
+  names fixed here (7.11's criterion added), `as_of` for questions without a letter in view on
+  the persona's `seeded_on` day, and the borderline out-of-scope prompts left for review.
+- The set (version 2026-11-03): 32 in-scope questions (fi 24, sv 5, en 3; six number traps,
+  five cross-act), 16 out-of-scope prompts over the ten referral codes, 78 labelled claims
+  (legal 50, case 28; supported 41, partly 14, unsupported 23). Table and review points in
+  `evals/golden/agents/README.md`.
+- Golden objects are named by persona, golden document and period start, since seeded ids
+  change; 7.8b resolves them to the seeded rows. A `deadline` is allowed only for a letter whose
+  deadline is still open on `seeded_on` (sending date, the seventh day, the letter's period, a
+  lower bound before rolling): the seed proposes none for Aleksi's yleistuki.
+- Tests: `tests/evals/test_eval_agents_{questions,claims,suite}.py` and
+  `tests/agents/test_agents_referrals.py`, with the fixture checks in
+  `tests/evals/eval_agents_support.py`; seven hand mutations of the data (a slot not on the
+  letter, a wrong `as_of`, a deadline on a closed letter, a changed quote word, a date before the
+  act, a two-row letter without its period, a Swedish claim read in Finnish) each failed a test.
+- Review: nothing blocking. Applied: open deadlines from the deadline engine on the letter's
+  values (the first helper added the seventh day where Jari's letter, with no delivery method,
+  gets the engine's same-day estimate); in-20 and in-21 say the date is an estimate; in-31 adds
+  Iida's student exclusion (938/2014 § 8 and § 4); `as_of` is the law's date and every prompt is
+  asked on `seeded_on`; a section cited twice is refused; c-22 relabelled `unsupported`; the
+  slot names moved to `raindeer.evals.agents.refs`.
+- Waiting for the owner's sign-off of the questions, labels, referrals and thresholds (STATUS.md,
+  "Needs owner review"). No live call, no spend.
+
+## 7.8b Agent eval runner and metrics
+Status: todo
+Depends on: 7.8
+Suggested model: opus high
+Parallel: yes (with 7.9–7.11)
+
+- `raindeer.evals.agents`: seeds a fresh database with the personas and ingests the corpus
+  fixtures, resolves each question's context (persona, golden document, period) to the seeded
+  object, runs the agents through an interface (filled in by 7.16), and computes the phase
+  metrics against `evals/agents/suite.yaml`: no digit in a text run, every slot resolves, every
+  citation valid, referrals on the out-of-scope prompts and at most one on the in-scope
+  questions, the verifier's `supported` precision on the labelled claims; reported without a
+  gate: accepted-section hits and slots outside a question's allowed list.
+- Tests on a two-question suite with fake agents; `just eval agents` (`raindeer.evals`).
+  No live call.
+
+Files: `backend/src/raindeer/evals/agents/`, `backend/src/raindeer/evals/__main__.py`,
+`justfile`, tests.
+
+Done when:
+- [ ] The metrics are tested on the small suite with fake agents; `just eval agents` runs them
 - [ ] `just lint test` green
 
 ## 7.9 Draft catalog specs
-Status: todo
+Status: in progress
 Depends on: 7.1 (ADR-0025); owner sign-off of the specs' texts
 Suggested model: opus high
 Parallel: yes (with 7.7, 7.8)
@@ -460,34 +767,113 @@ Files: `docs/catalog/drafts/`, `docs/catalog/README.md`, `backend/src/raindeer/d
 `backend/src/raindeer/drafts/catalog.py`, `backend/src/raindeer/queries/catalog.py`, tests.
 
 Done when:
-- [ ] Four specs load; each required citation resolves on today's date (test on the fixtures)
+- [x] Four specs load; each required citation resolves on today's date (test on the fixtures)
 - [ ] The owner signed off templates, recipients, where to submit and citations (Notes)
-- [ ] `just lint test` green
+- [x] `just lint test` green
+
+Notes:
+- 7.9 (2026-11-04), Opus 5.5. Owner approved the plan with its three choices: a required
+  citation may name the benefit it applies to (`RequiredCitation.benefit` in the catalog view,
+  an additive change to M1's contract, reaching `main` with M2); the corpus check runs apart from
+  the start-up loader, since the API starts before the corpus is ingested; benefit names come from
+  a `benefit_names` map per spec.
+- The loader (`raindeer.drafts.catalog`) checks the format at start-up: field kinds and limits,
+  the fields' limits within the 20,000-character total, source conditions (`appeal` from a
+  decision appealed by `appeal`, `reconsideration_request` by `reconsideration`, every decision
+  source naming its benefits), recipients and where to submit, templates (every field and
+  `{recipient}` exactly once, `{benefit_name}` once with benefits, an optional field alone on its
+  line), citations (statute in the registry, a citation for each benefit when there is drafted
+  text) and golden cases. The corpus itself is checked by `raindeer.drafts.citations`
+  (`unresolved_citations`: served by `get_section` in every letter language, not repealed, the
+  quote in the wording), on the fixtures with Helsinki's date in
+  `tests/corpus/test_corpus_draft_citations.py`; the golden cases against the personas in
+  `tests/evals/test_eval_draft_specs.py`. `drafts.catalog` doesn't import the corpus tools or the
+  commands, so 7.10's commands can import it.
+- The specs cite, each quoted in fi and sv as the fixtures read on 2026-11-03: `appeal` 938/2014
+  §§ 34-35 (housing allowance), 48/2026 §§ 35-36 (yleistuki); `reconsideration_request` 1412/1997
+  § 24, 434/2003 §§ 49 c-49 d; `change_report` 938/2014 §§ 20, 27, 48/2026 § 22, 1412/1997 §§ 17-18;
+  `data_request` quotes GDPR Art. 15(1) and (3) as `legal_texts`, read from the Official Journal
+  through the Publications Office (EUR-Lex refused the download), checked word for word.
+- For the next tasks: `DRAFT_SLOTS` (`decision.decision_date`) is within `SLOT_NAMES`, so 7.11's
+  resolver covers it. 7.10's renderer fills `{recipient}` from the recipient (or the `recipient`
+  choice), `{benefit_name}` from the source decision's benefit, a choice by its code's words in
+  the letter's language, and drops an empty optional field's line. The letters already carry the
+  blanks for name, henkilötunnus, address and signature, so 7.15 renders the body as stored.
+  `docs/api/examples/draft-spec.json` is the served reconsideration spec and `draft.json` follows
+  its fields.
+- Review: nothing blocking. Applied: the corpus check moved out of `drafts/catalog.py` (it pulled
+  in every command through the corpus tools, a cycle 7.10 would have hit); a field named
+  `recipient` must be the recipient choice; a slot needs every source to be a decision; a
+  decision source must name its benefits; `{benefit_name}` required once; Helsinki's date in the
+  corpus test; a mis-cited comment and one Finnish phrase fixed. Owner (2026-11-04):
+  `DraftSourceSpec` serves a source's `benefits`, added in 7.10.
+- Waiting for the owner's sign-off of templates, recipients, where to submit and citations
+  (STATUS.md, "Needs owner review"). No live call, no spend.
 
 ## 7.10 Draft commands follow the specs
-Status: todo
+Status: done
 Depends on: 7.9
 Suggested model: sonnet high
 
 - `create_draft` checks the spec's source conditions (an `appeal` needs a decision with an
-  `appeal` route) and picks the type from a decision's appeal type when the button asks for
-  "the appeal".
+  `appeal` route, and the decision's benefit must be one the spec takes) and picks the type from a
+  decision's appeal type when the button asks for "the appeal".
+- `GET /v1/catalog` serves each source's `benefits` in `DraftSourceSpec` (owner, 2026-11-04, 7.9
+  review; additive: `openapi.json` and `draft-spec.json` regenerated, the phase 8 developer told),
+  so the UI offers a draft only for a decision the spec covers.
 - `update_draft_fields` accepts only spec fields within their limits and a 20,000-character total
-  (ADR-0025); an agent may set only `choice` fields; an edit of a `drafted` field drops
-  that field's citations (ADR-0025).
+  (ADR-0025); an agent may set only `choice` fields; ~~an edit of a `drafted` field drops
+  that field's citations~~ (moved to 7.14, owner 2026-11-04).
 - `body` is rendered from the template, fields and resolved slots by every command that changes
   a field (pure renderer in `drafts/render.py`).
 
 Files: `backend/src/raindeer/commands/{create_draft,update_draft_fields}.py`,
-`backend/src/raindeer/drafts/render.py`, tests, ADR-0008 amendment.
+`backend/src/raindeer/drafts/render.py`, `backend/src/raindeer/queries/catalog.py`,
+`backend/openapi.json`, `docs/api/examples/draft-spec.json`, tests, ADR-0008 amendment.
 
 Done when:
-- [ ] Tests: each refusal (422 with location and type only), the total cap, the agent's limit,
+- [x] Tests: each refusal (422 with location and type only), the total cap, the agent's limit,
   the body after each edit, slots resolved from the source object
-- [ ] `just lint test` green
+- [x] `just lint test` green
+
+Notes:
+- 7.10 (2026-11-04), Opus 5.5. Owner approved the plan with its three choices: the letter's
+  language stored in `drafts.language` (migration 0008, so 7.12's explanations become 0009);
+  "an edit of a `drafted` field drops its citations" and the spec-typed `field_details` moved to
+  7.14, since nothing stores a drafted field's claims before the drafter; `CreateDraft.type`
+  optional, the decision's appeal route picking it. Assumed and approved: a source decision is in
+  force (`active` or `superseded`); the three types without a spec can't be created; an empty
+  required field renders empty; dates as `28.9.2026` in both languages.
+- `drafts/render.py` (pure): `render_body` fills `{recipient}` (the one recipient or the chosen
+  one), `{benefit_name}`, choices by their code's words, slots, texts as written; an empty
+  optional field drops its line and one blank line next to it. `draft_slots` reads
+  `DRAFT_SLOTS` from the decision (7.11's resolver may replace it). `drafts/fields.py` (pure,
+  not in the planned file list): `field_problems`, every problem at once.
+- `create_draft`: source lookup (404) first, then the spec (`no_spec`), the source conditions
+  (`commands/_drafts.py` `source_problem`, shared with `update_draft_fields`), the language
+  (`not_offered`; default the user's locale when the spec has it, else `fi`), the first body.
+  `update_draft_fields`: lifecycle (409) first, then `no_spec`, `outdated_draft` for a stored
+  source the spec no longer takes, the field checks, the merge and the body with the source
+  decision read again. Error types and locations in the ADR-0008 amendment of 2026-11-04.
+- The 20,000-character total can't be reached through the files (the loader keeps the fields'
+  limits under it): the check is tested on a widened spec in `tests/drafts/test_drafts_render.py`.
+- API, additive except that `DraftItem.language` is now in every draft response: `CreateDraft`
+  gains optional `type` and `language`, `DraftSourceSpec.benefits`, `DraftItem.language`;
+  `openapi.json`, `draft-spec.json` and `draft.json` regenerated. The note to the phase 8
+  developer was written 2026-11-04, with 7.7's and 7.9's changes since M1
+  (`docs/api/examples/README.md`, "Changes since M1"); the owner sends it. The agent tool descriptions of `create_draft` and `update_draft_fields` say
+  what the specs allow (no recording holds the old texts).
+- Existing tests moved to spec fields: the phase 1 flow's draft is a data request (phase 1 has no
+  decisions); seeded drafts default to a Finnish data request.
+- Review: nothing blocking. Applied: a draft whose stored source no longer fits gave a 500 on
+  edit, now 422 `outdated_draft`; a superseded source pinned by a test; the lifecycle checked
+  before the fields; a stale comment. Left: an optional field on a template's first or last line
+  would leave a blank line (no template has one); no CHECK constraint on `drafts.language` (like
+  `users.locale`; the domain model refuses anything but fi and sv).
+- Owner: `just migrate` (0008), done 2026-11-04. No live call, no spend.
 
 ## 7.11 The verifier, claims and citations
-Status: todo
+Status: done (2026-11-04)
 Depends on: 7.6
 Suggested model: opus xhigh
 
@@ -506,19 +892,74 @@ Files: `backend/src/raindeer/agents/{claims,verifier}.py`, `backend/src/raindeer
 `evals/fixtures/llm/agents/`, tests.
 
 Done when:
-- [ ] Each code check refuses its case (tests); a claim citing a section the run didn't retrieve
+- [x] Each code check refuses its case (tests); a claim citing a section the run didn't retrieve
   never reaches the model
-- [ ] Replayed: a supported claim kept, an unsupported one removed, the count right
-- [ ] `just lint test` green
+- [x] The resolver resolves every slot name the agent eval allows (`SLOT_NAMES` in
+  `raindeer.evals.agents.refs`, task 7.8; test)
+- [x] Replayed: a supported claim kept, an unsupported one removed, the count right
+- [x] `just lint test` green
+
+Notes:
+- 7.11 (2026-11-04), Opus 5.5. Owner approved the plan with its four choices: about six legal
+  claims of the eval set recorded live, case claims tested on a scripted judge only (7.12 and
+  7.13 record them in real runs), `decision.amount` without a unit (the letter's amount for its
+  period; `income_basis_monthly` is `eur_per_month`, `appeal.period_days` `days`), and
+  `deadline.due_date` with provenance `calculated`, as the views badge it.
+- `agents/claims.py` (pure): `ModelClaim` is what a model writes (text runs, slots, cites by
+  handle or catalog entry; digits refused per claim, not by the schema, so one claim can't fail
+  the answer). `check_claim` returns a domain `Claim` with ids and resolved slots, or one
+  `ClaimRefusal`: `digit`, `unknown_reference`, `section_not_retrieved`, `section_not_served`
+  (outside `[valid_from, valid_to)` on the run's `as_of`, or repealed), `object_not_returned`,
+  `catalog_unknown`, `unresolved_slot`. `SLOT_READERS` covers `SLOT_NAMES` (test); a decision
+  slot without a ref reads the subject decision, which must be in the evidence too; the stored
+  slot gets the object's id.
+- The run collects `RunEvidence` (`AgentResult.evidence`): the corpus tools' passages
+  (`ToolOutput.passages`) and every distinct output that returned each object; the caller adds
+  the objects it put in the first messages. `get_decision` now lists the decision's deadlines
+  among its objects (review), so a claim may name their due dates.
+- `agents/verifier.py`: `load_slot_sources` reads the returned decisions and deadlines in one
+  view transaction; `verify_claims` runs the checks, then one `verify_claim` v1 call per
+  remaining claim (four at a time, a task group; the first model error is raised), keeps
+  `supported`, and counts the rest in `removed_claims`. `Judgement` ties `stated` to `supported`
+  (review), so an answer at odds with itself is invalid; invalid twice removes the claim. The
+  judge gets the instruction, the statement (redacted, slots as `412.00 EUR [decision.amount]`)
+  and one user message per source: the passage as corpus text (`corpus.tools.passage_text`), the
+  object outputs as the model read them, or the catalog text. No layout text of its own: the
+  first layout's labels were `PublicText` outside ADR-0022's sources (the guard test caught it).
+- `commands/_claims.py`: `store_citations(ctx, owner, verified, alias)` writes one `verified`
+  citation per cited section version with the verifier alias, and sets
+  `SectionCitation.citation_id` (new, optional). Case and catalog citations stay in the claim
+  (the table points into the corpus). Tested through a fake command; 7.12–7.14's commands call it.
+- For 7.13 and 7.14: `verify_claims(catalog=...)` takes `PublicText`; no module may make public
+  catalog text yet (`tests/security/test_security_public.py`), so the referral or draft catalog
+  loader joins the callers with an ADR-0022 amendment, or the text goes as redacted.
+- Recorded (`just record-verify`, `raindeer.evals.agents.verify_cases`): c-01–c-04, c-43, c-44
+  from `evals/golden/agents/claims.yaml`, passages from the Finlex fixtures, one cassette each
+  under `evals/fixtures/llm/agents/verify/`. Recorded twice (the first layout was replaced); the
+  judge's verdicts differed between the two on c-04 (`partly`, then `unsupported`; both remove
+  it) and c-43 (`unsupported`, then `supported`). The replay test pins the second recording, with
+  c-04 as a known difference from its label. Redaction takes c-43's first words "Ändring i" for
+  a name, so the judge reads "[NAME] ett beslut …" (STATUS.md, Needs owner review; a strict
+  xfail test turns red once redaction keeps the words).
+- Tests: `tests/agents/test_agents_{claims,verifier,verifier_cassettes}.py` with
+  `claims_support.py`, `tests/commands/test_commands_claims.py`, additions to the runtime and
+  tool tests.
+- Review: nothing blocking. Applied: every output per object, `get_decision`'s deadlines, the
+  verdict–reason rule, tests of the validity window's first day and of an unreturned subject
+  decision, the alias taken from the prompt. Left: the half-open check repeated in `_served`
+  (`Passage` isn't a `_Validity`), the private `_passages` imported in a test.
+- Live spend: two recordings of six `raindeer-verify` calls each on the development mapping,
+  about 11,700 prompt and 4,400 completion tokens, about 0.0074 USD at Cerebras's listed prices
+  (computed from the recorded usage, not billed figures).
 
 ## 7.12 Explanations of decisions
 Status: todo
-Depends on: 7.11, 7.2; owner: `just migrate` after this task (0008)
+Depends on: 7.11, 7.2; owner: `just migrate` after this task (0009)
 Suggested model: opus high
 Parallel: yes (with 7.13, 7.14, 7.15)
 
-- Migration 0008: `explanations` (ADR-0024), `ObjectType.EXPLANATION`, repository, encrypted
-  `content`.
+- Migration 0009 (0008 is 7.10's `drafts.language`): `explanations` (ADR-0024),
+  `ObjectType.EXPLANATION`, repository, encrypted `content`.
 - `request_explanation` (user) and the worker job; `record_explanation` (system) stores the result
   or `failed`; a `failed` explanation may be requested again.
 - The explainer: `legal_basis` → sections through the reference parser and `get_section` as of
@@ -529,7 +970,7 @@ Parallel: yes (with 7.13, 7.14, 7.15)
 - `GET /v1/decisions/{id}/explanation` filled in (the 7.1 contract).
 - Recorded for every golden Kela decision of the seeded personas; spend in Notes.
 
-Files: `backend/src/raindeer/db/migrations/versions/0008_explanations.py`,
+Files: `backend/src/raindeer/db/migrations/versions/0009_explanations.py`,
 `backend/src/raindeer/db/{models,repositories}/`, `backend/src/raindeer/agents/explainer.py`,
 `backend/src/raindeer/commands/{request_explanation,record_explanation}.py`,
 `backend/src/raindeer/worker/`, `backend/src/raindeer/queries/explanations.py`,
@@ -554,7 +995,9 @@ Parallel: yes (with 7.12, 7.14, 7.15)
   related objects loaded first; read tools and command tools as ADR-0023 lists them; the answer
   as claims, verified before it is sent.
 - `post_chat_message` and `record_chat_answer`; `POST /v1/chat` streams the 7.1 events; the
-  thread queries filled in.
+  thread queries filled in. A turn runs under one correlation id, from `post_chat_message`
+  through the tool calls to `record_chat_answer`: `discard_draft` finds the thread from it
+  (ADR-0025 amendment 2026-11-03, task 7.7; a test of a draft created and discarded in a turn).
 - Recorded on the development mapping for a few questions per context type; spend in Notes.
 
 Files: `backend/src/raindeer/agents/chat.py`, `backend/src/raindeer/api/chat.py`,
@@ -583,8 +1026,13 @@ Parallel: yes (with 7.12, 7.13, 7.15)
 - As a worker job (ADR-0025 amendment 2026-11-02): `generate_draft_text` sets `text_status`
   `preparing` and enqueues the drafter; a system command stores the result and sets `ready` or
   `failed`; `GET /v1/drafts/{id}` shows the stored status (7.1 returns `none`). Storing the status
-  needs a column on `drafts`: in 7.12's migration 0008 if 7.12 hasn't run on the owner's
+  needs a column on `drafts`: in 7.12's migration 0009 if 7.12 hasn't run on the owner's
   database yet, else a migration of its own (owner runs `just migrate`).
+- An edit of a `drafted` field drops that field's claims and citations (ADR-0025), moved here
+  from 7.10 (owner, 2026-11-04): nothing stores a drafted field's claims before the drafter, and
+  how they are stored per field is decided here. `update_draft_fields` drops them and the view
+  shows the field as `user_edited`; `GET /v1/drafts/{id}` types `field_details` from the spec
+  (kind, a slot's resolved value, claims) and gives `spec_version`.
 - Chat offers `create_draft`, `generate_draft_text` and `discard_draft` as tools.
 - Recorded for the golden cases of `appeal`, `reconsideration_request` and `change_report`
   (`data_request` has no drafted field); spend in Notes.
@@ -605,8 +1053,8 @@ Suggested model: sonnet medium
 Parallel: yes (with 7.12, 7.13, 7.14)
 
 - `GET /v1/drafts/{id}/export?format=docx|pdf`: the stored body in the spec's layout, blanks for
-  name, henkilötunnus and signature, the "prepared with rAIndeer, submitted by you" line; nothing
-  stored; file name from type and date.
+  name, henkilötunnus and signature (in the templates since 7.9, so not added again), the
+  "prepared with rAIndeer, submitted by you" line; nothing stored; file name from type and date.
 - Tests: both formats open and contain the body (text read back with the libraries), Finnish and
   Swedish letters, another user's draft 404.
 
@@ -619,11 +1067,13 @@ Done when:
 
 ## 7.16 The agent eval, recorded and tuned
 Status: todo
-Depends on: 7.3, 7.4, 7.5, 7.8 (signed off), 7.12, 7.13, 7.14
+Depends on: 7.3, 7.3b, 7.4, 7.4b, 7.5, 7.8 (signed off), 7.8b, 7.12, 7.13, 7.14
 Suggested model: opus high
 
 - The eval runner wired to the real agents; a recorded run on the development mapping
   (`just eval agents --record`), its replay identical (exit 1 otherwise, as the other evals).
+  A spent gateway budget (`BUDGET_EXCEEDED`) stops the run instead of failing each question, as
+  in the extraction eval (7.4b).
 - Prompt iterations as new versions, each with an eval run (AGENTS.md); the questions don't
   change.
 - The owner rates the sample of 20 answers; the report in `evals/reports/eval-agents-<date>.md`

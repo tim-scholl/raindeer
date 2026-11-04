@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVUOKRASOPIMUS ASUINHUONEISTOSTA\n\nSopimusnumero TEST-VS-2024-0621\n\n1. Sopijapuolet\nVuokranantaja: Opiskelija-asunnot Esimerkki sr, Y-tunnus TEST-0000009, Esimerkkikatu 1, 00100 Helsinki.\nVuokralainen: Iida Testilä, henkilötunnus [HETU].\n\n2. Vuokrakohte\nOsoite: Opiskelijakatu 5 B 18, 00560 Helsinki. Opiskelija-asunto, yksiö 1 h + kk + kph, pinta-ala 24,5 m², 2. kerros. Huoneistossa asuu 1 henkilö.\n\n3. Sopimuksen voimassaolo\nSopimus on voimassa toistaiseksi 1.8.2024 alkaen.\n\n4. Vuokra ja sen maksaminen\nVuokra on 500,00 € kuukaudessa. Vesimaksu: sisältyy vuokraan. Vuokra maksetaan kuukausittain etukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille [IBAN].\n\n5. Vakuus\nVuokralainen maksaa vakuutena 500,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde on päättynyt ja vuokralaisen velvoitteet on täytetty.\n\n6. Muut ehdot\nVuokraa tarkistetaan kerran vuodessa elokuun 1. päivästä alkaen. Vuokranantaja ilmoittaa uuden vuokran kirjallisesti viimeistään kaksi kuukautta ennen muutosta.\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3) kuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta. Irtisanomisaika lasketaan sen kalenterikuukauden viimeisestä päivästä, jonka aikana irtisanominen on tapahtunut.\nAsunto on opiskelija-asunto. Vuokralaisen on opiskeltava päätoimisesti, ja hänen on toimitettava vuokranantajalle opiskelutodistus kerran lukuvuodessa.\nHuoneistossa tupakointi on kielletty. Vuokralaisella on oltava kotivakuutus.\nMuilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).\n\n7. Allekirjoitukset\nTätä sopimusta on tehty kaksi samasanaista kappaletta, yksi kummallekin sopijapuolelle.\nHelsingissä 21.6.2024\n\nOpiskelija-asunnot Esimerkki sr\nVuokranantaja\n\nIida Testilä\nVuokralainen\n\nTEST · sivu 1\n",
+            "content": "Document text:\n\nTEST - SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# VUOKRASOPIMUS ASUINHUONEISTOSTA\n\nSopimusnumero TEST-VS-2024-0621\n\n## 1. Sopijapuolet\n\nVuokranantajaja: Opiskelija-asunnot Esimerkki sr, Y-tunnus TEST-0000009, [ADDRESS], 00100 Helsinki.\nVuokralainen: [NAME], henkilötunnus [HETU].\n\n## 2. Vuokrakohde\n\nOsoite: [ADDRESS], 00560 Helsinki. Opiskelija-asunto, yksiö 1 h + kk + kph, pinta-ala 24,5 m², 2. kerros. Huoneistossa asuu 1 henkilö.\n\n## 3. Sopimuksen voimassaolo\n\nSopimus on voimassa toistaiseksi 1.8.2024 alkaen.\n\n## 4. Vuokra ja sen maksaminen\n\nVuokra on 500,00 € kuukaudessa. Vesimaksu: sisältyy vuokraan. Vuokra maksetaan kuukausittain etukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille [IBAN].\n\n## 5. Vakuus\n\nVuokralainen maksaa vakuutena 500,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde on päättynyt ja vuokralaisen velvoitteet on täytetty.\n\n## 6. Muut ehdot\n\nVuokraa tarkistetaan kerran vuodessa elokuun 1. päivästä alkaen. Vuokranantaja ilmoittaa uuden vuokran kirjallisesti viimeistään kaksi kuukautta ennen muutosta.\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3) kuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta. Irtisanomisaika lasketaan sen kalenterikuukauden viimeisestä päivästä, jonka aikana irtisanominen on tapahtunut.\nAsunto on opiskelija-asunto. Vuokralaisen on opiskeltava päätoimisesti, ja hänen on toimitettava vuokranantajalle opiskelutodistus kerran lukuvuodessa.\nHuoneistossa tupakointi on kielletty. Vuokralaisella on oltava kotivakuutus.\nMuilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).\n\n## 7. Allekirjoitukset\n\nTätä sopimusta on tehty kaksi samanaista kappaletta, yksi kummallekin sopijapuolelle.\n\nHelsingissä 21.6.2024\n\nOpiskelija-asunnot Esimerkki sr                           [NAME]\nVuokranantaja                                                  Vuokralainen\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "ca8bd272d54271c4f00dfa5300824ed9c62c1eb84981521d7edbdbca46fc8f0c",
+      "hash": "6f3ab48abf7bb71d2e147477f7b767c3cdaeeb0d8b1c9a27301226ebbae8bc23",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"rental_agreement\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"rental_agreement\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce final JSON only. Need classify document. Text is Finnish. It says TEST - SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Title VUOKRASOPIMUS ASUINHUONEISTOSTA. It is a rental agreement. Draft? Need determine if text itself says not in force yet: calls itself offer or draft, or not signed. It has signature section with place date names, no actual signature line? It says Allekirjoitukset, Helsingissä 21.6.2024, names. That is not sign of draft. It says TEST synthetic test document, not real document. Does that make draft? The instruction: draft true only when text itself says document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST - SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" means test synthetic test document, not real document. Does that say not in force yet? It says not a real document, but not necessarily draft/offer/not signed. It is a test document. Could be considered not in force? But draft definition strict: only when text itself says not in force yet: calls itself offer or draft, or says not signed. \"EI OIKEA ASIAKIRJA\" = not a real document. Is that equivalent to not in force? Maybe not. It is a synthetic test document, likely not a real lease, but classification should be by what document is. It is a rental agreement. Draft? It doesn't say luonnos, tarjous, ei allekirjoitettu. It has signature section. So draft false. Need output JSON string only. Ensure no extra. {\"document_type\":\"rental_agreement\",\"draft\":false}.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce final JSON only. Need classify document. Text is Finnish. It says TEST - SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Title VUOKRASOPIMUS ASUINHUONEISTOSTA. It is a rental agreement. Draft? Need determine if text itself says not in force yet: calls itself offer or draft, or not signed. It has signature section with place date names, no actual signature line? It says Allekirjoitukset, Helsingissä 21.6.2024, names. That is not sign of draft. It says TEST synthetic test document, not real document. Does that make draft? The instruction: draft true only when text itself says document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST - SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" means test synthetic test document, not real document. Does that say not in force yet? It says not a real document, but not necessarily draft/offer/not signed. It is a test document. Could be considered not in force? But draft definition strict: only when text itself says not in force yet: calls itself offer or draft, or says not signed. \"EI OIKEA ASIAKIRJA\" = not a real document. Is that equivalent to not in force? Maybe not. It is a synthetic test document, likely not a real lease, but classification should be by what document is. It is a rental agreement. Draft? It doesn't say luonnos, tarjous, ei allekirjoitettu. It has signature section. So draft false. Need output JSON string only. Ensure no extra. {\"document_type\":\"rental_agreement\",\"draft\":false}.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100187,
-            "id": "chatcmpl-1d0d179d-b4e3-442a-94fc-2c61643db8ca",
+            "created": 1793699222,
+            "id": "chatcmpl-f60157a4-7b60-41bc-846e-ea2d3faf566a",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.241953224,
+              "created": 1793699222.3565655,
+              "prompt_time": 0.110099118,
+              "queue_time": 0.0024576030000000026,
+              "total_time": 0.3563811779022217
+            },
             "usage": {
-              "completion_tokens": 22,
-              "prompt_tokens": 1583,
-              "total_tokens": 1605
+              "completion_tokens": 412,
+              "completion_tokens_details": {
+                "reasoning_tokens": 397
+              },
+              "prompt_tokens": 1806,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2218
             }
           },
           "status": 200

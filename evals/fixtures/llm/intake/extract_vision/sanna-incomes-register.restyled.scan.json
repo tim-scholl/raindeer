@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"reporting_period\": {\n    \"start\": \"2026-09-01\",\n    \"end\": \"2026-09-30\"\n  },\n  \"entries\": [\n    {\n      \"payer\": \"Kirjapaino Aaltonen Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-09-10\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 74000,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Siivouspalvelu Kirkas Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-09-25\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 50000,\n        \"currency\": \"EUR\"\n      }\n    }\n  ]\n}",
+                  "content": "\n\n{\"reporting_period\": {\"start\": \"2026-09-01\", \"end\": \"2026-09-30\"}, \"entries\": [{\"payer\": \"Kirjapaino Aaltonen Oy\", \"income_type\": \"wages\", \"payment_date\": \"2026-09-10\", \"earning_period\": null, \"gross\": {\"cents\": 74000, \"currency\": \"EUR\"}}, {\"payer\": \"Siivouspalvelu Kirkas Oy\", \"income_type\": \"wages\", \"payment_date\": \"2026-09-25\", \"earning_period\": null, \"gross\": {\"cents\": 50000, \"currency\": \"EUR\"}}]}",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants me to extract data from a Finnish Incomes Register extract (two pages) into JSON.\n\nLet me read the pages carefully.\n\nPage 1: Cover page. \"Raportti tulonsaajalle\", date 5.10.2026 klo 8.52. TULOREKISTERI, TULOREKISTERIOTE. Tulonsaaja: Sanna Heikkilä, Tunniste 220788-9462, Maakoodi: FI Suomi, Tunnisteen tyyppi: Henkilötunnus (suomalainen), Aikaväli: 1.9.2026–30.9.2026.\n\nSo reporting_period: start 2026-09-01, end 2026-09-30.\n\nPage 2: \"Maksetut palkat\" 1(1). Aikaväli: 1.9.2026-30.9.2026.\n\nMaksaja: Kirjapaino Aaltonen Oy, TEST-0000012\nTable: Maksupäivä | Tulon tai maksun tyyppi | Summa\nSyyskuu 2026\n10.9.2026 | Suoritukset yhteensä | 740,00\n   Työeläkevakuutusmaksun perusteena olevat tulot | 740,00\n   Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 740,00\n   Työttömyysvakuutusmaksun perusteena olevat tulot | 740,00\n   Sairausvakuutusmaksun perusteena olevat tulot | 740,00\n   Työntekijän työeläkevakuutusmaksut | 54,02\n   Työntekijän työttömyysvakuutusmaksut | 6,59\n   Ennakonpidätykset | 159,10\nKuukausi yhteensä | Suoritukset yhteensä | 740,00\n   ... (repeats)\n\nSo for the first payment: payer = \"Kirjapaino Aaltonen Oy\" (without business ID). income_type = wages. payment_date = 2026-09-10. earning_period = null (no ansaintajakso printed). gross = 740,00 = 74000 cents.\n\nThe lines \"Työeläkevakuutusmaksun perusteena olevat tulot\" etc. are the basis of insurance contributions — skip. The \"Työntekijän ... maksut\" are deductions — skip. \"Ennakonpidätykset\" skip. \"Kuukausi yhteensä\" skip.\n\nSecond payer: Maksaja: Siivouspalvelu Kirkas Oy, TEST-0000013\nSyyskuu 2026\n25.9.2026 | Suoritukset yhteensä | 500,00\n   ... insurance basis lines 500,00\n   Työntekijän työeläkevakuutusmaksut | 36,50\n   Työntekijän työttömyysvakuutusmaksut | 4,45\n   Ennakonpidätykset | 60,00\nKuukausi yhteensä ...\n\nSo second payment: payer = \"Siivouspalvelu Kirkas Oy\", income_type = wages, payment_date = 2026-09-25, earning_period = null, gross = 50000 cents.\n\nNo benefits. So two entries.\n\nLet me double check there's no earning period printed. The table only has Maksupäivä, Tulon tai maksun tyyppi, Summa. No ansaintajakso column. So earning_period null.\n\nThus entries:\n1. payer \"Kirjapaino Aaltonen Oy\", wages, 2026-09-10, null, 74000\n2. payer \"Siivouspalvelu Kirkas Oy\", wages, 2026-09-25, null, 50000\n\nreporting_period: start 2026-09-01, end 2026-09-30.\n\nNow produce JSON string.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants me to extract data from a Finnish Incomes Register extract (two pages) into JSON.\n\nLet me read the pages carefully.\n\nPage 1: Cover page. \"Raportti tulonsaajalle\", date 5.10.2026 klo 8.52. TULOREKISTERI, TULOREKISTERIOTE. Tulonsaaja: Sanna Heikkilä, Tunniste 220788-9462, Maakoodi: FI Suomi, Tunnisteen tyyppi: Henkilötunnus (suomalainen), Aikaväli: 1.9.2026–30.9.2026.\n\nSo reporting_period: start 2026-09-01, end 2026-09-30.\n\nPage 2: \"Maksetut palkat\" 1(1). Aikaväli: 1.9.2026-30.9.2026.\n\nMaksaja: Kirjapaino Aaltonen Oy, TEST-0000012\nTable: Maksupäivä | Tulon tai maksun tyyppi | Summa\nSyyskuu 2026\n10.9.2026 | Suoritukset yhteensä | 740,00\n   Työeläkevakuutusmaksun perusteena olevat tulot | 740,00\n   Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 740,00\n   Työttömyysvakuutusmaksun perusteena olevat tulot | 740,00\n   Sairausvakuutusmaksun perusteena olevat tulot | 740,00\n   Työntekijän työeläkevakuutusmaksut | 54,02\n   Työntekijän työttömyysvakuutusmaksut | 6,59\n   Ennakonpidätykset | 159,10\nKuukausi yhteensä | Suoritukset yhteensä | 740,00\n   ... (repeats)\n\nSo for the first payment: payer = \"Kirjapaino Aaltonen Oy\" (without business ID). income_type = wages. payment_date = 2026-09-10. earning_period = null (no ansaintajakso printed). gross = 740,00 = 74000 cents.\n\nThe lines \"Työeläkevakuutusmaksun perusteena olevat tulot\" etc. are the basis of insurance contributions — skip. The \"Työntekijän ... maksut\" are deductions — skip. \"Ennakonpidätykset\" skip. \"Kuukausi yhteensä\" skip.\n\nSecond payer: Maksaja: Siivouspalvelu Kirkas Oy, TEST-0000013\nSyyskuu 2026\n25.9.2026 | Suoritukset yhteensä | 500,00\n   ... insurance basis lines 500,00\n   Työntekijän työeläkevakuutusmaksut | 36,50\n   Työntekijän työttömyysvakuutusmaksut | 4,45\n   Ennakonpidätykset | 60,00\nKuukausi yhteensä ...\n\nSo second payment: payer = \"Siivouspalvelu Kirkas Oy\", income_type = wages, payment_date = 2026-09-25, earning_period = null, gross = 50000 cents.\n\nNo benefits. So two entries.\n\nLet me double check there's no earning period printed. The table only has Maksupäivä, Tulon tai maksun tyyppi, Summa. No ansaintajakso column. So earning_period null.\n\nThus entries:\n1. payer \"Kirjapaino Aaltonen Oy\", wages, 2026-09-10, null, 74000\n2. payer \"Siivouspalvelu Kirkas Oy\", wages, 2026-09-25, null, 50000\n\nreporting_period: start 2026-09-01, end 2026-09-30.\n\nNow produce JSON string.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100816,
-            "id": "chatcmpl-a820dc15-9a2a-4381-8fd4-144adc9d8fc4",
+            "created": 1793699453,
+            "id": "chatcmpl-fd87d4f9-514f-4ff8-a114-f7cf8bce80b5",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.791417931,
+              "created": 1793699453.4039357,
+              "prompt_time": 0.11840539400000001,
+              "queue_time": 0.471903089,
+              "total_time": 1.3843555450439453
+            },
             "usage": {
-              "completion_tokens": 232,
-              "prompt_tokens": 8111,
-              "total_tokens": 8343
+              "completion_tokens": 1195,
+              "completion_tokens_details": {
+                "reasoning_tokens": 1027
+              },
+              "prompt_tokens": 4324,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 3102
+              },
+              "total_tokens": 5519
             }
           },
           "status": 200

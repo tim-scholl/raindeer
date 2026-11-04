@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Kuntokeskus Aurajoki\n\nSyysskuu 2026\n\nLinnankatu 50\n20100 Turku\n\nSanna Heikkilä\nPuistokatu 7 A 4\n20100 Turku\n\n# Jäsentiedote syksy 2026\n\nSyksyn ryhmäliikuntakausi alkaa maanantaina 7.9. Uusina tunteina ohjelmassa ovat kahvakuula ja venyttely.\nKuntosali on avoinna arkisin klo 6–22 ja viikonloppuisin klo 8–20.\nTarkista alla olevat jäsentietosi ja ilmoita muutoksista vastaanottoon.\n\n| Tunti | Päivä | Aika |\n|---|---|---|\n| Kahvakuula | Maanantai | 17.30 |\n| Venyttely | Keskiviikko | 18.00 |\n| Spinning | Lauantai | 10.00 |\n\n**Jäsentietosi**\n\nSanna Heikkilä\nPuh. [PHONE]\nSähköposti [EMAIL]\n\nLiikunnallista syksyä!\nKuntokeskus Aurajoki\n\nTEST · sivu 1\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKuntokeskus Aurajoki\n\n[ADDRESS]\n20100 Turku\n\n[NAME]\n[ADDRESS]\n20100 Turku\n\nJäsentiedote syksy 2026\n\nSyksyn ryhmäliikuntakausi alkaa maanantaina 7.9. Uusina tunteina ohjelmassa ovat kahvakuula ja venyttely.\nKuntosalı on avoinna arksin klo 6–22 ja viikonloppuisin klo 8–20.\nTarkista alla olevat jäsentietosi ja ilmoita muutoksista vastaanottoon.\n\n| Tunti | Päivä | Aika |\n|---|---|---|\n| Kahvakuula | Maanantai | 17.30 |\n| Venyttely | Keskiviikko | 18.00 |\n| Spinning | Lauantai | 10.00 |\n\nJäsentietosi\n[NAME]\nPuh. [PHONE]\nSähköposti [EMAIL]\n\nLiikunnallista syksyä!\nKuntokeskus Aurajoki\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "9bcd676a935aaccf0f737150f18fca1c26ea97d7afa92dce575581e6d8c7d0c0",
+      "hash": "b7c65c2ca811fb4229de3f14eea68ae2e0f4deda60b6994cfbb334c77c1f5bd8",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"other\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"other\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish synthetic test document from gym membership info/newsletter. It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. It is a member notice autumn 2026, group exercise schedule, member info. Not any listed types. draft? It says test synthetic test document, not real document. Does that make draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. It says not real document, but not draft/offer/not signed. It's a newsletter/advertisement? other. draft false. Need output JSON string no extra. Ensure schema. {\"document_type\":\"other\",\"draft\":false}.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish synthetic test document from gym membership info/newsletter. It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. It is a member notice autumn 2026, group exercise schedule, member info. Not any listed types. draft? It says test synthetic test document, not real document. Does that make draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. It says not real document, but not draft/offer/not signed. It's a newsletter/advertisement? other. draft false. Need output JSON string no extra. Ensure schema. {\"document_type\":\"other\",\"draft\":false}.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100708,
-            "id": "chatcmpl-d4ec9945-7a1f-46a7-916f-746b48d37e85",
+            "created": 1793699417,
+            "id": "chatcmpl-98794642-fcaa-42f1-b63b-9718ee171009",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.12232747,
+              "created": 1793699417.9415536,
+              "prompt_time": 0.016452704,
+              "queue_time": 0.0025902059999999977,
+              "total_time": 0.14309120178222656
+            },
             "usage": {
-              "completion_tokens": 19,
-              "prompt_tokens": 1152,
-              "total_tokens": 1171
+              "completion_tokens": 181,
+              "completion_tokens_details": {
+                "reasoning_tokens": 169
+              },
+              "prompt_tokens": 1349,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 1530
             }
           },
           "status": 200

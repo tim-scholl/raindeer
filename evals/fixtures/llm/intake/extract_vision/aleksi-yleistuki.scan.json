@@ -2,8 +2,8 @@
   "format": 1,
   "interactions": [
     {
-      "body_sha256": "595aac4beec55468f155a826c6459de145eacff8f82963466d6578ac532d5d59",
-      "hash": "7fb79244f786d0908ef6efb7f8aaeddb45f46d35ea351ade8d5641cef8a24859",
+      "body_sha256": "af37ca91267bc831584918d1e1ec733a0e48b9ed51f1c5851368585ad4bda50d",
+      "hash": "5b48c9b5976bfb33d746474c2df32ff14c22ddf340d94ce579f53da2caa127c5",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"authority\": \"kela\",\n  \"benefit\": \"yleistuki\",\n  \"decision_date\": \"2026-05-08\",\n  \"sent_date\": null,\n  \"delivery_method\": \"post\",\n  \"legal_basis\": [\n    \"Laki yleistuesta 2 luku 5 §\"\n  ],\n  \"appeal\": {\n    \"type\": \"reconsideration\",\n    \"recipient\": \"Kela, PL 10, 00056 KELA\",\n    \"period_days\": 30\n  },\n  \"periods\": [\n    {\n      \"period\": {\n        \"start\": \"2026-05-01\",\n        \"end\": null\n      },\n      \"amount\": {\n        \"cents\": 3721,\n        \"currency\": \"EUR\"\n      },\n      \"income_basis_monthly\": null\n    }\n  ]\n}",
+                  "content": "\n\n{\"authority\": \"kela\", \"benefit\": \"yleistuki\", \"decision_date\": \"2026-05-08\", \"sent_date\": null, \"delivery_method\": \"post\", \"legal_basis\": [\"Laki yleistuesta 2 luku 5 §\"], \"appeal\": {\"type\": \"appeal\", \"recipient\": \"Kela, PL 10, 00056 KELA\", \"period_days\": 30}, \"periods\": [{\"period\": {\"start\": \"2026-05-01\", \"end\": null}, \"amount\": {\"cents\": 3721, \"currency\": \"EUR\"}, \"income_basis_monthly\": null}]}",
+                  "provider_specific_fields": {
+                    "reasoning": "Let me carefully read the two pages of this Kela decision letter.\n\nPage 1:\n- Header: Kela, Kansaneläkelaitos, Työttömyysturva\n- PÄÄTÖS\n- Päätöspäivä: 8.5.2026\n- Päätöksen tunnistee: TEST-YT-2026-050811\n- Recipient: Aleksi Niemelä, Kalevantie 41 B 23, 33100 Tampere\n- Yleistuki\n- Myönteinen päätös\n- Hakija: Aleksi Niemelä\n- Henkilötunnus: 140392-937D\n- Hakemus saapunut: 27.4.2026\n- \"Sinulle on myönnetty yleistukea hakemuksesi perusteella.\"\n- Päätös table:\n  - Ajanjakso | Yleistuki päivältä\n  - 1.5.2026 alkaen | 37,21 €\n- Perustelut: ...\n- Sovelletut säännökset: – Laki yleistuesta 2 luku 5 §\n- \"Päätös on lähetetty sinulle postitse.\"\n- \"Lisätietoja saat osoitteesta kela.fi tai OmaKelasta.\"\n\nPage 2:\n- MUUTOKSENHAKUOHJE\n- \"Jos olet tyytymätön päätökseen, voit hakea siihen muutosta valittamalla sosiaaliturva-asioiden muutoksenhakulautakunnalta. Valitus on toimitettava Kelaan 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\"\n- \"Ellei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen tiedoksisi seitsemäntenä päivänä sen lähettämisestä.\"\n- \"Voit tehdä valituksen OmaKelassa tai kirjallisesti osoitteeseen: Kela, PL 10, 00056 KELA\"\n- ...\n\nNow let's extract fields.\n\nauthority: kela (Kela / Kansaneläkelaitos)\nbenefit: yleistuki (Yleistuki)\ndecision_date: 8.5.2026 -> 2026-05-08\nsent_date: Not printed. There's no lähetyspäivä. The decision date is 8.5.2026. No separate sent date. So null.\ndelivery_method: post (\"Päätös on lähetetty sinulle postitse.\")\nlegal_basis: [\"Laki yleistuesta 2 luku 5 §\"] (without leading dash)\nappeal:\n- type: The first step named. The text says \"voit hakea siihen muutosta valittamalla sosiaaliturva-asioiden muutoksenhakulautakunnalta. Valitus on toimitettava Kelaan 30 päivän kuluessa...\" So the first step is valitus (appeal). There's no oikaisuvaatimus mentioned. So type = appeal.\n- recipient: the postal address the request or appeal is sent to, as printed on one line. The text says \"Valitus on toimitettava Kelaan\" and later \"Voit tehdä valituksen OmaKelassa tai kirjallisesti osoitteeseen: Kela, PL 10, 00056 KELA\". The postal address is \"Kela, PL 10, 00056 KELA\".\n- period_days: 30\n\nperiods:\n- One row: 1.5.2026 alkaen -> start 2026-05-01, end null (open-ended, \"alkaen\")\n- amount: 37,21 € -> 3721 cents. Note this is \"päivältä\" (per day), but the field is \"the benefit amount for that period\". The amount printed is 37,21 €. So amount = {\"cents\": 3721, \"currency\": \"EUR\"}.\n- income_basis_monthly: not printed -> null.\n\nLet me double check the appeal type. The instruction header is MUUTOKSENHAKUOHJE. The text: \"Jos olet tyytymätön päätökseen, voit hakea siihen muutosta valittamalla sosiaaliturva-asioiden muutoksenhakulautakunnalta.\" This is valitus (appeal). No oikaisuvaatimus. So type = appeal. Good.\n\nRecipient: The address printed on one line is \"Kela, PL 10, 00056 KELA\". Good.\n\nNow legal_basis: \"Laki yleistuesta 2 luku 5 §\". The printed text is \"– Laki yleistuesta 2 luku 5 §\". Without leading dash: \"Laki yleistuesta 2 luku 5 §\".\n\nAll good. Let me build the JSON.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "Let me carefully read the two pages of this Kela decision letter.\n\nPage 1:\n- Header: Kela, Kansaneläkelaitos, Työttömyysturva\n- PÄÄTÖS\n- Päätöspäivä: 8.5.2026\n- Päätöksen tunnistee: TEST-YT-2026-050811\n- Recipient: Aleksi Niemelä, Kalevantie 41 B 23, 33100 Tampere\n- Yleistuki\n- Myönteinen päätös\n- Hakija: Aleksi Niemelä\n- Henkilötunnus: 140392-937D\n- Hakemus saapunut: 27.4.2026\n- \"Sinulle on myönnetty yleistukea hakemuksesi perusteella.\"\n- Päätös table:\n  - Ajanjakso | Yleistuki päivältä\n  - 1.5.2026 alkaen | 37,21 €\n- Perustelut: ...\n- Sovelletut säännökset: – Laki yleistuesta 2 luku 5 §\n- \"Päätös on lähetetty sinulle postitse.\"\n- \"Lisätietoja saat osoitteesta kela.fi tai OmaKelasta.\"\n\nPage 2:\n- MUUTOKSENHAKUOHJE\n- \"Jos olet tyytymätön päätökseen, voit hakea siihen muutosta valittamalla sosiaaliturva-asioiden muutoksenhakulautakunnalta. Valitus on toimitettava Kelaan 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\"\n- \"Ellei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen tiedoksisi seitsemäntenä päivänä sen lähettämisestä.\"\n- \"Voit tehdä valituksen OmaKelassa tai kirjallisesti osoitteeseen: Kela, PL 10, 00056 KELA\"\n- ...\n\nNow let's extract fields.\n\nauthority: kela (Kela / Kansaneläkelaitos)\nbenefit: yleistuki (Yleistuki)\ndecision_date: 8.5.2026 -> 2026-05-08\nsent_date: Not printed. There's no lähetyspäivä. The decision date is 8.5.2026. No separate sent date. So null.\ndelivery_method: post (\"Päätös on lähetetty sinulle postitse.\")\nlegal_basis: [\"Laki yleistuesta 2 luku 5 §\"] (without leading dash)\nappeal:\n- type: The first step named. The text says \"voit hakea siihen muutosta valittamalla sosiaaliturva-asioiden muutoksenhakulautakunnalta. Valitus on toimitettava Kelaan 30 päivän kuluessa...\" So the first step is valitus (appeal). There's no oikaisuvaatimus mentioned. So type = appeal.\n- recipient: the postal address the request or appeal is sent to, as printed on one line. The text says \"Valitus on toimitettava Kelaan\" and later \"Voit tehdä valituksen OmaKelassa tai kirjallisesti osoitteeseen: Kela, PL 10, 00056 KELA\". The postal address is \"Kela, PL 10, 00056 KELA\".\n- period_days: 30\n\nperiods:\n- One row: 1.5.2026 alkaen -> start 2026-05-01, end null (open-ended, \"alkaen\")\n- amount: 37,21 € -> 3721 cents. Note this is \"päivältä\" (per day), but the field is \"the benefit amount for that period\". The amount printed is 37,21 €. So amount = {\"cents\": 3721, \"currency\": \"EUR\"}.\n- income_basis_monthly: not printed -> null.\n\nLet me double check the appeal type. The instruction header is MUUTOKSENHAKUOHJE. The text: \"Jos olet tyytymätön päätökseen, voit hakea siihen muutosta valittamalla sosiaaliturva-asioiden muutoksenhakulautakunnalta.\" This is valitus (appeal). No oikaisuvaatimus. So type = appeal. Good.\n\nRecipient: The address printed on one line is \"Kela, PL 10, 00056 KELA\". Good.\n\nNow legal_basis: \"Laki yleistuesta 2 luku 5 §\". The printed text is \"– Laki yleistuesta 2 luku 5 §\". Without leading dash: \"Laki yleistuesta 2 luku 5 §\".\n\nAll good. Let me build the JSON.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099653,
-            "id": "chatcmpl-857d90c2-b6f7-4d18-a173-22a2f1457ef1",
+            "created": 1793699055,
+            "id": "chatcmpl-0f4cce6a-7cec-4fe5-a949-bf814c772bd0",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.913295625,
+              "created": 1793699055.74968,
+              "prompt_time": 0.14287450799999998,
+              "queue_time": 0.457825869,
+              "total_time": 1.618250846862793
+            },
             "usage": {
-              "completion_tokens": 222,
-              "prompt_tokens": 8251,
-              "total_tokens": 8473
+              "completion_tokens": 1296,
+              "completion_tokens_details": {
+                "reasoning_tokens": 1137
+              },
+              "prompt_tokens": 4846,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 3102
+              },
+              "total_tokens": 6142
             }
           },
           "status": 200

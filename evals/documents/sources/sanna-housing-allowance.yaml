@@ -43,7 +43,7 @@ values:
   legal_basis:
     - Laki yleisestä asumistuesta (938/2014) 7 §
   appeal:
-    type: reconsideration
+    type: appeal
     recipient: Kela, PL 10, 00056 KELA
     period_days: 30
   periods:

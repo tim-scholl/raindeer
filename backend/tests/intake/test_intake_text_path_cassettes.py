@@ -28,6 +28,7 @@ from raindeer.evals.text_path import (
     run_classify,
     run_extract,
 )
+from raindeer.llm.aliases import DEFAULT_EXTERNAL_ALIASES
 from raindeer.security.pii import redact_identifiers
 
 CASES = pdf_cases()
@@ -42,6 +43,8 @@ def settings() -> Settings:
         database_url="postgresql://test",  # type: ignore[arg-type]
         llm_base_url="http://gateway.test",
         llm_api_key="sk-test-key-not-a-secret",  # type: ignore[arg-type]
+        # As recorded, whatever the environment says: another set would redact differently.
+        llm_external_aliases=DEFAULT_EXTERNAL_ALIASES,
     )
 
 

@@ -51,7 +51,7 @@
                     "confidence_scores": null,
                     "content": "# 1. Sopijapuolet",
                     "top_left_x": 156,
-                    "top_left_y": 309,
+                    "top_left_y": 307,
                     "type": "title"
                   },
                   {
@@ -78,7 +78,7 @@
                     "confidence_scores": null,
                     "content": "# 2. Työsuhteen kesto",
                     "top_left_x": 157,
-                    "top_left_y": 459,
+                    "top_left_y": 457,
                     "type": "title"
                   },
                   {
@@ -96,7 +96,7 @@
                     "confidence_scores": null,
                     "content": "# 3. Työtehtävät",
                     "top_left_x": 159,
-                    "top_left_y": 564,
+                    "top_left_y": 562,
                     "type": "title"
                   },
                   {
@@ -141,7 +141,7 @@
                     "confidence_scores": null,
                     "content": "Tuntipalkka on 20,00 euroa. Palkkakausi on kalenterikuukausi, ja palkka maksetaan kuukauden viimeisenä pankkipäivänä tehtyjen tuntien mukaan.",
                     "top_left_x": 162,
-                    "top_left_y": 838,
+                    "top_left_y": 836,
                     "type": "text"
                   },
                   {
@@ -150,7 +150,7 @@
                     "confidence_scores": null,
                     "content": "# 6. Vuosiloma",
                     "top_left_x": 164,
-                    "top_left_y": 946,
+                    "top_left_y": 944,
                     "type": "title"
                   },
                   {
@@ -168,7 +168,7 @@
                     "confidence_scores": null,
                     "content": "# 7. Muut ehdot",
                     "top_left_x": 166,
-                    "top_left_y": 1051,
+                    "top_left_y": 1049,
                     "type": "title"
                   },
                   {
@@ -195,7 +195,7 @@
                     "confidence_scores": null,
                     "content": "Helsingissä _________________",
                     "top_left_x": 169,
-                    "top_left_y": 1234,
+                    "top_left_y": 1232,
                     "type": "text"
                   },
                   {
@@ -204,7 +204,7 @@
                     "confidence_scores": null,
                     "content": "Työnantaja, Koodipaja Oy",
                     "top_left_x": 156,
-                    "top_left_y": 1412,
+                    "top_left_y": 1409,
                     "type": "text"
                   },
                   {
@@ -213,7 +213,7 @@
                     "confidence_scores": null,
                     "content": "Työntekijä",
                     "top_left_x": 828,
-                    "top_left_y": 1405,
+                    "top_left_y": 1402,
                     "type": "text"
                   },
                   {
@@ -221,7 +221,7 @@
                     "bottom_right_y": 2255,
                     "confidence_scores": null,
                     "content": "TEST · sivu 2",
-                    "top_left_x": 1379,
+                    "top_left_x": 1378,
                     "top_left_y": 2229,
                     "type": "footer"
                   }

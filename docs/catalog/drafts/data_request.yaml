@@ -1,0 +1,189 @@
+# Data request (tietopyyntö) under GDPR Article 15: the user asks an authority for confirmation
+# that it processes their personal data, a copy of the data and the information Art. 15(1) lists
+# (task 7.9, ADR-0025). The GDPR isn't in the corpus: the article is quoted as fixed catalog text,
+# not as a model claim, and the letter has no drafted text. The reply period is the deadline
+# engine's (GDPR Art. 12(3), task 4.11).
+#
+# Drafted by the agent for the owner's sign-off (STATUS.md, "Needs owner review"): templates,
+# recipients, where to submit and the quoted article. Not legal advice and not checked by a lawyer.
+# Format: docs/catalog/README.md, "Draft specs".
+
+type: data_request
+version: 1
+description: >-
+  A request under GDPR Article 15 for one's own personal data, to an authority the user picks.
+  Starts from nothing. The letter is fixed text; the user picks the recipient and the reply
+  format and may say which data they want in particular.
+languages: [fi, sv]
+
+sources: []
+
+# The controllers the MVP's case files deal with. The Incomes Register is kept by the Tax
+# Administration's Incomes Register Unit; employment services are the municipal employment areas
+# (työllisyysalue) from 2025.
+recipients:
+  - code: kela
+    name:
+      fi: Kansaneläkelaitos (Kela)
+      sv: Folkpensionsanstalten (FPA)
+      en: Kela (the Social Insurance Institution of Finland)
+  - code: tax_administration
+    name:
+      fi: Verohallinto
+      sv: Skatteförvaltningen
+      en: Finnish Tax Administration
+  - code: incomes_register_unit
+    name:
+      fi: Verohallinto, Tulorekisteriyksikkö
+      sv: Skatteförvaltningen, Inkomstregisterenheten
+      en: Finnish Tax Administration, Incomes Register Unit
+  - code: employment_area
+    name:
+      fi: Työllisyysalue (kunnan työllisyyspalvelut)
+      sv: Sysselsättningsområde (kommunens sysselsättningstjänster)
+      en: Employment area (municipal employment services)
+  - code: wellbeing_services_county
+    name:
+      fi: Hyvinvointialue
+      sv: Välfärdsområde
+      en: Wellbeing services county
+
+where_to_submit:
+  - code: controller_eservice
+    text:
+      fi: Rekisterinpitäjän sähköisessä asiointipalvelussa tai tietosuojasivuillaan kertomalla tavalla.
+      sv: I den personuppgiftsansvariges e-tjänst eller på det sätt som anges på dess dataskyddssidor.
+      en: In the authority's e-service, or as its data protection pages say.
+  - code: controller_post
+    text:
+      fi: Postitse rekisterinpitäjän kirjaamoon.
+      sv: Per post till den personuppgiftsansvariges registratorskontor.
+      en: By post to the authority's registry office.
+
+fields:
+  - name: recipient
+    kind: choice
+    description: The authority asked, from the recipients.
+  - name: reply_format
+    kind: choice
+    description: How the user wants the copy (GDPR Art. 15(3)).
+    codes:
+      electronic: {fi: sähköisesti, sv: i elektronisk form}
+      paper: {fi: paperisena postitse, sv: på papper per post}
+  - name: own_words
+    kind: user_text
+    required: false
+    max_length: 4000
+    description: Data the user wants in particular, in their own words.
+
+templates:
+  fi: |
+    TIETOPYYNTÖ
+    Rekisteröidyn oikeus saada pääsy tietoihin, EU:n yleisen tietosuoja-asetuksen 15 artikla
+
+    Vastaanottaja: {recipient}
+
+    Pyytäjä
+    Nimi: ______________________________
+    Henkilötunnus: ______________________________
+    Osoite: ______________________________
+    Puhelinnumero: ______________________________
+    Sähköposti: ______________________________
+
+    Pyyntö
+    Pyydän Euroopan parlamentin ja neuvoston asetuksen (EU) 2016/679 (yleinen tietosuoja-asetus) 15 artiklan nojalla vahvistusta siitä, käsitelläänkö minua koskevia henkilötietoja. Jos niitä käsitellään, pyydän jäljennöksen käsiteltävistä henkilötiedoista (15 artiklan 3 kohta) sekä 15 artiklan 1 kohdassa luetellut tiedot: käsittelyn tarkoitukset, kyseessä olevat henkilötietoryhmät, vastaanottajat tai vastaanottajaryhmät, henkilötietojen suunnitellun säilytysajan tai sen määrittämiskriteerit, oikeuteni pyytää tietojen oikaisemista tai poistamista tai käsittelyn rajoittamista tai vastustaa käsittelyä, oikeuteni tehdä valitus valvontaviranomaiselle, kaikki tietojen alkuperästä käytettävissä olevat tiedot, jos tietoja ei ole kerätty minulta, sekä automaattisen päätöksenteon, profilointi mukaan lukien, olemassaolon ja siihen liittyvät tiedot.
+
+    {own_words}
+
+    Pyydän toimittamaan tiedot {reply_format}.
+
+    Päiväys ja allekirjoitus
+    Paikka ja päivämäärä: ______________________________
+    Allekirjoitus: ______________________________
+    Nimenselvennys: ______________________________
+  sv: |
+    BEGÄRAN OM REGISTERUTDRAG
+    Den registrerades rätt till tillgång, artikel 15 i EU:s allmänna dataskyddsförordning
+
+    Mottagare: {recipient}
+
+    Den som begär
+    Namn: ______________________________
+    Personbeteckning: ______________________________
+    Adress: ______________________________
+    Telefonnummer: ______________________________
+    E-post: ______________________________
+
+    Begäran
+    Med stöd av artikel 15 i Europaparlamentets och rådets förordning (EU) 2016/679 (allmän dataskyddsförordning) begär jag bekräftelse på huruvida personuppgifter som rör mig behandlas. Om de behandlas begär jag en kopia av de personuppgifter som är under behandling (artikel 15.3) och den information som anges i artikel 15.1: ändamålen med behandlingen, de kategorier av personuppgifter som behandlingen gäller, mottagarna eller kategorierna av mottagare, den förutsedda lagringsperioden eller kriterierna för att fastställa den, min rätt att begära rättelse eller radering av personuppgifterna eller begränsning av behandlingen eller att invända mot behandlingen, min rätt att inge klagomål till en tillsynsmyndighet, all tillgänglig information om varifrån uppgifterna kommer om de inte har samlats in från mig, samt förekomsten av automatiserat beslutsfattande, inbegripet profilering, och information om det.
+
+    {own_words}
+
+    Jag ber att uppgifterna lämnas {reply_format}.
+
+    Datum och underskrift
+    Ort och datum: ______________________________
+    Underskrift: ______________________________
+    Namnförtydligande: ______________________________
+
+# The Official Journal's wording (OJ L 119, 4.5.2016), read through the Publications Office on
+# 2026-11-03 (EUR-Lex refused the download). Paragraphs 1 and 3, the ones the letter uses; whether
+# a corrigendum changes them is not checked.
+legal_texts:
+  - source_id: 2016/679
+    title: Yleinen tietosuoja-asetus (EU) 2016/679
+    article: 15 artikla 1 ja 3 kohta
+    url: https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:32016R0679
+    checked_on: 2026-11-03
+    text:
+      fi: >-
+        1. Rekisteröidyllä on oikeus saada rekisterinpitäjältä vahvistus siitä, että häntä koskevia
+        henkilötietoja käsitellään tai että niitä ei käsitellä, ja jos näitä henkilötietoja
+        käsitellään, oikeus saada pääsy henkilötietoihin sekä seuraavat tiedot: a) käsittelyn
+        tarkoitukset; b) kyseessä olevat henkilötietoryhmät; c) vastaanottajat tai
+        vastaanottajaryhmät, erityisesti kolmansissa maissa olevat vastaanottajat tai kansainväliset
+        järjestöt, joille henkilötietoja on luovutettu tai on tarkoitus luovuttaa; d) mahdollisuuksien
+        mukaan henkilötietojen suunniteltu säilytysaika tai jos se ei ole mahdollista, tämän ajan
+        määrittämiskriteerit; e) rekisteröidyn oikeus pyytää rekisterinpitäjältä häntä itseään
+        koskevien henkilötietojen oikaisemista tai poistamista taikka henkilötietojen käsittelyn
+        rajoittamista tai vastustaa tällaista käsittelyä; f) oikeus tehdä valitus
+        valvontaviranomaiselle; g) jos henkilötietoja ei kerätä rekisteröidyltä, kaikki tietojen
+        alkuperästä käytettävissä olevat tiedot; h) automaattisen päätöksenteon, muun muassa 22
+        artiklan 1 ja 4 kohdassa tarkoitetun profiloinnin olemassaolo, sekä ainakin näissä
+        tapauksissa merkitykselliset tiedot käsittelyyn liittyvästä logiikasta samoin kuin kyseisen
+        käsittelyn merkittävyys ja mahdolliset seuraukset rekisteröidylle.
+        3. Rekisterinpitäjän on toimitettava jäljennös käsiteltävistä henkilötiedoista. Jos
+        rekisteröity pyytää useampia jäljennöksiä, rekisterinpitäjä voi periä niistä hallinnollisiin
+        kustannuksiin perustuvan kohtuullisen maksun. Jos rekisteröity esittää pyynnön sähköisesti,
+        tiedot on toimitettava yleisesti käytetyssä sähköisessä muodossa, paitsi jos rekisteröity
+        toisin pyytää.
+      sv: >-
+        1. Den registrerade ska ha rätt att av den personuppgiftsansvarige få bekräftelse på huruvida
+        personuppgifter som rör honom eller henne håller på att behandlas och i så fall få tillgång
+        till personuppgifterna och följande information: a) Ändamålen med behandlingen. b) De
+        kategorier av personuppgifter som behandlingen gäller. c) De mottagare eller kategorier av
+        mottagare till vilka personuppgifterna har lämnats eller ska lämnas ut, särskilt mottagare i
+        tredjeländer eller internationella organisationer. d) Om möjligt, den förutsedda period under
+        vilken personuppgifterna kommer att lagras eller, om detta inte är möjligt, de kriterier som
+        används för att fastställa denna period. e) Förekomsten av rätten att av den
+        personuppgiftsansvarige begära rättelse eller radering av personuppgifterna eller
+        begränsningar av behandling av personuppgifter som rör den registrerade eller att invända
+        mot sådan behandling. f) Rätten att inge klagomål till en tillsynsmyndighet. g) Om
+        personuppgifterna inte samlas in från den registrerade, all tillgänglig information om
+        varifrån dessa uppgifter kommer. h) Förekomsten av automatiserat beslutsfattande, inbegripet
+        profilering enligt artikel 22.1 och 22.4, varvid det åtminstone i dessa fall ska lämnas
+        meningsfull information om logiken bakom samt betydelsen och de förutsedda följderna av
+        sådan behandling för den registrerade.
+        3. Den personuppgiftsansvarige ska förse den registrerade med en kopia av de personuppgifter
+        som är under behandling. För eventuella ytterligare kopior som den registrerade begär får den
+        personuppgiftsansvarige ta ut en rimlig avgift på grundval av de administrativa kostnaderna.
+        Om den registrerade gör begäran i elektronisk form ska informationen tillhandahållas i ett
+        elektroniskt format som är allmänt använt, om den registrerade inte begär något annat.
+
+golden_cases:
+  - persona: aleksi
+    language: fi
+    choices: {recipient: kela, reply_format: electronic}
+  - persona: mikael
+    language: sv
+    choices: {recipient: tax_administration, reply_format: paper}

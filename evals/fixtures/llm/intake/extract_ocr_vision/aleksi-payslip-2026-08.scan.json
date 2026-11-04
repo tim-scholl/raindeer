@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Payslip:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVarastopalvelu Kide Oy\nY-tunnus TEST-0000005\nTeollisuuskatu 14\n33540 Tampere\nPuh. [PHONE]\n\nPALKKALASKELMA\nMaksupäivä 14.8.2026\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nTyöntekijä        Aleksi Niemelä\nHenkilötunnus     [HETU]\nTehtävä           Varastotyöntekijä, osa-aikainen\nTyösuhde          Määräaikainen 1.7.2026 - 31.12.2026\nPalkkakausi       1.7.2026 - 31.7.2026\nMaksupäivä        14.8.2026\nTilinumero        [IBAN]\nVerokortti        Muutosverokortti 2026, 18,5 %\n\nPalkanosat\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n|---|---|---|---|\n| Tuntipalkka | 60,00 h | 13,50 € | 810,00 € |\n| Ilタlisä | 38,00 h | 2,50 € | 95,00 € |\n| Bruttopalkka | | | 905,00 € |\n\nVähennykset\n| Vähennys | Peruste | % | Yhteensä |\n|---|---|---|---|\n| Ennakonpidätys | 905,00 | 18,50 % | 167,43 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 905,00 | 7,30 % | 66,07 € |\n| Työttömyysvakuutusmaksu | 905,00 | 0,89 % | 8,05 € |\n| Sairausvakuutuksen päivärahamaksu | 905,00 | 0,88 % | 7,96 € |\n| Vähennykset yhteensä | | | 249,51 € |\n\nMaksetaan tilille (nettopalikka) 655,49 €\n\nKertymät tältä työnantajalta 1.1.2026 - 14.8.2026\n| Kertymä | Yhteensä |\n|---|---|\n| Bruttopalkka | 905,00 € |\n| Ennakonpidätys | 167,43 € |\n| Tehdyt tunnit | 60,00 h |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
+            "content": "Payslip:\n\nTEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVarastopalvelu Kide Oy\n\nY-tunnus TEST-0000005\n[ADDRESS]\n33540 Tampere\nPuh. [PHONE]\n\nPALKKALASKELMA\n\nMaksupäivä 14.8.2026\n\n[NAME]\n[ADDRESS]\n33100 Tampere\n\nTyöntekijä\nHenkilötunnus\nTehtävä\nTyösuhde\nPalkkakausi\nMaksupäivä\nTilinumero\nVerokortti\n[NAME]\n[HETU]\nVarastotyöntekijä, osa-aikainen\nMääräaikainen 1.7.2026 - 31.12.2026\n1.7.2026 - 31.7.2026\n14.8.2026\n[IBAN]\nMuutosesverokortti 2026, 18,5 %\n\nPalkanosat\n\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n|---|---|---|---|\n| Tuntipalkka | 60,00 h | 13,50 € | 810,00 € |\n| Iltalisä | 38,00 h | 2,50 € | 95,00 € |\n| Bruttopalkka | | | 905,00 € |\n\nVähennykset\n\n| Vähennys | Peruste | % | Yhteensä |\n|---|---|---|---|\n| Ennakonpidätys | 905,00 | 18,50 % | 167,43 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 905,00 | 7,30 % | 66,07 € |\n| Työttömysvakuutusmaksu | 905,00 | 0,89 % | 8,05 € |\n| Sairausvakuutuksen päivärahamaksu | 905,00 | 0,88 % | 7,96 € |\n| Vähennykset yhteensä | | | 249,51 € |\n\nMaksetaan tilille (nettopalkka) 655,49 €\n\nKertymät tältä työnantajalta 1.1.2026 - 14.8.2026\n\n| Kertymä | Yhteensä |\n|---|---|\n| Bruttopalkka | 905,00 € |\n| Ennakonpidätys | 167,43 € |\n| Tehdyt tunnit | 60,00 h |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST - sivu 1\n",
             "role": "user"
           }
         ],
@@ -198,7 +198,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "39da315b31ebb057ea72592af4d01db391e81ac0b7357beba909d834e627b19f",
+      "hash": "3411e750441d160cff751fb6129083f1da061380a5766298ed6fb82f9ef565e5",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -210,19 +210,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"employer\": \"Varastopalvelu Kide Oy\",\n  \"pay_period\": {\n    \"start\": \"2026-07-01\",\n    \"end\": \"2026-07-31\"\n  },\n  \"payment_date\": \"2026-08-14\",\n  \"gross\": {\n    \"cents\": 90500,\n    \"currency\": \"EUR\"\n  },\n  \"deductions\": [\n    {\n      \"kind\": \"withholding_tax\",\n      \"amount\": {\n        \"cents\": 16743,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"pension\",\n      \"amount\": {\n        \"cents\": 6607,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"unemployment_insurance\",\n      \"amount\": {\n        \"cents\": 805,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"health_insurance\",\n      \"amount\": {\n        \"cents\": 796,\n        \"currency\": \"EUR\"\n      }\n    }\n  ],\n  \"net\": {\n    \"cents\": 65549,\n    \"currency\": \"EUR\"\n  }\n}",
+                  "content": "\n\n{\"employer\":\"Varastopalvelu Kide Oy\",\"pay_period\":{\"start\":\"2026-07-01\",\"end\":\"2026-07-31\"},\"payment_date\":\"2026-08-14\",\"gross\":{\"cents\":90500,\"currency\":\"EUR\"},\"deductions\":[{\"kind\":\"withholding_tax\",\"amount\":{\"cents\":16743,\"currency\":\"EUR\"}},{\"kind\":\"pension\",\"amount\":{\"cents\":6607,\"currency\":\"EUR\"}},{\"kind\":\"unemployment_insurance\",\"amount\":{\"cents\":805,\"currency\":\"EUR\"}},{\"kind\":\"health_insurance\",\"amount\":{\"cents\":796,\"currency\":\"EUR\"}}],\"net\":{\"cents\":65549,\"currency\":\"EUR\"}}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request: extract payslip into JSON string matching schema. Need produce final only JSON no extra text. Need analyze in English? User request is English-ish with Finnish payslip. Need think in English? I did some English. Need maybe full analysis in English. Let's reason.\n\nPayslip:\nEmployer: Varastopalvelu Kide Oy\nPay period: 1.7.2026 - 31.7.2026 => start 2026-07-01 end 2026-07-31\nPayment date: 14.8.2026 => 2026-08-14\nGross: Bruttopalkka 905,00 € => 90500 cents\nDeductions in order printed:\nEnnakonpidätys 167,43 € => withholding_tax 16743\nTyöntekijän eläkevakuutusmaksu (TyEL) 66,07 € => pension 6607\nTyöttömyysvakuutusmaksu 8,05 € => unemployment_insurance 805\nSairausvakuutuksen päivärahamaksu 7,96 € => health_insurance 796\nDo not include total deductions.\nNet: Maksetaan tilille (nettopalkka) 655,49 € => 65549\nIgnore kertymat.\nNeed JSON object string. Ensure no floats. Deductions array objects kind amount.\nPotential issue: employer name as printed maybe \"Varastopalvelu Kide Oy\". Yes.\nNeed output only JSON. Could include schema? No.\nNeed ensure valid JSON. Use double quotes.\nFinal:\n{\"employer\":\"Varastopalvelu Kide Oy\",\"pay_period\":{\"start\":\"2026-07-01\",\"end\":\"2026-07-31\"},\"payment_date\":\"2026-08-14\",\"gross\":{\"cents\":90500,\"currency\":\"EUR\"},\"deductions\":[{\"kind\":\"withholding_tax\",\"amount\":{\"cents\":16743,\"currency\":\"EUR\"}},{\"kind\":\"pension\",\"amount\":{\"cents\":6607,\"currency\":\"EUR\"}},{\"kind\":\"unemployment_insurance\",\"amount\":{\"cents\":805,\"currency\":\"EUR\"}},{\"kind\":\"health_insurance\",\"amount\":{\"cents\":796,\"currency\":\"EUR\"}}],\"net\":{\"cents\":65549,\"currency\":\"EUR\"}}\n\nDouble-check amounts: 167,43 = 16743; 66,07=6607; 8,05=805; 7,96=796; net 655,49=65549. Gross 905,00=90500.\nNo additional text.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request: extract payslip into JSON string matching schema. Need produce final only JSON no extra text. Need analyze in English? User request is English-ish with Finnish payslip. Need think in English? I did some English. Need maybe full analysis in English. Let's reason.\n\nPayslip:\nEmployer: Varastopalvelu Kide Oy\nPay period: 1.7.2026 - 31.7.2026 => start 2026-07-01 end 2026-07-31\nPayment date: 14.8.2026 => 2026-08-14\nGross: Bruttopalkka 905,00 € => 90500 cents\nDeductions in order printed:\nEnnakonpidätys 167,43 € => withholding_tax 16743\nTyöntekijän eläkevakuutusmaksu (TyEL) 66,07 € => pension 6607\nTyöttömyysvakuutusmaksu 8,05 € => unemployment_insurance 805\nSairausvakuutuksen päivärahamaksu 7,96 € => health_insurance 796\nDo not include total deductions.\nNet: Maksetaan tilille (nettopalkka) 655,49 € => 65549\nIgnore kertymat.\nNeed JSON object string. Ensure no floats. Deductions array objects kind amount.\nPotential issue: employer name as printed maybe \"Varastopalvelu Kide Oy\". Yes.\nNeed output only JSON. Could include schema? No.\nNeed ensure valid JSON. Use double quotes.\nFinal:\n{\"employer\":\"Varastopalvelu Kide Oy\",\"pay_period\":{\"start\":\"2026-07-01\",\"end\":\"2026-07-31\"},\"payment_date\":\"2026-08-14\",\"gross\":{\"cents\":90500,\"currency\":\"EUR\"},\"deductions\":[{\"kind\":\"withholding_tax\",\"amount\":{\"cents\":16743,\"currency\":\"EUR\"}},{\"kind\":\"pension\",\"amount\":{\"cents\":6607,\"currency\":\"EUR\"}},{\"kind\":\"unemployment_insurance\",\"amount\":{\"cents\":805,\"currency\":\"EUR\"}},{\"kind\":\"health_insurance\",\"amount\":{\"cents\":796,\"currency\":\"EUR\"}}],\"net\":{\"cents\":65549,\"currency\":\"EUR\"}}\n\nDouble-check amounts: 167,43 = 16743; 66,07=6607; 8,05=805; 7,96=796; net 655,49=65549. Gross 905,00=90500.\nNo additional text.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099520,
-            "id": "chatcmpl-a30910a9-389b-4256-80b5-09b855d4365a",
+            "created": 1793699015,
+            "id": "chatcmpl-f4bbf7fb-e42a-4706-8cbd-ab7708761cbe",
             "model": "raindeer-extract",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.361697963,
+              "created": 1793699015.2279053,
+              "prompt_time": 0.077481148,
+              "queue_time": 0.04107512499999999,
+              "total_time": 0.4837667942047119
+            },
             "usage": {
-              "completion_tokens": 324,
-              "prompt_tokens": 1223,
-              "total_tokens": 1547
+              "completion_tokens": 818,
+              "completion_tokens_details": {
+                "reasoning_tokens": 651
+              },
+              "prompt_tokens": 1950,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 2768
             }
           },
           "status": 200

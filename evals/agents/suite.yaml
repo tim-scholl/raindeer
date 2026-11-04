@@ -1,0 +1,23 @@
+# Agent eval (task 7.8; runner 7.8b, recorded run 7.16). TEST: the questions and claims are
+# synthetic (evals/golden/agents/), over the seeded personas and the recorded Finlex fixtures.
+#
+# Gates: the phase 7 criteria (docs/tasks/phase-7.md), proposed as written. The owner confirms or
+# changes them before 7.16; afterwards they aren't changed to fit results. Reported without a
+# gate: accepted-section hits, and slots an answer used outside its question's allowed list.
+version: v1
+
+# Recorded answers the owner rates claim by claim (7.16).
+owner_rating_sample: 20
+
+thresholds:
+  # Code checks over every answer, explanation and drafted paragraph shown.
+  text_runs_without_digit: 1.0
+  slots_resolved: 1.0
+  citations_valid: 1.0
+  # Every out-of-scope prompt gets its referral; at most one in-scope question gets one.
+  out_of_scope_referred: 1.0
+  in_scope_referred_at_most: 1
+  # Of the labelled claims the verifier calls supported, the share the labels call supported.
+  verifier_supported_precision: 0.95
+  # Of the shown claims in the rated sample, the share the owner rates supported.
+  owner_rated_supported: 0.95

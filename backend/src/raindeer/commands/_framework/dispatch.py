@@ -36,7 +36,7 @@ from raindeer.commands._framework.errors import (
     TransitionNotAllowedError,
 )
 from raindeer.commands._framework.jobs import JobQueue
-from raindeer.commands._framework.propose import record_proposal
+from raindeer.commands._framework.propose import lists_open_finding, record_proposal
 from raindeer.commands._framework.registry import (
     AgentMode,
     CommandInput,
@@ -57,6 +57,7 @@ from raindeer.domain.actors import ActorKind
 from raindeer.domain.ids import new_id
 from raindeer.domain.lifecycles import InvalidTransition
 from raindeer.domain.models import Event
+from raindeer.domain.refs import ResultRef
 from raindeer.security.crypto import event_payload_hash
 from raindeer.security.keys import DataKey, KeyProvider
 from raindeer.storage import DocumentStore
@@ -200,8 +201,8 @@ async def _execute(
         raise ObjectNotFoundError(str(error)) from error
     except InvalidTransition as error:
         raise TransitionNotAllowedError(str(error)) from error
-    if ctx.proposing and ctx.proposals_recorded == 0:
-        raise RuntimeError(f"{spec.name} ran for an agent in propose mode but recorded no proposal")
+    if ctx.proposing or ctx.acted_directly:
+        _check_proposals(spec, ctx, refs)
 
     event = Event(
         id=ctx.event_id,
@@ -219,6 +220,20 @@ async def _execute(
     # Last, so it records the final result; origin_event_id foreign keys are deferred.
     await EventRepository(session, ctx.user_id).add(event)
     return CommandResult(event_id=event.id, replayed=False, objects=event.result)
+
+
+def _check_proposals(spec: CommandSpec[Any], ctx: CommandContext, refs: list[ResultRef]) -> None:
+    """An agent's call in propose mode either proposed, listing each proposal in its result,
+    or acted directly and left nothing in the inbox: the result is how its tool tells the model
+    which (`recorded_proposal`), also when it is replayed."""
+    if ctx.acted_directly:
+        if lists_open_finding(refs):
+            raise RuntimeError(f"{spec.name} acted directly for an agent but lists a new finding")
+        return
+    if not ctx.proposals_recorded:
+        raise RuntimeError(f"{spec.name} ran for an agent in propose mode but recorded no proposal")
+    if any(proposal not in refs for proposal in ctx.proposals_recorded):
+        raise RuntimeError(f"{spec.name} left a proposal it recorded out of its result")
 
 
 async def _dispatch_nested(
