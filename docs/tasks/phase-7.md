@@ -98,8 +98,9 @@ Not in this phase:
 
 Order: 7.1, 7.2, 7.3, 7.4 and 7.5 in parallel (7.1 waits for the ADRs) → M1 → 7.6, 7.7, 7.8 and
 7.9 (need 7.1; 7.8 also 7.2) → 7.10 (needs 7.9) and 7.11 (needs 7.6) → 7.12, 7.13 and 7.14 (need
-7.11; 7.13 also 7.8, 7.14 also 7.10) and 7.15 (needs 7.10), 7.8b (needs 7.8) → M2 after 7.12 and
-7.13 → 7.16 (needs 7.3–7.5, 7.8 signed off, 7.8b, 7.12–7.14) → 7.17 → M3.
+7.11; 7.13 also 7.8, 7.14 also 7.10) and 7.15 (needs 7.10), 7.8b (needs 7.8), 7.3b (needs 7.11,
+added 2026-11-04) → M2 after 7.12 and 7.13 → 7.16 (needs 7.3–7.5, 7.3b, 7.8 signed off, 7.8b,
+7.12–7.14) → 7.17 → M3.
 "Parallel: yes" marks tasks whose contracts are fixed and whose files are disjoint, if a second
 worktree is used.
 
@@ -308,6 +309,55 @@ Notes:
   decomposed text could leave a combining mark beside a placeholder; identity not revealed).
 - Spend: one live extraction run on the development mapping, estimated 1.2 USD (5.16b's same run
   1.18 USD); not read from the gateway's spend log.
+
+## 7.3b Redaction keeps the words of Swedish text
+Status: todo
+Depends on: 7.3, 7.11; owner approves the rule at the plan (an egress change, ADR-0017)
+Suggested model: opus high
+Parallel: yes (with 7.12–7.15)
+
+Found in 7.11 (owner, 2026-11-04: planned as a task before 7.16): `redact` runs the Finnish NER
+model (`fi_core_news_lg`) on every text, and on Swedish text it takes ordinary words for names.
+Measured on the agent eval's own texts, which hold no names: 2 of 10 Swedish claims and 1 of 8
+Swedish questions change, no Finnish (63 claims, 34 questions) or English text:
+- c-43 "Ändring i ett beslut om bostadsbidrag …" → "[NAME] ett beslut …";
+- c-45 "… om hushållet byter bostad." → "… om hushållet [NAME].";
+- in-27 "… och vart skickar jag dem?" → "… och vart [NAME]".
+
+Every agent's text goes through `redact` on its way to a hosted alias: the user's question, the
+model's own text in the loop (7.6) and each claim the verifier judges (7.11), so a mangled claim
+can be removed and a mangled question misread. The parked 7.3 strings in the Swedish intake text
+("Folkpensionsanstalten", "Boendestöd", "Som inkomst") look like the same cause.
+
+- Candidates, measured on the samples below before the owner picks (one or both):
+  - a name span none of whose words starts with a capital in the original text is kept (fixes
+    c-45 and in-27, not c-43; a name the user writes in lower case would reach the model);
+  - Swedish text analysed with a Swedish spaCy pipeline, `redact` taking the text's language
+    from its caller (the run's locale, the document's language); a new dependency the owner
+    approves (pinned like `fi-core-news-lg` in `backend/pyproject.toml`).
+- Tests first: c-43, c-45, in-27 and the three parked strings keep their words; the personas'
+  names in Swedish and Finnish sentences (first word of a sentence, after a preposition, in
+  capitals, inflected) are still replaced.
+- Over the agent eval's claims and questions (`evals/golden/agents/`): no text changed by
+  redaction (now 3 of 126).
+- Over the recorded intake messages, old code against new (as in 7.3): no golden name newly
+  kept; the other false positives counted before and after.
+- The extraction eval on the development mapping with `--live` (report, no cassette), as in
+  7.3: redaction recall per category no lower than 7.3's run (about 1.2 USD).
+- c-43 re-recorded (`just record-verify --case c-43`) and the strict xfail in
+  `tests/agents/test_agents_verifier_cassettes.py` removed.
+
+Files: `backend/src/raindeer/security/pii.py`, its callers if `redact` takes a language,
+`backend/pyproject.toml` and `uv.lock` (if a Swedish pipeline), `backend/tests/security/`, an
+ADR-0017 amendment, `evals/reports/`, `evals/fixtures/llm/agents/verify/c-43.json`,
+`backend/tests/agents/test_agents_verifier_cassettes.py`.
+
+Done when:
+- [ ] The tests above pass; the owner approved the rule (and a new dependency, if any)
+- [ ] The eval set's texts unchanged by redaction; the intake comparison in Notes
+- [ ] The live extraction eval report committed, recall per category no lower than 7.3's, spend
+  in Notes
+- [ ] c-43 re-recorded, the xfail gone; `just lint test` green
 
 ## 7.4 A spent budget fails as a rejected request
 Status: done
@@ -1017,7 +1067,7 @@ Done when:
 
 ## 7.16 The agent eval, recorded and tuned
 Status: todo
-Depends on: 7.3, 7.4, 7.4b, 7.5, 7.8 (signed off), 7.8b, 7.12, 7.13, 7.14
+Depends on: 7.3, 7.3b, 7.4, 7.4b, 7.5, 7.8 (signed off), 7.8b, 7.12, 7.13, 7.14
 Suggested model: opus high
 
 - The eval runner wired to the real agents; a recorded run on the development mapping
