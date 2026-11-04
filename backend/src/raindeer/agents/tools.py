@@ -69,12 +69,17 @@ SEARCH_LIMIT = 8
 COMMAND_DESCRIPTIONS: dict[str, str] = {
     "add_obligation": "Propose a recurring obligation for the user to confirm.",
     "answer_onboarding": "Propose an answer to an onboarding question for the user to confirm.",
-    "create_draft": "Create a new draft of the given type, optionally from a source object.",
+    "create_draft": (
+        "Create a new draft from its catalog spec: a data request from nothing, the other types "
+        "from a decision. Without a type, the decision's appeal by its appeal route."
+    ),
     "discard_draft": "Discard a draft the user no longer needs.",
     "dismiss_deadline": "Propose dismissing a proposed deadline; the user confirms.",
     "generate_draft_text": "Write the text of a draft from its specification.",
     "track_deadline": "Propose tracking a proposed deadline; the user confirms.",
-    "update_draft_fields": "Change fields of a draft that is still being written.",
+    "update_draft_fields": (
+        "Set choice fields of a draft that is still being written; only the user writes text."
+    ),
 }
 
 type ToolText = PublicText | RedactedText | OutboundText

@@ -178,7 +178,7 @@ async def test_another_users_draft_is_not_found(services: CommandServices, by: s
 async def test_a_discarded_draft_cannot_be_edited(services: CommandServices) -> None:
     user_id = await register(services)
     draft = await seed_draft(services, user_id, DraftStatus.DISCARDED)
-    input = {"draft_id": str(draft.id), "fields": {"grounds": "TEST"}}
+    input = {"draft_id": str(draft.id), "fields": {"reply_format": "paper"}}
     with pytest.raises(TransitionNotAllowedError):
         await _run(services, "update_draft_fields", user_id, input, actor=AGENT)
 

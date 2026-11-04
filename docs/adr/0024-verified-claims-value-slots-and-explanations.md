@@ -61,7 +61,7 @@ out. An explanation whose headline fails is not stored as ready; the user sees "
 this decision" and the decision itself. Citations of shown claims are stored as `verified` with
 the verifier alias; removed claims store nothing.
 
-**Explanations are stored (owner, 2026-10-31).** A new table `explanations` (migration 0008):
+**Explanations are stored (owner, 2026-10-31).** A new table `explanations` (migration 0009; 0008 became task 7.10's `drafts.language`):
 `decision_id`, `locale`, `status` (`preparing`, `ready`, `failed`), `prompt_version`, `as_of`,
 and encrypted `content` (the four modes as claim lists) and `removed_claims`. `ObjectType` gains
 `explanation`; its citations point to it. The user command `request_explanation` creates the

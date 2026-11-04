@@ -62,7 +62,14 @@ _APPEAL_ROUTES = MappingProxyType(
         DraftType.RECONSIDERATION_REQUEST: AppealType.RECONSIDERATION,
     }
 )
-_PLACEHOLDER = re.compile(r"\{([a-z][a-z0-9_]*)\}")
+PLACEHOLDER = re.compile(r"\{([a-z][a-z0-9_]*)\}")
+
+
+def draft_type_for_route(route: AppealType) -> DraftType:
+    """The draft that answers a decision appealed by `route`: "the appeal" of the decision."""
+    (draft_type,) = (t for t, r in _APPEAL_ROUTES.items() if r is route)
+    return draft_type
+
 
 _Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 # A text in some locales; which ones each use needs is checked on the spec.
@@ -278,14 +285,14 @@ def _addressing_problems(spec: DraftSpec) -> list[str]:
 
 def _template_problems(spec: DraftSpec, locale: Locale, template: str) -> list[str]:
     problems: list[str] = []
-    named = _PLACEHOLDER.findall(template)
+    named = PLACEHOLDER.findall(template)
     allowed = {f.name for f in spec.fields} | {RECIPIENT}
     if spec.benefit_names:
         allowed.add(BENEFIT_NAME)
     unknown = sorted(set(named) - allowed)
     if unknown:
         problems.append(f"template {locale}: unknown placeholders {unknown}")
-    if "{" in _PLACEHOLDER.sub("", template) or "}" in _PLACEHOLDER.sub("", template):
+    if "{" in PLACEHOLDER.sub("", template) or "}" in PLACEHOLDER.sub("", template):
         problems.append(f"template {locale}: a brace outside a placeholder")
     required = {f.name for f in spec.fields} | {RECIPIENT}
     if spec.benefit_names:

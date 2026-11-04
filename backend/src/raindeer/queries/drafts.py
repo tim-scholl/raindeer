@@ -18,6 +18,7 @@ from raindeer.domain.claims import ResolvedSlot
 from raindeer.domain.drafts import DraftFieldKind, DraftType
 from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.findings import Identifier
+from raindeer.domain.kinds import Locale
 from raindeer.domain.models import Draft
 from raindeer.domain.refs import ObjectRef
 from raindeer.domain.statuses import DraftStatus
@@ -39,8 +40,10 @@ _DISCARDED = DraftStatus.DISCARDED
 class DraftItem(ViewModel):
     id: UUID
     type: DraftType
+    # The letter's language: the body and the choices' words are in it.
+    language: Locale
     status: DraftStatus
-    # Field name to text; names and per-type checks come with the catalog specs (phase 7).
+    # Field name to text, the names the type's catalog spec gives (task 7.10).
     fields: dict[str, str]
     body: str | None
     translation: str | None
@@ -114,6 +117,7 @@ def draft_item(ctx: ViewContext, draft: Draft) -> DraftItem:
     return DraftItem(
         id=draft.id,
         type=draft.type,
+        language=draft.language,
         status=draft.status,
         fields=_texts(draft.fields),
         body=draft.body,

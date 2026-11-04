@@ -122,6 +122,9 @@ class DraftSourceSpec(ViewModel):
     object_type: ObjectType
     # Set for a decision: the appeal route it must name (an `appeal` needs `appeal`).
     appeal_type: AppealType | None
+    # Set for a decision: the benefits it may be about. The UI offers the draft only for a
+    # decision about one of them (task 7.10).
+    benefits: list[BenefitCode]
 
 
 class DraftFieldSpec(ViewModel):
@@ -186,7 +189,9 @@ def _draft_spec_view(spec: DraftSpec) -> DraftSpecView:
         version=spec.version,
         languages=list(spec.languages),
         sources=[
-            DraftSourceSpec(object_type=s.object_type, appeal_type=s.appeal_type)
+            DraftSourceSpec(
+                object_type=s.object_type, appeal_type=s.appeal_type, benefits=list(s.benefits)
+            )
             for s in spec.sources
         ],
         recipient_codes=[r.code for r in spec.recipients],

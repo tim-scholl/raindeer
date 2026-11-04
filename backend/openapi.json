@@ -3976,7 +3976,14 @@
       "CreateDraft": {
         "properties": {
           "type": {
-            "$ref": "#/components/schemas/DraftType"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DraftType"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "source_object": {
             "anyOf": [
@@ -3987,13 +3994,20 @@
                 "type": "null"
               }
             ]
+          },
+          "language": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Locale"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "type"
-        ],
         "title": "CreateDraft"
       },
       "DatePeriod-Input": {
@@ -5360,6 +5374,9 @@
           "type": {
             "$ref": "#/components/schemas/DraftType"
           },
+          "language": {
+            "$ref": "#/components/schemas/Locale"
+          },
           "fields": {
             "additionalProperties": {
               "$ref": "#/components/schemas/JsonValue"
@@ -5436,6 +5453,7 @@
           "user_id",
           "origin_event_id",
           "type",
+          "language",
           "fields",
           "body",
           "translation",
@@ -5455,6 +5473,9 @@
           },
           "type": {
             "$ref": "#/components/schemas/DraftType"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Locale"
           },
           "status": {
             "$ref": "#/components/schemas/DraftStatus"
@@ -5575,6 +5596,7 @@
         "required": [
           "id",
           "type",
+          "language",
           "status",
           "fields",
           "body",
@@ -5732,6 +5754,9 @@
           "type": {
             "$ref": "#/components/schemas/DraftType"
           },
+          "language": {
+            "$ref": "#/components/schemas/Locale"
+          },
           "status": {
             "$ref": "#/components/schemas/DraftStatus"
           },
@@ -5824,6 +5849,7 @@
         "required": [
           "id",
           "type",
+          "language",
           "status",
           "fields",
           "body",
@@ -5916,13 +5942,21 @@
                 "type": "null"
               }
             ]
+          },
+          "benefits": {
+            "items": {
+              "$ref": "#/components/schemas/BenefitCode"
+            },
+            "type": "array",
+            "title": "Benefits"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "object_type",
-          "appeal_type"
+          "appeal_type",
+          "benefits"
         ],
         "title": "DraftSourceSpec",
         "description": "An object a draft may start from."

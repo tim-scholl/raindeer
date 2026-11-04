@@ -4,6 +4,8 @@
 from enum import StrEnum
 from typing import Final
 
+from raindeer.domain.kinds import Locale
+
 
 class DraftType(StrEnum):
     RECONSIDERATION_REQUEST = "reconsideration_request"
@@ -33,6 +35,9 @@ class DraftFieldKind(StrEnum):
 # The slots a draft's `slot` field may name, all read from the source decision; task 7.11's
 # resolver covers them.
 DRAFT_SLOTS: Final = frozenset({"decision.decision_date"})
+
+# The languages a letter is written in: the official languages its spec's templates use.
+LETTER_LOCALES: Final = frozenset({Locale.FI, Locale.SV})
 
 # Characters of field text per draft, across all its fields (owner, 2026-11-02).
 DRAFT_TEXT_LIMIT: Final = 20_000

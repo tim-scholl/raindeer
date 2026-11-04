@@ -62,6 +62,7 @@ from raindeer.domain.kinds import (
     ChatRole,
     DeadlineKind,
     DocumentType,
+    Locale,
     NotificationChannel,
     ObligationKind,
     ParsePath,
@@ -388,9 +389,11 @@ async def seed_draft(
     status: DraftStatus = DraftStatus.DRAFTING,
     **fields: Any,
 ) -> Draft:
-    """A draft in `status`, as the draft commands would have left it."""
+    """A draft in `status`, as the draft commands would have left it: a Finnish data request
+    unless `fields` say otherwise."""
     values: dict[str, Any] = {
-        "type": DraftType.RECONSIDERATION_REQUEST,
+        "type": DraftType.DATA_REQUEST,
+        "language": Locale.FI,
         "submitted_at": NOW if status in _SUBMITTED_OR_LATER else None,
         **fields,
     }
@@ -925,7 +928,8 @@ async def command_input(services: CommandServices, user_id: UUID, name: str) -> 
             return {"obligation_id": str((await seed_obligation(services, user_id)).id)}
         case "update_draft_fields":
             draft = await seed_draft(services, user_id)
-            return {"draft_id": str(draft.id), "fields": {"reason": "TEST text"}}
+            # A choice: users and agents may both make it.
+            return {"draft_id": str(draft.id), "fields": {"reply_format": "paper"}}
         case "advance_draft_status":
             return {"draft_id": str((await seed_draft(services, user_id)).id), "status": "ready"}
         case "answer_onboarding":

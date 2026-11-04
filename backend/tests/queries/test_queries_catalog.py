@@ -67,7 +67,13 @@ def test_draft_specs_are_served_without_their_texts(body: Any) -> None:
 
 def test_an_appeal_spec_names_its_route_and_its_citations_by_benefit(body: Any) -> None:
     (view,) = [e["spec"] for e in body["draft_types"] if e["code"] == DraftType.APPEAL]
-    assert view["sources"] == [{"object_type": "decision", "appeal_type": "appeal"}]
+    assert view["sources"] == [
+        {
+            "object_type": "decision",
+            "appeal_type": "appeal",
+            "benefits": ["housing_allowance", "yleistuki"],
+        }
+    ]
     assert {"statute_id": "48/2026", "section_key": "36", "benefit": "yleistuki"} in view[
         "required_citations"
     ]

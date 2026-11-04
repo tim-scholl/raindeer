@@ -1,9 +1,9 @@
 # Status
 
-_Last updated: 2026-11-04 (task 7.9 in progress: the draft specs, waiting for the owner's sign-off; 7.8 waiting for its sign-off too; M1 merged as PR #8 with 7.1–7.3; 7.4–7.7 on the branch, for M2)_
+_Last updated: 2026-11-04 (task 7.10 done: draft commands follow the specs; 7.8 and 7.9 waiting for the owner's sign-off; M1 merged as PR #8 with 7.1–7.3; 7.4–7.7 and 7.10 on the branch, for M2)_
 
 **Phase:** 7 — Agents, planned 2026-10-31 (17 tasks); ADR-0023, ADR-0024 and ADR-0025 accepted 2026-11-02
-**Next:** the owner's sign-off of 7.8's set and 7.9's specs; 7.8b, then 7.10 (its code doesn't wait for the sign-off, the drafter in 7.14 does) and 7.11 (7.11 needs 7.6, done); phase 8 runs in parallel from `main` after M1 (co-developer, go given 2026-11-03)
+**Next:** the owner's sign-off of 7.8's set and 7.9's specs; 7.8b and 7.11 (7.11 needs 7.6, done); 7.15 can start (needs 7.10, done, and the owner's approval of its dependencies); phase 8 runs in parallel from `main` after M1 (co-developer, go given 2026-11-03)
 **Then:** phase 7 (owner) alongside phase 8 (a co-developer) → alignment session (MVP checkpoint) → phase 6 (with 5.11) → phase 9 as showcase readiness. Re-plan 2026-10-28 (`docs/implementation-plan.md`, "Revised order"): university project, about 100 € for hosted models, artificial data, no lawyer review; 5.11 moved to phase 6, 5.12 deferred
 **Branch:** `phase-7/agents`, created from `main` at `cfb6aba` on 2026-10-31, pushed; it carries 5.16b's decisions (`32c3db5` on the old phase 5 branch, cherry-picked: it missed PR #7). Merges to `main` at M1 (done: PR #8, 2026-11-02, 7.1–7.3), M2 (7.12, 7.13; brings 7.4, 7.4b and 7.5 too) and M3 (phase end)
 ## Owner actions needed
@@ -50,7 +50,8 @@ _Last updated: 2026-11-04 (task 7.9 in progress: the draft specs, waiting for th
 - [ ] Phase 7: approve the redaction rule of task 7.3 (statute names and company forms kept: an egress change) and the re-recording set of task 7.5 (ADR-0022 amendment) — 7.5's set chosen 2026-11-03: a full record on the development mapping
 - [ ] Phase 7: sign off the agent eval questions, the referral catalog, the labelled claims and the thresholds (7.8, before 7.16), the draft specs' texts, recipients and citations (7.9), and rate a sample of 20 recorded answers (7.16)
 - [ ] Phase 7: approve `python-docx` and `reportlab` as runtime dependencies, capped at the minor version — before task 7.15
-- [ ] Phase 7: `just migrate` after task 7.12 (migration 0008, `explanations`)
+- [ ] Phase 7: `just migrate` after task 7.10 (migration 0008, `drafts.language`)
+- [ ] Phase 7: tell the phase 8 developer about 7.10's API changes (`openapi.json`): `CreateDraft.type` optional and `CreateDraft.language` new, `DraftSourceSpec.benefits`, `DraftItem.language` in every draft response; a type without a spec can't be created; `update_draft_fields` takes only spec fields (task 7.10 notes) and after task 7.12 (migration 0009, `explanations`)
 - [ ] Phase 7: open the pull requests to `main` at M1 (after 7.1 and 7.2), M2 (after 7.12 and 7.13) and M3 (phase end); after M1, give the phase 8 developer the go: they start from M1 and confirm the SSE framing (ADR-0023 amendment 2026-11-02) against their AI SDK version before 7.13 — M1 merged as PR #8 (2026-11-02, with 7.3); phase 8 go given 2026-11-03; M2 and M3 open
 
 Full list: `docs/owner-checklist.md`
@@ -121,6 +122,8 @@ Cleaned up 2026-10-28 (owner): the items signed off in phases 4 and 5 and the on
 Dropped 2026-10-28 (owner): deployment-only items (tz data in a slim image, the retention job, backups vs. key destruction, upload concurrency with rate limits); the university project isn't deployed.
 
 ## Session log
+
+- 2026-11-04 — Task 7.10 Draft commands follow the specs (done), Opus 5.5. Owner approved the plan with its three choices: `drafts.language` (migration 0008; 7.12's becomes 0009), the drafted-field citation rule and the spec-typed `field_details` moved to 7.14, `CreateDraft.type` optional (the decision's appeal route picks it). Tests first. Pure `drafts/render.py` (body from template, fields, slots, benefit; empty optional lines dropped) and `drafts/fields.py` (spec fields, limits, choice codes, slots refused, agent choice-only, 20,000 total); `create_draft` checks the spec's source conditions and the language; `update_draft_fields` checks the fields and an outdated source, re-renders the body with the source decision read again. Catalog serves `benefits`; `DraftItem.language`; `openapi.json` and the examples regenerated; agent tool descriptions updated. ADR-0008 amended. Review: nothing blocking; a 500 on editing a pre-7.10 draft fixed (`outdated_draft`), superseded source tested, lifecycle checked first. `just lint test` green. Owner: `just migrate`, tell the phase 8 developer. No spend.
 
 - 2026-11-04 — Task 7.9 Draft catalog specs (in progress: waiting for the owner's sign-off), Opus 5.5. Owner approved the plan with its three choices: `RequiredCitation.benefit` (additive change to M1's contract), the corpus check apart from the start-up loader, `benefit_names` per spec. The 7.8 approval line committed first. `DraftType.APPEAL` (text column, no migration), `DRAFT_SLOTS` and `DRAFT_TEXT_LIMIT` in `domain/drafts.py`; `raindeer.drafts.catalog` loads and checks the specs at start-up, `raindeer.drafts.citations` checks them against the corpus; `GET /v1/catalog` serves the four specs; `openapi.json` regenerated (the enum value and `benefit`); `draft-spec.json` is the served reconsideration spec and `draft.json` follows it; README "Draft specs". Specs in fi and sv with citations quoted from the fixtures; GDPR Art. 15 read from the Official Journal via the Publications Office. Tests first: 48 refusals on a small spec, each checked to fire its own problem; the four specs; every citation through `get_section` on the fixtures; golden cases against the personas. Reviewer: nothing blocking; six items applied (an import cycle 7.10 would hit, three loader gaps, `{benefit_name}` required, notes), one left as a decision (owner: source benefits served, in 7.10). `just lint test` green. No live call.
 

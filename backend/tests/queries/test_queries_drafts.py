@@ -53,6 +53,7 @@ async def test_a_draft_with_its_text_and_dates(
     assert item == {
         "id": str(draft.id),
         "type": "data_request",
+        "language": "fi",
         "status": "awaiting",
         "fields": {"recipient": "TEST fund", "years": ""},
         "body": "TEST body",

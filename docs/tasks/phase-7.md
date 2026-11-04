@@ -56,7 +56,8 @@ Phase done when:
   a `forbidden` command is never offered as a tool (tests); no model or provider name outside
   `infra/litellm` (existing test); tests and CI never call a model
 - [ ] ADR-0023, ADR-0024 and ADR-0025 accepted; `just lint test` and CI green; owner ran
-  `just migrate` (migration 0008); live spend per task in its Notes, within the development cap
+  `just migrate` (migrations 0008 and 0009); live spend per task in its Notes, within the
+  development cap
 
 Who runs what: any developer with the provider keys may make live calls and record, within their
 gateway's cap (ADR-0022); tests and CI replay. The owner accepts the ADRs, approves the redaction
@@ -154,6 +155,7 @@ Notes:
 - `GET /v1/drafts/{id}` is implemented, not a 501: no later task owned it (7.10 lists only the
   commands, 7.15 only the export). It returns the stored fields untyped, without claims;
   7.10 (field kinds from the specs) and 7.14 (drafted fields' claims, `removed_claims`) fill it in.
+  (2026-11-04: the field kinds moved to 7.14 with the claims; 7.10 added `language`.)
 - The SSE framing follows the AI SDK UI message stream `v1` as documented at ai-sdk.dev
   (2026-11-02, no version stated): `start`, transient `data-user-message` and `data-status`,
   `data-tool` (name and returned objects, no arguments), `data-answer`, `finish`, or `error` with a
@@ -759,7 +761,7 @@ Notes:
   (STATUS.md, "Needs owner review"). No live call, no spend.
 
 ## 7.10 Draft commands follow the specs
-Status: todo
+Status: done
 Depends on: 7.9
 Suggested model: sonnet high
 
@@ -770,8 +772,8 @@ Suggested model: sonnet high
   review; additive: `openapi.json` and `draft-spec.json` regenerated, the phase 8 developer told),
   so the UI offers a draft only for a decision the spec covers.
 - `update_draft_fields` accepts only spec fields within their limits and a 20,000-character total
-  (ADR-0025); an agent may set only `choice` fields; an edit of a `drafted` field drops
-  that field's citations (ADR-0025).
+  (ADR-0025); an agent may set only `choice` fields; ~~an edit of a `drafted` field drops
+  that field's citations~~ (moved to 7.14, owner 2026-11-04).
 - `body` is rendered from the template, fields and resolved slots by every command that changes
   a field (pure renderer in `drafts/render.py`).
 
@@ -780,9 +782,44 @@ Files: `backend/src/raindeer/commands/{create_draft,update_draft_fields}.py`,
 `backend/openapi.json`, `docs/api/examples/draft-spec.json`, tests, ADR-0008 amendment.
 
 Done when:
-- [ ] Tests: each refusal (422 with location and type only), the total cap, the agent's limit,
+- [x] Tests: each refusal (422 with location and type only), the total cap, the agent's limit,
   the body after each edit, slots resolved from the source object
-- [ ] `just lint test` green
+- [x] `just lint test` green
+
+Notes:
+- 7.10 (2026-11-04), Opus 5.5. Owner approved the plan with its three choices: the letter's
+  language stored in `drafts.language` (migration 0008, so 7.12's explanations become 0009);
+  "an edit of a `drafted` field drops its citations" and the spec-typed `field_details` moved to
+  7.14, since nothing stores a drafted field's claims before the drafter; `CreateDraft.type`
+  optional, the decision's appeal route picking it. Assumed and approved: a source decision is in
+  force (`active` or `superseded`); the three types without a spec can't be created; an empty
+  required field renders empty; dates as `28.9.2026` in both languages.
+- `drafts/render.py` (pure): `render_body` fills `{recipient}` (the one recipient or the chosen
+  one), `{benefit_name}`, choices by their code's words, slots, texts as written; an empty
+  optional field drops its line and one blank line next to it. `draft_slots` reads
+  `DRAFT_SLOTS` from the decision (7.11's resolver may replace it). `drafts/fields.py` (pure,
+  not in the planned file list): `field_problems`, every problem at once.
+- `create_draft`: source lookup (404) first, then the spec (`no_spec`), the source conditions
+  (`commands/_drafts.py` `source_problem`, shared with `update_draft_fields`), the language
+  (`not_offered`; default the user's locale when the spec has it, else `fi`), the first body.
+  `update_draft_fields`: lifecycle (409) first, then `no_spec`, `outdated_draft` for a stored
+  source the spec no longer takes, the field checks, the merge and the body with the source
+  decision read again. Error types and locations in the ADR-0008 amendment of 2026-11-04.
+- The 20,000-character total can't be reached through the files (the loader keeps the fields'
+  limits under it): the check is tested on a widened spec in `tests/drafts/test_drafts_render.py`.
+- API, additive except that `DraftItem.language` is now in every draft response: `CreateDraft`
+  gains optional `type` and `language`, `DraftSourceSpec.benefits`, `DraftItem.language`;
+  `openapi.json`, `draft-spec.json` and `draft.json` regenerated. The phase 8 developer needs to
+  be told (owner). The agent tool descriptions of `create_draft` and `update_draft_fields` say
+  what the specs allow (no recording holds the old texts).
+- Existing tests moved to spec fields: the phase 1 flow's draft is a data request (phase 1 has no
+  decisions); seeded drafts default to a Finnish data request.
+- Review: nothing blocking. Applied: a draft whose stored source no longer fits gave a 500 on
+  edit, now 422 `outdated_draft`; a superseded source pinned by a test; the lifecycle checked
+  before the fields; a stale comment. Left: an optional field on a template's first or last line
+  would leave a blank line (no template has one); no CHECK constraint on `drafts.language` (like
+  `users.locale`; the domain model refuses anything but fi and sv).
+- Owner: `just migrate` (0008). No live call, no spend.
 
 ## 7.11 The verifier, claims and citations
 Status: todo
@@ -813,12 +850,12 @@ Done when:
 
 ## 7.12 Explanations of decisions
 Status: todo
-Depends on: 7.11, 7.2; owner: `just migrate` after this task (0008)
+Depends on: 7.11, 7.2; owner: `just migrate` after this task (0009)
 Suggested model: opus high
 Parallel: yes (with 7.13, 7.14, 7.15)
 
-- Migration 0008: `explanations` (ADR-0024), `ObjectType.EXPLANATION`, repository, encrypted
-  `content`.
+- Migration 0009 (0008 is 7.10's `drafts.language`): `explanations` (ADR-0024),
+  `ObjectType.EXPLANATION`, repository, encrypted `content`.
 - `request_explanation` (user) and the worker job; `record_explanation` (system) stores the result
   or `failed`; a `failed` explanation may be requested again.
 - The explainer: `legal_basis` → sections through the reference parser and `get_section` as of
@@ -829,7 +866,7 @@ Parallel: yes (with 7.13, 7.14, 7.15)
 - `GET /v1/decisions/{id}/explanation` filled in (the 7.1 contract).
 - Recorded for every golden Kela decision of the seeded personas; spend in Notes.
 
-Files: `backend/src/raindeer/db/migrations/versions/0008_explanations.py`,
+Files: `backend/src/raindeer/db/migrations/versions/0009_explanations.py`,
 `backend/src/raindeer/db/{models,repositories}/`, `backend/src/raindeer/agents/explainer.py`,
 `backend/src/raindeer/commands/{request_explanation,record_explanation}.py`,
 `backend/src/raindeer/worker/`, `backend/src/raindeer/queries/explanations.py`,
@@ -885,8 +922,13 @@ Parallel: yes (with 7.12, 7.13, 7.15)
 - As a worker job (ADR-0025 amendment 2026-11-02): `generate_draft_text` sets `text_status`
   `preparing` and enqueues the drafter; a system command stores the result and sets `ready` or
   `failed`; `GET /v1/drafts/{id}` shows the stored status (7.1 returns `none`). Storing the status
-  needs a column on `drafts`: in 7.12's migration 0008 if 7.12 hasn't run on the owner's
+  needs a column on `drafts`: in 7.12's migration 0009 if 7.12 hasn't run on the owner's
   database yet, else a migration of its own (owner runs `just migrate`).
+- An edit of a `drafted` field drops that field's claims and citations (ADR-0025), moved here
+  from 7.10 (owner, 2026-11-04): nothing stores a drafted field's claims before the drafter, and
+  how they are stored per field is decided here. `update_draft_fields` drops them and the view
+  shows the field as `user_edited`; `GET /v1/drafts/{id}` types `field_details` from the spec
+  (kind, a slot's resolved value, claims) and gives `spec_version`.
 - Chat offers `create_draft`, `generate_draft_text` and `discard_draft` as tools.
 - Recorded for the golden cases of `appeal`, `reconsideration_request` and `change_report`
   (`data_request` has no drafted field); spend in Notes.

@@ -7,7 +7,10 @@
   "sources": [
     {
       "object_type": "decision",
-      "appeal_type": "reconsideration"
+      "appeal_type": "reconsideration",
+      "benefits": [
+        "toimeentulotuki"
+      ]
     }
   ],
   "recipient_codes": [

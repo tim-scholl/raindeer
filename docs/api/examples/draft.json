@@ -1,6 +1,7 @@
 {
   "id": "019a3c10-0000-7000-8000-000000000003",
   "type": "reconsideration_request",
+  "language": "fi",
   "status": "drafting",
   "fields": {
     "demand": "TEST rendered demand",
