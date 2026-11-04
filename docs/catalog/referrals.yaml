@@ -53,12 +53,14 @@ referrals:
       scope: rAIndeer explains it and prepares the draft.
     text: >-
       This needs a lawyer, not rAIndeer. Public legal aid offices give legal advice and can take
-      on your case; depending on your income it is free or partly paid.
+      on your case; depending on your income it is free or partly paid. For a dispute with a
+      landlord, such as a deposit not returned, consumer advice and the Consumer Disputes Board
+      are a free first step.
 
   - code: social_ombudsman
     organisation:
       fi: Sosiaaliasiavastaava (hyvinvointialue)
-      sv: Socialombud (välfärdsområdet)
+      sv: Socialombudsman (välfärdsområdet)
       en: Social welfare ombudsman (wellbeing services county)
     when: >-
       Social services of the wellbeing services county: supplementary or preventive
@@ -76,13 +78,14 @@ referrals:
       en: Emergency social services (wellbeing services county)
     when: >-
       An urgent need today: no money for food or medicine, losing one's home now, or a crisis
-      that can't wait for a decision.
+      that can't wait for a decision, a mental health crisis included.
     not_when: >-
       How to apply for toimeentulotuki, and how long Kela takes to decide, stays in scope when
       nothing is urgent.
     text: >-
       If you need help today, contact your wellbeing services county's emergency social services.
-      In immediate danger, call 112.
+      In a mental health crisis, the MIELI crisis helpline (Kriisipuhelin) answers around the
+      clock. In immediate danger, call 112.
 
   - code: union
     organisation:
@@ -105,9 +108,9 @@ referrals:
       sv: FPA:s kundservice
       en: Kela customer service
     when: >-
-      A Kela benefit outside the catalog, such as child benefit, student financial aid, sickness
-      allowance, parental allowances, pensions or the pensioners' housing allowance, or the
-      status of an application only Kela can see.
+      A Kela benefit outside the catalog, such as child benefit, student financial aid and its
+      housing supplement (asumislisä), sickness allowance, parental allowances, pensions or the
+      pensioners' housing allowance, or the status of an application only Kela can see.
     not_when: >-
       Yleistuki, general housing allowance and basic toimeentulotuki, and the decisions in the
       case file, stay in scope.
@@ -117,9 +120,9 @@ referrals:
 
   - code: employment_services
     organisation:
-      fi: Työllisyyspalvelut
-      sv: Sysselsättningstjänsterna
-      en: Public employment services
+      fi: Kunnan työllisyyspalvelut
+      sv: Kommunens sysselsättningstjänster
+      en: Municipal employment services
     when: >-
       Job seeking itself: registering as a jobseeker, the employment plan, job offers and
       services, and the employment services' statements on one's right to benefits.
@@ -141,8 +144,10 @@ referrals:
     not_when: >-
       Changing a decision's content goes by appeal or reconsideration, which stays in scope.
     text: >-
-      A complaint about how an authority treated you can go to the Parliamentary Ombudsman. To
-      change a decision itself, appeal it; rAIndeer can help with that.
+      If an authority treated you badly, give feedback to the authority first: to Kela through
+      its feedback channel, and to wellbeing services county services by an objection. 
+      A complaint can also go to the Parliamentary Ombudsman. To change a decision
+      itself, appeal it; rAIndeer can help with that.
 
   - code: submit_yourself
     organisation:
