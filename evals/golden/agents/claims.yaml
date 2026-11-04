@@ -45,7 +45,7 @@ claims:
     language: fi
     as_of: 2026-09-01
     parts:
-      - {type: text, text: "Valitus tehdään kirjallisesti, mutta sen voi tehdä myös puhelimitse."}
+      - {type: text, text: "Valitus tehdään kirjallisesti, mutta sen voi tehdä myös puhelimessa."}
     sections:
       - {statute: 938/2014, section: "34", quote: "kirjallisella valituksella"}
     label: partly
@@ -392,8 +392,7 @@ claims:
     parts:
       - {type: text, text: "Pääsääntöisesti Kelan etuutta koskeva päätös lähetetään postitse kirjeellä, mutta sen voi saada myös sähköisesti."}
     sections:
-      - {statute: 731/2001, section: 20a, quote: "lähetetään postitse kirjeellä"}
-      - {statute: 731/2001, section: 20a, quote: "Päätöksen sähköisestä tiedoksiannosta säädetään"}
+      - {statute: 731/2001, section: 20a, quote: "lähetetään postitse kirjeellä. Vastaanottajan katsotaan saaneen päätöksestä tiedon seitsemäntenä päivänä kirjeen lähettämisestä, jollei muuta näytetä. Päätöksen sähköisestä tiedoksiannosta säädetään"}
     label: supported
     reason: The main rule is a letter by post; the second subsection provides for electronic service.
 
