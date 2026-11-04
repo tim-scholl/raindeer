@@ -667,7 +667,7 @@ Notes:
 - No live model call; no spend.
 
 ## 7.8 Agent eval set: questions, out-of-scope prompts, referral catalog
-Status: in progress
+Status: done (2026-11-04)
 Depends on: 7.1, 7.2
 Suggested model: opus high
 Parallel: yes (with 7.7, 7.9)
@@ -701,7 +701,7 @@ Files: `evals/golden/agents/`, `evals/agents/suite.yaml`, `docs/catalog/referral
 
 Done when:
 - [x] The files above exist and load; the validation tests pass
-- [ ] Owner sign-off of questions, referrals, labels and thresholds recorded in Notes
+- [x] Owner sign-off of questions, referrals, labels and thresholds recorded in Notes
 - [x] `just lint test` green
 
 Notes:
@@ -738,6 +738,9 @@ Notes:
   services, feedback or a muistutus before the Ombudsman (`complaint`); Swedish names
   "Socialombudsman" and "OmaFPA". Not changed: "MittFPA" in the recorded intake fixtures. 7.11's
   six recorded claims are unchanged, their cassettes replay; the 7.8 validation tests pass.
+- Signed off by the owner (2026-11-04), as reviewed in PR #11: the questions, the referral
+  catalog, the labelled claims and the thresholds in `evals/agents/suite.yaml`. From here they
+  aren't changed to fit results (as 5.6); a change is a new set version with its reason.
 
 ## 7.8b Agent eval runner and metrics
 Status: todo
