@@ -60,7 +60,8 @@ Phase done when:
   language, export, delete the account (`just e2e`, 8.14) — open: the story passes in
   `frontend/e2e/aleksi.spec.ts` except the decision's own draft, which waits for tasks 7.5 (the
   letter's `appeal` route) and 7.9 (the specs, and with them a field to fill); until then the
-  story checks the decision says so and starts a reconsideration request from Drafts (8.14 Notes)
+  story checks the decision says so and starts a reconsideration request from Drafts (8.14 Notes);
+  both reached `main` in PR #9, and task 8.15 runs the story as written
 - [x] axe reports no serious or critical violation on every page and dialog the story visits, at
   desktop and mobile widths (8.14) — `check()` in `aleksi.spec.ts` at 1280 and 360 px (report in
   8.14 Notes)
@@ -85,7 +86,8 @@ Phase done when:
   8.1 and 8.2 changes — open: the owner pushes the branch and opens the PR
 
 Suggested order: 8.1 → 8.2 (backend) → 8.3 (first the chat stream's framing confirmed for
-phase 7) → 8.4 → 8.5 → 8.6–8.13 (parallel; 8.13 on the recorded streams) → 8.14 → the phase PR.
+phase 7) → 8.4 → 8.5 → 8.6–8.13 (parallel; 8.13 on the recorded streams) → 8.14 → 8.15 (the
+draft API of 7.7–7.10, merged early in PR #9) → the phase PR.
 
 ---
 
@@ -1174,8 +1176,9 @@ Notes:
   tasks 7.5 (the letter names a reconsideration, not the `appeal` the act gives) and 7.9 (every
   catalog spec is null, so no type matches the appeal route and no field can be filled). The
   story checks "Draft request" is disabled with "Drafting this request isn't available yet."
-  (`shortcut:` comment) and starts a reconsideration request from Drafts instead. For the
-  alignment session: start it from the decision, fill a field, then mark it ready and submitted.
+  (`shortcut:` comment) and starts a reconsideration request from Drafts instead. Task 8.15
+  starts it from the decision, fills a field, then marks it ready and submitted (7.5–7.10 reached
+  `main` in PR #9, 2026-11-04).
 - Now shows `deadline_found` but no `new_decision`: `review_document` adds one only when the
   letter revises an active decision of the same benefit (`_settle_revisions`), and Aleksi has
   only the revised letter. The one letter gives two decision rows (its two periods).
@@ -1211,7 +1214,7 @@ Notes:
     tools need `chat.tool` texts; the catalog citation label waits for
     `docs/catalog/referrals.yaml`.
   - The drafter and export (7.14, 7.15) and `discard_draft` (7.7) show "not available yet".
-  - The story's decision draft and "fill a field" (above); a `new_decision` step needs a persona
+  - A `new_decision` step in the story needs a persona
     with an earlier letter.
   - Not checked: a screen reader (NVDA, VoiceOver) on any screen; installing on a phone.
 - `just e2e` twice in a row on one stack (`just up`, `just demo-up`, Playwright's own `next dev`):
@@ -1223,3 +1226,54 @@ Notes:
   upload's "Waiting to be read" check could miss a very fast replay (as in `documents.spec.ts`).
 - `just lint test` green (5,759 backend, 291 frontend). Backend run with
   `NO_PROXY=127.0.0.1,localhost`.
+
+## 8.15 Drafts on phase 7's draft API (7.7–7.10)
+Status: todo
+Depends on: 8.14; PR #9 on `main` (7.4–7.11, merged 2026-11-04)
+Suggested model: opus high
+
+Phase 7 changed the draft API after M1 (Tim's summary, 2026-11-04; `docs/api/examples/README.md`
+"Changes since M1", ADR-0008 amendment 2026-11-04, ADR-0025). Planned 2026-11-04 (owner): the
+drafts part was merged to `main` early (PR #9) so phase 8 adapts before its PR.
+
+- Merge `main` into `phase-8/frontend`: `STATUS.md` and ADR-0023 conflict (both amendments
+  kept); regenerate `schema.d.ts`; `just migrate` for migration 0008 (`drafts.language`; the agent
+  runs it, owner, 2026-11-04). `just demo-up` replays the cassettes 7.5 recorded under
+  `DEFAULT_EXTERNAL_ALIASES`: drop its `RAINDEER_LLM_EXTERNAL_ALIASES=raindeer-ocr` if the replay
+  misses (check live).
+- Texts in fi, sv and en: `draftType.appeal`, `draftStatus.discarded`, `action.discard_draft`,
+  the draft's letter language, each 422 type of `create_draft` and `update_draft_fields`, and
+  `proposal_outdated`. 422 bodies are `{"detail": [{"loc": [...], "type": ...}]}`: `errorCode`
+  reads them by location and type instead of `invalid_input`.
+- Decision page: offer the draft only when a catalog spec has a source with `object_type`
+  `decision`, `appeal_type` null or the decision's `appeal.type`, the decision's benefit in
+  `benefits`, and the decision `active` or `superseded`; `create_draft` without `type` (the
+  server picks it from the appeal route) and without `language` (the server's default: the
+  user's locale if fi or sv, else fi; owner, 2026-11-04: no language picker).
+- Drafts: "Start a draft" lists only types with a spec and no sources (`data_request` today);
+  each draft shows its letter language. Draft detail: limits from the spec, the 20,000-character
+  total as a hint, a choice cleared with `""`, each `fields.<name>` 422 at its field and the
+  others (`fields`, `draft_id`) above the form, `body` as the letter preview (never built on the
+  client), `discard_draft` from the view's actions back to `/drafts`, `discarded` never offered as
+  a step. Finding cards: a 409 `proposal_outdated` on Accept says so and leaves Dismiss.
+- The story as the phase criterion says: the appeal started from Aleksi's decision, a field
+  filled, ready, submitted (the Drafts detour and its `shortcut:` comment removed).
+
+Files: `frontend/src/app/(app)/decisions/[id]/decision.tsx`, `frontend/src/app/(app)/drafts/`,
+`frontend/src/components/objects/`, `frontend/src/lib/api/`, `frontend/src/messages/*/`,
+`frontend/e2e/aleksi.spec.ts`, `justfile`, `docs/tasks/phase-8.md`, `docs/implementation-plan.md`.
+
+Done when:
+- [ ] `main` merged; `just lint test` green, `schema.d.ts` matching `backend/openapi.json`
+- [ ] The decision page offers the draft exactly when a spec's source matches, and starts it
+  without a type (tests on the served spec in `docs/api/examples/draft-spec.json`)
+- [ ] Each 422 type of the two commands shows a readable message at its field or above the form,
+  in fi, sv and en (tests); `proposal_outdated` and `discard_draft` work as above (tests)
+- [ ] `just e2e` passes the story with the appeal from the decision twice in a row; the phase
+  criterion's first item ticked with that evidence
+- [ ] axe clean on the changed screens at 1280 and 360 px (the story's `check()`)
+
+Notes:
+- If it doesn't fit one session: 8.15a (merge, types, texts, starting drafts, demo stack, story)
+  and 8.15b (field errors, discard, `proposal_outdated`).
+- The fi and sv texts added here are for the owner's sign-off with the rest (8.14 Notes).
