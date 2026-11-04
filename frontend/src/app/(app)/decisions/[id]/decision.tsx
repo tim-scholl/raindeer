@@ -74,7 +74,8 @@ function DecisionView({ decision }: { decision: S["DecisionDetail"] }) {
             </span>
           </PageTitle>
         </header>
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        {/* One column beside the chat from xl; two again once there's room for both (2xl). */}
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] xl:grid-cols-1 2xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-5">
             <Explanation decisionId={decision.id} />
             <Fields decision={decision} />

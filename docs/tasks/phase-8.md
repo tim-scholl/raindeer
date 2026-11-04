@@ -1114,6 +1114,16 @@ Notes:
 - Not checked: the panel in a real browser (layout at 1280 and 360 px, the sticky button above the
   bottom bar) and with a screen reader (NVDA, VoiceOver); both for 8.14's pass.
 - The fi and sv texts in `chat.json` are the agent's drafts, for the owner's sign-off.
+- After the commit, looking for the panel on the stack (aino.testi seeded with `just seed aleksi
+  --user aino.testi`, Playwright screenshots on the owner's Next dev): the history queries
+  retried a 501 three times (the app's `QueryClient` defaults, about 7 s) behind "Loading earlier
+  questions…", so they now fail fast on an HTTP status and retry a network error once (reviewer)
+  (a failed history starts an empty chat; the tests turn
+  retries off, so they didn't catch it); at 1280 px the decision page's two columns beside the
+  aside cut the deadline card's buttons, so the page is one column from `xl` and two again from
+  `2xl`. Checked at 360, 1100, 1280 and 1600 px: the aside from `xl`, the sticky button above
+  the bottom bar below it, no horizontal scroll at 360 px. The decision page is hard to find (the
+  finding card's "Open the decision" doesn't look like a link): noted under 8.14 (owner).
 
 ## 8.14 The Aleksi story end to end, accessibility pass and wrap-up
 Status: todo
@@ -1137,3 +1147,10 @@ Done when:
 - [ ] CI `frontend` and `backend` green on the phase branch; PR opened by the owner
 
 Notes:
+- To fix here (owner, 2026-11-04, found looking for 8.13's chat panel): the links inside finding
+  cards don't look clickable. `linkClass` in `frontend/src/components/objects/finding-card.tsx`
+  is only `w-fit text-sm font-medium`: no colour, no underline, so "Open the decision" (Deadline
+  found), "Review decision" (New decision) and "Review document" (document review) read as bold body
+  text. A link must be told apart from text by more than weight (WCAG 1.4.1); give them the app's
+  link style. To decide in this task too: a deadline on Timeline has no link to its decision, so
+  Now's finding and the document's page are the only ways to the decision page and its chat.

@@ -38,6 +38,10 @@ type S = components["schemas"];
 // The stream's own error codes (ADR-0023): the turn is stored as failed under its key.
 const turnErrors = ["agent_failed", "model_unavailable", "budget_exceeded"];
 
+// A network error once; an HTTP status won't change on a retry.
+const historyRetry = (count: number, error: unknown) =>
+  !(error instanceof ApiError) && count < 1;
+
 /**
  * The chat about the object in view (Decision.dc.html): a side panel on wide screens, a sheet
  * behind a button otherwise. It continues the object's latest thread, when there is one.
@@ -54,6 +58,8 @@ export function ChatPanel({ context }: { context: S["ChatContext"] }) {
           },
         }),
       ),
+    // A refusal (501 until 7.13) starts an empty chat; retrying it would only hide the panel.
+    retry: historyRetry,
   });
   // The contract doesn't order the list (ADR-0023).
   const latest = threads.data?.threads.toSorted((a, b) =>
@@ -68,6 +74,7 @@ export function ChatPanel({ context }: { context: S["ChatContext"] }) {
         }),
       ),
     enabled: !!latest,
+    retry: historyRetry,
   });
   // No history (or the routes refuse, 501 until task 7.13) starts an empty chat.
   const settled =
