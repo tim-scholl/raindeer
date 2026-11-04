@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Payslip:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nVarastopalvelu Kide Oy\nY-tunnus TEST-0000005\nTeollisuuskatu 14\n33540 Tampere\nPuh. [PHONE]\nPALKKALASKELMA\nMaksupäivä 14.8.2026\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\nTyöntekijä Aleksi Niemelä\nHenkilötunnus [HETU]\nTehtävä Varastotyöntekijä, osa-aikainen\nTyösuhde Määräaikainen 1.7.2026 - 31.12.2026\nPalkkakausi 1.7.2026 - 31.7.2026\nMaksupäivä 14.8.2026\nTilinumero [IBAN]\nVerokortti Muutosverokortti 2026, 18,5 %\nPalkanosat\nPalkkalaji Määrä Yksikköhinta Yhteensä\nTuntipalkka 60,00 h 13,50 € 810,00 €\nIltalisä 38,00 h 2,50 € 95,00 €\nBruttopalkka 905,00 €\nVähennykset\nVähennys Peruste % Yhteensä\nEnnakonpidätys 905,00 18,50 % 167,43 €\nTyöntekijän eläkevakuutusmaksu (TyEL) 905,00 7,30 % 66,07 €\nTyöttömyysvakuutusmaksu 905,00 0,89 % 8,05 €\nSairausvakuutuksen päivärahamaksu 905,00 0,88 % 7,96 €\nVähennykset yhteensä 249,51 €\nMaksetaan tilille (nettopalkka) 655,49 €\nKertymät tältä työnantajalta 1.1.2026 - 14.8.2026\nKertymä Yhteensä\nBruttopalkka 905,00 €\nEnnakonpidätys 167,43 €\nTehdyt tunnit 60,00 h\nPalkkatiedot on ilmoitettu tulorekisteriin.\n",
+            "content": "Payslip:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nVarastopalvelu Kide Oy\nY-tunnus TEST-0000005\n[ADDRESS]\n33540 Tampere\nPuh. [PHONE]\nPALKKALASKELMA\nMaksupäivä 14.8.2026\n[NAME]\n[ADDRESS]\n33100 Tampere\nTyöntekijä [NAME]\nHenkilötunnus [HETU]\nTehtävä Varastotyöntekijä, osa-aikainen\nTyösuhde Määräaikainen 1.7.2026 - 31.12.2026\nPalkkakausi 1.7.2026 - 31.7.2026\nMaksupäivä 14.8.2026\nTilinumero [IBAN]\nVerokortti Muutosverokortti 2026, 18,5 %\nPalkanosat\nPalkkalaji Määrä Yksikköhinta Yhteensä\nTuntipalkka 60,00 h 13,50 € 810,00 €\nIltalisä 38,00 h 2,50 € 95,00 €\nBruttopalkka 905,00 €\nVähennykset\nVähennys Peruste % Yhteensä\nEnnakonpidätys 905,00 18,50 % 167,43 €\nTyöntekijän eläkevakuutusmaksu (TyEL) 905,00 7,30 % 66,07 €\nTyöttömyysvakuutusmaksu 905,00 0,89 % 8,05 €\nSairausvakuutuksen päivärahamaksu 905,00 0,88 % 7,96 €\nVähennykset yhteensä 249,51 €\nMaksetaan tilille (nettopalkka) 655,49 €\nKertymät tältä työnantajalta 1.1.2026 - 14.8.2026\nKertymä Yhteensä\nBruttopalkka 905,00 €\nEnnakonpidätys 167,43 €\nTehdyt tunnit 60,00 h\nPalkkatiedot on ilmoitettu tulorekisteriin.\n",
             "role": "user"
           }
         ],
@@ -198,7 +198,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "71ff6d340b53385922adde2fd0e6b4442bdc18875b032fa369d079afadac53d2",
+      "hash": "c93a94d5d81f8c856f2df807ac9523321af5f5ec01d575a6a63a885a5cb27197",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -210,19 +210,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"employer\": \"Varastopalvelu Kide Oy\",\n  \"pay_period\": {\n    \"start\": \"2026-07-01\",\n    \"end\": \"2026-07-31\"\n  },\n  \"payment_date\": \"2026-08-14\",\n  \"gross\": {\n    \"cents\": 90500,\n    \"currency\": \"EUR\"\n  },\n  \"deductions\": [\n    {\n      \"kind\": \"withholding_tax\",\n      \"amount\": {\n        \"cents\": 16743,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"pension\",\n      \"amount\": {\n        \"cents\": 6607,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"unemployment_insurance\",\n      \"amount\": {\n        \"cents\": 805,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"health_insurance\",\n      \"amount\": {\n        \"cents\": 796,\n        \"currency\": \"EUR\"\n      }\n    }\n  ],\n  \"net\": {\n    \"cents\": 65549,\n    \"currency\": \"EUR\"\n  }\n}",
+                  "content": "\n\n{\"employer\":\"Varastopalvelu Kide Oy\",\"pay_period\":{\"start\":\"2026-07-01\",\"end\":\"2026-07-31\"},\"payment_date\":\"2026-08-14\",\"gross\":{\"cents\":90500,\"currency\":\"EUR\"},\"deductions\":[{\"kind\":\"withholding_tax\",\"amount\":{\"cents\":16743,\"currency\":\"EUR\"}},{\"kind\":\"pension\",\"amount\":{\"cents\":6607,\"currency\":\"EUR\"}},{\"kind\":\"unemployment_insurance\",\"amount\":{\"cents\":805,\"currency\":\"EUR\"}},{\"kind\":\"health_insurance\",\"amount\":{\"cents\":796,\"currency\":\"EUR\"}}],\"net\":{\"cents\":65549,\"currency\":\"EUR\"}}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request: extract payslip into JSON string matching schema. Need produce final only JSON no extra text. Need analyze in same language as user's request? User request is English mostly with Finnish payslip. We can think in English. Need ensure values.\n\nPayslip:\nEmployer: Varastopalvelu Kide Oy\nPay period: Palkkakausi 1.7.2026 - 31.7.2026 => start 2026-07-01 end 2026-07-31.\nPayment date: Maksupäivä 14.8.2026 => 2026-08-14.\nGross: Bruttopalkka 905,00 € => 90500 cents.\nDeductions in order printed:\nEnnakonpidätys 167,43 € => withholding_tax 16743\nTyöntekijän eläkevakuutusmaksu (TyEL) 66,07 € => pension 6607\nTyöttömyysvakuutusmaksu 8,05 € => unemployment_insurance 805\nSairausvakuutuksen päivärahamaksu 7,96 € => health_insurance 796\nNet: Maksetaan tilille (nettopalkka) 655,49 € => 65549.\nIgnore kertymat.\nNeed JSON object string. Ensure no floats. Deductions array.\nPotential issue: employer name as printed maybe \"Varastopalvelu Kide Oy\". Yes.\nNeed final only JSON.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request: extract payslip into JSON string matching schema. Need produce final only JSON no extra text. Need analyze in same language as user's request? User request is English mostly with Finnish payslip. We can think in English. Need ensure values.\n\nPayslip:\nEmployer: Varastopalvelu Kide Oy\nPay period: Palkkakausi 1.7.2026 - 31.7.2026 => start 2026-07-01 end 2026-07-31.\nPayment date: Maksupäivä 14.8.2026 => 2026-08-14.\nGross: Bruttopalkka 905,00 € => 90500 cents.\nDeductions in order printed:\nEnnakonpidätys 167,43 € => withholding_tax 16743\nTyöntekijän eläkevakuutusmaksu (TyEL) 66,07 € => pension 6607\nTyöttömyysvakuutusmaksu 8,05 € => unemployment_insurance 805\nSairausvakuutuksen päivärahamaksu 7,96 € => health_insurance 796\nNet: Maksetaan tilille (nettopalkka) 655,49 € => 65549.\nIgnore kertymat.\nNeed JSON object string. Ensure no floats. Deductions array.\nPotential issue: employer name as printed maybe \"Varastopalvelu Kide Oy\". Yes.\nNeed final only JSON.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099172,
-            "id": "chatcmpl-bd71bd79-c777-4ff7-8d77-1fb4bef0903d",
+            "created": 1793698852,
+            "id": "chatcmpl-4010062b-ff55-4bc8-ae55-92868425aee9",
             "model": "raindeer-extract",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.21714409,
+              "created": 1793698852.3616939,
+              "prompt_time": 0.056712988,
+              "queue_time": 0.002493337999999984,
+              "total_time": 0.27846527099609375
+            },
             "usage": {
-              "completion_tokens": 324,
-              "prompt_tokens": 1130,
-              "total_tokens": 1454
+              "completion_tokens": 544,
+              "completion_tokens_details": {
+                "reasoning_tokens": 377
+              },
+              "prompt_tokens": 1859,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 2403
             }
           },
           "status": 200

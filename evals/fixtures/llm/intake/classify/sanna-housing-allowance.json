@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nKela\nKansaneläkelaitos\nAsumisen tuet\nPÄÄTÖS\nPäätöspäivä 4.9.2026\nLähetyspäivä 4.9.2026\nPäätöksen tunniste TEST-AT-2026-090422\nSanna Heikkilä\nPuistokatu 7 A 4\n20100 Turku\nYleinen asumistuki\nMyönteinen päätös\nHakija Sanna Heikkilä\nHenkilötunnus [HETU]\nHakemus saapunut 21.8.2026\nSinulle on myönnetty yleistä asumistukea hakemuksesi perusteella.\nPäätös\nAjanjakso Asumistuki kuukaudessa Huomioitu tulo kuukaudessa\n1.9.2026–31.8.2027 318,00 € 1 240,00 €\nPerustelut\nAsumistuen määrään vaikuttavat ruokakunnan tulot, asumismenot, ruokakunnan koko ja asunnon sijaintikunta.\nRuokakuntaasi kuuluu yksi henkilö.\nAsumismenoina on otettu huomioon vuokra 690,00 € kuukaudessa.\nTulona on huomioitu ilmoittamasi ansiotulot kahdelta työnantajalta.\nIlmoita Kelalle, jos tulosi muuttuvat yli 400,00 € kuukaudessa tai jos asumismenosi muuttuvat.\nSovelletut säännökset\n– Laki yleisestä asumistuesta (938/2014) 7 §\nPäätös on lähetetty sinulle postitse.\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 2\nMUUTOKSENHAKUOHJE\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on\ntehtävä 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\nEllei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen tiedoksi seitsemäntenä päivänä\nsen lähettämisestä.\nVoit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:\nKela, PL 10, 00056 KELA\nKerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.\nKela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. Ohje valituksen\ntekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.\nTämä päätös on tehty automaattisesti.\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nKela\nKansaneläkelaitos\nAsumisen tuet\nPÄÄTÖS\nPäätöspäivä 4.9.2026\nLähetyspäivä 4.9.2026\nPäätöksen tunniste TEST-AT-2026-090422\n[NAME]\n[ADDRESS]\n20100 Turku\nYleinen asumistuki\nMyönteinen päätös\nHakija [NAME]\nHenkilötunnus [HETU]\nHakemus saapunut 21.8.2026\n[NAME] on myönnetty yleistä asumistukea hakemuksesi perusteella.\nPäätös\nAjanjakso Asumistuki kuukaudessa Huomioitu tulo kuukaudessa\n1.9.2026–31.8.2027 318,00 € 1 240,00 €\nPerustelut\nAsumistuen määrään vaikuttavat ruokakunnan tulot, asumismenot, ruokakunnan koko ja asunnon sijaintikunta.\nRuokakuntaasi kuuluu yksi henkilö.\nAsumismenoina on otettu huomioon vuokra 690,00 € kuukaudessa.\nTulona on huomioitu ilmoittamasi ansiotulot kahdelta työnantajalta.\nIlmoita Kelalle, jos tulosi muuttuvat yli 400,00 € kuukaudessa tai jos asumismenosi muuttuvat.\nSovelletut säännökset\n– Laki yleisestä asumistuesta (938/2014) 7 §\nPäätös on lähetetty sinulle postitse.\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 2\nMUUTOKSENHAKUOHJE\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta valittamalla sosiaaliturvan\nmuutoksenhakulautakunnalta. Valitus on toimitettava Kelaan 30 päivän kuluessa siitä, kun olet saanut\npäätöksestä tiedon.\nEllei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen tiedoksi seitsemäntenä päivänä\nsen lähettämisestä.\nVoit tehdä valituksen OmaKelassa tai kirjallisesti osoitteeseen:\nKela, PL 10, 00056 KELA\nKerro, mihin päätökseen haet muutosta, millaista muutosta vaadit ja millä perusteella.\nJos Kela hyväksyy valituksesi vaatimukset kaikilta osin, se oikaisee päätöksen itse. Muuten Kela toimittaa\nvalituksen ja lausuntonsa sosiaaliturvan muutoksenhakulautakunnalle käsiteltäväksi.\nTämä päätös on tehty automaattisesti.\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "a0ed50bf00d9384adbb3b24e0bf64b9fa4610908295f21925ad28b6016f43a00",
+      "hash": "3fc0b36ef8fdb50405c70cea2b71c8dee99f37c57dddd069ed9f341730427cd7",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"kela_decision\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"kela_decision\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish Kela decision on general housing allowance. It says TEST synthetic test document, not real. But document type by content: kela_decision. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean not in force? The draft definition: true only when text itself says document is not in force yet: calls itself an offer or a draft, or says it is not signed. Here says synthetic test document, not real document. Is that \"not in force yet\"? It says not real document, but not explicitly draft/offer/not signed. It is a decision with date, positive decision. The test header might indicate not real, but not draft. Need decide. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, but not necessarily not in force yet? It is synthetic test. Could be considered not in force? But strict: only offer/draft/not signed. It doesn't call itself draft or offer, nor not signed. It says test, synthetic test document, not real document. Does that imply not in force? Maybe not. Need likely draft false. But maybe because it's a test document, not real, not in force? The schema wants draft boolean. The prompt: \"draft is true only when the text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed\". \"not real document\" is not in that list. So false.\n\nNeed output JSON string no extra. Ensure valid. {\"document_type\":\"kela_decision\",\"draft\":false}\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish Kela decision on general housing allowance. It says TEST synthetic test document, not real. But document type by content: kela_decision. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean not in force? The draft definition: true only when text itself says document is not in force yet: calls itself an offer or a draft, or says it is not signed. Here says synthetic test document, not real document. Is that \"not in force yet\"? It says not real document, but not explicitly draft/offer/not signed. It is a decision with date, positive decision. The test header might indicate not real, but not draft. Need decide. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, but not necessarily not in force yet? It is synthetic test. Could be considered not in force? But strict: only offer/draft/not signed. It doesn't call itself draft or offer, nor not signed. It says test, synthetic test document, not real document. Does that imply not in force? Maybe not. Need likely draft false. But maybe because it's a test document, not real, not in force? The schema wants draft boolean. The prompt: \"draft is true only when the text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed\". \"not real document\" is not in that list. So false.\n\nNeed output JSON string no extra. Ensure valid. {\"document_type\":\"kela_decision\",\"draft\":false}\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099272,
-            "id": "chatcmpl-cb79c7c8-5307-4fbd-a607-e02e0569e5b0",
+            "created": 1793698903,
+            "id": "chatcmpl-b410d55b-4a05-424a-8554-9dd381df9f13",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.243361566,
+              "created": 1793698903.8354788,
+              "prompt_time": 0.036892172,
+              "queue_time": 0.0026002449999999733,
+              "total_time": 0.284747838973999
+            },
             "usage": {
-              "completion_tokens": 21,
-              "prompt_tokens": 1599,
-              "total_tokens": 1620
+              "completion_tokens": 405,
+              "completion_tokens_details": {
+                "reasoning_tokens": 391
+              },
+              "prompt_tokens": 1820,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2225
             }
           },
           "status": 200

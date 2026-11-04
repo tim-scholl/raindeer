@@ -19,8 +19,8 @@
               {
                 "blocks": [
                   {
-                    "bottom_right_x": 810,
-                    "bottom_right_y": 84,
+                    "bottom_right_x": 808,
+                    "bottom_right_y": 82,
                     "confidence_scores": null,
                     "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA",
                     "top_left_x": 166,
@@ -56,7 +56,7 @@
                   },
                   {
                     "bottom_right_x": 329,
-                    "bottom_right_y": 302,
+                    "bottom_right_y": 300,
                     "confidence_scores": null,
                     "content": "33100 Tampere",
                     "top_left_x": 162,
@@ -91,8 +91,8 @@
                     "type": "text"
                   },
                   {
-                    "bottom_right_x": 728,
-                    "bottom_right_y": 623,
+                    "bottom_right_x": 727,
+                    "bottom_right_y": 620,
                     "confidence_scores": null,
                     "content": "## Kutsu työnhakukeskusteluun",
                     "top_left_x": 175,
@@ -100,8 +100,8 @@
                     "type": "title"
                   },
                   {
-                    "bottom_right_x": 1437,
-                    "bottom_right_y": 719,
+                    "bottom_right_x": 1435,
+                    "bottom_right_y": 716,
                     "confidence_scores": null,
                     "content": "Sinulle on varattu aika työnhakukeskusteluun. Keskustelussa käymme läpi työnhakusi tilanteen ja sovimme seuraavista toimista.",
                     "top_left_x": 172,
@@ -109,8 +109,8 @@
                     "type": "text"
                   },
                   {
-                    "bottom_right_x": 565,
-                    "bottom_right_y": 752,
+                    "bottom_right_x": 563,
+                    "bottom_right_y": 749,
                     "confidence_scores": null,
                     "content": "Aika: tiistai 13.10.2026 klo 10.00",
                     "top_left_x": 174,
@@ -136,7 +136,7 @@
                     "type": "text"
                   },
                   {
-                    "bottom_right_x": 361,
+                    "bottom_right_x": 359,
                     "bottom_right_y": 887,
                     "confidence_scores": null,
                     "content": "### Yhteyshenkilö",

@@ -15,7 +15,7 @@ import pytest
 import yaml
 
 from raindeer.config import Settings
-from raindeer.llm.aliases import APPROVED_EXTERNAL_ALIASES, RECORDED_EXTERNAL_ALIASES, Alias
+from raindeer.llm.aliases import APPROVED_EXTERNAL_ALIASES, LOCAL_EXTERNAL_ALIASES, Alias
 
 REPO = Path(__file__).resolve().parents[3]
 LITELLM = REPO / "infra" / "litellm"
@@ -182,11 +182,11 @@ def test_every_hosted_alias_maps_to_an_allowed_provider_with_its_key() -> None:
         assert hosted_problems(_models(config)) == [], config.name
 
 
-def test_the_local_mapping_matches_the_recorded_external_aliases() -> None:
-    # The committed phase 2-3 cassettes were recorded on it: only raindeer-ocr is external.
+def test_the_local_mapping_matches_the_local_external_aliases() -> None:
+    # Only raindeer-ocr is external on it.
     models = _local_models()
     external = {name for name, route in models.items() if not _is_local(route)}
-    assert external == {alias.value for alias in RECORDED_EXTERNAL_ALIASES}
+    assert external == {alias.value for alias in LOCAL_EXTERNAL_ALIASES}
 
 
 # --- the check fails where it should ---------------------------------------------------------
@@ -201,7 +201,7 @@ def _dev_models() -> dict[str, Route]:
 
 
 def test_check_fails_when_an_external_alias_is_removed_from_the_default() -> None:
-    problems = egress_problems(_local_models(), RECORDED_EXTERNAL_ALIASES - {Alias.OCR})
+    problems = egress_problems(_local_models(), LOCAL_EXTERNAL_ALIASES - {Alias.OCR})
     assert problems == [
         "raindeer-ocr maps to mistral, which isn't local, but isn't listed as external"
     ]
@@ -209,22 +209,22 @@ def test_check_fails_when_an_external_alias_is_removed_from_the_default() -> Non
 
 def test_check_fails_when_a_text_alias_moves_to_a_hosted_provider_unlisted() -> None:
     models = _local_models() | {Alias.EXPLAIN.value: Route("mistral/some-chat-model")}
-    assert egress_problems(models, RECORDED_EXTERNAL_ALIASES) == [
+    assert egress_problems(models, LOCAL_EXTERNAL_ALIASES) == [
         "raindeer-explain maps to mistral, which isn't local, but isn't listed as external"
     ]
-    assert egress_problems(models, RECORDED_EXTERNAL_ALIASES | {Alias.EXPLAIN}) == []
+    assert egress_problems(models, LOCAL_EXTERNAL_ALIASES | {Alias.EXPLAIN}) == []
 
 
 def test_check_fails_when_the_approved_ocr_alias_is_remapped() -> None:
     models = _local_models() | {Alias.OCR.value: Route("azure_ai/some-ocr-model")}
-    assert egress_problems(models, RECORDED_EXTERNAL_ALIASES) == [
+    assert egress_problems(models, LOCAL_EXTERNAL_ALIASES) == [
         "raindeer-ocr is approved for mistral/ but maps to azure_ai/some-ocr-model"
     ]
 
 
 def test_a_model_without_a_provider_prefix_is_not_local() -> None:
     models = _local_models() | {Alias.SMALL.value: Route("some-model")}
-    assert len(egress_problems(models, RECORDED_EXTERNAL_ALIASES)) == 1
+    assert len(egress_problems(models, LOCAL_EXTERNAL_ALIASES)) == 1
 
 
 def test_the_reranker_maps_to_the_local_rerank_server() -> None:
@@ -272,10 +272,10 @@ def test_a_local_prefix_with_another_api_base_is_not_local(
     alias: Alias, route: Route, destination: str
 ) -> None:
     models = _local_models() | {alias.value: route}
-    assert egress_problems(models, RECORDED_EXTERNAL_ALIASES) == [
+    assert egress_problems(models, LOCAL_EXTERNAL_ALIASES) == [
         f"{alias.value} maps to {destination}, which isn't local, but isn't listed as external"
     ]
-    assert egress_problems(models, RECORDED_EXTERNAL_ALIASES | {alias}) == []
+    assert egress_problems(models, LOCAL_EXTERNAL_ALIASES | {alias}) == []
 
 
 @pytest.mark.parametrize(

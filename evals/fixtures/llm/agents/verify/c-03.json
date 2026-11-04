@@ -1,0 +1,127 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You check one statement that an assistant wrote for a person about their own case with Finnish\nsocial security. After the instruction, the next message is the statement, and every message\nafter it is one source the statement cites. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- data from the person's case file as JSON, for example a decision letter's dates and amounts.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE] and\n  [NAME], and objects are named ref-1, ref-2 and so on;\n- a fixed text from the service's catalog.\n\nA value in the statement comes from the case file and is written as the value followed by its\nname in brackets, for example \"412.00 EUR [decision.amount]\" or\n\"2026-10-05 [deadline.due_date]\". The value itself is right; check that the statement uses it\nfor what its name says.\n\nJudge only from the sources given, never from what you know otherwise. Paraphrase is fine, and\nthe statement may be in another language than its source: judge its meaning.\n\nAnswer with JSON: \"verdict\" and \"reason\".\n\nverdict is one of:\n- supported: everything the statement says is stated in the sources or follows directly from\n  them.\n- partly: some of it is stated in the sources, and some is not stated or goes further.\n- unsupported: the sources do not say it, or they say otherwise.\n\nreason is one of:\n- stated: the sources state it. Only with supported.\n- not_stated: the sources do not say it, or not all of it.\n- contradicted: the sources say otherwise.\n- overstated: it says more, or more firmly, than the sources: a condition left out, \"always\"\n  where the source names exceptions, \"may\" turned into \"must\", or one case made the rule.\n- value_mismatch: a value is used for something it is not, for example the amount named as\n  the income it was based on, or the decision date named as the date it was sent.\n",
+            "role": "system"
+          },
+          {
+            "content": "Check the statement against its sources.\n",
+            "role": "user"
+          },
+          {
+            "content": "Valituskirjelmä toimitetaan Kelalle eikä suoraan lautakunnalle.",
+            "role": "user"
+          },
+          {
+            "content": "Laki yleisestä asumistuesta (938/2014), 35 § Muutoksenhakuaika\nValituskirjelmä on toimitettava Kansaneläkelaitokselle viimeistään 30 päivänä sen päivän jälkeen, jona asianosaisen katsotaan saaneen päätöksestä tiedon. Asianosaisen katsotaan saaneen päätöksestä tiedon seitsemäntenä päivänä sen päivän jälkeen, jona päätös on postitettu hänen ilmoittamaansa osoitteeseen, jos muutoksenhaun yhteydessä ei muuta näytetä.",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-verify",
+        "response_format": {
+          "json_schema": {
+            "name": "Judgement",
+            "schema": {
+              "$defs": {
+                "Verdict": {
+                  "enum": [
+                    "supported",
+                    "partly",
+                    "unsupported"
+                  ],
+                  "title": "Verdict",
+                  "type": "string"
+                },
+                "VerdictReason": {
+                  "enum": [
+                    "stated",
+                    "not_stated",
+                    "contradicted",
+                    "overstated",
+                    "value_mismatch"
+                  ],
+                  "title": "VerdictReason",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "description": "The judge's structured answer for one claim.",
+              "properties": {
+                "reason": {
+                  "$ref": "#/$defs/VerdictReason"
+                },
+                "verdict": {
+                  "$ref": "#/$defs/Verdict"
+                }
+              },
+              "required": [
+                "verdict",
+                "reason"
+              ],
+              "title": "Judgement",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "992c8b1893184eefb752ed1f9c7e2484e71c0e06d0654750b0c174deca0173be",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\"verdict\":\"supported\",\"reason\":\"stated\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need to judge the statement: \"Valituskirjelmä toimitetaan Kelalle eikä suoraan lautakunnalle.\"\n\nWe have a source: Finnish law \"Laki yleisestä asumistuesta (938/2014), 35 § Muutoksenhakuaika\". The source text (in Finnish) says: \"Valituskirjelmä on toimitettava Kansaneläkelaitokselle viimeistään 30 päivänä sen päivän jälkeen, jona asianosaisen katsotaan saaneen päätöksestä tiedon. Asianosaisen katsotaan saaneen päätöksestä tiedon seitsemännenä päivänä sen päivän jälkeen, jona päätös on postitettu hänen ilmoittamaansa osoitteeseen, jos muutoksenhaun yhteydessä ei muuta näytetä.\"\n\nInterpretation: The appeal letter must be delivered to the Social Insurance Institution (Kansaneläkelaitos, Kela) no later than 30 days after the day the party is considered to have received the decision. So the statement \"Valituskirjelmä toimitetaan Kelalle eikä suoraan lautakunnalle.\" says that the appeal is delivered to Kela and not directly to the board. The source says it must be delivered to Kela. It does not mention the board. So the statement is consistent with the source: it says it's delivered to Kela, not directly to the board. The source does not explicitly say \"not directly to the board\", but the implication is that it's delivered to Kela, not the board. The statement is a correct interpretation. There's no contradictory info. So verdict: supported, reason: stated.\n\nCheck if any nuance: The source says \"toimitettava Kansaneläkelaitokselle\". That is Kela. So the statement that it's delivered to Kela is directly stated. The part \"eikä suoraan lautakunnalle\" is not explicitly stated, but it's implied because the source says it's delivered to Kela, not the board. The statement adds \"not directly to the board\". Is that directly supported? The source does not mention the board at all, but the rule is that the appeal goes to Kela, not the board. So the statement is consistent and not adding false info. It's not overstated. So supported.\n\nThus JSON: {\"verdict\":\"supported\",\"reason\":\"stated\"}",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need to judge the statement: \"Valituskirjelmä toimitetaan Kelalle eikä suoraan lautakunnalle.\"\n\nWe have a source: Finnish law \"Laki yleisestä asumistuesta (938/2014), 35 § Muutoksenhakuaika\". The source text (in Finnish) says: \"Valituskirjelmä on toimitettava Kansaneläkelaitokselle viimeistään 30 päivänä sen päivän jälkeen, jona asianosaisen katsotaan saaneen päätöksestä tiedon. Asianosaisen katsotaan saaneen päätöksestä tiedon seitsemännenä päivänä sen päivän jälkeen, jona päätös on postitettu hänen ilmoittamaansa osoitteeseen, jos muutoksenhaun yhteydessä ei muuta näytetä.\"\n\nInterpretation: The appeal letter must be delivered to the Social Insurance Institution (Kansaneläkelaitos, Kela) no later than 30 days after the day the party is considered to have received the decision. So the statement \"Valituskirjelmä toimitetaan Kelalle eikä suoraan lautakunnalle.\" says that the appeal is delivered to Kela and not directly to the board. The source says it must be delivered to Kela. It does not mention the board. So the statement is consistent with the source: it says it's delivered to Kela, not directly to the board. The source does not explicitly say \"not directly to the board\", but the implication is that it's delivered to Kela, not the board. The statement is a correct interpretation. There's no contradictory info. So verdict: supported, reason: stated.\n\nCheck if any nuance: The source says \"toimitettava Kansaneläkelaitokselle\". That is Kela. So the statement that it's delivered to Kela is directly stated. The part \"eikä suoraan lautakunnalle\" is not explicitly stated, but it's implied because the source says it's delivered to Kela, not the board. The statement adds \"not directly to the board\". Is that directly supported? The source does not mention the board at all, but the rule is that the appeal goes to Kela, not the board. So the statement is consistent and not adding false info. It's not overstated. So supported.\n\nThus JSON: {\"verdict\":\"supported\",\"reason\":\"stated\"}",
+                  "role": "assistant"
+                },
+                "provider_specific_fields": {}
+              }
+            ],
+            "created": 1793799074,
+            "id": "chatcmpl-3a79190b-694a-4410-82c6-d6adfc4adcb1",
+            "model": "raindeer-verify",
+            "object": "chat.completion",
+            "system_fingerprint": "fp_4e63ac9396838fe79c69",
+            "time_info": {
+              "completion_time": 0.255202196,
+              "created": 1793799074.5469716,
+              "prompt_time": 0.010701682,
+              "queue_time": 0.002250992000000007,
+              "total_time": 0.2699611186981201
+            },
+            "usage": {
+              "completion_tokens": 509,
+              "completion_tokens_details": {
+                "accepted_prediction_tokens": 0,
+                "reasoning_tokens": 488,
+                "rejected_prediction_tokens": 0
+              },
+              "prompt_tokens": 860,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              },
+              "total_tokens": 1369
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

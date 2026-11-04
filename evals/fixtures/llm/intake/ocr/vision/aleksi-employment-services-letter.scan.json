@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nPirkanmaan työllisyysalue\n1.10.2026\nKellogrintinkatu 1\n33100 Tampere\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nKutsu työnhakukeskusteluun\n\nSinulle on varattu aika työnhakukeskusteluun. Keskustelussa käymme läpi työnhakusi tilanteen ja sovimme seuraavista toimista.\nAika: tiistai 13.10.2026 klo 10.00\nPaikka: puhelin aika, soitamme sinulle.\nJos aika ei sovi, ilmoita siitä yhteyshenkilölle viimeistään edellisänä päivänä.\nYhteyshenkilö\nRiikka Laine\nPuh. 040 918 4455\nSähköposti riikka.laine@example.org\n\nYstävällisin terveisin\nPirkanmaan työllisyysalue\nTyöllisyyspalvelut\n\nTEST - sivu 1",
+                  "content": "\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nPirkanmaan työllisyyssalue\n\n1.10.2026\n\nKelloporthinkatu 1\n33100 Tampere\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nKutsu työnhakukeskusteluun\n\nSinulle on varattu aika työnhakukeskusteluun. Keskustelussa käymme läpi työnhakusi tilanteen ja sovimme seuraavista toimista.\nAika: tiistai 13.10.2026 klo 10.00\nPaikka: puhelinaiка, soitamme sinulle.\nJos aika ei sovi, ilmoita siitä yhteyshenkilölle viimeistään edellisenä päivänä.\n\nYhteyshenkilö\nRiikka Laine\nPuh. 040 918 4455\nSähköposti riikka.laine@example.org\n\nYstävällisin terveisin\nPirkanmaan työllisyyssalue\nTyöllisyyspalvelut\n\nTEST - sivu 1",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of the document. I will transcribe the text exactly as it appears, preserving layout, Finnish characters, and structure. No translation or commentary.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of the document. I will transcribe the text exactly as it appears, preserving layout, Finnish characters, and structure. No translation or commentary.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099323,
-            "id": "chatcmpl-d6fb6632-3b20-4c72-8963-a84892011466",
+            "created": 1793698927,
+            "id": "chatcmpl-90cc17e8-3356-44da-ba62-5b625170a9f8",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.376962175,
+              "created": 1793698927.7185247,
+              "prompt_time": 0.060311078,
+              "queue_time": 0.287471667,
+              "total_time": 0.7266814708709717
+            },
             "usage": {
-              "completion_tokens": 272,
-              "prompt_tokens": 3988,
-              "total_tokens": 4260
+              "completion_tokens": 314,
+              "completion_tokens_details": {
+                "reasoning_tokens": 36
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2094
             }
           },
           "status": 200

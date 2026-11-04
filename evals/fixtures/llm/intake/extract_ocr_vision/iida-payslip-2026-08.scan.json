@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Payslip:\n\nTEST - SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nDatatiimi Oy\nY-tunnus TEST-0000008\nDatakatu 3\n00180 Helsinki\n\nPALKKALASKELMA\nMaksupäivä 31.8.2026\n\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\n\nTyöntekijä                          Iida Testilä\nHenkilötunnus                       [HETU]\nTehtävä                              Kesätyöntekijä, ohjelmistokehitys\nTyösuhde                             Määräaikainen 1.5.2026 - 31.8.2026\nPalkkakausi                          1.8.2026 - 31.8.2026\nMaksupäivä                           31.8.2026\nTilinumero                           [IBAN]\nVerokortti                           Perusprosentti 2,0 %, tuloaraja 20 700,00 euroa\n\nPalkanosat\n\n| Palkkalaji           |       |     | Yksikköhinta   |     | Yhteensä     |\n|----------------------|-------|-----|----------------|-----|--------------|\n| Kuukausipalkka       | 1     | kk  | 3 000,00 €     |     | 3 000,00 €   |\n| Bruttopalkka         |       |     |                |     | 3 000,00 €   |\n\nVähennykset\n\n| Vähennys                                        |     | Peruste |     | %     | Yhteensä |\n|-------------------------------------------------|-----|---------|-----|-------|----------|\n| Ennakonpidätyys                                 |     | 3 000,00|     | 2,00 %| 60,00 €  |\n| Työntekijän eläkevakuutusmaksu (TyEL)          |     | 3 000,00|     | 7,30 %| 219,00 € |\n| Työttömyysvakuutusmaksu                         |     | 3 000,00|     | 0,89 %| 26,70 €  |\n| Sairausvakuutuksen päivärahamaksu               |     | 3 000,00|     | 0,88 %| 26,40 €  |\n| Vähennykset yhteensä                            |     |         |     |       | 332,10 € |\n\nMaksetaan tilille (nettopalkka) 2 667,90 €\n\nKertymät tältä työnantajalta 1.1.2026 - 31.8.2026\n\n| Kertymä         | Yhteensä   |\n|-----------------|------------|\n| Bruttopalkka    | 12 000,00 €|\n| Ennakonpidätyys | 240,00 €   |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
+            "content": "Payslip:\n\nTEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Datatiimi Oy\n\nY-tunnus TEST-0000008\n[ADDRESS]\n00180 Helsinki\n\n# PALKKALASKELMA\n\nMaksupäivä 31.8.2026\n\n[NAME]\n[ADDRESS]\n00560 Helsinki\n\n**Työntekijä** [NAME]\n**Henkiölltunnus** [HETU]\n**Tehtävä** Kesätyöntekijä, ohjelmistokehitys\n**Työsuhde** Määräaikainen 1.5.2026 - 31.8.2026\n**Palkkakausi** 1.8.2026 - 31.8.2026\n**Maksupäivä** 31.8.2026\n**Tilinnumero** [IBAN]\n**Verokortti** Perusprosentti 2,0 %, tuloraja 20 700,00 euroa\n\n## Palkanosat\n\n| Palkkalaji | Maksupäivä | Yksikköhinta | Yhteensä |\n|---|---|---|---|\n| Kuukausipalkka | 1 kk | 3 000,00 € | 3 000,00 € |\n| Bruttobalkka | 3 000,00 € | 3 000,00 € |\n\n## Vähennykset\n\n| Vähennys | Peruste | % | Yhteensä |\n|---|---|---|---|\n| Ennakonpidätys | 3 000,00 | 2,00 % | 60,00 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 3 000,00 | 7,30 % | 219,00 € |\n| Työttömyysvakuutusmaksu | 3 000,00 | 0,89 % | 26,70 € |\n| Sairausvakuutuksen päiväraHAMAKSU | 3 000,00 | 0,88 % | 26,40 € |\n| Vähennykset yhteensä | 332,10 € |\n\nMaksetaan tilille (nettobalka) 2 667,90 €\n\n**Kertymät talta työnantajalta 1.1.2026 - 31.8.2026**\n\n| Kertymä | Yhteensä |\n|---|---|\n| Bruttobalka | 12 000,00 € |\n| Ennakonpidätys | 240,00 € |\n\nPalkkatieot on ilmoittotu tuloerekisteriin.\n\nTEST - sivu 1\n",
             "role": "user"
           }
         ],
@@ -198,7 +198,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "fe38a959736b540c4a3029d2e7e67abd6ee401c4a0b4e9f45915672d52cdddf7",
+      "hash": "43d084518a15fb8933fec4a7aa2bd8ad7adcc6f3403e7b8e43663453b3138dd2",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -210,19 +210,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"employer\": \"Datatiimi Oy\",\n  \"pay_period\": {\n    \"start\": \"2026-08-01\",\n    \"end\": \"2026-08-31\"\n  },\n  \"payment_date\": \"2026-08-31\",\n  \"gross\": {\n    \"cents\": 300000,\n    \"currency\": \"EUR\"\n  },\n  \"deductions\": [\n    {\n      \"kind\": \"withholding_tax\",\n      \"amount\": {\n        \"cents\": 6000,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"pension\",\n      \"amount\": {\n        \"cents\": 21900,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"unemployment_insurance\",\n      \"amount\": {\n        \"cents\": 2670,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"health_insurance\",\n      \"amount\": {\n        \"cents\": 2640,\n        \"currency\": \"EUR\"\n      }\n    }\n  ],\n  \"net\": {\n    \"cents\": 266790,\n    \"currency\": \"EUR\"\n  }\n}",
+                  "content": "\n\n{\"employer\":\"Datatiimi Oy\",\"pay_period\":{\"start\":\"2026-08-01\",\"end\":\"2026-08-31\"},\"payment_date\":\"2026-08-31\",\"gross\":{\"cents\":300000,\"currency\":\"EUR\"},\"deductions\":[{\"kind\":\"withholding_tax\",\"amount\":{\"cents\":6000,\"currency\":\"EUR\"}},{\"kind\":\"pension\",\"amount\":{\"cents\":21900,\"currency\":\"EUR\"}},{\"kind\":\"unemployment_insurance\",\"amount\":{\"cents\":2670,\"currency\":\"EUR\"}},{\"kind\":\"health_insurance\",\"amount\":{\"cents\":2640,\"currency\":\"EUR\"}}],\"net\":{\"cents\":266790,\"currency\":\"EUR\"}}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request: extract payslip into JSON string only. Need analyze in English? User request is English-ish with Finnish payslip. Need produce final JSON only.\n\nWe need parse payslip.\n\nEmployer: Datatiimi Oy.\nPay period: Palkkakausi 1.8.2026 - 31.8.2026 => start 2026-08-01 end 2026-08-31.\nPayment date: Maksupäivä 31.8.2026 => 2026-08-31.\nGross: Bruttobalkka? typo Bruttobalkka 3 000,00 € => 300000 cents.\nDeductions in order printed:\nEnnakonpidätys 60,00 € => withholding_tax 6000.\nTyöntekijän eläkevakuutusmaksu (TyEL) 219,00 € => pension 21900.\nTyöttömyysvakuutusmaksu 26,70 € => unemployment_insurance 2670.\nSairausvakuutuksen päiväraHAMAKSU 26,40 € => health_insurance 2640.\nNet: Maksetaan tilille (nettobalka) 2 667,90 € => 266790.\nIgnore kertymat.\nNeed JSON schema: object with employer string, pay_period object start/end, payment_date string, gross Money, deductions array of {kind, amount}, net Money.\nNo extra text. Ensure currency EUR.\n\nDouble-check if gross maybe table has Bruttobalkka 3 000,00 € | 3 000,00 € weird. Use 3000.00.\nDeduction amounts positive.\nNeed final only JSON.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request: extract payslip into JSON string only. Need analyze in English? User request is English-ish with Finnish payslip. Need produce final JSON only.\n\nWe need parse payslip.\n\nEmployer: Datatiimi Oy.\nPay period: Palkkakausi 1.8.2026 - 31.8.2026 => start 2026-08-01 end 2026-08-31.\nPayment date: Maksupäivä 31.8.2026 => 2026-08-31.\nGross: Bruttobalkka? typo Bruttobalkka 3 000,00 € => 300000 cents.\nDeductions in order printed:\nEnnakonpidätys 60,00 € => withholding_tax 6000.\nTyöntekijän eläkevakuutusmaksu (TyEL) 219,00 € => pension 21900.\nTyöttömyysvakuutusmaksu 26,70 € => unemployment_insurance 2670.\nSairausvakuutuksen päiväraHAMAKSU 26,40 € => health_insurance 2640.\nNet: Maksetaan tilille (nettobalka) 2 667,90 € => 266790.\nIgnore kertymat.\nNeed JSON schema: object with employer string, pay_period object start/end, payment_date string, gross Money, deductions array of {kind, amount}, net Money.\nNo extra text. Ensure currency EUR.\n\nDouble-check if gross maybe table has Bruttobalkka 3 000,00 € | 3 000,00 € weird. Use 3000.00.\nDeduction amounts positive.\nNeed final only JSON.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100157,
-            "id": "chatcmpl-14d9998e-9989-4e07-9c2b-223deb78454f",
+            "created": 1793699206,
+            "id": "chatcmpl-f690aa30-3a01-46b0-9dc2-9fcd2a3015b9",
             "model": "raindeer-extract",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.373133319,
+              "created": 1793699206.1532238,
+              "prompt_time": 0.043621122000000005,
+              "queue_time": 0.08144241699999999,
+              "total_time": 0.5002844333648682
+            },
             "usage": {
-              "completion_tokens": 324,
-              "prompt_tokens": 1264,
-              "total_tokens": 1588
+              "completion_tokens": 608,
+              "completion_tokens_details": {
+                "reasoning_tokens": 441
+              },
+              "prompt_tokens": 1947,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2555
             }
           },
           "status": 200

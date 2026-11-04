@@ -5,6 +5,9 @@ gateway reports, usage, the number of requests sent and the outcome. Prompt and 
 goes in only with content tracing on (`RAINDEER_LLM_TRACE_CONTENT`), which settings allow only
 with a local Langfuse. Without keys no Langfuse client is created at all.
 
+An agent run opens one parent observation with `run`; every call made inside it nests under that
+parent, so a run's steps and tool calls show up as one tree (ADR-0023).
+
 The SDK gets a tracer provider of its own and exports only its own spans, so the global
 OpenTelemetry provider and any other instrumentation stay untouched.
 """
@@ -12,6 +15,7 @@ OpenTelemetry provider and any other instrumentation stay untouched.
 import logging
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Literal, Self
 
 from langfuse import Langfuse, LangfuseEmbedding, LangfuseGeneration, LangfuseSpan
@@ -29,6 +33,12 @@ from raindeer.llm.types import CallContext, Usage
 type ObservationKind = Literal["span", "generation", "embedding"]
 type Outcome = Literal["ok", "invalid_output", "unavailable", "request_error", "error"]
 type _LangfuseObservation = LangfuseSpan | LangfuseGeneration | LangfuseEmbedding
+
+# The run the current task is in, with the tracer that opened it: another tracer's observation
+# belongs to another Langfuse client and can't be a parent.
+_current_run: ContextVar[tuple["ModelTracer", "Observation"] | None] = ContextVar(
+    "raindeer_llm_current_run", default=None
+)
 
 
 class Observation:
@@ -162,7 +172,11 @@ class ModelTracer:
         input: object = None,
         metadata: Mapping[str, object] | None = None,
     ) -> Iterator[Observation]:
-        """An observation for the block; an exception escaping it is recorded, then re-raised."""
+        """An observation for the block; an exception escaping it is recorded, then re-raised.
+        Without `parent`, the observation nests under the current `run`, if any."""
+        current = _current_run.get()
+        if parent is None and current is not None and current[0] is self:
+            parent = current[1]
         observation = Observation(
             self._start(name, kind, alias, ctx, parent, input, metadata), content=self._content
         )
@@ -173,6 +187,24 @@ class ModelTracer:
             raise
         finally:
             observation._end()
+
+    @contextmanager
+    def run(
+        self,
+        name: str,
+        alias: Alias,
+        ctx: CallContext,
+        *,
+        metadata: Mapping[str, object] | None = None,
+    ) -> Iterator[Observation]:
+        """A parent span for every call made in the block, in this task and the tasks and
+        threads it starts (an agent run, ADR-0023)."""
+        with self.observe(name, "span", alias, ctx, metadata=metadata) as observation:
+            token = _current_run.set((self, observation))
+            try:
+                yield observation
+            finally:
+                _current_run.reset(token)
 
     def flush(self) -> None:
         if self._langfuse is not None:

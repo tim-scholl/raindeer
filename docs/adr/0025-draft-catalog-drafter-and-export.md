@@ -107,3 +107,26 @@ paragraphs, their citations and the re-rendered body through a system command. `
 be requested again. Where the status is stored (a column on `drafts`, so a migration) is decided
 in task 7.14. The alternative, drafting inside the request, would hold the command's transaction
 and the user's lock across the model calls, or need a second command to store the result anyway.
+
+**2026-11-03 — Discarding a draft, and how "the same chat thread" is found (owner, task 7.7).**
+- The thread isn't read from the thread's recorded tool calls, as the decision said: a turn's
+  calls are stored only with its answer, after verification, so a draft created earlier in the
+  same turn wouldn't be found, and the tool calls are ciphertext. Instead a chat turn's commands
+  and messages carry the turn's correlation id, and a correlation id's thread is that of the
+  `chat_messages` row whose origin event carries it. An agent's `discard_draft` runs directly
+  when the draft's `create_draft` event has an agent actor (any agent) and its correlation id's
+  thread is the thread of the call's correlation id; with no thread (a job) it is a proposal.
+  Task 7.13 must therefore run a turn under one correlation id, from `post_chat_message` to
+  `record_chat_answer`, with the tool calls in between.
+- `discarded` is reached from `drafting` and `ready` and has no way out. Only `discard_draft`
+  takes that step: `advance_draft_status` refuses `discarded` as its target (422). A discarded
+  draft can't be edited (409), leaves `GET /v1/drafts`, and `GET /v1/drafts/{id}` answers 404 for
+  it, also to the agent's `get_draft`; the export keeps it. Views offer `discard_draft` as an
+  action on a draft in `drafting` or `ready`.
+- Discarding closes the open proposals to discard that draft as `accepted`, whoever discarded it:
+  what they asked for has happened (as the deadline commands do, ADR-0008 amendment 2026-09-30).
+  Open proposals of other commands about that draft stay; accepting one answers
+  `proposal_outdated` (409) and the user dismisses it. A correlation id that names more than one
+  thread counts as none, so the call becomes a proposal.
+- When the call runs directly the agent's tool tells the model `done`: the tool reads from the
+  command's result whether a proposal was recorded (ADR-0008 amendment 2026-11-03).

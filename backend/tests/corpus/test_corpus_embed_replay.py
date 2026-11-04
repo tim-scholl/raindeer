@@ -19,6 +19,7 @@ from test_corpus_ingest import EditedSource, sync
 
 from raindeer.commands._framework.context import Actor
 from raindeer.commands.corpus.embed_chunks import EmbedOutcome, embed_chunks
+from raindeer.corpus import __main__ as corpus_main
 from raindeer.corpus.__main__ import EMBED_CASSETTE
 from raindeer.corpus.chunking import embed_batches
 from raindeer.corpus.ingest import FixtureSource, chunk_texts
@@ -27,7 +28,9 @@ from raindeer.corpus.statutes import STATUTES
 from raindeer.db.models import Base
 from raindeer.db.repositories.corpus import CorpusRepository
 from raindeer.domain.corpus import Chunk
+from raindeer.llm.aliases import Alias
 from raindeer.llm.client import LlmClient
+from raindeer.llm.errors import ModelRequestError
 from raindeer.llm.replay import CassetteMissError, ReplayTransport
 from raindeer.security.public import public_text
 
@@ -170,3 +173,17 @@ async def test_the_committed_cassette_reproduces_every_vector_and_misses_a_chang
         await replay(session_factory, EMBED_CASSETTE)
     assert caught.value.cassette == EMBED_CASSETTE
     assert caught.value.request_hash in str(caught.value)
+
+
+def test_a_recording_stopped_by_a_spent_budget_names_the_partial_cassette(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    async def capped() -> tuple[int, int]:
+        raise ModelRequestError(Alias.EMBED, status_code=429, reason="budget_exceeded", attempts=1)
+
+    monkeypatch.setattr(corpus_main, "_record", capped)
+
+    assert corpus_main._record_main() == 3
+    err = capsys.readouterr().err
+    assert "budget_exceeded" in err
+    assert f"git checkout -- {EMBED_CASSETTE}" in err

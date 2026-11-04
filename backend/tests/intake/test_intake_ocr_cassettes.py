@@ -29,6 +29,7 @@ from raindeer.evals.ocr import (
     word_recall,
 )
 from raindeer.intake.parsing import parse
+from raindeer.llm.aliases import DEFAULT_EXTERNAL_ALIASES
 
 CASES = scan_cases()
 
@@ -48,6 +49,10 @@ def settings() -> Settings:
         database_url="postgresql://test",  # type: ignore[arg-type]
         llm_base_url="http://gateway.test",
         llm_api_key="sk-test-key-not-a-secret",  # type: ignore[arg-type]
+        # As recorded, whatever the environment says: another set would redact differently.
+        llm_external_aliases=DEFAULT_EXTERNAL_ALIASES,
+        # The golden documents are synthetic: their page images may be sent.
+        synthetic_data_only=True,
     )
 
 

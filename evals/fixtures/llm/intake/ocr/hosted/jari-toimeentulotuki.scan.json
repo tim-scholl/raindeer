@@ -41,7 +41,7 @@
                     "bottom_right_y": 274,
                     "confidence_scores": null,
                     "content": "Kansaneläkelaitos",
-                    "top_left_x": 159,
+                    "top_left_x": 157,
                     "top_left_y": 248,
                     "type": "text"
                   },
@@ -50,7 +50,7 @@
                     "bottom_right_y": 302,
                     "confidence_scores": null,
                     "content": "Toimeentulotuki",
-                    "top_left_x": 159,
+                    "top_left_x": 157,
                     "top_left_y": 276,
                     "type": "text"
                   },
@@ -258,7 +258,7 @@
                     "bottom_right_y": 1618,
                     "confidence_scores": null,
                     "content": "Lisätietoja saat osoitteesta kela.fi ja OmaKelasta.",
-                    "top_left_x": 166,
+                    "top_left_x": 164,
                     "top_left_y": 1585,
                     "type": "text"
                   },
@@ -268,7 +268,7 @@
                     "confidence_scores": null,
                     "content": "TEST · sivu 1",
                     "top_left_x": 1354,
-                    "top_left_y": 2243,
+                    "top_left_y": 2241,
                     "type": "footer"
                   }
                 ],
@@ -331,7 +331,7 @@
                     "confidence_scores": null,
                     "content": "# MUUTOKSENHAKUOHJE",
                     "top_left_x": 166,
-                    "top_left_y": 178,
+                    "top_left_y": 180,
                     "type": "title"
                   },
                   {

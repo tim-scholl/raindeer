@@ -25,6 +25,7 @@ from raindeer.domain.kinds import (
     DeadlineKind,
     DecisionField,
     DocumentType,
+    Locale,
     ObligationKind,
     ParsePath,
     ReceivedVia,
@@ -73,7 +74,8 @@ PLAN_STATUSES: dict[type[StrEnum], set[str]] = {
     DeadlineStatus: {"proposed", "tracked", "dismissed", "done", "missed"},
     FindingStatus: {"new", "accepted", "dismissed"},
     ScenarioStatus: {"saved", "confirmed"},
-    DraftStatus: {"drafting", "ready", "submitted", "awaiting", "answered"},
+    # ADR-0025 amendment 2026-11-03: a draft no longer needed is discarded.
+    DraftStatus: {"drafting", "ready", "submitted", "awaiting", "answered", "discarded"},
     BenefitStatus: {"paid", "changed", "maybe_eligible", "ended", "not_relevant"},
     # ADR-0016: decisions read from a document start proposed.
     DecisionStatus: {"proposed", "active", "dismissed", "superseded"},
@@ -246,16 +248,26 @@ def test_agent_proposal_finding() -> None:
 
 
 def test_draft_types_v1() -> None:
-    assert len(DraftType) == 6
+    assert len(DraftType) == 7
     draft = models.Draft(
-        **shared(type=DraftType.RECONSIDERATION_REQUEST, status=DraftStatus.DRAFTING)
+        **shared(
+            type=DraftType.RECONSIDERATION_REQUEST, language=Locale.FI, status=DraftStatus.DRAFTING
+        )
     )
     assert draft.fields == {}
 
 
+def test_a_draft_is_written_in_finnish_or_swedish() -> None:
+    base = shared(type=DraftType.DATA_REQUEST, status=DraftStatus.DRAFTING)
+    for language in (Locale.FI, Locale.SV):
+        assert models.Draft(**base, language=language).language is language
+    with pytest.raises(ValidationError, match="Finnish or Swedish"):
+        models.Draft(**base, language=Locale.EN)
+
+
 @pytest.mark.parametrize("status", list(DraftStatus))
 def test_draft_submitted_at_matches_status(status: DraftStatus) -> None:
-    base = shared(type=DraftType.CHANGE_REPORT, status=status)
+    base = shared(type=DraftType.CHANGE_REPORT, language=Locale.FI, status=status)
     needs_timestamp = status in {DraftStatus.SUBMITTED, DraftStatus.AWAITING, DraftStatus.ANSWERED}
     models.Draft(**base, submitted_at=NOW if needs_timestamp else None)
     with pytest.raises(ValidationError, match="submitted_at"):
@@ -301,7 +313,9 @@ def test_user_tombstone_invariants() -> None:
 
 
 def test_evolve_revalidates_invariants() -> None:
-    draft = models.Draft(**shared(type=DraftType.CHANGE_REPORT, status=DraftStatus.READY))
+    draft = models.Draft(
+        **shared(type=DraftType.CHANGE_REPORT, language=Locale.SV, status=DraftStatus.READY)
+    )
     submitted = draft.evolve(status=DraftStatus.SUBMITTED, submitted_at=NOW)
     assert submitted.status is DraftStatus.SUBMITTED
     assert draft.status is DraftStatus.READY

@@ -26,7 +26,6 @@ CHAT_BODY = {"message": "TEST question", "locale": "fi"}
 COMMAND_BODIES: dict[str, Callable[[UUID], dict[str, Any]]] = {
     "request_explanation": lambda id: {"decision_id": str(id), "locale": "sv"},
     "generate_draft_text": lambda id: {"draft_id": str(id)},
-    "discard_draft": lambda id: {"draft_id": str(id)},
 }
 NOT_IMPLEMENTED = {"detail": "not_implemented"}
 

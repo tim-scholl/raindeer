@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nTYÖSOPIMUS\nTEST-TS-2025-1215\n1. Sopijapuolet\nTyönantaja: Kirjakauppa Esimerkki Oy, Y-tunnus TEST-0000007, Kirjakuja 4, 00100 Helsinki.\nTyöntekijä: Iida Testilä, henkilötunnus [HETU], Opiskelijakatu 5 B 18, 00560 Helsinki.\n2. Työsuhteen kesto\nTyösuhde on määräaikainen ajalle 2.1.2026 - 30.4.2026. Määräaikaisuuden peruste on työntekijän oma toive\nopintojen ohella tehtävästä työstä kevätlukukauden ajan.\n3. Työtehtävät\nMyyjä, osa-aikainen. Työpaikka on työnantajan myymälä Helsingissä.\n4. Työaika\nTyöaika on vaihteleva, vähintään 15 ja enintään 30 tuntia viikossa. Työvuorot sovitaan työntekijän opintojen\nmukaan.\n5. Palkka\nTuntipalkka on 16,00 euroa. Palkkakausi on kalenterikuukausi, ja palkka maksetaan kuukauden viimeisenä\npankkipäivänä tehtyjen tuntien mukaan.\n6. Vuosiloma\nVuosiloma ja lomakorvaus määräytyvät vuosilomalain mukaan.\n7. Muut ehdot\nTyöntekijä toimittaa verokortin työnantajalle ennen ensimmäistä palkanmaksua. Muilta osin noudatetaan\ntyösopimuslakia (55/2001).\n8. Allekirjoitukset\nHelsingissä 15.12.2025\n________________________\nHanna Kivelä\nTyönantaja, Kirjakauppa Esimerkki Oy\n________________________\nIida Testilä\nTyöntekijä\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nTYÖSOPIMUS\nTEST-TS-2025-1215\n1. Sopijapuolet\nTyönantaja: Kirjakauppa Esimerkki Oy, Y-tunnus TEST-0000007, [ADDRESS], 00100 Helsinki.\nTyöntekijä: [NAME], henkilötunnus [HETU], [ADDRESS], 00560 Helsinki.\n2. Työsuhteen kesto\nTyösuhde on määräaikainen ajalle 2.1.2026 - 30.4.2026. Määräaikaisuuden peruste on työntekijän oma toive\nopintojen ohella tehtävästä työstä kevätlukukauden ajan.\n3. Työtehtävät\nMyyjä, osa-aikainen. Työpaikka on työnantajan myymälä Helsingissä.\n4. Työaika\nTyöaika on vaihteleva, vähintään 15 ja enintään 30 tuntia viikossa. Työvuorot sovitaan työntekijän opintojen\nmukaan.\n5. Palkka\nTuntipalkka on 16,00 euroa. Palkkakausi on kalenterikuukausi, ja palkka maksetaan kuukauden viimeisenä\npankkipäivänä tehtyjen tuntien mukaan.\n6. Vuosiloma\nVuosiloma ja lomakorvaus määräytyvät vuosilomalain mukaan.\n7. Muut ehdot\nTyöntekijä toimittaa verokortin työnantajalle ennen ensimmäistä palkanmaksua. Muilta osin noudatetaan\ntyösopimuslakia (55/2001).\n8. Allekirjoitukset\nHelsingissä 15.12.2025\n________________________\n[NAME]\nTyönantaja, Kirjakauppa Esimerkki Oy\n________________________\n[NAME]\nTyöntekijä\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "c1c4c390890ab152371f4ce6f8d342c1eba5d3b3a44dfa0b9e5cfb4b929582a3",
+      "hash": "5bee6b06322d1b645b1280aa041731c4d66e2dd2d435580d939e2c2c5d4798ec",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"other\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"other\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need classify document. User provided Finnish text. Need output JSON only. Need analyze in same language? User request is English mostly with Finnish document. We can think in English? Need final JSON.\n\nDocument: TEST synthetic test document. Title TYÖSOPIMUS = employment contract. It has signature section with blanks and names, date. It is not a job offer? It says TYÖSOPIMUS, parties, terms, signatures. According to instructions: other includes employment contract (työsopimus, arbetsavtal), signed or not. Draft true only when text itself says not in force yet: calls itself offer or draft, or says not signed. A signature section with place, date and parties' names is not sign of draft, even when no signature or signature line shows. Here signature section has blanks and names, no explicit draft/offer/not signed. So draft false. document_type other.\n\nNeed ensure JSON string only. {\"document_type\":\"other\",\"draft\":false}\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need classify document. User provided Finnish text. Need output JSON only. Need analyze in same language? User request is English mostly with Finnish document. We can think in English? Need final JSON.\n\nDocument: TEST synthetic test document. Title TYÖSOPIMUS = employment contract. It has signature section with blanks and names, date. It is not a job offer? It says TYÖSOPIMUS, parties, terms, signatures. According to instructions: other includes employment contract (työsopimus, arbetsavtal), signed or not. Draft true only when text itself says not in force yet: calls itself offer or draft, or says not signed. A signature section with place, date and parties' names is not sign of draft, even when no signature or signature line shows. Here signature section has blanks and names, no explicit draft/offer/not signed. So draft false. document_type other.\n\nNeed ensure JSON string only. {\"document_type\":\"other\",\"draft\":false}\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099183,
-            "id": "chatcmpl-23edec45-ff6e-4b7e-bb0f-3b93bf42eb19",
+            "created": 1793698859,
+            "id": "chatcmpl-4f21cc37-f727-4a94-a206-095ebb67c45e",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.13742984,
+              "created": 1793698859.5480294,
+              "prompt_time": 0.021037218,
+              "queue_time": 0.0025700040000000146,
+              "total_time": 0.1629469394683838
+            },
             "usage": {
-              "completion_tokens": 19,
-              "prompt_tokens": 1357,
-              "total_tokens": 1376
+              "completion_tokens": 224,
+              "completion_tokens_details": {
+                "reasoning_tokens": 212
+              },
+              "prompt_tokens": 1563,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 1787
             }
           },
           "status": 200

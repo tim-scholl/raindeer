@@ -6,9 +6,13 @@ repository. Agents get them in phase 7. `as_of` is always an argument; nothing r
   candidates on the rerank alias, the top `k` (`corpus/search.py`). The query is user text: it
   goes to the embed and rerank aliases redacted, the passages as public text (ADR-0022).
 - `expand`: the sections a wording cites and those citing it, served on a date.
+
+An agent reads their results as passages (`Passage`, task 7.6), sent to the model as public text
+by `public_result`: everything in them is corpus text or a handle (ADR-0022, ADR-0023).
 """
 
 import asyncio
+import json
 import re
 from collections.abc import Collection, Sequence
 from datetime import date
@@ -19,6 +23,7 @@ from uuid import UUID
 
 import structlog
 
+from raindeer.agents.handles import Handles
 from raindeer.commands.corpus.embed_chunks import Embedder
 from raindeer.corpus.ingest_chunks import chunk_format, format_id
 from raindeer.corpus.search import (
@@ -35,12 +40,14 @@ from raindeer.corpus.search import (
     or_query,
     vector_order,
 )
+from raindeer.corpus.statutes import STATUTES
 from raindeer.db.repositories.corpus import CorpusRepository
 from raindeer.domain.base import DomainModel
 from raindeer.domain.corpus import (
     BenefitTag,
     Language,
     LocatedSection,
+    SectionKey,
     SectionVersion,
     StatuteId,
     section_key,
@@ -50,7 +57,7 @@ from raindeer.llm.errors import ModelUnavailableError
 from raindeer.llm.types import CallContext, RerankResult
 from raindeer.prompts.registry import TextFormat, load_format
 from raindeer.security.pii import redact
-from raindeer.security.public import public_text
+from raindeer.security.public import PublicText, public_text
 
 logger = structlog.get_logger(__name__)
 
@@ -88,6 +95,71 @@ class Expansion(DomainModel):
     # Each in the order of the citing wording's references, or by id.
     references: tuple[LocatedSection, ...]
     referenced_by: tuple[LocatedSection, ...]
+
+
+class Passage(DomainModel):
+    """A section version as an agent reads it: where it sits, its text and when it is served."""
+
+    section_version_id: UUID
+    statute_id: StatuteId
+    section_key: SectionKey
+    label: str
+    heading: str | None
+    subsections: tuple[str, ...]
+    valid_from: date
+    valid_to: date | None
+    repealed: bool
+
+    @classmethod
+    def of(
+        cls, statute_id: StatuteId, key: SectionKey, label: str, version: SectionVersion
+    ) -> "Passage":
+        return cls(
+            section_version_id=version.id,
+            statute_id=statute_id,
+            section_key=key,
+            label=label,
+            heading=version.heading,
+            subsections=version.subsections,
+            valid_from=version.valid_from,
+            valid_to=version.valid_to,
+            repealed=version.repealed,
+        )
+
+    @classmethod
+    def located(cls, section: LocatedSection) -> "Passage":
+        return cls.of(
+            section.statute_id, section.section_key, section.label, section.section_version
+        )
+
+
+class PassageSearch(DomainModel):
+    passages: tuple[Passage, ...]
+    reranked: bool
+
+
+class PassageLinks(DomainModel):
+    references: tuple[Passage, ...]
+    referenced_by: tuple[Passage, ...]
+
+
+type AgentCorpusResult = Passage | PassageSearch | PassageLinks | Unserved
+
+
+def passage_text(found: Passage, language: Language) -> PublicText:
+    """A passage as the verifier reads it (task 7.11): its act's title and number, its label and
+    heading, then its subsections, one per line. Corpus text only, so public (ADR-0022)."""
+    title = STATUTES[found.statute_id].titles[language]
+    heading = f" {found.heading}" if found.heading else ""
+    lines = [f"{title} ({found.statute_id}), {found.label}{heading}", *found.subsections]
+    return public_text("\n".join(lines))
+
+
+def public_result(result: AgentCorpusResult, handles: Handles) -> PublicText:
+    """A corpus tool's result as JSON for a model (ADR-0023), ids as the run's handles. The types
+    hold corpus text only, so the JSON is public (ADR-0022)."""
+    data = {"unserved": result.value} if isinstance(result, Unserved) else handles.jsonable(result)
+    return public_text(json.dumps(data, ensure_ascii=False))
 
 
 @cache

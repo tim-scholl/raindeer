@@ -26,8 +26,9 @@ response model, so an example can't drift from `backend/openapi.json`.
 
 The `.sse` files are the stream byte for byte (the test re-encodes them), in the Vercel AI SDK's UI
 message stream framing; the parts and their order are described in `backend/src/raindeer/api/chat.py`
-and ADR-0023. The draft spec's codes (`kela`, `kela_eservice`, …) are placeholders until the specs
-of task 7.9 are signed off.
+and ADR-0023. `draft-spec.json` is the served view of `docs/catalog/drafts/reconsideration_request.yaml`
+(task 7.9), and `draft.json` follows its fields; the codes may change with the owner's sign-off of
+the specs.
 
 The document and decision examples are recorded, not written: the golden PDFs (`evals/fixtures/documents`)
 uploaded through the API with intake replayed from the cassettes, as `tests/integration/test_phase3_flow.py`
@@ -39,3 +40,18 @@ their ids differ from Now's. Re-record them when intake's output, the seed or th
 
 Claims show values only as resolved slots (`"type": "slot"`): the frontend formats `value` for the
 locale and shows `provenance` as the badge. Text runs never contain digits.
+
+## Changes since M1
+
+On `phase-7/agents`, reaching `main` with M2 (task notes in `docs/tasks/phase-7.md`):
+- 7.7: `DraftStatus.discarded` and the user action `discard_draft` (offered on a draft in
+  `drafting` or `ready`); a discarded draft leaves `GET /v1/drafts` and its detail answers 404;
+  `advance_draft_status` refuses `discarded` (422); editing a discarded draft is 409;
+  `accept_finding` answers 409 `proposal_outdated` when its follow-up no longer fits.
+- 7.9: `DraftType.appeal`; `RequiredCitation.benefit`; `draft-spec.json` is the served
+  reconsideration spec.
+- 7.10: `CreateDraft.type` optional (the decision's appeal route picks it) and
+  `CreateDraft.language` (`fi`/`sv`) new; `DraftSourceSpec.benefits`; `DraftItem.language`
+  (also in `DraftDetail`); a type without a spec can't be created; `create_draft` and
+  `update_draft_fields` refuse with 422 codes listed in the ADR-0008 amendment of 2026-11-04;
+  every edit renders `body` again.

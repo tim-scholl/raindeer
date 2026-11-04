@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Ravintola Kalliola Oy\n\nY-tunnus TEST-0000006\nHelsinginkatu 21\n00510 Helsinki\nPuh. [PHONE]\n\nJari Salonen\nSiltasaarenkatu 9 C 41\n00530 Helsinki\n\n# PALKKALASKELMA\n\nMaksupäivä 18.9.2026\n\n| | |\n|---|---|\n| Työntekijä | Jari Salonen |\n| Henkilötunnus | [HETU] |\n| Tehtävä | Tarjoilija, tunti palkkainen |\n| Työsuhde | Toistaiseksi voimassa oleva 1.8.2026 alkaen |\n| Palkkakausi | 1.9.2026 - 15.9.2026 |\n| Maksupäivä | 18.9.2026 |\n| Tilinumero | [IBAN] |\n| Verokortti | Verokortti 2026, 15,0 % |\n\n## Palkanosat\n\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n|---|---|---|---|\n| Tunti palkka | 40,00 h | 12,80 € | 512,00 € |\n| Bruttopalkka | | | 512,00 € |\n\n## Vähennykset\n\n| Vähennys | Peruste | % | Yhteensä |\n|---|---|---|---|\n| Ennakonpidätys | 512,00 | 15,00 % | 76,80 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 512,00 | 7,30 % | 37,38 € |\n| Työttömyysvakuutusmaksu | 512,00 | 0,89 % | 4,56 € |\n| Sairausvakuutuksen päivärahamaksu | 512,00 | 0,88 % | 4,51 € |\n| Vähennykset yhteensä | | | 123,25 € |\n\nMaksetaan tilille (nettopalkka) 388,57 €\n\n## Kertymät tältä työnantajalta 1.1.2026 - 18.9.2026\n\n| Kertymä | Yhteensä |\n|---|---|\n| Bruttopalkka | 896,00 € |\n| Ennakonpidätys | 134,40 € |\n| Tehdyt tunnit | 70,00 h |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
+            "content": "Document text:\n\nTEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Ravintola Kalliola Oy\n\nY-tunnus TEST-0000006\n[ADDRESS]\n00510 Helsinki\nPuh. [PHONE]\n\n# PALKKALASKELMA\n\nMaksupäivä 18.9.2026\n\n[NAME]\n[ADDRESS]\n00530 Helsinki\n\n| | Työntekijä | [NAME] |\n| | Henkilötunnus | [HETU] |\n| | Tehtävä | Tarjoilija, tuntipalkkainen |\n| | Työsuhde | Toistaiseksi voimassa oleva 1.8.2026 alkaen |\n| | Palkkakaus | 1.9.2026 - 15.9.2026 |\n| | Maksupäivä | 18.9.2026 |\n| | Tilinumero | [IBAN] |\n| | Verokortti | Verokortti 2026, 15,0 % |\n\n## Palkanosat\n\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n|---|---|---|---|\n| Tuntipalkka | 40,00 h | 12,80 € | 512,00 € |\n| Bruttopalkka | | | 512,00 € |\n\n## Vähennykset\n\n| Vähennys | Peruste | % | Yhteensä |\n|---|---|---|---|\n| Ennakonpidätys | 512,00 | 15,00 % | 76,80 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 512,00 | 7,30 % | 37,38 € |\n| Työttömyysvakuutusmaksu | 512,00 | 0,89 % | 4,56 € |\n| Sairausvakuutuksen päivärahamaksu | 512,00 | 0,88 % | 4,51 € |\n| Vähennykset yhteensä | | | 123,25 € |\n\nMaksetaan tilille (nettopalkka) 388,57 €\n\n## Kertymät tältä työnantajalta 1.1.2026 - 18.9.2026\n\n| Kertymä | Yhteensä |\n|---|---|\n| Bruttopalkka | 896,00 € |\n| Ennakonpidätys | 134,40 € |\n| Tehdyt tunnit | 70,00 h |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "325506f170ead80c814df1faed649ec9ebaba32e4c0785eb054a83437d8ecfc0",
+      "hash": "d74469aff1ce7adc66f44f5975ca9832a80baddbbf129f4a9f97028d507d7350",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"payslip\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"payslip\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish payslip: PALKKALASKELMA, bruttopalkka, nettopalkka, ennakonpidätys, maksupäivä. It says TEST synthetic test document, not real. But document type by what it is: payslip. Draft? It says TEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, but not necessarily draft? It is a test document, synthetic. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. A test document not real? Could be not in force? But not explicitly draft/offer/not signed. It says TEST – SYNTHETIC TEST DOCUMENT, NOT A REAL DOCUMENT. Does that imply not in force? Maybe not. Need decide. The document is a payslip for a pay period, with amounts. It is not an offer/draft. It says not real document, but classification likely payslip, draft false? Let's examine: \"draft is true only when the text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed\". \"EI OIKEA ASIAKIRJA\" = not a real document. Could be considered not in force? But not one of listed signs. It is a test document, maybe not in force. However, the strict condition: only when text itself says not in force yet. \"not a real document\" might say it's not in force? But it's a synthetic test document, likely not a real legal document. But the task likely expects draft false unless explicit luonnos/tarjous/ei allekirjoitettu. The header says TEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. This is a test document, not real. Could be considered not in force? But it's not a draft; it's a test artifact. The schema only draft boolean. Need choose. The document type is payslip. Draft? If it says \"not a real document\", maybe it is not in force, but the definition says \"not in force yet\" and examples offer/draft/not signed. A test document is not a real document, but not necessarily \"yet\". It might be a sample. I'd lean draft false because no explicit draft/offer/not signed. But maybe \"EI OIKEA ASIAKIRJA\" means it is not a real document, so not in force. Yet the instruction: \"draft is true only when the text itself says the document is not in force yet\". It says not a real document, not \"not in force\". Also \"TEST\" could be a draft? No.\n\nNeed output JSON string only. Ensure no extra. {\"document_type\":\"payslip\",\"draft\":false}.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish payslip: PALKKALASKELMA, bruttopalkka, nettopalkka, ennakonpidätys, maksupäivä. It says TEST synthetic test document, not real. But document type by what it is: payslip. Draft? It says TEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, but not necessarily draft? It is a test document, synthetic. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. A test document not real? Could be not in force? But not explicitly draft/offer/not signed. It says TEST – SYNTHETIC TEST DOCUMENT, NOT A REAL DOCUMENT. Does that imply not in force? Maybe not. Need decide. The document is a payslip for a pay period, with amounts. It is not an offer/draft. It says not real document, but classification likely payslip, draft false? Let's examine: \"draft is true only when the text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed\". \"EI OIKEA ASIAKIRJA\" = not a real document. Could be considered not in force? But not one of listed signs. It is a test document, maybe not in force. However, the strict condition: only when text itself says not in force yet. \"not a real document\" might say it's not in force? But it's a synthetic test document, likely not a real legal document. But the task likely expects draft false unless explicit luonnos/tarjous/ei allekirjoitettu. The header says TEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. This is a test document, not real. Could be considered not in force? But it's not a draft; it's a test artifact. The schema only draft boolean. Need choose. The document type is payslip. Draft? If it says \"not a real document\", maybe it is not in force, but the definition says \"not in force yet\" and examples offer/draft/not signed. A test document is not a real document, but not necessarily \"yet\". It might be a sample. I'd lean draft false because no explicit draft/offer/not signed. But maybe \"EI OIKEA ASIAKIRJA\" means it is not a real document, so not in force. Yet the instruction: \"draft is true only when the text itself says the document is not in force yet\". It says not a real document, not \"not in force\". Also \"TEST\" could be a draft? No.\n\nNeed output JSON string only. Ensure no extra. {\"document_type\":\"payslip\",\"draft\":false}.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100519,
-            "id": "chatcmpl-8c1f29d6-c7c7-4479-a54c-2e90f77819ac",
+            "created": 1793699350,
+            "id": "chatcmpl-bd45bbea-ef0b-43c9-9169-e1d3ae91bf7f",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.469368361,
+              "created": 1793699350.8584216,
+              "prompt_time": 0.033078383,
+              "queue_time": 0.0026152360000000208,
+              "total_time": 0.5069282054901123
+            },
             "usage": {
-              "completion_tokens": 21,
-              "prompt_tokens": 1550,
-              "total_tokens": 1571
+              "completion_tokens": 686,
+              "completion_tokens_details": {
+                "reasoning_tokens": 672
+              },
+              "prompt_tokens": 1758,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2444
             }
           },
           "status": 200

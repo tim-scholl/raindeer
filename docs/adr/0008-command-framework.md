@@ -4,8 +4,8 @@
 - Date: 2026-09-28
 - Amended: 2026-09-29 (one route per command; handler result shape), 2026-09-30 (fact commands
   and their proposals; deadline and finding commands; draft commands), 2026-10-01 (export,
-  deletion and the user lock), 2026-10-02 (concurrent duplicates after a refusal); see
-  Amendments
+  deletion and the user lock), 2026-10-02 (concurrent duplicates after a refusal), 2026-11-03
+  (agent proposals: dedupe, an outdated proposal, acting directly); see Amendments
 
 ## Context
 
@@ -221,3 +221,57 @@ dispatcher runs; 422 bodies list only location and error type, never the submitt
 - The refused attempt was rolled back, so its after-commit effects are dropped; only the
   winner's run.
 
+**2026-11-03 — Agent proposals: dedupe, an outdated proposal, acting directly (owner-approved,
+task 7.7).**
+- An agent proposing what an open (`new`) proposal already proposes gets that finding back
+  instead of a second one, whichever agent made the first. `record_proposal` compares the
+  command and its canonical input, which covers the same deadline step and every proposal on
+  the generic path; `answer_onboarding` compares the key and value of the proposed fact behind
+  each open `confirm_fact` proposal, and returns that fact and finding instead of a new fact.
+  The agent's call is still recorded as an event, whose result names the open finding. An
+  accepted or dismissed proposal no longer counts: the same proposal again is a new one.
+- `accept_finding` whose follow-up is refused (object gone, step not allowed, input refused,
+  a command the user may not call or that no longer exists) answers one 409
+  `proposal_outdated` instead of the follow-up's own error. Nothing is written, so the finding
+  stays in the inbox for the user to dismiss. The concurrent-duplicate replay (2026-10-02)
+  doesn't apply: a duplicate accept is refused on the finding's own status first.
+- A command that handles its proposals may let an agent's call run as called, where its own
+  rule allows it (`discard_draft`, ADR-0025 amendment 2026-11-03), through
+  `CommandContext.act_directly()`. The dispatcher checks that an agent's call in propose mode
+  either recorded proposals and lists each in its result, or acted directly and lists no `new`
+  finding. So whether a proposal was recorded can be read from the result, a replayed one too
+  (`recorded_proposal`), which is what the agent's command tool tells the model (`proposed` or
+  `done`), instead of guessing from the agent mode. No column was added to `events`.
+
+**2026-11-04 — draft commands follow the catalog specs (owner-approved, task 7.10; ADR-0025).**
+Replaces the 2026-09-30 amendment's free field names and its "which source a draft type needs is
+left to the catalog specs".
+- `create_draft` starts only a type with a spec in `docs/catalog/drafts`; the other codes are
+  refused (422 `no_spec`). The spec's source conditions are checked: no source for a type
+  without sources (`not_allowed`), a source for the others (`missing`), of an object type the
+  spec takes (`source_object.type`, `not_allowed`); a decision must be in force, `active` or
+  `superseded` (`not_in_force`), name the spec's appeal route when it has one
+  (`wrong_appeal_route`) and be about a benefit the spec takes (`benefit_not_covered`). The
+  source is looked up first, so an unknown or foreign one is 404 as before.
+- `type` is optional: without it, the source decision's appeal route picks the type ("the
+  appeal" of the decision: `appeal` for valitus, `reconsideration_request` for
+  oikaisuvaatimus). No decision is `needs_a_decision`, a decision without appeal instructions
+  `no_appeal_route`.
+- A draft has a letter language, `fi` or `sv`, stored in `drafts.language` (migration 0008,
+  plaintext like `users.locale`). `create_draft` takes it as `language`; without it, the user's
+  locale when the spec has a template in it, else the spec's first language. A language the spec
+  has no template in is `not_offered`.
+- `update_draft_fields` accepts only the spec's fields: a name the spec doesn't have is
+  `unknown_field`, located at `fields` alone since the name is the client's; a slot is
+  `slot_field`; a text over the field's `max_length` is `too_long`; a choice outside its codes
+  `unknown_code` (an empty text clears a choice as any other field); the merged fields over
+  20,000 characters `total_too_long`. An agent may set only `choice` fields
+  (`agent_choice_only`). Every problem is reported at once, each with its location and type. A
+  draft whose type has no spec (written before 7.10) takes no fields (`no_spec`); one whose
+  stored source no longer meets its spec's conditions (started before 7.10, or its decision
+  changed since) takes no edits (`draft_id`, `outdated_draft`). The lifecycle is checked first:
+  from `submitted` on, an edit is 409 whatever its fields.
+- Both commands render `body` from the template, the fields, the source decision's slots and
+  benefit, read again on each edit (`drafts/render.py`). An edit of a `drafted` field doesn't
+  drop citations yet: nothing stores a drafted field's claims before the drafter, so that rule
+  moves to task 7.14 (owner, 2026-11-04).

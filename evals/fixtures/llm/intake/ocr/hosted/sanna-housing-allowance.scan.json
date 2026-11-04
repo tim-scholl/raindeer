@@ -77,7 +77,7 @@
                     "bottom_right_y": 328,
                     "confidence_scores": null,
                     "content": "Lähetyspäivä 4.9.2026",
-                    "top_left_x": 775,
+                    "top_left_x": 777,
                     "top_left_y": 293,
                     "type": "text"
                   },
@@ -86,7 +86,7 @@
                     "bottom_right_y": 365,
                     "confidence_scores": null,
                     "content": "Päätöksen tunniste TEST-AT-2026-090422",
-                    "top_left_x": 775,
+                    "top_left_x": 777,
                     "top_left_y": 330,
                     "type": "text"
                   },
@@ -132,7 +132,7 @@
                     "confidence_scores": null,
                     "content": "# Myönteinen päätös",
                     "top_left_x": 166,
-                    "top_left_y": 712,
+                    "top_left_y": 709,
                     "type": "title"
                   },
                   {
@@ -141,12 +141,12 @@
                     "confidence_scores": null,
                     "content": "Hakija Sanna Heikkilä",
                     "top_left_x": 166,
-                    "top_left_y": 759,
+                    "top_left_y": 756,
                     "type": "text"
                   },
                   {
                     "bottom_right_x": 646,
-                    "bottom_right_y": 831,
+                    "bottom_right_y": 834,
                     "confidence_scores": null,
                     "content": "Henkilötunnus 220788-9462",
                     "top_left_x": 167,
@@ -155,7 +155,7 @@
                   },
                   {
                     "bottom_right_x": 606,
-                    "bottom_right_y": 873,
+                    "bottom_right_y": 876,
                     "confidence_scores": null,
                     "content": "Hakemus saapunut 21.8.2026",
                     "top_left_x": 167,
@@ -259,7 +259,7 @@
                     "confidence_scores": null,
                     "content": "Päätös on lähetetty sinulle postitse.",
                     "top_left_x": 171,
-                    "top_left_y": 1524,
+                    "top_left_y": 1522,
                     "type": "text"
                   },
                   {
@@ -309,8 +309,8 @@
       ]
     },
     {
-      "body_sha256": "2be9ea495f91f2d2dad7f4eb42fee7fd984dddca9087470905d2a6236de619d0",
-      "hash": "24e5afca52e55fd31ec51ba32d85a081314f766909f259c185269fbc1d4b10b9",
+      "body_sha256": "96ee5e7ba9ff34164360e93020bc98f6d130d3cd9beee4b151ea30534900a841",
+      "hash": "3818ba0100a056d988e314e6a2f2bf3c3059584368952b7db1c3a7e9ba2f3f69",
       "method": "POST",
       "path": "/v1/ocr",
       "responses": [
@@ -344,66 +344,66 @@
                     "type": "title"
                   },
                   {
-                    "bottom_right_x": 1492,
-                    "bottom_right_y": 323,
+                    "bottom_right_x": 1379,
+                    "bottom_right_y": 354,
                     "confidence_scores": null,
-                    "content": "Jos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on tehtävä 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.",
+                    "content": "Jos olet tyytymätön päätökseen, voit hakea siihen muutosta valittamalla sosiaaliturvan muutoksenhakulautakunnalta. Valitus on toimitettava Kelaan 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.",
                     "top_left_x": 179,
                     "top_left_y": 234,
                     "type": "text"
                   },
                   {
-                    "bottom_right_x": 1457,
-                    "bottom_right_y": 400,
+                    "bottom_right_x": 1455,
+                    "bottom_right_y": 435,
                     "confidence_scores": null,
                     "content": "Ellei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen tiedoksi seitsemäntenä päivänä sen lähettämisestä.",
-                    "top_left_x": 179,
-                    "top_left_y": 316,
+                    "top_left_x": 177,
+                    "top_left_y": 349,
                     "type": "text"
                   },
                   {
-                    "bottom_right_x": 1030,
-                    "bottom_right_y": 457,
+                    "bottom_right_x": 916,
+                    "bottom_right_y": 489,
                     "confidence_scores": null,
-                    "content": "Voit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:",
+                    "content": "Voit tehdä valituksen OmaKelassa tai kirjallisesti osoitteeseen:",
                     "top_left_x": 177,
-                    "top_left_y": 412,
+                    "top_left_y": 445,
                     "type": "text"
                   },
                   {
                     "bottom_right_x": 497,
-                    "bottom_right_y": 494,
+                    "bottom_right_y": 527,
                     "confidence_scores": null,
                     "content": "Kela, PL 10, 00056 KELA",
                     "top_left_x": 177,
-                    "top_left_y": 459,
+                    "top_left_y": 492,
                     "type": "text"
                   },
                   {
-                    "bottom_right_x": 1171,
-                    "bottom_right_y": 550,
+                    "bottom_right_x": 1182,
+                    "bottom_right_y": 585,
                     "confidence_scores": null,
-                    "content": "Kerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.",
+                    "content": "Kerro, mihin päätökseen haet muutosta, millaista muutosta vaadit ja millä perusteella.",
                     "top_left_x": 175,
-                    "top_left_y": 503,
+                    "top_left_y": 539,
                     "type": "text"
                   },
                   {
-                    "bottom_right_x": 1351,
-                    "bottom_right_y": 635,
+                    "bottom_right_x": 1416,
+                    "bottom_right_y": 667,
                     "confidence_scores": null,
-                    "content": "Kela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. Ohje valituksen tekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.",
+                    "content": "Jos Kela hyväksyy valituksesi vaatimukset kaikilta osin, se oikaisee päätöksen itse. Muuten Kela toimittaa valituksen ja lausuntonsa sosiaaliturvan muutoksenhakulautakunnalle käsiteltäväksi.",
                     "top_left_x": 174,
-                    "top_left_y": 550,
+                    "top_left_y": 583,
                     "type": "text"
                   },
                   {
                     "bottom_right_x": 662,
-                    "bottom_right_y": 700,
+                    "bottom_right_y": 735,
                     "confidence_scores": null,
                     "content": "Tämä päätös on tehty automaattisesti.",
-                    "top_left_x": 175,
-                    "top_left_y": 660,
+                    "top_left_x": 174,
+                    "top_left_y": 695,
                     "type": "text"
                   },
                   {
@@ -427,14 +427,14 @@
                 "hyperlinks": [],
                 "images": [],
                 "index": 0,
-                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# MUUTOKSENHAKUOHJE\n\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on tehtävä 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\n\nEllei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen tiedoksi seitsemäntenä päivänä sen lähettämisestä.\n\nVoit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:\n\nKela, PL 10, 00056 KELA\n\nKerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.\n\nKela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. Ohje valituksen tekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.\n\nTämä päätös on tehty automaattisesti.\n\nTEST · sivu 2",
+                "markdown": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# MUUTOKSENHAKUOHJE\n\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta valittamalla sosiaaliturvan muutoksenhakulautakunnalta. Valitus on toimitettava Kelaan 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\n\nEllei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen tiedoksi seitsemäntenä päivänä sen lähettämisestä.\n\nVoit tehdä valituksen OmaKelassa tai kirjallisesti osoitteeseen:\n\nKela, PL 10, 00056 KELA\n\nKerro, mihin päätökseen haet muutosta, millaista muutosta vaadit ja millä perusteella.\n\nJos Kela hyväksyy valituksesi vaatimukset kaikilta osin, se oikaisee päätöksen itse. Muuten Kela toimittaa valituksen ja lausuntonsa sosiaaliturvan muutoksenhakulautakunnalle käsiteltäväksi.\n\nTämä päätös on tehty automaattisesti.\n\nTEST · sivu 2",
                 "tables": []
               }
             ],
             "tables": null,
             "usage_info": {
               "credits": null,
-              "doc_size_bytes": 1739072,
+              "doc_size_bytes": 1742599,
               "pages_processed": 1,
               "pages_processed_annotation": null
             }

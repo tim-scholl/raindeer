@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nLääkäriasema Kivijärvi Oy\nMannerheimintie 140\n00270 Helsinki\nY-tunnus TEST-0000003\nPuh. 09 922 4400\nSähköposti laskut@example.net\n\nLASKU\nLaskun päivämäärä 27.8.2026\nLaskun numero TEST-80412\nEräpäivä 17.9.2026\nViitenumero 80412 00017\nSaajan tilinumero FI70 9710 0089 0123 48\n\nJari Salonen\nSiltasaarenkatu 9 C 41\n00530 Helsinki\n\n| Erittely | Summa |\n|---|---|\n| Lääkärin vastaanotto, yleislääkäri 20 min | 89,00 € |\n| Laboratoriotutkimukset | 64,50 € |\n| Toimistomaksu | 15,00 € |\n\nMaksettava yhteensä 168,50 €\n\nKela-korvaus on vähennetty laskusta. Huomautukset laskusta 14 päivän kuluessa.\n\nTEST - sivu 1",
+                  "content": "\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nLääärriasema Kivijärvi Oy\nMannerheimintie 140\n00270 Helsinki\nY-tunnus TEST-0000003\nPuh. 09 922 4400\nSähköposti laskut@example.net\n\nLASKU\nLaskun päivämaära 27.8.2026\nLaskun numero TEST-80412\nEräpäivä 17.9.2026\nViitenumero 80412 00017\nSaajan tilinnumero FI70 9710 0089 0123 48\n\nJari Salonen\nSiltasaarenkatu 9 C 41\n00530 Helsinki\n\nErittely Summa\nLääkärin vastaanotto, yleisääkäri 20 min 89,00 €\nLaboratorioutkimukset 64,50 €\nToimistomaksu 15,00 €\nMaksettava yhteensä 168,50 €\n\nKela-korvaus on vähennetty laskusta. Huomautukset laskusta 14 päivän kuluessa.\n\nTEST · sivu 1",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of the document. I will transcribe all text exactly as it appears, preserving the layout structure where appropriate, including the header, company details, invoice details, recipient, table, and footer.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of the document. I will transcribe all text exactly as it appears, preserving the layout structure where appropriate, including the header, company details, invoice details, recipient, table, and footer.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100311,
-            "id": "chatcmpl-f3eb21e7-5aaa-419c-99c7-d51afa645b67",
+            "created": 1793699281,
+            "id": "chatcmpl-93b0708e-91f0-4952-ac13-a311f3631fdb",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.462371851,
+              "created": 1793699281.6295037,
+              "prompt_time": 0.055264091,
+              "queue_time": 0.31099904700000003,
+              "total_time": 0.8304462432861328
+            },
             "usage": {
-              "completion_tokens": 342,
-              "prompt_tokens": 3988,
-              "total_tokens": 4330
+              "completion_tokens": 370,
+              "completion_tokens_details": {
+                "reasoning_tokens": 46
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2150
             }
           },
           "status": 200

@@ -1,0 +1,9 @@
+{
+  "_comment": "TEST. The body LiteLLM v1.103.0 answers with status 429 on /v1/rerank and /v1/embeddings once the gateway's max_budget is spent, recorded live in task 7.4 (2026-11-02, development mapping, max_budget set to 0.01 below the spend for one request each); both routes answered the same. The cost figures are hand-set.",
+  "error": {
+    "message": "Budget has been exceeded! Current cost: 1.0, Max budget: 0.01",
+    "type": "budget_exceeded",
+    "param": null,
+    "code": "429"
+  }
+}

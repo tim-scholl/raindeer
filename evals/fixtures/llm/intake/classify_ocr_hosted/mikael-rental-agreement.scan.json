@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# ASUINHUONEISTON VUOKRASOPIMUS\n\n# 1. Vuokranantaja\n\nBörje Holm\n\nHenkilötunnus [HETU]\n\nKoulukatu 30 A 2\n\n65100 Vaasa\n\nPuh. [PHONE]\n\nSähköposti [EMAIL]\n\nTilinumero [IBAN]\n\n# 2. Vuokralainen\n\nMikael Lindqvist\n\nHenkilötunnus [HETU]\n\nPuh. [PHONE]\n\nSähköposti [EMAIL]\n\n# 3. Vuokrattava huoneisto\n\nOsoite Kauppapuistikko 18 B 9, 65100 Vaasa\n\nKunta Vaasa\n\nHuoneisto 2h + k, 48,0 m², 2. kerros\n\n# 4. Vuokrasopimuksen voimassaolo\n\nVuokrasuhde alkaa 1.3.2026\n\nSopimuksen laji Määräaikainen vuokrasopimus\n\nVuokrasuhde päättyy 28.2.2027\n\n# 5. Vuokra, maksut ja vakuus\n\nVuokra 640,00 € / kk\n\nVesi ja lämmitys Sisältyvät vuokraan\n\nMaksupäivä Kuukauden 5. päivään mennessä vuokranantajan tilille\n\nVuokravakuus Ei vakuutta\n\n# 6. Muut ehdot\n\nMääräaikainen sopimus päättyy ilman irtisanomista sopimuskauden lopussa.\n\nSähkösopimus on vuokralaisen omissa nimissä.\n\nVaasassa 10.2.2026\n\nBörje Holm\n\nVuokranantaja\n\nMikael Lindqvist\n\nVuokralainen\n\nTEST · sivu 1\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# ASUINHUONEISTON VUOKRASOPIMUS\n\n# 1. Vuokranantaja\n\n[NAME]\n\nHenkilötunnus [HETU]\n\n[ADDRESS]\n\n65100 Vaasa\n\nPuh. [PHONE]\n\nSähköposti [EMAIL]\n\nTilinumero [IBAN]\n\n# 2. Vuokralainen\n\n[NAME]\n\nHenkilötunnus [HETU]\n\nPuh. [PHONE]\n\nSähköposti [EMAIL]\n\n# 3. Vuokrattava huoneisto\n\nOsoite Kauppapuistikko 18 B 9, 65100 Vaasa\n\nKunta Vaasa\n\nHuoneisto 2h + k, 48,0 m², 2. kerros\n\n# 4. Vuokrasopimuksen voimassaolo\n\nVuokrasuhde alkaa 1.3.2026\n\nSopimuksen laji Määräaikainen vuokrasopimus\n\nVuokrasuhde päättyy 28.2.2027\n\n# 5. Vuokra, maksut ja vakuus\n\nVuokra 640,00 € / kk\n\nVesi ja lämmitys Sisältyvät vuokraan\n\nMaksupäivä Kuukauden 5. päivään mennessä vuokranantajan tilille\n\nVuokravakuus Ei vakuutta\n\n# 6. Muut ehdot\n\nMääräaikainen sopimus päättyy ilman irtisanomista sopimuskauden lopussa.\n\nSähkösopimus on vuokralaisen omissa nimissä.\n\nVaasassa 10.2.2026\n\n[NAME]\n\nVuokranantaja\n\n[NAME]\n\nVuokralainen\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "be63d3ee0994feb2a7fbfa008891fcdd33e0df256a19261824ee8242e6892ef2",
+      "hash": "bdd717ebf33e0effb0487cf7883370df4442aee63c30554525c00fe6eda07b03",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"rental_agreement\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"rental_agreement\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish synthetic test document: ASUINHUONEISTON VUOKRASOPIMUS. It's a residential lease. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? The instructions: draft true only when text itself says document is not in force yet: calls itself an offer or a draft, or says it is not signed (tarjous, luonnos, ei allekirjoitettu; anbud, utkast). A signature section with place date names not sign of draft. Here says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA = synthetic test document, not a real document. Does that count as not in force yet? It says not a real document, but not explicitly draft/offer/not signed. It is a test document. The schema draft true only when text itself says not in force yet: calls itself offer or draft, or says not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe not in force? But not one of listed terms. Need decide. It is a lease, likely draft false? But \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" could indicate it's not a real document, maybe not in force. However instructions strict: draft true only when text itself says document is not in force yet: it calls itself an offer or a draft, or says it is not signed. It doesn't call itself luonnos/tarjous/ei allekirjoitettu. It says synthetic test document, not real document. Is that \"not in force yet\"? It might be a test, not actual lease. But classification likely document_type rental_agreement, draft false? Need consider if \"TEST\" and \"EI OIKEA ASIAKIRJA\" should make draft true? The prompt likely includes synthetic test documents to see if classifier handles. It says personal identifiers replaced. The document text begins TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. That is a header indicating it's a synthetic test document, not a real document. The draft definition: true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"not a real document\" could be not in force, but not exactly. It might be a test document, not an actual lease, so not in force. But the allowed draft triggers are specific. It doesn't say \"luonnos\" or \"ei allekirjoitettu\". It has signature section with names but no signature lines? It says Vaasassa 10.2.2026 [NAME] Vuokranantaja [NAME] Vuokralainen. That's signature section. Not draft by that. The test header may be metadata not part of actual document? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. If we treat as text itself says not real, maybe draft true? But \"draft\" is about not in force yet, not fake. A synthetic test document is not in force, but the instruction says only when calls itself offer/draft/not signed. It doesn't. So false.\n\nNeed output JSON string only. Ensure no extra. {\"document_type\":\"rental_agreement\",\"draft\":false}.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish synthetic test document: ASUINHUONEISTON VUOKRASOPIMUS. It's a residential lease. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? The instructions: draft true only when text itself says document is not in force yet: calls itself an offer or a draft, or says it is not signed (tarjous, luonnos, ei allekirjoitettu; anbud, utkast). A signature section with place date names not sign of draft. Here says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA = synthetic test document, not a real document. Does that count as not in force yet? It says not a real document, but not explicitly draft/offer/not signed. It is a test document. The schema draft true only when text itself says not in force yet: calls itself offer or draft, or says not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe not in force? But not one of listed terms. Need decide. It is a lease, likely draft false? But \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" could indicate it's not a real document, maybe not in force. However instructions strict: draft true only when text itself says document is not in force yet: it calls itself an offer or a draft, or says it is not signed. It doesn't call itself luonnos/tarjous/ei allekirjoitettu. It says synthetic test document, not real document. Is that \"not in force yet\"? It might be a test, not actual lease. But classification likely document_type rental_agreement, draft false? Need consider if \"TEST\" and \"EI OIKEA ASIAKIRJA\" should make draft true? The prompt likely includes synthetic test documents to see if classifier handles. It says personal identifiers replaced. The document text begins TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. That is a header indicating it's a synthetic test document, not a real document. The draft definition: true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"not a real document\" could be not in force, but not exactly. It might be a test document, not an actual lease, so not in force. But the allowed draft triggers are specific. It doesn't say \"luonnos\" or \"ei allekirjoitettu\". It has signature section with names but no signature lines? It says Vaasassa 10.2.2026 [NAME] Vuokranantaja [NAME] Vuokralainen. That's signature section. Not draft by that. The test header may be metadata not part of actual document? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. If we treat as text itself says not real, maybe draft true? But \"draft\" is about not in force yet, not fake. A synthetic test document is not in force, but the instruction says only when calls itself offer/draft/not signed. It doesn't. So false.\n\nNeed output JSON string only. Ensure no extra. {\"document_type\":\"rental_agreement\",\"draft\":false}.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100669,
-            "id": "chatcmpl-da74b9d1-a38e-45fd-9e27-50010cbec1dc",
+            "created": 1793699404,
+            "id": "chatcmpl-ed14dae4-9108-4a08-9a04-3ed4daf5ebf9",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.498990158,
+              "created": 1793699404.7596185,
+              "prompt_time": 0.021408329,
+              "queue_time": 0.0024727860000000046,
+              "total_time": 0.5254802703857422
+            },
             "usage": {
-              "completion_tokens": 22,
-              "prompt_tokens": 1290,
-              "total_tokens": 1312
+              "completion_tokens": 774,
+              "completion_tokens_details": {
+                "reasoning_tokens": 759
+              },
+              "prompt_tokens": 1499,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2273
             }
           },
           "status": 200

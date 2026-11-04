@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST - SYNTEETINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRaportti tulonsaajalle\n3.10.2026\nklo 14.07\n\nTULOREKISTERI\n\nTULOREKISTERIOTE\nTulonsaaja: Jari Salonen\nTunniste [HETU]\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.7.2026-30.9.2026\n\nTEST - sivu 1\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTulorekisteriote Aikaväli: 1.7.2026-30.9.2026\n\nMaksetut palkat\nMaksaja: Ravintola Kalliola Oy, TEST-0000006\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n| --- | --- | --- |\n| Elokuu 2026 |  |  |\n| 20.8.2026 | Suoritukset yhteensä | 384,00 |\n|  | Työeläkevacututusmaksun perusteena olevat tulot | 384,00 |\n|  | Työtapatuma- ja ammattitautivacututusmaksun perusteena olevat tulot | 384,00 |\n|  | Työttömyysvacututusmaksun perusteena olevat tulot | 384,00 |\n|  | Sairausvacututusmaksun perusteena olevat tulot | 384,00 |\n|  | Työntekijän työeläkevacututusmaksut | 28,03 |\n|  | Työntekijän työttömyysvacututusmaksut | 3,42 |\n|  | Ennakonpidätykset | 57,60 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 384,00 |\n|  | Työeläkevacututusmaksun perusteena olevat tulot | 384,00 |\n|  | Työtapatuma- ja ammattitautivacututusmaksun perusteena olevat tulot | 384,00 |\n|  | Työttömyysvacututusmaksun perusteena olevat tulot | 384,00 |\n|  | Sairausvacututusmaksun perusteena olevat tulot | 384,00 |\n|  | Työntekijän työeläkevacututusmaksut | 28,03 |\n|  | Työntekijän työttömyysvacututusmaksut | 3,42 |\n|  | Ennakonpidätykset | 57,60 |\n| Syyskuu 2026 |  |  |\n| 18.9.2026 | Suoritukset yhteensä | 512,00 |\n|  | Työeläkevacututusmaksun perusteena olevat tulot | 512,00 |\n|  | Työtapatuma- ja ammattitautivacututusmaksun perusteena olevat tulot | 512,00 |\n|  | Työttömyysvacututusmaksun perusteena olevat tulot | 512,00 |\n|  | Sairausvacututusmaksun perusteena olevat tulot | 512,00 |\n|  | Työntekijän työeläkevacututusmaksut | 37,38 |\n|  | Työntekijän työttömyysvacututusmaksut | 4,56 |\n|  | Ennakonpidätykset | 76,80 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 512,00 |\n|  | Työeläkevacututusmaksun perusteena olevat tulot | 512,00 |\n|  | Työtapatuma- ja ammattitautivacututusmaksun perusteena olevat tulot | 512,00 |\n|  | Työttömyysvacututusmaksun perusteena olevat tulot | 512,00 |\n|  | Sairausvacututusmaksun perusteena olevat tulot | 512,00 |\n|  | Työntekijän työeläkevacututusmaksut | 37,38 |\n|  | Työntekijän työttömyysvacututusmaksut | 4,56 |\n|  | Ennakonpidätykset | 76,80 |\n\nMaksetut etuudet\nMaksaja: Kansaneläkelaitos\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n| --- | --- | --- |\n| Heinäkuu 2026 |  |  |\n| 3.7.2026 | Yleistuki, ajalle 1.6.2026–30.6.2026 | 640,00 |\n|  | Ennakonpidätykset | 96,00 |\n| Kuukausi yhteensä | Yleistuki, ajalle 1.6.2026–30.6.2026 | 640,00 |\n|  | Ennakonpidätykset | 96,00 |\n| Elokuu 2026 |  |  |\n| 4.8.2026 | Yleistuki, ajalle 1.7.2026–31.7.2026 | 662,40 |\n|  | Ennakonpidätykset | 99,36 |\n| Kuukausi yhteensä | Yleistuki, ajalle 1.7.2026–31.7.2026 | 662,40 |\n\nTEST · sivu 2\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIakIRJA, EI OIKEA ASIakIRJA\n\nRaportti tuloonsaajalle\n3.10.2026\nklo 14.07\n\nTULOREKISTERI\n\nTULOREKISTERIOTE\nTuloonsaaja: [NAME]\nTunniste [HETU]\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.7.2026–30.9.2026\n\nTEST - sivu 1\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTulorekisteriote Aikaväli: 1.7.2026-30.9.2026\n\n**Maksetut palkat**\n**Maksaja: Ravintola Kalliola Oy, TEST-0000006**\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Elokuu 2026 | | |\n| 20.8.2026 | Suoritukset yhteensä | 384,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 384,00 |\n| | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 384,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 384,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 384,00 |\n| | Työntekijän työeläkevakuutusmaksut | 28,03 |\n| | Työntekijän työttömyysvakuutusmaksut | 3,42 |\n| Kuukausi yhteensä | Ennakonpidätykset | 57,60 |\n| | Suoritukset yhteensä | 384,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 384,00 |\n| | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 384,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 384,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 384,00 |\n| | Työntekijän työeläkevakuutusmaksut | 28,03 |\n| | Työntekijän työttömyysvakuutusmaksut | 3,42 |\n| | Ennakonpidätykset | 57,60 |\n| Syyskuu 2026 | | |\n| 18.9.2026 | Suoritukset yhteensä | 512,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 512,00 |\n| | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 512,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 512,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 512,00 |\n| | Työntekijän työeläkevakuutusmaksut | 37,38 |\n| | Työntekijän työttömyysvakuutusmaksut | 4,56 |\n| | Ennakonpidätykset | 76,80 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 512,00 |\n| | Työeläkevakuutusmaksun perusteena olevat tulot | 512,00 |\n| | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 512,00 |\n| | Työttömyysvakuutusmaksun perusteena olevat tulot | 512,00 |\n| | Sairausvakuutusmaksun perusteena olevat tulot | 512,00 |\n| | Työntekijän työeläkevakuutusmaksut | 37,38 |\n| | Työntekijän työttömyysvakuutusmaksut | 4,56 |\n| | Ennakonpidätykset | 76,80 |\n\n**Maksetut etuudet**\n**Maksaja: Kansaneläkelaitos**\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Heinäkuu 2026 | | |\n| 3.7.2026 | Yleistuuki, ajalle 1.6.2026–30.6.2026 | 640,00 |\n| | Ennakonpidätykset | 96,00 |\n| Kuukausi yhteensä | Yleistuuki, ajalle 1.6.2026–30.6.2026 | 640,00 |\n| | Ennakonpidätykset | 96,00 |\n| Elokuu 2026 | | |\n| 4.8.2026 | Yleistuuki, ajalle 1.7.2026–31.7.2026 | 662,40 |\n| | Ennakonpidätykset | 99,36 |\n| Kuukausi yhteensä | Yleistuuki, ajalle 1.7.2026–31.7.2026 | 662,40 |\n\nTEST · sivu 2\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "581cbb6bc23915be506c703a75b36cf9f7cd572180482b7cd0cdf1c753701120",
+      "hash": "ecb22d1c0894a1d6247ecb6f842975c5767a3f85248b931c4f24c29579c96309",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"incomes_register_extract\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"incomes_register_extract\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. User text is Finnish/Swedish? It's Finnish. It says TEST – SYNTEETTINEN TESTIASIakIRJA, EI OIKEA ASIakIRJA. Raportti tuloonsaajalle, TULOREKISTERI, TULOREKISTERIOTE, Tuloonsaaja, Tunniste, Aikaväli, Maksetut palkat, Maksupäivä, etc. This is incomes_register_extract. Draft? It says TEST synthetic test document, not real document. Does that make draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. \"TEST – SYNTEETTINEN TESTIASIakIRJA, EI OIKEA ASIakIRJA\" means test synthetic test document, not real document. Is that \"not in force yet\"? It says not a real document, but not necessarily draft/offer/not signed. It is a test document. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIakIRJA\" = not a real document. Could be considered not in force? But not explicitly draft/offer/not signed. It is a synthetic test document. Need decide. Usually draft false unless explicit. It says test, not real, but not \"luonnos\" or \"tarjous\" or \"ei allekirjoitettu\". It might be a test extract, not in force? The phrase \"EI OIKEA ASIakIRJA\" could mean it is not a real document, maybe not in force. But draft definition narrow: calls itself offer or draft, or says not signed. It doesn't. So draft false. Need output JSON string only. Ensure schema. {\"document_type\":\"incomes_register_extract\",\"draft\":false}. No extra text.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. User text is Finnish/Swedish? It's Finnish. It says TEST – SYNTEETTINEN TESTIASIakIRJA, EI OIKEA ASIakIRJA. Raportti tuloonsaajalle, TULOREKISTERI, TULOREKISTERIOTE, Tuloonsaaja, Tunniste, Aikaväli, Maksetut palkat, Maksupäivä, etc. This is incomes_register_extract. Draft? It says TEST synthetic test document, not real document. Does that make draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. \"TEST – SYNTEETTINEN TESTIASIakIRJA, EI OIKEA ASIakIRJA\" means test synthetic test document, not real document. Is that \"not in force yet\"? It says not a real document, but not necessarily draft/offer/not signed. It is a test document. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIakIRJA\" = not a real document. Could be considered not in force? But not explicitly draft/offer/not signed. It is a synthetic test document. Need decide. Usually draft false unless explicit. It says test, not real, but not \"luonnos\" or \"tarjous\" or \"ei allekirjoitettu\". It might be a test extract, not in force? The phrase \"EI OIKEA ASIakIRJA\" could mean it is not a real document, maybe not in force. But draft definition narrow: calls itself offer or draft, or says not signed. It doesn't. So draft false. Need output JSON string only. Ensure schema. {\"document_type\":\"incomes_register_extract\",\"draft\":false}. No extra text.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100460,
-            "id": "chatcmpl-b45de4e5-d726-43d9-a110-3fc10c0a6cea",
+            "created": 1793699332,
+            "id": "chatcmpl-bbaa3381-cc66-42a1-b2f7-32e70839b6d8",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.299243412,
+              "created": 1793699332.300788,
+              "prompt_time": 0.41437171899999997,
+              "queue_time": 1.017250993,
+              "total_time": 1.732980489730835
+            },
             "usage": {
-              "completion_tokens": 22,
-              "prompt_tokens": 2337,
-              "total_tokens": 2359
+              "completion_tokens": 435,
+              "completion_tokens_details": {
+                "reasoning_tokens": 420
+              },
+              "prompt_tokens": 2527,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2962
             }
           },
           "status": 200

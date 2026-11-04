@@ -9,7 +9,8 @@ One YAML file per type, written when the phase that needs it is planned:
 - `onboarding.yaml` — phase 1 (the onboarding interview: questions mapped to fact keys)
 - `documents/<type>.yaml` — phase 3 (fields to extract, validation rules, golden cases)
 - `scenarios/<type>.yaml` — phase 6 (inputs, rules used, outputs)
-- `drafts/<type>.yaml` — phase 7 (fields, required facts, recipient, where to submit, template, required citations)
+- `drafts/<type>.yaml` — phase 7 (sources, recipient, where to submit, fields, templates, required citations)
+- `referrals.yaml` — phase 7 (where an out-of-scope chat question is referred)
 
 ## Document specs
 
@@ -57,10 +58,80 @@ one or more golden sources and `just documents`, then `just eval extraction --re
 owner (it records the cassettes the tests replay) and the report reviewed against the
 thresholds.
 
+## Draft specs
+
+`drafts/<type>.yaml`, one per draft type with a spec (ADR-0025); phase 7 specifies `appeal`,
+`reconsideration_request`, `change_report` and `data_request`, and the other `DraftType` codes
+have none yet. `raindeer.drafts.catalog` loads the specs at start-up and refuses one that breaks
+the format below; `GET /v1/catalog` serves each as `DraftSpecView`, without its templates, texts
+and golden cases (the UI's texts come from the i18n files).
+
+- `type`, `version`, `description` (working text for the reviewer)
+- `languages`: the letter's languages, `fi` and `sv` (official languages only)
+- `sources`: the objects a draft starts from, empty for none. A `decision` source names the
+  `benefits` it takes (every one, so each has its name and citations) and may set `appeal_type`
+  (an `appeal` needs `appeal`, a `reconsideration_request` needs `reconsideration`; none: any
+  route)
+- `benefit_names`: each source benefit's name in each letter language, for `{benefit_name}`;
+  exactly the benefits the sources take
+- `recipients`: code and name in `fi`, `sv` and `en`; the name goes into the letter. Several
+  recipients make a `choice` field named `recipient`, whose codes are the recipients'
+- `where_to_submit`: code and text in `fi`, `sv` and `en`, working texts for the i18n files
+- `fields`: `name`, `kind`, `required` (default true) and the kind's limits:
+  - `user_text`: `max_length`; the user's words, never checked for numbers
+  - `drafted`: `max_length`; written by the drafter as verified claims (task 7.14), the user's
+    text once edited
+  - `choice`: `codes`, each with its words in every letter language
+  - `slot`: `slot`, a name from `DRAFT_SLOTS` (`domain/drafts.py`), resolved from the source
+    decision; every source must then be a decision
+  The fields' limits add up to at most the draft's total, 20,000 characters (`DRAFT_TEXT_LIMIT`)
+- `templates`: the letter per language, fixed text with placeholders: `{<field>}` for each field
+  exactly once, `{recipient}` once, and `{benefit_name}` once when the spec has benefits. A field
+  named `recipient` is always the recipient choice. An optional
+  field's placeholder stands alone on its line, so the renderer drops the line when the field is
+  empty (task 7.10). Blanks for name, henkilötunnus and signature are template text: none is
+  stored (ADR-0009). Template text is catalog text, so it may hold digits; only model-written
+  text runs may not (ADR-0024)
+- `required_citations`: `statute`, `section` (a key, `49c`), optional `benefit` (only for a
+  draft from a decision about that benefit) and a `quote` per letter language. The statute must
+  be in the corpus registry (`corpus/statutes.py`); a spec with a `drafted` field needs a
+  citation for every benefit it takes
+- `legal_texts`: sources outside the corpus quoted as catalog text (`data_request`: GDPR
+  Art. 15), with the source, article, URL, date read and the text per letter language
+- `golden_cases`: a persona, its golden document and period start (none for a draft without a
+  source), the letter's language and the choices; checked against the personas by
+  `tests/evals/test_eval_draft_specs.py`
+
+Whether each required citation resolves needs the database, so it isn't checked at start-up:
+`unresolved_citations` (`raindeer.drafts.citations`) checks that
+`get_section` serves it on a date in every letter language, not repealed and with its quote
+(`tests/corpus/test_corpus_draft_citations.py`, on the Finlex fixtures, today's date).
+
+Adding a draft type: a `DraftType` value if it is new, the spec, its i18n texts, and the drafter's
+prompt `draft_<type>` if it has `drafted` fields (task 7.14). The owner signs off templates,
+recipients, where to submit and citations before the drafter uses them.
+
+## Referrals
+
+`referrals.yaml` lists where the chat refers a question outside the catalog (ADR-0023,
+ADR-0024). An out-of-scope answer is one entry alone: the scope check (task 7.13) picks a code,
+the frontend shows the entry's i18n text, and no model writes anything. `raindeer.agents.referrals`
+loads the file.
+
+- `code`: snake_case, unique; the i18n key and the code in `ChatAnswer.referral`
+- `organisation`: the organisation's name in `fi`, `sv` and `en`
+- `when`, `not_when`: the requests to refer, and the near ones that stay in scope; for the scope
+  check prompt and the agent eval (`evals/golden/agents/questions.yaml` uses every code)
+- `text`: the working text in English; the display texts go into the i18n files in phase 8
+  (ADR-0011), with any contact details the owner checks
+
+Adding a referral: the entry, an out-of-scope prompt for it in the agent eval, and its i18n
+texts. The owner signs off codes, organisations and when to refer.
+
 ## Scope
 
 MVP scope (from the product concept):
 
 - Documents v1: Kela decisions, Incomes Register extract, payslip, rental agreement, employment services letters, invoices and receipts
 - Scenarios v1: take a job, job ends, move or rent change, household change
-- Drafts v1: reconsideration request, change report, data request (GDPR Art. 15), benefit application preparation, request for a decision's grounds, reply to a request for more information
+- Drafts v1: appeal (valitus), reconsideration request, change report, data request (GDPR Art. 15), benefit application preparation, request for a decision's grounds, reply to a request for more information

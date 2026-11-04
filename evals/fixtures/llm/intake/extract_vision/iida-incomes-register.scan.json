@@ -10,27 +10,14 @@
         {
           "content_type": "application/json",
           "json": {
-            "choices": [
-              {
-                "finish_reason": "stop",
-                "index": 0,
-                "message": {
-                  "content": "{\"reporting_period\": {\"start\": \"2026-01-01\", \"end\": \"2026-09-28\"}, \"entries\": [{\"payer\": \"Kirjakauppa Esimerkki Oy\", \"income_type\": \"wages\", \"payment_date\": \"2026-01-30\", \"earning_period\": null, \"gross\": {\"cents\": 152000, \"currency\": \"EUR\"}}, {\"payer\": \"Kirjakauppa Esimerkki Oy\", \"income_type\": \"wages\", \"payment_date\": \"2026-02-27\", \"earning_period\": null, \"gross\": {\"cents\": 160000, \"currency\": \"EUR\"}}, {\"payer\": \"Kirjakauppa Esimerkki Oy\", \"income_type\": \"wages\", \"payment_date\": \"2026-03-13\", \"earning_period\": null, \"gross\": {\"cents\": 76000, \"currency\": \"EUR\"}}, {\"payer\": \"Kirjakauppa Esimerkki Oy\", \"income_type\": \"wages\", \"payment_date\": \"2026-03-31\", \"earning_period\": null, \"gross\": {\"cents\": 92000, \"currency\": \"EUR\"}}, {\"payer\": \"Kirjakauppa Esimerkki Oy\", \"income_type\": \"wages\", \"payment_date\": \"2026-04-30\", \"earning_period\": null, \"gross\": {\"cents\": 160000, \"currency\": \"EUR\"}}, {\"payer\": \"Datatiimi Oy\", \"income_type\": \"wages\", \"payment_date\": \"2026-05-29\", \"earning_period\": null, \"gross\": {\"cents\": 300000, \"currency\": \"EUR\"}}, {\"payer\": \"Datatiimi Oy\", \"income_type\": \"wages\", \"payment_date\": \"2026-06-30\", \"earning_period\": null, \"gross\": {\"cents\": 300000, \"currency\": \"EUR\"}}, {\"payer\": \"Datatiimi Oy\", \"income_type\": \"wages\", \"payment_date\": \"2026-07-31\", \"earning_period\": null, \"gross\": {\"cents\": 300000, \"currency\": \"EUR\"}}, {\"payer\": \"Datatiimi Oy\", \"income_type\": \"wages\", \"payment_date\": \"2026-08-31\", \"earning_period\": null, \"gross\": {\"cents\": 300000, \"currency\": \"EUR\"}}, {\"payer\": \"Kansaneläkelaitos\", \"income_type\": \"benefit\", \"payment_date\": \"2026-01-02\", \"earning_period\": {\"start\": \"2026-01-01\", \"end\": \"2026-01-31\"}, \"gross\": {\"cents\": 27938, \"currency\": \"EUR\"}}, {\"payer\": \"Kansaneläkelaitos\", \"income_type\": \"benefit\", \"payment_date\": \"2026-01-02\", \"earning_period\": {\"start\": \"2026-01-01\", \"end\": \"2026-01-31\"}, \"gross\": {\"cents\": 29600, \"currency\": \"EUR\"}}, {\"payer\": \"Kansaneläkelaitos\", \"income_type\": \"benefit\", \"payment_date\": \"2026-02-02\", \"earning_period\": {\"start\": \"2026-01-02\", \"end\": \"2026-02-28\"}, \"gross\": {\"cents\": 27938, \"currency\": \"EUR\"}}, {\"payer\": \"Kansaneläkelaitos\", \"income_type\": \"benefit\", \"payment_date\": \"2026-02-02\", \"earning_period\": {\"start\": \"2026-01-02\", \"end\": \"2026-02-28\"}, \"gross\": {\"cents\": 29600, \"currency\": \"EUR\"}}, {\"payer\": \"Kansaneläkelaitos\", \"income_type\": \"benefit\", \"payment_date\": \"2026-03-02\", \"earning_period\": {\"start\": \"2026-01-03\", \"end\": \"2026-03-31\"}, \"gross\": {\"cents\": 27938, \"currency\": \"EUR\"}}, {\"payer\": \"Kansaneläkelaitos\", \"income_type\": \"benefit\", \"payment_date\": \"2026-03-02\", \"earning_period\": {\"start\": \"2026-01-03\", \"end\": \"2026-03-31\"}, \"gross\": {\"cents\": 29600, \"currency\": \"EUR\"}}, {\"payer\": \"Kansaneläkelaitos\", \"income_type\": \"benefit\", \"payment_date\": \"2026-04-01\", \"earning_period\": {\"start\": \"2026-01-04\", \"end\": \"2026-04-30\"}, \"gross\": {\"cents\": 27938, \"currency\": \"EUR\"}}, {\"payer\": \"Kansaneläkelaitos\", \"income_type\": \"benefit\", \"payment_date\": \"2026-04-01\", \"earning_period\": {\"start\": \"2026-01-04\", \"end\": \"2026-04-30\"}, \"gross\": {\"cents\": 29600, \"currency\": \"EUR\"}}, {\"payer\": \"Kansaneläkelaitos\", \"income_type\": \"benefit\", \"payment_date\": \"2026-09-01\", \"earning_period\": {\"start\": \"2026-01-09\", \"end\": \"2026-09-30\"}, \"gross\": {\"cents\": 27938, \"currency\": \"EUR\"}}, {\"payer\": \"Kansaneläkelaitos\", \"income_type\": \"benefit\", \"payment_date\": \"2026-09-01\", \"earning_period\": {\"start\": \"2026-01-09\", \"end\": \"2026-09-30\"}, \"gross\": {\"cents\": 29600, \"currency\": \"EUR\"}}]}",
-                  "role": "assistant"
-                }
-              }
-            ],
-            "created": 1792100058,
-            "id": "chatcmpl-92ef9278-a6b3-4527-afba-7eb34147e43f",
-            "model": "raindeer-vision",
-            "object": "chat.completion",
-            "usage": {
-              "completion_tokens": 1502,
-              "prompt_tokens": 19505,
-              "total_tokens": 21007
+            "error": {
+              "code": "413",
+              "message": "litellm.APIError: APIError: CerebrasException - Error code: 413 - Request payload exceeds maximum size. Received Model Group=raindeer-vision\nAvailable Model Group Fallbacks=None",
+              "param": null,
+              "type": "invalid_request_error"
             }
           },
-          "status": 200
+          "status": 413
         }
       ]
     }

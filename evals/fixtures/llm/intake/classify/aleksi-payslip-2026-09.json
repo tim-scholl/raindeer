@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nVarastopalvelu Kide Oy\nY-tunnus TEST-0000005\nTeollisuuskatu 14\n33540 Tampere\nPuh. [PHONE]\nPALKKALASKELMA\nMaksupäivä 15.9.2026\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\nTyöntekijä Aleksi Niemelä\nHenkilötunnus [HETU]\nTehtävä Varastotyöntekijä, osa-aikainen\nTyösuhde Määräaikainen 1.7.2026 - 31.12.2026\nPalkkakausi 1.8.2026 - 31.8.2026\nMaksupäivä 15.9.2026\nTilinumero [IBAN]\nVerokortti Muutosverokortti 2026, 18,5 %\nPalkanosat\nPalkkalaji Määrä Yksikköhinta Yhteensä\nTuntipalkka 58,00 h 13,50 € 783,00 €\nIltalisä 11,80 h 2,50 € 29,50 €\nBruttopalkka 812,50 €\nVähennykset\nVähennys Peruste % Yhteensä\nEnnakonpidätys 812,50 18,50 % 150,31 €\nTyöntekijän eläkevakuutusmaksu (TyEL) 812,50 7,30 % 59,31 €\nTyöttömyysvakuutusmaksu 812,50 0,89 % 7,23 €\nSairausvakuutuksen päivärahamaksu 812,50 0,88 % 7,15 €\nVähennykset yhteensä 224,00 €\nMaksetaan tilille (nettopalkka) 588,50 €\nKertymät tältä työnantajalta 1.1.2026 - 15.9.2026\nKertymä Yhteensä\nBruttopalkka 1 717,50 €\nEnnakonpidätys 317,74 €\nTehdyt tunnit 118,00 h\nPalkkatiedot on ilmoitettu tulorekisteriin.\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nVarastopalvelu Kide Oy\nY-tunnus TEST-0000005\n[ADDRESS]\n33540 Tampere\nPuh. [PHONE]\nPALKKALASKELMA\nMaksupäivä 15.9.2026\n[NAME]\n[ADDRESS]\n33100 Tampere\nTyöntekijä [NAME]\nHenkilötunnus [HETU]\nTehtävä Varastotyöntekijä, osa-aikainen\nTyösuhde Määräaikainen 1.7.2026 - 31.12.2026\nPalkkakausi 1.8.2026 - 31.8.2026\nMaksupäivä 15.9.2026\nTilinumero [IBAN]\nVerokortti Muutosverokortti 2026, 18,5 %\nPalkanosat\nPalkkalaji Määrä Yksikköhinta Yhteensä\nTuntipalkka 58,00 h 13,50 € 783,00 €\nIltalisä 11,80 h 2,50 € 29,50 €\n[NAME] 812,50 €\nVähennykset\nVähennys Peruste % Yhteensä\nEnnakonpidätys 812,50 18,50 % 150,31 €\nTyöntekijän eläkevakuutusmaksu (TyEL) 812,50 7,30 % 59,31 €\nTyöttömyysvakuutusmaksu 812,50 0,89 % 7,23 €\nSairausvakuutuksen päivärahamaksu 812,50 0,88 % 7,15 €\nVähennykset yhteensä 224,00 €\nMaksetaan tilille (nettopalkka) 588,50 €\nKertymät tältä työnantajalta 1.1.2026 - 15.9.2026\nKertymä Yhteensä\n[NAME] 1 717,50 €\nEnnakonpidätys 317,74 €\nTehdyt tunnit 118,00 h\nPalkkatiedot on ilmoitettu tulorekisteriin.\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "d5c7437710800dc85b17454b8e1ffc9361dad10d2ab39778f7f4525e3c650a39",
+      "hash": "3b08135e4ded44520434b87fc2bbe3fda3e01fc208ad979fb950a4d3f34d0c60",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"payslip\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"payslip\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish payslip: PALKKALASKELMA, maksupäivä, ennakonpidätys, nettopalkka, palkkatiedot ilmoitettu tulorekisteriin. It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that make draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. It says synthetic test document, not real document. Is that draft? It says not real document, but not necessarily not in force? It is a test document. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" means test synthetic test document, not real document. Does that imply not in force? It is not a real document, but not explicitly draft/offer/not signed. Could be considered not in force? Need be strict: only when says not in force yet: offer/draft/not signed. It says not real document, maybe not in force? But likely draft false because it's a payslip, not draft. The test header may be synthetic but classification by what document is: payslip. Draft false. Need output JSON string no extra. Ensure schema. {\"document_type\":\"payslip\",\"draft\":false}.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish payslip: PALKKALASKELMA, maksupäivä, ennakonpidätys, nettopalkka, palkkatiedot ilmoitettu tulorekisteriin. It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that make draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. It says synthetic test document, not real document. Is that draft? It says not real document, but not necessarily not in force? It is a test document. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" means test synthetic test document, not real document. Does that imply not in force? It is not a real document, but not explicitly draft/offer/not signed. Could be considered not in force? Need be strict: only when says not in force yet: offer/draft/not signed. It says not real document, maybe not in force? But likely draft false because it's a payslip, not draft. The test header may be synthetic but classification by what document is: payslip. Draft false. Need output JSON string no extra. Ensure schema. {\"document_type\":\"payslip\",\"draft\":false}.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099173,
-            "id": "chatcmpl-30a5ce56-a00a-4bc5-a866-d915a819a31b",
+            "created": 1793698852,
+            "id": "chatcmpl-2f4d111d-09e1-43e3-aa0b-d21c48f7f2ce",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.216529888,
+              "created": 1793698852.9914157,
+              "prompt_time": 0.024219036,
+              "queue_time": 0.0027541690000000008,
+              "total_time": 0.25382041931152344
+            },
             "usage": {
-              "completion_tokens": 21,
-              "prompt_tokens": 1475,
-              "total_tokens": 1496
+              "completion_tokens": 348,
+              "completion_tokens_details": {
+                "reasoning_tokens": 334
+              },
+              "prompt_tokens": 1680,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2028
             }
           },
           "status": 200

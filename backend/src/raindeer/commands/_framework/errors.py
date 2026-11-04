@@ -45,6 +45,13 @@ class IdempotencyConflictError(CommandError):
     code = "idempotency_conflict"
 
 
+class ProposalOutdatedError(CommandError):
+    """`accept_finding`'s follow-up no longer fits: its object is gone, the step isn't allowed
+    any more, or its input is refused. The finding stays in the inbox (task 7.7)."""
+
+    code = "proposal_outdated"
+
+
 class NotImplementedYetError(CommandError):
     """A route or command whose contract is published before its task builds it (ADR-0023)."""
 

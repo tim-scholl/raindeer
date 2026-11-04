@@ -59,7 +59,7 @@ from raindeer.evals.retrieval.runner import (
 )
 from raindeer.evals.retrieval.scoring import QuestionRun, Stage, compute
 from raindeer.evals.retrieval.suite import SuiteError, load_suite
-from raindeer.llm.aliases import RECORDED_EXTERNAL_ALIASES
+from raindeer.llm.aliases import LOCAL_EXTERNAL_ALIASES
 from raindeer.llm.client import LlmClient
 from raindeer.llm.errors import ModelRequestError, ModelUnavailableError
 from raindeer.llm.replay import CassetteMissError, ReplayTransport
@@ -194,7 +194,7 @@ def _settings(mode: EvalMode, database_url: str) -> Settings:
             database_url=SecretStr(database_url),
             llm_base_url="http://gateway.replay.invalid",
             llm_api_key=SecretStr("replay-only-not-a-key"),
-            llm_external_aliases=RECORDED_EXTERNAL_ALIASES,
+            llm_external_aliases=LOCAL_EXTERNAL_ALIASES,
         )
     settings = get_settings()
     if settings.llm_base_url is None or settings.llm_api_key is None:

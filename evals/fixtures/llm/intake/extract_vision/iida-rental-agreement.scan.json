@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"signed_date\": \"2024-06-21\",\n  \"start_date\": \"2024-08-01\",\n  \"end_date\": null,\n  \"rent_monthly\": {\n    \"cents\": 50000,\n    \"currency\": \"EUR\"\n  },\n  \"utilities_monthly\": null,\n  \"deposit\": {\n    \"cents\": 50000,\n    \"currency\": \"EUR\"\n  },\n  \"municipality\": \"Helsinki\"\n}",
+                  "content": "\n\n{\"signed_date\":\"2024-06-21\",\"start_date\":\"2024-08-01\",\"end_date\":null,\"rent_monthly\":{\"cents\":50000,\"currency\":\"EUR\"},\"utilities_monthly\":null,\"deposit\":{\"cents\":50000,\"currency\":\"EUR\"},\"municipality\":\"Helsinki\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "Let me extract the values from this Finnish rental agreement.\n\n- signed_date: \"Helsingissä 21.6.2024\" next to signatures → 2024-06-21\n- start_date: \"Sopimus on voimassa toistaiseksi 1.8.2024 alkaen.\" → 2024-08-01\n- end_date: \"toistaiseksi\" = until further notice → null\n- rent_monthly: \"Vuokra on 500,00 € kuukaudessa.\" → 50000 cents\n- utilities_monthly: \"Vesimaksu: sisältyy vuokraan.\" = water included in rent → null\n- deposit: \"Vakuutena 500,00 €\" → 50000 cents\n- municipality: address \"00560 Helsinki\" → Helsinki\n\nAll clear. Let me build the JSON.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "Let me extract the values from this Finnish rental agreement.\n\n- signed_date: \"Helsingissä 21.6.2024\" next to signatures → 2024-06-21\n- start_date: \"Sopimus on voimassa toistaiseksi 1.8.2024 alkaen.\" → 2024-08-01\n- end_date: \"toistaiseksi\" = until further notice → null\n- rent_monthly: \"Vuokra on 500,00 € kuukaudessa.\" → 50000 cents\n- utilities_monthly: \"Vesimaksu: sisältyy vuokraan.\" = water included in rent → null\n- deposit: \"Vakuutena 500,00 €\" → 50000 cents\n- municipality: address \"00560 Helsinki\" → Helsinki\n\nAll clear. Let me build the JSON.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100200,
-            "id": "chatcmpl-4e747a08-43bd-4d12-b6d8-32f003d89de2",
+            "created": 1793699226,
+            "id": "chatcmpl-25a2e9cd-d403-4990-97a1-8c325126cc5b",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.216630007,
+              "created": 1793699226.3313727,
+              "prompt_time": 0.109625667,
+              "queue_time": 0.002553505999999983,
+              "total_time": 0.3306431770324707
+            },
             "usage": {
-              "completion_tokens": 128,
-              "prompt_tokens": 4164,
-              "total_tokens": 4292
+              "completion_tokens": 296,
+              "completion_tokens_details": {
+                "reasoning_tokens": 217
+              },
+              "prompt_tokens": 2413,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2709
             }
           },
           "status": 200

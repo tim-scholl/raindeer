@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Invoice:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Hammaslääkäriasema\nLumikallio Oy\n\nHämeenkatu 18\n\n33200 Tampere\n\nY-tunnus TEST-0000001\n\nPuh. [PHONE]\n\nSähköposti [EMAIL]\n\n# LASKU\n\nLaskun päivämäärä 22.9.2026\n\nLaskun numero TEST-24117\n\nEräpäivä 13.10.2026\n\nViitenumero 24117 00035\n\nSaajan tilinumero [IBAN]\n\nAleksi Niemelä\n\nKalevantie 41 B 23\n\n33100 Tampere\n\n|  Erittely | Summa  |\n| --- | --- |\n|  Hammaslääkärin tutkimus | 62,00 €  |\n|  Juurihoito, poskihammas (3 käyntiä) | 948,00 €  |\n|  Röntgenkuvat | 85,60 €  |\n|  Paikkaus, 2 pintaa | 150,00 €  |\n\n# Maksettava yhteensä\n\n1\n\n245,60 €\n\nHammashoito. Kela-korvaus on vähennetty laskusta, jos se on ollut mahdollista. Huomautukset laskusta 14 päivän kuluessa.\n\nTEST · sivu 1\n",
+            "content": "Invoice:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Hammaslääkäriasema\nLumikallio Oy\n\n[ADDRESS]\n\n33200 Tampere\n\nY-tunnus TEST-0000001\n\nPuh. [PHONE]\n\nSähköposti [EMAIL]\n\n# LASKU\n\nLaskun päivämäärä [NAME]\n\nLaskun numero TEST-24117\n\nEräpäivä 13.10.2026\n\nViitenumero 24117 00035\n\nSaajan tilinumero [IBAN]\n\n[NAME]\n\n[ADDRESS]\n\n33100 Tampere\n\n|  Erittely | Summa  |\n| --- | --- |\n|  Hammaslääkärin tutkimus | 62,00 €  |\n|  Juurihoito, poskihammas (3 käyntiä) | 948,00 €  |\n|  Röntgenkuvat | 85,60 €  |\n|  Paikkaus, 2 pintaa | 150,00 €  |\n\n# Maksettava yhteensä\n\n1\n\n245,60 €\n\nHammashoito. Kela-korvaus on vähennetty laskusta, jos se on ollut mahdollista. Huomautukset laskusta 14 päivän kuluessa.\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -125,7 +125,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "1a19a5236ebf32030438f621ceefc1c1b554c375fdb552d7be1d49426dc479ac",
+      "hash": "afb415f55bec0d1ca33024dd8690246b8dba6a6d69104673abecc6113627f29c",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -137,19 +137,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"issuer\": \"Hammaslääkäriasema\\nLumikallio Oy\",\n  \"invoice_date\": \"2026-09-22\",\n  \"due_date\": \"2026-10-13\",\n  \"amount_due\": {\n    \"cents\": 124560,\n    \"currency\": \"EUR\"\n  },\n  \"category\": \"dental\"\n}",
+                  "content": "\n\n{\"issuer\":\"Hammaslääkäriasema Lumikallio Oy\",\"invoice_date\":null,\"due_date\":\"2026-10-13\",\"amount_due\":{\"cents\":124560,\"currency\":\"EUR\"},\"category\":\"dental\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request: extract invoice into JSON string only. Need analyze in English? User request is English-ish with Finnish invoice. Need produce final JSON only.\n\nWe need parse invoice.\nIssuer: who issued invoice, as printed, without business ID. Letterhead:\n# Hammaslääkäriasema\nLumikallio Oy\n[ADDRESS]\n33200 Tampere\nY-tunnus TEST-0000001\n...\nName may run over two lines in letterhead; give all of it. So issuer likely \"Hammaslääkäriasema Lumikallio Oy\" or maybe \"Hammaslääkäriasema\\nLumikallio Oy\"? They say as printed, without business ID. The name may run over two lines in letterhead; give all of it. Could be \"Hammaslääkäriasema Lumikallio Oy\" (combine lines). Need decide. Usually issuer is company name. Here two lines: Hammaslääkäriasema / Lumikallio Oy. Give all of it. Could include newline? JSON string can include newline but likely better single line with space. \"Hammaslääkäriasema Lumikallio Oy\".\n\ninvoice_date: \"Laskun päivämäärä [NAME]\" weird placeholder [NAME] instead of date? It says copy only what invoice prints. If doesn't state value, null. Here [NAME] is placeholder? Personal identifiers replaced by placeholders such as [IBAN] and [EMAIL]; ignore them. But [NAME] appears where date should be. It is not a date. So invoice_date null. Could [NAME] be a placeholder for name not date? It says Laskun päivämäärä [NAME]. No actual date. So null.\n\ndue_date: Eräpäivä 13.10.2026 -> 2026-10-13.\n\namount_due: Maksettava yhteensä then \"1\" newline \"245,60 €\". Amount may continue on next line. So total is 1 245,60 €? Printed as:\n# Maksettava yhteensä\n\n1\n\n245,60 €\nThis likely amount continues on next line: 1 245,60 € = 124560 cents. Need copy only what prints. It prints 1 and 245,60 € separated by line. Rule: An amount may continue on the next line. So combine to 1 245,60 € -> 124560 cents. Currency EUR.\n\ncategory: dental because Hammaslääkäriasema, hammaslääkärin, hammashoito. So dental.\n\nNeed output JSON object string no extra text. Ensure schema: required all. amount_due object cents integer currency EUR. issuer string. dates strings or null. category string.\n\nPotential issue: invoice_date [NAME] maybe placeholder for personal identifier? It says personal identifiers replaced by placeholders such as [IBAN] and [EMAIL]; ignore them. [NAME] is placeholder, ignore. So null.\n\nNeed final only JSON. Could include newline? no. Ensure no floats.\n\nDouble-check amount: line items sum: 62 + 948 + 85.60 + 150 = 1245.60. Yes.\n\nIssuer: Should we include \"Hammaslääkäriasema Lumikallio Oy\"? The letterhead has # Hammaslääkäriasema then Lumikallio Oy. The # maybe markdown heading? It prints as heading. \"Hammaslääkäriasema\" is type, \"Lumikallio Oy\" company. \"give all of it\" if name runs over two lines. So combine. Without business ID. Could be \"Hammaslääkäriasema Lumikallio Oy\". Good.\n\nNeed final.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request: extract invoice into JSON string only. Need analyze in English? User request is English-ish with Finnish invoice. Need produce final JSON only.\n\nWe need parse invoice.\nIssuer: who issued invoice, as printed, without business ID. Letterhead:\n# Hammaslääkäriasema\nLumikallio Oy\n[ADDRESS]\n33200 Tampere\nY-tunnus TEST-0000001\n...\nName may run over two lines in letterhead; give all of it. So issuer likely \"Hammaslääkäriasema Lumikallio Oy\" or maybe \"Hammaslääkäriasema\\nLumikallio Oy\"? They say as printed, without business ID. The name may run over two lines in letterhead; give all of it. Could be \"Hammaslääkäriasema Lumikallio Oy\" (combine lines). Need decide. Usually issuer is company name. Here two lines: Hammaslääkäriasema / Lumikallio Oy. Give all of it. Could include newline? JSON string can include newline but likely better single line with space. \"Hammaslääkäriasema Lumikallio Oy\".\n\ninvoice_date: \"Laskun päivämäärä [NAME]\" weird placeholder [NAME] instead of date? It says copy only what invoice prints. If doesn't state value, null. Here [NAME] is placeholder? Personal identifiers replaced by placeholders such as [IBAN] and [EMAIL]; ignore them. But [NAME] appears where date should be. It is not a date. So invoice_date null. Could [NAME] be a placeholder for name not date? It says Laskun päivämäärä [NAME]. No actual date. So null.\n\ndue_date: Eräpäivä 13.10.2026 -> 2026-10-13.\n\namount_due: Maksettava yhteensä then \"1\" newline \"245,60 €\". Amount may continue on next line. So total is 1 245,60 €? Printed as:\n# Maksettava yhteensä\n\n1\n\n245,60 €\nThis likely amount continues on next line: 1 245,60 € = 124560 cents. Need copy only what prints. It prints 1 and 245,60 € separated by line. Rule: An amount may continue on the next line. So combine to 1 245,60 € -> 124560 cents. Currency EUR.\n\ncategory: dental because Hammaslääkäriasema, hammaslääkärin, hammashoito. So dental.\n\nNeed output JSON object string no extra text. Ensure schema: required all. amount_due object cents integer currency EUR. issuer string. dates strings or null. category string.\n\nPotential issue: invoice_date [NAME] maybe placeholder for personal identifier? It says personal identifiers replaced by placeholders such as [IBAN] and [EMAIL]; ignore them. [NAME] is placeholder, ignore. So null.\n\nNeed final only JSON. Could include newline? no. Ensure no floats.\n\nDouble-check amount: line items sum: 62 + 948 + 85.60 + 150 = 1245.60. Yes.\n\nIssuer: Should we include \"Hammaslääkäriasema Lumikallio Oy\"? The letterhead has # Hammaslääkäriasema then Lumikallio Oy. The # maybe markdown heading? It prints as heading. \"Hammaslääkäriasema\" is type, \"Lumikallio Oy\" company. \"give all of it\" if name runs over two lines. So combine. Without business ID. Could be \"Hammaslääkäriasema Lumikallio Oy\". Good.\n\nNeed final.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099301,
-            "id": "chatcmpl-9fe173de-2590-4931-a477-cfcbe42addf7",
+            "created": 1793698918,
+            "id": "chatcmpl-e3c222bf-8071-4d8b-a1de-de50066d7eb1",
             "model": "raindeer-extract",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.59288795,
+              "created": 1793698918.5388434,
+              "prompt_time": 0.064448141,
+              "queue_time": 0.06826598500000003,
+              "total_time": 0.7278084754943848
+            },
             "usage": {
-              "completion_tokens": 101,
-              "prompt_tokens": 732,
-              "total_tokens": 833
+              "completion_tokens": 904,
+              "completion_tokens_details": {
+                "reasoning_tokens": 846
+              },
+              "prompt_tokens": 1174,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 2078
             }
           },
           "status": 200

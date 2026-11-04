@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Payslip:\n\nTEST – SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Ravintola Kalliola Oy\n\nY-tunnus TEST-0000006\nHelsinginkatu 21\n00510 Helsinki\nPuh. [PHONE]\n\nJari Salonen\nSiltasaarenkatu 9 C 41\n00530 Helsinki\n\n# PALKKALASKELMA\n\nMaksupäivä 18.9.2026\n\n| | |\n|---|---|\n| Työntekijä | Jari Salonen |\n| Henkilötunnus | [HETU] |\n| Tehtävä | Tarjoilija, tunti palkkainen |\n| Työsuhde | Toistaiseksi voimassa oleva 1.8.2026 alkaen |\n| Palkkakausi | 1.9.2026 - 15.9.2026 |\n| Maksupäivä | 18.9.2026 |\n| Tilinumero | [IBAN] |\n| Verokortti | Verokortti 2026, 15,0 % |\n\n## Palkanosat\n\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n|---|---|---|---|\n| Tunti palkka | 40,00 h | 12,80 € | 512,00 € |\n| Bruttopalkka | | | 512,00 € |\n\n## Vähennykset\n\n| Vähennys | Peruste | % | Yhteensä |\n|---|---|---|---|\n| Ennakonpidätys | 512,00 | 15,00 % | 76,80 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 512,00 | 7,30 % | 37,38 € |\n| Työttömyysvakuutusmaksu | 512,00 | 0,89 % | 4,56 € |\n| Sairausvakuutuksen päivärahamaksu | 512,00 | 0,88 % | 4,51 € |\n| Vähennykset yhteensä | | | 123,25 € |\n\nMaksetaan tilille (nettopalkka) 388,57 €\n\n## Kertymät tältä työnantajalta 1.1.2026 - 18.9.2026\n\n| Kertymä | Yhteensä |\n|---|---|\n| Bruttopalkka | 896,00 € |\n| Ennakonpidätys | 134,40 € |\n| Tehdyt tunnit | 70,00 h |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
+            "content": "Payslip:\n\nTEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Ravintola Kalliola Oy\n\nY-tunnus TEST-0000006\n[ADDRESS]\n00510 Helsinki\nPuh. [PHONE]\n\n# PALKKALASKELMA\n\nMaksupäivä 18.9.2026\n\n[NAME]\n[ADDRESS]\n00530 Helsinki\n\n| | Työntekijä | [NAME] |\n| | Henkilötunnus | [HETU] |\n| | Tehtävä | Tarjoilija, tuntipalkkainen |\n| | Työsuhde | Toistaiseksi voimassa oleva 1.8.2026 alkaen |\n| | Palkkakaus | 1.9.2026 - 15.9.2026 |\n| | Maksupäivä | 18.9.2026 |\n| | Tilinumero | [IBAN] |\n| | Verokortti | Verokortti 2026, 15,0 % |\n\n## Palkanosat\n\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n|---|---|---|---|\n| Tuntipalkka | 40,00 h | 12,80 € | 512,00 € |\n| Bruttopalkka | | | 512,00 € |\n\n## Vähennykset\n\n| Vähennys | Peruste | % | Yhteensä |\n|---|---|---|---|\n| Ennakonpidätys | 512,00 | 15,00 % | 76,80 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 512,00 | 7,30 % | 37,38 € |\n| Työttömyysvakuutusmaksu | 512,00 | 0,89 % | 4,56 € |\n| Sairausvakuutuksen päivärahamaksu | 512,00 | 0,88 % | 4,51 € |\n| Vähennykset yhteensä | | | 123,25 € |\n\nMaksetaan tilille (nettopalkka) 388,57 €\n\n## Kertymät tältä työnantajalta 1.1.2026 - 18.9.2026\n\n| Kertymä | Yhteensä |\n|---|---|\n| Bruttopalkka | 896,00 € |\n| Ennakonpidätys | 134,40 € |\n| Tehdyt tunnit | 70,00 h |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -198,7 +198,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "e1ed398b63de14f100224586a5a97417e0d662d6876112ac709d0e8355869fb5",
+      "hash": "384a3c698e99d57e269e0154d97d92b3ee1efaedf0b9f9a3eeeead54e7c707c1",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -210,19 +210,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"employer\": \"Ravintola Kalliola Oy\",\n  \"pay_period\": {\n    \"start\": \"2026-09-01\",\n    \"end\": \"2026-09-15\"\n  },\n  \"payment_date\": \"2026-09-18\",\n  \"gross\": {\n    \"cents\": 51200,\n    \"currency\": \"EUR\"\n  },\n  \"deductions\": [\n    {\n      \"kind\": \"withholding_tax\",\n      \"amount\": {\n        \"cents\": 7680,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"pension\",\n      \"amount\": {\n        \"cents\": 3738,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"unemployment_insurance\",\n      \"amount\": {\n        \"cents\": 456,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"health_insurance\",\n      \"amount\": {\n        \"cents\": 451,\n        \"currency\": \"EUR\"\n      }\n    }\n  ],\n  \"net\": {\n    \"cents\": 38857,\n    \"currency\": \"EUR\"\n  }\n}",
+                  "content": "\n\n{\"employer\":\"Ravintola Kalliola Oy\",\"pay_period\":{\"start\":\"2026-09-01\",\"end\":\"2026-09-15\"},\"payment_date\":\"2026-09-18\",\"gross\":{\"cents\":51200,\"currency\":\"EUR\"},\"deductions\":[{\"kind\":\"withholding_tax\",\"amount\":{\"cents\":7680,\"currency\":\"EUR\"}},{\"kind\":\"pension\",\"amount\":{\"cents\":3738,\"currency\":\"EUR\"}},{\"kind\":\"unemployment_insurance\",\"amount\":{\"cents\":456,\"currency\":\"EUR\"}},{\"kind\":\"health_insurance\",\"amount\":{\"cents\":451,\"currency\":\"EUR\"}}],\"net\":{\"cents\":38857,\"currency\":\"EUR\"}}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request: extract payslip into JSON string matching schema. Need produce final only JSON no extra text. Need analyze in English? User request is English-ish with Finnish payslip. Need think in English? I did some English. Need maybe full analysis in English. Let's reason.\n\nPayslip:\nEmployer: Ravintola Kalliola Oy\nPay period: 1.9.2026 - 15.9.2026 => start 2026-09-01 end 2026-09-15\nPayment date: 18.9.2026 => 2026-09-18\nGross: Bruttopalkka 512,00 € => 51200 cents\nDeductions in order printed:\nEnnakonpidätys 76,80 € => withholding_tax 7680\nTyöntekijän eläkevakuutusmaksu (TyEL) 37,38 € => pension 3738\nTyöttömyysvakuutusmaksu 4,56 € => unemployment_insurance 456\nSairausvakuutuksen päivärahamaksu 4,51 € => health_insurance 451\nDo not include total deductions.\nNet: Maksetaan tilille (nettopalkka) 388,57 € => 38857\nIgnore kertymat.\nNeed JSON object string. Ensure no floats. Money object with cents integer currency EUR. Deductions array of objects kind amount.\nSchema requires all fields. employer string. pay_period object start/end. payment_date string. gross Money. deductions array. net Money.\nNeed final only JSON. Could include currency default? Include currency EUR.\nCheck if any hidden issue: The payslip says TEST synthetic. Employer name as printed: \"Ravintola Kalliola Oy\". Pay period maybe \"Palkkakaus\" typo but value. Dates Finnish.\nNeed ensure JSON valid. final:\n{\"employer\":\"Ravintola Kalliola Oy\",\"pay_period\":{\"start\":\"2026-09-01\",\"end\":\"2026-09-15\"},\"payment_date\":\"2026-09-18\",\"gross\":{\"cents\":51200,\"currency\":\"EUR\"},\"deductions\":[{\"kind\":\"withholding_tax\",\"amount\":{\"cents\":7680,\"currency\":\"EUR\"}},{\"kind\":\"pension\",\"amount\":{\"cents\":3738,\"currency\":\"EUR\"}},{\"kind\":\"unemployment_insurance\",\"amount\":{\"cents\":456,\"currency\":\"EUR\"}},{\"kind\":\"health_insurance\",\"amount\":{\"cents\":451,\"currency\":\"EUR\"}}],\"net\":{\"cents\":38857,\"currency\":\"EUR\"}}\n\nDouble-check amounts: 512*0.15=76.80; 512*0.073=37.376 -> 37.38; 512*0.0089=4.5568 -> 4.56; 512*0.0088=4.5056 -> 4.51. Net 512 - 123.25 = 388.75? Wait 76.80+37.38+4.56+4.51=123.25. 512.00-123.25=388.75, but payslip prints 388.57. Rule: copy net as printed even if doesn't add up. So 38857. Good.\nNeed no additional text. final JSON string. Ensure no markdown.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request: extract payslip into JSON string matching schema. Need produce final only JSON no extra text. Need analyze in English? User request is English-ish with Finnish payslip. Need think in English? I did some English. Need maybe full analysis in English. Let's reason.\n\nPayslip:\nEmployer: Ravintola Kalliola Oy\nPay period: 1.9.2026 - 15.9.2026 => start 2026-09-01 end 2026-09-15\nPayment date: 18.9.2026 => 2026-09-18\nGross: Bruttopalkka 512,00 € => 51200 cents\nDeductions in order printed:\nEnnakonpidätys 76,80 € => withholding_tax 7680\nTyöntekijän eläkevakuutusmaksu (TyEL) 37,38 € => pension 3738\nTyöttömyysvakuutusmaksu 4,56 € => unemployment_insurance 456\nSairausvakuutuksen päivärahamaksu 4,51 € => health_insurance 451\nDo not include total deductions.\nNet: Maksetaan tilille (nettopalkka) 388,57 € => 38857\nIgnore kertymat.\nNeed JSON object string. Ensure no floats. Money object with cents integer currency EUR. Deductions array of objects kind amount.\nSchema requires all fields. employer string. pay_period object start/end. payment_date string. gross Money. deductions array. net Money.\nNeed final only JSON. Could include currency default? Include currency EUR.\nCheck if any hidden issue: The payslip says TEST synthetic. Employer name as printed: \"Ravintola Kalliola Oy\". Pay period maybe \"Palkkakaus\" typo but value. Dates Finnish.\nNeed ensure JSON valid. final:\n{\"employer\":\"Ravintola Kalliola Oy\",\"pay_period\":{\"start\":\"2026-09-01\",\"end\":\"2026-09-15\"},\"payment_date\":\"2026-09-18\",\"gross\":{\"cents\":51200,\"currency\":\"EUR\"},\"deductions\":[{\"kind\":\"withholding_tax\",\"amount\":{\"cents\":7680,\"currency\":\"EUR\"}},{\"kind\":\"pension\",\"amount\":{\"cents\":3738,\"currency\":\"EUR\"}},{\"kind\":\"unemployment_insurance\",\"amount\":{\"cents\":456,\"currency\":\"EUR\"}},{\"kind\":\"health_insurance\",\"amount\":{\"cents\":451,\"currency\":\"EUR\"}}],\"net\":{\"cents\":38857,\"currency\":\"EUR\"}}\n\nDouble-check amounts: 512*0.15=76.80; 512*0.073=37.376 -> 37.38; 512*0.0089=4.5568 -> 4.56; 512*0.0088=4.5056 -> 4.51. Net 512 - 123.25 = 388.75? Wait 76.80+37.38+4.56+4.51=123.25. 512.00-123.25=388.75, but payslip prints 388.57. Rule: copy net as printed even if doesn't add up. So 38857. Good.\nNeed no additional text. final JSON string. Ensure no markdown.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100527,
-            "id": "chatcmpl-6951fb8e-b92d-4f21-bb37-35efac8f018b",
+            "created": 1793699352,
+            "id": "chatcmpl-ab69056f-f080-4d43-89ec-f1ccf584ff6c",
             "model": "raindeer-extract",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 1.032768355,
+              "created": 1793699352.5470712,
+              "prompt_time": 0.045955241,
+              "queue_time": 0.0025731560000001874,
+              "total_time": 1.0831470489501953
+            },
             "usage": {
-              "completion_tokens": 323,
-              "prompt_tokens": 1208,
-              "total_tokens": 1531
+              "completion_tokens": 1005,
+              "completion_tokens_details": {
+                "reasoning_tokens": 839
+              },
+              "prompt_tokens": 1936,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2941
             }
           },
           "status": 200

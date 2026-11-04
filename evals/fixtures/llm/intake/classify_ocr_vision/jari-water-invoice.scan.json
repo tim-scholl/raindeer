@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nAsunto Oy Sillankorva\nSiltasaarenkatu 9\n00530 Helsinki\nY-tunnus TEST-0000004\nSähköposti [EMAIL]\n\nLASKE\nLaskun päivämäärä      5.9.2026\nLaskun numero         TEST-2026-0907\nEräpäivä              30.9.2026\nViitenumero           20260 90741\nSaajan tilinumero     [IBAN]\n\nJari Salonen\nSiltasaarenkatu 9 C 41\n00530 Helsinki\n\nErittely                                  Summa\nVesimaksun tasoituslasku 1.1.–30.6.2026  186,40 €\n\nMaksettava yhteensä                        186,40 €\n\nVesimaksu tasataan kahdesti vuodessa mittarilukemien mukaan.\n\nTEST · sivu 1\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nAsunto Oy Sillankorva\n\n[ADDRESS]\n00530 Helsinki\nY-tunnus TEST-0000004\nSähköposti [EMAIL]\n\nLASKU\n\nLaskun päivämäärä 5.9.2026\nLaskun numero TEST-2026-0907\nEräpäivä 30.9.2026\nViitenumero 20260 90741\nSaajan tilinumero [IBAN]\n\n[NAME]\n[ADDRESS]\n00530 Helsinki\n\n| Erittely | Summa |\n|---|---|\n| Vesimaksun tasauselasku 1.1.–30.6.2026 | 186,40 € |\n\nMaksettava yhteensä 186,40 €\n\nVesimaksu tasataan kahdesti vuodessa mittarilukemiin mukaan.\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "a5ea678810079345941dc9be20792982f573065691db6bc092127169bb488aff",
+      "hash": "8f2ef6fffa13eaf4d956f956aa9395a6ee88243c68d2cff969fe7f41abe8af58",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"invoice\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"invoice\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish synthetic test document. It says LASKU, laskun päivämäärä, eräpäivä, viitenumero, maksettava yhteensä. It's an invoice from Asunto Oy Sillankorva for water charge adjustment. document_type invoice. draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not real document, but not explicitly draft/offer/not signed. Need decide. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" means test synthetic test document, not real document. Does that imply not in force? It is a test document, not real. But not necessarily draft. It is an invoice with due date. The phrase \"EI OIKEA ASIAKIRJA\" could mean not a real document, maybe not in force? But draft definition narrow: offer/draft/not signed. It doesn't call itself draft or offer. It says not real document. Could be considered not in force? But likely false because it's an invoice, not draft. Need output JSON string only. Ensure no extra. {\"document_type\":\"invoice\",\"draft\":false}.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish synthetic test document. It says LASKU, laskun päivämäärä, eräpäivä, viitenumero, maksettava yhteensä. It's an invoice from Asunto Oy Sillankorva for water charge adjustment. document_type invoice. draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not real document, but not explicitly draft/offer/not signed. Need decide. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" means test synthetic test document, not real document. Does that imply not in force? It is a test document, not real. But not necessarily draft. It is an invoice with due date. The phrase \"EI OIKEA ASIAKIRJA\" could mean not a real document, maybe not in force? But draft definition narrow: offer/draft/not signed. It doesn't call itself draft or offer. It says not real document. Could be considered not in force? But likely false because it's an invoice, not draft. Need output JSON string only. Ensure no extra. {\"document_type\":\"invoice\",\"draft\":false}.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100602,
-            "id": "chatcmpl-77c3ff0e-4a7d-4c18-b4a4-a818dded702e",
+            "created": 1793699378,
+            "id": "chatcmpl-5b12672e-9ee3-417f-87ce-968ee95ff616",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.211906159,
+              "created": 1793699378.6803064,
+              "prompt_time": 0.015809221999999998,
+              "queue_time": 0.00248358600000001,
+              "total_time": 0.2318556308746338
+            },
             "usage": {
-              "completion_tokens": 19,
-              "prompt_tokens": 1101,
-              "total_tokens": 1120
+              "completion_tokens": 372,
+              "completion_tokens_details": {
+                "reasoning_tokens": 360
+              },
+              "prompt_tokens": 1315,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 1687
             }
           },
           "status": 200

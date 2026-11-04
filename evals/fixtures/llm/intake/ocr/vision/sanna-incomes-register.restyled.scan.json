@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST - SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nRaportti tulonsaajalle\n5.10.2026\nklo 8.52\nTULOREKISTERI\nTULOREKISTERIOTE\nTulonsaaja: Sanna Heikkilä\nTunniste 220788-9462\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.9.2026–30.9.2026\nTEST · sivu 1",
+                  "content": "\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nRaportti tulosaaajalle\n5.10.2026\nklo 8.52\nTEST\nTULOREKISTERI\nTULOREKISTERIOTE\nTulosaaaja: Sanna Heikkilä\nTunniste 220788-9462\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.9.2026–30.9.2026\nTEST · sivu 1",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of the document. I will read the text from top to bottom, preserving the layout and content exactly as shown, including the watermark text where it appears in the reading flow (though typically watermarks are background, I will include the main visible text). The watermark \"TEST\" is diagonal across the center. I will transcribe the printed text in order.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of the document. I will read the text from top to bottom, preserving the layout and content exactly as shown, including the watermark text where it appears in the reading flow (though typically watermarks are background, I will include the main visible text). The watermark \"TEST\" is diagonal across the center. I will transcribe the printed text in order.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100777,
-            "id": "chatcmpl-82fbffb1-9c69-4d42-8b40-562fca8177c7",
+            "created": 1793699442,
+            "id": "chatcmpl-a27a482e-5efe-44f6-a220-dcda115af4fb",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.2762382,
+              "created": 1793699442.708524,
+              "prompt_time": 0.066795152,
+              "queue_time": 0.310957987,
+              "total_time": 0.6576356887817383
+            },
             "usage": {
-              "completion_tokens": 156,
-              "prompt_tokens": 3988,
-              "total_tokens": 4144
+              "completion_tokens": 235,
+              "completion_tokens_details": {
+                "reasoning_tokens": 78
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2015
             }
           },
           "status": 200
@@ -48,19 +69,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTulorekisteriote\nAikaväli: 1.9.2026-30.9.2026\n1(1)\nMasket palkat\nMaksaja: Kirjapaino Aaltonen Oy, TEST-0000012\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 |  |  |\n| 10.9.2026 | Suoritukset yhteensä | 740,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 740,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 740,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 740,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 740,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 54,02 |\n|  | Työntekijän työttömyysvakuutusmaksut | 6,59 |\n|  | Ennakonpidätykset | 159,10 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 740,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 740,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 740,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 740,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 740,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 54,02 |\n|  | Työntekijän työttömyysvakuutusmaksut | 6,59 |\n|  | Ennakonpidätykset | 159,10 |\nMaksaja: Siivouspalvelu Kirkas Oy, TEST-0000013\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 |  |  |\n| 25.9.2026 | Suoritukset yhteensä | 500,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 500,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 500,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 500,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 500,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 36,50 |\n|  | Työntekijän työttömyysvakuutusmaksut | 4,45 |\n|  | Ennakonpidätykset | 60,00 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 500,00 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 500,00 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 500,00 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 500,00 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 500,00 |\n|  | Työntekijän työeläkevakuutusmaksut | 36,50 |\n|  | Työntekijän työttömyysvakuutusmaksut | 4,45 |\n|  | Ennakonpidätykset | 60,00 |\nTEST · sivu 2",
+                  "content": "\n\nTEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTulorekisteriote\n\nAikaväli: 1.9.2026-30.9.2026\n\n1(1)\n\nMaksetut palkat\n\nMaksaja: Kirjapaino Aaltonen Oy, TEST-0000012\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 | | |\n| 10.9.2026 | Suoritukset yhteensä | 740,00 |\n| | Työeläkevakuutuksen perusteena olevat tulot | 740,00 |\n| | Työtapaturma- ja ammattitautivakuutuksen perusteena olevat tulot | 740,00 |\n| | Työttömyysvakuutuksen perusteena olevat tulot | 740,00 |\n| | Sairausvakuutuksen perusteena olevat tulot | 740,00 |\n| | Työntekijän työeläkevakuutusmaksut | 54,02 |\n| | Työntekijän työttömyysvakuutusmaksut | 6,59 |\n| | Ennakonpidätykset | 159,10 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 740,00 |\n| | Työeläkevakuutuksen perusteena olevat tulot | 740,00 |\n| | Työtapaturma- ja ammattitautivakuutuksen perusteena olevat tulot | 740,00 |\n| | Työttömyysvakuutuksen perusteena olevat tulot | 740,00 |\n| | Sairausvakuutuksen perusteena olevat tulot | 740,00 |\n| | Työntekijän työeläkevakuutusmaksut | 54,02 |\n| | Työntekijän työttömyysvakuutusmaksut | 6,59 |\n| | Ennakonpidätykset | 159,10 |\n\nMaksaja: Siivouspalvelu Kirkas Oy, TEST-0000013\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 | | |\n| 25.9.2026 | Suoritukset yhteensä | 500,00 |\n| | Työeläkevakuutuksen perusteena olevat tulot | 500,00 |\n| | Työtapaturma- ja ammattitautivakuutuksen perusteena olevat tulot | 500,00 |\n| | Työttömyysvakuutuksen perusteena olevat tulot | 500,00 |\n| | Sairausvakuutuksen perusteena olevat tulot | 500,00 |\n| | Työntekijän työeläkevakuutusmaksut | 36,50 |\n| | Työntekijän työttömyysvakuutusmaksut | 4,45 |\n| | Ennakonpidätykset | 60,00 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 500,00 |\n| | Työeläkevakuutuksen perusteena olevat tulot | 500,00 |\n| | Työtapaturma- ja ammattitautivakuutuksen perusteena olevat tulot | 500,00 |\n| | Työttömyysvakuutuksen perusteena olevat tulot | 500,00 |\n| | Sairausvakuutuksen perusteena olevat tulot | 500,00 |\n| | Työntekijän työeläkevakuutusmaksut | 36,50 |\n| | Työntekijän työttömyysvakuutusmaksut | 4,45 |\n| | Ennakonpidätykset | 60,00 |\n\nTEST · sivu 2",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of a Finnish payslip/earnings register extract. I need to transcribe everything exactly as printed, preserving the structure. There are two tables (one per payer). I'll represent the tables as Markdown tables. Let me carefully read each line.\n\nHeader:\nTEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTulorekisteriote\nAikaväli: 1.9.2026-30.9.2026\n1(1)\nMaksetut palkat\nMaksaja: Kirjapaino Aaltonen Oy, TEST-0000012\n\nTable 1 columns: Maksupäivä | Tulon tai maksun tyyppi | Summa\nRows:\nSyyskuu 2026\n10.9.2026 | Suoritukset yhteensä | 740,00\n| Työeläkevakuutuksen perusteena olevat tulot | 740,00\n| Työtapaturma- ja ammattitautivakuutuksen perusteena olevat tulot | 740,00\n| Työttömyysvakuutuksen perusteena olevat tulot | 740,00\n| Sairausvakuutuksen perusteena olevat tulot | 740,00\n| Työntekijän työeläkevakuutusmaksut | 54,02\n| Työntekijän työttömyysvakuutusmaksut | 6,59\n| Ennakonpidätykset | 159,10\nKuukausi yhteensä | Suoritukset yhteensä | 740,00\n| Työeläkevakuutuksen perusteena olevat tulot | 740,00\n| Työtapaturma- ja ammattitautivakuutuksen perusteena olevat tulot | 740,00\n| Työttömyysvakuutuksen perusteena olevat tulot | 740,00\n| Sairausvakuutuksen perusteena olevat tulot | 740,00\n| Työntekijän työeläkevakuutusmaksut | 54,02\n| Työntekijän työttömyysvakuutusmaksut | 6,59\n| Ennakonpidätykset | 159,10\n\nMaksaja: Siivouspalvelu Kirkas Oy, TEST-0000013\n\nTable 2:\nSyyskuu 2026\n25.9.2026 | Suoritukset yhteensä | 500,00\n| Työeläkevakuutuksen perusteena olevat tulot | 500,00\n| Työtapaturma- ja ammattitautivakuutuksen perusteena olevat tulot | 500,00\n| Työttömyysvakuutuksen perusteena olevat tulot | 500,00\n| Sairausvakuutuksen perusteena olevat tulot | 500,00\n| Työntekijän työeläkevakuutusmaksut | 36,50\n| Työntekijän työttömyysvakuutusmaksut | 4,45\n| Ennakonpidätykset | 60,00\nKuukausi yhteensä | Suoritukset yhteensä | 500,00\n| Työeläkevakuutuksen perusteena olevat tulot | 500,00\n| Työtapaturma- ja ammattitautivakuutuksen perusteena olevat tulot | 500,00\n| Työttömyysvakuutuksen perusteena olevat tulot | 500,00\n| Sairausvakuutuksen perusteena olevat tulot | 500,00\n| Työntekijän työeläkevakuutusmaksut | 36,50\n| Työntekijän työttömyysvakuutusmaksut | 4,45\n| Ennakonpidätykset | 60,00\n\nFooter: TEST · sivu 2\n\nI'll format the tables with empty cells where the date column is blank.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of a Finnish payslip/earnings register extract. I need to transcribe everything exactly as printed, preserving the structure. There are two tables (one per payer). I'll represent the tables as Markdown tables. Let me carefully read each line.\n\nHeader:\nTEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTulorekisteriote\nAikaväli: 1.9.2026-30.9.2026\n1(1)\nMaksetut palkat\nMaksaja: Kirjapaino Aaltonen Oy, TEST-0000012\n\nTable 1 columns: Maksupäivä | Tulon tai maksun tyyppi | Summa\nRows:\nSyyskuu 2026\n10.9.2026 | Suoritukset yhteensä | 740,00\n| Työeläkevakuutuksen perusteena olevat tulot | 740,00\n| Työtapaturma- ja ammattitautivakuutuksen perusteena olevat tulot | 740,00\n| Työttömyysvakuutuksen perusteena olevat tulot | 740,00\n| Sairausvakuutuksen perusteena olevat tulot | 740,00\n| Työntekijän työeläkevakuutusmaksut | 54,02\n| Työntekijän työttömyysvakuutusmaksut | 6,59\n| Ennakonpidätykset | 159,10\nKuukausi yhteensä | Suoritukset yhteensä | 740,00\n| Työeläkevakuutuksen perusteena olevat tulot | 740,00\n| Työtapaturma- ja ammattitautivakuutuksen perusteena olevat tulot | 740,00\n| Työttömyysvakuutuksen perusteena olevat tulot | 740,00\n| Sairausvakuutuksen perusteena olevat tulot | 740,00\n| Työntekijän työeläkevakuutusmaksut | 54,02\n| Työntekijän työttömyysvakuutusmaksut | 6,59\n| Ennakonpidätykset | 159,10\n\nMaksaja: Siivouspalvelu Kirkas Oy, TEST-0000013\n\nTable 2:\nSyyskuu 2026\n25.9.2026 | Suoritukset yhteensä | 500,00\n| Työeläkevakuutuksen perusteena olevat tulot | 500,00\n| Työtapaturma- ja ammattitautivakuutuksen perusteena olevat tulot | 500,00\n| Työttömyysvakuutuksen perusteena olevat tulot | 500,00\n| Sairausvakuutuksen perusteena olevat tulot | 500,00\n| Työntekijän työeläkevakuutusmaksut | 36,50\n| Työntekijän työttömyysvakuutusmaksut | 4,45\n| Ennakonpidätykset | 60,00\nKuukausi yhteensä | Suoritukset yhteensä | 500,00\n| Työeläkevakuutuksen perusteena olevat tulot | 500,00\n| Työtapaturma- ja ammattitautivakuutuksen perusteena olevat tulot | 500,00\n| Työttömyysvakuutuksen perusteena olevat tulot | 500,00\n| Sairausvakuutuksen perusteena olevat tulot | 500,00\n| Työntekijän työeläkevakuutusmaksut | 36,50\n| Työntekijän työttömyysvakuutusmaksut | 4,45\n| Ennakonpidätykset | 60,00\n\nFooter: TEST · sivu 2\n\nI'll format the tables with empty cells where the date column is blank.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100794,
-            "id": "chatcmpl-0b85e97a-ce3e-427b-b765-ef1a6c4d04ac",
+            "created": 1793699444,
+            "id": "chatcmpl-ca416420-1237-4d52-bcb8-88883420e0d1",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.989626895,
+              "created": 1793699444.3031025,
+              "prompt_time": 0.09437900299999999,
+              "queue_time": 0.372441762,
+              "total_time": 1.458664894104004
+            },
             "usage": {
-              "completion_tokens": 1091,
-              "prompt_tokens": 3988,
-              "total_tokens": 5079
+              "completion_tokens": 2070,
+              "completion_tokens_details": {
+                "reasoning_tokens": 1024
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 3850
             }
           },
           "status": 200

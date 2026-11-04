@@ -199,7 +199,7 @@
                     "type": "caption"
                   },
                   {
-                    "bottom_right_x": 1523,
+                    "bottom_right_x": 1522,
                     "bottom_right_y": 1063,
                     "confidence_scores": null,
                     "content": "|  Palkkalaji | Määrä | Yksikköhinta | Yhteensä  |\n| --- | --- | --- | --- |\n|  Tuntipalkka | 58,00 h | 13,50 € | 783,00 €  |\n|  Iltalisä | 11,80 h | 2,50 € | 29,50 €  |\n|  Bruttopalkka |  |  | 812,50 €  |",
@@ -209,7 +209,7 @@
                     "type": "table"
                   },
                   {
-                    "bottom_right_x": 359,
+                    "bottom_right_x": 358,
                     "bottom_right_y": 1100,
                     "confidence_scores": null,
                     "content": "Vähennykset",
@@ -246,7 +246,7 @@
                     "type": "caption"
                   },
                   {
-                    "bottom_right_x": 1043,
+                    "bottom_right_x": 1041,
                     "bottom_right_y": 1775,
                     "confidence_scores": null,
                     "content": "|  Kertymä | Yhteensä  |\n| --- | --- |\n|  Bruttopalkka | 1 717,50 €  |\n|  Ennakonpidätys | 317,74 €  |\n|  Tehdyt tunnit | 118,00 h  |",

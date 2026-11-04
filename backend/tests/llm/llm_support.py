@@ -11,7 +11,7 @@ from opentelemetry.sdk.trace import ReadableSpan
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from pydantic import SecretStr
 
-from raindeer.llm.aliases import RECORDED_EXTERNAL_ALIASES, Alias
+from raindeer.llm.aliases import LOCAL_EXTERNAL_ALIASES, Alias
 from raindeer.llm.client import LlmClient
 from raindeer.llm.tracing import ModelTracer
 from raindeer.llm.types import CallContext
@@ -69,8 +69,8 @@ def make_client(
     max_retries: int = 2,
     sleep: SleepRecorder | None = None,
     tracer: ModelTracer | None = None,
-    # As the committed cassettes were recorded: only raindeer-ocr external.
-    external_aliases: frozenset[Alias] = RECORDED_EXTERNAL_ALIASES,
+    # The local mapping: only raindeer-ocr external.
+    external_aliases: frozenset[Alias] = LOCAL_EXTERNAL_ALIASES,
     synthetic_data_only: bool = False,
 ) -> LlmClient:
     return LlmClient(
@@ -174,8 +174,13 @@ def embedding_response(vectors_by_index: dict[int, list[float]]) -> httpx2.Respo
     )
 
 
-def fixture_response(name: str) -> httpx2.Response:
-    return httpx2.Response(200, json=json.loads((FIXTURES / name).read_text()))
+def fixture_response(name: str, status: int = 200) -> httpx2.Response:
+    return httpx2.Response(status, json=json.loads((FIXTURES / name).read_text()))
+
+
+def budget_exceeded_response() -> httpx2.Response:
+    """The gateway's answer once its budget cap is spent (task 7.4)."""
+    return fixture_response("budget_exceeded_response.json", status=429)
 
 
 def error_response(status: int, message: str = "error") -> httpx2.Response:

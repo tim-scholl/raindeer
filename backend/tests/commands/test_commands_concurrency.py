@@ -312,24 +312,25 @@ async def test_concurrent_edits_of_one_draft_both_land(committed: Committed) -> 
     user_id = await register(services)
     committed.user_ids.append(user_id)
     draft = await seed_draft(services, user_id)
-    keys = {"reason": new_id(), "period": new_id()}
+    values = {"own_words": "TEST own words", "reply_format": "paper"}
+    keys = {name: new_id() for name in values}
     racing = dataclasses.replace(services, registry=_held_at_the_start(set(keys.values())))
 
     def edit(name: str) -> Any:
         return dispatch(
             racing,
             "update_draft_fields",
-            {"draft_id": str(draft.id), "fields": {name: f"TEST {name}"}},
+            {"draft_id": str(draft.id), "fields": {name: values[name]}},
             actor=Actor.user(user_id),
             user_id=user_id,
             idempotency_key=keys[name],
         )
 
     async with asyncio.timeout(TIMEOUT):
-        await asyncio.gather(edit("reason"), edit("period"))
+        await asyncio.gather(edit("own_words"), edit("reply_format"))
 
     (stored,) = await read_drafts(services, user_id)
-    assert stored.fields == {"reason": "TEST reason", "period": "TEST period"}
+    assert stored.fields == values
     assert len(await read_events(services, user_id)) == 3
 
 
@@ -354,7 +355,7 @@ async def _draft_command(committed: Committed, command: str) -> tuple[UUID, UUID
     draft = await seed_draft(services, user_id)
     inputs = {
         "create_draft": {"type": "data_request"},
-        "update_draft_fields": {"draft_id": str(draft.id), "fields": {"reason": "TEST text"}},
+        "update_draft_fields": {"draft_id": str(draft.id), "fields": {"own_words": "TEST text"}},
         "advance_draft_status": {"draft_id": str(draft.id), "status": "ready"},
     }
 

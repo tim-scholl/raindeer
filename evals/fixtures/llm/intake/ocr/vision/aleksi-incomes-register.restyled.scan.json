@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRaportti tuloonsaajalle\n2.10.2026\nklo 10.41\n\nTULOREKISTERI\nTULOREKISTERIOTE\n\nTulonsaaja: Aleksi Niemelä\nTunniste 140392-937D\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.9.2026–30.9.2026\n\nTEST · sivu 1",
+                  "content": "\n\nTEST - SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRaportti tulonsaajalle\n2.10.2026\nklo 10.41\n\nTULOREKISTERI\n\nTULOREKISTERIOTE\n\nTulonsaaja: Aleksi Niemelä\nTunniste 140392-937D\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.9.2026–30.9.2026\n\nTEST · sivu 1",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of the page. I need to copy the text exactly as printed, preserving Finnish characters, dates, codes, and layout. There's a watermark \"TEST\" in the background which is part of the visual but typically not part of the main content; however, the top line and bottom line explicitly say \"TEST\". The watermark is a large background element. I will transcribe the printed text in reading order. The watermark \"TEST\" is faint background; I'll exclude it as it's not the document text itself, but the header/footer \"TEST\" text is printed. Actually the watermark is large grey text. I'll transcribe the main content. Let me list lines top to bottom.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of the page. I need to copy the text exactly as printed, preserving Finnish characters, dates, codes, and layout. There's a watermark \"TEST\" in the background which is part of the visual but typically not part of the main content; however, the top line and bottom line explicitly say \"TEST\". The watermark is a large background element. I will transcribe the printed text in reading order. The watermark \"TEST\" is faint background; I'll exclude it as it's not the document text itself, but the header/footer \"TEST\" text is printed. Actually the watermark is large grey text. I'll transcribe the main content. Let me list lines top to bottom.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099403,
-            "id": "chatcmpl-c767767e-d6b2-4fab-9c39-5887d76d4462",
+            "created": 1793698972,
+            "id": "chatcmpl-7d4d7b06-cfdd-4507-8e4f-395aa22081f4",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.441471917,
+              "created": 1793698972.2643507,
+              "prompt_time": 0.055191959,
+              "queue_time": 0.32814105400000004,
+              "total_time": 0.8265838623046875
+            },
             "usage": {
-              "completion_tokens": 156,
-              "prompt_tokens": 3988,
-              "total_tokens": 4144
+              "completion_tokens": 302,
+              "completion_tokens_details": {
+                "reasoning_tokens": 146
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2082
             }
           },
           "status": 200
@@ -48,19 +69,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTulorekisteriote\n\nAikaväli: 1.9.2026-30.9.2026\n1(1)\n\nMaksetut palkat\n\nMaksaja: Varastopalvelu Kide Oy, TEST-0000005\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 |  |  |\n| 15.9.2026 | Suoritukset yhteensä | 812,50 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työntekijän työeläkevakuutusmaksut | 59,31 |\n|  | Työntekijän työttömyysvakuutusmaksut | 7,23 |\n|  | Ennakonpidätykset | 150,31 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 812,50 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työntekijän työeläkevakuutusmaksut | 59,31 |\n|  | Työntekijän työttömyysvakuutusmaksut | 7,23 |\n|  | Ennakonpidätykset | 150,31 |\n\nMaksetut etuudet\n\nMaksaja: Kansaneläkelaitos\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 |  |  |\n| 3.9.2026 | Yleistuki, ajalle 1.8.2026-31.8.2026 | 597,60 |\n|  | Ennakonpidätykset | 110,56 |\n| Kuukausi yhteensä | Yleistuki, ajalle 1.8.2026-31.8.2026 | 597,60 |\n|  | Ennakonpidätykset | 110,56 |\n\nTEST · sivu 2",
+                  "content": "\n\nTEST – SYNTETIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTULOREKISTERIOTE\n\nAikaväli: 1.9.2026-30.9.2026\n1(1)\n\n# Maksetut palkat\n\n**Maksaja: Varastopalvelu Kide Oy, TEST-0000005**\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 |  |  |\n| 15.9.2026 | Suoritukset yhteensä | 812,50 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työntekijän työeläkevakuutusmaksut | 59,31 |\n|  | Työntekijän työttömyysvakuutusmaksut | 7,23 |\n|  | Ennakonpidätykset | 150,31 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 812,50 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työntekijän työeläkevakuutusmaksut | 59,31 |\n|  | Työntekijän työttömyysvakuutusmaksut | 7,23 |\n|  | Ennakonpidätykset | 150,31 |\n\n# Maksetut etuudet\n\n**Maksaja: Kansaneläkelaitos**\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 |  |  |\n| 3.9.2026 | Ylelstuki, ajalle 1.8.2026–31.8.2026 | 597,60 |\n|  | Ennakonpidätykset | 110,56 |\n| Kuukausi yhteensä | Ylelstuki, ajalle 1.8.2026–31.8.2026 | 597,60 |\n|  | Ennakonpidätykset | 110,56 |\n\nTEST · sivu 2",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of a Finnish payslip/register extract. I need to transcribe all printed text in reading order, preserving exact punctuation, spacing, and characters. There's a watermark \"TEST\" diagonally but that's a watermark; the instructions say transcribe text printed on the page. The watermark is faint; typically watermarks are not transcribed as content. I'll focus on the document content. There's also a header line \"TEST – SYNTETIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\".\n\nLet me read carefully.\n\nTop left: TEST – SYNTETIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nThen a heading with sidebar: TULOREKISTERIOTE\nTop right: Aikaväli: 1.9.2026-30.9.2026\nBelow: 1(1)\n\nHeading: Maksetut palkat\nMaksaja: Varastopalvelu Kide Oy, TEST-0000005\n\nTable headers: Maksupäivä | Tulon tai maksun tyyppi | Summa\n\nRow: Syyskuu 2026\n15.9.2026 | Suoritukset yhteensä | 812,50\n| Työeläkevakuutusmaksun perusteena olevat tulot | 812,50\n| Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50\n| Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50\n| Sairausvakuutusmaksun perusteena olevat tulot | 812,50\n| Työntekijän työeläkevakuutusmaksut | 59,31\n| Työntekijän työttömyysvakuutusmaksut | 7,23\n| Ennakonpidätykset | 150,31\nKuukausi yhteensä | Suoritukset yhteensä | 812,50\n| Työeläkevakuutusmaksun perusteena olevat tulot | 812,50\n| Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50\n| Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50\n| Sairausvakuutusmaksun perusteena olevat tulot | 812,50\n| Työntekijän työeläkevakuutusmaksut | 59,31\n| Työntekijän työttömyysvakuutusmaksut | 7,23\n| Ennakonpidätykset | 150,31\n\nHeading: Maksetut etuudet\nMaksaja: Kansaneläkelaitos\n\nTable headers: Maksupäivä | Tulon tai maksun tyyppi | Summa\nSyyskuu 2026\n3.9.2026 | Ylerstuki, ajalle 1.8.2026–31.8.2026 | 597,60\n| Ennakonpidätykset | 110,56\nKuukausi yhteensä | Ylelstuki, ajalle 1.8.2026–31.8.2026 | 597,60\n| Ennakonpidätykset | 110,56\n\nFooter: TEST · sivu 2\n\nI'll format tables as Markdown tables. The dates and types align with the first column being the date/label. I'll produce one printed row per line.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of a Finnish payslip/register extract. I need to transcribe all printed text in reading order, preserving exact punctuation, spacing, and characters. There's a watermark \"TEST\" diagonally but that's a watermark; the instructions say transcribe text printed on the page. The watermark is faint; typically watermarks are not transcribed as content. I'll focus on the document content. There's also a header line \"TEST – SYNTETIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\".\n\nLet me read carefully.\n\nTop left: TEST – SYNTETIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nThen a heading with sidebar: TULOREKISTERIOTE\nTop right: Aikaväli: 1.9.2026-30.9.2026\nBelow: 1(1)\n\nHeading: Maksetut palkat\nMaksaja: Varastopalvelu Kide Oy, TEST-0000005\n\nTable headers: Maksupäivä | Tulon tai maksun tyyppi | Summa\n\nRow: Syyskuu 2026\n15.9.2026 | Suoritukset yhteensä | 812,50\n| Työeläkevakuutusmaksun perusteena olevat tulot | 812,50\n| Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50\n| Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50\n| Sairausvakuutusmaksun perusteena olevat tulot | 812,50\n| Työntekijän työeläkevakuutusmaksut | 59,31\n| Työntekijän työttömyysvakuutusmaksut | 7,23\n| Ennakonpidätykset | 150,31\nKuukausi yhteensä | Suoritukset yhteensä | 812,50\n| Työeläkevakuutusmaksun perusteena olevat tulot | 812,50\n| Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50\n| Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50\n| Sairausvakuutusmaksun perusteena olevat tulot | 812,50\n| Työntekijän työeläkevakuutusmaksut | 59,31\n| Työntekijän työttömyysvakuutusmaksut | 7,23\n| Ennakonpidätykset | 150,31\n\nHeading: Maksetut etuudet\nMaksaja: Kansaneläkelaitos\n\nTable headers: Maksupäivä | Tulon tai maksun tyyppi | Summa\nSyyskuu 2026\n3.9.2026 | Ylerstuki, ajalle 1.8.2026–31.8.2026 | 597,60\n| Ennakonpidätykset | 110,56\nKuukausi yhteensä | Ylelstuki, ajalle 1.8.2026–31.8.2026 | 597,60\n| Ennakonpidätykset | 110,56\n\nFooter: TEST · sivu 2\n\nI'll format tables as Markdown tables. The dates and types align with the first column being the date/label. I'll produce one printed row per line.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099417,
-            "id": "chatcmpl-a3b33b83-8251-408d-9db3-be9503bcc5eb",
+            "created": 1793698974,
+            "id": "chatcmpl-4096262b-a989-4ddd-94f9-75e30e7f8ff4",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.817553341,
+              "created": 1793698974.4217353,
+              "prompt_time": 0.060355147,
+              "queue_time": 0.29962124,
+              "total_time": 1.1795718669891357
+            },
             "usage": {
-              "completion_tokens": 784,
-              "prompt_tokens": 3988,
-              "total_tokens": 4772
+              "completion_tokens": 1662,
+              "completion_tokens_details": {
+                "reasoning_tokens": 875
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 3442
             }
           },
           "status": 200

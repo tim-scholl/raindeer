@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nVarastopalvelu Kide Oy\nY-tunnus TEST-0000005\nTeollisuuskatu 14\n33540 Tampere\nPuh. [PHONE]\nPALKKALASKELMA\nMaksupäivä 14.8.2026\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\nTyöntekijä Aleksi Niemelä\nHenkilötunnus [HETU]\nTehtävä Varastotyöntekijä, osa-aikainen\nTyösuhde Määräaikainen 1.7.2026 - 31.12.2026\nPalkkakausi 1.7.2026 - 31.7.2026\nMaksupäivä 14.8.2026\nTilinumero [IBAN]\nVerokortti Muutosverokortti 2026, 18,5 %\nPalkanosat\nPalkkalaji Määrä Yksikköhinta Yhteensä\nTuntipalkka 60,00 h 13,50 € 810,00 €\nIltalisä 38,00 h 2,50 € 95,00 €\nBruttopalkka 905,00 €\nVähennykset\nVähennys Peruste % Yhteensä\nEnnakonpidätys 905,00 18,50 % 167,43 €\nTyöntekijän eläkevakuutusmaksu (TyEL) 905,00 7,30 % 66,07 €\nTyöttömyysvakuutusmaksu 905,00 0,89 % 8,05 €\nSairausvakuutuksen päivärahamaksu 905,00 0,88 % 7,96 €\nVähennykset yhteensä 249,51 €\nMaksetaan tilille (nettopalkka) 655,49 €\nKertymät tältä työnantajalta 1.1.2026 - 14.8.2026\nKertymä Yhteensä\nBruttopalkka 905,00 €\nEnnakonpidätys 167,43 €\nTehdyt tunnit 60,00 h\nPalkkatiedot on ilmoitettu tulorekisteriin.\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nVarastopalvelu Kide Oy\nY-tunnus TEST-0000005\n[ADDRESS]\n33540 Tampere\nPuh. [PHONE]\nPALKKALASKELMA\nMaksupäivä 14.8.2026\n[NAME]\n[ADDRESS]\n33100 Tampere\nTyöntekijä [NAME]\nHenkilötunnus [HETU]\nTehtävä Varastotyöntekijä, osa-aikainen\nTyösuhde Määräaikainen 1.7.2026 - 31.12.2026\nPalkkakausi 1.7.2026 - 31.7.2026\nMaksupäivä 14.8.2026\nTilinumero [IBAN]\nVerokortti Muutosverokortti 2026, 18,5 %\nPalkanosat\nPalkkalaji Määrä Yksikköhinta Yhteensä\nTuntipalkka 60,00 h 13,50 € 810,00 €\nIltalisä 38,00 h 2,50 € 95,00 €\nBruttopalkka 905,00 €\nVähennykset\nVähennys Peruste % Yhteensä\nEnnakonpidätys 905,00 18,50 % 167,43 €\nTyöntekijän eläkevakuutusmaksu (TyEL) 905,00 7,30 % 66,07 €\nTyöttömyysvakuutusmaksu 905,00 0,89 % 8,05 €\nSairausvakuutuksen päivärahamaksu 905,00 0,88 % 7,96 €\nVähennykset yhteensä 249,51 €\nMaksetaan tilille (nettopalkka) 655,49 €\nKertymät tältä työnantajalta 1.1.2026 - 14.8.2026\nKertymä Yhteensä\nBruttopalkka 905,00 €\nEnnakonpidätys 167,43 €\nTehdyt tunnit 60,00 h\nPalkkatiedot on ilmoitettu tulorekisteriin.\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "7e43f852fed29d0862a3df7c70f524068acefcb9dcd69dd03ec0ed35e893ab77",
+      "hash": "22e50af01c93a0205a311885b8ebda485b8eb1467dbd099584b86a57a7ccccf4",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"payslip\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"payslip\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish payslip: PALKKALASKELMA, bruttopalkka, nettopalkka, ennakonpidätys, maksupäivä. It says TEST synthetic test document, not real. But document type by what it is: payslip. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, synthetic test document. Is that \"not in force yet\"? It says not a real document, but not necessarily draft/offer/not signed. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" could be considered not a real document, maybe not in force? But not explicitly draft/offer/not signed. It is a test document, synthetic, not real. Does that make draft? Need decide. The schema draft boolean. The document is a payslip. It says \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" (TEST - SYNTHETIC TEST DOCUMENT, NOT A REAL DOCUMENT). Is that a sign it's not in force? It is not a real document, but draft definition specifically: text itself says document is not in force yet: calls itself an offer or a draft, or says it is not signed. \"not a real document\" maybe not in force? But \"not in force yet\" implies future force, not fake. It says not real, so maybe not a valid document, but not draft. The examples: signature section not draft. Job offer with draft contract. Here no offer/draft. I'd set draft false. Need output JSON string only. Ensure no extra. {\"document_type\":\"payslip\",\"draft\":false}.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish payslip: PALKKALASKELMA, bruttopalkka, nettopalkka, ennakonpidätys, maksupäivä. It says TEST synthetic test document, not real. But document type by what it is: payslip. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, synthetic test document. Is that \"not in force yet\"? It says not a real document, but not necessarily draft/offer/not signed. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" could be considered not a real document, maybe not in force? But not explicitly draft/offer/not signed. It is a test document, synthetic, not real. Does that make draft? Need decide. The schema draft boolean. The document is a payslip. It says \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" (TEST - SYNTHETIC TEST DOCUMENT, NOT A REAL DOCUMENT). Is that a sign it's not in force? It is not a real document, but draft definition specifically: text itself says document is not in force yet: calls itself an offer or a draft, or says it is not signed. \"not a real document\" maybe not in force? But \"not in force yet\" implies future force, not fake. It says not real, so maybe not a valid document, but not draft. The examples: signature section not draft. Job offer with draft contract. Here no offer/draft. I'd set draft false. Need output JSON string only. Ensure no extra. {\"document_type\":\"payslip\",\"draft\":false}.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099169,
-            "id": "chatcmpl-2d75329e-8e67-49e3-aacf-2407aea9930c",
+            "created": 1793698851,
+            "id": "chatcmpl-ab88ecec-3902-4bf1-97a9-d5e2bf7c2985",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.285365257,
+              "created": 1793698851.6452482,
+              "prompt_time": 0.028140135,
+              "queue_time": 0.0025803280000000206,
+              "total_time": 0.3179781436920166
+            },
             "usage": {
-              "completion_tokens": 21,
-              "prompt_tokens": 1472,
-              "total_tokens": 1493
+              "completion_tokens": 482,
+              "completion_tokens_details": {
+                "reasoning_tokens": 468
+              },
+              "prompt_tokens": 1681,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2163
             }
           },
           "status": 200

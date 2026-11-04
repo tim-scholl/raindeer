@@ -26,13 +26,22 @@ from raindeer.commands._framework import (
     TransitionNotAllowedError,
     UnknownCommandError,
     dispatch,
+    recorded_proposal,
 )
 from raindeer.db.codec import canonical_json
 from raindeer.domain.actors import ActorKind
 from raindeer.domain.findings import AgentProposalPayload, FindingKind
 from raindeer.domain.ids import new_id
-from raindeer.domain.refs import ObjectType
+from raindeer.domain.models import Finding
+from raindeer.domain.refs import ObjectType, ResultRef
+from raindeer.domain.statuses import FindingStatus
 from raindeer.security.crypto import event_payload_hash
+
+_AGENT = Actor.agent("test_agent")
+
+
+def _finding_ref(finding: Finding) -> ResultRef:
+    return ResultRef(type=ObjectType.FINDING, id=finding.id, status=finding.status.value)
 
 
 def _actor(kind: ActorKind, user_id: UUID) -> Actor:
@@ -347,6 +356,127 @@ async def test_proposing_handler_that_records_no_proposal_fails(
         await _run(fake_services, "note_forgets_proposal", user_id, actor=Actor.agent("test_agent"))
     assert await read_findings(services, user_id) == []
     assert len(await read_events(services, user_id)) == 1
+
+
+async def test_a_command_handling_its_proposals_may_act_directly(
+    services: CommandServices, fake_services: CommandServices
+) -> None:
+    user_id = await register(services)
+    result, events = await _run(
+        fake_services, "note_acts_directly", user_id, "own", actor=Actor.agent("test_agent")
+    )
+    assert result.objects == ()
+    assert await read_findings(services, user_id) == []
+    assert (events[-1].actor_kind, events[-1].actor_id) == (ActorKind.AGENT, "test_agent")
+
+
+@pytest.mark.parametrize("text", ["own+note", "own+proposal"])
+async def test_acting_directly_leaves_nothing_in_the_inbox(
+    services: CommandServices, fake_services: CommandServices, text: str
+) -> None:
+    # A direct run that also leaves a new finding would be told to the model as `proposed`.
+    user_id = await register(services)
+    with pytest.raises(RuntimeError):
+        await _run(fake_services, "note_acts_directly", user_id, text, actor=_AGENT)
+    assert await read_findings(services, user_id) == []
+    assert len(await read_events(services, user_id)) == 1
+
+
+async def test_a_proposal_left_out_of_the_result_fails(
+    services: CommandServices, fake_services: CommandServices
+) -> None:
+    # The result is how an agent's tool knows it proposed (agents/tools.py).
+    user_id = await register(services)
+    with pytest.raises(RuntimeError, match="proposal"):
+        await _run(fake_services, "note_hides_proposal", user_id, actor=_AGENT)
+    assert await read_findings(services, user_id) == []
+
+
+@pytest.mark.parametrize(
+    ("command", "text", "proposed"),
+    [
+        ("note_proposed", "x", True),
+        ("note_self_proposed", "x", True),
+        ("note_acts_directly", "x", True),
+        ("note_acts_directly", "own", False),
+        # A direct command's result may list a new finding; it still wasn't proposed.
+        ("note", "x", False),
+    ],
+)
+async def test_the_result_says_whether_a_proposal_was_recorded(
+    services: CommandServices,
+    fake_services: CommandServices,
+    command: str,
+    text: str,
+    proposed: bool,
+) -> None:
+    user_id = await register(services)
+    key = new_id()
+    result, _ = await _run(fake_services, command, user_id, text, actor=_AGENT, key=key)
+    replayed, _ = await _run(fake_services, command, user_id, text, actor=_AGENT, key=key)
+
+    spec = fake_services.registry.get(command)
+    assert recorded_proposal(spec, result) is proposed
+    assert recorded_proposal(spec, replayed) is proposed
+
+
+# --- Dedupe of open proposals (ADR-0008 amendment 2026-11-03) ------------------------------
+
+
+async def test_the_same_proposal_again_returns_the_open_one(
+    services: CommandServices, fake_services: CommandServices
+) -> None:
+    user_id = await register(services)
+    first, _ = await _run(fake_services, "note_proposed", user_id, "x", actor=_AGENT)
+    # Any agent: the inbox holds what is proposed, not who proposed it.
+    second, events = await _run(
+        fake_services, "note_proposed", user_id, "x", actor=Actor.agent("other_agent")
+    )
+
+    (finding,) = await read_findings(services, user_id)
+    assert first.objects == second.objects == (_finding_ref(finding),)
+    # The second call is still recorded, with the finding it was given.
+    assert [e.command for e in events] == ["register_user", "note_proposed", "note_proposed"]
+    assert events[-1].result == second.objects
+
+
+async def test_another_input_is_another_proposal(
+    services: CommandServices, fake_services: CommandServices
+) -> None:
+    user_id = await register(services)
+    await _run(fake_services, "note_proposed", user_id, "x", actor=_AGENT)
+    await _run(fake_services, "note_proposed", user_id, "y", actor=_AGENT)
+    await _run(fake_services, "note_self_proposed", user_id, "x", actor=_AGENT)
+
+    proposals = [
+        f.payload
+        for f in await read_findings(services, user_id)
+        if isinstance(f.payload, AgentProposalPayload) and f.payload.agent == "test_agent"
+    ]
+    commands = sorted((p.command, p.input["text"]) for p in proposals)
+    assert commands == [("note", "x"), ("note_proposed", "x"), ("note_proposed", "y")]
+
+
+async def test_a_dismissed_proposal_is_proposed_anew(
+    services: CommandServices, fake_services: CommandServices
+) -> None:
+    # An accepted one too (test_commands_proposals.py): only the inbox counts.
+    user_id = await register(services)
+    first, _ = await _run(fake_services, "note_proposed", user_id, "x", actor=_AGENT)
+    (ref,) = first.objects
+    await dispatch(
+        services,
+        "dismiss_finding",
+        {"finding_id": str(ref.id)},
+        actor=Actor.user(user_id),
+        user_id=user_id,
+        idempotency_key=new_id(),
+    )
+
+    second, _ = await _run(fake_services, "note_proposed", user_id, "x", actor=_AGENT)
+
+    assert second.objects[0].id != ref.id
+    assert second.objects[0].status == FindingStatus.NEW.value
 
 
 # --- Nested dispatch -----------------------------------------------------------------------

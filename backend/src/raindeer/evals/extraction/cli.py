@@ -42,7 +42,7 @@ from raindeer.evals.extraction.runner import (
 from raindeer.evals.extraction.scoring import FieldResult
 from raindeer.evals.extraction.suite import SuiteError, load_suite
 from raindeer.evals.text_path import PdfCase
-from raindeer.llm.aliases import RECORDED_EXTERNAL_ALIASES
+from raindeer.llm.aliases import DEFAULT_EXTERNAL_ALIASES
 from raindeer.llm.smoke.report import gateway_label
 
 REPORTS_DIR: Final = REPO_DIR / "evals" / "reports"
@@ -100,12 +100,14 @@ def main(argv: Sequence[str] | None = None) -> int:
 def _settings(mode: EvalMode) -> Settings | None:
     if mode == "replay":
         # A replay needs no gateway and no database: placeholders, so it runs without a `.env`.
-        # External aliases as recorded: another set would redact the requests differently.
+        # External aliases as recorded: another set would redact the requests differently. The
+        # golden documents are synthetic, so the vision paths may send their page images.
         return Settings(
             database_url=SecretStr("postgresql://replay.invalid/unused"),
             llm_base_url="http://gateway.replay.invalid",
             llm_api_key=SecretStr("replay-only-not-a-key"),
-            llm_external_aliases=RECORDED_EXTERNAL_ALIASES,
+            llm_external_aliases=DEFAULT_EXTERNAL_ALIASES,
+            synthetic_data_only=True,
         )
     settings = get_settings()
     if settings.llm_base_url is None or settings.llm_api_key is None:

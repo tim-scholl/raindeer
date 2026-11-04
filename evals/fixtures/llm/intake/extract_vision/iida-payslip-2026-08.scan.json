@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"employer\": \"Datatiimi Oy\",\n  \"pay_period\": {\n    \"start\": \"2026-08-01\",\n    \"end\": \"2026-08-31\"\n  },\n  \"payment_date\": \"2026-08-31\",\n  \"gross\": {\n    \"cents\": 300000,\n    \"currency\": \"EUR\"\n  },\n  \"deductions\": [\n    {\n      \"kind\": \"withholding_tax\",\n      \"amount\": {\n        \"cents\": 6000,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"pension\",\n      \"amount\": {\n        \"cents\": 21900,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"unemployment_insurance\",\n      \"amount\": {\n        \"cents\": 2670,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"health_insurance\",\n      \"amount\": {\n        \"cents\": 2640,\n        \"currency\": \"EUR\"\n      }\n    }\n  ],\n  \"net\": {\n    \"cents\": 266790,\n    \"currency\": \"EUR\"\n  }\n}",
+                  "content": "\n\n{\"employer\": \"Datatiimi Oy\", \"pay_period\": {\"start\": \"2026-08-01\", \"end\": \"2026-08-31\"}, \"payment_date\": \"2026-08-31\", \"gross\": {\"cents\": 300000, \"currency\": \"EUR\"}, \"deductions\": [{\"kind\": \"withholding_tax\", \"amount\": {\"cents\": 6000, \"currency\": \"EUR\"}}, {\"kind\": \"pension\", \"amount\": {\"cents\": 21900, \"currency\": \"EUR\"}}, {\"kind\": \"unemployment_insurance\", \"amount\": {\"cents\": 2670, \"currency\": \"EUR\"}}, {\"kind\": \"health_insurance\", \"amount\": {\"cents\": 2640, \"currency\": \"EUR\"}}], \"net\": {\"cents\": 266790, \"currency\": \"EUR\"}}",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants the payslip extracted into JSON. Let me read the document carefully.\n\nEmployer: \"Datatiimi Oy\" (the header name). There's also a \"TEST - SYNTEETTINEN TESTIASIAKIRJA\" line at top, but the employer name as printed is \"Datatiimi Oy\".\n\nPay period (Palkkakausi): 1.8.2026 - 31.8.2026 → start 2026-08-01, end 2026-08-31.\n\nPayment date (Maksupäivä): 31.8.2026 → 2026-08-31.\n\nGross (Bruttopalkka): 3 000,00 € → 300000 cents.\n\nDeductions (Vähennykset), in order:\n- Ennakonpidätys: 60,00 € → withholding_tax, 6000 cents\n- Työntekijän eläkevakuutusmaksu (TyEL): 219,00 € → pension, 21900 cents\n- Työttömyysvakuutusmaksu: 26,70 € → unemployment_insurance, 2670 cents\n- Sairausvakuutuksen päivärahamaksu: 26,40 € → health_insurance, 2640 cents\n- Vähennykset yhteensä: 332,10 € — this is the total, not a deduction, so exclude.\n\nNet (Maksetaan tilille / nettopalkka): 2 667,90 € → 266790 cents.\n\nI'll ignore the Kertymät (year-to-date) section.\n\nNow produce JSON.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants the payslip extracted into JSON. Let me read the document carefully.\n\nEmployer: \"Datatiimi Oy\" (the header name). There's also a \"TEST - SYNTEETTINEN TESTIASIAKIRJA\" line at top, but the employer name as printed is \"Datatiimi Oy\".\n\nPay period (Palkkakausi): 1.8.2026 - 31.8.2026 → start 2026-08-01, end 2026-08-31.\n\nPayment date (Maksupäivä): 31.8.2026 → 2026-08-31.\n\nGross (Bruttopalkka): 3 000,00 € → 300000 cents.\n\nDeductions (Vähennykset), in order:\n- Ennakonpidätys: 60,00 € → withholding_tax, 6000 cents\n- Työntekijän eläkevakuutusmaksu (TyEL): 219,00 € → pension, 21900 cents\n- Työttömyysvakuutusmaksu: 26,70 € → unemployment_insurance, 2670 cents\n- Sairausvakuutuksen päivärahamaksu: 26,40 € → health_insurance, 2640 cents\n- Vähennykset yhteensä: 332,10 € — this is the total, not a deduction, so exclude.\n\nNet (Maksetaan tilille / nettopalkka): 2 667,90 € → 266790 cents.\n\nI'll ignore the Kertymät (year-to-date) section.\n\nNow produce JSON.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100166,
-            "id": "chatcmpl-0c23f379-4d90-4d2f-9572-79a0bb94e5ab",
+            "created": 1793699207,
+            "id": "chatcmpl-601dc312-98ee-4e58-a235-399fc71d6856",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.377954744,
+              "created": 1793699207.693525,
+              "prompt_time": 0.131085405,
+              "queue_time": 0.0025549159999999627,
+              "total_time": 0.5583443641662598
+            },
             "usage": {
-              "completion_tokens": 324,
-              "prompt_tokens": 4287,
-              "total_tokens": 4611
+              "completion_tokens": 632,
+              "completion_tokens_details": {
+                "reasoning_tokens": 418
+              },
+              "prompt_tokens": 2789,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 1551
+              },
+              "total_tokens": 3421
             }
           },
           "status": 200

@@ -28,7 +28,7 @@ from raindeer.evals.documents.paths import FIXTURES_DIR
 from raindeer.evals.text_path import CASSETTES_DIR
 from raindeer.intake.ocr import ocr_provider
 from raindeer.intake.pipeline import IntakeModels
-from raindeer.llm.aliases import RECORDED_EXTERNAL_ALIASES
+from raindeer.llm.aliases import DEFAULT_EXTERNAL_ALIASES
 from raindeer.llm.client import LlmClient
 from raindeer.llm.replay import MultiCassetteTransport
 from raindeer.llm.tracing import ModelTracer
@@ -45,7 +45,7 @@ LLM_SETTINGS: Final = Settings(
     llm_max_retries=0,
     # As recorded, whatever the local `.env` says: other aliases would redact the requests
     # differently and miss the cassettes (as the eval's replay settings).
-    llm_external_aliases=RECORDED_EXTERNAL_ALIASES,
+    llm_external_aliases=DEFAULT_EXTERNAL_ALIASES,
     synthetic_data_only=False,
 )
 

@@ -12,7 +12,7 @@ import pytest
 from raindeer.domain.extraction.kela_decision import KelaDecisionExtraction
 from raindeer.domain.extraction.payslip import DeductionKind, PayslipExtraction
 from raindeer.domain.extraction.rental_agreement import RentalAgreementExtraction
-from raindeer.domain.kinds import DocumentType
+from raindeer.domain.kinds import AppealType, BenefitCode, DocumentType
 from raindeer.domain.values import Money
 from raindeer.evals.documents.formatting import EN_DASH, format_date, format_money
 from raindeer.evals.documents.paths import FIXTURES_DIR, SOURCES_DIR
@@ -167,8 +167,10 @@ _KELA_PHRASES = {
         "reference": "Päätöksen tunniste",
         "applicant": "Hakija",
         "automated": "Tämä päätös on tehty automaattisesti.",
-        "channels": "Voit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti",
-        "next_step": "Kela antaa oikaisuvaatimukseen päätöksen.",
+        "channels.reconsideration": "Voit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti",
+        "next_step.reconsideration": "Kela antaa oikaisuvaatimukseen päätöksen.",
+        "channels.appeal": "Voit tehdä valituksen OmaKelassa tai kirjallisesti",
+        "next_step.appeal": "Jos Kela hyväksyy valituksesi vaatimukset kaikilta osin",
         "post": "olet saanut postitse lähetetyn päätöksen tiedoksi seitsemäntenä päivänä",
         "electronic": "olet saanut sähköisesti lähetetyn päätöksen tiedoksi kolmantena päivänä",
     },
@@ -176,8 +178,10 @@ _KELA_PHRASES = {
         "reference": "Beslutets identifierare",
         "applicant": "Sökande",
         "automated": "Detta beslut har fattats automatiskt.",
-        "channels": "Du kan begära omprövning i MittFPA eller skriftligen",
-        "next_step": "FPA ger ett beslut med anledning av begäran om omprövning.",
+        "channels.reconsideration": "Du kan begära omprövning i MittFPA eller skriftligen",
+        "next_step.reconsideration": "FPA ger ett beslut med anledning av begäran om omprövning.",
+        "channels.appeal": "Du kan anföra besvär i MittFPA eller skriftligen",
+        "next_step.appeal": "Om FPA godkänner alla yrkanden i dina besvär",
         "post": "ett beslut som skickats per post den sjunde dagen",
         "electronic": "ett elektroniskt skickat beslut den tredje dagen",
     },
@@ -193,7 +197,9 @@ def test_kela_decisions_print_the_reference_blocks(
         layout = KelaDecisionLayout.model_validate(source.layout)
         phrases = _KELA_PHRASES[source.language]
         text = _squeeze(texts[source.id])
-        for key in ("reference", "applicant", "channels", "next_step"):
+        route = values.appeal.type
+        assert route is not None, source.id
+        for key in ("reference", "applicant", f"channels.{route}", f"next_step.{route}"):
             assert _squeeze(phrases[key]) in text, (source.id, key)
         assert _squeeze(layout.unit) in text, source.id
         assert (_squeeze(phrases["automated"]) in text) == layout.automated, source.id
@@ -206,6 +212,35 @@ def test_kela_decisions_print_the_reference_blocks(
             if printed is not None:
                 assert _squeeze(format_date(printed, source.language)) in text, source.id
     assert automated
+
+
+# The appeal route each act gives (task 7.5): a valitus to the board the act names, sent to Kela
+# (938/2014 §§ 34-35, 48/2026 §§ 35-36); toimeentulotuki a reconsideration (1412/1997 § 24).
+_ROUTES = {
+    BenefitCode.HOUSING_ALLOWANCE: AppealType.APPEAL,
+    BenefitCode.YLEISTUKI: AppealType.APPEAL,
+    BenefitCode.TOIMEENTULOTUKI: AppealType.RECONSIDERATION,
+}
+_BOARDS = {
+    ("fi", BenefitCode.HOUSING_ALLOWANCE): "sosiaaliturvan muutoksenhakulautakunnalta",
+    ("fi", BenefitCode.YLEISTUKI): "sosiaaliturva-asioiden muutoksenhakulautakunnalta",
+    ("sv", BenefitCode.HOUSING_ALLOWANCE): "besvärsnämnden för social trygghet",
+}
+
+
+def test_kela_decisions_name_the_appeal_route_the_act_gives(
+    sources: list[Source], texts: dict[str, str]
+) -> None:
+    appeals = 0
+    for source in _of_type(sources, DocumentType.KELA_DECISION):
+        values = KelaDecisionExtraction.model_validate(source.values)
+        assert values.benefit is not None, source.id
+        assert values.appeal.type is _ROUTES[values.benefit], source.id
+        if values.appeal.type is AppealType.APPEAL:
+            board = _BOARDS[(source.language, values.benefit)]
+            assert _squeeze(board) in _squeeze(texts[source.id]), source.id
+            appeals += 1
+    assert appeals == 4
 
 
 # --- Rental agreements -----------------------------------------------------------------------

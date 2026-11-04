@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"reporting_period\": {\n    \"start\": \"2026-09-01\",\n    \"end\": \"2026-09-30\"\n  },\n  \"entries\": [\n    {\n      \"payer\": \"Varastopalvelu Kide Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-09-15\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 81250,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-09-03\",\n      \"earning_period\": {\n        \"start\": \"2026-08-01\",\n        \"end\": \"2026-08-31\"\n      },\n      \"gross\": {\n        \"cents\": 59760,\n        \"currency\": \"EUR\"\n      }\n    }\n  ]\n}",
+                  "content": "\n\n{\"reporting_period\": {\"start\": \"2026-09-01\", \"end\": \"2026-09-30\"}, \"entries\": [{\"payer\": \"Varastopalvelu Kide Oy\", \"income_type\": \"wages\", \"payment_date\": \"2026-09-15\", \"earning_period\": null, \"gross\": {\"cents\": 81250, \"currency\": \"EUR\"}}, {\"payer\": \"Kansaneläkelaitos\", \"income_type\": \"benefit\", \"payment_date\": \"2026-09-03\", \"earning_period\": {\"start\": \"2026-08-01\", \"end\": \"2026-08-31\"}, \"gross\": {\"cents\": 59760, \"currency\": \"EUR\"}}]}",
+                  "provider_specific_fields": {
+                    "reasoning": "Let me carefully read the extract.\n\nPage 1: Header info. Aikaväli: 1.9.2026–30.9.2026. So reporting_period start 2026-09-01, end 2026-09-30.\n\nPage 2: Two sections.\n\nSection \"Maksetut palkat\" (Wages paid), Maksaja: Varastopalvelu Kide Oy, TEST-0000005. Payer without business ID: \"Varastopalvelu Kide Oy\".\n\nSyyskuu 2026\n15.9.2026\n- Suoritukset yhteensä 812,50\n- Työeläkevakuutusmaksun perusteena olevat tulot 812,50\n- Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 812,50\n- Työttömyysvakuutusmaksun perusteena olevat tulot 812,50\n- Sairausvakuutusmaksun perusteena olevat tulot 812,50\n- Työntekijän työeläkevakuutusmaksut 59,31\n- Työntekijän työttömyysvakuutusmaksut 7,23\n- Ennakonpidätykset 150,31\n\nKuukausi yhteensä ... (skip)\n\nSo the payment: payment_date 15.9.2026, income_type wages, gross = Suoritukset yhteensä = 812,50 = 81250 cents. Earning period: not printed for this payment (no ansaintajakso). So null.\n\nThe lines that repeat amount as basis of insurance contribution (Työeläkevakuutusmaksun perusteena olevat tulot etc.) are skipped. The deductions (Työntekijän ... maksut, Ennakonpidätykset) skipped.\n\nSection \"Maksetut etuudet\" (Benefits paid), Maksaja: Kansaneläkelaitos.\n\nSyyskuu 2026\n3.9.2026\n- Yleistuki, ajalle 1.8.2026–31.8.2026 597,60\n- Ennakonpidätykset 110,56\n\nKuukausi yhteensä ... (skip)\n\nSo benefit line: payment_date 3.9.2026, income_type benefit, earning_period start 2026-08-01 end 2026-08-31, gross 597,60 = 59760 cents. Payer Kansaneläkelaitos.\n\nEnnakonpidätykset skipped.\n\nSo entries: two items.\n\nOrder printed: wages first (15.9.2026), then benefit (3.9.2026). The instruction says \"in the order printed\". The wages section appears first on page. So entry 1 wages, entry 2 benefit.\n\nLet me double check there's no earning period for wages. The wages section has no \"ansaintajakso\" or \"ajalle\". So null.\n\nNow produce JSON.\n\nreporting_period: {\"start\":\"2026-09-01\",\"end\":\"2026-09-30\"}\n\nentries:\n1: payer \"Varastopalvelu Kide Oy\", income_type \"wages\", payment_date \"2026-09-15\", earning_period null, gross {\"cents\":81250,\"currency\":\"EUR\"}\n2: payer \"Kansaneläkelaitos\", income_type \"benefit\", payment_date \"2026-09-03\", earning_period {\"start\":\"2026-08-01\",\"end\":\"2026-08-31\"}, gross {\"cents\":59760,\"currency\":\"EUR\"}\n\nThat's it.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "Let me carefully read the extract.\n\nPage 1: Header info. Aikaväli: 1.9.2026–30.9.2026. So reporting_period start 2026-09-01, end 2026-09-30.\n\nPage 2: Two sections.\n\nSection \"Maksetut palkat\" (Wages paid), Maksaja: Varastopalvelu Kide Oy, TEST-0000005. Payer without business ID: \"Varastopalvelu Kide Oy\".\n\nSyyskuu 2026\n15.9.2026\n- Suoritukset yhteensä 812,50\n- Työeläkevakuutusmaksun perusteena olevat tulot 812,50\n- Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot 812,50\n- Työttömyysvakuutusmaksun perusteena olevat tulot 812,50\n- Sairausvakuutusmaksun perusteena olevat tulot 812,50\n- Työntekijän työeläkevakuutusmaksut 59,31\n- Työntekijän työttömyysvakuutusmaksut 7,23\n- Ennakonpidätykset 150,31\n\nKuukausi yhteensä ... (skip)\n\nSo the payment: payment_date 15.9.2026, income_type wages, gross = Suoritukset yhteensä = 812,50 = 81250 cents. Earning period: not printed for this payment (no ansaintajakso). So null.\n\nThe lines that repeat amount as basis of insurance contribution (Työeläkevakuutusmaksun perusteena olevat tulot etc.) are skipped. The deductions (Työntekijän ... maksut, Ennakonpidätykset) skipped.\n\nSection \"Maksetut etuudet\" (Benefits paid), Maksaja: Kansaneläkelaitos.\n\nSyyskuu 2026\n3.9.2026\n- Yleistuki, ajalle 1.8.2026–31.8.2026 597,60\n- Ennakonpidätykset 110,56\n\nKuukausi yhteensä ... (skip)\n\nSo benefit line: payment_date 3.9.2026, income_type benefit, earning_period start 2026-08-01 end 2026-08-31, gross 597,60 = 59760 cents. Payer Kansaneläkelaitos.\n\nEnnakonpidätykset skipped.\n\nSo entries: two items.\n\nOrder printed: wages first (15.9.2026), then benefit (3.9.2026). The instruction says \"in the order printed\". The wages section appears first on page. So entry 1 wages, entry 2 benefit.\n\nLet me double check there's no earning period for wages. The wages section has no \"ansaintajakso\" or \"ajalle\". So null.\n\nNow produce JSON.\n\nreporting_period: {\"start\":\"2026-09-01\",\"end\":\"2026-09-30\"}\n\nentries:\n1: payer \"Varastopalvelu Kide Oy\", income_type \"wages\", payment_date \"2026-09-15\", earning_period null, gross {\"cents\":81250,\"currency\":\"EUR\"}\n2: payer \"Kansaneläkelaitos\", income_type \"benefit\", payment_date \"2026-09-03\", earning_period {\"start\":\"2026-08-01\",\"end\":\"2026-08-31\"}, gross {\"cents\":59760,\"currency\":\"EUR\"}\n\nThat's it.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099492,
-            "id": "chatcmpl-58b17c84-8a54-4fc4-80d4-e6d94ed52b40",
+            "created": 1793699005,
+            "id": "chatcmpl-4c613738-2251-4b6f-8224-a995f5fe47ee",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.821171417,
+              "created": 1793699005.6191115,
+              "prompt_time": 0.117379023,
+              "queue_time": 0.29271553299999997,
+              "total_time": 1.2442717552185059
+            },
             "usage": {
-              "completion_tokens": 265,
-              "prompt_tokens": 8111,
-              "total_tokens": 8376
+              "completion_tokens": 1120,
+              "completion_tokens_details": {
+                "reasoning_tokens": 927
+              },
+              "prompt_tokens": 4324,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 3102
+              },
+              "total_tokens": 5444
             }
           },
           "status": 200

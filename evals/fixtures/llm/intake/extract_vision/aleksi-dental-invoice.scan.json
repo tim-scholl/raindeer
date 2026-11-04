@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"issuer\": \"Hammaslääkäriasema Lumikallio Oy\",\n  \"invoice_date\": \"2026-09-22\",\n  \"due_date\": \"2026-10-13\",\n  \"amount_due\": {\n    \"cents\": 24560,\n    \"currency\": \"EUR\"\n  },\n  \"category\": \"dental\"\n}",
+                  "content": "\n\n{\"issuer\": \"Hammaslääkäriasema Lumikallio Oy\", \"invoice_date\": \"2026-09-22\", \"due_date\": \"2026-10-13\", \"amount_due\": {\"cents\": 124560, \"currency\": \"EUR\"}, \"category\": \"dental\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "Let me read the invoice carefully.\n\nIssuer: The letterhead shows \"Hammaslääkäriasema Lumikallio Oy\" over two lines. The business ID (Y-tunnus TEST-0000001) should be excluded. So issuer = \"Hammaslääkäriasema Lumikallio Oy\".\n\nInvoice date (Laskun päivämäärä): 22.9.2026 → 2026-09-22.\n\nDue date (Eräpäivä): 13.10.2026 → 2026-10-13.\n\nAmount due (Maksettava yhteensä): 245,60 € → 24560 cents.\n\nCategory: dental (hammaslääkäri, hammashoito). Yes, dental.\n\nLet me double check the amount. The \"Maksettava yhteensä\" line shows \"1\" on one line and \"245,60 €\" on the next. The \"1\" is likely a count or something odd, but the amount is 245,60 €. Actually the layout: \"Maksettava yhteensä\" then on the right \"1\" then \"245,60 €\". Hmm, the \"1\" might be a line count or a stray. The total to pay is 245,60 €. Let me verify sum: 62,00 + 948,00 + 85,60 + 150,00 = 1245,60. Wait that's 1245.60, not 245.60. Let me recompute: 62 + 948 = 1010; +85.60 = 1095.60; +150 = 1245.60. So the sum of items is 1245,60 €. But the printed \"Maksettava yhteensä\" is 245,60 €. Hmm. The \"1\" on the line above might actually be the first digit of the amount split over two lines! The rule says: \"An amount may be split over two lines, its first digits on one line and the rest on the next: read both lines as one amount.\" So the \"1\" on one line and \"245,60 €\" on the next line together form \"1245,60 €\". That matches the sum! Yes. So amount_due = 124560 cents.\n\nGreat catch. So the \"1\" is the leading digit of the total, split across lines. So total = 1245,60 € = 124560 cents.\n\nThus amount_due = {\"cents\": 124560, \"currency\": \"EUR\"}.\n\nNow produce JSON.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "Let me read the invoice carefully.\n\nIssuer: The letterhead shows \"Hammaslääkäriasema Lumikallio Oy\" over two lines. The business ID (Y-tunnus TEST-0000001) should be excluded. So issuer = \"Hammaslääkäriasema Lumikallio Oy\".\n\nInvoice date (Laskun päivämäärä): 22.9.2026 → 2026-09-22.\n\nDue date (Eräpäivä): 13.10.2026 → 2026-10-13.\n\nAmount due (Maksettava yhteensä): 245,60 € → 24560 cents.\n\nCategory: dental (hammaslääkäri, hammashoito). Yes, dental.\n\nLet me double check the amount. The \"Maksettava yhteensä\" line shows \"1\" on one line and \"245,60 €\" on the next. The \"1\" is likely a count or something odd, but the amount is 245,60 €. Actually the layout: \"Maksettava yhteensä\" then on the right \"1\" then \"245,60 €\". Hmm, the \"1\" might be a line count or a stray. The total to pay is 245,60 €. Let me verify sum: 62,00 + 948,00 + 85,60 + 150,00 = 1245,60. Wait that's 1245.60, not 245.60. Let me recompute: 62 + 948 = 1010; +85.60 = 1095.60; +150 = 1245.60. So the sum of items is 1245,60 €. But the printed \"Maksettava yhteensä\" is 245,60 €. Hmm. The \"1\" on the line above might actually be the first digit of the amount split over two lines! The rule says: \"An amount may be split over two lines, its first digits on one line and the rest on the next: read both lines as one amount.\" So the \"1\" on one line and \"245,60 €\" on the next line together form \"1245,60 €\". That matches the sum! Yes. So amount_due = 124560 cents.\n\nGreat catch. So the \"1\" is the leading digit of the total, split across lines. So total = 1245,60 € = 124560 cents.\n\nThus amount_due = {\"cents\": 124560, \"currency\": \"EUR\"}.\n\nNow produce JSON.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099310,
-            "id": "chatcmpl-d8efc48c-32bc-4600-81e6-b0cde1271ed9",
+            "created": 1793698921,
+            "id": "chatcmpl-0687a12a-5afe-404c-a19c-e2441f7eeb33",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.478721621,
+              "created": 1793698921.1995397,
+              "prompt_time": 0.137736176,
+              "queue_time": 0.328541021,
+              "total_time": 0.9471518993377686
+            },
             "usage": {
-              "completion_tokens": 98,
-              "prompt_tokens": 4183,
-              "total_tokens": 4281
+              "completion_tokens": 723,
+              "completion_tokens_details": {
+                "reasoning_tokens": 644
+              },
+              "prompt_tokens": 2403,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 3126
             }
           },
           "status": 200

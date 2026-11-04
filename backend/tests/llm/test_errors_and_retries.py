@@ -10,6 +10,7 @@ from llm_support import (
     Reply,
     ScriptedGateway,
     SleepRecorder,
+    budget_exceeded_response,
     chat_response,
     error_response,
     make_client,
@@ -43,6 +44,9 @@ def _read_timeout() -> Exception:
         (lambda: error_response(503), "status 503"),
         (lambda: error_response(408), "status 408"),
         (lambda: error_response(429), "status 429"),
+        # Other 429s stay transient: only the budget cap's type code is a rejection.
+        (lambda: httpx2.Response(429, text="Too Many Requests"), "status 429"),
+        (lambda: httpx2.Response(429, json={"error": {"message": "budget"}}), "status 429"),
     ],
 )
 async def test_unavailable_is_retried_then_raised(
@@ -98,6 +102,38 @@ async def test_other_4xx_raises_request_error_at_once(status: int) -> None:
     assert SENTINEL not in repr(error)
     assert error.__cause__ is None
     assert error.__context__ is None
+
+
+async def test_a_spent_budget_raises_request_error_at_once() -> None:
+    gateway = ScriptedGateway([budget_exceeded_response()])
+    sleep = SleepRecorder()
+    async with make_client(gateway, sleep=sleep) as client:
+        with pytest.raises(ModelRequestError) as caught:
+            await client.chat(Alias.EXPLAIN, MESSAGES, CTX)
+
+    assert len(gateway.requests) == 1
+    assert sleep.delays == []
+    error = caught.value
+    assert (error.status_code, error.reason, error.attempts) == (429, "budget_exceeded", 1)
+    # The gateway's message (its cost figures) stays out of ours.
+    assert "Budget has been exceeded" not in str(error)
+    assert "Budget has been exceeded" not in repr(error)
+    assert error.__cause__ is None
+    assert error.__context__ is None
+
+
+@pytest.mark.parametrize("status", [400, 503])
+async def test_a_budget_error_with_another_status_is_rejected_too(status: int) -> None:
+    body = {"error": {"message": "TEST", "type": "budget_exceeded", "code": str(status)}}
+    gateway = ScriptedGateway([httpx2.Response(status, json=body)])
+    sleep = SleepRecorder()
+    async with make_client(gateway, sleep=sleep) as client:
+        with pytest.raises(ModelRequestError) as caught:
+            await client.chat(Alias.EXPLAIN, MESSAGES, CTX)
+
+    assert (caught.value.status_code, caught.value.reason) == (status, "budget_exceeded")
+    assert len(gateway.requests) == 1
+    assert sleep.delays == []
 
 
 async def test_requests_go_to_v1_with_the_key() -> None:

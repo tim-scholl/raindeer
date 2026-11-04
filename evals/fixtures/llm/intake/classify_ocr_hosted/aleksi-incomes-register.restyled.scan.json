@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRaportti tulonsaajalle\n\n2.10.2026\n\nklo 10.41\n\n# TULOREKISTERI\n\n# TULOREKISTERIOTE\n\nTulonsaaja: Aleksi Niemelä\n\nTunniste [HETU]\n\nMaakoodi: FI Suomi\n\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\n\nAikaväli: 1.9.2026–30.9.2026\n\nTEST · sivu 1\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTulorekisteriote\n\nAikaväli: 1.9.2026-30.9.2026\n\n1(1)\n\n# Maksetut palkat\n\nMaksaja: Varastopalvelu Kide Oy, TEST-0000005\n\n|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  Syyskuu 2026  |   |   |\n|  15.9.2026 | Suoritukset yhteensä | 812,50  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työntekijän työeläkevakuutusmaksut | 59,31  |\n|   | Työntekijän työttömyysvakuutusmaksut | 7,23  |\n|   | Ennakonpidätykset | 150,31  |\n|  Kuukausi yhteensä | Suoritukset yhteensä | 812,50  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työntekijän työeläkevakuutusmaksut | 59,31  |\n|   | Työntekijän työttömyysvakuutusmaksut | 7,23  |\n|   | Ennakonpidätykset | 150,31  |\n\n# Maksetut etuudet\n\nMaksaja: Kansaneläkelaitos\n\n|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  Syyskuu 2026  |   |   |\n|  3.9.2026 | Yleistuki, ajalle 1.8.2026–31.8.2026 | 597,60  |\n|   | Ennakonpidätykset | 110,56  |\n|  Kuukausi yhteensä | Yleistuki, ajalle 1.8.2026–31.8.2026 | 597,60  |\n|   | Ennakonpidätykset | 110,56  |\n\nTEST - sivu 2\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRaportti tulonsaajalle\n\n2.10.2026\n\nklo 10.41\n\n# TULOREKISTERI\n\n# TULOREKISTERIOTE\n\nTulonsaaja: [NAME]\n\nTunniste [HETU]\n\nMaakoodi: FI Suomi\n\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\n\nAikaväli: 1.9.2026–30.9.2026\n\nTEST · sivu 1\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTulorekisteriote\n\nAikaväli: 1.9.2026-30.9.2026\n\n1(1)\n\n# Maksetut palkat\n\nMaksaja: Varastopalvelu Kide Oy, TEST-0000005\n\n|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  Syyskuu 2026  |   |   |\n|  15.9.2026 | Suoritukset yhteensä | 812,50  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työntekijän työeläkevakuutusmaksut | 59,31  |\n|   | Työntekijän työttömyysvakuutusmaksut | 7,23  |\n|   | Ennakonpidätykset | 150,31  |\n|  Kuukausi yhteensä | Suoritukset yhteensä | 812,50  |\n|   | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Sairausvakuutusmaksun perusteena olevat tulot | 812,50  |\n|   | Työntekijän työeläkevakuutusmaksut | 59,31  |\n|   | Työntekijän työttömyysvakuutusmaksut | 7,23  |\n|   | Ennakonpidätykset | 150,31  |\n\n# Maksetut etuudet\n\nMaksaja: Kansaneläkelaitos\n\n|  Maksupäivä | Tulon tai maksun tyyppi | Summa  |\n| --- | --- | --- |\n|  Syyskuu 2026  |   |   |\n|  3.9.2026 | Yleistuki, ajalle 1.8.2026–31.8.2026 | 597,60  |\n|   | Ennakonpidätykset | 110,56  |\n|  Kuukausi yhteensä | Yleistuki, ajalle 1.8.2026–31.8.2026 | 597,60  |\n|   | Ennakonpidätykset | 110,56  |\n\nTEST - sivu 2\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "c5cef483cd5afde1a984997bda2a81aba3e5c233d9343a5c35b0fd31ea77f8bb",
+      "hash": "0f0c86748ef2533001b2e9a286ebd07e29f67f97abf5041c5a9278c344b7e965",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"incomes_register_extract\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"incomes_register_extract\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish, says TEST synthetic test document. It is TULOREKISTERIOTE, incomes register extract. It lists paid wages and benefits over period. document_type incomes_register_extract. draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean not in force? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. It says synthetic test document, not real document. Is that draft? It is not an offer/draft/not signed. It says not real document, but likely not draft. Need false. Ensure JSON string no extra.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish, says TEST synthetic test document. It is TULOREKISTERIOTE, incomes register extract. It lists paid wages and benefits over period. document_type incomes_register_extract. draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean not in force? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. It says synthetic test document, not real document. Is that draft? It is not an offer/draft/not signed. It says not real document, but likely not draft. Need false. Ensure JSON string no extra.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099394,
-            "id": "chatcmpl-da814322-28fe-46cd-9f26-5a2cd1b65bcc",
+            "created": 1793698971,
+            "id": "chatcmpl-7ee2fd1d-28d6-4e73-8c6b-ccbc8ca46334",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.134345218,
+              "created": 1793698971.225417,
+              "prompt_time": 0.035723116,
+              "queue_time": 0.0025058530000000023,
+              "total_time": 0.17470932006835938
+            },
             "usage": {
-              "completion_tokens": 22,
-              "prompt_tokens": 1798,
-              "total_tokens": 1820
+              "completion_tokens": 176,
+              "completion_tokens_details": {
+                "reasoning_tokens": 161
+              },
+              "prompt_tokens": 2022,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2198
             }
           },
           "status": 200

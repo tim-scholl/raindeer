@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Payslip:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nRavintola Kalliola Oy\nY-tunnus TEST-0000006\nHelsinginkatu 21\n00510 Helsinki\nPuh. [PHONE]\nPALKKALASKELMA\nMaksupäivä 18.9.2026\nJari Salonen\nSiltasaarenkatu 9 C 41\n00530 Helsinki\nTyöntekijä Jari Salonen\nHenkilötunnus [HETU]\nTehtävä Tarjoilija, tuntipalkkainen\nTyösuhde Toistaiseksi voimassa oleva 1.8.2026\nalkaen\nPalkkakausi 1.9.2026 - 15.9.2026\nMaksupäivä 18.9.2026\nTilinumero [IBAN]\nVerokortti Verokortti 2026, 15,0 %\nPalkanosat\nPalkkalaji Määrä Yksikköhinta Yhteensä\nTuntipalkka 40,00 h 12,80 € 512,00 €\nBruttopalkka 512,00 €\nVähennykset\nVähennys Peruste % Yhteensä\nEnnakonpidätys 512,00 15,00 % 76,80 €\nTyöntekijän eläkevakuutusmaksu (TyEL) 512,00 7,30 % 37,38 €\nTyöttömyysvakuutusmaksu 512,00 0,89 % 4,56 €\nSairausvakuutuksen päivärahamaksu 512,00 0,88 % 4,51 €\nVähennykset yhteensä 123,25 €\nMaksetaan tilille (nettopalkka) 388,57 €\nKertymät tältä työnantajalta 1.1.2026 - 18.9.2026\nKertymä Yhteensä\nBruttopalkka 896,00 €\nEnnakonpidätys 134,40 €\nTehdyt tunnit 70,00 h\nPalkkatiedot on ilmoitettu tulorekisteriin.\n",
+            "content": "Payslip:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nRavintola Kalliola Oy\nY-tunnus TEST-0000006\n[ADDRESS]\n00510 Helsinki\nPuh. [PHONE]\nPALKKALASKELMA\nMaksupäivä 18.9.2026\n[NAME]\n[ADDRESS]\n00530 Helsinki\nTyöntekijä [NAME]\nHenkilötunnus [HETU]\nTehtävä Tarjoilija, tuntipalkkainen\nTyösuhde Toistaiseksi voimassa oleva 1.8.2026\nalkaen\nPalkkakausi 1.9.2026 - 15.9.2026\nMaksupäivä 18.9.2026\nTilinumero [IBAN]\nVerokortti Verokortti 2026, 15,0 %\nPalkanosat\nPalkkalaji Määrä Yksikköhinta Yhteensä\nTuntipalkka 40,00 h 12,80 € 512,00 €\n[NAME] 512,00 €\nVähennykset\nVähennys Peruste % Yhteensä\nEnnakonpidätys 512,00 15,00 % 76,80 €\nTyöntekijän eläkevakuutusmaksu (TyEL) 512,00 7,30 % 37,38 €\nTyöttömyysvakuutusmaksu 512,00 0,89 % 4,56 €\nSairausvakuutuksen päivärahamaksu 512,00 0,88 % 4,51 €\nVähennykset yhteensä 123,25 €\nMaksetaan tilille (nettopalkka) 388,57 €\nKertymät tältä työnantajalta 1.1.2026 - 18.9.2026\nKertymä Yhteensä\n[NAME] €\nEnnakonpidätys 134,40 €\nTehdyt tunnit 70,00 h\nPalkkatiedot on ilmoitettu tulorekisteriin.\n",
             "role": "user"
           }
         ],
@@ -198,7 +198,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "60adf0172238034244714c56ff820894d8595da3d6d71ebec24eac876ed76dd2",
+      "hash": "c0519d9cd7fa35e8bd0228cf9bbdc0d2e009d9e918cd85d431baf9ee6dd41e0e",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -210,19 +210,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"employer\": \"Ravintola Kalliola Oy\",\n  \"pay_period\": {\n    \"start\": \"2026-09-01\",\n    \"end\": \"2026-09-15\"\n  },\n  \"payment_date\": \"2026-09-18\",\n  \"gross\": {\n    \"cents\": 51200,\n    \"currency\": \"EUR\"\n  },\n  \"deductions\": [\n    {\n      \"kind\": \"withholding_tax\",\n      \"amount\": {\n        \"cents\": 7680,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"pension\",\n      \"amount\": {\n        \"cents\": 3738,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"unemployment_insurance\",\n      \"amount\": {\n        \"cents\": 456,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"kind\": \"health_insurance\",\n      \"amount\": {\n        \"cents\": 451,\n        \"currency\": \"EUR\"\n      }\n    }\n  ],\n  \"net\": {\n    \"cents\": 38857,\n    \"currency\": \"EUR\"\n  }\n}",
+                  "content": "\n\n{\"employer\":\"Ravintola Kalliola Oy\",\"pay_period\":{\"start\":\"2026-09-01\",\"end\":\"2026-09-15\"},\"payment_date\":\"2026-09-18\",\"gross\":{\"cents\":51200,\"currency\":\"EUR\"},\"deductions\":[{\"kind\":\"withholding_tax\",\"amount\":{\"cents\":7680,\"currency\":\"EUR\"}},{\"kind\":\"pension\",\"amount\":{\"cents\":3738,\"currency\":\"EUR\"}},{\"kind\":\"unemployment_insurance\",\"amount\":{\"cents\":456,\"currency\":\"EUR\"}},{\"kind\":\"health_insurance\",\"amount\":{\"cents\":451,\"currency\":\"EUR\"}}],\"net\":{\"cents\":38857,\"currency\":\"EUR\"}}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request: extract payslip into JSON string only. Need analyze in same language as user's request? User request is English mostly with Finnish payslip. Need produce final JSON only.\n\nWe need parse payslip.\nEmployer: Ravintola Kalliola Oy.\nPay period: Palkkakausi 1.9.2026 - 15.9.2026 => start 2026-09-01 end 2026-09-15.\nPayment date: Maksupäivä 18.9.2026 => 2026-09-18.\nGross: Palkanosat Tuntipalkka 512,00 €, [NAME] 512,00 €. Gross pay for period before deductions = 512.00 EUR => cents 51200.\nDeductions in order printed:\nEnnakonpidätys 76,80 € => withholding_tax 7680.\nTyöntekijän eläkevakuutusmaksu (TyEL) 37,38 € => pension 3738.\nTyöttömyysvakuutusmaksu 4,56 € => unemployment_insurance 456.\nSairausvakuutuksen päivärahamaksu 4,51 € => health_insurance 451.\nNet: Maksetaan tilille (nettopalkka) 388,57 € => 38857.\nIgnore kertymat.\nNeed JSON object string no extra text. Ensure schema: deductions array of objects kind amount. Money cents integer currency EUR. Could include currency default but required only cents; include currency for clarity.\nNeed no additional text. final:\n{\"employer\":\"Ravintola Kalliola Oy\",\"pay_period\":{\"start\":\"2026-09-01\",\"end\":\"2026-09-15\"},\"payment_date\":\"2026-09-18\",\"gross\":{\"cents\":51200,\"currency\":\"EUR\"},\"deductions\":[{\"kind\":\"withholding_tax\",\"amount\":{\"cents\":7680,\"currency\":\"EUR\"}},{\"kind\":\"pension\",\"amount\":{\"cents\":3738,\"currency\":\"EUR\"}},{\"kind\":\"unemployment_insurance\",\"amount\":{\"cents\":456,\"currency\":\"EUR\"}},{\"kind\":\"health_insurance\",\"amount\":{\"cents\":451,\"currency\":\"EUR\"}}],\"net\":{\"cents\":38857,\"currency\":\"EUR\"}}\n\nDouble-check no gross total? Palkkalaji Määrä Yksikköhinta Yhteensä Tuntipalkka 40,00 h 12,80 € 512,00 €. [NAME] 512,00 € likely total. Good.\nNeed ensure JSON valid. final only.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request: extract payslip into JSON string only. Need analyze in same language as user's request? User request is English mostly with Finnish payslip. Need produce final JSON only.\n\nWe need parse payslip.\nEmployer: Ravintola Kalliola Oy.\nPay period: Palkkakausi 1.9.2026 - 15.9.2026 => start 2026-09-01 end 2026-09-15.\nPayment date: Maksupäivä 18.9.2026 => 2026-09-18.\nGross: Palkanosat Tuntipalkka 512,00 €, [NAME] 512,00 €. Gross pay for period before deductions = 512.00 EUR => cents 51200.\nDeductions in order printed:\nEnnakonpidätys 76,80 € => withholding_tax 7680.\nTyöntekijän eläkevakuutusmaksu (TyEL) 37,38 € => pension 3738.\nTyöttömyysvakuutusmaksu 4,56 € => unemployment_insurance 456.\nSairausvakuutuksen päivärahamaksu 4,51 € => health_insurance 451.\nNet: Maksetaan tilille (nettopalkka) 388,57 € => 38857.\nIgnore kertymat.\nNeed JSON object string no extra text. Ensure schema: deductions array of objects kind amount. Money cents integer currency EUR. Could include currency default but required only cents; include currency for clarity.\nNeed no additional text. final:\n{\"employer\":\"Ravintola Kalliola Oy\",\"pay_period\":{\"start\":\"2026-09-01\",\"end\":\"2026-09-15\"},\"payment_date\":\"2026-09-18\",\"gross\":{\"cents\":51200,\"currency\":\"EUR\"},\"deductions\":[{\"kind\":\"withholding_tax\",\"amount\":{\"cents\":7680,\"currency\":\"EUR\"}},{\"kind\":\"pension\",\"amount\":{\"cents\":3738,\"currency\":\"EUR\"}},{\"kind\":\"unemployment_insurance\",\"amount\":{\"cents\":456,\"currency\":\"EUR\"}},{\"kind\":\"health_insurance\",\"amount\":{\"cents\":451,\"currency\":\"EUR\"}}],\"net\":{\"cents\":38857,\"currency\":\"EUR\"}}\n\nDouble-check no gross total? Palkkalaji Määrä Yksikköhinta Yhteensä Tuntipalkka 40,00 h 12,80 € 512,00 €. [NAME] 512,00 € likely total. Good.\nNeed ensure JSON valid. final only.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099259,
-            "id": "chatcmpl-a0ffd254-090f-4d79-98d5-c271eef2d702",
+            "created": 1793698894,
+            "id": "chatcmpl-3a21e806-0392-44e0-9a62-00db20289267",
             "model": "raindeer-extract",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.343651791,
+              "created": 1793698894.466516,
+              "prompt_time": 0.120533935,
+              "queue_time": 0.025421024000000014,
+              "total_time": 0.4916810989379883
+            },
             "usage": {
-              "completion_tokens": 323,
-              "prompt_tokens": 1092,
-              "total_tokens": 1415
+              "completion_tokens": 809,
+              "completion_tokens_details": {
+                "reasoning_tokens": 643
+              },
+              "prompt_tokens": 1812,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2621
             }
           },
           "status": 200

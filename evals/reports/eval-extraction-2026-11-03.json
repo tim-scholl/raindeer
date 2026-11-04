@@ -1,0 +1,7762 @@
+{
+  "report": "eval-extraction",
+  "format": 1,
+  "test_data": "TEST: every document is synthetic and fictional",
+  "date": "2026-11-03",
+  "started_at": "2026-11-03T11:40:40+02:00",
+  "suite_version": "v1",
+  "mode": "record",
+  "gateway": "localhost:4000",
+  "complete": true,
+  "documents": null,
+  "paths": [
+    "text_layer",
+    "ocr_hosted",
+    "ocr_vision",
+    "vision_hosted",
+    "vision_vision"
+  ],
+  "default_path": "ocr_hosted",
+  "prompts": [
+    "classify/v2",
+    "extract_incomes_register_extract/v1",
+    "extract_incomes_register_extract_vision/v1",
+    "extract_invoice/v1",
+    "extract_invoice_vision/v1",
+    "extract_kela_decision/v1",
+    "extract_kela_decision_vision/v1",
+    "extract_payslip/v1",
+    "extract_payslip_vision/v1",
+    "extract_rental_agreement/v1",
+    "extract_rental_agreement_vision/v1"
+  ],
+  "passed": true,
+  "gates": [
+    {
+      "name": "classification_accuracy",
+      "label": "Classification, PDFs and scans (ocr_hosted text)",
+      "value": 1.0,
+      "threshold": 0.95,
+      "kind": "min",
+      "passed": true
+    },
+    {
+      "name": "critical_accuracy_pdf",
+      "label": "Critical fields correct, born-digital PDFs (text_layer)",
+      "value": 0.9735,
+      "threshold": 0.95,
+      "kind": "min",
+      "passed": true
+    },
+    {
+      "name": "critical_accuracy_scan",
+      "label": "Critical fields correct, scans on the default path (ocr_hosted)",
+      "value": 0.9768,
+      "threshold": 0.9,
+      "kind": "min",
+      "passed": true
+    },
+    {
+      "name": "wrong_critical",
+      "label": "Critical fields proposed wrong (text_layer and ocr_hosted)",
+      "value": 0,
+      "threshold": 0,
+      "kind": "max",
+      "passed": true
+    }
+  ],
+  "paths_summary": {
+    "text_layer": {
+      "documents": 24,
+      "failed": 0,
+      "fields": {
+        "ok": 446,
+        "review": 16,
+        "correct_null": 8,
+        "wrong": 0,
+        "missing": 0,
+        "total": 462,
+        "correct": 454,
+        "accuracy": 0.9827
+      },
+      "critical": {
+        "ok": 286,
+        "review": 16,
+        "correct_null": 8,
+        "wrong": 0,
+        "missing": 0,
+        "total": 302,
+        "correct": 294,
+        "accuracy": 0.9735
+      }
+    },
+    "ocr_hosted": {
+      "documents": 24,
+      "failed": 0,
+      "fields": {
+        "ok": 447,
+        "review": 15,
+        "correct_null": 8,
+        "wrong": 0,
+        "missing": 0,
+        "total": 462,
+        "correct": 455,
+        "accuracy": 0.9848
+      },
+      "critical": {
+        "ok": 287,
+        "review": 15,
+        "correct_null": 8,
+        "wrong": 0,
+        "missing": 0,
+        "total": 302,
+        "correct": 295,
+        "accuracy": 0.9768
+      }
+    },
+    "ocr_vision": {
+      "documents": 24,
+      "failed": 0,
+      "fields": {
+        "ok": 437,
+        "review": 15,
+        "correct_null": 8,
+        "wrong": 10,
+        "missing": 0,
+        "total": 462,
+        "correct": 445,
+        "accuracy": 0.9632
+      },
+      "critical": {
+        "ok": 287,
+        "review": 15,
+        "correct_null": 8,
+        "wrong": 0,
+        "missing": 0,
+        "total": 302,
+        "correct": 295,
+        "accuracy": 0.9768
+      }
+    },
+    "vision_hosted": {
+      "documents": 24,
+      "failed": 2,
+      "fields": {
+        "ok": 274,
+        "review": 14,
+        "correct_null": 8,
+        "wrong": 0,
+        "missing": 174,
+        "total": 462,
+        "correct": 282,
+        "accuracy": 0.6104
+      },
+      "critical": {
+        "ok": 172,
+        "review": 14,
+        "correct_null": 8,
+        "wrong": 0,
+        "missing": 116,
+        "total": 302,
+        "correct": 180,
+        "accuracy": 0.596
+      }
+    },
+    "vision_vision": {
+      "documents": 24,
+      "failed": 2,
+      "fields": {
+        "ok": 274,
+        "review": 14,
+        "correct_null": 8,
+        "wrong": 0,
+        "missing": 174,
+        "total": 462,
+        "correct": 282,
+        "accuracy": 0.6104
+      },
+      "critical": {
+        "ok": 172,
+        "review": 14,
+        "correct_null": 8,
+        "wrong": 0,
+        "missing": 116,
+        "total": 302,
+        "correct": 180,
+        "accuracy": 0.596
+      }
+    }
+  },
+  "classification": {
+    "text_layer": {
+      "correct": 32,
+      "total": 32,
+      "accuracy": 1.0,
+      "misses": []
+    },
+    "ocr_hosted": {
+      "correct": 32,
+      "total": 32,
+      "accuracy": 1.0,
+      "misses": []
+    },
+    "ocr_vision": {
+      "correct": 32,
+      "total": 32,
+      "accuracy": 1.0,
+      "misses": []
+    }
+  },
+  "by_type": [
+    {
+      "type": "incomes_register_extract",
+      "path": "ocr_hosted",
+      "fields": {
+        "ok": 298,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 298,
+        "correct": 298,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 182,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 182,
+        "correct": 182,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "incomes_register_extract",
+      "path": "ocr_vision",
+      "fields": {
+        "ok": 293,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 5,
+        "missing": 0,
+        "total": 298,
+        "correct": 293,
+        "accuracy": 0.9832
+      },
+      "critical": {
+        "ok": 182,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 182,
+        "correct": 182,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "incomes_register_extract",
+      "path": "text_layer",
+      "fields": {
+        "ok": 297,
+        "review": 1,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 298,
+        "correct": 297,
+        "accuracy": 0.9966
+      },
+      "critical": {
+        "ok": 181,
+        "review": 1,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 182,
+        "correct": 181,
+        "accuracy": 0.9945
+      }
+    },
+    {
+      "type": "incomes_register_extract",
+      "path": "vision_hosted",
+      "fields": {
+        "ok": 124,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 174,
+        "total": 298,
+        "correct": 124,
+        "accuracy": 0.4161
+      },
+      "critical": {
+        "ok": 66,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 116,
+        "total": 182,
+        "correct": 66,
+        "accuracy": 0.3626
+      }
+    },
+    {
+      "type": "incomes_register_extract",
+      "path": "vision_vision",
+      "fields": {
+        "ok": 124,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 174,
+        "total": 298,
+        "correct": 124,
+        "accuracy": 0.4161
+      },
+      "critical": {
+        "ok": 66,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 116,
+        "total": 182,
+        "correct": 66,
+        "accuracy": 0.3626
+      }
+    },
+    {
+      "type": "invoice",
+      "path": "ocr_hosted",
+      "fields": {
+        "ok": 14,
+        "review": 1,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 15,
+        "correct": 14,
+        "accuracy": 0.9333
+      },
+      "critical": {
+        "ok": 11,
+        "review": 1,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 12,
+        "correct": 11,
+        "accuracy": 0.9167
+      }
+    },
+    {
+      "type": "invoice",
+      "path": "ocr_vision",
+      "fields": {
+        "ok": 12,
+        "review": 1,
+        "correct_null": 0,
+        "wrong": 2,
+        "missing": 0,
+        "total": 15,
+        "correct": 12,
+        "accuracy": 0.8
+      },
+      "critical": {
+        "ok": 11,
+        "review": 1,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 12,
+        "correct": 11,
+        "accuracy": 0.9167
+      }
+    },
+    {
+      "type": "invoice",
+      "path": "text_layer",
+      "fields": {
+        "ok": 14,
+        "review": 1,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 15,
+        "correct": 14,
+        "accuracy": 0.9333
+      },
+      "critical": {
+        "ok": 11,
+        "review": 1,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 12,
+        "correct": 11,
+        "accuracy": 0.9167
+      }
+    },
+    {
+      "type": "invoice",
+      "path": "vision_hosted",
+      "fields": {
+        "ok": 15,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 15,
+        "correct": 15,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 12,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 12,
+        "correct": 12,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "invoice",
+      "path": "vision_vision",
+      "fields": {
+        "ok": 15,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 15,
+        "correct": 15,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 12,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 12,
+        "correct": 12,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "kela_decision",
+      "path": "ocr_hosted",
+      "fields": {
+        "ok": 60,
+        "review": 3,
+        "correct_null": 3,
+        "wrong": 0,
+        "missing": 0,
+        "total": 63,
+        "correct": 63,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 50,
+        "review": 3,
+        "correct_null": 3,
+        "wrong": 0,
+        "missing": 0,
+        "total": 53,
+        "correct": 53,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "kela_decision",
+      "path": "ocr_vision",
+      "fields": {
+        "ok": 57,
+        "review": 3,
+        "correct_null": 3,
+        "wrong": 3,
+        "missing": 0,
+        "total": 63,
+        "correct": 60,
+        "accuracy": 0.9524
+      },
+      "critical": {
+        "ok": 50,
+        "review": 3,
+        "correct_null": 3,
+        "wrong": 0,
+        "missing": 0,
+        "total": 53,
+        "correct": 53,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "kela_decision",
+      "path": "text_layer",
+      "fields": {
+        "ok": 60,
+        "review": 3,
+        "correct_null": 3,
+        "wrong": 0,
+        "missing": 0,
+        "total": 63,
+        "correct": 63,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 50,
+        "review": 3,
+        "correct_null": 3,
+        "wrong": 0,
+        "missing": 0,
+        "total": 53,
+        "correct": 53,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "kela_decision",
+      "path": "vision_hosted",
+      "fields": {
+        "ok": 60,
+        "review": 3,
+        "correct_null": 3,
+        "wrong": 0,
+        "missing": 0,
+        "total": 63,
+        "correct": 63,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 50,
+        "review": 3,
+        "correct_null": 3,
+        "wrong": 0,
+        "missing": 0,
+        "total": 53,
+        "correct": 53,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "kela_decision",
+      "path": "vision_vision",
+      "fields": {
+        "ok": 60,
+        "review": 3,
+        "correct_null": 3,
+        "wrong": 0,
+        "missing": 0,
+        "total": 63,
+        "correct": 63,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 50,
+        "review": 3,
+        "correct_null": 3,
+        "wrong": 0,
+        "missing": 0,
+        "total": 53,
+        "correct": 53,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "payslip",
+      "path": "ocr_hosted",
+      "fields": {
+        "ok": 59,
+        "review": 6,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 65,
+        "correct": 59,
+        "accuracy": 0.9077
+      },
+      "critical": {
+        "ok": 34,
+        "review": 6,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 40,
+        "correct": 34,
+        "accuracy": 0.85
+      }
+    },
+    {
+      "type": "payslip",
+      "path": "ocr_vision",
+      "fields": {
+        "ok": 59,
+        "review": 6,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 65,
+        "correct": 59,
+        "accuracy": 0.9077
+      },
+      "critical": {
+        "ok": 34,
+        "review": 6,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 40,
+        "correct": 34,
+        "accuracy": 0.85
+      }
+    },
+    {
+      "type": "payslip",
+      "path": "text_layer",
+      "fields": {
+        "ok": 59,
+        "review": 6,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 65,
+        "correct": 59,
+        "accuracy": 0.9077
+      },
+      "critical": {
+        "ok": 34,
+        "review": 6,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 40,
+        "correct": 34,
+        "accuracy": 0.85
+      }
+    },
+    {
+      "type": "payslip",
+      "path": "vision_hosted",
+      "fields": {
+        "ok": 59,
+        "review": 6,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 65,
+        "correct": 59,
+        "accuracy": 0.9077
+      },
+      "critical": {
+        "ok": 34,
+        "review": 6,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 40,
+        "correct": 34,
+        "accuracy": 0.85
+      }
+    },
+    {
+      "type": "payslip",
+      "path": "vision_vision",
+      "fields": {
+        "ok": 59,
+        "review": 6,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 65,
+        "correct": 59,
+        "accuracy": 0.9077
+      },
+      "critical": {
+        "ok": 34,
+        "review": 6,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 40,
+        "correct": 34,
+        "accuracy": 0.85
+      }
+    },
+    {
+      "type": "rental_agreement",
+      "path": "ocr_hosted",
+      "fields": {
+        "ok": 16,
+        "review": 5,
+        "correct_null": 5,
+        "wrong": 0,
+        "missing": 0,
+        "total": 21,
+        "correct": 21,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 10,
+        "review": 5,
+        "correct_null": 5,
+        "wrong": 0,
+        "missing": 0,
+        "total": 15,
+        "correct": 15,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "rental_agreement",
+      "path": "ocr_vision",
+      "fields": {
+        "ok": 16,
+        "review": 5,
+        "correct_null": 5,
+        "wrong": 0,
+        "missing": 0,
+        "total": 21,
+        "correct": 21,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 10,
+        "review": 5,
+        "correct_null": 5,
+        "wrong": 0,
+        "missing": 0,
+        "total": 15,
+        "correct": 15,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "rental_agreement",
+      "path": "text_layer",
+      "fields": {
+        "ok": 16,
+        "review": 5,
+        "correct_null": 5,
+        "wrong": 0,
+        "missing": 0,
+        "total": 21,
+        "correct": 21,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 10,
+        "review": 5,
+        "correct_null": 5,
+        "wrong": 0,
+        "missing": 0,
+        "total": 15,
+        "correct": 15,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "rental_agreement",
+      "path": "vision_hosted",
+      "fields": {
+        "ok": 16,
+        "review": 5,
+        "correct_null": 5,
+        "wrong": 0,
+        "missing": 0,
+        "total": 21,
+        "correct": 21,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 10,
+        "review": 5,
+        "correct_null": 5,
+        "wrong": 0,
+        "missing": 0,
+        "total": 15,
+        "correct": 15,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "type": "rental_agreement",
+      "path": "vision_vision",
+      "fields": {
+        "ok": 16,
+        "review": 5,
+        "correct_null": 5,
+        "wrong": 0,
+        "missing": 0,
+        "total": 21,
+        "correct": 21,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 10,
+        "review": 5,
+        "correct_null": 5,
+        "wrong": 0,
+        "missing": 0,
+        "total": 15,
+        "correct": 15,
+        "accuracy": 1.0
+      }
+    }
+  ],
+  "by_field": [
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].earning_period",
+      "path": "text_layer",
+      "ok": 58,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 58,
+      "correct": 58,
+      "accuracy": 1.0
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].earning_period",
+      "path": "ocr_hosted",
+      "ok": 58,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 58,
+      "correct": 58,
+      "accuracy": 1.0
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].earning_period",
+      "path": "ocr_vision",
+      "ok": 58,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 58,
+      "correct": 58,
+      "accuracy": 1.0
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].earning_period",
+      "path": "vision_hosted",
+      "ok": 38,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 20,
+      "total": 58,
+      "correct": 38,
+      "accuracy": 0.6552
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].earning_period",
+      "path": "vision_vision",
+      "ok": 38,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 20,
+      "total": 58,
+      "correct": 38,
+      "accuracy": 0.6552
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].gross",
+      "path": "text_layer",
+      "ok": 57,
+      "review": 1,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 58,
+      "correct": 57,
+      "accuracy": 0.9828
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].gross",
+      "path": "ocr_hosted",
+      "ok": 58,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 58,
+      "correct": 58,
+      "accuracy": 1.0
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].gross",
+      "path": "ocr_vision",
+      "ok": 58,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 58,
+      "correct": 58,
+      "accuracy": 1.0
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].gross",
+      "path": "vision_hosted",
+      "ok": 20,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 38,
+      "total": 58,
+      "correct": 20,
+      "accuracy": 0.3448
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].gross",
+      "path": "vision_vision",
+      "ok": 20,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 38,
+      "total": 58,
+      "correct": 20,
+      "accuracy": 0.3448
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].income_type",
+      "path": "text_layer",
+      "ok": 58,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 58,
+      "correct": 58,
+      "accuracy": 1.0
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].income_type",
+      "path": "ocr_hosted",
+      "ok": 58,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 58,
+      "correct": 58,
+      "accuracy": 1.0
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].income_type",
+      "path": "ocr_vision",
+      "ok": 58,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 58,
+      "correct": 58,
+      "accuracy": 1.0
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].income_type",
+      "path": "vision_hosted",
+      "ok": 20,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 38,
+      "total": 58,
+      "correct": 20,
+      "accuracy": 0.3448
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].income_type",
+      "path": "vision_vision",
+      "ok": 20,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 38,
+      "total": 58,
+      "correct": 20,
+      "accuracy": 0.3448
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].payer",
+      "path": "text_layer",
+      "ok": 58,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 58,
+      "correct": 58,
+      "accuracy": 1.0
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].payer",
+      "path": "ocr_hosted",
+      "ok": 58,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 58,
+      "correct": 58,
+      "accuracy": 1.0
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].payer",
+      "path": "ocr_vision",
+      "ok": 53,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 5,
+      "missing": 0,
+      "total": 58,
+      "correct": 53,
+      "accuracy": 0.9138
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].payer",
+      "path": "vision_hosted",
+      "ok": 20,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 38,
+      "total": 58,
+      "correct": 20,
+      "accuracy": 0.3448
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].payer",
+      "path": "vision_vision",
+      "ok": 20,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 38,
+      "total": 58,
+      "correct": 20,
+      "accuracy": 0.3448
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].payment_date",
+      "path": "text_layer",
+      "ok": 58,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 58,
+      "correct": 58,
+      "accuracy": 1.0
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].payment_date",
+      "path": "ocr_hosted",
+      "ok": 58,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 58,
+      "correct": 58,
+      "accuracy": 1.0
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].payment_date",
+      "path": "ocr_vision",
+      "ok": 58,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 58,
+      "correct": 58,
+      "accuracy": 1.0
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].payment_date",
+      "path": "vision_hosted",
+      "ok": 20,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 38,
+      "total": 58,
+      "correct": 20,
+      "accuracy": 0.3448
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "entries[].payment_date",
+      "path": "vision_vision",
+      "ok": 20,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 38,
+      "total": 58,
+      "correct": 20,
+      "accuracy": 0.3448
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "reporting_period",
+      "path": "text_layer",
+      "ok": 8,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 8,
+      "correct": 8,
+      "accuracy": 1.0
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "reporting_period",
+      "path": "ocr_hosted",
+      "ok": 8,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 8,
+      "correct": 8,
+      "accuracy": 1.0
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "reporting_period",
+      "path": "ocr_vision",
+      "ok": 8,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 8,
+      "correct": 8,
+      "accuracy": 1.0
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "reporting_period",
+      "path": "vision_hosted",
+      "ok": 6,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 2,
+      "total": 8,
+      "correct": 6,
+      "accuracy": 0.75
+    },
+    {
+      "type": "incomes_register_extract",
+      "field": "reporting_period",
+      "path": "vision_vision",
+      "ok": 6,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 2,
+      "total": 8,
+      "correct": 6,
+      "accuracy": 0.75
+    },
+    {
+      "type": "invoice",
+      "field": "invoice_date",
+      "path": "text_layer",
+      "ok": 2,
+      "review": 1,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 2,
+      "accuracy": 0.6667
+    },
+    {
+      "type": "invoice",
+      "field": "invoice_date",
+      "path": "ocr_hosted",
+      "ok": 2,
+      "review": 1,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 2,
+      "accuracy": 0.6667
+    },
+    {
+      "type": "invoice",
+      "field": "invoice_date",
+      "path": "ocr_vision",
+      "ok": 2,
+      "review": 1,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 2,
+      "accuracy": 0.6667
+    },
+    {
+      "type": "invoice",
+      "field": "invoice_date",
+      "path": "vision_hosted",
+      "ok": 3,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "invoice",
+      "field": "invoice_date",
+      "path": "vision_vision",
+      "ok": 3,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "invoice",
+      "field": "issuer",
+      "path": "text_layer",
+      "ok": 3,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "invoice",
+      "field": "issuer",
+      "path": "ocr_hosted",
+      "ok": 3,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "invoice",
+      "field": "issuer",
+      "path": "ocr_vision",
+      "ok": 1,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 2,
+      "missing": 0,
+      "total": 3,
+      "correct": 1,
+      "accuracy": 0.3333
+    },
+    {
+      "type": "invoice",
+      "field": "issuer",
+      "path": "vision_hosted",
+      "ok": 3,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "invoice",
+      "field": "issuer",
+      "path": "vision_vision",
+      "ok": 3,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "delivery_method",
+      "path": "text_layer",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "delivery_method",
+      "path": "ocr_hosted",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "delivery_method",
+      "path": "ocr_vision",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "delivery_method",
+      "path": "vision_hosted",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "delivery_method",
+      "path": "vision_vision",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "legal_basis",
+      "path": "text_layer",
+      "ok": 5,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "legal_basis",
+      "path": "ocr_hosted",
+      "ok": 5,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "legal_basis",
+      "path": "ocr_vision",
+      "ok": 2,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 3,
+      "missing": 0,
+      "total": 5,
+      "correct": 2,
+      "accuracy": 0.4
+    },
+    {
+      "type": "kela_decision",
+      "field": "legal_basis",
+      "path": "vision_hosted",
+      "ok": 5,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "legal_basis",
+      "path": "vision_vision",
+      "ok": 5,
+      "review": 0,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "periods[].income_basis_monthly",
+      "path": "text_layer",
+      "ok": 5,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 6,
+      "correct": 6,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "periods[].income_basis_monthly",
+      "path": "ocr_hosted",
+      "ok": 5,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 6,
+      "correct": 6,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "periods[].income_basis_monthly",
+      "path": "ocr_vision",
+      "ok": 5,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 6,
+      "correct": 6,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "periods[].income_basis_monthly",
+      "path": "vision_hosted",
+      "ok": 5,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 6,
+      "correct": 6,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "periods[].income_basis_monthly",
+      "path": "vision_vision",
+      "ok": 5,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 6,
+      "correct": 6,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "sent_date",
+      "path": "text_layer",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "sent_date",
+      "path": "ocr_hosted",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "sent_date",
+      "path": "ocr_vision",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "sent_date",
+      "path": "vision_hosted",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    {
+      "type": "kela_decision",
+      "field": "sent_date",
+      "path": "vision_vision",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 5,
+      "accuracy": 1.0
+    },
+    {
+      "type": "payslip",
+      "field": "deductions[].amount",
+      "path": "text_layer",
+      "ok": 16,
+      "review": 4,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 20,
+      "correct": 16,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "deductions[].amount",
+      "path": "ocr_hosted",
+      "ok": 16,
+      "review": 4,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 20,
+      "correct": 16,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "deductions[].amount",
+      "path": "ocr_vision",
+      "ok": 16,
+      "review": 4,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 20,
+      "correct": 16,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "deductions[].amount",
+      "path": "vision_hosted",
+      "ok": 16,
+      "review": 4,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 20,
+      "correct": 16,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "deductions[].amount",
+      "path": "vision_vision",
+      "ok": 16,
+      "review": 4,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 20,
+      "correct": 16,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "gross",
+      "path": "text_layer",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "gross",
+      "path": "ocr_hosted",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "gross",
+      "path": "ocr_vision",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "gross",
+      "path": "vision_hosted",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "gross",
+      "path": "vision_vision",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "net",
+      "path": "text_layer",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "net",
+      "path": "ocr_hosted",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "net",
+      "path": "ocr_vision",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "net",
+      "path": "vision_hosted",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    {
+      "type": "payslip",
+      "field": "net",
+      "path": "vision_vision",
+      "ok": 4,
+      "review": 1,
+      "correct_null": 0,
+      "wrong": 0,
+      "missing": 0,
+      "total": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    {
+      "type": "rental_agreement",
+      "field": "deposit",
+      "path": "text_layer",
+      "ok": 2,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "deposit",
+      "path": "ocr_hosted",
+      "ok": 2,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "deposit",
+      "path": "ocr_vision",
+      "ok": 2,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "deposit",
+      "path": "vision_hosted",
+      "ok": 2,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "deposit",
+      "path": "vision_vision",
+      "ok": 2,
+      "review": 1,
+      "correct_null": 1,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "end_date",
+      "path": "text_layer",
+      "ok": 1,
+      "review": 2,
+      "correct_null": 2,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "end_date",
+      "path": "ocr_hosted",
+      "ok": 1,
+      "review": 2,
+      "correct_null": 2,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "end_date",
+      "path": "ocr_vision",
+      "ok": 1,
+      "review": 2,
+      "correct_null": 2,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "end_date",
+      "path": "vision_hosted",
+      "ok": 1,
+      "review": 2,
+      "correct_null": 2,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "end_date",
+      "path": "vision_vision",
+      "ok": 1,
+      "review": 2,
+      "correct_null": 2,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "utilities_monthly",
+      "path": "text_layer",
+      "ok": 1,
+      "review": 2,
+      "correct_null": 2,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "utilities_monthly",
+      "path": "ocr_hosted",
+      "ok": 1,
+      "review": 2,
+      "correct_null": 2,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "utilities_monthly",
+      "path": "ocr_vision",
+      "ok": 1,
+      "review": 2,
+      "correct_null": 2,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "utilities_monthly",
+      "path": "vision_hosted",
+      "ok": 1,
+      "review": 2,
+      "correct_null": 2,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    {
+      "type": "rental_agreement",
+      "field": "utilities_monthly",
+      "path": "vision_vision",
+      "ok": 1,
+      "review": 2,
+      "correct_null": 2,
+      "wrong": 0,
+      "missing": 0,
+      "total": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    }
+  ],
+  "designs": [
+    {
+      "document": "aleksi-incomes-register",
+      "design": "plain",
+      "path": "text_layer",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "aleksi-incomes-register",
+      "design": "plain",
+      "path": "ocr_hosted",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "aleksi-incomes-register",
+      "design": "plain",
+      "path": "ocr_vision",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "aleksi-incomes-register",
+      "design": "plain",
+      "path": "vision_hosted",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "aleksi-incomes-register",
+      "design": "plain",
+      "path": "vision_vision",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "aleksi-incomes-register",
+      "design": "restyled",
+      "path": "text_layer",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "aleksi-incomes-register",
+      "design": "restyled",
+      "path": "ocr_hosted",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "aleksi-incomes-register",
+      "design": "restyled",
+      "path": "ocr_vision",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "aleksi-incomes-register",
+      "design": "restyled",
+      "path": "vision_hosted",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "aleksi-incomes-register",
+      "design": "restyled",
+      "path": "vision_vision",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "iida-incomes-register",
+      "design": "plain",
+      "path": "text_layer",
+      "fields": {
+        "ok": 96,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 96,
+        "correct": 96,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 58,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 58,
+        "correct": 58,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "iida-incomes-register",
+      "design": "plain",
+      "path": "ocr_hosted",
+      "fields": {
+        "ok": 96,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 96,
+        "correct": 96,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 58,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 58,
+        "correct": 58,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "iida-incomes-register",
+      "design": "plain",
+      "path": "ocr_vision",
+      "fields": {
+        "ok": 96,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 96,
+        "correct": 96,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 58,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 58,
+        "correct": 58,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "iida-incomes-register",
+      "design": "plain",
+      "path": "vision_hosted",
+      "fields": {
+        "ok": 9,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 87,
+        "total": 96,
+        "correct": 9,
+        "accuracy": 0.0938
+      },
+      "critical": {
+        "ok": 0,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 58,
+        "total": 58,
+        "correct": 0,
+        "accuracy": 0.0
+      }
+    },
+    {
+      "document": "iida-incomes-register",
+      "design": "plain",
+      "path": "vision_vision",
+      "fields": {
+        "ok": 9,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 87,
+        "total": 96,
+        "correct": 9,
+        "accuracy": 0.0938
+      },
+      "critical": {
+        "ok": 0,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 58,
+        "total": 58,
+        "correct": 0,
+        "accuracy": 0.0
+      }
+    },
+    {
+      "document": "iida-incomes-register",
+      "design": "restyled",
+      "path": "text_layer",
+      "fields": {
+        "ok": 96,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 96,
+        "correct": 96,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 58,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 58,
+        "correct": 58,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "iida-incomes-register",
+      "design": "restyled",
+      "path": "ocr_hosted",
+      "fields": {
+        "ok": 96,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 96,
+        "correct": 96,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 58,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 58,
+        "correct": 58,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "iida-incomes-register",
+      "design": "restyled",
+      "path": "ocr_vision",
+      "fields": {
+        "ok": 91,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 5,
+        "missing": 0,
+        "total": 96,
+        "correct": 91,
+        "accuracy": 0.9479
+      },
+      "critical": {
+        "ok": 58,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 58,
+        "correct": 58,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "iida-incomes-register",
+      "design": "restyled",
+      "path": "vision_hosted",
+      "fields": {
+        "ok": 9,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 87,
+        "total": 96,
+        "correct": 9,
+        "accuracy": 0.0938
+      },
+      "critical": {
+        "ok": 0,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 58,
+        "total": 58,
+        "correct": 0,
+        "accuracy": 0.0
+      }
+    },
+    {
+      "document": "iida-incomes-register",
+      "design": "restyled",
+      "path": "vision_vision",
+      "fields": {
+        "ok": 9,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 87,
+        "total": 96,
+        "correct": 9,
+        "accuracy": 0.0938
+      },
+      "critical": {
+        "ok": 0,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 58,
+        "total": 58,
+        "correct": 0,
+        "accuracy": 0.0
+      }
+    },
+    {
+      "document": "jari-incomes-register",
+      "design": "plain",
+      "path": "text_layer",
+      "fields": {
+        "ok": 31,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 31,
+        "correct": 31,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 19,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 19,
+        "correct": 19,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "jari-incomes-register",
+      "design": "plain",
+      "path": "ocr_hosted",
+      "fields": {
+        "ok": 31,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 31,
+        "correct": 31,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 19,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 19,
+        "correct": 19,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "jari-incomes-register",
+      "design": "plain",
+      "path": "ocr_vision",
+      "fields": {
+        "ok": 31,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 31,
+        "correct": 31,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 19,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 19,
+        "correct": 19,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "jari-incomes-register",
+      "design": "plain",
+      "path": "vision_hosted",
+      "fields": {
+        "ok": 31,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 31,
+        "correct": 31,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 19,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 19,
+        "correct": 19,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "jari-incomes-register",
+      "design": "plain",
+      "path": "vision_vision",
+      "fields": {
+        "ok": 31,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 31,
+        "correct": 31,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 19,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 19,
+        "correct": 19,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "jari-incomes-register",
+      "design": "restyled",
+      "path": "text_layer",
+      "fields": {
+        "ok": 30,
+        "review": 1,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 31,
+        "correct": 30,
+        "accuracy": 0.9677
+      },
+      "critical": {
+        "ok": 18,
+        "review": 1,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 19,
+        "correct": 18,
+        "accuracy": 0.9474
+      }
+    },
+    {
+      "document": "jari-incomes-register",
+      "design": "restyled",
+      "path": "ocr_hosted",
+      "fields": {
+        "ok": 31,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 31,
+        "correct": 31,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 19,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 19,
+        "correct": 19,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "jari-incomes-register",
+      "design": "restyled",
+      "path": "ocr_vision",
+      "fields": {
+        "ok": 31,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 31,
+        "correct": 31,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 19,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 19,
+        "correct": 19,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "jari-incomes-register",
+      "design": "restyled",
+      "path": "vision_hosted",
+      "fields": {
+        "ok": 31,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 31,
+        "correct": 31,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 19,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 19,
+        "correct": 19,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "jari-incomes-register",
+      "design": "restyled",
+      "path": "vision_vision",
+      "fields": {
+        "ok": 31,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 31,
+        "correct": 31,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 19,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 19,
+        "correct": 19,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "sanna-incomes-register",
+      "design": "plain",
+      "path": "text_layer",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "sanna-incomes-register",
+      "design": "plain",
+      "path": "ocr_hosted",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "sanna-incomes-register",
+      "design": "plain",
+      "path": "ocr_vision",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "sanna-incomes-register",
+      "design": "plain",
+      "path": "vision_hosted",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "sanna-incomes-register",
+      "design": "plain",
+      "path": "vision_vision",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "sanna-incomes-register",
+      "design": "restyled",
+      "path": "text_layer",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "sanna-incomes-register",
+      "design": "restyled",
+      "path": "ocr_hosted",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "sanna-incomes-register",
+      "design": "restyled",
+      "path": "ocr_vision",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "sanna-incomes-register",
+      "design": "restyled",
+      "path": "vision_hosted",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    },
+    {
+      "document": "sanna-incomes-register",
+      "design": "restyled",
+      "path": "vision_vision",
+      "fields": {
+        "ok": 11,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 11,
+        "correct": 11,
+        "accuracy": 1.0
+      },
+      "critical": {
+        "ok": 7,
+        "review": 0,
+        "correct_null": 0,
+        "wrong": 0,
+        "missing": 0,
+        "total": 7,
+        "correct": 7,
+        "accuracy": 1.0
+      }
+    }
+  ],
+  "findings": [
+    {
+      "rendering": "aleksi-dental-invoice",
+      "path": "text_layer",
+      "field": "invoice_date",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "missing"
+      ],
+      "expected": "2026-09-22",
+      "got": null
+    },
+    {
+      "rendering": "jari-incomes-register.restyled",
+      "path": "text_layer",
+      "field": "entries[3].gross",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "missing"
+      ],
+      "expected": {
+        "cents": 66240,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint",
+      "path": "text_layer",
+      "field": "deductions[0].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 7680,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint",
+      "path": "text_layer",
+      "field": "deductions[1].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 3738,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint",
+      "path": "text_layer",
+      "field": "deductions[2].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 456,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint",
+      "path": "text_layer",
+      "field": "deductions[3].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 451,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint",
+      "path": "text_layer",
+      "field": "gross",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 51200,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint",
+      "path": "text_layer",
+      "field": "net",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 38857,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "aleksi-dental-invoice.scan",
+      "path": "ocr_hosted",
+      "field": "invoice_date",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "missing"
+      ],
+      "expected": "2026-09-22",
+      "got": null
+    },
+    {
+      "rendering": "aleksi-dental-invoice.scan",
+      "path": "ocr_vision",
+      "field": "invoice_date",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "missing"
+      ],
+      "expected": "2026-09-22",
+      "got": null
+    },
+    {
+      "rendering": "aleksi-dental-invoice.scan",
+      "path": "ocr_vision",
+      "field": "issuer",
+      "result": "wrong",
+      "critical": false,
+      "reasons": [],
+      "expected": "Hammaslääkäriasema Lumikallio Oy",
+      "got": "Hammashoitolaitos Hammaslääkäriasema Lumikallio Oy"
+    },
+    {
+      "rendering": "aleksi-yleistuki.scan",
+      "path": "ocr_vision",
+      "field": "legal_basis",
+      "result": "wrong",
+      "critical": false,
+      "reasons": [],
+      "expected": [
+        "Laki yleistuesta 2 luku 5 §"
+      ],
+      "got": [
+        "Laki yleistuestä 2 luku 5 §"
+      ]
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "ocr_vision",
+      "field": "entries[0].payer",
+      "result": "wrong",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kirjakauppa Esimerkki Oy",
+      "got": "Kirkkauppa Esimerkki Oy"
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "ocr_vision",
+      "field": "entries[1].payer",
+      "result": "wrong",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kirjakauppa Esimerkki Oy",
+      "got": "Kirkkauppa Esimerkki Oy"
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "ocr_vision",
+      "field": "entries[2].payer",
+      "result": "wrong",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kirjakauppa Esimerkki Oy",
+      "got": "Kirkkauppa Esimerkki Oy"
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "ocr_vision",
+      "field": "entries[3].payer",
+      "result": "wrong",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kirjakauppa Esimerkki Oy",
+      "got": "Kirkkauppa Esimerkki Oy"
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "ocr_vision",
+      "field": "entries[4].payer",
+      "result": "wrong",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kirjakauppa Esimerkki Oy",
+      "got": "Kirkkauppa Esimerkki Oy"
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[0].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 152000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[0].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[0].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kirjakauppa Esimerkki Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[0].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-01-30",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[10].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-01-01",
+        "end": "2026-01-31"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[10].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 29600,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[10].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[10].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[10].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-01-02",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[11].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-02-01",
+        "end": "2026-02-28"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[11].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 27938,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[11].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[11].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[11].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-02-02",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[12].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-02-01",
+        "end": "2026-02-28"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[12].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 29600,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[12].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[12].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[12].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-02-02",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[13].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-03-01",
+        "end": "2026-03-31"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[13].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 27938,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[13].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[13].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[13].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-03-02",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[14].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-03-01",
+        "end": "2026-03-31"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[14].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 29600,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[14].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[14].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[14].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-03-02",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[15].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-04-01",
+        "end": "2026-04-30"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[15].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 27938,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[15].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[15].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[15].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-04-01",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[16].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-04-01",
+        "end": "2026-04-30"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[16].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 29600,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[16].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[16].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[16].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-04-01",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[17].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-09-01",
+        "end": "2026-09-30"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[17].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 27938,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[17].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[17].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[17].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-09-01",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[18].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-09-01",
+        "end": "2026-09-30"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[18].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 29600,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[18].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[18].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[18].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-09-01",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[1].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 160000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[1].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[1].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kirjakauppa Esimerkki Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[1].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-02-27",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[2].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 76000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[2].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[2].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kirjakauppa Esimerkki Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[2].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-03-13",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[3].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 92000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[3].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[3].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kirjakauppa Esimerkki Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[3].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-03-31",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[4].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 160000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[4].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[4].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kirjakauppa Esimerkki Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[4].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-04-30",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[5].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 300000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[5].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[5].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Datatiimi Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[5].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-05-29",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[6].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 300000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[6].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[6].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Datatiimi Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[6].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-06-30",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[7].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 300000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[7].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[7].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Datatiimi Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[7].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-07-31",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[8].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 300000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[8].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[8].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Datatiimi Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[8].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-08-31",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[9].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-01-01",
+        "end": "2026-01-31"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[9].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 27938,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[9].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[9].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "entries[9].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-01-02",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_hosted",
+      "field": "reporting_period",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "start": "2026-01-01",
+        "end": "2026-09-28"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[0].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 152000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[0].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[0].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kirjakauppa Esimerkki Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[0].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-01-30",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[10].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-01-01",
+        "end": "2026-01-31"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[10].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 29600,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[10].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[10].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[10].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-01-02",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[11].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-02-01",
+        "end": "2026-02-28"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[11].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 27938,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[11].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[11].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[11].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-02-02",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[12].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-02-01",
+        "end": "2026-02-28"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[12].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 29600,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[12].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[12].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[12].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-02-02",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[13].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-03-01",
+        "end": "2026-03-31"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[13].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 27938,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[13].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[13].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[13].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-03-02",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[14].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-03-01",
+        "end": "2026-03-31"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[14].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 29600,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[14].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[14].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[14].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-03-02",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[15].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-04-01",
+        "end": "2026-04-30"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[15].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 27938,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[15].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[15].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[15].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-04-01",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[16].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-04-01",
+        "end": "2026-04-30"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[16].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 29600,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[16].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[16].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[16].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-04-01",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[17].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-09-01",
+        "end": "2026-09-30"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[17].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 27938,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[17].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[17].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[17].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-09-01",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[18].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-09-01",
+        "end": "2026-09-30"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[18].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 29600,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[18].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[18].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[18].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-09-01",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[1].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 160000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[1].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[1].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kirjakauppa Esimerkki Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[1].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-02-27",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[2].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 76000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[2].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[2].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kirjakauppa Esimerkki Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[2].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-03-13",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[3].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 92000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[3].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[3].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kirjakauppa Esimerkki Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[3].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-03-31",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[4].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 160000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[4].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[4].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kirjakauppa Esimerkki Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[4].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-04-30",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[5].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 300000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[5].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[5].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Datatiimi Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[5].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-05-29",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[6].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 300000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[6].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[6].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Datatiimi Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[6].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-06-30",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[7].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 300000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[7].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[7].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Datatiimi Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[7].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-07-31",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[8].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 300000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[8].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[8].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Datatiimi Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[8].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-08-31",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[9].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-01-01",
+        "end": "2026-01-31"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[9].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 27938,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[9].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[9].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "entries[9].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-01-02",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.restyled.scan",
+      "path": "vision_vision",
+      "field": "reporting_period",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "start": "2026-01-01",
+        "end": "2026-09-28"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[0].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 152000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[0].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[0].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kirjakauppa Esimerkki Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[0].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-01-30",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[10].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-01-01",
+        "end": "2026-01-31"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[10].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 29600,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[10].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[10].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[10].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-01-02",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[11].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-02-01",
+        "end": "2026-02-28"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[11].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 27938,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[11].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[11].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[11].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-02-02",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[12].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-02-01",
+        "end": "2026-02-28"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[12].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 29600,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[12].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[12].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[12].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-02-02",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[13].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-03-01",
+        "end": "2026-03-31"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[13].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 27938,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[13].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[13].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[13].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-03-02",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[14].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-03-01",
+        "end": "2026-03-31"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[14].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 29600,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[14].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[14].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[14].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-03-02",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[15].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-04-01",
+        "end": "2026-04-30"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[15].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 27938,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[15].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[15].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[15].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-04-01",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[16].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-04-01",
+        "end": "2026-04-30"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[16].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 29600,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[16].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[16].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[16].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-04-01",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[17].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-09-01",
+        "end": "2026-09-30"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[17].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 27938,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[17].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[17].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[17].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-09-01",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[18].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-09-01",
+        "end": "2026-09-30"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[18].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 29600,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[18].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[18].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[18].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-09-01",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[1].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 160000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[1].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[1].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kirjakauppa Esimerkki Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[1].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-02-27",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[2].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 76000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[2].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[2].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kirjakauppa Esimerkki Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[2].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-03-13",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[3].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 92000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[3].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[3].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kirjakauppa Esimerkki Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[3].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-03-31",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[4].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 160000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[4].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[4].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kirjakauppa Esimerkki Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[4].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-04-30",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[5].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 300000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[5].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[5].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Datatiimi Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[5].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-05-29",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[6].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 300000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[6].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[6].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Datatiimi Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[6].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-06-30",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[7].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 300000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[7].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[7].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Datatiimi Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[7].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-07-31",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[8].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 300000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[8].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[8].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Datatiimi Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[8].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-08-31",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[9].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-01-01",
+        "end": "2026-01-31"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[9].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 27938,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[9].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[9].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "entries[9].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-01-02",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_hosted",
+      "field": "reporting_period",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "start": "2026-01-01",
+        "end": "2026-09-28"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[0].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 152000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[0].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[0].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kirjakauppa Esimerkki Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[0].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-01-30",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[10].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-01-01",
+        "end": "2026-01-31"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[10].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 29600,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[10].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[10].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[10].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-01-02",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[11].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-02-01",
+        "end": "2026-02-28"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[11].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 27938,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[11].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[11].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[11].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-02-02",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[12].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-02-01",
+        "end": "2026-02-28"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[12].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 29600,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[12].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[12].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[12].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-02-02",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[13].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-03-01",
+        "end": "2026-03-31"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[13].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 27938,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[13].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[13].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[13].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-03-02",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[14].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-03-01",
+        "end": "2026-03-31"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[14].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 29600,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[14].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[14].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[14].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-03-02",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[15].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-04-01",
+        "end": "2026-04-30"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[15].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 27938,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[15].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[15].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[15].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-04-01",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[16].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-04-01",
+        "end": "2026-04-30"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[16].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 29600,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[16].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[16].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[16].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-04-01",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[17].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-09-01",
+        "end": "2026-09-30"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[17].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 27938,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[17].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[17].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[17].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-09-01",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[18].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-09-01",
+        "end": "2026-09-30"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[18].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 29600,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[18].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[18].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[18].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-09-01",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[1].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 160000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[1].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[1].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kirjakauppa Esimerkki Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[1].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-02-27",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[2].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 76000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[2].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[2].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kirjakauppa Esimerkki Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[2].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-03-13",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[3].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 92000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[3].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[3].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kirjakauppa Esimerkki Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[3].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-03-31",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[4].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 160000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[4].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[4].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kirjakauppa Esimerkki Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[4].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-04-30",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[5].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 300000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[5].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[5].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Datatiimi Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[5].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-05-29",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[6].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 300000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[6].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[6].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Datatiimi Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[6].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-06-30",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[7].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 300000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[7].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[7].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Datatiimi Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[7].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-07-31",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[8].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 300000,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[8].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "wages",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[8].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Datatiimi Oy",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[8].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-08-31",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[9].earning_period",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": {
+        "start": "2026-01-01",
+        "end": "2026-01-31"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[9].gross",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "cents": 27938,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[9].income_type",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "benefit",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[9].payer",
+      "result": "missing",
+      "critical": false,
+      "reasons": [],
+      "expected": "Kansaneläkelaitos",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "entries[9].payment_date",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": "2026-01-02",
+      "got": null
+    },
+    {
+      "rendering": "iida-incomes-register.scan",
+      "path": "vision_vision",
+      "field": "reporting_period",
+      "result": "missing",
+      "critical": true,
+      "reasons": [],
+      "expected": {
+        "start": "2026-01-01",
+        "end": "2026-09-28"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-health-invoice.scan",
+      "path": "ocr_vision",
+      "field": "issuer",
+      "result": "wrong",
+      "critical": false,
+      "reasons": [],
+      "expected": "Lääkäriasema Kivijärvi Oy",
+      "got": "Lääärriasema Kivijärvi Oy"
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "ocr_hosted",
+      "field": "deductions[0].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 7680,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "ocr_hosted",
+      "field": "deductions[1].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 3738,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "ocr_hosted",
+      "field": "deductions[2].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 456,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "ocr_hosted",
+      "field": "deductions[3].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 451,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "ocr_hosted",
+      "field": "gross",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 51200,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "ocr_hosted",
+      "field": "net",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 38857,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "ocr_vision",
+      "field": "deductions[0].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 7680,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "ocr_vision",
+      "field": "deductions[1].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 3738,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "ocr_vision",
+      "field": "deductions[2].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 456,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "ocr_vision",
+      "field": "deductions[3].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 451,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "ocr_vision",
+      "field": "gross",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 51200,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "ocr_vision",
+      "field": "net",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 38857,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "vision_hosted",
+      "field": "deductions[0].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 7680,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "vision_hosted",
+      "field": "deductions[1].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 3738,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "vision_hosted",
+      "field": "deductions[2].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 456,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "vision_hosted",
+      "field": "deductions[3].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 451,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "vision_hosted",
+      "field": "gross",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 51200,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "vision_hosted",
+      "field": "net",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 38857,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "vision_vision",
+      "field": "deductions[0].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 7680,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "vision_vision",
+      "field": "deductions[1].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 3738,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "vision_vision",
+      "field": "deductions[2].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 456,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "vision_vision",
+      "field": "deductions[3].amount",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 451,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "vision_vision",
+      "field": "gross",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 51200,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-payslip-misprint.scan",
+      "path": "vision_vision",
+      "field": "net",
+      "result": "review",
+      "critical": true,
+      "reasons": [
+        "sum_mismatch"
+      ],
+      "expected": {
+        "cents": 38857,
+        "currency": "EUR"
+      },
+      "got": null
+    },
+    {
+      "rendering": "jari-toimeentulotuki.scan",
+      "path": "ocr_vision",
+      "field": "legal_basis",
+      "result": "wrong",
+      "critical": false,
+      "reasons": [],
+      "expected": [
+        "Laki toimeentulotuesta (1412/1997) 7 a §",
+        "Laki toimeentulotuesta (1412/1997) 11 §"
+      ],
+      "got": [
+        "Laki toimeentulotuuesta (1412/1997) 7 a §",
+        "Laki toimeentulotuuesta (1412/1997) 11 §"
+      ]
+    },
+    {
+      "rendering": "sanna-housing-allowance.scan",
+      "path": "ocr_vision",
+      "field": "legal_basis",
+      "result": "wrong",
+      "critical": false,
+      "reasons": [],
+      "expected": [
+        "Laki yleisestä asumistuesta (938/2014) 7 §"
+      ],
+      "got": [
+        "Laki yleistä asumistuesta (938/2014) 7 §"
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "stage": "extract",
+      "rendering": "iida-incomes-register.restyled.scan",
+      "where": "vision_hosted",
+      "error": "ModelRequestError"
+    },
+    {
+      "stage": "extract",
+      "rendering": "iida-incomes-register.restyled.scan",
+      "where": "vision_vision",
+      "error": "ModelRequestError"
+    },
+    {
+      "stage": "extract",
+      "rendering": "iida-incomes-register.scan",
+      "where": "vision_hosted",
+      "error": "ModelRequestError"
+    },
+    {
+      "stage": "extract",
+      "rendering": "iida-incomes-register.scan",
+      "where": "vision_vision",
+      "error": "ModelRequestError"
+    }
+  ],
+  "latency_seconds": {
+    "classify ocr_hosted": {
+      "count": 32,
+      "median": 0.69,
+      "p90": 1.03,
+      "max": 3.18
+    },
+    "classify ocr_vision": {
+      "count": 32,
+      "median": 0.71,
+      "p90": 2.23,
+      "max": 2.99
+    },
+    "classify text_layer": {
+      "count": 32,
+      "median": 0.7,
+      "p90": 1.13,
+      "max": 2.04
+    },
+    "end to end ocr_hosted": {
+      "count": 24,
+      "median": 7.27,
+      "p90": 12.16,
+      "max": 24.79
+    },
+    "end to end ocr_vision": {
+      "count": 24,
+      "median": 6.08,
+      "p90": 16.29,
+      "max": 21.53
+    },
+    "end to end text_layer": {
+      "count": 24,
+      "median": 2.0,
+      "p90": 6.72,
+      "max": 7.47
+    },
+    "end to end vision_hosted": {
+      "count": 24,
+      "median": 8.8,
+      "p90": 14.4,
+      "max": 21.47
+    },
+    "end to end vision_vision": {
+      "count": 24,
+      "median": 7.34,
+      "p90": 16.87,
+      "max": 18.17
+    },
+    "extract ocr_hosted": {
+      "count": 24,
+      "median": 1.49,
+      "p90": 5.74,
+      "max": 8.03
+    },
+    "extract ocr_vision": {
+      "count": 24,
+      "median": 1.25,
+      "p90": 3.65,
+      "max": 8.88
+    },
+    "extract text_layer": {
+      "count": 24,
+      "median": 1.24,
+      "p90": 6.06,
+      "max": 6.54
+    },
+    "extract vision_hosted": {
+      "count": 24,
+      "median": 3.02,
+      "p90": 4.52,
+      "max": 5.55
+    },
+    "extract vision_vision": {
+      "count": 24,
+      "median": 3.02,
+      "p90": 4.52,
+      "max": 5.55
+    },
+    "ocr ocr_hosted": {
+      "count": 32,
+      "median": 5.05,
+      "p90": 9.95,
+      "max": 16.27
+    },
+    "ocr ocr_vision": {
+      "count": 32,
+      "median": 3.57,
+      "p90": 7.81,
+      "max": 11.98
+    }
+  },
+  "redaction": [
+    {
+      "source": "text_layer",
+      "category": "address",
+      "level": "full",
+      "found": 25,
+      "redacted": 24,
+      "not_in_text": 0,
+      "recall": 0.96,
+      "leaks": [
+        {
+          "rendering": "mikael-rental-agreement",
+          "value": "Kauppapuistikko 18 B 9"
+        }
+      ]
+    },
+    {
+      "source": "text_layer",
+      "category": "email",
+      "level": "identifiers",
+      "found": 9,
+      "redacted": 9,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    },
+    {
+      "source": "text_layer",
+      "category": "hetu",
+      "level": "identifiers",
+      "found": 28,
+      "redacted": 28,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    },
+    {
+      "source": "text_layer",
+      "category": "iban",
+      "level": "identifiers",
+      "found": 12,
+      "redacted": 12,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    },
+    {
+      "source": "text_layer",
+      "category": "name",
+      "level": "full",
+      "found": 37,
+      "redacted": 37,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    },
+    {
+      "source": "text_layer",
+      "category": "phone",
+      "level": "identifiers",
+      "found": 11,
+      "redacted": 11,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    },
+    {
+      "source": "ocr_hosted",
+      "category": "address",
+      "level": "full",
+      "found": 25,
+      "redacted": 23,
+      "not_in_text": 0,
+      "recall": 0.92,
+      "leaks": [
+        {
+          "rendering": "mikael-bostadsbidrag.scan",
+          "value": "Handelsesplanaden 18 B 9"
+        },
+        {
+          "rendering": "mikael-rental-agreement.scan",
+          "value": "Kauppapuistikko 18 B 9"
+        }
+      ]
+    },
+    {
+      "source": "ocr_hosted",
+      "category": "email",
+      "level": "identifiers",
+      "found": 9,
+      "redacted": 9,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    },
+    {
+      "source": "ocr_hosted",
+      "category": "hetu",
+      "level": "identifiers",
+      "found": 28,
+      "redacted": 28,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    },
+    {
+      "source": "ocr_hosted",
+      "category": "iban",
+      "level": "identifiers",
+      "found": 12,
+      "redacted": 12,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    },
+    {
+      "source": "ocr_hosted",
+      "category": "name",
+      "level": "full",
+      "found": 37,
+      "redacted": 37,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    },
+    {
+      "source": "ocr_hosted",
+      "category": "phone",
+      "level": "identifiers",
+      "found": 11,
+      "redacted": 11,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    },
+    {
+      "source": "ocr_vision",
+      "category": "address",
+      "level": "full",
+      "found": 23,
+      "redacted": 22,
+      "not_in_text": 2,
+      "recall": 0.9565,
+      "leaks": [
+        {
+          "rendering": "mikael-rental-agreement.scan",
+          "value": "Kauppapuistikko 18 B 9"
+        }
+      ]
+    },
+    {
+      "source": "ocr_vision",
+      "category": "email",
+      "level": "identifiers",
+      "found": 9,
+      "redacted": 9,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    },
+    {
+      "source": "ocr_vision",
+      "category": "hetu",
+      "level": "identifiers",
+      "found": 28,
+      "redacted": 28,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    },
+    {
+      "source": "ocr_vision",
+      "category": "iban",
+      "level": "identifiers",
+      "found": 12,
+      "redacted": 12,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    },
+    {
+      "source": "ocr_vision",
+      "category": "name",
+      "level": "full",
+      "found": 36,
+      "redacted": 36,
+      "not_in_text": 1,
+      "recall": 1.0,
+      "leaks": []
+    },
+    {
+      "source": "ocr_vision",
+      "category": "phone",
+      "level": "identifiers",
+      "found": 11,
+      "redacted": 11,
+      "not_in_text": 0,
+      "recall": 1.0,
+      "leaks": []
+    }
+  ]
+}

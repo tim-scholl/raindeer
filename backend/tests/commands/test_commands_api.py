@@ -38,6 +38,7 @@ from raindeer.commands._framework import (
     IdempotencyConflictError,
     InvalidInputError,
     ObjectNotFoundError,
+    ProposalOutdatedError,
     TransitionNotAllowedError,
     UnknownCommandError,
 )
@@ -334,13 +335,33 @@ async def test_accepting_a_proposal_returns_what_its_command_changed(
     assert accepted.correlation_id == followed_up.correlation_id
 
 
+async def test_accepting_an_outdated_proposal_is_one_409(
+    app: FastAPI, client: httpx.AsyncClient, services: CommandServices
+) -> None:
+    user_id = await register(services)
+    _sign_in(app, user_id)
+    # The fact was resolved without closing the proposal: its follow-up no longer fits.
+    fact = await seed_fact(services, user_id, FactStatus.DISMISSED)
+    proposal = await seed_proposal(services, user_id, fact.id)
+
+    response = await _post(client, "accept_finding", {"finding_id": str(proposal.id)}, new_id())
+
+    assert (response.status_code, response.json()) == (409, {"detail": "proposal_outdated"})
+    assert len(await read_events(services, user_id)) == 1
+
+
 def test_openapi_types_draft_inputs(app: FastAPI) -> None:
     schemas = app.openapi()["components"]["schemas"]
     create, advance = (
         schemas["CreateDraft"]["properties"],
         schemas["AdvanceDraftStatus"]["properties"],
     )
-    assert create["type"] == {"$ref": "#/components/schemas/DraftType"}
+    # Optional: without a type, the source decision's appeal route picks it (task 7.10).
+    assert create["type"]["anyOf"] == [{"$ref": "#/components/schemas/DraftType"}, {"type": "null"}]
+    assert create["language"]["anyOf"] == [
+        {"$ref": "#/components/schemas/Locale"},
+        {"type": "null"},
+    ]
     assert advance["status"] == {"$ref": "#/components/schemas/DraftStatus"}
     # The object types a draft can start from are part of the contract.
     assert schemas["DraftSource"]["properties"]["type"]["enum"] == [
@@ -364,13 +385,13 @@ async def test_a_draft_over_http(
     _sign_in(app, user_id)
     source = await seed_source(services, user_id, ObjectType.DECISION)
     body = {
-        "type": "reconsideration_request",
+        "type": "change_report",
         "source_object": {"type": "decision", "id": str(source.id)},
     }
 
     created = await _post(client, "create_draft", body, new_id())
     draft_id = created.json()["objects"][0]["id"]
-    edit = {"draft_id": draft_id, "fields": {"reason": SENTINEL}}
+    edit = {"draft_id": draft_id, "fields": {"change_description": SENTINEL}}
     edited = await _post(client, "update_draft_fields", edit, new_id())
     step = {"draft_id": draft_id, "status": "ready"}
     advanced = await _post(client, "advance_draft_status", step, new_id())
@@ -384,7 +405,7 @@ async def test_a_draft_over_http(
     # A result names the draft; what was filled in is read back through the views.
     assert SENTINEL not in edited.text
     (draft,) = await read_drafts(services, user_id)
-    assert (draft.status, draft.fields) == (DraftStatus.READY, {"reason": SENTINEL})
+    assert (draft.status, draft.fields) == (DraftStatus.READY, {"change_description": SENTINEL})
     assert draft.source_object == source
     assert len(await read_events(services, user_id)) == 4
 
@@ -409,6 +430,47 @@ async def test_draft_errors_over_http(
     assert (not_found.status_code, not_found.json()) == (404, {"detail": "not_found"})
     assert await read_drafts(services, user_id) == [draft]
     assert len(await read_events(services, user_id)) == 1
+
+
+async def test_fields_outside_the_spec_are_422_with_location_and_type(
+    app: FastAPI, client: httpx.AsyncClient, services: CommandServices
+) -> None:
+    user_id = await register(services)
+    _sign_in(app, user_id)
+    draft = await seed_draft(services, user_id)
+    fields = {"reason": SENTINEL, "reply_format": SENTINEL.lower(), "own_words": "x" * 4001}
+    body = {"draft_id": str(draft.id), "fields": fields}
+
+    response = await _post(client, "update_draft_fields", body, new_id())
+
+    assert response.status_code == 422
+    assert response.json() == {
+        "detail": [
+            {"loc": ["body", "fields"], "type": "unknown_field"},
+            {"loc": ["body", "fields", "reply_format"], "type": "unknown_code"},
+            {"loc": ["body", "fields", "own_words"], "type": "too_long"},
+        ]
+    }
+    assert SENTINEL not in response.text and SENTINEL.lower() not in response.text
+    assert await read_drafts(services, user_id) == [draft]
+
+
+async def test_a_source_the_spec_doesnt_take_is_422(
+    app: FastAPI, client: httpx.AsyncClient, services: CommandServices
+) -> None:
+    user_id = await register(services)
+    _sign_in(app, user_id)
+    # A housing allowance decision with no appeal instructions: not one to appeal.
+    source = await seed_source(services, user_id, ObjectType.DECISION)
+    body = {"type": "appeal", "source_object": {"type": "decision", "id": str(source.id)}}
+
+    response = await _post(client, "create_draft", body, new_id())
+
+    assert (response.status_code, response.json()) == (
+        422,
+        {"detail": [{"loc": ["body", "source_object"], "type": "wrong_appeal_route"}]},
+    )
+    assert await read_drafts(services, user_id) == []
 
 
 async def test_refused_draft_fields_are_422_without_names_or_texts(
@@ -479,6 +541,7 @@ def test_every_command_error_has_an_http_status() -> None:
         (ObjectNotFoundError("x"), 404),
         (TransitionNotAllowedError("x"), 409),
         (IdempotencyConflictError("x"), 409),
+        (ProposalOutdatedError("x"), 409),
     ],
 )
 def test_error_statuses_follow_the_adr(error: CommandError, status: int) -> None:

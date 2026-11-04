@@ -1,11 +1,13 @@
 """answer_onboarding: onboarding answers become facts (user; an agent proposes; ADR-0008).
 
 A user's answer is a confirmed fact and replaces what was believed or proposed for its key.
-An agent's answer is a proposed fact plus a finding whose follow-up command confirms it.
+An agent's answer is a proposed fact plus a finding whose follow-up command confirms it; an
+answer still waiting in the inbox with the same value gets that fact and finding back.
 """
 
 from collections.abc import Sequence
 from typing import Annotated, Self
+from uuid import UUID
 
 from pydantic import Field, model_validator
 
@@ -22,11 +24,13 @@ from raindeer.commands._framework import (
     CommandContext,
     CommandInput,
     command,
+    open_proposals,
     record_proposal,
 )
 from raindeer.db.repositories import FactRepository
 from raindeer.domain.actors import ActorKind
-from raindeer.domain.fact_keys import FACT_KEYS, fact_key, validate_fact_value
+from raindeer.domain.fact_keys import FACT_KEYS, ProvenanceKind, fact_key, validate_fact_value
+from raindeer.domain.models import Fact
 from raindeer.domain.refs import ObjectRef, ObjectType, ResultRef
 from raindeer.domain.statuses import FactStatus
 from raindeer.domain.values import FactValue
@@ -91,10 +95,16 @@ async def _propose(ctx: CommandContext, input: AnswerOnboarding) -> list[ResultR
     """An agent's answers change nothing that is believed: one finding per proposed fact,
     because accepting a finding runs one follow-up command."""
     facts = FactRepository(ctx.session, ctx.cipher)
+    waiting = await _waiting_answers(ctx)
     refs: list[ResultRef] = []
     for answer in input.answers:
-        fact = new_user_fact(ctx, answer.key, answer.value, FactStatus.PROPOSED)
-        await facts.add(fact)
+        same = [f for f in waiting if (f.key, f.value) == (answer.key, answer.value)]
+        if same:
+            # Proposing it again returns the open finding (ADR-0008 amendment 2026-11-03).
+            fact = same[0]
+        else:
+            fact = new_user_fact(ctx, answer.key, answer.value, FactStatus.PROPOSED)
+            await facts.add(fact)
         proposal = await record_proposal(
             ctx,
             CONFIRM_FACT,
@@ -103,3 +113,22 @@ async def _propose(ctx: CommandContext, input: AnswerOnboarding) -> list[ResultR
         )
         refs += [fact_ref(fact), proposal]
     return refs
+
+
+async def _waiting_answers(ctx: CommandContext) -> list[Fact]:
+    """Agents' answers still in the inbox: the proposed facts of open `confirm_fact` proposals."""
+    facts = FactRepository(ctx.session, ctx.cipher)
+    waiting = []
+    for _, proposal in await open_proposals(ctx, CONFIRM_FACT):
+        fact_id = proposal.input.get("fact_id")
+        fact = await facts.get(UUID(fact_id)) if isinstance(fact_id, str) else None
+        # A document's proposed fact has its own review; only stated answers are compared.
+        if (
+            fact is not None
+            and fact.status is FactStatus.PROPOSED
+            and fact.source_type is ProvenanceKind.USER
+            and fact.valid_from is None
+            and fact.valid_to is None
+        ):
+            waiting.append(fact)
+    return waiting

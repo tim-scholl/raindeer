@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRaportti tuloonsaajalle\n2.10.2026\nklo 10.41\n\nTULOREKISTERI\nTULOREKISTERIOTE\n\nTulonsaaja: Aleksi Niemelä\nTunniste [HETU]\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.9.2026–30.9.2026\n\nTEST · sivu 1\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTulorekisteriote\n\nAikaväli: 1.9.2026-30.9.2026\n1(1)\n\nMaksetut palkat\n\nMaksaja: Varastopalvelu Kide Oy, TEST-0000005\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 |  |  |\n| 15.9.2026 | Suoritukset yhteensä | 812,50 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työntekijän työeläkevakuutusmaksut | 59,31 |\n|  | Työntekijän työttömyysvakuutusmaksut | 7,23 |\n|  | Ennakonpidätykset | 150,31 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 812,50 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työntekijän työeläkevakuutusmaksut | 59,31 |\n|  | Työntekijän työttömyysvakuutusmaksut | 7,23 |\n|  | Ennakonpidätykset | 150,31 |\n\nMaksetut etuudet\n\nMaksaja: Kansaneläkelaitos\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 |  |  |\n| 3.9.2026 | Yleistuki, ajalle 1.8.2026-31.8.2026 | 597,60 |\n|  | Ennakonpidätykset | 110,56 |\n| Kuukausi yhteensä | Yleistuki, ajalle 1.8.2026-31.8.2026 | 597,60 |\n|  | Ennakonpidätykset | 110,56 |\n\nTEST · sivu 2\n",
+            "content": "Document text:\n\nTEST - SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nRaportti tulonsaajalle\n2.10.2026\nklo 10.41\n\nTULOREKISTERI\n\nTULOREKISTERIOTE\n\nTulonsaaja: [NAME]\nTunniste [HETU]\nMaakoodi: FI Suomi\nTunnisteen tyyppi: Henkilötunnus (suomalainen)\nAikaväli: 1.9.2026–30.9.2026\n\nTEST · sivu 1\n\n---\n\nTEST – SYNTETIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nTULOREKISTERIOTE\n\nAikaväli: 1.9.2026-30.9.2026\n1(1)\n\n# Maksetut palkat\n\n**Maksaja: Varastopalvelu Kide Oy, TEST-0000005**\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 |  |  |\n| 15.9.2026 | Suoritukset yhteensä | 812,50 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työntekijän työeläkevakuutusmaksut | 59,31 |\n|  | Työntekijän työttömyysvakuutusmaksut | 7,23 |\n|  | Ennakonpidätykset | 150,31 |\n| Kuukausi yhteensä | Suoritukset yhteensä | 812,50 |\n|  | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Sairausvakuutusmaksun perusteena olevat tulot | 812,50 |\n|  | Työntekijän työeläkevakuutusmaksut | 59,31 |\n|  | Työntekijän työttömyysvakuutusmaksut | 7,23 |\n|  | Ennakonpidätykset | 150,31 |\n\n# Maksetut etuudet\n\n**Maksaja: Kansaneläkelaitos**\n\n| Maksupäivä | Tulon tai maksun tyyppi | Summa |\n|---|---|---|\n| Syyskuu 2026 |  |  |\n| 3.9.2026 | Ylelstuki, ajalle 1.8.2026–31.8.2026 | 597,60 |\n|  | Ennakonpidätykset | 110,56 |\n| Kuukausi yhteensä | Ylelstuki, ajalle 1.8.2026–31.8.2026 | 597,60 |\n|  | Ennakonpidätykset | 110,56 |\n\nTEST · sivu 2\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "55f6defca42e730632f3361c05ee449e45622aa81ea57c7c5d1ecae8a058b574",
+      "hash": "df2a26a9f7ce6c6b2441cadaa6464c6eb0a61788c6036a31ef80e11d107eaf16",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"incomes_register_extract\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"incomes_register_extract\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish, says TEST synthetic test document. It is TULOREKISTERIOTE, report to income recipient, period, paid wages and benefits. This is incomes_register_extract. Draft? It says TEST - SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, synthetic test document. Is that draft? It says not a real document, but not necessarily not in force? It is a test document, likely not a real official extract. But schema draft only for offer/draft/not signed. \"TEST - SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" could be considered not a real document, but not explicitly draft/luonnos. Need decide. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" = not a real document. Does that imply not in force? It is synthetic test document, not real. But not one of listed words. Could be false because not draft/offer/not signed. It is a test extract, but type still incomes_register_extract. Need output JSON string no extra. Ensure valid. {\"document_type\":\"incomes_register_extract\",\"draft\":false}. Need maybe draft true? Let's analyze carefully.\n\nUser: \"You sort Finnish and Swedish documents that a person has received. You get the text of the first pages of one document, from the file or read from a scan. Personal identifiers ... Answer with JSON: document_type and draft.\"\n\nDocument text: \"TEST - SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" repeated. It is clearly a synthetic test document, not real. But classification by what document is. It is an incomes register extract. Draft: \"draft is true only when the text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed (tarjous, luonnos, ei allekirjoitettu; anbud, utkast). A signature section ... not sign of draft... A job offer or rental offer with draft contract attached is a draft... Otherwise draft false.\"\n\n\"TEST - SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" means \"TEST - SYNTHETIC TEST DOCUMENT, NOT A REAL DOCUMENT\". Does that say not in force yet? It says not a real document, maybe not in force. But not explicitly offer/draft/not signed. The strict condition: only when text itself says document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"not a real document\" could be a broader not in force? But examples are specific. It might be a test document, not a real document, so not in force? However, if it's a synthetic test document, it's not a real document at all, but the task likely expects draft false unless explicit draft. The phrase \"EI OIKEA ASIAKIRJA\" could be interpreted as not a real document, not a draft. It doesn't say \"luonnos\" or \"ei allekirjoitettu\". It says test. I'd set false.\n\nNeed final only JSON. Ensure no markdown.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish, says TEST synthetic test document. It is TULOREKISTERIOTE, report to income recipient, period, paid wages and benefits. This is incomes_register_extract. Draft? It says TEST - SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, synthetic test document. Is that draft? It says not a real document, but not necessarily not in force? It is a test document, likely not a real official extract. But schema draft only for offer/draft/not signed. \"TEST - SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" could be considered not a real document, but not explicitly draft/luonnos. Need decide. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" = not a real document. Does that imply not in force? It is synthetic test document, not real. But not one of listed words. Could be false because not draft/offer/not signed. It is a test extract, but type still incomes_register_extract. Need output JSON string no extra. Ensure valid. {\"document_type\":\"incomes_register_extract\",\"draft\":false}. Need maybe draft true? Let's analyze carefully.\n\nUser: \"You sort Finnish and Swedish documents that a person has received. You get the text of the first pages of one document, from the file or read from a scan. Personal identifiers ... Answer with JSON: document_type and draft.\"\n\nDocument text: \"TEST - SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" repeated. It is clearly a synthetic test document, not real. But classification by what document is. It is an incomes register extract. Draft: \"draft is true only when the text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed (tarjous, luonnos, ei allekirjoitettu; anbud, utkast). A signature section ... not sign of draft... A job offer or rental offer with draft contract attached is a draft... Otherwise draft false.\"\n\n\"TEST - SYNTEETTIINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" means \"TEST - SYNTHETIC TEST DOCUMENT, NOT A REAL DOCUMENT\". Does that say not in force yet? It says not a real document, maybe not in force. But not explicitly offer/draft/not signed. The strict condition: only when text itself says document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"not a real document\" could be a broader not in force? But examples are specific. It might be a test document, not a real document, so not in force? However, if it's a synthetic test document, it's not a real document at all, but the task likely expects draft false unless explicit draft. The phrase \"EI OIKEA ASIAKIRJA\" could be interpreted as not a real document, not a draft. It doesn't say \"luonnos\" or \"ei allekirjoitettu\". It says test. I'd set false.\n\nNeed final only JSON. Ensure no markdown.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099418,
-            "id": "chatcmpl-a824d682-ae3a-45f6-b4ae-c5eff659bd19",
+            "created": 1793698975,
+            "id": "chatcmpl-d5b2236b-8aa5-4652-8f67-efc695d8a603",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.49686224,
+              "created": 1793698975.9480937,
+              "prompt_time": 0.04253704,
+              "queue_time": 0.0027661139999999307,
+              "total_time": 0.5445120334625244
+            },
             "usage": {
-              "completion_tokens": 22,
-              "prompt_tokens": 1765,
-              "total_tokens": 1787
+              "completion_tokens": 786,
+              "completion_tokens_details": {
+                "reasoning_tokens": 771
+              },
+              "prompt_tokens": 1995,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2781
             }
           },
           "status": 200

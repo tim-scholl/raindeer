@@ -24,13 +24,14 @@ from raindeer.config import Settings
 from raindeer.llm.aliases import (
     APPROVED_EXTERNAL_ALIASES,
     DEFAULT_EXTERNAL_ALIASES,
-    RECORDED_EXTERNAL_ALIASES,
+    LOCAL_EXTERNAL_ALIASES,
     Alias,
 )
 from raindeer.llm.client import LlmClient
 from raindeer.llm.errors import EgressRefusedError
-from raindeer.llm.types import ImagePart, Message, PdfDocument
+from raindeer.llm.types import ImagePart, Message, PdfDocument, ToolCall
 from raindeer.prompts.registry import load
+from raindeer.security.outbound import outbound_text
 from raindeer.security.pii import RedactedText, redact
 from raindeer.security.public import public_text
 
@@ -109,7 +110,7 @@ async def test_plain_text_to_a_local_alias_is_sent(
     name: str, call: Call, alias: Alias, reply: Callable[[], Any]
 ) -> None:
     gateway = ScriptedGateway([reply()])
-    async with make_client(gateway) as client:  # as recorded: only raindeer-ocr is external
+    async with make_client(gateway) as client:  # the local mapping: only raindeer-ocr is external
         await call(client, alias, SENTINEL)
     assert len(gateway.requests) == 1
 
@@ -142,6 +143,65 @@ async def test_a_plain_document_among_public_ones_is_refused() -> None:
     assert gateway.requests == []
 
 
+@pytest.mark.parametrize(("name", "call", "alias", "reply"), TEXT_CALLS, ids=TEXT_CALL_IDS)
+async def test_outbound_text_to_an_external_alias_is_sent(
+    name: str, call: Call, alias: Alias, reply: Callable[[], Any]
+) -> None:
+    # Corpus text as it is, the user's words redacted, joined (ADR-0023).
+    gateway = ScriptedGateway([reply()])
+    joined = outbound_text(public_text("TEST hallintolaki 434/2003 6 §: "), _redacted())
+    async with make_client(gateway, external_aliases=EXTERNAL) as client:
+        await call(client, alias, joined)
+    assert len(gateway.requests) == 1
+
+
+def test_outbound_text_refuses_a_plain_str_part() -> None:
+    with pytest.raises(TypeError):
+        outbound_text(public_text("TEST passage: "), SENTINEL)  # type: ignore[arg-type]
+
+
+async def test_outbound_text_changed_after_joining_is_refused() -> None:
+    gateway = ScriptedGateway([])
+    changed = outbound_text(public_text("TEST passage: "), _redacted()) + SENTINEL
+    async with make_client(gateway, external_aliases=EXTERNAL) as client:
+        with pytest.raises(EgressRefusedError):
+            await client.chat(Alias.EXTRACT, [Message("user", changed)], CTX)
+    assert gateway.requests == []
+
+
+def _tool_loop(arguments: str, result: str) -> list[Message]:
+    call = ToolCall(id="call_1", name="look_up", arguments=arguments)
+    return [
+        Message("user", _redacted()),
+        Message("assistant", "", tool_calls=(call,)),
+        Message("tool", result, tool_call_id="call_1"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("arguments", "result"),
+    [(SENTINEL, _redacted()), (_redacted(), SENTINEL)],
+    ids=["plain-arguments", "plain-result"],
+)
+async def test_a_plain_tool_call_or_result_to_an_external_alias_is_refused(
+    arguments: str, result: str
+) -> None:
+    # The model's own arguments go back too: the agents redact them like any text (ADR-0023).
+    gateway = ScriptedGateway([])
+    async with make_client(gateway, external_aliases=EXTERNAL) as client:
+        with pytest.raises(EgressRefusedError):
+            await client.chat(Alias.EXTRACT, _tool_loop(arguments, result), CTX)
+    assert gateway.requests == []
+
+
+async def test_a_redacted_tool_loop_to_an_external_alias_is_sent() -> None:
+    # The assistant's empty text next to its calls carries nothing and passes.
+    gateway = ScriptedGateway([chat_response("TEST answer")])
+    async with make_client(gateway, external_aliases=EXTERNAL) as client:
+        await client.chat(Alias.EXTRACT, _tool_loop(_redacted(), _redacted()), CTX)
+    assert len(gateway.requests) == 1
+
+
 async def test_a_registry_prompt_with_its_user_message_redacted_is_sent() -> None:
     # The system text is committed prompt text without values: public (ADR-0022).
     system, user = load("classify", "v2").render(document_text="TEST Vuokrasopimus")
@@ -159,8 +219,8 @@ async def test_a_registry_prompt_with_its_user_message_redacted_is_sent() -> Non
         (Alias.EXTRACT, EXTERNAL, True),
         (Alias.EMBED, EXTERNAL, True),
         (Alias.OCR, EXTERNAL, False),  # approved
-        (Alias.EXTRACT, RECORDED_EXTERNAL_ALIASES, False),  # local
-        (Alias.OCR, RECORDED_EXTERNAL_ALIASES, False),
+        (Alias.EXTRACT, LOCAL_EXTERNAL_ALIASES, False),  # local
+        (Alias.OCR, LOCAL_EXTERNAL_ALIASES, False),
     ],
 )
 async def test_requires_redaction_for_external_aliases_that_are_not_approved(
@@ -294,13 +354,13 @@ async def test_a_refused_call_leaves_no_trace() -> None:
 # --- settings --------------------------------------------------------------------------------
 
 
-def test_the_approved_default_and_recorded_external_aliases() -> None:
+def test_the_approved_default_and_local_external_aliases() -> None:
     # Changing a set needs a reviewed commit that cites ADR-0017 or ADR-0022.
     assert frozenset({Alias.OCR}) == APPROVED_EXTERNAL_ALIASES
     # Every alias is hosted on the development and showcase mappings (ADR-0022).
     assert frozenset(Alias) == DEFAULT_EXTERNAL_ALIASES
-    # The committed phase 2-3 cassettes were recorded on the local mapping.
-    assert frozenset({Alias.OCR}) == RECORDED_EXTERNAL_ALIASES
+    # Only raindeer-ocr is hosted on the local mapping.
+    assert frozenset({Alias.OCR}) == LOCAL_EXTERNAL_ALIASES
 
 
 def test_settings_default_to_every_alias_and_no_synthetic_mode(

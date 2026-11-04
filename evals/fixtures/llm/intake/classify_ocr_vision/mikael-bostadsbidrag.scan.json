@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTETISKT TESTDOKUMENT, INTE ETT VERKLIGT DOKUMENT\n\nFPA\n\nFolkpensionsanstalten\nBoendestöd\n\nMikael Lindqvist\nHandelsesplanaden 18 B 9\n65100 Vasa\n\nBESLUT\n\nBeslutsdatum\n11.6.2026\nAvsändningsdatum\n12.6.2026\nBeslutets identifierare\nTEST-BB-2026-061137\n\nAllmänt bostadsbidrag\n\nBeslut om beviljande\nSökande\nMikael Lindqvist\nPersonbeteckning\n[HETU]\nAnsökan inkommen\n29.5.2026\n\nDu har beviljats allmänt bostadsbidrag på basis av din ansökan.\n\nBeslut\n\nPeriod\nBostadsbidrag per månad\nBeaktad inkomst per månad\nfr.o.m. 1.7.2026\n296,00 €\n2 150,00 €\n\nMotivering\n\nBostadsbidragets belopp påverkas av hushållets inkomster, boendeutgifter, hushållets storlek och bostadens kommun. Hushållet består av en person.\nSom boendeutgift har hyran 640,00 € per månad beaktats. Vatten och värme ingår i hyran.\nSom inkomst har dina förvärvsinkomster beaktats.\nMeddela FPA om dina inkomster ändras med mer än 400,00 € per månad eller om dina boendeutgifter ändras.\n\nTillämpade bestämmelser\n– Lagen om allmänt bostadsbidrag (938/2014) 7 §\n\nBeslutet har skickats till dig per post.\n\nMer information finns på fpa.fi och i MittFPA.\n\nTEST · sida 1\n\n---\n\nTEST - SYNTETISKT TESTDOKUMENT, INTE ETT VERKLIGT DOKUMENT\n\nANVISNING OM ÄNDRINGSSÖKANDE\n\nOm du är missnöjd med beslutet kan du begära omprövning. Begäran om omprövning ska göras inom 30 dagar från det att du fick del av beslutet.\nOm inte något annat visas anses du ha fått del av ett beslut som skickats per post den sjunde dagen efter att det skickades.\nDu kan begära omprövning i MittFPA eller skriftligen på adressen:\nFPA, PB 10, 00056 FPA\nAnge vilket beslut du begär omprövning av, vilken ändring du kräver och på vilka grunder.\nFPA ger ett beslut med anledning av begäran om omprövning. I det beslutet får ändring sökas genom besvär. Anvisning om besvär ges i samband med beslutet om omprövning.\n\nTEST · sida 2\n",
+            "content": "Document text:\n\nTEST – SYNTETISKT TESTDOKUMENT, [NAME] VERKLIGT DOKUMENT\n\nFPA\n[NAME]\n[NAME]\n\nBESLUT\nBeslutsdatum 11.6.2026\nAvsändningsdatum 12.6.2026\nBeslutets identifierare TEST-BB-2026-061137\n\n[NAME]\nHandel sesplanaden 18 B 9\n65100 Vasa\n\nAllmänt bostadsbidrag\n\nBeslut om beviljande\nSökande [NAME]\nPersonbeteckning [HETU]\n[NAME] inkommen 29.5.2026\n\nDu har beviljats allmänt bostadsbidrag på basis av din ansökan.\n\nBeslut\n\n| Period | Bostadsbidrag per månad | Beaktad inkomst per månad |\n|---|---|---|\n| fr.o.m. 1.7.2026 | 296,00 € | 2 150,00 € |\n\nMotivering\n[NAME] påverkas [NAME], [NAME], hushållets storlek och bostadens kommun. Hushållet består av en person.\n[NAME] har hyran 640,00 € per månad beaktats. Vatten och värme ingår i hyran.\n[NAME] har dina förvärvsinkomster beaktats.\nMeddela FPA om dina inkomster ändras med mer än 400,00 € per månad eller om dina boendeutgifter ändras.\n\nTillämpade bestämmelser\n– Lagen om allmänt bostadsbidrag (938/2014) 7 §\n\nBeslutet har skickats till dig per post.\n\nMer information finns på fpa.fi och i MittFPA.\n\nTEST · sida 1\n\n---\n\nTEST – SYNTETISKT TESTDOKUMENT, [NAME] VERKLIGT DOKUMENT\n\nANVISNING OM ÄNDRINGSSÖKANDE\n\nOm du är missnöjd med beslutet kan du söka ändring i det genom besvär hos besvärnämnden för social trygghet. [NAME] ska lämnas in till FPA inom 30 dagar från det att du fick del av beslutet.\nOm inte något annat visas anses du ha fått del av ett beslut som skickats per post den sjunde dagen efter att det skickades.\n\nDu kan anföra besvär i MittFPA eller skriftligen på adressen:\n\nFPA, PB 10, 00056 FPA\n\nAnge vilket beslut du söker ändring i, [NAME] ändring du kräver och på vilka grunder.\nOm FPA godkänner alla yrkanden i dina besvär rättar FPA själv beslutet. Annars sänder FPA besvåren och sitt utlåtande till besvärnämnden för social trygghet för behandling.\n\nTEST · sida 2\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "b39d745f081b7461ce322e7943709431c479a15d84ad4a0efb5d1cbd8bb20bdb",
+      "hash": "dadbaa8f3914896557904459a02ea67701b2ccf1a3675e4aa1cb17c7f1e84de5",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"kela_decision\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"kela_decision\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Swedish, FPA, BESLUT, allmänt bostadsbidrag, decision. document_type kela_decision. draft? It says TEST – SYNTETISKT TESTDOKUMENT, [NAME] VERKLIGT DOKUMENT. Does text itself say not in force yet? It says test synthetic test document, not real document? \"TEST – SYNTETISKT TESTDOKUMENT, [NAME] VERKLIGT DOKUMENT\" likely means TEST – SYNTHETIC TEST DOCUMENT, [NAME] REAL DOCUMENT? Maybe placeholder? It doesn't call itself offer/draft/not signed. It is a decision with date. Draft false. Need output JSON string no extra. Ensure schema.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Swedish, FPA, BESLUT, allmänt bostadsbidrag, decision. document_type kela_decision. draft? It says TEST – SYNTETISKT TESTDOKUMENT, [NAME] VERKLIGT DOKUMENT. Does text itself say not in force yet? It says test synthetic test document, not real document? \"TEST – SYNTETISKT TESTDOKUMENT, [NAME] VERKLIGT DOKUMENT\" likely means TEST – SYNTHETIC TEST DOCUMENT, [NAME] REAL DOCUMENT? Maybe placeholder? It doesn't call itself offer/draft/not signed. It is a decision with date. Draft false. Need output JSON string no extra. Ensure schema.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100644,
-            "id": "chatcmpl-47770dc6-8c38-4d06-869b-0d3767478a42",
+            "created": 1793699394,
+            "id": "chatcmpl-0f7e5d4a-b467-44f1-92f0-d013198a0dd4",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.187521644,
+              "created": 1793699394.4505117,
+              "prompt_time": 0.031526523,
+              "queue_time": 0.019615353000000002,
+              "total_time": 0.24052929878234863
+            },
             "usage": {
-              "completion_tokens": 21,
-              "prompt_tokens": 1535,
-              "total_tokens": 1556
+              "completion_tokens": 182,
+              "completion_tokens_details": {
+                "reasoning_tokens": 168
+              },
+              "prompt_tokens": 1763,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 1945
             }
           },
           "status": 200

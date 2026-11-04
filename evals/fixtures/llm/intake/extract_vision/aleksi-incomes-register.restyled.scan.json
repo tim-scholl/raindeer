@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"reporting_period\": {\n    \"start\": \"2026-09-01\",\n    \"end\": \"2026-09-30\"\n  },\n  \"entries\": [\n    {\n      \"payer\": \"Varastopalvelu Kide Oy\",\n      \"income_type\": \"wages\",\n      \"payment_date\": \"2026-09-15\",\n      \"earning_period\": null,\n      \"gross\": {\n        \"cents\": 81250,\n        \"currency\": \"EUR\"\n      }\n    },\n    {\n      \"payer\": \"Kansaneläkelaitos\",\n      \"income_type\": \"benefit\",\n      \"payment_date\": \"2026-09-03\",\n      \"earning_period\": {\n        \"start\": \"2026-08-01\",\n        \"end\": \"2026-08-31\"\n      },\n      \"gross\": {\n        \"cents\": 59760,\n        \"currency\": \"EUR\"\n      }\n    }\n  ]\n}",
+                  "content": "\n\n{\"reporting_period\": {\"start\": \"2026-09-01\", \"end\": \"2026-09-30\"}, \"entries\": [{\"payer\": \"Varastopalvelu Kide Oy\", \"income_type\": \"wages\", \"payment_date\": \"2026-09-15\", \"earning_period\": null, \"gross\": {\"cents\": 81250, \"currency\": \"EUR\"}}, {\"payer\": \"Kansaneläkelaitos\", \"income_type\": \"benefit\", \"payment_date\": \"2026-09-03\", \"earning_period\": {\"start\": \"2026-08-01\", \"end\": \"2026-08-31\"}, \"gross\": {\"cents\": 59760, \"currency\": \"EUR\"}}]}",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants me to extract data from a Finnish Incomes Register extract (two pages) into JSON.\n\nLet me carefully read the pages.\n\nPage 1: Header info. Aikaväli: 1.9.2026–30.9.2026. So reporting_period start = 2026-09-01, end = 2026-09-30.\n\nPage 2: Two sections.\n\nSection \"Maksetut palkat\" (Paid wages), Maksaja: Varastopalvelu Kide Oy, TEST-0000005. Payer name without business ID: \"Varastopalvelu Kide Oy\".\n\nTable:\n- Syyskuu 2026 (month header, skip)\n- 15.9.2026 | Suoritukset yhteensä | 812,50\n- (blank date) | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50\n- ... Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50\n- ... Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50\n- ... Sairausvakuutusmaksun perusteena olevat tulot | 812,50\n- ... Työntekijän työeläkevakuutusmaksut | 59,31\n- ... Työntekijän työttömyysvakuutusmaksut | 7,23\n- ... Ennakonpidätykset | 150,31\n- Kuukausi yhteensä ... (skip monthly totals)\n\nSo the payment is one wages payment on 15.9.2026 with gross = Suoritukset yhteensä = 812,50 = 81250 cents. The lines that repeat the amount as basis of insurance contributions are skipped. The deductions (Työntekijän ... maksut, Ennakonpidätykset) are skipped.\n\nEarning period: not printed for this wages payment (no ansaintajakso). So null.\n\nSection \"Maksetut etuudet\" (Paid benefits), Maksaja: Kansaneläkelaitos.\n\nTable:\n- Syyskuu 2026 (skip)\n- 3.9.2026 | Yleistuki, ajalle 1.8.2026–31.8.2026 | 597,60\n- (blank) | Ennakonpidätykset | 110,56\n- Kuukausi yhteensä ... (skip)\n\nSo one benefit payment on 3.9.2026, income_type = benefit, gross = 597,60 = 59760 cents. Earning period: \"ajalle 1.8.2026–31.8.2026\" => start 2026-08-01, end 2026-08-31.\n\nEnnakonpidätykset is a deduction, skip.\n\nSo entries:\n1. payer \"Varastopalvelu Kide Oy\", income_type wages, payment_date 2026-09-15, earning_period null, gross 81250.\n2. payer \"Kansaneläkelaitos\", income_type benefit, payment_date 2026-09-03, earning_period {start 2026-08-01, end 2026-08-31}, gross 59760.\n\nNow produce JSON.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants me to extract data from a Finnish Incomes Register extract (two pages) into JSON.\n\nLet me carefully read the pages.\n\nPage 1: Header info. Aikaväli: 1.9.2026–30.9.2026. So reporting_period start = 2026-09-01, end = 2026-09-30.\n\nPage 2: Two sections.\n\nSection \"Maksetut palkat\" (Paid wages), Maksaja: Varastopalvelu Kide Oy, TEST-0000005. Payer name without business ID: \"Varastopalvelu Kide Oy\".\n\nTable:\n- Syyskuu 2026 (month header, skip)\n- 15.9.2026 | Suoritukset yhteensä | 812,50\n- (blank date) | Työeläkevakuutusmaksun perusteena olevat tulot | 812,50\n- ... Työtapaturma- ja ammattitautivakuutusmaksun perusteena olevat tulot | 812,50\n- ... Työttömyysvakuutusmaksun perusteena olevat tulot | 812,50\n- ... Sairausvakuutusmaksun perusteena olevat tulot | 812,50\n- ... Työntekijän työeläkevakuutusmaksut | 59,31\n- ... Työntekijän työttömyysvakuutusmaksut | 7,23\n- ... Ennakonpidätykset | 150,31\n- Kuukausi yhteensä ... (skip monthly totals)\n\nSo the payment is one wages payment on 15.9.2026 with gross = Suoritukset yhteensä = 812,50 = 81250 cents. The lines that repeat the amount as basis of insurance contributions are skipped. The deductions (Työntekijän ... maksut, Ennakonpidätykset) are skipped.\n\nEarning period: not printed for this wages payment (no ansaintajakso). So null.\n\nSection \"Maksetut etuudet\" (Paid benefits), Maksaja: Kansaneläkelaitos.\n\nTable:\n- Syyskuu 2026 (skip)\n- 3.9.2026 | Yleistuki, ajalle 1.8.2026–31.8.2026 | 597,60\n- (blank) | Ennakonpidätykset | 110,56\n- Kuukausi yhteensä ... (skip)\n\nSo one benefit payment on 3.9.2026, income_type = benefit, gross = 597,60 = 59760 cents. Earning period: \"ajalle 1.8.2026–31.8.2026\" => start 2026-08-01, end 2026-08-31.\n\nEnnakonpidätykset is a deduction, skip.\n\nSo entries:\n1. payer \"Varastopalvelu Kide Oy\", income_type wages, payment_date 2026-09-15, earning_period null, gross 81250.\n2. payer \"Kansaneläkelaitos\", income_type benefit, payment_date 2026-09-03, earning_period {start 2026-08-01, end 2026-08-31}, gross 59760.\n\nNow produce JSON.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099439,
-            "id": "chatcmpl-fbb37d09-b64f-40f5-b953-87d4c120a8f5",
+            "created": 1793698987,
+            "id": "chatcmpl-28a1b170-cf13-499f-b396-ebb99937fc45",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.722367026,
+              "created": 1793698987.7214503,
+              "prompt_time": 0.182166753,
+              "queue_time": 0.582735981,
+              "total_time": 1.4899382591247559
+            },
             "usage": {
-              "completion_tokens": 265,
-              "prompt_tokens": 8111,
-              "total_tokens": 8376
+              "completion_tokens": 1049,
+              "completion_tokens_details": {
+                "reasoning_tokens": 856
+              },
+              "prompt_tokens": 4324,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 3102
+              },
+              "total_tokens": 5373
             }
           },
           "status": 200

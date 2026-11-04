@@ -8,6 +8,7 @@ leaves it, on the golden receipt date: validation's date rules depend on it.
 
 import dataclasses
 import io
+import json
 import logging
 import secrets
 from collections.abc import Iterator, Sequence
@@ -57,7 +58,7 @@ from raindeer.intake.extract import TextExtraction
 from raindeer.intake.facts import plan_facts
 from raindeer.intake.ocr import ocr_provider
 from raindeer.intake.pipeline import IntakeModels
-from raindeer.llm.aliases import RECORDED_EXTERNAL_ALIASES, Alias
+from raindeer.llm.aliases import DEFAULT_EXTERNAL_ALIASES, Alias
 from raindeer.llm.client import LlmClient
 from raindeer.llm.replay import CassetteMissError, ReplayTransport
 from raindeer.llm.tracing import ModelTracer
@@ -82,7 +83,7 @@ SETTINGS = Settings(
     # No retries inside the client: the job's retries are the queue's.
     llm_max_retries=0,
     # As recorded: built at import, before conftest sets the variable (ADR-0022).
-    llm_external_aliases=RECORDED_EXTERNAL_ALIASES,
+    llm_external_aliases=DEFAULT_EXTERNAL_ALIASES,
     synthetic_data_only=False,
 )
 
@@ -112,6 +113,23 @@ class _Unavailable(httpx2.AsyncBaseTransport):
 
     async def handle_async_request(self, request: httpx2.Request) -> httpx2.Response:
         return httpx2.Response(503, json={"error": "TEST unavailable"})
+
+
+BUDGET_EXCEEDED_BODY = (
+    Path(__file__).parents[1] / "llm" / "fixtures" / "budget_exceeded_response.json"
+)
+
+
+class _Rejecting(httpx2.AsyncBaseTransport):
+    """The gateway rejects everything with `status` and `body`; counts the requests."""
+
+    def __init__(self, status: int, body: object) -> None:
+        self._status, self._body = status, body
+        self.requests = 0
+
+    async def handle_async_request(self, request: httpx2.Request) -> httpx2.Response:
+        self.requests += 1
+        return httpx2.Response(self._status, json=self._body)
 
 
 @dataclass
@@ -461,6 +479,40 @@ async def test_an_unavailable_model_is_retried_then_fails_and_can_be_retried(
         services, _models(_pdf_cassettes(DECISION)), document_id, user_id, last_attempt=False
     )
     assert (await _document(services, user_id, document_id)).status is DocumentStatus.EXTRACTED
+
+
+async def test_a_spent_budget_fails_the_document_as_unavailable_at_once(
+    services: CommandServices, user_id: UUID
+) -> None:
+    # The gateway's state, not the document's (task 7.4b): retried by the user once the cap is
+    # raised, not by the queue, which can't help.
+    document_id = await _upload(services, user_id, GOLDEN[DECISION], f"{DECISION}.pdf")
+    capped = _Rejecting(429, json.loads(BUDGET_EXCEEDED_BODY.read_text()))
+
+    await run_intake(services, _models(capped), document_id, user_id, last_attempt=False)
+
+    failed = await _document(services, user_id, document_id)
+    assert (failed.status, failed.failure_reason) == (
+        DocumentStatus.FAILED,
+        DocumentFailureReason.MODELS_UNAVAILABLE,
+    )
+    assert capped.requests == 1
+
+
+async def test_another_rejected_request_fails_the_document_as_extraction_failed(
+    services: CommandServices, user_id: UUID
+) -> None:
+    document_id = await _upload(services, user_id, GOLDEN[DECISION], f"{DECISION}.pdf")
+    rejecting = _Rejecting(401, {"error": {"message": "TEST", "type": "auth_error"}})
+
+    await run_intake(services, _models(rejecting), document_id, user_id, last_attempt=False)
+
+    failed = await _document(services, user_id, document_id)
+    assert (failed.status, failed.failure_reason) == (
+        DocumentStatus.FAILED,
+        DocumentFailureReason.EXTRACTION_FAILED,
+    )
+    assert rejecting.requests == 1
 
 
 async def test_an_unexpected_error_is_retried_without_its_message_then_fails(

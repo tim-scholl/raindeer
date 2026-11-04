@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"issuer\": \"Lääkäriasema Kivijärvi Oy\",\n  \"invoice_date\": \"2026-08-27\",\n  \"due_date\": \"2026-09-17\",\n  \"amount_due\": {\n    \"cents\": 16850,\n    \"currency\": \"EUR\"\n  },\n  \"category\": \"health_care\"\n}",
+                  "content": "\n\n{\"issuer\": \"Lääkäriasema Kivijärvi Oy\", \"invoice_date\": \"2026-08-27\", \"due_date\": \"2026-09-17\", \"amount_due\": {\"cents\": 16850, \"currency\": \"EUR\"}, \"category\": \"health_care\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "Let me read the invoice carefully.\n\nIssuer: \"Lääkäriasema Kivijärvi Oy\" (the letterhead name, without the business ID which is Y-tunnus TEST-0000003).\n\nInvoice date (Laskun päivämäärä): 27.8.2026 → 2026-08-27\nDue date (Eräpäivä): 17.9.2026 → 2026-09-17\nAmount due (Maksettava yhteensä): 168,50 € → 16850 cents\n\nCategory: This is a doctor's visit (Lääkärin vastaanotto, yleislääkäri) - general practitioner. That's health_care (lääkäri). Not dental.\n\nSo category = health_care.\n\nLet me build the JSON.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "Let me read the invoice carefully.\n\nIssuer: \"Lääkäriasema Kivijärvi Oy\" (the letterhead name, without the business ID which is Y-tunnus TEST-0000003).\n\nInvoice date (Laskun päivämäärä): 27.8.2026 → 2026-08-27\nDue date (Eräpäivä): 17.9.2026 → 2026-09-17\nAmount due (Maksettava yhteensä): 168,50 € → 16850 cents\n\nCategory: This is a doctor's visit (Lääkärin vastaanotto, yleislääkäri) - general practitioner. That's health_care (lääkäri). Not dental.\n\nSo category = health_care.\n\nLet me build the JSON.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100322,
-            "id": "chatcmpl-1c41dda7-eed1-42b5-9dbf-81c9c2efa48b",
+            "created": 1793699285,
+            "id": "chatcmpl-aee2762d-3704-4fb6-8cbc-c60466559f57",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.219430722,
+              "created": 1793699285.8491995,
+              "prompt_time": 0.098180399,
+              "queue_time": 0.002742734999999996,
+              "total_time": 0.3220369815826416
+            },
             "usage": {
-              "completion_tokens": 98,
-              "prompt_tokens": 4183,
-              "total_tokens": 4281
+              "completion_tokens": 279,
+              "completion_tokens_details": {
+                "reasoning_tokens": 201
+              },
+              "prompt_tokens": 2403,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2682
             }
           },
           "status": 200

@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Koodipaja Oy\n\nY-tunnus TEST-0000010\n\nKoodikuja 2\n\n00150 Helsinki\n\n# TYÖTARJOUS\n\n24.9.2026\n\nIida Testilä\n\nOpiskelijakatu 5 B 18\n\n00560 Helsinki\n\n# Työtarjous: osa-aikainen ohjelmistokehittäjä\n\nHei, kiitos haastattelusta. Tarjoamme sinulle osa-aikaista, toistaiseksi voimassa olevaa työtä ohjelmistokehittäjänä 1.10.2026 alkaen.\n\nTuntipalkka 20,00 euroa\n\nTyöaika Vaihteleva, 10-25 tuntia viikossa opintojesi mukaan\n\nPalkanmaksu Kerran kuukaudessa, kuukauden viimeisenä pankkipäivänä\n\nKoeaika 3 kuukautta\n\nVastaathan tarjoukseen viimeistään 2.10.2026. Jos hyväksyt tarjouksen, toimita meille verokorttisi ennen ensimmäistä palkanmaksua.\n\nSopimusluonnos on seuraavalla sivulla.\n\nYstävällisin terveisin\n\nNoora Kallio\n\nKoodipaja Oy\n\nTEST · sivu 1\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# TYÖSOPIMUS – LUONNOS\n\nLUONNOS – EI ALLEKIRJOITETTU. TEST-TS-2026-0925\n\n# 1. Sopijapuolet\n\nTyönantaja: Koodipaja Oy, Y-tunnus TEST-0000010, Koodikuja 2, 00150 Helsinki.\n\nTyöntekijä: Iida Testilä, henkilötunnus [HETU], Opiskelijakatu 5 B 18, 00560 Helsinki.\n\n# 2. Työsuhteen kesto\n\nTyösuhde on voimassa toistaiseksi 1.10.2026 alkaen. Koeaika on kolme (3) kuukautta.\n\n# 3. Työtehtävät\n\nOhjelmistokehittäjä (osa-aikainen). Työ tehdään työnantajan toimistossa tai etänä erikseen sovittavalla tavalla.\n\n# 4. Työaika\n\nTyöaika on vaihteleva, vähintään 10 ja enintään 25 tuntia viikossa. Työvuorot sovitaan työntekijän opintojen mukaan viimeistään viikkoa etukäteen.\n\n# 5. Palkka\n\nTuntipalkka on 20,00 euroa. Palkkakausi on kalenterikuukausi, ja palkka maksetaan kuukauden viimeisenä pankkipäivänä tehtyjen tuntien mukaan.\n\n# 6. Vuosiloma\n\nVuosiloma ja lomakorvaus määräytyvät vuosilomalain mukaan.\n\n# 7. Muut ehdot\n\nTyöntekijä toimittaa verokortin työnantajalle ennen ensimmäistä palkanmaksua. Muilta osin noudatetaan työsopimuslakia (55/2001).\n\n# 8. Allekirjoitukset\n\nHelsingissä _________________\n\nTyönantaja, Koodipaja Oy\n\nTyöntekijä\n\nTEST · sivu 2\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Koodipaja Oy\n\nY-tunnus TEST-0000010\n\n[ADDRESS]\n\n00150 Helsinki\n\n# TYÖTARJOUS\n\n24.9.2026\n\n[NAME]\n\n[ADDRESS]\n\n00560 Helsinki\n\n# Työtarjous: osa-aikainen ohjelmistokehittäjä\n\nHei, kiitos haastattelusta. Tarjoamme sinulle osa-aikaista, toistaiseksi voimassa olevaa työtä ohjelmistokehittäjänä 1.10.2026 alkaen.\n\nTuntipalkka 20,00 euroa\n\nTyöaika Vaihteleva, 10-25 tuntia viikossa opintojesi mukaan\n\nPalkanmaksu Kerran kuukaudessa, kuukauden viimeisenä pankkipäivänä\n\nKoeaika 3 kuukautta\n\nVastaathan tarjoukseen viimeistään 2.10.2026. Jos hyväksyt tarjouksen, toimita meille verokorttisi ennen ensimmäistä palkanmaksua.\n\nSopimusluonnos on seuraavalla sivulla.\n\nYstävällisin terveisin\n\n[NAME]\n\nKoodipaja Oy\n\nTEST · sivu 1\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# TYÖSOPIMUS – LUONNOS\n\nLUONNOS – EI ALLEKIRJOITETTU. TEST-TS-2026-0925\n\n# 1. Sopijapuolet\n\nTyönantaja: Koodipaja Oy, Y-tunnus TEST-0000010, [ADDRESS], 00150 Helsinki.\n\nTyöntekijä: [NAME], henkilötunnus [HETU], [ADDRESS], 00560 Helsinki.\n\n# 2. Työsuhteen kesto\n\nTyösuhde on voimassa toistaiseksi 1.10.2026 alkaen. Koeaika on kolme (3) kuukautta.\n\n# 3. Työtehtävät\n\nOhjelmistokehittäjä (osa-aikainen). Työ tehdään työnantajan toimistossa tai etänä erikseen sovittavalla tavalla.\n\n# 4. Työaika\n\nTyöaika on vaihteleva, vähintään 10 ja enintään 25 tuntia viikossa. Työvuorot sovitaan työntekijän opintojen mukaan viimeistään viikkoa etukäteen.\n\n# 5. Palkka\n\nTuntipalkka on 20,00 euroa. Palkkakausi on kalenterikuukausi, ja palkka maksetaan kuukauden viimeisenä pankkipäivänä tehtyjen tuntien mukaan.\n\n# 6. Vuosiloma\n\nVuosiloma ja lomakorvaus määräytyvät vuosilomalain mukaan.\n\n# 7. Muut ehdot\n\nTyöntekijä toimittaa verokortin työnantajalle ennen ensimmäistä palkanmaksua. Muilta osin noudatetaan työsopimuslakia (55/2001).\n\n# 8. Allekirjoitukset\n\nHelsingissä _________________\n\nTyönantaja, Koodipaja Oy\n\nTyöntekijä\n\nTEST · sivu 2\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "b1d493bc8008be83db41a45a6afac8cd747a3d8034ff9a1b3c2a753272bc93b5",
+      "hash": "d90f5ae143da7e052a52879a808e3c6f71c005a15025926b41d931d44b7b5fa1",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"other\",\n  \"draft\": true\n}",
+                  "content": "\n\n{\"document_type\":\"other\",\"draft\":true}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need classify document. User provided Finnish text. Need output JSON only. Need analyze in same language? User request is English? The prompt is English, document Finnish. We can think in English or Finnish? \"same language as user's request\" user's request is English (system prompt). So English okay. Need final JSON only.\n\nDocument: first page is TYÖTARJOUS (job offer) from employer Koodipaja Oy. It says \"Sopimusluonnos on seuraavalla sivulla.\" Then second page is TYÖSOPIMUS – LUONNOS, LUONNOS – EI ALLEKIRJOITETTU. According to instructions: A job offer or a rental offer with a draft contract attached is a draft, whatever its type; give the type of the attached contract, or other when no type above fits it. So a job offer (työtarjous) with a draft employment contract is other and a draft. Here attached contract is employment contract (työsopimus), which is not one of specific types except other. So document_type other, draft true. Need ensure not employment_services_letter because employer job offer never one. Not kela etc.\n\nReturn JSON string no extra. {\"document_type\":\"other\",\"draft\":true}\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need classify document. User provided Finnish text. Need output JSON only. Need analyze in same language? User request is English? The prompt is English, document Finnish. We can think in English or Finnish? \"same language as user's request\" user's request is English (system prompt). So English okay. Need final JSON only.\n\nDocument: first page is TYÖTARJOUS (job offer) from employer Koodipaja Oy. It says \"Sopimusluonnos on seuraavalla sivulla.\" Then second page is TYÖSOPIMUS – LUONNOS, LUONNOS – EI ALLEKIRJOITETTU. According to instructions: A job offer or a rental offer with a draft contract attached is a draft, whatever its type; give the type of the attached contract, or other when no type above fits it. So a job offer (työtarjous) with a draft employment contract is other and a draft. Here attached contract is employment contract (työsopimus), which is not one of specific types except other. So document_type other, draft true. Need ensure not employment_services_letter because employer job offer never one. Not kela etc.\n\nReturn JSON string no extra. {\"document_type\":\"other\",\"draft\":true}\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100064,
-            "id": "chatcmpl-a070bd87-1465-49ef-bbdb-90d7685c9857",
+            "created": 1793699173,
+            "id": "chatcmpl-072c9dd5-ec95-4cea-beed-8d0b4f66ca41",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.151244634,
+              "created": 1793699173.9316065,
+              "prompt_time": 0.039830793,
+              "queue_time": 0.0025211430000000035,
+              "total_time": 0.19570040702819824
+            },
             "usage": {
-              "completion_tokens": 19,
-              "prompt_tokens": 1692,
-              "total_tokens": 1711
+              "completion_tokens": 287,
+              "completion_tokens_details": {
+                "reasoning_tokens": 275
+              },
+              "prompt_tokens": 1887,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2174
             }
           },
           "status": 200

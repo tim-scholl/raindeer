@@ -37,12 +37,12 @@
                     "type": "title"
                   },
                   {
-                    "bottom_right_x": 416,
+                    "bottom_right_x": 414,
                     "bottom_right_y": 274,
                     "confidence_scores": null,
                     "content": "Y-tunnus TEST-0000006",
                     "top_left_x": 162,
-                    "top_left_y": 243,
+                    "top_left_y": 246,
                     "type": "text"
                   },
                   {
@@ -96,7 +96,7 @@
                     "confidence_scores": null,
                     "content": "Jari Salonen",
                     "top_left_x": 159,
-                    "top_left_y": 435,
+                    "top_left_y": 438,
                     "type": "text"
                   },
                   {
@@ -110,11 +110,11 @@
                   },
                   {
                     "bottom_right_x": 341,
-                    "bottom_right_y": 539,
+                    "bottom_right_y": 536,
                     "confidence_scores": null,
                     "content": "00530 Helsinki",
                     "top_left_x": 161,
-                    "top_left_y": 506,
+                    "top_left_y": 508,
                     "type": "text"
                   },
                   {
@@ -154,7 +154,7 @@
                     "type": "text"
                   },
                   {
-                    "bottom_right_x": 1260,
+                    "bottom_right_x": 1258,
                     "bottom_right_y": 677,
                     "confidence_scores": null,
                     "content": "Palkkakausi 1.9.2026 - 15.9.2026",
@@ -181,7 +181,7 @@
                     "type": "text"
                   },
                   {
-                    "bottom_right_x": 1291,
+                    "bottom_right_x": 1290,
                     "bottom_right_y": 798,
                     "confidence_scores": null,
                     "content": "Verokortti Verokortti 2026, 15,0 %",

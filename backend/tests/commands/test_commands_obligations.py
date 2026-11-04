@@ -29,6 +29,7 @@ from raindeer.commands._framework import (
     CommandServices,
     InvalidInputError,
     ObjectNotFoundError,
+    ProposalOutdatedError,
     TransitionNotAllowedError,
     dispatch,
 )
@@ -325,10 +326,13 @@ async def test_an_agents_obligation_whose_date_has_passed_cant_be_accepted(
     (proposal,) = await read_findings(services, user_id)
     _set_clock(services, DAY_AFTER)
 
-    # Checked against today when the user accepts it (owner, task 4.7 planning).
-    with pytest.raises(InvalidInputError) as raised:
+    # Checked against today when the user accepts it (owner, task 4.7 planning); the proposal
+    # no longer fits (task 7.7).
+    with pytest.raises(ProposalOutdatedError) as raised:
         await _run(services, "accept_finding", user_id, {"finding_id": str(proposal.id)})
-    assert raised.value.errors == [{"loc": ["first_due"], "type": "in_the_past"}]
+    refused = raised.value.__cause__
+    assert isinstance(refused, InvalidInputError)
+    assert refused.errors == [{"loc": ["first_due"], "type": "in_the_past"}]
     assert await read_obligations(services, user_id) == []
     assert await read_findings(services, user_id) == [proposal]
 

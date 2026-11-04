@@ -25,6 +25,7 @@ from openai.types.chat import (
     ChatCompletionContentPartParam,
     ChatCompletionFunctionToolParam,
     ChatCompletionMessage,
+    ChatCompletionMessageFunctionToolCallParam,
     ChatCompletionMessageParam,
 )
 from openai.types.completion_usage import CompletionUsage
@@ -35,6 +36,7 @@ from pydantic import BaseModel, SecretStr, ValidationError
 from raindeer.config import Settings
 from raindeer.llm.aliases import APPROVED_EXTERNAL_ALIASES, DEFAULT_EXTERNAL_ALIASES, Alias
 from raindeer.llm.errors import (
+    BUDGET_EXCEEDED,
     EgressRefusedError,
     LlmConfigMissingError,
     ModelRequestError,
@@ -59,6 +61,7 @@ from raindeer.llm.types import (
     ToolSpec,
     Usage,
 )
+from raindeer.security.outbound import OutboundText
 from raindeer.security.pii import RedactedText
 from raindeer.security.public import PublicText
 
@@ -181,6 +184,11 @@ class LlmClient:
             external_aliases=settings.llm_external_aliases,
             synthetic_data_only=settings.synthetic_data_only,
         )
+
+    @property
+    def tracer(self) -> ModelTracer:
+        """For a parent observation over several calls (`ModelTracer.run`, an agent run)."""
+        return self._tracer
 
     async def aclose(self) -> None:
         await self._http.aclose()
@@ -571,13 +579,17 @@ class LlmClient:
         documents: int = 0,
     ) -> None:
         """Refuse content that may not leave the local environment (ADR-0017): for an external
-        alias that isn't approved, text must be `RedactedText` or `PublicText` (ADR-0022), and
-        images and documents need synthetic mode. Runs before tracing, so a refused call leaves
-        no trace."""
+        alias that isn't approved, text must be `RedactedText`, `PublicText` (ADR-0022) or
+        `OutboundText` joined from them (ADR-0023), and images and documents need synthetic
+        mode. Empty text carries nothing and passes. Runs before tracing, so a refused call
+        leaves no trace."""
         if not self.requires_redaction(alias):
             return
         reason: str | None = None
-        if any(not isinstance(text, RedactedText | PublicText) for text in texts):
+        if any(
+            text and not isinstance(text, RedactedText | PublicText | OutboundText)
+            for text in texts
+        ):
             reason = "unredacted_text"
         elif images and not self._synthetic_data_only:
             reason = "image"
@@ -617,11 +629,19 @@ class LlmClient:
         while True:
             attempt += 1
             failure: tuple[int | None, str] | None = None
+            budget = False
             result: object = None
             try:
                 result = await call()
             except APIStatusError as error:
-                failure = (error.status_code, f"status {error.status_code}")
+                # LiteLLM's error type once its `max_budget` is spent, sent with a 429 (captured
+                # in task 7.4). Not temporary, whatever the status (some budget errors come as
+                # 400): rejected at once, so it isn't taken for an outage (ADR-0022, Errors).
+                budget = error.type == BUDGET_EXCEEDED
+                failure = (
+                    error.status_code,
+                    BUDGET_EXCEEDED if budget else f"status {error.status_code}",
+                )
             except APIConnectionError as error:  # includes APITimeoutError
                 failure = (None, type(error).__name__)
             except ValueError:
@@ -635,7 +655,8 @@ class LlmClient:
                 )
             status, reason = failure
             log = log.bind(attempt=attempt, reason=reason)
-            if status is not None and status < 500 and status not in _TRANSIENT_4XX:
+            rejected = status is not None and status < 500 and status not in _TRANSIENT_4XX
+            if rejected or budget:
                 log.warning("llm.request_failed")
                 raise ModelRequestError(alias, status_code=status, reason=reason, attempts=attempt)
             if attempt > self._max_retries:
@@ -652,7 +673,12 @@ def _or_omit(temperature: float | None) -> float | Omit:
 
 
 def _texts(messages: Sequence[Message]) -> list[str]:
-    return [message.content for message in messages]
+    # A tool call's arguments go back to the model in a tool loop, so they are text it is sent.
+    return [
+        text
+        for message in messages
+        for text in (message.content, *(call.arguments for call in message.tool_calls))
+    ]
 
 
 def _images(messages: Sequence[Message]) -> int:
@@ -671,8 +697,31 @@ def _message_param(message: Message) -> ChatCompletionMessageParam:
             return {"role": "user", "content": parts}
         case "user":
             return {"role": "user", "content": message.content}
+        case "assistant" if message.tool_calls:
+            # No text next to the calls is sent as null, as the model returned it.
+            return {
+                "role": "assistant",
+                "content": message.content or None,
+                "tool_calls": [_tool_call_param(call) for call in message.tool_calls],
+            }
         case "assistant":
             return {"role": "assistant", "content": message.content}
+        case "tool":
+            # Checked by `Message`; repeated here for the type checker.
+            assert message.tool_call_id is not None
+            return {
+                "role": "tool",
+                "tool_call_id": message.tool_call_id,
+                "content": message.content,
+            }
+
+
+def _tool_call_param(call: ToolCall) -> ChatCompletionMessageFunctionToolCallParam:
+    return {
+        "type": "function",
+        "id": call.id,
+        "function": {"name": call.name, "arguments": call.arguments},
+    }
 
 
 def _image_param(image: ImagePart) -> ChatCompletionContentPartImageParam:
@@ -712,6 +761,12 @@ def _traced_messages(messages: Sequence[Message]) -> list[dict[str, object]]:
     traced: list[dict[str, object]] = []
     for message in messages:
         entry: dict[str, object] = {"role": message.role, "content": message.content}
+        if message.tool_calls:
+            entry["tool_calls"] = [
+                {"name": call.name, "arguments": call.arguments} for call in message.tool_calls
+            ]
+        if message.tool_call_id is not None:
+            entry["tool_call_id"] = message.tool_call_id
         if message.images:
             entry["images"] = [
                 {"media_type": image.media_type, "bytes": len(image.data)}

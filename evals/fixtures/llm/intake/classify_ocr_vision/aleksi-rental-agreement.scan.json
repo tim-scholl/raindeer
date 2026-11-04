@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# VUOKRASOPIMUS ASUINHUONEISTOSTA\n\nSopimusnumero TEST-VS-2026-0420\n\n## 1. Sopijapuolet\n\nVuokranantaja: Marjatta Koskinen, henkilötunnus [HETU], Satakunnankatu 22 A 5, 33210 Tampere, puh. [PHONE], sähköposti [EMAIL].\n\nVuokralainen: Aleksi Niemelä, henkilötunnus [HETU], puh. [PHONE], sähköposti [EMAIL].\n\n## 2. Vuokrakohde\n\nOsoite: Kalevantie 41 B 23, 33100 Tampere. Yksiö 1h + Kk + kph, 34,5 m², 3. kerros. Huoneistossa asuu 1 henkilö.\n\n## 3. Sopimuksen voimassaolo\n\nSopimus on voimassa toistaiseksi 1.5.2026 alkaen.\n\n## 4. Vuokra ja sen maksaminen\n\nVuokra on 780,00 € kuukaudessa. Vesimaksu (kiinteä): 25,00 € kuukaudessa. Vuokra maksetaan kuukausittain etukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille [IBAN].\n\n## 5. Vuokran tarkistaminen\n\nVuokraa tarkistetaan kerran vuodessa toukokuun 1. päivästä alkaen elinkustannusindeksin muutoksen mukaisesti. Vuokranantaja ilmoittaa uuden vuokran kirjallisesti viimeistään kaksi kuukautta ennen muutosta. Ensimäinen tarkistus tehdään 1.5.2027.\n\n## 6. Vakuus\n\nVuokralainen maksaa vakuutena 1 560,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde on päättynyt ja vuokralaisen velvoitteet on täytetty.\n\n## 7. Muut ehdot\n\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3) kuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta.\n\nHuoneistossa ei saa tupakoida. Vuokralaisella on oltava kotivakuutus.\n\nMuilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).\n\n## 8. Allekirjoitukset\n\nTätä sopimusta on tehty kaksi samansanaista kappaletta, yksi kummallekin sopijapuolelle.\n\nTampereella 20.4.2026\n\nMarjatta Koskinen\nVuokranantaja\n\nAleksi Niemelä\nVuokralainen\n\nTEST · sivu 1\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# VUOKRASOPIMUS ASUINHUONEISTOSTA\n\nSopimusnumero TEST-VS-2026-0420\n\n**1. Sopijapuolet**\n\nVuokranantaja: [NAME], henkilötunnus [HETU], [ADDRESS], [NAME], puh. [PHONE], sähköposti [EMAIL].\n\nVuokralainen: [NAME], henkilötunnus [HETU], puh. [PHONE], sähköposti [EMAIL].\n\n**2. Vuokarakohde**\n\nOsoite: [ADDRESS], 33100 Tampere. Yksiö 1h + kk + kph, 34,5 m², 3. kerros. Huoneistossa asuu 1 henkilö.\n\n**3. Sopimuksen voimassaolo**\n\nSopimus on voimassa toistaiseksi 1.5.2026 alkaen.\n\n**4. Vuokra ja sen maksaminen**\n\nVuokra on 780,00 € kuukaudessa. Vesimaksu (kiinteä): 25,00 € kuukaudessa. Vuokra maksetaan kuukausittain etukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille [IBAN].\n\n**5. Vuokran tarkistaminen**\n\nVuokraa tarkistetaan kerran vuodessa toukokuun 1. päivästä alkaen elinkustannusindeksin muutoksen mukaisesti. Vuokranantaja ilmoittaa uuden vuokran kirjallisesti viimeistään kaksi kuukautta ennen muutosta. Ensimmäinen tarkistus tehdään 1.5.2027.\n\n**6. Vakuus**\n\nVuokralainen maksaa vakuutena 1 560,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde on päättynyt ja vuokralaisen velvoitteet on täytetty.\n\n**7. Muut ehdot**\n\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3) kuukautta, jos vuokrasuhte on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta.\n\nHuoneistossa ei saa tupakoida. Vuokralaisella on oltava kotivakuutus.\n\nMuilta osin noudatetaan lakia asuinvuokrasta (481/1995).\n\n**8. Allekirjoitukset**\n\nTätä sopimusta on tehty kaksi samaaaniaista kappaletta, yksi kummallekin sopijapuolelle.\n\nTampereella 20.4.2026\n\n[NAME]\nVuokranantaja\n\n[NAME]\nVuokralainen\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "6c434e549f33ebbb63c9a66b232825148ce21ea6bc0043af0695fd5701327bf6",
+      "hash": "0d62d413dcc96a60d88b371bcaa56aa8b145e27d64f2783e574480f182990bf7",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"rental_agreement\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"rental_agreement\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. User text is Finnish. Need analyze.\n\nDocument text: \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" then \"# VUOKRASOPIMUS ASUINHUONEISTOSTA\". It's a rental agreement. Need draft? The text says TEST synthetic test document, not real document. Does that make draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed (tarjous, luonnos, ei allekirjoitettu; anbud, utkast). It says \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" = synthetic test document, not real document. Does that mean not in force yet? It says not a real document, but not explicitly draft/offer/not signed. It has signature section with names, date, place, no signature line? It says \"Tätä sopimusta on tehty kaksi samaaaniaista kappaletta...\" and names. According to instructions: A signature section with a place, a date and the parties' names is not a sign of a draft, even when no signature or signature line shows in the text. So draft false unless explicit. \"EI OIKEA ASIAKIRJA\" maybe not real document, but not one of listed draft markers. Could be considered not in force? The rule: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"not real document\" not exactly. It is a test document, synthetic. But likely draft false? Need decide. The document is a rental agreement. It says \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" maybe indicates it's not a real document, but not draft. The schema only draft boolean. If it's a test document, maybe not in force? But instructions strict: only when calls itself offer/draft/not signed. It doesn't. So false.\n\nNeed output JSON string only: {\"document_type\":\"rental_agreement\",\"draft\":false}. Ensure no extra. Final only JSON.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. User text is Finnish. Need analyze.\n\nDocument text: \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" then \"# VUOKRASOPIMUS ASUINHUONEISTOSTA\". It's a rental agreement. Need draft? The text says TEST synthetic test document, not real document. Does that make draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed (tarjous, luonnos, ei allekirjoitettu; anbud, utkast). It says \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" = synthetic test document, not real document. Does that mean not in force yet? It says not a real document, but not explicitly draft/offer/not signed. It has signature section with names, date, place, no signature line? It says \"Tätä sopimusta on tehty kaksi samaaaniaista kappaletta...\" and names. According to instructions: A signature section with a place, a date and the parties' names is not a sign of a draft, even when no signature or signature line shows in the text. So draft false unless explicit. \"EI OIKEA ASIAKIRJA\" maybe not real document, but not one of listed draft markers. Could be considered not in force? The rule: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"not real document\" not exactly. It is a test document, synthetic. But likely draft false? Need decide. The document is a rental agreement. It says \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" maybe indicates it's not a real document, but not draft. The schema only draft boolean. If it's a test document, maybe not in force? But instructions strict: only when calls itself offer/draft/not signed. It doesn't. So false.\n\nNeed output JSON string only: {\"document_type\":\"rental_agreement\",\"draft\":false}. Ensure no extra. Final only JSON.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099589,
-            "id": "chatcmpl-61775bc8-8760-4051-a7c3-fb4189d53f45",
+            "created": 1793699034,
+            "id": "chatcmpl-4b005b55-e8cd-49b1-a5a6-2d42f1763067",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.31705878,
+              "created": 1793699034.7890475,
+              "prompt_time": 0.193532599,
+              "queue_time": 0.6268161200000001,
+              "total_time": 1.1394696235656738
+            },
             "usage": {
-              "completion_tokens": 22,
-              "prompt_tokens": 1568,
-              "total_tokens": 1590
+              "completion_tokens": 504,
+              "completion_tokens_details": {
+                "reasoning_tokens": 489
+              },
+              "prompt_tokens": 1756,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2260
             }
           },
           "status": 200

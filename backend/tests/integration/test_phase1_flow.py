@@ -124,12 +124,13 @@ async def _build_case_file(api: Api, steps: Steps) -> CaseFile:
     assert rent["supersedes_id"] == str(rent_id)
     corrected_id = UUID(rent["id"])
 
-    source = {"type": "fact", "id": str(corrected_id)}
-    result = await api.command("create_draft", {"type": "change_report", "source_object": source})
+    # Phase 1 has no decisions; since the specs (task 7.10) a draft without a source is a
+    # data request.
+    result = await api.command("create_draft", {"type": "data_request"})
     await steps.expect(user_id, ("create_draft", USER, me))
     draft_id = _ref(result, "draft")
 
-    fields = {"reason": f"The rent went up. {SENTINEL}", "changed_on": "2026-09-01"}
+    fields = {"own_words": f"The rent records. {SENTINEL}", "reply_format": "electronic"}
     await api.command("update_draft_fields", {"draft_id": str(draft_id), "fields": fields})
     await steps.expect(user_id, ("update_draft_fields", USER, me))
 

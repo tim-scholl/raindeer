@@ -14,6 +14,7 @@ from raindeer.commands._framework import (
     TransitionNotAllowedError,
     dispatch,
 )
+from raindeer.domain.drafts import DraftType
 from raindeer.domain.findings import PossibleEntitlementPayload
 from raindeer.domain.ids import new_id
 from raindeer.domain.kinds import BenefitCode
@@ -142,16 +143,23 @@ async def test_draft_actions_and_next_statuses(
     services: CommandServices, user_id: UUID, status: DraftStatus
 ) -> None:
     async def seed() -> UUID:
-        return (await Seeder(services, user_id).draft(status)).id
+        # A data request: no source decision is needed to render its body.
+        draft = await Seeder(services, user_id).draft(
+            status, type=DraftType.DATA_REQUEST, fields={}
+        )
+        return draft.id
 
     candidates: dict[UserAction, dict[str, Any]] = {
-        UserAction.UPDATE_DRAFT_FIELDS: {"draft_id": None, "fields": {"grounds": "TEST"}},
+        UserAction.UPDATE_DRAFT_FIELDS: {"draft_id": None, "fields": {"own_words": "TEST"}},
+        UserAction.DISCARD_DRAFT: {"draft_id": None},
     }
     await _check(services, draft_actions(status), candidates, seed, user_id)
 
     offered = draft_next_statuses(status)
     assert (UserAction.ADVANCE_DRAFT_STATUS in draft_actions(status)) == bool(offered)
-    for target in DraftStatus:
+    assert DraftStatus.DISCARDED not in offered
+    # advance_draft_status refuses `discarded` as input (422): discard_draft does that step.
+    for target in [t for t in DraftStatus if t is not DraftStatus.DISCARDED]:
         draft_id = await seed()
         input = {"draft_id": str(draft_id), "status": target.value}
         accepted = await _accepts(services, user_id, "advance_draft_status", input)

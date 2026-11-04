@@ -36,13 +36,13 @@
     "aleksi-housing-allowance-revised": {
       "pdf": {
         "file": "aleksi-housing-allowance-revised.pdf",
-        "sha256": "ee4e5394fd1689b2d696a99e95939e931edb8c66c48db4dea8d56a12f1bf45ba"
+        "sha256": "0218e8a6d8f9f00359e57e6e5fad3f47106d7c52c2976931299aed516fd7b21a"
       },
       "scan": {
         "file": "aleksi-housing-allowance-revised.scan.pdf",
-        "sha256": "afa64e08cc5f312244ae371cf5585eb9db7b4df80ebb3dd0ad95cb16e5cbff15"
+        "sha256": "d90380c676ec9ae13f91958d85ddebc007cb7f777e0707218b0ed360df8ce2f4"
       },
-      "source_sha256": "95e8869b5ee0b3c108c0e308b9fb734356377931190ad6046a80c6636108a2d9"
+      "source_sha256": "27b761a348d5034d38ba26a0e124011dd0da19afb972c01671c2957e8cbcd390"
     },
     "aleksi-incomes-register": {
       "pdf": {
@@ -99,13 +99,13 @@
     "aleksi-yleistuki": {
       "pdf": {
         "file": "aleksi-yleistuki.pdf",
-        "sha256": "02f2cbf792e6ba5948bcd1f8a244a0216119ee9491b8ba12839bd6be29d472fd"
+        "sha256": "e9359b29573fa00bb69cc5f8fb1183a5ceb33a66df802a7426ea342d2c20f6f2"
       },
       "scan": {
         "file": "aleksi-yleistuki.scan.pdf",
-        "sha256": "bec4a718240f1d8c2566f37bd62a53197a2b8a606b42be87b9ca35ee484cdb0f"
+        "sha256": "11556b0122c96efd5d3ca0497671efbc0a88c4d7897463055bae087710be0d4f"
       },
-      "source_sha256": "496ba5348cc7915a40931ee3187e0124841f81617077a7ce37c6df1de53c613c"
+      "source_sha256": "e26099dea6391a8bb0cba6f9120c31a87781f303186025821690eba31504d07e"
     },
     "iida-employment-contract": {
       "pdf": {
@@ -280,13 +280,13 @@
     "mikael-bostadsbidrag": {
       "pdf": {
         "file": "mikael-bostadsbidrag.pdf",
-        "sha256": "af8da8bb45fcd481716a30481248a40882a7345df4583a1acbc135060ce5c943"
+        "sha256": "6e17d9ef8cc04b60edb52b0f8e13bfd4deebc54e7eacf2d93ae99776f06dd86a"
       },
       "scan": {
         "file": "mikael-bostadsbidrag.scan.pdf",
-        "sha256": "eced04f0cbf6389be847cab78d53ed6ee407146c0b8229acf95b7d9dcc82b508"
+        "sha256": "aba085f6618e6b2a521edca005318c682ed36865a405e0b5f6522b14e09a681e"
       },
-      "source_sha256": "37770cc16e8d89828baa19d0d79026ebe852d9b7ba0f10d559042597c80f14c7"
+      "source_sha256": "4874564a0b3d4be6b0964e47ea505caef6d1d96afe4da9ce6cab83a5dbd61723"
     },
     "mikael-rental-agreement": {
       "pdf": {
@@ -313,13 +313,13 @@
     "sanna-housing-allowance": {
       "pdf": {
         "file": "sanna-housing-allowance.pdf",
-        "sha256": "ee1f484e3218032fdad7e4385dd73d5b2cce8f8a909fcdf172f1e0983726a239"
+        "sha256": "0cd5a8894398f8d667fae2272fd2727ecc19013dcb5d4ad0216edaf76a0db99d"
       },
       "scan": {
         "file": "sanna-housing-allowance.scan.pdf",
-        "sha256": "0d7039c493b8be9967348048f451a67c863b4574d1875341844b7b49781c70af"
+        "sha256": "547ec021c1fdfb50463f6ad81627b498486de30a5286b1cfac47b74db0bac998"
       },
-      "source_sha256": "650601e47ec8e44dac5231da83eba9e262eb0eaa1c60c4d5ea842a95525a3b85"
+      "source_sha256": "024d18be9cb14559498c70dd70dd128599aad456653609df122c79d00f2c6e93"
     },
     "sanna-incomes-register": {
       "pdf": {

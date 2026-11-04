@@ -27,6 +27,7 @@ from raindeer.commands._framework import (
 from raindeer.db.repositories import (
     BenefitRepository,
     CaseRepository,
+    ChatMessageRepository,
     DeadlineRepository,
     DecisionRepository,
     DocumentRepository,
@@ -58,8 +59,10 @@ from raindeer.domain.ids import new_id
 from raindeer.domain.kinds import (
     Authority,
     BenefitCode,
+    ChatRole,
     DeadlineKind,
     DocumentType,
+    Locale,
     NotificationChannel,
     ObligationKind,
     ParsePath,
@@ -69,6 +72,7 @@ from raindeer.domain.kinds import (
 from raindeer.domain.lifecycles import FINDING_LIFECYCLE
 from raindeer.domain.models import (
     Benefit,
+    ChatMessage,
     Deadline,
     Decision,
     Document,
@@ -86,6 +90,7 @@ from raindeer.domain.models import (
 from raindeer.domain.refs import ObjectRef, ObjectType, ResultRef
 from raindeer.domain.statuses import (
     BenefitStatus,
+    ChatMessageStatus,
     DeadlineStatus,
     DecisionStatus,
     DocumentFailureReason,
@@ -102,7 +107,7 @@ from raindeer.domain.values import Money, MoneyValue
 from raindeer.intake.catalog import document_specs
 from raindeer.intake.decisions import proposed_decisions
 from raindeer.intake.facts import plan_stored
-from raindeer.security.crypto import FieldCipher
+from raindeer.security.crypto import FieldCipher, event_payload_hash
 from raindeer.security.keys import DataKey, EnvKeyProvider
 
 NOW = datetime(2026, 9, 29, 10, 0, tzinfo=UTC)
@@ -384,13 +389,49 @@ async def seed_draft(
     status: DraftStatus = DraftStatus.DRAFTING,
     **fields: Any,
 ) -> Draft:
-    """A draft in `status`, as the draft commands would have left it."""
+    """A draft in `status`, as the draft commands would have left it: a Finnish data request
+    unless `fields` say otherwise."""
     values: dict[str, Any] = {
-        "type": DraftType.RECONSIDERATION_REQUEST,
+        "type": DraftType.DATA_REQUEST,
+        "language": Locale.FI,
         "submitted_at": NOW if status in _SUBMITTED_OR_LATER else None,
         **fields,
     }
     return await _add(services, user_id, DraftRepository, Draft, status=status, **values)
+
+
+async def seed_chat_turn(
+    services: CommandServices, user_id: UUID, thread_id: UUID, correlation_id: UUID
+) -> ChatMessage:
+    """A user's question in `thread_id`, as `post_chat_message` will store it at the start of a
+    chat turn (task 7.13): its event carries the turn's correlation id (ADR-0025, 2026-11-03)."""
+    async with services.session_factory() as session, session.begin():
+        key = await user_key(session, user_id)
+        event = Event(
+            id=new_id(),
+            user_id=user_id,
+            command="post_chat_message",
+            actor_kind=ActorKind.USER,
+            actor_id=str(user_id),
+            idempotency_key=new_id(),
+            payload_hash=event_payload_hash(key, b"{}"),
+            correlation_id=correlation_id,
+            created_at=NOW,
+        )
+        await EventRepository(session, user_id).add(event)
+        message = ChatMessage(
+            id=new_id(),
+            user_id=user_id,
+            origin_event_id=event.id,
+            created_at=NOW,
+            updated_at=NOW,
+            thread_id=thread_id,
+            role=ChatRole.USER,
+            content="TEST question",
+            status=ChatMessageStatus.COMPLETE,
+        )
+        await ChatMessageRepository(session, FieldCipher(key, user_id)).add(message)
+    return message
 
 
 async def _seed_document(services: CommandServices, user_id: UUID) -> Document:
@@ -762,6 +803,44 @@ async def note_forgets_proposal(ctx: CommandContext, input: Note) -> Sequence[Re
 
 
 @fake_registry.command(
+    "note_acts_directly",
+    input=Note,
+    actors={ActorKind.USER, ActorKind.AGENT},
+    agent_mode=AgentMode.PROPOSE,
+    handles_proposals=True,
+)
+async def note_acts_directly(ctx: CommandContext, input: Note) -> Sequence[ResultRef]:
+    """Like discard_draft: some agent calls run as called, the others are proposed.
+
+    "own" acts directly and writes nothing; "own+note" acts directly but leaves a finding in
+    the inbox; "own+proposal" acts directly and then proposes too; anything else proposes.
+    """
+    if ctx.proposing and input.text.startswith("own"):
+        ctx.act_directly()
+        if input.text == "own+note":
+            return [await _add_note(ctx, input.text)]
+        if input.text == "own+proposal":
+            return [await record_proposal(ctx, "note", {"text": input.text})]
+        return []
+    if ctx.proposing:
+        return [await record_proposal(ctx, "note", {"text": input.text})]
+    return []
+
+
+@fake_registry.command(
+    "note_hides_proposal",
+    input=Note,
+    actors={ActorKind.USER, ActorKind.AGENT},
+    agent_mode=AgentMode.PROPOSE,
+    handles_proposals=True,
+)
+async def note_hides_proposal(ctx: CommandContext, input: Note) -> Sequence[ResultRef]:
+    """Records a proposal but leaves it out of its result."""
+    await record_proposal(ctx, "note", {"text": input.text})
+    return []
+
+
+@fake_registry.command(
     "explode", input=Note, actors={ActorKind.USER, ActorKind.AGENT}, agent_mode=AgentMode.DIRECT
 )
 async def explode(ctx: CommandContext, input: Note) -> Sequence[ResultRef]:
@@ -809,7 +888,6 @@ async def agent_parent(ctx: CommandContext, input: Note) -> Sequence[ResultRef]:
 # Each task that builds one removes it here; the matrix and concurrency tests cover it from then.
 NOT_IMPLEMENTED = frozenset(
     {
-        "discard_draft",  # 7.7
         "request_explanation",  # 7.12
         "post_chat_message",  # 7.13
         "generate_draft_text",  # 7.14
@@ -850,7 +928,8 @@ async def command_input(services: CommandServices, user_id: UUID, name: str) -> 
             return {"obligation_id": str((await seed_obligation(services, user_id)).id)}
         case "update_draft_fields":
             draft = await seed_draft(services, user_id)
-            return {"draft_id": str(draft.id), "fields": {"reason": "TEST text"}}
+            # A choice: users and agents may both make it.
+            return {"draft_id": str(draft.id), "fields": {"reply_format": "paper"}}
         case "advance_draft_status":
             return {"draft_id": str((await seed_draft(services, user_id)).id), "status": "ready"}
         case "answer_onboarding":

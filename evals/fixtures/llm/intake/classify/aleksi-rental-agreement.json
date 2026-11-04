@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nVUOKRASOPIMUS ASUINHUONEISTOSTA\nSopimusnumero TEST-VS-2026-0420\n1. Sopijapuolet\nVuokranantaja: Marjatta Koskinen, henkilötunnus [HETU], Satakunnankatu 22 A 5, 33210 Tampere, puh.\n[PHONE], sähköposti [EMAIL].\nVuokralainen: Aleksi Niemelä, henkilötunnus [HETU], puh. [PHONE], sähköposti\n[EMAIL].\n2. Vuokrakohde\nOsoite: Kalevantie 41 B 23, 33100 Tampere. Yksiö 1h + kk + kph, 34,5 m², 3. kerros. Huoneistossa asuu 1\nhenkilö.\n3. Sopimuksen voimassaolo\nSopimus on voimassa toistaiseksi 1.5.2026 alkaen.\n4. Vuokra ja sen maksaminen\nVuokra on 780,00 € kuukaudessa. Vesimaksu (kiinteä): 25,00 € kuukaudessa. Vuokra maksetaan kuukausittain\netukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille [IBAN].\n5. Vuokran tarkistaminen\nVuokraa tarkistetaan kerran vuodessa toukokuun 1. päivästä alkaen elinkustannusindeksin muutoksen\nmukaisesti. Vuokranantaja ilmoittaa uuden vuokran kirjallisesti viimeistään kaksi kuukautta ennen muutosta.\nEnsimmäinen tarkistus tehdään 1.5.2027.\n6. Vakuus\nVuokralainen maksaa vakuutena 1 560,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde\non päättynyt ja vuokralaisen velvoitteet on täytetty.\n7. Muut ehdot\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3)\nkuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta.\nHuoneistossa ei saa tupakoida. Vuokralaisella on oltava kotivakuutus.\nMuilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).\n8. Allekirjoitukset\nTätä sopimusta on tehty kaksi samasanaista kappaletta, yksi kummallekin sopijapuolelle.\nTampereella 20.4.2026\n________________________\nMarjatta Koskinen\nVuokranantaja\n________________________\nAleksi Niemelä\nVuokralainen\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\nTEST · sivu 1\nVUOKRASOPIMUS ASUINHUONEISTOSTA\nSopimusnumero TEST-VS-2026-0420\n1. Sopijapuolet\nVuokranantaja: [NAME], henkilötunnus [HETU], [ADDRESS], [NAME], puh.\n[PHONE], sähköposti [EMAIL].\nVuokralainen: [NAME], henkilötunnus [HETU], puh. [PHONE], sähköposti\n[EMAIL].\n2. Vuokrakohde\nOsoite: [ADDRESS], 33100 Tampere. Yksiö 1h + kk + kph, 34,5 m², 3. kerros. Huoneistossa asuu 1\nhenkilö.\n3. Sopimuksen voimassaolo\nSopimus on voimassa toistaiseksi 1.5.2026 alkaen.\n4. Vuokra ja sen maksaminen\nVuokra on 780,00 € kuukaudessa. Vesimaksu (kiinteä): 25,00 € kuukaudessa. Vuokra maksetaan kuukausittain\netukäteen viimeistään kuukauden 2. päivänä vuokranantajan tilille [IBAN].\n5. Vuokran tarkistaminen\nVuokraa tarkistetaan kerran vuodessa toukokuun 1. päivästä alkaen elinkustannusindeksin muutoksen\nmukaisesti. Vuokranantaja ilmoittaa uuden vuokran kirjallisesti viimeistään kaksi kuukautta ennen muutosta.\nEnsimmäinen tarkistus tehdään 1.5.2027.\n6. Vakuus\nVuokralainen maksaa vakuutena 1 560,00 € ennen avainten luovutusta. Vakuus palautetaan, kun vuokrasuhde\non päättynyt ja vuokralaisen velvoitteet on täytetty.\n7. Muut ehdot\nVuokralaisen irtisanomisaika on yksi (1) kalenterikuukausi. Vuokranantajan irtisanomisaika on kolme (3)\nkuukautta, jos vuokrasuhde on jatkunut alle vuoden, ja muutoin kuusi (6) kuukautta.\nHuoneistossa ei saa tupakoida. Vuokralaisella on oltava kotivakuutus.\nMuilta osin noudatetaan lakia asuinhuoneiston vuokrauksesta (481/1995).\n8. Allekirjoitukset\nTätä sopimusta on tehty kaksi samasanaista kappaletta, yksi kummallekin sopijapuolelle.\nTampereella 20.4.2026\n________________________\n[NAME]\nVuokranantaja\n________________________\n[NAME]\nVuokralainen\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "d7161671811fe925d6e93b86447d75b54505b63eff68e0bb43ec957b6e884c39",
+      "hash": "c49b37d4106ab1477a4f5dfcca3e84d6a55c28bf61700f72153068615a3bd59d",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"rental_agreement\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"rental_agreement\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish: TEST synthetic test document, not real. Title VUOKRASOPIMUS ASUINHUONEISTOSTA = residential lease. It has parties, rent, security, signatures. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? The instructions: draft true only when text itself says document is not in force yet: calls itself an offer or a draft, or says it is not signed (tarjous, luonnos, ei allekirjoitettu; anbud, utkast). A signature section with place date names not sign of draft. Here says TEST synthetic test document, not real document. Does that count as not in force? It says not real document, but not explicitly draft/offer/not signed. It has signature lines. It is a lease. Could draft be false? Need consider \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" means test document, not real. Does that imply not in force? The rule says only when text itself says not in force yet: calls itself offer or draft, or says not signed. \"not real document\" maybe not in force? But it's a synthetic test document, likely not a real lease. However classification likely based on type: rental_agreement. Draft? It doesn't say luonnos/tarjous/ei allekirjoitettu. It says test, not real. Could be considered not in force? The phrase \"EI OIKEA ASIAKIRJA\" = not a real document. But draft definition specifically: not in force yet. A test document may not be in force, but not necessarily draft. It has signature section. The instruction: \"A signature section with a place, a date and the parties' names is not a sign of a draft, even when no signature or signature line shows in the text.\" Here signature lines present. So draft false likely. Need output JSON string only. Ensure no extra. {\"document_type\":\"rental_agreement\",\"draft\":false}. Need final only JSON.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish: TEST synthetic test document, not real. Title VUOKRASOPIMUS ASUINHUONEISTOSTA = residential lease. It has parties, rent, security, signatures. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? The instructions: draft true only when text itself says document is not in force yet: calls itself an offer or a draft, or says it is not signed (tarjous, luonnos, ei allekirjoitettu; anbud, utkast). A signature section with place date names not sign of draft. Here says TEST synthetic test document, not real document. Does that count as not in force? It says not real document, but not explicitly draft/offer/not signed. It has signature lines. It is a lease. Could draft be false? Need consider \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" means test document, not real. Does that imply not in force? The rule says only when text itself says not in force yet: calls itself offer or draft, or says not signed. \"not real document\" maybe not in force? But it's a synthetic test document, likely not a real lease. However classification likely based on type: rental_agreement. Draft? It doesn't say luonnos/tarjous/ei allekirjoitettu. It says test, not real. Could be considered not in force? The phrase \"EI OIKEA ASIAKIRJA\" = not a real document. But draft definition specifically: not in force yet. A test document may not be in force, but not necessarily draft. It has signature section. The instruction: \"A signature section with a place, a date and the parties' names is not a sign of a draft, even when no signature or signature line shows in the text.\" Here signature lines present. So draft false likely. Need output JSON string only. Ensure no extra. {\"document_type\":\"rental_agreement\",\"draft\":false}. Need final only JSON.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099177,
-            "id": "chatcmpl-fd488997-668b-4321-865d-6c4fa2f9171f",
+            "created": 1793698855,
+            "id": "chatcmpl-db920b0d-0684-4adb-9062-f1d0fbe24f30",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.391935952,
+              "created": 1793698855.1148453,
+              "prompt_time": 0.023657241000000002,
+              "queue_time": 0.0036825800000000464,
+              "total_time": 0.42120838165283203
+            },
             "usage": {
-              "completion_tokens": 22,
-              "prompt_tokens": 1567,
-              "total_tokens": 1589
+              "completion_tokens": 479,
+              "completion_tokens_details": {
+                "reasoning_tokens": 464
+              },
+              "prompt_tokens": 1758,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2237
             }
           },
           "status": 200

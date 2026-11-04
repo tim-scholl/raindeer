@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVerohallinto\n\nPL 999\n00000 TESTIKAUPUNKI\n\nVEROKORTTI 2026\n14.4.2026\nMuutosverokortti\n\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\n\nVerokortti palkkaa ja etuuksia varten\nOlet tehnyt uuden verokortin OmaVerossa 14.4.2026, koska arvioit tulojesi kasvavan kesätyön vuoksi.\n\nNimi\nIida Testilä\nHenkilötunnus\n[HETU]\nKotikunta 2026\nHelsinki\n\nVerokorttisi\n\nEnnakonpidätysprosentti (perusprosentti)\n2,0 %\nTuloraja 1.1.2026 - 31.12.2026\n20 700,00 euroa\nLisäprosentti\n20,0 %\nVoimassa\n14.4.2026 - 31.1.2027\n\nPerusprosentin mukaan pidätetään veroa tuloista siihen asti, kunnes tulosi ylittävät tuloajan. Tulorajan ylittävästä osasta pidätetään veroa lisäprosentin mukaan. Tuloraja koskee kaikkia tuloja, jotka saat vuoden aikana kaikilta maksajilta.\n\nVerokortin laskennassa käytetyt tiedot\n\nTieto\nEuroa\nArvioidut palkkatulot 1-4/2026 (osa-aikatyö)\n6 400,00\nArvioidut palkkatulot 5-8/2026 (kesätyö)\n12 000,00\nArvioidut etuudet 2026 (opintoraha)\n2 235,04\nArvioidut tulot yhteensä\n20 635,04\n\nTuloja maksettu 1.1.-14.4.2026: 5 917,52 euroa, josta pidätetty veroa 29,60 euroa. Uusi perusprosentti on laskettu niin, että jo pidätetty vero otetaan huomioon.\n\nArvioidut verot vuodelta 2026 yhteensä noin 290 euroa. Laskelmassa on otettu huomioon Helsingin tuloeroprosentti 5,30 % ja automaattiset vähennykset. Palkastasi pidätetään lisäksi työteknjan työeläkemaksu ja työttömyysvakuutusmaksu; ne eivät sisälly ennakonpidätysprosenttiin.\nJos tulosi muuttuvat, voit tehdä uuden verokortin OmaVerossa.\n\nTEST · sivu 1\n\n---\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVEROKORTTI PALKANMAKSAJALLE 2026\n\nAnna tämä sivu palkanmaksajallesi. Palkanmaksaja ei tarvitse verokortin muita sivuja.\n\n| | |\n|---|---|\n| Nimi | Iida Testilä |\n| Henkilötunnus | [HETU] |\n| Ennakonpidätysprosentti (perusprosentti) | 2,0 % |\n| Tuloraja 1.1.2026 - 31.12.2026 | 20 700,00 euroa |\n| Lisäprosentti | 20,0 % |\n| Voimassa | 14.4.2026 - 31.1.2027 |\n\nPalkanmaksaja: pidätä veroa perusprosentin mukaan, kunnes tulojaan asti maksetut tulot ylittävät, ja sen jälkeen lisäprosentin mukaan.\n\nTEST · sivu 2\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVerohallinto\nPL 999\n00000 TESTIKAUPUNKI\n\nVEROKORTTI 2026\n14.4.2026\nMuutosverokortti\n\n[NAME]\n[ADDRESS]\n00560 Helsinki\n\nVerokortti palkkaa ja etuuksia varten\nOlet tehnyt uuden verokortin OmaVerossa 14.4.2026, koska arvioit tulojesi kasvavan kesätyön vuoksi.\nNimi                                                                                         [NAME]\nHenkilötunnus                                                                         [HETU]\nKotikunta 2026                                                                         Helsinki\n\nVerokorttisi\nEnnakonpidätysprosentti (perusprosentti)                              2,0 %\nTuloraja 1.1.2026 - 31.12.2026                                        20 700,00 euroa\nLisäprosentti                                                            20,0 %\nVoimassa                                                                  14.4.2026 - 31.1.2027\n\nPerusprosentin mukaan pidätetään veroa tuloista siihen asti, kunnes tulosi ylittävät tulorajan. Tulorajan ylittävästä osasta pidätetään veroa lisäprosentin mukaan. Tuloraja koskee kaikkia tuloja, jotka saat vuoden aikana kaikilta maksajilta.\n\nVerokortin laskennassa käytetyt tiedot\n\n| Tieto | Euroa |\n|---|---|\n| Arvioidut palkkatulot 1–4/2026 (osa-aikatyö) | 6 400,00 |\n| Arvioidut palkkatulot 5–8/2026 (kesätyö) | 12 000,00 |\n| Arvioidut etuudet 2026 (opintoraha) | 2 235,04 |\n| Arvioidut tulot yhteensä | 20 635,04 |\n\nTuloja maksettu 1.1.–14.4.2026: 5 917,52 euroa, josta pidätetty veroa 29,60 euroa. Uusi perusprosentti on laskettu niin, että jo pidätetty vero otetaan huomioon.\nArvioidut verot vuodelta 2026 yhteensä noin 290 euroa. Laskelmassa on otettu huomioon Helsingin tulovero-prosentti 5,30 % ja automaattiset vähennykset. Palkastasi pidätetään lisäksi työntekijän työeläkemaksu ja työttömyysvakuutusmaksu; ne eivät sisälly ennakonpidätysprosenttiin.\nJos tulosi muuttuvat, voit tehdä uuden verokortin OmaVerossa.\n\nTEST · sivu 1\n\n---\n\nTEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n**VEROKORTTI PALKANMAKSAJALLE 2026**\n[NAME] tämä sivu palkanmaksajallesi. Palkanmaksaja ei tarvitse verokortin muita sivuja.\n\n**Nimi** lida [NAME]\n**Henkilötunnus** [HETU]\n**Ennakonpidätysprosentti (perusprosentti)** 2,0 %\n**Tuloraja 1.1.2026 - 31.12.2026** 20 700,00 euroa\n**Lisäprosentti** 20,0 %\n**Voimassa** 14.4.2026 - 31.1.2027\n\nPalkanmaksaja: pidätä veroa perusprosentin mukaan, kunnes tulojaan asti maksetut tulot ylittävät, ja sen jälkeen lisäprosentin mukaan.\n\nTEST · sivu 2\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "1d251de22b0e224501d920cfbe010c2be517870d8fcefc9f9ae13248fa2fec9f",
+      "hash": "70f6aa7698dbb449bfc33890c02550b344d7c496b31917d8af4d41ddbebb0c7f",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"other\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"other\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish tax card (verokortti) from Verohallinto. Document type enum includes other for tax card explicitly. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not a real document, but not necessarily draft/offer/not signed. It is a test document. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe not in force? But not one of listed signs. Need decide. It is a tax card, type other. Draft likely false because not explicitly draft/offer/not signed. However \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" could indicate not a real document, maybe not in force. But draft definition narrow. It doesn't say luonnos, ei allekirjoitettu, offer. It says test synthetic, not real. Could be considered not in force? But \"not in force yet\" vs \"not real\". It is a test document, likely not a real tax card, but the document itself is a tax card. The draft flag is for drafts/offers. I'd set false. Need output JSON string only. Ensure no extra. {\"document_type\":\"other\",\"draft\":false}.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish tax card (verokortti) from Verohallinto. Document type enum includes other for tax card explicitly. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that mean draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not a real document, but not necessarily draft/offer/not signed. It is a test document. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe not in force? But not one of listed signs. Need decide. It is a tax card, type other. Draft likely false because not explicitly draft/offer/not signed. However \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" could indicate not a real document, maybe not in force. But draft definition narrow. It doesn't say luonnos, ei allekirjoitettu, offer. It says test synthetic, not real. Could be considered not in force? But \"not in force yet\" vs \"not real\". It is a test document, likely not a real tax card, but the document itself is a tax card. The draft flag is for drafts/offers. I'd set false. Need output JSON string only. Ensure no extra. {\"document_type\":\"other\",\"draft\":false}.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100298,
-            "id": "chatcmpl-48afe30f-ebd6-4497-a35f-b1734b069cff",
+            "created": 1793699274,
+            "id": "chatcmpl-4042b2bf-66ad-4ce6-9d4a-6af0adcaea7f",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.246791651,
+              "created": 1793699274.1978235,
+              "prompt_time": 0.130203626,
+              "queue_time": 1.452403683,
+              "total_time": 1.8317301273345947
+            },
             "usage": {
-              "completion_tokens": 19,
-              "prompt_tokens": 1809,
-              "total_tokens": 1828
+              "completion_tokens": 384,
+              "completion_tokens_details": {
+                "reasoning_tokens": 372
+              },
+              "prompt_tokens": 2038,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 2422
             }
           },
           "status": 200

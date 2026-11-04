@@ -370,7 +370,7 @@ endstream
 endobj
 10 0 obj
 <<
-/Length 1717
+/Length 1786
 >>
 stream
 1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
@@ -391,7 +391,7 @@ q
 1 0 0 1 62.69291 729.1969 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 15.5 Tm /F1 9.5 Tf 12.5 TL (Om du \344r missn\366jd med beslutet kan du beg\344ra ompr\366vning. Beg\344ran om ompr\366vning ska g\366ras inom 30 dagar) Tj T* (fr\345n det att du fick del av beslutet.) Tj T* ET
+BT 1 0 0 1 0 15.5 Tm /F1 9.5 Tf 12.5 TL (Om du \344r missn\366jd med beslutet kan du s\366ka \344ndring i det genom besv\344r hos besv\344rsn\344mnden f\366r social) Tj T* (trygghet. Besv\344ren ska l\344mnas in till FPA inom 30 dagar fr\345n det att du fick del av beslutet.) Tj T* ET
 Q
 Q
 q
@@ -408,7 +408,7 @@ q
 1 0 0 1 62.69291 678.0276 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Du kan beg\344ra ompr\366vning i MittFPA eller skriftligen p\345 adressen:) Tj T* ET
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Du kan anf\366ra besv\344r i MittFPA eller skriftligen p\345 adressen:) Tj T* ET
 Q
 Q
 q
@@ -422,14 +422,14 @@ q
 1 0 0 1 62.69291 645.0276 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Ange vilket beslut du beg\344r ompr\366vning av, vilken \344ndring du kr\344ver och p\345 vilka grunder.) Tj T* ET
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Ange vilket beslut du s\366ker \344ndring i, vilken \344ndring du kr\344ver och p\345 vilka grunder.) Tj T* ET
 Q
 Q
 q
 1 0 0 1 62.69291 616.0276 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 15.5 Tm /F1 9.5 Tf 12.5 TL (FPA ger ett beslut med anledning av beg\344ran om ompr\366vning. I det beslutet f\345r \344ndring s\366kas genom besv\344r.) Tj T* (Anvisning om besv\344r ges i samband med beslutet om ompr\366vning.) Tj T* ET
+BT 1 0 0 1 0 15.5 Tm /F1 9.5 Tf 12.5 TL (Om FPA godk\344nner alla yrkanden i dina besv\344r r\344ttar FPA sj\344lv beslutet. Annars s\344nder FPA besv\344ren och sitt) Tj T* (utl\345tande till besv\344rsn\344mnden f\366r social trygghet f\366r behandling.) Tj T* ET
 Q
 Q
  
@@ -459,5 +459,5 @@ trailer
 /Size 11
 >>
 startxref
-8169
+8238
 %%EOF

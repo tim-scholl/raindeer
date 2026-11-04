@@ -2,6 +2,60 @@
   "format": 1,
   "interactions": [
     {
+      "body_sha256": "dddfe93399954a8e0c2c8d63a99fe7869dae984b1a002f6f23a82133be49d6e3",
+      "hash": "24b5567a82a6888194fef3eeea9bb6493c4d40bafaecf2700accb1a228756de5",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "\n\nTEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nMUUTOKSENHAKUOHJE\n\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta valittamalla sosiaaliturvan muutoksenhakulautakunnalta. Valitus on toimitettava Kelaan 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\nEllei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen tiedoksi seitsemäntenä päivänä sen lähettämisestä.\n\nVoit tehdä valituksen OmaKelassa tai kirjallisesti osoitteeseen:\nKela, PL 10, 00056 KELA\nKerro, mihin päätökseen haet muutosta, millaista muutosta vaadit ja millä perusteella.\nJos Kela hyväksyy valituksesi vaatimukset kaikkilta osin, se oikeaisee päätöksen itse. Muuten Kela toimittaa valituksen ja lausuntonsa sosiaaliturvan muutoksenhakulautakunnalle käsiteltäväksi.\n\nTämä päätös on tehty automaattisesti.\n\nTEST · sivu 2",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of the scanned document page. I need to copy all text exactly as printed, in reading order, preserving Finnish characters, punctuation, spacing, and bold formatting where appropriate (though the instruction says just text; I'll preserve the text content). I'll include the header at top, the main heading, paragraphs, the bold address line, and the footer.\n\nLet me transcribe carefully.\n\nTop header: \"TEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\"\n\nThen bold heading: \"MUUTOKSENHAKUOHJE\"\n\nParagraphs. I'll include line breaks as natural reading order. The instruction says put headings on their own lines. Tables as markdown - none here.\n\nFooter: \"TEST · sivu 2\"\n\nLet me write it out.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of the scanned document page. I need to copy all text exactly as printed, in reading order, preserving Finnish characters, punctuation, spacing, and bold formatting where appropriate (though the instruction says just text; I'll preserve the text content). I'll include the header at top, the main heading, paragraphs, the bold address line, and the footer.\n\nLet me transcribe carefully.\n\nTop header: \"TEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\"\n\nThen bold heading: \"MUUTOKSENHAKUOHJE\"\n\nParagraphs. I'll include line breaks as natural reading order. The instruction says put headings on their own lines. Tables as markdown - none here.\n\nFooter: \"TEST · sivu 2\"\n\nLet me write it out.\n",
+                  "role": "assistant"
+                },
+                "provider_specific_fields": {}
+              }
+            ],
+            "created": 1793699427,
+            "id": "chatcmpl-99272fe4-bfc4-4336-88d2-1f896de04fe3",
+            "model": "raindeer-vision",
+            "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.588510315,
+              "created": 1793699427.521493,
+              "prompt_time": 0.073233722,
+              "queue_time": 0.0002668180000000575,
+              "total_time": 0.6639206409454346
+            },
+            "usage": {
+              "completion_tokens": 467,
+              "completion_tokens_details": {
+                "reasoning_tokens": 180
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2247
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
       "body_sha256": "7529a043ab01cb076a62ecdf2d9852a073805ec914c00f67234656a23c2c6f04",
       "hash": "38cbb4838813587d41d5f9187bd16f80d5f7f629fc00a0a3158f1652ea92c671",
       "method": "POST",
@@ -15,52 +69,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKela\nKansaneläkelaitos\nAsumisen tuet\n\nPÄÄTÖS\nPäätöspäivä    4.9.2026\nLähetyspäivä   4.9.2026\nPäätöksen tunnistete  TEST-AT-2026-090422\n\nSanna Heikkilä\nPuistokatu 7 A 4\n20100 Turku\n\nYleinen asumistuki\nMyönteinen päätös\n\nHakija                Sanna Heikkilä\nHenkilötunnus         220788-9462\nHakemus saapunut      21.8.2026\n\nSinulle on myönnetty yleistä asumistukea hakemuksesi perusteella.\n\nPäätös\n| Ajanjaksso | Asumistuki kuukaudessa | Huomioitu tulo kuukaudessa |\n|---|---|---|\n| 1.9.2026–31.8.2027 | 318,00 € | 1 240,00 € |\n\nPerustelut\nAsumistuen määrään vaikuttavat ruokakunnan tulot, asumismenot, ruokakunnan koko ja asunnon sijaintikunta.\nRuokakuntaasi kuuluu yksi henkilö.\nAsumismenoina on otettu huomioon vuokra 690,00 € kuukaudessa.\nTulonana on huomioitu ilmoittamasi ansiotulot kahdelta työnantajalta.\nIlmoita Kelaalle, jos tulosi muuttuvat yli 400,00 € kuukaudessa tai jos asumismenosi muuttuvat.\n\nSovelletut säännökset\n– Laki yleisestä asumistuesta (938/2014) 7 §\n\nPäätös on lähetetty sinulle postitse.\n\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\nTEST · sivu 1",
+                  "content": "\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKela\n\nKansaneläkelaitos\nAsumisen tuet\n\nPÄÄTÖS\n\nPäätöspäivä\n4.9.2026\n\nLähetyspäivä\n4.9.2026\n\nPäätöksen tunnistete\nTEST-AT-2026-090422\n\nSanna Heikkilä\nPuistokatu 7 A 4\n20100 Turku\n\nYleinen asumistuki\n\nMyönteinen päätös\n\nHakija\nSanna Heikkilä\n\nHenkilötunnus\n220788-9462\n\nHakemus saapunut\n21.8.2026\n\nSinulle on myönnetty yleistä asumistukea hakemuksesi perusteella.\n\nPäätös\n\n| Ajanjako | Asumistuki kuukaudessa | Huomioitu tulo kuukaudessa |\n|---|---|---|\n| 1.9.2026–31.8.2027 | 318,00 € | 1 240,00 € |\n\nPerustelut\n\nAsumistuen määrään vaikuttavat ruokakunnan tulot, asumismenot, ruokakunnan koko ja asunnon sijaintikunta.\nRuokakuntaasi kuuluu yksi henkilö.\nAsumismenoina on otettu huomioon vuokra 690,00 € kuukaudessa.\nTulona on huomioitu ilmoittamasi ansiotulot kahdelta työnantajalta.\nIlmoita Kelaalle, jos tulosi muuttuvat yli 400,00 € kuukaudessa tai jos asumismenesosi muuttuvat.\n\nSovelletut säädökset\n– Laki yleistä asumistuesta (938/2014) 7 §\n\nPäätös on lähetetty sinulle postitse.\n\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\nTEST - sivu 1",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of this scanned document page. It's a Finnish document from Kela (the Social Insurance Institution of Finland). I need to transcribe all printed text in reading order, preserving Finnish characters (ä, ö), dates, amounts, codes, and layout. Headings on their own lines. The top \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" line and the bottom \"TEST - sivu 1\" footer should be included as printed.\n\nLet me read carefully top to bottom.\n\nTop header line: TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nThen Kela logo/heading left column:\nKela\nKansaneläkelaitos\nAsumisen tuet\n\nRight column:\nPÄÄTÖS\nPäätöspäivä 4.9.2026\nLähetyspäivä 4.9.2026\nPäätöksen tunnistete TEST-AT-2026-090422\n\nThen address block:\nSanna Heikkilä\nPuistokatu 7 A 4\n20100 Turku\n\nHeading: Yleinen asumistuki\nSubheading: Myönteinen päätös\n\nHakija Sanna Heikkilä\nHenkilötunnus 220788-9462\nHakemus saapunut 21.8.2026\n\nSentence: Sinulle on myönnetty yleistä asumistukea hakemuksesi perusteella.\n\nHeading: Päätös\nTable:\nAjanjako | Asumistuki kuukaudessa | Huomioitu tulo kuukaudessa\n1.9.2026–31.8.2027 | 318,00 € | 1 240,00 €\n\nHeading: Perustelut\nText lines:\nAsumistuen määrään vaikuttavat ruokakunnan tulot, asumismenot, ruokakunnan koko ja asunnon sijaintikunta.\nRuokakuntaasi kuuluu yksi henkilö.\nAsumismenoina on otettu huomioon vuokra 690,00 € kuukaudessa.\nTulona on huomioitu ilmoittamasi ansiotulot kahdelta työnantajalta.\nIlmoita Kelaalle, jos tulosi muuttuvat yli 400,00 € kuukaudessa tai jos asumismenesosi muuttuvat.\n\nHeading: Sovelletut säädökset\n– Laki yleistä asumistuesta (938/2014) 7 §\n\nPäätös on lähetetty sinulle postitse.\n\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\nFooter: TEST - sivu 1\n\nI'll present the table as Markdown. The date range uses an en dash as printed (1.9.2026–31.8.2027). I'll keep amounts with spaces and as printed.\n\nI'll just write it out linearly with headings on own lines.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of this scanned document page. It's a Finnish document from Kela (the Social Insurance Institution of Finland). I need to transcribe all printed text in reading order, preserving Finnish characters (ä, ö), dates, amounts, codes, and layout. Headings on their own lines. The top \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" line and the bottom \"TEST - sivu 1\" footer should be included as printed.\n\nLet me read carefully top to bottom.\n\nTop header line: TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nThen Kela logo/heading left column:\nKela\nKansaneläkelaitos\nAsumisen tuet\n\nRight column:\nPÄÄTÖS\nPäätöspäivä 4.9.2026\nLähetyspäivä 4.9.2026\nPäätöksen tunnistete TEST-AT-2026-090422\n\nThen address block:\nSanna Heikkilä\nPuistokatu 7 A 4\n20100 Turku\n\nHeading: Yleinen asumistuki\nSubheading: Myönteinen päätös\n\nHakija Sanna Heikkilä\nHenkilötunnus 220788-9462\nHakemus saapunut 21.8.2026\n\nSentence: Sinulle on myönnetty yleistä asumistukea hakemuksesi perusteella.\n\nHeading: Päätös\nTable:\nAjanjako | Asumistuki kuukaudessa | Huomioitu tulo kuukaudessa\n1.9.2026–31.8.2027 | 318,00 € | 1 240,00 €\n\nHeading: Perustelut\nText lines:\nAsumistuen määrään vaikuttavat ruokakunnan tulot, asumismenot, ruokakunnan koko ja asunnon sijaintikunta.\nRuokakuntaasi kuuluu yksi henkilö.\nAsumismenoina on otettu huomioon vuokra 690,00 € kuukaudessa.\nTulona on huomioitu ilmoittamasi ansiotulot kahdelta työnantajalta.\nIlmoita Kelaalle, jos tulosi muuttuvat yli 400,00 € kuukaudessa tai jos asumismenesosi muuttuvat.\n\nHeading: Sovelletut säädökset\n– Laki yleistä asumistuesta (938/2014) 7 §\n\nPäätös on lähetetty sinulle postitse.\n\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\nFooter: TEST - sivu 1\n\nI'll present the table as Markdown. The date range uses an en dash as printed (1.9.2026–31.8.2027). I'll keep amounts with spaces and as printed.\n\nI'll just write it out linearly with headings on own lines.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100727,
-            "id": "chatcmpl-1cdb6c9b-dc07-47f7-9937-faeb11b8456f",
+            "created": 1793699425,
+            "id": "chatcmpl-d3e4ff52-9ef5-40b8-b179-a370e50a8138",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.883321413,
+              "created": 1793699425.536497,
+              "prompt_time": 0.032910988,
+              "queue_time": 0.00045331799999992484,
+              "total_time": 0.9189901351928711
+            },
             "usage": {
-              "completion_tokens": 511,
-              "prompt_tokens": 3988,
-              "total_tokens": 4499
-            }
-          },
-          "status": 200
-        }
-      ]
-    },
-    {
-      "body_sha256": "7f76e7c9abadd3abafbc9da001934a05555f4f1cf427939d2fe019e707fcb22f",
-      "hash": "d0a83300208befbc0bb0b45ea3f2603726927316eb16c073581a2d32eb8c1feb",
-      "method": "POST",
-      "path": "/v1/chat/completions",
-      "responses": [
-        {
-          "content_type": "application/json",
-          "json": {
-            "choices": [
-              {
-                "finish_reason": "stop",
-                "index": 0,
-                "message": {
-                  "content": "TEST – SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nMUUTOKSENHAKUOHJE\n\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on tehtävä 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\n\nEllei muuta näytetä, katsotaan, että olet saanut postitse lähetetyn päätöksen tiedoksi seitsemäntenä päivänä sen lähetttämisestä.\n\nVoit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:\n\nKela, PL 10, 00056 KELA\n\nKerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.\n\nKela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. Ohje valituksen tekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.\n\nTämä päätös on tehty automaattisesti.\n\nTEST · sivu 2",
-                  "role": "assistant"
-                }
-              }
-            ],
-            "created": 1792100738,
-            "id": "chatcmpl-5d88f640-a228-4c74-bb8f-e7f4d7f4200d",
-            "model": "raindeer-vision",
-            "object": "chat.completion",
-            "usage": {
-              "completion_tokens": 282,
-              "prompt_tokens": 3988,
-              "total_tokens": 4270
+              "completion_tokens": 1230,
+              "completion_tokens_details": {
+                "reasoning_tokens": 721
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 1551
+              },
+              "total_tokens": 3010
             }
           },
           "status": 200

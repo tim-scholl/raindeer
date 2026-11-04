@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nHammaslääkäriasema\nLumikallio Oy\nHämeenkatu 18\n33200 Tampere\nY-tunnus TEST-0000001\nPuh. [PHONE]\nSähköposti [EMAIL]\n\nLASKU\nLaskun päivämäärä 22.9.2026\nLaskun numero TEST-24117\nEräpäivä 13.10.2026\nViitenumero 24117 00035\nSaajan tilinumero [IBAN]\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\n| Erittely | Summa |\n| --- | --- |\n| Hammaslääkärin tutkimus | 62,00 € |\n| Juurihoito, poskihampas (3 käyntiä) | 948,00 € |\n| Röntgenkuvat | 85,60 € |\n| Paikkaus, 2 pintaa | 150,00 € |\n\nMaksettava yhteensä 1\n245,60 €\n\nHammashoito. Kela-korvaus on vähennetty laskusta, jos se on ollut mahdollista. Huomautukset laskusta 14 päivän kuluessa.\n\nTEST · sivu 1\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nHammashoitolaitos\nHammaslääkäriasema\nLumikallio Oy\n[ADDRESS]\n33200 Tampere\nY-tunnus TEST-0000001\nPuh. [PHONE]\nSähköposti [EMAIL]\n\nLASKU\nLaskun päivämäärä [NAME]\nLaskun numero TEST-24117\nEräpäivä 13.10.2026\nViitenumero 24117 00035\nSajan tilinumero [IBAN]\n\n[NAME]\n[ADDRESS]\n33100 Tampere\n\n| Erittely | Summa |\n|---|---|\n| Hammaslääkärin tutkimus | 62,00 € |\n| Juurihoito, poskihampas (3 käyntiä) | 948,00 € |\n| Röntgenkuvat | 85,60 € |\n| Paikkaus, 2 pintaa | 150,00 € |\n\nMaksettava yhteensä 1\n245,60 €\n\nHammashoito. Kela-korvaus on vähenetty laskusta, jos se on ollut mahdollista. Huomautukset laskusta 14 päivän kuluessa.\n\nTEST - sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "300d0d9ca17878c2936afc8b222f7823c0231815f5f934bdc3cb3e73e6c1d5f0",
+      "hash": "5e72a5d43fb9c291ed4c2ed66b4498929b3d70da8d91a78c803466b712fd1757",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"invoice\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"invoice\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish synthetic test document. It says LASKU, laskun päivämäärä, eräpäivä, viitenumero, maksettava yhteensä. It's an invoice from dental clinic. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that make draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not real document, but not explicitly draft/offer/not signed. Need decide. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" means test synthetic test document, not real document. Does that imply not in force? It is a test document, not real. But not one of listed terms. Could be considered not in force? The schema likely expects draft false unless explicit tarjous/luonnos/ei allekirjoitettu. \"EI OIKEA ASIAKIRJA\" not real document, maybe not in force? But draft is about not in force yet, not fake. It is a test invoice, but still an invoice. I'd set draft false because no draft/offer/not signed. Need output JSON string only. Ensure no extra text. {\"document_type\":\"invoice\",\"draft\":false}.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish synthetic test document. It says LASKU, laskun päivämäärä, eräpäivä, viitenumero, maksettava yhteensä. It's an invoice from dental clinic. Draft? It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. Does that make draft? Draft true only when text itself says document is not in force yet: calls itself offer or draft, or says not signed. It says synthetic test document, not real document. Is that \"not in force yet\"? It says not real document, but not explicitly draft/offer/not signed. Need decide. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\" means test synthetic test document, not real document. Does that imply not in force? It is a test document, not real. But not one of listed terms. Could be considered not in force? The schema likely expects draft false unless explicit tarjous/luonnos/ei allekirjoitettu. \"EI OIKEA ASIAKIRJA\" not real document, maybe not in force? But draft is about not in force yet, not fake. It is a test invoice, but still an invoice. I'd set draft false because no draft/offer/not signed. Need output JSON string only. Ensure no extra text. {\"document_type\":\"invoice\",\"draft\":false}.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099299,
-            "id": "chatcmpl-f4ca412d-2ebb-42bb-80be-0b9932e2fb4e",
+            "created": 1793698917,
+            "id": "chatcmpl-660ae5f2-f025-4577-ba65-3b4a5e1e2593",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.222996208,
+              "created": 1793698917.9121368,
+              "prompt_time": 0.016758182,
+              "queue_time": 0.0026214839999999795,
+              "total_time": 0.24414992332458496
+            },
             "usage": {
-              "completion_tokens": 19,
-              "prompt_tokens": 1190,
-              "total_tokens": 1209
+              "completion_tokens": 368,
+              "completion_tokens_details": {
+                "reasoning_tokens": 356
+              },
+              "prompt_tokens": 1402,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 1770
             }
           },
           "status": 200

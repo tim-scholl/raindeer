@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nLääkäriasema Kivijärvi Oy\nMannerheimintie 140\n00270 Helsinki\nY-tunnus TEST-0000003\nPuh. [PHONE]\nSähköposti [EMAIL]\n\nLASKU\nLaskun päivämäärä 27.8.2026\nLaskun numero TEST-80412\nEräpäivä 17.9.2026\nViitenumero 80412 00017\nSaajan tilinumero [IBAN]\n\nJari Salonen\nSiltasaarenkatu 9 C 41\n00530 Helsinki\n\n| Erittely | Summa |\n|---|---|\n| Lääkärin vastaanotto, yleislääkäri 20 min | 89,00 € |\n| Laboratoriotutkimukset | 64,50 € |\n| Toimistomaksu | 15,00 € |\n\nMaksettava yhteensä 168,50 €\n\nKela-korvaus on vähennetty laskusta. Huomautukset laskusta 14 päivän kuluessa.\n\nTEST - sivu 1\n",
+            "content": "Document text:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nLääärriasema Kivijärvi Oy\n[ADDRESS]\n00270 Helsinki\nY-tunnus TEST-0000003\nPuh. [PHONE]\nSähköposti [EMAIL]\n\nLASKU\nLaskun päivämaära 27.8.2026\nLaskun numero TEST-80412\nEräpäivä 17.9.2026\nViitenumero 80412 00017\nSaajan tilinnumero [IBAN]\n\n[NAME]\n[ADDRESS]\n00530 Helsinki\n\nErittely Summa\nLääkärin vastaanotto, yleisääkäri 20 min 89,00 €\nLaboratorioutkimukset 64,50 €\nToimistomaksu 15,00 €\nMaksettava yhteensä 168,50 €\n\nKela-korvaus on vähennetty laskusta. Huomautukset laskusta 14 päivän kuluessa.\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "58b2d04d0b60d1f3a73a4cbeaca8d459d4021df78f3c52f7fa2753322c463f96",
+      "hash": "f20a0414aa42b6d71c8bb854441fc143cd1da865c2a76ab14c12929d2cb92e0a",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -63,19 +63,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"document_type\": \"invoice\",\n  \"draft\": false\n}",
+                  "content": "\n\n{\"document_type\":\"invoice\",\"draft\":false}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish synthetic test document. It says LASKU, invoice, due date, reference, amount. So document_type invoice. Draft? It is a bill, not draft. It says TEST synthetic test document, not real document. Does that make draft? Draft true only when text itself says document is not in force yet: offer/draft/not signed. It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. That means synthetic test document, not real document. Is that \"not in force yet\"? It says not a real document, but not explicitly draft/offer/not signed. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe not in force? But likely not draft; it's a test invoice. Need choose false. Need output JSON string no extra. Ensure schema. {\"document_type\":\"invoice\",\"draft\":false}.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Finnish synthetic test document. It says LASKU, invoice, due date, reference, amount. So document_type invoice. Draft? It is a bill, not draft. It says TEST synthetic test document, not real document. Does that make draft? Draft true only when text itself says document is not in force yet: offer/draft/not signed. It says TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA. That means synthetic test document, not real document. Is that \"not in force yet\"? It says not a real document, but not explicitly draft/offer/not signed. The instruction: draft true only when text itself says the document is not in force yet: it calls itself an offer or a draft, or says it is not signed. \"EI OIKEA ASIAKIRJA\" means not a real document, maybe not in force? But likely not draft; it's a test invoice. Need choose false. Need output JSON string no extra. Ensure schema. {\"document_type\":\"invoice\",\"draft\":false}.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100311,
-            "id": "chatcmpl-6a33a9c9-0278-42db-a7ca-dccaebe9afe1",
+            "created": 1793699282,
+            "id": "chatcmpl-3d3a3c8d-6e3d-4f16-8eab-7193f7b4fd3c",
             "model": "raindeer-small",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.168866816,
+              "created": 1793699282.7589276,
+              "prompt_time": 0.014274849000000001,
+              "queue_time": 0.002512394000000001,
+              "total_time": 0.1888744831085205
+            },
             "usage": {
-              "completion_tokens": 19,
-              "prompt_tokens": 1148,
-              "total_tokens": 1167
+              "completion_tokens": 254,
+              "completion_tokens_details": {
+                "reasoning_tokens": 242
+              },
+              "prompt_tokens": 1338,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 1592
             }
           },
           "status": 200

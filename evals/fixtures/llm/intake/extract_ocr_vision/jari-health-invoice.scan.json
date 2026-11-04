@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Invoice:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nLääkäriasema Kivijärvi Oy\nMannerheimintie 140\n00270 Helsinki\nY-tunnus TEST-0000003\nPuh. [PHONE]\nSähköposti [EMAIL]\n\nLASKU\nLaskun päivämäärä 27.8.2026\nLaskun numero TEST-80412\nEräpäivä 17.9.2026\nViitenumero 80412 00017\nSaajan tilinumero [IBAN]\n\nJari Salonen\nSiltasaarenkatu 9 C 41\n00530 Helsinki\n\n| Erittely | Summa |\n|---|---|\n| Lääkärin vastaanotto, yleislääkäri 20 min | 89,00 € |\n| Laboratoriotutkimukset | 64,50 € |\n| Toimistomaksu | 15,00 € |\n\nMaksettava yhteensä 168,50 €\n\nKela-korvaus on vähennetty laskusta. Huomautukset laskusta 14 päivän kuluessa.\n\nTEST - sivu 1\n",
+            "content": "Invoice:\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nLääärriasema Kivijärvi Oy\n[ADDRESS]\n00270 Helsinki\nY-tunnus TEST-0000003\nPuh. [PHONE]\nSähköposti [EMAIL]\n\nLASKU\nLaskun päivämaära 27.8.2026\nLaskun numero TEST-80412\nEräpäivä 17.9.2026\nViitenumero 80412 00017\nSaajan tilinnumero [IBAN]\n\n[NAME]\n[ADDRESS]\n00530 Helsinki\n\nErittely Summa\nLääkärin vastaanotto, yleisääkäri 20 min 89,00 €\nLaboratorioutkimukset 64,50 €\nToimistomaksu 15,00 €\nMaksettava yhteensä 168,50 €\n\nKela-korvaus on vähennetty laskusta. Huomautukset laskusta 14 päivän kuluessa.\n\nTEST · sivu 1\n",
             "role": "user"
           }
         ],
@@ -125,7 +125,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "ce2a307853c87a39fe37f20da8396748ea05c384a6526eba0d734ef4d0577943",
+      "hash": "1fbce5d71102b028057c712499fab80dc3be868d7a3cd0a5943dd6d6e1e8211d",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -137,19 +137,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "{\n  \"issuer\": \"Lääkäriasema Kivijärvi Oy\",\n  \"invoice_date\": \"2026-08-27\",\n  \"due_date\": \"2026-09-17\",\n  \"amount_due\": {\n    \"cents\": 16850,\n    \"currency\": \"EUR\"\n  },\n  \"category\": \"health_care\"\n}",
+                  "content": "\n\n{\"issuer\":\"Lääärriasema Kivijärvi Oy\",\"invoice_date\":\"2026-08-27\",\"due_date\":\"2026-09-17\",\"amount_due\":{\"cents\":16850,\"currency\":\"EUR\"},\"category\":\"health_care\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user's request: extract invoice into JSON string only. Need analyze in same language as user's request? User request is English mostly with Finnish invoice. Need final JSON only.\n\nWe need parse:\nIssuer: \"Lääärriasema Kivijärvi Oy\" as printed without business ID. It may be typo? Copy as printed: Lääärriasema Kivijärvi Oy. No business ID.\ninvoice_date: Laskun päivämaära 27.8.2026 -> 2026-08-27.\ndue_date: Eräpäivä 17.9.2026 -> 2026-09-17.\namount_due: Maksettava yhteensä 168,50 € -> 16850 cents EUR.\ncategory: health_care? It's Lääkäriasema, general practitioner, lab tests, office fee. Other health care, not dental. So health_care.\nNeed output JSON object string no extra text. Ensure no floats. Could include currency. Schema requires all fields. Use null if missing but all present.\n\nDouble-check issuer: letterhead: \"Lääärriasema Kivijärvi Oy\" maybe intended Lääkäriasema but printed Lääärriasema. Copy only what invoice prints. Yes.\n\nFinal:\n{\"issuer\":\"Lääärriasema Kivijärvi Oy\",\"invoice_date\":\"2026-08-27\",\"due_date\":\"2026-09-17\",\"amount_due\":{\"cents\":16850,\"currency\":\"EUR\"},\"category\":\"health_care\"}\nNo extra.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user's request: extract invoice into JSON string only. Need analyze in same language as user's request? User request is English mostly with Finnish invoice. Need final JSON only.\n\nWe need parse:\nIssuer: \"Lääärriasema Kivijärvi Oy\" as printed without business ID. It may be typo? Copy as printed: Lääärriasema Kivijärvi Oy. No business ID.\ninvoice_date: Laskun päivämaära 27.8.2026 -> 2026-08-27.\ndue_date: Eräpäivä 17.9.2026 -> 2026-09-17.\namount_due: Maksettava yhteensä 168,50 € -> 16850 cents EUR.\ncategory: health_care? It's Lääkäriasema, general practitioner, lab tests, office fee. Other health care, not dental. So health_care.\nNeed output JSON object string no extra text. Ensure no floats. Could include currency. Schema requires all fields. Use null if missing but all present.\n\nDouble-check issuer: letterhead: \"Lääärriasema Kivijärvi Oy\" maybe intended Lääkäriasema but printed Lääärriasema. Copy only what invoice prints. Yes.\n\nFinal:\n{\"issuer\":\"Lääärriasema Kivijärvi Oy\",\"invoice_date\":\"2026-08-27\",\"due_date\":\"2026-09-17\",\"amount_due\":{\"cents\":16850,\"currency\":\"EUR\"},\"category\":\"health_care\"}\nNo extra.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100315,
-            "id": "chatcmpl-7e222253-dc87-449e-b075-6f4edee9fc15",
+            "created": 1793699284,
+            "id": "chatcmpl-644a632c-39ff-4e72-8b0f-78e1a56ac7b0",
             "model": "raindeer-extract",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.232244267,
+              "created": 1793699284.5172493,
+              "prompt_time": 0.037603414,
+              "queue_time": 0.002595196000000022,
+              "total_time": 0.2742617130279541
+            },
             "usage": {
-              "completion_tokens": 98,
-              "prompt_tokens": 678,
-              "total_tokens": 776
+              "completion_tokens": 433,
+              "completion_tokens_details": {
+                "reasoning_tokens": 367
+              },
+              "prompt_tokens": 1106,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 1539
             }
           },
           "status": 200

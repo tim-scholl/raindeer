@@ -78,6 +78,8 @@ class ResolvedSlot(DomainModel):
 class SectionCitation(DomainModel):
     type: Literal["section_version"] = "section_version"
     section_version_id: UUID
+    # The stored `verified` citation, once the answer is stored (task 7.11); None before.
+    citation_id: UUID | None = None
 
 
 class ObjectCitation(DomainModel):

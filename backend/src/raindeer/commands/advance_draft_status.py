@@ -1,13 +1,17 @@
 """advance_draft_status: the user moves a draft along its lifecycle (user only, ADR-0008).
 
-One step at a time: drafting ⇄ ready → submitted → awaiting → answered. Only the user knows
+One step at a time: drafting ⇄ ready → submitted → awaiting → answered; discarding is
+`discard_draft`'s, which also clears its proposals from the inbox. Only the user knows
 what they sent and what came back, so an agent can't even propose a step. Submitting sets the
 reply date from the deadline engine, for the draft types its table has a period for (ADR-0018,
 task 4.11); the later steps keep it.
 """
 
 from collections.abc import Sequence
+from typing import Self
 from uuid import UUID
+
+from pydantic import model_validator
 
 from raindeer.commands._case import touched_at
 from raindeer.commands._drafts import draft_ref, load_draft
@@ -24,6 +28,12 @@ class AdvanceDraftStatus(CommandInput):
     draft_id: UUID
     # The status to move to; `ready` has two ways on, so the target is always named.
     status: DraftStatus
+
+    @model_validator(mode="after")
+    def _not_discarded(self) -> Self:
+        if self.status is DraftStatus.DISCARDED:
+            raise ValueError("discard_draft discards a draft")
+        return self
 
 
 @command("advance_draft_status", input=AdvanceDraftStatus, actors={ActorKind.USER})

@@ -30,6 +30,7 @@ from raindeer.commands._framework import (
     CommandServices,
     InvalidInputError,
     ObjectNotFoundError,
+    ProposalOutdatedError,
     TransitionNotAllowedError,
     UnknownCommandError,
     dispatch,
@@ -398,8 +399,12 @@ async def test_a_failing_follow_up_leaves_the_proposal_in_the_inbox(
         payload = await payload(services, user_id)
     proposal = await seed_finding(services, user_id, payload)
 
-    with pytest.raises(error):
+    # One answer however the follow-up was refused: the proposal no longer fits (task 7.7).
+    with pytest.raises(ProposalOutdatedError) as refused:
         await _run(services, "accept_finding", user_id, proposal.id)
+
+    assert refused.value.code == "proposal_outdated"
+    assert isinstance(refused.value.__cause__, error)
 
     assert await read_findings(services, user_id) == [proposal]
     assert await _commands(services, user_id) == ["register_user"]
@@ -421,8 +426,10 @@ async def test_a_proposal_cannot_reach_another_users_object(
         input, read = {"deadline_id": str(foreign.id)}, read_deadlines
     proposal = await seed_finding(services, user_id, _follow_up(command, input))
 
-    with pytest.raises(ObjectNotFoundError):
+    with pytest.raises(ProposalOutdatedError) as refused:
         await _run(services, "accept_finding", user_id, proposal.id)
+
+    assert isinstance(refused.value.__cause__, ObjectNotFoundError)
 
     assert await read(services, other_id) == [foreign]
     assert await read_findings(services, user_id) == [proposal]

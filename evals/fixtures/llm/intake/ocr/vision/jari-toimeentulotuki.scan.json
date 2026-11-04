@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nMUUTOKSENHAKUOHJE\n\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on tehtävä 30 päivän kuluessa siitä, kun olet saanut päätöksestä tiedon.\n\nVoit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:\nKela, PL 10, 00056 KELA\nKerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.\nKela antaa oikaisuvaatimukseen päätöksen. Sihen voi hakea muutosta valittamalla. Ohje valituksen tekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.\n\nTEST · sivu 2",
+                  "content": "\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nMUUTOKSENHAKUOHJE\n\nJos olet tyytymätön päätökseen, voit hakea siihen muutosta tekemällä oikaisuvaatimuksen. Oikaisuvaatimus on tehtävä 30 päivän kuluessa siitä, kun olet saanut pää töksestä tiedon.\n\nVoit tehdä oikaisuvaatimuksen OmaKelassa tai kirjallisesti osoitteeseen:\nKela, PL 10, 00056 KELA\nKerro, mihin päätökseen haet oikaisua, millaista muutosta vaadit ja millä perusteella.\nKela antaa oikaisuvaatimukseen päätöksen. Siihen voi hakea muutosta valittamalla. Ohje valituksen tekemisestä annetaan oikaisuvaatimukseen annetun päätöksen yhteydessä.\n\nTEST - sivu 2",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of the document. I will transcribe the text exactly as it appears, preserving the Finnish language, punctuation, and layout. There is a header, a main heading, body text, an address, and a footer.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of the document. I will transcribe the text exactly as it appears, preserving the Finnish language, punctuation, and layout. There is a header, a main heading, body text, an address, and a footer.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100565,
-            "id": "chatcmpl-daad4f54-31d2-4d7c-97f0-917d99ff1b27",
+            "created": 1793699365,
+            "id": "chatcmpl-fe315e12-1fd7-46ac-ac93-4f61daa76a2b",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.326177099,
+              "created": 1793699365.7710822,
+              "prompt_time": 0.070606541,
+              "queue_time": 0.370223544,
+              "total_time": 0.7688696384429932
+            },
             "usage": {
-              "completion_tokens": 225,
-              "prompt_tokens": 3988,
-              "total_tokens": 4213
+              "completion_tokens": 278,
+              "completion_tokens_details": {
+                "reasoning_tokens": 51
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2058
             }
           },
           "status": 200
@@ -48,19 +69,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKela\nKansaneläkelaitos\nToimeentulotuki\n\nPÄÄTÖS\nPäätöspäivä        28.9.2026\nLähetyspäivä       29.9.2026\nPäätöksen tunnistetest-TO-2026-092858\n\nJari Salonen\nSiltasaarenkatu 9 C 41\n00530 Helsinki\n\nPerustoimeentulotuki\n\nMyönteinen päätös\n\nHakija              Jari Salonen\nHenkilötunnus       090201A927K\nHakemus saapunut    22.9.2026\n\nSinulle on myönnetty perustoimeentulotukea lokakuulle 2026.\n\nPäätös\n\n| Ajanjakso | Myönnetty tuki | Huomioitu tulo kuukaudessa |\n|---|---|---|\n| 1.10.2026 - 31.10.2026 | 312,45 € | 980,00 € |\n\nPerustelut\n\nPerustoimeentulotuki on laskettu menojesi ja tulojesi erotuksena.\n\nMenoina on huomioitu perusosa 580,00 €, vuokra 662,00 € ja terveydenhuoltomenot 50,45 €. Menot ovat yhteensä 1 292,45 €.\n\nTuloina on huomioitu arvioitu palkka 512,00 € ja yleistuki 468,00 €.\n\nIlmoita Kelaalle, jos tulosi tai menosi muuttuvat. Liitä hakemukseen palkkalaskelmat ja tiliotteet.\n\nSovelletut säännökset\n– Laki toimeentulotuesta (1412/1997) 7 a §\n– Laki toimeentulotuesta (1412/1997) 11 §\n\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\nTEST - sivu 1",
+                  "content": "\n\nTEST - SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nKela\nKansaneläkelaitos\nToimeentulotuki\n\nPÄÄTÖS\nPäätöspäivä 28.9.2026\nLähetyspäivä 29.9.2026\nPäätöksen tunnistee TEST-TO-2026-092858\n\nJari Salonen\nSiltasaarenkatu 9 C 41\n00530 Helsinki\n\nPerustoimeentulotuki\nMyönteinen päätös\nHakija Jari Salonen\nHenkilötunnus 090201A927K\nHakemus saapunut 22.9.2026\n\nSinulle on myönnetty perustoimeentulotukea lokakuulle 2026.\n\nPäätös\n| Ajanjaksо | Myönnetty tuki | Huomioitu tulo kuukaudessa |\n| :--- | :--- | :--- |\n| 1.10.2026 - 31.10.2026 | 312,45 € | 980,00 € |\n\nPerustelut\nPerustoimeentulotuki on laskettu menojesi ja tulojesi erotuksena.\nMenoina on huomioitu perusosa 580,00 €, vuokra 662,00 € ja terveydenhuoltomenot 50,45 €. Menot ovat yhteensä 1 292,45 €.\nTuloina on huomioitu arvioitu palkka 512,00 € ja yleistuki 468,00 €.\nIlmoita Keralle, jos tulosi tai menosi muuttuvat. Liitä hakemukseen palkanlaskelmat ja tiliotteeet.\n\nSovelletut säännökset\n– Laki toimeentulotuuesta (1412/1997) 7 a §\n– Laki toimeentulotuuesta (1412/1997) 11 §\n\nLisätietoja saat osoitteesta kela.fi ja OmaKelasta.\n\nTEST · sivu 1",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of the document. I will transcribe the text exactly as it appears, preserving the layout and structure, including headers, dates, names, and amounts. I will use a Markdown table for the decision section.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of the document. I will transcribe the text exactly as it appears, preserving the layout and structure, including headers, dates, names, and amounts. I will use a Markdown table for the decision section.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100556,
-            "id": "chatcmpl-b5d253cb-697e-45e4-9771-fa8ca6911dba",
+            "created": 1793699363,
+            "id": "chatcmpl-8a58fe95-7689-4c74-b439-2811a68b50f7",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.685174093,
+              "created": 1793699363.8173478,
+              "prompt_time": 0.060236769,
+              "queue_time": 0.2915093120000001,
+              "total_time": 1.038766860961914
+            },
             "usage": {
-              "completion_tokens": 546,
-              "prompt_tokens": 3988,
-              "total_tokens": 4534
+              "completion_tokens": 597,
+              "completion_tokens_details": {
+                "reasoning_tokens": 49
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2377
             }
           },
           "status": 200

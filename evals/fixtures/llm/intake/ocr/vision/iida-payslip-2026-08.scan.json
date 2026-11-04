@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST - SYNTTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nDatatiimi Oy\nY-tunnus TEST-0000008\nDatakatu 3\n00180 Helsinki\n\nPALKKALASKELMA\nMaksupäivä 31.8.2026\n\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\n\nTyöntekijä                          Iida Testilä\nHenkilötunnus                       150503A927C\nTehtävä                              Kesätyöntekijä, ohjelmistokehitys\nTyösuhde                             Määräaikainen 1.5.2026 - 31.8.2026\nPalkkakausi                          1.8.2026 - 31.8.2026\nMaksupäivä                           31.8.2026\nTilinumero                           FI84 9999 0000 5555 66\nVerokortti                           Perusprosentti 2,0 %, tuloaraja 20 700,00 euroa\n\nPalkanosat\n\n| Palkkalaji           |       |     | Yksikköhinta   |     | Yhteensä     |\n|----------------------|-------|-----|----------------|-----|--------------|\n| Kuukausipalkka       | 1     | kk  | 3 000,00 €     |     | 3 000,00 €   |\n| Bruttopalkka         |       |     |                |     | 3 000,00 €   |\n\nVähennykset\n\n| Vähennys                                        |     | Peruste |     | %     | Yhteensä |\n|-------------------------------------------------|-----|---------|-----|-------|----------|\n| Ennakonpidätyys                                 |     | 3 000,00|     | 2,00 %| 60,00 €  |\n| Työntekijän eläkevakuutusmaksu (TyEL)          |     | 3 000,00|     | 7,30 %| 219,00 € |\n| Työttömyysvakuutusmaksu                         |     | 3 000,00|     | 0,89 %| 26,70 €  |\n| Sairausvakuutuksen päivärahamaksu               |     | 3 000,00|     | 0,88 %| 26,40 €  |\n| Vähennykset yhteensä                            |     |         |     |       | 332,10 € |\n\nMaksetaan tilille (nettopalkka) 2 667,90 €\n\nKertymät tältä työnantajalta 1.1.2026 - 31.8.2026\n\n| Kertymä         | Yhteensä   |\n|-----------------|------------|\n| Bruttopalkka    | 12 000,00 €|\n| Ennakonpidätyys | 240,00 €   |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1",
+                  "content": "\n\nTEST - SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\n# Datatiimi Oy\n\nY-tunnus TEST-0000008\nDatakatu 3\n00180 Helsinki\n\n# PALKKALASKELMA\n\nMaksupäivä 31.8.2026\n\nIida Testilä\nOpiskelijakatu 5 B 18\n00560 Helsinki\n\n**Työntekijä** Iida Testilä\n**Henkiölltunnus** 150503A927C\n**Tehtävä** Kesätyöntekijä, ohjelmistokehitys\n**Työsuhde** Määräaikainen 1.5.2026 - 31.8.2026\n**Palkkakausi** 1.8.2026 - 31.8.2026\n**Maksupäivä** 31.8.2026\n**Tilinnumero** FI84 9999 0000 5555 66\n**Verokortti** Perusprosentti 2,0 %, tuloraja 20 700,00 euroa\n\n## Palkanosat\n\n| Palkkalaji | Maksupäivä | Yksikköhinta | Yhteensä |\n|---|---|---|---|\n| Kuukausipalkka | 1 kk | 3 000,00 € | 3 000,00 € |\n| Bruttobalkka | 3 000,00 € | 3 000,00 € |\n\n## Vähennykset\n\n| Vähennys | Peruste | % | Yhteensä |\n|---|---|---|---|\n| Ennakonpidätys | 3 000,00 | 2,00 % | 60,00 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 3 000,00 | 7,30 % | 219,00 € |\n| Työttömyysvakuutusmaksu | 3 000,00 | 0,89 % | 26,70 € |\n| Sairausvakuutuksen päiväraHAMAKSU | 3 000,00 | 0,88 % | 26,40 € |\n| Vähennykset yhteensä | 332,10 € |\n\nMaksetaan tilille (nettobalka) 2 667,90 €\n\n**Kertymät talta työnantajalta 1.1.2026 - 31.8.2026**\n\n| Kertymä | Yhteensä |\n|---|---|\n| Bruttobalka | 12 000,00 € |\n| Ennakonpidätys | 240,00 € |\n\nPalkkatieot on ilmoittotu tuloerekisteriin.\n\nTEST - sivu 1",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of a Finnish payslip. I need to read all text exactly as printed, preserving layout, names, numbers, and special characters. I'll structure it in reading order, using markdown tables for the table sections.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of a Finnish payslip. I need to read all text exactly as printed, preserving layout, names, numbers, and special characters. I'll structure it in reading order, using markdown tables for the table sections.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792100149,
-            "id": "chatcmpl-1b57f564-79db-4723-a434-1cc32249a696",
+            "created": 1793699199,
+            "id": "chatcmpl-33e941a4-0091-4ff3-ae47-6fb2ef976872",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.725726515,
+              "created": 1793699199.6380267,
+              "prompt_time": 0.073809162,
+              "queue_time": 0.596332293,
+              "total_time": 1.3980522155761719
+            },
             "usage": {
-              "completion_tokens": 797,
-              "prompt_tokens": 3988,
-              "total_tokens": 4785
+              "completion_tokens": 799,
+              "completion_tokens_details": {
+                "reasoning_tokens": 50
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2579
             }
           },
           "status": 200

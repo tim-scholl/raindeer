@@ -15,19 +15,40 @@
                 "finish_reason": "stop",
                 "index": 0,
                 "message": {
-                  "content": "TEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVarastopalvelu Kide Oy\nY-tunnus TEST-0000005\nTeollisuuskatu 14\n33540 Tampere\nPuh. 03 920 1100\n\nPALKKALASKELMA\nMaksupäivä 15.9.2026\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nTyöntekijä             Aleksi Niemelä\nHenkilötunnus          140392-937D\nTehtävä                Varastotyöntekijä, osa-aikainen\nTyösuhte               Määräaikainen 1.7.2026 - 31.12.2026\nPalkkaus               1.8.2026 - 31.8.2026\nMaksupäivä             15.9.2026\nTilinnumero            FI76 9710 0012 3456 71\nVerokortti             Muutosverokortti 2026, 18,5 %\n\nPalkanosat\n| Palkkalaji            | Määrä    | Yksikköhinta | Yhteensä  |\n|-----------------------|----------|--------------|-----------|\n| Tuntipalkka           | 58,00 h  | 13,50 €      | 783,00 €  |\n| Iltalisä              | 11,80 h  | 2,50 €       | 29,50 €   |\n| Bruttompalkka         |          |              | 812,50 €  |\n\nVähennykset\n| Vähennys                                         | Peruste  | %      | Yhteensä  |\n|--------------------------------------------------|----------|--------|-----------|\n| Ennakonpidätys                                   | 812,50   | 18,50 % | 150,31 €  |\n| Työntekijän eläkevakuutusmaksu (TyEL)           | 812,50   | 7,30 %  | 59,31 €   |\n| Työttömyysvakuutusmaksu                          | 812,50   | 0,89 %  | 7,23 €    |\n| Sairausvakuutuksen päivärahamaksu                | 812,50   | 0,88 %  | 7,15 €    |\n| Vähennykset yhteensä                             |          |        | 224,00 €  |\n\nMaksetaan tilille (nettopalkka) 588,50 €\n\nKertymät tältä työnantajalta 1.1.2026 - 15.9.2026\n| Kertymä       | Yhteensä  |\n|---------------|-----------|\n| Bruttompalkka | 1 717,50 € |\n| Ennakonpidätys| 317,74 €  |\n| Tehdyt tunnit | 118,00 h  |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1",
+                  "content": "\n\nTEST – SYNTEETTINEN TESTIASIAKIRJA, EI OIKEA ASIAKIRJA\n\nVarastopalvelu Kide Oy\nY-tunnus TEST-0000005\nTeollisuuskatu 14\n33540 Tampere\nPuh. 03 920 1100\n\nPALKKALASKIELMA\nMaksupäivä 15.9.2026\n\nAleksi Niemelä\nKalevantie 41 B 23\n33100 Tampere\n\nTyöntekijä Aleksi Niemelä\nHenkilötunnus 140392-937D\nTehtävä Varastotyöntekijä, osa-aikainen\nTyösuhde Määräaikainen 1.7.2026 - 31.12.2026\nPalkkakausi 1.8.2026 - 31.8.2026\nMaksupäivä 15.9.2026\nTilinumero FI76 9710 0012 3456 71\nVerokortti Muutosverokortti 2026, 18,5 %\n\nPalkanosat\n\n| Palkkalaji | Määrä | Yksikköhinta | Yhteensä |\n|---|---|---|---|\n| Tuntipalkka | 58,00 h | 13,50 € | 783,00 € |\n| Iltalisä | 11,80 h | 2,50 € | 29,50 € |\n| Bruttopalkka | | | 812,50 € |\n\nVähennykset\n\n| Vähennys | Peruste | % | Yhteensä |\n|---|---|---|---|\n| Ennakonpidätys | 812,50 | 18,50 % | 150,31 € |\n| Työntekijän eläkevakuutusmaksu (TyEL) | 812,50 | 7,30 % | 59,31 € |\n| Työttömyysvakuutusmaksu | 812,50 | 0,89 % | 7,23 € |\n| Sairausvakuutuksen päivärahamaksu | 812,50 | 0,88 % | 7,15 € |\n| Vähennykset yhteensä | | | 224,00 € |\n\nMaksetaan tilille (nettopalkka) 588,50 €\n\nKertymät tältä työnantajalta 1.1.2026 - 15.9.2026\n\n| Kertymä | Yhteensä |\n|---|---|\n| Bruttopalkka | 1 717,50 € |\n| Ennakonpidätys | 317,74 € |\n| Tehdyt tunnit | 118,00 h |\n\nPalkkatiedot on ilmoitettu tulorekisteriin.\n\nTEST · sivu 1",
+                  "provider_specific_fields": {
+                    "reasoning": "The user wants a transcription of the provided image. I need to read all text exactly as printed, preserving Finnish characters, formatting, and table structures. The image is a payslip (Palkkalaskelma) in Finnish. I will transcribe it in reading order, using Markdown tables for the tabular data.\n\nLet me carefully read through the document from top to bottom.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user wants a transcription of the provided image. I need to read all text exactly as printed, preserving Finnish characters, formatting, and table structures. The image is a payslip (Palkkalaskelma) in Finnish. I will transcribe it in reading order, using Markdown tables for the tabular data.\n\nLet me carefully read through the document from top to bottom.\n",
                   "role": "assistant"
-                }
+                },
+                "provider_specific_fields": {}
               }
             ],
-            "created": 1792099550,
-            "id": "chatcmpl-8f581aa2-7a78-4e8a-a52f-ee4215c3662b",
+            "created": 1793699022,
+            "id": "chatcmpl-ee2d0950-28cc-4614-b8ed-06b8da29b702",
             "model": "raindeer-vision",
             "object": "chat.completion",
+            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "time_info": {
+              "completion_time": 0.801544879,
+              "created": 1793699022.757552,
+              "prompt_time": 0.060228718,
+              "queue_time": 0.3178251299999998,
+              "total_time": 1.181807518005371
+            },
             "usage": {
-              "completion_tokens": 810,
-              "prompt_tokens": 3988,
-              "total_tokens": 4798
+              "completion_tokens": 843,
+              "completion_tokens_details": {
+                "reasoning_tokens": 80
+              },
+              "prompt_tokens": 1780,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 1551
+              },
+              "total_tokens": 2623
             }
           },
           "status": 200
