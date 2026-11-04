@@ -1,0 +1,41 @@
+{
+  "title": "Din situation nu",
+  "loading": "Din situation laddas…",
+  "expected": {
+    "label": "Väntas varje månad",
+    "note": "Dina utbetalda förmåner sammanlagt"
+  },
+  "deadlines": {
+    "label": "Öppna tidsfrister",
+    "next": "Nästa: {what}"
+  },
+  "findings": {
+    "title": "Iakttagelser att granska",
+    "new": "{count, plural, one {# ny} other {# nya}}",
+    "empty": "Inget nytt att granska."
+  },
+  "comingUp": {
+    "title": "På kommande",
+    "timeline": "Öppna tidslinjen",
+    "empty": "Inget på kommande."
+  },
+  "benefits": {
+    "title": "Dina förmåner",
+    "all": "Alla förmåner"
+  },
+  "drafts": {
+    "title": "Utkast att slutföra",
+    "all": "Alla utkast"
+  },
+  "reminders": {
+    "title": "Påminnelser",
+    "about": "{type, select, deadline {Tidsfrist} obligation {Skyldighet} other {Påminnelse}}",
+    "sent": "Skickad {days, plural, one {# dag} other {# dagar}} före"
+  },
+  "empty": {
+    "title": "Din mapp är ännu tom",
+    "body": "Svara på några frågor om din situation och lägg till ditt första dokument. Sedan visar den här sidan vad som behöver din uppmärksamhet.",
+    "onboarding": "Svara på frågorna",
+    "documents": "Lägg till ett dokument"
+  }
+}

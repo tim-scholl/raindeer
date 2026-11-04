@@ -401,6 +401,45 @@ async def test_a_run_after_a_lost_one_takes_a_parsing_document_over(
     assert len(await read_decisions(services, user_id)) == 2
 
 
+# --- The demo worker (ADR-0027) -------------------------------------------------------------
+
+
+def _replay_models(cassettes: Path) -> IntakeModels:
+    """As the worker builds them from settings in demo mode: no transport passed in."""
+    settings = SETTINGS.model_copy(update={"llm_replay_mode": "replay", "llm_cassettes": cassettes})
+    llm = LlmClient.from_settings(settings, tracer=ModelTracer.disabled())
+    return IntakeModels(llm=llm, ocr=ocr_provider("hosted", llm), image_path="ocr")
+
+
+async def test_the_demo_worker_extracts_a_golden_document_from_the_cassette_directory(
+    services: CommandServices, user_id: UUID
+) -> None:
+    document_id = await _upload(services, user_id, GOLDEN[DECISION], f"{DECISION}.pdf")
+
+    await run_intake(
+        services, _replay_models(CASSETTES_DIR), document_id, user_id, last_attempt=False
+    )
+
+    assert (await _document(services, user_id, document_id)).status is DocumentStatus.EXTRACTED
+
+
+async def test_the_demo_worker_fails_a_document_without_a_recorded_answer_as_an_outage(
+    services: CommandServices, user_id: UUID, tmp_path: Path
+) -> None:
+    # Only another document's classification is recorded.
+    other = f"{REGISTER_EXTRACT}.json"
+    (tmp_path / other).write_bytes((CASSETTES_DIR / "classify" / other).read_bytes())
+    document_id = await _upload(services, user_id, GOLDEN[DECISION], f"{DECISION}.pdf")
+
+    await run_intake(services, _replay_models(tmp_path), document_id, user_id, last_attempt=True)
+
+    failed = await _document(services, user_id, document_id)
+    assert (failed.status, failed.failure_reason) == (
+        DocumentStatus.FAILED,
+        DocumentFailureReason.MODELS_UNAVAILABLE,
+    )
+
+
 # --- Failures -------------------------------------------------------------------------------
 
 

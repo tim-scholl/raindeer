@@ -1,0 +1,41 @@
+{
+  "title": "Tilanteesi nyt",
+  "loading": "Ladataan tilannettasi…",
+  "expected": {
+    "label": "Kuukaudessa odotettavissa",
+    "note": "Maksussa olevat etuutesi yhteensä"
+  },
+  "deadlines": {
+    "label": "Avoimet määräajat",
+    "next": "Seuraava: {what}"
+  },
+  "findings": {
+    "title": "Tarkistettavat havainnot",
+    "new": "{count, plural, one {# uusi} other {# uutta}}",
+    "empty": "Ei uutta tarkistettavaa."
+  },
+  "comingUp": {
+    "title": "Tulossa",
+    "timeline": "Avaa aikajana",
+    "empty": "Ei tulossa olevia asioita."
+  },
+  "benefits": {
+    "title": "Etuutesi",
+    "all": "Kaikki etuudet"
+  },
+  "drafts": {
+    "title": "Keskeneräiset luonnokset",
+    "all": "Kaikki luonnokset"
+  },
+  "reminders": {
+    "title": "Muistutukset",
+    "about": "{type, select, deadline {Määräaika} obligation {Velvoite} other {Muistutus}}",
+    "sent": "Lähetetty {days, plural, one {# päivä} other {# päivää}} ennen"
+  },
+  "empty": {
+    "title": "Kansiosi on vielä tyhjä",
+    "body": "Vastaa muutamaan kysymykseen tilanteestasi ja lisää ensimmäinen asiakirjasi. Sen jälkeen näet täällä, mikä vaatii huomiotasi.",
+    "onboarding": "Vastaa kysymyksiin",
+    "documents": "Lisää asiakirja"
+  }
+}

@@ -73,7 +73,11 @@ checks green. M1 merged as PR #8 on 2026-11-02 with 7.1–7.3; 7.4, 7.4b and 7.5
 M2 (owner, 2026-11-03: no extra merge). The phase 8 developer started from `main` after M1
 (owner, 2026-11-03); until M2, `main`'s housing allowance and yleistuki letters still name a
 reconsideration (same dates, marked as estimates), so nothing in phase 8 should depend on their
-deadline kind or reminder text.
+deadline kind or reminder text. Then (2026-11-04): PR #9 took `phase-7/agents` to `main` at
+`0fe7168` (7.4–7.11 and 7.3b's plan) for phase 8's draft API (task 8.15), so M2 now brings 7.12,
+7.13 and what follows them; phase 8 is done and merged to `main` (PR #10), and `main` was merged
+into `phase-7/agents` the same day (no conflicts), bringing phase 8's backend changes (`GET
+/v1/me`, readable OpenAPI component names, demo mode, ADR-0026 and ADR-0027).
 
 Budget: every call is on the development mapping (Qwen 3.8 27B on explain, draft and small,
 GPT-OSS 120B on verify). An explanation with its verification is roughly 20–40k tokens, a few
@@ -725,6 +729,15 @@ Notes:
   slot names moved to `raindeer.evals.agents.refs`.
 - Waiting for the owner's sign-off of the questions, labels, referrals and thresholds (STATUS.md,
   "Needs owner review"). No live call, no spend.
+- Review by the co-developer (branch `olli-reviews`), merged by the owner as PR #11 (2026-11-04,
+  `aea9022`): in-32 accepts the student exclusion (938/2014 § 8, § 4) like in-31; in-09's wording; c-35 names
+  electronic service besides the post (a second 20a quote); Finnish wording in c-17, c-36, c-57
+  and c-61 (the description also names c-04, which the diff leaves as it was); referrals: consumer
+  advice for landlord disputes (`legal_aid`), a mental health crisis and the MIELI helpline
+  (`social_emergency`), the student aid housing supplement (`kela_service`), municipal employment
+  services, feedback or a muistutus before the Ombudsman (`complaint`); Swedish names
+  "Socialombudsman" and "OmaFPA". Not changed: "MittFPA" in the recorded intake fixtures. 7.11's
+  six recorded claims are unchanged, their cassettes replay; the 7.8 validation tests pass.
 
 ## 7.8b Agent eval runner and metrics
 Status: todo
@@ -986,7 +999,8 @@ Done when:
 ## 7.13 The chat agent and its stream
 Status: todo
 Depends on: 7.6, 7.11, 7.8 (referral catalog); the phase 8 developer's confirmation of the SSE
-framing (ADR-0023 amendment 2026-11-02), or its amendment
+framing (ADR-0023 amendment 2026-11-02), or its amendment — confirmed unchanged by phase 8
+(ADR-0023 amendment 2026-11-03, task 8.3)
 Suggested model: opus high
 Parallel: yes (with 7.12, 7.14, 7.15)
 
@@ -999,6 +1013,13 @@ Parallel: yes (with 7.12, 7.14, 7.15)
   through the tool calls to `record_chat_answer`: `discard_draft` finds the thread from it
   (ADR-0025 amendment 2026-11-03, task 7.7; a test of a draft created and discarded in a turn).
 - Recorded on the development mapping for a few questions per context type; spend in Notes.
+- From phase 8's hand-off (tasks 8.13, 8.14; ADR-0023 amendment 2026-11-03), to decide or meet
+  here: a failed turn replays as `error` under its key, so "try again" after `model_unavailable`
+  shows the error again: the UI resends under a new key (8.13 does) unless a failed turn's key runs
+  the turn again; an agent's proposal shows a card only as a `finding` among `data-answer`'s
+  `objects`; command tools' names need `chat.tool` texts in the frontend; `GET
+  /v1/chat/threads` has no order in the contract (the client sorts); the catalog citation's
+  label waits for `docs/catalog/referrals.yaml`.
 
 Files: `backend/src/raindeer/agents/chat.py`, `backend/src/raindeer/api/chat.py`,
 `backend/src/raindeer/commands/{post_chat_message,record_chat_answer}.py`,

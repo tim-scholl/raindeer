@@ -1,0 +1,21 @@
+{
+  "title": "Asetukset",
+  "emailReminders": "Muistutukset sähköpostiin",
+  "emailRemindersHint": "Sähköposti ennen seuraamasi määräajan päättymistä.",
+  "save": "Tallenna",
+  "saved": "Tallennettu.",
+  "account": {
+    "title": "Tilisi",
+    "export": "Lataa tietosi",
+    "exportHint": "Kaikki, mitä rAIndeerilla on sinusta, JSON-tiedostona.",
+    "exporting": "Tiedostoa valmistellaan…",
+    "deleteTitle": "Poista tietosi",
+    "deleteBody": "Tämä poistaa asiakirjasi, tietosi, määräaikasi ja luonnoksesi lopullisesti ja kirjaa sinut ulos. Poistoa ei voi perua.",
+    "confirmWord": "POISTA",
+    "confirmLabel": "Vahvista kirjoittamalla {word}",
+    "delete": "Poista tietoni",
+    "deleting": "Poistetaan…",
+    "signInAccount": "Kirjautumistilisi säilyy. Voit hallita tai poistaa sen tilinhallinnassa.",
+    "accountConsole": "Avaa tilinhallinta"
+  }
+}

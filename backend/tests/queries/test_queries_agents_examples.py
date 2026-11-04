@@ -1,5 +1,6 @@
-"""docs/api/examples/ validates against the agents' contract (task 7.1), and the chat stream's
-framing follows the AI SDK UI message stream: `data:` lines, then `data: [DONE]`."""
+"""docs/api/examples/ validates against the agents' contract (task 7.1) and the review's views
+(task 8.7b), and the chat stream's framing follows the AI SDK UI message stream: `data:` lines,
+then `data: [DONE]`."""
 
 import json
 from collections.abc import AsyncIterator
@@ -18,10 +19,14 @@ from raindeer.api.chat import (
     encode_stream,
 )
 from raindeer.domain.ids import new_id
-from raindeer.queries.catalog import DraftSpecView
+from raindeer.queries.catalog import DraftSpecView, OnboardingCatalog, load_catalog
 from raindeer.queries.chat import ChatThreadDetail, ChatThreadsView
+from raindeer.queries.decisions import DecisionDetail
+from raindeer.queries.documents import DocumentDetail
 from raindeer.queries.drafts import DraftDetail
 from raindeer.queries.explanations import ExplanationView
+from raindeer.queries.now import NowView
+from raindeer.queries.timeline import TimelineView
 
 EXAMPLES = Path(__file__).resolve().parents[3] / "docs" / "api" / "examples"
 JSON_EXAMPLES: dict[str, type[BaseModel]] = {
@@ -31,6 +36,17 @@ JSON_EXAMPLES: dict[str, type[BaseModel]] = {
     "chat-thread.json": ChatThreadDetail,
     "draft.json": DraftDetail,
     "draft-spec.json": DraftSpecView,
+    "onboarding-catalog.json": OnboardingCatalog,
+    "document-payslip.json": DocumentDetail,
+    "document-incomes-register-extract.json": DocumentDetail,
+    "document-invoice.json": DocumentDetail,
+    "document-rental-agreement.json": DocumentDetail,
+    "document-kela-decision.json": DocumentDetail,
+    "decision-proposed.json": DecisionDetail,
+    "decision-seeded.json": DecisionDetail,
+    "now-seeded.json": NowView,
+    "now-tracked.json": NowView,
+    "timeline-tracked.json": TimelineView,
 }
 SSE_EXAMPLES = ["chat-answer.sse", "chat-referral.sse", "chat-error.sse"]
 PART: TypeAdapter[ChatStreamPart] = TypeAdapter(ChatStreamPart)
@@ -76,6 +92,12 @@ def test_a_json_example_is_its_model_exactly(name: str) -> None:
     model = JSON_EXAMPLES[name].model_validate_json(raw)
     # Every field present, none extra, values as the API serialises them.
     assert model.model_dump(mode="json", by_alias=True) == json.loads(raw)
+
+
+def test_the_onboarding_example_is_the_served_catalog() -> None:
+    # The frontend's question texts are tested against this file (task 8.6).
+    raw = (EXAMPLES / "onboarding-catalog.json").read_text(encoding="utf-8")
+    assert load_catalog().onboarding.model_dump(mode="json", by_alias=True) == json.loads(raw)
 
 
 @pytest.mark.parametrize("name", SSE_EXAMPLES)

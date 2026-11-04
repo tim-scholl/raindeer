@@ -493,6 +493,12 @@ Planned (2026-10-31): `docs/tasks/phase-7.md`, ADR-0023, ADR-0024 and ADR-0025 (
 
 Re-planned (owner, 2026-10-28): starts right after phase 5, alongside phase 7, by a co-developer. A seed command for a synthetic case file comes first, so most screens are built and tested without model calls. The chat panel builds against phase 7's API contract and is completed in the alignment session after both phases, which is the MVP checkpoint.
 
+Planned (2026-10-30): `docs/tasks/phase-8.md`, ADR-0026 (session, proxy, client, i18n) and ADR-0027 (demo clock, replayed intake, seed), both proposed. Owner of phase 8: Parke. A fixed demo clock (2026-10-05) keeps the Aleksi story's dates valid; Benefits and What if show the existing views with empty states until phase 6.
+
+Outcome (task 8.14, 2026-11-04): the Aleksi story runs in Playwright on the demo stack, from sign-in through onboarding, upload and review, Now, the decision, Timeline, a draft to submitted, provenance, Finnish, export and deletion, with axe clean at 1280 and 360 px on every page and dialog it visits (`frontend/e2e/aleksi.spec.ts`). Open: the decision's own appeal draft and its fields, now on `main` (PR #9), for task 8.15, the owner's sign-off of the fi and sv texts, and CI on the phase PR; the phase criteria with their evidence are in `docs/tasks/phase-8.md`.
+
+Merged (2026-11-04): phase 8 to `main` as PR #10, after 8.15a and 8.15b took the draft API of PR #9; `main` merged into `phase-7/agents` the same day. Wiring the chat panel, the explanation modes and the drafter to the live agents is the alignment session's.
+
 ### Phase 9 — Hardening
 
 - Security review against OWASP ASVS level 2; rate limits; malware scanning of uploads.

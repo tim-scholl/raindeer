@@ -1,0 +1,252 @@
+import { readFile } from "node:fs/promises";
+
+import { expect, test, type Page } from "@playwright/test";
+
+import {
+  api,
+  expectNoSeriousViolations,
+  password,
+  signIn,
+  signInTo,
+} from "./support";
+
+// A golden Kela decision: the demo worker (`just demo-up`) replays its intake from the cassettes,
+// and its review gives the decision, its deadline and their findings.
+const DECISION =
+  "../evals/fixtures/documents/aleksi-housing-allowance-revised.pdf";
+
+/** No element extends past a 360 px viewport; a failure names the elements. */
+async function expectNoOverflow(page: Page) {
+  const overflowing = await page.evaluate(() =>
+    [...document.querySelectorAll("body *")]
+      .filter((e) => e.getBoundingClientRect().right > innerWidth)
+      .map((e) => `${e.tagName.toLowerCase()}.${e.getAttribute("class")}`),
+  );
+  expect(overflowing).toEqual([]);
+}
+
+/** axe at desktop and phone width, and no horizontal scrolling at 360 px. */
+async function check(page: Page) {
+  await expectNoSeriousViolations(page);
+  await page.setViewportSize({ width: 360, height: 780 });
+  await expectNoSeriousViolations(page);
+  await expectNoOverflow(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+}
+
+/**
+ * Answers the questions with the first choice, a municipality or a small number, skipping what
+ * may be skipped; each input kind is checked the first time it shows. A required date question
+ * would stall here: the catalog's only one (`situation_since`) is optional.
+ */
+async function answerOnboarding(page: Page) {
+  const done = page.getByRole("heading", { name: "Bring your documents" });
+  const skip = page.getByRole("button", { name: "Skip", exact: true });
+  const radio = page.getByRole("radio").first();
+  const date = page.locator("main input[type=date]");
+  const text = page.locator("main input[type=text]");
+  const checked = new Set<string>();
+  await expect(page.getByText(/^Question 1 of/)).toBeVisible();
+  while (!(await done.isVisible())) {
+    const progress = await page.getByText(/^Question \d+ of/).textContent();
+    const kind = (await radio.isVisible())
+      ? "choice"
+      : (await date.isVisible())
+        ? "date"
+        : (await text.getAttribute("list"))
+          ? "municipality"
+          : "number";
+    if (!checked.has(kind)) {
+      checked.add(kind);
+      await check(page);
+    }
+    if (await skip.isVisible()) await skip.click();
+    else {
+      if (kind === "choice") await radio.check();
+      else await text.fill(kind === "municipality" ? "Tampere" : "1");
+      await page.getByRole("button", { name: "Next", exact: true }).click();
+    }
+    // The next question, or the checklist after the last.
+    await expect(done.or(page.getByText(/^Question \d+ of/))).not.toHaveText(
+      progress!,
+    );
+  }
+}
+
+test("Aleksi's story: from sign-in to a deleted account", async ({
+  page,
+  context,
+}) => {
+  test.skip(!password, "KEYCLOAK_TEST_USER_PASSWORD is not set");
+  test.setTimeout(240_000);
+
+  // An empty case file: delete what an earlier run left, then sign in again as a new user.
+  await signInTo(page, "/now");
+  const deleted = await api(page, "/v1/commands/delete_account", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "idempotency-key": crypto.randomUUID(),
+    },
+    body: JSON.stringify({ confirm: true }),
+  });
+  expect(deleted.status).toBe(200);
+  await context.clearCookies();
+
+  // Sign in, the deal, onboarding.
+  await page.goto("/now");
+  await signIn(page);
+  await page.waitForURL(/\/welcome$/);
+  await check(page);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.waitForURL(/\/onboarding$/);
+  await answerOnboarding(page);
+  await check(page);
+
+  // Upload the decision and review it.
+  await page.getByRole("link", { name: "Upload documents" }).click();
+  await page.waitForURL(/\/documents$/);
+  await check(page);
+  await page.getByLabel("Choose a file").setInputFiles(DECISION);
+  await expect(page.getByText(/Waiting to be read|Being read/)).toBeVisible();
+  await page.getByRole("link", { name: /New document|decision/i }).click();
+  await expect(page.getByRole("heading", { name: "Your review" })).toBeVisible({
+    timeout: 45_000,
+  });
+  await check(page);
+  await page.getByRole("button", { name: "Send the review" }).click();
+  await expect(page.getByText("Reviewed", { exact: true })).toBeVisible();
+
+  // Now: the decision's deadline, as a finding. (`new_decision` comes only with a letter that
+  // revises an earlier one in the file; Aleksi's is the first.)
+  await page.getByRole("link", { name: "Now" }).click();
+  await expect(
+    page.getByRole("heading", { level: 3, name: /^Deadline found: / }),
+  ).toBeVisible();
+  await check(page);
+
+  // The decision, its chat panel, and tracking the deadline.
+  await page.getByRole("link", { name: "Open the decision" }).first().click();
+  await page.waitForURL(/\/decisions\/[^/]+$/);
+  const decisionUrl = page.url();
+  await expect(
+    page.getByRole("heading", { name: "If you disagree" }),
+  ).toBeVisible();
+  await check(page);
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.getByRole("button", { name: "Ask about this decision" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expectNoSeriousViolations(page);
+  await expectNoOverflow(page);
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 1280, height: 720 });
+
+  await page.getByRole("button", { name: "Track deadline" }).first().click();
+  await expect(
+    page.getByRole("button", { name: "Mark done" }).first(),
+  ).toBeVisible();
+
+  // The appeal the decision's instructions give: a field filled, ready, then submitted by the
+  // user. The server picks the type from the appeal route and the letter language (ADR-0025).
+  await page.getByRole("button", { name: "Draft request" }).click();
+  await page.waitForURL(/\/drafts\/[^/]+$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Appeal" }),
+  ).toBeVisible();
+  await expect(page.getByText("Letter in Finnish")).toBeVisible();
+  await check(page);
+  await page
+    .getByRole("textbox", { name: "In your own words" })
+    .fill("TEST Tulot on arvioitu liian suuriksi.");
+  // Saved before the next step: an edit landing after "ready" would return it to drafting.
+  const saved = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/commands/update_draft_fields") && response.ok(),
+  );
+  await page.getByRole("button", { name: "Save" }).click();
+  await saved;
+  await page.getByRole("button", { name: "Mark as ready" }).click();
+  await page.getByRole("button", { name: "I've submitted it" }).click();
+  await expect(
+    page.getByRole("button", { name: "Yes, I sent it myself" }),
+  ).toBeFocused();
+  await check(page);
+  await page.getByRole("button", { name: "Yes, I sent it myself" }).click();
+  await expect(page.getByText(/^You marked it submitted on /)).toBeVisible();
+  // The field as saved (the letter's preview has it too).
+  await expect(
+    page
+      .getByRole("region", { name: /^Details/ })
+      .getByText("TEST Tulot on arvioitu liian suuriksi."),
+  ).toBeVisible();
+
+  // Benefits and What if: their views as far as data exists without the rules engine.
+  await page.getByRole("link", { name: "Benefits" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Your benefits" }),
+  ).toBeVisible();
+  await check(page);
+  await page.getByRole("link", { name: "What if" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "What if" }),
+  ).toBeVisible();
+  await check(page);
+
+  // Timeline leads back to the decision.
+  await page.getByRole("link", { name: "Timeline" }).click();
+  await page.waitForURL(/\/timeline$/);
+  await expect(
+    page.getByRole("link", { name: "Open the decision" }).first(),
+  ).toHaveAttribute("href", new URL(decisionUrl).pathname);
+  await check(page);
+
+  // The appeal among the drafts, submitted.
+  await page.getByRole("link", { name: "Drafts" }).click();
+  await page.waitForURL(/\/drafts$/);
+  await expect(
+    page
+      .getByRole("region", { name: "Submitted" })
+      .getByRole("link", { name: "Appeal" }),
+  ).toBeVisible();
+  await check(page);
+
+  // Your file, and where a value comes from.
+  await page.getByRole("link", { name: "Your file" }).click();
+  await page.waitForURL(/\/your-file$/);
+  await check(page);
+  await page
+    .getByRole("button", { name: /Show where this comes from$/ })
+    .first()
+    .click();
+  await expect(
+    page.getByRole("dialog", { name: "Where this comes from" }),
+  ).toBeVisible();
+  await check(page);
+  await page.keyboard.press("Escape");
+
+  // Switch to Finnish; the rest of the story is in Finnish.
+  await page.getByRole("link", { name: "Settings" }).click();
+  await page.waitForURL(/\/settings$/);
+  await page.getByRole("radio", { name: "Suomi" }).check();
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Asetukset" }),
+  ).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "fi");
+  await check(page);
+
+  // Export, then delete the account, which signs out.
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Lataa tietosi" }).click();
+  const bundle = JSON.parse(
+    await readFile(await (await download).path(), "utf8"),
+  );
+  expect(JSON.stringify(bundle)).toContain("housing_allowance");
+
+  await page.getByLabel("Vahvista kirjoittamalla POISTA").fill("POISTA");
+  await page.getByRole("button", { name: "Poista tietoni" }).click();
+  // Without the ID token, Keycloak asks to confirm (as in sign-in.spec.ts).
+  // Keycloak's own page, in English: the app's nav also has a "Kirjaudu ulos".
+  await page.getByRole("button", { name: "Logout", exact: true }).click();
+  await expect(page.getByLabel(/username/i)).toBeVisible();
+});

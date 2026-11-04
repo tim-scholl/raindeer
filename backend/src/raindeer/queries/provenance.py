@@ -2,7 +2,7 @@
 
 Each step shows the event that created the object, every event whose result lists it (the
 commands that created or changed it), for a fact where its value comes from, and for a deadline
-the engine's rule, table version and inputs. A fact's chain
+the engine's rule, table version and inputs. A fact's step shows its value, and its chain
 continues through `supersedes_id` to the facts it replaced, newest first.
 """
 
@@ -17,6 +17,7 @@ from raindeer.domain.actors import ActorKind
 from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.models import Deadline, Decision, Event, Fact
 from raindeer.domain.refs import ObjectRef, ObjectType
+from raindeer.domain.values import FactValue
 from raindeer.queries._view import ViewContext, ViewModel, ViewNotFoundError
 
 
@@ -80,6 +81,8 @@ class ProvenanceStep(ViewModel):
     type: ObjectType
     id: UUID
     status: str
+    # Facts only: the value, so a replaced one shows what it was.
+    value: FactValue | None
     # Facts only.
     source: FactSource | None
     # The object the value was read from: a fact's or a decision's document, a deadline's
@@ -126,6 +129,7 @@ async def _step(ctx: ViewContext, type: ObjectType, obj: _Stored) -> ProvenanceS
         type=type,
         id=obj.id,
         status=obj.status.value,
+        value=obj.value if isinstance(obj, Fact) else None,
         source=_fact_source(obj, origin) if isinstance(obj, Fact) else None,
         source_object=_source_object(obj),
         rule=_rule(obj) if isinstance(obj, Deadline) else None,

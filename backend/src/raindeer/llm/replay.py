@@ -6,6 +6,9 @@ cassette. Requests match on method, path and canonical JSON body; headers are ig
 stored, so cassettes hold no `Authorization` header or key. Cassettes are deterministic JSON:
 interactions sorted by request hash, no timestamps. A cassette named `*.json.gz` is the same JSON
 gzip-compressed, for the large corpus embedding cassettes (ADR-0021).
+
+`CassetteDirectoryTransport` answers from every cassette in a directory, for the demo worker
+(`RAINDEER_LLM_CASSETTES`, ADR-0027).
 """
 
 import asyncio
@@ -13,10 +16,12 @@ import gzip
 import hashlib
 import json
 import os
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
 import httpx2
+import structlog
 
 from raindeer.config import LlmReplayMode, Settings
 
@@ -24,6 +29,8 @@ from raindeer.config import LlmReplayMode, Settings
 MAX_STORED_BODY_BYTES = 64 * 1024
 DEFAULT_RERECORD_HINT = "rerun against a live gateway with RAINDEER_LLM_REPLAY_MODE=record"
 _FORMAT_VERSION = 1
+
+logger = structlog.get_logger(__name__)
 
 
 class CassetteMissError(Exception):
@@ -142,6 +149,43 @@ class ReplayTransport(httpx2.AsyncBaseTransport):
         )
 
 
+class MultiCassetteTransport(httpx2.AsyncBaseTransport):
+    """Answers each model request from the first of several cassettes that recorded it: intake's
+    OCR, classification and extraction were recorded one stage and document per cassette."""
+
+    def __init__(self, cassettes: Sequence[Path]) -> None:
+        self._transports = [ReplayTransport("replay", path) for path in cassettes]
+
+    async def handle_async_request(self, request: httpx2.Request) -> httpx2.Response:
+        miss: CassetteMissError | None = None
+        for transport in self._transports:
+            try:
+                return await transport.handle_async_request(request)
+            except CassetteMissError as error:
+                miss = error
+        assert miss is not None, "no cassettes given"
+        raise miss
+
+
+class CassetteDirectoryTransport(MultiCassetteTransport):
+    """Every cassette under `directory` (ADR-0027). A request none recorded fails as a gateway
+    that can't be reached: the client reports the model unavailable, and intake fails the
+    document as in an outage."""
+
+    def __init__(self, directory: Path) -> None:
+        cassettes = sorted(path for path in directory.rglob("*.json*") if _is_cassette(path))
+        if not cassettes:
+            raise ValueError(f"no cassettes in {directory}")
+        super().__init__(cassettes)
+
+    async def handle_async_request(self, request: httpx2.Request) -> httpx2.Response:
+        try:
+            return await super().handle_async_request(request)
+        except CassetteMissError as error:
+            logger.warning("llm.cassette_miss", path=request.url.path, hash=error.request_hash)
+            raise httpx2.ConnectError("no recorded answer", request=request) from None
+
+
 def transport_from_settings(
     settings: Settings,
     cassette: Path | None,
@@ -219,6 +263,17 @@ def _rebuilt_response(stored: dict[str, Any]) -> httpx2.Response:
 
 def _is_gzip(path: Path) -> bool:
     return path.name.endswith(".json.gz")
+
+
+def _is_cassette(path: Path) -> bool:
+    """A cassette file, not another JSON file kept with them (outcomes, page lists)."""
+    if not (path.name.endswith(".json") or _is_gzip(path)):
+        return False
+    try:
+        _read_cassette(path)
+    except (ValueError, KeyError, TypeError, OSError, EOFError):
+        return False
+    return True
 
 
 def _read_cassette(path: Path) -> dict[str, dict[str, Any]]:

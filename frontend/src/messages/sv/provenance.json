@@ -1,0 +1,103 @@
+{
+  "kind": {
+    "document": "Från ett dokument",
+    "calculated": "Beräknad",
+    "estimated": "Uppskattning",
+    "user": "Enligt dig",
+    "unknown": "Okänt ursprung"
+  },
+  "showOrigin": "Visa var det här kommer ifrån",
+  "title": "Var det här kommer ifrån",
+  "description": "Varje steg visar hur uppgiften kom till din mapp och vad som ändrade den.",
+  "close": "Stäng",
+  "loading": "Laddar…",
+  "error": "Det gick inte att ladda. Försök igen senare.",
+  "earlier": "Ett tidigare värde, ersatt av det ovan",
+  "value": "Värde: {value}",
+  "objectType": {
+    "user": "Ditt konto",
+    "document": "Dokument",
+    "extraction": "Uppgifter lästa ur ett dokument",
+    "fact": "Uppgift",
+    "decision": "Beslut",
+    "benefit": "Förmån",
+    "deadline": "Tidsfrist",
+    "obligation": "Återkommande uppgift",
+    "finding": "Iakttagelse",
+    "scenario": "Scenario",
+    "draft": "Utkast",
+    "citation": "Källhänvisning",
+    "event": "Händelse",
+    "notification": "Påminnelse",
+    "chat_message": "Chattmeddelande"
+  },
+  "status": {
+    "proposed": "föreslagen",
+    "confirmed": "bekräftad",
+    "dismissed": "avfärdad",
+    "superseded": "ersatt",
+    "active": "gäller",
+    "tracked": "följs",
+    "done": "klar",
+    "missed": "har gått ut",
+    "received": "mottagen",
+    "parsing": "läses",
+    "extracted": "läst",
+    "reviewed": "kontrollerad av dig",
+    "failed": "kunde inte läsas",
+    "recorded": "sparad",
+    "new": "ny",
+    "accepted": "godkänd",
+    "ended": "avslutad"
+  },
+  "source": {
+    "onboarding_answer": "Du angav det när du kom i gång",
+    "correction": "Du korrigerade det",
+    "document": "Läst ur ett dokument",
+    "document_review": "Du angav det när du kontrollerade ett dokument",
+    "agent_proposal": "Föreslaget av en assistent",
+    "unknown": "Källan är okänd"
+  },
+  "sourceObject": {
+    "document": "Öppna dokumentet",
+    "decision": "Öppna beslutet"
+  },
+  "rule": "Beräknad med regeln {rule}",
+  "ruleTable": "Beräknad med regeln {rule}, regeltabell {version}",
+  "command": {
+    "register_document": "Uppladdat",
+    "start_document_intake": "Läsningen började",
+    "record_extraction": "Uppgifter lästa",
+    "fail_document": "Läsningen misslyckades",
+    "retry_document": "Lästes på nytt",
+    "review_document": "Kontrollerad av dig",
+    "answer_onboarding": "Besvarad när du kom i gång",
+    "confirm_fact": "Bekräftad",
+    "correct_fact": "Korrigerad",
+    "dismiss_fact": "Avfärdad",
+    "record_crosscheck": "Jämförd med dina andra dokument",
+    "track_deadline": "Följs",
+    "dismiss_deadline": "Avfärdad",
+    "complete_deadline": "Markerad som klar",
+    "mark_deadlines_missed": "Tidsfristen gick ut",
+    "other": "Ändrad"
+  },
+  "actor": {
+    "user": "dig",
+    "agent": "en assistent",
+    "system": "rAIndeer"
+  },
+  "event": "{command} av {actor}, {date}",
+  "catalog": "rAIndeers guide",
+  "section": {
+    "loadingTitle": "Lagparagraf",
+    "title": "{label}, {statute}",
+    "validFrom": "Gäller från {date}",
+    "validUntil": "Gäller från {from}, gäller inte längre från {to}",
+    "temporary": "Tillfällig",
+    "repealed": "Upphävd",
+    "uncertain": "Giltigheten är inte bekräftad",
+    "superseded": "Det finns en nyare version",
+    "finlex": "Öppna i Finlex"
+  }
+}

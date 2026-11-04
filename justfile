@@ -61,6 +61,27 @@ seed persona *args:
 worker:
     {{ uv_run }} python -m raindeer.worker
 
+# Run the API and the worker in demo mode: fixed clock, intake replayed from cassettes (ADR-0027)
+[working-directory('backend')]
+demo-up:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # The cassettes were recorded with every alias external (task 7.5, DEFAULT_EXTERNAL_ALIASES),
+    # set here over any .env: other settings would redact differently and miss them (ADR-0022).
+    # Nothing leaves the machine in replay.
+    export RAINDEER_FIXED_NOW=2026-10-05T09:00+03:00 RAINDEER_SYNTHETIC_DATA_ONLY=true \
+        RAINDEER_LLM_REPLAY_MODE=replay \
+        RAINDEER_LLM_EXTERNAL_ALIASES=raindeer-extract,raindeer-vision,raindeer-explain,raindeer-draft,raindeer-verify,raindeer-small,raindeer-embed,raindeer-rerank,raindeer-ocr \
+        RAINDEER_LLM_CASSETTES={{ quote(justfile_directory() / "evals/fixtures/llm/intake") }} \
+        RAINDEER_INTAKE_OCR=hosted RAINDEER_INTAKE_IMAGE_PATH=ocr
+    trap 'kill $(jobs -p) 2>/dev/null' EXIT
+    {{ uv_run }} python -m raindeer.worker &
+    worker=$!
+    {{ uv_run }} uvicorn --factory raindeer.api.app:create_app --host 127.0.0.1 --port 8100 &
+    api=$!
+    # Either one stopping (the worker refusing to start, say) stops both; macOS bash has no `wait -n`.
+    while kill -0 "$worker" 2>/dev/null && kill -0 "$api" 2>/dev/null; do sleep 1; done
+
 # Run backend, frontend and infra script linters, format checks and type checks
 lint: lint-backend lint-frontend lint-infra
 
@@ -71,12 +92,13 @@ lint-backend:
     uv run ruff format --check
     uv run mypy src
 
-# Run ESLint, the TypeScript check and the Prettier check in frontend/
+# Run ESLint, the TypeScript check, the Prettier check and the generated API types' drift check in frontend/
 [working-directory('frontend')]
 lint-frontend:
     pnpm lint
     pnpm typecheck
     pnpm format:check
+    pnpm --silent exec openapi-typescript ../backend/openapi.json 2>/dev/null | diff -q src/lib/api/schema.d.ts - >/dev/null || { echo "src/lib/api/schema.d.ts is stale: run pnpm gen:api" >&2; exit 1; }
 
 # Run Ruff and mypy on the Python scripts in infra/ and ShellCheck on every tracked shell script
 [working-directory('backend')]
@@ -98,6 +120,11 @@ test-backend:
 [working-directory('frontend')]
 test-frontend:
     pnpm test
+
+# Run the Playwright end-to-end tests against the local stack (`just up` and `just api` first; not in CI)
+[working-directory('frontend')]
+e2e *args:
+    pnpm exec playwright test {{ args }}
 
 # Regenerate the synthetic test documents (PDF and scan) and golden files from evals/documents/sources
 [working-directory('backend')]

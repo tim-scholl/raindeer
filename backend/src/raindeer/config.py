@@ -2,10 +2,11 @@
 
 import ipaddress
 from functools import lru_cache
+from pathlib import Path
 from typing import Annotated, Literal, Self
 from urllib.parse import urlsplit
 
-from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic import AwareDatetime, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 from raindeer.llm.aliases import DEFAULT_EXTERNAL_ALIASES, Alias
@@ -79,6 +80,9 @@ class Settings(BaseSettings):
     # Live by default, so a forgotten setting can't fake model answers in the running app.
     # Tests force replay (tests/conftest.py).
     llm_replay_mode: LlmReplayMode = "live"
+    # In replay mode, a client built from settings answers from every cassette under this
+    # directory, the worker's intake included (ADR-0027). Only with `llm_replay_mode=replay`.
+    llm_cassettes: Path | None = None
     # Prompt and response text in traces (ADR-0014). Off by default; only with a local Langfuse.
     llm_trace_content: bool = False
     # Aliases whose provider is external (ADR-0017), comma-separated. Text to one of them must be
@@ -89,6 +93,9 @@ class Settings(BaseSettings):
     # Declares that this instance holds only synthetic data (ADR-0017): images and documents may
     # then go to any external alias. Off by default.
     synthetic_data_only: bool = False
+    # The demo clock (ADR-0027): the API and the worker take this instant as "now", and time
+    # doesn't move. Only with synthetic data.
+    fixed_now: AwareDatetime | None = None
     # OCR for image pages (ADR-0015): `hosted` sends them to the OCR alias, `vision` has the
     # vision alias transcribe them. Default confirmed by the extraction eval (owner, 2026-10-16).
     intake_ocr: IntakeOcr = "hosted"
@@ -148,6 +155,8 @@ class Settings(BaseSettings):
         "langfuse_host",
         "langfuse_public_key",
         "langfuse_secret_key",
+        "llm_cassettes",
+        "fixed_now",
         mode="before",
     )
     @classmethod
@@ -204,6 +213,17 @@ class Settings(BaseSettings):
                 f"address or {LANGFUSE_COMPOSE_SERVICE}); traces would carry prompt text off "
                 "this machine (ADR-0014)"
             )
+        return self
+
+    @model_validator(mode="after")
+    def _demo_settings_only_in_demo(self) -> Self:
+        # Startup check of ADR-0027: a frozen clock would misdate real users' deadlines.
+        if self.fixed_now is not None and not self.synthetic_data_only:
+            raise ValueError(
+                "RAINDEER_FIXED_NOW needs RAINDEER_SYNTHETIC_DATA_ONLY=true (ADR-0027)"
+            )
+        if self.llm_cassettes is not None and self.llm_replay_mode != "replay":
+            raise ValueError("RAINDEER_LLM_CASSETTES needs RAINDEER_LLM_REPLAY_MODE=replay")
         return self
 
     @field_validator("master_key")

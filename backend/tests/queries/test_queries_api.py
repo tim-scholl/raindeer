@@ -1,6 +1,8 @@
 """Every view endpoint: authentication, an empty case file, isolation between users, and typed
 response schemas."""
 
+import base64
+import dataclasses
 from collections.abc import Callable, Iterator
 from typing import Any
 from uuid import UUID
@@ -11,9 +13,11 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 from query_support import TODAY, register, seed_case
 
-from raindeer.api.deps import get_principal
+from raindeer.api.app import create_app
+from raindeer.api.deps import get_command_services, get_principal
 from raindeer.commands import registry
 from raindeer.commands._framework import CommandServices
+from raindeer.config import Settings
 from raindeer.domain.ids import new_id
 from raindeer.queries._view import UserAction
 
@@ -26,6 +30,7 @@ LIST_PATHS = [
     "/v1/drafts",
     "/v1/file",
     "/v1/catalog",
+    "/v1/me",
 ]
 DETAIL_PATHS = [
     "/v1/documents/{id}",
@@ -257,3 +262,37 @@ def test_every_field_of_a_view_schema_is_required(app: FastAPI) -> None:
 def test_every_offered_action_is_a_routable_user_command() -> None:
     routable = {spec.name for spec in registry if spec.http_routable}
     assert {action.value for action in UserAction} <= routable
+
+
+async def test_the_demo_clock_sets_today(
+    services: CommandServices,
+    migrated_database: str,
+    sign_in: Callable[[UUID], None],
+    client: httpx.AsyncClient,
+    app: FastAPI,
+) -> None:
+    # The app's own services come from its lifespan; S3 is only configured, never reached.
+    demo = create_app(
+        Settings(
+            database_url=migrated_database,  # type: ignore[arg-type]
+            master_key=base64.b64encode(bytes(32)).decode(),  # type: ignore[arg-type]
+            oidc_issuer="http://issuer.test/realms/raindeer",
+            s3_endpoint="http://s3.test",
+            s3_access_key="TEST",  # type: ignore[arg-type]
+            s3_secret_key="TEST",  # type: ignore[arg-type]
+            synthetic_data_only=True,
+            fixed_now="2026-10-05T09:00+03:00",  # type: ignore[arg-type]
+        )
+    )
+    async with demo.router.lifespan_context(demo):
+        clock = demo.state.command_services.clock
+    # The request runs on the test's rolled-back connection, with the demo app's clock.
+    app.dependency_overrides[get_command_services] = lambda: dataclasses.replace(
+        services, clock=clock
+    )
+    sign_in(await register(services))
+
+    response = await client.get("/v1/now")
+
+    assert response.status_code == 200
+    assert response.json()["today"] == "2026-10-05"

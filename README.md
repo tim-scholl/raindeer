@@ -108,6 +108,20 @@ logs a `worker_heartbeat` line once a minute.
 `just down` stops every service, including the optional ones. Data stays in `data/`
 (git-ignored); delete a service's subdirectory there to start it from scratch.
 
+**Demo mode** (ADR-0027), for the frontend without model costs: instead of `just api` and
+`just worker`,
+
+```sh
+just seed aleksi --user eero.testi   # Aleksi's case file ("A seeded case file" below)
+just demo-up                         # API and worker on the clock 2026-10-05 09:00, intake from the cassettes
+cd frontend && pnpm dev
+```
+
+On the demo clock Aleksi's appeal deadline (2026-10-23) is still ahead and left proposed. Only on synthetic data: the fixed clock (`RAINDEER_FIXED_NOW`) is refused without
+`RAINDEER_SYNTHETIC_DATA_ONLY=true`. An upload in demo mode is answered from
+`evals/fixtures/llm/intake/`; a file nobody recorded fails with `models_unavailable` after the
+worker's retries.
+
 ### 5. Services
 
 | Service | URL | Login |

@@ -156,6 +156,18 @@ def test_from_settings_needs_base_url_and_key() -> None:
         )
 
 
+def test_from_settings_in_replay_mode_needs_the_cassette_directory() -> None:
+    # Pytest runs in replay mode (tests/conftest.py): without a transport and the directory, the
+    # client would otherwise call the gateway live.
+    settings = Settings(
+        database_url="postgresql://user:pw@localhost/db",  # type: ignore[arg-type]
+        llm_base_url="http://gw",
+        llm_api_key=SecretStr("k"),
+    )
+    with pytest.raises(LlmConfigMissingError, match="RAINDEER_LLM_CASSETTES"):
+        LlmClient.from_settings(settings)
+
+
 async def test_from_settings_builds_a_client() -> None:
     settings = Settings(
         database_url="postgresql://user:pw@localhost/db",

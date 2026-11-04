@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "sections": [
+    {
+      "id": "household",
+      "questions": [
+        {
+          "id": "household_adults",
+          "fact_key": "household.adults",
+          "required": true,
+          "show_if": null,
+          "value_type": "integer",
+          "unit": "persons",
+          "codes": null
+        },
+        {
+          "id": "household_children",
+          "fact_key": "household.children",
+          "required": true,
+          "show_if": null,
+          "value_type": "integer",
+          "unit": "persons",
+          "codes": null
+        }
+      ]
+    },
+    {
+      "id": "housing",
+      "questions": [
+        {
+          "id": "housing_type",
+          "fact_key": "housing.type",
+          "required": true,
+          "show_if": null,
+          "value_type": "code",
+          "unit": null,
+          "codes": [
+            "other",
+            "owner_occupied",
+            "rental",
+            "right_of_occupancy",
+            "subtenant"
+          ]
+        },
+        {
+          "id": "housing_rent",
+          "fact_key": "housing.rent_monthly",
+          "required": true,
+          "show_if": {
+            "fact_key": "housing.type",
+            "in": [
+              "rental",
+              "right_of_occupancy",
+              "subtenant",
+              "other"
+            ]
+          },
+          "value_type": "money",
+          "unit": "eur_per_month",
+          "codes": null
+        },
+        {
+          "id": "housing_utilities",
+          "fact_key": "housing.utilities_monthly",
+          "required": false,
+          "show_if": null,
+          "value_type": "money",
+          "unit": "eur_per_month",
+          "codes": null
+        },
+        {
+          "id": "housing_municipality",
+          "fact_key": "housing.municipality",
+          "required": true,
+          "show_if": null,
+          "value_type": "code",
+          "unit": null,
+          "codes": null
+        }
+      ]
+    },
+    {
+      "id": "situation",
+      "questions": [
+        {
+          "id": "situation_main",
+          "fact_key": "situation.main",
+          "required": true,
+          "show_if": null,
+          "value_type": "code",
+          "unit": null,
+          "codes": [
+            "full_time_work",
+            "other",
+            "part_time_work",
+            "student",
+            "unemployed"
+          ]
+        },
+        {
+          "id": "situation_since",
+          "fact_key": "situation.since",
+          "required": false,
+          "show_if": null,
+          "value_type": "date",
+          "unit": null,
+          "codes": null
+        }
+      ]
+    },
+    {
+      "id": "benefits",
+      "questions": [
+        {
+          "id": "benefits_yleistuki",
+          "fact_key": "benefits.receives_yleistuki",
+          "required": true,
+          "show_if": null,
+          "value_type": "boolean",
+          "unit": null,
+          "codes": null
+        },
+        {
+          "id": "benefits_housing_allowance",
+          "fact_key": "benefits.receives_housing_allowance",
+          "required": true,
+          "show_if": null,
+          "value_type": "boolean",
+          "unit": null,
+          "codes": null
+        },
+        {
+          "id": "benefits_toimeentulotuki",
+          "fact_key": "benefits.receives_toimeentulotuki",
+          "required": true,
+          "show_if": null,
+          "value_type": "boolean",
+          "unit": null,
+          "codes": null
+        }
+      ]
+    },
+    {
+      "id": "expenses",
+      "questions": [
+        {
+          "id": "expenses_kind",
+          "fact_key": "expenses.large_recent_kind",
+          "required": false,
+          "show_if": null,
+          "value_type": "code",
+          "unit": null,
+          "codes": [
+            "dental",
+            "health_care",
+            "housing",
+            "other"
+          ]
+        },
+        {
+          "id": "expenses_amount",
+          "fact_key": "expenses.large_recent_amount",
+          "required": false,
+          "show_if": {
+            "fact_key": "expenses.large_recent_kind",
+            "answered": true
+          },
+          "value_type": "money",
+          "unit": "eur",
+          "codes": null
+        }
+      ]
+    }
+  ]
+}

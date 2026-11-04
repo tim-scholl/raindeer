@@ -1,0 +1,103 @@
+{
+  "kind": {
+    "document": "From a document",
+    "calculated": "Calculated",
+    "estimated": "Estimate",
+    "user": "Told by you",
+    "unknown": "Origin unknown"
+  },
+  "showOrigin": "Show where this comes from",
+  "title": "Where this comes from",
+  "description": "Each step shows how this got into your file and what changed it.",
+  "close": "Close",
+  "loading": "Loading…",
+  "error": "This couldn't be loaded. Try again later.",
+  "earlier": "An earlier value, replaced by the one above",
+  "value": "Value: {value}",
+  "objectType": {
+    "user": "Your account",
+    "document": "Document",
+    "extraction": "Values read from a document",
+    "fact": "Fact",
+    "decision": "Decision",
+    "benefit": "Benefit",
+    "deadline": "Deadline",
+    "obligation": "Recurring task",
+    "finding": "Finding",
+    "scenario": "Scenario",
+    "draft": "Draft",
+    "citation": "Citation",
+    "event": "Event",
+    "notification": "Reminder",
+    "chat_message": "Chat message"
+  },
+  "status": {
+    "proposed": "proposed",
+    "confirmed": "confirmed",
+    "dismissed": "dismissed",
+    "superseded": "replaced",
+    "active": "in effect",
+    "tracked": "tracked",
+    "done": "done",
+    "missed": "passed",
+    "received": "received",
+    "parsing": "being read",
+    "extracted": "read",
+    "reviewed": "checked by you",
+    "failed": "couldn't be read",
+    "recorded": "recorded",
+    "new": "new",
+    "accepted": "accepted",
+    "ended": "ended"
+  },
+  "source": {
+    "onboarding_answer": "You gave this when setting up",
+    "correction": "You corrected this",
+    "document": "Read from a document",
+    "document_review": "You gave this while checking a document",
+    "agent_proposal": "Suggested by an assistant",
+    "unknown": "The source isn't known"
+  },
+  "sourceObject": {
+    "document": "Open the document",
+    "decision": "Open the decision"
+  },
+  "rule": "Computed by rule {rule}",
+  "ruleTable": "Computed by rule {rule}, rules table {version}",
+  "command": {
+    "register_document": "Uploaded",
+    "start_document_intake": "Reading started",
+    "record_extraction": "Values read",
+    "fail_document": "Reading failed",
+    "retry_document": "Reading retried",
+    "review_document": "Checked by you",
+    "answer_onboarding": "Answered when setting up",
+    "confirm_fact": "Confirmed",
+    "correct_fact": "Corrected",
+    "dismiss_fact": "Dismissed",
+    "record_crosscheck": "Compared with your other documents",
+    "track_deadline": "Tracked",
+    "dismiss_deadline": "Dismissed",
+    "complete_deadline": "Marked done",
+    "mark_deadlines_missed": "Deadline passed",
+    "other": "Changed"
+  },
+  "actor": {
+    "user": "you",
+    "agent": "an assistant",
+    "system": "rAIndeer"
+  },
+  "event": "{command} by {actor}, {date}",
+  "catalog": "rAIndeer's guide",
+  "section": {
+    "loadingTitle": "Section of the law",
+    "title": "{label}, {statute}",
+    "validFrom": "In force from {date}",
+    "validUntil": "In force from {from}, no longer in force from {to}",
+    "temporary": "Temporary",
+    "repealed": "Repealed",
+    "uncertain": "Validity not confirmed",
+    "superseded": "A newer version exists",
+    "finlex": "Open in Finlex"
+  }
+}

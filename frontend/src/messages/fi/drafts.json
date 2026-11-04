@@ -1,0 +1,97 @@
+{
+  "title": "Luonnokset ja pyynnöt",
+  "intro": "Lähetät kaiken täältä itse. rAIndeer valmistelee, seuraa ja muistuttaa, mutta ei koskaan lähetä mitään puolestasi.",
+  "loading": "Ladataan luonnoksia…",
+  "empty": "Luonnoksia ei vielä ole. Aloita luonnos täältä tai päätöksen muutoksenhakuohjeista.",
+  "unavailable": "Tämä ei ole vielä käytettävissä.",
+  "letterLanguage": {
+    "fi": "Kirje suomeksi",
+    "sv": "Kirje ruotsiksi",
+    "en": "Kirje englanniksi"
+  },
+  "new": {
+    "title": "Aloita luonnos",
+    "type": "Tyyppi",
+    "start": "Aloita luonnos"
+  },
+  "detail": {
+    "loading": "Ladataan luonnosta…",
+    "back": "Kaikki luonnokset"
+  },
+  "fields": {
+    "title": "Tiedot",
+    "required": "pakollinen",
+    "limit": "Enintään {count, number} merkkiä.",
+    "total": "Tekstit voivat olla yhteensä enintään {count, number} merkkiä.",
+    "choose": "Valitse",
+    "notAvailable": "Ei saatavilla lähteestä",
+    "edit": "Muokkaa: {field}",
+    "edited": "Muokattu itse",
+    "save": "Tallenna",
+    "reopens": "Muutoksen tallentaminen palauttaa luonnoksen keskeneräiseksi, jotta voit tarkistaa sen uudelleen.",
+    "none": "Tässä luonnoksessa ei vielä ole täytettäviä tietoja."
+  },
+  "field": {
+    "decision_date": "Päätöksen päivämäärä",
+    "demand": "Vaatimus",
+    "grounds": "Perustelut",
+    "own_words": "Omin sanoin",
+    "attachments": "Liitteet",
+    "change_kind": "Mikä muuttui",
+    "change_date": "Muutoksen päivämäärä",
+    "change_description": "Muutoksen kuvaus",
+    "review_request": "Pyyntö tarkistaa päätös",
+    "recipient": "Vastaanottaja",
+    "reply_format": "Vastauksen muoto"
+  },
+  "code": {
+    "kela": "Kela",
+    "tax_administration": "Verohallinto",
+    "incomes_register_unit": "Verohallinto, Tulorekisteriyksikkö",
+    "employment_area": "Työllisyysalue (kunnan työllisyyspalvelut)",
+    "wellbeing_services_county": "Hyvinvointialue",
+    "electronic": "Sähköisesti",
+    "paper": "Paperisena postitse",
+    "income": "Tulot",
+    "work": "Työ alkoi tai päättyi",
+    "housing_costs": "Asumismenot",
+    "household": "Ruokakunta tai perhe",
+    "moving": "Muutto",
+    "other": "Muu muutos"
+  },
+  "text": {
+    "title": "Kirje",
+    "translation": "Käännös",
+    "preparing": "Tekstiä kirjoitetaan…",
+    "failed": "Tekstiä ei voitu kirjoittaa.",
+    "write": "Kirjoita teksti",
+    "removed": "{count, plural, one {# väite jätettiin} other {# väitettä jätettiin}} pois, koska lähdettä ei voitu tarkistaa.",
+    "empty": "Tekstiä ei vielä ole."
+  },
+  "status": {
+    "title": "Tila",
+    "steps": "Vaiheet",
+    "submittedAt": "Merkitsit sen lähetetyksi <date></date>",
+    "replyDue": "Vastausta odotetaan",
+    "advance": {
+      "drafting": "Takaisin muokkaukseen",
+      "ready": "Merkitse valmiiksi",
+      "submitted": "Olen lähettänyt sen",
+      "awaiting": "Merkitse vastausta odottavaksi",
+      "answered": "Vastaus saatu"
+    },
+    "confirmSubmit": "rAIndeer ei koskaan lähetä mitään. Vahvista, että lähetit tämän itse.",
+    "confirmSubmitYes": "Kyllä, lähetin sen itse",
+    "cancel": "Peruuta"
+  },
+  "export": {
+    "title": "Lataa",
+    "docx": "Word (DOCX)",
+    "pdf": "PDF"
+  },
+  "discard": {
+    "action": "Poista luonnos",
+    "confirm": "Poistetaanko tämä luonnos? Sitä ei voi palauttaa.",
+    "yes": "Kyllä, poista"
+  }
+}

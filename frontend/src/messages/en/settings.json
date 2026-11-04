@@ -1,0 +1,21 @@
+{
+  "title": "Settings",
+  "emailReminders": "Email reminders",
+  "emailRemindersHint": "An email before a deadline you track.",
+  "save": "Save",
+  "saved": "Saved.",
+  "account": {
+    "title": "Your account",
+    "export": "Download your file",
+    "exportHint": "Everything rAIndeer holds about you, as a JSON file.",
+    "exporting": "Preparing the file…",
+    "deleteTitle": "Delete your file",
+    "deleteBody": "This deletes your documents, values, deadlines and drafts for good, and signs you out. It can't be undone.",
+    "confirmWord": "DELETE",
+    "confirmLabel": "Type {word} to confirm",
+    "delete": "Delete my file",
+    "deleting": "Deleting…",
+    "signInAccount": "Your sign-in account is kept. Manage or delete it in the account console.",
+    "accountConsole": "Open the account console"
+  }
+}

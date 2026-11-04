@@ -1,0 +1,103 @@
+{
+  "kind": {
+    "document": "Asiakirjasta",
+    "calculated": "Laskettu",
+    "estimated": "Arvio",
+    "user": "Kertomasi",
+    "unknown": "Alkuperä tuntematon"
+  },
+  "showOrigin": "Näytä, mistä tämä tulee",
+  "title": "Mistä tämä tulee",
+  "description": "Jokainen vaihe näyttää, miten tieto tuli kansioosi ja mikä sitä muutti.",
+  "close": "Sulje",
+  "loading": "Ladataan…",
+  "error": "Tietoja ei voitu ladata. Yritä myöhemmin uudelleen.",
+  "earlier": "Aiempi arvo, jonka yllä oleva korvasi",
+  "value": "Arvo: {value}",
+  "objectType": {
+    "user": "Tilisi",
+    "document": "Asiakirja",
+    "extraction": "Asiakirjasta luetut tiedot",
+    "fact": "Tieto",
+    "decision": "Päätös",
+    "benefit": "Etuus",
+    "deadline": "Määräaika",
+    "obligation": "Toistuva tehtävä",
+    "finding": "Havainto",
+    "scenario": "Skenaario",
+    "draft": "Luonnos",
+    "citation": "Lähdeviite",
+    "event": "Tapahtuma",
+    "notification": "Muistutus",
+    "chat_message": "Keskusteluviesti"
+  },
+  "status": {
+    "proposed": "ehdotettu",
+    "confirmed": "vahvistettu",
+    "dismissed": "ohitettu",
+    "superseded": "korvattu",
+    "active": "voimassa",
+    "tracked": "seurannassa",
+    "done": "tehty",
+    "missed": "mennyt",
+    "received": "vastaanotettu",
+    "parsing": "luetaan",
+    "extracted": "luettu",
+    "reviewed": "tarkistamasi",
+    "failed": "ei voitu lukea",
+    "recorded": "tallennettu",
+    "new": "uusi",
+    "accepted": "hyväksytty",
+    "ended": "päättynyt"
+  },
+  "source": {
+    "onboarding_answer": "Kerroit tämän aloittaessasi",
+    "correction": "Korjasit tämän",
+    "document": "Luettu asiakirjasta",
+    "document_review": "Kerroit tämän tarkistaessasi asiakirjaa",
+    "agent_proposal": "Avustajan ehdottama",
+    "unknown": "Lähde ei ole tiedossa"
+  },
+  "sourceObject": {
+    "document": "Avaa asiakirja",
+    "decision": "Avaa päätös"
+  },
+  "rule": "Laskettu säännöllä {rule}",
+  "ruleTable": "Laskettu säännöllä {rule}, sääntötaulukko {version}",
+  "command": {
+    "register_document": "Ladattu",
+    "start_document_intake": "Lukeminen aloitettu",
+    "record_extraction": "Tiedot luettu",
+    "fail_document": "Lukeminen epäonnistui",
+    "retry_document": "Luettu uudelleen",
+    "review_document": "Tarkistamasi",
+    "answer_onboarding": "Vastattu aloittaessa",
+    "confirm_fact": "Vahvistettu",
+    "correct_fact": "Korjattu",
+    "dismiss_fact": "Ohitettu",
+    "record_crosscheck": "Verrattu muihin asiakirjoihisi",
+    "track_deadline": "Otettu seurantaan",
+    "dismiss_deadline": "Ohitettu",
+    "complete_deadline": "Merkitty tehdyksi",
+    "mark_deadlines_missed": "Määräaika meni",
+    "other": "Muutettu"
+  },
+  "actor": {
+    "user": "sinä",
+    "agent": "avustaja",
+    "system": "rAIndeer"
+  },
+  "event": "{command}, tekijä: {actor}, {date}",
+  "catalog": "rAIndeerin ohje",
+  "section": {
+    "loadingTitle": "Lain pykälä",
+    "title": "{label}, {statute}",
+    "validFrom": "Voimassa {date} alkaen",
+    "validUntil": "Voimassa {from} alkaen, ei enää voimassa {to} alkaen",
+    "temporary": "Määräaikainen",
+    "repealed": "Kumottu",
+    "uncertain": "Voimassaoloa ei ole varmistettu",
+    "superseded": "Uudempi versio on olemassa",
+    "finlex": "Avaa Finlexissä"
+  }
+}
