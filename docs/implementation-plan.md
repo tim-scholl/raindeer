@@ -495,6 +495,8 @@ Re-planned (owner, 2026-10-28): starts right after phase 5, alongside phase 7, b
 
 Planned (2026-10-30): `docs/tasks/phase-8.md`, ADR-0026 (session, proxy, client, i18n) and ADR-0027 (demo clock, replayed intake, seed), both proposed. Owner of phase 8: Parke. A fixed demo clock (2026-10-05) keeps the Aleksi story's dates valid; Benefits and What if show the existing views with empty states until phase 6.
 
+Outcome (task 8.14, 2026-11-04): the Aleksi story runs in Playwright on the demo stack, from sign-in through onboarding, upload and review, Now, the decision, Timeline, a draft to submitted, provenance, Finnish, export and deletion, with axe clean at 1280 and 360 px on every page and dialog it visits (`frontend/e2e/aleksi.spec.ts`). Open: the decision's own appeal draft and its fields wait for tasks 7.5 and 7.9 (alignment session), the owner's sign-off of the fi and sv texts, and CI on the phase PR; the phase criteria with their evidence are in `docs/tasks/phase-8.md`.
+
 ### Phase 9 — Hardening
 
 - Security review against OWASP ASVS level 2; rate limits; malware scanning of uploads.

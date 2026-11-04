@@ -4,7 +4,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectOnlyValues, renderIn, violations } from "@/test-utils";
 
-import { DraftSummaryCard, TimelineEntryCard } from "./entry-cards";
+import {
+  DeadlineCard,
+  DraftSummaryCard,
+  TimelineEntryCard,
+} from "./entry-cards";
 import {
   deadlineEntry,
   draftReplyEntry,
@@ -53,11 +57,30 @@ describe("entry cards", () => {
       "October 16, 2026 at 9:00 AM",
     ]);
 
+    expect(
+      screen
+        .getByRole("link", { name: "Open the decision" })
+        .getAttribute("href"),
+    ).toBe(`/decisions/${ids.decision}`);
+
     await userEvent.click(screen.getByRole("button", { name: "Mark done" }));
     expect(commands).toEqual([
       ["complete_deadline", { deadline_id: ids.deadline }],
     ]);
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("links a deadline to its decision only from the timeline, and only with a source", () => {
+    const { unmount } = renderIn("en", <DeadlineCard entry={deadlineEntry} />);
+    expect(screen.queryByRole("link")).toBeNull();
+    unmount();
+    renderIn(
+      "en",
+      <TimelineEntryCard
+        entry={{ ...deadlineEntry, source_decision_id: null }}
+      />,
+    );
+    expect(screen.queryByRole("link")).toBeNull();
   });
 
   it("shows an obligation in Swedish", async () => {

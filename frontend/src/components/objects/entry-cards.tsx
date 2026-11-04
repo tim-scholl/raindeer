@@ -13,6 +13,10 @@ import { DueDate } from "./values";
 type S = components["schemas"];
 export type TimelineEntry = S["TimelineView"]["entries"][number];
 
+/** A link inside a card: told apart from text by colour and underline, not weight alone (WCAG 1.4.1). */
+export const linkClass =
+  "w-fit text-sm font-medium text-primary underline underline-offset-2";
+
 /** A deadline's assumptions (ADR-0018), shown wherever its date is. */
 export function Assumptions({ items }: { items: S["DeadlineAssumption"][] }) {
   const t = useTranslations("objects.assumption");
@@ -61,7 +65,7 @@ function Reminder({ at }: { at: string | null }) {
 export function TimelineEntryCard({ entry }: { entry: TimelineEntry }) {
   switch (entry.kind) {
     case "deadline":
-      return <DeadlineCard entry={entry} />;
+      return <DeadlineCard entry={entry} linked />;
     case "obligation":
       return <ObligationCard entry={entry} />;
     case "draft_reply":
@@ -69,7 +73,14 @@ export function TimelineEntryCard({ entry }: { entry: TimelineEntry }) {
   }
 }
 
-export function DeadlineCard({ entry }: { entry: S["DeadlineEntry"] }) {
+/** `linked` adds the way to the decision, which the decision page itself doesn't need. */
+export function DeadlineCard({
+  entry,
+  linked = false,
+}: {
+  entry: S["DeadlineEntry"];
+  linked?: boolean;
+}) {
   const t = useTranslations("objects");
   const ref = { type: "deadline", id: entry.id } as const;
   return (
@@ -82,6 +93,14 @@ export function DeadlineCard({ entry }: { entry: S["DeadlineEntry"] }) {
       <Assumptions items={entry.assumptions} />
       <Reminder at={entry.next_reminder_at} />
       <ActionButtons actions={entry.actions} on={ref} />
+      {linked && entry.source_decision_id && (
+        <Link
+          href={`/decisions/${entry.source_decision_id}`}
+          className={linkClass}
+        >
+          {t("finding.deadline_found.link")}
+        </Link>
+      )}
     </EntryRow>
   );
 }
@@ -107,7 +126,7 @@ export function DraftReplyCard({ entry }: { entry: S["DraftReplyEntry"] }) {
         {t(`draftStatus.${entry.status}`)} · {t("entry.replyExpected")}
       </p>
       <DueDate due={entry.due} of={{ type: "draft", id: entry.id }} />
-      <Link href={`/drafts/${entry.id}`} className="w-fit text-sm font-medium">
+      <Link href={`/drafts/${entry.id}`} className={linkClass}>
         {t("entry.openDraft")}
       </Link>
     </EntryRow>
@@ -127,7 +146,7 @@ export function DraftSummaryCard({ draft }: { draft: S["DraftSummary"] }) {
         {t(`draftStatus.${draft.status}`)} ·{" "}
         {t("entry.updated", { date: format.timestamp(draft.updated_at) })}
       </p>
-      <Link href={`/drafts/${draft.id}`} className="w-fit text-sm font-medium">
+      <Link href={`/drafts/${draft.id}`} className={linkClass}>
         {t("entry.openDraft")}
       </Link>
     </article>

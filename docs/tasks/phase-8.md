@@ -57,25 +57,32 @@ Phase done when:
   findings, decision detail, track the deadline, start the draft the decision's appeal route gives
 (an `appeal` for Aleksi's housing allowance decision, ADR-0025; tasks 7.5 and 7.9),
   fill a field, mark it ready and submitted, Your file with a value's provenance, switch the
-  language, export, delete the account (`just e2e`, 8.14)
-- [ ] axe reports no serious or critical violation on every page and dialog the story visits, at
-  desktop and mobile widths (8.14)
+  language, export, delete the account (`just e2e`, 8.14) — open: the story passes in
+  `frontend/e2e/aleksi.spec.ts` except the decision's own draft, which waits for tasks 7.5 (the
+  letter's `appeal` route) and 7.9 (the specs, and with them a field to fill); until then the
+  story checks the decision says so and starts a reconsideration request from Drafts (8.14 Notes)
+- [x] axe reports no serious or critical violation on every page and dialog the story visits, at
+  desktop and mobile widths (8.14) — `check()` in `aleksi.spec.ts` at 1280 and 360 px (report in
+  8.14 Notes)
 - [ ] Every user-facing string comes from `src/messages/{fi,sv,en}`; a test fails on a key missing
   in any locale; every finding kind (`new_decision`, `income_mismatch`, `deadline_found`,
   `possible_entitlement`, `rule_change`, `agent_proposal`, `document_review`) renders a title in
   all three locales from kind and payload (ADR-0011) (8.5); the Finnish and Swedish texts are
-  signed off by the owner
-- [ ] No amount, date or deadline on any screen is produced by the frontend: each comes from an
+  signed off by the owner — open: the sign-off (list in 8.14 Notes); the rest holds
+  (`src/messages/messages.test.ts`, `src/components/objects/finding-card.test.tsx`)
+- [x] No amount, date or deadline on any screen is produced by the frontend: each comes from an
   API field and carries its provenance (`Sourced` values show their badge) (8.5, reviewed in 8.14)
-- [ ] The frontend uses only the generated client; `just lint` fails when `schema.d.ts` doesn't
-  match `backend/openapi.json` (8.3)
-- [ ] The app installs as a PWA (manifest, service worker, offline page) and every screen works
-  at 360 px width without horizontal scrolling (8.12, 8.14)
-- [ ] The chat panel renders streamed text, citations and object cards from phase 7's contract on
+  — `expectOnlyValues` in the component tests; reviewed in 8.14 (Notes)
+- [x] The frontend uses only the generated client; `just lint` fails when `schema.d.ts` doesn't
+  match `backend/openapi.json` (8.3) — `just lint-frontend`
+- [x] The app installs as a PWA (manifest, service worker, offline page) and every screen works
+  at 360 px width without horizontal scrolling (8.12, 8.14) — `e2e/pwa.spec.ts`; the story's
+  `check()` on every app screen (8.14 Notes)
+- [x] The chat panel renders streamed text, citations and object cards from phase 7's contract on
   recorded or mocked streams, scoped to the object in view (8.13); wiring to the live agents is
-  the alignment session's
+  the alignment session's — `src/components/chat/chat-panel.test.tsx`
 - [ ] CI `frontend` green (lint, typecheck, Prettier, Vitest, build); CI `backend` green with the
-  8.1 and 8.2 changes
+  8.1 and 8.2 changes — open: the owner pushes the branch and opens the PR
 
 Suggested order: 8.1 → 8.2 (backend) → 8.3 (first the chat stream's framing confirmed for
 phase 7) → 8.4 → 8.5 → 8.6–8.13 (parallel; 8.13 on the recorded streams) → 8.14 → the phase PR.
@@ -1126,7 +1133,7 @@ Notes:
   finding card's "Open the decision" doesn't look like a link): noted under 8.14 (owner).
 
 ## 8.14 The Aleksi story end to end, accessibility pass and wrap-up
-Status: todo
+Status: implemented (2026-11-04); done once CI is green on the phase PR
 Depends on: 8.6–8.13 (the live agents are the alignment session's)
 Suggested model: opus high
 
@@ -1141,10 +1148,11 @@ Files: `frontend/e2e/aleksi.spec.ts`, fixes across `frontend/src/`, `docs/tasks/
 `docs/implementation-plan.md`.
 
 Done when:
-- [ ] `just e2e` passes the story twice in a row on one stack
-- [ ] axe reports no serious or critical violation (report in Notes)
-- [ ] Every phase criterion above ticked with evidence, or left open with the reason
-- [ ] CI `frontend` and `backend` green on the phase branch; PR opened by the owner
+- [x] `just e2e` passes the story twice in a row on one stack
+- [x] axe reports no serious or critical violation (report in Notes)
+- [x] Every phase criterion above ticked with evidence, or left open with the reason
+- [ ] CI `frontend` and `backend` green on the phase branch; PR opened by the owner — open: the
+  owner pushes `phase-8/frontend` and opens the PR
 
 Notes:
 - To fix here (owner, 2026-11-04, found looking for 8.13's chat panel): the links inside finding
@@ -1154,3 +1162,64 @@ Notes:
   text. A link must be told apart from text by more than weight (WCAG 1.4.1); give them the app's
   link style. To decide in this task too: a deadline on Timeline has no link to its decision, so
   Now's finding and the document's page are the only ways to the decision page and its chat.
+- 2026-11-04, Opus 5.5, Parke. `frontend/e2e/aleksi.spec.ts` on `just demo-up` as aino.testi:
+  it deletes what an earlier run left (`delete_account` through the proxy), then signs in to the
+  deal screen, answers onboarding (each question: skip if offered, else the first choice, a
+  municipality or a small number), uploads `aleksi-housing-allowance-revised.pdf`, waits for the
+  replayed intake and sends the review, then Now, the decision and its chat sheet, tracking the
+  deadline, Benefits, What if, Timeline, a draft through ready to submitted, Your file and a
+  value's provenance, Settings in Finnish, the export (it holds `housing_allowance`), and the
+  deletion in the UI with Keycloak's logout. About 12 s a run.
+- Deviation from the phase criterion (owner, at the plan): the decision's own draft waits for
+  tasks 7.5 (the letter names a reconsideration, not the `appeal` the act gives) and 7.9 (every
+  catalog spec is null, so no type matches the appeal route and no field can be filled). The
+  story checks "Draft request" is disabled with "Drafting this request isn't available yet."
+  (`shortcut:` comment) and starts a reconsideration request from Drafts instead. For the
+  alignment session: start it from the decision, fill a field, then mark it ready and submitted.
+- Now shows `deadline_found` but no `new_decision`: `review_document` adds one only when the
+  letter revises an active decision of the same benefit (`_settle_revisions`), and Aleksi has
+  only the revised letter. The one letter gives two decision rows (its two periods).
+- Fixes from the pass: the links in finding cards and entry cards (owner's note above) share
+  `linkClass` in `entry-cards.tsx`, the primary colour with an underline; Timeline and Now's
+  "Coming up" link a deadline to its decision from `source_decision_id` (owner, at the plan;
+  the existing "Open the decision" text, no new string), the decision page's own card doesn't;
+  Drafts overflowed at 360 px (the type select's longest option widened the grid's implicit
+  column): `grid-cols-[minmax(0,1fr)]` below `lg`.
+- axe report (`@axe-core/playwright` 4.14.0, Chromium, `check()` at 1280×720 and 360×780): no
+  serious or critical violation on the welcome screen, onboarding (the first question of each
+  input kind: number, choice, municipality, date), the checklist, Documents, the document review, Now, the decision page (with the chat aside at
+  1280 px), the chat sheet (360 px), Benefits, What if, Timeline, Drafts, the draft detail with
+  the submit confirmation open, Your file, the provenance drawer and Settings in Finnish. The one
+  violation found, `color-contrast` on the chat sheet's "Ask", was axe reading the sheet mid
+  fade-in: `expectNoSeriousViolations` now waits for running animations and names the failing
+  elements, with a 5 s limit (the app has no looping animation). No element extends past the
+  viewport at 360 px on those screens, the chat sheet included. Minor and moderate results not
+  collected. Not checked by axe: a reviewed document's detail, Keycloak's own pages.
+- Phase criterion "no amount, date or deadline produced by the frontend", reviewed: `format.ts`
+  formats API values only; `parseCents` and the review's date check parse what the user types
+  (sent to a command, which validates); `Date.now()` only times the session refresh. Days
+  remaining come from the API's `days_remaining`.
+- For the owner's sign-off, fi and sv, all 17 files in `frontend/src/messages/{fi,sv}/` are the
+  agent's drafts (578 strings each): `auth` 16, `benefits` 11, `chat` 22, `decision` 40,
+  `documents` 95, `drafts` 50, `errors` 8, `file` 25, `now` 23, `objects` 85, `onboarding` 63,
+  `provenance` 85, `pwa` 4, `settings` 17, `shell` 12, `timeline` 5, `whatIf` 17. Tasks 8.3–8.13
+  name which they added; 8.14 added none.
+- Hand-off for the alignment session (with 8.13's notes for Tim):
+  - The chat panel expects phase 7's stream as recorded in `docs/api/examples/`; `GET
+    /v1/chat/threads` and the agents answer 501 now, and the panel starts an empty chat.
+  - An agent's proposal shows a card only as a `finding` in `data-answer`'s `objects`; command
+    tools need `chat.tool` texts; the catalog citation label waits for
+    `docs/catalog/referrals.yaml`.
+  - The drafter and export (7.14, 7.15) and `discard_draft` (7.7) show "not available yet".
+  - The story's decision draft and "fill a field" (above); a `new_decision` step needs a persona
+    with an earlier letter.
+  - Not checked: a screen reader (NVDA, VoiceOver) on any screen; installing on a phone.
+- `just e2e` twice in a row on one stack (`just up`, `just demo-up`, Playwright's own `next dev`):
+  4 passed each time (aleksi, documents, sign-in, your-file), about 19 s a run. The owner's
+  `just api` and `next dev` on 8100 and 3100 were stopped for it (owner, 2026-11-04).
+- Reviewer: nothing blocking. Fixed: the animation wait's limit, axe on each onboarding input
+  kind, the overflow check on the chat sheet, SVG class names in the overflow report, a test for
+  no decision link (the decision page's own card, a deadline without a source). Not changed: the
+  upload's "Waiting to be read" check could miss a very fast replay (as in `documents.spec.ts`).
+- `just lint test` green (5,759 backend, 291 frontend). Backend run with
+  `NO_PROXY=127.0.0.1,localhost`.

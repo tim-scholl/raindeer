@@ -47,7 +47,7 @@ export function Drafts() {
         <PageTitle>{t("title")}</PageTitle>
         <p className="max-w-2xl text-secondary-foreground">{t("intro")}</p>
       </header>
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-5">
           {!drafts ? (
             query.isError ? (

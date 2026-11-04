@@ -19,7 +19,7 @@ import type { components } from "@/lib/api/schema";
 import { cn } from "@/lib/utils";
 
 import { ActionButtons } from "./action-buttons";
-import { Assumptions } from "./entry-cards";
+import { Assumptions, linkClass } from "./entry-cards";
 import { useValueFormat } from "./format";
 
 type S = components["schemas"];
@@ -39,8 +39,6 @@ const tone: Record<S["Severity"], string> = {
   attention: "bg-primary/10 text-primary",
   info: "bg-secondary text-secondary-foreground",
 };
-
-const linkClass = "w-fit text-sm font-medium";
 
 /**
  * A finding rendered from its kind and payload through i18n (ADR-0011), as a row of Main.dc.html's
