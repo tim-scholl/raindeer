@@ -65,14 +65,16 @@
     "data_request": "Data request",
     "benefit_application_preparation": "Benefit application",
     "decision_grounds_request": "Request for the grounds of a decision",
-    "information_request_reply": "Reply to a request for information"
+    "information_request_reply": "Reply to a request for information",
+    "appeal": "Appeal"
   },
   "draftStatus": {
     "drafting": "Draft",
     "ready": "Ready to submit",
     "submitted": "Submitted",
     "awaiting": "Waiting for a reply",
-    "answered": "Answered"
+    "answered": "Answered",
+    "discarded": "Discarded"
   },
   "action": {
     "accept_finding": "Accept",
@@ -82,7 +84,8 @@
     "complete_deadline": "Mark done",
     "confirm_fact": "Confirm",
     "dismiss_fact": "Dismiss",
-    "retry_document": "Try again"
+    "retry_document": "Try again",
+    "discard_draft": "Discard draft"
   },
   "finding": {
     "new_decision": {

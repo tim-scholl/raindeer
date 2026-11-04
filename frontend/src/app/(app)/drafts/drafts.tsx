@@ -113,6 +113,7 @@ function DraftRow({ draft }: { draft: S["DraftItem"] }) {
           date: format.timestamp(draft.updated_at),
         })}
       </p>
+      <p>{t(`letterLanguage.${draft.language}`)}</p>
       {draft.reply_due && (
         <p className="flex flex-wrap items-center gap-x-2">
           {t("status.replyDue")}{" "}
@@ -123,7 +124,7 @@ function DraftRow({ draft }: { draft: S["DraftItem"] }) {
   );
 }
 
-/** `create_draft` of a catalog type, without a source; opens the new draft. */
+/** `create_draft` of a type that starts from nothing (the others from their source); opens it. */
 function NewDraft() {
   const t = useTranslations("drafts");
   const tObjects = useTranslations("objects");
@@ -153,11 +154,13 @@ function NewDraft() {
           disabled={!catalog.data}
         >
           <option value="">{t("fields.choose")}</option>
-          {catalog.data?.draft_types.map(({ code }) => (
-            <option key={code} value={code}>
-              {tObjects(`draftType.${code}`)}
-            </option>
-          ))}
+          {catalog.data?.draft_types
+            .filter(({ spec }) => spec?.sources.length === 0)
+            .map(({ code }) => (
+              <option key={code} value={code}>
+                {tObjects(`draftType.${code}`)}
+              </option>
+            ))}
         </select>
       </label>
       <Button

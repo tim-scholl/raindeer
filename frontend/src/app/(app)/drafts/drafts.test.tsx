@@ -48,10 +48,21 @@ const view: S["DraftsView"] = {
     item("0190a000-0000-7000-8000-0000000000e3", "data_request", "drafting"),
   ],
 };
+const spec = JSON.parse(
+  readFileSync(
+    join(
+      import.meta.dirname,
+      "../../../../../docs/api/examples/draft-spec.json",
+    ),
+    "utf8",
+  ),
+) as S["DraftSpecView"];
+// Only a type with a spec and no sources starts here; the others start from their source.
 const catalog = {
   draft_types: [
-    { code: "reconsideration_request", spec: null },
-    { code: "data_request", spec: null },
+    { code: "reconsideration_request", spec },
+    { code: "data_request", spec: { ...spec, sources: [] } },
+    { code: "decision_grounds_request", spec: null },
   ],
 } as unknown as S["CatalogView"];
 const NEW = "0190a000-0000-7000-8000-0000000000e9";
@@ -103,6 +114,7 @@ describe("Drafts", () => {
     ).toBe("/drafts/0190a000-0000-7000-8000-0000000000e2");
     expect(within(awaiting).getByText("Reply expected")).toBeTruthy();
     expect(within(awaiting).getByText("November 20, 2026")).toBeTruthy();
+    expect(within(awaiting).getByText("Letter in Finnish")).toBeTruthy();
     expect(await violations(container)).toEqual([]);
   });
 
@@ -112,7 +124,7 @@ describe("Drafts", () => {
     expect(await screen.findByText(/No drafts yet/)).toBeTruthy();
   });
 
-  it("starts a draft of a catalog type once and opens it", async () => {
+  it("starts a draft of a type without sources once and opens it", async () => {
     const user = userEvent.setup();
     const commands = serve();
     renderIn("en", <Drafts />);
@@ -122,7 +134,7 @@ describe("Drafts", () => {
       within(type)
         .getAllByRole("option")
         .map((o) => o.textContent),
-    ).toEqual(["Choose", "Reconsideration request", "Data request"]);
+    ).toEqual(["Choose", "Data request"]);
     const start = screen.getByRole("button", { name: "Start draft" });
     expect(start.hasAttribute("disabled")).toBe(true);
     await user.selectOptions(type, "data_request");

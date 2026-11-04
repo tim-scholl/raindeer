@@ -29,9 +29,38 @@ const read = <T,>(name: string) =>
     ),
   ) as T;
 
-// A drafting reconsideration request with every field kind, as from tasks 7.9 and 7.14.
-const example = read<S["DraftDetail"]>("draft.json");
-const spec = read<S["DraftSpecView"]>("draft-spec.json");
+// A drafting reconsideration request (tasks 7.9 and 7.10), with a choice field as the data
+// request's `recipient`, so every field kind is there.
+const served = read<S["DraftDetail"]>("draft.json");
+const servedSpec = read<S["DraftSpecView"]>("draft-spec.json");
+const spec: S["DraftSpecView"] = {
+  ...servedSpec,
+  fields: [
+    ...servedSpec.fields,
+    {
+      name: "recipient",
+      kind: "choice",
+      required: true,
+      max_length: null,
+      codes: ["kela"],
+    },
+  ],
+};
+const example: S["DraftDetail"] = {
+  ...served,
+  fields: { ...served.fields, recipient: "kela" },
+  field_details: [
+    ...served.field_details,
+    {
+      name: "recipient",
+      kind: "choice",
+      text: "kela",
+      value: null,
+      claims: [],
+      user_edited: false,
+    },
+  ],
+};
 const catalog = {
   draft_types: [{ code: "reconsideration_request", spec }],
 } as unknown as S["CatalogView"];
@@ -43,6 +72,7 @@ const next: Record<S["DraftStatus"], S["DraftStatus"][]> = {
   submitted: ["awaiting"],
   awaiting: ["answered"],
   answered: [],
+  discarded: [],
 };
 const withStatus = (
   draft: S["DraftDetail"],
@@ -152,9 +182,7 @@ describe("Draft", () => {
     await title();
     const fields = section("Details");
     // The slot's value with its origin, the drafted field's claims with theirs.
-    expect(
-      within(fields).getByText("Income used in the decision"),
-    ).toBeTruthy();
+    expect(within(fields).getByText("Date of the decision")).toBeTruthy();
     expect(within(fields).getAllByText("From a document")).toHaveLength(2);
     expect(within(fields).getByText(/Päätöksessä tuloiksi/)).toBeTruthy();
     expect(
@@ -164,7 +192,7 @@ describe("Draft", () => {
     const ownWords = within(fields).getByRole("textbox", {
       name: "In your own words",
     });
-    expect(ownWords.getAttribute("maxlength")).toBe("4000");
+    expect(ownWords.getAttribute("maxlength")).toBe("6000");
     expect((ownWords as HTMLTextAreaElement).value).toBe(
       "TEST Lisäselvitys liitteenä.",
     );
@@ -178,7 +206,14 @@ describe("Draft", () => {
         .map((o) => o.textContent),
     ).toEqual(["Choose", "Kela"]);
     expect((recipient as HTMLSelectElement).value).toBe("kela");
-    expectOnlyValues(fields, ["€910.00 a month", "4,000"]);
+    expectOnlyValues(fields, [
+      "September 28, 2026",
+      "€910.00 a month",
+      "1,500",
+      "6,000",
+      "1,000",
+    ]);
+    expect(screen.getByText("Letter in Finnish")).toBeTruthy();
     // The body read-only.
     expect(
       within(section("Letter")).getByText("TEST rendered letter"),
@@ -374,12 +409,67 @@ describe("Draft", () => {
   });
 
   it("says there is nothing to fill while the type has no spec", async () => {
-    serve({ ...example, spec_version: null, field_details: [], fields: {} });
+    serve({
+      ...example,
+      type: "decision_grounds_request",
+      spec_version: null,
+      field_details: [],
+      fields: {},
+    });
     renderIn("en", <Draft id={example.id} />);
-    await title();
+    await screen.findByRole("heading", {
+      level: 1,
+      name: "Request for the grounds of a decision",
+    });
     expect(
       screen.getByText("This draft has no details to fill in yet."),
     ).toBeTruthy();
+  });
+
+  it("lists the spec's fields while the view has only the stored ones, untyped (until 7.14)", async () => {
+    const user = userEvent.setup();
+    const commands = serve({
+      ...example,
+      spec_version: null,
+      fields: { own_words: "TEST omin sanoin" },
+      field_details: [
+        {
+          name: "own_words",
+          kind: null,
+          text: "TEST omin sanoin",
+          value: null,
+          claims: [],
+          user_edited: false,
+        },
+      ],
+    });
+    const { container } = renderIn("en", <Draft id={example.id} />);
+    await title();
+    const fields = section("Details");
+    // In the spec's order, typed by it; the slot without a value is left out.
+    expect(
+      within(fields)
+        .getAllByRole("textbox")
+        .map((box) => box.getAttribute("maxlength")),
+    ).toEqual(["1500", "6000", "6000", "1000"]);
+    expect(within(fields).queryByText("Date of the decision")).toBeNull();
+    expect(
+      (
+        within(fields).getByRole("textbox", {
+          name: "In your own words",
+        }) as HTMLTextAreaElement
+      ).value,
+    ).toBe("TEST omin sanoin");
+    await user.type(
+      within(fields).getByRole("textbox", { name: "Demand (required)" }),
+      "TEST",
+    );
+    await user.click(within(fields).getByRole("button", { name: "Save" }));
+    expect(commands).toContainEqual([
+      "update_draft_fields",
+      { draft_id: example.id, fields: { demand: "TEST" } },
+    ]);
+    expect(await violations(container)).toEqual([]);
   });
 
   it("renders in Finnish", async () => {

@@ -269,26 +269,31 @@ function DraftRequest({
     queryKey: ["catalog"],
     queryFn: () => unwrap(api.GET("/v1/catalog")),
   });
-  const type = catalog.data?.draft_types.find((entry) =>
-    entry.spec?.sources.some(
-      (source) =>
-        source.object_type === "decision" && source.appeal_type === appeal.type,
-    ),
-  )?.code;
+  // create_draft's own conditions; without a type the server takes the appeal route's, so a
+  // source without one (a change report) never applies here (8.15a).
+  const offered =
+    (decision.status === "active" || decision.status === "superseded") &&
+    !!catalog.data?.draft_types.some(({ spec }) =>
+      spec?.sources.some(
+        (source) =>
+          source.object_type === "decision" &&
+          source.appeal_type === appeal.type &&
+          !!decision.benefit &&
+          source.benefits.includes(decision.benefit),
+      ),
+    );
   const command = useCommand("create_draft");
   return (
     <div className="flex flex-col gap-2 pb-2">
       <Button
         className="w-fit"
         // Pending or done, a second click would start a second draft.
-        disabled={!type || command.isPending || command.isSuccess}
+        disabled={!offered || command.isPending || command.isSuccess}
         onClick={() =>
-          type &&
           command.mutate(
-            {
-              type,
-              source_object: { type: "decision", id: decision.id },
-            },
+            // The type from the appeal route, the language from the user's locale (ADR-0008
+            // amendment 2026-11-04).
+            { source_object: { type: "decision", id: decision.id } },
             {
               onSuccess: (result) => {
                 const draft = result.objects.find((o) => o.type === "draft");
@@ -300,7 +305,7 @@ function DraftRequest({
       >
         {t("draft")}
       </Button>
-      {(catalog.isError || (catalog.data && !type)) && (
+      {(catalog.isError || (catalog.data && !offered)) && (
         <p className="text-sm text-muted-foreground">{t("unavailable")}</p>
       )}
       {command.isError && (

@@ -52,16 +52,14 @@ Decisions from planning (owner, 2026-10-30):
   console).
 
 Phase done when:
-- [ ] The Aleksi story passes end to end in Playwright against the local stack on the fixed demo
+- [x] The Aleksi story passes end to end in Playwright against the local stack on the fixed demo
   clock, with intake replayed: sign in, onboarding, upload and review a document, Now with the
   findings, decision detail, track the deadline, start the draft the decision's appeal route gives
 (an `appeal` for Aleksi's housing allowance decision, ADR-0025; tasks 7.5 and 7.9),
   fill a field, mark it ready and submitted, Your file with a value's provenance, switch the
-  language, export, delete the account (`just e2e`, 8.14) — open: the story passes in
-  `frontend/e2e/aleksi.spec.ts` except the decision's own draft, which waits for tasks 7.5 (the
-  letter's `appeal` route) and 7.9 (the specs, and with them a field to fill); until then the
-  story checks the decision says so and starts a reconsideration request from Drafts (8.14 Notes);
-  both reached `main` in PR #9, and task 8.15 runs the story as written
+  language, export, delete the account (`just e2e`, 8.14) — passes twice in a row on one stack
+  (8.15a, 2026-11-04, `frontend/e2e/aleksi.spec.ts`); the field editor lists the spec's fields
+  until 7.14 types `field_details` (8.15a Notes)
 - [x] axe reports no serious or critical violation on every page and dialog the story visits, at
   desktop and mobile widths (8.14) — `check()` in `aleksi.spec.ts` at 1280 and 360 px (report in
   8.14 Notes)
@@ -1228,7 +1226,7 @@ Notes:
   `NO_PROXY=127.0.0.1,localhost`.
 
 ## 8.15 Drafts on phase 7's draft API (7.7–7.10)
-Status: todo
+Status: split into 8.15a and 8.15b (owner, 2026-11-04)
 Depends on: 8.14; PR #9 on `main` (7.4–7.11, merged 2026-11-04)
 Suggested model: opus high
 
@@ -1277,3 +1275,89 @@ Notes:
 - If it doesn't fit one session: 8.15a (merge, types, texts, starting drafts, demo stack, story)
   and 8.15b (field errors, discard, `proposal_outdated`).
 - The fi and sv texts added here are for the owner's sign-off with the rest (8.14 Notes).
+
+## 8.15a Drafts on phase 7's draft API: merge, starting drafts and the story
+Status: done
+Depends on: 8.14; PR #9 on `main`
+Suggested model: opus high
+
+8.15's merge, types, texts, starting drafts (decision page and Drafts), the letter language on
+drafts, the demo stack and the story. Decisions at the plan (owner, 2026-11-04):
+- The decision page offers the draft only for a spec source whose `appeal_type` equals the
+  decision's `appeal.type` (not "null or equal"): `create_draft` without `type` gets the type from
+  the appeal route, so a source without an appeal type (`change_report`) would offer a button the
+  server then refuses (`benefit_not_covered`, say).
+- Labels for every field and code of the four served specs, in fi, sv and en.
+- 422s show the first problem's type as the form's message; at their fields in 8.15b.
+
+Done when:
+- [x] `main` merged; `just lint test` green, `schema.d.ts` matching `backend/openapi.json`
+- [x] The decision page offers the draft exactly when a spec's source matches, and starts it
+  without a type and language (tests on the served spec in `docs/api/examples/draft-spec.json`)
+- [x] "Start a draft" lists only types with a spec and no sources; each draft shows its letter
+  language (tests)
+- [x] The texts of 8.15 in fi, sv and en; a 422 of `create_draft` or `update_draft_fields` shows
+  its type's message (test)
+- [x] `just e2e` passes the story with the appeal from the decision twice in a row; the phase
+  criterion's first item ticked with that evidence
+- [x] axe clean on the changed screens at 1280 and 360 px (the story's `check()`)
+
+Notes:
+- 2026-11-04, Opus 5.5, Parke. `main` (PR #9, 7.4–7.11) merged in `c606ad7`: `STATUS.md` and
+  ADR-0023 kept both sides; `openapi.json` regenerated unchanged, `schema.d.ts` regenerated;
+  migration 0008 run by the agent on the dev database.
+- `errorCode` names a 422 `[{loc, type}]` by its first problem's type when `errors` has a message
+  for it (17 new codes: the ADR-0008 amendment's 16 and `proposal_outdated`), else
+  `invalid_input`. A Pydantic `missing` or `too_long` reads with the same generic wording.
+- Decision page (`decision.tsx`): offered for an `active` or `superseded` decision when a spec's
+  source takes decisions with its appeal type and its benefit; `create_draft` sends
+  `source_object` alone. Drafts: "Start a draft" lists types with a spec and no sources
+  (`data_request`); the list and the detail show the letter language (`letterLanguage`, with an
+  `en` text since the type is `Locale`). The steps leave out `discarded` (the API never lists it;
+  the type requires the filter, ahead of 8.15b).
+- Found live: a new draft's `field_details` is empty and untyped (`load_draft` lists the stored
+  fields with `kind` null; the spec-typed view is 7.14's, per 7.10's notes), so the appeal had
+  nothing to fill. Owner, at the find: the editor (`fields.tsx`) lists the spec's fields in its
+  order, typed by the spec, the view's entries merged by name, a slot without its value left out
+  (`shortcut:` comment); a no-op once 7.14 serves every field. Frontend only, so the phase 7
+  merges don't touch it. For Tim (7.14): a user may have written `demand` or `grounds` before the
+  drafter exists (`user_edited`).
+- `just demo-up` no longer sets `RAINDEER_LLM_EXTERNAL_ALIASES=raindeer-ocr`: 7.5's cassettes
+  were recorded under `DEFAULT_EXTERNAL_ALIASES`, and the old setting missed classify's
+  (`llm.cassette_miss`), checked live.
+- Texts (fi, sv, en): the 17 error codes, `draftType.appeal`, `draftStatus.discarded`,
+  `action.discard_draft`, `letterLanguage`, labels for every field and code of the four specs
+  (the unused `income_basis` label removed). The fi and sv texts are the agent's drafts, for the
+  owner's sign-off; the reviewer's point for it: fi "Hylätty" / "Hylkää luonnos" can read as
+  "rejected" in a Kela context ("Poistettu" / "Poista luonnos"?), sv "Kastad" ("Borttagen"?).
+- Story (`aleksi.spec.ts`): "Draft request" on the decision opens the appeal ("Letter in
+  Finnish": the locale is en, so the spec's first language), "In your own words" filled and saved
+  (waiting for the command's response: an edit landing after "ready" would reopen it), ready,
+  submitted, the field shown as saved; later the appeal under "Submitted" in Drafts. The Drafts
+  detour and its `shortcut:` comment removed. `check()` (axe and no overflow at 1280 and 360 px
+  where the story sets it) on the draft, its submit confirmation and Drafts.
+- `just e2e` twice in a row on one stack (`just up`, `just demo-up`, Playwright's `next dev`): 4
+  passed each time (aleksi about 14 s).
+- Reviewer: nothing blocking. Fixed: the save wait above, fi and sv `proposal_outdated` matched to
+  the dismiss button ("Ohita", "Avfärda"), two stale comments. Not changed: "Drafting this
+  request isn't available yet." also for a decision no spec covers (8.15b may word it).
+- `just lint test` green (6,765 backend and 1 xfailed, 300 frontend). Backend run with
+  `NO_PROXY=127.0.0.1,localhost`.
+
+## 8.15b Drafts on phase 7's draft API: field errors, discard, outdated proposals
+Status: todo
+Depends on: 8.15a
+Suggested model: opus high
+
+The rest of 8.15: the 20,000-character total as a hint, a choice cleared with `""`, each
+`fields.<name>` 422 at its field and the others (`fields`, `draft_id`) above the form, `body` as
+the letter preview, `discard_draft` from the view's actions back to `/drafts`, `discarded` never
+offered as a step (8.15a filters it from the steps, as the types require), and a 409
+`proposal_outdated` on a finding's Accept saying so and leaving Dismiss.
+
+Done when:
+- [ ] Each 422 type of the two commands shows a readable message at its field or above the form,
+  in fi, sv and en (tests); `proposal_outdated` and `discard_draft` work as in 8.15 (tests)
+- [ ] axe clean on the changed screens at 1280 and 360 px
+
+Notes:

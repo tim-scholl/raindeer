@@ -19,7 +19,7 @@ type S = components["schemas"];
 // update_draft_fields' own limit, for a field the spec gives none (or a type without a spec).
 const API_MAX_LENGTH = 10_000;
 
-/** A field's or code's label; the spec's names and codes are placeholders until task 7.9. */
+/** A field's or code's label; a name or code without a message shows as itself. */
 function useLabels() {
   const t = useTranslations("drafts");
   const { field, code } = useMessages().drafts;
@@ -53,10 +53,29 @@ export function Fields({
   const tErrors = useTranslations("errors");
   const command = useCommand("update_draft_fields");
   const [edits, setEdits] = useState<Record<string, string>>({});
+  // shortcut: until task 7.14 the view lists only the stored fields, untyped; the spec's fill the
+  // gaps, a slot without its value left out (the letter has it). A no-op once 7.14 types them.
+  const details: S["DraftFieldView"][] = spec
+    ? spec.fields.flatMap((field) => {
+        const detail = draft.field_details.find((d) => d.name === field.name);
+        if (!detail && field.kind === "slot") return [];
+        return [
+          {
+            name: field.name,
+            text: draft.fields[field.name] ?? null,
+            value: null,
+            claims: [],
+            user_edited: false,
+            ...detail,
+            kind: detail?.kind ?? field.kind,
+          },
+        ];
+      })
+    : draft.field_details;
   const changed = Object.fromEntries(
     Object.entries(edits).filter(
       ([name, text]) =>
-        text !== (draft.field_details.find((f) => f.name === name)?.text ?? ""),
+        text !== (details.find((f) => f.name === name)?.text ?? ""),
     ),
   );
   const dirty = Object.keys(changed).length > 0;
@@ -70,11 +89,11 @@ export function Fields({
   };
   return (
     <Section title={t("title")}>
-      {draft.field_details.length === 0 ? (
+      {details.length === 0 ? (
         <p className="pb-2 text-muted-foreground">{t("none")}</p>
       ) : (
         <form onSubmit={save} className="flex flex-col gap-4 pb-2">
-          {draft.field_details.map((field) => (
+          {details.map((field) => (
             <Field
               key={field.name}
               field={field}

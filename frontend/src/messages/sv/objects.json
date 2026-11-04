@@ -65,14 +65,16 @@
     "data_request": "Begäran om uppgifter",
     "benefit_application_preparation": "Ansökan om förmån",
     "decision_grounds_request": "Begäran om motivering till ett beslut",
-    "information_request_reply": "Svar på en begäran om tilläggsutredning"
+    "information_request_reply": "Svar på en begäran om tilläggsutredning",
+    "appeal": "Besvär"
   },
   "draftStatus": {
     "drafting": "Utkast",
     "ready": "Klar att skicka",
     "submitted": "Skickad",
     "awaiting": "Väntar på svar",
-    "answered": "Besvarad"
+    "answered": "Besvarad",
+    "discarded": "Kastad"
   },
   "action": {
     "accept_finding": "Godkänn",
@@ -82,7 +84,8 @@
     "complete_deadline": "Markera som klar",
     "confirm_fact": "Bekräfta",
     "dismiss_fact": "Avfärda",
-    "retry_document": "Försök igen"
+    "retry_document": "Försök igen",
+    "discard_draft": "Kasta utkastet"
   },
   "finding": {
     "new_decision": {

@@ -41,6 +41,24 @@ const knownCodes = new Set<string>([
   "not_implemented",
   // The BFF's proxy when the API doesn't answer (`api/v1/[...path]/route.ts`).
   "api_unavailable",
+  "proposal_outdated",
+  // 422 types of `create_draft` and `update_draft_fields` (ADR-0008 amendment 2026-11-04).
+  "no_spec",
+  "not_allowed",
+  "missing",
+  "not_in_force",
+  "wrong_appeal_route",
+  "benefit_not_covered",
+  "needs_a_decision",
+  "no_appeal_route",
+  "not_offered",
+  "unknown_field",
+  "slot_field",
+  "too_long",
+  "unknown_code",
+  "total_too_long",
+  "agent_choice_only",
+  "outdated_draft",
 ] satisfies ErrorKey[]);
 
 /** The `errors` message for a failed command; `unknown` for anything the API didn't name. */
@@ -50,11 +68,18 @@ export function errorKey(error: unknown): ErrorKey {
     : "unknown";
 }
 
-/** The API's error code from a refusal's status and parsed body. */
+/**
+ * The API's error code from a refusal's status and parsed body; a 422 lists its problems
+ * (`[{loc, type}]`), named by the first one's type when it has a message.
+ */
 export function errorCode(status: number, body: unknown): string {
   const detail = (body as { detail?: unknown } | undefined)?.detail;
   if (typeof detail === "string") return detail;
-  return status === 422 ? "invalid_input" : "unknown";
+  if (status !== 422) return "unknown";
+  const type = (detail as { type?: unknown }[] | undefined)?.[0]?.type;
+  return typeof type === "string" && knownCodes.has(type)
+    ? type
+    : "invalid_input";
 }
 
 /** An `api` call's data, or an `ApiError` thrown for TanStack Query when the API refused it. */

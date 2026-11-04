@@ -65,14 +65,16 @@
     "data_request": "Tietopyyntö",
     "benefit_application_preparation": "Etuushakemus",
     "decision_grounds_request": "Päätöksen perustelujen pyyntö",
-    "information_request_reply": "Vastaus lisäselvityspyyntöön"
+    "information_request_reply": "Vastaus lisäselvityspyyntöön",
+    "appeal": "Valitus"
   },
   "draftStatus": {
     "drafting": "Luonnos",
     "ready": "Valmis lähetettäväksi",
     "submitted": "Lähetetty",
     "awaiting": "Odottaa vastausta",
-    "answered": "Vastattu"
+    "answered": "Vastattu",
+    "discarded": "Hylätty"
   },
   "action": {
     "accept_finding": "Hyväksy",
@@ -82,7 +84,8 @@
     "complete_deadline": "Merkitse tehdyksi",
     "confirm_fact": "Vahvista",
     "dismiss_fact": "Ohita",
-    "retry_document": "Yritä uudelleen"
+    "retry_document": "Yritä uudelleen",
+    "discard_draft": "Hylkää luonnos"
   },
   "finding": {
     "new_decision": {

@@ -1337,8 +1337,9 @@ export interface components {
         };
         /** CreateDraft */
         CreateDraft: {
-            type: components["schemas"]["DraftType"];
+            type?: components["schemas"]["DraftType"] | null;
             source_object?: components["schemas"]["DraftSource"] | null;
+            language?: components["schemas"]["Locale"] | null;
         };
         /**
          * DatePeriod
@@ -1867,6 +1868,7 @@ export interface components {
              */
             origin_event_id: string;
             type: components["schemas"]["DraftType"];
+            language: components["schemas"]["Locale"];
             /** Fields */
             fields: {
                 [key: string]: components["schemas"]["JsonValue"];
@@ -1890,6 +1892,7 @@ export interface components {
              */
             id: string;
             type: components["schemas"]["DraftType"];
+            language: components["schemas"]["Locale"];
             status: components["schemas"]["DraftStatus"];
             /** Fields */
             fields: {
@@ -1963,6 +1966,7 @@ export interface components {
              */
             id: string;
             type: components["schemas"]["DraftType"];
+            language: components["schemas"]["Locale"];
             status: components["schemas"]["DraftStatus"];
             /** Fields */
             fields: {
@@ -2029,6 +2033,8 @@ export interface components {
         DraftSourceSpec: {
             object_type: components["schemas"]["ObjectType"];
             appeal_type: components["schemas"]["AppealType"] | null;
+            /** Benefits */
+            benefits: components["schemas"]["BenefitCode"][];
         };
         /**
          * DraftSpecView
@@ -2054,7 +2060,7 @@ export interface components {
          * DraftStatus
          * @enum {string}
          */
-        DraftStatus: "drafting" | "ready" | "submitted" | "awaiting" | "answered";
+        DraftStatus: "drafting" | "ready" | "submitted" | "awaiting" | "answered" | "discarded";
         /** DraftSummary */
         DraftSummary: {
             /**
@@ -2081,7 +2087,7 @@ export interface components {
          * DraftType
          * @enum {string}
          */
-        DraftType: "reconsideration_request" | "change_report" | "data_request" | "benefit_application_preparation" | "decision_grounds_request" | "information_request_reply";
+        DraftType: "reconsideration_request" | "appeal" | "change_report" | "data_request" | "benefit_application_preparation" | "decision_grounds_request" | "information_request_reply";
         /** DraftTypeEntry */
         DraftTypeEntry: {
             code: components["schemas"]["DraftType"];
@@ -3179,6 +3185,7 @@ export interface components {
             statute_id: string;
             /** Section Key */
             section_key: string;
+            benefit: components["schemas"]["BenefitCode"] | null;
         };
         /**
          * ResolvedSlot
@@ -3595,7 +3602,7 @@ export interface components {
          * @description User commands a view offers on an object; each is a routable command (tested).
          * @enum {string}
          */
-        UserAction: "confirm_fact" | "correct_fact" | "dismiss_fact" | "track_deadline" | "dismiss_deadline" | "complete_deadline" | "accept_finding" | "dismiss_finding" | "update_draft_fields" | "advance_draft_status" | "retry_document";
+        UserAction: "confirm_fact" | "correct_fact" | "dismiss_fact" | "track_deadline" | "dismiss_deadline" | "complete_deadline" | "accept_finding" | "dismiss_finding" | "update_draft_fields" | "advance_draft_status" | "discard_draft" | "retry_document";
         /** UserMessage */
         UserMessage: {
             /**
@@ -3731,7 +3738,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition or idempotency conflict */
+            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3794,7 +3801,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition or idempotency conflict */
+            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3857,7 +3864,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition or idempotency conflict */
+            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3920,7 +3927,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition or idempotency conflict */
+            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3983,7 +3990,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition or idempotency conflict */
+            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4046,7 +4053,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition or idempotency conflict */
+            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4109,7 +4116,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition or idempotency conflict */
+            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4172,7 +4179,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition or idempotency conflict */
+            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4235,7 +4242,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition or idempotency conflict */
+            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4298,7 +4305,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition or idempotency conflict */
+            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4361,7 +4368,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition or idempotency conflict */
+            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4424,7 +4431,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition or idempotency conflict */
+            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4487,7 +4494,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition or idempotency conflict */
+            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4550,7 +4557,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition or idempotency conflict */
+            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4613,7 +4620,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition or idempotency conflict */
+            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4676,7 +4683,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition or idempotency conflict */
+            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4739,7 +4746,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition or idempotency conflict */
+            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4802,7 +4809,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition or idempotency conflict */
+            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4865,7 +4872,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition or idempotency conflict */
+            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4928,7 +4935,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition or idempotency conflict */
+            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4991,7 +4998,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition or idempotency conflict */
+            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5054,7 +5061,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition or idempotency conflict */
+            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
             409: {
                 headers: {
                     [name: string]: unknown;

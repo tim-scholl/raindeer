@@ -4,6 +4,11 @@
   "loading": "Utkasten laddas…",
   "empty": "Inga utkast ännu. Börja ett här, eller från ett besluts besvärsanvisning.",
   "unavailable": "Det här är inte tillgängligt ännu.",
+  "letterLanguage": {
+    "fi": "Brev på finska",
+    "sv": "Brev på svenska",
+    "en": "Brev på engelska"
+  },
   "new": {
     "title": "Börja ett utkast",
     "type": "Typ",
@@ -26,13 +31,32 @@
     "none": "Det här utkastet har ännu inga uppgifter att fylla i."
   },
   "field": {
-    "income_basis": "Inkomster som beslutet använde",
+    "decision_date": "Beslutets datum",
+    "demand": "Yrkande",
     "grounds": "Grunder",
     "own_words": "Med egna ord",
-    "recipient": "Mottagare"
+    "attachments": "Bilagor",
+    "change_kind": "Vad har förändrats",
+    "change_date": "Datum för förändringen",
+    "change_description": "Beskriv förändringen",
+    "review_request": "Begäran om att se över beslutet",
+    "recipient": "Mottagare",
+    "reply_format": "Hur du vill få svaret"
   },
   "code": {
-    "kela": "FPA"
+    "kela": "FPA",
+    "tax_administration": "Skatteförvaltningen",
+    "incomes_register_unit": "Skatteförvaltningen, Inkomstregisterenheten",
+    "employment_area": "Sysselsättningsområde (kommunens sysselsättningstjänster)",
+    "wellbeing_services_county": "Välfärdsområde",
+    "electronic": "Elektroniskt",
+    "paper": "På papper per post",
+    "income": "Inkomster",
+    "work": "Ett arbete började eller upphörde",
+    "housing_costs": "Boendeutgifter",
+    "household": "Hushåll eller familj",
+    "moving": "Flytt",
+    "other": "En annan förändring"
   },
   "text": {
     "title": "Brev",

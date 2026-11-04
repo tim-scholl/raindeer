@@ -4,6 +4,11 @@
   "loading": "Loading drafts…",
   "empty": "No drafts yet. Start one here, or from a decision's appeal instructions.",
   "unavailable": "This isn't available yet.",
+  "letterLanguage": {
+    "fi": "Letter in Finnish",
+    "sv": "Letter in Swedish",
+    "en": "Letter in English"
+  },
   "new": {
     "title": "Start a draft",
     "type": "Type",
@@ -26,13 +31,32 @@
     "none": "This draft has no details to fill in yet."
   },
   "field": {
-    "income_basis": "Income used in the decision",
+    "decision_date": "Date of the decision",
+    "demand": "Demand",
     "grounds": "Grounds",
     "own_words": "In your own words",
-    "recipient": "Recipient"
+    "attachments": "Attachments",
+    "change_kind": "What changed",
+    "change_date": "Date of the change",
+    "change_description": "Describe the change",
+    "review_request": "Request to review the decision",
+    "recipient": "Recipient",
+    "reply_format": "How you want the reply"
   },
   "code": {
-    "kela": "Kela"
+    "kela": "Kela",
+    "tax_administration": "Finnish Tax Administration",
+    "incomes_register_unit": "Finnish Tax Administration, Incomes Register Unit",
+    "employment_area": "Employment area (municipal employment services)",
+    "wellbeing_services_county": "Wellbeing services county",
+    "electronic": "Electronically",
+    "paper": "On paper by post",
+    "income": "Income",
+    "work": "Work started or ended",
+    "housing_costs": "Housing costs",
+    "household": "Household or family",
+    "moving": "Moving",
+    "other": "Something else"
   },
   "text": {
     "title": "Letter",

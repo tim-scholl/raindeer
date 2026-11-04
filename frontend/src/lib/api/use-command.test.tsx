@@ -71,6 +71,30 @@ describe("useCommand", () => {
       "invalid_input",
       "invalid_input",
     ],
+    // A command's refusal names its type: the first one's message (8.15b places each).
+    [
+      422,
+      {
+        detail: [
+          { loc: ["body", "fields", "own_words"], type: "too_long" },
+          { loc: ["body", "fields"], type: "total_too_long" },
+        ],
+      },
+      "too_long",
+      "too_long",
+    ],
+    [
+      422,
+      { detail: [{ loc: ["body", "fields"], type: "string_type" }] },
+      "invalid_input",
+      "invalid_input",
+    ],
+    [
+      409,
+      { detail: "proposal_outdated" },
+      "proposal_outdated",
+      "proposal_outdated",
+    ],
     [403, { detail: "some_new_code" }, "some_new_code", "unknown"],
     [502, { detail: "api_unavailable" }, "api_unavailable", "api_unavailable"],
     [502, "Bad Gateway", "unknown", "unknown"],

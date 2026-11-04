@@ -6,5 +6,22 @@
   "invalid_transition": "Det här går inte längre. Uppdatera vyn.",
   "idempotency_conflict": "Åtgärden behandlas redan. Uppdatera vyn.",
   "not_implemented": "Den här funktionen finns inte ännu.",
-  "api_unavailable": "Tjänsten kan inte nås just nu. Försök igen om en stund."
+  "api_unavailable": "Tjänsten kan inte nås just nu. Försök igen om en stund.",
+  "no_spec": "Ett sådant utkast kan inte påbörjas ännu.",
+  "not_allowed": "Ett sådant utkast kan inte påbörjas härifrån.",
+  "missing": "Något som behövs saknas.",
+  "not_in_force": "Beslutet gäller inte längre.",
+  "wrong_appeal_route": "Beslutets besvärsanvisning nämner en annan typ av begäran.",
+  "benefit_not_covered": "Ett sådant utkast gäller inte beslutets förmån.",
+  "needs_a_decision": "Ett sådant utkast påbörjas från ett beslut.",
+  "no_appeal_route": "Beslutet har ingen besvärsanvisning att utgå från.",
+  "not_offered": "Brevet finns inte på det språket.",
+  "unknown_field": "Utkastet har ingen sådan uppgift. Uppdatera vyn.",
+  "slot_field": "Uppgiften kommer från beslutet och kan inte ändras.",
+  "too_long": "En text är för lång. Korta den och försök igen.",
+  "unknown_code": "Det alternativet erbjuds inte. Välj ett annat.",
+  "total_too_long": "Texterna är för långa tillsammans (högst 20 000 tecken). Korta dem och försök igen.",
+  "agent_choice_only": "Här kan bara val göras.",
+  "outdated_draft": "Utkastet motsvarar inte längre sitt beslut och kan inte ändras. Påbörja ett nytt.",
+  "proposal_outdated": "Förslaget passar inte längre. Du kan avfärda det."
 }

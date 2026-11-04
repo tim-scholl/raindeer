@@ -4,6 +4,11 @@
   "loading": "Ladataan luonnoksia…",
   "empty": "Luonnoksia ei vielä ole. Aloita luonnos täältä tai päätöksen muutoksenhakuohjeista.",
   "unavailable": "Tämä ei ole vielä käytettävissä.",
+  "letterLanguage": {
+    "fi": "Kirje suomeksi",
+    "sv": "Kirje ruotsiksi",
+    "en": "Kirje englanniksi"
+  },
   "new": {
     "title": "Aloita luonnos",
     "type": "Tyyppi",
@@ -26,13 +31,32 @@
     "none": "Tässä luonnoksessa ei vielä ole täytettäviä tietoja."
   },
   "field": {
-    "income_basis": "Päätöksessä käytetyt tulot",
+    "decision_date": "Päätöksen päivämäärä",
+    "demand": "Vaatimus",
     "grounds": "Perustelut",
     "own_words": "Omin sanoin",
-    "recipient": "Vastaanottaja"
+    "attachments": "Liitteet",
+    "change_kind": "Mikä muuttui",
+    "change_date": "Muutoksen päivämäärä",
+    "change_description": "Muutoksen kuvaus",
+    "review_request": "Pyyntö tarkistaa päätös",
+    "recipient": "Vastaanottaja",
+    "reply_format": "Vastauksen muoto"
   },
   "code": {
-    "kela": "Kela"
+    "kela": "Kela",
+    "tax_administration": "Verohallinto",
+    "incomes_register_unit": "Verohallinto, Tulorekisteriyksikkö",
+    "employment_area": "Työllisyysalue (kunnan työllisyyspalvelut)",
+    "wellbeing_services_county": "Hyvinvointialue",
+    "electronic": "Sähköisesti",
+    "paper": "Paperisena postitse",
+    "income": "Tulot",
+    "work": "Työ alkoi tai päättyi",
+    "housing_costs": "Asumismenot",
+    "household": "Ruokakunta tai perhe",
+    "moving": "Muutto",
+    "other": "Muu muutos"
   },
   "text": {
     "title": "Kirje",

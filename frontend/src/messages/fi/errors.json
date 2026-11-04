@@ -6,5 +6,22 @@
   "invalid_transition": "Tätä ei voi enää tehdä. Päivitä näkymä.",
   "idempotency_conflict": "Toiminto on jo käsittelyssä. Päivitä näkymä.",
   "not_implemented": "Tämä toiminto ei ole vielä käytössä.",
-  "api_unavailable": "Palveluun ei juuri nyt saada yhteyttä. Yritä hetken kuluttua uudelleen."
+  "api_unavailable": "Palveluun ei juuri nyt saada yhteyttä. Yritä hetken kuluttua uudelleen.",
+  "no_spec": "Tällaista luonnosta ei voi vielä aloittaa.",
+  "not_allowed": "Tällaista luonnosta ei voi aloittaa tästä.",
+  "missing": "Jotain tarvittavaa puuttuu.",
+  "not_in_force": "Tämä päätös ei ole enää voimassa.",
+  "wrong_appeal_route": "Päätöksen muutoksenhakuohjeissa mainitaan toisenlainen pyyntö.",
+  "benefit_not_covered": "Tällainen luonnos ei koske tämän päätöksen etuutta.",
+  "needs_a_decision": "Tällainen luonnos aloitetaan päätöksestä.",
+  "no_appeal_route": "Päätöksessä ei ole muutoksenhakuohjeita, joista luonnoksen voisi aloittaa.",
+  "not_offered": "Kirjettä ei ole saatavilla tällä kielellä.",
+  "unknown_field": "Luonnoksessa ei ole tällaista kohtaa. Päivitä näkymä.",
+  "slot_field": "Tämä tieto tulee päätöksestä, eikä sitä voi muokata.",
+  "too_long": "Teksti on liian pitkä. Lyhennä sitä ja yritä uudelleen.",
+  "unknown_code": "Tätä vaihtoehtoa ei ole tarjolla. Valitse toinen.",
+  "total_too_long": "Tekstit ovat yhteensä liian pitkiä (enintään 20 000 merkkiä). Lyhennä niitä ja yritä uudelleen.",
+  "agent_choice_only": "Tässä voi asettaa vain valintoja.",
+  "outdated_draft": "Luonnos ei enää vastaa päätöstään, eikä sitä voi muokata. Aloita uusi.",
+  "proposal_outdated": "Ehdotus ei enää sovi. Voit ohittaa sen."
 }

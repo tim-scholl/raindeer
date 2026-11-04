@@ -78,6 +78,9 @@ function DraftView({
           {t("detail.back")}
         </Link>
         <PageTitle>{tObjects(`draftType.${draft.type}`)}</PageTitle>
+        <p className="text-sm text-muted-foreground">
+          {t(`letterLanguage.${draft.language}`)}
+        </p>
         <p className="max-w-2xl text-secondary-foreground">{t("intro")}</p>
       </header>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
@@ -262,26 +265,29 @@ function Status({ draft }: { draft: S["DraftDetail"] }) {
       ) : (
         draft.next_statuses.length > 0 && (
           <div className="flex flex-wrap gap-2 pb-2">
-            {draft.next_statuses.map((status, index) => (
-              <Button
-                // By position, so after a step focus lands on the next step's button.
-                key={index}
-                ref={
-                  status === "submitted" ||
-                  (index === 0 && !draft.next_statuses.includes("submitted"))
-                    ? opener
-                    : undefined
-                }
-                variant={status === "drafting" ? "outline" : "default"}
-                disabled={command.isPending}
-                // rAIndeer never sends: the user confirms they sent it themselves.
-                onClick={() =>
-                  status === "submitted" ? open() : advance(status)
-                }
-              >
-                {t(`advance.${status}`)}
-              </Button>
-            ))}
+            {/* The API never lists `discarded` here: `discard_draft` discards. */}
+            {draft.next_statuses
+              .filter((status) => status !== "discarded")
+              .map((status, index) => (
+                <Button
+                  // By position, so after a step focus lands on the next step's button.
+                  key={index}
+                  ref={
+                    status === "submitted" ||
+                    (index === 0 && !draft.next_statuses.includes("submitted"))
+                      ? opener
+                      : undefined
+                  }
+                  variant={status === "drafting" ? "outline" : "default"}
+                  disabled={command.isPending}
+                  // rAIndeer never sends: the user confirms they sent it themselves.
+                  onClick={() =>
+                    status === "submitted" ? open() : advance(status)
+                  }
+                >
+                  {t(`advance.${status}`)}
+                </Button>
+              ))}
           </div>
         )
       )}

@@ -146,13 +146,38 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
     page.getByRole("button", { name: "Mark done" }).first(),
   ).toBeVisible();
 
-  // shortcut: the decision's own draft (its appeal route) waits for tasks 7.5 and 7.9: until then
-  // the catalog has no spec for it and the button says so; the story's draft starts from Drafts.
+  // The appeal the decision's instructions give: a field filled, ready, then submitted by the
+  // user. The server picks the type from the appeal route and the letter language (ADR-0025).
+  await page.getByRole("button", { name: "Draft request" }).click();
+  await page.waitForURL(/\/drafts\/[^/]+$/);
   await expect(
-    page.getByRole("button", { name: "Draft request" }),
-  ).toBeDisabled();
+    page.getByRole("heading", { level: 1, name: "Appeal" }),
+  ).toBeVisible();
+  await expect(page.getByText("Letter in Finnish")).toBeVisible();
+  await check(page);
+  await page
+    .getByRole("textbox", { name: "In your own words" })
+    .fill("TEST Tulot on arvioitu liian suuriksi.");
+  // Saved before the next step: an edit landing after "ready" would return it to drafting.
+  const saved = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/commands/update_draft_fields") && response.ok(),
+  );
+  await page.getByRole("button", { name: "Save" }).click();
+  await saved;
+  await page.getByRole("button", { name: "Mark as ready" }).click();
+  await page.getByRole("button", { name: "I've submitted it" }).click();
   await expect(
-    page.getByText("Drafting this request isn't available yet."),
+    page.getByRole("button", { name: "Yes, I sent it myself" }),
+  ).toBeFocused();
+  await check(page);
+  await page.getByRole("button", { name: "Yes, I sent it myself" }).click();
+  await expect(page.getByText(/^You marked it submitted on /)).toBeVisible();
+  // The field as saved (the letter's preview has it too).
+  await expect(
+    page
+      .getByRole("region", { name: /^Details/ })
+      .getByText("TEST Tulot on arvioitu liian suuriksi."),
   ).toBeVisible();
 
   // Benefits and What if: their views as far as data exists without the rules engine.
@@ -175,22 +200,15 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   ).toHaveAttribute("href", new URL(decisionUrl).pathname);
   await check(page);
 
-  // A draft, ready, then submitted by the user.
+  // The appeal among the drafts, submitted.
   await page.getByRole("link", { name: "Drafts" }).click();
   await page.waitForURL(/\/drafts$/);
-  await check(page);
-  await page.getByLabel("Type").selectOption("reconsideration_request");
-  await page.getByRole("button", { name: "Start draft" }).click();
-  await page.waitForURL(/\/drafts\/[^/]+$/);
-  await check(page);
-  await page.getByRole("button", { name: "Mark as ready" }).click();
-  await page.getByRole("button", { name: "I've submitted it" }).click();
   await expect(
-    page.getByRole("button", { name: "Yes, I sent it myself" }),
-  ).toBeFocused();
+    page
+      .getByRole("region", { name: "Submitted" })
+      .getByRole("link", { name: "Appeal" }),
+  ).toBeVisible();
   await check(page);
-  await page.getByRole("button", { name: "Yes, I sent it myself" }).click();
-  await expect(page.getByText(/^You marked it submitted on /)).toBeVisible();
 
   // Your file, and where a value comes from.
   await page.getByRole("link", { name: "Your file" }).click();

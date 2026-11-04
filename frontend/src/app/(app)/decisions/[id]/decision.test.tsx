@@ -37,16 +37,31 @@ const none = read<S["ExplanationView"]>("explanation-none.json");
 const spec = read<S["DraftSpecView"]>("draft-spec.json");
 const [deadline] = seeded.deadlines as [S["DeadlineEntry"]];
 
-// The catalog as from task 7.9: a spec starting from a decision with a reconsideration route.
+// The served reconsideration spec (task 7.9): decisions on toimeentulotuki with that route; and
+// a spec without an appeal route, which a draft started without a type never gets (8.15a).
 const catalog = {
   draft_types: [
-    { code: "change_report", spec: null },
+    {
+      code: "change_report",
+      spec: {
+        ...spec,
+        sources: [
+          {
+            ...spec.sources[0],
+            appeal_type: null,
+            benefits: ["housing_allowance"],
+          },
+        ],
+      },
+    },
     { code: "reconsideration_request", spec },
   ],
 } as unknown as S["CatalogView"];
 const noSpecs = {
   draft_types: [{ code: "reconsideration_request", spec: null }],
 } as unknown as S["CatalogView"];
+// The seeded decision with what the served spec takes.
+const covered: S["DecisionDetail"] = { ...seeded, benefit: "toimeentulotuki" };
 
 const DRAFT = "0190a000-0000-7000-8000-0000000000d1";
 
@@ -200,9 +215,10 @@ describe("Decision", () => {
     ).toHaveLength(8);
   });
 
-  it("starts one draft of the catalog's type from the decision and opens it", async () => {
+  it("starts one draft from the decision, its type and language left to the server, and opens it", async () => {
     let release!: () => void;
     const commands = serve({
+      decision: covered,
       hold: new Promise((resolve) => (release = resolve)),
     });
     renderIn("en", <Decision id={seeded.id} />);
@@ -218,13 +234,7 @@ describe("Decision", () => {
       expect(push).toHaveBeenCalledWith(`/drafts/${DRAFT}`),
     );
     expect(commands).toEqual([
-      [
-        "create_draft",
-        {
-          type: "reconsideration_request",
-          source_object: { type: "decision", id: seeded.id },
-        },
-      ],
+      ["create_draft", { source_object: { type: "decision", id: seeded.id } }],
     ]);
     const keys = fetchMock.mock.calls
       .map(([request]) => request)
@@ -256,15 +266,46 @@ describe("Decision", () => {
     await screen.findByText("Drafting this request isn't available yet.");
   });
 
-  it("matches the route: an appeal decision doesn't start a reconsideration request", async () => {
-    serve({
-      decision: {
-        ...seeded,
-        appeal: { ...seeded.appeal!, type: "appeal" },
-      },
-    });
+  it.each<[string, Partial<S["DecisionDetail"]>]>([
+    ["another appeal route", { appeal: { ...seeded.appeal!, type: "appeal" } }],
+    ["a benefit the spec doesn't take", { benefit: "housing_allowance" }],
+    ["a decision not in force", { status: "proposed" }],
+    ["a dismissed decision", { status: "dismissed" }],
+  ])("offers no draft for %s", async (_, change) => {
+    serve({ decision: { ...covered, ...change } });
     renderIn("en", <Decision id={seeded.id} />);
     await screen.findByText("Drafting this request isn't available yet.");
+  });
+
+  it("offers the draft for a superseded decision", async () => {
+    serve({ decision: { ...covered, status: "superseded" } });
+    renderIn("en", <Decision id={seeded.id} />);
+    const draft = await screen.findByRole("button", { name: "Draft request" });
+    await vi.waitFor(() => expect(draft.hasAttribute("disabled")).toBe(false));
+  });
+
+  it("shows the refusal's type as its message", async () => {
+    serve({ decision: covered });
+    const served = fetchMock.getMockImplementation()!;
+    fetchMock.mockImplementation(async (request) =>
+      request.method === "POST"
+        ? Response.json(
+            {
+              detail: [
+                { loc: ["body", "source_object"], type: "not_in_force" },
+              ],
+            },
+            { status: 422 },
+          )
+        : served(request),
+    );
+    renderIn("en", <Decision id={seeded.id} />);
+    const draft = await screen.findByRole("button", { name: "Draft request" });
+    await vi.waitFor(() => expect(draft.hasAttribute("disabled")).toBe(false));
+    await userEvent.setup().click(draft);
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "This decision is no longer in force.",
+    );
   });
 
   it("shows an empty explanation area while the route answers 501", async () => {
