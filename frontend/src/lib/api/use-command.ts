@@ -50,7 +50,8 @@ export function errorKey(error: unknown): ErrorKey {
     : "unknown";
 }
 
-function errorCode(status: number, body: unknown): string {
+/** The API's error code from a refusal's status and parsed body. */
+export function errorCode(status: number, body: unknown): string {
   const detail = (body as { detail?: unknown } | undefined)?.detail;
   if (typeof detail === "string") return detail;
   return status === 422 ? "invalid_input" : "unknown";

@@ -1032,7 +1032,7 @@ Notes:
   for the owner's sign-off.
 
 ## 8.13 Chat panel against phase 7's contract
-Status: todo
+Status: done (2026-11-04)
 Depends on: 8.5, 8.3's stream confirmation (the contract is on `main` since M1, merged in
 2026-11-02)
 Suggested model: opus high
@@ -1050,14 +1050,70 @@ Suggested model: opus high
 Files: `frontend/src/components/chat/`, `frontend/src/messages/*/chat.json`, tests.
 
 Done when:
-- [ ] A recorded stream renders text, a citation and an object card of each type phase 7's
+- [x] A recorded stream renders text, a citation and an object card of each type phase 7's
   contract defines (tests)
-- [ ] The request carries the object in view (test)
-- [ ] An agent proposal renders as something to confirm and calls no command by itself (test)
-- [ ] Keyboard and screen-reader use of the panel: focus moves to new answers politely
+- [x] The request carries the object in view (test)
+- [x] An agent proposal renders as something to confirm and calls no command by itself (test)
+- [x] Keyboard and screen-reader use of the panel: focus moves to new answers politely
   (`aria-live`), axe clean
 
 Notes:
+- `ChatPanel` (`src/components/chat/chat-panel.tsx`), mounted on the decision page only (the
+  prototype's "Ask about this decision"); the title takes the context type, so a document or
+  draft page needs one line each. From `xl` an `aside` beside the page; below it a sticky button
+  above the bottom bar opening a bottom sheet. Both share one `useChat` under one
+  `AssistantRuntimeProvider`. The decision page's wrapper is flex below `xl` (a sticky grid item
+  only sticks within its own row) and a grid from `xl`.
+- assistant-ui renders the messages (`useAISDKRuntime`, `MessagePrimitive.Parts` by name: `tool`
+  as a line from `chat.tool`, `answer` with 8.5's `Claims`, the referral from `chat.referral`, the
+  removed count and the object cards). The composer is a plain form calling
+  `sendMessage(…, { body: { thread_id } })`: the thread goes in the body, which assistant-ui's
+  composer can't pass. No suggested questions (nothing to source them from).
+- Object cards from references only, no fetch: the type's label, a link to its page (decision,
+  document, draft to their detail; deadline and obligation to Timeline; fact to Your file; benefit,
+  scenario, finding to their lists; the other `ObjectType`s unlinked) and "Where this comes from"
+  (`ProvenanceDrawer`). A `finding` is looked up in `/v1/now` (the Now page's query key) and
+  rendered with `FindingCard`, so an agent's proposal shows Accept and Dismiss and runs nothing
+  until clicked; a finding Now no longer lists is a plain card.
+- History: the object's latest thread (`GET /v1/chat/threads?context_type=&context_id=`, sorted by
+  `last_message_at` on the client, since the contract doesn't order it), then its detail, as the
+  chat's first messages; only answered turns are kept (a failed one is left out). A refusal (501
+  until 7.13) starts an empty chat. The history is read once: a later refetch (a command's
+  invalidation, window focus) doesn't remount the chat mid-turn (test; the reviewer's blocking
+  finding).
+- Retries, as open in ADR-0023's 2026-11-03 amendment: a refused request (`APICallError`: 501,
+  409, …) or a cut-off stream resends under the same key and body (`regenerate`); a stream `error`
+  (`agent_failed`, `model_unavailable`, `budget_exceeded`) drops the failed turn and asks the
+  question again under a new key, in the thread from `data-user-message`. Refusals show
+  `errors.*` (`not_implemented`: "This is not available yet.").
+- Accessibility: the thread is `role="log"` (polite); the verified answer arrives whole and is
+  announced; progress in a `role="status"` line; focus stays on (and returns to) the question
+  after Enter, Ask and Try again; AI disclosure line under the composer. axe clean on the aside,
+  the cards and the sheet. `errorCode` exported from `use-command.ts` for the refusal's code.
+- Tests (`chat-panel.test.tsx`, 12): the recorded answer (claims, the slot's date and badge, the
+  `938/2014 34 §` citation, three tool lines, decision and deadline cards, the request body with
+  the context, axe); a card per chat context type plus one unlinked type; a proposal with no
+  command fetched; the referral in Finnish; a failed turn asked again under a new key in its
+  thread (Swedish); a cut-off stream and a 501 resent under the same key and body; the keyboard;
+  a refetch that finds the new thread; a failed turn left out of the history; the sheet. Checked
+  that they can fail: swapping either retry path, or dropping the history latch, fails its test.
+- Reviewer: one blocking (the remount above) and these, all fixed: threads sorted on the client;
+  focus kept after Ask and Try again (Ask stays enabled, `submit` ignores an empty or busy
+  question); no `aria-busy` on the log (it can suppress the answer's announcement); the sticky
+  button in flex, not grid; the sheet without a description that repeated the intro; "The answer
+  didn't come through" for both a cut-off and a failed fetch; the tests above for the keyboard, the
+  failed turn in history, the refusal's retry and an unlinked type.
+- For the alignment session (Tim, 7.13): the contract doesn't order `GET /v1/chat/threads` (the
+  client sorts); an agent's proposal is expected among `data-answer`'s `objects` as a `finding`
+  (a finding only in a `data-tool` part shows no card); command tools' names need `chat.tool`
+  texts (they show "Looked something up" until then); an unknown stream error code is resent
+  under its key. The catalog citation's own label (`claims.tsx` shortcut) waits for
+  `docs/catalog/referrals.yaml`.
+- `just lint test` green (5,759 backend, 290 frontend), backend with `NO_PROXY=127.0.0.1,localhost`;
+  `pnpm build` passes.
+- Not checked: the panel in a real browser (layout at 1280 and 360 px, the sticky button above the
+  bottom bar) and with a screen reader (NVDA, VoiceOver); both for 8.14's pass.
+- The fi and sv texts in `chat.json` are the agent's drafts, for the owner's sign-off.
 
 ## 8.14 The Aleksi story end to end, accessibility pass and wrap-up
 Status: todo

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { ChatPanel } from "@/components/chat/chat-panel";
 import { DeadlineCard } from "@/components/objects/entry-cards";
 import { useValueFormat } from "@/components/objects/format";
 import { Amount, DateValue, Period } from "@/components/objects/values";
@@ -53,42 +54,48 @@ function DecisionView({ decision }: { decision: S["DecisionDetail"] }) {
   const t = useTranslations("decision");
   const tObjects = useTranslations("objects");
   const tDocuments = useTranslations("documents");
+  // Flex below xl: the chat button sticks within the whole column, not a grid row of its own.
   return (
-    <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-1">
-        {decision.authority && (
-          <span className="text-sm text-muted-foreground">
-            {tDocuments(`authority.${decision.authority}`)}
-          </span>
-        )}
-        <PageTitle>
-          <span className="block first-letter:uppercase">
-            {decision.benefit
-              ? t("title", { benefit: tObjects(`benefit.${decision.benefit}`) })
-              : t("unknownBenefit")}
-          </span>
-        </PageTitle>
-      </header>
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-        <div className="flex flex-col gap-5">
-          <Explanation decisionId={decision.id} />
-          <Fields decision={decision} />
-          {decision.citations.length > 0 && (
-            <Citations citations={decision.citations} />
+    <div className="flex flex-col gap-6 xl:grid xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start">
+      <div className="flex flex-col gap-6">
+        <header className="flex flex-col gap-1">
+          {decision.authority && (
+            <span className="text-sm text-muted-foreground">
+              {tDocuments(`authority.${decision.authority}`)}
+            </span>
           )}
-        </div>
-        <div className="flex flex-col gap-5">
-          <Appeal decision={decision} />
-          <Section title={t("document.title")}>
-            <Link
-              href={`/documents/${decision.document_id}`}
-              className="w-fit pb-3 font-medium"
-            >
-              {t("document.open")}
-            </Link>
-          </Section>
+          <PageTitle>
+            <span className="block first-letter:uppercase">
+              {decision.benefit
+                ? t("title", {
+                    benefit: tObjects(`benefit.${decision.benefit}`),
+                  })
+                : t("unknownBenefit")}
+            </span>
+          </PageTitle>
+        </header>
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+          <div className="flex flex-col gap-5">
+            <Explanation decisionId={decision.id} />
+            <Fields decision={decision} />
+            {decision.citations.length > 0 && (
+              <Citations citations={decision.citations} />
+            )}
+          </div>
+          <div className="flex flex-col gap-5">
+            <Appeal decision={decision} />
+            <Section title={t("document.title")}>
+              <Link
+                href={`/documents/${decision.document_id}`}
+                className="w-fit pb-3 font-medium"
+              >
+                {t("document.open")}
+              </Link>
+            </Section>
+          </div>
         </div>
       </div>
+      <ChatPanel context={{ type: "decision", id: decision.id }} />
     </div>
   );
 }

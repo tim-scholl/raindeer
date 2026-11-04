@@ -1,0 +1,332 @@
+"use client";
+
+import { useChat } from "@ai-sdk/react";
+import {
+  AssistantRuntimeProvider,
+  MessagePrimitive,
+  ThreadPrimitive,
+} from "@assistant-ui/react";
+import { useAISDKRuntime } from "@assistant-ui/react-ai-sdk";
+import { useQuery } from "@tanstack/react-query";
+import { APICallError } from "ai";
+import { MessageSquare } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { useId, useRef, useState, type FormEvent } from "react";
+
+import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import type { Locale } from "@/i18n/locale";
+import { api } from "@/lib/api/client";
+import type { components } from "@/lib/api/schema";
+import { ApiError, errorCode, errorKey, unwrap } from "@/lib/api/use-command";
+import {
+  createChatTransport,
+  type ChatDataTypes,
+  type ChatUIMessage,
+} from "@/lib/chat/transport";
+
+import { Answer, ToolCall } from "./answer";
+
+type S = components["schemas"];
+
+// The stream's own error codes (ADR-0023): the turn is stored as failed under its key.
+const turnErrors = ["agent_failed", "model_unavailable", "budget_exceeded"];
+
+/**
+ * The chat about the object in view (Decision.dc.html): a side panel on wide screens, a sheet
+ * behind a button otherwise. It continues the object's latest thread, when there is one.
+ */
+export function ChatPanel({ context }: { context: S["ChatContext"] }) {
+  const t = useTranslations("chat");
+  const threads = useQuery({
+    queryKey: ["chat-threads", context.type, context.id],
+    queryFn: () =>
+      unwrap(
+        api.GET("/v1/chat/threads", {
+          params: {
+            query: { context_type: context.type, context_id: context.id },
+          },
+        }),
+      ),
+  });
+  // The contract doesn't order the list (ADR-0023).
+  const latest = threads.data?.threads.toSorted((a, b) =>
+    b.last_message_at.localeCompare(a.last_message_at),
+  )[0];
+  const thread = useQuery({
+    queryKey: ["chat-thread", latest?.id],
+    queryFn: () =>
+      unwrap(
+        api.GET("/v1/chat/threads/{thread_id}", {
+          params: { path: { thread_id: latest!.id } },
+        }),
+      ),
+    enabled: !!latest,
+  });
+  // No history (or the routes refuse, 501 until task 7.13) starts an empty chat.
+  const settled =
+    threads.isError ||
+    (threads.isSuccess && (!latest || thread.isSuccess || thread.isError));
+  // Latched: a later refetch (a new first thread, a command's invalidation) must not unmount
+  // the chat mid-turn; it reads its history once.
+  const [ready, setReady] = useState(false);
+  if (settled && !ready) setReady(true);
+  if (!ready) return <p role="status">{t("loading")}</p>;
+  return (
+    <Chat
+      key={`${context.type}-${context.id}`}
+      context={context}
+      threadId={thread.data?.id}
+      history={thread.data ? answeredTurns(thread.data) : []}
+    />
+  );
+}
+
+/** A stored thread as `useChat` messages: answered turns only, a failed one is left out. */
+function answeredTurns(thread: S["ChatThreadDetail"]): ChatUIMessage[] {
+  const messages: ChatUIMessage[] = [];
+  thread.messages.forEach((message, index) => {
+    const question = thread.messages[index - 1];
+    if (message.role !== "assistant" || !message.answer || !question?.text)
+      return;
+    messages.push(
+      {
+        id: question.id,
+        role: "user",
+        parts: [{ type: "text", text: question.text }],
+      },
+      {
+        id: message.id,
+        role: "assistant",
+        parts: [{ type: "data-answer", id: "answer", data: message.answer }],
+      },
+    );
+  });
+  return messages;
+}
+
+const questionText = (message: ChatUIMessage) =>
+  message.parts.map((part) => (part.type === "text" ? part.text : "")).join("");
+
+type Conversation = {
+  title: string;
+  busy: boolean;
+  status: ChatDataTypes["status"]["status"] | undefined;
+  problem: { text: string; retry: () => void } | undefined;
+  ask: (text: string) => void;
+};
+
+function Chat({
+  context,
+  threadId: storedThread,
+  history,
+}: {
+  context: S["ChatContext"];
+  threadId: string | undefined;
+  history: ChatUIMessage[];
+}) {
+  const t = useTranslations("chat");
+  const tErrors = useTranslations("errors");
+  const locale = useLocale() as Locale;
+  // One transport per chat, so a resent question keeps its idempotency key.
+  const [transport] = useState(() => createChatTransport({ locale, context }));
+  const [threadId, setThreadId] = useState(storedThread);
+  const [status, setStatus] = useState<Conversation["status"]>();
+  const chat = useChat<ChatUIMessage>({
+    transport,
+    messages: history,
+    onData: (part) => {
+      if (part.type === "data-user-message") setThreadId(part.data.thread_id);
+      if (part.type === "data-status") setStatus(part.data.status);
+    },
+  });
+  const runtime = useAISDKRuntime(chat);
+  const busy = chat.status === "submitted" || chat.status === "streaming";
+
+  const ask = (text: string) => {
+    setStatus(undefined);
+    void chat.sendMessage({ text }, { body: { thread_id: threadId } });
+  };
+  // A cut-off stream or a refused request is sent again under its key (the API replays or
+  // runs it); a failed turn replays as failed under its key, so it's asked again under a new one.
+  const resend = () => {
+    setStatus(undefined);
+    void chat.regenerate();
+  };
+  const askAgain = () => {
+    const index = chat.messages.findLastIndex((m) => m.role === "user");
+    const question = chat.messages[index];
+    chat.setMessages(chat.messages.slice(0, index));
+    ask(questionText(question));
+  };
+
+  const last = chat.messages.at(-1);
+  const answered =
+    last?.role === "assistant" &&
+    last.parts.some((part) => part.type === "data-answer");
+  let problem: Conversation["problem"];
+  if (chat.error && APICallError.isInstance(chat.error)) {
+    const code = errorCode(
+      chat.error.statusCode ?? 0,
+      parse(chat.error.responseBody),
+    );
+    problem = {
+      text: tErrors(errorKey(new ApiError(chat.error.statusCode ?? 0, code))),
+      retry: resend,
+    };
+  } else if (chat.error && turnErrors.includes(chat.error.message)) {
+    problem = {
+      text: t(`error.${chat.error.message as "agent_failed"}`),
+      retry: askAgain,
+    };
+  } else if (chat.error || (chat.status === "ready" && last && !answered)) {
+    problem = { text: t("error.cutOff"), retry: resend };
+  }
+
+  const conversation: Conversation = {
+    title: t("title", { type: context.type }),
+    busy,
+    status,
+    problem,
+    ask,
+  };
+  return (
+    <AssistantRuntimeProvider runtime={runtime}>
+      <aside
+        aria-label={conversation.title}
+        className="sticky top-10 hidden h-[calc(100dvh-5rem)] flex-col gap-3 rounded-[14px] border border-border bg-card px-5 pt-5 pb-4 xl:flex"
+      >
+        <h2 className="text-base font-semibold">{conversation.title}</h2>
+        <ConversationView {...conversation} />
+      </aside>
+      <div className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] md:bottom-4 xl:hidden">
+        <Sheet>
+          <SheetTrigger asChild>
+            <button
+              type="button"
+              className="flex min-h-12 w-full items-center gap-2.5 rounded-full border border-input bg-card px-4 text-muted-foreground shadow-sm"
+            >
+              <MessageSquare aria-hidden className="size-[18px]" />
+              {conversation.title}
+            </button>
+          </SheetTrigger>
+          <SheetContent
+            side="bottom"
+            closeLabel={t("close")}
+            // The intro is the log's first line; a description would read it twice.
+            aria-describedby={undefined}
+            className="h-[85dvh] gap-3 rounded-t-[20px] px-5 pt-5 pb-6"
+          >
+            <SheetHeader className="p-0 pr-14">
+              <SheetTitle>{conversation.title}</SheetTitle>
+            </SheetHeader>
+            <ConversationView {...conversation} />
+          </SheetContent>
+        </Sheet>
+      </div>
+    </AssistantRuntimeProvider>
+  );
+}
+
+function parse(body: string | undefined): unknown {
+  try {
+    return JSON.parse(body ?? "");
+  } catch {
+    return undefined;
+  }
+}
+
+/** The thread, progress, error and composer; the user keeps focus, new answers are announced. */
+function ConversationView({ busy, status, problem, ask }: Conversation) {
+  const t = useTranslations("chat");
+  const inputId = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const [draft, setDraft] = useState("");
+  // Focus goes back to the question, whatever the user pressed; answers are announced.
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    input.current?.focus();
+    const text = draft.trim();
+    if (!text || busy) return;
+    ask(text);
+    setDraft("");
+  };
+  return (
+    <>
+      {/* `log` is a polite live region: the verified answer arrives whole and is announced. */}
+      <div
+        role="log"
+        className="flex min-h-0 grow flex-col gap-4 overflow-y-auto"
+      >
+        <p className="font-heading leading-relaxed">{t("intro")}</p>
+        <ThreadPrimitive.Messages
+          components={{ UserMessage, AssistantMessage }}
+        />
+      </div>
+      <p role="status" className="text-sm text-muted-foreground empty:hidden">
+        {busy ? t(`status.${status ?? "thinking"}`) : ""}
+      </p>
+      {problem && !busy && (
+        <div className="flex items-center justify-between gap-3">
+          <p role="alert" className="text-sm text-destructive">
+            {problem.text}
+          </p>
+          <Button
+            variant="outline"
+            onClick={() => {
+              input.current?.focus();
+              problem.retry();
+            }}
+          >
+            {t("retry")}
+          </Button>
+        </div>
+      )}
+      <form onSubmit={submit} className="flex items-center gap-2">
+        <label htmlFor={inputId} className="sr-only">
+          {t("question")}
+        </label>
+        <input
+          id={inputId}
+          ref={input}
+          type="text"
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          maxLength={2000}
+          autoComplete="off"
+          className="h-11 min-w-0 grow rounded-[10px] border border-input bg-card px-3 text-sm"
+        />
+        <Button type="submit">{t("send")}</Button>
+      </form>
+      <p className="text-xs text-muted-foreground">{t("disclosure")}</p>
+    </>
+  );
+}
+
+function UserMessage() {
+  const t = useTranslations("chat");
+  return (
+    <MessagePrimitive.Root className="max-w-[85%] self-end rounded-[14px] bg-foreground px-3.5 py-2.5 text-sm text-background">
+      <span className="sr-only">{t("you")} </span>
+      <MessagePrimitive.Parts />
+    </MessagePrimitive.Root>
+  );
+}
+
+function AssistantMessage() {
+  const t = useTranslations("chat");
+  return (
+    <MessagePrimitive.Root className="flex flex-col gap-2">
+      <span className="sr-only">{t("answer")}</span>
+      <MessagePrimitive.Parts
+        components={{ data: { by_name: { tool: ToolCall, answer: Answer } } }}
+      />
+    </MessagePrimitive.Root>
+  );
+}

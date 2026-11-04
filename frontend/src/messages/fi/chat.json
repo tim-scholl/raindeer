@@ -1,0 +1,28 @@
+{
+  "title": "{type, select, decision {Kysy tästä päätöksestä} document {Kysy tästä asiakirjasta} draft {Kysy tästä luonnoksesta} other {Kysy tästä}}",
+  "close": "Sulje",
+  "intro": "Kysy mitä tahansa. Vastaukset perustuvat asiakirjoihisi ja lakiin, ja niissä kerrotaan lähteet.",
+  "disclosure": "Vastaukset tuottaa tekoäly. Ne tukevat päätöksentekoa, eivät ole oikeudellista neuvontaa.",
+  "loading": "Ladataan aiempia kysymyksiä…",
+  "question": "Kysymyksesi",
+  "send": "Kysy",
+  "you": "Kysyit:",
+  "answer": "Vastaus:",
+  "status": {
+    "thinking": "Mietitään…",
+    "searching": "Käydään läpi asiakirjojasi ja lakia…",
+    "checking": "Tarkistetaan vastausta lähteitä vasten…"
+  },
+  "tool": "{name, select, get_decision {Luettiin päätös} list_deadlines {Tarkistettiin määräaikasi} list_decisions {Tarkistettiin päätöksesi} list_facts {Tarkistettiin tietosi} list_drafts {Tarkistettiin luonnoksesi} get_section {Luettiin lain pykälä} search_corpus {Haettiin laista} expand {Luettiin viereiset pykälät} other {Haettiin tietoa}}",
+  "removed": "{count, plural, one {Yksi väite jätettiin pois, koska sen lähdettä ei voitu tarkistaa.} other {# väitettä jätettiin pois, koska niiden lähteitä ei voitu tarkistaa.}}",
+  "referral": "{code, select, legal_aid {rAIndeer ei osaa vastata tähän. Valtion oikeusaputoimisto voi neuvoa sinua.} other {rAIndeer ei osaa vastata tähän. Kysy asiaasi käsittelevältä viranomaiselta.}}",
+  "objects": "Vastauksessa mainitut",
+  "origin": "Mistä tämä tulee",
+  "error": {
+    "agent_failed": "Avustaja ei pystynyt vastaamaan tällä kertaa.",
+    "model_unavailable": "Avustaja ei ole juuri nyt käytettävissä.",
+    "budget_exceeded": "Avustajan käyttöraja on tällä hetkellä täynnä.",
+    "cutOff": "Vastaus ei tullut perille."
+  },
+  "retry": "Yritä uudelleen"
+}
