@@ -74,7 +74,7 @@
     "submitted": "Skickad",
     "awaiting": "Väntar på svar",
     "answered": "Besvarad",
-    "discarded": "Kastad"
+    "discarded": "Borttagen"
   },
   "action": {
     "accept_finding": "Godkänn",
@@ -85,7 +85,7 @@
     "confirm_fact": "Bekräfta",
     "dismiss_fact": "Avfärda",
     "retry_document": "Försök igen",
-    "discard_draft": "Kasta utkastet"
+    "discard_draft": "Ta bort utkastet"
   },
   "finding": {
     "new_decision": {

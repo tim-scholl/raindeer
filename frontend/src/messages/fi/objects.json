@@ -74,7 +74,7 @@
     "submitted": "Lähetetty",
     "awaiting": "Odottaa vastausta",
     "answered": "Vastattu",
-    "discarded": "Hylätty"
+    "discarded": "Poistettu"
   },
   "action": {
     "accept_finding": "Hyväksy",
@@ -85,7 +85,7 @@
     "confirm_fact": "Vahvista",
     "dismiss_fact": "Ohita",
     "retry_document": "Yritä uudelleen",
-    "discard_draft": "Hylkää luonnos"
+    "discard_draft": "Poista luonnos"
   },
   "finding": {
     "new_decision": {

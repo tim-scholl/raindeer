@@ -90,8 +90,8 @@
     "pdf": "PDF"
   },
   "discard": {
-    "action": "Kasta utkastet",
-    "confirm": "Kasta det här utkastet? Det kan inte återställas.",
-    "yes": "Ja, kasta"
+    "action": "Ta bort utkastet",
+    "confirm": "Ta bort det här utkastet? Det kan inte återställas.",
+    "yes": "Ja, ta bort"
   }
 }

@@ -90,8 +90,8 @@
     "pdf": "PDF"
   },
   "discard": {
-    "action": "Hylkää luonnos",
-    "confirm": "Hylätäänkö tämä luonnos? Sitä ei voi palauttaa.",
-    "yes": "Kyllä, hylkää"
+    "action": "Poista luonnos",
+    "confirm": "Poistetaanko tämä luonnos? Sitä ei voi palauttaa.",
+    "yes": "Kyllä, poista"
   }
 }

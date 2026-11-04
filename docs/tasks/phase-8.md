@@ -63,11 +63,11 @@ Phase done when:
 - [x] axe reports no serious or critical violation on every page and dialog the story visits, at
   desktop and mobile widths (8.14) — `check()` in `aleksi.spec.ts` at 1280 and 360 px (report in
   8.14 Notes)
-- [ ] Every user-facing string comes from `src/messages/{fi,sv,en}`; a test fails on a key missing
+- [x] Every user-facing string comes from `src/messages/{fi,sv,en}`; a test fails on a key missing
   in any locale; every finding kind (`new_decision`, `income_mismatch`, `deadline_found`,
   `possible_entitlement`, `rule_change`, `agent_proposal`, `document_review`) renders a title in
   all three locales from kind and payload (ADR-0011) (8.5); the Finnish and Swedish texts are
-  signed off by the owner — open: the sign-off (list in 8.14 Notes); the rest holds
+  signed off by the owner (2026-11-04, as written except the discard words, 8.15a Notes)
   (`src/messages/messages.test.ts`, `src/components/objects/finding-card.test.tsx`)
 - [x] No amount, date or deadline on any screen is produced by the frontend: each comes from an
   API field and carries its provenance (`Sourced` values show their badge) (8.5, reviewed in 8.14)
@@ -1332,6 +1332,9 @@ Notes:
   (the unused `income_basis` label removed). The fi and sv texts are the agent's drafts, for the
   owner's sign-off; the reviewer's point for it: fi "Hylätty" / "Hylkää luonnos" can read as
   "rejected" in a Kela context ("Poistettu" / "Poista luonnos"?), sv "Kastad" ("Borttagen"?).
+- Signed off by the owner 2026-11-04 with the rest of phase 8's fi and sv texts; the discard words
+  changed: fi "Poista luonnos" / "Poistettu" / "Kyllä, poista", sv "Ta bort utkastet" /
+  "Borttagen" / "Ja, ta bort".
 - Story (`aleksi.spec.ts`): "Draft request" on the decision opens the appeal ("Letter in
   Finnish": the locale is en, so the spec's first language), "In your own words" filled and saved
   (waiting for the command's response: an edit landing after "ready" would reopen it), ready,
