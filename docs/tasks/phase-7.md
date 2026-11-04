@@ -809,8 +809,9 @@ Notes:
   limits under it): the check is tested on a widened spec in `tests/drafts/test_drafts_render.py`.
 - API, additive except that `DraftItem.language` is now in every draft response: `CreateDraft`
   gains optional `type` and `language`, `DraftSourceSpec.benefits`, `DraftItem.language`;
-  `openapi.json`, `draft-spec.json` and `draft.json` regenerated. The phase 8 developer needs to
-  be told (owner). The agent tool descriptions of `create_draft` and `update_draft_fields` say
+  `openapi.json`, `draft-spec.json` and `draft.json` regenerated. The note to the phase 8
+  developer was written 2026-11-04, with 7.7's and 7.9's changes since M1
+  (`docs/api/examples/README.md`, "Changes since M1"); the owner sends it. The agent tool descriptions of `create_draft` and `update_draft_fields` say
   what the specs allow (no recording holds the old texts).
 - Existing tests moved to spec fields: the phase 1 flow's draft is a data request (phase 1 has no
   decisions); seeded drafts default to a Finnish data request.
@@ -819,7 +820,7 @@ Notes:
   before the fields; a stale comment. Left: an optional field on a template's first or last line
   would leave a blank line (no template has one); no CHECK constraint on `drafts.language` (like
   `users.locale`; the domain model refuses anything but fi and sv).
-- Owner: `just migrate` (0008). No live call, no spend.
+- Owner: `just migrate` (0008), done 2026-11-04. No live call, no spend.
 
 ## 7.11 The verifier, claims and citations
 Status: todo

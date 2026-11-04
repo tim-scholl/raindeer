@@ -24,3 +24,18 @@ the specs.
 
 Claims show values only as resolved slots (`"type": "slot"`): the frontend formats `value` for the
 locale and shows `provenance` as the badge. Text runs never contain digits.
+
+## Changes since M1
+
+On `phase-7/agents`, reaching `main` with M2 (task notes in `docs/tasks/phase-7.md`):
+- 7.7: `DraftStatus.discarded` and the user action `discard_draft` (offered on a draft in
+  `drafting` or `ready`); a discarded draft leaves `GET /v1/drafts` and its detail answers 404;
+  `advance_draft_status` refuses `discarded` (422); editing a discarded draft is 409;
+  `accept_finding` answers 409 `proposal_outdated` when its follow-up no longer fits.
+- 7.9: `DraftType.appeal`; `RequiredCitation.benefit`; `draft-spec.json` is the served
+  reconsideration spec.
+- 7.10: `CreateDraft.type` optional (the decision's appeal route picks it) and
+  `CreateDraft.language` (`fi`/`sv`) new; `DraftSourceSpec.benefits`; `DraftItem.language`
+  (also in `DraftDetail`); a type without a spec can't be created; `create_draft` and
+  `update_draft_fields` refuse with 422 codes listed in the ADR-0008 amendment of 2026-11-04;
+  every edit renders `body` again.
