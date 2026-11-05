@@ -3,7 +3,7 @@
 _Last updated: 2026-11-05 (task 7.14 done: the drafter, migration 0010 for the owner to run; ADR-0025 and ADR-0008 amendments 2026-11-05. Earlier the same day: 7.13 (chat), 7.12 (explanations), 7.9 signed off, 0009 migrated, M2 dropped)_
 
 **Phase:** 7 — Agents, planned 2026-10-31 (17 tasks); ADR-0023, ADR-0024 and ADR-0025 accepted 2026-11-02. Phase 8 (Parke) done: 8.1 to 8.15b merged to `main` as PR #10 (2026-11-04); ADR-0026 (session, proxy, client, i18n) and ADR-0027 (demo clock, replayed intake) are phase 8's
-**Next:** phase 7: the owner runs `just migrate` (0010, task 7.14); then 7.3b (redaction of Swedish text; the owner picks the rule at its plan), 7.8b, and 7.15 (needs the owner's approval of its dependencies); then the alignment session (MVP checkpoint) wires the chat panel, the explanation modes and the drafter into phase 8's frontend
+**Next:** phase 7: 7.3b (redaction of Swedish text; the owner picks the rule at its plan), 7.8b, and 7.15 (needs the owner's approval of its dependencies); then the alignment session (MVP checkpoint) wires the chat panel, the explanation modes and the drafter into phase 8's frontend
 **Then:** phase 7 (owner) alongside phase 8 (a co-developer) → alignment session (MVP checkpoint) → phase 6 (with 5.11) → phase 9 as showcase readiness. Re-plan 2026-10-28 (`docs/implementation-plan.md`, "Revised order"): university project, about 100 € for hosted models, artificial data, no lawyer review; 5.11 moved to phase 6, 5.12 deferred
 **Branch:** `phase-7/agents`, created from `main` at `cfb6aba` on 2026-10-31, pushed; it carries 5.16b's decisions (`32c3db5` on the old phase 5 branch, cherry-picked: it missed PR #7). Merges to `main` at M1 (done: PR #8, 2026-11-02, 7.1–7.3) and M3 (phase end); PR #9 (2026-11-04) took it to `main` at `0fe7168` (7.4–7.11, for phase 8's draft API); M2 dropped (owner, 2026-11-05), so M3 brings 7.12 and what follows; `main` with phase 8 (PR #10) merged in on 2026-11-04
 ## Owner actions needed
@@ -52,7 +52,7 @@ _Last updated: 2026-11-05 (task 7.14 done: the drafter, migration 0010 for the o
 - [ ] Phase 7: approve `python-docx` and `reportlab` as runtime dependencies, capped at the minor version — before task 7.15
 - [x] Phase 7: `just migrate` after task 7.10 (migration 0008, `drafts.language`) — done by the owner 2026-11-04
 - [x] Phase 7: `just migrate` after task 7.12 (migration 0009, `explanations`) — done by the owner 2026-11-05
-- [ ] Phase 7: `just migrate` after task 7.14 (migration 0010, the drafter's text on `drafts`)
+- [x] Phase 7: `just migrate` after task 7.14 (migration 0010, the drafter's text on `drafts`) — done by the owner 2026-11-05
 - [x] Phase 7: tell the phase 8 developer about 7.10's API changes (`openapi.json`): `CreateDraft.type` optional and `CreateDraft.language` new, `DraftSourceSpec.benefits`, `DraftItem.language` in every draft response; a type without a spec can't be created; `update_draft_fields` takes only spec fields (task 7.10 notes) — note written 2026-11-04, also covering 7.7's and 7.9's changes since M1 (`docs/api/examples/README.md`, "Changes since M1"); the owner sends it
 - [ ] Phase 7: open the pull requests to `main` at M1 (after 7.1 and 7.2) and M3 (phase end; M2 dropped 2026-11-05); after M1, give the phase 8 developer the go: they start from M1 and confirm the SSE framing (ADR-0023 amendment 2026-11-02) against their AI SDK version before 7.13 — M1 merged as PR #8 (2026-11-02, with 7.3); phase 8 go given 2026-11-03; PR #9 (2026-11-04) took 7.4–7.11 to `main` early for phase 8; M3 open
 
