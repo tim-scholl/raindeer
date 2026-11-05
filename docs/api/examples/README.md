@@ -43,7 +43,7 @@ locale and shows `provenance` as the badge. Text runs never contain digits.
 
 ## Changes since M1
 
-On `phase-7/agents`, reaching `main` with M2 (task notes in `docs/tasks/phase-7.md`):
+On `phase-7/agents`, reaching `main` with M3 (M2 dropped, owner 2026-11-05; task notes in `docs/tasks/phase-7.md`):
 - 7.7: `DraftStatus.discarded` and the user action `discard_draft` (offered on a draft in
   `drafting` or `ready`); a discarded draft leaves `GET /v1/drafts` and its detail answers 404;
   `advance_draft_status` refuses `discarded` (422); editing a discarded draft is 409;

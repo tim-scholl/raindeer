@@ -77,7 +77,9 @@ deadline kind or reminder text. Then (2026-11-04): PR #9 took `phase-7/agents` t
 `0fe7168` (7.4–7.11 and 7.3b's plan) for phase 8's draft API (task 8.15), so M2 now brings 7.12,
 7.13 and what follows them; phase 8 is done and merged to `main` (PR #10), and `main` was merged
 into `phase-7/agents` the same day (no conflicts), bringing phase 8's backend changes (`GET
-/v1/me`, readable OpenAPI component names, demo mode, ADR-0026 and ADR-0027).
+/v1/me`, readable OpenAPI component names, demo mode, ADR-0026 and ADR-0027). M2 dropped (owner,
+2026-11-05): no one builds against `main` in parallel any more and the alignment session needs
+the drafter (7.14) too, so M3 at the phase end brings 7.12 and everything after it.
 
 Budget: every call is on the development mapping (Qwen 3.8 27B on explain, draft and small,
 GPT-OSS 120B on verify). An explanation with its verification is roughly 20–40k tokens, a few
@@ -103,7 +105,7 @@ Not in this phase:
 Order: 7.1, 7.2, 7.3, 7.4 and 7.5 in parallel (7.1 waits for the ADRs) → M1 → 7.6, 7.7, 7.8 and
 7.9 (need 7.1; 7.8 also 7.2) → 7.10 (needs 7.9) and 7.11 (needs 7.6) → 7.12, 7.13 and 7.14 (need
 7.11; 7.13 also 7.8, 7.14 also 7.10) and 7.15 (needs 7.10), 7.8b (needs 7.8), 7.3b (needs 7.11,
-added 2026-11-04) → M2 after 7.12 and 7.13 → 7.16 (needs 7.3–7.5, 7.3b, 7.8 signed off, 7.8b,
+added 2026-11-04) → 7.16 (needs 7.3–7.5, 7.3b, 7.8 signed off, 7.8b,
 7.12–7.14) → 7.17 → M3.
 "Parallel: yes" marks tasks whose contracts are fixed and whose files are disjoint, if a second
 worktree is used.
@@ -1064,7 +1066,7 @@ Notes:
 - Not run: `just eval agents` (task 7.8b builds it).
 
 ## 7.13 The chat agent and its stream
-Status: done (2026-11-05); M2 is the owner's to open
+Status: done (2026-11-05)
 Depends on: 7.6, 7.11, 7.8 (referral catalog); the phase 8 developer's confirmation of the SSE
 framing (ADR-0023 amendment 2026-11-02), or its amendment — confirmed unchanged by phase 8
 (ADR-0023 amendment 2026-11-03, task 8.3)
@@ -1099,8 +1101,8 @@ Done when:
   and a `failed` message
 - [x] A chat proposal to track a deadline lands as an `agent_proposal` finding, accepted by the
   user through `accept_finding` (test)
-- [ ] Messages and tool calls are ciphertext (test); `just lint test` green; M2 opened with 7.12 —
-  ciphertext tested and `just lint test` green; opening M2 is the owner's
+- [x] Messages and tool calls are ciphertext (test); `just lint test` green; ~~M2 opened with
+  7.12~~ — M2 dropped (owner, 2026-11-05): 7.12 and 7.13 reach `main` with M3
 
 Notes:
 - 7.13 (2026-11-05), Opus 5.5. Owner approved the plan with its eight choices. Two departures
