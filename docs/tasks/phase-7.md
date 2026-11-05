@@ -971,7 +971,7 @@ Notes:
   (computed from the recorded usage, not billed figures).
 
 ## 7.12 Explanations of decisions
-Status: done (2026-11-05), except the owner's `just migrate` (0009)
+Status: done (2026-11-05); the owner ran `just migrate` (0009) the same day
 Depends on: 7.11, 7.2; owner: `just migrate` after this task (0009)
 Suggested model: opus high
 Parallel: yes (with 7.13, 7.14, 7.15)
@@ -999,7 +999,7 @@ Done when:
   verified citation of its legal basis, cited as of its period's start; a second request reuses
   it; a failed headline stores `failed`, and a new request after it runs again
 - [x] The explanation's content and claims are ciphertext in the database (test)
-- [ ] `just lint test` green; owner ran `just migrate` — green; `just migrate` (0009) is the owner's
+- [x] `just lint test` green; owner ran `just migrate` — green; 0009 migrated by the owner 2026-11-05
 
 Notes:
 - 7.12 (2026-11-05), Opus 5.5. Owner approved the plan with its six choices: the yleistuki letter
@@ -1173,7 +1173,8 @@ Parallel: yes (with 7.12, 7.13, 7.15)
   `preparing` and enqueues the drafter; a system command stores the result and sets `ready` or
   `failed`; `GET /v1/drafts/{id}` shows the stored status (7.1 returns `none`). Storing the status
   needs a column on `drafts`: in 7.12's migration 0009 if 7.12 hasn't run on the owner's
-  database yet, else a migration of its own (owner runs `just migrate`).
+  database yet, else a migration of its own (owner runs `just migrate`). The owner ran 0009 on
+  2026-11-05, so it is a migration of its own (0010).
 - An edit of a `drafted` field drops that field's claims and citations (ADR-0025), moved here
   from 7.10 (owner, 2026-11-04): nothing stores a drafted field's claims before the drafter, and
   how they are stored per field is decided here. `update_draft_fields` drops them and the view
