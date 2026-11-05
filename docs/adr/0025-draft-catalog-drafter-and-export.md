@@ -130,3 +130,38 @@ and the user's lock across the model calls, or need a second command to store th
   thread counts as none, so the call becomes a proposal.
 - When the call runs directly the agent's tool tells the model `done`: the tool reads from the
   command's result whether a proposal was recorded (ADR-0008 amendment 2026-11-03).
+
+**2026-11-05 — How the drafter's text is stored and shown (owner, task 7.14).**
+- Storage (migration 0010, a migration of its own since 0009 had run): `drafts.text_status`
+  (`none`, `preparing`, `ready`, `failed`), `text_requested_at`, `text_failure_reason` and
+  `drafted`, the drafted fields' kept claims and removed counts per field, encrypted. Its
+  citations are `citations` rows owned by the draft. `removed_claims` in the view is summed from
+  `drafted`.
+- A drafted field's text is rendered from its claims in code (`drafts/drafted.py`): one
+  paragraph, each slot as its stored value in the letter's language (dates `28.9.2026`, amounts
+  `412,00 €`, `€/kk` / `€/mån` per month, a count of days bare since the model writes the word in
+  its grammatical case), each legal claim followed by its sections from the corpus, `(938/2014,
+  34 §)`. A case claim adds nothing: it cites the decision attached to the letter. Claims past the
+  field's limit are left out and counted as removed.
+- What the drafter reads: the source decision (redacted), the sections its legal basis names and
+  the spec's required citations for its benefit, served on the start of the decision's period
+  (its decision date without one), and the words of the draft's choices. Not the user's own text
+  fields. Claims are `legal` or `case`; the drafter writes no `catalog` claim, so no catalog text
+  becomes public (ADR-0022). At most six claims per field; one prompt per type
+  (`draft_<type>` v1).
+- A run fails when a required drafted field keeps no claim (`field_removed`), its answer is
+  invalid twice (`invalid_answer`), or the gateway refuses or the budget is spent
+  (`models_unavailable`); an unavailable model is retried four times, as for explanations. A
+  failed run leaves the fields and an earlier run's claims as they were. A draft submitted or
+  discarded before the outcome lands is recorded `draft_closed` without a model call.
+- Edits: a drafted field whose text changes drops its claims and deletes their citations, and
+  the view shows it as `user_edited` (a drafted field with text and no stored claims); while the
+  drafter writes, a drafted field takes no edit (`text_preparing`). Asking again replaces every
+  drafted field, the user's edited ones included: the UI asks before it does, and an agent's call
+  is refused while a drafted field holds the user's text (`user_text`, review).
+- `GET /v1/drafts/{id}` types `field_details` by the spec, in its order (a stored field outside
+  the spec is left out): a slot with its value resolved from the source decision as it is now,
+  a drafted field with its claims as views, `spec_version` the spec's version.
+- Chat offers `generate_draft_text`; the tool tells the model the text is written in the
+  background. Adding it changed the chat requests' tool list, so the in-scope chat cassettes were
+  recorded again.

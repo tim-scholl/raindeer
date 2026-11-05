@@ -55,3 +55,8 @@ On `phase-7/agents`, reaching `main` with M3 (M2 dropped, owner 2026-11-05; task
   (also in `DraftDetail`); a type without a spec can't be created; `create_draft` and
   `update_draft_fields` refuse with 422 codes listed in the ADR-0008 amendment of 2026-11-04;
   every edit renders `body` again.
+- 7.14: `GET /v1/drafts/{id}` fills in `spec_version`, `field_details` typed by the spec (a
+  slot's value, a drafted field's claims, `user_edited`), `removed_claims` and `text_status`;
+  `generate_draft_text` works (it was 501), and `update_draft_fields` answers 422
+  `text_preparing` for a drafted field while the drafter writes. The export bundle is at schema
+  version 6 (the draft's text status and drafted claims).

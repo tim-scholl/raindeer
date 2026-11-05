@@ -1,14 +1,14 @@
 """One repository per case table. The encrypted columns are listed per repository and must
 match the `bytes` columns in `db.models.case_file` (tested)."""
 
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 from datetime import date, datetime
 from types import MappingProxyType
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 
 from raindeer.db.codec import to_json_value
@@ -236,7 +236,7 @@ class ScenarioRepository(CaseRepository[Scenario]):
 class DraftRepository(CaseRepository[Draft]):
     table = _tables["drafts"]
     model = Draft
-    encrypted_columns = frozenset({"fields", "body", "translation"})
+    encrypted_columns = frozenset({"fields", "body", "translation", "drafted"})
     ref_columns = MappingProxyType({"source_object": "source_object"})
 
 
@@ -245,6 +245,20 @@ class CitationRepository(CaseRepository[Citation]):
     model = Citation
     encrypted_columns = frozenset({"claim"})
     ref_columns = MappingProxyType({"owner": "owner"})
+
+    async def delete_owned(self, owner: ObjectRef, ids: Collection[UUID]) -> None:
+        """Delete the owner's citations among `ids`: a drafted field the user edited, or one the
+        drafter writes again, drops its claims and their citations (ADR-0025)."""
+        if not ids:
+            return
+        await self._session.execute(
+            delete(self.table).where(
+                self.table.c.user_id == self.user_id,
+                self.table.c.owner_type == owner.type.value,
+                self.table.c.owner_id == owner.id,
+                self.table.c.id.in_(list(ids)),
+            )
+        )
 
 
 class NotificationRepository(CaseRepository[Notification]):

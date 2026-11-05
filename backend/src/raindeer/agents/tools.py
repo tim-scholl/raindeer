@@ -75,7 +75,10 @@ COMMAND_DESCRIPTIONS: dict[str, str] = {
     ),
     "discard_draft": "Discard a draft the user no longer needs.",
     "dismiss_deadline": "Propose dismissing a proposed deadline; the user confirms.",
-    "generate_draft_text": "Write the text of a draft from its specification.",
+    "generate_draft_text": (
+        "Ask for the written passages of a draft started from a decision: they are written and "
+        "checked in the background and appear in the draft when ready."
+    ),
     "track_deadline": "Propose tracking a proposed deadline; the user confirms.",
     "update_draft_fields": (
         "Set choice fields of a draft that is still being written; only the user writes text."

@@ -223,7 +223,7 @@ async def _legal_basis(
     unresolved: list[str] = []
     for text in legal_basis:
         served = False
-        for statute_id, key in _sections(text):
+        for statute_id, key in legal_basis_sections(text):
             found = await _run(
                 ctx, "get_section", SectionArguments(statute_id=statute_id, section=key)
             )
@@ -241,7 +241,7 @@ async def _legal_basis(
     return lookups, unresolved
 
 
-def _sections(text: str) -> list[tuple[str, str]]:
+def legal_basis_sections(text: str) -> list[tuple[str, str]]:
     """The sections a `legal_basis` string names, in Finnish or else in Swedish: a decision
     doesn't record its letter's language, and one wording resolves where the other doesn't."""
     for language in (Language.FIN, Language.SWE):

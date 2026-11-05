@@ -5680,6 +5680,42 @@
           },
           "status": {
             "$ref": "#/components/schemas/DraftStatus"
+          },
+          "text_status": {
+            "$ref": "#/components/schemas/DraftTextStatus",
+            "default": "none"
+          },
+          "text_requested_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Requested At"
+          },
+          "text_failure_reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DraftTextFailure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "drafted": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DraftedText"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -5698,7 +5734,11 @@
           "source_object",
           "submitted_at",
           "reply_due",
-          "status"
+          "status",
+          "text_status",
+          "text_requested_at",
+          "text_failure_reason",
+          "drafted"
         ],
         "title": "Draft"
       },
@@ -6308,6 +6348,18 @@
         ],
         "title": "DraftSummary"
       },
+      "DraftTextFailure": {
+        "type": "string",
+        "enum": [
+          "field_removed",
+          "invalid_answer",
+          "models_unavailable",
+          "draft_closed",
+          "drafter_failed"
+        ],
+        "title": "DraftTextFailure",
+        "description": "Why a draft's text is `failed`; set exactly then (task 7.14)."
+      },
       "DraftTextStatus": {
         "type": "string",
         "enum": [
@@ -6317,7 +6369,7 @@
           "failed"
         ],
         "title": "DraftTextStatus",
-        "description": "The drafter's run for this draft (ADR-0025 amendment 2026-11-02): a worker job, so the\nview says when it is still writing."
+        "description": "The drafter's run for a draft (ADR-0025 amendment 2026-11-02): a worker job, so the draft\nsays when it is still writing. Not the draft's own status: the user moves that."
       },
       "DraftType": {
         "type": "string",
@@ -6355,6 +6407,55 @@
           "spec"
         ],
         "title": "DraftTypeEntry"
+      },
+      "DraftedField": {
+        "properties": {
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/ShownClaim"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Claims"
+          },
+          "removed_claims": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Removed Claims",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "claims",
+          "removed_claims"
+        ],
+        "title": "DraftedField",
+        "description": "A drafted field's verified claims, as the drafter's last run stored them (task 7.14)."
+      },
+      "DraftedText": {
+        "properties": {
+          "fields": {
+            "patternProperties": {
+              "^[a-z][a-z0-9_]*$": {
+                "$ref": "#/components/schemas/DraftedField"
+              }
+            },
+            "propertyNames": {
+              "maxLength": 64
+            },
+            "type": "object",
+            "title": "Fields"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fields"
+        ],
+        "title": "DraftedText",
+        "description": "The drafted fields that still hold the drafter's text, by field name. An edit by the user\ndrops the field: its text is theirs then, shown without claims (ADR-0025)."
       },
       "DraftsView": {
         "properties": {
@@ -6732,7 +6833,7 @@
         "properties": {
           "schema_version": {
             "type": "string",
-            "const": "5",
+            "const": "6",
             "title": "Schema Version"
           },
           "exported_at": {

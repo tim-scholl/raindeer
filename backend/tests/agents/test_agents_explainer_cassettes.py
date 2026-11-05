@@ -11,7 +11,7 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession, async_sessionmaker
 
-from raindeer.agents.explainer import _sections
+from raindeer.agents.explainer import legal_basis_sections
 from raindeer.commands._framework import Actor, InMemoryJobQueue, dispatch
 from raindeer.db.repositories.corpus import CorpusRepository
 from raindeer.domain.claims import SectionCitation
@@ -130,7 +130,9 @@ async def _check(factory: async_sessionmaker[AsyncSession], case: ExplainedCase)
         assert {statute for statute, _ in cited} == {FALLBACK[case.name]}, case.name
     else:
         # At least one cited section is one the decision's legal basis names.
-        named = {target for text in case.decision.legal_basis for target in _sections(text)}
+        named = {
+            target for text in case.decision.legal_basis for target in legal_basis_sections(text)
+        }
         assert cited & named, (case.name, cited, named)
     for found in located.values():
         version = found.section_version

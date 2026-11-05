@@ -47,7 +47,7 @@ from raindeer.domain.claims import (
     TextRun,
     ValueSlot,
 )
-from raindeer.domain.drafts import DraftType
+from raindeer.domain.drafts import DraftedField, DraftedText, DraftType
 from raindeer.domain.explanations import ExplainedMode, ExplanationContent
 from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.findings import AgentProposalPayload, FindingKind, Severity
@@ -77,6 +77,7 @@ from raindeer.domain.statuses import (
     DecisionStatus,
     DocumentStatus,
     DraftStatus,
+    DraftTextStatus,
     ExplanationStatus,
     ExtractionStatus,
     FactStatus,
@@ -295,6 +296,32 @@ def make_draft(owner: Owner) -> models.Draft:
         submitted_at=NOW,
         reply_due=date(2026, 12, 1),
         status=DraftStatus.SUBMITTED,
+        text_status=DraftTextStatus.READY,
+        text_requested_at=NOW,
+        drafted=DraftedText(fields={"grounds": DraftedField(claims=(_amount_claim(owner),))}),
+    )
+
+
+def _amount_claim(owner: Owner) -> ShownClaim:
+    """A case claim about the decision's amount, with the sentinel amount as its slot's value."""
+    decision = ObjectRef(type=ObjectType.DECISION, id=owner.decision_id)
+    return ShownClaim(
+        claim=Claim(
+            kind=ClaimKind.CASE,
+            parts=(
+                TextRun(text="TEST amount "),
+                ValueSlot(slot="decision.amount", ref=owner.decision_id),
+            ),
+            citations=(ObjectCitation(object=decision),),
+        ),
+        slots=(
+            ResolvedSlot(
+                slot="decision.amount",
+                ref=owner.decision_id,
+                value=MoneyValue(value=SENTINEL_MONEY),
+                provenance=ProvenanceKind.DOCUMENT,
+            ),
+        ),
     )
 
 

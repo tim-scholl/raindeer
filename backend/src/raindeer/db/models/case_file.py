@@ -180,6 +180,12 @@ class DraftRow(CaseTable, Base):
     source_object_id: Mapped[UUID | None]
     submitted_at: Mapped[datetime | None]
     reply_due: Mapped[date | None]
+    # The drafter's run (task 7.14): its status, when it was asked for, why it failed, and the
+    # drafted fields' verified claims (encrypted).
+    text_status: Mapped[str]
+    text_requested_at: Mapped[datetime | None]
+    text_failure_reason: Mapped[str | None]
+    drafted: Mapped[bytes | None]
 
 
 class CitationRow(CaseTable, Base):

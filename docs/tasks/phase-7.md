@@ -1163,7 +1163,7 @@ Notes:
   (the alignment session).
 
 ## 7.14 The drafter
-Status: todo
+Status: done (2026-11-05); owner: `just migrate` (0010)
 Depends on: 7.10, 7.11
 Suggested model: opus high
 Parallel: yes (with 7.12, 7.13, 7.15)
@@ -1192,9 +1192,59 @@ Files: `backend/src/raindeer/agents/drafter.py`,
 `evals/fixtures/llm/agents/`, tests.
 
 Done when:
-- [ ] Replayed: Aleksi's appeal draft gets verified grounds citing 938/2014; a draft without its
+- [x] Replayed: Aleksi's appeal draft gets verified grounds citing 938/2014; a draft without its
   required source is refused; no digit in the drafted text
-- [ ] `just lint test` green
+- [x] `just lint test` green; owner runs `just migrate` (0010)
+
+Notes:
+- 7.14 (2026-11-05), Opus 5.5. Owner approved the plan with its eight choices (ADR-0025 amendment
+  2026-11-05): storage in migration 0010 (`drafts.text_status`, `text_requested_at`,
+  `text_failure_reason`, encrypted `drafted` with the kept claims per field); field text rendered
+  from the claims in code, sections named after each legal claim from the corpus; the drafter
+  reads the decision, its legal basis's sections and the spec's required citations, and the
+  choices' words, never the user's own text fields; no catalog claims; a required field with no
+  kept claim fails the run (`field_removed`); a drafted field takes no edit while the drafter
+  writes (`text_preparing`); dropped citations are deleted; `user_edited` is a drafted field with
+  text and no stored claims; a draft closed meanwhile is recorded `draft_closed`. "No digit in
+  the drafted text" read as no digit in a model-written text run: the letter's digits come from
+  slots and section labels (tested).
+- Built: `drafts/drafted.py` (pure: slot values in the letter's language, `(938/2014, 34 §)`
+  before the closing mark, claims fitted to the field's limit); `commands/_draft_text.py`,
+  `generate_draft_text` (was 501), `record_draft_text` (system `drafter`), the edit rule in
+  `update_draft_fields`; `CitationRepository.delete_owned`; `agents/drafter.py` (fixed steps like
+  the explainer; `legal_basis_sections` made public for it); prompts `draft_appeal`,
+  `draft_reconsideration_request`, `draft_change_report` v1 on `raindeer-draft`, six claims per
+  field at most; `worker/drafts.py` with four retries; `GET /v1/drafts/{id}` typed by the spec;
+  chat offers `generate_draft_text` (fi/sv/en `chat.tool` texts); export bundle schema 6;
+  `openapi.json` and `schema.d.ts` regenerated; error types in the ADR-0008 amendment
+  2026-11-05; `docs/api/examples/README.md` change log.
+- Found in recording: after a days slot the model writes the word in its case ("[30] päivänä",
+  "[30] dagar efter", "[30] päivän kuluessa"), so the letter writes a count of days bare. The
+  frontend's `format.ts` adds "päivää" to such a slot, so explanations and chat answers read
+  "30 päivää päivää" (recorded in in-02): for the alignment session (STATUS.md).
+- Recorded (`just record-draft`, `raindeer.evals.agents.draft_cases`): the seven golden cases
+  (three appeals, one reconsideration request, three change reports) on the test database in a
+  rolled-back transaction, each persona seeded afresh. All `ready`: 1–6 claims kept per field,
+  0–1 removed, 1–6 verified legal citations; Aleksi's September appeal cites 938/2014 in its
+  grounds; Mikael's letters in Swedish. Replayed by `tests/agents/test_agents_drafter_cassettes.py`.
+  Two change reports lost their "I ask Kela to review" claim (`unsupported`): the request part
+  of a change report is the weakest claim for the judge (for 7.16).
+- Chat re-recorded (owner, 2026-11-05: the tool list changed every in-scope request): the six
+  in-scope cases. in-18 (sanna-moving-in) now answers instead of 7.13's cut-off failure (the
+  failure path stays tested over HTTP in `test_queries_chat.py`); in-02 still keeps "Valitus
+  osoitetaan Kelaan".
+- Live spend, on the development mapping, computed from the recorded usage at the listed prices
+  (not billed figures): drafts 8 draft calls (25,761 prompt / 147,271 completion tokens, Qwen's
+  reasoning) and 38 verify calls (42,378 / 13,805), about 0.27 USD; chat re-recording 21 explain,
+  6 small, 22 verify calls, about 0.14 USD. About 0.41 USD in all.
+- Review (reviewer agent): nothing blocking. Applied: an agent's `generate_draft_text` is refused
+  (`user_text`) while a drafted field holds the user's own words, since the outcome replaces every
+  drafted field and chat calls it without asking (owner to confirm); a test that a catalog claim
+  is refused; the drafter logs how many asked-for sections served nothing new; a comment on the
+  stuck-`preparing` recovery. Left: `next(slots)` in `claim_text` would raise `RuntimeError`, not
+  `ValueError`, on claims with more slots than values (unreachable after the verifier).
+- Not run: `just eval agents` (7.8b builds it). Not verified: the drafter in the UI (the
+  alignment session).
 
 ## 7.15 DOCX and PDF export
 Status: todo

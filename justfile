@@ -156,6 +156,13 @@ record-verify *args:
 record-explain *args:
     {{ uv_run }} python -m raindeer.evals.agents.explain_cases {{ args }}
 
+# Record the drafter's cassettes: the golden cases of the draft specs with drafted fields, each
+# persona seeded afresh on the test database in a transaction that is rolled back (task 7.14);
+# `--live` runs without writing cassettes, `--case NAME` records only that case
+[working-directory('backend')]
+record-draft *args:
+    {{ uv_run }} python -m raindeer.evals.agents.draft_cases {{ args }}
+
 # Record the chat agent's cassettes: a few golden questions per context type and two out-of-scope
 # prompts, each persona seeded afresh on the test database in a transaction that is rolled back
 # (task 7.13); `--live` runs without writing cassettes, `--case NAME` records only that case

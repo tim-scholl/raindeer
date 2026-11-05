@@ -1,9 +1,15 @@
 """Draft type codes v1, field kinds and the limits the catalog specs work within
 (docs/catalog/drafts/, ADR-0025)."""
 
+from collections.abc import Iterable, Iterator
 from enum import StrEnum
-from typing import Final
+from typing import Annotated, Final
 
+from pydantic import Field, NonNegativeInt
+
+from raindeer.domain.base import DomainModel
+from raindeer.domain.claims import ShownClaim
+from raindeer.domain.findings import Identifier
 from raindeer.domain.kinds import Locale
 
 
@@ -41,3 +47,32 @@ LETTER_LOCALES: Final = frozenset({Locale.FI, Locale.SV})
 
 # Characters of field text per draft, across all its fields (owner, 2026-11-02).
 DRAFT_TEXT_LIMIT: Final = 20_000
+
+
+class DraftedField(DomainModel):
+    """A drafted field's verified claims, as the drafter's last run stored them (task 7.14)."""
+
+    claims: Annotated[tuple[ShownClaim, ...], Field(min_length=1)]
+    # Claims the verifier removed from this field.
+    removed_claims: NonNegativeInt = 0
+
+
+class DraftedText(DomainModel):
+    """The drafted fields that still hold the drafter's text, by field name. An edit by the user
+    drops the field: its text is theirs then, shown without claims (ADR-0025)."""
+
+    fields: dict[Identifier, DraftedField]
+
+    @property
+    def removed_claims(self) -> int:
+        return sum(field.removed_claims for field in self.fields.values())
+
+    def claims(self) -> Iterator[ShownClaim]:
+        for field in self.fields.values():
+            yield from field.claims
+
+    def without(self, names: Iterable[str]) -> "DraftedText | None":
+        """The text with the named fields dropped; None when no field is left."""
+        dropped = set(names)
+        kept = {name: f for name, f in self.fields.items() if name not in dropped}
+        return DraftedText(fields=kept) if kept else None

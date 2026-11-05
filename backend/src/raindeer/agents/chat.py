@@ -85,13 +85,14 @@ ANSWER_PROMPT: Final = ("chat_answer", "v1")
 # The thread's messages before the question that go to the model (ADR-0023).
 HISTORY: Final = 10
 STEP_LIMIT: Final = 6
-# The command tools chat offers; `generate_draft_text` joins with the drafter (task 7.14).
+# The command tools chat offers; `generate_draft_text` queues the drafter (task 7.14).
 # Not `add_obligation` or `answer_onboarding`: their proposals would store a date or an amount
 # the model wrote (AGENTS rule 1), an open owner decision since task 7.6 (STATUS.md).
 CHAT_COMMANDS: Final = (
     "create_draft",
     "discard_draft",
     "dismiss_deadline",
+    "generate_draft_text",
     "track_deadline",
     "update_draft_fields",
 )

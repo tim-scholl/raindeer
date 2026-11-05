@@ -63,7 +63,8 @@ async def main() -> None:
                     SERVICES: services,
                     INTAKE_MODELS: models,
                     REMINDER_SERVICES: reminders,
-                    # The explain and verify calls, and the search fallback's embed and rerank.
+                    # The explain, draft and verify calls, and the search fallback's embed and
+                    # rerank.
                     EXPLAINER_MODELS: ExplainerModels(llm=llm, embedder=llm, reranker=llm),
                 }
             )

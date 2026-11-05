@@ -1950,6 +1950,12 @@ export interface components {
             /** Reply Due */
             reply_due: string | null;
             status: components["schemas"]["DraftStatus"];
+            /** @default none */
+            text_status: components["schemas"]["DraftTextStatus"];
+            /** Text Requested At */
+            text_requested_at: string | null;
+            text_failure_reason: components["schemas"]["DraftTextFailure"] | null;
+            drafted: components["schemas"]["DraftedText"] | null;
         };
         /** DraftDetail */
         DraftDetail: {
@@ -2144,9 +2150,15 @@ export interface components {
             updated_at: string;
         };
         /**
+         * DraftTextFailure
+         * @description Why a draft's text is `failed`; set exactly then (task 7.14).
+         * @enum {string}
+         */
+        DraftTextFailure: "field_removed" | "invalid_answer" | "models_unavailable" | "draft_closed" | "drafter_failed";
+        /**
          * DraftTextStatus
-         * @description The drafter's run for this draft (ADR-0025 amendment 2026-11-02): a worker job, so the
-         *     view says when it is still writing.
+         * @description The drafter's run for a draft (ADR-0025 amendment 2026-11-02): a worker job, so the draft
+         *     says when it is still writing. Not the draft's own status: the user moves that.
          * @enum {string}
          */
         DraftTextStatus: "none" | "preparing" | "ready" | "failed";
@@ -2159,6 +2171,30 @@ export interface components {
         DraftTypeEntry: {
             code: components["schemas"]["DraftType"];
             spec: components["schemas"]["DraftSpecView"] | null;
+        };
+        /**
+         * DraftedField
+         * @description A drafted field's verified claims, as the drafter's last run stored them (task 7.14).
+         */
+        DraftedField: {
+            /** Claims */
+            claims: components["schemas"]["ShownClaim"][];
+            /**
+             * Removed Claims
+             * @default 0
+             */
+            removed_claims: number;
+        };
+        /**
+         * DraftedText
+         * @description The drafted fields that still hold the drafter's text, by field name. An edit by the user
+         *     drops the field: its text is theirs then, shown without claims (ADR-0025).
+         */
+        DraftedText: {
+            /** Fields */
+            fields: {
+                [key: string]: components["schemas"]["DraftedField"];
+            };
         };
         /** DraftsView */
         DraftsView: {
@@ -2327,7 +2363,7 @@ export interface components {
              * Schema Version
              * @constant
              */
-            schema_version: "5";
+            schema_version: "6";
             /**
              * Exported At
              * Format: date-time

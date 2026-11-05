@@ -275,3 +275,26 @@ left to the catalog specs".
   benefit, read again on each edit (`drafts/render.py`). An edit of a `drafted` field doesn't
   drop citations yet: nothing stores a drafted field's claims before the drafter, so that rule
   moves to task 7.14 (owner, 2026-11-04).
+
+**2026-11-05 — the drafter's commands and the drafted-field edit rule (owner-approved, task 7.14;
+ADR-0025 amendment 2026-11-05).**
+- `generate_draft_text` (user; agent `direct`) refuses a type without a spec (`draft_id`,
+  `no_spec`), a type without a `drafted` field (`draft_id`, `nothing_to_draft`: the data
+  request) and a source that breaks the spec's conditions with `source_problem`'s own location
+  and type (`source_object`: `missing`, `not_in_force`, ...); a draft from `submitted` on is 409.
+  An agent's call is refused (`draft_id`, `user_text`) while a drafted field holds the user's
+  own text, since the outcome replaces every drafted field (review); the user's own call isn't.
+  It sets the text `preparing` and queues the drafter; a ready draft returns to `drafting`. While
+  a run is `preparing` it returns the draft unchanged, queueing the job again (and restarting the
+  request time) once the run is older than 10 minutes.
+- `record_draft_text` (system `drafter` only) records once, from `preparing` (409 otherwise). A
+  ready outcome names only the spec's drafted fields (`fields`, `not_drafted`), each required one
+  (`fields.<name>`, `missing`), with no stored citation (`fields`, `citations_stored`); a cited
+  section the corpus doesn't hold is `fields.<name>`, `unknown_section`. Claims past a field's
+  limit are left out and counted; a required field left without a claim, or a draft submitted or
+  discarded meanwhile, is stored as `failed` (`field_removed`, `draft_closed`) instead of a
+  refusal, so the job's outcome always lands.
+- `update_draft_fields`: a drafted field whose text changes drops its claims and deletes their
+  citations (the user's text from then on); the same text sent again changes nothing. While the
+  drafter writes, an edit of a drafted field is 422 `fields.<name>`, `text_preparing`; the other
+  fields stay open.

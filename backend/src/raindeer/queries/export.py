@@ -41,7 +41,7 @@ from raindeer.storage import DocumentStore
 logger = structlog.get_logger(__name__)
 
 # Changes whenever a field is added, removed or changes meaning.
-EXPORT_SCHEMA_VERSION: Literal["5"] = "5"
+EXPORT_SCHEMA_VERSION: Literal["6"] = "6"
 
 
 class ExportedUser(ViewModel):
@@ -95,7 +95,7 @@ class ExportedFile(ViewModel):
 
 
 class ExportBundle(ViewModel):
-    schema_version: Literal["5"]
+    schema_version: Literal["6"]
     exported_at: AwareDatetime
     user: ExportedUser
     objects: ExportedObjects

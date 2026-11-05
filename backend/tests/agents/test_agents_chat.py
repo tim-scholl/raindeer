@@ -239,10 +239,11 @@ async def test_the_model_starts_from_the_object_in_view(services: CommandService
         "track_deadline",
         "create_draft",
         "discard_draft",
+        "generate_draft_text",
     }
-    # Never offered: the drafter isn't built, and forbidden commands never are.
+    # Never offered: a forbidden command, and the system's own.
     offered = {t["function"]["name"] for t in loop["tools"]}
-    assert "generate_draft_text" not in offered and "record_chat_answer" not in offered
+    assert "record_chat_answer" not in offered and "record_draft_text" not in offered
     # The claims follow the loop's prose answer, redacted, then the instruction.
     assert [m["role"] for m in written["messages"][-2:]] == ["assistant", "user"]
     assert written["messages"][-1]["content"].endswith("every claim in Finnish.\n")

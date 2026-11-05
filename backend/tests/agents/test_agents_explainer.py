@@ -21,8 +21,8 @@ from raindeer.agents.explainer import (
     Explained,
     ExplainerModels,
     NotExplained,
-    _sections,
     explain,
+    legal_basis_sections,
 )
 from raindeer.commands._explanations import EXPLAIN_JOB
 from raindeer.commands._framework import Actor, CommandServices, dispatch
@@ -202,13 +202,15 @@ async def _explain(
 
 
 def test_legal_basis_strings_resolve_in_finnish_or_swedish() -> None:
-    assert _sections(HOUSING_17) == [("938/2014", "17")]
-    assert _sections("Laki toimeentulotuesta (1412/1997) 7 a §") == [("1412/1997", "7a")]
+    assert legal_basis_sections(HOUSING_17) == [("938/2014", "17")]
+    assert legal_basis_sections("Laki toimeentulotuesta (1412/1997) 7 a §") == [("1412/1997", "7a")]
     # Mikael's Swedish letter.
-    assert _sections("Lagen om allmänt bostadsbidrag (938/2014) 7 §") == [("938/2014", "7")]
+    assert legal_basis_sections("Lagen om allmänt bostadsbidrag (938/2014) 7 §") == [
+        ("938/2014", "7")
+    ]
     # Aleksi's yleistuki letter names its act without a number in a way the parser leaves
     # unresolved (task 5.8); the explainer searches instead.
-    assert _sections("Laki yleistuesta 2 luku 5 §") == []
+    assert legal_basis_sections("Laki yleistuesta 2 luku 5 §") == []
 
 
 # --- the explainer -------------------------------------------------------------------------------

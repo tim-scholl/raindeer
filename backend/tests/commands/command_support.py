@@ -57,6 +57,7 @@ from raindeer.domain.findings import (
 )
 from raindeer.domain.ids import new_id
 from raindeer.domain.kinds import (
+    AppealType,
     Authority,
     BenefitCode,
     ChatRole,
@@ -71,6 +72,7 @@ from raindeer.domain.kinds import (
 )
 from raindeer.domain.lifecycles import FINDING_LIFECYCLE
 from raindeer.domain.models import (
+    AppealInstructions,
     Benefit,
     ChatMessage,
     Deadline,
@@ -886,11 +888,9 @@ async def agent_parent(ctx: CommandContext, input: Note) -> Sequence[ResultRef]:
 
 # Published with the agents' API contract (task 7.1); their handlers answer not_implemented.
 # Each task that builds one removes it here; the matrix and concurrency tests cover it from then.
-NOT_IMPLEMENTED = frozenset(
-    {
-        "generate_draft_text",  # 7.14
-    }
-)
+# Every command of the agents' contract is built since task 7.14; the set stays for the next
+# contract published ahead of its task.
+NOT_IMPLEMENTED: frozenset[str] = frozenset()
 
 
 async def command_input(services: CommandServices, user_id: UUID, name: str) -> dict[str, Any]:
@@ -950,8 +950,15 @@ async def command_input(services: CommandServices, user_id: UUID, name: str) -> 
             return {"decision_id": str(decision.id), "locale": "fi"}
         case "post_chat_message":
             return {"message": "TEST question", "locale": "fi"}
-        case "generate_draft_text" | "discard_draft":
+        case "discard_draft":
             return {"draft_id": str((await seed_draft(services, user_id)).id)}
+        case "generate_draft_text":
+            # An appeal from a decision appealed by valitus: a draft with drafted fields.
+            appeal = AppealInstructions(type=AppealType.APPEAL, recipient="TEST", period_days=30)
+            decision = await seed_decision(services, user_id, appeal=appeal)
+            source = ObjectRef(type=ObjectType.DECISION, id=decision.id)
+            draft = await seed_draft(services, user_id, type=DraftType.APPEAL, source_object=source)
+            return {"draft_id": str(draft.id)}
         case "register_document":
             return {
                 "document_id": str(new_id()),

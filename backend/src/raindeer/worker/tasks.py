@@ -6,8 +6,8 @@ personal data: Procrastinate stores them unencrypted and logs them when a job fa
 
 Tasks that write run commands as the system actor; the worker passes its `CommandServices`
 in the job context under `SERVICES`, what the intake job calls under `INTAKE_MODELS`, the
-reminder job's email sender and directory under `REMINDER_SERVICES`, and the explainer's models
-under `EXPLAINER_MODELS`.
+reminder job's email sender and directory under `REMINDER_SERVICES`, and the agents' models (the
+explainer's and the drafter's) under `EXPLAINER_MODELS`.
 """
 
 from typing import Final
@@ -18,6 +18,7 @@ from procrastinate import App, JobContext, RetryStrategy, builtin_tasks
 
 from raindeer.agents.explainer import ExplainerModels
 from raindeer.commands._crosscheck import CROSSCHECK_JOB, CROSSCHECK_TASK
+from raindeer.commands._draft_text import DRAFT_TASK
 from raindeer.commands._explanations import EXPLAIN_TASK
 from raindeer.commands._framework import (
     Actor,
@@ -29,6 +30,7 @@ from raindeer.commands._intake import INTAKE_TASK
 from raindeer.domain.ids import new_id
 from raindeer.intake.pipeline import IntakeModels
 from raindeer.worker.daily import DAILY_TASK, run_daily, scan_past_due
+from raindeer.worker.drafts import run_draft_text
 from raindeer.worker.explanations import run_explanation
 from raindeer.worker.intake import run_intake, sweep
 from raindeer.worker.queue import ProcrastinateJobLookup
@@ -64,6 +66,9 @@ DAILY_RETRY = RetryStrategy(max_attempts=4, exponential_wait=2)
 # records the explanation as failed, and the user may ask again (task 7.12).
 EXPLAIN_RETRIES: Final = 4
 EXPLAIN_RETRY = RetryStrategy(max_attempts=EXPLAIN_RETRIES, exponential_wait=2)
+# The drafter, the same way: the last run records the text as failed (task 7.14).
+DRAFT_RETRIES: Final = 4
+DRAFT_RETRY = RetryStrategy(max_attempts=DRAFT_RETRIES, exponential_wait=2)
 # Finished jobs, failed ones included, are kept this long; they hold ids only (owner, task 3.11).
 FINISHED_JOB_HOURS: Final = 72
 
@@ -104,6 +109,18 @@ def register(app: App) -> None:
             UUID(explanation_id),
             UUID(user_id),
             last_attempt=is_last_explain_attempt(context.job.attempts),
+        )
+
+    # Queued by generate_draft_text with the draft's lock (ADR-0025 amendment 2026-11-02).
+    @app.task(name=DRAFT_TASK, pass_context=True, retry=DRAFT_RETRY)
+    async def draft_text(context: JobContext, draft_id: str, user_id: str) -> None:
+        await run_draft_text(
+            _services(context),
+            # The drafter's calls go through the same client as the explainer's.
+            _explainer_models(context),
+            UUID(draft_id),
+            UUID(user_id),
+            last_attempt=is_last_draft_attempt(context.job.attempts),
         )
 
     @app.periodic(cron="*/5 * * * *")
@@ -169,6 +186,11 @@ def is_last_intake_attempt(attempts: int) -> bool:
 def is_last_explain_attempt(attempts: int) -> bool:
     """`attempts` counts the earlier runs; `EXPLAIN_RETRY` retries no more after this one."""
     return attempts >= EXPLAIN_RETRIES
+
+
+def is_last_draft_attempt(attempts: int) -> bool:
+    """`attempts` counts the earlier runs; `DRAFT_RETRY` retries no more after this one."""
+    return attempts >= DRAFT_RETRIES
 
 
 async def run_crosscheck(services: CommandServices, user_id: UUID) -> None:

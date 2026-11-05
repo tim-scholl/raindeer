@@ -19,7 +19,7 @@ from pydantic import (
 from raindeer.domain.actors import ActorKind
 from raindeer.domain.base import CaseObject, DomainModel, Timestamped
 from raindeer.domain.chat import ChatAnswerContent, ChatFailure, ChatText, ChatToolCall
-from raindeer.domain.drafts import LETTER_LOCALES, DraftType
+from raindeer.domain.drafts import LETTER_LOCALES, DraftedText, DraftType
 from raindeer.domain.explanations import ExplainPromptVersion, ExplanationContent
 from raindeer.domain.extraction.common import IndexedFieldPath
 from raindeer.domain.fact_keys import ProvenanceKind, fact_key, validate_fact_value
@@ -51,6 +51,8 @@ from raindeer.domain.statuses import (
     DocumentFailureReason,
     DocumentStatus,
     DraftStatus,
+    DraftTextFailure,
+    DraftTextStatus,
     ExplanationFailure,
     ExplanationStatus,
     ExtractionStatus,
@@ -286,6 +288,25 @@ class Draft(CaseObject):
     submitted_at: AwareDatetime | None = None
     reply_due: date | None = None
     status: DraftStatus
+    # The drafter's run (ADR-0025 amendment 2026-11-02, task 7.14).
+    text_status: DraftTextStatus = DraftTextStatus.NONE
+    # When the drafter was last asked for; a `preparing` run older than the requeue time is
+    # queued again.
+    text_requested_at: AwareDatetime | None = None
+    text_failure_reason: DraftTextFailure | None = None
+    # The drafted fields' verified claims; kept through a later run until it stores its own.
+    drafted: DraftedText | None = None
+
+    @model_validator(mode="after")
+    def _text_status_matches(self) -> Self:
+        asked = self.text_status is not DraftTextStatus.NONE
+        if asked != (self.text_requested_at is not None):
+            raise ValueError("text_requested_at must be set exactly once the text was asked for")
+        if (self.text_status is DraftTextStatus.FAILED) != (self.text_failure_reason is not None):
+            raise ValueError("text_failure_reason must be set exactly when the text failed")
+        if not asked and self.drafted is not None:
+            raise ValueError("only the drafter writes drafted claims")
+        return self
 
     @model_validator(mode="after")
     def _submitted_at_matches_status(self) -> Self:

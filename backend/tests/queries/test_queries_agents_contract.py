@@ -19,9 +19,8 @@ GET_ROUTES = [
     "/v1/drafts/{id}/export?format=pdf",
 ]
 CHAT_BODY = {"message": "TEST question", "locale": "fi"}
-COMMAND_BODIES: dict[str, Callable[[UUID], dict[str, Any]]] = {
-    "generate_draft_text": lambda id: {"draft_id": str(id)},
-}
+# Every command of the contract is built since task 7.14.
+COMMAND_BODIES: dict[str, Callable[[UUID], dict[str, Any]]] = {}
 NOT_IMPLEMENTED = {"detail": "not_implemented"}
 
 

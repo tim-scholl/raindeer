@@ -40,9 +40,11 @@ from raindeer.queries._view import open_view
 SETTINGS = replay_settings()
 # Out of scope: the referral each prompt gets (evals/golden/agents/questions.yaml).
 REFERRALS = {"aleksi-deposit-lawsuit": "legal_aid", "sanna-debt-adjustment": "debt_advice"}
-# Recorded failing: the explain model's reasoning ran to the output limit on the loop's second
-# step (`finish_reason` `length`, 40,960 reasoning tokens), so the run is cut off (task 7.13 notes).
-FAILED = {"sanna-moving-in": "agent_failed"}
+# Recorded failing, by case. Task 7.13's recording of sanna-moving-in was cut off (the explain
+# model's reasoning ran to the output limit); its re-recording in task 7.14 (the tool list gained
+# generate_draft_text) answers. A failed turn over HTTP is tested in
+# tests/queries/test_queries_chat.py.
+FAILED: dict[str, str] = {}
 
 
 @pytest.fixture

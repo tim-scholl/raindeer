@@ -27,7 +27,7 @@ ENCRYPTED_COLUMNS = {
     "deadlines": {"rule_inputs"},
     "findings": {"payload", "title", "body"},
     "scenarios": {"inputs", "results"},
-    "drafts": {"fields", "body", "translation"},
+    "drafts": {"fields", "body", "translation", "drafted"},
     "citations": {"claim"},
     "chat_messages": {"content", "tool_calls"},
     "explanations": {"content"},
