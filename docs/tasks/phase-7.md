@@ -768,7 +768,7 @@ Done when:
 - [ ] `just lint test` green
 
 ## 7.9 Draft catalog specs
-Status: in progress
+Status: done (2026-11-05)
 Depends on: 7.1 (ADR-0025); owner sign-off of the specs' texts
 Suggested model: opus high
 Parallel: yes (with 7.7, 7.8)
@@ -786,7 +786,7 @@ Files: `docs/catalog/drafts/`, `docs/catalog/README.md`, `backend/src/raindeer/d
 
 Done when:
 - [x] Four specs load; each required citation resolves on today's date (test on the fixtures)
-- [ ] The owner signed off templates, recipients, where to submit and citations (Notes)
+- [x] The owner signed off templates, recipients, where to submit and citations (Notes)
 - [x] `just lint test` green
 
 Notes:
@@ -825,8 +825,11 @@ Notes:
   decision source must name its benefits; `{benefit_name}` required once; Helsinki's date in the
   corpus test; a mis-cited comment and one Finnish phrase fixed. Owner (2026-11-04):
   `DraftSourceSpec` serves a source's `benefits`, added in 7.10.
-- Waiting for the owner's sign-off of templates, recipients, where to submit and citations
-  (STATUS.md, "Needs owner review"). No live call, no spend.
+- Signed off by the owner (2026-11-05), approved as written: the four specs' templates,
+  recipients, where to submit, fields and limits, and citations, with the review points listed in
+  STATUS.md (the Swedish texts and the GDPR paraphrase, the board's name from 48/2026 § 35, the
+  unverified e-service names, the five controllers, the change report's kinds). A change from
+  here is a new spec version. No live call, no spend.
 
 ## 7.10 Draft commands follow the specs
 Status: done
