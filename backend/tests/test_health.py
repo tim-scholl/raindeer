@@ -4,6 +4,7 @@ import asyncio
 import base64
 import os
 import time
+from pathlib import Path
 
 import httpx
 import pytest
@@ -21,6 +22,14 @@ TEST_ISSUER = "http://issuer.test/realms/raindeer"
 # Nor without object storage (task 3.10). Given here, not inherited from a developer's .env, so
 # the tests run the same in CI; the client never connects, nothing here stores a file.
 TEST_S3 = {"s3_endpoint": "http://127.0.0.1:1", "s3_access_key": "test", "s3_secret_key": "test"}
+# Nor without the model gateway, for the chat (task 7.13): tests replay, so a directory of
+# recorded cassettes; no model is called here.
+TEST_LLM = {
+    "llm_base_url": "http://127.0.0.1:1",
+    "llm_api_key": "sk-test-key-not-a-secret",
+    "llm_replay_mode": "replay",
+    "llm_cassettes": Path(__file__).resolve().parents[2] / "evals/fixtures/llm/agents/explain",
+}
 
 
 async def get_health(settings: Settings) -> httpx.Response:
@@ -42,6 +51,7 @@ async def test_health_ok_when_database_answers() -> None:
             master_key=TEST_MASTER_KEY,
             oidc_issuer=TEST_ISSUER,
             **TEST_S3,
+            **TEST_LLM,
         )
     )
 
@@ -58,6 +68,7 @@ async def test_health_503_when_database_is_down() -> None:
             master_key=TEST_MASTER_KEY,
             oidc_issuer=TEST_ISSUER,
             **TEST_S3,
+            **TEST_LLM,
         )
     )
 
@@ -81,6 +92,7 @@ async def test_health_503_when_database_accepts_but_never_answers() -> None:
         master_key=TEST_MASTER_KEY,
         oidc_issuer=TEST_ISSUER,
         **TEST_S3,
+        **TEST_LLM,
     )
     started = time.monotonic()
 

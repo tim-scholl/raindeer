@@ -322,13 +322,14 @@ def make_notification(owner: Owner) -> models.Notification:
 
 
 def make_chat_message(owner: Owner) -> models.ChatMessage:
+    # A question: an answer's text runs can't hold the sentinel's digits. An answer with its
+    # tool calls is checked raw in tests/commands/test_commands_chat.py.
     return models.ChatMessage(
         **_shared(owner),
         thread_id=new_id(),
         context_object=ObjectRef(type=ObjectType.DECISION, id=owner.decision_id),
-        role=ChatRole.ASSISTANT,
-        content=f"content {SENTINEL}",
-        tool_calls=({"name": "get_fact", "arguments": {"note": SENTINEL}},),
+        role=ChatRole.USER,
+        content=f"TEST question {SENTINEL}",
         status=ChatMessageStatus.COMPLETE,
     )
 

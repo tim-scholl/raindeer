@@ -1064,7 +1064,7 @@ Notes:
 - Not run: `just eval agents` (task 7.8b builds it).
 
 ## 7.13 The chat agent and its stream
-Status: todo
+Status: done (2026-11-05); M2 is the owner's to open
 Depends on: 7.6, 7.11, 7.8 (referral catalog); the phase 8 developer's confirmation of the SSE
 framing (ADR-0023 amendment 2026-11-02), or its amendment — confirmed unchanged by phase 8
 (ADR-0023 amendment 2026-11-03, task 8.3)
@@ -1094,12 +1094,68 @@ Files: `backend/src/raindeer/agents/chat.py`, `backend/src/raindeer/api/chat.py`
 `evals/fixtures/llm/agents/`, tests.
 
 Done when:
-- [ ] Replayed over HTTP: an in-scope answer streams status, tool, answer and done events matching
+- [x] Replayed over HTTP: an in-scope answer streams status, tool, answer and done events matching
   the examples; an out-of-scope question gets only the referral; a model error ends with `error`
   and a `failed` message
-- [ ] A chat proposal to track a deadline lands as an `agent_proposal` finding, accepted by the
+- [x] A chat proposal to track a deadline lands as an `agent_proposal` finding, accepted by the
   user through `accept_finding` (test)
-- [ ] Messages and tool calls are ciphertext (test); `just lint test` green; M2 opened with 7.12
+- [ ] Messages and tool calls are ciphertext (test); `just lint test` green; M2 opened with 7.12 —
+  ciphertext tested and `just lint test` green; opening M2 is the owner's
+
+Notes:
+- 7.13 (2026-11-05), Opus 5.5. Owner approved the plan with its eight choices. Two departures
+  found while building, both in the ADR-0023 amendment of 2026-11-05: `record_chat_answer` is a
+  system command (`chat`), since an agent-allowed one is offered to the model as a tool; and chat
+  doesn't offer `add_obligation` or `answer_onboarding`, whose proposals would store a
+  model-written date or amount (AGENTS rule 1; 7.6's open review item). The planned third prompt
+  for the claims instruction is `chat_answer`'s user template instead.
+- Built: `post_chat_message` (user; a thread on its context, `context_mismatch` for another
+  context in a thread, 404 for another user's) and `record_chat_answer` (system; once per
+  question, under the question's correlation id, section citations stored through
+  `store_citations`); `domain/chat.py` (`ChatAnswerContent`, `ChatFailure`, `ChatToolCall`);
+  `ChatMessage.content` typed by role; `ChatMessageRepository` `in_thread`, `first_in_thread`,
+  `of_turn` and `threads`; `agents/chat.py` (`chat_route` v1 scope check, the object in view
+  loaded first, the loop, the claims call, the verifier, `run_turn`); `POST /v1/chat` with the
+  turn in a task of its own (409 `turn_running`, `TURN_TIMEOUT` five minutes, replay of a
+  finished or failed turn, the API waiting up to 30 s for running turns at shutdown); the thread
+  queries; `AgentResult.conversation`; `verifier.claim_text`; the API's model client built at
+  startup; the export bundle at schema version 5.
+- Frontend: `chat.tool` texts for `get_document`, `get_draft`, `list_benefits` and the five
+  command tools, `chat.referral` texts for the nine codes besides `legal_aid`, in fi, sv and en
+  (from the catalog's working texts); a backend test holds both lists to what chat sends.
+  `schema.d.ts` regenerated.
+- Recorded (`just record-chat`, `raindeer.evals.agents.chat_cases`): eight cases on the test
+  database in a rolled-back transaction, each persona seeded afresh. Decision context: in-01,
+  Mikael's in-26 (Swedish) and the tracking request (the Aleksi story's proposal, accepted in the
+  replay); deadline: in-02; document: in-11; none: in-18; out of scope: out-05 (`legal_aid`) and
+  out-04 (`debt_advice`). Replayed over HTTP by `tests/agents/test_agents_chat_cassettes.py`.
+- Found in recording, for 7.16:
+  - in-02 keeps "Valitus osoitetaan Kelaan" (the appeal is addressed to the board, delivered to
+    Kela): the model looked up no section and the judge passed it against the letter's appeal
+    text. A verifier precision miss, in both recordings.
+  - in-11 (the payslip) doesn't answer whether the pay affects the housing allowance; its first
+    claims answer was invalid JSON (a runaway string), the retry valid.
+  - in-18 failed: on the loop's second step Qwen's reasoning ran to 40,960 tokens and was cut off
+    (`finish_reason` `length`), so the turn is `agent_failed`, about 0.06 USD for that call. We
+    send no output cap; a `max_tokens` per call would bound such runs (an ADR-0022 question for
+    7.16 and the owner). The cassette pins this failure path.
+- Live spend: two recordings on the development mapping. The first (eight cases): about 0.16
+  USD. The second re-recorded the six in-scope cases after the tool list changed (the request
+  bodies carry it): 80,528 prompt and 104,258 completion tokens on explain, 14,490 / 3,490 on
+  verify, plus small, embed and rerank, about 0.26 USD. About 0.42 USD in all, computed from the
+  recorded usage at the listed prices, not billed figures.
+- Review (reviewer agent): blocking, fixed: an answer whose claims were all removed was refused
+  by `record_chat_answer` (an alias with no claims), so the turn stored nothing; now stored as
+  `complete` with its removed count (test added). Applied: a refused answer falls back to
+  recording `agent_failed`; the crash log names the error type only; the API waits for running
+  turns at shutdown; a never-finished turn's replay keeps one message id; a test line that
+  checked nothing removed. The stale cassettes it found were the re-recording above.
+- Found in the full run: the cassette test's `create_app` configured logging with cached
+  loggers, and the seeding and turns after it logged outside later tests' capture (three
+  log-capture tests failed in order); the test now leaves logging as it is. `just lint test`
+  green: backend 6897 passed, 1 xfailed; frontend 318 passed.
+- Not run: `just eval agents` (7.8b builds it). Not verified: the chat panel against the live API
+  (the alignment session).
 
 ## 7.14 The drafter
 Status: todo

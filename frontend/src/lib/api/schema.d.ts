@@ -1051,6 +1051,32 @@ export interface components {
             /** Objects */
             objects: components["schemas"]["ObjectRef"][];
         };
+        /** ChatAnswerContent */
+        ChatAnswerContent: {
+            kind: components["schemas"]["ChatAnswerKind"];
+            /**
+             * Claims
+             * @default []
+             */
+            claims: components["schemas"]["ShownClaim"][];
+            /**
+             * Removed Claims
+             * @default 0
+             */
+            removed_claims: number;
+            /** Referral */
+            referral: string | null;
+            /**
+             * Objects
+             * @default []
+             */
+            objects: components["schemas"]["ObjectRef"][];
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+        };
         /**
          * ChatAnswerKind
          * @enum {string}
@@ -1078,6 +1104,16 @@ export interface components {
          * @enum {string}
          */
         ChatErrorCode: "agent_failed" | "model_unavailable" | "budget_exceeded";
+        /** ChatFailure */
+        ChatFailure: {
+            /**
+             * Kind
+             * @default failed
+             * @constant
+             */
+            kind: "failed";
+            error: components["schemas"]["ChatErrorCode"];
+        };
         /** ChatMessage */
         ChatMessage: {
             /**
@@ -1113,14 +1149,12 @@ export interface components {
             context_object: components["schemas"]["ObjectRef"] | null;
             role: components["schemas"]["ChatRole"];
             /** Content */
-            content: string;
+            content: string | components["schemas"]["ChatAnswerContent"] | components["schemas"]["ChatFailure"];
             /**
              * Tool Calls
              * @default []
              */
-            tool_calls: {
-                [key: string]: components["schemas"]["JsonValue"];
-            }[];
+            tool_calls: components["schemas"]["ChatToolCall"][];
             status: components["schemas"]["ChatMessageStatus"];
         };
         /**
@@ -1157,6 +1191,7 @@ export interface components {
         ChatRole: "user" | "assistant" | "tool";
         /**
          * ChatStatus
+         * @description What a running turn is doing, for the stream's status line.
          * @enum {string}
          */
         ChatStatus: "thinking" | "searching" | "checking";
@@ -1204,6 +1239,20 @@ export interface components {
         ChatThreadsView: {
             /** Threads */
             threads: components["schemas"]["ChatThreadSummary"][];
+        };
+        /** ChatToolCall */
+        ChatToolCall: {
+            /** Position */
+            position: number;
+            /** Name */
+            name: string;
+            /**
+             * Objects
+             * @default []
+             */
+            objects: components["schemas"]["ObjectRef"][];
+            /** Error */
+            error: string | null;
         };
         /** Citation */
         Citation: {
@@ -2278,7 +2327,7 @@ export interface components {
              * Schema Version
              * @constant
              */
-            schema_version: "4";
+            schema_version: "5";
             /**
              * Exported At
              * Format: date-time
@@ -5876,13 +5925,6 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description not_implemented: its task hasn't landed */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
         };
     };
     list_chat_threads: {
@@ -5921,13 +5963,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
-            };
-            /** @description not_implemented: its task hasn't landed */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };
@@ -5973,13 +6008,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
-            };
-            /** @description not_implemented: its task hasn't landed */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };

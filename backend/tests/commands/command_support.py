@@ -888,7 +888,6 @@ async def agent_parent(ctx: CommandContext, input: Note) -> Sequence[ResultRef]:
 # Each task that builds one removes it here; the matrix and concurrency tests cover it from then.
 NOT_IMPLEMENTED = frozenset(
     {
-        "post_chat_message",  # 7.13
         "generate_draft_text",  # 7.14
     }
 )

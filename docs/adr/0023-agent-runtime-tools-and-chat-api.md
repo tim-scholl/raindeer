@@ -229,3 +229,52 @@ nothing in the 2026-11-02 framing changes, so task 7.13 can build on it as writt
   error with its code; any other error fails the run. The corrective tool error lists error
   types and places, not values or messages (a message can quote the value). Tool descriptions for
   commands live in `agents/tools.py`; a test requires one for every command agents may call.
+
+**2026-11-05 — The chat as built (task 7.13; owner approved the plan's eight choices).**
+- **Two steps write an answer.** The tool loop (`chat_answer` v1 on the explain alias, step
+  limit 6) ends when the model answers in prose. One structured call over the same conversation
+  (`AgentResult.conversation`), the prose and the prompt's user text then writes it as at most
+  six claims (`ModelChatAnswer`), which the verifier judges. The plan proposed a third prompt for
+  that instruction; it is `chat_answer`'s user template instead, so the task's two prompts hold.
+- **The scope check** (`chat_route` v1 on the small alias) reads the kind of object in view, the
+  thread's earlier questions (not its answers) and the question. The referral catalog's `when`
+  and `not_when` are in the prompt word for word (a test holds them to
+  `docs/catalog/referrals.yaml`): committed prompt text, so no new source of public text, and a
+  changed catalog is a new prompt version. A code outside the catalog fails validation, so the
+  turn fails rather than guesses.
+- **`record_chat_answer` is a system command** (actor `chat`), not an agent's `direct` one: the
+  turn's code records the outcome, and an agent-allowed command would be offered to the model as a
+  tool. Chat offers `create_draft`, `discard_draft`, `dismiss_deadline`, `track_deadline` and
+  `update_draft_fields`; `generate_draft_text` joins with the drafter (7.14). Not
+  `add_obligation` or `answer_onboarding`: their proposals would store a date or an amount the
+  model wrote (AGENTS rule 1), which the owner decides on (task 7.6's review item). It offers no
+  catalog entries: a referral is the answer's `referral`, not a
+  claim, so a `catalog` claim in a chat answer is refused.
+- **One turn, one correlation id.** `post_chat_message`'s event carries it; `record_chat_answer`
+  refuses an answer under another one (`another_turn`). A replay finds the turn's answer by the
+  question's thread and that id; the assistant message keeps the id the `start` part announced.
+- **The turn runs on its own.** The question is stored before the stream starts (refusals are
+  statuses: 404 thread or context, 409 key, 422 body or `context_mismatch` when a `thread_id`
+  comes with another context than the thread's). The turn then runs in an in-process task and
+  the response reads its parts, so a client that goes away doesn't cancel it. The same key while
+  it runs is 409 `turn_running`; a turn whose process died has no outcome, and after five minutes
+  (`TURN_TIMEOUT`) its key replays as `agent_failed`, with nothing stored. A failed turn's key
+  replays its `error`; "try again" sends the question under a new key, as task 8.13 does.
+- **What is stored.** An assistant message holds typed, encrypted content: the shown claims with
+  their values as judged, the removed count, the objects the loop's tools returned once each
+  (a proposal as its finding) and the day the sections were served on; or the referral code; or
+  the failure's code. Its tool calls are name, position, returned objects and refusal code,
+  encrypted, never arguments. Tool results aren't stored as `tool` messages: a later turn calls
+  the tools again. The export bundle's schema is version 5.
+- **What the model reads.** The object in view first: a decision, a deadline's or a draft's
+  source decision through `get_decision`, a document through `get_document`, a draft through
+  `get_draft`, an obligation, fact or benefit through its list tool; a finding or scenario has no
+  read tool yet. Law is read as of that decision's period start or decision date (ADR-0024),
+  otherwise today. Then the thread's last ten messages, redacted: an earlier answer as its claims
+  with their values, a referral by its code, a failed turn's answer left out.
+- **Errors** map to the stream's codes: an unavailable model to `model_unavailable`, a spent
+  budget (`ModelRequestError` with reason `budget_exceeded`) to `budget_exceeded`, anything else
+  to `agent_failed`. The API builds its model client at startup, as the worker does, so it needs
+  the gateway settings; demo mode replays from its cassettes (ADR-0027).
+- `GET /v1/chat/threads` lists the most recently active first (the client may still sort), and
+  `context_type` without `context_id`, or the reverse, is 422.

@@ -2,12 +2,13 @@
 match the `bytes` columns in `db.models.case_file` (tested)."""
 
 from collections.abc import Mapping
-from datetime import date
+from dataclasses import dataclass
+from datetime import date, datetime
 from types import MappingProxyType
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 
 from raindeer.db.codec import to_json_value
@@ -280,6 +281,15 @@ class NotificationRepository(CaseRepository[Notification]):
         return [self._to_model(dict(row)) for row in result.mappings()]
 
 
+@dataclass(frozen=True)
+class ChatThreadRow:
+    thread_id: UUID
+    context_object: ObjectRef | None
+    message_count: int
+    created_at: datetime
+    last_message_at: datetime
+
+
 class ChatMessageRepository(CaseRepository[ChatMessage]):
     table = _tables["chat_messages"]
     model = ChatMessage
@@ -304,6 +314,76 @@ class ChatMessageRepository(CaseRepository[ChatMessage]):
         )
         threads: list[UUID] = list((await self._session.execute(statement)).scalars())
         return threads[0] if len(threads) == 1 else None
+
+    async def in_thread(self, thread_id: UUID) -> list[ChatMessage]:
+        """The thread's messages, oldest first (UUIDv7 ids sort by time)."""
+        statement = (
+            self._select().where(self.table.c.thread_id == thread_id).order_by(self.table.c.id)
+        )
+        result = await self._session.execute(statement)
+        return [self._to_model(dict(row)) for row in result.mappings()]
+
+    async def first_in_thread(self, thread_id: UUID) -> ChatMessage | None:
+        """The message that started the thread: it holds the thread's context."""
+        statement = (
+            self._select()
+            .where(self.table.c.thread_id == thread_id)
+            .order_by(self.table.c.id)
+            .limit(1)
+        )
+        return await self._one(statement)
+
+    async def of_turn(self, thread_id: UUID, correlation_id: UUID) -> list[ChatMessage]:
+        """The messages one chat turn wrote in its thread (its question, then its answer once
+        recorded): the commands of a turn share its correlation id (ADR-0023)."""
+        events = _tables["events"]
+        statement = (
+            self._select()
+            .join(
+                events,
+                (events.c.user_id == self.table.c.user_id)
+                & (events.c.id == self.table.c.origin_event_id),
+            )
+            .where(self.table.c.thread_id == thread_id, events.c.correlation_id == correlation_id)
+            .order_by(self.table.c.id)
+        )
+        result = await self._session.execute(statement)
+        return [self._to_model(dict(row)) for row in result.mappings()]
+
+    async def threads(self, context: ObjectRef | None = None) -> list[ChatThreadRow]:
+        """One row per thread, most recently active first; only the threads on `context` when
+        given. Counts and times only: no message is decrypted."""
+        c = self.table.c
+        statement = (
+            select(
+                c.thread_id,
+                c.context_object_type,
+                c.context_object_id,
+                func.count().label("message_count"),
+                func.min(c.created_at).label("created_at"),
+                func.max(c.created_at).label("last_message_at"),
+            )
+            .where(c.user_id == self.user_id)
+            .group_by(c.thread_id, c.context_object_type, c.context_object_id)
+            .order_by(func.max(c.created_at).desc(), c.thread_id.desc())
+        )
+        if context is not None:
+            statement = statement.where(
+                c.context_object_type == context.type.value, c.context_object_id == context.id
+            )
+        rows = (await self._session.execute(statement)).mappings()
+        return [
+            ChatThreadRow(
+                thread_id=row["thread_id"],
+                context_object=None
+                if row["context_object_type"] is None
+                else ObjectRef(type=row["context_object_type"], id=row["context_object_id"]),
+                message_count=row["message_count"],
+                created_at=row["created_at"],
+                last_message_at=row["last_message_at"],
+            )
+            for row in rows
+        ]
 
 
 class ExplanationRepository(CaseRepository[Explanation]):

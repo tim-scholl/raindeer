@@ -7,6 +7,7 @@ from typing import Any
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 
+from raindeer.agents.chat import ChatModels
 from raindeer.api import chat, commands, corpus, drafts, health, queries, uploads
 from raindeer.commands import registry
 from raindeer.commands._framework import (
@@ -16,6 +17,7 @@ from raindeer.commands._framework import (
 )
 from raindeer.config import Settings, get_settings
 from raindeer.db.engine import create_engine, create_session_factory
+from raindeer.llm.client import LlmClient
 from raindeer.log import configure_logging
 from raindeer.queries.catalog import load_catalog
 from raindeer.security.auth import TokenValidator
@@ -43,6 +45,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         # missing setting still stops the API at startup.
         document_store = S3DocumentStore.from_settings(settings)
         jobs = ProcrastinateJobQueue(create_queue_app(settings), open_lazily=True)
+        # Chat turns run in the API (task 7.13): the gateway settings are needed at startup, as
+        # in the worker; demo mode replays from its cassettes (ADR-0027).
+        llm = LlmClient.from_settings(settings)
+        app.state.chat_models = ChatModels(llm=llm, embedder=llm, reranker=llm)
         app.state.engine = engine
         app.state.session_factory = create_session_factory(engine)
         app.state.command_services = CommandServices(
@@ -55,6 +61,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             yield
         finally:
+            await chat.finish_running_turns(chat.SHUTDOWN_GRACE_SECONDS)
+            await llm.aclose()
             await jobs.close()
             document_store.close()
             await engine.dispose()

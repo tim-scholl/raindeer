@@ -66,7 +66,7 @@ logger = structlog.get_logger(__name__)
 # Claims per mode at most: with the headline, at most 19 judge calls per explanation.
 MAX_CLAIMS: Final = 6
 # The language the claims are written in, as the prompt names it.
-_LANGUAGE_NAMES: Final = {Locale.FI: "Finnish", Locale.SV: "Swedish", Locale.EN: "English"}
+LANGUAGE_NAMES: Final = {Locale.FI: "Finnish", Locale.SV: "Swedish", Locale.EN: "English"}
 _TOOLS: Final[dict[str, Tool[Any]]] = {tool.name: tool for tool in (*READ_TOOLS, *CORPUS_TOOLS)}
 
 
@@ -154,7 +154,7 @@ async def explain(
         evidence.add(lookup)
 
     prompt = explain_prompt()
-    system, instruction = prompt.render(language=_LANGUAGE_NAMES[locale])
+    system, instruction = prompt.render(language=LANGUAGE_NAMES[locale])
     messages = [
         system,
         Message("user", await redacted(str(instruction.content))),

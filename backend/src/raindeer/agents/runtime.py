@@ -107,6 +107,9 @@ class AgentResult:
     tool_calls: tuple[ToolCallRecord, ...]
     # What the tools returned, for the claims' checks and the verifier (ADR-0024, task 7.11).
     evidence: RunEvidence
+    # The messages sent on the last step, typed for the egress guard: a follow-up call (the chat
+    # agent's claims, task 7.13) continues from them. Without the final answer.
+    conversation: tuple[Message, ...] = field(default=(), repr=False)
 
 
 type OnToolCall = Callable[[ToolCallRecord], Awaitable[None]]
@@ -168,7 +171,11 @@ async def run_agent(
                     },
                 )
                 return AgentResult(
-                    text=result.text, steps=step, tool_calls=tuple(records), evidence=evidence
+                    text=result.text,
+                    steps=step,
+                    tool_calls=tuple(records),
+                    evidence=evidence,
+                    conversation=tuple(conversation),
                 )
             conversation.append(await _assistant_turn(result, tools))
             for call in result.tool_calls:

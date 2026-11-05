@@ -2310,9 +2310,6 @@
           "401": {
             "description": "Not authenticated"
           },
-          "501": {
-            "description": "not_implemented: its task hasn't landed"
-          },
           "404": {
             "description": "Thread or context object not found"
           },
@@ -2404,9 +2401,6 @@
           "401": {
             "description": "Not authenticated"
           },
-          "501": {
-            "description": "not_implemented: its task hasn't landed"
-          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -2457,9 +2451,6 @@
           },
           "401": {
             "description": "Not authenticated"
-          },
-          "501": {
-            "description": "not_implemented: its task hasn't landed"
           },
           "404": {
             "description": "Object missing or owned by another user"
@@ -3320,6 +3311,65 @@
         ],
         "title": "ChatAnswer"
       },
+      "ChatAnswerContent": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ChatAnswerKind"
+          },
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/ShownClaim"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Claims",
+            "default": []
+          },
+          "removed_claims": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Removed Claims",
+            "default": 0
+          },
+          "referral": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9_]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referral"
+          },
+          "objects": {
+            "items": {
+              "$ref": "#/components/schemas/ObjectRef"
+            },
+            "type": "array",
+            "title": "Objects",
+            "default": []
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "claims",
+          "removed_claims",
+          "referral",
+          "objects",
+          "as_of"
+        ],
+        "title": "ChatAnswerContent"
+      },
       "ChatAnswerKind": {
         "type": "string",
         "enum": [
@@ -3370,6 +3420,26 @@
         "title": "ChatErrorCode",
         "description": "Why a turn ended without an answer; texts come from the i18n files."
       },
+      "ChatFailure": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "failed",
+            "title": "Kind",
+            "default": "failed"
+          },
+          "error": {
+            "$ref": "#/components/schemas/ChatErrorCode"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "error"
+        ],
+        "title": "ChatFailure"
+      },
       "ChatMessage": {
         "properties": {
           "id": {
@@ -3416,15 +3486,24 @@
             "$ref": "#/components/schemas/ChatRole"
           },
           "content": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 1
+              },
+              {
+                "$ref": "#/components/schemas/ChatAnswerContent"
+              },
+              {
+                "$ref": "#/components/schemas/ChatFailure"
+              }
+            ],
             "title": "Content"
           },
           "tool_calls": {
             "items": {
-              "additionalProperties": {
-                "$ref": "#/components/schemas/JsonValue"
-              },
-              "type": "object"
+              "$ref": "#/components/schemas/ChatToolCall"
             },
             "type": "array",
             "title": "Tool Calls",
@@ -3532,7 +3611,8 @@
           "searching",
           "checking"
         ],
-        "title": "ChatStatus"
+        "title": "ChatStatus",
+        "description": "What a running turn is doing, for the stream's status line."
       },
       "ChatStreamEvent": {
         "oneOf": [
@@ -3668,6 +3748,52 @@
         ],
         "title": "ChatThreadsView",
         "description": "Most recently active first."
+      },
+      "ChatToolCall": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "maximum": 999.0,
+            "minimum": 1.0,
+            "title": "Position"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Name"
+          },
+          "objects": {
+            "items": {
+              "$ref": "#/components/schemas/ObjectRef"
+            },
+            "type": "array",
+            "title": "Objects",
+            "default": []
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9_]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "position",
+          "name",
+          "objects",
+          "error"
+        ],
+        "title": "ChatToolCall"
       },
       "Citation": {
         "properties": {
@@ -6606,7 +6732,7 @@
         "properties": {
           "schema_version": {
             "type": "string",
-            "const": "4",
+            "const": "5",
             "title": "Schema Version"
           },
           "exported_at": {

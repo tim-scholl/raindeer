@@ -5,10 +5,12 @@ one of its codes. The loader's refusals are pinned on small files.
 """
 
 import json
+import re
 from pathlib import Path
 
 import pytest
 
+from raindeer.agents.chat import route_prompt
 from raindeer.agents.referrals import REFERRALS_FILE, ReferralsError, load_referrals
 from raindeer.domain.kinds import Locale
 
@@ -32,6 +34,17 @@ def test_the_referral_in_the_api_example_is_a_catalog_code() -> None:
     parts = [json.loads(line.removeprefix("data: ")) for line in lines if line[6:7] == "{"]
     (answer,) = [p for p in parts if p["type"] == "data-answer"]
     assert answer["data"]["referral"]["code"] in CATALOG.codes()
+
+
+def test_the_scope_check_prompt_lists_the_catalog_as_signed_off() -> None:
+    """`chat_route` holds each entry's `when` and `not_when` word for word (task 7.13): committed
+    prompt text may go to the model as it is, and a changed catalog needs a new prompt version."""
+    system = " ".join(route_prompt().system.split())
+    listed = set(re.findall(r"- ([a-z_]+): ", system))
+    assert listed == CATALOG.codes()
+    for referral in CATALOG.referrals:
+        assert f"- {referral.code}: {' '.join(referral.when.split())}" in system, referral.code
+        assert f"Stays in scope: {' '.join(referral.not_when.split())}" in system, referral.code
 
 
 def test_a_referral_is_found_by_code() -> None:

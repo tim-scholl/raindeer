@@ -18,6 +18,7 @@ from pydantic import (
 
 from raindeer.domain.actors import ActorKind
 from raindeer.domain.base import CaseObject, DomainModel, Timestamped
+from raindeer.domain.chat import ChatAnswerContent, ChatFailure, ChatText, ChatToolCall
 from raindeer.domain.drafts import LETTER_LOCALES, DraftType
 from raindeer.domain.explanations import ExplainPromptVersion, ExplanationContent
 from raindeer.domain.extraction.common import IndexedFieldPath
@@ -351,9 +352,26 @@ class ChatMessage(CaseObject):
     thread_id: UUID
     context_object: ObjectRef | None = None
     role: ChatRole
-    content: str
-    tool_calls: tuple[dict[str, JsonValue], ...] = ()
+    # The user's question; an assistant message's outcome: its answer when `complete`, its
+    # failure when `failed` (task 7.13).
+    content: ChatText | ChatAnswerContent | ChatFailure
+    tool_calls: tuple[ChatToolCall, ...] = ()
     status: ChatMessageStatus
+
+    @model_validator(mode="after")
+    def _content_matches_role(self) -> Self:
+        if self.role is ChatRole.USER:
+            if not isinstance(self.content, str) or self.tool_calls:
+                raise ValueError("a user message holds its question and no tool calls")
+            if self.status is not ChatMessageStatus.COMPLETE:
+                raise ValueError("a user message is complete")
+        elif self.role is ChatRole.ASSISTANT:
+            expected = ChatFailure if self.status is ChatMessageStatus.FAILED else ChatAnswerContent
+            if not isinstance(self.content, expected):
+                raise ValueError("an assistant message holds its answer, or its failure")
+        else:
+            raise ValueError("tool results are not stored as messages (task 7.13)")
+        return self
 
 
 class Explanation(CaseObject):

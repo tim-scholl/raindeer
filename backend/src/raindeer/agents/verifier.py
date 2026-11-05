@@ -40,6 +40,7 @@ from raindeer.corpus.tools import passage_text
 from raindeer.db.repositories import DeadlineRepository, DecisionRepository
 from raindeer.domain.claims import (
     CatalogCitation,
+    Claim,
     ObjectCitation,
     ResolvedSlot,
     SectionCitation,
@@ -226,12 +227,16 @@ async def judge(
 async def _statement(claim: CheckedClaim) -> RedactedText:
     """The claim's text with each slot as its value and name, redacted: the text runs are model
     output, and the values the user's."""
-    slots = iter(claim.slots)
-    pieces = [
-        part.text if isinstance(part, TextRun) else _value(next(slots))
-        for part in claim.claim.parts
-    ]
-    return await redacted("".join(pieces))
+    return await redacted(claim_text(claim.claim, claim.slots))
+
+
+def claim_text(claim: Claim, slots: Sequence[ResolvedSlot]) -> str:
+    """A claim's text with each slot as its value and name, not redacted: `412.00 EUR
+    [decision.amount]` (also how the chat agent sends an earlier answer back, task 7.13)."""
+    values = iter(slots)
+    return "".join(
+        part.text if isinstance(part, TextRun) else _value(next(values)) for part in claim.parts
+    )
 
 
 def _sources(
