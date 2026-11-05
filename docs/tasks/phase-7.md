@@ -745,7 +745,7 @@ Notes:
   aren't changed to fit results (as 5.6); a change is a new set version with its reason.
 
 ## 7.8b Agent eval runner and metrics
-Status: todo
+Status: done (2026-11-05)
 Depends on: 7.8
 Suggested model: opus high
 Parallel: yes (with 7.9–7.11)
@@ -764,8 +764,45 @@ Files: `backend/src/raindeer/evals/agents/`, `backend/src/raindeer/evals/__main_
 `justfile`, tests.
 
 Done when:
-- [ ] The metrics are tested on the small suite with fake agents; `just eval agents` runs them
-- [ ] `just lint test` green
+- [x] The metrics are tested on the small suite with fake agents; `just eval agents` prepares the
+  whole set (seeds, ingests, resolves every golden object and labelled section) and refuses with
+  exit 2 until 7.16 wires the agents (owner, 2026-11-05: criterion reworded at the plan)
+- [x] `just lint test` green (backend 7062 passed, 3 skipped, 1 xfailed; frontend 318)
+
+Notes:
+- 7.8b (2026-11-05), Opus 5.5. Owner approved the plan: no agent result exposes the passages a
+  run retrieved, which the citation check needs, so wiring the real agents stays in 7.16; until
+  then `just eval agents` checks the set against the seeded case files and the corpus, then exits
+  2. The suite is in `raindeer.evals`' `SUITES` but not in `ALL`, so `just eval` keeps its exit
+  code; it joins `all` in 7.16.
+- `runs.py`: the `Agents` protocol (`answer`, `explain`, `draft`, `judge`), their inputs
+  (`Asking`, `Explaining`, `Drafting`, `Judging`) and `AgentRun`, what a run showed and what it
+  had (its `RunEvidence`, the catalog entries offered, referral, failure). `runner.py`: `prepare`
+  seeds a fresh case file per question, prompt and draft case and one per persona for its
+  explanations and its labelled case claims, as the recorders do (`chat_cases`, `explain_cases`,
+  `draft_cases`), resolves the golden objects (`seeded.py`, which `chat_cases.context_ref` now
+  uses) and the legal claims' sections; `run_agents` keeps each run with the decisions,
+  deadlines and cited section versions read again after it. `metrics.py`, `report.py`
+  (`eval-agents-<date>`, written from 7.16), `cli.py`.
+- Choices: "its referral" is the prompt's expected code (another code is listed as a miss); a
+  slot passes when it resolves again from the stored objects to the shown value; a citation needs
+  its section version retrieved in the run and its stored row served on the run's `as_of`, or its
+  decision or deadline still stored; an invalid judge answer is not supported; a verifier that
+  calls nothing supported gets precision 0; a failed run is listed, not gated; a gate a run
+  measures fails when there was nothing to check (all answers failing can't pass); the owner's
+  rating is "not run" until 7.16; problems name runs and positions, never claim text.
+- `just eval agents` on the full set: 48 questions and prompts, 6 explanations, 7 drafts and 78
+  labelled claims prepared in about 27 s, then exit 2. Tests: `test_eval_agents_metrics.py` (each
+  gate passing and failing on its own case, on fake runs; two hand mutations of the checks each
+  failed a test), `test_eval_agents_runner.py` (test database: the small suite seeded, resolved
+  and run by fake agents, then scored; a golden object without its row; a section not in force),
+  `test_eval_agents_cli.py` (refusals, `all` without `agents`, the report). The extraction
+  report test's example of an unknown suite was `agents`; now `rules`. No live call, no spend.
+- Review: nothing blocking. Applied: a gate with nothing to check fails; citations checked
+  against the stored section rows and still-stored decisions and deadlines, not only the run's
+  evidence; duplicate run ids refused; an unserved section is no accepted hit; tests for an
+  unserved labelled section and for the report holding no claim text. Not taken: `draft_cases`'
+  own golden-decision lookup left as it is (outside the task).
 
 ## 7.9 Draft catalog specs
 Status: done (2026-11-05)

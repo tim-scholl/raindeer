@@ -28,11 +28,10 @@ from sqlalchemy.pool import NullPool
 from raindeer.agents.chat import ChatEvents, ChatModels, ChatTurn, RecordedTurn, run_turn
 from raindeer.commands._framework import Actor, CommandServices, FrozenClock, dispatch
 from raindeer.config import LlmReplayMode, Settings, get_settings
-from raindeer.db.repositories import DecisionRepository, DocumentRepository
 from raindeer.domain.chat import ChatAnswerContent, ChatFailure, ChatStatus, ChatToolCall
 from raindeer.domain.ids import new_id
 from raindeer.domain.kinds import Locale
-from raindeer.domain.refs import ObjectRef, ObjectType
+from raindeer.domain.refs import ObjectRef
 from raindeer.evals.agents.explain_cases import (
     _migrate,
     _Refused,
@@ -41,14 +40,13 @@ from raindeer.evals.agents.explain_cases import (
     services_on,
 )
 from raindeer.evals.agents.refs import GoldenObject, GoldenObjectType
+from raindeer.evals.agents.seeded import seeded_ref
 from raindeer.evals.documents.paths import REPO_DIR
 from raindeer.evals.retrieval.runner import ensure_empty, ingest_fixtures
 from raindeer.evals.seed import SEED_TIME, Persona, load_persona, seed_persona
 from raindeer.llm.client import LlmClient
 from raindeer.llm.replay import ReplayTransport
 from raindeer.llm.tracing import ModelTracer
-from raindeer.queries._view import open_view
-from raindeer.queries.timeline import load_timeline
 
 CASSETTES_DIR: Final = REPO_DIR / "evals" / "fixtures" / "llm" / "agents" / "chat"
 RERECORD_HINT: Final = "rerun `just record-chat` against a live gateway"
@@ -182,31 +180,10 @@ def on_seeding_day(services: CommandServices, persona: Persona) -> CommandServic
 
 
 async def context_ref(services: CommandServices, user_id: UUID, case: ChatCase) -> ObjectRef | None:
-    """The seeded object a case's golden context names. Documents are seeded in the persona's
-    order, so the n-th stored document (ids sort by time) is the persona's n-th."""
-    golden = case.context
-    if golden is None:
+    """The seeded object a case's golden context names."""
+    if case.context is None:
         return None
-    persona = load_persona(case.persona)
-    async with open_view(services, user_id) as view:
-        documents = sorted(await view.repo(DocumentRepository).list(), key=lambda d: d.id)
-        decisions = await view.repo(DecisionRepository).list()
-        timeline = await load_timeline(view)
-    document_id = documents[persona.documents.index(golden.document)].id
-    if golden.type is GoldenObjectType.DOCUMENT:
-        return ObjectRef(type=ObjectType.DOCUMENT, id=document_id)
-    (decision,) = [
-        d
-        for d in decisions
-        if d.document_id == document_id
-        and (golden.period_start is None or (d.period and d.period.start == golden.period_start))
-    ]
-    if golden.type is GoldenObjectType.DECISION:
-        return ObjectRef(type=ObjectType.DECISION, id=decision.id)
-    (deadline,) = [
-        e for e in timeline.entries if e.kind == "deadline" and e.source_decision_id == decision.id
-    ]
-    return ObjectRef(type=ObjectType.DEADLINE, id=deadline.id)
+    return await seeded_ref(services, user_id, load_persona(case.persona), case.context)
 
 
 def chat_body(case: ChatCase, context: ObjectRef | None) -> dict[str, Any]:

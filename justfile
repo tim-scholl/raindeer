@@ -193,8 +193,10 @@ corpus-fixtures *args:
 corpus-sync *args:
     {{ uv_run }} python -m raindeer.corpus {{ args }}
 
-# Run an evaluation suite (`extraction`, `retrieval`; default: all) and write its report under evals/reports/;
-# replays the cassettes unless `--record` (rewrites them) or `--live` (writes none) calls the gateway
+# Run an evaluation suite (`extraction`, `retrieval`, `agents`; default: all, `agents` only once task
+# 7.16 wires the agents) and write its report under evals/reports/; replays the cassettes unless
+# `--record` (rewrites them) or `--live` (writes none) calls the gateway. Until 7.16, `agents` only
+# checks the golden set against the seeded case files and the corpus, then exits 2
 [working-directory('backend')]
 eval suite="all" *args:
     {{ uv_run }} python -m raindeer.evals {{ suite }} {{ args }}
