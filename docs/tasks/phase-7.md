@@ -1239,7 +1239,7 @@ Notes:
   6 small, 22 verify calls, about 0.14 USD. About 0.41 USD in all.
 - Review (reviewer agent): nothing blocking. Applied: an agent's `generate_draft_text` is refused
   (`user_text`) while a drafted field holds the user's own words, since the outcome replaces every
-  drafted field and chat calls it without asking (owner to confirm); a test that a catalog claim
+  drafted field and chat calls it without asking (kept by the owner, 2026-11-05); a test that a catalog claim
   is refused; the drafter logs how many asked-for sections served nothing new; a comment on the
   stuck-`preparing` recovery. Left: `next(slots)` in `claim_text` would raise `RuntimeError`, not
   `ValueError`, on claims with more slots than values (unreachable after the verifier).
