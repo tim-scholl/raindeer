@@ -247,6 +247,9 @@ async def test_each_mode_keeps_only_its_supported_claims(services: CommandServic
     assert explained.verifier_alias is Alias.VERIFY
     # The claims refused by the code checks never reach the judge.
     assert len(gateway.calls(Alias.VERIFY)) == 3
+    # What the run read, for the agent eval's citation check (task 7.16).
+    assert section.id in explained.evidence.passages
+    assert decision_ref in explained.evidence.objects
 
 
 async def test_the_model_reads_the_decision_and_the_sections_served(

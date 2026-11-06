@@ -106,7 +106,7 @@ Order: 7.1, 7.2, 7.3, 7.4 and 7.5 in parallel (7.1 waits for the ADRs) → M1 �
 7.9 (need 7.1; 7.8 also 7.2) → 7.10 (needs 7.9) and 7.11 (needs 7.6) → 7.12, 7.13 and 7.14 (need
 7.11; 7.13 also 7.8, 7.14 also 7.10) and 7.15 (needs 7.10), 7.8b (needs 7.8), 7.3b (needs 7.11,
 added 2026-11-04) → 7.16 (needs 7.3–7.5, 7.3b, 7.8 signed off, 7.8b,
-7.12–7.14) → 7.17 → M3.
+7.12–7.14) → 7.16b (split from 7.16 at its plan, owner 2026-11-06) → 7.17 → M3.
 "Parallel: yes" marks tasks whose contracts are fixed and whose files are disjoint, if a second
 worktree is used.
 
@@ -1384,22 +1384,97 @@ Notes:
   (`ctx.today` is shared and tested elsewhere).
 - No live call, no spend. Not verified: the download in the UI (the alignment session).
 
-## 7.16 The agent eval, recorded and tuned
-Status: todo
+## 7.16 The agent eval, wired and recorded
+Status: done (2026-11-06)
 Depends on: 7.3, 7.3b, 7.4, 7.4b, 7.5, 7.8 (signed off), 7.8b, 7.12, 7.13, 7.14
 Suggested model: opus high
 
-- The eval runner wired to the real agents; a recorded run on the development mapping
-  (`just eval agents --record`), its replay identical (exit 1 otherwise, as the other evals).
-  A spent gateway budget (`BUDGET_EXCEEDED`) stops the run instead of failing each question, as
-  in the extraction eval (7.4b).
-- Prompt iterations as new versions, each with an eval run (AGENTS.md); the questions don't
-  change.
-- The owner rates the sample of 20 answers; the report in `evals/reports/eval-agents-<date>.md`
-  with every metric, per agent and language, and the spend.
+Split at the plan (owner, 2026-11-06): the wiring and a baseline recorded run on the v1 prompts
+here; the prompt iterations, the owner's rating and the final report in 7.16b.
 
-Files: `backend/src/raindeer/evals/agents/`, `backend/src/raindeer/prompts/`,
-`evals/fixtures/llm/agents/`, `evals/reports/`.
+- The eval runner wired to the real agents; the chat turn, the explainer and the drafter return
+  the evidence their tools retrieved (`RunEvidence`), which the citation check needs.
+- A recorded run on the development mapping (`just eval agents --record`, one cassette per run
+  and labelled claim under `evals/fixtures/llm/agents/eval/`), its replay identical (exit 1
+  otherwise, as the other evals); `--live` records nothing. A spent gateway budget
+  (`BUDGET_EXCEEDED`) stops the run instead of failing each question, as in the extraction eval
+  (7.4b). The suite joins `just eval all`.
+- The report `evals/reports/eval-agents-<date>.md` with every gate per agent and language, and
+  the recorded tokens per alias (spend estimated from `docs/local-environment.md`'s prices).
+
+Files: `backend/src/raindeer/evals/agents/`, `backend/src/raindeer/agents/` (the evidence field),
+`evals/fixtures/llm/agents/eval/`, `evals/reports/`, `justfile`, tests.
+
+Done when:
+- [x] The baseline run recorded on the v1 prompts, each miss of the phase's eval criteria listed
+  with its cause (the owner's rating "not run" until 7.16b): no gate missed
+- [x] The replay reproduces the recording's outcomes; a spent budget stops the run (tests)
+- [x] `just lint test` green (backend 7229 passed, 4 skipped; frontend 318)
+
+Notes:
+- 7.16 (2026-11-06), Opus 5.5. Owner approved the plan with the split into 7.16 and 7.16b. The
+  chat turn (`Answered`, `RecordedTurn`), `Explained` and `Drafted` carry the run's `RunEvidence`
+  (nothing stored changes). `evals/agents/wired.py`: each case on the app's own path, as the user
+  and the jobs drive it: `post_chat_message` and `run_turn`; `request_explanation`, `explain`
+  and the job's recording step; `create_draft`, the choices, `generate_draft_text`, `draft_text`
+  and the job's recording step; the judge on the labelled claim, its sources read by
+  `get_section`, `get_decision`, `list_deadlines` or `get_document`. A spent budget or an
+  unavailable model stops the run (exit 2, nothing reported, cassettes kept); another refused
+  request or error fails the case with the app's code. `outcomes.py`: per run its counts, codes
+  and a fingerprint of the shown claims (text runs, slot values, what each citation names, no
+  ids), per claim the verdict, per alias the calls and tokens (`usage.py`, counted between the
+  client and its cassette); a replay must reproduce `evals/fixtures/llm/agents/eval/outcomes.json`.
+  The report adds the code checks per agent and language, the referral and verifier figures per
+  language, the in-scope referrals and the tokens. `--only` records some cases and replays the
+  rest; record and live refuse an external-alias set other than the development mapping's. The
+  suite joins `just eval all`.
+- Tests first: `test_eval_agents_wired.py` replays the recorders' own cassettes (chat in-01 and
+  out-04, Mikael's explanation, Aleksi's September appeal, verify c-01) through the wired agents
+  unchanged, so the eval asks what the app asks; plus the case-claim judge, a spent budget, an
+  unavailable model, a refused request, an invalid scope answer and an unexpected error.
+  `test_eval_agents_outcomes.py` (fingerprint, differences, tally), CLI tests (`--only`, a
+  stopped run, the replay check, the report's new sections), evidence asserts in the three agent
+  tests.
+- Recorded (`just eval agents --record`, development mapping): 48 questions and prompts, 6
+  explanations, 7 drafts, 78 labelled claims; 140 cassettes, 2.2 MB. Every gate passes:
+  digit-free, slots and citations 1.000 over 214 shown claims; out-of-scope referred 16/16;
+  in-scope referred 1 (in-25, `employment_services`; at most 1 allowed); verifier supported
+  precision 1.000 (39/39), recall 0.951. Owner's rating: not run (7.16b). Report
+  `evals/reports/eval-agents-2026-11-06.md`, written by the replay of the recording (the
+  recording ran before the review's report sections; outcomes identical).
+- Reported without a gate, for 7.16b: in-08 (a number trap) failed on invalid tool arguments
+  twice and in-10 on the six-step limit (both `agent_failed`); in-27 (Swedish appeal addressee)
+  had both claims removed; 11 answered questions cite no accepted section (in-01–04, 07, 09, 17,
+  20–22, 26; accepted hits 0.607); seven answers used slots outside their question's list. The
+  draft alias spent 147k completion tokens on 8 calls (one invalid JSON answer retried), the
+  runaway 7.13 noted. Langfuse was down during the recording (trace exports failed; no effect on
+  the run).
+- Live spend: one recording, about 1.70 USD estimated from the recorded tokens and
+  `docs/local-environment.md`'s prices (explain 753k / 295k tokens about 1.19, draft 0.25, verify
+  358k / 86k about 0.19, small 0.08, embed and rerank under 0.01); not read from the gateway.
+  Above the plan's 1 USD estimate, within the session's 2 USD limit.
+- Review: nothing blocking. Applied: the explanation and draft text recorded with the jobs' own
+  steps (a refused record fails the case); any other error fails the case with the app's code; a
+  set mismatch exits 2; `--only` tested, an unmatched key named; record refuses another alias
+  set; an unavailable-model and a stopped-CLI test; the chat answer's subject; the judge's
+  refusal named by its type; the per-language figures. Not taken: an object citation named by
+  its golden object in the fingerprint (by type only), and deleting cassettes of removed cases.
+
+## 7.16b The agent eval tuned and rated
+Status: todo
+Depends on: 7.16
+Suggested model: opus high
+
+- Prompt iterations as new versions, each with an eval run (AGENTS.md); the questions don't
+  change. A new prompt version also re-records the cassettes of its agent's recorder
+  (`record-chat`, `record-explain`, `record-draft`), whose tests replay the current version.
+- The owner rates a sample of 20 recorded answers of the final run claim by claim (a sample sheet
+  written by the eval, the ratings read back into the `owner_rated_supported` gate).
+- The final report in `evals/reports/eval-agents-<date>.md` with every metric, per agent and
+  language, and the spend.
+
+Files: `backend/src/raindeer/prompts/`, `backend/src/raindeer/evals/agents/`,
+`evals/fixtures/llm/agents/`, `evals/golden/agents/`, `evals/reports/`.
 
 Done when:
 - [ ] The phase's eval criteria are met on the recorded run, or each miss is listed with its cause

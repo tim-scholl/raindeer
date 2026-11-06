@@ -100,6 +100,8 @@ class Explained:
     verifier_alias: Alias
     # One per written claim, the headline first (tracing and the eval).
     outcomes: tuple[ClaimOutcome, ...]
+    # What the run read: the agent eval checks the shown citations against it (task 7.16).
+    evidence: RunEvidence
 
 
 @dataclass(frozen=True)
@@ -205,7 +207,7 @@ async def explain(
         legal_detail=explained[2],
         unresolved_legal_basis=_shown_strings(unresolved),
     )
-    return Explained(content, verification.alias, verification.outcomes)
+    return Explained(content, verification.alias, verification.outcomes, evidence)
 
 
 async def _run(ctx: ToolContext, name: str, arguments: BaseModel) -> ToolOutput:

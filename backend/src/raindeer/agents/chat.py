@@ -25,7 +25,7 @@ from uuid import UUID, uuid5
 import structlog
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from raindeer.agents.claims import CheckedClaim, ModelClaim
+from raindeer.agents.claims import CheckedClaim, ModelClaim, RunEvidence
 from raindeer.agents.explainer import LANGUAGE_NAMES, corpus_language
 from raindeer.agents.handles import Handles
 from raindeer.agents.referrals import load_referrals
@@ -179,6 +179,9 @@ class Answered:
     verifier_alias: Alias | None
     # One per written claim (tracing and the eval).
     outcomes: tuple[ClaimOutcome, ...] = ()
+    # What the turn read, for an answer; the agent eval checks the shown citations against it
+    # (task 7.16).
+    evidence: RunEvidence | None = None
 
 
 @dataclass(frozen=True)
@@ -187,6 +190,7 @@ class RecordedTurn:
     outcome: ChatAnswerContent | ChatFailure
     tool_calls: tuple[ChatToolCall, ...]
     claim_outcomes: tuple[ClaimOutcome, ...] = ()
+    evidence: RunEvidence | None = None
 
 
 @cache
@@ -249,7 +253,7 @@ async def run_turn(
         # turn always ends with a stored message (task 7.13 review).
         await _record(services, turn, ChatFailure(error=ChatErrorCode.AGENT_FAILED), calls, None)
         raise
-    return RecordedTurn(answered.content, tuple(calls), answered.outcomes)
+    return RecordedTurn(answered.content, tuple(calls), answered.outcomes, answered.evidence)
 
 
 async def _record(
@@ -376,7 +380,7 @@ async def answer_question(
     )
     # The judge's alias names the stored citations' verifier: only when a claim was kept.
     alias = verification.alias if verification.kept else None
-    return Answered(content, alias, verification.outcomes)
+    return Answered(content, alias, verification.outcomes, evidence)
 
 
 @dataclass(frozen=True)

@@ -208,6 +208,11 @@ async def test_an_answer_keeps_its_verified_claims(services: CommandServices) ->
     assert answer.content.as_of == date(2026, 9, 1)
     assert answer.tool_calls == (ChatToolCall(position=1, name="get_section"),)
     assert len(gateway.calls(Alias.VERIFY)) == 3
+    # What the turn read, for the agent eval's citation check (task 7.16): the tool's section
+    # and the object in view.
+    assert recorded.evidence is not None
+    assert set(recorded.evidence.passages) == {section_id}
+    assert deadline in recorded.evidence.objects
 
 
 async def test_the_model_starts_from_the_object_in_view(services: CommandServices) -> None:

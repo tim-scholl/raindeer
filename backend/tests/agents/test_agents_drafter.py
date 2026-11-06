@@ -273,6 +273,10 @@ async def test_each_field_keeps_only_its_supported_claims(services: CommandServi
     # The digit, the unreturned section and the catalog claim never reached the judge.
     assert len(gateway.calls(Alias.VERIFY)) == 3
     assert drafted.verifier_alias is Alias.VERIFY
+    # What the run read, for the agent eval's citation check (task 7.16).
+    read = {p.section_key for p in drafted.evidence.passages.values()}
+    assert read == {"17", "34", "35"}
+    assert ObjectRef(type=ObjectType.DECISION, id=decision.id) in drafted.evidence.objects
 
 
 async def test_a_required_field_the_verifier_empties_fails(services: CommandServices) -> None:

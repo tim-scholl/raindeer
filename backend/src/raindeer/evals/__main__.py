@@ -19,8 +19,7 @@ SUITES: Final[dict[str, Callable[[Sequence[str]], int]]] = {
     "retrieval": retrieval_main,
     "agents": agents_main,
 }
-# The agent eval joins `all` once task 7.16 wires the agents; until then it always exits 2.
-ALL: Final = ("extraction", "retrieval")
+ALL: Final = ("extraction", "retrieval", "agents")
 
 
 def main(argv: Sequence[str]) -> int:

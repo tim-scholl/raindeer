@@ -80,6 +80,8 @@ class Drafted:
     verifier_alias: Alias
     # One per written claim, in field order (tracing and the eval).
     outcomes: tuple[ClaimOutcome, ...]
+    # What the run read: the agent eval checks the shown citations against it (task 7.16).
+    evidence: RunEvidence
 
 
 @dataclass(frozen=True)
@@ -208,7 +210,7 @@ async def draft_text(
     )
     if any(f.required and f.name not in fields for f in drafted_fields(spec)):
         return NotDrafted(DraftTextFailure.FIELD_REMOVED)
-    return Drafted(fields, verification.alias, verification.outcomes)
+    return Drafted(fields, verification.alias, verification.outcomes, evidence)
 
 
 def _section_keys(spec: DraftSpec, decision: Decision) -> list[tuple[str, str]]:

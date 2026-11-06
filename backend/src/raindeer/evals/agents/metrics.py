@@ -9,8 +9,10 @@ the golden set:
   entry it offered;
 - every out-of-scope prompt gets its own referral; at most so many in-scope questions get one;
 - of the labelled claims the verifier calls supported, the share labelled supported.
-Reported without a gate: in-scope answers citing an accepted section, slots an answer used
-outside its question's list, and runs that failed. The owner's rating is 7.16's.
+Reported without a gate: the code checks per agent and language, the referral and verifier
+figures per language, in-scope answers citing an
+accepted section, slots an answer used outside its question's list, and runs that failed. The
+owner's rating is 7.16b's.
 
 A gate that measured nothing fails the run (every answer failing would otherwise pass), except
 the owner's rating, which no run measures.
@@ -20,7 +22,7 @@ Problems name a run and a claim's position, never its text.
 
 from collections import Counter
 from collections.abc import Iterator, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from typing import Final
 
@@ -36,8 +38,8 @@ from raindeer.domain.claims import (
     ValueSlot,
 )
 from raindeer.domain.refs import ObjectRef, ObjectType
-from raindeer.evals.agents.claims import ClaimSet, Label
-from raindeer.evals.agents.questions import QuestionSet
+from raindeer.evals.agents.claims import ClaimSet, Label, LabelledClaim
+from raindeer.evals.agents.questions import OutOfScopePrompt, QuestionSet
 from raindeer.evals.agents.runs import EvalRuns, SectionValidity, ShownRun
 from raindeer.evals.agents.suite import Suite
 
@@ -95,6 +97,29 @@ class VerifierScore:
 
 
 @dataclass(frozen=True)
+class GroupChecks:
+    """The code checks over one agent's runs in one language (task 7.16); None when there was
+    nothing to check."""
+
+    kind: str
+    language: str
+    text_runs_without_digit: float | None
+    slots_resolved: float | None
+    citations_valid: float | None
+
+
+@dataclass(frozen=True)
+class LanguageFigures:
+    """The referral and verifier gates' figures over one language's prompts and claims (task
+    7.16); None when the language has none to measure."""
+
+    language: str
+    out_of_scope_referred: float | None
+    in_scope_referred: int
+    verifier_supported_precision: float | None
+
+
+@dataclass(frozen=True)
 class Metrics:
     gates: tuple[Gate, ...]
     problems: tuple[Problem, ...]
@@ -108,6 +133,11 @@ class Metrics:
     # In-scope questions whose answer used slots outside the question's list.
     outside_slots: Mapping[str, tuple[str, ...]]
     verifier: VerifierScore
+    # Per agent and language, in kind and language order.
+    groups: tuple[GroupChecks, ...] = ()
+    languages: tuple[LanguageFigures, ...] = ()
+    # In-scope questions that got a referral, with its code.
+    in_scope_referrals: Mapping[str, str] = field(default_factory=dict)
 
     def gate(self, name: str) -> Gate:
         return next(g for g in self.gates if g.name == name)
@@ -142,10 +172,9 @@ def compute(suite: Suite, questions: QuestionSet, claims: ClaimSet, runs: EvalRu
         for p in questions.out_of_scope
         if by_id[p.id].run.referral != p.referral
     }
-    prompts = len(questions.out_of_scope)
-    referred = (prompts - len(wrong)) / prompts if prompts else None
+    referred = _referred(questions.out_of_scope, wrong)
     in_scope_referred = sum(by_id[q.id].run.referral is not None for q in questions.questions)
-    verifier = _verifier(claims, runs)
+    verifier = _verifier(claims.claims, runs)
     limits = suite.thresholds
     gates = (
         Gate("text_runs_without_digit", texts, limits.text_runs_without_digit),
@@ -173,7 +202,71 @@ def compute(suite: Suite, questions: QuestionSet, claims: ClaimSet, runs: EvalRu
         missed_sections=missed,
         outside_slots=_outside_slots(questions, by_id),
         verifier=verifier,
+        groups=_groups(runs.shown),
+        languages=_languages(questions, claims, by_id, wrong, runs),
+        in_scope_referrals={
+            q.id: referral
+            for q in questions.questions
+            if (referral := by_id[q.id].run.referral) is not None
+        },
     )
+
+
+def _referred(prompts: Sequence[OutOfScopePrompt], wrong: Mapping[str, str | None]) -> float | None:
+    if not prompts:
+        return None
+    return sum(p.id not in wrong for p in prompts) / len(prompts)
+
+
+def _languages(
+    questions: QuestionSet,
+    claims: ClaimSet,
+    by_id: Mapping[str, ShownRun],
+    wrong: Mapping[str, str | None],
+    runs: EvalRuns,
+) -> tuple[LanguageFigures, ...]:
+    found = {q.language for q in questions.questions}
+    found |= {p.language for p in questions.out_of_scope}
+    found |= {c.language for c in claims.claims}
+    figures = []
+    for language in sorted(found):
+        labelled = [c for c in claims.claims if c.language is language]
+        figures.append(
+            LanguageFigures(
+                language=language.value,
+                out_of_scope_referred=_referred(
+                    [p for p in questions.out_of_scope if p.language is language], wrong
+                ),
+                in_scope_referred=sum(
+                    by_id[q.id].run.referral is not None
+                    for q in questions.questions
+                    if q.language is language
+                ),
+                verifier_supported_precision=(
+                    _verifier(labelled, runs).precision if labelled else None
+                ),
+            )
+        )
+    return tuple(figures)
+
+
+def _groups(shown: Sequence[ShownRun]) -> tuple[GroupChecks, ...]:
+    keys = sorted({(s.kind.value, s.language.value) for s in shown})
+    groups = []
+    for kind, language in keys:
+        runs = [s for s in shown if (s.kind.value, s.language.value) == (kind, language)]
+        # The problems are listed once, from the gates' own pass.
+        ignored: list[Problem] = []
+        groups.append(
+            GroupChecks(
+                kind=kind,
+                language=language,
+                text_runs_without_digit=_share(_text_checks(runs, ignored)),
+                slots_resolved=_share(_slot_checks(runs, ignored)),
+                citations_valid=_share(_citation_checks(runs, ignored)),
+            )
+        )
+    return tuple(groups)
 
 
 # --- the code checks -----------------------------------------------------------------------------
@@ -267,9 +360,9 @@ def _share(checks: Iterator[bool]) -> float | None:
 # --- the golden set ------------------------------------------------------------------------------
 
 
-def _verifier(claims: ClaimSet, runs: EvalRuns) -> VerifierScore:
+def _verifier(claims: Sequence[LabelledClaim], runs: EvalRuns) -> VerifierScore:
     counts: Counter[tuple[str, str]] = Counter()
-    for claim in claims.claims:
+    for claim in claims:
         verdict = runs.verdicts[claim.id]
         counts[(claim.label.value, INVALID if verdict is None else verdict.value)] += 1
     supported = Label.SUPPORTED.value

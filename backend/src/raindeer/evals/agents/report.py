@@ -1,4 +1,6 @@
-"""The agent eval's report: `eval-agents-<date>.md` for reading and `.json` for tools (task 7.8b).
+"""The agent eval's report: `eval-agents-<date>.md` for reading and `.json` for tools (tasks 7.8b,
+7.16): the gates, the runs and their code checks per agent and language, the verifier, and the
+calls and tokens per alias.
 
 A recording run writes the committed report; replay and live runs write `.replay.local` or
 `.live.local` files, which git ignores, as the other evals do. The report holds run ids, counts
@@ -13,11 +15,12 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Final
 
-from raindeer.evals.agents.metrics import Gate, Metrics
+from raindeer.evals.agents.metrics import Gate, GroupChecks, Metrics
 from raindeer.evals.agents.runs import EvalRuns, ShownRun
+from raindeer.evals.agents.usage import UsageTally
 from raindeer.evals.retrieval.report import HELSINKI, EvalMode
 
-REPORT_FORMAT: Final = 1
+REPORT_FORMAT: Final = 2
 
 
 @dataclass(frozen=True)
@@ -41,14 +44,19 @@ def report_stem(run: RunInfo) -> str:
 
 
 def write_report(
-    metrics: Metrics, runs: EvalRuns, run: RunInfo, directory: Path
+    metrics: Metrics,
+    runs: EvalRuns,
+    run: RunInfo,
+    directory: Path,
+    usage: UsageTally | None = None,
 ) -> tuple[Path, Path]:
     directory.mkdir(parents=True, exist_ok=True)
     stem = report_stem(run)
     markdown_path = directory / f"{stem}.md"
     json_path = directory / f"{stem}.json"
-    markdown_path.write_text(report_markdown(metrics, runs, run), encoding="utf-8")
-    text = json.dumps(report_json(metrics, runs, run), indent=2, ensure_ascii=False)
+    tally = usage or UsageTally()
+    markdown_path.write_text(report_markdown(metrics, runs, run, tally), encoding="utf-8")
+    text = json.dumps(report_json(metrics, runs, run, tally), indent=2, ensure_ascii=False)
     json_path.write_text(text + "\n", encoding="utf-8")
     return markdown_path, json_path
 
@@ -56,7 +64,9 @@ def write_report(
 # --- Markdown ------------------------------------------------------------------------------------
 
 
-def report_markdown(metrics: Metrics, runs: EvalRuns, run: RunInfo) -> str:
+def report_markdown(
+    metrics: Metrics, runs: EvalRuns, run: RunInfo, usage: UsageTally | None = None
+) -> str:
     verdict = "**The run fails.**" if metrics.failed else "**Every gate a run measures passes.**"
     lines = [
         f"# Agent eval {run.date.isoformat()}",
@@ -76,9 +86,13 @@ def report_markdown(metrics: Metrics, runs: EvalRuns, run: RunInfo) -> str:
         "",
         "## Runs",
         "",
-        "| Kind | Language | Runs | Shown claims | Removed claims | Failed |",
-        "| --- | --- | --- | --- | --- | --- |",
-        *_run_rows(runs.shown),
+        "The code checks per agent and language: the share of text runs without a digit, of "
+        "value slots resolved, of citations valid (`-`: nothing to check).",
+        "",
+        "| Kind | Language | Runs | Shown claims | Removed claims | Failed | Digit-free | Slots "
+        "| Citations |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        *_run_rows(runs.shown, metrics.groups),
     ]
     lines += _listed(
         "Problems",
@@ -90,6 +104,16 @@ def report_markdown(metrics: Metrics, runs: EvalRuns, run: RunInfo) -> str:
         [f"- {id}: got {code or 'none'}" for id, code in metrics.wrong_referrals.items()],
         "Every out-of-scope prompt got its referral.",
     )
+    lines += [
+        "",
+        "In-scope questions referred: "
+        + (
+            ", ".join(f"{id} ({code})" for id, code in metrics.in_scope_referrals.items())
+            if metrics.in_scope_referrals
+            else "none"
+        )
+        + ".",
+    ]
     lines += _listed(
         "Failed runs",
         [f"- {id}: {code}" for id, code in metrics.failures.items()],
@@ -124,6 +148,8 @@ def report_markdown(metrics: Metrics, runs: EvalRuns, run: RunInfo) -> str:
         "| --- | --- | --- |",
         *(f"| {label} | {verdict} | {n} |" for (label, verdict), n in sorted(score.counts.items())),
     ]
+    lines += _language_lines(metrics)
+    lines += _usage_lines(usage or UsageTally())
     return "\n".join(lines) + "\n"
 
 
@@ -140,7 +166,7 @@ def _gate_row(gate: Gate) -> str:
     return f"| {gate.label} | {value} | {threshold} | {result} |"
 
 
-def _run_rows(shown: Sequence[ShownRun]) -> list[str]:
+def _run_rows(shown: Sequence[ShownRun], groups: Sequence[GroupChecks]) -> list[str]:
     runs: Counter[tuple[str, str]] = Counter()
     claims: Counter[tuple[str, str]] = Counter()
     removed: Counter[tuple[str, str]] = Counter()
@@ -151,11 +177,57 @@ def _run_rows(shown: Sequence[ShownRun]) -> list[str]:
         claims[key] += len(s.run.claims)
         removed[key] += s.run.removed_claims
         failed[key] += s.run.failure is not None
-    return [
-        f"| {kind} | {language} | {n} | {claims[(kind, language)]} | "
-        f"{removed[(kind, language)]} | {failed[(kind, language)]} |"
-        for (kind, language), n in sorted(runs.items())
+    checks = {(g.kind, g.language): g for g in groups}
+    rows = []
+    for (kind, language), n in sorted(runs.items()):
+        row = (
+            f"| {kind} | {language} | {n} | {claims[(kind, language)]} | "
+            f"{removed[(kind, language)]} | {failed[(kind, language)]} |"
+        )
+        group = checks.get((kind, language))
+        if group is not None:
+            shares = (group.text_runs_without_digit, group.slots_resolved, group.citations_valid)
+            row += "".join(f" {_value(share)} |" for share in shares)
+        rows.append(row)
+    return rows
+
+
+def _language_lines(metrics: Metrics) -> list[str]:
+    lines = [
+        "",
+        "## Per language",
+        "",
+        "The referral and verifier gates' figures over each language's prompts and claims.",
+        "",
+        "| Language | Out-of-scope referred | In-scope referred | Verifier supported precision |",
+        "| --- | --- | --- | --- |",
     ]
+    lines += [
+        f"| {f.language} | {_value(f.out_of_scope_referred)} | {f.in_scope_referred} | "
+        f"{_value(f.verifier_supported_precision)} |"
+        for f in metrics.languages
+    ]
+    return lines
+
+
+def _usage_lines(usage: UsageTally) -> list[str]:
+    lines = [
+        "",
+        "## Calls and tokens",
+        "",
+        "Per alias, as the gateway's answers report them (a replay counts the recorded answers). "
+        "The spend is estimated from these and the prices in `docs/local-environment.md`.",
+        "",
+    ]
+    tally = usage.as_json()
+    if not tally:
+        return [*lines, "No model was called."]
+    lines += ["| Alias | Calls | Prompt tokens | Completion tokens |", "| --- | --- | --- | --- |"]
+    lines += [
+        f"| {alias} | {u['calls']} | {u['prompt_tokens']} | {u['completion_tokens']} |"
+        for alias, u in tally.items()
+    ]
+    return lines
 
 
 def _listed(heading: str, items: list[str], none: str) -> list[str]:
@@ -169,7 +241,9 @@ def _value(value: float | None) -> str:
 # --- JSON ----------------------------------------------------------------------------------------
 
 
-def report_json(metrics: Metrics, runs: EvalRuns, run: RunInfo) -> dict[str, object]:
+def report_json(
+    metrics: Metrics, runs: EvalRuns, run: RunInfo, usage: UsageTally | None = None
+) -> dict[str, object]:
     return {
         "format": REPORT_FORMAT,
         "date": run.date.isoformat(),
@@ -194,6 +268,7 @@ def report_json(metrics: Metrics, runs: EvalRuns, run: RunInfo) -> dict[str, obj
             {"run": p.run, "check": p.check, "detail": p.detail} for p in metrics.problems
         ],
         "wrong_referrals": dict(metrics.wrong_referrals),
+        "in_scope_referrals": dict(metrics.in_scope_referrals),
         "failures": dict(metrics.failures),
         "accepted_hits": metrics.accepted_hits,
         "missed_sections": list(metrics.missed_sections),
@@ -206,6 +281,26 @@ def report_json(metrics: Metrics, runs: EvalRuns, run: RunInfo) -> dict[str, obj
                 for (label, verdict), n in sorted(metrics.verifier.counts.items())
             ],
         },
+        "groups": [
+            {
+                "kind": g.kind,
+                "language": g.language,
+                "text_runs_without_digit": g.text_runs_without_digit,
+                "slots_resolved": g.slots_resolved,
+                "citations_valid": g.citations_valid,
+            }
+            for g in metrics.groups
+        ],
+        "languages": [
+            {
+                "language": f.language,
+                "out_of_scope_referred": f.out_of_scope_referred,
+                "in_scope_referred": f.in_scope_referred,
+                "verifier_supported_precision": f.verifier_supported_precision,
+            }
+            for f in metrics.languages
+        ],
+        "usage": (usage or UsageTally()).as_json(),
         "runs": [
             {
                 "id": s.id,
