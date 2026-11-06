@@ -1461,7 +1461,7 @@ Notes:
   its golden object in the fingerprint (by type only), and deleting cassettes of removed cases.
 
 ## 7.16b The agent eval tuned and rated
-Status: todo
+Status: in progress
 Depends on: 7.16
 Suggested model: opus high
 
@@ -1480,6 +1480,44 @@ Done when:
 - [ ] The phase's eval criteria are met on the recorded run, or each miss is listed with its cause
   and the owner's decision
 - [ ] The replay reproduces the report; `just lint test` green
+
+Notes:
+- 7.16b (2026-11-06, wip), Opus 5.5. Owner approved the plan, including one deviation: the
+  runtime (`agents/runtime.py`, outside the task's files) decodes a list the model sent as a
+  JSON-encoded string before it validates the call and echoes it back. Qwen sent `statutes` that
+  way: in-08 and in-10 failed on invalid arguments, and in v2's run in-26 got HTTP 400 because
+  redacting the escaped quotes turned `731/2001` into `[NAME]` and broke the JSON. A call without
+  such a string goes back byte for byte, so other cassettes keep their request hashes. Test in
+  `test_agents_runtime.py`.
+- `chat_answer` v2: the seven acts in the corpus by statute id (a test checks the prompt names
+  every one), no search for any other act, read the act's section on appeals, deadlines, reporting
+  duties and how a benefit is counted even when the case file has the value, at most five tool
+  rounds, the seven slots the only ones. v3 adds: take the case file's dates, deadlines and amounts
+  as stored, never re-check or recount them (v2's three cut-offs were reasoning loops reconciling
+  a due date with the sent date). Explain, draft, route and verify prompts unchanged at v1, so the
+  final run is v3's answers recorded (`--only answer/in-01` … `in-32`) with 7.16's explanation,
+  draft and judge cassettes replayed; no full re-record.
+- Runs (answers only, every gate passing each time): v1 (7.16) failed 2, accepted hits 0.607; v2
+  failed 4 (3 cut-offs, 1 HTTP 400), 0.815; v3 failed 1 (in-11 cut off, reasoning looped over
+  which document the September income fact came from), 0.700, in-27 answered (board, delivered to
+  Kela). The v2/v3 difference in accepted hits is within the noise of 27 answers. `record-chat`
+  re-recorded on v3: aleksi-payslip (the in-11 question) cut off the same way, kept as recorded
+  failing (`FAILED` in `test_agents_chat_cassettes.py`).
+- The rating: `evals/agents/rating.py`, `just eval agents --rating-sheet` writes
+  `evals/golden/agents/owner-rating.yaml` (20 in-scope answers picked by a hash of the id, each
+  claim with its slot values in brackets and its cited sources, `rating` and `note` empty); every
+  run but `--live` reads it back into `owner_rated_supported`, unmeasured while a claim is unrated
+  or an answer's fingerprint changed. Report section "Owner's rating", report format 3. The sheet
+  of the v3 run: 20 answers (14 fi, 4 sv, 2 en), 64 claims, unrated.
+- The rating (2026-11-06): the Finnish-speaking co-developer, an owner of the product too, rates
+  the sheet in the YAML; wip commit pushed for that.
+- Live spend so far, estimated from the recorded tokens and `docs/local-environment.md`'s prices:
+  v2 answers 1.41 USD, v3 answers 1.12, `record-chat` 0.21; about 2.74 USD. Cerebras balance at
+  the start 12.70 USD; LiteLLM's total at the start 8.9756 USD.
+- Remaining: the ratings; then `just eval agents` (a replay) for the final report, copied to
+  `evals/reports/eval-agents-<date>.md` as 7.16 did; each miss with its cause; review; one commit.
+  `evals/reports/eval-agents-2026-11-06.md` stays 7.16's baseline (the v3 recording overwrote it
+  and it was restored).
 
 ## 7.17 Phase 7 integration test and wrap-up
 Status: todo

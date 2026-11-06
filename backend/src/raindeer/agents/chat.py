@@ -81,7 +81,7 @@ from raindeer.queries._view import ViewContext, ViewNotFoundError, open_view
 logger = structlog.get_logger(__name__)
 
 ROUTE_PROMPT: Final = ("chat_route", "v1")
-ANSWER_PROMPT: Final = ("chat_answer", "v1")
+ANSWER_PROMPT: Final = ("chat_answer", "v3")
 # The thread's messages before the question that go to the model (ADR-0023).
 HISTORY: Final = 10
 STEP_LIMIT: Final = 6

@@ -84,6 +84,12 @@ def _run(shown: ShownRun) -> dict[str, Any]:
     }
 
 
+def fingerprint(shown: ShownRun) -> str:
+    """The run's shown claims as `outcomes.json` keeps them; the owner's rating (task 7.16b) holds
+    to the answer it rated by it."""
+    return _fingerprint(shown, shown.run.claims)
+
+
 def _fingerprint(shown: ShownRun, claims: Sequence[ShownClaim]) -> str:
     named = [_named(shown, claim) for claim in claims]
     canonical = json.dumps(named, sort_keys=True, separators=(",", ":"), ensure_ascii=False)

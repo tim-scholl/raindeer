@@ -12,10 +12,10 @@ the golden set:
 Reported without a gate: the code checks per agent and language, the referral and verifier
 figures per language, in-scope answers citing an
 accepted section, slots an answer used outside its question's list, and runs that failed. The
-owner's rating is 7.16b's.
+owner's rating (task 7.16b) is read from the rating sheet (`rating.py`), not measured by the run.
 
 A gate that measured nothing fails the run (every answer failing would otherwise pass), except
-the owner's rating, which no run measures.
+the owner's rating, which is unmeasured until every claim of the current sample is rated.
 
 Problems name a run and a claim's position, never its text.
 """
@@ -40,6 +40,7 @@ from raindeer.domain.claims import (
 from raindeer.domain.refs import ObjectRef, ObjectType
 from raindeer.evals.agents.claims import ClaimSet, Label, LabelledClaim
 from raindeer.evals.agents.questions import OutOfScopePrompt, QuestionSet
+from raindeer.evals.agents.rating import OwnerRating
 from raindeer.evals.agents.runs import EvalRuns, SectionValidity, ShownRun
 from raindeer.evals.agents.suite import Suite
 
@@ -138,6 +139,8 @@ class Metrics:
     languages: tuple[LanguageFigures, ...] = ()
     # In-scope questions that got a referral, with its code.
     in_scope_referrals: Mapping[str, str] = field(default_factory=dict)
+    # The owner's rating of the run's sample, when the caller read the sheet.
+    owner_rating: OwnerRating | None = None
 
     def gate(self, name: str) -> Gate:
         return next(g for g in self.gates if g.name == name)
@@ -152,7 +155,13 @@ class Metrics:
         return any(gate.passed is False for gate in self.gates) or bool(self.unmeasured)
 
 
-def compute(suite: Suite, questions: QuestionSet, claims: ClaimSet, runs: EvalRuns) -> Metrics:
+def compute(
+    suite: Suite,
+    questions: QuestionSet,
+    claims: ClaimSet,
+    runs: EvalRuns,
+    owner_rating: OwnerRating | None = None,
+) -> Metrics:
     """Raises ValueError when a question or prompt has no run, two runs share an id, or a
     labelled claim has no verdict."""
     by_id = {shown.id: shown for shown in runs.shown}
@@ -190,7 +199,12 @@ def compute(suite: Suite, questions: QuestionSet, claims: ClaimSet, runs: EvalRu
         Gate(
             "verifier_supported_precision", verifier.precision, limits.verifier_supported_precision
         ),
-        Gate("owner_rated_supported", None, limits.owner_rated_supported, measured=False),
+        Gate(
+            "owner_rated_supported",
+            None if owner_rating is None else owner_rating.value,
+            limits.owner_rated_supported,
+            measured=False,
+        ),
     )
     hits, missed = _accepted_hits(questions, by_id)
     return Metrics(
@@ -209,6 +223,7 @@ def compute(suite: Suite, questions: QuestionSet, claims: ClaimSet, runs: EvalRu
             for q in questions.questions
             if (referral := by_id[q.id].run.referral) is not None
         },
+        owner_rating=owner_rating,
     )
 
 

@@ -1,6 +1,8 @@
 # Prompt versions and the SHA-256 of each file (ADR-0014). Written by `just prompts-lock`.
 # A recorded line never changes: a changed prompt is a new version.
 chat_answer v1 241e8f6ea081203192fe676ba30987a4aa3ef0e8a30e50da485eec0e16921546
+chat_answer v2 dac35f996121deb05559de98dcd51f4590680cc7334c5af208eef588b00ed7b9
+chat_answer v3 c3b5c7e7c9cdf744134b20c758f0193e7eae9f74e1f1b3005a552d887306ddba
 chat_route v1 080cb77cebcd268c9a487fc498ce9d935d70d7b022a4deeed2c4053310aa548a
 classify v1 a16126d5d438aa929946a08b3615d923417d62839d2c5a40b4ac69d236603eed
 classify v2 1a5c4d02bd3d44104279b9c7738dfee9bdb548ac7cdf4fb1760ec43ae5fab944

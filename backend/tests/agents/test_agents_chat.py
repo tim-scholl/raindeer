@@ -28,8 +28,9 @@ from pydantic import SecretStr
 from corpus.fakes import FakeEmbedder, FakeReranker
 from corpus_support import seed_section_version
 from llm.llm_support import budget_exceeded_response
-from raindeer.agents.chat import ChatEvents, ChatModels, ChatTurn, run_turn
+from raindeer.agents.chat import ANSWER_PROMPT, ChatEvents, ChatModels, ChatTurn, run_turn
 from raindeer.commands._framework import Actor, CommandServices, dispatch
+from raindeer.corpus.statutes import STATUTES
 from raindeer.db.repositories import (
     ChatMessageRepository,
     DeadlineRepository,
@@ -58,6 +59,7 @@ from raindeer.domain.statuses import (
 )
 from raindeer.llm.aliases import DEFAULT_EXTERNAL_ALIASES, Alias
 from raindeer.llm.client import LlmClient
+from raindeer.prompts.registry import load
 from raindeer.queries._view import open_view
 
 TODAY = date(2026, 10, 4)
@@ -514,3 +516,11 @@ async def test_a_draft_created_in_a_turn_is_discarded_in_it(services: CommandSer
     async with open_view(services, aleksi.user_id) as view:
         findings = await view.repo(FindingRepository).list()
     assert not [f for f in findings if f.kind is FindingKind.AGENT_PROPOSAL]
+
+
+def test_the_answer_prompt_names_every_act_in_the_corpus() -> None:
+    # The model reads acts by statute id; v2 lists them so it neither guesses an id nor searches
+    # for an act the corpus lacks (task 7.16b, in-08 and in-10).
+    prompt = load(*ANSWER_PROMPT)
+
+    assert [id for id in STATUTES if id not in prompt.system] == []

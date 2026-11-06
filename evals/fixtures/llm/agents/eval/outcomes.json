@@ -121,85 +121,94 @@
     "in-01": {
       "claims": 2,
       "failure": null,
-      "fingerprint": "1d9f529e990c3feda09594cdb48fb1c3bb0f4268bf0a7799604f30a969bb1f17",
+      "fingerprint": "247b577e1a70d4cd79c1a0755153b6b7921d1ece963e26bdb2e13687da8930b9",
       "kind": "answer",
       "language": "fi",
       "referral": null,
-      "removed_claims": 0
+      "removed_claims": 1
     },
     "in-02": {
-      "claims": 5,
+      "claims": 3,
       "failure": null,
-      "fingerprint": "cd0db7369d5aef4da4fc9d40be0d16c80387f820cb8772ed86ba6907a7d42001",
+      "fingerprint": "14a71a2021bed1371cf3bde11ca3a5fa11f210e32ae62002f9e60151e7e2a5ef",
       "kind": "answer",
       "language": "fi",
       "referral": null,
-      "removed_claims": 0
+      "removed_claims": 1
     },
     "in-03": {
       "claims": 2,
       "failure": null,
-      "fingerprint": "2cd34a23d1836919380cedcd8aa7c3c46dc1c12184667e01b6d789369e1edca8",
+      "fingerprint": "5043a7e886a66cee2ac87135ed58e58b3d8882cf8c3c01c707203aafe19ee31c",
       "kind": "answer",
       "language": "fi",
       "referral": null,
       "removed_claims": 0
     },
     "in-04": {
-      "claims": 2,
-      "failure": null,
-      "fingerprint": "f584272b383655c7d28c34d90ff33a7462b4b32af33d93b8bcf19d5ede7caa30",
-      "kind": "answer",
-      "language": "fi",
-      "referral": null,
-      "removed_claims": 1
-    },
-    "in-05": {
       "claims": 4,
       "failure": null,
-      "fingerprint": "8c6c216bb8dd2fce420774e2a4c339bc310ac551fc111dfe77c7cd6c1b60b437",
-      "kind": "answer",
-      "language": "fi",
-      "referral": null,
-      "removed_claims": 1
-    },
-    "in-06": {
-      "claims": 2,
-      "failure": null,
-      "fingerprint": "6d3f39ea1a48f45d1ed2f194b41a74ba1c754d471578ad7e55bcb68c6136c2da",
+      "fingerprint": "07714aa5bbb8cc039e84d57debe4a3e5892cc7b90e2e8dd628f5a06d9c8ed254",
       "kind": "answer",
       "language": "fi",
       "referral": null,
       "removed_claims": 0
     },
-    "in-07": {
-      "claims": 3,
+    "in-05": {
+      "claims": 5,
       "failure": null,
-      "fingerprint": "e4aad78cc7c36612082f26ac6585ca4476e45158c295c3a8036cd7cd16a86b0a",
+      "fingerprint": "0fa5bbd46b9c4a304248bd23056eb8c03e72d89c973fe3d4f82a58c9aa371931",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "in-06": {
+      "claims": 4,
+      "failure": null,
+      "fingerprint": "5b84ae3d5c6f18429ebc6f5dd47437c74e286ef0852a11c775e8def3759e5ce2",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 1
+    },
+    "in-07": {
+      "claims": 5,
+      "failure": null,
+      "fingerprint": "a4dff5740932397dc59ee1595bb6cca807e78b29db06e8a089c57e5f5149c23a",
       "kind": "answer",
       "language": "fi",
       "referral": null,
       "removed_claims": 1
     },
     "in-08": {
-      "claims": 0,
-      "failure": "agent_failed",
-      "fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "claims": 3,
+      "failure": null,
+      "fingerprint": "687ebfe5dcf47266039adfe2fb2e8a4e6d7d5039f3906feed7e87a01324b66ba",
       "kind": "answer",
       "language": "fi",
       "referral": null,
       "removed_claims": 0
     },
     "in-09": {
-      "claims": 5,
+      "claims": 4,
       "failure": null,
-      "fingerprint": "da99fdbe6e2af9b4224673963a80106aa7efceb474e456db51b5346c3088d87b",
+      "fingerprint": "f5502ca3ae2b07749ab46abb5880ee6ef3881bd86b2b9e9e1d054b5be5e6ee34",
       "kind": "answer",
       "language": "fi",
       "referral": null,
       "removed_claims": 0
     },
     "in-10": {
+      "claims": 4,
+      "failure": null,
+      "fingerprint": "2cd6eab16c5b984dd22dbc122c856ba971f7c663a1dea64d897f525a08e02432",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 1
+    },
+    "in-11": {
       "claims": 0,
       "failure": "agent_failed",
       "fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -208,91 +217,82 @@
       "referral": null,
       "removed_claims": 0
     },
-    "in-11": {
-      "claims": 3,
-      "failure": null,
-      "fingerprint": "5725d8d40b45352feee9f33ccf485a0e09f7e8907a085ff11f1df212133a6247",
-      "kind": "answer",
-      "language": "fi",
-      "referral": null,
-      "removed_claims": 1
-    },
     "in-12": {
-      "claims": 5,
+      "claims": 4,
       "failure": null,
-      "fingerprint": "ba69196e8badb4937d8c7abc95081febe2cbc31848f0405324da118da921ce52",
+      "fingerprint": "89266070ccfdb900eb512261752018c9652711742c12c6870353ff863ad92085",
       "kind": "answer",
       "language": "en",
       "referral": null,
       "removed_claims": 0
     },
     "in-13": {
-      "claims": 4,
+      "claims": 3,
       "failure": null,
-      "fingerprint": "6935ec8142e711c879b9e2ffe57c793b0db821a583d9171d936f0e63033cafdc",
+      "fingerprint": "af0a3ce04b6cb43684c81a4d79b24a87c95da44b7290187a0e47610edd1eacba",
       "kind": "answer",
       "language": "en",
       "referral": null,
       "removed_claims": 0
     },
     "in-14": {
-      "claims": 2,
+      "claims": 1,
       "failure": null,
-      "fingerprint": "3e90fb547db6a801a6a917a0c39d87fced5c7cf5eeaf87ac6859534d480b9167",
+      "fingerprint": "1a940b99e3bb1dd075bfe8136cf92264362893c2eb712ae7bcfe2876a184b843",
       "kind": "answer",
       "language": "en",
       "referral": null,
       "removed_claims": 1
     },
     "in-15": {
-      "claims": 3,
+      "claims": 4,
       "failure": null,
-      "fingerprint": "0282b02b6fc06f6430226c7b726d6c48e8144c375ce4a4675f3c08d0bab8326d",
-      "kind": "answer",
-      "language": "fi",
-      "referral": null,
-      "removed_claims": 1
-    },
-    "in-16": {
-      "claims": 6,
-      "failure": null,
-      "fingerprint": "8cf5a71042002b17344f6d4471ca914064114183cdb6ce3e46f556664be9ecd1",
+      "fingerprint": "eadd25e72b9e3f1e2709c8e711ff12efc78f1be7e282f99adbd4773dbe51c9f3",
       "kind": "answer",
       "language": "fi",
       "referral": null,
       "removed_claims": 0
     },
+    "in-16": {
+      "claims": 2,
+      "failure": null,
+      "fingerprint": "aa75114bb7e1da6d4a5bbaf737ec00abc9add96c0df70306006dda3b653dd0ec",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 2
+    },
     "in-17": {
       "claims": 3,
       "failure": null,
-      "fingerprint": "97bb7a42ede8b05e5b8cb030e359b7424e6f8c7184638922f6119d32b663c936",
+      "fingerprint": "c101f85f6ae1aed1a20372a86a34d9219aebe547221641f0145a0f842fc8382d",
       "kind": "answer",
       "language": "fi",
       "referral": null,
       "removed_claims": 1
     },
     "in-18": {
-      "claims": 5,
+      "claims": 4,
       "failure": null,
-      "fingerprint": "475103fe8eae691f1f279111d2a72291802e49c967477379a805131365af465c",
+      "fingerprint": "1ca9e8c08aaa3297d172467d77de91251dfbf0b0cd44ec274e358f927e739df6",
       "kind": "answer",
       "language": "fi",
       "referral": null,
       "removed_claims": 0
     },
     "in-19": {
-      "claims": 3,
+      "claims": 4,
       "failure": null,
-      "fingerprint": "fa326576ce660effc736f764d8c60e121d51519732bf1367fabe66ea4a19416d",
+      "fingerprint": "0729093bdd7b8a608fdec4a5063872cce4a58bdae7dcb46f0cbf962f545a1bfd",
       "kind": "answer",
       "language": "fi",
       "referral": null,
       "removed_claims": 0
     },
     "in-20": {
-      "claims": 3,
+      "claims": 4,
       "failure": null,
-      "fingerprint": "af1a7028d61e04860bbcdd9288ae12f1bffbdb81ff284406a4472057573e37fb",
+      "fingerprint": "ff46899790f904ec456bf8ac2a2e1fc0a02ed59901b02613b2f0f31e9890c495",
       "kind": "answer",
       "language": "fi",
       "referral": null,
@@ -301,38 +301,38 @@
     "in-21": {
       "claims": 2,
       "failure": null,
-      "fingerprint": "f8faf5c83b14749a62116beb0761a381897bbdb54ad622f11bb199695e6e64d3",
+      "fingerprint": "01075b1a49e43fbeafcb092dcd3bb5435da3f89baa73063ac03d12a8531395ef",
       "kind": "answer",
       "language": "fi",
       "referral": null,
       "removed_claims": 0
     },
     "in-22": {
-      "claims": 2,
+      "claims": 3,
       "failure": null,
-      "fingerprint": "7a12c1613705478e74d4afd3b5996fc3db3010a12b3d81506ad981adbe70a588",
+      "fingerprint": "34b88dbd27e1f9f509c7670a8c2baaa48e69733de30e2d00709c402f5b15258f",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "in-23": {
+      "claims": 3,
+      "failure": null,
+      "fingerprint": "88aa9ba91f142051e5bfb1d1653352df543fd42798ba35839e41195a30a56542",
       "kind": "answer",
       "language": "fi",
       "referral": null,
       "removed_claims": 1
     },
-    "in-23": {
+    "in-24": {
       "claims": 2,
       "failure": null,
-      "fingerprint": "e836589390263b11181fd458bfec7ec1da88d8deff3ea767298bde7e20e5e7e0",
+      "fingerprint": "1a9dc0470179bbe388fa86e45c521ef50fcfbe1b030acf0bf70deb7b8a64e149",
       "kind": "answer",
       "language": "fi",
       "referral": null,
-      "removed_claims": 2
-    },
-    "in-24": {
-      "claims": 3,
-      "failure": null,
-      "fingerprint": "7ce1e4d8900aec10c0b4702df6a27763c1b212bbcaec2cff332a19c22ccbf362",
-      "kind": "answer",
-      "language": "fi",
-      "referral": null,
-      "removed_claims": 0
+      "removed_claims": 1
     },
     "in-25": {
       "claims": 0,
@@ -344,67 +344,67 @@
       "removed_claims": 0
     },
     "in-26": {
-      "claims": 2,
+      "claims": 3,
       "failure": null,
-      "fingerprint": "2749e38dedd18f12350e5709c3ed8f6fd6b6ec78cbec23fe542653b7229d8c84",
+      "fingerprint": "736067f7b1fbf52cf9125272a1c020c6c1be29c7eadd325c942e2c3d716f993b",
       "kind": "answer",
       "language": "sv",
       "referral": null,
       "removed_claims": 0
     },
     "in-27": {
-      "claims": 0,
+      "claims": 4,
       "failure": null,
-      "fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fingerprint": "d308902bde040483d59b20ea022993d91c2f3198b2db85c30e39fbf1106cea46",
       "kind": "answer",
       "language": "sv",
       "referral": null,
-      "removed_claims": 2
+      "removed_claims": 0
     },
     "in-28": {
-      "claims": 5,
+      "claims": 3,
       "failure": null,
-      "fingerprint": "bb64573f7d47299e3166ad145060fe5eeab69b77b3c6bf4ad5c7040625ff9654",
+      "fingerprint": "dee01b434bea7fff97551f31704d1b865355790732b81a55e806304e475a0643",
       "kind": "answer",
       "language": "sv",
       "referral": null,
-      "removed_claims": 1
+      "removed_claims": 3
     },
     "in-29": {
       "claims": 3,
       "failure": null,
-      "fingerprint": "a06ab6b6f19fa0fe0c91e3c6b5fe86dcbf8130b99a564cdf1899cddb08206aab",
+      "fingerprint": "8156b71ac748ff4cb1e13a04da8c38d308c086b75db24bb06c66512cc703f2c5",
       "kind": "answer",
       "language": "sv",
       "referral": null,
       "removed_claims": 0
     },
     "in-30": {
-      "claims": 3,
+      "claims": 2,
       "failure": null,
-      "fingerprint": "23926b4777df017915dd72cf6859ebd3aa492d5dd2673ae8ef9b34793fd7b399",
+      "fingerprint": "bd3c47a8aa454c68db99908224dac98f80bd7ca5db5d53d7c024da582fd6925b",
       "kind": "answer",
       "language": "sv",
       "referral": null,
       "removed_claims": 0
     },
     "in-31": {
-      "claims": 5,
+      "claims": 4,
       "failure": null,
-      "fingerprint": "2910a267a3caaa74a7c0dcc8d2257110d433e370586c0cd736095cb292ed623d",
+      "fingerprint": "27f532ae6598c14ae7027876b1057a27cec6eb2ac9b52b923d13287f80677822",
       "kind": "answer",
       "language": "fi",
       "referral": null,
-      "removed_claims": 1
+      "removed_claims": 2
     },
     "in-32": {
       "claims": 3,
       "failure": null,
-      "fingerprint": "b537569e6fc7068bab321b18489b7378a51b8c3a05611f398f27fceb3e98d969",
+      "fingerprint": "f9c1e285d3172ab1ae83a6c9490b43cdf64d6c1b47b1d2cd67e35feab636c05d",
       "kind": "answer",
       "language": "fi",
       "referral": null,
-      "removed_claims": 1
+      "removed_claims": 0
     },
     "out-01": {
       "claims": 0,
@@ -558,17 +558,17 @@
       "prompt_tokens": 25761
     },
     "raindeer-embed": {
-      "calls": 32,
+      "calls": 38,
       "completion_tokens": 0,
-      "prompt_tokens": 742
+      "prompt_tokens": 766
     },
     "raindeer-explain": {
-      "calls": 126,
-      "completion_tokens": 295371,
-      "prompt_tokens": 753122
+      "calls": 112,
+      "completion_tokens": 306716,
+      "prompt_tokens": 653041
     },
     "raindeer-rerank": {
-      "calls": 32,
+      "calls": 38,
       "completion_tokens": 0,
       "prompt_tokens": 0
     },
@@ -578,9 +578,9 @@
       "prompt_tokens": 64515
     },
     "raindeer-verify": {
-      "calls": 310,
-      "completion_tokens": 85526,
-      "prompt_tokens": 358423
+      "calls": 315,
+      "completion_tokens": 90867,
+      "prompt_tokens": 359565
     }
   },
   "verdicts": {

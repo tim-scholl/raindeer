@@ -42,9 +42,11 @@ SETTINGS = replay_settings()
 REFERRALS = {"aleksi-deposit-lawsuit": "legal_aid", "sanna-debt-adjustment": "debt_advice"}
 # Recorded failing, by case. Task 7.13's recording of sanna-moving-in was cut off (the explain
 # model's reasoning ran to the output limit); its re-recording in task 7.14 (the tool list gained
-# generate_draft_text) answers. A failed turn over HTTP is tested in
+# generate_draft_text) answers. Task 7.16b's re-recording on chat_answer v3: aleksi-payslip's
+# reasoning looped over which document the September income fact came from until it was cut off,
+# as the agent eval's in-11 did. A failed turn over HTTP is tested in
 # tests/queries/test_queries_chat.py.
-FAILED: dict[str, str] = {}
+FAILED: dict[str, str] = {"aleksi-payslip": "agent_failed"}
 
 
 @pytest.fixture

@@ -1,6 +1,6 @@
 """The agent eval's report: `eval-agents-<date>.md` for reading and `.json` for tools (tasks 7.8b,
 7.16): the gates, the runs and their code checks per agent and language, the verifier, and the
-calls and tokens per alias.
+calls and tokens per alias, and the owner's rating (task 7.16b).
 
 A recording run writes the committed report; replay and live runs write `.replay.local` or
 `.live.local` files, which git ignores, as the other evals do. The report holds run ids, counts
@@ -16,11 +16,12 @@ from pathlib import Path
 from typing import Final
 
 from raindeer.evals.agents.metrics import Gate, GroupChecks, Metrics
+from raindeer.evals.agents.rating import OwnerRating
 from raindeer.evals.agents.runs import EvalRuns, ShownRun
 from raindeer.evals.agents.usage import UsageTally
 from raindeer.evals.retrieval.report import HELSINKI, EvalMode
 
-REPORT_FORMAT: Final = 2
+REPORT_FORMAT: Final = 3
 
 
 @dataclass(frozen=True)
@@ -149,6 +150,7 @@ def report_markdown(
         *(f"| {label} | {verdict} | {n} |" for (label, verdict), n in sorted(score.counts.items())),
     ]
     lines += _language_lines(metrics)
+    lines += _owner_lines(metrics.owner_rating)
     lines += _usage_lines(usage or UsageTally())
     return "\n".join(lines) + "\n"
 
@@ -206,6 +208,30 @@ def _language_lines(metrics: Metrics) -> list[str]:
         f"| {f.language} | {_value(f.out_of_scope_referred)} | {f.in_scope_referred} | "
         f"{_value(f.verifier_supported_precision)} |"
         for f in metrics.languages
+    ]
+    return lines
+
+
+def _owner_lines(rating: OwnerRating | None) -> list[str]:
+    lines = [
+        "",
+        "## Owner's rating",
+        "",
+    ]
+    if rating is None or rating.value is None:
+        reason = "not read" if rating is None else rating.reason
+        return [*lines, f"Not scored: {reason}."]
+    lines += [
+        f"{rating.supported} of {rating.claims} shown claims in {rating.answers} sampled answers "
+        f"rated supported: {_value(rating.value)} (`partly` counts as not supported; "
+        "`evals/golden/agents/owner-rating.yaml`).",
+        "",
+        "| Language | Rated claims | Supported | Share |",
+        "| --- | --- | --- | --- |",
+    ]
+    lines += [
+        f"| {language} | {claims} | {supported} | {_value(supported / claims)} |"
+        for language, (supported, claims) in rating.by_language.items()
     ]
     return lines
 
@@ -300,6 +326,7 @@ def report_json(
             }
             for f in metrics.languages
         ],
+        "owner_rating": _owner_json(metrics.owner_rating),
         "usage": (usage or UsageTally()).as_json(),
         "runs": [
             {
@@ -313,4 +340,22 @@ def report_json(
             }
             for s in runs.shown
         ],
+    }
+
+
+def _owner_json(rating: OwnerRating | None) -> dict[str, object] | None:
+    if rating is None:
+        return None
+    return {
+        "value": rating.value,
+        "answers": rating.answers,
+        "claims": rating.claims,
+        "supported": rating.supported,
+        "unrated": rating.unrated,
+        "stale": list(rating.stale),
+        "by_language": {
+            language: {"supported": supported, "claims": claims}
+            for language, (supported, claims) in rating.by_language.items()
+        },
+        "reason": rating.reason,
     }

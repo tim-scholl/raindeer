@@ -49,6 +49,16 @@ from raindeer.evals.agents.explain_cases import (
 from raindeer.evals.agents.metrics import Metrics, compute
 from raindeer.evals.agents.outcomes import differing, outcomes_of, read_outcomes, write_outcomes
 from raindeer.evals.agents.questions import QuestionsError, load_questions
+from raindeer.evals.agents.rating import (
+    RATING_FILE,
+    OwnerRating,
+    RatingError,
+    read_sheet,
+    sample,
+    score,
+    sheet_of,
+    write_sheet,
+)
 from raindeer.evals.agents.report import RunInfo, write_report
 from raindeer.evals.agents.runner import EvalSet, UnservedCitationError, prepare, run_agents
 from raindeer.evals.agents.runs import EvalRuns
@@ -83,6 +93,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     mode: EvalMode = "record" if args.record else "live" if args.live else "replay"
     only: tuple[str, ...] = tuple(args.only or ())
     refused = _refused_only(only, mode)
+    if refused is None and args.rating_sheet and mode == "live":
+        refused = "--rating-sheet rates a recorded run: replay or --record"
     if refused is not None:
         print(f"eval agents: {refused}", file=sys.stderr)
         return 2
@@ -135,7 +147,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     for key in run.unmatched():
         print(f"eval agents: --only {key} matched no case; nothing called the gateway for it")
     reproduced = _outcomes(mode, outcomes_of(runs, usage))
-    metrics = compute(suite, eval_set.questions, eval_set.claims, runs)
+    try:
+        owner_rating = _owner_rating(suite, eval_set, runs, mode, write=args.rating_sheet)
+    except RatingError as error:
+        print(f"eval agents: {error}", file=sys.stderr)
+        return 2
+    metrics = compute(suite, eval_set.questions, eval_set.claims, runs, owner_rating)
     info = RunInfo(
         started_at=started_at,
         suite_version=suite.version,
@@ -148,6 +165,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     _print_summary(suite, metrics)
     print(f"report: {markdown_path}\n        {json_path}")
     return 1 if metrics.failed or not reproduced else 0
+
+
+def _owner_rating(
+    suite: Suite, eval_set: EvalSet, runs: EvalRuns, mode: EvalMode, *, write: bool
+) -> OwnerRating | None:
+    """The owner's rating of the run's sample; None for a live run, which rates nothing
+    recorded. Raises RatingError for a malformed sheet."""
+    if mode == "live":
+        return None
+    sampled = sample(eval_set.questions, runs, suite.owner_rating_sample)
+    sheet = read_sheet(RATING_FILE)
+    if write:
+        sheet = sheet_of(suite.version, eval_set.questions, sampled, previous=sheet)
+        write_sheet(RATING_FILE, sheet)
+        print(f"rating sheet: {RATING_FILE} ({len(sheet.answers)} answers)")
+    return score(sheet, sampled)
 
 
 def _refused_only(only: Sequence[str], mode: EvalMode) -> str | None:
@@ -299,5 +332,10 @@ def _parser() -> argparse.ArgumentParser:
         metavar="KEY",
         help="with --record or --live, call the gateway only for this case (answer/in-01) or "
         "these cases (answer/); the others replay",
+    )
+    parser.add_argument(
+        "--rating-sheet",
+        action="store_true",
+        help="write the owner's rating sheet for this run's sample (replay or --record)",
     )
     return parser

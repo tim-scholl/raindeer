@@ -19,6 +19,7 @@ from raindeer.evals.agents.claims import ClaimSet, load_claims
 from raindeer.evals.agents.metrics import compute
 from raindeer.evals.agents.outcomes import outcomes_of
 from raindeer.evals.agents.questions import QuestionSet, load_questions
+from raindeer.evals.agents.rating import OwnerRating
 from raindeer.evals.agents.report import RunInfo, report_stem, write_report
 from raindeer.evals.agents.runs import AgentRun, EvalRuns, RunKind, ShownRun
 from raindeer.evals.agents.suite import load_suite
@@ -287,3 +288,36 @@ def test_a_stopped_run_exits_2_and_writes_nothing(
 
     assert "stopped at judge/c-07 (budget_exceeded)" in capsys.readouterr().err
     assert list(tmp_path.iterdir()) == []
+
+
+def test_a_rating_sheet_is_written_from_a_recorded_run_only(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("RAINDEER_TEST_DATABASE_URL", "postgresql://u:p@localhost:5432/x_test")
+
+    assert evals_main.main(["agents", "--live", "--rating-sheet"]) == 2
+    assert "--rating-sheet rates a recorded run" in capsys.readouterr().err
+
+
+def test_the_report_gives_the_owners_rating_or_why_there_is_none(tmp_path: Path) -> None:
+    questions, claims, runs = _runs()
+    info = RunInfo(STARTED, "v1", "test", "test", "replay", None)
+    rated = OwnerRating(
+        found=True, answers=2, claims=4, supported=3, by_language={"fi": (2, 2), "sv": (1, 2)}
+    )
+    unrated = OwnerRating(found=True, answers=2, claims=2, unrated=2)
+
+    markdown_path, json_path = write_report(
+        compute(load_suite(), questions, claims, runs, rated), runs, info, tmp_path
+    )
+    markdown = markdown_path.read_text(encoding="utf-8")
+    data = json.loads(json_path.read_text(encoding="utf-8"))
+    write_report(compute(load_suite(), questions, claims, runs, unrated), runs, info, tmp_path)
+    unrated_markdown = markdown_path.read_text(encoding="utf-8")
+
+    assert "| owner-rated supported | 0.750 | ≥ 0.95 | **FAIL** |" in markdown
+    assert "3 of 4 shown claims in 2 sampled answers rated supported: 0.750" in markdown
+    assert "| sv | 2 | 1 | 0.500 |" in markdown
+    assert data["owner_rating"]["by_language"]["fi"] == {"supported": 2, "claims": 2}
+    assert "| owner-rated supported | - | ≥ 0.95 | not run |" in unrated_markdown
+    assert "Not scored: 2 claim(s) unrated." in unrated_markdown
