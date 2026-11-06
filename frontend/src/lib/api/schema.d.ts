@@ -5889,6 +5889,13 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description no_body: the draft has no letter to export */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -5897,13 +5904,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
-            };
-            /** @description not_implemented: its task hasn't landed */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };

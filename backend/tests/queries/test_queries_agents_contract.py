@@ -14,10 +14,8 @@ from raindeer.api.deps import get_principal
 from raindeer.commands._framework import CommandServices
 from raindeer.domain.ids import new_id
 
-GET_ROUTES = [
-    "/v1/drafts/{id}/export?format=docx",
-    "/v1/drafts/{id}/export?format=pdf",
-]
+# Every route of the contract is built since task 7.15.
+GET_ROUTES: list[str] = []
 CHAT_BODY = {"message": "TEST question", "locale": "fi"}
 # Every command of the contract is built since task 7.14.
 COMMAND_BODIES: dict[str, Callable[[UUID], dict[str, Any]]] = {}
@@ -150,10 +148,10 @@ def test_the_contract_is_in_the_schema_with_typed_bodies(app: FastAPI) -> None:
     ]:
         assert body_of(paths[f"/v1/commands/{name}"]["post"]) == model
     assert "/v1/commands/post_chat_message" not in paths
-    assert "501" in paths["/v1/drafts/{draft_id}/export"]["get"]["responses"]
-    # Landed: the draft view (7.10), the explanation (7.12), the chat (7.13).
+    # Landed: the draft view (7.10), the explanation (7.12), the chat (7.13), the export (7.15).
     landed = [
         ("/v1/drafts/{draft_id}", "get"),
+        ("/v1/drafts/{draft_id}/export", "get"),
         ("/v1/decisions/{decision_id}/explanation", "get"),
         ("/v1/chat", "post"),
         ("/v1/chat/threads", "get"),

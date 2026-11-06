@@ -165,3 +165,24 @@ and the user's lock across the model calls, or need a second command to store th
 - Chat offers `generate_draft_text`; the tool tells the model the text is written in the
   background. Adding it changed the chat requests' tool list, so the in-scope chat cassettes were
   recorded again.
+
+**2026-11-06 — How the export lays out a letter (owner-approved plan, task 7.15).**
+- `python-docx` 1.2 and `reportlab` 5.0 are runtime dependencies (`reportlab` moved from dev),
+  each capped at the minor version; `types-reportlab` stays a dev dependency.
+- Each line of the stored body is one line of the letter. The layout comes from the spec's
+  template in the letter's language: the first line is the title; a fixed template line after a
+  blank line and before text, with no placeholder, no `___` blank and no `- ` mark, is a section
+  heading, and a body line equal to one after a blank line is set as a heading. A type without a
+  spec gets its title and plain text. Both files are A4. The PDF embeds the Vera font that ships
+  with reportlab: a character outside it (Sámi ŋ and ŧ, Polish, CJK) is written without an error
+  but shows no glyph (STATUS.md, a wider font is an owner decision). It is written with
+  reportlab's `invariant` flag (no creation time, the same bytes for the same letter). Control
+  characters XML can't hold are left out of both files. Both files name no author.
+- The note that the letter was prepared with rAIndeer and that the user submits it is each
+  page's footer, in the letter's language (owner's sign-off pending, STATUS.md).
+- The file name is the type and the export day in Helsinki (`appeal-2026-11-06.pdf`), from the
+  request's clock, so the demo clock (ADR-0027) applies.
+- A discarded draft is a 404 like a missing one, as `GET /v1/drafts/{id}` (the 2026-11-03
+  amendment's "the export keeps it" is the account export bundle). A draft with no body, written
+  before task 7.10, is 409 `no_body`. Every other status exports, also while the drafter writes:
+  the letter is the body as stored then.

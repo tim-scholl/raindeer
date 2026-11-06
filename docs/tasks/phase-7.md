@@ -1342,7 +1342,7 @@ Notes:
   alignment session).
 
 ## 7.15 DOCX and PDF export
-Status: todo
+Status: done (2026-11-06)
 Depends on: 7.10; owner approves `python-docx` and `reportlab` as runtime dependencies (ADR-0025)
 Suggested model: sonnet medium
 Parallel: yes (with 7.12, 7.13, 7.14)
@@ -1357,8 +1357,32 @@ Files: `backend/src/raindeer/drafts/export.py`, `backend/src/raindeer/api/drafts
 `backend/pyproject.toml`, `uv.lock`, tests.
 
 Done when:
-- [ ] The tests above pass; the dependencies are capped at the minor version
-- [ ] `just lint test` green
+- [x] The tests above pass; the dependencies are capped at the minor version
+- [x] `just lint test` green
+
+Notes:
+- 7.15 (2026-11-06), Opus 5.5. Owner approved the plan and the dependencies: `python-docx`
+  `>=1.2.0,<1.3` (runtime, ships `py.typed`) and `reportlab` `>=5.0.1,<5.1` moved from dev to
+  runtime; `types-reportlab` stays dev. Choices in the ADR-0025 amendment 2026-11-06.
+- Built: `drafts/export.py` (the body line for line; title and headings from the spec's
+  template in the letter's language; A4; the PDF with Vera embedded and reportlab's `invariant`
+  flag; the footer note on each page; no author in either file); `load_draft_export`; the route
+  in `api/drafts.py` (404 for a missing, another user's or discarded draft, 409 `no_body`,
+  `Cache-Control: no-store`); `openapi.json` and `schema.d.ts` regenerated (501 replaced by
+  409); the contract test lists the export as landed.
+- Tests: `tests/drafts/test_drafts_export.py` (a Finnish appeal and a Swedish reconsideration
+  request read back with python-docx and pypdfium2, headings of all four specs, a multi-page
+  letter with the note on each page, markup and control characters, A4, the same bytes twice)
+  and `tests/queries/test_queries_drafts_export.py` (both formats over HTTP with their file
+  names, nothing stored, 404s, 409).
+- Review (reviewer agent): nothing blocking. Applied: control characters XML can't hold are
+  left out (DOCX raised a 500 on `\x01`), the DOCX page is A4 (python-docx's template is Letter),
+  the docstring and ADR no longer claim every character shows (Vera lacks Sámi ŋ, ŧ, Polish and
+  CJK: STATUS.md, "Needs owner review"), an empty body is 409, a line of spaces is a blank line,
+  the "nothing stored" test also compares the drafts' `updated_at`. Left: the DOCX's `en-US`
+  proofing language (STATUS.md), no test of the Helsinki day boundary in the file name
+  (`ctx.today` is shared and tested elsewhere).
+- No live call, no spend. Not verified: the download in the UI (the alignment session).
 
 ## 7.16 The agent eval, recorded and tuned
 Status: todo

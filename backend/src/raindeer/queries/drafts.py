@@ -133,7 +133,7 @@ async def load_drafts(ctx: ViewContext) -> DraftsView:
 
 async def load_draft(ctx: ViewContext, draft_id: UUID) -> DraftDetail:
     draft = await ctx.repo(DraftRepository).get(draft_id)
-    # A discarded draft is gone from the views; the export still holds it.
+    # A discarded draft is gone from the views; the account's export bundle still holds it.
     if draft is None or draft.status is _DISCARDED:
         raise ViewNotFoundError(f"no draft {draft_id} for this user")
     item = draft_item(ctx, draft)
@@ -154,6 +154,14 @@ async def load_draft(ctx: ViewContext, draft_id: UUID) -> DraftDetail:
         removed_claims=0 if draft.drafted is None else draft.drafted.removed_claims,
         text_status=draft.text_status,
     )
+
+
+async def load_draft_export(ctx: ViewContext, draft_id: UUID) -> Draft:
+    """The draft GET /v1/drafts/{id}/export writes (task 7.15): one the views still show."""
+    draft = await ctx.repo(DraftRepository).get(draft_id)
+    if draft is None or draft.status is _DISCARDED:
+        raise ViewNotFoundError(f"no draft {draft_id} for this user")
+    return draft
 
 
 async def _typed_fields(

@@ -2246,8 +2246,8 @@
           "404": {
             "description": "Object missing or owned by another user"
           },
-          "501": {
-            "description": "not_implemented: its task hasn't landed"
+          "409": {
+            "description": "no_body: the draft has no letter to export"
           },
           "422": {
             "description": "Validation Error",

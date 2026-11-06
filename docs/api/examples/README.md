@@ -60,3 +60,6 @@ On `phase-7/agents`, reaching `main` with M3 (M2 dropped, owner 2026-11-05; task
   `generate_draft_text` works (it was 501), and `update_draft_fields` answers 422
   `text_preparing` for a drafted field while the drafter writes. The export bundle is at schema
   version 6 (the draft's text status and drafted claims).
+- 7.15: `GET /v1/drafts/{id}/export?format=docx|pdf` works (it was 501): an attachment named
+  `<type>-<YYYY-MM-DD>.<ext>` by the export day; 404 for a missing, another user's or a
+  discarded draft, 409 `no_body` for a draft without a body (written before 7.10).
