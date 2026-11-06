@@ -317,7 +317,7 @@ Notes:
   1.18 USD); not read from the gateway's spend log.
 
 ## 7.3b Redaction keeps the words of Swedish text
-Status: todo
+Status: done (2026-11-06)
 Depends on: 7.3, 7.11; owner approves the rule at the plan (an egress change, ADR-0017)
 Suggested model: opus high
 Parallel: yes (with 7.12–7.15)
@@ -359,11 +359,69 @@ ADR-0017 amendment, `evals/reports/`, `evals/fixtures/llm/agents/verify/c-43.jso
 `backend/tests/agents/test_agents_verifier_cassettes.py`.
 
 Done when:
-- [ ] The tests above pass; the owner approved the rule (and a new dependency, if any)
-- [ ] The eval set's texts unchanged by redaction; the intake comparison in Notes
-- [ ] The live extraction eval report committed, recall per category no lower than 7.3's, spend
+- [x] The tests above pass; the owner approved the rule and `sv-core-news-lg` (2026-11-06)
+- [x] The eval set's texts unchanged by redaction; the intake comparison in Notes
+- [x] The live extraction eval report committed, recall per category no lower than 7.3's, spend
   in Notes
-- [ ] c-43 re-recorded, the xfail gone; `just lint test` green
+- [x] c-43 re-recorded, the xfail gone; `just lint test` green
+
+Notes:
+- Measured at the plan (owner approved downloading `sv_core_news_md` and `_lg` to the scratchpad):
+  the lower-case rule fixed 2 of the 3 eval texts, not c-43. Neither Swedish model alone is
+  enough: in 80 Swedish sentences (ten persona names in eight shapes: first words, after a
+  preposition, in capitals, inflected, the surname alone) md missed 24 names, lg 16, the Finnish
+  model 23, each different ones. Both models' spans together kept every false positive.
+- Owner at the plan (2026-11-06): approved the rule and `sv-core-news-lg` 3.8.0 (pinned by URL,
+  hash in `uv.lock`). `redact` tells Swedish text itself (more Swedish than Finnish function
+  words; "en" not counted), so no caller changes: intake knows no language before
+  classification. In Swedish text the name spans are lg's persons and the Finnish model's spans
+  with a word the Swedish tagger reads as `PROPN` or `X`, in the sentence or alone; lg reads the
+  text with only words of four capitals or more title-cased ("FPA" stayed a name otherwise,
+  in-29). Result on the samples: eval texts 3 -> 0 changed, the three intake strings kept, names
+  missed 23 -> 7, none newly missed (5 Finnish names neither model finds; 2 sentences without a
+  function word stay Finnish: `KNOWN_SWEDISH_MISSES`). About 280 MB more memory, 229 MB wheel.
+- Owner during the task (2026-11-06), each found by a run:
+  - street endings `esplanadi`, `esplanaden`: Mikael's "Handelsesplanaden 18 B 9" never matched
+    the pattern, and was replaced on two OCR paths only as a false-positive name, so the new rule
+    would have lowered address recall;
+  - detection doesn't count words inside a corpus act's name, and a span within a JSON key is
+    never a name. The live explainer recording failed (`headline_removed`): the decision JSON's
+    only function word is the "om" of "Lagen om allmänt bostadsbidrag", and lg tagged the key
+    `amount`, so the judge read `"[NAME]": {...}`. The key rule alone covers a JSON holding a
+    Swedish sentence (tested). Reviewer: the first key pattern matched any quoted text before a
+    colon (`Hakija "Mikael Lindqvist": ...` reached the model); now a key counts only after `{`
+    or `,` and in snake_case, the shape of all 8153 keys in the recorded agent requests;
+  - re-recording the cassettes whose requests changed (below).
+- Intake, old code against new over the 168 replayed messages (the extraction eval with `redact`
+  wrapped): 6 messages told as Swedish and changed, no other; no golden name newly kept; `[NAME]`
+  placeholders 433 -> 371 (kept now: "Folkpensionsanstalten", "Boendestöd", "Som",
+  "Bostadsbidragets", "Besvären", "Ansökan", ...); Mikael's street `[ADDRESS]` in all 4 messages
+  that hold it (2 before, as `[NAME]`). Still over-redacted in the Swedish decision: "INTE ETT"
+  in its TEST banner (`[NAME] VERKLIGT DOKUMENT`) and the identifier `TEST-BB-2026-061137`.
+- Re-recorded (live, hosted mapping): Mikael's decision on the text path and the image path
+  (`--document mikael-bostadsbidrag`; every path 12 fields ok); the explanation
+  `mikael-housing_allowance-2026-07-01` (ready, 14 kept, 1 removed: the open-ended period claim,
+  `value_mismatch`; the old recording removed the amount claim the same way); chat
+  `aleksi-payslip` (the Finnish model had sent a key of the document object as `[NAME]`); drafts
+  `appeal-mikael-bostadsbidrag` and `change_report-mikael-bostadsbidrag` (both ready); c-43
+  (`supported`, the judge reads "Ändring i ett beslut ..."). `mikael-appeal-time` was recorded
+  once more by mistake and the old cassette kept, as it still replays. No re-recorded request
+  holds a persona's name, address or identity code (the vision cassette's response holds the
+  synthetic scan's transcription, as before).
+- Live run 2026-11-06 (`evals/reports/eval-extraction-2026-11-06.live.local.{md,json}`, force
+  added like 7.3's): every gate passes (classification 1.000, text layer 0.974, hosted OCR
+  0.977, critical wrong 0), the same as 7.3's. Redaction recall no lower anywhere: text layer
+  unchanged; hosted OCR address 23/25 -> 24/25; vision transcription address 21/22 -> 22/22,
+  name 36/37 -> 36/36. Left: "Kauppapuistikko 18 B 9" (Mikael's rental agreement, `puistikko` not
+  an ending; leaked in 7.3's run too). Not gated: vision transcription 1 critical field wrong
+  (Aleksi's `appeal.recipient` read "KEL A", the transcription's letters, a Finnish document).
+- Reviewer: one blocking item, fixed (the key pattern above). Applied: key ranges computed once
+  per call; a word tagged alone without the parser, lemmatizer and NER (same tags on the
+  samples); a lock around the Swedish model's first load. Not applied: preloading the Swedish
+  model at worker start (the ADR accepts that a missing model fails on the first Swedish text).
+- Spend: one live extraction run, estimated 1.2 USD as 7.3's; the re-recordings (Mikael's decision
+  on both intake paths, an explanation twice, two chat turns, two drafts, one claim) estimated under
+  0.5 USD. Not read from the gateway's spend log.
 
 ## 7.4 A spent budget fails as a rejected request
 Status: done

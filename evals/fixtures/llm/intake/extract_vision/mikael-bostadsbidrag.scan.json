@@ -26,17 +26,17 @@
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1793699399,
-            "id": "chatcmpl-714a9945-1299-4985-8be1-2045f412e904",
+            "created": 1793920812,
+            "id": "chatcmpl-c6d16480-401d-47b7-a47f-e1a5a1121248",
             "model": "raindeer-vision",
             "object": "chat.completion",
-            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "system_fingerprint": "fp_c2d1b78aae1607885908",
             "time_info": {
-              "completion_time": 1.000505015,
-              "created": 1793699399.3666248,
-              "prompt_time": 0.129062279,
-              "queue_time": 0.4645130139999998,
-              "total_time": 1.5965285301208496
+              "completion_time": 0.74164607,
+              "created": 1793920812.7751062,
+              "prompt_time": 0.24080648100000002,
+              "queue_time": 0.6406798890000001,
+              "total_time": 1.6255078315734863
             },
             "usage": {
               "completion_tokens": 968,
@@ -45,7 +45,7 @@
               },
               "prompt_tokens": 4846,
               "prompt_tokens_details": {
-                "cached_tokens": 1024,
+                "cached_tokens": 0,
                 "image_tokens": 3102
               },
               "total_tokens": 5814

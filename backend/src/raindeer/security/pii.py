@@ -3,9 +3,10 @@
 Two levels:
 - `redact_identifiers`: henkilötunnus, IBAN, Finnish phone numbers and email addresses, found by
   pattern and accepted only when their checksum passes. Runs before every intake model call.
-- `redact`: the identifiers plus person names (spaCy NER through Presidio) and street addresses.
-  Postal code and municipality are kept. Its result, `RedactedText`, is the only text the
-  `LlmClient` sends to an external alias that isn't approved.
+- `redact`: the identifiers plus person names (spaCy NER through Presidio; Swedish text also
+  through a Swedish pipeline) and street addresses. Postal code and municipality are kept. Its
+  result, `RedactedText`, is the only text the `LlmClient` sends to an external alias that isn't
+  approved.
 
 Matches are replaced by typed placeholders. Nothing here logs the text.
 """
@@ -15,10 +16,12 @@ from collections.abc import Callable, Iterator
 from datetime import date
 from enum import StrEnum
 from functools import cache
+from threading import Lock
 from typing import TYPE_CHECKING, Self
 
 if TYPE_CHECKING:
     from presidio_analyzer import AnalyzerEngine
+    from spacy.language import Language
 
 
 class Placeholder(StrEnum):
@@ -221,6 +224,9 @@ _STREET_SUFFIXES = [
     "portti",
     "valli",
     "kierros",
+    # Owner, task 7.3b: the synthetic Swedish decision's "Handelsesplanaden".
+    "esplanadi",
+    "esplanaden",
     "vägen",
     "gatan",
     "gränd",
@@ -304,10 +310,139 @@ def _analyzer() -> "AnalyzerEngine":
     return AnalyzerEngine(nlp_engine=nlp_engine, registry=registry, supported_languages=[_LANGUAGE])
 
 
-def _title_case_capitals(text: str) -> str:
+def _title_case_capitals(text: str, pattern: re.Pattern[str] = _CAPITALISED_WORD) -> str:
     """ALL-CAPS words in title case, which the NER model needs ("VIRTANEN MATTI"). Same length,
     so the analysis offsets apply to the original."""
-    return _CAPITALISED_WORD.sub(lambda m: m.group(0)[0] + m.group(0)[1:].lower(), text)
+    return pattern.sub(lambda m: m.group(0)[0] + m.group(0)[1:].lower(), text)
+
+
+# --- Swedish text (owner, task 7.3b; ADR-0017 amendment 2026-11-06) --------------------------
+
+# On Swedish text the Finnish model takes ordinary words for names ("Ändring i", "byter bostad").
+# sv_core_news_lg: md missed more persona names in the samples. Installed like the Finnish one.
+_SWEDISH_MODEL = "sv_core_news_lg"
+_SWEDISH_PERSON = "PRS"
+_PROPER_NOUN_TAGS = frozenset({"PROPN", "X"})
+# Function words that tell Swedish text from Finnish. Not "en" (Finnish "I don't"); a tie, or
+# text with neither, stays Finnish as before.
+_SWEDISH_WORDS = frozenset(
+    {
+        "och",
+        "att",
+        "som",
+        "är",
+        "för",
+        "om",
+        "ett",
+        "inte",
+        "jag",
+        "det",
+        "till",
+        "av",
+        "med",
+        "på",
+        "ska",
+        "kan",
+        "har",
+        "vid",
+        "den",
+        "de",
+        "dem",
+        "vem",
+        "vart",
+        "hur",
+        "när",
+        "eller",
+        "från",
+        "hos",
+        "efter",
+        "också",
+    }
+)
+_FINNISH_WORDS = frozenset(
+    {
+        "ja",
+        "on",
+        "että",
+        "ei",
+        "se",
+        "tai",
+        "kun",
+        "jos",
+        "mutta",
+        "ovat",
+        "olla",
+        "voi",
+        "minä",
+        "mitä",
+        "miten",
+        "mikä",
+        "kuka",
+        "saa",
+        "myös",
+        "sekä",
+        "vain",
+        "eikä",
+        "onko",
+        "ole",
+    }
+)
+# For the Swedish model only words of four capitals or more are title-cased: "Fpa" reads as a
+# name, "FPA" doesn't.
+_LONG_CAPITALISED_WORD = re.compile(r"(?<!\[)\b[A-ZÅÄÖ]{4,}\b(?!\])")
+_WORD = re.compile(r"\w+")
+
+
+def _is_swedish(text: str) -> bool:
+    # An act's name says nothing of the text's language: Finnish text and the case file's JSON
+    # cite "Lagen om allmänt bostadsbidrag" too.
+    words = _WORD.findall(_act_names().sub(" ", text).lower())
+    swedish = sum(word in _SWEDISH_WORDS for word in words)
+    finnish = sum(word in _FINNISH_WORDS for word in words)
+    return swedish > finnish
+
+
+# `redact` runs in worker threads: two first Swedish texts would each load the model.
+_SWEDISH_LOAD = Lock()
+# A word tagged on its own needs only the tagger's components.
+_NOT_FOR_TAGGING = ["parser", "lemmatizer", "ner"]
+
+
+@cache
+def _swedish_pipeline() -> "Language":
+    import spacy
+    import spacy.util
+
+    if not spacy.util.is_package(_SWEDISH_MODEL):
+        raise RedactionModelMissingError(
+            f"spaCy model {_SWEDISH_MODEL} is not installed; run uv sync (backend/pyproject.toml)"
+        )
+    return spacy.load(_SWEDISH_MODEL)
+
+
+def _loaded_swedish_pipeline() -> "Language":
+    with _SWEDISH_LOAD:
+        return _swedish_pipeline()
+
+
+def _swedish_persons(text: str, finnish: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """Name spans in Swedish text: the Swedish model's persons, and the Finnish model's where the
+    Swedish tagger reads one of the words as a proper noun, in the sentence or on its own. Either
+    model alone missed names of the personas the other found."""
+    nlp = _loaded_swedish_pipeline()
+    doc = nlp(_title_case_capitals(text, _LONG_CAPITALISED_WORD))
+
+    def tagged_alone(word: str) -> str:
+        return nlp(word, disable=_NOT_FOR_TAGGING)[0].pos_
+
+    def has_proper_noun(start: int, end: int) -> bool:
+        words = [t for t in doc if t.idx < end and t.idx + len(t) > start and t.is_alpha]
+        return any(
+            t.pos_ in _PROPER_NOUN_TAGS or tagged_alone(t.text) in _PROPER_NOUN_TAGS for t in words
+        )
+
+    swedish = [(ent.start_char, ent.end_char) for ent in doc.ents if ent.label_ == _SWEDISH_PERSON]
+    return swedish + [(start, end) for start, end in finnish if has_proper_noun(start, end)]
 
 
 def _with_adjacent_name_word(analysed: str, start: int, end: int) -> tuple[int, int]:
@@ -333,6 +468,14 @@ _ENDS_IN_COMPANY_FORM = re.compile(r"(?<!\S)" + _COMPANY_FORM + "$")
 _FOLLOWED_BY_COMPANY_FORM = re.compile(" " + _COMPANY_FORM + r"(?![\w-])")
 _LINE = re.compile(r"[^\r\n]+")
 _ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+# A JSON object key as the case file writes its field names (snake_case, every key in the
+# recorded agent requests): after "{" or ",", so a quoted name before a colon in prose isn't one.
+# Group 1 is the key.
+_JSON_KEY = re.compile(r'[{,]\s*"([a-z_][a-z0-9_.]*)"\s*:')
+
+
+def _json_key_ranges(text: str) -> list[tuple[int, int]]:
+    return [key.span(1) for key in _JSON_KEY.finditer(text)]
 
 
 @cache
@@ -417,21 +560,30 @@ def redact(text: str) -> RedactedText:
     results = _analyzer().analyze(
         text=analysed, language=_LANGUAGE, entities=[_PERSON, _STREET_ADDRESS]
     )
+    persons = [(r.start, r.end) for r in results if r.entity_type == _PERSON]
+    if _is_swedish(text):
+        persons = _swedish_persons(text, persons)
     act_names = _act_name_ranges(analysed)
-    spans: list[tuple[int, int, str]] = []
-    for result in results:
-        if result.entity_type == _PERSON:
-            # A date as the case file's JSON writes it is never a name (owner, task 7.12; ADR-0017
-            # amendment 2026-11-05): the model tags some, "2026-09-01" among them.
-            if _ISO_DATE.fullmatch(analysed, result.start, result.end):
-                continue
-            start, end = _with_adjacent_name_word(analysed, result.start, result.end)
-            spans += [
-                (part_start, part_end, Placeholder.NAME.value)
-                for part_start, part_end in _name_parts(analysed, start, end, act_names)
-            ]
-        else:
-            spans.append((result.start, result.end, Placeholder.ADDRESS.value))
+    json_keys = _json_key_ranges(text)
+    spans = [
+        (r.start, r.end, Placeholder.ADDRESS.value) for r in results if r.entity_type != _PERSON
+    ]
+    for person_start, person_end in persons:
+        # A date as the case file's JSON writes it is never a name (owner, task 7.12; ADR-0017
+        # amendment 2026-11-05): the model tags some, "2026-09-01" among them.
+        if _ISO_DATE.fullmatch(analysed, person_start, person_end):
+            continue
+        # Nor is a JSON key: the case file's field names, never user data (owner, task 7.3b;
+        # ADR-0017 amendment 2026-11-06). The Swedish model tagged "amount".
+        if any(
+            key_start <= person_start and person_end <= key_end for key_start, key_end in json_keys
+        ):
+            continue
+        start, end = _with_adjacent_name_word(analysed, person_start, person_end)
+        spans += [
+            (part_start, part_end, Placeholder.NAME.value)
+            for part_start, part_end in _name_parts(analysed, start, end, act_names)
+        ]
     for start, end, placeholder in reversed(_merged_spans(spans)):
         text = text[:start] + placeholder + text[end:]
     return RedactedText(text, _key=_CONSTRUCTION_KEY)

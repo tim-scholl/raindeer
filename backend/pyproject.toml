@@ -29,6 +29,7 @@ dependencies = [
     "spacy>=3.8,<3.9",
     "sqlalchemy[asyncio]>=2.1.1",
     "structlog>=26.1.0",
+    "sv-core-news-lg",
     "uvicorn[standard]>=0.54.0",
 ]
 
@@ -116,8 +117,10 @@ markers = [
     "mailpit: needs Mailpit (just up; a service container in CI); skipped when it isn't reachable, fails in CI",
 ]
 
-# spaCy models aren't on PyPI; this one is the release wheel, pinned by URL and by its hash in
+# spaCy models aren't on PyPI; these are the release wheels, pinned by URL and by their hashes in
 # uv.lock (task 3.5, ADR-0017). fi_core_news_lg: the smallest Finnish pipeline that found every
-# name in the redaction samples. The 3.8.x models need spacy 3.8.
+# name in the redaction samples. sv_core_news_lg for Swedish text (task 7.3b): md missed more
+# persona names. The 3.8.x models need spacy 3.8.
 [tool.uv.sources]
 fi-core-news-lg = { url = "https://github.com/explosion/spacy-models/releases/download/fi_core_news_lg-3.8.0/fi_core_news_lg-3.8.0-py3-none-any.whl" }
+sv-core-news-lg = { url = "https://github.com/explosion/spacy-models/releases/download/sv_core_news_lg-3.8.0/sv_core_news_lg-3.8.0-py3-none-any.whl" }
