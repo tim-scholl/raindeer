@@ -240,3 +240,25 @@ def test_the_gate_takes_the_owners_rating() -> None:
     assert (gate.value, gate.passed) == (1.0, True)
     assert rated.owner_rating is not None and rated.owner_rating.claims == 4
     assert unrated.gate("owner_rated_supported").passed is None
+
+
+def test_an_answer_whose_claims_were_removed_from_the_sheet_is_stale() -> None:
+    # Deleting a rated claim must not lift the score: the sheet answers for every shown claim.
+    shown = (_answer("in-01"), _answer("in-03"))
+    sheet = _rated(sheet_of("v1", QUESTIONS, shown), Rating.SUPPORTED)
+    shorter = sheet.answers[1].model_copy(update={"claims": sheet.answers[1].claims[:1]})
+    cut = sheet.model_copy(update={"answers": (sheet.answers[0], shorter)})
+
+    rating = score(cut, shown)
+
+    assert rating.stale == ("in-03",)
+    assert rating.value is None
+
+
+def test_a_sheet_naming_an_answer_twice_is_refused(tmp_path: Path) -> None:
+    path = tmp_path / "owner-rating.yaml"
+    sheet = sheet_of("v1", QUESTIONS, (_answer("in-01"),))
+    write_sheet(path, sheet.model_copy(update={"answers": sheet.answers * 2}))
+
+    with pytest.raises(RatingError, match="unique"):
+        read_sheet(path)

@@ -63,7 +63,8 @@ class EchoArguments(BaseModel):
 
 class PickArguments(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
-    statutes: list[str]
+    statutes: list[str] | None = None
+    query: str = ""
 
 
 class Tools:
@@ -98,7 +99,7 @@ class PickTools(Tools):
     """The fake tools and one taking a list."""
 
     async def pick(self, ctx: ToolContext, args: PickArguments) -> ToolOutput:
-        self.received.append(args.statutes)
+        self.received.append(args.statutes if args.statutes is not None else args.query)
         return ToolOutput(text=await redacted("TEST picked"))
 
     def all(self) -> list[Tool[Any]]:
@@ -352,6 +353,21 @@ async def test_a_list_sent_as_a_json_string_is_decoded_before_it_runs_and_goes_b
     assert tools.received == [["434/2003", "731/2001"]]
     echoed = model.messages(1)[2]["tool_calls"][0]["function"]["arguments"]
     assert json.loads(echoed) == {"statutes": ["434/2003", "731/2001"]}
+
+
+async def test_a_string_field_keeps_list_like_text_as_sent() -> None:
+    # Only a field that takes a list is decoded; a query that reads like a list stays a string.
+    query = json.dumps(["valitus", "määräaika"])
+    sent = json.dumps({"query": query})
+    model = ScriptedModel([completion(calls=[tool_call("pick", sent)]), completion("TEST answer")])
+    tools = PickTools()
+
+    result, _ = await _run(model, tools)
+
+    assert result.tool_calls[0].error is None
+    assert tools.received == [query]
+    echoed = model.messages(1)[2]["tool_calls"][0]["function"]["arguments"]
+    assert echoed == sent
 
 
 async def test_plain_first_messages_are_refused_by_the_egress_guard() -> None:

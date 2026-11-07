@@ -519,8 +519,8 @@ async def test_a_draft_created_in_a_turn_is_discarded_in_it(services: CommandSer
 
 
 def test_the_answer_prompt_names_every_act_in_the_corpus() -> None:
-    # The model reads acts by statute id; v2 lists them so it neither guesses an id nor searches
-    # for an act the corpus lacks (task 7.16b, in-08 and in-10).
+    # The model reads acts by statute id; from v2 the prompt lists them, so it neither guesses an
+    # id nor searches for an act the corpus lacks (task 7.16b, in-08 and in-10).
     prompt = load(*ANSWER_PROMPT)
 
     assert [id for id in STATUTES if id not in prompt.system] == []

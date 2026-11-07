@@ -20,7 +20,8 @@ import json
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
-from typing import Any
+from types import UnionType
+from typing import Any, Union, get_args, get_origin
 
 import structlog
 from pydantic import BaseModel, ValidationError
@@ -178,7 +179,7 @@ async def run_agent(
                     evidence=evidence,
                     conversation=tuple(conversation),
                 )
-            calls = [_decoded(call) for call in result.tool_calls]
+            calls = [_decoded(call, tools) for call in result.tool_calls]
             conversation.append(await _assistant_turn(result.text, calls, tools))
             for call in calls:
                 position = run.first_position + len(records)
@@ -199,22 +200,41 @@ async def run_agent(
         raise _failed(run, AgentFailure.STEP_LIMIT, run.step_limit)
 
 
-def _decoded(call: ToolCall) -> ToolCall:
+def _decoded(call: ToolCall, tools: dict[str, Tool[Any]]) -> ToolCall:
     """The call with each list its model sent as a JSON-encoded string decoded, as the explain
     alias sent `statutes` (task 7.16b): its tool gets a list, and the arguments going back hold
     no escaped quotes, across which redaction took a statute id for a name and broke the JSON.
-    Any other call stays as the model wrote it, byte for byte, so recorded requests keep their
+    Only a field whose type takes a list is decoded; a string field keeps list-like text. Any
+    other call stays as the model wrote it, byte for byte, so recorded requests keep their
     hashes."""
+    tool = tools.get(call.name)
+    if tool is None:
+        return call
     try:
         raw = json.loads(call.arguments or "{}")
     except ValueError:
         return call
     if not isinstance(raw, dict):
         return call
-    decoded = {key: _list_or_value(value) for key, value in raw.items()}
+    fields = tool.arguments.model_fields
+    decoded = {
+        key: _list_or_value(value)
+        if key in fields and _takes_list(fields[key].annotation)
+        else value
+        for key, value in raw.items()
+    }
     if decoded == raw:
         return call
     return replace(call, arguments=json.dumps(decoded, ensure_ascii=False))
+
+
+def _takes_list(annotation: object) -> bool:
+    """Whether a field's type is a list, or a union with one (`list[X] | None`)."""
+    if get_origin(annotation) is list:
+        return True
+    return get_origin(annotation) in (Union, UnionType) and any(
+        _takes_list(member) for member in get_args(annotation)
+    )
 
 
 def _list_or_value(value: object) -> object:

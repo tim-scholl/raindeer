@@ -1461,7 +1461,7 @@ Notes:
   its golden object in the fingerprint (by type only), and deleting cassettes of removed cases.
 
 ## 7.16b The agent eval tuned and rated
-Status: in progress
+Status: done (2026-11-07)
 Depends on: 7.16
 Suggested model: opus high
 
@@ -1477,12 +1477,13 @@ Files: `backend/src/raindeer/prompts/`, `backend/src/raindeer/evals/agents/`,
 `evals/fixtures/llm/agents/`, `evals/golden/agents/`, `evals/reports/`.
 
 Done when:
-- [ ] The phase's eval criteria are met on the recorded run, or each miss is listed with its cause
-  and the owner's decision
-- [ ] The replay reproduces the report; `just lint test` green
+- [x] The phase's eval criteria are met on the recorded run, or each miss is listed with its cause
+  and the owner's decision: one miss, the rating 0.938 against 0.95, accepted by the owner with
+  its causes (below)
+- [x] The replay reproduces the report; `just lint test` green
 
 Notes:
-- 7.16b (2026-11-06, wip), Opus 5.5. Owner approved the plan, including one deviation: the
+- 7.16b (2026-11-06 and 07), Opus 5.5. Owner approved the plan, including one deviation: the
   runtime (`agents/runtime.py`, outside the task's files) decodes a list the model sent as a
   JSON-encoded string before it validates the call and echoes it back. Qwen sent `statutes` that
   way: in-08 and in-10 failed on invalid arguments, and in v2's run in-26 got HTTP 400 because
@@ -1509,15 +1510,53 @@ Notes:
   run but `--live` reads it back into `owner_rated_supported`, unmeasured while a claim is unrated
   or an answer's fingerprint changed. Report section "Owner's rating", report format 3. The sheet
   of the v3 run: 20 answers (14 fi, 4 sv, 2 en), 64 claims, unrated.
-- The rating (2026-11-06): the Finnish-speaking co-developer, an owner of the product too, rates
-  the sheet in the YAML; wip commit pushed for that.
-- Live spend so far, estimated from the recorded tokens and `docs/local-environment.md`'s prices:
-  v2 answers 1.41 USD, v3 answers 1.12, `record-chat` 0.21; about 2.74 USD. Cerebras balance at
-  the start 12.70 USD; LiteLLM's total at the start 8.9756 USD.
-- Remaining: the ratings; then `just eval agents` (a replay) for the final report, copied to
-  `evals/reports/eval-agents-<date>.md` as 7.16 did; each miss with its cause; review; one commit.
-  `evals/reports/eval-agents-2026-11-06.md` stays 7.16's baseline (the v3 recording overwrote it
-  and it was restored).
+- The rating: the Finnish-speaking co-developer, an owner of the product too, rated the sheet
+  (`9d6dcbf`, 2026-11-07; only `rating` and `note` changed): 60 supported, 3 partly, 1
+  unsupported of 64 claims, 0.938 (fi 44/48, sv 12/12, en 4/4). Gate missed (0.95). The replay
+  reads the ratings back and reproduces the recording.
+- The misses, by cause (notes in `owner-rating.yaml`):
+  - in-03 claim 2, unsupported: "no August decision in the documents". The chat's first message
+    holds the decision row in view (September) but not the same letter's August row, so the model
+    took the row for the letter; the verifier passed a claim of absence.
+  - in-16 claim 1, partly: a paraphrase that goes beyond 938/2014 § 8 ("not calculated from the
+    rent itself"), in ungrammatical Finnish.
+  - in-21 claim 2, partly: a deadline the engine calculated (provenance `calculated`, assumption
+    `shortest_delivery`) is presented as stated in the letter, without saying it is an estimate.
+  - in-31 claim 3, partly: user-entered facts (provenance `user`) attributed to "your document",
+    and "not currently receiving" said as "not granted".
+  Three of the four are case claims that misstate where a value comes from; the verifier, at
+  1.000 precision on the labelled claims (which hold no such claim), passed them.
+- Owner's decision (2026-11-07): the miss is accepted with these causes; no v4 (a re-record
+  changes every answer's fingerprint, so the whole sample would be rated again, and at 64 claims
+  one claim decides between 0.938 and 0.953). Follow-ups, not done here: `chat_answer` says where
+  a value comes from (the letter, a calculation with its assumption, the user's own entry); the
+  chat's first message carries the other rows of the letter in view; the verifier refuses claims
+  of absence and of provenance its source doesn't state, with labelled claims of that kind.
+- The co-developer's other comments (commit `9d6dcbf`), not rated: in-14 doesn't answer the
+  Saturday question; in-24's claim is empty because the period can't be said without a digit
+  (statutory constants quoted from the section, or as slots: an ADR-0024 question); in-31 misses
+  the student exclusion of § 8; in-09 doesn't say plainly that the appeal period has passed; in-10
+  uses the outdated "työvoimatoimisto"; several answers pad with the user's benefit status.
+- The final report `evals/reports/eval-agents-2026-11-07.md`: the replay of the final recording
+  with the ratings (mode replay, as 7.16's), every gate, the code checks per agent and language,
+  the referral and verifier figures per language, the rating per language and the tokens per
+  alias. `evals/reports/eval-agents-2026-11-06.md` stays 7.16's baseline (the v3 recording
+  overwrote it and it was restored).
+- From now on `just eval agents` (and `just eval all`) exit 1 on the replay: the accepted miss
+  is a failed gate, as the report says. That is expected until the follow-ups lift the rating or a
+  new rated sample passes; it is not a regression. The chat recorder's aleksi-payslip turn is
+  recorded failing (a reasoning loop, the open `max_tokens` question); 7.17's Aleksi story uses
+  the appeal-deadline turns, not that one.
+- Review: nothing blocking. Applied: `_decoded` decodes only fields whose type takes a list (a
+  `query` reading like a list stays a string; test); an answer whose claim count in the sheet
+  differs from the run's is stale and a sheet naming an answer twice is refused (deleting a rated
+  claim could otherwise lift the score; tests); the expected exit 1 and the payslip turn noted
+  here and in STATUS. Not taken: regenerating a malformed sheet without deleting it first, and
+  refreshing a carried-over claim's wording when only its rendering changed.
+- Live spend, estimated from the recorded tokens and `docs/local-environment.md`'s prices: v2
+  answers 1.41 USD, v3 answers 1.12, `record-chat` 0.21; about 2.74 USD, within the session's
+  5 USD. Cerebras balance at the start 12.70 USD, LiteLLM's total at the start 8.9756 USD; the
+  balances after were not read.
 
 ## 7.17 Phase 7 integration test and wrap-up
 Status: todo

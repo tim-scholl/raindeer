@@ -24,10 +24,11 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
-from typing import Final
+from typing import Final, Self
 from uuid import UUID
 
 import yaml
+from pydantic import model_validator
 
 from raindeer.domain.claims import (
     CatalogCitation,
@@ -92,6 +93,13 @@ class RatedAnswer(Golden):
 class RatingSheet(Golden):
     suite: str
     answers: tuple[RatedAnswer, ...]
+
+    @model_validator(mode="after")
+    def _unique_ids(self) -> Self:
+        ids = [a.id for a in self.answers]
+        if len(set(ids)) != len(ids):
+            raise ValueError("answer ids must be unique")
+        return self
 
 
 @dataclass(frozen=True)
@@ -295,14 +303,11 @@ def read_sheet(path: Path = RATING_FILE) -> RatingSheet | None:
 def score(sheet: RatingSheet | None, sampled: Sequence[ShownRun]) -> OwnerRating:
     if sheet is None:
         return OwnerRating(found=False)
-    current = {s.id: fingerprint(s) for s in sampled}
-    rated = {a.id: a for a in sheet.answers}
+    current = {s.id: (fingerprint(s), len(s.run.claims)) for s in sampled}
+    rated = {a.id: (a.fingerprint, len(a.claims)) for a in sheet.answers}
+    # An answer is stale when its recording changed or the sheet lost or gained a claim of it.
     stale = tuple(
-        sorted(
-            id
-            for id in current.keys() | rated.keys()
-            if id not in current or id not in rated or rated[id].fingerprint != current[id]
-        )
+        sorted(id for id in current.keys() | rated.keys() if rated.get(id) != current.get(id))
     )
     supported: Counter[str] = Counter()
     claims: Counter[str] = Counter()
