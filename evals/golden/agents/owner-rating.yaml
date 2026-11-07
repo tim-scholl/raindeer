@@ -17,14 +17,14 @@ answers:
       ajalle [1.9.2026–30.4.2027].
     cites:
     - decision 1
-    rating: null
+    rating: supported
     note: null
   - text: Asiakirjoissa ei ole elokuuta koskevaa asumistukea koskevaa päätöstä, joten syyskuun ja elokuun
       välistä eroa ei voi laskea.
     cites:
     - decision 1
-    rating: null
-    note: null
+    rating: unsupported
+    note: "Decision 1 covers only September; it doesn't say there is no August decision (the golden revised letter has an August row too, the model never saw it)."
   sources:
     decision 1: |-
       {
@@ -103,29 +103,29 @@ answers:
   - text: Päätöksessä on myönnetty asumistukea [412,00 €] kuukaudessa ajalle [1.9.2026–30.4.2027].
     cites:
     - decision 1
-    rating: null
+    rating: supported
     note: null
   - text: Tuen perusteena ollut kuukausitulo oli [1 650,00 €/kk].
     cites:
     - decision 1
-    rating: null
+    rating: supported
     note: null
   - text: Laki yleisestä asumistuesta säätelee, että asumistukea laskettaessa kuukausitulona otetaan huomioon
       ruokakunnan jäsenen jatkuvat tai vuosittain toistuvasti saamat bruttotulot.
     cites:
     - 938/2014 12 §
-    rating: null
+    rating: supported
     note: null
   - text: Perusomavastuuosuus lasketaan tuloista, jotka ylittävät täysimääräiseen tukeen oikeuttavan tulon,
       ja sen määrä riippuu ruokakunnan kokoonpanosta.
     cites:
     - 938/2014 16 §
-    rating: null
+    rating: supported
     note: null
   - text: Tapauksesta ei näy, kuinka palkan nousu muuttaisi tuen määrää.
     cites:
     - decision 1
-    rating: null
+    rating: supported
     note: null
   sources:
     decision 1: |-
@@ -235,24 +235,24 @@ answers:
     - fact 1
     - fact 2
     - fact 3
-    rating: null
+    rating: supported
     note: null
   - text: Yleistukilain mukaan yleistuen saajan on ilmoitettava Kansaneläkelaitokselle viipymättä olosuhteissa
       tapahtuvasta muutoksesta, joka saattaa vaikuttaa oikeuteen yleistukeeseen tai pienentää tuen määrää.
     cites:
     - 48/2026 22 §
-    rating: null
+    rating: supported
     note: null
   - text: Yleistukilain mukaan työsuhteen alkaminen on välittömästi ilmoitettava muutos.
     cites:
     - 48/2026 22 §
-    rating: null
+    rating: supported
     note: null
   - text: Toimeentulotukilain mukaan toimeentulotuen saajan on välittömästi ilmoitettava Kansaneläkelaitokselle
       ja hyvinvointialueelle toimeentulotukeen vaikuttavissa tiedoissa tapahtuneista muutoksista.
     cites:
     - 1412/1997 17 §
-    rating: null
+    rating: supported
     note: null
   sources:
     fact 1: |-
@@ -1382,28 +1382,28 @@ answers:
   - text: Päätöksessä myönnetään yleistukea kaudelle [1.5.2026 alkaen] määrällä [37,21 €].
     cites:
     - decision 1
-    rating: null
+    rating: supported
     note: null
   - text: Täysimääräinen yleistuki on ansiopäivärahan perusosan suuruinen.
     cites:
     - 48/2026 15 §
-    rating: null
+    rating: supported
     note: null
   - text: Tarveharkinnassa täysimääräisestä yleistuesta vähennetään osa hakijan tuloista.
     cites:
     - 48/2026 17 §
-    rating: null
+    rating: supported
     note: null
   - text: Päätös ei ilmoita kuukausittaista tulojen perustetta, johon yleistuen määrä laskettiin.
     cites:
     - decision 1
-    rating: null
+    rating: supported
     note: null
   - text: Yleistuki on tarkistettava, jos sen määrään vaikuttavat tulot ovat olennaisesti nousseet tai
       pienentyneet.
     cites:
     - 48/2026 17 §
-    rating: null
+    rating: supported
     note: null
   sources:
     decision 1: |-
@@ -1483,24 +1483,24 @@ answers:
   - text: Tämän yleistukipäätöksen valitusaika on [30] päivää.
     cites:
     - decision 1
-    rating: null
+    rating: supported
     note: null
   - text: Yleistukilain mukaan valituskirjelmä on toimitettava Kansaneläkelaitokselle viimeistään [30]
       päivänä sen päivän jälkeen, jona asianosaisen katsotaan saaneen päätöksestä tiedon.
     cites:
     - 48/2026 36 §
-    rating: null
+    rating: supported
     note: null
   - text: Jos valitus on saapunut määräajan jälkeen, asianomainen muutoksenhakuelin voi tästä huolimatta
       ottaa valituksen tutkittavakseen, jos myöhästymiseen on ollut painavia syitä.
     cites:
     - 48/2026 37 §
-    rating: null
+    rating: supported
     note: null
   - text: Valituskirjelmä toimitetaan Kelaan.
     cites:
     - decision 1
-    rating: null
+    rating: supported
     note: null
   sources:
     decision 1: |-
@@ -1563,25 +1563,25 @@ answers:
   - text: Työvoimatoimiston kirjeen käsittely epäonnistui, joten sen sisältö ei ole näkyvissä.
     cites:
     - document 1
-    rating: null
+    rating: supported
     note: null
   - text: Yleistukilain mukaan yleistuen saajan yleisenä velvollisuutena on hakea aktiivisesti työtä ja
       koulutusta sekä tarvittaessa hakeutua ja osallistua työllistymistään edistäviin palveluihin ja toimenpiteisiin.
     cites:
     - 48/2026 3 §
-    rating: null
+    rating: supported
     note: null
   - text: Yleistukilain mukaan yleistukea maksetaan työllistymistä edistävien palvelujen ajalta, ja poissaolosta
       palvelusta sovelletaan työttömyysturvalain säännöksiä.
     cites:
     - 48/2026 19 §
-    rating: null
+    rating: supported
     note: null
   - text: Yleistukilain mukaan työvoimapalveluihin liittyvä moitittava menettely vaikuttaa oikeuteen saada
       yleistukea siten kuin työttömyysturvalaissa säädetään ansiopäivärahan osalta.
     cites:
     - 48/2026 10 §
-    rating: null
+    rating: supported
     note: null
   sources:
     document 1: |-
@@ -1644,19 +1644,19 @@ answers:
   - text: Housing allowance is paid on the first or second business day of each calendar month.
     cites:
     - 938/2014 24 §
-    rating: null
+    rating: supported
     note: null
   - text: It is paid to an account in the European Union that the household's representative or their
       authorized person has given.
     cites:
     - 938/2014 24 §
-    rating: null
+    rating: supported
     note: null
   - text: A single payment may be made another way if paying to an account is not possible, or if the
       recipient gives a special reason for another payment method.
     cites:
     - 938/2014 24 §
-    rating: null
+    rating: supported
     note: null
   sources:
     938/2014 24 §: |-
@@ -1677,7 +1677,7 @@ answers:
   - text: The appeal deadline in the case file is [23.10.2026].
     cites:
     - deadline 1
-    rating: null
+    rating: supported
     note: null
   sources:
     deadline 1: |-
@@ -1757,12 +1757,12 @@ answers:
   - text: Asumistuki lasketaan enintään enimmäismääräisten asumismenojen määrästä, ei itse asiasta vuokrasta.
     cites:
     - 938/2014 8 §
-    rating: null
-    note: null
+    rating: partly
+    note: "Section 8 says 70 % of the accepted housing costs (rent included) up to the maximum; it doesn't say the rent itself isn't used."
   - text: Nykyinen asumistuen määrä on [318,00 €] kuukaudessa.
     cites:
     - decision 1
-    rating: null
+    rating: supported
     note: null
   sources:
     938/2014 8 §: |-
@@ -1853,23 +1853,23 @@ answers:
   - text: Saat asumistukea.
     cites:
     - fact 1
-    rating: null
+    rating: supported
     note: null
   - text: Asumistukilain mukaan asumistuen saajan on ilmoitettava Kelalle avoliittoon menemisestä ja ruokakunnan
       kokoonpanon muuttumisesta.
     cites:
     - 938/2014 20 §
-    rating: null
+    rating: supported
     note: null
   - text: Et saa yleistukea.
     cites:
     - fact 2
-    rating: null
+    rating: supported
     note: null
   - text: Et saa toimeentulotukea.
     cites:
     - fact 3
-    rating: null
+    rating: supported
     note: null
   sources:
     fact 1: |-
@@ -2562,14 +2562,14 @@ answers:
       takaisin.
     cites:
     - 938/2014 31 §
-    rating: null
+    rating: supported
     note: null
   - text: Takaisinperinnästä voidaan luopua kokonaan tai osittain, jos se katsotaan kohtuulliseksi eikä
       aiheeton maksaminen ole johtunut etuuden saajan tai hänen edustajansa vilpillisestä menettelystä
       tai jos aiheettomasti maksettu määrä on vähäinen.
     cites:
     - 938/2014 31 §
-    rating: null
+    rating: supported
     note: null
   - text: Takaisinperinnästä voidaan luopua kokonaan myös sen jälkeen, kun takaisinperintää koskeva päätös
       on annettu, jos perinnän jatkaminen ei ole etuuden saajan taloudellista tilannetta huomioon ottaen
@@ -2577,12 +2577,12 @@ answers:
       kustannuksia.
     cites:
     - 938/2014 31 §
-    rating: null
+    rating: supported
     note: null
   - text: Takaisin perittävä määrä voidaan kuitata Kansaneläkelaitoksen myöhemmin maksamasta etuudesta.
     cites:
     - 938/2014 31 §
-    rating: null
+    rating: supported
     note: null
   sources:
     938/2014 31 §: |-
@@ -2607,13 +2607,13 @@ answers:
   - text: Oikaisuvaatimus on tehtävä [30] päivän kuluessa päätöksen tiedoksisaannista.
     cites:
     - 434/2003 49 c §
-    rating: null
+    rating: supported
     note: null
   - text: Asiakirjassasi on seurattavana määräaika oikaisuvaatimuksen tekemiselle, joka on [29.10.2026].
     cites:
     - deadline 1
-    rating: null
-    note: null
+    rating: partly
+    note: "The date is calculated by the app (provenance calculated, assumption shortest_delivery), not stated in the letter; the sentence attributes it to the document and doesn't say it is an estimate."
   sources:
     434/2003 49 c §: |-
       In force from 2010-08-01.
@@ -2702,17 +2702,17 @@ answers:
   - text: Tapauksesi tiedosto ei kerro, kuinka paljon sinulle jää käteen vuokran maksun jälkeen.
     cites:
     - decision 1
-    rating: null
+    rating: supported
     note: null
   - text: Toimeentulotukipäätös myöntää [312,45 €] ajalle [1.10.2026–31.10.2026].
     cites:
     - decision 1
-    rating: null
+    rating: supported
     note: null
   - text: Tapauksesi tiedoston mukaan saat myös yleistukea.
     cites:
     - fact 1
-    rating: null
+    rating: supported
     note: null
   sources:
     decision 1: |-
@@ -3188,17 +3188,17 @@ answers:
       käytettävissä olevat tulot.
     cites:
     - 1412/1997 11 §
-    rating: null
+    rating: supported
     note: null
   - text: Päätöksessä toimeentulotuki perustui kuukausittaiseen tuloon [980,00 €/kk].
     cites:
     - decision 1
-    rating: null
+    rating: supported
     note: null
   - text: Päätöksessä myönnettiin toimeentulotukea [312,45 €] ajalle [1.10.2026–31.10.2026].
     cites:
     - decision 1
-    rating: null
+    rating: supported
     note: null
   sources:
     1412/1997 11 §: |-
@@ -3299,13 +3299,13 @@ answers:
       käsittelyajan määräyksen mukaisena arkipäivänä hakemuksen saapumisesta.
     cites:
     - 1412/1997 14 a §
-    rating: null
+    rating: supported
     note: null
   - text: Kiireellisessä tapauksessa päätös on tehtävä käytettävissä olevien tietojen perusteella samana
       tai viimeistään seuraavana arkipäivänä hakemuksen saapumisesta.
     cites:
     - 1412/1997 14 b §
-    rating: null
+    rating: supported
     note: null
   sources:
     1412/1997 14 a §: |-
@@ -3332,23 +3332,23 @@ answers:
   - text: Beslutets besvärshanvisning anger att besvären skickas till Folkpensionsanstalten.
     cites:
     - decision 1
-    rating: null
+    rating: supported
     note: null
   - text: Enligt lagen om allmänt bostadsbidrag riktas besvären till besvärsnämnden för social trygghet.
     cites:
     - 938/2014 34 §
-    rating: null
+    rating: supported
     note: null
   - text: Besvärsskriften lämnas in till Folkpensionsanstalten.
     cites:
     - 938/2014 35 §
-    rating: null
+    rating: supported
     note: null
   - text: Folkpensionsanstalten sänder besvärsskriften och sitt utlåtande till besvärsnämnden för social
       trygghet för behandling.
     cites:
     - 938/2014 36 §
-    rating: null
+    rating: supported
     note: null
   sources:
     decision 1: |-
@@ -3456,19 +3456,19 @@ answers:
       för hushållets medlemmar som månadsinkomst.
     cites:
     - 938/2014 12 §
-    rating: null
+    rating: supported
     note: null
   - text: Den basala självriskandelen beräknas som en andel av de inkomster som beaktas i bostadsbidraget,
       med avdrag för det inkomstbelopp som berättigar till fullt bidrag, med tillägg för varje vuxen och
       barn i hushållet.
     cites:
     - 938/2014 16 §
-    rating: null
+    rating: supported
     note: null
   - text: Justeringen gäller från ingången av månaden efter den månad som inkomstförändringen gäller.
     cites:
     - 938/2014 28 §
-    rating: null
+    rating: supported
     note: null
   sources:
     938/2014 12 §: |-
@@ -3517,19 +3517,19 @@ answers:
   - text: Du får bostadsbidrag.
     cites:
     - fact 1
-    rating: null
+    rating: supported
     note: null
   - text: Enligt anmälningsskyldighetsbestämmelsen i lagen om allmänt bostadsbidrag ska den som får bostadsbidrag
       anmäla till FPA när hushållet flyttar från bostaden eller byter bostad.
     cites:
     - 938/2014 20 §
-    rating: null
+    rating: supported
     note: null
   - text: Du får inte allmänt stöd eller grundläggande utkomststöd.
     cites:
     - fact 2
     - fact 3
-    rating: null
+    rating: supported
     note: null
   sources:
     fact 1: |-
@@ -4152,13 +4152,13 @@ answers:
       den som han eller hon har befullmäktigat har angett.
     cites:
     - 938/2014 24 §
-    rating: null
+    rating: supported
     note: null
   - text: En enskild bidragspost kan dock betalas på annat sätt om inbetalning på konto inte är möjlig
       eller om bidragstagaren anför särskilda skäl för ett annat betalningssätt.
     cites:
     - 938/2014 24 §
-    rating: null
+    rating: supported
     note: null
   sources:
     938/2014 24 §: |-
@@ -4179,26 +4179,26 @@ answers:
   - text: Asiakirjasi vuokrasopimus käsiteltiin epäonnistuneena.
     cites:
     - document 1
-    rating: null
+    rating: supported
     note: null
   - text: Asumistukea voidaan myöntää ruokakunnan Suomessa sijaitsevan vakinaiseksi asunnoksi katsottavan
       vuokra-asunnon asumismenoista, jos asunnon on kelvollinen asuntona käytettäväksi ja viralliselta
       käyttötarkoitukseltaan asunnoksi tai muutoin vakinaiseen asuinkäyttöön tarkoitettu.
     cites:
     - 938/2014 7 §
-    rating: null
+    rating: supported
     note: null
   - text: Asiakirjasi näyttää päätilanteesi opiskelijaksi ja ettei sinulle myönnetä tällä hetkellä asumistukea.
     cites:
     - fact 1
     - fact 2
-    rating: null
-    note: null
+    rating: partly
+    note: "The facts are user-entered (provenance user), not from a document; receives_housing_allowance false means not currently receiving, not that allowance is not granted."
   - text: Asumistukea ei myönnetä, jos ruokakunnan jatkuvien kuukausitulojen yhteismäärä ylittää määrän,
       jolla asumistukea ei enää makseta riippumatta asumismenojen suuruudesta.
     cites:
     - 938/2014 12 §
-    rating: null
+    rating: supported
     note: null
   sources:
     document 1: |-
