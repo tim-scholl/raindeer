@@ -30,10 +30,11 @@ Owner decisions at planning (2026-10-31):
   prompt version (ADR-0024).
 
 Phase done when:
-- [ ] The agents' API contract (ADR-0023) is on `main` before the agents: routes, request and
+- [x] The agents' API contract (ADR-0023) is on `main` before the agents: routes, request and
   response models, the SSE events, examples under `docs/api/examples/` validated by a test, and
   the seed command (task 7.1, 7.2); the SSE framing written into ADR-0023 (7.1) and confirmed by
-  the phase 8 developer, who starts from M1, before 7.13 lands
+  the phase 8 developer, who starts from M1, before 7.13 lands — M1 merged as PR #8 (2026-11-02,
+  7.1–7.3); the framing confirmed in task 8.3 (2026-11-03), before 7.13 (2026-11-05)
 - [ ] `just eval agents` on the recorded run (thresholds confirmed by the owner before 7.16):
   - no digit in any model-written text run shown, and every value slot resolves to a stored
     object (code check, all answers, explanations and drafted paragraphs);
@@ -44,20 +45,38 @@ Phase done when:
   - the verifier's `supported` precision is at least 0.95 on the owner-labelled claim set (at
     least 60 claims), and the owner rates at least 95 % of the shown claims in a sample of 20
     recorded answers as supported
-- [ ] Every golden Kela decision of the seeded personas has a `ready` explanation in its letter's
+  — left open: every gate passes but the rating, 0.938 against 0.95 (60 of 64 claims, the
+  co-developer's ratings), a miss the owner accepted with its causes on 2026-11-07 (task 7.16b).
+  Digit-free 1.000, slots 1.000, citations 1.000, 16 of 16 out-of-scope prompts referred, 1 of 32
+  in-scope questions referred, verifier precision 1.000 on 78 labelled claims
+  (`evals/reports/eval-agents-2026-11-07.md`; the replay on 2026-11-07, task 7.17, reproduces it
+  and exits 1 on the rating gate)
+- [x] Every golden Kela decision of the seeded personas has a `ready` explanation in its letter's
   language, with a headline and at least one verified citation of its legal basis
-  (`test_phase7_flow.py` and the eval report)
-- [ ] The Aleksi story runs end to end on replayed cassettes: seed → explanation of the housing
+  (`test_phase7_flow.py` and the eval report) — all six (Aleksi's three, Jari's, Mikael's in
+  Swedish, Sanna's) in `tests/agents/test_agents_explainer_cassettes.py`, Aleksi's September
+  decision also over HTTP in `test_phase7_flow.py`; the eval report's six explanation runs, none
+  failed
+- [x] The Aleksi story runs end to end on replayed cassettes: seed → explanation of the housing
   allowance decision → a chat question about it, answered with verified claims → the agent's
   proposal to track the appeal deadline, accepted by the user → an `appeal` draft from the
   decision, its text drafted and verified → DOCX and PDF export → marked submitted
-  (`backend/tests/integration/test_phase7_flow.py`)
-- [ ] Agents write only through commands, with `Actor(agent, …)` and their command's agent mode;
+  (`backend/tests/integration/test_phase7_flow.py`) — passes locally on replay (task 7.17); the
+  drafter step replays its own cassette, recorded in 7.17 (see its notes)
+- [x] Agents write only through commands, with `Actor(agent, …)` and their command's agent mode;
   a `forbidden` command is never offered as a tool (tests); no model or provider name outside
-  `infra/litellm` (existing test); tests and CI never call a model
+  `infra/litellm` (existing test); tests and CI never call a model — the story's exact event
+  sequence in `test_phase7_flow.py` (the chat's `track_deadline` as `agent`, accepted by the
+  user); `test_forbidden_commands_are_never_offered` (`tests/agents/test_agents_tools.py`),
+  `test_agent_actor_needs_a_mode_other_than_forbidden` (`tests/commands/test_commands_registry.py`),
+  `test_no_model_or_provider_name_in_src` (`tests/llm/test_no_model_names.py`); the autouse
+  `_llm_replay_only` in `tests/conftest.py` refuses every real model transport
 - [ ] ADR-0023, ADR-0024 and ADR-0025 accepted; `just lint test` and CI green; owner ran
   `just migrate` (migrations 0008 and 0009); live spend per task in its Notes, within the
-  development cap
+  development cap — left open for CI on the M3 pull request. ADRs accepted 2026-11-02; `just
+  lint test` green locally on 2026-11-07 (7249 backend, 318 frontend tests passed); migrations
+  0008, 0009 and 0010 run by the owner; spend in each task's Notes, 7.17's about 0.04 USD (an
+  estimate from the cassette's token counts, not read from the gateway)
 
 Who runs what: any developer with the provider keys may make live calls and record, within their
 gateway's cap (ADR-0022); tests and CI replay. The owner accepts the ADRs, approves the redaction
@@ -1559,7 +1578,8 @@ Notes:
   balances after were not read.
 
 ## 7.17 Phase 7 integration test and wrap-up
-Status: todo
+Status: in progress (2026-11-07: the test and the wrap-up done; waiting for the owner's M3 pull
+request and its CI)
 Depends on: all of the above
 Suggested model: sonnet high
 
@@ -1572,6 +1592,26 @@ Files: `backend/tests/integration/test_phase7_flow.py`, `docs/tasks/phase-7.md`,
 `docs/implementation-plan.md`, `STATUS.md`, `docs/owner-checklist.md`.
 
 Done when:
-- [ ] The integration test passes in `backend` CI without network
-- [ ] Every phase criterion ticked with evidence or left open with the reason
-- [ ] CI green on the M3 pull request
+- [ ] The integration test passes in `backend` CI without network — passes locally with the
+  network refused (`_llm_replay_only`); CI not run yet (M3)
+- [x] Every phase criterion ticked with evidence or left open with the reason
+- [ ] CI green on the M3 pull request — the owner pushes and opens it
+
+Notes:
+- The test (`backend/tests/integration/test_phase7_flow.py`) runs over HTTP with a token signed
+  by the local key the stub JWKS serves, seeded for that subject. It runs in one transaction
+  that is rolled back, as the agent tests and the phase 5 flow do: the corpus is shared public
+  data, and the agents need it. The jobs a command queues (`run_explanation`, `run_draft_text`)
+  run in the test on their replay clients; the clock is frozen on Aleksi's seeding day.
+- The drafter missed 7.14's cassette in the story. Its `get_decision` returns the letter's
+  deadline with its status, which is `tracked` after the user accepts the chat's proposal
+  (without the accept, 7.14's cassette replays). `just record-draft --story` records that case
+  after the user tracks the letter's one proposed deadline (the same `track_deadline` the
+  accept runs), to `evals/fixtures/llm/agents/story/`; 7.14's cassettes are unchanged. Recorded
+  live on the development mapping, 2026-11-07: text `ready`, 8 claims kept (demand 2, grounds 6),
+  none removed, 5 legal citations; 1 draft call and 8 verify calls, about 37k tokens, about
+  0.04 USD (estimated from the cassette's usage at `docs/local-environment.md`'s prices).
+- The story's chat answer is one shown case claim on the proposal, citing the letter's decision
+  row and its deadline, no legal citation. The test checks that every citation is a stored
+  legal citation or an object of the letter in view.
+- `just eval agents` replays and exits 1 on the rating gate, the accepted miss (7.16b).

@@ -158,7 +158,8 @@ record-explain *args:
 
 # Record the drafter's cassettes: the golden cases of the draft specs with drafted fields, each
 # persona seeded afresh on the test database in a transaction that is rolled back (task 7.14);
-# `--live` runs without writing cassettes, `--case NAME` records only that case
+# `--live` runs without writing cassettes, `--case NAME` records only that case, `--story` only
+# the Aleksi story's appeal after tracking its deadline (task 7.17)
 [working-directory('backend')]
 record-draft *args:
     {{ uv_run }} python -m raindeer.evals.agents.draft_cases {{ args }}

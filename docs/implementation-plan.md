@@ -481,6 +481,8 @@ Re-planned (owner, 2026-10-28): runs alongside phase 8, on hosted models (5.16).
 
 Planned (2026-10-31): `docs/tasks/phase-7.md`, ADR-0023, ADR-0024 and ADR-0025 (proposed). Owner: an own tool loop over the LLM client instead of Pydantic AI (ADR-0023, accepted 2026-11-02 with ADR-0024 and ADR-0025; the stack table's "Agents" row updated), chat answers shown whole after verification; values in model text as slots the system fills; explanations stored and produced on demand; a fourth draft type, `appeal` (valitus), with the synthetic Kela letters corrected; the seed command for synthetic case files built here and merged to `main` with the contract.
 
+Outcome (task 7.17, 2026-11-07): the Aleksi story runs over HTTP on replayed cassettes, from the seed through the explanation of his September housing allowance decision, a chat question answered with verified claims and the agent's proposal to track the appeal deadline, accepted, to an `appeal` drafted and verified, exported as DOCX and PDF and marked submitted (`backend/tests/integration/test_phase7_flow.py`). Every golden Kela decision has a `ready` explanation with a verified citation of its legal basis. On the recorded agent eval every gate passes but the owner's rating, 0.938 against 0.95, a miss the owner accepted with its causes (`evals/reports/eval-agents-2026-11-07.md`). Open: CI on the M3 pull request; the phase criteria with their evidence are in `docs/tasks/phase-7.md`.
+
 ### Phase 8 — Frontend
 
 - Generated API client; login with Keycloak (OIDC with PKCE).

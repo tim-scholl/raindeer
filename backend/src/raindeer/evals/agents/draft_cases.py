@@ -8,6 +8,11 @@ makes the case's choices, asks for the text and runs the drafter job against the
 writing evals/fixtures/llm/agents/draft/<type>-<document>.json.gz; all in one transaction that is
 rolled back. `--live` runs without writing. pytest replays the same steps
 (tests/agents/test_agents_drafter_cassettes.py), so a request body is the same on every run.
+
+`just record-draft --story` records only the Aleksi story's appeal (task 7.17): the same case, but
+drafted after the user tracks the decision's appeal deadline, as the story does, which changes
+what `get_decision` gives the drafter. It is written to evals/fixtures/llm/agents/story/ and
+replayed by tests/integration/test_phase7_flow.py.
 """
 
 import argparse
@@ -30,13 +35,14 @@ from raindeer.commands._framework import Actor, CommandServices, dispatch
 from raindeer.config import LlmReplayMode, Settings, get_settings
 from raindeer.db.repositories import (
     CitationRepository,
+    DeadlineRepository,
     DecisionRepository,
     DocumentRepository,
     DraftRepository,
 )
 from raindeer.domain.ids import new_id
 from raindeer.domain.models import Citation, Decision, Draft
-from raindeer.domain.statuses import DraftTextStatus
+from raindeer.domain.statuses import DeadlineStatus, DraftTextStatus
 from raindeer.drafts.catalog import DraftSpec, GoldenCase, draft_specs
 from raindeer.evals.agents.chat_cases import on_seeding_day
 from raindeer.evals.agents.explain_cases import (
@@ -57,6 +63,11 @@ from raindeer.worker.drafts import run_draft_text
 
 CASSETTES_DIR: Final = REPO_DIR / "evals" / "fixtures" / "llm" / "agents" / "draft"
 RERECORD_HINT: Final = "rerun `just record-draft` against a live gateway"
+STORY_CASE: Final = "appeal-aleksi-housing-allowance-revised"
+STORY_CASSETTE: Final = (
+    REPO_DIR / "evals" / "fixtures" / "llm" / "agents" / "story" / f"{STORY_CASE}-tracked.json.gz"
+)
+STORY_RERECORD_HINT: Final = "rerun `just record-draft --story` against a live gateway"
 
 
 @dataclass(frozen=True)
@@ -110,13 +121,18 @@ async def golden_decision(services: CommandServices, user_id: UUID, golden: Gold
     return decision
 
 
-async def draft_case(services: CommandServices, case: DraftCase, llm: LlmClient) -> DraftedCase:
+async def draft_case(
+    services: CommandServices, case: DraftCase, llm: LlmClient, *, tracked: bool = False
+) -> DraftedCase:
     """Seed the persona, start the draft, make the case's choices, ask for the text and run the
-    drafter job on the persona's seeding day."""
+    drafter job on the persona's seeding day. `tracked`: the user tracks the decision's proposed
+    deadlines first, as in the Aleksi story."""
     persona = load_persona(case.golden.persona)
     user_id = await seed_persona(services, persona, f"TEST-draft-{case.name}")
     on_day = on_seeding_day(services, persona)
     decision = await golden_decision(on_day, user_id, case.golden)
+    if tracked:
+        await track_letter_deadlines(on_day, user_id, decision)
     source = {"type": "decision", "id": str(decision.id)}
     created = await _user(
         on_day,
@@ -139,6 +155,28 @@ async def draft_case(services: CommandServices, case: DraftCase, llm: LlmClient)
     return DraftedCase(case, user_id, decision, draft, owned)
 
 
+async def track_letter_deadlines(
+    services: CommandServices, user_id: UUID, decision: Decision
+) -> list[UUID]:
+    """Track the proposed deadlines of the decision's letter (its rows share one, task 4.5)."""
+    async with open_view(services, user_id) as view:
+        rows = {
+            d.id
+            for d in await view.repo(DecisionRepository).list()
+            if d.document_id == decision.document_id
+        }
+        deadlines = [
+            d.id
+            for d in await view.repo(DeadlineRepository).list()
+            if d.source_decision_id in rows and d.status is DeadlineStatus.PROPOSED
+        ]
+    # One per letter today; more would no longer be the one deadline the story's finding tracks.
+    assert len(deadlines) == 1, f"expected the letter's one proposed deadline, got {deadlines}"
+    for deadline_id in deadlines:
+        await _user(services, user_id, "track_deadline", {"deadline_id": str(deadline_id)})
+    return deadlines
+
+
 async def _user(
     services: CommandServices, user_id: UUID, command: str, input: dict[str, Any]
 ) -> Any:
@@ -154,6 +192,11 @@ async def _user(
 
 def replay_client(settings: Settings, name: str) -> LlmClient:
     transport = ReplayTransport("replay", cassette_path(name), rerecord_hint=RERECORD_HINT)
+    return LlmClient.from_settings(settings, transport=transport, tracer=ModelTracer.disabled())
+
+
+def replay_story_client(settings: Settings) -> LlmClient:
+    transport = ReplayTransport("replay", STORY_CASSETTE, rerecord_hint=STORY_RERECORD_HINT)
     return LlmClient.from_settings(settings, transport=transport, tracer=ModelTracer.disabled())
 
 
@@ -174,7 +217,9 @@ def _print(drafted: DraftedCase) -> None:
     )
 
 
-async def _run(settings: Settings, database_url: str, mode: LlmReplayMode, names: set[str]) -> int:
+async def _run(
+    settings: Settings, database_url: str, mode: LlmReplayMode, names: set[str], story: bool
+) -> int:
     corpus_llm = corpus_client(settings)
     engine = create_async_engine(
         Settings(database_url=SecretStr(database_url)).sqlalchemy_url,
@@ -197,13 +242,18 @@ async def _run(settings: Settings, database_url: str, mode: LlmReplayMode, names
                 await ingest_fixtures(factory, corpus_llm)
                 services = services_on(factory)
                 for case in draft_cases():
+                    if story and case.name != STORY_CASE:
+                        continue
                     # With `--case`, the other cases replay their cassettes.
                     case_mode: LlmReplayMode = mode if not names or case.name in names else "replay"
-                    cassette = None if case_mode == "live" else cassette_path(case.name)
-                    transport = ReplayTransport(case_mode, cassette, rerecord_hint=RERECORD_HINT)
+                    cassette: Path | None = None
+                    if case_mode != "live":
+                        cassette = STORY_CASSETTE if story else cassette_path(case.name)
+                    hint = STORY_RERECORD_HINT if story else RERECORD_HINT
+                    transport = ReplayTransport(case_mode, cassette, rerecord_hint=hint)
                     llm = LlmClient.from_settings(settings, transport=transport)
                     try:
-                        drafted = await draft_case(services, case, llm)
+                        drafted = await draft_case(services, case, llm, tracked=story)
                     finally:
                         await llm.aclose()
                     _print(drafted)
@@ -228,6 +278,11 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--live", action="store_true", help="call the gateway without writing cassettes"
     )
+    parser.add_argument(
+        "--story",
+        action="store_true",
+        help="record only the Aleksi story's appeal, after tracking its deadline (task 7.17)",
+    )
     return parser
 
 
@@ -244,7 +299,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 2
     _migrate(database_url)
     mode: LlmReplayMode = "live" if args.live else "record"
-    failed = asyncio.run(_run(settings, database_url, mode, set(args.case or ())))
+    failed = asyncio.run(_run(settings, database_url, mode, set(args.case or ()), args.story))
     # A failed text is reported, not an error: the cassette pins it.
     if failed:
         print(f"record-draft: {failed} draft(s) not ready", file=sys.stderr)
