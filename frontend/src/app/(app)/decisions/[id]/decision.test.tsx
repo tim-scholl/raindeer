@@ -34,6 +34,13 @@ const read = <T,>(name: string) =>
 const seeded = read<S["DecisionDetail"]>("decision-seeded.json");
 const ready = read<S["ExplanationView"]>("explanation-ready.json");
 const none = read<S["ExplanationView"]>("explanation-none.json");
+// The explainer on the dev stack (task A.2): Aleksi's September decision explained in Finnish,
+// preparing then ready, and in Swedish failed with the gateway down.
+const recordedPreparing = read<S["ExplanationView"]>(
+  "explanation-preparing.json",
+);
+const recorded = read<S["ExplanationView"]>("explanation-recorded.json");
+const recordedFailed = read<S["ExplanationView"]>("explanation-failed.json");
 const spec = read<S["DraftSpecView"]>("draft-spec.json");
 const [deadline] = seeded.deadlines as [S["DeadlineEntry"]];
 
@@ -74,11 +81,13 @@ function serve({
   decision = seeded,
   explanation = 501,
   drafts = catalog,
+  section = sectionVersion,
   hold,
 }: {
   decision?: S["DecisionDetail"];
   explanation?: S["ExplanationView"] | number | (() => S["ExplanationView"]);
   drafts?: S["CatalogView"];
+  section?: typeof sectionVersion;
   hold?: Promise<void>;
 } = {}) {
   const commands: [string, unknown][] = [];
@@ -94,8 +103,8 @@ function serve({
         : Response.json(view);
     }
     if (url.pathname === "/api/v1/catalog") return Response.json(drafts);
-    if (url.pathname === `/api/v1/corpus/section-versions/${sectionVersion.id}`)
-      return Response.json(sectionVersion);
+    if (url.pathname === `/api/v1/corpus/section-versions/${section.id}`)
+      return Response.json(section);
     const command = url.pathname.match(/^\/api\/v1\/commands\/(\w+)$/)?.[1];
     if (command && request.method === "POST") {
       commands.push([command, await request.json()]);
@@ -342,6 +351,55 @@ describe("Decision", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("renders the recorded explanation, a count of days once, and its legal citation's day", async () => {
+    const modes = recorded.modes!;
+    const [cited] = modes.legal_detail.claims[0].citations as [
+      S["LegalCitationView"],
+    ];
+    serve({
+      explanation: recorded,
+      section: {
+        ...sectionVersion,
+        id: cited.section_version_id,
+        section_key: "17",
+        label: "17 §",
+        heading: "Asumistuen hakeminen",
+      },
+    });
+    const { container } = renderIn("fi", <Decision id={seeded.id} />);
+    const area = await screen.findByRole("region", {
+      name: "Mitä tämä tarkoittaa",
+    });
+    await within(area).findAllByText(
+      /Kela teki asumistukea koskevan päätöksen/,
+    );
+    // The model writes "päivää" after the slot; the slot goes bare.
+    expect(area.textContent?.replace(/\s+/g, " ")).toMatch(
+      /Valitusajan pituus on 30 \S+ päivää ja/,
+    );
+    expect(area.textContent).not.toMatch(/päivää päivää/);
+
+    await userEvent.click(
+      within(area).getByRole("button", {
+        name: "Oikeudelliset yksityiskohdat",
+      }),
+    );
+    const citation = within(area).getAllByRole("button", {
+      name: "938/2014 17 §",
+    })[0];
+    await userEvent.click(citation);
+    const dialog = await screen.findByRole("dialog", {
+      name: "17 §, 938/2014",
+    });
+    await within(dialog).findByRole("heading", {
+      name: "Asumistuen hakeminen",
+    });
+    expect(dialog.textContent).toContain(
+      "Viitattu 1. syyskuuta 2026 voimassa olleessa muodossa",
+    );
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("asks for the explanation in the user's locale", async () => {
     serve({ explanation: ready });
     renderIn("sv", <Decision id={seeded.id} />);
@@ -359,7 +417,7 @@ describe("Decision", () => {
     const commands = serve({ explanation: () => view });
     renderIn("en", <Decision id={seeded.id} />);
     await screen.findByText("This decision hasn't been explained yet.");
-    view = { ...none, status: "preparing" };
+    view = recordedPreparing;
     await userEvent.click(
       screen.getByRole("button", { name: "Explain this decision" }),
     );
@@ -369,8 +427,28 @@ describe("Decision", () => {
     expect(await screen.findByText("Preparing the explanation…")).toBeTruthy();
   });
 
+  // Found in the browser (A.2): the button left the page and focus fell to the body.
+  it("moves focus to the explanation's heading after the request", async () => {
+    let view = none;
+    serve({ explanation: () => view });
+    renderIn("en", <Decision id={seeded.id} />);
+    const area = await screen.findByRole("region", { name: "What this means" });
+    const request = await within(area).findByRole("button", {
+      name: "Explain this decision",
+    });
+    view = recordedPreparing;
+    await userEvent.click(request);
+    await within(area).findByText("Preparing the explanation…");
+    // After every view's refetch, which can come after the status shows.
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(
+        within(area).getByRole("heading", { name: "What this means" }),
+      ),
+    );
+  });
+
   it("offers the request again when the explanation failed", async () => {
-    serve({ explanation: { ...none, status: "failed" } });
+    serve({ explanation: recordedFailed });
     renderIn("en", <Decision id={seeded.id} />);
     await screen.findByText("The explanation couldn't be prepared.");
     expect(

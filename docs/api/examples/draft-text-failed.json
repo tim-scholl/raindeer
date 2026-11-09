@@ -1,0 +1,82 @@
+{
+  "id": "01a1c044-b252-7642-87ef-3e7d205f0ca0",
+  "type": "appeal",
+  "language": "sv",
+  "status": "drafting",
+  "fields": {
+    "own_words": "TEST Inkomsterna har uppskattats för högt."
+  },
+  "body": "BESVÄR\n\nMottagare: Besvärsnämnden för social trygghet\nBesväret lämnas in till Folkpensionsanstalten.\n\nÄndringssökande\nNamn: ______________________________\nPersonbeteckning: ______________________________\nAdress: ______________________________\nTelefonnummer: ______________________________\n\nBeslut som överklagas\nBeslutet har fattats av: Folkpensionsanstalten (FPA)\nBeslutets datum: 15.9.2026\nFörmån: allmänt bostadsbidrag\n\nYrkanden\n\n\nGrunder\n\n\nTEST Inkomsterna har uppskattats för högt.\n\nBilagor\n- Kopia av beslutet som överklagas\n\nDatum och underskrift\nOrt och datum: ______________________________\nUnderskrift: ______________________________\nNamnförtydligande: ______________________________\n",
+  "translation": null,
+  "source_object": {
+    "type": "decision",
+    "id": "01a1c03d-6621-7459-9228-2e6c48157839"
+  },
+  "submitted_at": null,
+  "reply_due": null,
+  "next_statuses": [
+    "ready"
+  ],
+  "actions": [
+    "update_draft_fields",
+    "advance_draft_status",
+    "discard_draft"
+  ],
+  "created_at": "2026-11-09T12:24:49.998136Z",
+  "updated_at": "2026-11-09T12:30:48.458052Z",
+  "spec_version": 1,
+  "field_details": [
+    {
+      "name": "decision_date",
+      "kind": "slot",
+      "text": null,
+      "value": {
+        "type": "slot",
+        "slot": "decision.decision_date",
+        "ref": "01a1c03d-6621-7459-9228-2e6c48157839",
+        "value": {
+          "type": "date",
+          "value": "2026-09-15"
+        },
+        "unit": null,
+        "provenance": "document"
+      },
+      "claims": [],
+      "user_edited": false
+    },
+    {
+      "name": "demand",
+      "kind": "drafted",
+      "text": null,
+      "value": null,
+      "claims": [],
+      "user_edited": false
+    },
+    {
+      "name": "grounds",
+      "kind": "drafted",
+      "text": null,
+      "value": null,
+      "claims": [],
+      "user_edited": false
+    },
+    {
+      "name": "own_words",
+      "kind": "user_text",
+      "text": "TEST Inkomsterna har uppskattats för högt.",
+      "value": null,
+      "claims": [],
+      "user_edited": false
+    },
+    {
+      "name": "attachments",
+      "kind": "user_text",
+      "text": null,
+      "value": null,
+      "claims": [],
+      "user_edited": false
+    }
+  ],
+  "removed_claims": 0,
+  "text_status": "failed"
+}

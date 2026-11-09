@@ -95,6 +95,7 @@
     "title": "{label}, {statute}",
     "validFrom": "Voimassa {date} alkaen",
     "validUntil": "Voimassa {from} alkaen, ei enää voimassa {to} alkaen",
+    "citedAsOf": "Viitattu {date} voimassa olleessa muodossa",
     "temporary": "Määräaikainen",
     "repealed": "Kumottu",
     "uncertain": "Voimassaoloa ei ole varmistettu",

@@ -21,12 +21,17 @@ type S = components["schemas"];
 // Finlex's language codes as the `lang` the cited text is read in.
 const lang: Record<S["Language"], string> = { fin: "fi", swe: "sv" };
 
-/** `children` opens section version `id` (`GET /v1/corpus/section-versions/{id}`). */
+/**
+ * `children` opens section version `id` (`GET /v1/corpus/section-versions/{id}`); `asOf`, a
+ * citation's day, says which day's wording the claim reads (ADR-0024).
+ */
 export function SectionVersionSheet({
   id,
+  asOf,
   children,
 }: {
   id: string;
+  asOf?: string;
   children: ReactElement;
 }) {
   const t = useTranslations("provenance");
@@ -38,13 +43,13 @@ export function SectionVersionSheet({
         aria-describedby={undefined}
         className="w-full overflow-y-auto sm:max-w-md"
       >
-        <SectionText id={id} />
+        <SectionText id={id} asOf={asOf} />
       </SheetContent>
     </Sheet>
   );
 }
 
-function SectionText({ id }: { id: string }) {
+function SectionText({ id, asOf }: { id: string; asOf?: string }) {
   const t = useTranslations("provenance");
   const format = useValueFormat();
   const { data, isError } = useQuery({
@@ -111,6 +116,11 @@ function SectionText({ id }: { id: string }) {
               })}
           {flags.map((flag) => ` · ${flag}`)}
         </p>
+        {asOf && (
+          <p className="text-muted-foreground">
+            {t("section.citedAsOf", { date: format.date(asOf) })}
+          </p>
+        )}
         {data.finlex && (
           <a
             href={data.finlex.url}

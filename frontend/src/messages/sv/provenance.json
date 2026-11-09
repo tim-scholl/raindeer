@@ -95,6 +95,7 @@
     "title": "{label}, {statute}",
     "validFrom": "Gäller från {date}",
     "validUntil": "Gäller från {from}, gäller inte längre från {to}",
+    "citedAsOf": "Hänvisningen avser lydelsen den {date}",
     "temporary": "Tillfällig",
     "repealed": "Upphävd",
     "uncertain": "Giltigheten är inte bekräftad",

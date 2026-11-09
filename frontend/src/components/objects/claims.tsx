@@ -7,6 +7,7 @@ import { ProvenanceBadge } from "@/components/provenance/provenance-badge";
 import { ProvenanceDrawer } from "@/components/provenance/provenance-drawer";
 import { SectionVersionSheet } from "@/components/provenance/section-version-sheet";
 import type { components } from "@/lib/api/schema";
+import { cn } from "@/lib/utils";
 
 import { useValueFormat } from "./format";
 
@@ -39,8 +40,14 @@ export function Claim({ claim }: { claim: S["ClaimView"] }) {
           <Fragment key={index}>{part.text}</Fragment>
         ) : (
           <Fragment key={index}>
-            <span className="font-semibold whitespace-nowrap">
-              {format.slot(part.value, part.unit)}
+            <span
+              className={cn(
+                "font-semibold",
+                // A period on one line is wider than a 360 px card; it wraps between its dates.
+                part.value.type !== "period" && "whitespace-nowrap",
+              )}
+            >
+              {format.slotInText(part.value, part.unit)}
             </span>{" "}
             <ProvenanceBadge kind={part.provenance} />
           </Fragment>
@@ -65,7 +72,10 @@ function Citation({
   switch (citation.type) {
     case "section_version":
       return (
-        <SectionVersionSheet id={citation.section_version_id}>
+        <SectionVersionSheet
+          id={citation.section_version_id}
+          asOf={citation.as_of}
+        >
           <button type="button" className={citationClass}>
             {citation.statute_id} {citation.label}
           </button>

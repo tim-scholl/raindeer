@@ -1,0 +1,82 @@
+{
+  "id": "01a1c041-25f3-75be-8422-e926f1bd2bc0",
+  "type": "appeal",
+  "language": "fi",
+  "status": "drafting",
+  "fields": {
+    "own_words": "TEST Tulot on arvioitu liian suuriksi."
+  },
+  "body": "VALITUS\n\nVastaanottaja: Sosiaaliturva-asioiden muutoksenhakulautakunta\nValitus toimitetaan Kansaneläkelaitokselle.\n\nValittaja\nNimi: ______________________________\nHenkilötunnus: ______________________________\nOsoite: ______________________________\nPuhelinnumero: ______________________________\n\nPäätös, johon haen muutosta\nPäätöksen antaja: Kansaneläkelaitos (Kela)\nPäätöksen päivämäärä: 15.9.2026\nEtuus: yleinen asumistuki\n\nVaatimukset\n\n\nPerustelut\n\n\nTEST Tulot on arvioitu liian suuriksi.\n\nLiitteet\n- Jäljennös päätöksestä, johon haen muutosta\n\nPäiväys ja allekirjoitus\nPaikka ja päivämäärä: ______________________________\nAllekirjoitus: ______________________________\nNimenselvennys: ______________________________\n",
+  "translation": null,
+  "source_object": {
+    "type": "decision",
+    "id": "01a1c03d-6621-7459-9228-2e6c48157839"
+  },
+  "submitted_at": null,
+  "reply_due": null,
+  "next_statuses": [
+    "ready"
+  ],
+  "actions": [
+    "update_draft_fields",
+    "advance_draft_status",
+    "discard_draft"
+  ],
+  "created_at": "2026-11-09T12:20:57.435751Z",
+  "updated_at": "2026-11-09T12:21:17.094973Z",
+  "spec_version": 1,
+  "field_details": [
+    {
+      "name": "decision_date",
+      "kind": "slot",
+      "text": null,
+      "value": {
+        "type": "slot",
+        "slot": "decision.decision_date",
+        "ref": "01a1c03d-6621-7459-9228-2e6c48157839",
+        "value": {
+          "type": "date",
+          "value": "2026-09-15"
+        },
+        "unit": null,
+        "provenance": "document"
+      },
+      "claims": [],
+      "user_edited": false
+    },
+    {
+      "name": "demand",
+      "kind": "drafted",
+      "text": null,
+      "value": null,
+      "claims": [],
+      "user_edited": false
+    },
+    {
+      "name": "grounds",
+      "kind": "drafted",
+      "text": null,
+      "value": null,
+      "claims": [],
+      "user_edited": false
+    },
+    {
+      "name": "own_words",
+      "kind": "user_text",
+      "text": "TEST Tulot on arvioitu liian suuriksi.",
+      "value": null,
+      "claims": [],
+      "user_edited": false
+    },
+    {
+      "name": "attachments",
+      "kind": "user_text",
+      "text": null,
+      "value": null,
+      "claims": [],
+      "user_edited": false
+    }
+  ],
+  "removed_claims": 0,
+  "text_status": "preparing"
+}

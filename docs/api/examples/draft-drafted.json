@@ -1,0 +1,352 @@
+{
+  "id": "01a1c041-25f3-75be-8422-e926f1bd2bc0",
+  "type": "appeal",
+  "language": "fi",
+  "status": "drafting",
+  "fields": {
+    "demand": "Valitan Kansaneläkelaitoksen tämän lain nojalla antamaan päätökseen tyytymättömänä sosiaaliturvan muutoksenhakulautakunnalle kirjallisella valituksella ja pyydän lautakuntaa muuttamaan päätöstä (938/2014, 34 §). Valitukseni kohdistuu 15.9.2026 päivänä annettuun asumistukea koskevaan päätökseen.",
+    "grounds": "Päätös koski asumistukea ajalle 1.9.2026–30.4.2027 määrällä 412,00 €. Päätös perustui kuukausituloon 1 650,00 €/kk. Päätöksen perusteena olivat lain säännökset asumistuen hakemisesta ja asumistukea koskevasta päätöksestä. Asumistuen hakemista koskevan säännöksen ja asumistukea koskevan päätöksen säännöksen mukaan asumistukea haetaan Kansaneläkelaitokselta ja hakijalle annetaan kirjallinen päätös (938/2014, 17 §; 938/2014, 22 §). Muutoksenhakuaikaa koskevan säännöksen mukaan valituskirjelmä on toimitettava Kansaneläkelaitokselle viimeistään 30 päivänä sen päivän jälkeen, jona asianosaisen katsotaan saaneen päätöksestä tiedon (938/2014, 35 §). Valitus on toimitettava viimeistään 23.10.2026.",
+    "own_words": "TEST Tulot on arvioitu liian suuriksi."
+  },
+  "body": "VALITUS\n\nVastaanottaja: Sosiaaliturva-asioiden muutoksenhakulautakunta\nValitus toimitetaan Kansaneläkelaitokselle.\n\nValittaja\nNimi: ______________________________\nHenkilötunnus: ______________________________\nOsoite: ______________________________\nPuhelinnumero: ______________________________\n\nPäätös, johon haen muutosta\nPäätöksen antaja: Kansaneläkelaitos (Kela)\nPäätöksen päivämäärä: 15.9.2026\nEtuus: yleinen asumistuki\n\nVaatimukset\nValitan Kansaneläkelaitoksen tämän lain nojalla antamaan päätökseen tyytymättömänä sosiaaliturvan muutoksenhakulautakunnalle kirjallisella valituksella ja pyydän lautakuntaa muuttamaan päätöstä (938/2014, 34 §). Valitukseni kohdistuu 15.9.2026 päivänä annettuun asumistukea koskevaan päätökseen.\n\nPerustelut\nPäätös koski asumistukea ajalle 1.9.2026–30.4.2027 määrällä 412,00 €. Päätös perustui kuukausituloon 1 650,00 €/kk. Päätöksen perusteena olivat lain säännökset asumistuen hakemisesta ja asumistukea koskevasta päätöksestä. Asumistuen hakemista koskevan säännöksen ja asumistukea koskevan päätöksen säännöksen mukaan asumistukea haetaan Kansaneläkelaitokselta ja hakijalle annetaan kirjallinen päätös (938/2014, 17 §; 938/2014, 22 §). Muutoksenhakuaikaa koskevan säännöksen mukaan valituskirjelmä on toimitettava Kansaneläkelaitokselle viimeistään 30 päivänä sen päivän jälkeen, jona asianosaisen katsotaan saaneen päätöksestä tiedon (938/2014, 35 §). Valitus on toimitettava viimeistään 23.10.2026.\n\nTEST Tulot on arvioitu liian suuriksi.\n\nLiitteet\n- Jäljennös päätöksestä, johon haen muutosta\n\nPäiväys ja allekirjoitus\nPaikka ja päivämäärä: ______________________________\nAllekirjoitus: ______________________________\nNimenselvennys: ______________________________\n",
+  "translation": null,
+  "source_object": {
+    "type": "decision",
+    "id": "01a1c03d-6621-7459-9228-2e6c48157839"
+  },
+  "submitted_at": null,
+  "reply_due": null,
+  "next_statuses": [
+    "ready"
+  ],
+  "actions": [
+    "update_draft_fields",
+    "advance_draft_status",
+    "discard_draft"
+  ],
+  "created_at": "2026-11-09T12:20:57.435751Z",
+  "updated_at": "2026-11-09T12:21:31.336053Z",
+  "spec_version": 1,
+  "field_details": [
+    {
+      "name": "decision_date",
+      "kind": "slot",
+      "text": null,
+      "value": {
+        "type": "slot",
+        "slot": "decision.decision_date",
+        "ref": "01a1c03d-6621-7459-9228-2e6c48157839",
+        "value": {
+          "type": "date",
+          "value": "2026-09-15"
+        },
+        "unit": null,
+        "provenance": "document"
+      },
+      "claims": [],
+      "user_edited": false
+    },
+    {
+      "name": "demand",
+      "kind": "drafted",
+      "text": "Valitan Kansaneläkelaitoksen tämän lain nojalla antamaan päätökseen tyytymättömänä sosiaaliturvan muutoksenhakulautakunnalle kirjallisella valituksella ja pyydän lautakuntaa muuttamaan päätöstä (938/2014, 34 §). Valitukseni kohdistuu 15.9.2026 päivänä annettuun asumistukea koskevaan päätökseen.",
+      "value": null,
+      "claims": [
+        {
+          "kind": "legal",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Valitan Kansaneläkelaitoksen tämän lain nojalla antamaan päätökseen tyytymättömänä sosiaaliturvan muutoksenhakulautakunnalle kirjallisella valituksella ja pyydän lautakuntaa muuttamaan päätöstä."
+            }
+          ],
+          "citations": [
+            {
+              "type": "section_version",
+              "citation_id": "01a1c041-aa54-73ea-95e2-12a71b44f497",
+              "section_version_id": "01a17dda-84d5-7267-88d0-799db8a51b59",
+              "statute_id": "938/2014",
+              "section_key": "34",
+              "label": "34 §",
+              "heading": "Muutoksenhakuoikeus",
+              "language": "fin",
+              "as_of": "2026-09-01"
+            }
+          ]
+        },
+        {
+          "kind": "case",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Valitukseni kohdistuu "
+            },
+            {
+              "type": "slot",
+              "slot": "decision.decision_date",
+              "ref": "01a1c03d-6621-7459-9228-2e6c48157839",
+              "value": {
+                "type": "date",
+                "value": "2026-09-15"
+              },
+              "unit": null,
+              "provenance": "document"
+            },
+            {
+              "type": "text",
+              "text": " päivänä annettuun asumistukea koskevaan päätökseen."
+            }
+          ],
+          "citations": [
+            {
+              "type": "object",
+              "object": {
+                "type": "decision",
+                "id": "01a1c03d-6621-7459-9228-2e6c48157839"
+              }
+            }
+          ]
+        }
+      ],
+      "user_edited": false
+    },
+    {
+      "name": "grounds",
+      "kind": "drafted",
+      "text": "Päätös koski asumistukea ajalle 1.9.2026–30.4.2027 määrällä 412,00 €. Päätös perustui kuukausituloon 1 650,00 €/kk. Päätöksen perusteena olivat lain säännökset asumistuen hakemisesta ja asumistukea koskevasta päätöksestä. Asumistuen hakemista koskevan säännöksen ja asumistukea koskevan päätöksen säännöksen mukaan asumistukea haetaan Kansaneläkelaitokselta ja hakijalle annetaan kirjallinen päätös (938/2014, 17 §; 938/2014, 22 §). Muutoksenhakuaikaa koskevan säännöksen mukaan valituskirjelmä on toimitettava Kansaneläkelaitokselle viimeistään 30 päivänä sen päivän jälkeen, jona asianosaisen katsotaan saaneen päätöksestä tiedon (938/2014, 35 §). Valitus on toimitettava viimeistään 23.10.2026.",
+      "value": null,
+      "claims": [
+        {
+          "kind": "case",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Päätös koski asumistukea ajalle "
+            },
+            {
+              "type": "slot",
+              "slot": "decision.period",
+              "ref": "01a1c03d-6621-7459-9228-2e6c48157839",
+              "value": {
+                "type": "period",
+                "value": {
+                  "start": "2026-09-01",
+                  "end": "2027-04-30"
+                }
+              },
+              "unit": null,
+              "provenance": "document"
+            },
+            {
+              "type": "text",
+              "text": " määrällä "
+            },
+            {
+              "type": "slot",
+              "slot": "decision.amount",
+              "ref": "01a1c03d-6621-7459-9228-2e6c48157839",
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 41200,
+                  "currency": "EUR"
+                }
+              },
+              "unit": null,
+              "provenance": "document"
+            },
+            {
+              "type": "text",
+              "text": "."
+            }
+          ],
+          "citations": [
+            {
+              "type": "object",
+              "object": {
+                "type": "decision",
+                "id": "01a1c03d-6621-7459-9228-2e6c48157839"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "case",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Päätös perustui kuukausituloon "
+            },
+            {
+              "type": "slot",
+              "slot": "decision.income_basis_monthly",
+              "ref": "01a1c03d-6621-7459-9228-2e6c48157839",
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 165000,
+                  "currency": "EUR"
+                }
+              },
+              "unit": "eur_per_month",
+              "provenance": "document"
+            },
+            {
+              "type": "text",
+              "text": "."
+            }
+          ],
+          "citations": [
+            {
+              "type": "object",
+              "object": {
+                "type": "decision",
+                "id": "01a1c03d-6621-7459-9228-2e6c48157839"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "case",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Päätöksen perusteena olivat lain säännökset asumistuen hakemisesta ja asumistukea koskevasta päätöksestä."
+            }
+          ],
+          "citations": [
+            {
+              "type": "object",
+              "object": {
+                "type": "decision",
+                "id": "01a1c03d-6621-7459-9228-2e6c48157839"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "legal",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Asumistuen hakemista koskevan säännöksen ja asumistukea koskevan päätöksen säännöksen mukaan asumistukea haetaan Kansaneläkelaitokselta ja hakijalle annetaan kirjallinen päätös."
+            }
+          ],
+          "citations": [
+            {
+              "type": "section_version",
+              "citation_id": "01a1c041-aa56-72b9-a990-5339b2e150ed",
+              "section_version_id": "01a17dda-84d4-7a03-a492-3d69c746a0d1",
+              "statute_id": "938/2014",
+              "section_key": "17",
+              "label": "17 §",
+              "heading": "Asumistuen hakeminen",
+              "language": "fin",
+              "as_of": "2026-09-01"
+            },
+            {
+              "type": "section_version",
+              "citation_id": "01a1c041-aa57-7566-a6fc-d46e43b0eff3",
+              "section_version_id": "01a17dda-84d4-7a03-a492-3d69c746a0da",
+              "statute_id": "938/2014",
+              "section_key": "22",
+              "label": "22 §",
+              "heading": "Asumistukea koskeva päätös",
+              "language": "fin",
+              "as_of": "2026-09-01"
+            }
+          ]
+        },
+        {
+          "kind": "legal",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Muutoksenhakuaikaa koskevan säännöksen mukaan valituskirjelmä on toimitettava Kansaneläkelaitokselle viimeistään "
+            },
+            {
+              "type": "slot",
+              "slot": "decision.appeal.period_days",
+              "ref": "01a1c03d-6621-7459-9228-2e6c48157839",
+              "value": {
+                "type": "integer",
+                "value": 30
+              },
+              "unit": "days",
+              "provenance": "document"
+            },
+            {
+              "type": "text",
+              "text": " päivänä sen päivän jälkeen, jona asianosaisen katsotaan saaneen päätöksestä tiedon."
+            }
+          ],
+          "citations": [
+            {
+              "type": "section_version",
+              "citation_id": "01a1c041-aa58-7a73-8106-cfde99880163",
+              "section_version_id": "01a17dda-84d5-7267-88d0-799db8a51b5a",
+              "statute_id": "938/2014",
+              "section_key": "35",
+              "label": "35 §",
+              "heading": "Muutoksenhakuaika",
+              "language": "fin",
+              "as_of": "2026-09-01"
+            }
+          ]
+        },
+        {
+          "kind": "case",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Valitus on toimitettava viimeistään "
+            },
+            {
+              "type": "slot",
+              "slot": "deadline.due_date",
+              "ref": "01a1c03d-6726-7214-ba7a-19203d5bf6c4",
+              "value": {
+                "type": "date",
+                "value": "2026-10-23"
+              },
+              "unit": null,
+              "provenance": "calculated"
+            },
+            {
+              "type": "text",
+              "text": "."
+            }
+          ],
+          "citations": [
+            {
+              "type": "object",
+              "object": {
+                "type": "deadline",
+                "id": "01a1c03d-6726-7214-ba7a-19203d5bf6c4"
+              }
+            }
+          ]
+        }
+      ],
+      "user_edited": false
+    },
+    {
+      "name": "own_words",
+      "kind": "user_text",
+      "text": "TEST Tulot on arvioitu liian suuriksi.",
+      "value": null,
+      "claims": [],
+      "user_edited": false
+    },
+    {
+      "name": "attachments",
+      "kind": "user_text",
+      "text": null,
+      "value": null,
+      "claims": [],
+      "user_edited": false
+    }
+  ],
+  "removed_claims": 0,
+  "text_status": "ready"
+}

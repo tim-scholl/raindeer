@@ -1,0 +1,462 @@
+{
+  "decision_id": "01a1c03d-6621-7459-9228-2e6c48157839",
+  "locale": "fi",
+  "status": "ready",
+  "explanation_id": "01a1c03e-91ec-7f41-8bb4-cd28fb77c0b3",
+  "as_of": "2026-09-01",
+  "modes": {
+    "headline": {
+      "kind": "case",
+      "parts": [
+        {
+          "type": "text",
+          "text": "Kela teki asumistukea koskevan päätöksen ajalle "
+        },
+        {
+          "type": "slot",
+          "slot": "decision.period",
+          "ref": "01a1c03d-6621-7459-9228-2e6c48157839",
+          "value": {
+            "type": "period",
+            "value": {
+              "start": "2026-09-01",
+              "end": "2027-04-30"
+            }
+          },
+          "unit": null,
+          "provenance": "document"
+        },
+        {
+          "type": "text",
+          "text": " ja määrällä "
+        },
+        {
+          "type": "slot",
+          "slot": "decision.amount",
+          "ref": "01a1c03d-6621-7459-9228-2e6c48157839",
+          "value": {
+            "type": "money",
+            "value": {
+              "cents": 41200,
+              "currency": "EUR"
+            }
+          },
+          "unit": null,
+          "provenance": "document"
+        }
+      ],
+      "citations": [
+        {
+          "type": "object",
+          "object": {
+            "type": "decision",
+            "id": "01a1c03d-6621-7459-9228-2e6c48157839"
+          }
+        }
+      ]
+    },
+    "plain_language": {
+      "claims": [
+        {
+          "kind": "case",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Kela teki asumistukea koskevan päätöksen ajalle "
+            },
+            {
+              "type": "slot",
+              "slot": "decision.period",
+              "ref": "01a1c03d-6621-7459-9228-2e6c48157839",
+              "value": {
+                "type": "period",
+                "value": {
+                  "start": "2026-09-01",
+                  "end": "2027-04-30"
+                }
+              },
+              "unit": null,
+              "provenance": "document"
+            },
+            {
+              "type": "text",
+              "text": " ja määrällä "
+            },
+            {
+              "type": "slot",
+              "slot": "decision.amount",
+              "ref": "01a1c03d-6621-7459-9228-2e6c48157839",
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 41200,
+                  "currency": "EUR"
+                }
+              },
+              "unit": null,
+              "provenance": "document"
+            }
+          ],
+          "citations": [
+            {
+              "type": "object",
+              "object": {
+                "type": "decision",
+                "id": "01a1c03d-6621-7459-9228-2e6c48157839"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "case",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Päätös perustuu yleisen asumistuen lain säännöksiin."
+            }
+          ],
+          "citations": [
+            {
+              "type": "object",
+              "object": {
+                "type": "decision",
+                "id": "01a1c03d-6621-7459-9228-2e6c48157839"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "case",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Päätöksen perusteena on kuukausittainen tulo "
+            },
+            {
+              "type": "slot",
+              "slot": "decision.income_basis_monthly",
+              "ref": "01a1c03d-6621-7459-9228-2e6c48157839",
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 165000,
+                  "currency": "EUR"
+                }
+              },
+              "unit": "eur_per_month",
+              "provenance": "document"
+            }
+          ],
+          "citations": [
+            {
+              "type": "object",
+              "object": {
+                "type": "decision",
+                "id": "01a1c03d-6621-7459-9228-2e6c48157839"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "case",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Valitus osoitetaan Kelalle."
+            }
+          ],
+          "citations": [
+            {
+              "type": "object",
+              "object": {
+                "type": "decision",
+                "id": "01a1c03d-6621-7459-9228-2e6c48157839"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "case",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Valitusajan pituus on "
+            },
+            {
+              "type": "slot",
+              "slot": "decision.appeal.period_days",
+              "ref": "01a1c03d-6621-7459-9228-2e6c48157839",
+              "value": {
+                "type": "integer",
+                "value": 30
+              },
+              "unit": "days",
+              "provenance": "document"
+            },
+            {
+              "type": "text",
+              "text": " päivää ja valitusaika päättyy "
+            },
+            {
+              "type": "slot",
+              "slot": "deadline.due_date",
+              "ref": "01a1c03d-6726-7214-ba7a-19203d5bf6c4",
+              "value": {
+                "type": "date",
+                "value": "2026-10-23"
+              },
+              "unit": null,
+              "provenance": "calculated"
+            }
+          ],
+          "citations": [
+            {
+              "type": "object",
+              "object": {
+                "type": "decision",
+                "id": "01a1c03d-6621-7459-9228-2e6c48157839"
+              }
+            },
+            {
+              "type": "object",
+              "object": {
+                "type": "deadline",
+                "id": "01a1c03d-6726-7214-ba7a-19203d5bf6c4"
+              }
+            }
+          ]
+        }
+      ],
+      "removed_claims": 0
+    },
+    "easy_language": {
+      "claims": [
+        {
+          "kind": "case",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Kela teki päätöksen."
+            }
+          ],
+          "citations": [
+            {
+              "type": "object",
+              "object": {
+                "type": "decision",
+                "id": "01a1c03d-6621-7459-9228-2e6c48157839"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "case",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Päätös koskee asumistukea."
+            }
+          ],
+          "citations": [
+            {
+              "type": "object",
+              "object": {
+                "type": "decision",
+                "id": "01a1c03d-6621-7459-9228-2e6c48157839"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "case",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Tuki on ajalle "
+            },
+            {
+              "type": "slot",
+              "slot": "decision.period",
+              "ref": "01a1c03d-6621-7459-9228-2e6c48157839",
+              "value": {
+                "type": "period",
+                "value": {
+                  "start": "2026-09-01",
+                  "end": "2027-04-30"
+                }
+              },
+              "unit": null,
+              "provenance": "document"
+            }
+          ],
+          "citations": [
+            {
+              "type": "object",
+              "object": {
+                "type": "decision",
+                "id": "01a1c03d-6621-7459-9228-2e6c48157839"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "case",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Tuki on "
+            },
+            {
+              "type": "slot",
+              "slot": "decision.amount",
+              "ref": "01a1c03d-6621-7459-9228-2e6c48157839",
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 41200,
+                  "currency": "EUR"
+                }
+              },
+              "unit": null,
+              "provenance": "document"
+            }
+          ],
+          "citations": [
+            {
+              "type": "object",
+              "object": {
+                "type": "decision",
+                "id": "01a1c03d-6621-7459-9228-2e6c48157839"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "case",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Valitusaika päättyy "
+            },
+            {
+              "type": "slot",
+              "slot": "deadline.due_date",
+              "ref": "01a1c03d-6726-7214-ba7a-19203d5bf6c4",
+              "value": {
+                "type": "date",
+                "value": "2026-10-23"
+              },
+              "unit": null,
+              "provenance": "calculated"
+            }
+          ],
+          "citations": [
+            {
+              "type": "object",
+              "object": {
+                "type": "deadline",
+                "id": "01a1c03d-6726-7214-ba7a-19203d5bf6c4"
+              }
+            }
+          ]
+        }
+      ],
+      "removed_claims": 0
+    },
+    "legal_detail": {
+      "claims": [
+        {
+          "kind": "legal",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Asumistukea haetaan Kansaneläkelaitokselta."
+            }
+          ],
+          "citations": [
+            {
+              "type": "section_version",
+              "citation_id": "01a1c03e-cc15-7765-bf56-e1c341ab65da",
+              "section_version_id": "01a17dda-84d4-7a03-a492-3d69c746a0d1",
+              "statute_id": "938/2014",
+              "section_key": "17",
+              "label": "17 §",
+              "heading": "Asumistuen hakeminen",
+              "language": "fin",
+              "as_of": "2026-09-01"
+            }
+          ]
+        },
+        {
+          "kind": "legal",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Kansaneläkelaitos vahvistaa tämän lain toimeenpanossa tarvittavat menettelyt ja lomakkeet."
+            }
+          ],
+          "citations": [
+            {
+              "type": "section_version",
+              "citation_id": "01a1c03e-cc24-762c-b9b2-e6889df563a3",
+              "section_version_id": "01a17dda-84d4-7a03-a492-3d69c746a0d1",
+              "statute_id": "938/2014",
+              "section_key": "17",
+              "label": "17 §",
+              "heading": "Asumistuen hakeminen",
+              "language": "fin",
+              "as_of": "2026-09-01"
+            }
+          ]
+        },
+        {
+          "kind": "legal",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Asumistuen hakijalle annetaan kirjallinen päätös asumistuen myöntämisestä, hylkäämisestä, tarkistamisesta, lakkauttamisesta ja takaisinperinnästä."
+            }
+          ],
+          "citations": [
+            {
+              "type": "section_version",
+              "citation_id": "01a1c03e-cc25-758b-8a20-ea99c14c034d",
+              "section_version_id": "01a17dda-84d4-7a03-a492-3d69c746a0da",
+              "statute_id": "938/2014",
+              "section_key": "22",
+              "label": "22 §",
+              "heading": "Asumistukea koskeva päätös",
+              "language": "fin",
+              "as_of": "2026-09-01"
+            }
+          ]
+        },
+        {
+          "kind": "legal",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Tämän lain mukaiset päätökset annetaan maksutta."
+            }
+          ],
+          "citations": [
+            {
+              "type": "section_version",
+              "citation_id": "01a1c03e-cc27-7e0c-8dbc-ea50f66cfcd8",
+              "section_version_id": "01a17dda-84d4-7a03-a492-3d69c746a0da",
+              "statute_id": "938/2014",
+              "section_key": "22",
+              "label": "22 §",
+              "heading": "Asumistukea koskeva päätös",
+              "language": "fin",
+              "as_of": "2026-09-01"
+            }
+          ]
+        }
+      ],
+      "removed_claims": 0
+    }
+  },
+  "unresolved_legal_basis": [],
+  "updated_at": "2026-11-09T12:18:23.360545Z"
+}

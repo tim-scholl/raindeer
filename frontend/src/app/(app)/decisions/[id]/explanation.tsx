@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { Claim, Claims } from "@/components/objects/claims";
 import { Button } from "@/components/ui/button";
@@ -46,8 +46,11 @@ export function Explanation({ decisionId }: { decisionId: string }) {
   });
   const view = query.data;
   const unavailable = isUnavailable(query.error);
+  // The request button leaves the page once the explanation is preparing: the heading takes
+  // focus, so it doesn't fall to the body.
+  const heading = useRef<HTMLHeadingElement>(null);
   return (
-    <Section title={t("title")}>
+    <Section title={t("title")} headingRef={heading}>
       {unavailable ? (
         <div data-explanation="unavailable" className="min-h-12" />
       ) : query.isError ? (
@@ -59,7 +62,11 @@ export function Explanation({ decisionId }: { decisionId: string }) {
           {t("preparing")}
         </p>
       ) : (
-        <Request decisionId={decisionId} failed={view.status === "failed"} />
+        <Request
+          decisionId={decisionId}
+          failed={view.status === "failed"}
+          onRequested={() => heading.current?.focus()}
+        />
       )}
     </Section>
   );
@@ -107,9 +114,11 @@ function Modes({ modes: explanation }: { modes: S["ExplanationModes"] }) {
 function Request({
   decisionId,
   failed,
+  onRequested,
 }: {
   decisionId: string;
   failed: boolean;
+  onRequested: () => void;
 }) {
   const t = useTranslations("decision.explanation");
   const tErrors = useTranslations("errors");
@@ -123,7 +132,13 @@ function Request({
         className="w-fit"
         // Done, the refetch shows it preparing; a second click would request it again.
         disabled={command.isPending || command.isSuccess}
-        onClick={() => command.mutate({ decision_id: decisionId, locale })}
+        // `mutateAsync`: its promise settles even after this button has left the page; a
+        // refusal shows as the command's error below.
+        onClick={() =>
+          command
+            .mutateAsync({ decision_id: decisionId, locale })
+            .then(onRequested, () => undefined)
+        }
       >
         {t("request")}
       </Button>

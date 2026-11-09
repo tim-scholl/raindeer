@@ -95,6 +95,7 @@
     "title": "{label}, {statute}",
     "validFrom": "In force from {date}",
     "validUntil": "In force from {from}, no longer in force from {to}",
+    "citedAsOf": "Cited as in force on {date}",
     "temporary": "Temporary",
     "repealed": "Repealed",
     "uncertain": "Validity not confirmed",

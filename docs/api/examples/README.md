@@ -10,6 +10,9 @@ response model, so an example can't drift from `backend/openapi.json`.
 | File | Route | Model |
 |---|---|---|
 | `explanation-ready.json`, `explanation-none.json` | `GET /v1/decisions/{id}/explanation?locale=` | `ExplanationView` |
+| `explanation-preparing.json`, `explanation-recorded.json`, `explanation-failed.json` | the same route, recorded (task A.2) | `ExplanationView` |
+| `draft-preparing.json`, `draft-drafted.json`, `draft-text-failed.json` | `GET /v1/drafts/{id}`, recorded (task A.2) | `DraftDetail` |
+| `draft-spec-appeal.json` | `GET /v1/catalog` → `draft_types[].spec` for `appeal`, recorded (task A.2) | `DraftSpecView` |
 | `chat-threads.json` | `GET /v1/chat/threads` | `ChatThreadsView` |
 | `chat-thread.json` | `GET /v1/chat/threads/{id}` | `ChatThreadDetail` |
 | `draft.json` | `GET /v1/drafts/{id}` | `DraftDetail` (with a spec, as from task 7.10) |
@@ -37,6 +40,14 @@ Iida's: it has a missing value). The Now examples are `just seed aleksi`'s case 
 on the integration harness) read at the demo clock, 2026-10-05T09:00+03:00, then after `track_deadline`
 on the found deadline; the decision and Timeline examples come from a second such run (task 8.9), so
 their ids differ from Now's. Re-record them when intake's output, the seed or these views change.
+
+The A.2 examples are recorded on the dev stack with the development mapping (2026-11-09):
+`just seed aleksi --user aino.testi` (the dev clock, not the demo's), then `request_explanation`
+in Finnish (preparing, then ready), and `create_draft` from the September decision with
+`own_words` "TEST Tulot on arvioitu liian suuriksi." and `generate_draft_text` (preparing, then
+ready). The failed ones are a Swedish explanation and a Swedish appeal requested with the gateway
+stopped, failed after the worker's retries. Re-record them when the explainer's or the
+drafter's prompts or views change.
 
 Claims show values only as resolved slots (`"type": "slot"`): the frontend formats `value` for the
 locale and shows `provenance` as the badge. Text runs never contain digits.

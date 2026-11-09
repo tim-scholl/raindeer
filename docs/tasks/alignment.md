@@ -133,7 +133,7 @@ Notes:
   installed with `pnpm exec playwright install chromium` (owner's approval).
 
 ## A.2 The explanation and the drafter in the browser
-Status: todo
+Status: done (2026-11-09)
 Depends on: M3 merged into `alignment/mvp`
 Suggested model: sonnet high
 Parallel: yes (with A.1 and A.3; A.2 owns `format.ts` and `claims.tsx` until A.3 starts its catalog label)
@@ -155,12 +155,70 @@ tests; a prompt only if the owner picks that fix for the days slot (a new versio
 run, AGENTS.md).
 
 Done when:
-- [ ] Each explanation and drafter state is tested on the API's real responses (fixtures saved
-  from the dev stack, no personal data)
-- [ ] A days slot reads once in an explanation and a letter (tests)
-- [ ] axe clean at 1280 and 360 px on the modes, a popover and the drafted draft (checked in
-  Chromium, noted)
-- [ ] `just lint test` green; live spend in the notes
+- [x] Each explanation and drafter state is tested on the API's real responses (fixtures saved
+  from the dev stack, no personal data) — `docs/api/examples/explanation-preparing.json`,
+  `-recorded.json`, `-failed.json`, `draft-preparing.json`, `draft-drafted.json`,
+  `draft-text-failed.json`, `draft-spec-appeal.json`, validated by
+  `test_queries_agents_examples.py`; used in `decision.test.tsx` and `draft.test.tsx` ("on the
+  drafter's recorded responses"); `none` stays on the existing examples (its shape as recorded)
+- [x] A days slot reads once in an explanation and a letter (tests) — `claims.test.tsx` (fi, sv,
+  en model text), the recorded explanation (`decision.test.tsx`) and drafted appeal
+  (`draft.test.tsx`); the letter's bare count in `test_drafts_drafted.py` (7.14). Each test fails
+  with the old `format.slot` in `claims.tsx`
+- [x] axe clean at 1280 and 360 px on the modes, a popover and the drafted draft (checked in
+  Chromium, noted) — 2026-11-09, a temporary Playwright spec on the dev stack (not committed):
+  each mode, the citation sheet and the drafted appeal at both widths, no serious violations, no
+  horizontal overflow after the fix below
+- [x] `just lint test` green; live spend in the notes — 2026-11-09, backend 7274 passed, 4 skipped
+  (as before), frontend 327 passed; `just lint-frontend` again after the review's changes; spend
+  below
+
+Notes:
+- Days slot (owner, at the plan): the frontend shows a count of days bare inside model text
+  (`format.slotInText`, used by `Claim`), since the models write the word after it in its case,
+  as the letter does; no prompt change, so no eval run and no stale recording. Standalone slots
+  (`decision.tsx`'s appeal row, `fields.tsx`'s slot fields) keep the unit. The hand-written
+  `explanation-ready.json` wrote the slot without the word; its text now has "päivää", as the
+  recordings do.
+- Citation (owner, at the plan): the existing sheet, not a popover (the prototype has none: its
+  "Legal detail" shows citation buttons); it gains the citation's `as_of`, "Cited as in force on
+  {date}" (`provenance.section.citedAsOf`; fi "Viitattu {date} voimassa olleessa muodossa", sv
+  "Hänvisningen avser lydelsen den {date}", both for the owner's sign-off).
+- Recorded on the dev stack (development mapping, the dev clock): `just seed aleksi --user
+  aino.testi`, the explanation in Finnish (ready in about 10 s) and the appeal drafted from the
+  September decision (about 20 s, no claim removed); the failed ones in Swedish with the LiteLLM
+  container stopped for a minute, failed after the worker's retries. How in
+  `docs/api/examples/README.md`.
+- Found in the browser and fixed, each with a test: (1) the request buttons ("Explain this
+  decision", "Write the text") left the page and focus fell to the body; the section's heading
+  takes focus after the request (`Section`'s `headingRef`; the explanation through `mutateAsync`,
+  since its button's component unmounts; checked in Chromium with the routes intercepted); (2) at 360 px a
+  period slot on one line (`whitespace-nowrap`, 312 px in the headline) widened the decision
+  page past the screen; a period now wraps between its dates, amounts and dates still don't.
+- Checked in Chromium and passing: focus back on the citation after Escape; DOCX and PDF
+  downloaded as `appeal-2026-11-09.docx` and `.pdf` (an OOXML file and a one-page PDF), the
+  names from the API; the English explanation requested in the browser pane, preparing then
+  ready; a Swedish draft's text requested again from the failed state (ready, focus kept).
+- Live spend: at most 0.14 USD, the gateway's total for 2026-11-09 (Qwen 0.117, GPT-OSS 0.022);
+  this session's calls were the Finnish and English explanations, the Finnish and Swedish
+  appeals and the failed Swedish requests (no call reached a provider while the gateway was
+  down).
+- Agent quality seen in passing, for the "agent quality" task: the explainer's legal mode cites
+  938/2014 17 § and 22 § (application, decision) rather than the appeal sections; the
+  appeal's demand quotes 34 § in the law's own voice ("tämän lain nojalla"); a monthly amount
+  reads "1 650,00 € kuukaudessa" after "kuukausittainen tulo" (the same cause as the days, not a
+  doubled unit).
+- For A.3 (the chat): chat answers render `Claims` too, so a days slot there is bare now; no
+  chat example has one. The fix relies on the models writing the word after the count, which no
+  prompt asks for (`explain_decision` v1, `draft_appeal` v1, `chat_answer` v3 only name "the
+  number of days to appeal"): a later prompt version should keep that, or the slot reads "30".
+- Review (reviewer agent): nothing blocking. Applied: the explanation's focus through
+  `mutateAsync` (the per-call `onSuccess` ran only by TanStack's notify timing); focus on the
+  heading instead of a wrapper holding the whole letter; the reviewer's fi and sv phrasing. Left:
+  the cast of the appeal catalog in `draft.test.tsx`; the fi regex assumes a one-word badge.
+- Sign-in pitfall (owner, 2026-11-09): `http://localhost:8080` opens Keycloak's admin console
+  in the master realm, which has no `aino.testi` ("Invalid username or password"); sign in from
+  the app (`http://localhost:3100`), which leads to the `raindeer` realm.
 
 ## A.3 The chat in the browser, and the proposal accepted from it
 Status: todo

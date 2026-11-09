@@ -111,8 +111,14 @@ function serve(
     exported,
     refused,
     discards,
+    types = catalog,
+    writes,
   }: {
     exported?: Response;
+    // The catalog's draft types, for a draft of another type.
+    types?: S["CatalogView"];
+    // generate_draft_text succeeds (task 7.14) and the detail answers this after.
+    writes?: S["DraftDetail"];
     // update_draft_fields' 422 problems, as the API locates them.
     refused?: { loc: string[]; type: string }[];
     // discard_draft succeeds (task 7.7) and the detail answers 404 after.
@@ -133,7 +139,7 @@ function serve(
         exported ??
         Response.json({ detail: "not_implemented" }, { status: 501 })
       );
-    if (url.pathname === "/api/v1/catalog") return Response.json(catalog);
+    if (url.pathname === "/api/v1/catalog") return Response.json(types);
     const command = url.pathname.match(/^\/api\/v1\/commands\/(\w+)$/)?.[1];
     if (command && request.method === "POST") {
       const body = (await request.json()) as {
@@ -144,6 +150,7 @@ function serve(
       if (command === "update_draft_fields" && refused)
         return Response.json({ detail: refused }, { status: 422 });
       if (command === "discard_draft" && discards) discarded = true;
+      else if (command === "generate_draft_text" && writes) draft = writes;
       else if (command === "advance_draft_status" && body.status) {
         draft = withStatus(draft, body.status);
         if (body.status === "submitted")
@@ -168,6 +175,20 @@ function serve(
   });
   return commands;
 }
+
+// The drafter on the dev stack (task A.2): Aleksi's appeal of his September decision, its text
+// preparing, then ready; and a Swedish appeal whose text failed with the gateway down.
+const appealTypes = {
+  draft_types: [
+    {
+      code: "appeal",
+      spec: read<S["DraftSpecView"]>("draft-spec-appeal.json"),
+    },
+  ],
+} as unknown as S["CatalogView"];
+const recordedPreparing = read<S["DraftDetail"]>("draft-preparing.json");
+const recordedDrafted = read<S["DraftDetail"]>("draft-drafted.json");
+const recordedFailed = read<S["DraftDetail"]>("draft-text-failed.json");
 
 const section = (name: string) =>
   screen.getByRole("region", { name: new RegExp(`^${name}`) });
@@ -756,5 +777,67 @@ describe("Draft", () => {
     ).toBeTruthy();
     expect(screen.getByText("Omin sanoin")).toBeTruthy();
     expect(await violations(container)).toEqual([]);
+  });
+  describe("on the drafter's recorded responses", () => {
+    it("shows the text being written", async () => {
+      serve(recordedPreparing, { types: appealTypes });
+      renderIn("en", <Draft id={recordedPreparing.id} />);
+      await screen.findByRole("heading", { level: 1, name: "Appeal" });
+      expect(within(section("Letter")).getByRole("status").textContent).toBe(
+        "Writing the text…",
+      );
+      expect(
+        screen.queryByRole("button", { name: "Write the text" }),
+      ).toBeNull();
+    });
+
+    it("shows the drafted fields' claims and the letter, each count of days once", async () => {
+      serve(recordedDrafted, { types: appealTypes });
+      const { container } = renderIn("fi", <Draft id={recordedDrafted.id} />);
+      await screen.findByRole("heading", { level: 1 });
+      const fields = section("Tiedot");
+      // The model writes the word after the count in its case; the slot goes bare.
+      expect(fields.textContent?.replace(/\s+/g, " ")).toMatch(
+        /viimeistään 30 \S+ päivänä sen päivän jälkeen/,
+      );
+      expect(container.textContent).not.toMatch(/päivää päivä/);
+      expect(
+        within(fields).getAllByRole("button", { name: "938/2014 34 §" }),
+      ).toHaveLength(1);
+      const letter = section("Kirje");
+      expect(letter.textContent).toContain(
+        "viimeistään 30 päivänä sen päivän jälkeen",
+      );
+      expect(letter.textContent).toContain(
+        "TEST Tulot on arvioitu liian suuriksi.",
+      );
+      expect(within(letter).queryByRole("status")).toBeNull();
+      expect(screen.queryByText(/jätettiin pois/)).toBeNull();
+      expect(await violations(container)).toEqual([]);
+    });
+
+    // Found in the browser (A.2): the button left the page and focus fell to the body.
+    it("offers the text again when it failed, keeping focus on the letter's heading", async () => {
+      const commands = serve(recordedFailed, {
+        types: appealTypes,
+        writes: { ...recordedFailed, text_status: "preparing" },
+      });
+      renderIn("sv", <Draft id={recordedFailed.id} />);
+      await screen.findByRole("heading", { level: 1 });
+      const letter = section("Brev");
+      await within(letter).findByText(/kunde inte skrivas/);
+      await userEvent.click(
+        within(letter).getByRole("button", { name: /Skriv texten/ }),
+      );
+      expect(commands).toEqual([
+        ["generate_draft_text", { draft_id: recordedFailed.id }],
+      ]);
+      await within(letter).findByText("Texten skrivs…");
+      await waitFor(() =>
+        expect(document.activeElement).toBe(
+          within(letter).getByRole("heading", { name: "Brev" }),
+        ),
+      );
+    });
   });
 });

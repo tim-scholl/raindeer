@@ -148,8 +148,11 @@ function Text({
   const command = useCommand("generate_draft_text");
   const drafted = draft.field_details.some((f) => f.kind === "drafted");
   const status = draft.text_status;
+  // The write button leaves the page once the text is preparing: the heading takes focus, so
+  // it doesn't fall to the body.
+  const heading = useRef<HTMLHeadingElement>(null);
   return (
-    <Section title={t("title")}>
+    <Section title={t("title")} headingRef={heading}>
       {status === "preparing" && (
         <p role="status" className="text-muted-foreground">
           {t("preparing")}
@@ -185,7 +188,12 @@ function Text({
               command.isSuccess ||
               isUnavailable(command.error)
             }
-            onClick={() => command.mutate({ draft_id: draft.id })}
+            onClick={() =>
+              command.mutate(
+                { draft_id: draft.id },
+                { onSuccess: () => heading.current?.focus() },
+              )
+            }
           >
             {t("write")}
           </Button>
