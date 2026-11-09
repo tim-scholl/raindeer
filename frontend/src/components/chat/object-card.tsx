@@ -13,6 +13,8 @@ import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { unwrap } from "@/lib/api/use-command";
 
+import { ObjectName } from "./object-name";
+
 type S = components["schemas"];
 
 // The page that shows each object; the others have none.
@@ -132,25 +134,24 @@ function ProposalOutcome({
 
 function ObjectCard({ object }: { object: S["ObjectRef"] }) {
   const t = useTranslations("chat");
-  const tProvenance = useTranslations("provenance");
-  const label = tProvenance(`objectType.${object.type}`);
   const to = href[object.type]?.(object.id);
+  const name = <ObjectName object={object} />;
   return (
     <div className="flex items-center justify-between gap-3 rounded-[10px] border border-border bg-card px-3.5 py-2">
       {to ? (
-        <Link href={to} className="font-medium">
-          {label}
+        <Link href={to} className="font-medium first-letter:uppercase">
+          {name}
         </Link>
       ) : (
-        <span className="font-medium">{label}</span>
+        <span className="font-medium first-letter:uppercase">{name}</span>
       )}
       <ProvenanceDrawer of={object}>
         <button
           type="button"
-          className="min-h-11 text-sm text-primary hover:underline"
+          className="min-h-11 shrink-0 text-sm text-primary hover:underline"
         >
           {t("origin")}
-          <span className="sr-only">: {label}</span>
+          <span className="sr-only">: {name}</span>
         </button>
       </ProvenanceDrawer>
     </div>

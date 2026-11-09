@@ -288,3 +288,13 @@ in, when there is a use case, each with its own amendment: the agent names a sto
 slot the system fills (as claims do), or it proposes without the value and the user enters or
 confirms it in the card, the provenance saying "suggested by the assistant, completed by you"
 (which changes `accept_finding`'s input).
+
+**2026-11-10 — The answer's object cards are what it cites (owner, task A.6).** The `answer`
+event's `objects` were every object the loop's tools returned, so one `list_facts` call put the
+whole case file under an answer as cards, each reading only its type (the owner, trying the chat
+before the alignment's pull request). Now `objects` holds the objects the kept claims cite, then
+the findings the tools returned (an agent's proposal, accepted from its card), once each in that
+order, without the object in view. Each `tool` event still carries every reference its tool
+returned. The stream keeps sending references only; the frontend names each card from the view
+its page reads (a fact's label, a deadline's kind, a decision's title), the type where no view
+gives a name. Answers stored before keep their objects as stored. Nothing sent to a model changes.

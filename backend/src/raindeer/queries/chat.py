@@ -4,7 +4,7 @@
 A thread belongs to one user and keeps the context object it started on. An assistant message
 shows its verified answer as claims, or a referral from the catalog; a failed turn shows its
 status and no answer. Tool calls are kept with the answer but not shown here: the stream showed
-them while the turn ran, and the answer's `objects` hold what they returned.
+them while the turn ran; the answer's `objects` are its object cards (ADR-0023, 2026-11-10).
 """
 
 from typing import Literal, Self
@@ -34,7 +34,7 @@ class ChatAnswer(ViewModel):
     claims: list[ClaimView]
     removed_claims: NonNegativeInt
     referral: Referral | None
-    # What the tools returned during the turn, for object cards.
+    # The object cards: what the kept claims cite, then the proposals (ADR-0023, 2026-11-10).
     objects: list[ObjectRef]
 
     @model_validator(mode="after")

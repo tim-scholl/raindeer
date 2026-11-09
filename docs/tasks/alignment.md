@@ -428,3 +428,59 @@ Notes:
   "Needs owner review" list all three branches of `chat.proposal.accepted`, so the sign-off
   covers what ships. Left: a chat-specific days-slot test (the chat answer is covered through
   the shared `Claims`).
+
+## A.6 The chat's object cards: only what the answer cites, each named
+Status: done (2026-11-10)
+Depends on: A.3; found by the owner trying the chat on 2026-11-10 (before the pull request)
+Suggested model: opus high
+
+The owner asked about the decision in view and got one claim and seven cards each reading only
+"Fact". Two causes: the answer's objects were every object any tool returned (`_returned` in
+`agents/chat.py`; `list_facts` returns the whole case file's facts), not what the answer uses;
+and a card showed only its type, since the stream gives `{type, id}` alone (`object-card.tsx`).
+Not a slip against the contract (ADR-0023 said the cards come from what the tools returned) but
+a design gap; the heading "Mentioned in this answer" wasn't true.
+
+- The answer's objects: the objects its kept claims cite, then the findings the command tools
+  created (an agent's proposal), without the object in view; once each, in that order. The tool
+  events keep every reference they returned. Nothing sent to a model changes.
+- Each card names its object from the views the UI already reads; the type alone only where no
+  view gives a name.
+- ADR-0023 amended (owner, 2026-11-10, with this plan).
+
+Files: `backend/src/raindeer/agents/chat.py`, `backend/tests/agents/test_agents_chat.py`,
+`frontend/src/components/chat/object-card.tsx`, its tests, `docs/adr/0023-*.md`.
+
+Done when:
+- [x] An answer's objects are what its kept claims cite plus its proposals, not the object in
+  view (test) — `test_agents_chat.py`: "the cards are what the answer cites, not what the tools
+  read" (`list_facts` returns every fact; one cited fact is the only card, the decision in view
+  none), the first answer's cited deadline now its card; the proposal's finding still the card
+  (unchanged test). Both failed before the change
+- [x] A card names its object (test) — `chat-panel.test.tsx`: a decision, document, draft,
+  deadline, obligation, fact and benefit by their page's name, a fact missing from the file and
+  the types without a view by their type, the origin button named after the object; axe clean
+- [x] `just lint test` green; the agent eval as before; the Aleksi story twice on `just demo-up`
+  — 2026-11-10: backend 7278 passed, 4 skipped, frontend 338 passed; `just lint` and the chat
+  and example tests again after the review's changes. `just eval agents` on replay: every gate
+  line as in `eval-agents-2026-11-07.md` (the rating's 0.938 the accepted miss). The story on one
+  `just demo-up`: 1 passed (41.1 s), 1 passed (34.3 s), no `llm.cassette_miss`, the cassettes
+  unchanged
+
+Notes:
+- Order of the cards: the cited objects in claim and citation order, then the proposals; a
+  finding both cited and returned shows once (`test_a_proposal_to_track_a_deadline_…` keeps its
+  single card). The verifier already limits a claim's citations to objects the run saw.
+- Names (no new texts): a fact by its `file.factKey` label, a deadline or obligation by its kind,
+  a draft by its type, a document by `DocumentName`, a benefit by its code, a decision as its
+  page titles it; each from the query its page uses (`["file"]`, `["timeline"]`,
+  `["decisions", id]`, `["documents"]`, `["drafts"]`, `["benefits"]`), so the cache is shared and
+  a card costs at most one request per view. Until the view answers, or for a scenario, a
+  finding Now no longer lists or an object without a page, the type as before.
+- Answers stored before A.6 keep their objects (the owner's thread with seven "Fact" cards stays
+  as it is; a new question shows the new cards).
+- Review (reviewer agent): nothing blocking. Applied: the contract examples
+  (`chat-answer.sse`, `chat-thread.json`) no longer list the decision in view among the answer's
+  objects, and the first chat-panel test now expects the deadline's card and no decision card;
+  four comments that described the old `objects` reworded. Left: react-query's default retries
+  before a deleted object falls back to its type (the pages behave the same)

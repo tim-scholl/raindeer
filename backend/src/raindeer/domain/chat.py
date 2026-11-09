@@ -52,8 +52,8 @@ class ChatAnswerContent(DomainModel):
     removed_claims: NonNegativeInt = 0
     # A code from docs/catalog/referrals.yaml; only on a referral.
     referral: Code | None = None
-    # What the tools returned during the turn, in order, once each: the object cards, and an
-    # agent's proposal as its finding.
+    # The object cards (ADR-0023, 2026-11-10): the objects the kept claims cite, then the
+    # findings the tools returned (an agent's proposal), once each, without the object in view.
     objects: tuple[ObjectRef, ...] = ()
     # The day the cited sections were served on.
     as_of: date

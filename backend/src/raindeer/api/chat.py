@@ -9,7 +9,7 @@ order:
 - `start` with the assistant message's id;
 - `data-user-message` (transient) with the stored question's id and its thread;
 - `data-status` (transient, one id, so the client replaces it): thinking, searching, checking;
-- `data-tool` per tool call: its name and the objects it returned, for object cards;
+- `data-tool` per tool call: its name and the objects it returned (the cards are the answer's);
 - `data-answer` with the verified answer, then `finish`;
 - or, from any point, `error` with a fixed code, which ends the turn.
 
