@@ -1,6 +1,6 @@
 # ADR-0027: Demo clock, replayed intake and the case-file seed
 
-- Status: Accepted (owner, 2026-10-30); amended 2026-11-02 (seed); amendment proposed 2026-11-08 (agents in the demo)
+- Status: Accepted (owner, 2026-10-30); amended 2026-11-02 (seed); amended 2026-11-09 (agents in the demo)
 - Date: 2026-10-30
 
 ## Context
@@ -75,9 +75,9 @@ alternative above warned of now holds for the seeded documents: their parsing an
 checked against the golden file by the seed, but no upload runs intake; a document uploaded in
 the demo still goes through the replayed worker (task 8.7's manual checks). Owner (Parke), 2026-11-02.
 
-## Amendment (2026-11-08, proposed): the agents in the demo, recorded on the demo's own story
+## Amendment (2026-11-08, accepted 2026-11-09): the agents in the demo, recorded on the demo's own story
 
-Status: Proposed (alignment planning, task A.1). The agents' requests depend on the day: replayed
+Status: Accepted (owner, 2026-11-09; built in task A.1). The agents' requests depend on the day: replayed
 on the demo instant, the explanation recorded on Aleksi's seeding day (2026-10-04) misses its
 cassette (checked 2026-11-08 by moving `test_phase7_flow.py`'s clock to the demo instant). And
 the Playwright story doesn't use the seed: it signs in a fresh test user, answers onboarding,

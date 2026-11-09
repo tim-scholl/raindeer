@@ -11,8 +11,8 @@ citation popovers), `Drafts.dc.html`. Hand-offs: `docs/tasks/phase-8.md` (8.13 a
 "For the alignment session"), `docs/tasks/phase-7.md` (7.14 and 7.17 notes).
 Decisions: ADR-0023 (chat API and stream), ADR-0024 (claims, slots, explanations), ADR-0025
 (drafter, export), ADR-0026 (session, proxy, client, i18n), ADR-0027 (demo clock, replayed
-intake) with its proposed amendment of 2026-11-08 (the agents in the demo, recorded on the demo's
-own story), to accept before A.1.
+intake) with its amendment of 2026-11-08 (the agents in the demo, recorded on the demo's own story),
+accepted 2026-11-09.
 Branch: `alignment/mvp`, planned on top of `phase-7/agents` at `65d19da`; `main` merged into it
 once M3 (phase 7) is merged, before A.1 starts.
 
@@ -26,7 +26,7 @@ Planned 2026-11-08. What the planning found:
   `test_phase7_flow.py`'s clock). The Playwright story (`frontend/e2e/aleksi.spec.ts`) doesn't
   use the seed either: it signs in a fresh test user, answers onboarding with the first choices
   and uploads and reviews one letter. So the demo needs its own agent cassettes, recorded on the
-  story's own state: the proposed ADR-0027 amendment (task A.1).
+  story's own state: the ADR-0027 amendment (accepted 2026-11-09, task A.1).
 - Known gaps: a days slot reads "30 päivää päivää" (the frontend's `format.ts` adds the unit,
   the models write it too; 7.14 notes); a catalog citation shows one generic label
   (`claims.tsx`, "shortcut"); the story tracks the deadline with the decision page's button, not
@@ -76,7 +76,7 @@ on the dev stack with the live gateway, so they don't wait for A.1's record mode
 
 ## A.1 The agents in the demo: record mode and replay
 Status: todo
-Depends on: M3 merged into `alignment/mvp`; owner: the ADR-0027 amendment (2026-11-08) accepted
+Depends on: M3 merged into `alignment/mvp`; owner: the ADR-0027 amendment (accepted 2026-11-09)
 Suggested model: opus high
 
 - `RAINDEER_LLM_REPLAY_MODE=record` with `RAINDEER_LLM_CASSETTES` allowed only with
