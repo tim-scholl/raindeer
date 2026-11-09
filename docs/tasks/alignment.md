@@ -34,8 +34,9 @@ Planned 2026-11-08. What the planning found:
 
 Phase done when:
 - [ ] The Aleksi story runs in Playwright on the demo stack with the agents replayed, twice in a
-  row with nothing sent to a model: the decision's explanation ready in the letter's language,
-  its modes and a citation opened; a chat question answered with verified claims; the agent's
+  row with nothing sent to a model: the decision's explanation ready in the UI's language
+  (ADR-0024; English in the story, the letter in Finnish; owner, 2026-11-09, task A.4), its
+  modes and a citation opened; a chat question answered with verified claims; the agent's
   proposal to track the appeal deadline accepted from the chat, the deadline then tracked on the
   page; the appeal's text drafted; DOCX and PDF downloaded; marked submitted
   (`frontend/e2e/aleksi.spec.ts`)
@@ -302,7 +303,7 @@ Notes:
   "Laskettu ." (`Claim` puts a space before the badge).
 
 ## A.4 The Aleksi story with the agents, recorded for the demo
-Status: todo
+Status: done (2026-11-09)
 Depends on: A.1, A.2, A.3; owner: phase 7's prompts signed off (a later prompt change means a new
 recording)
 Suggested model: sonnet high
@@ -319,10 +320,64 @@ Suggested model: sonnet high
 Files: `frontend/e2e/aleksi.spec.ts`, `frontend/e2e/support.ts`, `evals/fixtures/llm/demo/`.
 
 Done when:
-- [ ] The story passes twice in a row on `just demo-up`, nothing sent to a model (the demo
-  replays)
-- [ ] axe clean at 1280 and 360 px on every new state it visits
-- [ ] The recording's prompts, date and spend in the notes
+- [x] The story passes twice in a row on `just demo-up`, nothing sent to a model (the demo
+  replays) — 2026-11-09, `just e2e aleksi` twice on one `just demo-up`: 1 passed (37.9 s), 1
+  passed (33.3 s); no `llm.cassette_miss` in the API's or the worker's log, each run's
+  explanation, chat answer and letter verified as recorded (15 of 15, 2 of 4, 8 of 8 claims
+  kept); the gateway's log has no call from the replay window (33 in the recording run's); the
+  cassettes unchanged by the replays. Again after the review's changes, on a new `just demo-up`:
+  1 passed (37.9 s), 1 passed (33.2 s), no miss, no gateway call, the cassettes unchanged
+- [x] axe clean at 1280 and 360 px on every new state it visits — in the story (`check`, or
+  `expectNoSeriousViolations` and `expectNoOverflow` for the chat's two layouts): the explanation
+  in each mode, the citation's sheet, the chat answer with its proposal (the 1280 px panel and
+  the 360 px sheet), the decision after the accept, the draft with its drafted letter
+- [x] The recording's prompts, date and spend in the notes — below
+
+Notes:
+- Language (owner, at the plan): the explanation and the chat follow the UI's locale (ADR-0024),
+  English where the story visits them; the letter is Finnish, its own language. The phase
+  criterion now says "in the UI's language".
+- The story's new steps (`aleksi.spec.ts`): "Explain this decision", the three modes, the first
+  section citation in the explanation (its sheet); the question "Can you track the appeal
+  deadline of this decision for me?" in the panel beside the decision, its proposal's Accept,
+  "Accepted: the deadline is now tracked." focused and the page's "Mark done"; on the appeal, its
+  own words saved, "Write the text", preparing until the letter is recorded; DOCX and PDF
+  downloaded as `appeal-2026-10-05.docx` and `.pdf` (checked by their first bytes); ready and
+  submitted as before. The "Track deadline" button and the empty chat sheet are gone from the
+  story (the sheet now shows the answer). `AGENT_TIMEOUT` (180 s) covers a live recording; the
+  test's limit is 600 s. `support.ts` unchanged.
+- Recorded 2026-11-09 (17:45–17:46 UTC) on the development mapping (Cerebras `qwen-3.8-27b` for
+  explain, draft and small, `gpt-oss-120b` for verify), the demo instant 2026-10-05 09:00, on the
+  prompts `chat_answer` v3, `chat_route` v1, `explain_decision` v1, `draft_appeal` v1,
+  `verify_claim` v1 (`prompts/versions.lock`). `api.json`: 8 calls (the chat: route, its agent
+  loop, verification); `worker.json`: 23 calls (the explanation, the letter, their
+  verification). No embedding or rerank call in the story.
+- Spend from the cassettes' token counts (LiteLLM's prices in `docs/local-environment.md`): about
+  0.083 USD. Qwen 17,016 in / 34,698 out (0.068), GPT-OSS 28,344 in / 5,974 out (0.014). A first
+  run, discarded, spent at most about 0.05 USD more: its wait for the letter passed at once ("No
+  text yet." isn't what an undrafted letter shows), so the story submitted and deleted the
+  account before the worker's job ran (`draft_text_gone`) and nothing was drafted. The wait is
+  now for "Writing the text…" to show and go.
+- The chat proposed tracking on the first try in both runs (A.3 saw a turn without a proposal);
+  the replay is then fixed.
+- Re-recording (`evals/fixtures/llm/demo/README.md`, now saying when and the dev stack to stop):
+  after a change to the story's steps up to the letter, an agent's prompt or tools, the
+  redaction, the uploaded document or the demo instant. Stop the dev API, Next and worker (one
+  worker only, or a dev worker takes the jobs live on the real clock; ports 8100 and 3100),
+  `just demo-record`, `just e2e aleksi` once, stop it, `just demo-up` and the story twice. If the
+  chat answers without its proposal, the run fails at Accept: record again.
+- Review (reviewer agent): nothing blocking. Applied: the citation step waits for the section's
+  own title (the sheet opens on a loading title, so axe could run on that); the letter step
+  waits for "Write the text" to go, then for "Writing the text…" (replayed, the job may finish
+  before the refetch, so preparing might never show); "Track deadline" gone after the accept;
+  the README's re-record triggers and the dev-stack warning. Left: no check that the
+  explanation is in English (the cassettes pin it); the chat's answer shows "2 statements were
+  left out" in the demo (kept 2 of 4), for the "agent quality" task. The story passed twice
+  more on `just demo-up` after these changes (above).
+- `just lint` and `just test` green (2026-11-09): backend 7277 passed, 4 skipped (as before),
+  frontend 337 passed; `just lint-frontend` again after the review's changes.
+- The dev stack another session had running (`just api`, Next, a dev worker) was stopped for the
+  recording (owner's approval) and not restarted.
 
 ## A.5 MVP checkpoint wrap-up
 Status: todo

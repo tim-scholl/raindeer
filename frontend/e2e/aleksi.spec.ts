@@ -15,6 +15,10 @@ import {
 const DECISION =
   "../evals/fixtures/documents/aleksi-housing-allowance-revised.pdf";
 
+// An agent's answer: replayed on `just demo-up` it comes in seconds; recorded on
+// `just demo-record` the models are live (evals/fixtures/llm/demo/README.md).
+const AGENT_TIMEOUT = 180_000;
+
 /** No element extends past a 360 px viewport; a failure names the elements. */
 async function expectNoOverflow(page: Page) {
   const overflowing = await page.evaluate(() =>
@@ -78,7 +82,7 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   context,
 }) => {
   test.skip(!password, "KEYCLOAK_TEST_USER_PASSWORD is not set");
-  test.setTimeout(240_000);
+  test.setTimeout(600_000);
 
   // An empty case file: delete what an earlier run left, then sign in again as a new user.
   await signInTo(page, "/now");
@@ -125,7 +129,7 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   ).toBeVisible();
   await check(page);
 
-  // The decision, its chat panel, and tracking the deadline.
+  // The decision.
   await page.getByRole("link", { name: "Open the decision" }).first().click();
   await page.waitForURL(/\/decisions\/[^/]+$/);
   const decisionUrl = page.url();
@@ -133,18 +137,68 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
     page.getByRole("heading", { name: "If you disagree" }),
   ).toBeVisible();
   await check(page);
+
+  // Its explanation, in the UI's language (ADR-0024): each mode, then a law section it cites.
+  const explanation = page.getByRole("region", { name: "What this means" });
+  await explanation
+    .getByRole("button", { name: "Explain this decision" })
+    .click();
+  const modes = explanation.getByRole("group", { name: "Explanation style" });
+  await expect(modes).toBeVisible({ timeout: AGENT_TIMEOUT });
+  await check(page);
+  for (const mode of ["Easy language", "Legal detail"]) {
+    await modes.getByRole("button", { name: mode }).click();
+    await expect(modes.getByRole("button", { name: mode })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await check(page);
+  }
+  // A section citation's button reads "<statute> <section> §".
+  await explanation.getByRole("button", { name: /§/ }).first().click();
+  // Loaded: the sheet's title is the section's ("34 §, …"), not its loading title.
+  await expect(
+    page.getByRole("dialog").getByRole("heading", { name: /§/ }),
+  ).toBeVisible();
+  await check(page);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+
+  // The chat beside the decision (1280 px): a question, answered with the agent's proposal.
+  const chat = page.getByRole("complementary", {
+    name: "Ask about this decision",
+  });
+  await chat
+    .getByRole("textbox", { name: "Your question" })
+    .fill("Can you track the appeal deadline of this decision for me?");
+  await chat.getByRole("button", { name: "Ask", exact: true }).click();
+  const accept = chat.getByRole("button", { name: "Accept" });
+  await expect(accept).toBeVisible({ timeout: AGENT_TIMEOUT });
+  await expect(chat.getByText("Mentioned in this answer")).toBeVisible();
+  await expectNoSeriousViolations(page);
+  // The same thread in the phone's sheet.
   await page.setViewportSize({ width: 360, height: 780 });
   await page.getByRole("button", { name: "Ask about this decision" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(
+    page.getByRole("dialog").getByRole("button", { name: "Accept" }),
+  ).toBeVisible();
   await expectNoSeriousViolations(page);
   await expectNoOverflow(page);
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 1280, height: 720 });
 
-  await page.getByRole("button", { name: "Track deadline" }).first().click();
+  // Accepted from the chat (instead of the page's "Track deadline"): tracked without a reload.
+  await accept.click();
+  await expect(
+    chat.getByText("Accepted: the deadline is now tracked."),
+  ).toBeFocused();
   await expect(
     page.getByRole("button", { name: "Mark done" }).first(),
   ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Track deadline" }),
+  ).toHaveCount(0);
+  await check(page);
 
   // The appeal the decision's instructions give: a field filled, ready, then submitted by the
   // user. The server picks the type from the appeal route and the letter language (ADR-0025).
@@ -165,6 +219,34 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   );
   await page.getByRole("button", { name: "Save" }).click();
   await saved;
+
+  // The drafter writes the letter's text in Finnish, the letter's language.
+  const letter = page.getByRole("region", { name: "Letter" });
+  await letter.getByRole("button", { name: "Write the text" }).click();
+  // The button stays (disabled) until the refetch shows the text preparing or, replayed, already
+  // written; it comes back only if writing failed. Preparing lasts until the worker's job
+  // records the text (the page polls every 5 s).
+  await expect(
+    letter.getByRole("button", { name: "Write the text" }),
+  ).toBeHidden();
+  await expect(letter.getByText("Writing the text…")).toBeHidden({
+    timeout: AGENT_TIMEOUT,
+  });
+  await expect(letter.getByText("The text couldn't be written.")).toBeHidden();
+  await check(page);
+
+  // Downloaded as the API names them, dated on the demo instant.
+  for (const [format, name, magic] of [
+    ["Word (DOCX)", "appeal-2026-10-05.docx", "PK"],
+    ["PDF", "appeal-2026-10-05.pdf", "%PDF"],
+  ]) {
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", { name: format, exact: true }).click();
+    expect((await download).suggestedFilename()).toBe(name);
+    const head = await readFile(await (await download).path());
+    expect(head.subarray(0, magic.length).toString("latin1")).toBe(magic);
+  }
+
   await page.getByRole("button", { name: "Mark as ready" }).click();
   await page.getByRole("button", { name: "I've submitted it" }).click();
   await expect(
