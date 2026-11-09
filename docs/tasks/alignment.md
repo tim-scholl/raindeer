@@ -46,7 +46,7 @@ Phase done when:
   (tests)
 - [ ] Owner sign-off of phase 7's prompts before the demo recording (A.4), so a changed prompt
   doesn't make the recording stale; the new fi and sv texts signed off — the prompts approved
-  2026-11-09 (owner, with phase 7's texts and data); the texts A.2 and A.3 add still to sign off
+  2026-11-09 (owner, with phase 7's texts and data); A.2's texts approved 2026-11-09 (owner); the texts A.3 adds still to sign off
 - [ ] `just lint test` and CI green on the pull request to `main`; the demo recording's date and
   spend in A.4's notes
 
@@ -183,7 +183,7 @@ Notes:
 - Citation (owner, at the plan): the existing sheet, not a popover (the prototype has none: its
   "Legal detail" shows citation buttons); it gains the citation's `as_of`, "Cited as in force on
   {date}" (`provenance.section.citedAsOf`; fi "Viitattu {date} voimassa olleessa muodossa", sv
-  "Hänvisningen avser lydelsen den {date}", both for the owner's sign-off).
+  "Hänvisningen avser lydelsen den {date}"; approved by the owner 2026-11-09).
 - Recorded on the dev stack (development mapping, the dev clock): `just seed aleksi --user
   aino.testi`, the explanation in Finnish (ready in about 10 s) and the appeal drafted from the
   September decision (about 20 s, no claim removed); the failed ones in Swedish with the LiteLLM
