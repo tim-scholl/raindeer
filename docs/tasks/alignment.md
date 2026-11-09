@@ -61,10 +61,11 @@ Phase done when:
   2026-11-09 (owner, with phase 7's texts and data); A.2's texts approved 2026-11-09 (owner);
   A.3's `chat.proposal.accepted` (all three branches), `chat.proposal.dismissed` and
   `provenance.catalog` approved as written 2026-11-10 (owner)
-- [ ] `just lint test` and CI green on the pull request to `main`; the demo recording's date and
-  spend in A.4's notes — open (A.5): `just lint test` green locally (A.5 notes); the recording's
-  date (2026-11-09) and spend (about 0.083 USD) in A.4's notes; CI waits for the owner to push
-  `alignment/mvp` and open the pull request
+- [x] `just lint test` and CI green on the pull request to `main`; the demo recording's date and
+  spend in A.4's notes — `just lint test` green locally (A.5 and A.6 notes); the recording's
+  date (2026-11-09) and spend (about 0.083 USD) in A.4's notes; CI green on `alignment/mvp` at
+  `56f4c5e` (owner, 2026-11-10; the agent couldn't see the run), the pull request to `main`
+  opened by the owner with A.5's closing commit (docs only)
 
 Who runs what: any developer with the provider keys may record (A.4) within their gateway's cap;
 the recording needs the full local stack (`just up`, Keycloak). Tests, CI and `just demo-up`
@@ -395,8 +396,7 @@ Notes:
   recording (owner's approval) and not restarted.
 
 ## A.5 MVP checkpoint wrap-up
-Status: in progress (2026-11-09: the wrap-up done; A.3's texts signed off 2026-11-10; waiting
-for the owner's pull request to `main` and its CI)
+Status: done (2026-11-10)
 Depends on: A.4
 Suggested model: sonnet medium
 
@@ -412,8 +412,8 @@ Done when:
   ticked (the story on replay, axe, the unit once), two open (A.3's texts; CI on the pull
   request), each with its evidence or reason under "Phase done when"; the texts signed off
   2026-11-10 (owner), so only CI is open
-- [ ] CI green on the pull request to `main` — the owner pushes `alignment/mvp` (not on the
-  remote yet) and opens it
+- [x] CI green on the pull request to `main` — green on `alignment/mvp` at `56f4c5e`, which the
+  pull request carries (owner, 2026-11-10); this closing commit changes docs only
 
 Notes:
 - `just lint` and `just test` green on the final tree (2026-11-09): backend 7277 passed, 4
