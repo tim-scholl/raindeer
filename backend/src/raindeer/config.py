@@ -81,8 +81,13 @@ class Settings(BaseSettings):
     # Tests force replay (tests/conftest.py).
     llm_replay_mode: LlmReplayMode = "live"
     # In replay mode, a client built from settings answers from every cassette under this
-    # directory, the worker's intake included (ADR-0027). Only with `llm_replay_mode=replay`.
+    # directory, the worker's intake included (ADR-0027). Only in replay mode, or in record mode
+    # with `llm_agent_cassettes` (intake keeps replaying from it).
     llm_cassettes: Path | None = None
+    # The demo's agent cassettes (ADR-0027, amendment 2026-11-08). In record mode the API and the
+    # worker record their agents' calls here, each process to its own cassette; in replay mode
+    # they are replayed with `llm_cassettes`. Only with the fixed clock.
+    llm_agent_cassettes: Path | None = None
     # Prompt and response text in traces (ADR-0014). Off by default; only with a local Langfuse.
     llm_trace_content: bool = False
     # Aliases whose provider is external (ADR-0017), comma-separated. Text to one of them must be
@@ -156,6 +161,7 @@ class Settings(BaseSettings):
         "langfuse_public_key",
         "langfuse_secret_key",
         "llm_cassettes",
+        "llm_agent_cassettes",
         "fixed_now",
         mode="before",
     )
@@ -222,8 +228,32 @@ class Settings(BaseSettings):
             raise ValueError(
                 "RAINDEER_FIXED_NOW needs RAINDEER_SYNTHETIC_DATA_ONLY=true (ADR-0027)"
             )
-        if self.llm_cassettes is not None and self.llm_replay_mode != "replay":
-            raise ValueError("RAINDEER_LLM_CASSETTES needs RAINDEER_LLM_REPLAY_MODE=replay")
+        records_agents = self.llm_agent_cassettes is not None and self.llm_replay_mode == "record"
+        if (
+            self.llm_cassettes is not None
+            and self.llm_replay_mode != "replay"
+            and not records_agents
+        ):
+            raise ValueError(
+                "RAINDEER_LLM_CASSETTES needs RAINDEER_LLM_REPLAY_MODE=replay, or record with "
+                "RAINDEER_LLM_AGENT_CASSETTES"
+            )
+        if self.llm_agent_cassettes is not None:
+            # Recorded on the demo instant, they answer only the demo (amendment 2026-11-08).
+            if self.fixed_now is None:
+                raise ValueError(
+                    "RAINDEER_LLM_AGENT_CASSETTES needs RAINDEER_FIXED_NOW and "
+                    "RAINDEER_SYNTHETIC_DATA_ONLY=true (ADR-0027)"
+                )
+            if self.llm_replay_mode == "live":
+                raise ValueError(
+                    "RAINDEER_LLM_AGENT_CASSETTES needs RAINDEER_LLM_REPLAY_MODE=replay or record"
+                )
+            if records_agents and self.llm_cassettes is None:
+                raise ValueError(
+                    "recording the agents needs RAINDEER_LLM_CASSETTES: intake replays from it "
+                    "and never calls the gateway (ADR-0027)"
+                )
         return self
 
     @field_validator("master_key")

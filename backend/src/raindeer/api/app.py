@@ -46,8 +46,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         document_store = S3DocumentStore.from_settings(settings)
         jobs = ProcrastinateJobQueue(create_queue_app(settings), open_lazily=True)
         # Chat turns run in the API (task 7.13): the gateway settings are needed at startup, as
-        # in the worker; demo mode replays from its cassettes (ADR-0027).
-        llm = LlmClient.from_settings(settings)
+        # in the worker; demo mode replays from its cassettes, or records the chat's calls to
+        # `api.json` (ADR-0027).
+        llm = LlmClient.from_settings(settings, record_as="api")
         app.state.chat_models = ChatModels(llm=llm, embedder=llm, reranker=llm)
         app.state.engine = engine
         app.state.session_factory = create_session_factory(engine)

@@ -75,7 +75,7 @@ on the dev stack with the live gateway, so they don't wait for A.1's record mode
 ---
 
 ## A.1 The agents in the demo: record mode and replay
-Status: todo
+Status: done (2026-11-09)
 Depends on: M3 merged into `alignment/mvp`; owner: the ADR-0027 amendment (accepted 2026-11-09)
 Suggested model: opus high
 
@@ -84,6 +84,8 @@ Suggested model: opus high
   agent calls to its own cassette under `evals/fixtures/llm/demo/`; intake keeps replaying its
   cassettes. Read `raindeer.llm.replay` first: how `ReplayTransport` writes in record mode (it
   rewrites one cassette per transport) decides whether a process writes per request or on exit.
+  As built: a new setting `RAINDEER_LLM_AGENT_CASSETTES` names the demo directory, and a process
+  writes per request (ADR-0027, "Built in task A.1").
 - `just demo-record` (the demo stack in record mode) and `just demo-up` replaying the intake and
   the demo cassettes; the external aliases as recorded.
 - Tests first: record through a fake gateway (`MockTransport`), then replay the same requests from
@@ -94,10 +96,41 @@ the worker's model setup, `justfile`, `docs/adr/0027-demo-clock-replayed-intake-
 tests.
 
 Done when:
-- [ ] A recorded call replays from the demo directory in the API and in the worker (tests)
-- [ ] Record mode is refused at startup without `RAINDEER_FIXED_NOW` and synthetic mode (test)
-- [ ] `just demo-up` still replays the story's intake: `just e2e aleksi` passes as before
-- [ ] `just lint test` green
+- [x] A recorded call replays from the demo directory in the API and in the worker (tests) —
+  `test_the_api_records_its_agent_calls_and_replays_them`,
+  `test_the_worker_records_the_agents_while_intake_replays` (`backend/tests/test_demo_mode.py`)
+- [x] Record mode is refused at startup without `RAINDEER_FIXED_NOW` and synthetic mode (test) —
+  `test_the_agent_cassettes_are_refused_without_the_demo_clock`,
+  `test_record_mode_without_synthetic_data_is_refused`; and record mode from settings outside the
+  demo, `test_record_mode_from_settings_outside_the_demo_is_refused`
+- [x] `just demo-up` still replays the story's intake: `just e2e aleksi` passes as before —
+  2026-11-09, 1 passed (23.6 s) with the demo directory holding only its README; no cassette miss
+  in the API's or the worker's log
+- [x] `just lint test` green — 2026-11-09, backend 7265 passed, 4 skipped (the two files that
+  skipped before), frontend 318 passed
+
+Notes:
+- `main` merged into `alignment/mvp` first (`f103a0b`, PR #12's merge commit, no file changes).
+- `RAINDEER_LLM_AGENT_CASSETTES` (a directory) instead of a list in `RAINDEER_LLM_CASSETTES`
+  (owner, at the plan): recorded in record mode, replayed with the intake's in replay mode;
+  refused without the fixed clock, and recording with it needs the intake directory.
+- `ReplayTransport` rewrites its cassette after every call (atomically), so each process writes per
+  request; a new run replaces each process's cassette from its first call. The API records to
+  `api.json` (`record_as="api"`), the worker's agents to `worker.json`; the worker keeps a second
+  client that only replays intake (`raindeer/worker/models.py`). `record_as` is
+  `Literal["api", "worker"]`.
+- `CassetteDirectoryTransport` takes several directories, refuses a missing one, and accepts one
+  without cassettes beside another (the demo directory before A.4's recording, kept in git by its
+  README).
+- `just demo-up` and `just demo-record` share the private recipe `_demo`; the README in
+  `evals/fixtures/llm/demo/` says how to record.
+- Not run: a live `just demo-record` (A.4 records the story); no live spend in A.1.
+- Review: nothing blocking. Applied: a test for record mode outside the demo, an explicit error
+  instead of an `assert` (`model_copy` skips validation), `record_as` as a `Literal`, the ADR's
+  note that the evals' record mode is unchanged. Left: blocking file writes per recorded call (one
+  recording run), the order of the `demo-record` comment lines (cosmetic).
+- The local Playwright browsers were behind the installed Playwright 1.64.1 (build 1248);
+  installed with `pnpm exec playwright install chromium` (owner's approval).
 
 ## A.2 The explanation and the drafter in the browser
 Status: todo

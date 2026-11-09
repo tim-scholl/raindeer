@@ -93,6 +93,16 @@ stack that way; running `just e2e` against it once records the story. `just demo
 replays the intake and the demo cassettes, so nothing leaves the machine. Record mode is refused
 without the fixed clock and synthetic mode, as the fixed clock already is.
 
+Built in task A.1: the setting `RAINDEER_LLM_AGENT_CASSETTES` (a directory) names the demo
+cassettes, recorded in record mode and replayed with `RAINDEER_LLM_CASSETTES` in replay mode; it
+is refused without the fixed clock, and recording with it needs `RAINDEER_LLM_CASSETTES` for
+intake. The API's client records to `api.json`, the worker's agents' client to `worker.json`;
+the worker keeps a second client that only replays intake. `ReplayTransport` rewrites a cassette
+after every call, so a stopped process loses nothing, and a new run replaces each cassette from
+its first call. `RAINDEER_LLM_REPLAY_MODE=record` without the agent directory stays as before: the
+evals and the smoke suite record through a transport they pass in, and a client built from the
+settings alone is refused.
+
 **Consequences.** One live run of the story per recording (an estimate: an explanation, one
 chat turn and one drafted letter with their verification, well under 1 USD on the development
 mapping). The demo cassettes are tied to the story's steps, the prompts and the demo instant: a

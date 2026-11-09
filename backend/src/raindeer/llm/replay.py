@@ -7,8 +7,8 @@ stored, so cassettes hold no `Authorization` header or key. Cassettes are determ
 interactions sorted by request hash, no timestamps. A cassette named `*.json.gz` is the same JSON
 gzip-compressed, for the large corpus embedding cassettes (ADR-0021).
 
-`CassetteDirectoryTransport` answers from every cassette in a directory, for the demo worker
-(`RAINDEER_LLM_CASSETTES`, ADR-0027).
+`CassetteDirectoryTransport` answers from every cassette in its directories, for the demo
+(`RAINDEER_LLM_CASSETTES` and `RAINDEER_LLM_AGENT_CASSETTES`, ADR-0027).
 """
 
 import asyncio
@@ -168,14 +168,19 @@ class MultiCassetteTransport(httpx2.AsyncBaseTransport):
 
 
 class CassetteDirectoryTransport(MultiCassetteTransport):
-    """Every cassette under `directory` (ADR-0027). A request none recorded fails as a gateway
-    that can't be reached: the client reports the model unavailable, and intake fails the
-    document as in an outage."""
+    """Every cassette under the `directories` (ADR-0027): the demo replays intake's and the
+    agents'. One of them may hold none yet (the agents' before their first recording). A request
+    none recorded fails as a gateway that can't be reached: the client reports the model
+    unavailable, and intake fails the document as in an outage."""
 
-    def __init__(self, directory: Path) -> None:
-        cassettes = sorted(path for path in directory.rglob("*.json*") if _is_cassette(path))
+    def __init__(self, *directories: Path) -> None:
+        cassettes: list[Path] = []
+        for directory in directories:
+            if not directory.is_dir():
+                raise ValueError(f"{directory} is not a directory")
+            cassettes += sorted(path for path in directory.rglob("*.json*") if _is_cassette(path))
         if not cassettes:
-            raise ValueError(f"no cassettes in {directory}")
+            raise ValueError(f"no cassettes in {', '.join(map(str, directories))}")
         super().__init__(cassettes)
 
     async def handle_async_request(self, request: httpx2.Request) -> httpx2.Response:
