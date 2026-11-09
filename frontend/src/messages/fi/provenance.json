@@ -89,7 +89,7 @@
     "system": "rAIndeer"
   },
   "event": "{command}, tekijä: {actor}, {date}",
-  "catalog": "rAIndeerin ohje",
+  "catalog": "{code, select, tax {Verohallinto} debt_advice {Talous- ja velkaneuvonta (oikeusaputoimisto)} legal_aid {Julkinen oikeusapu (oikeusaputoimisto)} social_ombudsman {Sosiaaliasiavastaava (hyvinvointialue)} social_emergency {Sosiaalipäivystys (hyvinvointialue)} union {Ammattiliitto tai työttömyyskassa} kela_service {Kelan asiakaspalvelu} employment_services {Kunnan työllisyyspalvelut} complaint {Eduskunnan oikeusasiamies} submit_yourself {Viranomaisen oma asiointipalvelu, esimerkiksi OmaKela} other {rAIndeerin ohje}}",
   "section": {
     "loadingTitle": "Lain pykälä",
     "title": "{label}, {statute}",

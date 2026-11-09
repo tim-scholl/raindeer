@@ -100,14 +100,18 @@ function serve({
   chat = [recorded("answer")],
   history,
   now = { findings: [] },
+  command = 200,
 }: {
   chat?: (() => Response)[];
   history?: S["ChatThreadDetail"];
   now?: Partial<S["NowView"]>;
+  // A command's status; a success resolves Now's findings, as accepting or dismissing does.
+  command?: number;
 } = {}) {
   const sent: Sent[] = [];
   const paths: string[] = [];
-  const state = { sent, paths, history };
+  const commands: [string, unknown][] = [];
+  const state = { sent, paths, history, commands, resolved: false };
   fetchMock.mockImplementation(async (input, init) => {
     if (typeof input === "string") {
       paths.push(input);
@@ -129,7 +133,16 @@ function serve({
     }
     if (url.pathname === `/api/v1/chat/threads/${THREAD}`)
       return Response.json(state.history);
-    if (url.pathname === "/api/v1/now") return Response.json(now);
+    if (url.pathname === "/api/v1/now")
+      return Response.json(state.resolved ? { findings: [] } : now);
+    const name = url.pathname.match(/^\/api\/v1\/commands\/(\w+)$/)?.[1];
+    if (name && input.method === "POST") {
+      commands.push([name, await input.json()]);
+      if (command !== 200)
+        return Response.json({ detail: "conflict" }, { status: command });
+      state.resolved = true;
+      return Response.json({ event_id: "e", replayed: false, objects: [] });
+    }
     return Response.json({ detail: "not_found" }, { status: 404 });
   });
   return state;
@@ -256,6 +269,55 @@ describe("ChatPanel", () => {
     expect(new Set(paths)).toEqual(
       new Set(["/api/v1/chat/threads", "/api/v1/chat", "/api/v1/now"]),
     );
+  });
+
+  // After the click the finding leaves Now; the card says what happened instead (task A.3).
+  it.each([
+    [
+      "en",
+      "Accept",
+      "accept_finding",
+      "Accepted: the deadline is now tracked.",
+    ],
+    ["fi", "Ohita", "dismiss_finding", "Ohitettu: mitään ei muutettu."],
+    ["sv", "Godkänn", "accept_finding", "Godkänt: tidsfristen följs nu."],
+  ] as const)(
+    "says in %s what a proposal's %s did, with focus on it",
+    async (locale, button, command, outcome) => {
+      const { commands } = serve({
+        chat: [answering([{ type: "finding", id: ids.finding }])],
+        now: { findings: [findings.agent_proposal] },
+      });
+      renderIn(locale, <ChatPanel context={DECISION} />);
+      const { panel, user } = await ask();
+      await user.click(
+        await within(panel).findByRole("button", { name: button }),
+      );
+
+      const said = await within(panel).findByText(outcome);
+      expect(commands).toEqual([[command, { finding_id: ids.finding }]]);
+      await waitFor(() => expect(document.activeElement).toBe(said));
+      expect(within(panel).queryByRole("button", { name: button })).toBeNull();
+      expect(await violations(panel)).toEqual([]);
+    },
+  );
+
+  it("keeps the proposal and says why when the command is refused", async () => {
+    const { commands } = serve({
+      chat: [answering([{ type: "finding", id: ids.finding }])],
+      now: { findings: [findings.agent_proposal] },
+      command: 409,
+    });
+    renderIn("en", <ChatPanel context={DECISION} />);
+    const { panel, user } = await ask();
+    await user.click(
+      await within(panel).findByRole("button", { name: "Accept" }),
+    );
+
+    expect(await within(panel).findByRole("alert")).toBeTruthy();
+    expect(commands).toHaveLength(1);
+    expect(within(panel).getByRole("button", { name: "Accept" })).toBeTruthy();
+    expect(within(panel).queryByText(/^Accepted/)).toBeNull();
   });
 
   it("shows a referral alone, in Finnish", async () => {

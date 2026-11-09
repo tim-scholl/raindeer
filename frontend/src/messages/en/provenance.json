@@ -89,7 +89,7 @@
     "system": "rAIndeer"
   },
   "event": "{command} by {actor}, {date}",
-  "catalog": "rAIndeer's guide",
+  "catalog": "{code, select, tax {Finnish Tax Administration (Vero)} debt_advice {Financial and debt advice (public legal aid office)} legal_aid {Public legal aid office} social_ombudsman {Social welfare ombudsman (wellbeing services county)} social_emergency {Emergency social services (wellbeing services county)} union {Trade union or unemployment fund} kela_service {Kela customer service} employment_services {Municipal employment services} complaint {Parliamentary Ombudsman} submit_yourself {The authority's own e-service, such as OmaKela} other {rAIndeer's guide}}",
   "section": {
     "loadingTitle": "Section of the law",
     "title": "{label}, {statute}",

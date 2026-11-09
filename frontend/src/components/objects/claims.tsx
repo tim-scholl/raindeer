@@ -63,6 +63,12 @@ export function Claim({ claim }: { claim: S["ClaimView"] }) {
   );
 }
 
+/** The referral code of a `referral.<code>` entry; "other" for any other entry. */
+function referralCode(entry: string): string {
+  const [kind, code, ...rest] = entry.split(".");
+  return kind === "referral" && code && rest.length === 0 ? code : "other";
+}
+
 function Citation({
   citation,
 }: {
@@ -90,9 +96,12 @@ function Citation({
         </ProvenanceDrawer>
       );
     case "catalog":
-      // shortcut: one label for every entry; 8.13 renders the entry's own label from i18n.
+      // The API serves the entry's key only (`referral.legal_aid`): a referral is labelled with
+      // its organisation from i18n, any other entry as the guide.
       return (
-        <span className="text-xs text-muted-foreground">{t("catalog")}</span>
+        <span className="text-xs text-muted-foreground">
+          {t("catalog", { code: referralCode(citation.entry) })}
+        </span>
       );
   }
 }

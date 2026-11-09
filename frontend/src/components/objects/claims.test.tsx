@@ -226,4 +226,30 @@ describe("Claims", () => {
     expect(nowrap("October 23, 2026")).toBe(true);
     expect(nowrap("€412.00")).toBe(true);
   });
+
+  // The contract serves a catalog citation as its entry's key only (ADR-0024): a referral's
+  // label is its organisation (docs/catalog/referrals.yaml); an entry without one, the guide.
+  it.each([
+    ["fi", "referral.legal_aid", "Julkinen oikeusapu (oikeusaputoimisto)"],
+    ["sv", "referral.tax", "Skatteförvaltningen"],
+    ["en", "referral.kela_service", "Kela customer service"],
+    ["en", "draft.appeal.recipient", "rAIndeer's guide"],
+    ["fi", "referral.unknown_code", "rAIndeerin ohje"],
+  ] as const)("labels a %s catalog citation of %s", (locale, entry, label) => {
+    const { container } = renderIn(
+      locale,
+      <Claims
+        claims={[
+          {
+            kind: "catalog",
+            parts: [{ type: "text", text: "Ask them." }],
+            citations: [{ type: "catalog", entry }],
+          },
+        ]}
+      />,
+    );
+    expect(container.textContent?.replace(/\s+/g, " ")).toBe(
+      `Ask them. ${label}`,
+    );
+  });
 });

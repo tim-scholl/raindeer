@@ -12,7 +12,8 @@ const commands = vi.hoisted(() => [] as [string, unknown][]);
 vi.mock("@/lib/api/use-command", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api/use-command")>()),
   useCommand: (name: string) => ({
-    mutate: (input: unknown) => commands.push([name, input]),
+    mutateAsync: (input: unknown) =>
+      Promise.resolve(commands.push([name, input])),
     isPending: false,
     isError: false,
     error: null,

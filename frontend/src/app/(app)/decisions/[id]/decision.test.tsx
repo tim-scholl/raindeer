@@ -203,6 +203,144 @@ describe("Decision", () => {
     ]);
   });
 
+  // The Aleksi story's chat step (task A.3): the chat agent's `track_deadline` call is recorded
+  // as a proposal (ADR-0008) and named among the answer's objects (test_phase7_flow.py); the
+  // user's Accept tracks the deadline, and the page shows it without a reload.
+  it("tracks the deadline when the chat's proposal is accepted", async () => {
+    const FINDING = "0190a000-0000-7000-8000-0000000000f1";
+    const proposal: S["FindingItem"] = {
+      id: FINDING,
+      kind: "agent_proposal",
+      severity: "info",
+      payload: {
+        kind: "agent_proposal",
+        agent: "chat",
+        command: "track_deadline",
+      },
+      title: null,
+      body: null,
+      related_objects: [],
+      created_at: "2026-10-05T07:00:00Z",
+      actions: ["accept_finding", "dismiss_finding"],
+      actions_on: { type: "finding", id: FINDING },
+    };
+    const tracked: S["DecisionDetail"] = {
+      ...seeded,
+      deadlines: [
+        {
+          ...deadline,
+          status: "tracked",
+          next_reminder_at: "2026-10-16T06:00:00Z",
+          actions: ["complete_deadline", "dismiss_deadline"],
+        },
+      ],
+    };
+    const stream = [
+      { type: "start", messageId: "0190a000-0000-7000-8000-0000000000c2" },
+      {
+        type: "data-user-message",
+        id: "user-message",
+        data: {
+          message_id: "0190a000-0000-7000-8000-0000000000c1",
+          thread_id: "0190a000-0000-7000-8000-0000000000c0",
+        },
+        transient: true,
+      },
+      {
+        type: "data-answer",
+        id: "answer",
+        data: {
+          kind: "answer",
+          claims: [],
+          removed_claims: 0,
+          referral: null,
+          objects: [
+            { type: "deadline", id: deadline.id },
+            { type: "finding", id: FINDING },
+          ],
+        },
+      },
+      { type: "finish" },
+    ];
+    let accepted = false;
+    const commands: [string, unknown][] = [];
+    const served = vi.fn<(path: string) => void>();
+    // The chat transport calls fetch with a URL string, openapi-fetch with a Request.
+    const handle = async (input: Request | string): Promise<Response> => {
+      if (typeof input === "string") {
+        served(input);
+        return new Response(
+          stream.map((part) => `data: ${JSON.stringify(part)}\n\n`).join("") +
+            "data: [DONE]\n\n",
+          {
+            headers: {
+              "content-type": "text/event-stream",
+              "x-vercel-ai-ui-message-stream": "v1",
+            },
+          },
+        );
+      }
+      const url = new URL(input.url);
+      served(url.pathname);
+      if (url.pathname === `/api/v1/decisions/${seeded.id}`)
+        return Response.json(accepted ? tracked : seeded);
+      if (url.pathname === "/api/v1/now")
+        return Response.json({ findings: accepted ? [] : [proposal] });
+      if (url.pathname === "/api/v1/catalog") return Response.json(catalog);
+      if (url.pathname === "/api/v1/commands/accept_finding") {
+        commands.push(["accept_finding", await input.json()]);
+        accepted = true;
+        return Response.json({
+          event_id: "e",
+          replayed: false,
+          objects: [
+            { type: "finding", id: FINDING, status: "accepted" },
+            { type: "deadline", id: deadline.id, status: "tracked" },
+          ],
+        });
+      }
+      return Response.json({ detail: "not_implemented" }, { status: 501 });
+    };
+    fetchMock.mockImplementation(
+      handle as (request: Request) => Promise<Response>,
+    );
+    renderIn("en", <Decision id={seeded.id} />);
+    const appeal = await vi.waitFor(() => section("If you disagree"));
+    expect(within(appeal).getByText("Found, not tracked")).toBeTruthy();
+
+    const panel = screen.getByRole("complementary");
+    const user = userEvent.setup();
+    await user.type(
+      within(panel).getByRole("textbox"),
+      "TEST Can you track my appeal deadline?",
+    );
+    await user.click(within(panel).getByRole("button", { name: "Ask" }));
+    await within(panel).findByRole("heading", {
+      name: "A suggested change to your file",
+    });
+    // A proposal runs nothing until the user accepts it (AGENTS.md rule 3).
+    expect(commands).toEqual([]);
+    const decisionReads = () =>
+      served.mock.calls.filter(([path]) =>
+        path.startsWith("/api/v1/decisions/"),
+      ).length;
+    const before = decisionReads();
+
+    await user.click(within(panel).getByRole("button", { name: "Accept" }));
+
+    expect(await within(appeal).findByText("Tracked")).toBeTruthy();
+    expect(within(appeal).queryByText("Found, not tracked")).toBeNull();
+    expect(commands).toEqual([["accept_finding", { finding_id: FINDING }]]);
+    // Refetched in place: the decision read again, the answer still in the chat.
+    expect(decisionReads()).toBeGreaterThan(before);
+    expect(
+      within(panel).getByRole("heading", { name: "Mentioned in this answer" }),
+    ).toBeTruthy();
+    expect(
+      await within(panel).findByText("Accepted: the deadline is now tracked."),
+    ).toBeTruthy();
+  });
+
   it("marks a corrected field as the user's", async () => {
     serve({
       // As the API gives a corrected value: its provenance is the user.

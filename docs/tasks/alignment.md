@@ -221,7 +221,7 @@ Notes:
   the app (`http://localhost:3100`), which leads to the `raindeer` realm.
 
 ## A.3 The chat in the browser, and the proposal accepted from it
-Status: todo
+Status: done (2026-11-09)
 Depends on: M3 merged into `alignment/mvp`
 Suggested model: sonnet high
 Parallel: yes (with A.1 and A.2; its `claims.tsx` change after A.2's, or in one of them)
@@ -240,12 +240,66 @@ Files: `frontend/src/components/chat/`, `frontend/src/components/objects/claims.
 `frontend/src/messages/*/chat.json`, tests.
 
 Done when:
-- [ ] Accepting the chat's proposal tracks the deadline and the page shows it without a reload
-  (test)
-- [ ] A catalog citation shows its entry's label (test)
-- [ ] axe clean at 1280 and 360 px on an answer with a proposal and on a referral (checked in
-  Chromium, noted)
-- [ ] `just lint test` green; live spend in the notes
+- [x] Accepting the chat's proposal tracks the deadline and the page shows it without a reload
+  (test) — `decision.test.tsx` ("tracks the deadline when the chat's proposal is accepted"): the
+  decision page with its chat panel, a stream naming the proposal, Accept posting
+  `accept_finding`, the page showing "Tracked" and the chat its outcome; fails when the decision
+  isn't refetched. Checked live in Chromium (below)
+- [x] A catalog citation shows its entry's label (test) — `claims.test.tsx`: a referral's
+  organisation in fi, sv and en, the guide for any other entry
+- [x] axe clean at 1280 and 360 px on an answer with a proposal and on a referral (checked in
+  Chromium, noted) — 2026-11-09, below
+- [x] `just lint test` green; live spend in the notes — 2026-11-09, `just lint` and `just test` green on the final diff: backend 7277 passed, 4 skipped (as before), frontend 337 passed; spend below
+
+Notes:
+- Catalog label (owner, at the plan): the contract serves a catalog citation as its entry's key
+  only (`referral.legal_aid`, ADR-0024), so the label comes from i18n: `provenance.catalog` is a
+  select over the referral codes, each the organisation's name from `docs/catalog/referrals.yaml`;
+  any other entry (e.g. `draft.appeal.recipient`) keeps "rAIndeer's guide". Found: no agent passes
+  `catalog` to `verify_claims` (chat, explainer, drafter), so every catalog claim is refused and
+  the API serves none today; wiring it means a prompt and verifier change, for the "agent quality"
+  task.
+- `chat.tool` checked against the chat's 16 tools (`chat_tools`): all covered; the unused
+  `list_decisions` text removed. `test_agents_chat_texts.py` (7.13) now asks for exactly the
+  offered tools and for a catalog label per referral code.
+- Accepting from the chat already worked by `useCommand`'s invalidation of every view; the test
+  pins it. Found in the browser: after Accept or Dismiss the finding leaves `/v1/now` and the card
+  fell back to a plain "Finding" card, saying nothing. Now (owner, 2026-11-09) the card is replaced
+  by its outcome, focused, as a `role="status"` line (as `document-detail.tsx` does): "Accepted:
+  the deadline is now tracked." or "Dismissed: nothing was changed." (`chat.proposal.*`, new fi,
+  sv and en texts to sign off). `ActionButtons` takes `onRun(action, result)` and runs
+  `mutateAsync`; a refusal keeps the card with its message (test). The outcome is the panel's
+  own state: after a reload, or in a reopened sheet, the plain card again, since no view gives a
+  finding's status (its "Where this comes from" shows the accept).
+- Live pass on the dev stack (2026-11-09, Chromium, a temporary Playwright spec against the
+  running `just api` and Next, not committed), as `eero.testi` seeded with `just seed aleksi
+  --user eero.testi` (`aino.testi`'s deadline was already tracked, and another session was using
+  the stack): a question answered with claims, tool lines and the proposal's card; the proposal
+  accepted, the deadline "Seurannassa" without a reload (the decision re-read), the outcome
+  focused; the history after a reload; a tax question answered by the referral alone; a failed
+  turn ("Avustaja ei pystynyt vastaamaan tällä kertaa.") asked again and answered; the outcome in
+  the 360 px sheet. axe (no serious violations) at 1280 px on the answer with its proposal, after
+  the accept, on the referral and the failed turn; at 360 px on the sheet with the history and
+  with the outcome. No horizontal overflow at 360, 1280 and 1600 px; the decision page's two
+  columns beside the panel at 1600 px, one column at 1280 px (as 8.13 set). The first failed turn
+  was made in the browser (the real answer's event swapped for the server's `agent_failed`
+  event, so LiteLLM wasn't stopped under the other session); the server had stored it answered,
+  so that thread shows the question twice after a reload. Two later turns failed for real
+  (`agent_failed`) and were asked again from the panel.
+- Live spend: at most 0.59 USD, the gateway's 96 calls from 15:00 to 15:26 UTC on 2026-11-09
+  (`raindeer-explain` 0.55, the rest `verify`, `small`, `rerank`, `embed`); it may hold another
+  session's calls on the same gateway. About ten chat turns, each with its agent loop and the
+  verifier, at roughly 0.05 USD a turn.
+- For A.4: asked "Voitko seurata tämän päätöksen valitusaikaa minulle?" on a fresh seed, the agent
+  proposed tracking in most turns, but one turn answered without proposing, and one failed after
+  its `track_deadline` call (the proposal then waits in Now; a failed turn shows no card). The
+  recording needs a run where the proposal shows; the replay is then stable. (Counts per turn not
+  kept: each re-seed deleted the earlier threads.)
+- Agent quality seen in passing, for the "agent quality" task: the turn that didn't propose
+  answered with a verified claim that the deadline "seurataan jo" (is already tracked) while it
+  was only proposed; two of about ten live turns failed with `agent_failed`; a removed claim in
+  most answers ("Yksi väite jätettiin pois"); a provenance badge before a full stop reads
+  "Laskettu ." (`Claim` puts a space before the badge).
 
 ## A.4 The Aleksi story with the agents, recorded for the demo
 Status: todo

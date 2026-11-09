@@ -89,7 +89,7 @@
     "system": "rAIndeer"
   },
   "event": "{command} av {actor}, {date}",
-  "catalog": "rAIndeers guide",
+  "catalog": "{code, select, tax {Skatteförvaltningen} debt_advice {Ekonomi- och skuldrådgivning (rättshjälpsbyrån)} legal_aid {Allmän rättshjälp (rättshjälpsbyrån)} social_ombudsman {Socialombudsman (välfärdsområdet)} social_emergency {Socialjouren (välfärdsområdet)} union {Fackförbund eller arbetslöshetskassa} kela_service {FPA:s kundservice} employment_services {Kommunens sysselsättningstjänster} complaint {Riksdagens justitieombudsman} submit_yourself {Myndighetens egen e-tjänst, till exempel MittFPA} other {rAIndeers guide}}",
   "section": {
     "loadingTitle": "Lagparagraf",
     "title": "{label}, {statute}",
