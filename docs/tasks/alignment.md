@@ -33,23 +33,38 @@ Planned 2026-11-08. What the planning found:
   through the chat's proposal.
 
 Phase done when:
-- [ ] The Aleksi story runs in Playwright on the demo stack with the agents replayed, twice in a
+- [x] The Aleksi story runs in Playwright on the demo stack with the agents replayed, twice in a
   row with nothing sent to a model: the decision's explanation ready in the UI's language
   (ADR-0024; English in the story, the letter in Finnish; owner, 2026-11-09, task A.4), its
   modes and a citation opened; a chat question answered with verified claims; the agent's
   proposal to track the appeal deadline accepted from the chat, the deadline then tracked on the
   page; the appeal's text drafted; DOCX and PDF downloaded; marked submitted
-  (`frontend/e2e/aleksi.spec.ts`)
-- [ ] axe clean (no serious violations) at 1280 and 360 px on each new state the story visits:
+  (`frontend/e2e/aleksi.spec.ts`) — A.4, 2026-11-09: `just e2e aleksi` twice on one `just
+  demo-up` (37.9 s, 33.3 s) and twice again after the review's changes, no `llm.cassette_miss`,
+  no gateway call in the replay window, the cassettes unchanged. Not checked by the story: that
+  the explanation is in English (the cassettes pin it)
+- [x] axe clean (no serious violations) at 1280 and 360 px on each new state the story visits:
   the explanation's modes, a citation popover, the chat answer with its proposal, the draft with
-  its drafted text
-- [ ] No unit shown twice: a days slot in an explanation, a chat answer and a letter reads once
-  (tests)
+  its drafted text — in the story itself (A.4: `check`, and `expectNoSeriousViolations` with
+  `expectNoOverflow` for the chat's panel and sheet); before that on the dev stack in Chromium
+  (A.2: the modes, the citation sheet, the drafted appeal at both widths; A.3: at 1280 px the
+  answer with its proposal, the outcome, a referral, a failed turn, at 360 px the sheet with the
+  history and with the outcome)
+- [x] No unit shown twice: a days slot in an explanation, a chat answer and a letter reads once
+  (tests) — A.2: `claims.test.tsx` (model text in fi, sv and en), the recorded explanation in
+  `decision.test.tsx`, the drafted appeal in `draft.test.tsx`, the letter's bare count in
+  `test_drafts_drafted.py` (7.14, backend); each frontend test fails with the old `format.slot`. The chat answer has no
+  days-slot test of its own: `chat/answer.tsx` renders its claims with the same `Claims` that
+  `claims.test.tsx` tests
 - [ ] Owner sign-off of phase 7's prompts before the demo recording (A.4), so a changed prompt
   doesn't make the recording stale; the new fi and sv texts signed off — the prompts approved
   2026-11-09 (owner, with phase 7's texts and data); A.2's texts approved 2026-11-09 (owner); the texts A.3 adds still to sign off
+  — open (A.5, 2026-11-09): A.3's `chat.proposal.accepted`, `chat.proposal.dismissed` and
+  `provenance.catalog` texts wait in `STATUS.md`, "Needs owner review"
 - [ ] `just lint test` and CI green on the pull request to `main`; the demo recording's date and
-  spend in A.4's notes
+  spend in A.4's notes — open (A.5): `just lint test` green locally (A.5 notes); the recording's
+  date (2026-11-09) and spend (about 0.083 USD) in A.4's notes; CI waits for the owner to push
+  `alignment/mvp` and open the pull request
 
 Who runs what: any developer with the provider keys may record (A.4) within their gateway's cap;
 the recording needs the full local stack (`just up`, Keycloak). Tests, CI and `just demo-up`
@@ -380,7 +395,8 @@ Notes:
   recording (owner's approval) and not restarted.
 
 ## A.5 MVP checkpoint wrap-up
-Status: todo
+Status: in progress (2026-11-09: the wrap-up done; waiting for the owner's sign-off of A.3's
+texts, the pull request to `main` and its CI)
 Depends on: A.4
 Suggested model: sonnet medium
 
@@ -392,5 +408,22 @@ Files: `docs/tasks/alignment.md`, `docs/implementation-plan.md`, `STATUS.md`,
 `docs/owner-checklist.md`.
 
 Done when:
-- [ ] Every criterion ticked with evidence or left open with the reason
-- [ ] CI green on the pull request to `main`
+- [x] Every criterion ticked with evidence or left open with the reason — 2026-11-09: three
+  ticked (the story on replay, axe, the unit once), two open (A.3's texts; CI on the pull
+  request), each with its evidence or reason under "Phase done when"
+- [ ] CI green on the pull request to `main` — the owner pushes `alignment/mvp` (not on the
+  remote yet) and opens it
+
+Notes:
+- `just lint` and `just test` green on the final tree (2026-11-09): backend 7277 passed, 4
+  skipped (as before), frontend 337 passed. No code changed since A.4.
+- The outcome is in `docs/implementation-plan.md`, "Revised order", step 3.
+- PR #12 (M3) is merged, but its CI run wasn't seen: `gh` isn't installed and the repository is
+  private (the browser pane got a 404). So 7.17 stays in progress until the owner confirms the
+  run (STATUS, owner checklist).
+- Review (reviewer agent): nothing blocking. Applied: the plan's outcome names which gaps were
+  seen in the demo and which on the dev stack (A.3); the backend letter test isn't said to fail
+  on a frontend function; the axe evidence gives A.3's widths per state; the A.3 texts in
+  "Needs owner review" list all three branches of `chat.proposal.accepted`, so the sign-off
+  covers what ships. Left: a chat-specific days-slot test (the chat answer is covered through
+  the shared `Claims`).
