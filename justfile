@@ -149,6 +149,28 @@ record-text-path *args:
 record-verify *args:
     {{ uv_run }} python -m raindeer.evals.agents.verify_cases {{ args }}
 
+# Record the explainer's cassettes: every golden Kela decision of the seeded personas, on the
+# test database in a transaction that is rolled back (task 7.12); `--live` runs without writing
+# cassettes, `--case NAME` records only that case and replays the others
+[working-directory('backend')]
+record-explain *args:
+    {{ uv_run }} python -m raindeer.evals.agents.explain_cases {{ args }}
+
+# Record the drafter's cassettes: the golden cases of the draft specs with drafted fields, each
+# persona seeded afresh on the test database in a transaction that is rolled back (task 7.14);
+# `--live` runs without writing cassettes, `--case NAME` records only that case, `--story` only
+# the Aleksi story's appeal after tracking its deadline (task 7.17)
+[working-directory('backend')]
+record-draft *args:
+    {{ uv_run }} python -m raindeer.evals.agents.draft_cases {{ args }}
+
+# Record the chat agent's cassettes: a few golden questions per context type and two out-of-scope
+# prompts, each persona seeded afresh on the test database in a transaction that is rolled back
+# (task 7.13); `--live` runs without writing cassettes, `--case NAME` records only that case
+[working-directory('backend')]
+record-chat *args:
+    {{ uv_run }} python -m raindeer.evals.agents.chat_cases {{ args }}
+
 # Record classification and extraction cassettes on the golden scans, on each image path (owner's
 # machine; OCR replays from record-ocr's cassettes); `--live`, `--stage`, `--path`, `--document`,
 # `--type` and `--missing` limit it
@@ -172,8 +194,9 @@ corpus-fixtures *args:
 corpus-sync *args:
     {{ uv_run }} python -m raindeer.corpus {{ args }}
 
-# Run an evaluation suite (`extraction`, `retrieval`; default: all) and write its report under evals/reports/;
-# replays the cassettes unless `--record` (rewrites them) or `--live` (writes none) calls the gateway
+# Run an evaluation suite (`extraction`, `retrieval`, `agents`; default: all) and write its report
+# under evals/reports/; replays the cassettes unless `--record` (rewrites them) or `--live` (writes
+# none) calls the gateway. `agents --record --only answer/` records only the chat answers
 [working-directory('backend')]
 eval suite="all" *args:
     {{ uv_run }} python -m raindeer.evals {{ suite }} {{ args }}

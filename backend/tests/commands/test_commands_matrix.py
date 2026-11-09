@@ -38,7 +38,8 @@ USER_ONLY_COMMANDS = [
 # Commands whose input names no object of the user's, so there is no other user's object to
 # try. The objects of create_draft and add_obligation are optional; their sources are tested
 # below.
-OPTIONAL_SOURCE = {"create_draft", "add_obligation"}
+# post_chat_message's optional thread and context: test_commands_chat.py.
+OPTIONAL_SOURCE = {"create_draft", "add_obligation", "post_chat_message"}
 WITHOUT_OBJECT = {"answer_onboarding", "update_preferences", "export_case_file", "delete_account"}
 # Commands whose input names the new object they create: a taken id is tested per command
 # (test_commands_register_document.py).

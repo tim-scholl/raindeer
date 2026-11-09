@@ -1010,6 +1010,16 @@ export interface components {
             /** Value */
             value: boolean;
         };
+        /** CatalogCitation */
+        CatalogCitation: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "catalog";
+            /** Entry */
+            entry: string;
+        };
         /** CatalogCitationView */
         CatalogCitationView: {
             /**
@@ -1041,6 +1051,32 @@ export interface components {
             /** Objects */
             objects: components["schemas"]["ObjectRef"][];
         };
+        /** ChatAnswerContent */
+        ChatAnswerContent: {
+            kind: components["schemas"]["ChatAnswerKind"];
+            /**
+             * Claims
+             * @default []
+             */
+            claims: components["schemas"]["ShownClaim"][];
+            /**
+             * Removed Claims
+             * @default 0
+             */
+            removed_claims: number;
+            /** Referral */
+            referral: string | null;
+            /**
+             * Objects
+             * @default []
+             */
+            objects: components["schemas"]["ObjectRef"][];
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+        };
         /**
          * ChatAnswerKind
          * @enum {string}
@@ -1068,6 +1104,16 @@ export interface components {
          * @enum {string}
          */
         ChatErrorCode: "agent_failed" | "model_unavailable" | "budget_exceeded";
+        /** ChatFailure */
+        ChatFailure: {
+            /**
+             * Kind
+             * @default failed
+             * @constant
+             */
+            kind: "failed";
+            error: components["schemas"]["ChatErrorCode"];
+        };
         /** ChatMessage */
         ChatMessage: {
             /**
@@ -1103,14 +1149,12 @@ export interface components {
             context_object: components["schemas"]["ObjectRef"] | null;
             role: components["schemas"]["ChatRole"];
             /** Content */
-            content: string;
+            content: string | components["schemas"]["ChatAnswerContent"] | components["schemas"]["ChatFailure"];
             /**
              * Tool Calls
              * @default []
              */
-            tool_calls: {
-                [key: string]: components["schemas"]["JsonValue"];
-            }[];
+            tool_calls: components["schemas"]["ChatToolCall"][];
             status: components["schemas"]["ChatMessageStatus"];
         };
         /**
@@ -1147,6 +1191,7 @@ export interface components {
         ChatRole: "user" | "assistant" | "tool";
         /**
          * ChatStatus
+         * @description What a running turn is doing, for the stream's status line.
          * @enum {string}
          */
         ChatStatus: "thinking" | "searching" | "checking";
@@ -1194,6 +1239,20 @@ export interface components {
         ChatThreadsView: {
             /** Threads */
             threads: components["schemas"]["ChatThreadSummary"][];
+        };
+        /** ChatToolCall */
+        ChatToolCall: {
+            /** Position */
+            position: number;
+            /** Name */
+            name: string;
+            /**
+             * Objects
+             * @default []
+             */
+            objects: components["schemas"]["ObjectRef"][];
+            /** Error */
+            error: string | null;
         };
         /** Citation */
         Citation: {
@@ -1254,6 +1313,14 @@ export interface components {
          * @enum {string}
          */
         CitationStatus: "unverified" | "verified" | "rejected";
+        /** Claim */
+        Claim: {
+            kind: components["schemas"]["ClaimKind"];
+            /** Parts */
+            parts: (components["schemas"]["TextRun"] | components["schemas"]["ValueSlot"])[];
+            /** Citations */
+            citations: (components["schemas"]["SectionCitation"] | components["schemas"]["ObjectCitation"] | components["schemas"]["CatalogCitation"])[];
+        };
         /**
          * ClaimKind
          * @enum {string}
@@ -1883,6 +1950,12 @@ export interface components {
             /** Reply Due */
             reply_due: string | null;
             status: components["schemas"]["DraftStatus"];
+            /** @default none */
+            text_status: components["schemas"]["DraftTextStatus"];
+            /** Text Requested At */
+            text_requested_at: string | null;
+            text_failure_reason: components["schemas"]["DraftTextFailure"] | null;
+            drafted: components["schemas"]["DraftedText"] | null;
         };
         /** DraftDetail */
         DraftDetail: {
@@ -2077,9 +2150,15 @@ export interface components {
             updated_at: string;
         };
         /**
+         * DraftTextFailure
+         * @description Why a draft's text is `failed`; set exactly then (task 7.14).
+         * @enum {string}
+         */
+        DraftTextFailure: "field_removed" | "invalid_answer" | "models_unavailable" | "draft_closed" | "drafter_failed";
+        /**
          * DraftTextStatus
-         * @description The drafter's run for this draft (ADR-0025 amendment 2026-11-02): a worker job, so the
-         *     view says when it is still writing.
+         * @description The drafter's run for a draft (ADR-0025 amendment 2026-11-02): a worker job, so the draft
+         *     says when it is still writing. Not the draft's own status: the user moves that.
          * @enum {string}
          */
         DraftTextStatus: "none" | "preparing" | "ready" | "failed";
@@ -2092,6 +2171,30 @@ export interface components {
         DraftTypeEntry: {
             code: components["schemas"]["DraftType"];
             spec: components["schemas"]["DraftSpecView"] | null;
+        };
+        /**
+         * DraftedField
+         * @description A drafted field's verified claims, as the drafter's last run stored them (task 7.14).
+         */
+        DraftedField: {
+            /** Claims */
+            claims: components["schemas"]["ShownClaim"][];
+            /**
+             * Removed Claims
+             * @default 0
+             */
+            removed_claims: number;
+        };
+        /**
+         * DraftedText
+         * @description The drafted fields that still hold the drafter's text, by field name. An edit by the user
+         *     drops the field: its text is theirs then, shown without claims (ADR-0025).
+         */
+        DraftedText: {
+            /** Fields */
+            fields: {
+                [key: string]: components["schemas"]["DraftedField"];
+            };
         };
         /** DraftsView */
         DraftsView: {
@@ -2129,6 +2232,92 @@ export interface components {
             type: "error";
             errorText: components["schemas"]["ChatErrorCode"];
         };
+        /** ExplainedMode */
+        ExplainedMode: {
+            /**
+             * Claims
+             * @default []
+             */
+            claims: components["schemas"]["ShownClaim"][];
+            /**
+             * Removed Claims
+             * @default 0
+             */
+            removed_claims: number;
+        };
+        /**
+         * Explanation
+         * @description One decision explained in one locale with one prompt version (ADR-0024, task 7.12).
+         */
+        Explanation: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /**
+             * Origin Event Id
+             * Format: uuid
+             */
+            origin_event_id: string;
+            /**
+             * Decision Id
+             * Format: uuid
+             */
+            decision_id: string;
+            locale: components["schemas"]["Locale"];
+            /** Prompt Version */
+            prompt_version: string;
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            content: components["schemas"]["ExplanationContent"] | null;
+            /**
+             * Removed Claims
+             * @default 0
+             */
+            removed_claims: number;
+            failure_reason: components["schemas"]["ExplanationFailure"] | null;
+            status: components["schemas"]["ExplanationStatus"];
+        };
+        /**
+         * ExplanationContent
+         * @description The four modes of the decision view (prototype `Decision.dc.html`).
+         */
+        ExplanationContent: {
+            headline: components["schemas"]["ShownClaim"];
+            plain_language: components["schemas"]["ExplainedMode"];
+            easy_language: components["schemas"]["ExplainedMode"];
+            legal_detail: components["schemas"]["ExplainedMode"];
+            /**
+             * Unresolved Legal Basis
+             * @default []
+             */
+            unresolved_legal_basis: string[];
+        };
+        /**
+         * ExplanationFailure
+         * @description Why an explanation is `failed`; set exactly then (task 7.12).
+         * @enum {string}
+         */
+        ExplanationFailure: "headline_removed" | "invalid_answer" | "models_unavailable" | "explainer_failed";
         /**
          * ExplanationModes
          * @description The four modes of the decision view (prototype `Decision.dc.html`).
@@ -2144,6 +2333,11 @@ export interface components {
          * @enum {string}
          */
         ExplanationState: "none" | "preparing" | "ready" | "failed";
+        /**
+         * ExplanationStatus
+         * @enum {string}
+         */
+        ExplanationStatus: "preparing" | "ready" | "failed";
         /** ExplanationView */
         ExplanationView: {
             /**
@@ -2169,7 +2363,7 @@ export interface components {
              * Schema Version
              * @constant
              */
-            schema_version: "3";
+            schema_version: "6";
             /**
              * Exported At
              * Format: date-time
@@ -2276,6 +2470,8 @@ export interface components {
             notifications: components["schemas"]["Notification"][];
             /** Chat Messages */
             chat_messages: components["schemas"]["ChatMessage"][];
+            /** Explanations */
+            explanations: components["schemas"]["Explanation"][];
         };
         /** ExportedUser */
         ExportedUser: {
@@ -2886,6 +3082,15 @@ export interface components {
             /** Reminders */
             reminders: components["schemas"]["ReminderItem"][];
         };
+        /** ObjectCitation */
+        ObjectCitation: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "object";
+            object: components["schemas"]["ObjectRef"];
+        };
         /** ObjectCitationView */
         ObjectCitationView: {
             /**
@@ -2908,7 +3113,7 @@ export interface components {
          * ObjectType
          * @enum {string}
          */
-        ObjectType: "user" | "document" | "extraction" | "fact" | "decision" | "benefit" | "deadline" | "obligation" | "finding" | "scenario" | "draft" | "citation" | "event" | "notification" | "chat_message";
+        ObjectType: "user" | "document" | "extraction" | "fact" | "decision" | "benefit" | "deadline" | "obligation" | "finding" | "scenario" | "draft" | "citation" | "event" | "notification" | "chat_message" | "explanation";
         /** Obligation */
         Obligation: {
             /**
@@ -3350,6 +3555,21 @@ export interface components {
             /** Scenarios */
             scenarios: components["schemas"]["ScenarioItem"][];
         };
+        /** SectionCitation */
+        SectionCitation: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "section_version";
+            /**
+             * Section Version Id
+             * Format: uuid
+             */
+            section_version_id: string;
+            /** Citation Id */
+            citation_id: string | null;
+        };
         /** SectionVersionDetail */
         SectionVersionDetail: {
             /**
@@ -3427,6 +3647,19 @@ export interface components {
             fact_key: string;
             /** In */
             in: string[];
+        };
+        /**
+         * ShownClaim
+         * @description A kept claim with the values its slots had when the verifier judged it (task 7.12): what
+         *     is stored and shown, so a later change to an object can't put an unjudged value in it.
+         */
+        ShownClaim: {
+            claim: components["schemas"]["Claim"];
+            /**
+             * Slots
+             * @default []
+             */
+            slots: components["schemas"]["ResolvedSlot"][];
         };
         /**
          * SlotUnit
@@ -3654,6 +3887,21 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /**
+         * ValueSlot
+         * @description A value the model names but never spells; resolved from a stored object.
+         */
+        ValueSlot: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "slot";
+            /** Slot */
+            slot: string;
+            /** Ref */
+            ref: string | null;
         };
     };
     responses: never;
@@ -5376,13 +5624,6 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description not_implemented: its task hasn't landed */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
         };
     };
     list_scenarios: {
@@ -5648,6 +5889,13 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description no_body: the draft has no letter to export */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -5656,13 +5904,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
-            };
-            /** @description not_implemented: its task hasn't landed */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };
@@ -5720,13 +5961,6 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description not_implemented: its task hasn't landed */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
         };
     };
     list_chat_threads: {
@@ -5765,13 +5999,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
-            };
-            /** @description not_implemented: its task hasn't landed */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };
@@ -5817,13 +6044,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
-            };
-            /** @description not_implemented: its task hasn't landed */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };

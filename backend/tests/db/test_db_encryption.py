@@ -27,9 +27,10 @@ ENCRYPTED_COLUMNS = {
     "deadlines": {"rule_inputs"},
     "findings": {"payload", "title", "body"},
     "scenarios": {"inputs", "results"},
-    "drafts": {"fields", "body", "translation"},
+    "drafts": {"fields", "body", "translation", "drafted"},
     "citations": {"claim"},
     "chat_messages": {"content", "tool_calls"},
+    "explanations": {"content"},
 }
 # Format byte, nonce and tag; the ciphertext itself is at least one byte of JSON.
 MIN_CIPHERTEXT_BYTES = 1 + 12 + 16 + 1

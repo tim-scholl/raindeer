@@ -9,7 +9,7 @@
             "role": "system"
           },
           {
-            "content": "Document text:\n\nTEST – SYNTETISKT TESTDOKUMENT, [NAME] VERKLIGT DOKUMENT\n\nFPA\n[NAME]\n[NAME]\n\nBESLUT\nBeslutsdatum 11.6.2026\nAvsändningsdatum 12.6.2026\nBeslutets identifierare TEST-BB-2026-061137\n\n[NAME]\nHandel sesplanaden 18 B 9\n65100 Vasa\n\nAllmänt bostadsbidrag\n\nBeslut om beviljande\nSökande [NAME]\nPersonbeteckning [HETU]\n[NAME] inkommen 29.5.2026\n\nDu har beviljats allmänt bostadsbidrag på basis av din ansökan.\n\nBeslut\n\n| Period | Bostadsbidrag per månad | Beaktad inkomst per månad |\n|---|---|---|\n| fr.o.m. 1.7.2026 | 296,00 € | 2 150,00 € |\n\nMotivering\n[NAME] påverkas [NAME], [NAME], hushållets storlek och bostadens kommun. Hushållet består av en person.\n[NAME] har hyran 640,00 € per månad beaktats. Vatten och värme ingår i hyran.\n[NAME] har dina förvärvsinkomster beaktats.\nMeddela FPA om dina inkomster ändras med mer än 400,00 € per månad eller om dina boendeutgifter ändras.\n\nTillämpade bestämmelser\n– Lagen om allmänt bostadsbidrag (938/2014) 7 §\n\nBeslutet har skickats till dig per post.\n\nMer information finns på fpa.fi och i MittFPA.\n\nTEST · sida 1\n\n---\n\nTEST – SYNTETISKT TESTDOKUMENT, [NAME] VERKLIGT DOKUMENT\n\nANVISNING OM ÄNDRINGSSÖKANDE\n\nOm du är missnöjd med beslutet kan du söka ändring i det genom besvär hos besvärnämnden för social trygghet. [NAME] ska lämnas in till FPA inom 30 dagar från det att du fick del av beslutet.\nOm inte något annat visas anses du ha fått del av ett beslut som skickats per post den sjunde dagen efter att det skickades.\n\nDu kan anföra besvär i MittFPA eller skriftligen på adressen:\n\nFPA, PB 10, 00056 FPA\n\nAnge vilket beslut du söker ändring i, [NAME] ändring du kräver och på vilka grunder.\nOm FPA godkänner alla yrkanden i dina besvär rättar FPA själv beslutet. Annars sänder FPA besvåren och sitt utlåtande till besvärnämnden för social trygghet för behandling.\n\nTEST · sida 2\n",
+            "content": "Document text:\n\nTEST – SYNTETISKT TESTDOKUMENT, [NAME] VERKLIGT DOKUMENT\n\nFPA\nFolkpensionsanstalten\nBoendestöd\n\nBESLUT\nBeslutsdatum 11.6.2026\nAvsändningsdatum 12.6.2026\nBeslutets identifierare TEST-BB-2026-061137\n\n[NAME]\nHandel sesplanaden 18 B 9\n65100 Vasa\n\nAllmänt bostadsbidrag\n\nBeslut om beviljande\nSökande [NAME]\nPersonbeteckning [HETU]\nAnsökan inkommen 29.5.2026\n\nDu har beviljats allmänt bostadsbidrag på basis av din ansökan.\n\nBeslut\n\n| Period | Bostadsbidrag per månad | Beaktad inkomst per månad |\n|---|---|---|\n| fr.o.m. 1.7.2026 | 296,00 € | 2 150,00 € |\n\nMotivering\nBostadsbidragets belopp påverkas av hushållets inkomster, boendeutgifter, hushållets storlek och bostadens kommun. Hushållet består av en person.\nSom boendeutgift har hyran 640,00 € per månad beaktats. Vatten och värme ingår i hyran.\nSom inkomst har dina förvärvsinkomster beaktats.\nMeddela FPA om dina inkomster ändras med mer än 400,00 € per månad eller om dina boendeutgifter ändras.\n\nTillämpade bestämmelser\n– Lagen om allmänt bostadsbidrag (938/2014) 7 §\n\nBeslutet har skickats till dig per post.\n\nMer information finns på fpa.fi och i MittFPA.\n\nTEST · sida 1\n\n---\n\nTEST – SYNTETISKT TESTDOKUMENT, [NAME] VERKLIGT DOKUMENT\n\nANVISNING OM ÄNDRINGSSÖKANDE\n\nOm du är missnöjd med beslutet kan du söka ändring i det genom besvär hos besvärnämnden för social trygghet. Besvåren ska lämnas in till FPA inom 30 dagar från det att du fick del av beslutet.\nOm inte något annat visas anses du ha fått del av ett beslut som skickats per post den sjunde dagen efter att det skickades.\n\nDu kan anföra besvär i MittFPA eller skriftligen på adressen:\n\nFPA, PB 10, 00056 FPA\n\nAnge vilket beslut du söker ändring i, vilken ändring du kräver och på vilka grunder.\nOm FPA godkänner alla yrkanden i dina besvär rättar FPA själv beslutet. Annars sänder FPA besvåren och sitt utlåtande till besvärnämnden för social trygghet för behandling.\n\nTEST · sida 2\n",
             "role": "user"
           }
         ],
@@ -51,7 +51,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "dadbaa8f3914896557904459a02ea67701b2ccf1a3675e4aa1cb17c7f1e84de5",
+      "hash": "b170b6e1f70cd1370568663e395d33867db65f03a3c638a6a3862691cbe04544",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -65,38 +65,38 @@
                 "message": {
                   "content": "\n\n{\"document_type\":\"kela_decision\",\"draft\":false}",
                   "provider_specific_fields": {
-                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Swedish, FPA, BESLUT, allmänt bostadsbidrag, decision. document_type kela_decision. draft? It says TEST – SYNTETISKT TESTDOKUMENT, [NAME] VERKLIGT DOKUMENT. Does text itself say not in force yet? It says test synthetic test document, not real document? \"TEST – SYNTETISKT TESTDOKUMENT, [NAME] VERKLIGT DOKUMENT\" likely means TEST – SYNTHETIC TEST DOCUMENT, [NAME] REAL DOCUMENT? Maybe placeholder? It doesn't call itself offer/draft/not signed. It is a decision with date. Draft false. Need output JSON string no extra. Ensure schema.\n",
+                    "reasoning": "We need answer user's request. Need produce JSON only. Need classify document. Text is Swedish FPA Folkpensionsanstalten Boendestöd BESLUT, allmänt bostadsbidrag, decision. So document_type kela_decision. Draft? It is a decision, not draft. It says TEST synthetic test document but not draft? It says TEST – SYNTETISKT TESTDOKUMENT, [NAME] VERKLIGT DOKUMENT. Does that indicate not in force? The draft criteria: text itself says document is not in force yet: calls itself offer or draft, or says not signed. It says synthetic test document, not real document? \"TEST – SYNTETISKT TESTDOKUMENT, [NAME] VERKLIGT DOKUMENT\" maybe means test synthetic test document, [NAME] real document? It might be a test document, but not explicitly draft/offer/not signed. It is a decision with decision date. So draft false. Need output JSON string no extra. Ensure schema. {\"document_type\":\"kela_decision\",\"draft\":false}.\n",
                     "refusal": null
                   },
-                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Swedish, FPA, BESLUT, allmänt bostadsbidrag, decision. document_type kela_decision. draft? It says TEST – SYNTETISKT TESTDOKUMENT, [NAME] VERKLIGT DOKUMENT. Does text itself say not in force yet? It says test synthetic test document, not real document? \"TEST – SYNTETISKT TESTDOKUMENT, [NAME] VERKLIGT DOKUMENT\" likely means TEST – SYNTHETIC TEST DOCUMENT, [NAME] REAL DOCUMENT? Maybe placeholder? It doesn't call itself offer/draft/not signed. It is a decision with date. Draft false. Need output JSON string no extra. Ensure schema.\n",
+                  "reasoning_content": "We need answer user's request. Need produce JSON only. Need classify document. Text is Swedish FPA Folkpensionsanstalten Boendestöd BESLUT, allmänt bostadsbidrag, decision. So document_type kela_decision. Draft? It is a decision, not draft. It says TEST synthetic test document but not draft? It says TEST – SYNTETISKT TESTDOKUMENT, [NAME] VERKLIGT DOKUMENT. Does that indicate not in force? The draft criteria: text itself says document is not in force yet: calls itself offer or draft, or says not signed. It says synthetic test document, not real document? \"TEST – SYNTETISKT TESTDOKUMENT, [NAME] VERKLIGT DOKUMENT\" maybe means test synthetic test document, [NAME] real document? It might be a test document, but not explicitly draft/offer/not signed. It is a decision with decision date. So draft false. Need output JSON string no extra. Ensure schema. {\"document_type\":\"kela_decision\",\"draft\":false}.\n",
                   "role": "assistant"
                 },
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1793699394,
-            "id": "chatcmpl-0f7e5d4a-b467-44f1-92f0-d013198a0dd4",
+            "created": 1793920804,
+            "id": "chatcmpl-672bdf49-914a-4a53-a775-8f511d1d6e7b",
             "model": "raindeer-small",
             "object": "chat.completion",
-            "system_fingerprint": "fp_2642a45f2f6e92f79b49",
+            "system_fingerprint": "fp_c2d1b78aae1607885908",
             "time_info": {
-              "completion_time": 0.187521644,
-              "created": 1793699394.4505117,
-              "prompt_time": 0.031526523,
-              "queue_time": 0.019615353000000002,
-              "total_time": 0.24052929878234863
+              "completion_time": 0.165741032,
+              "created": 1793920804.0054219,
+              "prompt_time": 0.074103313,
+              "queue_time": 0.007884739999999973,
+              "total_time": 0.2495126724243164
             },
             "usage": {
-              "completion_tokens": 182,
+              "completion_tokens": 242,
               "completion_tokens_details": {
-                "reasoning_tokens": 168
+                "reasoning_tokens": 228
               },
-              "prompt_tokens": 1763,
+              "prompt_tokens": 1782,
               "prompt_tokens_details": {
                 "cached_tokens": 1024,
                 "image_tokens": 0
               },
-              "total_tokens": 1945
+              "total_tokens": 2024
             }
           },
           "status": 200

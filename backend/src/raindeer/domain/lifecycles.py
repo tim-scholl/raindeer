@@ -9,6 +9,8 @@ from raindeer.domain.statuses import (
     DecisionStatus,
     DocumentStatus,
     DraftStatus,
+    DraftTextStatus,
+    ExplanationStatus,
     FactStatus,
     FindingStatus,
     NotificationStatus,
@@ -172,5 +174,31 @@ SCENARIO_LIFECYCLE = Lifecycle(
     {
         _SC.SAVED: frozenset({_SC.CONFIRMED}),
         _SC.CONFIRMED: frozenset(),
+    },
+)
+
+_EX = ExplanationStatus
+EXPLANATION_LIFECYCLE = Lifecycle(
+    "explanation",
+    ExplanationStatus,
+    {
+        # record_explanation; asking again after `failed` starts a new explanation (ADR-0024).
+        _EX.PREPARING: frozenset({_EX.READY, _EX.FAILED}),
+        _EX.READY: frozenset(),
+        _EX.FAILED: frozenset(),
+    },
+)
+
+_DT = DraftTextStatus
+DRAFT_TEXT_LIFECYCLE = Lifecycle(
+    "draft text",
+    DraftTextStatus,
+    {
+        # generate_draft_text asks; record_draft_text stores the outcome. Asking again after
+        # `ready` or `failed` runs the drafter again (ADR-0025 amendment 2026-11-02).
+        _DT.NONE: frozenset({_DT.PREPARING}),
+        _DT.PREPARING: frozenset({_DT.READY, _DT.FAILED}),
+        _DT.READY: frozenset({_DT.PREPARING}),
+        _DT.FAILED: frozenset({_DT.PREPARING}),
     },
 )

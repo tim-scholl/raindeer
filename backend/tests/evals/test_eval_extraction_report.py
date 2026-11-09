@@ -112,7 +112,7 @@ def test_vision_grounded_on_vision_text_brings_its_answer_along() -> None:
 
 
 def test_an_unknown_suite_is_bad_usage(capsys: pytest.CaptureFixture[str]) -> None:
-    assert eval_main(["agents"]) == 2
+    assert eval_main(["rules"]) == 2
     assert "unknown suite" in capsys.readouterr().err
 
 

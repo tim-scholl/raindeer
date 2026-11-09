@@ -14,19 +14,11 @@ from raindeer.api.deps import get_principal
 from raindeer.commands._framework import CommandServices
 from raindeer.domain.ids import new_id
 
-GET_ROUTES = [
-    "/v1/decisions/{id}/explanation?locale=fi",
-    "/v1/chat/threads",
-    "/v1/chat/threads?context_type=decision&context_id={id}",
-    "/v1/chat/threads/{id}",
-    "/v1/drafts/{id}/export?format=docx",
-    "/v1/drafts/{id}/export?format=pdf",
-]
+# Every route of the contract is built since task 7.15.
+GET_ROUTES: list[str] = []
 CHAT_BODY = {"message": "TEST question", "locale": "fi"}
-COMMAND_BODIES: dict[str, Callable[[UUID], dict[str, Any]]] = {
-    "request_explanation": lambda id: {"decision_id": str(id), "locale": "sv"},
-    "generate_draft_text": lambda id: {"draft_id": str(id)},
-}
+# Every command of the contract is built since task 7.14.
+COMMAND_BODIES: dict[str, Callable[[UUID], dict[str, Any]]] = {}
 NOT_IMPLEMENTED = {"detail": "not_implemented"}
 
 
@@ -43,15 +35,6 @@ async def test_a_route_without_its_task_is_501(
 ) -> None:
     response = await client.get(path.format(id=new_id()))
     assert response.status_code == 501
-    assert response.json() == NOT_IMPLEMENTED
-
-
-async def test_chat_is_501_before_any_stream(signed_in: UUID, client: httpx.AsyncClient) -> None:
-    response = await client.post(
-        "/v1/chat", json=CHAT_BODY, headers={"Idempotency-Key": str(new_id())}
-    )
-    assert response.status_code == 501
-    assert response.headers["content-type"] == "application/json"
     assert response.json() == NOT_IMPLEMENTED
 
 
@@ -94,7 +77,7 @@ async def test_post_chat_message_runs_only_from_the_chat_route(
         ),
     ],
 )
-async def test_invalid_input_is_422_before_the_501(
+async def test_invalid_input_is_422(
     signed_in: UUID, client: httpx.AsyncClient, path: str, body: Any, problem: str
 ) -> None:
     url = path.format(id=new_id())
@@ -165,13 +148,14 @@ def test_the_contract_is_in_the_schema_with_typed_bodies(app: FastAPI) -> None:
     ]:
         assert body_of(paths[f"/v1/commands/{name}"]["post"]) == model
     assert "/v1/commands/post_chat_message" not in paths
-    stub_paths = [
+    # Landed: the draft view (7.10), the explanation (7.12), the chat (7.13), the export (7.15).
+    landed = [
+        ("/v1/drafts/{draft_id}", "get"),
+        ("/v1/drafts/{draft_id}/export", "get"),
+        ("/v1/decisions/{decision_id}/explanation", "get"),
         ("/v1/chat", "post"),
         ("/v1/chat/threads", "get"),
         ("/v1/chat/threads/{thread_id}", "get"),
-        ("/v1/decisions/{decision_id}/explanation", "get"),
-        ("/v1/drafts/{draft_id}/export", "get"),
     ]
-    for path, method in stub_paths:
-        assert "501" in paths[path][method]["responses"], path
-    assert "501" not in paths["/v1/drafts/{draft_id}"]["get"]["responses"]
+    for path, method in landed:
+        assert "501" not in paths[path][method]["responses"], path

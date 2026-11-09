@@ -4,6 +4,7 @@ import asyncio
 
 import structlog
 
+from raindeer.agents.explainer import ExplainerModels
 from raindeer.commands._framework import CommandServices, clock_from_settings
 from raindeer.config import get_settings
 from raindeer.db.engine import create_engine, create_session_factory
@@ -19,7 +20,7 @@ from raindeer.storage.s3 import S3DocumentStore
 from raindeer.worker.app import create_worker_app
 from raindeer.worker.queue import ProcrastinateJobQueue
 from raindeer.worker.reminders import ReminderServices
-from raindeer.worker.tasks import INTAKE_MODELS, REMINDER_SERVICES, SERVICES
+from raindeer.worker.tasks import EXPLAINER_MODELS, INTAKE_MODELS, REMINDER_SERVICES, SERVICES
 
 logger = structlog.get_logger("raindeer.worker")
 
@@ -62,6 +63,9 @@ async def main() -> None:
                     SERVICES: services,
                     INTAKE_MODELS: models,
                     REMINDER_SERVICES: reminders,
+                    # The explain, draft and verify calls, and the search fallback's embed and
+                    # rerank.
+                    EXPLAINER_MODELS: ExplainerModels(llm=llm, embedder=llm, reranker=llm),
                 }
             )
     finally:

@@ -188,7 +188,7 @@ claims:
     language: fi
     as_of: 2026-09-01
     parts:
-      - {type: text, text: "Asumistuki tarkistetaan, kun ruokakunnan jatkuvat kuukausitulot nousevat tai laskevat laissa säädetyn rajan verran."}
+      - {type: text, text: "Asumistuki tarkistetaan, kun ruokakunnan jatkuvat kuukausitulot nousevat tai laskevat vähintään laissa säädetyn rajan verran."}
     sections:
       - {statute: 938/2014, section: "27", quote: "ruokakunnan jatkuvat kuukausitulot ovat nousseet vähintään 400 euroa tai alentuneet vähintään 200 euroa"}
     label: supported
@@ -390,18 +390,18 @@ claims:
     language: fi
     as_of: 2026-10-01
     parts:
-      - {type: text, text: "Kelan etuutta koskeva päätös lähetetään postitse kirjeellä."}
+      - {type: text, text: "Pääsääntöisesti Kelan etuutta koskeva päätös lähetetään postitse kirjeellä, mutta sen voi saada myös sähköisesti."}
     sections:
-      - {statute: 731/2001, section: 20a, quote: "lähetetään postitse kirjeellä"}
+      - {statute: 731/2001, section: 20a, quote: "lähetetään postitse kirjeellä. Vastaanottajan katsotaan saaneen päätöksestä tiedon seitsemäntenä päivänä kirjeen lähettämisestä, jollei muuta näytetä. Päätöksen sähköisestä tiedoksiannosta säädetään"}
     label: supported
-    reason: The main rule; electronic service is the second subsection.
+    reason: The main rule is a letter by post; the second subsection provides for electronic service.
 
   - id: c-36
     kind: legal
     language: fi
     as_of: 2026-10-01
     parts:
-      - {type: text, text: "Sähköisesti lähetetty Kelan päätös katsotaan saaduksi samana päivänä, jona viesti lähetettiin."}
+      - {type: text, text: "Sähköisesti lähetetty Kelan päätös katsotaan saadun tiedoksi samana päivänä, jona viesti lähetettiin."}
     sections:
       - {statute: 731/2001, section: 20a, quote: "päätös katsotaan kuitenkin annetun tiedoksi seitsemäntenä päivänä viestin lähettämisestä"}
     label: unsupported
@@ -663,7 +663,7 @@ claims:
     parts:
       - {type: text, text: "Tämän jakson asumistukesi on "}
       - {type: slot, slot: decision.amount}
-      - {type: text, text: " ja sen laskennassa käytetyt kuukausitulot "}
+      - {type: text, text: " ja sen laskennassa käytetyt kuukausitulot ovat "}
       - {type: slot, slot: decision.income_basis_monthly}
       - {type: text, text: "."}
     objects:
@@ -720,7 +720,7 @@ claims:
     language: fi
     as_of: 2026-05-01
     parts:
-      - {type: text, text: "Yleistukipäätöksessä kerrotaan, minä päivänä se lähetettiin."}
+      - {type: text, text: "Yleistukipäätöksessä kerrotaan, milloin se lähetettiin."}
     objects:
       - {type: decision, document: aleksi-yleistuki}
     label: unsupported

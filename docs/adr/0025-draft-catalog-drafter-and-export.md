@@ -130,3 +130,59 @@ and the user's lock across the model calls, or need a second command to store th
   thread counts as none, so the call becomes a proposal.
 - When the call runs directly the agent's tool tells the model `done`: the tool reads from the
   command's result whether a proposal was recorded (ADR-0008 amendment 2026-11-03).
+
+**2026-11-05 — How the drafter's text is stored and shown (owner, task 7.14).**
+- Storage (migration 0010, a migration of its own since 0009 had run): `drafts.text_status`
+  (`none`, `preparing`, `ready`, `failed`), `text_requested_at`, `text_failure_reason` and
+  `drafted`, the drafted fields' kept claims and removed counts per field, encrypted. Its
+  citations are `citations` rows owned by the draft. `removed_claims` in the view is summed from
+  `drafted`.
+- A drafted field's text is rendered from its claims in code (`drafts/drafted.py`): one
+  paragraph, each slot as its stored value in the letter's language (dates `28.9.2026`, amounts
+  `412,00 €`, `€/kk` / `€/mån` per month, a count of days bare since the model writes the word in
+  its grammatical case), each legal claim followed by its sections from the corpus, `(938/2014,
+  34 §)`. A case claim adds nothing: it cites the decision attached to the letter. Claims past the
+  field's limit are left out and counted as removed.
+- What the drafter reads: the source decision (redacted), the sections its legal basis names and
+  the spec's required citations for its benefit, served on the start of the decision's period
+  (its decision date without one), and the words of the draft's choices. Not the user's own text
+  fields. Claims are `legal` or `case`; the drafter writes no `catalog` claim, so no catalog text
+  becomes public (ADR-0022). At most six claims per field; one prompt per type
+  (`draft_<type>` v1).
+- A run fails when a required drafted field keeps no claim (`field_removed`), its answer is
+  invalid twice (`invalid_answer`), or the gateway refuses or the budget is spent
+  (`models_unavailable`); an unavailable model is retried four times, as for explanations. A
+  failed run leaves the fields and an earlier run's claims as they were. A draft submitted or
+  discarded before the outcome lands is recorded `draft_closed` without a model call.
+- Edits: a drafted field whose text changes drops its claims and deletes their citations, and
+  the view shows it as `user_edited` (a drafted field with text and no stored claims); while the
+  drafter writes, a drafted field takes no edit (`text_preparing`). Asking again replaces every
+  drafted field, the user's edited ones included: the UI asks before it does, and an agent's call
+  is refused while a drafted field holds the user's text (`user_text`, review).
+- `GET /v1/drafts/{id}` types `field_details` by the spec, in its order (a stored field outside
+  the spec is left out): a slot with its value resolved from the source decision as it is now,
+  a drafted field with its claims as views, `spec_version` the spec's version.
+- Chat offers `generate_draft_text`; the tool tells the model the text is written in the
+  background. Adding it changed the chat requests' tool list, so the in-scope chat cassettes were
+  recorded again.
+
+**2026-11-06 — How the export lays out a letter (owner-approved plan, task 7.15).**
+- `python-docx` 1.2 and `reportlab` 5.0 are runtime dependencies (`reportlab` moved from dev),
+  each capped at the minor version; `types-reportlab` stays a dev dependency.
+- Each line of the stored body is one line of the letter. The layout comes from the spec's
+  template in the letter's language: the first line is the title; a fixed template line after a
+  blank line and before text, with no placeholder, no `___` blank and no `- ` mark, is a section
+  heading, and a body line equal to one after a blank line is set as a heading. A type without a
+  spec gets its title and plain text. Both files are A4. The PDF embeds the Vera font that ships
+  with reportlab: a character outside it (Sámi ŋ and ŧ, Polish, CJK) is written without an error
+  but shows no glyph (STATUS.md, a wider font is an owner decision). It is written with
+  reportlab's `invariant` flag (no creation time, the same bytes for the same letter). Control
+  characters XML can't hold are left out of both files. Both files name no author.
+- The note that the letter was prepared with rAIndeer and that the user submits it is each
+  page's footer, in the letter's language (owner's sign-off pending, STATUS.md).
+- The file name is the type and the export day in Helsinki (`appeal-2026-11-06.pdf`), from the
+  request's clock, so the demo clock (ADR-0027) applies.
+- A discarded draft is a 404 like a missing one, as `GET /v1/drafts/{id}` (the 2026-11-03
+  amendment's "the export keeps it" is the account export bundle). A draft with no body, written
+  before task 7.10, is 409 `no_body`. Every other status exports, also while the drafter writes:
+  the letter is the body as stored then.

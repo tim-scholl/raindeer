@@ -1,13 +1,14 @@
 """One repository per case table. The encrypted columns are listed per repository and must
 match the `bytes` columns in `db.models.case_file` (tested)."""
 
-from collections.abc import Mapping
-from datetime import date
+from collections.abc import Collection, Mapping
+from dataclasses import dataclass
+from datetime import date, datetime
 from types import MappingProxyType
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 
 from raindeer.db.codec import to_json_value
@@ -23,6 +24,7 @@ from raindeer.domain.models import (
     Decision,
     Document,
     Draft,
+    Explanation,
     Extraction,
     Fact,
     Finding,
@@ -34,6 +36,7 @@ from raindeer.domain.refs import ObjectRef, ObjectType
 from raindeer.domain.statuses import (
     DeadlineStatus,
     DecisionStatus,
+    ExplanationStatus,
     FactStatus,
     FindingStatus,
     NotificationStatus,
@@ -233,7 +236,7 @@ class ScenarioRepository(CaseRepository[Scenario]):
 class DraftRepository(CaseRepository[Draft]):
     table = _tables["drafts"]
     model = Draft
-    encrypted_columns = frozenset({"fields", "body", "translation"})
+    encrypted_columns = frozenset({"fields", "body", "translation", "drafted"})
     ref_columns = MappingProxyType({"source_object": "source_object"})
 
 
@@ -242,6 +245,20 @@ class CitationRepository(CaseRepository[Citation]):
     model = Citation
     encrypted_columns = frozenset({"claim"})
     ref_columns = MappingProxyType({"owner": "owner"})
+
+    async def delete_owned(self, owner: ObjectRef, ids: Collection[UUID]) -> None:
+        """Delete the owner's citations among `ids`: a drafted field the user edited, or one the
+        drafter writes again, drops its claims and their citations (ADR-0025)."""
+        if not ids:
+            return
+        await self._session.execute(
+            delete(self.table).where(
+                self.table.c.user_id == self.user_id,
+                self.table.c.owner_type == owner.type.value,
+                self.table.c.owner_id == owner.id,
+                self.table.c.id.in_(list(ids)),
+            )
+        )
 
 
 class NotificationRepository(CaseRepository[Notification]):
@@ -278,6 +295,15 @@ class NotificationRepository(CaseRepository[Notification]):
         return [self._to_model(dict(row)) for row in result.mappings()]
 
 
+@dataclass(frozen=True)
+class ChatThreadRow:
+    thread_id: UUID
+    context_object: ObjectRef | None
+    message_count: int
+    created_at: datetime
+    last_message_at: datetime
+
+
 class ChatMessageRepository(CaseRepository[ChatMessage]):
     table = _tables["chat_messages"]
     model = ChatMessage
@@ -303,6 +329,118 @@ class ChatMessageRepository(CaseRepository[ChatMessage]):
         threads: list[UUID] = list((await self._session.execute(statement)).scalars())
         return threads[0] if len(threads) == 1 else None
 
+    async def in_thread(self, thread_id: UUID) -> list[ChatMessage]:
+        """The thread's messages, oldest first (UUIDv7 ids sort by time)."""
+        statement = (
+            self._select().where(self.table.c.thread_id == thread_id).order_by(self.table.c.id)
+        )
+        result = await self._session.execute(statement)
+        return [self._to_model(dict(row)) for row in result.mappings()]
+
+    async def first_in_thread(self, thread_id: UUID) -> ChatMessage | None:
+        """The message that started the thread: it holds the thread's context."""
+        statement = (
+            self._select()
+            .where(self.table.c.thread_id == thread_id)
+            .order_by(self.table.c.id)
+            .limit(1)
+        )
+        return await self._one(statement)
+
+    async def of_turn(self, thread_id: UUID, correlation_id: UUID) -> list[ChatMessage]:
+        """The messages one chat turn wrote in its thread (its question, then its answer once
+        recorded): the commands of a turn share its correlation id (ADR-0023)."""
+        events = _tables["events"]
+        statement = (
+            self._select()
+            .join(
+                events,
+                (events.c.user_id == self.table.c.user_id)
+                & (events.c.id == self.table.c.origin_event_id),
+            )
+            .where(self.table.c.thread_id == thread_id, events.c.correlation_id == correlation_id)
+            .order_by(self.table.c.id)
+        )
+        result = await self._session.execute(statement)
+        return [self._to_model(dict(row)) for row in result.mappings()]
+
+    async def threads(self, context: ObjectRef | None = None) -> list[ChatThreadRow]:
+        """One row per thread, most recently active first; only the threads on `context` when
+        given. Counts and times only: no message is decrypted."""
+        c = self.table.c
+        statement = (
+            select(
+                c.thread_id,
+                c.context_object_type,
+                c.context_object_id,
+                func.count().label("message_count"),
+                func.min(c.created_at).label("created_at"),
+                func.max(c.created_at).label("last_message_at"),
+            )
+            .where(c.user_id == self.user_id)
+            .group_by(c.thread_id, c.context_object_type, c.context_object_id)
+            .order_by(func.max(c.created_at).desc(), c.thread_id.desc())
+        )
+        if context is not None:
+            statement = statement.where(
+                c.context_object_type == context.type.value, c.context_object_id == context.id
+            )
+        rows = (await self._session.execute(statement)).mappings()
+        return [
+            ChatThreadRow(
+                thread_id=row["thread_id"],
+                context_object=None
+                if row["context_object_type"] is None
+                else ObjectRef(type=row["context_object_type"], id=row["context_object_id"]),
+                message_count=row["message_count"],
+                created_at=row["created_at"],
+                last_message_at=row["last_message_at"],
+            )
+            for row in rows
+        ]
+
+
+class ExplanationRepository(CaseRepository[Explanation]):
+    table = _tables["explanations"]
+    model = Explanation
+    encrypted_columns = frozenset({"content"})
+
+    async def current_for_update(
+        self, decision_id: UUID, locale: str, prompt_version: str
+    ) -> Explanation | None:
+        """The decision's `preparing` or `ready` explanation in this locale and prompt version,
+        locked; at most one exists (a partial unique index, ADR-0024)."""
+        statement = (
+            self._select()
+            .where(
+                self.table.c.decision_id == decision_id,
+                self.table.c.locale == locale,
+                self.table.c.prompt_version == prompt_version,
+                self.table.c.status.in_(
+                    [ExplanationStatus.PREPARING.value, ExplanationStatus.READY.value]
+                ),
+            )
+            .with_for_update()
+        )
+        return await self._one(statement)
+
+    async def newest(
+        self, decision_id: UUID, locale: str, prompt_version: str
+    ) -> Explanation | None:
+        """The decision's latest explanation in this locale and prompt version, in any status
+        (UUIDv7 ids sort by time)."""
+        statement = (
+            self._select()
+            .where(
+                self.table.c.decision_id == decision_id,
+                self.table.c.locale == locale,
+                self.table.c.prompt_version == prompt_version,
+            )
+            .order_by(self.table.c.id.desc())
+            .limit(1)
+        )
+        return await self._one(statement)
+
 
 # The repository of each case object type: export reads every one, provenance looks objects up.
 CASE_REPOSITORIES: Mapping[ObjectType, type[CaseRepository[Any]]] = MappingProxyType(
@@ -320,5 +458,6 @@ CASE_REPOSITORIES: Mapping[ObjectType, type[CaseRepository[Any]]] = MappingProxy
         ObjectType.CITATION: CitationRepository,
         ObjectType.NOTIFICATION: NotificationRepository,
         ObjectType.CHAT_MESSAGE: ChatMessageRepository,
+        ObjectType.EXPLANATION: ExplanationRepository,
     }
 )

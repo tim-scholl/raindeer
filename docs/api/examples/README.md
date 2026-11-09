@@ -43,7 +43,7 @@ locale and shows `provenance` as the badge. Text runs never contain digits.
 
 ## Changes since M1
 
-On `phase-7/agents`, reaching `main` with M2 (task notes in `docs/tasks/phase-7.md`):
+On `phase-7/agents`, reaching `main` with M3 (M2 dropped, owner 2026-11-05; task notes in `docs/tasks/phase-7.md`):
 - 7.7: `DraftStatus.discarded` and the user action `discard_draft` (offered on a draft in
   `drafting` or `ready`); a discarded draft leaves `GET /v1/drafts` and its detail answers 404;
   `advance_draft_status` refuses `discarded` (422); editing a discarded draft is 409;
@@ -55,3 +55,11 @@ On `phase-7/agents`, reaching `main` with M2 (task notes in `docs/tasks/phase-7.
   (also in `DraftDetail`); a type without a spec can't be created; `create_draft` and
   `update_draft_fields` refuse with 422 codes listed in the ADR-0008 amendment of 2026-11-04;
   every edit renders `body` again.
+- 7.14: `GET /v1/drafts/{id}` fills in `spec_version`, `field_details` typed by the spec (a
+  slot's value, a drafted field's claims, `user_edited`), `removed_claims` and `text_status`;
+  `generate_draft_text` works (it was 501), and `update_draft_fields` answers 422
+  `text_preparing` for a drafted field while the drafter writes. The export bundle is at schema
+  version 6 (the draft's text status and drafted claims).
+- 7.15: `GET /v1/drafts/{id}/export?format=docx|pdf` works (it was 501): an attachment named
+  `<type>-<YYYY-MM-DD>.<ext>` by the export day; 404 for a missing, another user's or a
+  discarded draft, 409 `no_body` for a draft without a body (written before 7.10).

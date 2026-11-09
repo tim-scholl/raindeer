@@ -121,3 +121,19 @@ class VerifiedText(DomainModel):
 
     claims: tuple[Claim, ...]
     removed_claims: NonNegativeInt = 0
+
+
+class ShownClaim(DomainModel):
+    """A kept claim with the values its slots had when the verifier judged it (task 7.12): what
+    is stored and shown, so a later change to an object can't put an unjudged value in it."""
+
+    claim: Claim
+    # One per value slot of the claim, in part order.
+    slots: tuple[ResolvedSlot, ...] = ()
+
+    @model_validator(mode="after")
+    def _slots_match_the_parts(self) -> Self:
+        named = [(p.slot, p.ref) for p in self.claim.parts if isinstance(p, ValueSlot)]
+        if named != [(s.slot, s.ref) for s in self.slots]:
+            raise ValueError("the resolved slots don't match the claim's value slots")
+        return self

@@ -5,7 +5,8 @@ back; repeat until the model answers without tool calls. A run fails with `Agent
 - the step limit is reached (6 by default, as for chat);
 - an answer is cut off at the output limit (`finish_reason` `length`);
 - a second call in the run has arguments that don't fit its tool. The first gets one corrective
-  tool error, listing error types and places, never values;
+  tool error, listing error types and places, never values. A list sent as a JSON-encoded
+  string is decoded first (`_decoded`, task 7.16b);
 - the model answers with neither text nor tool calls.
 
 What goes back to the model is typed for the egress guard: tool results as their tools made them
@@ -19,7 +20,8 @@ import json
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
-from typing import Any
+from types import UnionType
+from typing import Any, Union, get_args, get_origin
 
 import structlog
 from pydantic import BaseModel, ValidationError
@@ -30,7 +32,7 @@ from raindeer.agents.tools import Tool, ToolContext, ToolOutput, redacted
 from raindeer.domain.refs import ObjectRef
 from raindeer.llm.aliases import Alias
 from raindeer.llm.client import LlmClient
-from raindeer.llm.types import CallContext, ChatResult, Message, ToolCall
+from raindeer.llm.types import CallContext, Message, ToolCall
 
 logger = structlog.get_logger(__name__)
 
@@ -107,6 +109,9 @@ class AgentResult:
     tool_calls: tuple[ToolCallRecord, ...]
     # What the tools returned, for the claims' checks and the verifier (ADR-0024, task 7.11).
     evidence: RunEvidence
+    # The messages sent on the last step, typed for the egress guard: a follow-up call (the chat
+    # agent's claims, task 7.13) continues from them. Without the final answer.
+    conversation: tuple[Message, ...] = field(default=(), repr=False)
 
 
 type OnToolCall = Callable[[ToolCallRecord], Awaitable[None]]
@@ -168,10 +173,15 @@ async def run_agent(
                     },
                 )
                 return AgentResult(
-                    text=result.text, steps=step, tool_calls=tuple(records), evidence=evidence
+                    text=result.text,
+                    steps=step,
+                    tool_calls=tuple(records),
+                    evidence=evidence,
+                    conversation=tuple(conversation),
                 )
-            conversation.append(await _assistant_turn(result, tools))
-            for call in result.tool_calls:
+            calls = [_decoded(call, tools) for call in result.tool_calls]
+            conversation.append(await _assistant_turn(result.text, calls, tools))
+            for call in calls:
                 position = run.first_position + len(records)
                 try:
                     output = await _call(tools, call, replace(run.context, position=position))
@@ -190,20 +200,69 @@ async def run_agent(
         raise _failed(run, AgentFailure.STEP_LIMIT, run.step_limit)
 
 
-async def _assistant_turn(result: ChatResult, tools: dict[str, Tool[Any]]) -> Message:
+def _decoded(call: ToolCall, tools: dict[str, Tool[Any]]) -> ToolCall:
+    """The call with each list its model sent as a JSON-encoded string decoded, as the explain
+    alias sent `statutes` (task 7.16b): its tool gets a list, and the arguments going back hold
+    no escaped quotes, across which redaction took a statute id for a name and broke the JSON.
+    Only a field whose type takes a list is decoded; a string field keeps list-like text. Any
+    other call stays as the model wrote it, byte for byte, so recorded requests keep their
+    hashes."""
+    tool = tools.get(call.name)
+    if tool is None:
+        return call
+    try:
+        raw = json.loads(call.arguments or "{}")
+    except ValueError:
+        return call
+    if not isinstance(raw, dict):
+        return call
+    fields = tool.arguments.model_fields
+    decoded = {
+        key: _list_or_value(value)
+        if key in fields and _takes_list(fields[key].annotation)
+        else value
+        for key, value in raw.items()
+    }
+    if decoded == raw:
+        return call
+    return replace(call, arguments=json.dumps(decoded, ensure_ascii=False))
+
+
+def _takes_list(annotation: object) -> bool:
+    """Whether a field's type is a list, or a union with one (`list[X] | None`)."""
+    if get_origin(annotation) is list:
+        return True
+    return get_origin(annotation) in (Union, UnionType) and any(
+        _takes_list(member) for member in get_args(annotation)
+    )
+
+
+def _list_or_value(value: object) -> object:
+    if not isinstance(value, str):
+        return value
+    try:
+        found = json.loads(value)
+    except ValueError:
+        return value
+    return found if isinstance(found, list) else value
+
+
+async def _assistant_turn(
+    text: str | None, calls: Sequence[ToolCall], tools: dict[str, Tool[Any]]
+) -> Message:
     """The model's tool-call turn as it goes back to the model: its text and arguments redacted,
     since the egress guard takes nothing else, and a made-up tool name replaced (ADR-0023
     amendment, task 7.6)."""
-    calls = [
+    sent = [
         ToolCall(
             id=call.id,
             name=call.name if call.name in tools else UNKNOWN_TOOL,
             arguments=await redacted(call.arguments),
         )
-        for call in result.tool_calls
+        for call in calls
     ]
-    text = await redacted(result.text) if result.text else ""
-    return Message("assistant", text, tool_calls=tuple(calls))
+    said = await redacted(text) if text else ""
+    return Message("assistant", said, tool_calls=tuple(sent))
 
 
 async def _call(tools: dict[str, Tool[Any]], call: ToolCall, ctx: ToolContext) -> ToolOutput:

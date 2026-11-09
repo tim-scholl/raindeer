@@ -3,7 +3,9 @@
 The given fields are merged into the stored ones and the body is rendered again (ADR-0025).
 Only the spec's fields are accepted, each within its limit, and at most 20,000 characters in all;
 slots are the system's to fill, and an agent may set only `choice` fields. Allowed while the
-draft is `drafting` or `ready`; an edit of a `ready` draft returns it to `drafting`.
+draft is `drafting` or `ready`; an edit of a `ready` draft returns it to `drafting`. A drafted
+field whose text changes drops its claims and their citations: it is the user's text now (task
+7.14); it takes no edit while the drafter writes (`text_preparing`).
 """
 
 from collections.abc import Sequence
@@ -19,6 +21,7 @@ from pydantic import (
 )
 
 from raindeer.commands._case import touched_at
+from raindeer.commands._draft_text import drafted_fields, drop_drafted
 from raindeer.commands._drafts import (
     body_of,
     draft_ref,
@@ -38,7 +41,7 @@ from raindeer.domain.actors import ActorKind
 from raindeer.domain.findings import Identifier
 from raindeer.domain.lifecycles import DRAFT_LIFECYCLE
 from raindeer.domain.refs import ResultRef
-from raindeer.domain.statuses import DraftStatus
+from raindeer.domain.statuses import DraftStatus, DraftTextStatus
 from raindeer.drafts.catalog import draft_specs
 from raindeer.drafts.fields import field_problems
 
@@ -94,9 +97,18 @@ async def update_draft_fields(ctx: CommandContext, input: UpdateDraftFields) -> 
     problems = field_problems(spec, draft.fields, input.fields, by_agent=by_agent)
     if problems:
         raise InvalidInputError(_NAME, problems)
+    # A drafted field whose text changes is the user's from now on (ADR-0025).
+    drafted = {f.name for f in drafted_fields(spec)}
+    edited = [n for n, text in input.fields.items() if n in drafted and text != draft.fields.get(n)]
+    if edited and draft.text_status is DraftTextStatus.PREPARING:
+        # The drafter's outcome would overwrite the edit.
+        raise InvalidInputError(
+            _NAME, [{"loc": ["fields", name], "type": "text_preparing"} for name in edited]
+        )
     changed = draft.evolve(
         fields={**draft.fields, **input.fields},
         status=status,
+        drafted=await drop_drafted(ctx, draft, edited),
         updated_at=touched_at(ctx, draft),
     )
     changed = changed.evolve(body=body_of(spec, changed, decision))

@@ -24,6 +24,7 @@ from raindeer.db.repositories import (
     DocumentRepository,
     DraftRepository,
     EventRepository,
+    ExplanationRepository,
     ExtractionRepository,
     FactRepository,
     FindingRepository,
@@ -36,7 +37,18 @@ from raindeer.db.repositories import (
 from raindeer.domain import models
 from raindeer.domain.actors import ActorKind
 from raindeer.domain.base import CaseObject
-from raindeer.domain.drafts import DraftType
+from raindeer.domain.claims import (
+    Claim,
+    ClaimKind,
+    ObjectCitation,
+    ResolvedSlot,
+    SectionCitation,
+    ShownClaim,
+    TextRun,
+    ValueSlot,
+)
+from raindeer.domain.drafts import DraftedField, DraftedText, DraftType
+from raindeer.domain.explanations import ExplainedMode, ExplanationContent
 from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.findings import AgentProposalPayload, FindingKind, Severity
 from raindeer.domain.ids import new_id
@@ -65,6 +77,8 @@ from raindeer.domain.statuses import (
     DecisionStatus,
     DocumentStatus,
     DraftStatus,
+    DraftTextStatus,
+    ExplanationStatus,
     ExtractionStatus,
     FactStatus,
     FindingStatus,
@@ -282,6 +296,32 @@ def make_draft(owner: Owner) -> models.Draft:
         submitted_at=NOW,
         reply_due=date(2026, 12, 1),
         status=DraftStatus.SUBMITTED,
+        text_status=DraftTextStatus.READY,
+        text_requested_at=NOW,
+        drafted=DraftedText(fields={"grounds": DraftedField(claims=(_amount_claim(owner),))}),
+    )
+
+
+def _amount_claim(owner: Owner) -> ShownClaim:
+    """A case claim about the decision's amount, with the sentinel amount as its slot's value."""
+    decision = ObjectRef(type=ObjectType.DECISION, id=owner.decision_id)
+    return ShownClaim(
+        claim=Claim(
+            kind=ClaimKind.CASE,
+            parts=(
+                TextRun(text="TEST amount "),
+                ValueSlot(slot="decision.amount", ref=owner.decision_id),
+            ),
+            citations=(ObjectCitation(object=decision),),
+        ),
+        slots=(
+            ResolvedSlot(
+                slot="decision.amount",
+                ref=owner.decision_id,
+                value=MoneyValue(value=SENTINEL_MONEY),
+                provenance=ProvenanceKind.DOCUMENT,
+            ),
+        ),
     )
 
 
@@ -309,14 +349,61 @@ def make_notification(owner: Owner) -> models.Notification:
 
 
 def make_chat_message(owner: Owner) -> models.ChatMessage:
+    # A question: an answer's text runs can't hold the sentinel's digits. An answer with its
+    # tool calls is checked raw in tests/commands/test_commands_chat.py.
     return models.ChatMessage(
         **_shared(owner),
         thread_id=new_id(),
         context_object=ObjectRef(type=ObjectType.DECISION, id=owner.decision_id),
-        role=ChatRole.ASSISTANT,
-        content=f"content {SENTINEL}",
-        tool_calls=({"name": "get_fact", "arguments": {"note": SENTINEL}},),
+        role=ChatRole.USER,
+        content=f"TEST question {SENTINEL}",
         status=ChatMessageStatus.COMPLETE,
+    )
+
+
+def make_explanation(owner: Owner) -> models.Explanation:
+    decision = ObjectRef(type=ObjectType.DECISION, id=owner.decision_id)
+    headline = ShownClaim(
+        claim=Claim(
+            kind=ClaimKind.CASE,
+            parts=(
+                TextRun(text="TEST amount "),
+                ValueSlot(slot="decision.amount", ref=owner.decision_id),
+            ),
+            citations=(ObjectCitation(object=decision),),
+        ),
+        slots=(
+            ResolvedSlot(
+                slot="decision.amount",
+                ref=owner.decision_id,
+                value=MoneyValue(value=SENTINEL_MONEY),
+                provenance=ProvenanceKind.DOCUMENT,
+            ),
+        ),
+    )
+    legal = ShownClaim(
+        claim=Claim(
+            kind=ClaimKind.LEGAL,
+            parts=(TextRun(text="TEST legal claim."),),
+            citations=(SectionCitation(section_version_id=owner.section_version_id),),
+        )
+    )
+    content = ExplanationContent(
+        headline=headline,
+        plain_language=ExplainedMode(removed_claims=1),
+        easy_language=ExplainedMode(),
+        legal_detail=ExplainedMode(claims=(legal,)),
+        unresolved_legal_basis=(f"TEST {SENTINEL}",),
+    )
+    return models.Explanation(
+        **_shared(owner),
+        decision_id=owner.decision_id,
+        locale=Locale.SV,
+        prompt_version="explain_decision/v1",
+        as_of=date(2026, 9, 1),
+        content=content,
+        removed_claims=1,
+        status=ExplanationStatus.READY,
     )
 
 
@@ -335,6 +422,7 @@ CASE_SAMPLES: dict[str, Callable[[Owner], CaseObject]] = {
     "citations": make_citation,
     "notifications": make_notification,
     "chat_messages": make_chat_message,
+    "explanations": make_explanation,
 }
 
 CASE_REPOSITORIES: dict[str, type[CaseRepository[Any]]] = {
@@ -351,6 +439,7 @@ CASE_REPOSITORIES: dict[str, type[CaseRepository[Any]]] = {
     "citations": CitationRepository,
     "notifications": NotificationRepository,
     "chat_messages": ChatMessageRepository,
+    "explanations": ExplanationRepository,
 }
 
 

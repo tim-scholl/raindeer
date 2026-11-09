@@ -7,6 +7,9 @@ with `raindeer.evals.documents.identifiers`, an independent implementation.
 
 import pytest
 
+from raindeer.domain.claims import TextRun
+from raindeer.evals.agents.claims import load_claims
+from raindeer.evals.agents.questions import load_questions
 from raindeer.security import pii
 from raindeer.security.pii import (
     Placeholder,
@@ -299,6 +302,9 @@ ADDRESS_SAMPLES: list[tuple[str, list[str]]] = [
     ("Maksun saaja: VIRTANEN MATTI\nRANTARAITTI 14 C 3\n00180 HELSINKI", ["RANTARAITTI 14 C 3"]),
     ("Asunto: Pellervontie 3 C, 00610 Helsinki", ["Pellervontie 3 C"]),
     ("Kohde: Kauppakuja 7 90100 Oulu", ["Kauppakuja 7"]),
+    # Owner, task 7.3b: the synthetic Swedish decision's street.
+    ("Mikael Lindqvist\nHandelsesplanaden 18 B 9\n65100 Vasa", ["Handelsesplanaden 18 B 9"]),
+    ("Osoite: Pohjoisesplanadi 11 A 3, 00100 Helsinki", ["Pohjoisesplanadi 11 A 3"]),
 ]
 
 
@@ -379,6 +385,25 @@ def test_a_missing_spacy_model_raises_instead_of_downloading(
 def test_amounts_dates_and_benefit_terms_survive_redaction() -> None:
     text = "Yleistuki on 1 234,56 euroa kuukaudessa ajalla 1.9.2026\N{EN DASH}31.8.2027. Kela."
     assert redact(text) == text
+
+
+# The decision JSON the agents read (task 7.12): the model tags this start date as a name.
+DECISION_JSON = (
+    '{"period": {"value": {"start": "2026-09-01", "end": "2027-08-31"}, '
+    '"provenance": "document"}, "decision_date": {"value": "2026-09-04"}}'
+)
+
+
+def test_an_iso_date_is_never_a_name() -> None:
+    # ADR-0017 amendment 2026-11-05 (owner, task 7.12).
+    assert redact(DECISION_JSON) == DECISION_JSON
+    assert redact('{"start": "2026-09-01"}') == '{"start": "2026-09-01"}'
+
+
+def test_a_name_next_to_an_iso_date_is_still_redacted() -> None:
+    redacted = redact('{"name": "Jari Salonen", "start": "2026-09-01"}')
+    assert "Salonen" not in redacted
+    assert "2026-09-01" in redacted
 
 
 # --- statute and company names kept (task 7.3, ADR-0017 amendment 2026-11-02) ----------------
@@ -527,3 +552,225 @@ def test_overlapping_kept_ranges_and_ones_reaching_outside_the_span() -> None:
 
 def test_a_name_span_with_nothing_protected_is_replaced_whole() -> None:
     assert _parts("Laskun päivämäärä 22.9.2026\r\n", "22.9.2026\r\n") == ["22.9.2026\r\n"]
+
+
+# --- Swedish text (task 7.3b, ADR-0017 amendment 2026-11-06) --------------------------------
+
+# Texts of the agent eval (`evals/golden/agents/`) whose words the Finnish model took for names.
+SWEDISH_EVAL_TEXTS = [
+    "Ändring i ett beslut om bostadsbidrag söks genom besvär hos besvärsnämnden för social "
+    "trygghet.",
+    "Den som får bostadsbidrag ska meddela FPA om hushållet byter bostad.",
+    "Vem ska besvären riktas till, och vart skickar jag dem?",
+    # Tagged by the Swedish model when "FPA" is title-cased like the Finnish model's input.
+    "Måste jag meddela FPA om jag flyttar?",
+]
+
+# The synthetic Swedish decision's text layer (mikael-bostadsbidrag), as intake sends it.
+SWEDISH_DECISION_EXCERPT = (
+    "Decision letter:\n\nTEST \N{EN DASH} SYNTETISKT TESTDOKUMENT, INTE ETT VERKLIGT DOKUMENT\n"
+    "TEST · sida 1\nFPA\nFolkpensionsanstalten\nBoendestöd\nBESLUT\n"
+    "Beslutsdatum 11.6.2026\nMikael Lindqvist\n65100 Vasa\nAllmänt bostadsbidrag\n"
+    "Sökande Mikael Lindqvist\nMotivering\n"
+    "Bostadsbidragets belopp påverkas av hushållets inkomster, boendeutgifter, hushållets "
+    "storlek och bostadens\nkommun. Hushållet består av en person.\n"
+    "Som boendeutgift har hyran 640,00 € per månad beaktats. Vatten och värme ingår i hyran.\n"
+    "Som inkomst har dina förvärvsinkomster beaktats.\n"
+)
+
+PERSONAS = [
+    "Mikael Lindqvist",
+    "Börje Holm",
+    "Aleksi Niemelä",
+    "Iida Testilä",
+    "Jari Salonen",
+    "Sanna Heikkilä",
+    "Marjatta Koskinen",
+    "Hanna Kivelä",
+    "Noora Kallio",
+    "Riikka Laine",
+]
+
+# A sentence's first words, after a preposition, in capitals, inflected, the surname alone.
+SWEDISH_FRAMES = [
+    "{name} har fått bostadsbidrag.",
+    "Beslutet skickades till {name} den 12 juni.",
+    "Mottagare: {NAME}",
+    "Sökande {name}, 65100 Vasa",
+    "Jag heter {name} och bor i Vasa.",
+    "Hej, det är {first} här.",
+    "{first}s ansökan godkändes.",
+    "Kontakta {last} om beslutet.",
+]
+
+# Not regressions: the Finnish model alone, as before task 7.3b, missed these 7 too, and 16 more
+# of the 80 (ADR-0017 amendment 2026-11-06). No sentence it redacted leaks now. Finnish names in
+# Swedish sentences that neither model finds:
+KNOWN_SWEDISH_MISSES = {
+    ("Iida Testilä", 1),
+    ("Iida Testilä", 5),
+    ("Iida Testilä", 7),
+    ("Jari Salonen", 7),
+    ("Marjatta Koskinen", 7),
+    # A sentence without a function word isn't told as Swedish and goes to the Finnish model.
+    ("Börje Holm", 6),
+    ("Iida Testilä", 6),
+}
+
+
+def _swedish_cases() -> list[tuple[str, list[str]]]:
+    cases = []
+    for name in PERSONAS:
+        first, last = name.split()
+        for index, frame in enumerate(SWEDISH_FRAMES):
+            if (name, index) in KNOWN_SWEDISH_MISSES:
+                continue
+            text = frame.format(name=name, NAME=name.upper(), first=first, last=last)
+            words = [word for word in (first, last) if word.lower() in text.lower()]
+            cases.append((text, words))
+    return cases
+
+
+@pytest.mark.parametrize("text", SWEDISH_EVAL_TEXTS)
+def test_the_words_of_swedish_text_reach_the_model(text: str) -> None:
+    assert redact(text) == text
+
+
+def test_the_swedish_decisions_terms_reach_the_model_and_the_applicant_does_not() -> None:
+    redacted = redact(SWEDISH_DECISION_EXCERPT)
+    for kept in ("Folkpensionsanstalten", "Boendestöd", "Som inkomst", "Bostadsbidragets"):
+        assert kept in redacted
+    assert "Mikael" not in redacted
+    assert "Lindqvist" not in redacted
+
+
+@pytest.mark.parametrize(("text", "words"), _swedish_cases())
+def test_a_persons_name_in_swedish_text_is_still_redacted(text: str, words: list[str]) -> None:
+    redacted = redact(text)
+    for word in words:
+        assert word.lower() not in redacted.lower(), redacted
+    assert Placeholder.NAME in redacted
+
+
+@pytest.mark.parametrize(
+    ("text", "words"),
+    [
+        ("Mikael Lindqvist on saanut asumistukea.", ["Mikael", "Lindqvist"]),
+        ("En ymmärrä, miksi Börje Holm sai päätöksen.", ["Börje", "Holm"]),
+        ("Päätös lähetettiin Iida Testilälle.", ["Iida", "Testilä"]),
+        ("Saaja: MARJATTA KOSKINEN", ["MARJATTA", "KOSKINEN"]),
+    ],
+)
+def test_a_persons_name_in_finnish_text_is_still_redacted(text: str, words: list[str]) -> None:
+    assert not pii._is_swedish(text)
+    redacted = redact(text)
+    for word in words:
+        assert word not in redacted, redacted
+
+
+@pytest.mark.parametrize(
+    ("text", "swedish"),
+    [
+        ("Vem ska besvären riktas till, och vart skickar jag dem?", True),
+        ("Den som får bostadsbidrag ska meddela FPA.", True),
+        ("Ändring i ett beslut om bostadsbidrag söks genom besvär.", True),
+        ("Asumistukipäätökseen voi hakea muutosta, jos päätös on väärä.", False),
+        # "en" is Finnish too ("I don't"), so it isn't counted.
+        ("En ymmärrä päätöstä.", False),
+        ("Lag om allmänt bostadsbidrag on sovellettu laki, ja se on voimassa.", False),
+        ("How do I appeal the decision?", False),
+        ("", False),
+    ],
+)
+def test_swedish_text_is_told_by_its_function_words(text: str, swedish: bool) -> None:
+    assert pii._is_swedish(text) is swedish
+
+
+def test_a_missing_swedish_model_raises_instead_of_downloading(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import spacy.util
+
+    monkeypatch.setattr(spacy.util, "is_package", lambda name: name != pii._SWEDISH_MODEL)
+    pii._swedish_pipeline.cache_clear()
+    try:
+        with pytest.raises(RedactionModelMissingError):
+            redact("Vem ska besvären riktas till, och vart skickar jag dem?")
+        # Finnish text doesn't need it.
+        assert redact("Kela.") == "Kela."
+    finally:
+        pii._swedish_pipeline.cache_clear()
+
+
+def _eval_texts() -> list[tuple[str, str, str]]:
+    claims = [
+        (
+            claim.id,
+            str(claim.language),
+            "".join(
+                part.text if isinstance(part, TextRun) else f"[{part.slot}]" for part in claim.parts
+            ),
+        )
+        for claim in load_claims().claims
+    ]
+    questions = load_questions()
+    asked = [
+        (question.id, str(question.language), question.question)
+        for question in [*questions.questions, *questions.out_of_scope]
+    ]
+    return claims + asked
+
+
+def test_no_text_of_the_agent_eval_is_changed_by_redaction() -> None:
+    # The golden claims and questions hold no names (task 7.8), so any change is a false positive.
+    texts = _eval_texts()
+    assert len(texts) >= 126
+    changed = [(id_, redact(text)) for id_, _, text in texts if redact(text) != text]
+    assert changed == []
+    misread = [id_ for id_, language, text in texts if pii._is_swedish(text) != (language == "sv")]
+    assert misread == []
+
+
+# The decision JSON the agents read for Mikael (task 7.12's shape): its one Swedish function word
+# is inside the act's name.
+SWEDISH_DECISION_JSON = (
+    '{"benefit": "housing_allowance", "period": {"value": {"start": "2026-07-01", "end": null}}, '
+    '"amount": {"value": {"cents": 29600, "currency": "EUR"}, "provenance": "document"}, '
+    '"legal_basis": ["Lagen om allmänt bostadsbidrag (938/2014) 7 §"], '
+    '"appeal": {"type": "appeal", "recipient": "FPA, PB 10, 00056 FPA", "period_days": 30}}'
+)
+
+
+def test_the_words_of_a_corpus_act_name_dont_make_a_text_swedish() -> None:
+    assert not pii._is_swedish(SWEDISH_DECISION_JSON)
+    assert not pii._is_swedish("Päätös perustuu lakiin: Lag om allmänt bostadsbidrag.")
+    assert redact(SWEDISH_DECISION_JSON) == SWEDISH_DECISION_JSON
+
+
+def test_a_json_key_is_never_a_name() -> None:
+    # Owner, task 7.3b: the Swedish model tagged "amount" once the JSON held Swedish text.
+    text = SWEDISH_DECISION_JSON[:-1] + (
+        ', "note": "Jag vill överklaga beslutet eftersom min inkomst har ändrats och hyran är '
+        'för hög.", "applicant": "Mikael Lindqvist"}'
+    )
+    assert pii._is_swedish(text)
+    redacted = redact(text)
+    for key in ("benefit", "period", "amount", "legal_basis", "appeal", "note", "applicant"):
+        assert f'"{key}":' in redacted
+    assert "Mikael" not in redacted
+    assert "Lindqvist" not in redacted
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        'Hakija "Mikael Lindqvist": hakemus saapui ja se on hyvä.',
+        'Sökande "Mikael Lindqvist": ansökan kom in och den är bra.',
+        '{"note": "Hakija \\"Mikael Lindqvist\\": hakemus saapui ja se on hyvä."}',
+    ],
+)
+def test_a_quoted_name_before_a_colon_is_still_redacted(text: str) -> None:
+    # Only a key after "{" or "," in the field names' shape counts (review, task 7.3b).
+    redacted = redact(text)
+    assert "Mikael" not in redacted
+    assert "Lindqvist" not in redacted

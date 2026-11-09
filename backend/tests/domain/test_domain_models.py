@@ -128,6 +128,7 @@ def test_object_types_cover_every_model() -> None:
         "event",
         "notification",
         "chat_message",
+        "explanation",
     }
 
 

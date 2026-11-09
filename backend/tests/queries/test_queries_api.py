@@ -4,6 +4,7 @@ response schemas."""
 import base64
 import dataclasses
 from collections.abc import Callable, Iterator
+from pathlib import Path
 from typing import Any
 from uuid import UUID
 
@@ -57,6 +58,11 @@ EMPTY = {
     "/v1/drafts": {"drafts": []},
     "/v1/file": {"facts": []},
 }
+
+# Any recorded cassettes: the demo replays from a directory of them (ADR-0027).
+CASSETTES = (
+    Path(__file__).resolve().parents[3] / "evals" / "fixtures" / "llm" / "agents" / "explain"
+)
 
 
 @pytest.mark.parametrize("path", [*LIST_PATHS, *DETAIL_PATHS])
@@ -282,6 +288,11 @@ async def test_the_demo_clock_sets_today(
             s3_secret_key="TEST",  # type: ignore[arg-type]
             synthetic_data_only=True,
             fixed_now="2026-10-05T09:00+03:00",  # type: ignore[arg-type]
+            # The chat's model client (task 7.13): configured, never called.
+            llm_base_url="http://gateway.test",
+            llm_api_key="sk-test-key-not-a-secret",  # type: ignore[arg-type]
+            llm_replay_mode="replay",
+            llm_cassettes=CASSETTES,
         )
     )
     async with demo.router.lifespan_context(demo):

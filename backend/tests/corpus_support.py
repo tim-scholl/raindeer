@@ -82,6 +82,7 @@ async def seed_section_version(
     valid_to: date | None = None,
     temporary: bool = False,
     superseded_at: datetime | None = None,
+    repealed: bool = False,
 ) -> SectionVersion:
     """One wording of a section, with its document and section if they aren't there yet."""
     section = await seed_section(session, statute_id, key, f"{key} §")
@@ -100,6 +101,7 @@ async def seed_section_version(
         valid_to=valid_to,
         temporary=temporary,
         superseded_at=superseded_at,
+        repealed=repealed,
     )
     await CorpusRepository(session).add_section_version(version)
     return version

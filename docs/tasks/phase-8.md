@@ -112,8 +112,9 @@ Done when:
 - [x] `backend/openapi.json` has no component name containing `_` brackets or `-Input`/`-Output`
   for the types above; a test lists the component names and fails on a new one of those forms
 - [x] Every existing API test passes unchanged; `just lint test` green
-- [ ] Tim told that `openapi.json` changes (component names) when phase 8 merges; the task merges
-  with the phase, not on its own (owner, 2026-10-30)
+- [x] Tim told that `openapi.json` changes (component names) when phase 8 merges; the task merges
+  with the phase, not on its own (owner, 2026-10-30) — `main` with the renamed components merged
+  into `phase-7/agents` on 2026-11-04
 
 Notes:
 - 2026-10-30, Opus 5.5, Parke. `GET /v1/me` (`queries/me.py`): `locale`, `plain_language`,

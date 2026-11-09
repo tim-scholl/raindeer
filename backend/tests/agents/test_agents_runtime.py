@@ -2,6 +2,7 @@
 the one corrective tool error, the step limit, cut-off and empty answers, handles, what goes
 back to the model, and the run's trace."""
 
+import json
 import uuid
 from dataclasses import replace
 from typing import Any, Literal
@@ -60,6 +61,12 @@ class EchoArguments(BaseModel):
     word: Literal["yes", "no"]
 
 
+class PickArguments(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+    statutes: list[str] | None = None
+    query: str = ""
+
+
 class Tools:
     """Fake tools that record what they were called with."""
 
@@ -86,6 +93,17 @@ class Tools:
             Tool("get_item", "One item.", ItemArguments, self.get),
             Tool("echo", "Say yes or no.", EchoArguments, self.echo),
         ]
+
+
+class PickTools(Tools):
+    """The fake tools and one taking a list."""
+
+    async def pick(self, ctx: ToolContext, args: PickArguments) -> ToolOutput:
+        self.received.append(args.statutes if args.statutes is not None else args.query)
+        return ToolOutput(text=await redacted("TEST picked"))
+
+    def all(self) -> list[Tool[Any]]:
+        return [*super().all(), Tool("pick", "Pick statutes.", PickArguments, self.pick)]
 
 
 async def _first_messages() -> list[Message]:
@@ -320,6 +338,36 @@ async def test_what_goes_back_to_the_model_is_redacted() -> None:
     assert "[EMAIL]" in assistant["content"]
     assert assistant["tool_calls"][0]["function"]["arguments"] == '{"word": "yes"}'
     assert "[EMAIL]" in model.messages(0)[1]["content"]
+
+
+async def test_a_list_sent_as_a_json_string_is_decoded_before_it_runs_and_goes_back() -> None:
+    # Qwen sent `statutes` as a JSON-encoded string; redacting its escaped quotes turned a
+    # statute id into [NAME] and broke the JSON the gateway got back (task 7.16b, in-26).
+    sent = json.dumps({"statutes": json.dumps(["434/2003", "731/2001"])})
+    model = ScriptedModel([completion(calls=[tool_call("pick", sent)]), completion("TEST answer")])
+    tools = PickTools()
+
+    result, _ = await _run(model, tools)
+
+    assert result.tool_calls[0].error is None
+    assert tools.received == [["434/2003", "731/2001"]]
+    echoed = model.messages(1)[2]["tool_calls"][0]["function"]["arguments"]
+    assert json.loads(echoed) == {"statutes": ["434/2003", "731/2001"]}
+
+
+async def test_a_string_field_keeps_list_like_text_as_sent() -> None:
+    # Only a field that takes a list is decoded; a query that reads like a list stays a string.
+    query = json.dumps(["valitus", "määräaika"])
+    sent = json.dumps({"query": query})
+    model = ScriptedModel([completion(calls=[tool_call("pick", sent)]), completion("TEST answer")])
+    tools = PickTools()
+
+    result, _ = await _run(model, tools)
+
+    assert result.tool_calls[0].error is None
+    assert tools.received == [query]
+    echoed = model.messages(1)[2]["tool_calls"][0]["function"]["arguments"]
+    assert echoed == sent
 
 
 async def test_plain_first_messages_are_refused_by_the_egress_guard() -> None:

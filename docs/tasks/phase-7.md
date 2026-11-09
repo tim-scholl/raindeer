@@ -30,11 +30,12 @@ Owner decisions at planning (2026-10-31):
   prompt version (ADR-0024).
 
 Phase done when:
-- [ ] The agents' API contract (ADR-0023) is on `main` before the agents: routes, request and
+- [x] The agents' API contract (ADR-0023) is on `main` before the agents: routes, request and
   response models, the SSE events, examples under `docs/api/examples/` validated by a test, and
   the seed command (task 7.1, 7.2); the SSE framing written into ADR-0023 (7.1) and confirmed by
-  the phase 8 developer, who starts from M1, before 7.13 lands
-- [ ] `just eval agents` on the recorded run (thresholds confirmed by the owner before 7.16):
+  the phase 8 developer, who starts from M1, before 7.13 lands — M1 merged as PR #8 (2026-11-02,
+  7.1–7.3); the framing confirmed in task 8.3 (2026-11-03), before 7.13 (2026-11-05)
+- [x] `just eval agents` on the recorded run (thresholds confirmed by the owner before 7.16):
   - no digit in any model-written text run shown, and every value slot resolves to a stored
     object (code check, all answers, explanations and drafted paragraphs);
   - every shown citation points to a section version retrieved in that run and served on its
@@ -44,20 +45,39 @@ Phase done when:
   - the verifier's `supported` precision is at least 0.95 on the owner-labelled claim set (at
     least 60 claims), and the owner rates at least 95 % of the shown claims in a sample of 20
     recorded answers as supported
-- [ ] Every golden Kela decision of the seeded personas has a `ready` explanation in its letter's
+  — every gate passes but the rating, 0.938 against 0.95 (60 of 64 claims, the co-developer's
+  ratings), approved by the owner as the phase's result on 2026-11-09 (the miss accepted with its
+  causes on 2026-11-07, task 7.16b).
+  Digit-free 1.000, slots 1.000, citations 1.000, 16 of 16 out-of-scope prompts referred, 1 of 32
+  in-scope questions referred, verifier precision 1.000 on 78 labelled claims
+  (`evals/reports/eval-agents-2026-11-07.md`; the replay on 2026-11-07, task 7.17, reproduces it
+  and exits 1 on the rating gate)
+- [x] Every golden Kela decision of the seeded personas has a `ready` explanation in its letter's
   language, with a headline and at least one verified citation of its legal basis
-  (`test_phase7_flow.py` and the eval report)
-- [ ] The Aleksi story runs end to end on replayed cassettes: seed → explanation of the housing
+  (`test_phase7_flow.py` and the eval report) — all six (Aleksi's three, Jari's, Mikael's in
+  Swedish, Sanna's) in `tests/agents/test_agents_explainer_cassettes.py`, Aleksi's September
+  decision also over HTTP in `test_phase7_flow.py`; the eval report's six explanation runs, none
+  failed
+- [x] The Aleksi story runs end to end on replayed cassettes: seed → explanation of the housing
   allowance decision → a chat question about it, answered with verified claims → the agent's
   proposal to track the appeal deadline, accepted by the user → an `appeal` draft from the
   decision, its text drafted and verified → DOCX and PDF export → marked submitted
-  (`backend/tests/integration/test_phase7_flow.py`)
-- [ ] Agents write only through commands, with `Actor(agent, …)` and their command's agent mode;
+  (`backend/tests/integration/test_phase7_flow.py`) — passes locally on replay (task 7.17); the
+  drafter step replays its own cassette, recorded in 7.17 (see its notes)
+- [x] Agents write only through commands, with `Actor(agent, …)` and their command's agent mode;
   a `forbidden` command is never offered as a tool (tests); no model or provider name outside
-  `infra/litellm` (existing test); tests and CI never call a model
+  `infra/litellm` (existing test); tests and CI never call a model — the story's exact event
+  sequence in `test_phase7_flow.py` (the chat's `track_deadline` as `agent`, accepted by the
+  user); `test_forbidden_commands_are_never_offered` (`tests/agents/test_agents_tools.py`),
+  `test_agent_actor_needs_a_mode_other_than_forbidden` (`tests/commands/test_commands_registry.py`),
+  `test_no_model_or_provider_name_in_src` (`tests/llm/test_no_model_names.py`); the autouse
+  `_llm_replay_only` in `tests/conftest.py` refuses every real model transport
 - [ ] ADR-0023, ADR-0024 and ADR-0025 accepted; `just lint test` and CI green; owner ran
   `just migrate` (migrations 0008 and 0009); live spend per task in its Notes, within the
-  development cap
+  development cap — left open for CI on the M3 pull request. ADRs accepted 2026-11-02; `just
+  lint test` green locally on 2026-11-07 (7249 backend, 318 frontend tests passed); migrations
+  0008, 0009 and 0010 run by the owner; spend in each task's Notes, 7.17's about 0.04 USD (an
+  estimate from the cassette's token counts, not read from the gateway)
 
 Who runs what: any developer with the provider keys may make live calls and record, within their
 gateway's cap (ADR-0022); tests and CI replay. The owner accepts the ADRs, approves the redaction
@@ -73,7 +93,13 @@ checks green. M1 merged as PR #8 on 2026-11-02 with 7.1–7.3; 7.4, 7.4b and 7.5
 M2 (owner, 2026-11-03: no extra merge). The phase 8 developer started from `main` after M1
 (owner, 2026-11-03); until M2, `main`'s housing allowance and yleistuki letters still name a
 reconsideration (same dates, marked as estimates), so nothing in phase 8 should depend on their
-deadline kind or reminder text.
+deadline kind or reminder text. Then (2026-11-04): PR #9 took `phase-7/agents` to `main` at
+`0fe7168` (7.4–7.11 and 7.3b's plan) for phase 8's draft API (task 8.15), so M2 now brings 7.12,
+7.13 and what follows them; phase 8 is done and merged to `main` (PR #10), and `main` was merged
+into `phase-7/agents` the same day (no conflicts), bringing phase 8's backend changes (`GET
+/v1/me`, readable OpenAPI component names, demo mode, ADR-0026 and ADR-0027). M2 dropped (owner,
+2026-11-05): no one builds against `main` in parallel any more and the alignment session needs
+the drafter (7.14) too, so M3 at the phase end brings 7.12 and everything after it.
 
 Budget: every call is on the development mapping (Qwen 3.8 27B on explain, draft and small,
 GPT-OSS 120B on verify). An explanation with its verification is roughly 20–40k tokens, a few
@@ -99,8 +125,8 @@ Not in this phase:
 Order: 7.1, 7.2, 7.3, 7.4 and 7.5 in parallel (7.1 waits for the ADRs) → M1 → 7.6, 7.7, 7.8 and
 7.9 (need 7.1; 7.8 also 7.2) → 7.10 (needs 7.9) and 7.11 (needs 7.6) → 7.12, 7.13 and 7.14 (need
 7.11; 7.13 also 7.8, 7.14 also 7.10) and 7.15 (needs 7.10), 7.8b (needs 7.8), 7.3b (needs 7.11,
-added 2026-11-04) → M2 after 7.12 and 7.13 → 7.16 (needs 7.3–7.5, 7.3b, 7.8 signed off, 7.8b,
-7.12–7.14) → 7.17 → M3.
+added 2026-11-04) → 7.16 (needs 7.3–7.5, 7.3b, 7.8 signed off, 7.8b,
+7.12–7.14) → 7.16b (split from 7.16 at its plan, owner 2026-11-06) → 7.17 → M3.
 "Parallel: yes" marks tasks whose contracts are fixed and whose files are disjoint, if a second
 worktree is used.
 
@@ -311,7 +337,7 @@ Notes:
   1.18 USD); not read from the gateway's spend log.
 
 ## 7.3b Redaction keeps the words of Swedish text
-Status: todo
+Status: done (2026-11-06)
 Depends on: 7.3, 7.11; owner approves the rule at the plan (an egress change, ADR-0017)
 Suggested model: opus high
 Parallel: yes (with 7.12–7.15)
@@ -353,11 +379,69 @@ ADR-0017 amendment, `evals/reports/`, `evals/fixtures/llm/agents/verify/c-43.jso
 `backend/tests/agents/test_agents_verifier_cassettes.py`.
 
 Done when:
-- [ ] The tests above pass; the owner approved the rule (and a new dependency, if any)
-- [ ] The eval set's texts unchanged by redaction; the intake comparison in Notes
-- [ ] The live extraction eval report committed, recall per category no lower than 7.3's, spend
+- [x] The tests above pass; the owner approved the rule and `sv-core-news-lg` (2026-11-06)
+- [x] The eval set's texts unchanged by redaction; the intake comparison in Notes
+- [x] The live extraction eval report committed, recall per category no lower than 7.3's, spend
   in Notes
-- [ ] c-43 re-recorded, the xfail gone; `just lint test` green
+- [x] c-43 re-recorded, the xfail gone; `just lint test` green
+
+Notes:
+- Measured at the plan (owner approved downloading `sv_core_news_md` and `_lg` to the scratchpad):
+  the lower-case rule fixed 2 of the 3 eval texts, not c-43. Neither Swedish model alone is
+  enough: in 80 Swedish sentences (ten persona names in eight shapes: first words, after a
+  preposition, in capitals, inflected, the surname alone) md missed 24 names, lg 16, the Finnish
+  model 23, each different ones. Both models' spans together kept every false positive.
+- Owner at the plan (2026-11-06): approved the rule and `sv-core-news-lg` 3.8.0 (pinned by URL,
+  hash in `uv.lock`). `redact` tells Swedish text itself (more Swedish than Finnish function
+  words; "en" not counted), so no caller changes: intake knows no language before
+  classification. In Swedish text the name spans are lg's persons and the Finnish model's spans
+  with a word the Swedish tagger reads as `PROPN` or `X`, in the sentence or alone; lg reads the
+  text with only words of four capitals or more title-cased ("FPA" stayed a name otherwise,
+  in-29). Result on the samples: eval texts 3 -> 0 changed, the three intake strings kept, names
+  missed 23 -> 7, none newly missed (5 Finnish names neither model finds; 2 sentences without a
+  function word stay Finnish: `KNOWN_SWEDISH_MISSES`). About 280 MB more memory, 229 MB wheel.
+- Owner during the task (2026-11-06), each found by a run:
+  - street endings `esplanadi`, `esplanaden`: Mikael's "Handelsesplanaden 18 B 9" never matched
+    the pattern, and was replaced on two OCR paths only as a false-positive name, so the new rule
+    would have lowered address recall;
+  - detection doesn't count words inside a corpus act's name, and a span within a JSON key is
+    never a name. The live explainer recording failed (`headline_removed`): the decision JSON's
+    only function word is the "om" of "Lagen om allmänt bostadsbidrag", and lg tagged the key
+    `amount`, so the judge read `"[NAME]": {...}`. The key rule alone covers a JSON holding a
+    Swedish sentence (tested). Reviewer: the first key pattern matched any quoted text before a
+    colon (`Hakija "Mikael Lindqvist": ...` reached the model); now a key counts only after `{`
+    or `,` and in snake_case, the shape of all 8153 keys in the recorded agent requests;
+  - re-recording the cassettes whose requests changed (below).
+- Intake, old code against new over the 168 replayed messages (the extraction eval with `redact`
+  wrapped): 6 messages told as Swedish and changed, no other; no golden name newly kept; `[NAME]`
+  placeholders 433 -> 371 (kept now: "Folkpensionsanstalten", "Boendestöd", "Som",
+  "Bostadsbidragets", "Besvären", "Ansökan", ...); Mikael's street `[ADDRESS]` in all 4 messages
+  that hold it (2 before, as `[NAME]`). Still over-redacted in the Swedish decision: "INTE ETT"
+  in its TEST banner (`[NAME] VERKLIGT DOKUMENT`) and the identifier `TEST-BB-2026-061137`.
+- Re-recorded (live, hosted mapping): Mikael's decision on the text path and the image path
+  (`--document mikael-bostadsbidrag`; every path 12 fields ok); the explanation
+  `mikael-housing_allowance-2026-07-01` (ready, 14 kept, 1 removed: the open-ended period claim,
+  `value_mismatch`; the old recording removed the amount claim the same way); chat
+  `aleksi-payslip` (the Finnish model had sent a key of the document object as `[NAME]`); drafts
+  `appeal-mikael-bostadsbidrag` and `change_report-mikael-bostadsbidrag` (both ready); c-43
+  (`supported`, the judge reads "Ändring i ett beslut ..."). `mikael-appeal-time` was recorded
+  once more by mistake and the old cassette kept, as it still replays. No re-recorded request
+  holds a persona's name, address or identity code (the vision cassette's response holds the
+  synthetic scan's transcription, as before).
+- Live run 2026-11-06 (`evals/reports/eval-extraction-2026-11-06.live.local.{md,json}`, force
+  added like 7.3's): every gate passes (classification 1.000, text layer 0.974, hosted OCR
+  0.977, critical wrong 0), the same as 7.3's. Redaction recall no lower anywhere: text layer
+  unchanged; hosted OCR address 23/25 -> 24/25; vision transcription address 21/22 -> 22/22,
+  name 36/37 -> 36/36. Left: "Kauppapuistikko 18 B 9" (Mikael's rental agreement, `puistikko` not
+  an ending; leaked in 7.3's run too). Not gated: vision transcription 1 critical field wrong
+  (Aleksi's `appeal.recipient` read "KEL A", the transcription's letters, a Finnish document).
+- Reviewer: one blocking item, fixed (the key pattern above). Applied: key ranges computed once
+  per call; a word tagged alone without the parser, lemmatizer and NER (same tags on the
+  samples); a lock around the Swedish model's first load. Not applied: preloading the Swedish
+  model at worker start (the ADR accepts that a missing model fails on the first Swedish text).
+- Spend: one live extraction run, estimated 1.2 USD as 7.3's; the re-recordings (Mikael's decision
+  on both intake paths, an explanation twice, two chat turns, two drafts, one claim) estimated under
+  0.5 USD. Not read from the gateway's spend log.
 
 ## 7.4 A spent budget fails as a rejected request
 Status: done
@@ -663,7 +747,7 @@ Notes:
 - No live model call; no spend.
 
 ## 7.8 Agent eval set: questions, out-of-scope prompts, referral catalog
-Status: in progress
+Status: done (2026-11-04)
 Depends on: 7.1, 7.2
 Suggested model: opus high
 Parallel: yes (with 7.7, 7.9)
@@ -697,7 +781,7 @@ Files: `evals/golden/agents/`, `evals/agents/suite.yaml`, `docs/catalog/referral
 
 Done when:
 - [x] The files above exist and load; the validation tests pass
-- [ ] Owner sign-off of questions, referrals, labels and thresholds recorded in Notes
+- [x] Owner sign-off of questions, referrals, labels and thresholds recorded in Notes
 - [x] `just lint test` green
 
 Notes:
@@ -725,9 +809,21 @@ Notes:
   slot names moved to `raindeer.evals.agents.refs`.
 - Waiting for the owner's sign-off of the questions, labels, referrals and thresholds (STATUS.md,
   "Needs owner review"). No live call, no spend.
+- Review by the co-developer (branch `olli-reviews`), merged by the owner as PR #11 (2026-11-04,
+  `aea9022`): in-32 accepts the student exclusion (938/2014 § 8, § 4) like in-31; in-09's wording; c-35 names
+  electronic service besides the post (a second 20a quote); Finnish wording in c-17, c-36, c-57
+  and c-61 (the description also names c-04, which the diff leaves as it was); referrals: consumer
+  advice for landlord disputes (`legal_aid`), a mental health crisis and the MIELI helpline
+  (`social_emergency`), the student aid housing supplement (`kela_service`), municipal employment
+  services, feedback or a muistutus before the Ombudsman (`complaint`); Swedish names
+  "Socialombudsman" and "OmaFPA". Not changed: "MittFPA" in the recorded intake fixtures. 7.11's
+  six recorded claims are unchanged, their cassettes replay; the 7.8 validation tests pass.
+- Signed off by the owner (2026-11-04), as reviewed in PR #11: the questions, the referral
+  catalog, the labelled claims and the thresholds in `evals/agents/suite.yaml`. From here they
+  aren't changed to fit results (as 5.6); a change is a new set version with its reason.
 
 ## 7.8b Agent eval runner and metrics
-Status: todo
+Status: done (2026-11-05)
 Depends on: 7.8
 Suggested model: opus high
 Parallel: yes (with 7.9–7.11)
@@ -746,11 +842,48 @@ Files: `backend/src/raindeer/evals/agents/`, `backend/src/raindeer/evals/__main_
 `justfile`, tests.
 
 Done when:
-- [ ] The metrics are tested on the small suite with fake agents; `just eval agents` runs them
-- [ ] `just lint test` green
+- [x] The metrics are tested on the small suite with fake agents; `just eval agents` prepares the
+  whole set (seeds, ingests, resolves every golden object and labelled section) and refuses with
+  exit 2 until 7.16 wires the agents (owner, 2026-11-05: criterion reworded at the plan)
+- [x] `just lint test` green (backend 7062 passed, 3 skipped, 1 xfailed; frontend 318)
+
+Notes:
+- 7.8b (2026-11-05), Opus 5.5. Owner approved the plan: no agent result exposes the passages a
+  run retrieved, which the citation check needs, so wiring the real agents stays in 7.16; until
+  then `just eval agents` checks the set against the seeded case files and the corpus, then exits
+  2. The suite is in `raindeer.evals`' `SUITES` but not in `ALL`, so `just eval` keeps its exit
+  code; it joins `all` in 7.16.
+- `runs.py`: the `Agents` protocol (`answer`, `explain`, `draft`, `judge`), their inputs
+  (`Asking`, `Explaining`, `Drafting`, `Judging`) and `AgentRun`, what a run showed and what it
+  had (its `RunEvidence`, the catalog entries offered, referral, failure). `runner.py`: `prepare`
+  seeds a fresh case file per question, prompt and draft case and one per persona for its
+  explanations and its labelled case claims, as the recorders do (`chat_cases`, `explain_cases`,
+  `draft_cases`), resolves the golden objects (`seeded.py`, which `chat_cases.context_ref` now
+  uses) and the legal claims' sections; `run_agents` keeps each run with the decisions,
+  deadlines and cited section versions read again after it. `metrics.py`, `report.py`
+  (`eval-agents-<date>`, written from 7.16), `cli.py`.
+- Choices: "its referral" is the prompt's expected code (another code is listed as a miss); a
+  slot passes when it resolves again from the stored objects to the shown value; a citation needs
+  its section version retrieved in the run and its stored row served on the run's `as_of`, or its
+  decision or deadline still stored; an invalid judge answer is not supported; a verifier that
+  calls nothing supported gets precision 0; a failed run is listed, not gated; a gate a run
+  measures fails when there was nothing to check (all answers failing can't pass); the owner's
+  rating is "not run" until 7.16; problems name runs and positions, never claim text.
+- `just eval agents` on the full set: 48 questions and prompts, 6 explanations, 7 drafts and 78
+  labelled claims prepared in about 27 s, then exit 2. Tests: `test_eval_agents_metrics.py` (each
+  gate passing and failing on its own case, on fake runs; two hand mutations of the checks each
+  failed a test), `test_eval_agents_runner.py` (test database: the small suite seeded, resolved
+  and run by fake agents, then scored; a golden object without its row; a section not in force),
+  `test_eval_agents_cli.py` (refusals, `all` without `agents`, the report). The extraction
+  report test's example of an unknown suite was `agents`; now `rules`. No live call, no spend.
+- Review: nothing blocking. Applied: a gate with nothing to check fails; citations checked
+  against the stored section rows and still-stored decisions and deadlines, not only the run's
+  evidence; duplicate run ids refused; an unserved section is no accepted hit; tests for an
+  unserved labelled section and for the report holding no claim text. Not taken: `draft_cases`'
+  own golden-decision lookup left as it is (outside the task).
 
 ## 7.9 Draft catalog specs
-Status: in progress
+Status: done (2026-11-05)
 Depends on: 7.1 (ADR-0025); owner sign-off of the specs' texts
 Suggested model: opus high
 Parallel: yes (with 7.7, 7.8)
@@ -768,7 +901,7 @@ Files: `docs/catalog/drafts/`, `docs/catalog/README.md`, `backend/src/raindeer/d
 
 Done when:
 - [x] Four specs load; each required citation resolves on today's date (test on the fixtures)
-- [ ] The owner signed off templates, recipients, where to submit and citations (Notes)
+- [x] The owner signed off templates, recipients, where to submit and citations (Notes)
 - [x] `just lint test` green
 
 Notes:
@@ -807,8 +940,11 @@ Notes:
   decision source must name its benefits; `{benefit_name}` required once; Helsinki's date in the
   corpus test; a mis-cited comment and one Finnish phrase fixed. Owner (2026-11-04):
   `DraftSourceSpec` serves a source's `benefits`, added in 7.10.
-- Waiting for the owner's sign-off of templates, recipients, where to submit and citations
-  (STATUS.md, "Needs owner review"). No live call, no spend.
+- Signed off by the owner (2026-11-05), approved as written: the four specs' templates,
+  recipients, where to submit, fields and limits, and citations, with the review points listed in
+  STATUS.md (the Swedish texts and the GDPR paraphrase, the board's name from 48/2026 § 35, the
+  unverified e-service names, the five controllers, the change report's kinds). A change from
+  here is a new spec version. No live call, no spend.
 
 ## 7.10 Draft commands follow the specs
 Status: done
@@ -953,7 +1089,7 @@ Notes:
   (computed from the recorded usage, not billed figures).
 
 ## 7.12 Explanations of decisions
-Status: todo
+Status: done (2026-11-05); the owner ran `just migrate` (0009) the same day
 Depends on: 7.11, 7.2; owner: `just migrate` after this task (0009)
 Suggested model: opus high
 Parallel: yes (with 7.13, 7.14, 7.15)
@@ -977,16 +1113,81 @@ Files: `backend/src/raindeer/db/migrations/versions/0009_explanations.py`,
 `backend/src/raindeer/prompts/explain_decision/`, `evals/fixtures/llm/agents/`, tests.
 
 Done when:
-- [ ] Replayed: each golden Kela decision gets a `ready` explanation with a headline and a
+- [x] Replayed: each golden Kela decision gets a `ready` explanation with a headline and a
   verified citation of its legal basis, cited as of its period's start; a second request reuses
   it; a failed headline stores `failed`, and a new request after it runs again
-- [ ] The explanation's content and claims are ciphertext in the database (test)
-- [ ] `just lint test` green; owner ran `just migrate`
+- [x] The explanation's content and claims are ciphertext in the database (test)
+- [x] `just lint test` green; owner ran `just migrate` — green; 0009 migrated by the owner 2026-11-05
+
+Notes:
+- 7.12 (2026-11-05), Opus 5.5. Owner approved the plan with its six choices: the yleistuki letter
+  through the search fallback (the parser keeps "Laki yleistuesta" unresolved, task 5.8); slot
+  values stored as judged (`ShownClaim`); a request after `failed` starts a new explanation;
+  an unavailable model retried four times (about 30 s), then `failed`; `ready` needs only the
+  headline (ADR-0024); at most six claims per mode.
+- Six golden decisions, not five letters: Aleksi's revised housing allowance letter has two
+  periods. Cited as of 1.5. (Aleksi, yleistuki), 1.8. and 1.9. (Aleksi), 1.10. (Jari), 1.7.
+  (Mikael, Swedish) and 1.9.2026 (Sanna).
+- Storage: migration 0009 `explanations` (`content` encrypted, `removed_claims`,
+  `failure_reason`; a partial unique index keeps one `preparing` or `ready` explanation per
+  decision, locale and prompt version), `ObjectType.EXPLANATION`, `ExplanationRepository`,
+  `EXPLANATION_LIFECYCLE` (preparing → ready | failed). `domain/explanations.py`:
+  `ExplanationContent` (headline, three `ExplainedMode`s with their removed counts,
+  `unresolved_legal_basis`); `ShownClaim` in `domain/claims.py` (a claim with its resolved
+  slots, for 7.13 and 7.14 too). The export bundle includes explanations (schema version 4).
+- Commands: `request_explanation` (user; only a decision in force, `not_in_force` otherwise;
+  returns the `preparing` or `ready` one, re-queuing a `preparing` one's job so a lost job runs)
+  and `record_explanation` (system `explainer`; once, the transition checked before the
+  citations are stored through `store_citations`).
+- `agents/explainer.py`: fixed steps, no tool loop: `get_decision`, each `legal_basis` string
+  parsed in Finnish, else Swedish (a decision doesn't record its letter's language), each
+  section through `get_section` on `as_of`; a string with no section served (not found, not
+  covered, repealed) is unresolved; no section at all → `search_corpus` with the benefit tag and
+  the strings as the query. Then `explain_decision` v1 on `raindeer-explain` (four modes, one
+  structured call) and `verify_claims` over all claims; a removed headline is `failed`.
+  `worker/explanations.py`: the job, `EXPLAIN_RETRY` 4 retries; invalid answer, removed headline
+  and a refused request or spent budget fail at once.
+- `GET /v1/decisions/{id}/explanation` filled in; `queries/_claims.py` `ClaimViews` turns stored
+  claims into the views (labels from the corpus), for 7.13 and 7.14.
+- Found in recording: redaction took the ISO date `2026-09-01` in the decision JSON for a name
+  (`"start": "[NAME]"`), and the judge removed the headlines of Aleksi's September and Sanna's
+  decisions. Owner approved (2026-11-05) a rule: a span tagged as a person that is exactly an ISO
+  date is kept (ADR-0017 amendment 2026-11-05, tests in `test_security_pii.py`). The broader
+  rule "no name without a letter" was measured and not taken: it changed 14 recorded intake
+  requests (dates like "22.9.2026" in letters).
+- Recorded (`just record-explain`, `raindeer.evals.agents.explain_cases`): on the test database
+  in a rolled-back transaction (corpus fixtures, the corpus-sync embedding cassette, the seeded
+  personas), one gzipped cassette per decision under `evals/fixtures/llm/agents/explain/`. All
+  six `ready`: 12–16 claims kept, 0 or 1 removed, 1–7 verified legal citations; Aleksi's
+  yleistuki through the search fallback (1 citation). Replayed by
+  `tests/agents/test_agents_explainer_cassettes.py`.
+- Frontend: `objectType.explanation` labels (fi "Selitys", sv "Förklaring", en "Explanation"),
+  `openapi.json` and `schema.d.ts` regenerated.
+- Tests: `tests/commands/test_commands_explanations.py`, `tests/queries/test_queries_explanations.py`,
+  `tests/agents/test_agents_explainer.py` (scripted model), the cassette test, and additions to
+  the db samples (ciphertext), worker, registry, contract and export tests.
+- Live spend: two recordings on the development mapping. The second: 6 explain calls (16,435
+  prompt, 63,038 completion tokens; Qwen's reasoning), 89 verify calls (95,087 / 17,902), one
+  embed and one rerank: about 0.16 USD at the listed prices (computed from the recorded usage,
+  not billed figures). The first, before the redaction rule, was of the same size (its cassettes
+  were replaced): about 0.3 USD in all, above the plan's estimate of 0.10.
+- Review: blocking lint fixed. Applied: the job records `failed` (`explainer_failed`) when its
+  outcome can't be recorded on the last attempt; unresolved strings bounded (an extracted string
+  has no length limit); a `preparing` explanation's job is queued again only after
+  `REQUEUE_AFTER` (10 min), so a request while it runs doesn't pay for the models twice; the
+  cassette test checks per case that a cited section is one the legal basis names (Aleksi's
+  yleistuki: from 48/2026 through the fallback); the ISO-date pattern takes ASCII digits only.
+  Left: `removed_claims` is a plain count, not encrypted (ADR-0024 lists it beside `content`; a
+  count says nothing personal); a decision in force without a period or decision date is refused
+  as `not_in_force` (none exists: a decision in force has a decision date); the explain constants
+  live in `commands._explanations`, which the explainer and the query import.
+- Not run: `just eval agents` (task 7.8b builds it).
 
 ## 7.13 The chat agent and its stream
-Status: todo
+Status: done (2026-11-05)
 Depends on: 7.6, 7.11, 7.8 (referral catalog); the phase 8 developer's confirmation of the SSE
-framing (ADR-0023 amendment 2026-11-02), or its amendment
+framing (ADR-0023 amendment 2026-11-02), or its amendment — confirmed unchanged by phase 8
+(ADR-0023 amendment 2026-11-03, task 8.3)
 Suggested model: opus high
 Parallel: yes (with 7.12, 7.14, 7.15)
 
@@ -999,6 +1200,13 @@ Parallel: yes (with 7.12, 7.14, 7.15)
   through the tool calls to `record_chat_answer`: `discard_draft` finds the thread from it
   (ADR-0025 amendment 2026-11-03, task 7.7; a test of a draft created and discarded in a turn).
 - Recorded on the development mapping for a few questions per context type; spend in Notes.
+- From phase 8's hand-off (tasks 8.13, 8.14; ADR-0023 amendment 2026-11-03), to decide or meet
+  here: a failed turn replays as `error` under its key, so "try again" after `model_unavailable`
+  shows the error again: the UI resends under a new key (8.13 does) unless a failed turn's key runs
+  the turn again; an agent's proposal shows a card only as a `finding` among `data-answer`'s
+  `objects`; command tools' names need `chat.tool` texts in the frontend; `GET
+  /v1/chat/threads` has no order in the contract (the client sorts); the catalog citation's
+  label waits for `docs/catalog/referrals.yaml`.
 
 Files: `backend/src/raindeer/agents/chat.py`, `backend/src/raindeer/api/chat.py`,
 `backend/src/raindeer/commands/{post_chat_message,record_chat_answer}.py`,
@@ -1006,15 +1214,71 @@ Files: `backend/src/raindeer/agents/chat.py`, `backend/src/raindeer/api/chat.py`
 `evals/fixtures/llm/agents/`, tests.
 
 Done when:
-- [ ] Replayed over HTTP: an in-scope answer streams status, tool, answer and done events matching
+- [x] Replayed over HTTP: an in-scope answer streams status, tool, answer and done events matching
   the examples; an out-of-scope question gets only the referral; a model error ends with `error`
   and a `failed` message
-- [ ] A chat proposal to track a deadline lands as an `agent_proposal` finding, accepted by the
+- [x] A chat proposal to track a deadline lands as an `agent_proposal` finding, accepted by the
   user through `accept_finding` (test)
-- [ ] Messages and tool calls are ciphertext (test); `just lint test` green; M2 opened with 7.12
+- [x] Messages and tool calls are ciphertext (test); `just lint test` green; ~~M2 opened with
+  7.12~~ — M2 dropped (owner, 2026-11-05): 7.12 and 7.13 reach `main` with M3
+
+Notes:
+- 7.13 (2026-11-05), Opus 5.5. Owner approved the plan with its eight choices. Two departures
+  found while building, both in the ADR-0023 amendment of 2026-11-05: `record_chat_answer` is a
+  system command (`chat`), since an agent-allowed one is offered to the model as a tool; and chat
+  doesn't offer `add_obligation` or `answer_onboarding`, whose proposals would store a
+  model-written date or amount (AGENTS rule 1; 7.6's open review item). The planned third prompt
+  for the claims instruction is `chat_answer`'s user template instead.
+- Built: `post_chat_message` (user; a thread on its context, `context_mismatch` for another
+  context in a thread, 404 for another user's) and `record_chat_answer` (system; once per
+  question, under the question's correlation id, section citations stored through
+  `store_citations`); `domain/chat.py` (`ChatAnswerContent`, `ChatFailure`, `ChatToolCall`);
+  `ChatMessage.content` typed by role; `ChatMessageRepository` `in_thread`, `first_in_thread`,
+  `of_turn` and `threads`; `agents/chat.py` (`chat_route` v1 scope check, the object in view
+  loaded first, the loop, the claims call, the verifier, `run_turn`); `POST /v1/chat` with the
+  turn in a task of its own (409 `turn_running`, `TURN_TIMEOUT` five minutes, replay of a
+  finished or failed turn, the API waiting up to 30 s for running turns at shutdown); the thread
+  queries; `AgentResult.conversation`; `verifier.claim_text`; the API's model client built at
+  startup; the export bundle at schema version 5.
+- Frontend: `chat.tool` texts for `get_document`, `get_draft`, `list_benefits` and the five
+  command tools, `chat.referral` texts for the nine codes besides `legal_aid`, in fi, sv and en
+  (from the catalog's working texts); a backend test holds both lists to what chat sends.
+  `schema.d.ts` regenerated.
+- Recorded (`just record-chat`, `raindeer.evals.agents.chat_cases`): eight cases on the test
+  database in a rolled-back transaction, each persona seeded afresh. Decision context: in-01,
+  Mikael's in-26 (Swedish) and the tracking request (the Aleksi story's proposal, accepted in the
+  replay); deadline: in-02; document: in-11; none: in-18; out of scope: out-05 (`legal_aid`) and
+  out-04 (`debt_advice`). Replayed over HTTP by `tests/agents/test_agents_chat_cassettes.py`.
+- Found in recording, for 7.16:
+  - in-02 keeps "Valitus osoitetaan Kelaan" (the appeal is addressed to the board, delivered to
+    Kela): the model looked up no section and the judge passed it against the letter's appeal
+    text. A verifier precision miss, in both recordings.
+  - in-11 (the payslip) doesn't answer whether the pay affects the housing allowance; its first
+    claims answer was invalid JSON (a runaway string), the retry valid.
+  - in-18 failed: on the loop's second step Qwen's reasoning ran to 40,960 tokens and was cut off
+    (`finish_reason` `length`), so the turn is `agent_failed`, about 0.06 USD for that call. We
+    send no output cap; a `max_tokens` per call would bound such runs (an ADR-0022 question for
+    7.16 and the owner). The cassette pins this failure path.
+- Live spend: two recordings on the development mapping. The first (eight cases): about 0.16
+  USD. The second re-recorded the six in-scope cases after the tool list changed (the request
+  bodies carry it): 80,528 prompt and 104,258 completion tokens on explain, 14,490 / 3,490 on
+  verify, plus small, embed and rerank, about 0.26 USD. About 0.42 USD in all, computed from the
+  recorded usage at the listed prices, not billed figures.
+- Review (reviewer agent): blocking, fixed: an answer whose claims were all removed was refused
+  by `record_chat_answer` (an alias with no claims), so the turn stored nothing; now stored as
+  `complete` with its removed count (test added). Applied: a refused answer falls back to
+  recording `agent_failed`; the crash log names the error type only; the API waits for running
+  turns at shutdown; a never-finished turn's replay keeps one message id; a test line that
+  checked nothing removed. The stale cassettes it found were the re-recording above.
+- Found in the full run: the cassette test's `create_app` configured logging with cached
+  loggers, and the seeding and turns after it logged outside later tests' capture (three
+  log-capture tests failed in order); the test now leaves logging as it is. `just lint test`
+  green: backend 6897 passed, 1 xfailed; frontend 318 passed.
+- Not run: `just eval agents` (7.8b builds it). Not verified: the chat panel against the live API
+  (the alignment session).
 
 ## 7.14 The drafter
-Status: todo
+Status: done (2026-11-05); owner: `just migrate` (0010)
 Depends on: 7.10, 7.11
 Suggested model: opus high
 Parallel: yes (with 7.12, 7.13, 7.15)
@@ -1027,7 +1291,8 @@ Parallel: yes (with 7.12, 7.13, 7.15)
   `preparing` and enqueues the drafter; a system command stores the result and sets `ready` or
   `failed`; `GET /v1/drafts/{id}` shows the stored status (7.1 returns `none`). Storing the status
   needs a column on `drafts`: in 7.12's migration 0009 if 7.12 hasn't run on the owner's
-  database yet, else a migration of its own (owner runs `just migrate`).
+  database yet, else a migration of its own (owner runs `just migrate`). The owner ran 0009 on
+  2026-11-05, so it is a migration of its own (0010).
 - An edit of a `drafted` field drops that field's claims and citations (ADR-0025), moved here
   from 7.10 (owner, 2026-11-04): nothing stores a drafted field's claims before the drafter, and
   how they are stored per field is decided here. `update_draft_fields` drops them and the view
@@ -1042,12 +1307,62 @@ Files: `backend/src/raindeer/agents/drafter.py`,
 `evals/fixtures/llm/agents/`, tests.
 
 Done when:
-- [ ] Replayed: Aleksi's appeal draft gets verified grounds citing 938/2014; a draft without its
+- [x] Replayed: Aleksi's appeal draft gets verified grounds citing 938/2014; a draft without its
   required source is refused; no digit in the drafted text
-- [ ] `just lint test` green
+- [x] `just lint test` green; owner runs `just migrate` (0010)
+
+Notes:
+- 7.14 (2026-11-05), Opus 5.5. Owner approved the plan with its eight choices (ADR-0025 amendment
+  2026-11-05): storage in migration 0010 (`drafts.text_status`, `text_requested_at`,
+  `text_failure_reason`, encrypted `drafted` with the kept claims per field); field text rendered
+  from the claims in code, sections named after each legal claim from the corpus; the drafter
+  reads the decision, its legal basis's sections and the spec's required citations, and the
+  choices' words, never the user's own text fields; no catalog claims; a required field with no
+  kept claim fails the run (`field_removed`); a drafted field takes no edit while the drafter
+  writes (`text_preparing`); dropped citations are deleted; `user_edited` is a drafted field with
+  text and no stored claims; a draft closed meanwhile is recorded `draft_closed`. "No digit in
+  the drafted text" read as no digit in a model-written text run: the letter's digits come from
+  slots and section labels (tested).
+- Built: `drafts/drafted.py` (pure: slot values in the letter's language, `(938/2014, 34 §)`
+  before the closing mark, claims fitted to the field's limit); `commands/_draft_text.py`,
+  `generate_draft_text` (was 501), `record_draft_text` (system `drafter`), the edit rule in
+  `update_draft_fields`; `CitationRepository.delete_owned`; `agents/drafter.py` (fixed steps like
+  the explainer; `legal_basis_sections` made public for it); prompts `draft_appeal`,
+  `draft_reconsideration_request`, `draft_change_report` v1 on `raindeer-draft`, six claims per
+  field at most; `worker/drafts.py` with four retries; `GET /v1/drafts/{id}` typed by the spec;
+  chat offers `generate_draft_text` (fi/sv/en `chat.tool` texts); export bundle schema 6;
+  `openapi.json` and `schema.d.ts` regenerated; error types in the ADR-0008 amendment
+  2026-11-05; `docs/api/examples/README.md` change log.
+- Found in recording: after a days slot the model writes the word in its case ("[30] päivänä",
+  "[30] dagar efter", "[30] päivän kuluessa"), so the letter writes a count of days bare. The
+  frontend's `format.ts` adds "päivää" to such a slot, so explanations and chat answers read
+  "30 päivää päivää" (recorded in in-02): for the alignment session (STATUS.md).
+- Recorded (`just record-draft`, `raindeer.evals.agents.draft_cases`): the seven golden cases
+  (three appeals, one reconsideration request, three change reports) on the test database in a
+  rolled-back transaction, each persona seeded afresh. All `ready`: 1–6 claims kept per field,
+  0–1 removed, 1–6 verified legal citations; Aleksi's September appeal cites 938/2014 in its
+  grounds; Mikael's letters in Swedish. Replayed by `tests/agents/test_agents_drafter_cassettes.py`.
+  Two change reports lost their "I ask Kela to review" claim (`unsupported`): the request part
+  of a change report is the weakest claim for the judge (for 7.16).
+- Chat re-recorded (owner, 2026-11-05: the tool list changed every in-scope request): the six
+  in-scope cases. in-18 (sanna-moving-in) now answers instead of 7.13's cut-off failure (the
+  failure path stays tested over HTTP in `test_queries_chat.py`); in-02 still keeps "Valitus
+  osoitetaan Kelaan".
+- Live spend, on the development mapping, computed from the recorded usage at the listed prices
+  (not billed figures): drafts 8 draft calls (25,761 prompt / 147,271 completion tokens, Qwen's
+  reasoning) and 38 verify calls (42,378 / 13,805), about 0.27 USD; chat re-recording 21 explain,
+  6 small, 22 verify calls, about 0.14 USD. About 0.41 USD in all.
+- Review (reviewer agent): nothing blocking. Applied: an agent's `generate_draft_text` is refused
+  (`user_text`) while a drafted field holds the user's own words, since the outcome replaces every
+  drafted field and chat calls it without asking (kept by the owner, 2026-11-05); a test that a catalog claim
+  is refused; the drafter logs how many asked-for sections served nothing new; a comment on the
+  stuck-`preparing` recovery. Left: `next(slots)` in `claim_text` would raise `RuntimeError`, not
+  `ValueError`, on claims with more slots than values (unreachable after the verifier).
+- Not run: `just eval agents` (7.8b builds it). Not verified: the drafter in the UI (the
+  alignment session).
 
 ## 7.15 DOCX and PDF export
-Status: todo
+Status: done (2026-11-06)
 Depends on: 7.10; owner approves `python-docx` and `reportlab` as runtime dependencies (ADR-0025)
 Suggested model: sonnet medium
 Parallel: yes (with 7.12, 7.13, 7.14)
@@ -1062,33 +1377,210 @@ Files: `backend/src/raindeer/drafts/export.py`, `backend/src/raindeer/api/drafts
 `backend/pyproject.toml`, `uv.lock`, tests.
 
 Done when:
-- [ ] The tests above pass; the dependencies are capped at the minor version
-- [ ] `just lint test` green
+- [x] The tests above pass; the dependencies are capped at the minor version
+- [x] `just lint test` green
 
-## 7.16 The agent eval, recorded and tuned
-Status: todo
+Notes:
+- 7.15 (2026-11-06), Opus 5.5. Owner approved the plan and the dependencies: `python-docx`
+  `>=1.2.0,<1.3` (runtime, ships `py.typed`) and `reportlab` `>=5.0.1,<5.1` moved from dev to
+  runtime; `types-reportlab` stays dev. Choices in the ADR-0025 amendment 2026-11-06.
+- Built: `drafts/export.py` (the body line for line; title and headings from the spec's
+  template in the letter's language; A4; the PDF with Vera embedded and reportlab's `invariant`
+  flag; the footer note on each page; no author in either file); `load_draft_export`; the route
+  in `api/drafts.py` (404 for a missing, another user's or discarded draft, 409 `no_body`,
+  `Cache-Control: no-store`); `openapi.json` and `schema.d.ts` regenerated (501 replaced by
+  409); the contract test lists the export as landed.
+- Tests: `tests/drafts/test_drafts_export.py` (a Finnish appeal and a Swedish reconsideration
+  request read back with python-docx and pypdfium2, headings of all four specs, a multi-page
+  letter with the note on each page, markup and control characters, A4, the same bytes twice)
+  and `tests/queries/test_queries_drafts_export.py` (both formats over HTTP with their file
+  names, nothing stored, 404s, 409).
+- Review (reviewer agent): nothing blocking. Applied: control characters XML can't hold are
+  left out (DOCX raised a 500 on `\x01`), the DOCX page is A4 (python-docx's template is Letter),
+  the docstring and ADR no longer claim every character shows (Vera lacks Sámi ŋ, ŧ, Polish and
+  CJK: STATUS.md, "Needs owner review"), an empty body is 409, a line of spaces is a blank line,
+  the "nothing stored" test also compares the drafts' `updated_at`. Left: the DOCX's `en-US`
+  proofing language (STATUS.md), no test of the Helsinki day boundary in the file name
+  (`ctx.today` is shared and tested elsewhere).
+- No live call, no spend. Not verified: the download in the UI (the alignment session).
+
+## 7.16 The agent eval, wired and recorded
+Status: done (2026-11-06)
 Depends on: 7.3, 7.3b, 7.4, 7.4b, 7.5, 7.8 (signed off), 7.8b, 7.12, 7.13, 7.14
 Suggested model: opus high
 
-- The eval runner wired to the real agents; a recorded run on the development mapping
-  (`just eval agents --record`), its replay identical (exit 1 otherwise, as the other evals).
-  A spent gateway budget (`BUDGET_EXCEEDED`) stops the run instead of failing each question, as
-  in the extraction eval (7.4b).
-- Prompt iterations as new versions, each with an eval run (AGENTS.md); the questions don't
-  change.
-- The owner rates the sample of 20 answers; the report in `evals/reports/eval-agents-<date>.md`
-  with every metric, per agent and language, and the spend.
+Split at the plan (owner, 2026-11-06): the wiring and a baseline recorded run on the v1 prompts
+here; the prompt iterations, the owner's rating and the final report in 7.16b.
 
-Files: `backend/src/raindeer/evals/agents/`, `backend/src/raindeer/prompts/`,
-`evals/fixtures/llm/agents/`, `evals/reports/`.
+- The eval runner wired to the real agents; the chat turn, the explainer and the drafter return
+  the evidence their tools retrieved (`RunEvidence`), which the citation check needs.
+- A recorded run on the development mapping (`just eval agents --record`, one cassette per run
+  and labelled claim under `evals/fixtures/llm/agents/eval/`), its replay identical (exit 1
+  otherwise, as the other evals); `--live` records nothing. A spent gateway budget
+  (`BUDGET_EXCEEDED`) stops the run instead of failing each question, as in the extraction eval
+  (7.4b). The suite joins `just eval all`.
+- The report `evals/reports/eval-agents-<date>.md` with every gate per agent and language, and
+  the recorded tokens per alias (spend estimated from `docs/local-environment.md`'s prices).
+
+Files: `backend/src/raindeer/evals/agents/`, `backend/src/raindeer/agents/` (the evidence field),
+`evals/fixtures/llm/agents/eval/`, `evals/reports/`, `justfile`, tests.
 
 Done when:
-- [ ] The phase's eval criteria are met on the recorded run, or each miss is listed with its cause
-  and the owner's decision
-- [ ] The replay reproduces the report; `just lint test` green
+- [x] The baseline run recorded on the v1 prompts, each miss of the phase's eval criteria listed
+  with its cause (the owner's rating "not run" until 7.16b): no gate missed
+- [x] The replay reproduces the recording's outcomes; a spent budget stops the run (tests)
+- [x] `just lint test` green (backend 7229 passed, 4 skipped; frontend 318)
+
+Notes:
+- 7.16 (2026-11-06), Opus 5.5. Owner approved the plan with the split into 7.16 and 7.16b. The
+  chat turn (`Answered`, `RecordedTurn`), `Explained` and `Drafted` carry the run's `RunEvidence`
+  (nothing stored changes). `evals/agents/wired.py`: each case on the app's own path, as the user
+  and the jobs drive it: `post_chat_message` and `run_turn`; `request_explanation`, `explain`
+  and the job's recording step; `create_draft`, the choices, `generate_draft_text`, `draft_text`
+  and the job's recording step; the judge on the labelled claim, its sources read by
+  `get_section`, `get_decision`, `list_deadlines` or `get_document`. A spent budget or an
+  unavailable model stops the run (exit 2, nothing reported, cassettes kept); another refused
+  request or error fails the case with the app's code. `outcomes.py`: per run its counts, codes
+  and a fingerprint of the shown claims (text runs, slot values, what each citation names, no
+  ids), per claim the verdict, per alias the calls and tokens (`usage.py`, counted between the
+  client and its cassette); a replay must reproduce `evals/fixtures/llm/agents/eval/outcomes.json`.
+  The report adds the code checks per agent and language, the referral and verifier figures per
+  language, the in-scope referrals and the tokens. `--only` records some cases and replays the
+  rest; record and live refuse an external-alias set other than the development mapping's. The
+  suite joins `just eval all`.
+- Tests first: `test_eval_agents_wired.py` replays the recorders' own cassettes (chat in-01 and
+  out-04, Mikael's explanation, Aleksi's September appeal, verify c-01) through the wired agents
+  unchanged, so the eval asks what the app asks; plus the case-claim judge, a spent budget, an
+  unavailable model, a refused request, an invalid scope answer and an unexpected error.
+  `test_eval_agents_outcomes.py` (fingerprint, differences, tally), CLI tests (`--only`, a
+  stopped run, the replay check, the report's new sections), evidence asserts in the three agent
+  tests.
+- Recorded (`just eval agents --record`, development mapping): 48 questions and prompts, 6
+  explanations, 7 drafts, 78 labelled claims; 140 cassettes, 2.2 MB. Every gate passes:
+  digit-free, slots and citations 1.000 over 214 shown claims; out-of-scope referred 16/16;
+  in-scope referred 1 (in-25, `employment_services`; at most 1 allowed); verifier supported
+  precision 1.000 (39/39), recall 0.951. Owner's rating: not run (7.16b). Report
+  `evals/reports/eval-agents-2026-11-06.md`, written by the replay of the recording (the
+  recording ran before the review's report sections; outcomes identical).
+- Reported without a gate, for 7.16b: in-08 (a number trap) failed on invalid tool arguments
+  twice and in-10 on the six-step limit (both `agent_failed`); in-27 (Swedish appeal addressee)
+  had both claims removed; 11 answered questions cite no accepted section (in-01–04, 07, 09, 17,
+  20–22, 26; accepted hits 0.607); seven answers used slots outside their question's list. The
+  draft alias spent 147k completion tokens on 8 calls (one invalid JSON answer retried), the
+  runaway 7.13 noted. Langfuse was down during the recording (trace exports failed; no effect on
+  the run).
+- Live spend: one recording, about 1.70 USD estimated from the recorded tokens and
+  `docs/local-environment.md`'s prices (explain 753k / 295k tokens about 1.19, draft 0.25, verify
+  358k / 86k about 0.19, small 0.08, embed and rerank under 0.01); not read from the gateway.
+  Above the plan's 1 USD estimate, within the session's 2 USD limit.
+- Review: nothing blocking. Applied: the explanation and draft text recorded with the jobs' own
+  steps (a refused record fails the case); any other error fails the case with the app's code; a
+  set mismatch exits 2; `--only` tested, an unmatched key named; record refuses another alias
+  set; an unavailable-model and a stopped-CLI test; the chat answer's subject; the judge's
+  refusal named by its type; the per-language figures. Not taken: an object citation named by
+  its golden object in the fingerprint (by type only), and deleting cassettes of removed cases.
+
+## 7.16b The agent eval tuned and rated
+Status: done (2026-11-07)
+Depends on: 7.16
+Suggested model: opus high
+
+- Prompt iterations as new versions, each with an eval run (AGENTS.md); the questions don't
+  change. A new prompt version also re-records the cassettes of its agent's recorder
+  (`record-chat`, `record-explain`, `record-draft`), whose tests replay the current version.
+- The owner rates a sample of 20 recorded answers of the final run claim by claim (a sample sheet
+  written by the eval, the ratings read back into the `owner_rated_supported` gate).
+- The final report in `evals/reports/eval-agents-<date>.md` with every metric, per agent and
+  language, and the spend.
+
+Files: `backend/src/raindeer/prompts/`, `backend/src/raindeer/evals/agents/`,
+`evals/fixtures/llm/agents/`, `evals/golden/agents/`, `evals/reports/`.
+
+Done when:
+- [x] The phase's eval criteria are met on the recorded run, or each miss is listed with its cause
+  and the owner's decision: one miss, the rating 0.938 against 0.95, accepted by the owner with
+  its causes (below)
+- [x] The replay reproduces the report; `just lint test` green
+
+Notes:
+- 7.16b (2026-11-06 and 07), Opus 5.5. Owner approved the plan, including one deviation: the
+  runtime (`agents/runtime.py`, outside the task's files) decodes a list the model sent as a
+  JSON-encoded string before it validates the call and echoes it back. Qwen sent `statutes` that
+  way: in-08 and in-10 failed on invalid arguments, and in v2's run in-26 got HTTP 400 because
+  redacting the escaped quotes turned `731/2001` into `[NAME]` and broke the JSON. A call without
+  such a string goes back byte for byte, so other cassettes keep their request hashes. Test in
+  `test_agents_runtime.py`.
+- `chat_answer` v2: the seven acts in the corpus by statute id (a test checks the prompt names
+  every one), no search for any other act, read the act's section on appeals, deadlines, reporting
+  duties and how a benefit is counted even when the case file has the value, at most five tool
+  rounds, the seven slots the only ones. v3 adds: take the case file's dates, deadlines and amounts
+  as stored, never re-check or recount them (v2's three cut-offs were reasoning loops reconciling
+  a due date with the sent date). Explain, draft, route and verify prompts unchanged at v1, so the
+  final run is v3's answers recorded (`--only answer/in-01` … `in-32`) with 7.16's explanation,
+  draft and judge cassettes replayed; no full re-record.
+- Runs (answers only, every gate passing each time): v1 (7.16) failed 2, accepted hits 0.607; v2
+  failed 4 (3 cut-offs, 1 HTTP 400), 0.815; v3 failed 1 (in-11 cut off, reasoning looped over
+  which document the September income fact came from), 0.700, in-27 answered (board, delivered to
+  Kela). The v2/v3 difference in accepted hits is within the noise of 27 answers. `record-chat`
+  re-recorded on v3: aleksi-payslip (the in-11 question) cut off the same way, kept as recorded
+  failing (`FAILED` in `test_agents_chat_cassettes.py`).
+- The rating: `evals/agents/rating.py`, `just eval agents --rating-sheet` writes
+  `evals/golden/agents/owner-rating.yaml` (20 in-scope answers picked by a hash of the id, each
+  claim with its slot values in brackets and its cited sources, `rating` and `note` empty); every
+  run but `--live` reads it back into `owner_rated_supported`, unmeasured while a claim is unrated
+  or an answer's fingerprint changed. Report section "Owner's rating", report format 3. The sheet
+  of the v3 run: 20 answers (14 fi, 4 sv, 2 en), 64 claims, unrated.
+- The rating: the Finnish-speaking co-developer, an owner of the product too, rated the sheet
+  (`9d6dcbf`, 2026-11-07; only `rating` and `note` changed): 60 supported, 3 partly, 1
+  unsupported of 64 claims, 0.938 (fi 44/48, sv 12/12, en 4/4). Gate missed (0.95). The replay
+  reads the ratings back and reproduces the recording.
+- The misses, by cause (notes in `owner-rating.yaml`):
+  - in-03 claim 2, unsupported: "no August decision in the documents". The chat's first message
+    holds the decision row in view (September) but not the same letter's August row, so the model
+    took the row for the letter; the verifier passed a claim of absence.
+  - in-16 claim 1, partly: a paraphrase that goes beyond 938/2014 § 8 ("not calculated from the
+    rent itself"), in ungrammatical Finnish.
+  - in-21 claim 2, partly: a deadline the engine calculated (provenance `calculated`, assumption
+    `shortest_delivery`) is presented as stated in the letter, without saying it is an estimate.
+  - in-31 claim 3, partly: user-entered facts (provenance `user`) attributed to "your document",
+    and "not currently receiving" said as "not granted".
+  Three of the four are case claims that misstate where a value comes from; the verifier, at
+  1.000 precision on the labelled claims (which hold no such claim), passed them.
+- Owner's decision (2026-11-07): the miss is accepted with these causes; no v4 (a re-record
+  changes every answer's fingerprint, so the whole sample would be rated again, and at 64 claims
+  one claim decides between 0.938 and 0.953). Follow-ups, not done here: `chat_answer` says where
+  a value comes from (the letter, a calculation with its assumption, the user's own entry); the
+  chat's first message carries the other rows of the letter in view; the verifier refuses claims
+  of absence and of provenance its source doesn't state, with labelled claims of that kind.
+- The co-developer's other comments (commit `9d6dcbf`), not rated: in-14 doesn't answer the
+  Saturday question; in-24's claim is empty because the period can't be said without a digit
+  (statutory constants quoted from the section, or as slots: an ADR-0024 question); in-31 misses
+  the student exclusion of § 8; in-09 doesn't say plainly that the appeal period has passed; in-10
+  uses the outdated "työvoimatoimisto"; several answers pad with the user's benefit status.
+- The final report `evals/reports/eval-agents-2026-11-07.md`: the replay of the final recording
+  with the ratings (mode replay, as 7.16's), every gate, the code checks per agent and language,
+  the referral and verifier figures per language, the rating per language and the tokens per
+  alias. `evals/reports/eval-agents-2026-11-06.md` stays 7.16's baseline (the v3 recording
+  overwrote it and it was restored).
+- From now on `just eval agents` (and `just eval all`) exit 1 on the replay: the accepted miss
+  is a failed gate, as the report says. That is expected until the follow-ups lift the rating or a
+  new rated sample passes; it is not a regression. The chat recorder's aleksi-payslip turn is
+  recorded failing (a reasoning loop, the open `max_tokens` question); 7.17's Aleksi story uses
+  the appeal-deadline turns, not that one.
+- Review: nothing blocking. Applied: `_decoded` decodes only fields whose type takes a list (a
+  `query` reading like a list stays a string; test); an answer whose claim count in the sheet
+  differs from the run's is stale and a sheet naming an answer twice is refused (deleting a rated
+  claim could otherwise lift the score; tests); the expected exit 1 and the payslip turn noted
+  here and in STATUS. Not taken: regenerating a malformed sheet without deleting it first, and
+  refreshing a carried-over claim's wording when only its rendering changed.
+- Live spend, estimated from the recorded tokens and `docs/local-environment.md`'s prices: v2
+  answers 1.41 USD, v3 answers 1.12, `record-chat` 0.21; about 2.74 USD, within the session's
+  5 USD. Cerebras balance at the start 12.70 USD, LiteLLM's total at the start 8.9756 USD; the
+  balances after were not read.
 
 ## 7.17 Phase 7 integration test and wrap-up
-Status: todo
+Status: in progress (2026-11-07: the test and the wrap-up done; waiting for the owner's M3 pull
+request and its CI)
 Depends on: all of the above
 Suggested model: sonnet high
 
@@ -1101,6 +1593,26 @@ Files: `backend/tests/integration/test_phase7_flow.py`, `docs/tasks/phase-7.md`,
 `docs/implementation-plan.md`, `STATUS.md`, `docs/owner-checklist.md`.
 
 Done when:
-- [ ] The integration test passes in `backend` CI without network
-- [ ] Every phase criterion ticked with evidence or left open with the reason
-- [ ] CI green on the M3 pull request
+- [ ] The integration test passes in `backend` CI without network — passes locally with the
+  network refused (`_llm_replay_only`); CI not run yet (M3)
+- [x] Every phase criterion ticked with evidence or left open with the reason
+- [ ] CI green on the M3 pull request — the owner pushes and opens it
+
+Notes:
+- The test (`backend/tests/integration/test_phase7_flow.py`) runs over HTTP with a token signed
+  by the local key the stub JWKS serves, seeded for that subject. It runs in one transaction
+  that is rolled back, as the agent tests and the phase 5 flow do: the corpus is shared public
+  data, and the agents need it. The jobs a command queues (`run_explanation`, `run_draft_text`)
+  run in the test on their replay clients; the clock is frozen on Aleksi's seeding day.
+- The drafter missed 7.14's cassette in the story. Its `get_decision` returns the letter's
+  deadline with its status, which is `tracked` after the user accepts the chat's proposal
+  (without the accept, 7.14's cassette replays). `just record-draft --story` records that case
+  after the user tracks the letter's one proposed deadline (the same `track_deadline` the
+  accept runs), to `evals/fixtures/llm/agents/story/`; 7.14's cassettes are unchanged. Recorded
+  live on the development mapping, 2026-11-07: text `ready`, 8 claims kept (demand 2, grounds 6),
+  none removed, 5 legal citations; 1 draft call and 8 verify calls, about 37k tokens, about
+  0.04 USD (estimated from the cassette's usage at `docs/local-environment.md`'s prices).
+- The story's chat answer is one shown case claim on the proposal, citing the letter's decision
+  row and its deadline, no legal citation. The test checks that every citation is a stored
+  legal citation or an object of the letter in view.
+- `just eval agents` replays and exits 1 on the rating gate, the accepted miss (7.16b).

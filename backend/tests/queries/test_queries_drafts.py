@@ -9,10 +9,17 @@ import httpx
 import pytest
 from query_support import NOW, Seeder, register
 
-from raindeer.commands._framework import CommandServices
-from raindeer.domain.drafts import DraftType
+from corpus_support import seed_section_version
+from raindeer.commands._draft_text import DRAFT_JOB
+from raindeer.commands._framework import Actor, CommandServices, dispatch
+from raindeer.domain.claims import Claim, ClaimKind, SectionCitation, ShownClaim, TextRun
+from raindeer.domain.drafts import DraftedField, DraftType
+from raindeer.domain.ids import new_id
+from raindeer.domain.kinds import AppealType
+from raindeer.domain.models import AppealInstructions
 from raindeer.domain.refs import ObjectRef, ObjectType
 from raindeer.domain.statuses import DraftStatus
+from raindeer.llm.aliases import Alias
 
 
 def _iso(moment: Any) -> str:
@@ -149,14 +156,18 @@ async def test_a_draft_in_detail(
     services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
 ) -> None:
     seed, get = await _drafts(services, sign_in, client)
-    draft = await seed.draft(fields={"years": "", "grounds": "TEST grounds"}, body="TEST body")
+    draft = await seed.draft(
+        type=DraftType.DECISION_GROUNDS_REQUEST,
+        fields={"years": "", "grounds": "TEST grounds"},
+        body="TEST body",
+    )
     (item,) = await get()
 
     response = await client.get(f"/v1/drafts/{draft.id}")
 
     assert response.status_code == 200
     detail = response.json()
-    # The list item, plus the fields as the spec types them: untyped text until specs exist.
+    # The list item, plus the fields: untyped text for a type without a spec.
     assert {key: detail[key] for key in item} == item
     assert detail["spec_version"] is None
     assert detail["removed_claims"] == 0
@@ -172,3 +183,107 @@ async def test_a_draft_in_detail(
         }
         for name, text in [("grounds", "TEST grounds"), ("years", "")]
     ]
+
+
+# --- typed by the spec (task 7.14) -------------------------------------------------------------
+
+
+async def _command(
+    services: CommandServices, user_id: UUID, name: str, input: dict[str, Any], actor: Actor
+) -> Any:
+    return await dispatch(
+        services, name, input, actor=actor, user_id=user_id, idempotency_key=new_id()
+    )
+
+
+async def test_a_data_requests_fields_as_its_spec_types_them(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed, _ = await _drafts(services, sign_in, client)
+    draft = await seed.draft(
+        type=DraftType.DATA_REQUEST, fields={"recipient": "kela", "stray": "TEST"}
+    )
+
+    detail = (await client.get(f"/v1/drafts/{draft.id}")).json()
+
+    assert detail["spec_version"] == 1
+    assert detail["text_status"] == "none"
+    # The spec's fields in its order; an empty field has no text, a stray one is left out.
+    assert [(f["name"], f["kind"], f["text"]) for f in detail["field_details"]] == [
+        ("recipient", "choice", "kela"),
+        ("reply_format", "choice", None),
+        ("own_words", "user_text", None),
+    ]
+
+
+async def test_an_appeals_slot_and_drafted_claims(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed, _ = await _drafts(services, sign_in, client)
+    user_id = seed.user_id
+    user = Actor.user(user_id)
+    document = await seed.document()
+    appeal = AppealInstructions(type=AppealType.APPEAL, recipient="TEST board", period_days=30)
+    decision = await seed.decision(document.id, appeal=appeal)
+    async with services.session_factory() as session, session.begin():
+        section = await seed_section_version(session, "938/2014", "34")
+    source = {"type": "decision", "id": str(decision.id)}
+    created = await _command(
+        services, user_id, "create_draft", {"type": "appeal", "source_object": source}, user
+    )
+    draft_id = str(created.objects[0].id)
+    await _command(services, user_id, "generate_draft_text", {"draft_id": draft_id}, user)
+    legal = ShownClaim(
+        claim=Claim(
+            kind=ClaimKind.LEGAL,
+            parts=(TextRun(text="Päätökseen saa hakea muutosta."),),
+            citations=(SectionCitation(section_version_id=section.id),),
+        )
+    )
+    fields = {
+        name: DraftedField(claims=(legal,), removed_claims=1).model_dump(mode="json")
+        for name in ("demand", "grounds")
+    }
+    await _command(
+        services,
+        user_id,
+        "record_draft_text",
+        {"draft_id": draft_id, "fields": fields, "verifier_alias": Alias.VERIFY.value},
+        Actor.system(DRAFT_JOB),
+    )
+
+    detail = (await client.get(f"/v1/drafts/{draft_id}")).json()
+
+    assert detail["text_status"] == "ready"
+    assert detail["removed_claims"] == 2
+    by_name = {f["name"]: f for f in detail["field_details"]}
+    assert by_name["decision_date"]["text"] is None
+    assert by_name["decision_date"]["value"] == {
+        "type": "slot",
+        "slot": "decision.decision_date",
+        "ref": str(decision.id),
+        "value": {"type": "date", "value": "2026-09-16"},
+        "unit": None,
+        "provenance": "document",
+    }
+    demand = by_name["demand"]
+    assert demand["text"] == "Päätökseen saa hakea muutosta (938/2014, 34 §)."
+    assert demand["user_edited"] is False
+    (claim,) = demand["claims"]
+    (citation,) = claim["citations"]
+    assert (citation["type"], citation["statute_id"], citation["label"]) == (
+        "section_version",
+        "938/2014",
+        "34 §",
+    )
+    # Cited as of the start of the decision's period (ADR-0024).
+    assert citation["as_of"] == "2026-10-01"
+
+    edit = {"draft_id": draft_id, "fields": {"demand": "TEST oma vaatimus."}}
+    await _command(services, user_id, "update_draft_fields", edit, user)
+
+    edited = (await client.get(f"/v1/drafts/{draft_id}")).json()
+    by_name = {f["name"]: f for f in edited["field_details"]}
+    assert (by_name["demand"]["claims"], by_name["demand"]["user_edited"]) == ([], True)
+    assert by_name["grounds"]["user_edited"] is False and by_name["grounds"]["claims"]
+    assert edited["removed_claims"] == 1

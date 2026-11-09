@@ -55,13 +55,9 @@ async def test_each_case_replays_its_recorded_verdict(settings: Settings, case_i
     assert found.verdict.value == KNOWN_DIFFERENCES.get(case_id, case.label).value
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="redaction takes the Swedish claim's first words for a name (STATUS.md, task 7.11)",
-)
 def test_a_claims_words_reach_the_judge_unredacted() -> None:
-    # c-43 starts "Ändring i ett beslut ...": the judge read "[NAME] ett beslut ..." and still
-    # passed it in this recording, but not in the first. Passes once redaction keeps the words.
+    # c-43 starts "Ändring i ett beslut ...": the Finnish model alone took "Ändring i" for a name
+    # (task 7.11); Swedish text is redacted with the Swedish model too since task 7.3b.
     data = json.loads(cassette_path(CASES["c-43"]).read_text(encoding="utf-8"))
     (interaction,) = data["interactions"]
     assert "[NAME]" not in interaction["body"]["messages"][2]["content"]

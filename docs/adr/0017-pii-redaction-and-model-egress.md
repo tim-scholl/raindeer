@@ -113,3 +113,55 @@ replaced whole, as before. Accepted with the rule: a company named after a perso
 Oy", "Salonen Ky") reaches the model as written, since the form makes it a company's name. A
 company name with the form in front ("Asunto Oy Kalliolan Helmi") isn't covered. Measured in the extraction eval (`--live`, task 7.3): redaction recall per
 category no lower than on 2026-10-29.
+
+**2026-11-05 — an ISO date is never a name (owner, task 7.12).** The decision data the agents
+read is JSON with dates written `YYYY-MM-DD`, and the Finnish NER model tags some of them as a
+person when they stand alone as a value: `{"start": "2026-09-01"}` reached the explain and verify
+models as `{"start": "[NAME]"}`, and the judge removed every claim that named that period (two of
+the six golden decisions lost their headline). `redact` now skips a span the model tags as a
+person when it is exactly an ISO date. A date is not an identifier here: the redactor never
+removed dates on purpose. Other letterless spans (a date written "22.9.2026" in a letter) are
+unchanged, so the recorded intake requests stay as they were; only the explainer's cassettes were
+recorded after the change.
+
+**2026-11-06 — Swedish text, two street endings and JSON keys (owner, task 7.3b).** On Swedish
+text the Finnish NER model takes ordinary words for names: "Ändring i ett beslut …" reached the
+verifier as "[NAME] ett beslut …", and the Swedish decision's "Folkpensionsanstalten",
+"Boendestöd" and "Som inkomst" reached intake's model as `[NAME]` (3 of the agent eval's 126
+texts, 13 spans in the decision). `redact` keeps its signature and works out the language itself:
+- **Swedish text** is text with more Swedish than Finnish function words (och, att, som, ska,
+  jag, … against ja, on, että, ei, …), words inside a corpus act's name not counted: Finnish text
+  and the case file's JSON cite "Lagen om allmänt bostadsbidrag" too. "en" isn't counted (Finnish
+  "I don't"). A tie, or text with neither (English, most JSON), stays on the Finnish path as
+  before. Callers don't pass a language: intake knows none before classification, and a user may
+  write Swedish under the Finnish locale.
+- **Name spans in Swedish text** are the persons the Swedish pipeline `sv_core_news_lg` finds,
+  and the Finnish model's spans where the Swedish tagger reads one of the words as a proper noun
+  (`PROPN` or `X`), in the sentence or on its own. The Swedish model reads the text with only
+  words of four capitals or more title-cased, so "FPA" stays an abbreviation. What follows is
+  unchanged (the adjacent name word, act names, company forms, the ISO date, the street pattern).
+  The pipeline is a new dependency (`sv-core-news-lg` 3.8.0, pinned by URL and hash like the
+  Finnish one; a 229 MB wheel, about 280 MB more memory once loaded); `md` missed more names.
+  It loads on the first Swedish text, under a lock, so a deployment without it fails there
+  (`RedactionModelMissingError`) while Finnish text goes on; accepted, as `uv sync` installs it.
+- **Street endings** `esplanadi` and `esplanaden` join the pattern: the synthetic decision's
+  "Handelsesplanaden 18 B 9" was never matched, and was replaced only where the Finnish model
+  happened to tag it as a name.
+- **A JSON key is never a name**: a span within an object key (`"amount":`) is skipped, like the
+  ISO date. A key counts only after `{` or `,` and in the field names' shape (snake_case, as
+  every key in the recorded agent requests), so a quoted name before a colon in prose
+  (`Hakija "Mikael Lindqvist": …`) is still redacted. The keys are the case file's field names,
+  never user data. Once a decision's JSON
+  held Swedish text the Swedish model tagged `amount`, and the judge, reading `"[NAME]": {…}`,
+  removed the explanation's headline; the Finnish model had sent a key of Aleksi's document as
+  `[NAME]` in a recorded chat turn.
+
+Measured (task 7.3b notes): no eval text changed (3 before). Ten persona names in eight Swedish
+sentence shapes (80 sentences): 7 missed, all missed by the Finnish model alone too (it missed
+23); 5 are Finnish names neither model finds, 2 sentences hold no function word and stay
+Finnish. Over the 168 recorded intake messages: no golden name newly kept, the 6 Swedish ones
+changed, `[NAME]` placeholders 433 to 371. Rejected: a rule keeping spans with no capital (fixed 2
+of the 3 texts, and lets a name written in lower case through); the Swedish model alone (missed 16
+of 80 names, some the Finnish model finds); both models' spans unfiltered (kept every false
+positive). The Swedish decision's intake cassettes and the agent cassettes whose requests changed
+were recorded again.

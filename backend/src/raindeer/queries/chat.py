@@ -1,28 +1,26 @@
-"""GET /v1/chat/threads and /v1/chat/threads/{id}: the user's chat threads (ADR-0023).
+"""GET /v1/chat/threads and /v1/chat/threads/{id}: the user's chat threads (ADR-0023, task
+7.13), and a stored answer as the chat stream shows it.
 
-A thread belongs to one user and keeps the context object it started on. Tool messages are kept
-but not shown; an assistant message shows its verified answer as claims, or a referral from the
-catalog. The view models are published in task 7.1; the reads land in task 7.13.
+A thread belongs to one user and keeps the context object it started on. An assistant message
+shows its verified answer as claims, or a referral from the catalog; a failed turn shows its
+status and no answer. Tool calls are kept with the answer but not shown here: the stream showed
+them while the turn ran, and the answer's `objects` hold what they returned.
 """
 
-from enum import StrEnum
 from typing import Literal, Self
 from uuid import UUID
 
 from pydantic import AwareDatetime, NonNegativeInt, model_validator
 
+from raindeer.db.repositories import ChatMessageRepository
+from raindeer.domain.chat import ChatAnswerContent, ChatAnswerKind
 from raindeer.domain.kinds import ChatRole
+from raindeer.domain.models import ChatMessage
 from raindeer.domain.refs import ObjectRef
 from raindeer.domain.statuses import ChatMessageStatus
 from raindeer.domain.values import Code
-from raindeer.queries._claims import ClaimView
-from raindeer.queries._view import ViewModel
-
-
-class ChatAnswerKind(StrEnum):
-    ANSWER = "answer"
-    # Out of scope: the referral alone, with no model-written claims.
-    REFERRAL = "referral"
+from raindeer.queries._claims import ClaimView, ClaimViews
+from raindeer.queries._view import ViewContext, ViewModel, ViewNotFoundError
 
 
 class Referral(ViewModel):
@@ -79,3 +77,71 @@ class ChatThreadDetail(ViewModel):
     context_object: ObjectRef | None
     # Oldest first.
     messages: list[ChatMessageView]
+
+
+# --- reads ---------------------------------------------------------------------------------------
+
+
+async def load_threads(ctx: ViewContext, context: ObjectRef | None = None) -> ChatThreadsView:
+    """The user's threads, or those started on `context`, most recently active first."""
+    rows = await ctx.repo(ChatMessageRepository).threads(context)
+    return ChatThreadsView(
+        threads=[
+            ChatThreadSummary(
+                id=row.thread_id,
+                context_object=row.context_object,
+                message_count=row.message_count,
+                created_at=row.created_at,
+                last_message_at=row.last_message_at,
+            )
+            for row in rows
+        ]
+    )
+
+
+async def load_thread(ctx: ViewContext, thread_id: UUID) -> ChatThreadDetail:
+    """Raises ViewNotFoundError for another user's thread or one that doesn't exist."""
+    messages = await ctx.repo(ChatMessageRepository).in_thread(thread_id)
+    if not messages:
+        raise ViewNotFoundError(f"no chat thread {thread_id} for this user")
+    return ChatThreadDetail(
+        id=thread_id,
+        context_object=messages[0].context_object,
+        messages=[await message_view(ctx, message) for message in messages],
+    )
+
+
+async def message_view(ctx: ViewContext, message: ChatMessage) -> ChatMessageView:
+    content = message.content
+    if message.role is ChatRole.USER:
+        assert isinstance(content, str)  # held by the model's validator
+        return ChatMessageView(
+            id=message.id,
+            role=ChatRole.USER,
+            status=message.status,
+            text=content,
+            answer=None,
+            created_at=message.created_at,
+        )
+    answer = await answer_view(ctx, content) if isinstance(content, ChatAnswerContent) else None
+    return ChatMessageView(
+        id=message.id,
+        role=ChatRole.ASSISTANT,
+        status=message.status,
+        text=None,
+        answer=answer,
+        created_at=message.created_at,
+    )
+
+
+async def answer_view(ctx: ViewContext, content: ChatAnswerContent) -> ChatAnswer:
+    """A stored answer with its claims' citations as a popover needs them."""
+    views = await ClaimViews.load(ctx.session, content.claims, content.as_of)
+    shown = views.claims(content.claims, content.removed_claims)
+    return ChatAnswer(
+        kind=content.kind,
+        claims=shown.claims,
+        removed_claims=shown.removed_claims,
+        referral=None if content.referral is None else Referral(code=content.referral),
+        objects=list(content.objects),
+    )

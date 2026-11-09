@@ -392,6 +392,8 @@ The coding agent works through these in order, in small pull requests. Each phas
 4. Phase 6 (rules and scenarios), with 5.11's parameter seed; any developer can take it, since it needs no models.
 5. Phase 9 as showcase readiness.
 
+Added (owner, 2026-11-09): an "agent quality" task after the alignment session's demo testing (7.16b's rating follow-ups, the redaction misses of 7.3b, the verifier's repeatability), and an "export fonts" task before phase 9 (the PDF's glyphs, the DOCX's language); both described in `STATUS.md` under "Later / parked ideas".
+
 ### Phase 0 — Foundations
 
 - Scaffold the monorepo as in Repository structure; uv project, Next.js app, `AGENTS.md`, first ADR.
@@ -481,6 +483,8 @@ Re-planned (owner, 2026-10-28): runs alongside phase 8, on hosted models (5.16).
 
 Planned (2026-10-31): `docs/tasks/phase-7.md`, ADR-0023, ADR-0024 and ADR-0025 (proposed). Owner: an own tool loop over the LLM client instead of Pydantic AI (ADR-0023, accepted 2026-11-02 with ADR-0024 and ADR-0025; the stack table's "Agents" row updated), chat answers shown whole after verification; values in model text as slots the system fills; explanations stored and produced on demand; a fourth draft type, `appeal` (valitus), with the synthetic Kela letters corrected; the seed command for synthetic case files built here and merged to `main` with the contract.
 
+Outcome (task 7.17, 2026-11-07): the Aleksi story runs over HTTP on replayed cassettes, from the seed through the explanation of his September housing allowance decision, a chat question answered with verified claims and the agent's proposal to track the appeal deadline, accepted, to an `appeal` drafted and verified, exported as DOCX and PDF and marked submitted (`backend/tests/integration/test_phase7_flow.py`). Every golden Kela decision has a `ready` explanation with a verified citation of its legal basis. On the recorded agent eval every gate passes but the owner's rating, 0.938 against 0.95, a miss the owner accepted with its causes (`evals/reports/eval-agents-2026-11-07.md`). Open: CI on the M3 pull request; the phase criteria with their evidence are in `docs/tasks/phase-7.md`.
+
 ### Phase 8 — Frontend
 
 - Generated API client; login with Keycloak (OIDC with PKCE).
@@ -496,6 +500,8 @@ Re-planned (owner, 2026-10-28): starts right after phase 5, alongside phase 7, b
 Planned (2026-10-30): `docs/tasks/phase-8.md`, ADR-0026 (session, proxy, client, i18n) and ADR-0027 (demo clock, replayed intake, seed), both proposed. Owner of phase 8: Parke. A fixed demo clock (2026-10-05) keeps the Aleksi story's dates valid; Benefits and What if show the existing views with empty states until phase 6.
 
 Outcome (task 8.14, 2026-11-04): the Aleksi story runs in Playwright on the demo stack, from sign-in through onboarding, upload and review, Now, the decision, Timeline, a draft to submitted, provenance, Finnish, export and deletion, with axe clean at 1280 and 360 px on every page and dialog it visits (`frontend/e2e/aleksi.spec.ts`). Open: the decision's own appeal draft and its fields, now on `main` (PR #9), for task 8.15, the owner's sign-off of the fi and sv texts, and CI on the phase PR; the phase criteria with their evidence are in `docs/tasks/phase-8.md`.
+
+Merged (2026-11-04): phase 8 to `main` as PR #10, after 8.15a and 8.15b took the draft API of PR #9; `main` merged into `phase-7/agents` the same day. Wiring the chat panel, the explanation modes and the drafter to the live agents is the alignment session's.
 
 ### Phase 9 — Hardening
 

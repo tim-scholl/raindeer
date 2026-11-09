@@ -7,6 +7,8 @@ import pytest
 from procrastinate.testing import InMemoryConnector
 
 from raindeer.commands._crosscheck import CROSSCHECK_TASK
+from raindeer.commands._draft_text import DRAFT_TASK
+from raindeer.commands._explanations import EXPLAIN_TASK
 from raindeer.commands._intake import INTAKE_TASK
 from raindeer.config import Settings
 from raindeer.worker.app import create_queue_app, create_worker_app
@@ -15,11 +17,15 @@ from raindeer.worker.queue import ProcrastinateJobLookup, ProcrastinateJobQueue
 from raindeer.worker.reminders import SEND_TASK
 from raindeer.worker.tasks import (
     DAILY_SCAN_TASK,
+    DRAFT_RETRIES,
+    EXPLAIN_RETRIES,
     HEARTBEAT_TASK,
     INTAKE_RETRIES,
     REMOVE_OLD_JOBS_TASK,
     SCAN_TASK,
     SWEEP_TASK,
+    is_last_draft_attempt,
+    is_last_explain_attempt,
     is_last_intake_attempt,
 )
 
@@ -237,3 +243,37 @@ async def test_a_dead_workers_intake_job_goes_back_in_the_queue() -> None:
             assert by_lock["TEST-alive"]["status"] == "doing"
             # Other tasks are left to themselves.
             assert by_lock["TEST-other"]["status"] == "doing"
+
+
+def test_the_explainer_runs_on_demand_and_its_last_retry_records_the_failure() -> None:
+    task = create_worker_app(SETTINGS).tasks[EXPLAIN_TASK]
+
+    assert task.retry_strategy is not None
+    assert EXPLAIN_TASK not in [
+        p.task.name for p in create_worker_app(SETTINGS).periodic_registry.periodic_tasks.values()
+    ]
+    retried = []
+    for attempts in range(EXPLAIN_RETRIES + 1):
+        job = task.configure().job.evolve(attempts=attempts)
+        decision = task.retry_strategy.get_retry_decision(exception=Exception(), job=job)
+        retried.append(decision is not None)
+        # The run the queue retries no more is the one `run_explanation` records as failed.
+        assert is_last_explain_attempt(attempts) is (decision is None)
+    assert retried == [True] * EXPLAIN_RETRIES + [False]
+
+
+def test_the_drafter_runs_on_demand_and_its_last_retry_records_the_failure() -> None:
+    task = create_worker_app(SETTINGS).tasks[DRAFT_TASK]
+
+    assert task.retry_strategy is not None
+    assert DRAFT_TASK not in [
+        p.task.name for p in create_worker_app(SETTINGS).periodic_registry.periodic_tasks.values()
+    ]
+    retried = []
+    for attempts in range(DRAFT_RETRIES + 1):
+        job = task.configure().job.evolve(attempts=attempts)
+        decision = task.retry_strategy.get_retry_decision(exception=Exception(), job=job)
+        retried.append(decision is not None)
+        # The run the queue retries no more is the one `run_draft_text` records as failed.
+        assert is_last_draft_attempt(attempts) is (decision is None)
+    assert retried == [True] * DRAFT_RETRIES + [False]

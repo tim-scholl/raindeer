@@ -252,3 +252,12 @@ first live run.
 - The hosted mapping's answers change two replayed expectations: direct vision of the five-page
   register scans is an expected `ModelRequestError`, and the dental invoice's `invoice_date` is
   flagged for review (accepted 2026-10-30), so the one-document replay test uses another letter.
+
+**2026-11-09 — No `max_tokens` cap on the development mapping (owner, tasks 7.13 and 7.16b).**
+A reasoning loop cut off at the provider's 40,960 output tokens costs about 0.06 USD on the
+development mapping, and a cap tight enough to matter would cut good answers off (the drafter
+wrote about 22,700 completion tokens for a letter that verified, task 7.17). Revisited with the
+showcase mapping in phase 9, where a loop at Sonnet's 10 USD per million output tokens costs about
+0.40 USD. A cap goes in the gateway's model config (`infra/litellm`), not in the app's requests:
+a request parameter changes every request's hash and so every cassette. That LiteLLM applies a
+per-model `max_tokens` default is expected, not checked.

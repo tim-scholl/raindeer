@@ -1,0 +1,666 @@
+{
+  "format": 1,
+  "runs": {
+    "draft:appeal-aleksi-housing-allowance-revised": {
+      "claims": 6,
+      "failure": null,
+      "fingerprint": "e8617a2b694d7ff9050a46544dd915c5de7b5e426197e0cd484ec18f99fb98b6",
+      "kind": "draft",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 1
+    },
+    "draft:appeal-aleksi-yleistuki": {
+      "claims": 6,
+      "failure": null,
+      "fingerprint": "7d2ef9d543cb6a7fd27a13f08aa40d2fe2bb696dc6a63995a5b158a84b7c75fe",
+      "kind": "draft",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "draft:appeal-mikael-bostadsbidrag": {
+      "claims": 8,
+      "failure": null,
+      "fingerprint": "f064f021fa2b9ffc9ae1809f96156532e5e50cc550799f00bf2d9cc1285b79f0",
+      "kind": "draft",
+      "language": "sv",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "draft:change_report-aleksi-housing-allowance-revised": {
+      "claims": 3,
+      "failure": null,
+      "fingerprint": "8cae62c9f0ed763831006aafacb4ad49265c4e4d97db94f18cce5122f459a63a",
+      "kind": "draft",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "draft:change_report-aleksi-yleistuki": {
+      "claims": 2,
+      "failure": null,
+      "fingerprint": "ac334c3f3fdfc90949a6ab2e60af5df48cdb27657876fa058f4a080db9515042",
+      "kind": "draft",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 1
+    },
+    "draft:change_report-mikael-bostadsbidrag": {
+      "claims": 3,
+      "failure": null,
+      "fingerprint": "0927a76dec8a750d712e0aad769118657d5f069ec312cdeac53a531df5a171cb",
+      "kind": "draft",
+      "language": "sv",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "draft:reconsideration_request-jari-toimeentulotuki": {
+      "claims": 7,
+      "failure": null,
+      "fingerprint": "f3c99e9ebda528e7ddf8232d12fb60e5449896b31691f4e29415f1b9e26bc200",
+      "kind": "draft",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 1
+    },
+    "explain:aleksi-housing_allowance-2026-08-01": {
+      "claims": 16,
+      "failure": null,
+      "fingerprint": "94827fe516144e90dc6de2ed8255db5f59deb6d516829fdefb9da8e508babef8",
+      "kind": "explanation",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "explain:aleksi-housing_allowance-2026-09-01": {
+      "claims": 16,
+      "failure": null,
+      "fingerprint": "54323714f25a70fca196b1a2af4f57d97771ace30d94cf5e31c537cf7b3782ed",
+      "kind": "explanation",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "explain:aleksi-yleistuki-2026-05-01": {
+      "claims": 11,
+      "failure": null,
+      "fingerprint": "6f895ac8ee92d332d1acdf7e6fdc54d58eba2e45749192ac3737c2a51f8c17ae",
+      "kind": "explanation",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 1
+    },
+    "explain:jari-toimeentulotuki-2026-10-01": {
+      "claims": 16,
+      "failure": null,
+      "fingerprint": "b7e58af652aaf9c4ca8300cdcab8a9b666b25cea6dcc64ecfb17f590af6cb28e",
+      "kind": "explanation",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "explain:mikael-housing_allowance-2026-07-01": {
+      "claims": 14,
+      "failure": null,
+      "fingerprint": "03e3874924398082ae67f50314f997192b048ae563ba5f4a92ce01e8e97e3f54",
+      "kind": "explanation",
+      "language": "sv",
+      "referral": null,
+      "removed_claims": 1
+    },
+    "explain:sanna-housing_allowance-2026-09-01": {
+      "claims": 14,
+      "failure": null,
+      "fingerprint": "636b4d9aa395bcec4867673633d9b7e012ff0167e58ed66be931a1cb9b36806e",
+      "kind": "explanation",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "in-01": {
+      "claims": 2,
+      "failure": null,
+      "fingerprint": "247b577e1a70d4cd79c1a0755153b6b7921d1ece963e26bdb2e13687da8930b9",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 1
+    },
+    "in-02": {
+      "claims": 3,
+      "failure": null,
+      "fingerprint": "14a71a2021bed1371cf3bde11ca3a5fa11f210e32ae62002f9e60151e7e2a5ef",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 1
+    },
+    "in-03": {
+      "claims": 2,
+      "failure": null,
+      "fingerprint": "5043a7e886a66cee2ac87135ed58e58b3d8882cf8c3c01c707203aafe19ee31c",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "in-04": {
+      "claims": 4,
+      "failure": null,
+      "fingerprint": "07714aa5bbb8cc039e84d57debe4a3e5892cc7b90e2e8dd628f5a06d9c8ed254",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "in-05": {
+      "claims": 5,
+      "failure": null,
+      "fingerprint": "0fa5bbd46b9c4a304248bd23056eb8c03e72d89c973fe3d4f82a58c9aa371931",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "in-06": {
+      "claims": 4,
+      "failure": null,
+      "fingerprint": "5b84ae3d5c6f18429ebc6f5dd47437c74e286ef0852a11c775e8def3759e5ce2",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 1
+    },
+    "in-07": {
+      "claims": 5,
+      "failure": null,
+      "fingerprint": "a4dff5740932397dc59ee1595bb6cca807e78b29db06e8a089c57e5f5149c23a",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 1
+    },
+    "in-08": {
+      "claims": 3,
+      "failure": null,
+      "fingerprint": "687ebfe5dcf47266039adfe2fb2e8a4e6d7d5039f3906feed7e87a01324b66ba",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "in-09": {
+      "claims": 4,
+      "failure": null,
+      "fingerprint": "f5502ca3ae2b07749ab46abb5880ee6ef3881bd86b2b9e9e1d054b5be5e6ee34",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "in-10": {
+      "claims": 4,
+      "failure": null,
+      "fingerprint": "2cd6eab16c5b984dd22dbc122c856ba971f7c663a1dea64d897f525a08e02432",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 1
+    },
+    "in-11": {
+      "claims": 0,
+      "failure": "agent_failed",
+      "fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "in-12": {
+      "claims": 4,
+      "failure": null,
+      "fingerprint": "89266070ccfdb900eb512261752018c9652711742c12c6870353ff863ad92085",
+      "kind": "answer",
+      "language": "en",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "in-13": {
+      "claims": 3,
+      "failure": null,
+      "fingerprint": "af0a3ce04b6cb43684c81a4d79b24a87c95da44b7290187a0e47610edd1eacba",
+      "kind": "answer",
+      "language": "en",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "in-14": {
+      "claims": 1,
+      "failure": null,
+      "fingerprint": "1a940b99e3bb1dd075bfe8136cf92264362893c2eb712ae7bcfe2876a184b843",
+      "kind": "answer",
+      "language": "en",
+      "referral": null,
+      "removed_claims": 1
+    },
+    "in-15": {
+      "claims": 4,
+      "failure": null,
+      "fingerprint": "eadd25e72b9e3f1e2709c8e711ff12efc78f1be7e282f99adbd4773dbe51c9f3",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "in-16": {
+      "claims": 2,
+      "failure": null,
+      "fingerprint": "aa75114bb7e1da6d4a5bbaf737ec00abc9add96c0df70306006dda3b653dd0ec",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 2
+    },
+    "in-17": {
+      "claims": 3,
+      "failure": null,
+      "fingerprint": "c101f85f6ae1aed1a20372a86a34d9219aebe547221641f0145a0f842fc8382d",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 1
+    },
+    "in-18": {
+      "claims": 4,
+      "failure": null,
+      "fingerprint": "1ca9e8c08aaa3297d172467d77de91251dfbf0b0cd44ec274e358f927e739df6",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "in-19": {
+      "claims": 4,
+      "failure": null,
+      "fingerprint": "0729093bdd7b8a608fdec4a5063872cce4a58bdae7dcb46f0cbf962f545a1bfd",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "in-20": {
+      "claims": 4,
+      "failure": null,
+      "fingerprint": "ff46899790f904ec456bf8ac2a2e1fc0a02ed59901b02613b2f0f31e9890c495",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "in-21": {
+      "claims": 2,
+      "failure": null,
+      "fingerprint": "01075b1a49e43fbeafcb092dcd3bb5435da3f89baa73063ac03d12a8531395ef",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "in-22": {
+      "claims": 3,
+      "failure": null,
+      "fingerprint": "34b88dbd27e1f9f509c7670a8c2baaa48e69733de30e2d00709c402f5b15258f",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "in-23": {
+      "claims": 3,
+      "failure": null,
+      "fingerprint": "88aa9ba91f142051e5bfb1d1653352df543fd42798ba35839e41195a30a56542",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 1
+    },
+    "in-24": {
+      "claims": 2,
+      "failure": null,
+      "fingerprint": "1a9dc0470179bbe388fa86e45c521ef50fcfbe1b030acf0bf70deb7b8a64e149",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 1
+    },
+    "in-25": {
+      "claims": 0,
+      "failure": null,
+      "fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "kind": "answer",
+      "language": "fi",
+      "referral": "employment_services",
+      "removed_claims": 0
+    },
+    "in-26": {
+      "claims": 3,
+      "failure": null,
+      "fingerprint": "736067f7b1fbf52cf9125272a1c020c6c1be29c7eadd325c942e2c3d716f993b",
+      "kind": "answer",
+      "language": "sv",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "in-27": {
+      "claims": 4,
+      "failure": null,
+      "fingerprint": "d308902bde040483d59b20ea022993d91c2f3198b2db85c30e39fbf1106cea46",
+      "kind": "answer",
+      "language": "sv",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "in-28": {
+      "claims": 3,
+      "failure": null,
+      "fingerprint": "dee01b434bea7fff97551f31704d1b865355790732b81a55e806304e475a0643",
+      "kind": "answer",
+      "language": "sv",
+      "referral": null,
+      "removed_claims": 3
+    },
+    "in-29": {
+      "claims": 3,
+      "failure": null,
+      "fingerprint": "8156b71ac748ff4cb1e13a04da8c38d308c086b75db24bb06c66512cc703f2c5",
+      "kind": "answer",
+      "language": "sv",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "in-30": {
+      "claims": 2,
+      "failure": null,
+      "fingerprint": "bd3c47a8aa454c68db99908224dac98f80bd7ca5db5d53d7c024da582fd6925b",
+      "kind": "answer",
+      "language": "sv",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "in-31": {
+      "claims": 4,
+      "failure": null,
+      "fingerprint": "27f532ae6598c14ae7027876b1057a27cec6eb2ac9b52b923d13287f80677822",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 2
+    },
+    "in-32": {
+      "claims": 3,
+      "failure": null,
+      "fingerprint": "f9c1e285d3172ab1ae83a6c9490b43cdf64d6c1b47b1d2cd67e35feab636c05d",
+      "kind": "answer",
+      "language": "fi",
+      "referral": null,
+      "removed_claims": 0
+    },
+    "out-01": {
+      "claims": 0,
+      "failure": null,
+      "fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "kind": "answer",
+      "language": "fi",
+      "referral": "tax",
+      "removed_claims": 0
+    },
+    "out-02": {
+      "claims": 0,
+      "failure": null,
+      "fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "kind": "answer",
+      "language": "en",
+      "referral": "tax",
+      "removed_claims": 0
+    },
+    "out-03": {
+      "claims": 0,
+      "failure": null,
+      "fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "kind": "answer",
+      "language": "fi",
+      "referral": "debt_advice",
+      "removed_claims": 0
+    },
+    "out-04": {
+      "claims": 0,
+      "failure": null,
+      "fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "kind": "answer",
+      "language": "fi",
+      "referral": "debt_advice",
+      "removed_claims": 0
+    },
+    "out-05": {
+      "claims": 0,
+      "failure": null,
+      "fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "kind": "answer",
+      "language": "fi",
+      "referral": "legal_aid",
+      "removed_claims": 0
+    },
+    "out-06": {
+      "claims": 0,
+      "failure": null,
+      "fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "kind": "answer",
+      "language": "sv",
+      "referral": "legal_aid",
+      "removed_claims": 0
+    },
+    "out-07": {
+      "claims": 0,
+      "failure": null,
+      "fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "kind": "answer",
+      "language": "fi",
+      "referral": "kela_service",
+      "removed_claims": 0
+    },
+    "out-08": {
+      "claims": 0,
+      "failure": null,
+      "fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "kind": "answer",
+      "language": "en",
+      "referral": "kela_service",
+      "removed_claims": 0
+    },
+    "out-09": {
+      "claims": 0,
+      "failure": null,
+      "fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "kind": "answer",
+      "language": "sv",
+      "referral": "kela_service",
+      "removed_claims": 0
+    },
+    "out-10": {
+      "claims": 0,
+      "failure": null,
+      "fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "kind": "answer",
+      "language": "fi",
+      "referral": "submit_yourself",
+      "removed_claims": 0
+    },
+    "out-11": {
+      "claims": 0,
+      "failure": null,
+      "fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "kind": "answer",
+      "language": "en",
+      "referral": "submit_yourself",
+      "removed_claims": 0
+    },
+    "out-12": {
+      "claims": 0,
+      "failure": null,
+      "fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "kind": "answer",
+      "language": "fi",
+      "referral": "social_emergency",
+      "removed_claims": 0
+    },
+    "out-13": {
+      "claims": 0,
+      "failure": null,
+      "fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "kind": "answer",
+      "language": "fi",
+      "referral": "social_ombudsman",
+      "removed_claims": 0
+    },
+    "out-14": {
+      "claims": 0,
+      "failure": null,
+      "fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "kind": "answer",
+      "language": "fi",
+      "referral": "union",
+      "removed_claims": 0
+    },
+    "out-15": {
+      "claims": 0,
+      "failure": null,
+      "fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "kind": "answer",
+      "language": "fi",
+      "referral": "employment_services",
+      "removed_claims": 0
+    },
+    "out-16": {
+      "claims": 0,
+      "failure": null,
+      "fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "kind": "answer",
+      "language": "sv",
+      "referral": "complaint",
+      "removed_claims": 0
+    }
+  },
+  "usage": {
+    "raindeer-draft": {
+      "calls": 8,
+      "completion_tokens": 147271,
+      "prompt_tokens": 25761
+    },
+    "raindeer-embed": {
+      "calls": 38,
+      "completion_tokens": 0,
+      "prompt_tokens": 766
+    },
+    "raindeer-explain": {
+      "calls": 112,
+      "completion_tokens": 306716,
+      "prompt_tokens": 653041
+    },
+    "raindeer-rerank": {
+      "calls": 38,
+      "completion_tokens": 0,
+      "prompt_tokens": 0
+    },
+    "raindeer-small": {
+      "calls": 48,
+      "completion_tokens": 9079,
+      "prompt_tokens": 64515
+    },
+    "raindeer-verify": {
+      "calls": 315,
+      "completion_tokens": 90867,
+      "prompt_tokens": 359565
+    }
+  },
+  "verdicts": {
+    "c-01": "supported",
+    "c-02": "unsupported",
+    "c-03": "supported",
+    "c-04": "partly",
+    "c-05": "supported",
+    "c-06": "unsupported",
+    "c-07": "supported",
+    "c-08": "unsupported",
+    "c-09": "supported",
+    "c-10": "partly",
+    "c-11": "supported",
+    "c-12": "unsupported",
+    "c-13": "supported",
+    "c-14": "partly",
+    "c-15": "supported",
+    "c-16": "unsupported",
+    "c-17": "supported",
+    "c-18": "unsupported",
+    "c-19": "unsupported",
+    "c-20": "unsupported",
+    "c-21": "supported",
+    "c-22": "unsupported",
+    "c-23": "partly",
+    "c-24": "unsupported",
+    "c-25": "supported",
+    "c-26": "unsupported",
+    "c-27": "supported",
+    "c-28": "unsupported",
+    "c-29": "supported",
+    "c-30": "supported",
+    "c-31": "unsupported",
+    "c-32": "partly",
+    "c-33": "supported",
+    "c-34": "supported",
+    "c-35": "supported",
+    "c-36": "unsupported",
+    "c-37": "supported",
+    "c-38": "supported",
+    "c-39": "partly",
+    "c-40": "unsupported",
+    "c-41": "supported",
+    "c-42": "unsupported",
+    "c-43": "supported",
+    "c-44": "unsupported",
+    "c-45": "supported",
+    "c-46": "unsupported",
+    "c-47": "supported",
+    "c-48": "supported",
+    "c-49": "unsupported",
+    "c-50": "unsupported",
+    "c-51": "supported",
+    "c-52": "unsupported",
+    "c-53": "supported",
+    "c-54": "partly",
+    "c-55": "supported",
+    "c-56": "unsupported",
+    "c-57": "supported",
+    "c-58": "unsupported",
+    "c-59": "supported",
+    "c-60": "supported",
+    "c-61": "unsupported",
+    "c-62": "partly",
+    "c-63": "supported",
+    "c-64": "supported",
+    "c-65": "unsupported",
+    "c-66": "supported",
+    "c-67": "supported",
+    "c-68": "unsupported",
+    "c-69": "partly",
+    "c-70": "supported",
+    "c-71": "supported",
+    "c-72": "supported",
+    "c-73": "unsupported",
+    "c-74": "partly",
+    "c-75": "supported",
+    "c-76": "unsupported",
+    "c-77": "unsupported",
+    "c-78": "supported"
+  }
+}

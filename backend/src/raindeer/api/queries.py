@@ -12,9 +12,8 @@ from uuid import UUID
 import structlog
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 
-from raindeer.api.commands import NOT_IMPLEMENTED_RESPONSE
 from raindeer.api.deps import Principal, get_command_services, get_principal
-from raindeer.commands._framework import CommandServices, NotImplementedYetError
+from raindeer.commands._framework import CommandServices
 from raindeer.domain.kinds import Locale
 from raindeer.domain.refs import ObjectType
 from raindeer.queries._view import ViewContext, ViewNotFoundError, open_view
@@ -29,7 +28,7 @@ from raindeer.queries.documents import (
     load_documents,
 )
 from raindeer.queries.drafts import DraftDetail, DraftsView, load_draft, load_drafts
-from raindeer.queries.explanations import ExplanationView
+from raindeer.queries.explanations import ExplanationView, load_explanation
 from raindeer.queries.file import FileView, load_file
 from raindeer.queries.me import MeView, load_me
 from raindeer.queries.now import NowView, load_now
@@ -149,11 +148,14 @@ async def get_decision(
 @router.get(
     "/decisions/{decision_id}/explanation",
     operation_id="get_explanation",
-    responses={**_DETAIL_RESPONSES, **NOT_IMPLEMENTED_RESPONSE},
+    responses=_DETAIL_RESPONSES,
 )
-async def get_explanation(decision_id: UUID, locale: Locale, _: Signed_in) -> ExplanationView:
-    # The read lands in task 7.12 (ADR-0024); `locale` is the UI's, as in request_explanation.
-    raise NotImplementedYetError("GET /v1/decisions/{id}/explanation lands in task 7.12")
+async def get_explanation(
+    decision_id: UUID, locale: Locale, principal: Signed_in, services: Services
+) -> ExplanationView:
+    # `locale` is the UI's, as in request_explanation (ADR-0024).
+    async with _view(services, principal) as ctx:
+        return await load_explanation(ctx, decision_id, locale)
 
 
 @router.get("/scenarios", operation_id="list_scenarios")

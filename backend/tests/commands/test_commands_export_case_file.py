@@ -84,7 +84,7 @@ async def test_bundle_holds_the_decrypted_case_file(
     body = response.json()
     assert body["replayed"] is False
     bundle = body["bundle"]
-    assert bundle["schema_version"] == "3"
+    assert bundle["schema_version"] == "6"
     assert bundle["exported_at"] == NOW.isoformat().replace("+00:00", "Z")
     assert bundle["user"] == {
         "id": str(user_id),

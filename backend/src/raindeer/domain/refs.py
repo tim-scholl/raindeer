@@ -22,6 +22,7 @@ class ObjectType(StrEnum):
     EVENT = "event"
     NOTIFICATION = "notification"
     CHAT_MESSAGE = "chat_message"
+    EXPLANATION = "explanation"
 
 
 class ObjectRef(DomainModel):

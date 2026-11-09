@@ -18,7 +18,9 @@ from pydantic import (
 
 from raindeer.domain.actors import ActorKind
 from raindeer.domain.base import CaseObject, DomainModel, Timestamped
-from raindeer.domain.drafts import LETTER_LOCALES, DraftType
+from raindeer.domain.chat import ChatAnswerContent, ChatFailure, ChatText, ChatToolCall
+from raindeer.domain.drafts import LETTER_LOCALES, DraftedText, DraftType
+from raindeer.domain.explanations import ExplainPromptVersion, ExplanationContent
 from raindeer.domain.extraction.common import IndexedFieldPath
 from raindeer.domain.fact_keys import ProvenanceKind, fact_key, validate_fact_value
 from raindeer.domain.findings import FindingKind, FindingPayload, Identifier, Severity
@@ -49,6 +51,10 @@ from raindeer.domain.statuses import (
     DocumentFailureReason,
     DocumentStatus,
     DraftStatus,
+    DraftTextFailure,
+    DraftTextStatus,
+    ExplanationFailure,
+    ExplanationStatus,
     ExtractionStatus,
     FactStatus,
     FindingStatus,
@@ -282,6 +288,25 @@ class Draft(CaseObject):
     submitted_at: AwareDatetime | None = None
     reply_due: date | None = None
     status: DraftStatus
+    # The drafter's run (ADR-0025 amendment 2026-11-02, task 7.14).
+    text_status: DraftTextStatus = DraftTextStatus.NONE
+    # When the drafter was last asked for; a `preparing` run older than the requeue time is
+    # queued again.
+    text_requested_at: AwareDatetime | None = None
+    text_failure_reason: DraftTextFailure | None = None
+    # The drafted fields' verified claims; kept through a later run until it stores its own.
+    drafted: DraftedText | None = None
+
+    @model_validator(mode="after")
+    def _text_status_matches(self) -> Self:
+        asked = self.text_status is not DraftTextStatus.NONE
+        if asked != (self.text_requested_at is not None):
+            raise ValueError("text_requested_at must be set exactly once the text was asked for")
+        if (self.text_status is DraftTextStatus.FAILED) != (self.text_failure_reason is not None):
+            raise ValueError("text_failure_reason must be set exactly when the text failed")
+        if not asked and self.drafted is not None:
+            raise ValueError("only the drafter writes drafted claims")
+        return self
 
     @model_validator(mode="after")
     def _submitted_at_matches_status(self) -> Self:
@@ -348,6 +373,52 @@ class ChatMessage(CaseObject):
     thread_id: UUID
     context_object: ObjectRef | None = None
     role: ChatRole
-    content: str
-    tool_calls: tuple[dict[str, JsonValue], ...] = ()
+    # The user's question; an assistant message's outcome: its answer when `complete`, its
+    # failure when `failed` (task 7.13).
+    content: ChatText | ChatAnswerContent | ChatFailure
+    tool_calls: tuple[ChatToolCall, ...] = ()
     status: ChatMessageStatus
+
+    @model_validator(mode="after")
+    def _content_matches_role(self) -> Self:
+        if self.role is ChatRole.USER:
+            if not isinstance(self.content, str) or self.tool_calls:
+                raise ValueError("a user message holds its question and no tool calls")
+            if self.status is not ChatMessageStatus.COMPLETE:
+                raise ValueError("a user message is complete")
+        elif self.role is ChatRole.ASSISTANT:
+            expected = ChatFailure if self.status is ChatMessageStatus.FAILED else ChatAnswerContent
+            if not isinstance(self.content, expected):
+                raise ValueError("an assistant message holds its answer, or its failure")
+        else:
+            raise ValueError("tool results are not stored as messages (task 7.13)")
+        return self
+
+
+class Explanation(CaseObject):
+    """One decision explained in one locale with one prompt version (ADR-0024, task 7.12)."""
+
+    decision_id: UUID
+    locale: Locale
+    prompt_version: ExplainPromptVersion
+    # The day the cited sections are served on: the decision period's start, or its decision
+    # date without a period (owner, 2026-11-02).
+    as_of: date
+    # Only when `ready`.
+    content: ExplanationContent | None = None
+    # How many written claims the verifier removed, over the four modes.
+    removed_claims: Annotated[int, Field(ge=0)] = 0
+    failure_reason: ExplanationFailure | None = None
+    status: ExplanationStatus
+
+    @model_validator(mode="after")
+    def _content_matches_status(self) -> Self:
+        ready = self.status is ExplanationStatus.READY
+        if ready != (self.content is not None):
+            raise ValueError("content must be set exactly when the explanation is ready")
+        if (self.status is ExplanationStatus.FAILED) != (self.failure_reason is not None):
+            raise ValueError("failure_reason must be set exactly when the explanation failed")
+        expected = 0 if self.content is None else self.content.removed_claims
+        if self.removed_claims != expected:
+            raise ValueError("removed_claims must count the content's removed claims")
+        return self

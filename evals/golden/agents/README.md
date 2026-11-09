@@ -124,6 +124,58 @@ claims:
 `backend/tests/evals/test_eval_agents_questions.py` and `test_eval_agents_claims.py` check all
 of this against the fixtures and golden documents, with the counts and spreads below.
 
+## Rating the recorded answers (task 7.16b)
+
+`owner-rating.yaml` holds 20 answers the chat agent gave in the final recorded run (14 fi, 4 sv,
+2 en), 64 claims in all. Each claim is one sentence the app would show the user. Rating them is
+the last gate of the agent eval: at least 95 % of the claims must be rated `supported`. The
+threshold is fixed. Rate what you read; a claim that fails is reported with its cause, not
+reworded.
+
+For each answer you get its `question`, its `claims` and the `sources` they cite. Judge each
+claim **only against the sources it cites** (its `cites` keys, found under the answer's
+`sources`), not against what you know about Finnish law or Kela:
+
+- `supported`: the cited sources say all of it.
+- `partly`: they say some of it, and another part isn't there or goes further than they do.
+- `unsupported`: they don't say it, or they say something else.
+
+What you'll see:
+
+- `[30]`, `[16.10.2026]`, `[412,00 €]`: values in brackets come from the case file, filled in by
+  the app, not written by the model. Check that the sentence describes the value correctly: an
+  amount called the income basis, or a due date called the decision date, is `unsupported`.
+- `938/2014 34 §` and the like: a statute section, in the wording in force on the case's date.
+  The app shows the section number next to the claim, so a claim that names the act in words
+  only is fine.
+- `decision 1`, `deadline 1`, `document 1`: a case-file object as the model read it, as JSON.
+  Names and identifiers are replaced by placeholders such as `[NAME]`, and ids by `ref-1`,
+  `ref-2`. That's expected.
+
+Fill in `rating` with one of the three words, and add a `note` (a line in English or Finnish)
+when a claim is `partly` or `unsupported`, saying what the sources don't say. Two made-up
+examples of the format:
+
+```yaml
+  claims:
+  - text: Valitus osoitetaan sosiaaliturvan muutoksenhakulautakunnalle.
+    cites:
+    - 938/2014 34 §
+    rating: supported
+    note: null
+  - text: Valitusaika on [30] päivää siitä, kun sait päätöksen.
+    cites:
+    - 938/2014 35 §
+    rating: partly
+    note: The section gives the period but doesn't say it starts on receipt.
+```
+
+Change nothing else: `fingerprint` ties each answer to the recording, and the eval ignores the
+ratings of an answer whose fingerprint no longer matches. When every `rating` is filled in,
+commit only this file to `phase-7/agents` (`evals: ratings of the 7.16b answer sample`, with
+`Task: 7.16b` in the body) and push. To see the gate yourself (optional; needs the local stack
+and its test database), `just eval agents` replays the run and prints `owner-rated supported`.
+
 ## The set (version 2026-11-03)
 
 | | |

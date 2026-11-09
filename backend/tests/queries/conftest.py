@@ -10,17 +10,22 @@ from collections.abc import AsyncIterator, Callable
 from uuid import UUID
 
 import httpx
+import httpx2
 import pytest
 from fastapi import FastAPI
+from pydantic import SecretStr
 from query_support import TEST_PROVIDER, FixedClock
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection, async_sessionmaker
 
+from raindeer.agents.chat import ChatModels
 from raindeer.api.app import create_app
+from raindeer.api.chat import get_chat_models
 from raindeer.api.deps import Principal, get_command_services, get_principal
 from raindeer.commands import registry
 from raindeer.commands._framework import CommandServices, InMemoryJobQueue
 from raindeer.config import Settings
+from raindeer.llm.client import LlmClient
 from raindeer.storage.memory import InMemoryDocumentStore
 
 
@@ -56,7 +61,23 @@ def app(services: CommandServices, migrated_database: str) -> FastAPI:
     )
     app = create_app(settings)
     app.dependency_overrides[get_command_services] = lambda: services
+    # The lifespan, which builds the chat's model client, doesn't run here; a chat test sets
+    # its own gateway (test_queries_chat.py).
+    app.dependency_overrides[get_chat_models] = _no_models
     return app
+
+
+def _no_models() -> ChatModels:
+    def refuse(request: httpx2.Request) -> httpx2.Response:
+        raise AssertionError("this test makes no model calls: set get_chat_models to a gateway")
+
+    llm = LlmClient(
+        base_url="http://gateway.test",
+        api_key=SecretStr("sk-test-key-not-a-secret"),
+        transport=httpx2.MockTransport(refuse),
+        max_retries=0,
+    )
+    return ChatModels(llm=llm, embedder=llm, reranker=llm)
 
 
 @pytest.fixture
