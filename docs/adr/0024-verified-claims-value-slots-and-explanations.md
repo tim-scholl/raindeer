@@ -105,3 +105,11 @@ Kela guideline or EU law would support can't be made until those sources are in 
 - One verifier call per answer: cheaper, but a single verdict hides which claim failed.
 - Explanations generated per request, not stored: every view pays for the calls and waits.
 - Explaining every decision at review time: ready on first open, but pays for unopened decisions.
+
+## Amendments
+
+**2026-11-09 — The verifier's repeatability is measured, not fixed (owner, task 7.11's review
+item).** `raindeer-verify` (gpt-oss-120b, temperature 0) gave two different verdicts for the same
+request on two labelled claims (c-04, c-43), so 7.16's precision rests on one sample per claim.
+The agent quality task after the demo runs the labelled claims three times and reports how often
+the verdicts agree, beside the precision; no voting or retries until that shows a need.

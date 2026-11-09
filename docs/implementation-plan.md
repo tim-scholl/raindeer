@@ -392,6 +392,8 @@ The coding agent works through these in order, in small pull requests. Each phas
 4. Phase 6 (rules and scenarios), with 5.11's parameter seed; any developer can take it, since it needs no models.
 5. Phase 9 as showcase readiness.
 
+Added (owner, 2026-11-09): an "agent quality" task after the alignment session's demo testing (7.16b's rating follow-ups, the redaction misses of 7.3b, the verifier's repeatability), and an "export fonts" task before phase 9 (the PDF's glyphs, the DOCX's language); both described in `STATUS.md` under "Later / parked ideas".
+
 ### Phase 0 — Foundations
 
 - Scaffold the monorepo as in Repository structure; uv project, Next.js app, `AGENTS.md`, first ADR.
