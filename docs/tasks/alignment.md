@@ -56,11 +56,11 @@ Phase done when:
   `test_drafts_drafted.py` (7.14, backend); each frontend test fails with the old `format.slot`. The chat answer has no
   days-slot test of its own: `chat/answer.tsx` renders its claims with the same `Claims` that
   `claims.test.tsx` tests
-- [ ] Owner sign-off of phase 7's prompts before the demo recording (A.4), so a changed prompt
+- [x] Owner sign-off of phase 7's prompts before the demo recording (A.4), so a changed prompt
   doesn't make the recording stale; the new fi and sv texts signed off — the prompts approved
-  2026-11-09 (owner, with phase 7's texts and data); A.2's texts approved 2026-11-09 (owner); the texts A.3 adds still to sign off
-  — open (A.5, 2026-11-09): A.3's `chat.proposal.accepted`, `chat.proposal.dismissed` and
-  `provenance.catalog` texts wait in `STATUS.md`, "Needs owner review"
+  2026-11-09 (owner, with phase 7's texts and data); A.2's texts approved 2026-11-09 (owner);
+  A.3's `chat.proposal.accepted` (all three branches), `chat.proposal.dismissed` and
+  `provenance.catalog` approved as written 2026-11-10 (owner)
 - [ ] `just lint test` and CI green on the pull request to `main`; the demo recording's date and
   spend in A.4's notes — open (A.5): `just lint test` green locally (A.5 notes); the recording's
   date (2026-11-09) and spend (about 0.083 USD) in A.4's notes; CI waits for the owner to push
@@ -395,8 +395,8 @@ Notes:
   recording (owner's approval) and not restarted.
 
 ## A.5 MVP checkpoint wrap-up
-Status: in progress (2026-11-09: the wrap-up done; waiting for the owner's sign-off of A.3's
-texts, the pull request to `main` and its CI)
+Status: in progress (2026-11-09: the wrap-up done; A.3's texts signed off 2026-11-10; waiting
+for the owner's pull request to `main` and its CI)
 Depends on: A.4
 Suggested model: sonnet medium
 
@@ -410,7 +410,8 @@ Files: `docs/tasks/alignment.md`, `docs/implementation-plan.md`, `STATUS.md`,
 Done when:
 - [x] Every criterion ticked with evidence or left open with the reason — 2026-11-09: three
   ticked (the story on replay, axe, the unit once), two open (A.3's texts; CI on the pull
-  request), each with its evidence or reason under "Phase done when"
+  request), each with its evidence or reason under "Phase done when"; the texts signed off
+  2026-11-10 (owner), so only CI is open
 - [ ] CI green on the pull request to `main` — the owner pushes `alignment/mvp` (not on the
   remote yet) and opens it
 
