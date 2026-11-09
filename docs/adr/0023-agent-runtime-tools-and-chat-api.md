@@ -278,3 +278,13 @@ nothing in the 2026-11-02 framing changes, so task 7.13 can build on it as writt
   the gateway settings; demo mode replays from its cassettes (ADR-0027).
 - `GET /v1/chat/threads` lists the most recently active first (the client may still sort), and
   `context_type` without `context_id`, or the reverse, is 422.
+
+**2026-11-09 — No agent proposes a value the model wrote (owner, task 7.6's review item).**
+`add_obligation` and `answer_onboarding` stay out of every agent's tool list. Accepting a
+proposal runs the proposed command as the user with the stored input unchanged (`accept_finding`
+takes only the finding), so the user can accept the model's date or amount or dismiss it, never
+correct it; the card shows it before, and the case file stores it after (AGENTS rule 1). Two ways
+in, when there is a use case, each with its own amendment: the agent names a stored value as a
+slot the system fills (as claims do), or it proposes without the value and the user enters or
+confirms it in the card, the provenance saying "suggested by the assistant, completed by you"
+(which changes `accept_finding`'s input).

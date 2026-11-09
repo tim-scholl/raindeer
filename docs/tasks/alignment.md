@@ -60,12 +60,11 @@ cents per explanation or turn) and for one recording of the story in A.4 (an est
 1 USD on the development mapping).
 
 Not in this session:
-- The agent eval's follow-ups from 7.16b (where a value comes from, the letter's other rows in
-  the chat's first message, the verifier refusing claims of absence and provenance) → their own
-  task after the checkpoint (owner decides where; STATUS "Needs owner review").
-- The other open phase 7 decisions (`add_obligation` and `answer_onboarding` as agent tools,
-  a `max_tokens` cap, the PDF font's glyphs, the DOCX proofing language, the Swedish redaction
-  misses) → decided in review, built later unless the owner moves one here.
+- The agent eval's follow-ups from 7.16b, 7.3b's redaction misses and the verifier's
+  repeatability → the "agent quality" task after demo testing; the PDF's glyphs and the DOCX's
+  language → the "export fonts" task before phase 9 (owner, 2026-11-09; STATUS "Later / parked
+  ideas"). `add_obligation` and `answer_onboarding` stay out of the agents' tools and no
+  `max_tokens` cap until phase 9 (ADR-0023 and ADR-0022 amendments, 2026-11-09).
 - Explanations in more contexts than the decision page, chat on other pages, scenario
   explanations → phase 6 and later.
 - A screen-reader pass (NVDA, VoiceOver) and a phone install → phase 9.
