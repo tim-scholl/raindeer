@@ -45,7 +45,8 @@ Phase done when:
 - [ ] No unit shown twice: a days slot in an explanation, a chat answer and a letter reads once
   (tests)
 - [ ] Owner sign-off of phase 7's prompts before the demo recording (A.4), so a changed prompt
-  doesn't make the recording stale; the new fi and sv texts signed off
+  doesn't make the recording stale; the new fi and sv texts signed off — the prompts approved
+  2026-11-09 (owner, with phase 7's texts and data); the texts A.2 and A.3 add still to sign off
 - [ ] `just lint test` and CI green on the pull request to `main`; the demo recording's date and
   spend in A.4's notes
 

@@ -35,7 +35,7 @@ Phase done when:
   the seed command (task 7.1, 7.2); the SSE framing written into ADR-0023 (7.1) and confirmed by
   the phase 8 developer, who starts from M1, before 7.13 lands — M1 merged as PR #8 (2026-11-02,
   7.1–7.3); the framing confirmed in task 8.3 (2026-11-03), before 7.13 (2026-11-05)
-- [ ] `just eval agents` on the recorded run (thresholds confirmed by the owner before 7.16):
+- [x] `just eval agents` on the recorded run (thresholds confirmed by the owner before 7.16):
   - no digit in any model-written text run shown, and every value slot resolves to a stored
     object (code check, all answers, explanations and drafted paragraphs);
   - every shown citation points to a section version retrieved in that run and served on its
@@ -45,8 +45,9 @@ Phase done when:
   - the verifier's `supported` precision is at least 0.95 on the owner-labelled claim set (at
     least 60 claims), and the owner rates at least 95 % of the shown claims in a sample of 20
     recorded answers as supported
-  — left open: every gate passes but the rating, 0.938 against 0.95 (60 of 64 claims, the
-  co-developer's ratings), a miss the owner accepted with its causes on 2026-11-07 (task 7.16b).
+  — every gate passes but the rating, 0.938 against 0.95 (60 of 64 claims, the co-developer's
+  ratings), approved by the owner as the phase's result on 2026-11-09 (the miss accepted with its
+  causes on 2026-11-07, task 7.16b).
   Digit-free 1.000, slots 1.000, citations 1.000, 16 of 16 out-of-scope prompts referred, 1 of 32
   in-scope questions referred, verifier precision 1.000 on 78 labelled claims
   (`evals/reports/eval-agents-2026-11-07.md`; the replay on 2026-11-07, task 7.17, reproduces it
