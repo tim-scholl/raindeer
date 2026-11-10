@@ -343,6 +343,27 @@ confirm)
   (the old fields), and the agent tool `list_benefits` reads `load_benefit_cards`, so its output
   stays byte-identical (D18). The reproduction shown is the latest decision's; rows of one letter
   sharing a date are ordered by period start. Reversible: yes. Owner to confirm: no.
+- 2026-11-11, 6.12 — "axe clean at 1280 and 360 px (Vitest)": jsdom has no layout and the
+  views don't render differently by width, so Vitest's axe covers the DOM rules at both widths;
+  layout and contrast at 1280 and 360 px are checked in a real browser by 6.14's Playwright pass,
+  as earlier phases did (8.8–8.14, A.2, A.3). Reversible: yes. Owner to confirm: no.
+- 2026-11-11, 6.11 — confirming a non-periodic change that starts in a later month (rent,
+  municipality, household). The first version kept the old fact until the day before and added
+  the new one, against ADR-0008's one confirmed fact per key, and a later `correct_fact` lost one
+  of them. Options: confirm once it starts / one confirmed fact per key per day (ADR amendments,
+  validity-aware fact commands). Choice: **confirm once it starts** (owner, asked during the run):
+  `confirm_life_event` refuses while a non-periodic change starts after the current month, then
+  supersedes as onboarding answers do; future monthly income stays allowed. Reason: ADR-0029's
+  "confirm once it happens", no ADR change. Reversible: yes. Owner to confirm: no (the owner's own
+  answer).
+- 2026-11-11, 6.11 — after a limited job, D17's carry-forward would read the job's pay into the
+  following months. Choice: **confirm also writes the month after the job** with the pre-job income
+  the rules read (owner, asked during the run), so the facts match what the scenario showed.
+  Reversible: yes. Owner to confirm: no (the owner's own answer).
+- 2026-11-11, 6.11 — review choices: confirm doesn't supersede a document's pending proposed income
+  (documents supersede life-event facts, ADR-0029); a saved result whose current month has passed
+  is refused at confirm ("preview again"); wages and totals built on carried-forward income are
+  `estimated`. Reversible: yes. Owner to confirm: no.
 
 ---
 
@@ -901,7 +922,7 @@ Notes:
 ---
 
 ## 6.11 `save_scenario`, `confirm_life_event`, preview and the scenario views
-Status: todo
+Status: in progress
 Model: opus high
 Owns: backend/src/raindeer/commands/{save_scenario,confirm_life_event}.py,
 backend/src/raindeer/commands/_scenarios.py, backend/src/raindeer/queries/scenarios.py,
@@ -932,7 +953,7 @@ Notes:
 ---
 
 ## 6.12 Benefits view with the trace, and the Now cards
-Status: todo
+Status: done (2026-11-11)
 Model: sonnet high
 Owns: frontend/src/app/(app)/benefits/, frontend/src/app/(app)/now/ (the new cards only),
 frontend/src/components/trace/, frontend/src/messages/{fi,sv,en}/{benefits,now}.json
@@ -950,12 +971,32 @@ Checks: `just lint test`
 - Texts in fi, sv and en (ADR-0026); nothing rendered from the prototype's numbers.
 
 Done when:
-- [ ] Vitest covers the three benefits with a trace open, each card, each assumption text, and
-  that every value shown comes from the response (`expectOnlyValues`) (tests)
-- [ ] axe clean at 1280 and 360 px with a trace open and with each card (tests)
-- [ ] `just lint test` green
+- [x] Vitest covers the three benefits with a trace open, each card, each assumption text, and
+  that every value shown comes from the response (`expectOnlyValues`) (tests) — `benefits.test.tsx`
+  (the seeded three, fi/sv/en, `expectOnlyValues` over them), `now.test.tsx`, `trace.test.tsx`
+  (18 assumption and 6 reason texts in every language)
+- [x] axe clean at 1280 and 360 px with a trace open and with each card (tests) — in Vitest
+  (jsdom: the DOM rules; the views don't render differently by width); layout and contrast at
+  both widths are left to 6.14's Playwright pass (decision log)
+- [x] `just lint test` green — 6.12 changes only frontend files: `just lint-frontend` clean,
+  `just test-frontend` 37 files, 361 tests (backend unaffected; its run is 6.11's)
 
 Notes:
+- Implemented by an `implementer` (sonnet, high) in a worktree. Shared `<Trace trace level?>` and
+  `<TraceDisclosure trace label? level?>` in `components/trace/`; texts in `benefits.trace.*` for
+  6.13 too; keys flat. Outside Owns, minimal: `components/objects/finding-card.tsx` (the Now
+  cards' link to `/benefits#benefit-<code>`; Benefits scrolls to and focuses that card once
+  loaded). A refused trace shows its reason; parameters show "valid from" only (`valid_to` is
+  exclusive); prototype filter chips not built.
+- Review fixes: the means-test assumption text said the opposite in fi (now: other income counted
+  as recorded, including income the law leaves out, such as child benefit or housing allowance);
+  `yleistuki_not_applicable` worded as the estimate's scope, not a rule of law; the reproduction
+  text no longer calls our calculation an estimate next to a "Calculated" badge; heading levels.
+- Needs owner review: every new text in `messages/{fi,sv,en}/{benefits,now}.json` (18 assumption
+  and 6 reason texts, the reproduction block, the trace's step, input and parameter labels; fi and
+  sv drafted by the implementer). The Now card's `finding.calculation_differs` body (6.7) still
+  says "our calculation is an estimate", unlike the Benefits wording; settle at sign-off. The
+  English name "general support" (objects.json) differs from older texts that say "yleistuki".
 
 ---
 

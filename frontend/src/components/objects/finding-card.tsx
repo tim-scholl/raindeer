@@ -168,10 +168,15 @@ function useFindingText(payload: S["FindingItem"]["payload"]): {
               amount: format.amount(estimate),
             })
           : t("finding.possible_entitlement.bodyNoAmount"),
-        more: estimate && (
-          <span>
-            <ProvenanceBadge kind="estimated" />
-          </span>
+        more: (
+          <>
+            {estimate && (
+              <span>
+                <ProvenanceBadge kind="estimated" />
+              </span>
+            )}
+            <BenefitLink code={payload.benefit_code} />
+          </>
         ),
       };
     }
@@ -219,13 +224,26 @@ function useFindingText(payload: S["FindingItem"]["payload"]): {
           perDay: String(payload.per_day),
         }),
         more: (
-          <Link
-            href={`/decisions/${payload.decision.id}`}
-            className={linkClass}
-          >
-            {t("finding.calculation_differs.link")}
-          </Link>
+          <>
+            <Link
+              href={`/decisions/${payload.decision.id}`}
+              className={linkClass}
+            >
+              {t("finding.calculation_differs.link")}
+            </Link>
+            <BenefitLink code={payload.benefit_code} />
+          </>
         ),
       };
   }
+}
+
+/** The Benefits card of `code`, where the calculation and its trace are (task 6.12). */
+function BenefitLink({ code }: { code: S["BenefitCode"] }) {
+  const t = useTranslations("now.findings");
+  return (
+    <Link href={`/benefits#benefit-${code}`} className={linkClass}>
+      {t("seeBenefit")}
+    </Link>
+  );
 }

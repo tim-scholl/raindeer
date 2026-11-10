@@ -212,6 +212,61 @@ describe("Now", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("shows the calculation and possible-entitlement cards, each linking to its benefit", async () => {
+    serve(() => ({
+      ...seeded,
+      // The fixtures share one id; a view gives each finding its own.
+      findings: [
+        {
+          ...findings.calculation_differs,
+          id: "0190a000-0000-7000-8000-0000000000e1",
+        },
+        {
+          ...findings.possible_entitlement,
+          id: "0190a000-0000-7000-8000-0000000000e2",
+        },
+      ],
+    }));
+    const { container } = renderIn("en", <Now />);
+    const inbox = await screen.findByRole("region", {
+      name: /^Findings to review/,
+    });
+    const differs = within(inbox).getByRole("article", {
+      name: "Our calculation differs from the decision: housing allowance",
+    });
+    expect(differs.textContent).toContain("the decision gives €412.00 a month");
+    expect(differs.textContent).toContain("gives €0.00 a month");
+    expect(
+      within(differs)
+        .getByRole("link", { name: "See this benefit" })
+        .getAttribute("href"),
+    ).toBe("/benefits#benefit-housing_allowance");
+    // The card still links to the decision itself.
+    expect(
+      within(differs).getByRole("link", { name: "Open the decision" }),
+    ).toBeTruthy();
+    const possible = within(inbox).getByRole("article", {
+      name: "You may be entitled to general support",
+    });
+    expect(possible.textContent).toContain("Estimated at €83.30 a month");
+    expect(within(possible).getByText("Estimate")).toBeTruthy();
+    expect(
+      within(possible)
+        .getByRole("link", { name: "See this benefit" })
+        .getAttribute("href"),
+    ).toBe("/benefits#benefit-yleistuki");
+    expectOnlyValues(container, [
+      "October 5, 2026",
+      "September 2026",
+      "€412.00",
+      "€0.00",
+      "€83.30",
+      "2 new",
+      "0",
+    ]);
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("renders in Finnish", async () => {
     serve(() => seeded);
     renderIn("fi", <Now />);

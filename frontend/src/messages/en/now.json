@@ -12,7 +12,8 @@
   "findings": {
     "title": "Findings to review",
     "new": "{count} new",
-    "empty": "Nothing new to review."
+    "empty": "Nothing new to review.",
+    "seeBenefit": "See this benefit"
   },
   "comingUp": {
     "title": "Coming up",

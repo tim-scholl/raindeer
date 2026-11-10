@@ -12,7 +12,8 @@
   "findings": {
     "title": "Tarkistettavat havainnot",
     "new": "{count, plural, one {# uusi} other {# uutta}}",
-    "empty": "Ei uutta tarkistettavaa."
+    "empty": "Ei uutta tarkistettavaa.",
+    "seeBenefit": "Avaa etuus"
   },
   "comingUp": {
     "title": "Tulossa",

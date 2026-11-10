@@ -12,7 +12,8 @@
   "findings": {
     "title": "Iakttagelser att granska",
     "new": "{count, plural, one {# ny} other {# nya}}",
-    "empty": "Inget nytt att granska."
+    "empty": "Inget nytt att granska.",
+    "seeBenefit": "Öppna förmånen"
   },
   "comingUp": {
     "title": "På kommande",
