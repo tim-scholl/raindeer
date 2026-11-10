@@ -75,6 +75,10 @@ async def test_a_benefit_with_its_basis_and_latest_decision(
             "decision_date": {"value": "2026-09-16", "provenance": "document"},
             "status": "active",
         },
+        # A row seeded without a calculation (the traces: test_queries_benefits_http.py).
+        "trace": None,
+        "missing": [],
+        "reproduction": None,
         "updated_at": NOW.isoformat().replace("+00:00", "Z"),
     }
 

@@ -338,6 +338,11 @@ confirm)
   shows none. (6) Totals are the applicant's gross wages plus the three benefits (D22 doesn't say
   whose wages); a partner's income lowers the benefits but isn't in the total, labelled "your
   wages + benefits". Reversible: yes. Owner to confirm: yes ((4)–(6)).
+- 2026-11-10, 6.8 — no `GET /v1/benefits/{id}`: the list is at most one row per benefit code
+  and the whole Benefits view (about 43 kB for Aleksi). `BenefitItem` extends a new `BenefitCard`
+  (the old fields), and the agent tool `list_benefits` reads `load_benefit_cards`, so its output
+  stays byte-identical (D18). The reproduction shown is the latest decision's; rows of one letter
+  sharing a date are ordered by period start. Reversible: yes. Owner to confirm: no.
 
 ---
 
@@ -745,7 +750,7 @@ Notes:
 ---
 
 ## 6.8 Benefits API with traces
-Status: in progress
+Status: done (2026-11-10)
 Model: sonnet high
 Owns: backend/src/raindeer/queries/{benefits,now}.py, backend/src/raindeer/api/ (benefit routes
 only), backend/openapi.json, frontend/src/lib/api/schema.d.ts, docs/api/examples/ (benefit
@@ -763,12 +768,35 @@ Checks: `just lint test` (the frontend schema check included)
   examples test; `just openapi`, `pnpm gen:api`.
 
 Done when:
-- [ ] `GET /v1/benefits` on Aleksi's seeded file returns three benefits with traces whose
-  citations resolve through `GET /v1/corpus/section-versions/{id}` (test over HTTP)
-- [ ] No personal value leaves through anything but the authenticated views (existing tests
-  extended); the examples validate; `just lint test` green
+- [x] `GET /v1/benefits` on Aleksi's seeded file returns three benefits with traces whose
+  citations resolve through `GET /v1/corpus/section-versions/{id}` (test over HTTP) —
+  `test_queries_benefits_http.py` (September's reproduction, 412 against 0)
+- [x] No personal value leaves through anything but the authenticated views (existing tests
+  extended); the examples validate; `just lint test` green — `test_another_users_data_never_appears`
+  extended to traces; `just lint test`: backend 8053 passed, 4 skipped, with one failure, the
+  committed `openapi.json` stale after merging over 6.10 (a new assumption code); regenerated
+  (`just openapi`, `pnpm gen:api`), then `test_openapi.py` passed, `just lint` clean, frontend 342
+  passed
 
 Notes:
+- Implemented by an `implementer` (sonnet, high) in a worktree; the review fixes were made there
+  too (the worktree can't write to the main checkout) and taken over the squash. Outside Owns,
+  minimal: `agents/tools.py` (`list_benefits` reads `load_benefit_cards`, output unchanged, D18),
+  `db/repositories/corpus.py` (`stored_wordings`, one batched query for the trace's statute
+  citations), `frontend/src/app/(app)/benefits/benefits.test.tsx` (fixtures get the new fields),
+  `tests/engines/rules/test_rules_benefits_view.py` (rebuilds the example).
+- `BenefitItem` adds `trace` (typed steps, `Sourced` values, parameter sources as a corpus
+  section version id or an external source without its snapshot path, assumption codes),
+  `missing` and `reproduction` (the latest decision's: decision date, then period start, then id).
+  A step is an estimate when it reads an assumed-unchanged parameter, follows an estimated step,
+  is the last step of a trace assuming unchanged parameters, or is toimeentulotuki's housing norm
+  carried from an earlier year's table. Statute rules resolve to the Finnish section version in
+  force on the trace's month; an overlapping wording resolves to none (logged), not a 500. A
+  stored trace that doesn't parse gives `trace: null` and logs the benefit id only.
+- Review choice: a reproduction whose decision has been corrected since (its amount no longer the
+  stored one) is left out until the recompute job replaces it.
+- `docs/api/examples/benefits-seeded.json`: computed from Aleksi's in-memory case file with uuid5
+  ids, rebuilt and compared by a test (`WRITE_EXAMPLES=1` rewrites it).
 
 ---
 

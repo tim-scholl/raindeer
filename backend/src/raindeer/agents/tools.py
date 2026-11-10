@@ -52,7 +52,7 @@ from raindeer.domain.refs import ObjectRef, ObjectType, ResultRef
 from raindeer.llm.types import ToolSpec
 from raindeer.queries._items import FactItem, fact_item, open_facts
 from raindeer.queries._view import ViewContext, ViewNotFoundError, open_view
-from raindeer.queries.benefits import load_benefits
+from raindeer.queries.benefits import load_benefit_cards
 from raindeer.queries.decisions import load_decision
 from raindeer.queries.documents import load_document
 from raindeer.queries.drafts import load_draft, load_drafts
@@ -253,7 +253,7 @@ async def _list_drafts(ctx: ToolContext, args: NoArguments) -> ToolOutput:
 
 
 async def _list_benefits(ctx: ToolContext, args: NoArguments) -> ToolOutput:
-    benefits = await _in_view(ctx, load_benefits)
+    benefits = await _in_view(ctx, load_benefit_cards)
     if benefits is None:
         return await error_output(ObjectNotFoundError.code)
     objects: list[ObjectRef] = []

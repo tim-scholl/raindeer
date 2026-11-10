@@ -21,6 +21,7 @@ response model, so an example can't drift from `backend/openapi.json`.
 | `document-payslip.json`, `document-incomes-register-extract.json`, `document-invoice.json`, `document-rental-agreement.json`, `document-kela-decision.json` | `GET /v1/documents/{id}`: one per extracted type, awaiting its review | `DocumentDetail` |
 | `decision-proposed.json` | `GET /v1/decisions/{id}`: the Kela decision's proposed row | `DecisionDetail` |
 | `decision-seeded.json` | `GET /v1/decisions/{id}`: Aleksi's seeded housing allowance decision (September's row) on the demo clock, its found deadline untracked | `DecisionDetail` |
+| `benefits-seeded.json` | `GET /v1/benefits`: Aleksi's three benefits for October 2026 with their traces, the housing allowance and yleistuki decisions' reproductions (task 6.8) | `BenefitsView` |
 | `now-seeded.json`, `now-tracked.json` | `GET /v1/now`: Aleksi's seeded case file on the demo clock, before and after tracking his found deadline | `NowView` |
 | `timeline-tracked.json` | `GET /v1/timeline`: the same case file after tracking that deadline | `TimelineView` |
 | `chat-answer.sse` | `POST /v1/chat`: an answer with tool calls | `ChatStreamEvent` per `data:` line |
@@ -40,6 +41,17 @@ Iida's: it has a missing value). The Now examples are `just seed aleksi`'s case 
 on the integration harness) read at the demo clock, 2026-10-05T09:00+03:00, then after `track_deadline`
 on the found deadline; the decision and Timeline examples come from a second such run (task 8.9), so
 their ids differ from Now's. Re-record them when intake's output, the seed or these views change.
+
+`benefits-seeded.json` is computed, not recorded: Aleksi's case file built in memory from the golden
+extractions (as `backend/tests/engines/rules/test_rules_assess_personas.py` does), assessed for
+2026-10-01 with D12's reviewed parameters, and written through the view's own mapping. The
+section version ids (parameters' corpus sources and the statute rules) are made-up uuid5 values,
+so they resolve nowhere, and so is every other id (uuid5), which keeps the file reproducible:
+`backend/tests/engines/rules/test_rules_benefits_view.py` rebuilds it and fails when it differs
+(`WRITE_EXAMPLES=1` rewrites it). The HTTP test
+`tests/queries/test_queries_benefits_http.py` shows them resolving on the seeded database. It is
+about 43 kB compact: the list is the whole view, there is no per-benefit route. Re-generate it
+when the rules, the seed or the view change.
 
 The A.2 examples are recorded on the dev stack with the development mapping (2026-11-09):
 `just seed aleksi --user aino.testi` (the dev clock, not the demo's), then `request_explanation`

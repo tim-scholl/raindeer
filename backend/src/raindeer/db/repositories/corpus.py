@@ -28,6 +28,7 @@ from sqlalchemy import (
     literal,
     or_,
     select,
+    tuple_,
     update,
 )
 from sqlalchemy.dialects.postgresql import REGCONFIG, TSQUERY
@@ -374,6 +375,36 @@ class CorpusRepository:
         )
         row = await self._one(statement)
         return None if row is None else SectionVersion.model_validate(row)
+
+    async def stored_wordings(
+        self, sections: Collection[tuple[StatuteId, str]], language: Language
+    ) -> dict[tuple[StatuteId, str], list[SectionVersion]]:
+        """Every wording of these sections in the language that isn't superseded, in one query,
+        by (statute, section key). The caller picks the one in force on a day, as
+        `section_version_in_force` does for one section; sections without a wording are absent."""
+        pairs = sorted(set(sections))
+        if not pairs:
+            return {}
+        statement = (
+            select(
+                _section_versions,
+                _documents.c.statute_id.label("located_statute_id"),
+                _sections.c.section_key.label("located_section_key"),
+            )
+            .join(_sections, _sections.c.id == _section_versions.c.section_id)
+            .join(_documents, _documents.c.id == _sections.c.document_id)
+            .where(
+                tuple_(_documents.c.statute_id, _sections.c.section_key).in_(pairs),
+                _section_versions.c.language == language.value,
+                _section_versions.c.superseded_at.is_(None),
+            )
+            .order_by(_section_versions.c.id)
+        )
+        found: dict[tuple[StatuteId, str], list[SectionVersion]] = {}
+        for row in await self._all(statement):
+            key = (row.pop("located_statute_id"), row.pop("located_section_key"))
+            found.setdefault(key, []).append(SectionVersion.model_validate(row))
+        return found
 
     async def has_wording(
         self, statute_id: StatuteId, section_key: str, language: Language

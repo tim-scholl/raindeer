@@ -880,6 +880,13 @@ export interface components {
          */
         AppealType: "reconsideration" | "appeal";
         /**
+         * Assumption
+         * @description A documented assumption (owner, 2026-11-10; D9, D10, D11, D15, D16, D17), listed in every
+         *     trace it applies to. Each code is an i18n key; each is a candidate fact key later.
+         * @enum {string}
+         */
+        Assumption: "electricity_paid_separately" | "water_and_heating_from_utilities" | "no_assets" | "no_disabled_member" | "no_subtenant" | "children_under_10" | "other_income_is_yleistuki" | "means_test_income_as_recorded" | "not_living_with_parents" | "electricity_and_insurance_not_counted" | "household_is_one_family" | "child_benefit_as_recorded" | "income_carried_forward" | "net_from_payslip_rate" | "gross_as_net" | "rent_above_norm" | "parameters_assumed_unchanged" | "full_time_work_adjusted";
+        /**
          * Authority
          * @enum {string}
          */
@@ -972,6 +979,10 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+            trace: components["schemas"]["TraceView"] | null;
+            /** Missing */
+            missing: string[];
+            reproduction: components["schemas"]["ReproductionView"] | null;
         };
         /**
          * BenefitStatus
@@ -3281,6 +3292,12 @@ export interface components {
             missing_required: string[];
         };
         /**
+         * ParameterUnit
+         * @description `eur`: euros, at most cents; `percent`: per cent, not a ratio; `days`: a count of days.
+         * @enum {string}
+         */
+        ParameterUnit: "eur" | "percent" | "days";
+        /**
          * ParsePath
          * @description How an extraction got the document's content (ADR-0016).
          * @enum {string}
@@ -3386,6 +3403,25 @@ export interface components {
             chain: components["schemas"]["ProvenanceStep"][];
         };
         /**
+         * RateValue
+         * @description A ratio (0.1825 for 18,25 %), e.g. a payslip's withholding rate.
+         */
+        RateValue: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "rate";
+            /** Value */
+            value: string;
+        };
+        /**
+         * ReasonCode
+         * @description Why the rules didn't compute an amount.
+         * @enum {string}
+         */
+        ReasonCode: "aland_municipality" | "unknown_municipality" | "month_before_supported_period" | "missing_fact" | "missing_parameter" | "yleistuki_not_applicable";
+        /**
          * ReceivedVia
          * @enum {string}
          */
@@ -3414,6 +3450,28 @@ export interface components {
              * Format: date-time
              */
             sent_at: string;
+        };
+        /**
+         * ReproductionView
+         * @description A decision recomputed for the first month of its period on its own basis (D13).
+         *     `per_day`: a yleistuki decision states a daily amount, so both amounts are daily.
+         */
+        ReproductionView: {
+            decision: components["schemas"]["ObjectRef"];
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Per Day */
+            per_day: boolean;
+            decision_amount: components["schemas"]["SourcedMoney"];
+            calculated_amount: components["schemas"]["SourcedMoney"] | null;
+            /** Differs */
+            differs: boolean;
+            /** Missing */
+            missing: string[];
+            trace: components["schemas"]["TraceView"];
         };
         /** RequestExplanation */
         RequestExplanation: {
@@ -3878,6 +3936,133 @@ export interface components {
             name: string;
             /** Objects */
             objects: components["schemas"]["ObjectRef"][];
+        };
+        /**
+         * TraceCorpusSource
+         * @description A parameter written in a corpus section version.
+         */
+        TraceCorpusSource: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "corpus";
+            /**
+             * Section Version Id
+             * Format: uuid
+             */
+            section_version_id: string;
+        };
+        /**
+         * TraceExternalSource
+         * @description A source outside the corpus: a decree, an act, Kela's page. The snapshot path is the
+         *     repository's and isn't served.
+         */
+        TraceExternalSource: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "external";
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+            /**
+             * Published
+             * Format: date
+             */
+            published: string;
+            /**
+             * Read On
+             * Format: date
+             */
+            read_on: string;
+        };
+        /**
+         * TraceFigure
+         * @description A value in a trace (money, count, flag, date, code or rate) with its provenance.
+         */
+        TraceFigure: {
+            /** Value */
+            value: components["schemas"]["MoneyValue"] | components["schemas"]["IntegerValue"] | components["schemas"]["BooleanValue"] | components["schemas"]["DateValue"] | components["schemas"]["CodeValue"] | components["schemas"]["RateValue"];
+            provenance: components["schemas"]["ProvenanceKind"];
+        };
+        /** TraceInputView */
+        TraceInputView: {
+            /** Name */
+            name: string;
+            value: components["schemas"]["TraceFigure"];
+            /** Sources */
+            sources: components["schemas"]["ObjectRef"][];
+        };
+        /** TraceParameterView */
+        TraceParameterView: {
+            /** Name */
+            name: string;
+            /** Value */
+            value: string;
+            unit: components["schemas"]["ParameterUnit"];
+            /**
+             * Valid From
+             * Format: date
+             */
+            valid_from: string;
+            /** Valid To */
+            valid_to: string | null;
+            /** Source */
+            source: components["schemas"]["TraceCorpusSource"] | components["schemas"]["TraceExternalSource"];
+            /** Assumed Unchanged */
+            assumed_unchanged: boolean;
+        };
+        /**
+         * TraceStatute
+         * @description A statute section a step applies. `section_version_id` is the Finnish wording in force on
+         *     the trace's month; None if the corpus holds none.
+         */
+        TraceStatute: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "corpus";
+            /** Statute Id */
+            statute_id: string;
+            /** Section Key */
+            section_key: string;
+            /** Subsection */
+            subsection: number | null;
+            /** Section Version Id */
+            section_version_id: string | null;
+        };
+        /** TraceStepView */
+        TraceStepView: {
+            /** Code */
+            code: string;
+            /** Inputs */
+            inputs: components["schemas"]["TraceInputView"][];
+            /** Parameters */
+            parameters: components["schemas"]["TraceParameterView"][];
+            /** Rules */
+            rules: (components["schemas"]["TraceStatute"] | components["schemas"]["TraceExternalSource"])[];
+            result: components["schemas"]["TraceFigure"];
+        };
+        /** TraceView */
+        TraceView: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Rules Version */
+            rules_version: string;
+            /** Tables Version */
+            tables_version: string;
+            /** Steps */
+            steps: components["schemas"]["TraceStepView"][];
+            /** Assumptions */
+            assumptions: components["schemas"]["Assumption"][];
+            reason: components["schemas"]["ReasonCode"] | null;
         };
         /** TrackDeadline */
         TrackDeadline: {

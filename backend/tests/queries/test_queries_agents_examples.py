@@ -19,6 +19,7 @@ from raindeer.api.chat import (
     encode_stream,
 )
 from raindeer.domain.ids import new_id
+from raindeer.queries.benefits import BenefitsView
 from raindeer.queries.catalog import DraftSpecView, OnboardingCatalog, load_catalog
 from raindeer.queries.chat import ChatThreadDetail, ChatThreadsView
 from raindeer.queries.decisions import DecisionDetail
@@ -51,6 +52,7 @@ JSON_EXAMPLES: dict[str, type[BaseModel]] = {
     "document-kela-decision.json": DocumentDetail,
     "decision-proposed.json": DecisionDetail,
     "decision-seeded.json": DecisionDetail,
+    "benefits-seeded.json": BenefitsView,
     "now-seeded.json": NowView,
     "now-tracked.json": NowView,
     "timeline-tracked.json": TimelineView,

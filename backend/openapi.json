@@ -2864,6 +2864,31 @@
         ],
         "title": "AppealType"
       },
+      "Assumption": {
+        "type": "string",
+        "enum": [
+          "electricity_paid_separately",
+          "water_and_heating_from_utilities",
+          "no_assets",
+          "no_disabled_member",
+          "no_subtenant",
+          "children_under_10",
+          "other_income_is_yleistuki",
+          "means_test_income_as_recorded",
+          "not_living_with_parents",
+          "electricity_and_insurance_not_counted",
+          "household_is_one_family",
+          "child_benefit_as_recorded",
+          "income_carried_forward",
+          "net_from_payslip_rate",
+          "gross_as_net",
+          "rent_above_norm",
+          "parameters_assumed_unchanged",
+          "full_time_work_adjusted"
+        ],
+        "title": "Assumption",
+        "description": "A documented assumption (owner, 2026-11-10; D9, D10, D11, D15, D16, D17), listed in every\ntrace it applies to. Each code is an i18n key; each is a candidate fact key later."
+      },
       "Authority": {
         "type": "string",
         "enum": [
@@ -3078,6 +3103,33 @@
             "type": "string",
             "format": "date-time",
             "title": "Updated At"
+          },
+          "trace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TraceView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing"
+          },
+          "reproduction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReproductionView"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -3091,7 +3143,10 @@
           "basis",
           "rules_version",
           "latest_decision",
-          "updated_at"
+          "updated_at",
+          "trace",
+          "missing",
+          "reproduction"
         ],
         "title": "BenefitItem"
       },
@@ -9305,6 +9360,16 @@
         ],
         "title": "OnboardingState"
       },
+      "ParameterUnit": {
+        "type": "string",
+        "enum": [
+          "eur",
+          "percent",
+          "days"
+        ],
+        "title": "ParameterUnit",
+        "description": "`eur`: euros, at most cents; `percent`: per cent, not a ratio; `days`: a count of days."
+      },
       "ParsePath": {
         "type": "string",
         "enum": [
@@ -9642,6 +9707,42 @@
         "title": "ProvenanceView",
         "description": "The object first, then (facts only) each earlier fact it replaced."
       },
+      "RateValue": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "rate",
+            "title": "Type",
+            "default": "rate"
+          },
+          "value": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "value"
+        ],
+        "title": "RateValue",
+        "description": "A ratio (0.1825 for 18,25 %), e.g. a payslip's withholding rate."
+      },
+      "ReasonCode": {
+        "type": "string",
+        "enum": [
+          "aland_municipality",
+          "unknown_municipality",
+          "month_before_supported_period",
+          "missing_fact",
+          "missing_parameter",
+          "yleistuki_not_applicable"
+        ],
+        "title": "ReasonCode",
+        "description": "Why the rules didn't compute an amount."
+      },
       "ReceivedVia": {
         "type": "string",
         "enum": [
@@ -9700,6 +9801,63 @@
         ],
         "title": "ReminderItem",
         "description": "A reminder sent in the app (ADR-0019); `id` is the notification's."
+      },
+      "ReproductionView": {
+        "properties": {
+          "decision": {
+            "$ref": "#/components/schemas/ObjectRef"
+          },
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "per_day": {
+            "type": "boolean",
+            "title": "Per Day"
+          },
+          "decision_amount": {
+            "$ref": "#/components/schemas/SourcedMoney"
+          },
+          "calculated_amount": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourcedMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "differs": {
+            "type": "boolean",
+            "title": "Differs"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing"
+          },
+          "trace": {
+            "$ref": "#/components/schemas/TraceView"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decision",
+          "month",
+          "per_day",
+          "decision_amount",
+          "calculated_amount",
+          "differs",
+          "missing",
+          "trace"
+        ],
+        "title": "ReproductionView",
+        "description": "A decision recomputed for the first month of its period on its own basis (D13).\n`per_day`: a yleistuki decision states a daily amount, so both amounts are daily."
       },
       "RequestExplanation": {
         "properties": {
@@ -10868,6 +11026,367 @@
         ],
         "title": "ToolResult",
         "description": "A tool call as the client sees it: no arguments, only what it returned of the user's."
+      },
+      "TraceCorpusSource": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "corpus",
+            "title": "Kind"
+          },
+          "section_version_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Section Version Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "section_version_id"
+        ],
+        "title": "TraceCorpusSource",
+        "description": "A parameter written in a corpus section version."
+      },
+      "TraceExternalSource": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "external",
+            "title": "Kind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "published": {
+            "type": "string",
+            "format": "date",
+            "title": "Published"
+          },
+          "read_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Read On"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "title",
+          "url",
+          "published",
+          "read_on"
+        ],
+        "title": "TraceExternalSource",
+        "description": "A source outside the corpus: a decree, an act, Kela's page. The snapshot path is the\nrepository's and isn't served."
+      },
+      "TraceFigure": {
+        "properties": {
+          "value": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MoneyValue"
+              },
+              {
+                "$ref": "#/components/schemas/IntegerValue"
+              },
+              {
+                "$ref": "#/components/schemas/BooleanValue"
+              },
+              {
+                "$ref": "#/components/schemas/DateValue"
+              },
+              {
+                "$ref": "#/components/schemas/CodeValue"
+              },
+              {
+                "$ref": "#/components/schemas/RateValue"
+              }
+            ],
+            "title": "Value",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "boolean": "#/components/schemas/BooleanValue",
+                "code": "#/components/schemas/CodeValue",
+                "date": "#/components/schemas/DateValue",
+                "integer": "#/components/schemas/IntegerValue",
+                "money": "#/components/schemas/MoneyValue",
+                "rate": "#/components/schemas/RateValue"
+              }
+            }
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/ProvenanceKind"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "provenance"
+        ],
+        "title": "TraceFigure",
+        "description": "A value in a trace (money, count, flag, date, code or rate) with its provenance."
+      },
+      "TraceInputView": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "value": {
+            "$ref": "#/components/schemas/TraceFigure"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ObjectRef"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "value",
+          "sources"
+        ],
+        "title": "TraceInputView"
+      },
+      "TraceParameterView": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "value": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Value"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/ParameterUnit"
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          },
+          "source": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TraceCorpusSource"
+              },
+              {
+                "$ref": "#/components/schemas/TraceExternalSource"
+              }
+            ],
+            "title": "Source",
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "corpus": "#/components/schemas/TraceCorpusSource",
+                "external": "#/components/schemas/TraceExternalSource"
+              }
+            }
+          },
+          "assumed_unchanged": {
+            "type": "boolean",
+            "title": "Assumed Unchanged"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "value",
+          "unit",
+          "valid_from",
+          "valid_to",
+          "source",
+          "assumed_unchanged"
+        ],
+        "title": "TraceParameterView"
+      },
+      "TraceStatute": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "corpus",
+            "title": "Kind"
+          },
+          "statute_id": {
+            "type": "string",
+            "title": "Statute Id"
+          },
+          "section_key": {
+            "type": "string",
+            "title": "Section Key"
+          },
+          "subsection": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subsection"
+          },
+          "section_version_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Version Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "statute_id",
+          "section_key",
+          "subsection",
+          "section_version_id"
+        ],
+        "title": "TraceStatute",
+        "description": "A statute section a step applies. `section_version_id` is the Finnish wording in force on\nthe trace's month; None if the corpus holds none."
+      },
+      "TraceStepView": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/TraceInputView"
+            },
+            "type": "array",
+            "title": "Inputs"
+          },
+          "parameters": {
+            "items": {
+              "$ref": "#/components/schemas/TraceParameterView"
+            },
+            "type": "array",
+            "title": "Parameters"
+          },
+          "rules": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TraceStatute"
+                },
+                {
+                  "$ref": "#/components/schemas/TraceExternalSource"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "corpus": "#/components/schemas/TraceStatute",
+                  "external": "#/components/schemas/TraceExternalSource"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Rules"
+          },
+          "result": {
+            "$ref": "#/components/schemas/TraceFigure"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "inputs",
+          "parameters",
+          "rules",
+          "result"
+        ],
+        "title": "TraceStepView"
+      },
+      "TraceView": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "rules_version": {
+            "type": "string",
+            "title": "Rules Version"
+          },
+          "tables_version": {
+            "type": "string",
+            "title": "Tables Version"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/TraceStepView"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "type": "array",
+            "title": "Assumptions"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReasonCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "month",
+          "rules_version",
+          "tables_version",
+          "steps",
+          "assumptions",
+          "reason"
+        ],
+        "title": "TraceView"
       },
       "TrackDeadline": {
         "properties": {

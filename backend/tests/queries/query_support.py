@@ -7,6 +7,8 @@ from datetime import UTC, date, datetime
 from typing import Any
 from uuid import UUID
 
+from pydantic import JsonValue
+
 from corpus_support import citable_section_version
 from raindeer.commands._framework import Actor, CommandServices, dispatch
 from raindeer.db.repositories import (
@@ -27,6 +29,7 @@ from raindeer.db.repositories import (
     UserRepository,
 )
 from raindeer.domain.base import CaseObject
+from raindeer.domain.corpus import ExternalParameterSource
 from raindeer.domain.drafts import DraftType
 from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.findings import (
@@ -82,6 +85,8 @@ from raindeer.domain.statuses import (
     ScenarioStatus,
 )
 from raindeer.domain.values import CodeValue, DatePeriod, Money, MoneyValue
+from raindeer.engines.rules.assess import BenefitAssessment, StoredAssessment
+from raindeer.engines.rules.trace import Trace, TraceInput, TraceStep
 from raindeer.security.crypto import FieldCipher
 from raindeer.security.keys import EnvKeyProvider
 
@@ -90,6 +95,52 @@ NOW = datetime(2026, 9, 29, 10, 0, tzinfo=UTC)
 TODAY = date(2026, 9, 29)
 TEST_PROVIDER = EnvKeyProvider(b"\x51" * 32)
 _SUBMITTED_OR_LATER = {DraftStatus.SUBMITTED, DraftStatus.AWAITING, DraftStatus.ANSWERED}
+
+
+def stored_trace(
+    code: BenefitCode, marker: str, source: ObjectRef, *, month: date = date(2026, 9, 1)
+) -> dict[str, JsonValue]:
+    """A benefit row's stored assessment (task 6.7) with one step: `marker` is in the external
+    source's title and `source` is the object the step's input comes from."""
+    external = ExternalParameterSource(
+        title=marker,
+        url="https://example.test/rules",
+        published=date(2026, 9, 1),
+        read_on=date(2026, 9, 2),
+        snapshot="test/snapshot.txt",
+    )
+    trace = Trace(
+        benefit=code,
+        month=month,
+        rules_version="rules-v0",
+        tables_version="tables-v0",
+        steps=(
+            TraceStep(
+                code=f"{code.value}.test_step",
+                inputs=(
+                    TraceInput(
+                        name="rent",
+                        value=MoneyValue(value=Money(cents=78_000)),
+                        provenance=ProvenanceKind.DOCUMENT,
+                        sources=(source,),
+                    ),
+                ),
+                rules=(external,),
+                result=MoneyValue(value=Money(cents=41_200)),
+            ),
+        ),
+    )
+    assessment = BenefitAssessment(
+        benefit=code,
+        status=BenefitStatus.PAID,
+        amount=Money(cents=41_200),
+        provenance=ProvenanceKind.CALCULATED,
+        period=None,
+        basis=(source,),
+        estimate=Money(cents=41_200),
+        trace=trace,
+    )
+    return StoredAssessment(assessment=assessment).model_dump(mode="json")
 
 
 class FixedClock:
@@ -366,6 +417,7 @@ async def seed_case(services: CommandServices, user_id: UUID, marker: str) -> Ca
                 status=BenefitStatus.CHANGED,
                 amount_monthly=Money(cents=41_200),
                 basis=(decision_ref,),
+                trace=stored_trace(BenefitCode.HOUSING_ALLOWANCE, marker, decision_ref),
             ),
         ],
         facts=facts,

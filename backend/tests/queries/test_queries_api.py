@@ -127,6 +127,11 @@ async def test_another_users_data_never_appears(
     assert "TEST-marker-user-a" in text
     assert str(case_a.drafts[0].id) in text
     assert "TEST-marker-user-b" not in text
+    # A benefit's trace is decrypted for its owner only: the marker is in a step's source title.
+    benefits = (await client.get("/v1/benefits")).json()["benefits"]
+    traced = [b["trace"] for b in benefits if b["trace"] is not None]
+    titles = [rule["title"] for t in traced for s in t["steps"] for rule in s["rules"]]
+    assert titles == ["TEST-marker-user-a"]
     for object_id in case_b.ids() | {user_b}:
         assert str(object_id) not in text
 
