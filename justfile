@@ -61,18 +61,26 @@ seed persona *args:
 worker:
     {{ uv_run }} python -m raindeer.worker
 
-# Run the API and the worker in demo mode: fixed clock, intake replayed from cassettes (ADR-0027)
+# Run the API and the worker in demo mode: fixed clock, intake and the agents replayed from cassettes (ADR-0027)
+demo-up: (_demo "replay")
+
+# Each process records its agents' calls to evals/fixtures/llm/demo/ while intake replays;
+# `just e2e aleksi` against it records the story (evals/fixtures/llm/demo/README.md).
+# Run the demo stack with the agents live, recording their answers (ADR-0027)
+demo-record: (_demo "record")
+
 [working-directory('backend')]
-demo-up:
+_demo mode:
     #!/usr/bin/env bash
     set -euo pipefail
     # The cassettes were recorded with every alias external (task 7.5, DEFAULT_EXTERNAL_ALIASES),
     # set here over any .env: other settings would redact differently and miss them (ADR-0022).
-    # Nothing leaves the machine in replay.
+    # Nothing leaves the machine in replay; in record mode only the agents' calls do.
     export RAINDEER_FIXED_NOW=2026-10-05T09:00+03:00 RAINDEER_SYNTHETIC_DATA_ONLY=true \
-        RAINDEER_LLM_REPLAY_MODE=replay \
+        RAINDEER_LLM_REPLAY_MODE={{ mode }} \
         RAINDEER_LLM_EXTERNAL_ALIASES=raindeer-extract,raindeer-vision,raindeer-explain,raindeer-draft,raindeer-verify,raindeer-small,raindeer-embed,raindeer-rerank,raindeer-ocr \
         RAINDEER_LLM_CASSETTES={{ quote(justfile_directory() / "evals/fixtures/llm/intake") }} \
+        RAINDEER_LLM_AGENT_CASSETTES={{ quote(justfile_directory() / "evals/fixtures/llm/demo") }} \
         RAINDEER_INTAKE_OCR=hosted RAINDEER_INTAKE_IMAGE_PATH=ocr
     trap 'kill $(jobs -p) 2>/dev/null' EXIT
     {{ uv_run }} python -m raindeer.worker &

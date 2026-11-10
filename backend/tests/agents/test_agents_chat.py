@@ -204,8 +204,8 @@ async def test_an_answer_keeps_its_verified_claims(services: CommandServices) ->
     assert isinstance(cited, SectionCitation) and cited.section_version_id == section_id
     # Stored as verified: the id is set.
     assert cited.citation_id is not None
-    # The section came from a corpus tool: no object card.
-    assert answer.content.objects == ()
+    # The cards are what the kept claims cite: the deadline; the section came from a corpus tool.
+    assert answer.content.objects == (deadline,)
     # Cited as of the September period's start, the decision's day.
     assert answer.content.as_of == date(2026, 9, 1)
     assert answer.tool_calls == (ChatToolCall(position=1, name="get_section"),)
@@ -215,6 +215,51 @@ async def test_an_answer_keeps_its_verified_claims(services: CommandServices) ->
     assert recorded.evidence is not None
     assert set(recorded.evidence.passages) == {section_id}
     assert deadline in recorded.evidence.objects
+
+
+async def test_the_cards_are_what_the_answer_cites_not_what_the_tools_read(
+    services: CommandServices,
+) -> None:
+    """Task A.6: a list tool's objects (the case file's facts) are no cards unless a claim cites
+    them, and the object in view is none even when cited."""
+    aleksi = await seed_aleksi(services)
+
+    def answer(messages: list[dict[str, Any]]) -> dict[str, Any]:
+        decision = in_view(messages)
+        (listed,) = tool_results(messages)
+        return claims(
+            {
+                "kind": "case",
+                "parts": [text("TUKEE Päätöksessä ei kerrota laskentatapaa.")],
+                "cites": [decision["id"]],
+            },
+            {
+                "kind": "case",
+                "parts": [text("TUKEE Kansiossasi on tietoja tuloistasi.")],
+                "cites": [listed["facts"][0]["id"]],
+            },
+        )
+
+    gateway = Gateway(
+        [
+            completion(calls=[tool_call("list_facts", {})]),
+            completion("TEST Laskentatapaa ei kerrota."),
+            answer,
+        ]
+    )
+    turn = await _ask(services, aleksi.user_id, context=_decision(aleksi))
+
+    await run_turn(services, chat_models(gateway), turn, Heard().events())
+
+    answer_message = await _answer(services, turn)
+    assert isinstance(answer_message.content, ChatAnswerContent)
+    assert len(answer_message.content.claims) == 2
+    (cited_fact,) = answer_message.content.claims[1].claim.citations
+    assert isinstance(cited_fact, ObjectCitation)
+    # The one cited fact only, though the tool returned all of them; no card for the decision.
+    assert answer_message.content.objects == (cited_fact.object,)
+    (call,) = answer_message.tool_calls
+    assert len(call.objects) > 1 and cited_fact.object in call.objects
 
 
 async def test_the_model_starts_from_the_object_in_view(services: CommandServices) -> None:

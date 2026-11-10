@@ -25,20 +25,28 @@ type IdAction = keyof typeof inputKey;
 const isIdAction = (action: S["UserAction"]): action is IdAction =>
   Object.hasOwn(inputKey, action);
 
+/**
+ * Called with each command a button starts and its result, which rejects on a refusal (shown
+ * under the button): a caller chaining on it handles the rejection too.
+ */
+export type OnRun = (action: S["UserAction"], result: Promise<unknown>) => void;
+
 /** One button per action the view lists, each running that command on `on`. */
 export function ActionButtons({
   actions,
   on,
+  onRun,
 }: {
   actions: S["UserAction"][];
   on: S["ObjectRef"];
+  onRun?: OnRun;
 }) {
   const shown = actions.filter(isIdAction);
   if (shown.length === 0) return null;
   return (
     <div className="flex flex-wrap items-start gap-2 pt-1.5">
       {shown.map((action) => (
-        <ActionButton key={action} action={action} on={on} />
+        <ActionButton key={action} action={action} on={on} onRun={onRun} />
       ))}
     </div>
   );
@@ -47,9 +55,11 @@ export function ActionButtons({
 function ActionButton({
   action,
   on,
+  onRun,
 }: {
   action: IdAction;
   on: S["ObjectRef"];
+  onRun?: OnRun;
 }) {
   const t = useTranslations("objects.action");
   const tErrors = useTranslations("errors");
@@ -59,11 +69,14 @@ function ActionButton({
       <Button
         variant="outline"
         disabled={command.isPending}
-        onClick={() =>
-          command.mutate({
+        onClick={() => {
+          const result = command.mutateAsync({
             [inputKey[action]]: on.id,
-          } as CommandInput<IdAction>)
-        }
+          } as CommandInput<IdAction>);
+          // A refusal shows below; `mutateAsync` rejects with it too.
+          result.catch(() => undefined);
+          onRun?.(action, result);
+        }}
       >
         {t(action)}
       </Button>

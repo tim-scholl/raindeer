@@ -1,6 +1,6 @@
 # ADR-0027: Demo clock, replayed intake and the case-file seed
 
-- Status: Accepted (owner, 2026-10-30); amended 2026-11-02 (seed)
+- Status: Accepted (owner, 2026-10-30); amended 2026-11-02 (seed); amended 2026-11-09 (agents in the demo)
 - Date: 2026-10-30
 
 ## Context
@@ -74,3 +74,42 @@ runs `just seed aleksi --user eero.testi` and then `just demo-up`: Aleksi is see
 alternative above warned of now holds for the seeded documents: their parsing and validation are
 checked against the golden file by the seed, but no upload runs intake; a document uploaded in
 the demo still goes through the replayed worker (task 8.7's manual checks). Owner (Parke), 2026-11-02.
+
+## Amendment (2026-11-08, accepted 2026-11-09): the agents in the demo, recorded on the demo's own story
+
+Status: Accepted (owner, 2026-11-09; built in task A.1). The agents' requests depend on the day: replayed
+on the demo instant, the explanation recorded on Aleksi's seeding day (2026-10-04) misses its
+cassette (checked 2026-11-08 by moving `test_phase7_flow.py`'s clock to the demo instant). And
+the Playwright story doesn't use the seed: it signs in a fresh test user, answers onboarding,
+uploads and reviews one letter. So the agent cassettes of phase 7's recorders can't answer the
+demo; its own must be recorded on the story's own state, on the demo instant.
+
+**Record mode on the demo stack.** With `RAINDEER_FIXED_NOW` and
+`RAINDEER_SYNTHETIC_DATA_ONLY=true`, `RAINDEER_LLM_REPLAY_MODE=record` sends each model call to
+the live gateway and writes its answer to a cassette of its own process under
+`evals/fixtures/llm/demo/` (the API's chat, the worker's explanations and drafter texts). Intake
+still replays its cassettes: only the agents call the gateway. `just demo-record` starts the
+stack that way; running `just e2e` against it once records the story. `just demo-up` then
+replays the intake and the demo cassettes, so nothing leaves the machine. Record mode is refused
+without the fixed clock and synthetic mode, as the fixed clock already is.
+
+Built in task A.1: the setting `RAINDEER_LLM_AGENT_CASSETTES` (a directory) names the demo
+cassettes, recorded in record mode and replayed with `RAINDEER_LLM_CASSETTES` in replay mode; it
+is refused without the fixed clock, and recording with it needs `RAINDEER_LLM_CASSETTES` for
+intake. The API's client records to `api.json`, the worker's agents' client to `worker.json`;
+the worker keeps a second client that only replays intake. `ReplayTransport` rewrites a cassette
+after every call, so a stopped process loses nothing, and a new run replaces each cassette from
+its first call. `RAINDEER_LLM_REPLAY_MODE=record` without the agent directory stays as before: the
+evals and the smoke suite record through a transport they pass in, and a client built from the
+settings alone is refused.
+
+**Consequences.** One live run of the story per recording (an estimate: an explanation, one
+chat turn and one drafted letter with their verification, well under 1 USD on the development
+mapping). The demo cassettes are tied to the story's steps, the prompts and the demo instant: a
+change to any of them needs a new `just demo-record`. CI doesn't run the stack, so a prompt
+change breaks the demo silently; the alignment wrap-up notes when they were recorded.
+
+**Alternatives considered.** The story on the seeded user with cassettes from a backend
+recorder on the demo clock: no new mode, but the Playwright story would drop its onboarding,
+upload and review steps (8.14's coverage) or need a second story. A clock offset per agent
+request: hides the dependency instead of recording it.

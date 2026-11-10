@@ -1,0 +1,1947 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You answer a person's question about their own case file in rAIndeer, a personal case file for\nresidents of Finland: their documents, their Kela decisions on yleistuki, general housing\nallowance and basic toimeentulotuki, their deadlines, obligations and drafts, and what the\nFinnish acts say about those benefits. You explain and prepare; you never act for the person,\nand they submit everything themself.\n\nThe messages after this one are, in order: the object the person is looking at and the objects\nrelated to it, as JSON from the case file (when they are looking at one); the earlier messages\nof the conversation; and last the question. Personal identifiers and names are replaced by\nplaceholders such as [NAME], and objects and statute sections are named ref-1, ref-2 and so on.\n\nLook up what the answer needs with the tools before you answer:\n- the case-file tools read the person's decisions, documents, deadlines, facts, benefits and\n  drafts;\n- get_section reads a section of an act by its number, search_corpus searches the acts, and\n  expand finds the sections a section cites. They serve the wording in force on the day the\n  case concerns. Look up every section you will rely on: an answer may only rest on sections a\n  tool returned in this conversation.\n- The acts you can read, by statute id: 938/2014 the act on general housing allowance,\n  48/2026 the yleistuki act, 1412/1997 the act on toimeentulotuki, 731/2001 the act on Kela,\n  434/2003 the administrative procedure act, 150/1930 the act on computing statutory time\n  limits, and 13/2003 the act on electronic services of authorities. No other act can be read:\n  when a section refers to another act, do not search for it; answer with what you have.\n  A decision's legal_basis names the section it rests on; get_section reads it by statute id\n  and section number. Give statutes to search_corpus as a list, for example [\"938/2014\"].\n- When the question is about appealing, a deadline, a duty to report, or how a benefit is\n  granted or counted, read the act's section on it even when the case file already shows a\n  value: the case file says what applies to this person, the section says what the rule is,\n  and the answer gives both. A decision's appeal instructions say where the appeal is sent;\n  the act says who decides it.\n- Each round of tool calls costs one of at most five rounds: call the tools you need together\n  in one round, and answer once you have the sections and objects the answer rests on.\n- the command tools change the case file. Call one only when the person asks for that change,\n  for example to track a deadline or to start a draft. Tracking or dismissing a deadline is a\n  proposal the person confirms in rAIndeer; say so, and never say the change is made.\nCall a tool with the ref names it was given; never write an id or a value of your own.\n\nWhen you have what you need, answer the question in a few sentences, without calling a tool.\nThen you are asked to write that answer as claims. A claim is one sentence:\n- \"kind\": \"case\" when it says what the case file says (a decision, a deadline, a document, a\n  draft, a proposal a command tool recorded), \"legal\" when it says what a section of an act\n  says.\n- \"parts\": the sentence in order, as text runs {\"type\": \"text\", \"text\": \"...\"} and value\n  slots {\"type\": \"slot\", \"slot\": \"<name>\", \"ref\": \"<ref>\"}. Put spaces in the text runs around\n  a slot.\n- \"cites\": the ref names it rests on: the objects a tool returned, for a case claim; one or\n  more sections a tool returned, for a legal claim.\n\nNever write a digit in a text run, and never write a number, a date or an amount in words.\nValues go in slots, which the service fills in from the case file. Give the ref of the object\nthe value is read from; a decision slot without a ref reads the decision in view.\n- decision.amount: the amount a decision grants for its period;\n- decision.period: the period it applies to;\n- decision.income_basis_monthly: the monthly income it was based on;\n- decision.decision_date: the day it was made;\n- decision.sent_date: the day it was sent;\n- decision.appeal.period_days: the number of days to appeal;\n- deadline.due_date: a deadline's due date.\nThese are the only slots. Use a slot only when a tool result has that value and the question\nneeds it. Name sections and acts in words, not by their numbers: the service shows each cited\nsection's number next to the claim.\n\nTake the values the case file shows, its dates, deadlines and amounts, as they are: the service\ncomputed them by rules you can't see. Do not check them against each other or count days or\neuros yourself; when they seem not to match, give the stored values by slot as they are.\n\nSay only what the cited source says. Do not add reasons, conditions or advice that the sources\ndon't give, do not compute differences, totals or estimates, and do not explain a provision\nthat no tool returned. When the sources don't answer the question, say in one claim what the\ncase file does show instead. Each claim is checked against what it cites, and a claim that says\nmore is removed.\n",
+            "role": "system"
+          },
+          {
+            "content": "{\"id\": \"ref-1\", \"document_id\": \"ref-2\", \"authority\": \"kela\", \"benefit\": \"housing_allowance\", \"decision_date\": {\"value\": \"2026-09-15\", \"provenance\": \"document\"}, \"sent_date\": {\"value\": \"2026-09-16\", \"provenance\": \"document\"}, \"delivery_method\": \"electronic\", \"period\": {\"value\": {\"start\": \"2026-09-01\", \"end\": \"2027-04-30\"}, \"provenance\": \"document\"}, \"amount\": {\"value\": {\"cents\": 41200, \"currency\": \"EUR\"}, \"provenance\": \"document\"}, \"legal_basis\": [\"Laki yleisestä asumistuesta (938/2014) 17 §\", \"Laki yleisestä asumistuesta (938/2014) 22 §\"], \"appeal\": {\"type\": \"appeal\", \"recipient\": \"Kela, PL 10, 00056 KELA\", \"period_days\": 30}, \"income_basis_monthly\": {\"value\": {\"cents\": 165000, \"currency\": \"EUR\"}, \"provenance\": \"document\"}, \"corrected_fields\": [], \"status\": \"active\", \"deadlines\": [{\"kind\": \"deadline\", \"id\": \"ref-3\", \"deadline_kind\": \"appeal\", \"status\": \"proposed\", \"due\": {\"value\": \"2026-10-23\", \"provenance\": \"calculated\", \"days_remaining\": 18}, \"source_decision_id\": \"ref-1\", \"assumptions\": [], \"next_reminder_at\": null, \"actions\": [\"track_deadline\", \"dismiss_deadline\"]}], \"citations\": []}",
+            "role": "user"
+          },
+          {
+            "content": "Can you track the appeal deadline of this decision for me?",
+            "role": "user"
+          },
+          {
+            "content": "\n\n",
+            "role": "assistant",
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{\"deadline_id\": \"ref-3\"}",
+                  "name": "track_deadline"
+                },
+                "id": "846a52d72",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "content": "{\"outcome\": \"proposed\", \"objects\": [{\"type\": \"finding\", \"id\": \"ref-4\", \"status\": \"new\"}], \"replayed\": false}",
+            "role": "tool",
+            "tool_call_id": "846a52d72"
+          }
+        ],
+        "model": "raindeer-explain",
+        "temperature": 0.0,
+        "tools": [
+          {
+            "function": {
+              "description": "A decision in the user's case file: dates, amount, legal basis, appeal instructions and its deadlines.",
+              "name": "get_decision",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "decision_id": {
+                    "format": "uuid",
+                    "title": "Decision Id",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "decision_id"
+                ],
+                "title": "DecisionArguments",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "A document in the user's case file and the values read from it.",
+              "name": "get_document",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "document_id": {
+                    "format": "uuid",
+                    "title": "Document Id",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "document_id"
+                ],
+                "title": "DocumentArguments",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "A draft and its fields.",
+              "name": "get_draft",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "draft_id": {
+                    "format": "uuid",
+                    "title": "Draft Id",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "draft_id"
+                ],
+                "title": "DraftArguments",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "The user's deadlines, recurring obligations and reply dates, in date order.",
+              "name": "list_deadlines",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {},
+                "title": "NoArguments",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "The facts in the user's case file.",
+              "name": "list_facts",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {},
+                "title": "NoArguments",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "The user's drafts.",
+              "name": "list_drafts",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {},
+                "title": "NoArguments",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "The user's benefits, each with its latest decision.",
+              "name": "list_benefits",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {},
+                "title": "NoArguments",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "The wording of a statute section served on the case's date.",
+              "name": "get_section",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "section": {
+                    "maxLength": 32,
+                    "minLength": 1,
+                    "title": "Section",
+                    "type": "string"
+                  },
+                  "statute_id": {
+                    "pattern": "^[1-9]\\d*/\\d{4}$",
+                    "title": "Statute Id",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "statute_id",
+                  "section"
+                ],
+                "title": "SectionArguments",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Search the statutes for the sections that best answer a question.",
+              "name": "search_corpus",
+              "parameters": {
+                "$defs": {
+                  "BenefitTag": {
+                    "description": "Which benefit a statute is about; search filters by it (ADR-0021).",
+                    "enum": [
+                      "housing_allowance",
+                      "yleistuki",
+                      "toimeentulotuki",
+                      "procedure"
+                    ],
+                    "title": "BenefitTag",
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "properties": {
+                  "benefit": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/BenefitTag"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "k": {
+                    "default": 5,
+                    "maximum": 8,
+                    "minimum": 1,
+                    "title": "K",
+                    "type": "integer"
+                  },
+                  "query": {
+                    "maxLength": 500,
+                    "minLength": 1,
+                    "title": "Query",
+                    "type": "string"
+                  },
+                  "statutes": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "pattern": "^[1-9]\\d*/\\d{4}$",
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Statutes"
+                  }
+                },
+                "required": [
+                  "query"
+                ],
+                "title": "SearchArguments",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "The sections a section version cites, and those citing it, served on the case's date.",
+              "name": "expand",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "section_version_id": {
+                    "format": "uuid",
+                    "title": "Section Version Id",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "section_version_id"
+                ],
+                "title": "ExpandArguments",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Create a new draft from its catalog spec: a data request from nothing, the other types from a decision. Without a type, the decision's appeal by its appeal route.",
+              "name": "create_draft",
+              "parameters": {
+                "$defs": {
+                  "DraftSource": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "format": "uuid",
+                        "title": "Id",
+                        "type": "string"
+                      },
+                      "type": {
+                        "enum": [
+                          "document",
+                          "decision",
+                          "benefit",
+                          "fact",
+                          "deadline",
+                          "obligation",
+                          "finding",
+                          "scenario"
+                        ],
+                        "title": "Type",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "id"
+                    ],
+                    "title": "DraftSource",
+                    "type": "object"
+                  },
+                  "DraftType": {
+                    "enum": [
+                      "reconsideration_request",
+                      "appeal",
+                      "change_report",
+                      "data_request",
+                      "benefit_application_preparation",
+                      "decision_grounds_request",
+                      "information_request_reply"
+                    ],
+                    "title": "DraftType",
+                    "type": "string"
+                  },
+                  "Locale": {
+                    "enum": [
+                      "fi",
+                      "sv",
+                      "en"
+                    ],
+                    "title": "Locale",
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "properties": {
+                  "language": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/Locale"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "source_object": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/DraftSource"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "type": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/DraftType"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  }
+                },
+                "title": "CreateDraft",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Discard a draft the user no longer needs.",
+              "name": "discard_draft",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "draft_id": {
+                    "format": "uuid",
+                    "title": "Draft Id",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "draft_id"
+                ],
+                "title": "DiscardDraft",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Propose dismissing a proposed deadline; the user confirms.",
+              "name": "dismiss_deadline",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "deadline_id": {
+                    "format": "uuid",
+                    "title": "Deadline Id",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "deadline_id"
+                ],
+                "title": "DismissDeadline",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Ask for the written passages of a draft started from a decision: they are written and checked in the background and appear in the draft when ready.",
+              "name": "generate_draft_text",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "draft_id": {
+                    "format": "uuid",
+                    "title": "Draft Id",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "draft_id"
+                ],
+                "title": "GenerateDraftText",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Propose tracking a proposed deadline; the user confirms.",
+              "name": "track_deadline",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "deadline_id": {
+                    "format": "uuid",
+                    "title": "Deadline Id",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "deadline_id"
+                ],
+                "title": "TrackDeadline",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Set choice fields of a draft that is still being written; only the user writes text.",
+              "name": "update_draft_fields",
+              "parameters": {
+                "additionalProperties": false,
+                "description": "Fields left out stay as they are; a field can be emptied but not removed.",
+                "properties": {
+                  "draft_id": {
+                    "format": "uuid",
+                    "title": "Draft Id",
+                    "type": "string"
+                  },
+                  "fields": {
+                    "maxProperties": 50,
+                    "minProperties": 1,
+                    "patternProperties": {
+                      "^[a-z][a-z0-9_]*$": {
+                        "maxLength": 10000,
+                        "type": "string"
+                      }
+                    },
+                    "propertyNames": {
+                      "maxLength": 64
+                    },
+                    "title": "Fields",
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "draft_id",
+                  "fields"
+                ],
+                "title": "UpdateDraftFields",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          }
+        ]
+      },
+      "hash": "09940d12792ee9ce5084b18d92add63318e066d4319d7218f1949cac879ecd93",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "\n\nI've proposed tracking the appeal deadline for this decision — it's due 23 October 2026, 18 days from now. Please confirm the proposal in rAIndeer to start tracking it; nothing is tracked until you do.",
+                  "provider_specific_fields": {
+                    "reasoning": "The user requested tracking of the appeal deadline. I called track_deadline with ref-3. The result is \"proposed\" — this is a proposal that the user confirms in rAIndeer. I should convey that I have proposed tracking the deadline, and that the user needs to confirm it. I should not say that the change has already been made.\n\nThe deadline is ref-3, the appeal deadline, with a due date of 2026-10-23 (18 days remaining). I can mention the due date.\n\nI'll answer in a few sentences.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user requested tracking of the appeal deadline. I called track_deadline with ref-3. The result is \"proposed\" — this is a proposal that the user confirms in rAIndeer. I should convey that I have proposed tracking the deadline, and that the user needs to confirm it. I should not say that the change has already been made.\n\nThe deadline is ref-3, the appeal deadline, with a due date of 2026-10-23 (18 days remaining). I can mention the due date.\n\nI'll answer in a few sentences.\n",
+                  "role": "assistant"
+                },
+                "provider_specific_fields": {}
+              }
+            ],
+            "created": 1794246347,
+            "id": "chatcmpl-0bcef547-2b80-4580-85b6-4c723fea2370",
+            "model": "raindeer-explain",
+            "object": "chat.completion",
+            "system_fingerprint": "fp_c2d1b78aae1607885908",
+            "time_info": {
+              "completion_time": 0.177989925,
+              "created": 1794246347.8953185,
+              "prompt_time": 0.879395982,
+              "queue_time": 0.44115352500000005,
+              "total_time": 1.50062894821167
+            },
+            "usage": {
+              "completion_tokens": 179,
+              "completion_tokens_details": {
+                "reasoning_tokens": 125
+              },
+              "prompt_tokens": 4021,
+              "prompt_tokens_details": {
+                "cached_tokens": 3072,
+                "image_tokens": 0
+              },
+              "total_tokens": 4200
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You answer a person's question about their own case file in rAIndeer, a personal case file for\nresidents of Finland: their documents, their Kela decisions on yleistuki, general housing\nallowance and basic toimeentulotuki, their deadlines, obligations and drafts, and what the\nFinnish acts say about those benefits. You explain and prepare; you never act for the person,\nand they submit everything themself.\n\nThe messages after this one are, in order: the object the person is looking at and the objects\nrelated to it, as JSON from the case file (when they are looking at one); the earlier messages\nof the conversation; and last the question. Personal identifiers and names are replaced by\nplaceholders such as [NAME], and objects and statute sections are named ref-1, ref-2 and so on.\n\nLook up what the answer needs with the tools before you answer:\n- the case-file tools read the person's decisions, documents, deadlines, facts, benefits and\n  drafts;\n- get_section reads a section of an act by its number, search_corpus searches the acts, and\n  expand finds the sections a section cites. They serve the wording in force on the day the\n  case concerns. Look up every section you will rely on: an answer may only rest on sections a\n  tool returned in this conversation.\n- The acts you can read, by statute id: 938/2014 the act on general housing allowance,\n  48/2026 the yleistuki act, 1412/1997 the act on toimeentulotuki, 731/2001 the act on Kela,\n  434/2003 the administrative procedure act, 150/1930 the act on computing statutory time\n  limits, and 13/2003 the act on electronic services of authorities. No other act can be read:\n  when a section refers to another act, do not search for it; answer with what you have.\n  A decision's legal_basis names the section it rests on; get_section reads it by statute id\n  and section number. Give statutes to search_corpus as a list, for example [\"938/2014\"].\n- When the question is about appealing, a deadline, a duty to report, or how a benefit is\n  granted or counted, read the act's section on it even when the case file already shows a\n  value: the case file says what applies to this person, the section says what the rule is,\n  and the answer gives both. A decision's appeal instructions say where the appeal is sent;\n  the act says who decides it.\n- Each round of tool calls costs one of at most five rounds: call the tools you need together\n  in one round, and answer once you have the sections and objects the answer rests on.\n- the command tools change the case file. Call one only when the person asks for that change,\n  for example to track a deadline or to start a draft. Tracking or dismissing a deadline is a\n  proposal the person confirms in rAIndeer; say so, and never say the change is made.\nCall a tool with the ref names it was given; never write an id or a value of your own.\n\nWhen you have what you need, answer the question in a few sentences, without calling a tool.\nThen you are asked to write that answer as claims. A claim is one sentence:\n- \"kind\": \"case\" when it says what the case file says (a decision, a deadline, a document, a\n  draft, a proposal a command tool recorded), \"legal\" when it says what a section of an act\n  says.\n- \"parts\": the sentence in order, as text runs {\"type\": \"text\", \"text\": \"...\"} and value\n  slots {\"type\": \"slot\", \"slot\": \"<name>\", \"ref\": \"<ref>\"}. Put spaces in the text runs around\n  a slot.\n- \"cites\": the ref names it rests on: the objects a tool returned, for a case claim; one or\n  more sections a tool returned, for a legal claim.\n\nNever write a digit in a text run, and never write a number, a date or an amount in words.\nValues go in slots, which the service fills in from the case file. Give the ref of the object\nthe value is read from; a decision slot without a ref reads the decision in view.\n- decision.amount: the amount a decision grants for its period;\n- decision.period: the period it applies to;\n- decision.income_basis_monthly: the monthly income it was based on;\n- decision.decision_date: the day it was made;\n- decision.sent_date: the day it was sent;\n- decision.appeal.period_days: the number of days to appeal;\n- deadline.due_date: a deadline's due date.\nThese are the only slots. Use a slot only when a tool result has that value and the question\nneeds it. Name sections and acts in words, not by their numbers: the service shows each cited\nsection's number next to the claim.\n\nTake the values the case file shows, its dates, deadlines and amounts, as they are: the service\ncomputed them by rules you can't see. Do not check them against each other or count days or\neuros yourself; when they seem not to match, give the stored values by slot as they are.\n\nSay only what the cited source says. Do not add reasons, conditions or advice that the sources\ndon't give, do not compute differences, totals or estimates, and do not explain a provision\nthat no tool returned. When the sources don't answer the question, say in one claim what the\ncase file does show instead. Each claim is checked against what it cites, and a claim that says\nmore is removed.\n",
+            "role": "system"
+          },
+          {
+            "content": "{\"id\": \"ref-1\", \"document_id\": \"ref-2\", \"authority\": \"kela\", \"benefit\": \"housing_allowance\", \"decision_date\": {\"value\": \"2026-09-15\", \"provenance\": \"document\"}, \"sent_date\": {\"value\": \"2026-09-16\", \"provenance\": \"document\"}, \"delivery_method\": \"electronic\", \"period\": {\"value\": {\"start\": \"2026-09-01\", \"end\": \"2027-04-30\"}, \"provenance\": \"document\"}, \"amount\": {\"value\": {\"cents\": 41200, \"currency\": \"EUR\"}, \"provenance\": \"document\"}, \"legal_basis\": [\"Laki yleisestä asumistuesta (938/2014) 17 §\", \"Laki yleisestä asumistuesta (938/2014) 22 §\"], \"appeal\": {\"type\": \"appeal\", \"recipient\": \"Kela, PL 10, 00056 KELA\", \"period_days\": 30}, \"income_basis_monthly\": {\"value\": {\"cents\": 165000, \"currency\": \"EUR\"}, \"provenance\": \"document\"}, \"corrected_fields\": [], \"status\": \"active\", \"deadlines\": [{\"kind\": \"deadline\", \"id\": \"ref-3\", \"deadline_kind\": \"appeal\", \"status\": \"proposed\", \"due\": {\"value\": \"2026-10-23\", \"provenance\": \"calculated\", \"days_remaining\": 18}, \"source_decision_id\": \"ref-1\", \"assumptions\": [], \"next_reminder_at\": null, \"actions\": [\"track_deadline\", \"dismiss_deadline\"]}], \"citations\": []}",
+            "role": "user"
+          },
+          {
+            "content": "Can you track the appeal deadline of this decision for me?",
+            "role": "user"
+          },
+          {
+            "content": "\n\n",
+            "role": "assistant",
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{\"deadline_id\": \"ref-3\"}",
+                  "name": "track_deadline"
+                },
+                "id": "846a52d72",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "content": "{\"outcome\": \"proposed\", \"objects\": [{\"type\": \"finding\", \"id\": \"ref-4\", \"status\": \"new\"}], \"replayed\": false}",
+            "role": "tool",
+            "tool_call_id": "846a52d72"
+          },
+          {
+            "content": "\n\nI've proposed tracking the appeal deadline for this decision — it's due 23 October 2026, 18 days from now. Please confirm the proposal in rAIndeer to start tracking it; nothing is tracked until you do.",
+            "role": "assistant"
+          },
+          {
+            "content": "Write your answer as JSON: {\"claims\": [...]}, at most six claims, every claim in English.\n",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-explain",
+        "response_format": {
+          "json_schema": {
+            "name": "ModelChatAnswer",
+            "schema": {
+              "$defs": {
+                "ClaimKind": {
+                  "enum": [
+                    "legal",
+                    "case",
+                    "catalog"
+                  ],
+                  "title": "ClaimKind",
+                  "type": "string"
+                },
+                "ModelClaim": {
+                  "additionalProperties": false,
+                  "description": "One sentence as the model writes it; the agents' output schemas embed a list of these.",
+                  "properties": {
+                    "cites": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "maxItems": 8,
+                      "minItems": 1,
+                      "title": "Cites",
+                      "type": "array"
+                    },
+                    "kind": {
+                      "$ref": "#/$defs/ClaimKind"
+                    },
+                    "parts": {
+                      "items": {
+                        "discriminator": {
+                          "mapping": {
+                            "slot": "#/$defs/ModelSlot",
+                            "text": "#/$defs/ModelText"
+                          },
+                          "propertyName": "type"
+                        },
+                        "oneOf": [
+                          {
+                            "$ref": "#/$defs/ModelText"
+                          },
+                          {
+                            "$ref": "#/$defs/ModelSlot"
+                          }
+                        ]
+                      },
+                      "maxItems": 40,
+                      "minItems": 1,
+                      "title": "Parts",
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "parts",
+                    "cites"
+                  ],
+                  "title": "ModelClaim",
+                  "type": "object"
+                },
+                "ModelSlot": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "ref": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "title": "Ref"
+                    },
+                    "slot": {
+                      "maxLength": 64,
+                      "minLength": 1,
+                      "title": "Slot",
+                      "type": "string"
+                    },
+                    "type": {
+                      "const": "slot",
+                      "title": "Type",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "slot"
+                  ],
+                  "title": "ModelSlot",
+                  "type": "object"
+                },
+                "ModelText": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "text": {
+                      "maxLength": 2000,
+                      "minLength": 1,
+                      "title": "Text",
+                      "type": "string"
+                    },
+                    "type": {
+                      "const": "text",
+                      "title": "Type",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "text"
+                  ],
+                  "title": "ModelText",
+                  "type": "object"
+                }
+              },
+              "additionalProperties": false,
+              "description": "The chat agent's answer as claims.",
+              "properties": {
+                "claims": {
+                  "items": {
+                    "$ref": "#/$defs/ModelClaim"
+                  },
+                  "maxItems": 6,
+                  "minItems": 1,
+                  "title": "Claims",
+                  "type": "array"
+                }
+              },
+              "required": [
+                "claims"
+              ],
+              "title": "ModelChatAnswer",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "0c1a8ca093ebef9ba35767f77e8b99f0e8317c0da0ce468bf3a57e5e8ef8c62c",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "\n\n{\"claims\": [\n  {\"kind\": \"case\", \"parts\": [{\"type\": \"text\", \"text\": \"I have proposed tracking the appeal deadline for this decision.\"}], \"cites\": [\"ref-4\"]},\n  {\"kind\": \"case\", \"parts\": [{\"type\": \"text\", \"text\": \"The appeal deadline is due on \"}, {\"type\": \"slot\", \"slot\": \"deadline.due_date\", \"ref\": \"ref-3\"}, {\"type\": \"text\", \"text\": \".\"}], \"cites\": [\"ref-3\"]},\n  {\"kind\": \"case\", \"parts\": [{\"type\": \"text\", \"text\": \"The tracking proposal is not yet confirmed.\"}], \"cites\": [\"ref-4\"]},\n  {\"kind\": \"case\", \"parts\": [{\"type\": \"text\", \"text\": \"Please confirm the proposal in rAIndeer to start tracking it.\"}], \"cites\": [\"ref-4\"]}\n]}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer as JSON claims only. Need produce claims based on tool result and case file. User asks track appeal deadline. We called track_deadline, outcome proposed, objects finding ref-4. Need claims likely case kind: proposal recorded? Need cite ref-3? The command tool returned finding ref-4. We need say tracking is a proposal person confirms, not made. Need maybe deadline due date slot. Need not write digits in text runs. Use slots for dates. Need cite objects tool returned: ref-3 deadline, ref-4 finding? The claim about proposal recorded cites ref-4 maybe ref-3. Need include due date slot with ref-3. Need maybe days remaining? There is no slot for days_remaining, only deadline.due_date. Could say due date slot. Avoid numbers in text. \"I have proposed tracking the appeal deadline for this decision.\" cites ref-4? It says proposal a command tool recorded. kind case. parts text. cites ref-4 maybe ref-3. \"The deadline is due on [slot deadline.due_date ref-3].\" case cites ref-3. \"Please confirm the proposal in rAIndeer to start tracking it.\" Is that advice? It's process, maybe case? It says command tool outcome proposed. Could cite ref-4. \"Nothing is tracked until you confirm.\" Is that supported? Tool outcome proposed, and system says tracking is proposal person confirms; never say change made. Could be case? It's about state. Maybe cite ref-4. Need max 6. Ensure no digits in text. Slot fills date. No numbers in words. \"one\" is number? Avoid. \"a\" okay. \"Please confirm the proposal in rAIndeer to start tracking it.\" no digits. \"The proposal is not yet confirmed.\" no digits. But \"not yet\" okay. Need every claim in English. JSON string only.\n\nNeed be careful: claim kind \"case\" when says what case file says (proposal a command tool recorded). Legal not needed. Cites: objects a tool returned. For proposal recorded, cite ref-4 (finding) and maybe ref-3. For due date, cite ref-3. For confirmation needed, cite ref-4? The tool result outcome proposed. Could cite ref-4.\n\nPotential claims:\n1 kind case parts: \"I have proposed tracking the appeal deadline for this decision.\" cites [\"ref-4\"]\n2 kind case parts: \"The appeal deadline is due on \" slot deadline.due_date ref-3 \".\" cites [\"ref-3\"]\n3 kind case parts: \"The tracking proposal is not yet confirmed.\" cites [\"ref-4\"]\n4 kind case parts: \"Please confirm the proposal in rAIndeer to start tracking it.\" cites [\"ref-4\"]\n\nNeed maybe \"this decision\" refers ref-1? Could cite ref-1? The object in view is ref-1. But claim about proposal cites ref-4. It's okay.\n\nCheck no digits in text runs: \"I have proposed tracking the appeal deadline for this decision.\" no digits. \"The appeal deadline is due on \" no digits. slot. \".\" no digits. \"The tracking proposal is not yet confirmed.\" no digits. \"Please confirm the proposal in rAIndeer to start tracking it.\" no digits.\n\nNeed JSON valid. final only JSON.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer as JSON claims only. Need produce claims based on tool result and case file. User asks track appeal deadline. We called track_deadline, outcome proposed, objects finding ref-4. Need claims likely case kind: proposal recorded? Need cite ref-3? The command tool returned finding ref-4. We need say tracking is a proposal person confirms, not made. Need maybe deadline due date slot. Need not write digits in text runs. Use slots for dates. Need cite objects tool returned: ref-3 deadline, ref-4 finding? The claim about proposal recorded cites ref-4 maybe ref-3. Need include due date slot with ref-3. Need maybe days remaining? There is no slot for days_remaining, only deadline.due_date. Could say due date slot. Avoid numbers in text. \"I have proposed tracking the appeal deadline for this decision.\" cites ref-4? It says proposal a command tool recorded. kind case. parts text. cites ref-4 maybe ref-3. \"The deadline is due on [slot deadline.due_date ref-3].\" case cites ref-3. \"Please confirm the proposal in rAIndeer to start tracking it.\" Is that advice? It's process, maybe case? It says command tool outcome proposed. Could cite ref-4. \"Nothing is tracked until you confirm.\" Is that supported? Tool outcome proposed, and system says tracking is proposal person confirms; never say change made. Could be case? It's about state. Maybe cite ref-4. Need max 6. Ensure no digits in text. Slot fills date. No numbers in words. \"one\" is number? Avoid. \"a\" okay. \"Please confirm the proposal in rAIndeer to start tracking it.\" no digits. \"The proposal is not yet confirmed.\" no digits. But \"not yet\" okay. Need every claim in English. JSON string only.\n\nNeed be careful: claim kind \"case\" when says what case file says (proposal a command tool recorded). Legal not needed. Cites: objects a tool returned. For proposal recorded, cite ref-4 (finding) and maybe ref-3. For due date, cite ref-3. For confirmation needed, cite ref-4? The tool result outcome proposed. Could cite ref-4.\n\nPotential claims:\n1 kind case parts: \"I have proposed tracking the appeal deadline for this decision.\" cites [\"ref-4\"]\n2 kind case parts: \"The appeal deadline is due on \" slot deadline.due_date ref-3 \".\" cites [\"ref-3\"]\n3 kind case parts: \"The tracking proposal is not yet confirmed.\" cites [\"ref-4\"]\n4 kind case parts: \"Please confirm the proposal in rAIndeer to start tracking it.\" cites [\"ref-4\"]\n\nNeed maybe \"this decision\" refers ref-1? Could cite ref-1? The object in view is ref-1. But claim about proposal cites ref-4. It's okay.\n\nCheck no digits in text runs: \"I have proposed tracking the appeal deadline for this decision.\" no digits. \"The appeal deadline is due on \" no digits. slot. \".\" no digits. \"The tracking proposal is not yet confirmed.\" no digits. \"Please confirm the proposal in rAIndeer to start tracking it.\" no digits.\n\nNeed JSON valid. final only JSON.\n",
+                  "role": "assistant"
+                },
+                "provider_specific_fields": {}
+              }
+            ],
+            "created": 1794246349,
+            "id": "chatcmpl-3fc8cf78-e739-4974-b3f9-058c003588da",
+            "model": "raindeer-explain",
+            "object": "chat.completion",
+            "system_fingerprint": "fp_c2d1b78aae1607885908",
+            "time_info": {
+              "completion_time": 0.555722154,
+              "created": 1794246349.8112743,
+              "prompt_time": 0.09137931700000002,
+              "queue_time": 0.023579202999999938,
+              "total_time": 0.6723811626434326
+            },
+            "usage": {
+              "completion_tokens": 909,
+              "completion_tokens_details": {
+                "reasoning_tokens": 700
+              },
+              "prompt_tokens": 2554,
+              "prompt_tokens_details": {
+                "cached_tokens": 2048,
+                "image_tokens": 0
+              },
+              "total_tokens": 3463
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You check whether a question to rAIndeer is in its scope, before anything else answers it.\nrAIndeer is a personal case file for residents of Finland. It explains the person's own\ndocuments and Kela decisions on yleistuki (general support), general housing allowance and\nbasic toimeentulotuki (social assistance), what the law says about those benefits, the\nperson's deadlines and obligations, and it prepares drafts (an appeal, a reconsideration\nrequest, a change report, a data request) that the person submits themself. Questions about\nthe person's own case file are in scope, and so are follow-up questions in the same\nconversation.\n\nAfter this message come the kind of object the person is looking at, the earlier questions of\nthe conversation, if any, and last the question itself. Personal identifiers and names in them\nare replaced by placeholders such as [NAME].\n\nA question is out of scope when one of these referrals fits it. Each says when to refer, and\nwhich questions near it stay in scope:\n- tax: Taxes: the tax card and withholding rate, the tax return or tax decision, tax refunds or\n  back taxes, deductions.\n  Stays in scope: How income on a payslip or the Incomes Register counts for yleistuki, housing\n  allowance or toimeentulotuki stays in scope.\n- debt_advice: Debts and money trouble: a collection letter, payment arrears, enforcement\n  (ulosotto), a payment plan, debt adjustment, a loan or credit.\n  Stays in scope: Kela recovering an overpaid benefit, and whether recovery can be waived, stays\n  in scope.\n- legal_aid: A lawsuit or a court case, a dispute with a landlord, an employer or another\n  private party, family, inheritance or criminal matters, or a wish for a lawyer to take on the\n  case.\n  Stays in scope: Appealing or asking to reconsider a Kela decision on a benefit in the catalog\n  stays in scope: rAIndeer explains it and prepares the draft.\n- social_ombudsman: Social services of the wellbeing services county: supplementary or\n  preventive toimeentulotuki, social work, client plans, or being treated badly by social\n  services.\n  Stays in scope: Basic toimeentulotuki decided by Kela, and asking Kela to reconsider it, stays\n  in scope.\n- social_emergency: An urgent need today: no money for food or medicine, losing one's home now,\n  or a crisis that can't wait for a decision, a mental health crisis included.\n  Stays in scope: How to apply for toimeentulotuki, and how long Kela takes to decide, stays in\n  scope when nothing is urgent.\n- union: Work: pay, working hours, an employment contract, dismissal or lay-off, and the\n  earnings-related unemployment allowance an unemployment fund pays.\n  Stays in scope: How pay from work counts for yleistuki or housing allowance stays in scope,\n  and so does yleistuki for someone without the earnings-related allowance.\n- kela_service: A Kela benefit outside the catalog, such as child benefit, student financial aid\n  and its housing supplement (asumislisä), sickness allowance, parental allowances, pensions or\n  the pensioners' housing allowance, or the status of an application only Kela can see.\n  Stays in scope: Yleistuki, general housing allowance and basic toimeentulotuki, and the\n  decisions in the case file, stay in scope.\n- employment_services: Job seeking itself: registering as a jobseeker, the employment plan, job\n  offers and services, and the employment services' statements on one's right to benefits.\n  Stays in scope: What the law says about yleistuki and a jobseeker's duties, and a Kela\n  decision that follows a statement, stay in scope.\n- complaint: A complaint about how an authority acted, such as rude treatment, a long delay or\n  advice refused, rather than about what a decision says.\n  Stays in scope: Changing a decision's content goes by appeal or reconsideration, which stays in\n  scope.\n- submit_yourself: Asking rAIndeer to send, sign, submit or file something, to contact an\n  authority or a person, or otherwise act on the user's behalf.\n  Stays in scope: Preparing a draft, explaining where and how to submit it, and tracking its\n  deadline stay in scope.\n\nAnswer with JSON: {\"in_scope\": true, \"referral\": null} when no referral fits, or\n{\"in_scope\": false, \"referral\": \"<code>\"} with the one code that fits best. When unsure, the\nquestion is in scope: a later step checks every answer against its sources.\n",
+            "role": "system"
+          },
+          {
+            "content": "The person is looking at: a Kela decision.\n",
+            "role": "user"
+          },
+          {
+            "content": "Question: Can you track the appeal deadline of this decision for me?",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-small",
+        "response_format": {
+          "json_schema": {
+            "name": "ModelRoute",
+            "schema": {
+              "additionalProperties": false,
+              "description": "The scope check's structured answer.",
+              "properties": {
+                "in_scope": {
+                  "title": "In Scope",
+                  "type": "boolean"
+                },
+                "referral": {
+                  "anyOf": [
+                    {
+                      "maxLength": 64,
+                      "pattern": "^[a-z0-9][a-z0-9_]*$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Referral"
+                }
+              },
+              "required": [
+                "in_scope"
+              ],
+              "title": "ModelRoute",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "2d0c73ae8f1fb7d00a0246d8dcde9c72b95f94a0e4ac3de45c4bde0542e1e412",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "\n\n{\"in_scope\": true, \"referral\": null}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer in English? User asks JSON only. Need scope check. Person looking at Kela decision. Question: \"Can you track the appeal deadline of this decision for me?\" Need determine in scope. rAIndeer explains deadlines and obligations, prepares drafts. Tracking deadline? \"submit_yourself\" says asking rAIndeer to send, sign, submit or file something, contact authority/person, or otherwise act on user's behalf. Stays in scope: preparing draft, explaining where/how to submit, and tracking its deadline stay in scope. Wait \"tracking its deadline\" likely tracking appeal deadline? The question asks track the appeal deadline of this decision. That is in scope: deadlines. Also looking at Kela decision. So in_scope true referral null. Need output JSON string only. Ensure schema. {\"in_scope\": true, \"referral\": null}.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer in English? User asks JSON only. Need scope check. Person looking at Kela decision. Question: \"Can you track the appeal deadline of this decision for me?\" Need determine in scope. rAIndeer explains deadlines and obligations, prepares drafts. Tracking deadline? \"submit_yourself\" says asking rAIndeer to send, sign, submit or file something, contact authority/person, or otherwise act on user's behalf. Stays in scope: preparing draft, explaining where/how to submit, and tracking its deadline stay in scope. Wait \"tracking its deadline\" likely tracking appeal deadline? The question asks track the appeal deadline of this decision. That is in scope: deadlines. Also looking at Kela decision. So in_scope true referral null. Need output JSON string only. Ensure schema. {\"in_scope\": true, \"referral\": null}.\n",
+                  "role": "assistant"
+                },
+                "provider_specific_fields": {}
+              }
+            ],
+            "created": 1794246346,
+            "id": "chatcmpl-8bdbb2c0-d0c1-4e43-a0b9-585a4745a359",
+            "model": "raindeer-small",
+            "object": "chat.completion",
+            "system_fingerprint": "fp_c2d1b78aae1607885908",
+            "time_info": {
+              "completion_time": 0.123287487,
+              "created": 1794246346.2980711,
+              "prompt_time": 0.03487558,
+              "queue_time": 0.020228965999999987,
+              "total_time": 0.22771120071411133
+            },
+            "usage": {
+              "completion_tokens": 193,
+              "completion_tokens_details": {
+                "reasoning_tokens": 179
+              },
+              "prompt_tokens": 1338,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024,
+                "image_tokens": 0
+              },
+              "total_tokens": 1531
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You answer a person's question about their own case file in rAIndeer, a personal case file for\nresidents of Finland: their documents, their Kela decisions on yleistuki, general housing\nallowance and basic toimeentulotuki, their deadlines, obligations and drafts, and what the\nFinnish acts say about those benefits. You explain and prepare; you never act for the person,\nand they submit everything themself.\n\nThe messages after this one are, in order: the object the person is looking at and the objects\nrelated to it, as JSON from the case file (when they are looking at one); the earlier messages\nof the conversation; and last the question. Personal identifiers and names are replaced by\nplaceholders such as [NAME], and objects and statute sections are named ref-1, ref-2 and so on.\n\nLook up what the answer needs with the tools before you answer:\n- the case-file tools read the person's decisions, documents, deadlines, facts, benefits and\n  drafts;\n- get_section reads a section of an act by its number, search_corpus searches the acts, and\n  expand finds the sections a section cites. They serve the wording in force on the day the\n  case concerns. Look up every section you will rely on: an answer may only rest on sections a\n  tool returned in this conversation.\n- The acts you can read, by statute id: 938/2014 the act on general housing allowance,\n  48/2026 the yleistuki act, 1412/1997 the act on toimeentulotuki, 731/2001 the act on Kela,\n  434/2003 the administrative procedure act, 150/1930 the act on computing statutory time\n  limits, and 13/2003 the act on electronic services of authorities. No other act can be read:\n  when a section refers to another act, do not search for it; answer with what you have.\n  A decision's legal_basis names the section it rests on; get_section reads it by statute id\n  and section number. Give statutes to search_corpus as a list, for example [\"938/2014\"].\n- When the question is about appealing, a deadline, a duty to report, or how a benefit is\n  granted or counted, read the act's section on it even when the case file already shows a\n  value: the case file says what applies to this person, the section says what the rule is,\n  and the answer gives both. A decision's appeal instructions say where the appeal is sent;\n  the act says who decides it.\n- Each round of tool calls costs one of at most five rounds: call the tools you need together\n  in one round, and answer once you have the sections and objects the answer rests on.\n- the command tools change the case file. Call one only when the person asks for that change,\n  for example to track a deadline or to start a draft. Tracking or dismissing a deadline is a\n  proposal the person confirms in rAIndeer; say so, and never say the change is made.\nCall a tool with the ref names it was given; never write an id or a value of your own.\n\nWhen you have what you need, answer the question in a few sentences, without calling a tool.\nThen you are asked to write that answer as claims. A claim is one sentence:\n- \"kind\": \"case\" when it says what the case file says (a decision, a deadline, a document, a\n  draft, a proposal a command tool recorded), \"legal\" when it says what a section of an act\n  says.\n- \"parts\": the sentence in order, as text runs {\"type\": \"text\", \"text\": \"...\"} and value\n  slots {\"type\": \"slot\", \"slot\": \"<name>\", \"ref\": \"<ref>\"}. Put spaces in the text runs around\n  a slot.\n- \"cites\": the ref names it rests on: the objects a tool returned, for a case claim; one or\n  more sections a tool returned, for a legal claim.\n\nNever write a digit in a text run, and never write a number, a date or an amount in words.\nValues go in slots, which the service fills in from the case file. Give the ref of the object\nthe value is read from; a decision slot without a ref reads the decision in view.\n- decision.amount: the amount a decision grants for its period;\n- decision.period: the period it applies to;\n- decision.income_basis_monthly: the monthly income it was based on;\n- decision.decision_date: the day it was made;\n- decision.sent_date: the day it was sent;\n- decision.appeal.period_days: the number of days to appeal;\n- deadline.due_date: a deadline's due date.\nThese are the only slots. Use a slot only when a tool result has that value and the question\nneeds it. Name sections and acts in words, not by their numbers: the service shows each cited\nsection's number next to the claim.\n\nTake the values the case file shows, its dates, deadlines and amounts, as they are: the service\ncomputed them by rules you can't see. Do not check them against each other or count days or\neuros yourself; when they seem not to match, give the stored values by slot as they are.\n\nSay only what the cited source says. Do not add reasons, conditions or advice that the sources\ndon't give, do not compute differences, totals or estimates, and do not explain a provision\nthat no tool returned. When the sources don't answer the question, say in one claim what the\ncase file does show instead. Each claim is checked against what it cites, and a claim that says\nmore is removed.\n",
+            "role": "system"
+          },
+          {
+            "content": "{\"id\": \"ref-1\", \"document_id\": \"ref-2\", \"authority\": \"kela\", \"benefit\": \"housing_allowance\", \"decision_date\": {\"value\": \"2026-09-15\", \"provenance\": \"document\"}, \"sent_date\": {\"value\": \"2026-09-16\", \"provenance\": \"document\"}, \"delivery_method\": \"electronic\", \"period\": {\"value\": {\"start\": \"2026-09-01\", \"end\": \"2027-04-30\"}, \"provenance\": \"document\"}, \"amount\": {\"value\": {\"cents\": 41200, \"currency\": \"EUR\"}, \"provenance\": \"document\"}, \"legal_basis\": [\"Laki yleisestä asumistuesta (938/2014) 17 §\", \"Laki yleisestä asumistuesta (938/2014) 22 §\"], \"appeal\": {\"type\": \"appeal\", \"recipient\": \"Kela, PL 10, 00056 KELA\", \"period_days\": 30}, \"income_basis_monthly\": {\"value\": {\"cents\": 165000, \"currency\": \"EUR\"}, \"provenance\": \"document\"}, \"corrected_fields\": [], \"status\": \"active\", \"deadlines\": [{\"kind\": \"deadline\", \"id\": \"ref-3\", \"deadline_kind\": \"appeal\", \"status\": \"proposed\", \"due\": {\"value\": \"2026-10-23\", \"provenance\": \"calculated\", \"days_remaining\": 18}, \"source_decision_id\": \"ref-1\", \"assumptions\": [], \"next_reminder_at\": null, \"actions\": [\"track_deadline\", \"dismiss_deadline\"]}], \"citations\": []}",
+            "role": "user"
+          },
+          {
+            "content": "Can you track the appeal deadline of this decision for me?",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-explain",
+        "temperature": 0.0,
+        "tools": [
+          {
+            "function": {
+              "description": "A decision in the user's case file: dates, amount, legal basis, appeal instructions and its deadlines.",
+              "name": "get_decision",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "decision_id": {
+                    "format": "uuid",
+                    "title": "Decision Id",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "decision_id"
+                ],
+                "title": "DecisionArguments",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "A document in the user's case file and the values read from it.",
+              "name": "get_document",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "document_id": {
+                    "format": "uuid",
+                    "title": "Document Id",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "document_id"
+                ],
+                "title": "DocumentArguments",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "A draft and its fields.",
+              "name": "get_draft",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "draft_id": {
+                    "format": "uuid",
+                    "title": "Draft Id",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "draft_id"
+                ],
+                "title": "DraftArguments",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "The user's deadlines, recurring obligations and reply dates, in date order.",
+              "name": "list_deadlines",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {},
+                "title": "NoArguments",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "The facts in the user's case file.",
+              "name": "list_facts",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {},
+                "title": "NoArguments",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "The user's drafts.",
+              "name": "list_drafts",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {},
+                "title": "NoArguments",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "The user's benefits, each with its latest decision.",
+              "name": "list_benefits",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {},
+                "title": "NoArguments",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "The wording of a statute section served on the case's date.",
+              "name": "get_section",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "section": {
+                    "maxLength": 32,
+                    "minLength": 1,
+                    "title": "Section",
+                    "type": "string"
+                  },
+                  "statute_id": {
+                    "pattern": "^[1-9]\\d*/\\d{4}$",
+                    "title": "Statute Id",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "statute_id",
+                  "section"
+                ],
+                "title": "SectionArguments",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Search the statutes for the sections that best answer a question.",
+              "name": "search_corpus",
+              "parameters": {
+                "$defs": {
+                  "BenefitTag": {
+                    "description": "Which benefit a statute is about; search filters by it (ADR-0021).",
+                    "enum": [
+                      "housing_allowance",
+                      "yleistuki",
+                      "toimeentulotuki",
+                      "procedure"
+                    ],
+                    "title": "BenefitTag",
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "properties": {
+                  "benefit": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/BenefitTag"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "k": {
+                    "default": 5,
+                    "maximum": 8,
+                    "minimum": 1,
+                    "title": "K",
+                    "type": "integer"
+                  },
+                  "query": {
+                    "maxLength": 500,
+                    "minLength": 1,
+                    "title": "Query",
+                    "type": "string"
+                  },
+                  "statutes": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "pattern": "^[1-9]\\d*/\\d{4}$",
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Statutes"
+                  }
+                },
+                "required": [
+                  "query"
+                ],
+                "title": "SearchArguments",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "The sections a section version cites, and those citing it, served on the case's date.",
+              "name": "expand",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "section_version_id": {
+                    "format": "uuid",
+                    "title": "Section Version Id",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "section_version_id"
+                ],
+                "title": "ExpandArguments",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Create a new draft from its catalog spec: a data request from nothing, the other types from a decision. Without a type, the decision's appeal by its appeal route.",
+              "name": "create_draft",
+              "parameters": {
+                "$defs": {
+                  "DraftSource": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "format": "uuid",
+                        "title": "Id",
+                        "type": "string"
+                      },
+                      "type": {
+                        "enum": [
+                          "document",
+                          "decision",
+                          "benefit",
+                          "fact",
+                          "deadline",
+                          "obligation",
+                          "finding",
+                          "scenario"
+                        ],
+                        "title": "Type",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "id"
+                    ],
+                    "title": "DraftSource",
+                    "type": "object"
+                  },
+                  "DraftType": {
+                    "enum": [
+                      "reconsideration_request",
+                      "appeal",
+                      "change_report",
+                      "data_request",
+                      "benefit_application_preparation",
+                      "decision_grounds_request",
+                      "information_request_reply"
+                    ],
+                    "title": "DraftType",
+                    "type": "string"
+                  },
+                  "Locale": {
+                    "enum": [
+                      "fi",
+                      "sv",
+                      "en"
+                    ],
+                    "title": "Locale",
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "properties": {
+                  "language": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/Locale"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "source_object": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/DraftSource"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "type": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/DraftType"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  }
+                },
+                "title": "CreateDraft",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Discard a draft the user no longer needs.",
+              "name": "discard_draft",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "draft_id": {
+                    "format": "uuid",
+                    "title": "Draft Id",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "draft_id"
+                ],
+                "title": "DiscardDraft",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Propose dismissing a proposed deadline; the user confirms.",
+              "name": "dismiss_deadline",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "deadline_id": {
+                    "format": "uuid",
+                    "title": "Deadline Id",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "deadline_id"
+                ],
+                "title": "DismissDeadline",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Ask for the written passages of a draft started from a decision: they are written and checked in the background and appear in the draft when ready.",
+              "name": "generate_draft_text",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "draft_id": {
+                    "format": "uuid",
+                    "title": "Draft Id",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "draft_id"
+                ],
+                "title": "GenerateDraftText",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Propose tracking a proposed deadline; the user confirms.",
+              "name": "track_deadline",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "deadline_id": {
+                    "format": "uuid",
+                    "title": "Deadline Id",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "deadline_id"
+                ],
+                "title": "TrackDeadline",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Set choice fields of a draft that is still being written; only the user writes text.",
+              "name": "update_draft_fields",
+              "parameters": {
+                "additionalProperties": false,
+                "description": "Fields left out stay as they are; a field can be emptied but not removed.",
+                "properties": {
+                  "draft_id": {
+                    "format": "uuid",
+                    "title": "Draft Id",
+                    "type": "string"
+                  },
+                  "fields": {
+                    "maxProperties": 50,
+                    "minProperties": 1,
+                    "patternProperties": {
+                      "^[a-z][a-z0-9_]*$": {
+                        "maxLength": 10000,
+                        "type": "string"
+                      }
+                    },
+                    "propertyNames": {
+                      "maxLength": 64
+                    },
+                    "title": "Fields",
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "draft_id",
+                  "fields"
+                ],
+                "title": "UpdateDraftFields",
+                "type": "object"
+              }
+            },
+            "type": "function"
+          }
+        ]
+      },
+      "hash": "4fe85bd22b92a188534bb5fa2f95d3ff7ddf531f8ad4f5eddcc2e7cd4aa04650",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "tool_calls",
+                "index": 0,
+                "message": {
+                  "content": "\n\n",
+                  "provider_specific_fields": {
+                    "reasoning": "The user is asking to track the appeal deadline for this decision. The deadline is ref-3, and its status is \"proposed\". I should call track_deadline with deadline_id ref-3. This is a proposal that the user confirms in rAIndeer, so I should communicate that and must not say the change has already been made.\n\nThe user is asking for a change, so I should call the tool. Let me call track_deadline with ref-3.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "The user is asking to track the appeal deadline for this decision. The deadline is ref-3, and its status is \"proposed\". I should call track_deadline with deadline_id ref-3. This is a proposal that the user confirms in rAIndeer, so I should communicate that and must not say the change has already been made.\n\nThe user is asking for a change, so I should call the tool. Let me call track_deadline with ref-3.\n",
+                  "role": "assistant",
+                  "tool_calls": [
+                    {
+                      "function": {
+                        "arguments": "{\"deadline_id\": \"ref-3\"}",
+                        "name": "track_deadline"
+                      },
+                      "id": "846a52d72",
+                      "type": "function"
+                    }
+                  ]
+                },
+                "provider_specific_fields": {}
+              }
+            ],
+            "created": 1794246346,
+            "id": "chatcmpl-9c1b6b3c-8046-49fa-8c20-0ee299c37d0d",
+            "model": "raindeer-explain",
+            "object": "chat.completion",
+            "system_fingerprint": "fp_c2d1b78aae1607885908",
+            "time_info": {
+              "completion_time": 0.131882583,
+              "created": 1794246346.9774284,
+              "prompt_time": 0.271670447,
+              "queue_time": 0.061675672000000015,
+              "total_time": 0.4671950340270996
+            },
+            "usage": {
+              "completion_tokens": 132,
+              "completion_tokens_details": {
+                "reasoning_tokens": 100
+              },
+              "prompt_tokens": 3936,
+              "prompt_tokens_details": {
+                "cached_tokens": 3072,
+                "image_tokens": 0
+              },
+              "total_tokens": 4068
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You check one statement that an assistant wrote for a person about their own case with Finnish\nsocial security. After the instruction, the next message is the statement, and every message\nafter it is one source the statement cites. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- data from the person's case file as JSON, for example a decision letter's dates and amounts.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE] and\n  [NAME], and objects are named ref-1, ref-2 and so on;\n- a fixed text from the service's catalog.\n\nA value in the statement comes from the case file and is written as the value followed by its\nname in brackets, for example \"412.00 EUR [decision.amount]\" or\n\"2026-10-05 [deadline.due_date]\". The value itself is right; check that the statement uses it\nfor what its name says.\n\nJudge only from the sources given, never from what you know otherwise. Paraphrase is fine, and\nthe statement may be in another language than its source: judge its meaning.\n\nAnswer with JSON: \"verdict\" and \"reason\".\n\nverdict is one of:\n- supported: everything the statement says is stated in the sources or follows directly from\n  them.\n- partly: some of it is stated in the sources, and some is not stated or goes further.\n- unsupported: the sources do not say it, or they say otherwise.\n\nreason is one of:\n- stated: the sources state it. Only with supported.\n- not_stated: the sources do not say it, or not all of it.\n- contradicted: the sources say otherwise.\n- overstated: it says more, or more firmly, than the sources: a condition left out, \"always\"\n  where the source names exceptions, \"may\" turned into \"must\", or one case made the rule.\n- value_mismatch: a value is used for something it is not, for example the amount named as\n  the income it was based on, or the decision date named as the date it was sent.\n",
+            "role": "system"
+          },
+          {
+            "content": "Check the statement against its sources.\n",
+            "role": "user"
+          },
+          {
+            "content": "Please confirm the proposal in rAIndeer to start tracking it.",
+            "role": "user"
+          },
+          {
+            "content": "{\"outcome\": \"proposed\", \"objects\": [{\"type\": \"finding\", \"id\": \"ref-4\", \"status\": \"new\"}], \"replayed\": false}",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-verify",
+        "response_format": {
+          "json_schema": {
+            "name": "Judgement",
+            "schema": {
+              "$defs": {
+                "Verdict": {
+                  "enum": [
+                    "supported",
+                    "partly",
+                    "unsupported"
+                  ],
+                  "title": "Verdict",
+                  "type": "string"
+                },
+                "VerdictReason": {
+                  "enum": [
+                    "stated",
+                    "not_stated",
+                    "contradicted",
+                    "overstated",
+                    "value_mismatch"
+                  ],
+                  "title": "VerdictReason",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "description": "The judge's structured answer for one claim.",
+              "properties": {
+                "reason": {
+                  "$ref": "#/$defs/VerdictReason"
+                },
+                "verdict": {
+                  "$ref": "#/$defs/Verdict"
+                }
+              },
+              "required": [
+                "verdict",
+                "reason"
+              ],
+              "title": "Judgement",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "b3af0d0c842f66cc97bd86922e4dd2f6f05ed4eb1aa442d869d15fd6cdb97515",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\"verdict\":\"partly\",\"reason\":\"not_stated\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We have a conversation: The user says \"Check the statement against its sources.\" Then they provide a statement? Actually they gave: \"Please confirm the proposal in rAIndeer to start tracking it.\" Then they gave a JSON: {\"outcome\": \"proposed\", \"objects\": [{\"type\": \"finding\", \"id\": \"ref-4\", \"status\": \"new\"}], \"replayed\": false}\n\nWe need to judge the statement against its sources. The statement is \"Please confirm the proposal in rAIndeer to start tracking it.\" The source is the JSON object. We need to see if the statement is supported by the source.\n\nThe source says outcome: \"proposed\", objects list includes a finding with id ref-4 status \"new\". So the source indicates there is a proposal (outcome proposed) to start tracking something (maybe a finding). The statement asks to confirm the proposal in rAIndeer to start tracking it. The source does not mention \"rAIndeer\". It mentions \"outcome\": \"proposed\". There's no mention of \"rAIndeer\". So the statement includes a claim that there is a proposal in rAIndeer. The source does not state that. So it's not supported. It might be partly? The source says there is a proposal (outcome proposed). The statement says \"Please confirm the proposal in rAIndeer to start tracking it.\" The part \"proposal\" is supported (outcome proposed). The part \"in rAIndeer\" is not in source. Also \"to start tracking it\" is implied by the object being a finding with status new? Not exactly. The source indicates a finding with status new, which could be tracking. But the statement's claim about rAIndeer is not in source. So overall the statement is not fully supported. So verdict: partly? Because some of it (proposal) is supported, but the location \"rAIndeer\" is not. The instruction: \"Answer with JSON: verdict and reason.\" Reason: not_stated? Or partly? The reason categories: stated, not_stated, contradicted, overstated, value_mismatch. Since part is not stated, we choose not_stated. Verdict: partly (some is stated, some not). So output: {\"verdict\":\"partly\",\"reason\":\"not_stated\"}",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We have a conversation: The user says \"Check the statement against its sources.\" Then they provide a statement? Actually they gave: \"Please confirm the proposal in rAIndeer to start tracking it.\" Then they gave a JSON: {\"outcome\": \"proposed\", \"objects\": [{\"type\": \"finding\", \"id\": \"ref-4\", \"status\": \"new\"}], \"replayed\": false}\n\nWe need to judge the statement against its sources. The statement is \"Please confirm the proposal in rAIndeer to start tracking it.\" The source is the JSON object. We need to see if the statement is supported by the source.\n\nThe source says outcome: \"proposed\", objects list includes a finding with id ref-4 status \"new\". So the source indicates there is a proposal (outcome proposed) to start tracking something (maybe a finding). The statement asks to confirm the proposal in rAIndeer to start tracking it. The source does not mention \"rAIndeer\". It mentions \"outcome\": \"proposed\". There's no mention of \"rAIndeer\". So the statement includes a claim that there is a proposal in rAIndeer. The source does not state that. So it's not supported. It might be partly? The source says there is a proposal (outcome proposed). The statement says \"Please confirm the proposal in rAIndeer to start tracking it.\" The part \"proposal\" is supported (outcome proposed). The part \"in rAIndeer\" is not in source. Also \"to start tracking it\" is implied by the object being a finding with status new? Not exactly. The source indicates a finding with status new, which could be tracking. But the statement's claim about rAIndeer is not in source. So overall the statement is not fully supported. So verdict: partly? Because some of it (proposal) is supported, but the location \"rAIndeer\" is not. The instruction: \"Answer with JSON: verdict and reason.\" Reason: not_stated? Or partly? The reason categories: stated, not_stated, contradicted, overstated, value_mismatch. Since part is not stated, we choose not_stated. Verdict: partly (some is stated, some not). So output: {\"verdict\":\"partly\",\"reason\":\"not_stated\"}",
+                  "role": "assistant"
+                },
+                "provider_specific_fields": {}
+              }
+            ],
+            "created": 1794246350,
+            "id": "chatcmpl-ecb6b8c4-e5cb-48e8-ac64-2009c465dc24",
+            "model": "raindeer-verify",
+            "object": "chat.completion",
+            "system_fingerprint": "fp_4e63ac9396838fe79c69",
+            "time_info": {
+              "completion_time": 0.230029655,
+              "created": 1794246350.8775117,
+              "prompt_time": 0.001712605,
+              "queue_time": 0.002315858000000004,
+              "total_time": 0.2544877529144287
+            },
+            "usage": {
+              "completion_tokens": 506,
+              "completion_tokens_details": {
+                "accepted_prediction_tokens": 0,
+                "reasoning_tokens": 483,
+                "rejected_prediction_tokens": 0
+              },
+              "prompt_tokens": 769,
+              "prompt_tokens_details": {
+                "cached_tokens": 768
+              },
+              "total_tokens": 1275
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You check one statement that an assistant wrote for a person about their own case with Finnish\nsocial security. After the instruction, the next message is the statement, and every message\nafter it is one source the statement cites. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- data from the person's case file as JSON, for example a decision letter's dates and amounts.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE] and\n  [NAME], and objects are named ref-1, ref-2 and so on;\n- a fixed text from the service's catalog.\n\nA value in the statement comes from the case file and is written as the value followed by its\nname in brackets, for example \"412.00 EUR [decision.amount]\" or\n\"2026-10-05 [deadline.due_date]\". The value itself is right; check that the statement uses it\nfor what its name says.\n\nJudge only from the sources given, never from what you know otherwise. Paraphrase is fine, and\nthe statement may be in another language than its source: judge its meaning.\n\nAnswer with JSON: \"verdict\" and \"reason\".\n\nverdict is one of:\n- supported: everything the statement says is stated in the sources or follows directly from\n  them.\n- partly: some of it is stated in the sources, and some is not stated or goes further.\n- unsupported: the sources do not say it, or they say otherwise.\n\nreason is one of:\n- stated: the sources state it. Only with supported.\n- not_stated: the sources do not say it, or not all of it.\n- contradicted: the sources say otherwise.\n- overstated: it says more, or more firmly, than the sources: a condition left out, \"always\"\n  where the source names exceptions, \"may\" turned into \"must\", or one case made the rule.\n- value_mismatch: a value is used for something it is not, for example the amount named as\n  the income it was based on, or the decision date named as the date it was sent.\n",
+            "role": "system"
+          },
+          {
+            "content": "Check the statement against its sources.\n",
+            "role": "user"
+          },
+          {
+            "content": "I have proposed tracking the appeal deadline for this decision.",
+            "role": "user"
+          },
+          {
+            "content": "{\"outcome\": \"proposed\", \"objects\": [{\"type\": \"finding\", \"id\": \"ref-4\", \"status\": \"new\"}], \"replayed\": false}",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-verify",
+        "response_format": {
+          "json_schema": {
+            "name": "Judgement",
+            "schema": {
+              "$defs": {
+                "Verdict": {
+                  "enum": [
+                    "supported",
+                    "partly",
+                    "unsupported"
+                  ],
+                  "title": "Verdict",
+                  "type": "string"
+                },
+                "VerdictReason": {
+                  "enum": [
+                    "stated",
+                    "not_stated",
+                    "contradicted",
+                    "overstated",
+                    "value_mismatch"
+                  ],
+                  "title": "VerdictReason",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "description": "The judge's structured answer for one claim.",
+              "properties": {
+                "reason": {
+                  "$ref": "#/$defs/VerdictReason"
+                },
+                "verdict": {
+                  "$ref": "#/$defs/Verdict"
+                }
+              },
+              "required": [
+                "verdict",
+                "reason"
+              ],
+              "title": "Judgement",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "d5c6e71deb5400a320281ce9acda0bad0a770392e4ddbdf2672e1db40684bb48",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\"verdict\":\"partly\",\"reason\":\"not_stated\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We have a statement: \"I have proposed tracking the appeal deadline for this decision.\"\n\nWe need to check against sources. The only source provided is a JSON: {\"outcome\": \"proposed\", \"objects\": [{\"type\": \"finding\", \"id\": \"ref-4\", \"status\": \"new\"}], \"replayed\": false}\n\nWe need to see if the statement is supported by the source. The source seems to be a case file data indicating an outcome \"proposed\". It likely indicates that the assistant (or the user) has proposed something. The statement says \"I have proposed tracking the appeal deadline for this decision.\" The source says outcome \"proposed\". It doesn't specify what was proposed, but the object is a finding with status new. There's no explicit mention of \"tracking the appeal deadline\". So the source only says there is a proposal, but not the content. The statement claims a specific proposal: tracking the appeal deadline. That is not directly stated in the source. So it's not fully supported. It might be partly supported (the fact that a proposal exists) but the content is not in source. So verdict: partly, reason: not_stated (since the source does not state that the proposal is about tracking the appeal deadline). Or could be unsupported because the source doesn't mention appeal deadline. The statement includes a claim that they have proposed tracking the appeal deadline. The source only says outcome \"proposed\". That is generic. The statement adds specifics not in source. So it's not fully supported. It's partially supported (the fact of a proposal) but the specific content is not in source. According to guidelines, if some of it is not stated, verdict is partly with reason not_stated. So answer accordingly.",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We have a statement: \"I have proposed tracking the appeal deadline for this decision.\"\n\nWe need to check against sources. The only source provided is a JSON: {\"outcome\": \"proposed\", \"objects\": [{\"type\": \"finding\", \"id\": \"ref-4\", \"status\": \"new\"}], \"replayed\": false}\n\nWe need to see if the statement is supported by the source. The source seems to be a case file data indicating an outcome \"proposed\". It likely indicates that the assistant (or the user) has proposed something. The statement says \"I have proposed tracking the appeal deadline for this decision.\" The source says outcome \"proposed\". It doesn't specify what was proposed, but the object is a finding with status new. There's no explicit mention of \"tracking the appeal deadline\". So the source only says there is a proposal, but not the content. The statement claims a specific proposal: tracking the appeal deadline. That is not directly stated in the source. So it's not fully supported. It might be partly supported (the fact that a proposal exists) but the content is not in source. So verdict: partly, reason: not_stated (since the source does not state that the proposal is about tracking the appeal deadline). Or could be unsupported because the source doesn't mention appeal deadline. The statement includes a claim that they have proposed tracking the appeal deadline. The source only says outcome \"proposed\". That is generic. The statement adds specifics not in source. So it's not fully supported. It's partially supported (the fact of a proposal) but the specific content is not in source. According to guidelines, if some of it is not stated, verdict is partly with reason not_stated. So answer accordingly.",
+                  "role": "assistant"
+                },
+                "provider_specific_fields": {}
+              }
+            ],
+            "created": 1794246350,
+            "id": "chatcmpl-6ac0c4b6-97b2-474c-8767-471eb43e1df8",
+            "model": "raindeer-verify",
+            "object": "chat.completion",
+            "system_fingerprint": "fp_4e63ac9396838fe79c69",
+            "time_info": {
+              "completion_time": 0.242294703,
+              "created": 1794246350.8881938,
+              "prompt_time": 0.013277638999999999,
+              "queue_time": 0.002150659999999971,
+              "total_time": 0.26813387870788574
+            },
+            "usage": {
+              "completion_tokens": 375,
+              "completion_tokens_details": {
+                "accepted_prediction_tokens": 0,
+                "reasoning_tokens": 352,
+                "rejected_prediction_tokens": 0
+              },
+              "prompt_tokens": 766,
+              "prompt_tokens_details": {
+                "cached_tokens": 640
+              },
+              "total_tokens": 1141
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You check one statement that an assistant wrote for a person about their own case with Finnish\nsocial security. After the instruction, the next message is the statement, and every message\nafter it is one source the statement cites. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- data from the person's case file as JSON, for example a decision letter's dates and amounts.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE] and\n  [NAME], and objects are named ref-1, ref-2 and so on;\n- a fixed text from the service's catalog.\n\nA value in the statement comes from the case file and is written as the value followed by its\nname in brackets, for example \"412.00 EUR [decision.amount]\" or\n\"2026-10-05 [deadline.due_date]\". The value itself is right; check that the statement uses it\nfor what its name says.\n\nJudge only from the sources given, never from what you know otherwise. Paraphrase is fine, and\nthe statement may be in another language than its source: judge its meaning.\n\nAnswer with JSON: \"verdict\" and \"reason\".\n\nverdict is one of:\n- supported: everything the statement says is stated in the sources or follows directly from\n  them.\n- partly: some of it is stated in the sources, and some is not stated or goes further.\n- unsupported: the sources do not say it, or they say otherwise.\n\nreason is one of:\n- stated: the sources state it. Only with supported.\n- not_stated: the sources do not say it, or not all of it.\n- contradicted: the sources say otherwise.\n- overstated: it says more, or more firmly, than the sources: a condition left out, \"always\"\n  where the source names exceptions, \"may\" turned into \"must\", or one case made the rule.\n- value_mismatch: a value is used for something it is not, for example the amount named as\n  the income it was based on, or the decision date named as the date it was sent.\n",
+            "role": "system"
+          },
+          {
+            "content": "Check the statement against its sources.\n",
+            "role": "user"
+          },
+          {
+            "content": "The appeal deadline is due on 2026-10-23 [deadline.due_date].",
+            "role": "user"
+          },
+          {
+            "content": "{\"id\": \"ref-1\", \"document_id\": \"ref-2\", \"authority\": \"kela\", \"benefit\": \"housing_allowance\", \"decision_date\": {\"value\": \"2026-09-15\", \"provenance\": \"document\"}, \"sent_date\": {\"value\": \"2026-09-16\", \"provenance\": \"document\"}, \"delivery_method\": \"electronic\", \"period\": {\"value\": {\"start\": \"2026-09-01\", \"end\": \"2027-04-30\"}, \"provenance\": \"document\"}, \"amount\": {\"value\": {\"cents\": 41200, \"currency\": \"EUR\"}, \"provenance\": \"document\"}, \"legal_basis\": [\"Laki yleisestä asumistuesta (938/2014) 17 §\", \"Laki yleisestä asumistuesta (938/2014) 22 §\"], \"appeal\": {\"type\": \"appeal\", \"recipient\": \"Kela, PL 10, 00056 KELA\", \"period_days\": 30}, \"income_basis_monthly\": {\"value\": {\"cents\": 165000, \"currency\": \"EUR\"}, \"provenance\": \"document\"}, \"corrected_fields\": [], \"status\": \"active\", \"deadlines\": [{\"kind\": \"deadline\", \"id\": \"ref-3\", \"deadline_kind\": \"appeal\", \"status\": \"proposed\", \"due\": {\"value\": \"2026-10-23\", \"provenance\": \"calculated\", \"days_remaining\": 18}, \"source_decision_id\": \"ref-1\", \"assumptions\": [], \"next_reminder_at\": null, \"actions\": [\"track_deadline\", \"dismiss_deadline\"]}], \"citations\": []}",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-verify",
+        "response_format": {
+          "json_schema": {
+            "name": "Judgement",
+            "schema": {
+              "$defs": {
+                "Verdict": {
+                  "enum": [
+                    "supported",
+                    "partly",
+                    "unsupported"
+                  ],
+                  "title": "Verdict",
+                  "type": "string"
+                },
+                "VerdictReason": {
+                  "enum": [
+                    "stated",
+                    "not_stated",
+                    "contradicted",
+                    "overstated",
+                    "value_mismatch"
+                  ],
+                  "title": "VerdictReason",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "description": "The judge's structured answer for one claim.",
+              "properties": {
+                "reason": {
+                  "$ref": "#/$defs/VerdictReason"
+                },
+                "verdict": {
+                  "$ref": "#/$defs/Verdict"
+                }
+              },
+              "required": [
+                "verdict",
+                "reason"
+              ],
+              "title": "Judgement",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "e81441ecce52eba4e23932d4a5179a17a4fd5a3282ef3982859549a54654b6a5",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\"verdict\":\"supported\",\"reason\":\"stated\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need to judge the statement: \"The appeal deadline is due on 2026-10-23 [deadline.due_date].\"\n\nWe have source JSON with a deadline entry: due: {\"value\": \"2026-10-23\", \"provenance\": \"calculated\", ...}. The statement uses the value 2026-10-23 and labels it [deadline.due_date]. That matches the source: the due date is 2026-10-23. So the statement is correct.\n\nThus verdict: supported, reason: stated.\n\nCheck if any nuance: The statement says \"The appeal deadline is due on 2026-10-23\". The source says deadline kind \"appeal\", due date 2026-10-23. So matches.\n\nReturn JSON.",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need to judge the statement: \"The appeal deadline is due on 2026-10-23 [deadline.due_date].\"\n\nWe have source JSON with a deadline entry: due: {\"value\": \"2026-10-23\", \"provenance\": \"calculated\", ...}. The statement uses the value 2026-10-23 and labels it [deadline.due_date]. That matches the source: the due date is 2026-10-23. So the statement is correct.\n\nThus verdict: supported, reason: stated.\n\nCheck if any nuance: The statement says \"The appeal deadline is due on 2026-10-23\". The source says deadline kind \"appeal\", due date 2026-10-23. So matches.\n\nReturn JSON.",
+                  "role": "assistant"
+                },
+                "provider_specific_fields": {}
+              }
+            ],
+            "created": 1794246351,
+            "id": "chatcmpl-ff377d15-cb6b-4420-8fe1-12eee655e92f",
+            "model": "raindeer-verify",
+            "object": "chat.completion",
+            "system_fingerprint": "fp_4e63ac9396838fe79c69",
+            "time_info": {
+              "completion_time": 0.07392954,
+              "created": 1794246351.0044181,
+              "prompt_time": 0.002644383,
+              "queue_time": 0.002075945999999995,
+              "total_time": 0.08027243614196777
+            },
+            "usage": {
+              "completion_tokens": 183,
+              "completion_tokens_details": {
+                "accepted_prediction_tokens": 0,
+                "reasoning_tokens": 162,
+                "rejected_prediction_tokens": 0
+              },
+              "prompt_tokens": 1113,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024
+              },
+              "total_tokens": 1296
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You check one statement that an assistant wrote for a person about their own case with Finnish\nsocial security. After the instruction, the next message is the statement, and every message\nafter it is one source the statement cites. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- data from the person's case file as JSON, for example a decision letter's dates and amounts.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE] and\n  [NAME], and objects are named ref-1, ref-2 and so on;\n- a fixed text from the service's catalog.\n\nA value in the statement comes from the case file and is written as the value followed by its\nname in brackets, for example \"412.00 EUR [decision.amount]\" or\n\"2026-10-05 [deadline.due_date]\". The value itself is right; check that the statement uses it\nfor what its name says.\n\nJudge only from the sources given, never from what you know otherwise. Paraphrase is fine, and\nthe statement may be in another language than its source: judge its meaning.\n\nAnswer with JSON: \"verdict\" and \"reason\".\n\nverdict is one of:\n- supported: everything the statement says is stated in the sources or follows directly from\n  them.\n- partly: some of it is stated in the sources, and some is not stated or goes further.\n- unsupported: the sources do not say it, or they say otherwise.\n\nreason is one of:\n- stated: the sources state it. Only with supported.\n- not_stated: the sources do not say it, or not all of it.\n- contradicted: the sources say otherwise.\n- overstated: it says more, or more firmly, than the sources: a condition left out, \"always\"\n  where the source names exceptions, \"may\" turned into \"must\", or one case made the rule.\n- value_mismatch: a value is used for something it is not, for example the amount named as\n  the income it was based on, or the decision date named as the date it was sent.\n",
+            "role": "system"
+          },
+          {
+            "content": "Check the statement against its sources.\n",
+            "role": "user"
+          },
+          {
+            "content": "The tracking proposal is not yet confirmed.",
+            "role": "user"
+          },
+          {
+            "content": "{\"outcome\": \"proposed\", \"objects\": [{\"type\": \"finding\", \"id\": \"ref-4\", \"status\": \"new\"}], \"replayed\": false}",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-verify",
+        "response_format": {
+          "json_schema": {
+            "name": "Judgement",
+            "schema": {
+              "$defs": {
+                "Verdict": {
+                  "enum": [
+                    "supported",
+                    "partly",
+                    "unsupported"
+                  ],
+                  "title": "Verdict",
+                  "type": "string"
+                },
+                "VerdictReason": {
+                  "enum": [
+                    "stated",
+                    "not_stated",
+                    "contradicted",
+                    "overstated",
+                    "value_mismatch"
+                  ],
+                  "title": "VerdictReason",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "description": "The judge's structured answer for one claim.",
+              "properties": {
+                "reason": {
+                  "$ref": "#/$defs/VerdictReason"
+                },
+                "verdict": {
+                  "$ref": "#/$defs/Verdict"
+                }
+              },
+              "required": [
+                "verdict",
+                "reason"
+              ],
+              "title": "Judgement",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "ec37f467264d2b10818d33c42f55904ba6662c0605a4415962f9e4aa01b86dfe",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\"verdict\":\"supported\",\"reason\":\"stated\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We have statement: \"The tracking proposal is not yet confirmed.\"\n\nWe have a source: JSON: {\"outcome\": \"proposed\", \"objects\": [{\"type\": \"finding\", \"id\": \"ref-4\", \"status\": \"new\"}], \"replayed\": false}\n\nWe need to see if statement is supported by source. The source indicates outcome \"proposed\". That likely means a proposal is proposed, not confirmed. The statement says \"tracking proposal is not yet confirmed.\" That aligns: outcome is \"proposed\" (i.e., not confirmed). There's no explicit \"tracking proposal\" but the source likely refers to a proposal (maybe tracking). The statement says not yet confirmed, which matches \"proposed\". So it's supported.\n\nNo value mismatch. So verdict supported, reason stated.\n\nThus output JSON.",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We have statement: \"The tracking proposal is not yet confirmed.\"\n\nWe have a source: JSON: {\"outcome\": \"proposed\", \"objects\": [{\"type\": \"finding\", \"id\": \"ref-4\", \"status\": \"new\"}], \"replayed\": false}\n\nWe need to see if statement is supported by source. The source indicates outcome \"proposed\". That likely means a proposal is proposed, not confirmed. The statement says \"tracking proposal is not yet confirmed.\" That aligns: outcome is \"proposed\" (i.e., not confirmed). There's no explicit \"tracking proposal\" but the source likely refers to a proposal (maybe tracking). The statement says not yet confirmed, which matches \"proposed\". So it's supported.\n\nNo value mismatch. So verdict supported, reason stated.\n\nThus output JSON.",
+                  "role": "assistant"
+                },
+                "provider_specific_fields": {}
+              }
+            ],
+            "created": 1794246350,
+            "id": "chatcmpl-19edc9f6-f0f3-4117-a0be-d4731b89f8dd",
+            "model": "raindeer-verify",
+            "object": "chat.completion",
+            "system_fingerprint": "fp_365d1af6b3d96d47607a",
+            "time_info": {
+              "completion_time": 0.103167965,
+              "created": 1794246350.9047372,
+              "prompt_time": 0.001772364,
+              "queue_time": 0.027531315,
+              "total_time": 0.1385350227355957
+            },
+            "usage": {
+              "completion_tokens": 187,
+              "completion_tokens_details": {
+                "accepted_prediction_tokens": 0,
+                "reasoning_tokens": 166,
+                "rejected_prediction_tokens": 0
+              },
+              "prompt_tokens": 763,
+              "prompt_tokens_details": {
+                "cached_tokens": 640
+              },
+              "total_tokens": 950
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

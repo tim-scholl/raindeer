@@ -59,7 +59,7 @@ from raindeer.domain.chat import (
     ChatStatus,
     ChatToolCall,
 )
-from raindeer.domain.claims import ShownClaim
+from raindeer.domain.claims import ObjectCitation, ShownClaim
 from raindeer.domain.kinds import ChatRole, Locale
 from raindeer.domain.models import ChatMessage, Deadline, Decision, Draft
 from raindeer.domain.refs import ObjectRef, ObjectType
@@ -375,7 +375,7 @@ async def answer_question(
         kind=ChatAnswerKind.ANSWER,
         claims=tuple(_shown(claim) for claim in verification.kept),
         removed_claims=len(claims) - len(verification.kept),
-        objects=_returned(result.tool_calls),
+        objects=_cards(verification.kept, result.tool_calls, question.context_object),
         as_of=as_of,
     )
     # The judge's alias names the stored citations' verifier: only when a claim was kept.
@@ -518,13 +518,23 @@ def _tool_call(record: ToolCallRecord) -> ChatToolCall:
     )
 
 
-def _returned(records: Sequence[ToolCallRecord]) -> tuple[ObjectRef, ...]:
-    """The objects the loop's tools returned, once each in order: the answer's object cards."""
-    seen: dict[ObjectRef, None] = {}
+def _cards(
+    kept: Sequence[CheckedClaim], records: Sequence[ToolCallRecord], in_view: ObjectRef | None
+) -> tuple[ObjectRef, ...]:
+    """The answer's object cards (task A.6): the objects its kept claims cite, then the findings
+    the loop's tools returned (an agent's proposal, accepted from its card), once each in order.
+    Not every object a tool read: a list tool returns the whole case file. Not the object in
+    view either, which the page already shows."""
+    cards: dict[ObjectRef, None] = {}
+    for checked in kept:
+        for citation in checked.claim.citations:
+            if isinstance(citation, ObjectCitation):
+                cards.setdefault(citation.object)
     for record in records:
         for ref in record.objects:
-            seen.setdefault(ref)
-    return tuple(seen)
+            if ref.type is ObjectType.FINDING:
+                cards.setdefault(ref)
+    return tuple(ref for ref in cards if ref != in_view)
 
 
 def _shown(claim: CheckedClaim) -> ShownClaim:

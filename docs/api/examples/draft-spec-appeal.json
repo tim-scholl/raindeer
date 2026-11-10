@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "languages": [
+    "fi",
+    "sv"
+  ],
+  "sources": [
+    {
+      "object_type": "decision",
+      "appeal_type": "appeal",
+      "benefits": [
+        "housing_allowance",
+        "yleistuki"
+      ]
+    }
+  ],
+  "recipient_codes": [
+    "social_security_appeal_board"
+  ],
+  "submit_to_codes": [
+    "kela_eservice",
+    "kela_post",
+    "kela_office"
+  ],
+  "fields": [
+    {
+      "name": "decision_date",
+      "kind": "slot",
+      "required": true,
+      "max_length": null,
+      "codes": null
+    },
+    {
+      "name": "demand",
+      "kind": "drafted",
+      "required": true,
+      "max_length": 1500,
+      "codes": null
+    },
+    {
+      "name": "grounds",
+      "kind": "drafted",
+      "required": true,
+      "max_length": 6000,
+      "codes": null
+    },
+    {
+      "name": "own_words",
+      "kind": "user_text",
+      "required": false,
+      "max_length": 6000,
+      "codes": null
+    },
+    {
+      "name": "attachments",
+      "kind": "user_text",
+      "required": false,
+      "max_length": 1000,
+      "codes": null
+    }
+  ],
+  "required_citations": [
+    {
+      "statute_id": "938/2014",
+      "section_key": "34",
+      "benefit": "housing_allowance"
+    },
+    {
+      "statute_id": "938/2014",
+      "section_key": "35",
+      "benefit": "housing_allowance"
+    },
+    {
+      "statute_id": "48/2026",
+      "section_key": "35",
+      "benefit": "yleistuki"
+    },
+    {
+      "statute_id": "48/2026",
+      "section_key": "36",
+      "benefit": "yleistuki"
+    }
+  ]
+}

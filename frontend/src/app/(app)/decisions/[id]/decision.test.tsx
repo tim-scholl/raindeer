@@ -34,6 +34,13 @@ const read = <T,>(name: string) =>
 const seeded = read<S["DecisionDetail"]>("decision-seeded.json");
 const ready = read<S["ExplanationView"]>("explanation-ready.json");
 const none = read<S["ExplanationView"]>("explanation-none.json");
+// The explainer on the dev stack (task A.2): Aleksi's September decision explained in Finnish,
+// preparing then ready, and in Swedish failed with the gateway down.
+const recordedPreparing = read<S["ExplanationView"]>(
+  "explanation-preparing.json",
+);
+const recorded = read<S["ExplanationView"]>("explanation-recorded.json");
+const recordedFailed = read<S["ExplanationView"]>("explanation-failed.json");
 const spec = read<S["DraftSpecView"]>("draft-spec.json");
 const [deadline] = seeded.deadlines as [S["DeadlineEntry"]];
 
@@ -74,11 +81,13 @@ function serve({
   decision = seeded,
   explanation = 501,
   drafts = catalog,
+  section = sectionVersion,
   hold,
 }: {
   decision?: S["DecisionDetail"];
   explanation?: S["ExplanationView"] | number | (() => S["ExplanationView"]);
   drafts?: S["CatalogView"];
+  section?: typeof sectionVersion;
   hold?: Promise<void>;
 } = {}) {
   const commands: [string, unknown][] = [];
@@ -94,8 +103,8 @@ function serve({
         : Response.json(view);
     }
     if (url.pathname === "/api/v1/catalog") return Response.json(drafts);
-    if (url.pathname === `/api/v1/corpus/section-versions/${sectionVersion.id}`)
-      return Response.json(sectionVersion);
+    if (url.pathname === `/api/v1/corpus/section-versions/${section.id}`)
+      return Response.json(section);
     const command = url.pathname.match(/^\/api\/v1\/commands\/(\w+)$/)?.[1];
     if (command && request.method === "POST") {
       commands.push([command, await request.json()]);
@@ -192,6 +201,144 @@ describe("Decision", () => {
     expect(commands).toEqual([
       ["track_deadline", { deadline_id: deadline.id }],
     ]);
+  });
+
+  // The Aleksi story's chat step (task A.3): the chat agent's `track_deadline` call is recorded
+  // as a proposal (ADR-0008) and named among the answer's objects (test_phase7_flow.py); the
+  // user's Accept tracks the deadline, and the page shows it without a reload.
+  it("tracks the deadline when the chat's proposal is accepted", async () => {
+    const FINDING = "0190a000-0000-7000-8000-0000000000f1";
+    const proposal: S["FindingItem"] = {
+      id: FINDING,
+      kind: "agent_proposal",
+      severity: "info",
+      payload: {
+        kind: "agent_proposal",
+        agent: "chat",
+        command: "track_deadline",
+      },
+      title: null,
+      body: null,
+      related_objects: [],
+      created_at: "2026-10-05T07:00:00Z",
+      actions: ["accept_finding", "dismiss_finding"],
+      actions_on: { type: "finding", id: FINDING },
+    };
+    const tracked: S["DecisionDetail"] = {
+      ...seeded,
+      deadlines: [
+        {
+          ...deadline,
+          status: "tracked",
+          next_reminder_at: "2026-10-16T06:00:00Z",
+          actions: ["complete_deadline", "dismiss_deadline"],
+        },
+      ],
+    };
+    const stream = [
+      { type: "start", messageId: "0190a000-0000-7000-8000-0000000000c2" },
+      {
+        type: "data-user-message",
+        id: "user-message",
+        data: {
+          message_id: "0190a000-0000-7000-8000-0000000000c1",
+          thread_id: "0190a000-0000-7000-8000-0000000000c0",
+        },
+        transient: true,
+      },
+      {
+        type: "data-answer",
+        id: "answer",
+        data: {
+          kind: "answer",
+          claims: [],
+          removed_claims: 0,
+          referral: null,
+          objects: [
+            { type: "deadline", id: deadline.id },
+            { type: "finding", id: FINDING },
+          ],
+        },
+      },
+      { type: "finish" },
+    ];
+    let accepted = false;
+    const commands: [string, unknown][] = [];
+    const served = vi.fn<(path: string) => void>();
+    // The chat transport calls fetch with a URL string, openapi-fetch with a Request.
+    const handle = async (input: Request | string): Promise<Response> => {
+      if (typeof input === "string") {
+        served(input);
+        return new Response(
+          stream.map((part) => `data: ${JSON.stringify(part)}\n\n`).join("") +
+            "data: [DONE]\n\n",
+          {
+            headers: {
+              "content-type": "text/event-stream",
+              "x-vercel-ai-ui-message-stream": "v1",
+            },
+          },
+        );
+      }
+      const url = new URL(input.url);
+      served(url.pathname);
+      if (url.pathname === `/api/v1/decisions/${seeded.id}`)
+        return Response.json(accepted ? tracked : seeded);
+      if (url.pathname === "/api/v1/now")
+        return Response.json({ findings: accepted ? [] : [proposal] });
+      if (url.pathname === "/api/v1/catalog") return Response.json(catalog);
+      if (url.pathname === "/api/v1/commands/accept_finding") {
+        commands.push(["accept_finding", await input.json()]);
+        accepted = true;
+        return Response.json({
+          event_id: "e",
+          replayed: false,
+          objects: [
+            { type: "finding", id: FINDING, status: "accepted" },
+            { type: "deadline", id: deadline.id, status: "tracked" },
+          ],
+        });
+      }
+      return Response.json({ detail: "not_implemented" }, { status: 501 });
+    };
+    fetchMock.mockImplementation(
+      handle as (request: Request) => Promise<Response>,
+    );
+    renderIn("en", <Decision id={seeded.id} />);
+    const appeal = await vi.waitFor(() => section("If you disagree"));
+    expect(within(appeal).getByText("Found, not tracked")).toBeTruthy();
+
+    const panel = screen.getByRole("complementary");
+    const user = userEvent.setup();
+    await user.type(
+      within(panel).getByRole("textbox"),
+      "TEST Can you track my appeal deadline?",
+    );
+    await user.click(within(panel).getByRole("button", { name: "Ask" }));
+    await within(panel).findByRole("heading", {
+      name: "A suggested change to your file",
+    });
+    // A proposal runs nothing until the user accepts it (AGENTS.md rule 3).
+    expect(commands).toEqual([]);
+    const decisionReads = () =>
+      served.mock.calls.filter(([path]) =>
+        path.startsWith("/api/v1/decisions/"),
+      ).length;
+    const before = decisionReads();
+
+    await user.click(within(panel).getByRole("button", { name: "Accept" }));
+
+    expect(await within(appeal).findByText("Tracked")).toBeTruthy();
+    expect(within(appeal).queryByText("Found, not tracked")).toBeNull();
+    expect(commands).toEqual([["accept_finding", { finding_id: FINDING }]]);
+    // Refetched in place: the decision read again, the answer still in the chat.
+    expect(decisionReads()).toBeGreaterThan(before);
+    expect(
+      within(panel).getByRole("heading", { name: "Mentioned in this answer" }),
+    ).toBeTruthy();
+    expect(
+      await within(panel).findByText("Accepted: the deadline is now tracked."),
+    ).toBeTruthy();
   });
 
   it("marks a corrected field as the user's", async () => {
@@ -342,6 +489,55 @@ describe("Decision", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("renders the recorded explanation, a count of days once, and its legal citation's day", async () => {
+    const modes = recorded.modes!;
+    const [cited] = modes.legal_detail.claims[0].citations as [
+      S["LegalCitationView"],
+    ];
+    serve({
+      explanation: recorded,
+      section: {
+        ...sectionVersion,
+        id: cited.section_version_id,
+        section_key: "17",
+        label: "17 §",
+        heading: "Asumistuen hakeminen",
+      },
+    });
+    const { container } = renderIn("fi", <Decision id={seeded.id} />);
+    const area = await screen.findByRole("region", {
+      name: "Mitä tämä tarkoittaa",
+    });
+    await within(area).findAllByText(
+      /Kela teki asumistukea koskevan päätöksen/,
+    );
+    // The model writes "päivää" after the slot; the slot goes bare.
+    expect(area.textContent?.replace(/\s+/g, " ")).toMatch(
+      /Valitusajan pituus on 30 \S+ päivää ja/,
+    );
+    expect(area.textContent).not.toMatch(/päivää päivää/);
+
+    await userEvent.click(
+      within(area).getByRole("button", {
+        name: "Oikeudelliset yksityiskohdat",
+      }),
+    );
+    const citation = within(area).getAllByRole("button", {
+      name: "938/2014 17 §",
+    })[0];
+    await userEvent.click(citation);
+    const dialog = await screen.findByRole("dialog", {
+      name: "17 §, 938/2014",
+    });
+    await within(dialog).findByRole("heading", {
+      name: "Asumistuen hakeminen",
+    });
+    expect(dialog.textContent).toContain(
+      "Viitattu 1. syyskuuta 2026 voimassa olleessa muodossa",
+    );
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("asks for the explanation in the user's locale", async () => {
     serve({ explanation: ready });
     renderIn("sv", <Decision id={seeded.id} />);
@@ -359,7 +555,7 @@ describe("Decision", () => {
     const commands = serve({ explanation: () => view });
     renderIn("en", <Decision id={seeded.id} />);
     await screen.findByText("This decision hasn't been explained yet.");
-    view = { ...none, status: "preparing" };
+    view = recordedPreparing;
     await userEvent.click(
       screen.getByRole("button", { name: "Explain this decision" }),
     );
@@ -369,8 +565,28 @@ describe("Decision", () => {
     expect(await screen.findByText("Preparing the explanation…")).toBeTruthy();
   });
 
+  // Found in the browser (A.2): the button left the page and focus fell to the body.
+  it("moves focus to the explanation's heading after the request", async () => {
+    let view = none;
+    serve({ explanation: () => view });
+    renderIn("en", <Decision id={seeded.id} />);
+    const area = await screen.findByRole("region", { name: "What this means" });
+    const request = await within(area).findByRole("button", {
+      name: "Explain this decision",
+    });
+    view = recordedPreparing;
+    await userEvent.click(request);
+    await within(area).findByText("Preparing the explanation…");
+    // After every view's refetch, which can come after the status shows.
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(
+        within(area).getByRole("heading", { name: "What this means" }),
+      ),
+    );
+  });
+
   it("offers the request again when the explanation failed", async () => {
-    serve({ explanation: { ...none, status: "failed" } });
+    serve({ explanation: recordedFailed });
     renderIn("en", <Decision id={seeded.id} />);
     await screen.findByText("The explanation couldn't be prepared.");
     expect(

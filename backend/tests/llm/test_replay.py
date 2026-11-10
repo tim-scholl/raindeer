@@ -334,6 +334,35 @@ def test_a_directory_without_cassettes_is_refused(tmp_path: Path) -> None:
         CassetteDirectoryTransport(tmp_path)
 
 
+async def test_several_directories_answer_together(tmp_path: Path) -> None:
+    # The demo replays the intake's cassettes and the agents' (ADR-0027, amendment 2026-11-08).
+    other = {**EMBED_BODY, "input": ["TEST: three"]}
+    await _record_embedding(tmp_path / "intake" / "one.json", EMBED_BODY)
+    await _record_embedding(tmp_path / "demo" / "api.json", other)
+
+    transport = CassetteDirectoryTransport(tmp_path / "intake", tmp_path / "demo")
+    async with _client(transport) as client:
+        for body in (EMBED_BODY, other):
+            assert (await client.post("/v1/embeddings", json=body)).status_code == 200
+
+
+async def test_a_directory_not_yet_recorded_beside_one_with_cassettes(tmp_path: Path) -> None:
+    # The demo directory before its first recording holds only its README.
+    await _record_embedding(tmp_path / "intake" / "one.json", EMBED_BODY)
+    (tmp_path / "demo").mkdir()
+    (tmp_path / "demo" / "README.md").write_text("TEST")
+
+    transport = CassetteDirectoryTransport(tmp_path / "intake", tmp_path / "demo")
+    async with _client(transport) as client:
+        assert (await client.post("/v1/embeddings", json=EMBED_BODY)).status_code == 200
+
+
+def test_a_missing_directory_is_refused(tmp_path: Path) -> None:
+    # A mistyped path would otherwise miss every request without saying why.
+    with pytest.raises(ValueError, match="not a directory"):
+        CassetteDirectoryTransport(tmp_path / "missing")
+
+
 # --- Settings and the pytest guard -------------------------------------------------------
 
 DATABASE_URL = "postgresql://user@localhost/raindeer_test"

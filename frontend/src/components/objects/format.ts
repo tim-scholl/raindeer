@@ -3,6 +3,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import type { components } from "@/lib/api/schema";
 
 type S = components["schemas"];
+type Slot = S["ResolvedSlot"]["value"];
 
 // API dates are calendar dates: formatted at UTC midnight, they can't move a day in any zone.
 const day = (value: string) => new Date(`${value}T00:00:00Z`);
@@ -27,6 +28,26 @@ export function useValueFormat() {
     value.end === null
       ? t("from", { start: date(value.start) })
       : format.dateTimeRange(day(value.start), day(value.end), dateOnly);
+  /** A claim slot's resolved value (ADR-0024), by its type and unit. */
+  const slot = (value: Slot, unit: S["SlotUnit"] | null) => {
+    switch (value.type) {
+      case "money":
+        return amount(value.value, unit);
+      case "integer":
+        return unit === "days"
+          ? t("days", { count: value.value })
+          : format.number(value.value);
+      case "boolean":
+        return t(value.value ? "yes" : "no");
+      case "date":
+        return date(value.value);
+      case "period":
+        return period(value.value);
+      case "code":
+        // shortcut: the raw code; labels come when the resolver (task 7.11) lists its code slots.
+        return value.value;
+    }
+  };
   return {
     amount,
     date,
@@ -51,25 +72,14 @@ export function useValueFormat() {
         dateStyle: "long",
         timeStyle: "short",
       }),
-    /** A claim slot's resolved value (ADR-0024), by its type and unit. */
-    slot(value: S["ResolvedSlot"]["value"], unit: S["SlotUnit"] | null) {
-      switch (value.type) {
-        case "money":
-          return amount(value.value, unit);
-        case "integer":
-          return unit === "days"
-            ? t("days", { count: value.value })
-            : format.number(value.value);
-        case "boolean":
-          return t(value.value ? "yes" : "no");
-        case "date":
-          return date(value.value);
-        case "period":
-          return period(value.value);
-        case "code":
-          // shortcut: the raw code; labels come when the resolver (task 7.11) lists its code slots.
-          return value.value;
-      }
-    },
+    slot,
+    /**
+     * A slot inside model text: a count of days goes bare, since the model writes the word after
+     * it in its case ("30 päivän kuluessa"), as the letter does (drafts/drafted.py).
+     */
+    slotInText: (value: Slot, unit: S["SlotUnit"] | null) =>
+      value.type === "integer" && unit === "days"
+        ? format.number(value.value)
+        : slot(value, unit),
   };
 }

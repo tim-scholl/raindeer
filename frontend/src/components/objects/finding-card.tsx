@@ -18,7 +18,7 @@ import { ProvenanceBadge } from "@/components/provenance/provenance-badge";
 import type { components } from "@/lib/api/schema";
 import { cn } from "@/lib/utils";
 
-import { ActionButtons } from "./action-buttons";
+import { ActionButtons, type OnRun } from "./action-buttons";
 import { Assumptions, linkClass } from "./entry-cards";
 import { useValueFormat } from "./format";
 
@@ -45,7 +45,13 @@ const tone: Record<S["Severity"], string> = {
  * "Findings to review", with the view's actions. The model-written `title` and `body` aren't
  * shown: system findings have none, and uncited model text may not reach the user (rule 7).
  */
-export function FindingCard({ finding }: { finding: S["FindingItem"] }) {
+export function FindingCard({
+  finding,
+  onRun,
+}: {
+  finding: S["FindingItem"];
+  onRun?: OnRun;
+}) {
   const { title, body, more } = useFindingText(finding.payload);
   const Icon = icon[finding.kind];
   const headingId = `finding-${finding.id}`;
@@ -70,7 +76,11 @@ export function FindingCard({ finding }: { finding: S["FindingItem"] }) {
           {body}
         </p>
         {more}
-        <ActionButtons actions={finding.actions} on={finding.actions_on} />
+        <ActionButtons
+          actions={finding.actions}
+          on={finding.actions_on}
+          onRun={onRun}
+        />
       </div>
     </article>
   );

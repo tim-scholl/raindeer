@@ -14,7 +14,7 @@ import time
 from collections.abc import Awaitable, Callable, Iterable, Sequence
 from functools import partial
 from types import TracebackType
-from typing import Self
+from typing import Literal, Self
 
 import httpx2
 import structlog
@@ -43,7 +43,7 @@ from raindeer.llm.errors import (
     ModelUnavailableError,
     StructuredOutputError,
 )
-from raindeer.llm.replay import CassetteDirectoryTransport
+from raindeer.llm.replay import CassetteDirectoryTransport, ReplayTransport
 from raindeer.llm.tracing import ModelTracer
 from raindeer.llm.types import (
     CallContext,
@@ -66,6 +66,9 @@ from raindeer.security.pii import RedactedText
 from raindeer.security.public import PublicText
 
 logger = structlog.get_logger(__name__)
+
+# The processes that record the demo's agents, each to its own cassette (ADR-0027).
+type RecordAs = Literal["api", "worker"]
 
 # 408 and 429 count as unavailable too: a timeout and a temporary limit, both worth a retry
 # (task 2.2 Notes, reading ADR-0013's "timeouts").
@@ -150,10 +153,15 @@ class LlmClient:
         *,
         transport: httpx2.AsyncBaseTransport | None = None,
         tracer: ModelTracer | None = None,
+        record_as: RecordAs | None = None,
     ) -> Self:
         """A client configured from settings. Pass `tracer` to share one between clients;
         otherwise each builds its own from the settings. Without a `transport`, replay mode
-        answers from the cassettes in `llm_cassettes` (ADR-0027)."""
+        answers from the cassettes in `llm_cassettes` and `llm_agent_cassettes` (ADR-0027).
+
+        `record_as` names the cassette an agents' client records to when the demo records
+        (`llm_agent_cassettes` in record mode): `<record_as>.json`, one per process. A client
+        without it replays `llm_cassettes` there, as intake does."""
         if settings.llm_base_url is None:
             raise LlmConfigMissingError(
                 "RAINDEER_LLM_BASE_URL is not set (ADR-0012; see infra/compose/.env.example)"
@@ -163,15 +171,7 @@ class LlmClient:
                 "RAINDEER_LLM_API_KEY is not set (ADR-0012; see infra/compose/.env.example)"
             )
         if transport is None and settings.llm_replay_mode != "live":
-            # Otherwise the client would call the gateway live while the mode says it doesn't.
-            if settings.llm_cassettes is None:
-                raise LlmConfigMissingError(
-                    "RAINDEER_LLM_REPLAY_MODE=replay needs RAINDEER_LLM_CASSETTES (ADR-0027)"
-                    if settings.llm_replay_mode == "replay"
-                    else "RAINDEER_LLM_REPLAY_MODE=record records only through a transport "
-                    "passed in (the evals, the smoke suite)"
-                )
-            transport = CassetteDirectoryTransport(settings.llm_cassettes)
+            transport = _transport_from_settings(settings, record_as)
         return cls(
             base_url=settings.llm_base_url,
             api_key=settings.llm_api_key,
@@ -665,6 +665,37 @@ class LlmClient:
             delay = self._retry_backoff_seconds * 2 ** (attempt - 1)
             log.warning("llm.retry", delay_seconds=delay)
             await self._sleep(delay)
+
+
+def _transport_from_settings(
+    settings: Settings, record_as: RecordAs | None
+) -> httpx2.AsyncBaseTransport:
+    """Replay or record mode's transport, so the client never calls the gateway live while the
+    mode says it doesn't (ADR-0027)."""
+    if settings.llm_replay_mode == "replay":
+        directories = [
+            directory
+            for directory in (settings.llm_cassettes, settings.llm_agent_cassettes)
+            if directory is not None
+        ]
+        if not directories:
+            raise LlmConfigMissingError(
+                "RAINDEER_LLM_REPLAY_MODE=replay needs RAINDEER_LLM_CASSETTES (ADR-0027)"
+            )
+        return CassetteDirectoryTransport(*directories)
+    if settings.llm_agent_cassettes is None:
+        raise LlmConfigMissingError(
+            "RAINDEER_LLM_REPLAY_MODE=record records only through a transport passed in (the "
+            "evals, the smoke suite) or on the demo stack (RAINDEER_LLM_AGENT_CASSETTES)"
+        )
+    if record_as is None:
+        # Intake on the demo stack replays; only the agents call the gateway.
+        if settings.llm_cassettes is None:
+            raise LlmConfigMissingError(
+                "recording the agents needs RAINDEER_LLM_CASSETTES for intake (ADR-0027)"
+            )
+        return CassetteDirectoryTransport(settings.llm_cassettes)
+    return ReplayTransport("record", settings.llm_agent_cassettes / f"{record_as}.json")
 
 
 def _or_omit(temperature: float | None) -> float | Omit:

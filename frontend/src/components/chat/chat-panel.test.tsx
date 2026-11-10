@@ -7,7 +7,13 @@ import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { findings, ids } from "@/components/objects/fixtures";
+import {
+  deadlineEntry,
+  draftSummary,
+  findings,
+  ids,
+  obligationEntry,
+} from "@/components/objects/fixtures";
 import type { components } from "@/lib/api/schema";
 import { renderIn, violations } from "@/test-utils";
 
@@ -95,19 +101,28 @@ type Sent = { headers: Headers; body: Record<string, unknown> };
 
 const stored = JSON.parse(example("chat-thread.json")) as S["ChatThreadDetail"];
 
-/** `history` is the decision's thread, served under `chat-threads.json`'s id; none answers 501. */
+/**
+ * `history` is the decision's thread, served under `chat-threads.json`'s id; none answers 501.
+ * `views` answers GETs by path; any other path is a 404.
+ */
 function serve({
   chat = [recorded("answer")],
   history,
   now = { findings: [] },
+  command = 200,
+  views = {},
 }: {
   chat?: (() => Response)[];
   history?: S["ChatThreadDetail"];
   now?: Partial<S["NowView"]>;
+  views?: Record<string, unknown>;
+  // A command's status; a success resolves Now's findings, as accepting or dismissing does.
+  command?: number;
 } = {}) {
   const sent: Sent[] = [];
   const paths: string[] = [];
-  const state = { sent, paths, history };
+  const commands: [string, unknown][] = [];
+  const state = { sent, paths, history, commands, resolved: false };
   fetchMock.mockImplementation(async (input, init) => {
     if (typeof input === "string") {
       paths.push(input);
@@ -129,7 +144,17 @@ function serve({
     }
     if (url.pathname === `/api/v1/chat/threads/${THREAD}`)
       return Response.json(state.history);
-    if (url.pathname === "/api/v1/now") return Response.json(now);
+    if (url.pathname === "/api/v1/now")
+      return Response.json(state.resolved ? { findings: [] } : now);
+    const name = url.pathname.match(/^\/api\/v1\/commands\/(\w+)$/)?.[1];
+    if (name && input.method === "POST") {
+      commands.push([name, await input.json()]);
+      if (command !== 200)
+        return Response.json({ detail: "conflict" }, { status: command });
+      state.resolved = true;
+      return Response.json({ event_id: "e", replayed: false, objects: [] });
+    }
+    if (url.pathname in views) return Response.json(views[url.pathname]);
     return Response.json({ detail: "not_found" }, { status: 404 });
   });
   return state;
@@ -167,11 +192,13 @@ describe("ChatPanel", () => {
     expect(within(panel).getByText("Read the decision")).toBeTruthy();
     expect(within(panel).getByText("Checked your deadlines")).toBeTruthy();
     expect(within(panel).getByText("Read a section of the law")).toBeTruthy();
+    // The card is the deadline the claim cites; the decision in view has none (task A.6).
     expect(
       within(panel)
-        .getByRole("link", { name: "Decision" })
+        .getByRole("link", { name: "Deadline" })
         .getAttribute("href"),
-    ).toBe(`/decisions/${ids.decision}`);
+    ).toBe("/timeline");
+    expect(within(panel).queryByRole("link", { name: "Decision" })).toBeNull();
     expect(
       within(panel)
         .getByRole("link", { name: "Deadline" })
@@ -191,8 +218,32 @@ describe("ChatPanel", () => {
     expect(await violations(container)).toEqual([]);
   });
 
-  it("renders a card for each object type a chat can name", async () => {
-    serve();
+  // Task A.6: each card names its object from the view its page reads.
+  it("names each object a chat can show from its page's view", async () => {
+    serve({
+      views: {
+        "/api/v1/file": {
+          facts: [{ id: ids.fact, key: "household.adults" }],
+        },
+        "/api/v1/timeline": {
+          today: "2026-10-05",
+          entries: [deadlineEntry, obligationEntry],
+        },
+        [`/api/v1/decisions/${ids.decision}`]: {
+          id: ids.decision,
+          benefit: "housing_allowance",
+        },
+        "/api/v1/documents": {
+          documents: [
+            { id: ids.document, type: "kela_decision", status: "reviewed" },
+          ],
+        },
+        "/api/v1/drafts": { drafts: [draftSummary] },
+        "/api/v1/benefits": {
+          benefits: [{ id: ids.earlierFact, benefit_code: "yleistuki" }],
+        },
+      },
+    });
     const objects: S["ObjectRef"][] = [
       { type: "decision", id: ids.decision },
       { type: "document", id: ids.document },
@@ -200,7 +251,10 @@ describe("ChatPanel", () => {
       { type: "deadline", id: ids.deadline },
       { type: "obligation", id: ids.obligation },
       { type: "fact", id: ids.fact },
+      // Not in the file: named by its type.
+      { type: "fact", id: ids.sectionVersion },
       { type: "benefit", id: ids.earlierFact },
+      // No view gives a scenario's name.
       { type: "scenario", id: ids.sectionVersion },
       // Not in Now any more: a plain card.
       { type: "finding", id: ids.finding },
@@ -209,29 +263,46 @@ describe("ChatPanel", () => {
     ];
     const { container } = renderIn("en", <ObjectCards objects={objects} />);
 
-    await waitFor(() => expect(screen.getAllByRole("link")).toHaveLength(9));
-    expect(
-      screen
-        .getAllByRole("link")
-        .map((link) => [link.textContent, link.getAttribute("href")]),
-    ).toEqual([
-      ["Decision", `/decisions/${ids.decision}`],
-      ["Document", `/documents/${ids.document}`],
-      ["Draft", `/drafts/${ids.draft}`],
-      ["Deadline", "/timeline"],
-      ["Recurring task", "/timeline"],
-      ["Fact", "/your-file"],
-      ["Benefit", "/benefits"],
-      ["Scenario", "/what-if"],
-      ["Finding", "/now"],
-    ]);
+    await waitFor(() =>
+      expect(
+        screen.getByRole("link", { name: "Adults in the household" }),
+      ).toBeTruthy(),
+    );
+    await waitFor(() =>
+      expect(
+        screen
+          .getAllByRole("link")
+          .map((link) => [link.textContent, link.getAttribute("href")]),
+      ).toEqual([
+        ["Decision on housing allowance", `/decisions/${ids.decision}`],
+        ["Kela decision", `/documents/${ids.document}`],
+        ["Reconsideration request", `/drafts/${ids.draft}`],
+        ["Reconsideration request", "/timeline"],
+        ["Job applications", "/timeline"],
+        ["Adults in the household", "/your-file"],
+        ["Fact", "/your-file"],
+        ["general support", "/benefits"],
+        ["Scenario", "/what-if"],
+        ["Finding", "/now"],
+      ]),
+    );
     expect(screen.getByText("Values read from a document").tagName).toBe(
       "SPAN",
     );
+    // The origin button says whose origin it opens.
     expect(
-      screen.getByRole("button", { name: "Where this comes from: Benefit" }),
+      screen.getByRole("button", {
+        name: "Where this comes from: Adults in the household",
+      }),
     ).toBeTruthy();
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("names a card by its type until its view answers", async () => {
+    serve();
+    renderIn("en", <ObjectCards objects={[{ type: "fact", id: ids.fact }]} />);
+
+    expect(await screen.findByRole("link", { name: "Fact" })).toBeTruthy();
   });
 
   it("shows an agent's proposal as a finding to confirm and runs no command", async () => {
@@ -256,6 +327,55 @@ describe("ChatPanel", () => {
     expect(new Set(paths)).toEqual(
       new Set(["/api/v1/chat/threads", "/api/v1/chat", "/api/v1/now"]),
     );
+  });
+
+  // After the click the finding leaves Now; the card says what happened instead (task A.3).
+  it.each([
+    [
+      "en",
+      "Accept",
+      "accept_finding",
+      "Accepted: the deadline is now tracked.",
+    ],
+    ["fi", "Ohita", "dismiss_finding", "Ohitettu: mitään ei muutettu."],
+    ["sv", "Godkänn", "accept_finding", "Godkänt: tidsfristen följs nu."],
+  ] as const)(
+    "says in %s what a proposal's %s did, with focus on it",
+    async (locale, button, command, outcome) => {
+      const { commands } = serve({
+        chat: [answering([{ type: "finding", id: ids.finding }])],
+        now: { findings: [findings.agent_proposal] },
+      });
+      renderIn(locale, <ChatPanel context={DECISION} />);
+      const { panel, user } = await ask();
+      await user.click(
+        await within(panel).findByRole("button", { name: button }),
+      );
+
+      const said = await within(panel).findByText(outcome);
+      expect(commands).toEqual([[command, { finding_id: ids.finding }]]);
+      await waitFor(() => expect(document.activeElement).toBe(said));
+      expect(within(panel).queryByRole("button", { name: button })).toBeNull();
+      expect(await violations(panel)).toEqual([]);
+    },
+  );
+
+  it("keeps the proposal and says why when the command is refused", async () => {
+    const { commands } = serve({
+      chat: [answering([{ type: "finding", id: ids.finding }])],
+      now: { findings: [findings.agent_proposal] },
+      command: 409,
+    });
+    renderIn("en", <ChatPanel context={DECISION} />);
+    const { panel, user } = await ask();
+    await user.click(
+      await within(panel).findByRole("button", { name: "Accept" }),
+    );
+
+    expect(await within(panel).findByRole("alert")).toBeTruthy();
+    expect(commands).toHaveLength(1);
+    expect(within(panel).getByRole("button", { name: "Accept" })).toBeTruthy();
+    expect(within(panel).queryByText(/^Accepted/)).toBeNull();
   });
 
   it("shows a referral alone, in Finnish", async () => {

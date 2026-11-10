@@ -7,6 +7,7 @@ import { ProvenanceBadge } from "@/components/provenance/provenance-badge";
 import { ProvenanceDrawer } from "@/components/provenance/provenance-drawer";
 import { SectionVersionSheet } from "@/components/provenance/section-version-sheet";
 import type { components } from "@/lib/api/schema";
+import { cn } from "@/lib/utils";
 
 import { useValueFormat } from "./format";
 
@@ -39,8 +40,14 @@ export function Claim({ claim }: { claim: S["ClaimView"] }) {
           <Fragment key={index}>{part.text}</Fragment>
         ) : (
           <Fragment key={index}>
-            <span className="font-semibold whitespace-nowrap">
-              {format.slot(part.value, part.unit)}
+            <span
+              className={cn(
+                "font-semibold",
+                // A period on one line is wider than a 360 px card; it wraps between its dates.
+                part.value.type !== "period" && "whitespace-nowrap",
+              )}
+            >
+              {format.slotInText(part.value, part.unit)}
             </span>{" "}
             <ProvenanceBadge kind={part.provenance} />
           </Fragment>
@@ -56,6 +63,12 @@ export function Claim({ claim }: { claim: S["ClaimView"] }) {
   );
 }
 
+/** The referral code of a `referral.<code>` entry; "other" for any other entry. */
+function referralCode(entry: string): string {
+  const [kind, code, ...rest] = entry.split(".");
+  return kind === "referral" && code && rest.length === 0 ? code : "other";
+}
+
 function Citation({
   citation,
 }: {
@@ -65,7 +78,10 @@ function Citation({
   switch (citation.type) {
     case "section_version":
       return (
-        <SectionVersionSheet id={citation.section_version_id}>
+        <SectionVersionSheet
+          id={citation.section_version_id}
+          asOf={citation.as_of}
+        >
           <button type="button" className={citationClass}>
             {citation.statute_id} {citation.label}
           </button>
@@ -80,9 +96,12 @@ function Citation({
         </ProvenanceDrawer>
       );
     case "catalog":
-      // shortcut: one label for every entry; 8.13 renders the entry's own label from i18n.
+      // The API serves the entry's key only (`referral.legal_aid`): a referral is labelled with
+      // its organisation from i18n, any other entry as the guide.
       return (
-        <span className="text-xs text-muted-foreground">{t("catalog")}</span>
+        <span className="text-xs text-muted-foreground">
+          {t("catalog", { code: referralCode(citation.entry) })}
+        </span>
       );
   }
 }
