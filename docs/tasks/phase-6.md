@@ -431,7 +431,7 @@ Notes:
 ---
 
 ## 6.4 Rules engine core and housing allowance
-Status: in progress
+Status: done (2026-11-10)
 Model: opus high
 Owns: backend/src/raindeer/engines/rules/{__init__,inputs,params,trace,housing_allowance,rounding}.py,
 backend/tests/engines/rules/test_rules_core*.py, backend/tests/engines/rules/test_rules_housing_allowance*.py,
@@ -461,13 +461,33 @@ Checks: `just lint test`
   income, income rounding, a month in 2027 (parameters carried forward with the assumption).
 
 Done when:
-- [ ] The five Kela calculator cases give their amount, accepted costs and deductible to the cent
-  (tests)
-- [ ] At least 20 table-driven cases pass; each result's trace names 938/2014 §§ 8, 9, 10, 16, 24
-  and 52 or the Kela snapshot for each step, with the parameters used (tests)
-- [ ] `engines.rules` passes the purity test and mypy strict; `just lint test` green
+- [x] The five Kela calculator cases give their amount, accepted costs and deductible to the cent
+  (tests) — 85.75, 0.00, 276.15, 340.55, 275.80, read from the golden file
+  (`test_rules_housing_allowance.py`)
+- [x] At least 20 table-driven cases pass; each result's trace names 938/2014 §§ 8, 9, 10, 16, 24
+  and 52 or the Kela snapshot for each step, with the parameters used (tests) — 24 cases in
+  `cases/housing_allowance.yaml` plus the 5 Kela cases;
+  `test_each_step_cites_its_rule_and_the_parameters_used` (§ 12 cited as well)
+- [x] `engines.rules` passes the purity test and mypy strict; `just lint test` green — 7550
+  passed, 4 skipped, frontend 338 (the two review fixes after it: `tests/engines/rules` 124
+  passed, ruff and mypy clean)
 
 Notes:
+- Implemented by an `implementer` (opus, high) in a worktree. `RULES_VERSION = "2026-11-10"` in
+  `engines/rules/__init__.py`. `RuleParameters` is a container with unit-checked getters (`eur`,
+  `percent`, `days`) built by `for_month(month, served)`: the period in force on the 1st, else the
+  latest ended one marked `assumed_unchanged` (D15; result provenance `estimated`); two periods
+  in force at once are refused; a missing name raises `MissingParameterError` (6.6 catches it).
+  Åland and an unknown municipality give `amount=None` with a reason code.
+- `inputs.py` already holds every assumption code of ADR-0028 and D9–D17 and the fields 6.5
+  needs (`health_expense`, `withholding_rate`, income by `IncomeKind` and `Earner`); the housing
+  allowance amount toimeentulotuki needs is passed to 6.5's rule as an argument.
+- `tests/engines/rules/rules_support.py` (outside Owns, like `deadline_support.py`) builds
+  `RuleParameters` from `corpus/parameters.yaml` with uuid5 section version ids, tests only.
+- Review fixes: a computed trace round-trips through JSON (test); the full-support income step
+  cites § 16 1 mom (and § 52) only.
+- Needs owner review: the assumption codes `no_subtenant` (938/2014 § 9 3 mom),
+  `no_disabled_member` (§ 11) and `no_assets` (§ 13) in every housing allowance trace (D16).
 
 ---
 
