@@ -107,6 +107,8 @@ class BenefitRow(CaseTable, Base):
     period_end: Mapped[date | None]
     basis: Mapped[list[Any]] = mapped_column(JSONB)
     rules_version: Mapped[str]
+    # The rules engine's trace (ADR-0028, migration 0011).
+    trace: Mapped[bytes | None]
 
 
 class DeadlineRow(CaseTable, Base):

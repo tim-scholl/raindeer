@@ -230,11 +230,11 @@ def parameter(**changes: object) -> Parameter:
         "created_at": NOW,
         "updated_at": NOW,
         "name": "housing_allowance.cost_share",
-        "value": Decimal("0.70"),
-        "unit": "ratio",
+        "value": Decimal(70),
+        "unit": "percent",
         "valid_from": date(2015, 1, 1),
         "valid_to": None,
-        "source_section_version_id": new_id(),
+        "source": {"kind": "corpus", "section_version_id": new_id()},
         "source_quote": "TEST 70 prosenttia",
         "reviewed_by": None,
         "reviewed_on": None,
@@ -256,10 +256,10 @@ def test_a_reviewed_parameter_is_served() -> None:
 
     served = reviewed.served()
 
-    assert served.value == Decimal("0.70")
+    assert served.value == Decimal(70)
     assert served.reviewed_by == "owner"
     assert served.reviewed_on == date(2026, 10, 30)
-    assert served.source_section_version_id == reviewed.source_section_version_id
+    assert served.source == reviewed.source
 
 
 @pytest.mark.parametrize("changes", [{"reviewed_by": "owner"}, {"reviewed_on": date(2026, 10, 30)}])

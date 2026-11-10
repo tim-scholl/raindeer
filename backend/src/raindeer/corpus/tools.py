@@ -6,6 +6,7 @@ repository. Agents get them in phase 7. `as_of` is always an argument; nothing r
   candidates on the rerank alias, the top `k` (`corpus/search.py`). The query is user text: it
   goes to the embed and rerank aliases redacted, the passages as public text (ADR-0022).
 - `expand`: the sections a wording cites and those citing it, served on a date.
+- `get_parameter`: a reviewed parameter in force on a date, with its source (task 6.1).
 
 An agent reads their results as passages (`Passage`, task 7.6), sent to the model as public text
 by `public_result`: everything in them is corpus text or a handle (ADR-0022, ADR-0023).
@@ -49,6 +50,7 @@ from raindeer.domain.corpus import (
     LocatedSection,
     SectionKey,
     SectionVersion,
+    ServedParameter,
     StatuteId,
     section_key,
 )
@@ -182,6 +184,15 @@ async def get_section(
     if await corpus.has_wording(statute_id, key, language):
         return NOT_COVERED
     return NOT_FOUND
+
+
+async def get_parameter(
+    corpus: CorpusRepository, name: str, as_of: date
+) -> ServedParameter | Literal[Unserved.NOT_FOUND]:
+    """The parameter `name` in force on `as_of`, once reviewed; `NOT_FOUND` for an unknown or
+    unreviewed parameter, or a day outside its periods (ADR-0021)."""
+    found = await corpus.reviewed_parameter(name, as_of)
+    return NOT_FOUND if found is None else found
 
 
 async def search_corpus(

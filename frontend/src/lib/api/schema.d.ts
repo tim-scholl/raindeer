@@ -931,6 +931,10 @@ export interface components {
             basis: components["schemas"]["ObjectRef"][];
             /** Rules Version */
             rules_version: string;
+            /** Trace */
+            trace: {
+                [key: string]: components["schemas"]["JsonValue"];
+            } | null;
         };
         /**
          * BenefitCode
@@ -2363,7 +2367,7 @@ export interface components {
              * Schema Version
              * @constant
              */
-            schema_version: "6";
+            schema_version: "7";
             /**
              * Exported At
              * Format: date-time

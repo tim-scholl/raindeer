@@ -164,11 +164,24 @@ class ChunkRow(CorpusTable, Base):
     embed_model: Mapped[str | None]
 
 
+# A parameter cites a corpus section version or an external snapshot, exactly one of the two
+# (ADR-0021 amendment 2026-11-10, migration 0011).
+_ONE_SOURCE_KIND = (
+    "(source_kind = 'corpus' AND source_section_version_id IS NOT NULL"
+    " AND source_title IS NULL AND source_url IS NULL AND source_published IS NULL"
+    " AND source_read_on IS NULL AND source_snapshot IS NULL)"
+    " OR (source_kind = 'external' AND source_section_version_id IS NULL"
+    " AND source_title IS NOT NULL AND source_url IS NOT NULL AND source_published IS NOT NULL"
+    " AND source_read_on IS NOT NULL AND source_snapshot IS NOT NULL)"
+)
+
+
 class ParameterRow(CorpusTable, Base):
     __tablename__ = "parameters"
     __table_args__ = (
         UniqueConstraint("name", "valid_from"),
         CheckConstraint(_VALID_PERIOD, name="valid_period"),
+        CheckConstraint(_ONE_SOURCE_KIND, name="one_source_kind"),
     )
 
     name: Mapped[str]
@@ -176,7 +189,16 @@ class ParameterRow(CorpusTable, Base):
     unit: Mapped[str]
     valid_from: Mapped[date]
     valid_to: Mapped[date | None]
-    source_section_version_id: Mapped[UUID] = mapped_column(ForeignKey("section_versions.id"))
+    source_kind: Mapped[str]
+    source_section_version_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("section_versions.id")
+    )
+    source_title: Mapped[str | None]
+    source_url: Mapped[str | None]
+    source_published: Mapped[date | None]
+    source_read_on: Mapped[date | None]
+    # A path under evals/fixtures/reference/.
+    source_snapshot: Mapped[str | None]
     source_quote: Mapped[str]
     reviewed_by: Mapped[str | None]
     reviewed_on: Mapped[date | None]

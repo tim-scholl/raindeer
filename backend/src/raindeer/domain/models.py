@@ -219,6 +219,8 @@ class Benefit(CaseObject):
     # Facts and decisions the rules engine used.
     basis: tuple[ObjectRef, ...] = ()
     rules_version: str
+    # How the rules engine got the status and amount (ADR-0028; written by task 6.7).
+    trace: dict[str, JsonValue] | None = None
 
 
 class Deadline(CaseObject):

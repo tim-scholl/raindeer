@@ -252,10 +252,30 @@ to four persons, +107 per further person (2026). Rounding: basic amounts to the 
 (filled during the run: date, task, question, options, choice, reason, reversible, owner to
 confirm)
 
+- 2026-11-10, 6.1 — D12 dates four 1412/1997 § 9 rows (`toimeentulotuki.other_adult_share` 86,
+  `single_parent_increase` 15, `child_10_17_share` 72.2, `child_under_10_share` 65) from
+  2026-01-01, but the corpus's § 9 wording on that date is the older one (85 / 14 / 70 / 63 %), so
+  the seed refuses them. Options: valid_from 2026-02-01 (26/2026 in force) / 2026-03-01 (26/2026's
+  transitional provision: applications for time before 1.3.2026 use the old § 9) / also seed the
+  old values for January–February. Choice: **2026-03-01**, values unchanged, no rows for
+  January–February. Reason: the amendment's own provision ("Toimeentulotukea koskevaan
+  hakemukseen, joka koskee 1 päivää maaliskuuta 2026 edeltävää aikaa, sovelletaan … 9 … §:ää",
+  `fin@20260026`), matching Kela's table and the child-reduction rows. Reversible: yes. Owner to
+  confirm: yes (a parameter period).
+- 2026-11-10, 6.1 — `benefits.trace` needs a domain field: `Benefit` forbids extra fields.
+  Choice: `Benefit.trace: dict[str, JsonValue] | None`, encrypted; the export bundle carries it,
+  so the export schema goes to "7" (its rule: bump on any added field), `openapi.json` and the
+  frontend schema regenerated. Reason: ADR-0028 (every benefit row carries a trace); 6.7 may
+  type it. Reversible: yes. Owner to confirm: no.
+- 2026-11-10, 6.1 — `findings.kind` has no database constraint, so migration 0011 adds none for
+  `CALCULATION_DIFFERS` (D20, D23); the enum value comes with 6.7. "A second run writes nothing"
+  read literally: an unchanged run writes no `corpus_events` row. Reversible: yes. Owner to
+  confirm: no.
+
 ---
 
 ## 6.1 Parameter sources, migration 0011 and the seed
-Status: todo
+Status: done (2026-11-10)
 Model: opus high
 Owns: backend/src/raindeer/db/migrations/versions/0011_rules.py,
 backend/src/raindeer/db/models/corpus.py, backend/src/raindeer/db/models/case_file.py (the `benefits`
@@ -284,20 +304,41 @@ What was task 5.11, with external sources (ADR-0021 amendment 2026-11-10):
   and a repository read of all reviewed parameters in force on a date, for 6.7.
 
 Done when:
-- [ ] The seed refuses a wrong quote, a quote outside its snapshot or group, and a value not in
-  its quote, for both source kinds (tests)
-- [ ] Every row of D12 seeds from the corpus fixtures and the reference snapshots; a second run
-  writes nothing (test on the test database)
-- [ ] An unreviewed parameter is stored but not served; a reviewed one is served for dates in its
-  period only (tests)
-- [ ] Migration 0011 upgrades and downgrades; `just lint test` green
+- [x] The seed refuses a wrong quote, a quote outside its snapshot or group, and a value not in
+  its quote, for both source kinds (tests) — `test_an_external_entry_is_refused`,
+  `test_a_corpus_entry_is_refused`, `test_a_line_of_a_later_group_is_refused_whatever_the_seed_names`
+- [x] Every row of D12 seeds from the corpus fixtures and the reference snapshots; a second run
+  writes nothing (test on the test database) — all 42 rows, with the four § 9 rows from
+  2026-03-01 (decision log); `test_d12_seeds_from_the_fixtures_and_a_second_run_writes_nothing`
+- [x] An unreviewed parameter is stored but not served; a reviewed one is served for dates in its
+  period only (tests) — `test_unreviewed_rows_are_stored_but_not_served`,
+  `test_a_reviewed_external_row_is_served_in_its_period_only`
+- [x] Migration 0011 upgrades and downgrades; `just lint test` green — `test_migration_0011.py`
+  on the test database; `just lint test` 7334 passed, 4 skipped, frontend 338 (before the review
+  fixes; after them `just lint` and `tests/corpus`, `tests/db` and the touched tests, 1504 passed)
 
 Notes:
+- Implemented by an `implementer` (opus, high). Decisions in the log: the four § 9 rows from
+  2026-03-01 (owner to confirm); `Benefit.trace` as a domain field, export schema "7",
+  `openapi.json` and the frontend schema regenerated; no finding-kind migration (`findings.kind`
+  is not constrained).
+- Review fixes: a max-cost group ends at the first line that isn't one of its "N henkilö(ä),
+  asumismenoiksi …" lines, whatever the seed names; a stored reviewed row's value, unit, source or
+  quote is refused ("a newer source is a new period", ADR-0021 amendment); notes, review fields and
+  `valid_to` may change.
+- The owner seeds the dev database with `just corpus-sync --parameters` after `just migrate`
+  (exit 5 when refused, nothing written); the flag is in `raindeer/corpus/__main__.py`, outside
+  Owns.
+- For 6.7: `reviewed_parameters` returns nothing after a row's `valid_to`; D15 (last known value,
+  "assumed unchanged") needs a "latest on or before" read there. A corpus quote is checked only as
+  of `valid_from`; an open-ended row isn't re-checked when its section changes later.
+- Not verified: a real `just corpus-sync --parameters` against the dev database (the owner's
+  step after `just migrate`).
 
 ---
 
 ## 6.2 Reference tables from the committed sources
-Status: todo
+Status: in progress
 Model: sonnet high
 Owns: backend/src/raindeer/engines/rules/reference/ (generated modules and `__init__.py`),
 backend/src/raindeer/evals/rules_tables.py (the generator; it reads files, so it stays outside
@@ -334,7 +375,7 @@ Notes:
 ---
 
 ## 6.3 Deadline sources linked to the corpus (was 5.12)
-Status: todo
+Status: in progress
 Model: sonnet medium
 Owns: backend/src/raindeer/engines/deadlines/sources.py,
 backend/src/raindeer/queries/provenance.py, backend/tests/engines/deadlines/test_deadline_sources*.py,

@@ -2956,6 +2956,20 @@
           "rules_version": {
             "type": "string",
             "title": "Rules Version"
+          },
+          "trace": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trace"
           }
         },
         "additionalProperties": false,
@@ -2971,7 +2985,8 @@
           "amount_monthly",
           "period",
           "basis",
-          "rules_version"
+          "rules_version",
+          "trace"
         ],
         "title": "Benefit"
       },
@@ -6833,7 +6848,7 @@
         "properties": {
           "schema_version": {
             "type": "string",
-            "const": "6",
+            "const": "7",
             "title": "Schema Version"
           },
           "exported_at": {

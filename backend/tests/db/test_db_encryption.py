@@ -23,7 +23,7 @@ ENCRYPTED_COLUMNS = {
     "extractions": {"payload", "validation_errors"},
     "facts": {"value"},
     "decisions": {"amount", "income_basis_monthly"},
-    "benefits": {"amount_monthly"},
+    "benefits": {"amount_monthly", "trace"},
     "deadlines": {"rule_inputs"},
     "findings": {"payload", "title", "body"},
     "scenarios": {"inputs", "results"},

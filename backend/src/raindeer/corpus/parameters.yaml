@@ -1,0 +1,438 @@
+# The rules' scalar parameters (ADR-0021 and its amendment 2026-11-10, ADR-0028), seeded by the
+# corpus command `seed_parameters`. Exactly the table of decision D12 in docs/tasks/phase-6.md,
+# reviewed by the owner in the phase 6 planning session (2026-11-10); the four 1412/1997 § 9
+# shares start on 2026-03-01 instead of 2026-01-01 (orchestrator's decision in task 6.1, logged
+# for the owner: the date 26/2026 applies them from).
+#
+# Each entry is one period `[valid_from, valid_to)` of one parameter. Its source is either the
+# corpus (statute and section, resolved in Finnish as of `valid_from`) or an external snapshot
+# under evals/fixtures/reference/ (with `under`: the heading the quote sits under). The quote must
+# be in the source, and the value in the quote. Units: `eur` (euros, at most cents), `percent`,
+# `days`. A newer source is a new snapshot and a new period, never an edit of a reviewed one.
+# Tables (municipality groups, regions, housing norms) are not here: engines/rules/reference/.
+
+parameters:
+  # Housing allowance: the act (938/2014).
+  - name: housing_allowance.support_rate
+    value: 70
+    unit: percent
+    valid_from: 2026-01-01
+    source: {kind: corpus, statute: 938/2014, section: "8"}
+    quote: "Ruokakunnalla on oikeus saada asumistukea 70 prosenttia"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: housing_allowance.deductible_rate
+    value: 50
+    unit: percent
+    valid_from: 2026-01-01
+    source: {kind: corpus, statute: 938/2014, section: "16"}
+    quote: "Perusomavastuuosuus on 50 prosenttia asumistuessa huomioon otettavista tuloista"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: housing_allowance.deductible_minimum
+    value: 10
+    unit: eur
+    valid_from: 2026-01-01
+    source: {kind: corpus, statute: 938/2014, section: "16"}
+    quote: "Jos perusomavastuuosuus on vähemmän kuin 10 euroa, sitä ei oteta huomioon."
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: housing_allowance.minimum_payable
+    value: 15
+    unit: eur
+    valid_from: 2026-01-01
+    source: {kind: corpus, statute: 938/2014, section: "24"}
+    quote: "Jos maksettava asumistuen määrä olisi pienempi kuin 15 euroa, tukea ei makseta."
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+
+  # Housing allowance: the index-reviewed amounts of 2026, from Kela's page.
+  - name: housing_allowance.full_support_income_base
+    value: 667
+    unit: eur
+    valid_from: 2026-01-01
+    valid_to: 2027-01-01
+    source: &kela_ylarajat
+      kind: external
+      title: "Kela: Asumismenojen ylärajat"
+      url: https://www.kela.fi/asumismenojen-ylarajat
+      published: 2026-09-26
+      read_on: 2026-11-10
+      snapshot: kela/asumismenojen-ylarajat.txt
+    quote: "Perusomavastuu = 0,5 x [T – (667 + 94 x A + 296 x L)]"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: housing_allowance.full_support_income_per_adult
+    value: 94
+    unit: eur
+    valid_from: 2026-01-01
+    valid_to: 2027-01-01
+    source: *kela_ylarajat
+    quote: "Perusomavastuu = 0,5 x [T – (667 + 94 x A + 296 x L)]"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: housing_allowance.full_support_income_per_child
+    value: 296
+    unit: eur
+    valid_from: 2026-01-01
+    valid_to: 2027-01-01
+    source: *kela_ylarajat
+    quote: "Perusomavastuu = 0,5 x [T – (667 + 94 x A + 296 x L)]"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: housing_allowance.water_per_person
+    value: 20
+    unit: eur
+    valid_from: 2026-01-01
+    valid_to: 2027-01-01
+    source: *kela_ylarajat
+    quote: "Vesimaksuksi hyväksytään 20 e/kk henkilöä kohti."
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: housing_allowance.heating_first_person
+    value: 46
+    unit: eur
+    valid_from: 2026-01-01
+    valid_to: 2027-01-01
+    source: *kela_ylarajat
+    quote: "Jos ruokakunnassa on 1 henkilö, lämmityskuluiksi hyväksytään 46 e/kk."
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: housing_allowance.heating_additional_person
+    value: 16
+    unit: eur
+    valid_from: 2026-01-01
+    valid_to: 2027-01-01
+    source: *kela_ylarajat
+    quote: "lämmityskuluihin lisätään 16 e/kk jokaista seuraavaa henkilöä kohti."
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: housing_allowance.heating_first_person_east
+    value: 48
+    unit: eur
+    valid_from: 2026-01-01
+    valid_to: 2027-01-01
+    source: *kela_ylarajat
+    quote: "Etelä-Savon, Pohjois-Savon ja Pohjois-Karjalan maakunnissa hyväksytään lämmityskuluiksi 1 henkilön ruokakunnassa 48 e /kk"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: housing_allowance.heating_additional_person_east
+    value: 17
+    unit: eur
+    valid_from: 2026-01-01
+    valid_to: 2027-01-01
+    source: *kela_ylarajat
+    # The Etelä-Savo line: only it has "48 e /kk ja".
+    quote: "48 e /kk ja jokaista seuraavaa henkilöä kohti 17 e/kk."
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: housing_allowance.heating_first_person_north
+    value: 50
+    unit: eur
+    valid_from: 2026-01-01
+    valid_to: 2027-01-01
+    source: *kela_ylarajat
+    quote: "Pohjois-Pohjanmaan, Kainuun ja Lapin maakunnissa hyväksytään lämmityskuluiksi 1 henkilön ruokakunnassa 50 e/kk"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: housing_allowance.heating_additional_person_north
+    value: 17
+    unit: eur
+    valid_from: 2026-01-01
+    valid_to: 2027-01-01
+    source: *kela_ylarajat
+    # The Pohjois-Pohjanmaa line: only it has "50 e/kk ja".
+    quote: "50 e/kk ja jokaista seuraavaa henkilöä kohti 17 e/kk."
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+
+  # Maximum housing costs per municipality group (938/2014 § 10), each quoted under its group.
+  - name: housing_allowance.max_costs.group_1.persons_1
+    value: 563
+    unit: eur
+    valid_from: 2026-01-01
+    valid_to: 2027-01-01
+    source: &group_1
+      <<: *kela_ylarajat
+      under: "Espoo, Helsinki, Kauniainen ja Vantaa"
+    quote: "1 henkilö, asumismenoiksi hyväksytään enintään 563 e/kk"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: housing_allowance.max_costs.group_1.persons_2
+    value: 808
+    unit: eur
+    valid_from: 2026-01-01
+    valid_to: 2027-01-01
+    source: *group_1
+    quote: "2 henkilöä, asumismenoiksi hyväksytään enintään 808 e/kk"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: housing_allowance.max_costs.group_1.persons_3
+    value: 1019
+    unit: eur
+    valid_from: 2026-01-01
+    valid_to: 2027-01-01
+    source: *group_1
+    quote: "3 henkilöä, asumismenoiksi hyväksytään enintään 1 019 e/kk"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: housing_allowance.max_costs.group_1.persons_4
+    value: 1188
+    unit: eur
+    valid_from: 2026-01-01
+    valid_to: 2027-01-01
+    source: *group_1
+    quote: "4 henkilöä, asumismenoiksi hyväksytään enintään 1 188 e/kk"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: housing_allowance.max_costs.group_1.additional_person
+    value: 148
+    unit: eur
+    valid_from: 2026-01-01
+    valid_to: 2027-01-01
+    source: *group_1
+    quote: "yli 4 henkilöä, asumismenoiksi hyväksytään enintään 1 188 e/kk + 148 e/kk jokaista seuraavaa henkilöä kohti."
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: housing_allowance.max_costs.group_2.persons_1
+    value: 447
+    unit: eur
+    valid_from: 2026-01-01
+    valid_to: 2027-01-01
+    source: &group_2
+      <<: *kela_ylarajat
+      under: "Hyvinkää, Hämeenlinna, Joensuu, Jyväskylä, Järvenpää, Kerava, Kirkkonummi, Kuopio, Lahti, Lohja, Nokia, Nurmijärvi, Oulu, Porvoo, Raisio, Riihimäki, Rovaniemi, Seinäjoki, Sipoo, Siuntio, Tampere, Turku, Tuusula ja Vihti"
+    quote: "1 henkilö, asumismenoiksi hyväksytään enintään 447 e/kk"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: housing_allowance.max_costs.group_2.persons_2
+    value: 652
+    unit: eur
+    valid_from: 2026-01-01
+    valid_to: 2027-01-01
+    source: *group_2
+    quote: "2 henkilöä, asumismenoiksi hyväksytään enintään 652 e/kk"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: housing_allowance.max_costs.group_2.persons_3
+    value: 828
+    unit: eur
+    valid_from: 2026-01-01
+    valid_to: 2027-01-01
+    source: *group_2
+    quote: "3 henkilöä, asumismenoiksi hyväksytään enintään 828 e/kk"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: housing_allowance.max_costs.group_2.persons_4
+    value: 981
+    unit: eur
+    valid_from: 2026-01-01
+    valid_to: 2027-01-01
+    source: *group_2
+    quote: "4 henkilöä, asumismenoiksi hyväksytään enintään 981 e/kk"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: housing_allowance.max_costs.group_2.additional_person
+    value: 134
+    unit: eur
+    valid_from: 2026-01-01
+    valid_to: 2027-01-01
+    source: *group_2
+    quote: "yli 4 henkilöä, asumismenoiksi hyväksytään enintään 981 e/kk + 134 e/kk jokaista seuraavaa henkilöä kohti."
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: housing_allowance.max_costs.group_3.persons_1
+    value: 394
+    unit: eur
+    valid_from: 2026-01-01
+    valid_to: 2027-01-01
+    source: &group_3
+      <<: *kela_ylarajat
+      under: "Muut kunnat"
+    quote: "1 henkilö, asumismenoiksi hyväksytään enintään 394 e/kk"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: housing_allowance.max_costs.group_3.persons_2
+    value: 574
+    unit: eur
+    valid_from: 2026-01-01
+    valid_to: 2027-01-01
+    source: *group_3
+    quote: "2 henkilöä, asumismenoiksi hyväksytään enintään 574 e/kk"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: housing_allowance.max_costs.group_3.persons_3
+    value: 734
+    unit: eur
+    valid_from: 2026-01-01
+    valid_to: 2027-01-01
+    source: *group_3
+    quote: "3 henkilöä, asumismenoiksi hyväksytään enintään 734 e/kk"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: housing_allowance.max_costs.group_3.persons_4
+    value: 875
+    unit: eur
+    valid_from: 2026-01-01
+    valid_to: 2027-01-01
+    source: *group_3
+    quote: "4 henkilöä, asumismenoiksi hyväksytään enintään 875 e/kk"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: housing_allowance.max_costs.group_3.additional_person
+    value: 129
+    unit: eur
+    valid_from: 2026-01-01
+    valid_to: 2027-01-01
+    source: *group_3
+    quote: "yli 4 henkilöä, asumismenoiksi hyväksytään enintään 875 e/kk + 129 e/kk jokaista seuraavaa henkilöä kohti."
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+
+  # Yleistuki (48/2026, and the Unemployment Security Act 1290/2002 it applies).
+  - name: yleistuki.full_daily
+    value: 37.21
+    unit: eur
+    valid_from: 2026-05-01
+    valid_to: 2027-01-01
+    source:
+      kind: external
+      title: "Kela: Yleistuki"
+      url: https://www.kela.fi/yleistuki
+      published: 2026-11-03
+      read_on: 2026-11-10
+      snapshot: kela/yleistuki.txt
+    quote: "37,21 e/pv"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: yleistuki.days_per_month
+    value: 21.5
+    unit: days
+    valid_from: 2026-05-01
+    source: &unemployment_security_act
+      kind: external
+      title: "Työttömyysturvalaki 1290/2002 (Finlex, ajantasainen versio 629/2026)"
+      url: https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2002/1290/fin@20260629
+      published: 2026-07-09
+      read_on: 2026-11-10
+      snapshot: finlex/2002-1290/fin@20260629.xml.gz
+    quote: "katsotaan kuukauteen sisältyvän 21,5 työpäivää"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+    notes: "1290/2002 6 luku 2 § 3 mom"
+  - name: yleistuki.earned_income_rate
+    value: 50
+    unit: percent
+    valid_from: 2026-05-01
+    source: *unemployment_security_act
+    quote: "Soviteltu työttömyysetuus lasketaan siten, että etuus ja 50 prosenttia saadusta tulosta"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+    notes: >-
+      1290/2002 4 luku 5 §, applied by 48/2026 § 15; the wording until 31.12.2026 (the 2027
+      wording also deducts 50 per cent)
+  - name: yleistuki.means_test_limit
+    value: 311
+    unit: eur
+    valid_from: 2026-05-01
+    source: {kind: corpus, statute: 48/2026, section: "17"}
+    quote: "joka ylittää 311 euroa kuukaudessa"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+    notes: "Seeded for completeness; v1 computes yleistuki from wages only (D17)"
+  - name: yleistuki.means_test_rate
+    value: 50
+    unit: percent
+    valid_from: 2026-05-01
+    source: {kind: corpus, statute: 48/2026, section: "17"}
+    quote: "vähennetään 50 prosenttia siitä 16 §:ssä säädetyn mukaisesti määrätystä tulojen osasta"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+    notes: "Seeded for completeness; v1 computes yleistuki from wages only (D17)"
+
+  # Toimeentulotuki (1412/1997; the index-reviewed basic amount from Kela's guideline).
+  - name: toimeentulotuki.basic_amount_single
+    value: 596.32
+    unit: eur
+    valid_from: 2026-01-01
+    valid_to: 2026-03-01
+    source: &kela_toimeentulotuki
+      kind: external
+      title: "Kela: Toimeentulotuki, etuusohje 30.10.2026, 1.1.4 Perusosan määrä"
+      url: https://www.kela.fi/etti/Toimeentulotuki.pdf
+      published: 2026-10-30
+      read_on: 2026-11-10
+      snapshot: kela/toimeentulotuki-ohje.txt
+    quote: "1.1. - 28.2.2026 596,32 euroa"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: toimeentulotuki.basic_amount_single
+    value: 578.43
+    unit: eur
+    valid_from: 2026-03-01
+    valid_to: 2027-01-01
+    source: *kela_toimeentulotuki
+    quote: "Yksin asuvan henkilön perusosan määrä on 1.3.2026 alkaen 578,43 euroa"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+  - name: toimeentulotuki.other_adult_share
+    value: 86
+    unit: percent
+    valid_from: 2026-03-01
+    source: {kind: corpus, statute: 1412/1997, section: "9"}
+    quote: "muulla kuin 1 kohdassa tarkoitetulla 18 vuotta täyttäneellä henkilöllä 86 prosenttia"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+    notes: >-
+      From 2026-03-01: 26/2026's entry-into-force provision applies the earlier 9 § to
+      applications for time before 1 March 2026 (orchestrator, task 6.1)
+  - name: toimeentulotuki.single_parent_increase
+    value: 15
+    unit: percent
+    valid_from: 2026-03-01
+    source: {kind: corpus, statute: 1412/1997, section: "9"}
+    quote: "Yksinhuoltajalle maksetaan yksin asuvan henkilön perusosa 15 prosentilla korotettuna."
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+    notes: >-
+      From 2026-03-01: 26/2026's entry-into-force provision applies the earlier 9 § to
+      applications for time before 1 March 2026 (orchestrator, task 6.1)
+  - name: toimeentulotuki.child_10_17_share
+    value: 72.2
+    unit: percent
+    valid_from: 2026-03-01
+    source: {kind: corpus, statute: 1412/1997, section: "9"}
+    quote: "10–17-vuotiaalla lapsella 72,2 prosenttia"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+    notes: >-
+      From 2026-03-01: 26/2026's entry-into-force provision applies the earlier 9 § to
+      applications for time before 1 March 2026 (orchestrator, task 6.1)
+  - name: toimeentulotuki.child_under_10_share
+    value: 65
+    unit: percent
+    valid_from: 2026-03-01
+    source: {kind: corpus, statute: 1412/1997, section: "9"}
+    quote: "alle 10-vuotiaalla lapsella 65 prosenttia"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+    notes: >-
+      From 2026-03-01: 26/2026's entry-into-force provision applies the earlier 9 § to
+      applications for time before 1 March 2026 (orchestrator, task 6.1)
+  - name: toimeentulotuki.second_child_reduction
+    value: 5
+    unit: percent
+    valid_from: 2026-03-01
+    source: *kela_toimeentulotuki
+    quote: "perusosa toisesta lapsesta on 5 % ja kolmannesta ja sitä useammasta lapsesta 10 % alempi"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
+    notes: "The act says it in words: \"viisi prosenttiyksikköä\" (1412/1997 § 9)"
+  - name: toimeentulotuki.third_child_reduction
+    value: 10
+    unit: percent
+    valid_from: 2026-03-01
+    source: *kela_toimeentulotuki
+    quote: "perusosa toisesta lapsesta on 5 % ja kolmannesta ja sitä useammasta lapsesta 10 % alempi"
+    reviewed_by: owner
+    reviewed_on: 2026-11-10
