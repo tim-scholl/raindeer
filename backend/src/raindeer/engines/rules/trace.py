@@ -101,6 +101,9 @@ class ReasonCode(StrEnum):
     MISSING_FACT = "missing_fact"
     # No reviewed parameter for the month, e.g. before the first period (task 6.6).
     MISSING_PARAMETER = "missing_parameter"
+    # A scenario's yleistuki for a person neither receiving it nor unemployed or working
+    # part-time (ADR-0028; task 6.10): it doesn't apply, the amount shown is zero.
+    YLEISTUKI_NOT_APPLICABLE = "yleistuki_not_applicable"
 
 
 class Trace(DomainModel):

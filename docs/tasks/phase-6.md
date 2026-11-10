@@ -745,7 +745,7 @@ Notes:
 ---
 
 ## 6.8 Benefits API with traces
-Status: todo
+Status: in progress
 Model: sonnet high
 Owns: backend/src/raindeer/queries/{benefits,now}.py, backend/src/raindeer/api/ (benefit routes
 only), backend/openapi.json, frontend/src/lib/api/schema.d.ts, docs/api/examples/ (benefit
@@ -826,7 +826,7 @@ Notes:
 ---
 
 ## 6.10 Scenario engine
-Status: in progress
+Status: done (2026-11-10)
 Model: opus high
 Owns: backend/src/raindeer/engines/scenarios/ (all modules), backend/tests/engines/scenarios/
 Depends on: 6.6, 6.9
@@ -843,12 +843,32 @@ Checks: `just lint test`
   moving in).
 
 Done when:
-- [ ] Each spec's golden cases and the four Aleksi-like runs give the expected month-by-month
-  amounts, derived from the Kela-checked rules (tests with the derivation in the case file)
-- [ ] Inputs outside the spec's limits are refused with the input's name (tests)
-- [ ] `engines.scenarios` passes the purity test and mypy strict; `just lint test` green
+- [x] Each spec's golden cases and the four Aleksi-like runs give the expected month-by-month
+  amounts, derived from the Kela-checked rules (tests with the derivation in the case file) —
+  `tests/engines/scenarios/cases/scenarios.yaml` (8 golden cases, 4 Aleksi-like runs, 3 more;
+  the reviewer re-derived six of them)
+- [x] Inputs outside the spec's limits are refused with the input's name (tests) — 18
+  parametrised refusals check `input_name`, incl. a municipality not in the reference tables
+- [x] `engines.scenarios` passes the purity test and mypy strict; `just lint test` green — 8021
+  passed, 4 skipped, frontend 342
 
 Notes:
+- Implemented by an `implementer` (opus, high) in a worktree. `run(spec, inputs, baseline,
+  parameters, tables)` and a pure `baseline_from_case(case, current_month, parameters, tables)`;
+  `Baseline` holds exactly the six months from the current month. The baseline is computed, not
+  the decisions' amounts (ADR-0029; the orchestrator's prompt said otherwise and was wrong): each
+  month carries `paid` (assess's paid or changed amount) and, for housing allowance only,
+  `paid_differs` (1 EUR). Aleksi's baseline: yleistuki 393.67, housing allowance 157.15,
+  toimeentulotuki 243.25, next to paid 800.02 and 412 (D3).
+- `situation.main` decides whether yleistuki applies (ADR-0028's rule) and counts only in the
+  months of the scenario's earned-income change. Outside Owns, minimal: `Assumption.
+  FULL_TIME_WORK_ADJUSTED` (engines/rules/inputs.py) and `ReasonCode.YLEISTUKI_NOT_APPLICABLE`
+  (engines/rules/trace.py). Reminder items keep the either-side rule.
+- Review decisions in the log (6.10): situation per job months, `paid_differs` for housing
+  allowance only, `your_action` items need a paying decision, full-time work while receiving
+  yleistuki disclosed, toimeentulotuki like with like, totals = your wages + benefits.
+- Needs owner review: the wording of `full_time_work_adjusted` and `yleistuki_not_applicable`
+  (texts in 6.12 and 6.13); the log items (4)–(6).
 
 ---
 

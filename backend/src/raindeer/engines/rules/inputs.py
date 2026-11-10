@@ -67,6 +67,9 @@ class Assumption(StrEnum):
     RENT_ABOVE_NORM = "rent_above_norm"
     # D15: a month after a parameter's period uses its last known value.
     PARAMETERS_ASSUMED_UNCHANGED = "parameters_assumed_unchanged"
+    # A scenario's full-time work for a person receiving yleistuki (task 6.10): whether
+    # full-time work ends yleistuki isn't modelled; the earnings adjustment is applied.
+    FULL_TIME_WORK_ADJUSTED = "full_time_work_adjusted"
 
 
 class InputValue[T](DomainModel):
