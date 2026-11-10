@@ -338,7 +338,7 @@ Notes:
 ---
 
 ## 6.2 Reference tables from the committed sources
-Status: in progress
+Status: done (2026-11-10)
 Model: sonnet high
 Owns: backend/src/raindeer/engines/rules/reference/ (generated modules and `__init__.py`),
 backend/src/raindeer/evals/rules_tables.py (the generator; it reads files, so it stays outside
@@ -359,18 +359,28 @@ Checks: `just lint test`; regenerating the tables changes nothing
 - `just rules-tables` regenerates them.
 
 Done when:
-- [ ] Every mainland municipality (292) has exactly one housing allowance group, region and a
-  housing norm for 2026 and 2027; Åland's are marked and have none (tests)
-- [ ] The group I and II names in the table equal the list in 938/2014 § 10's section version in
+- [x] Every mainland municipality (292) has exactly one housing allowance group, region and a
+  housing norm for 2026 and 2027; Åland's are marked and have none (tests) — 292 mainland codes,
+  16 Åland codes `aland=True` in `MUNICIPALITIES` only (`test_rules_reference.py`)
+- [x] The group I and II names in the table equal the list in 938/2014 § 10's section version in
   force on 2026-11-10 in the corpus fixtures, and the group II heading in
-  `kela/asumismenojen-ylarajat.txt` (tests)
-- [ ] Spot values: Tampere (837) group II, `standard`, norms 2026 589/743/853/925/+107 and 2027
+  `kela/asumismenojen-ylarajat.txt` (tests) — 4 in group I, 24 in group II, 264 in group III
+- [x] Spot values: Tampere (837) group II, `standard`, norms 2026 589/743/853/925/+107 and 2027
   589/765/853/971/+107; Helsinki (091) group I; Akaa (020) group III; a Lapland municipality
-  `north` (tests)
-- [ ] Regenerating gives a byte-identical result; the modules pass the engine purity test;
-  `just lint test` green
+  `north` (tests) — and re-parsed from the sources by the reviewer
+- [x] Regenerating gives a byte-identical result; the modules pass the engine purity test;
+  `just lint test` green — `just rules-tables --check` "up to date"; `just lint test` 7396
+  passed, 4 skipped, frontend 338
 
 Notes:
+- Implemented by an `implementer` (sonnet, high) in a worktree. Types in a hand-written
+  `reference/model.py` (`HousingAllowanceGroup` group_1–group_3 as in D12's names,
+  `HeatingRegion`, `Municipality`, `HousingNorm`); norms are whole euros. The 2027 annex is chosen
+  by its "1.1.–31.12.<year>" title (`fin@20260765` also carries the 2026 annex); exactly one match
+  is required. Groups read from § 10 through the corpus history as of 2026-11-10; a test ties the
+  six heating-region provinces to § 9 2 mom's wording.
+- The tables' values come only from committed sources (decree 144/2024 annexes, 938/2014 § 9 and
+  § 10, Statistics Finland); nothing new for the owner beyond D12/D19.
 
 ---
 
