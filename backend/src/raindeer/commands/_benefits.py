@@ -78,7 +78,7 @@ async def write_benefits(ctx: CommandContext, assessment: Assessment) -> list[Re
         existing.setdefault(row.benefit_code, row)
     refs: list[ResultRef] = []
     for item in assessment.benefits:
-        values = {
+        values: dict[str, object] = {
             "status": item.status,
             "amount_monthly": item.amount,
             "period": item.period,
@@ -86,15 +86,15 @@ async def write_benefits(ctx: CommandContext, assessment: Assessment) -> list[Re
             "rules_version": assessment.rules_version,
             "trace": stored(assessment, item.benefit).model_dump(mode="json"),
         }
-        row = existing.get(item.benefit)
-        if row is None:
+        current = existing.get(item.benefit)
+        if current is None:
             added = _new_benefit(ctx, item.benefit, values)
             await repository.add(added)
             refs.append(benefit_ref(added))
             continue
-        if all(getattr(row, field) == value for field, value in values.items()):
+        if all(getattr(current, field) == value for field, value in values.items()):
             continue
-        changed = row.evolve(**values, updated_at=touched_at(ctx, row))
+        changed = current.evolve(**values, updated_at=touched_at(ctx, current))
         await repository.update(changed)
         refs.append(benefit_ref(changed))
     return refs

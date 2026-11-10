@@ -11,18 +11,19 @@ reviewed parameter period (D14, D15), then in one transaction:
   2026-10-13): no second one while one is open, none again once the user answered it, and an
   open one the system dismisses when it no longer holds.
 
-Two findings are the same when they rest on the same objects and say the same: a decision's
-finding by its month, the objects of the calculation and the calculated amount; a possible
-entitlement by its benefit, the objects of the estimate and the estimate. A correction makes a
-new fact, so it gives a new key; a key withdrawn by the system stays answered, as in
-`record_crosscheck`, should the same objects ever give the same amount again.
+Two findings are the same when they rest on the same objects, as in `record_crosscheck`: a
+decision's finding by the objects of the calculation and the month, a possible entitlement by
+the objects of the estimate and the benefit. The amounts aren't part of it: when a parameter
+changes but the objects don't, the open finding's payload is updated in place, and one the user
+answered isn't raised again. A correction makes a new fact, so it gives a new key; a key withdrawn
+by the system stays answered.
 """
 
 from collections.abc import Hashable, Sequence
 from dataclasses import dataclass
 
 from raindeer.commands._benefits import load_case_file, write_benefits
-from raindeer.commands._case import lock_case_file
+from raindeer.commands._case import lock_case_file, touched_at
 from raindeer.commands._findings import finding_ref, resolve_finding
 from raindeer.commands._framework import CommandContext, CommandInput, command
 from raindeer.db.repositories import FindingRepository
@@ -38,9 +39,8 @@ from raindeer.domain.ids import new_id
 from raindeer.domain.models import Finding
 from raindeer.domain.refs import ObjectRef, ObjectType, ResultRef
 from raindeer.domain.statuses import BenefitStatus, FindingStatus
-from raindeer.engines.rules.assess import Assessment, Reproduction, assess
+from raindeer.engines.rules.assess import Assessment, Reproduction, assess, trace_sources
 from raindeer.engines.rules.params import REFERENCE_TABLES
-from raindeer.engines.rules.trace import Trace
 
 type _Payload = CalculationDiffersPayload | PossibleEntitlementPayload
 
@@ -88,18 +88,8 @@ def _differences(assessment: Assessment) -> list[_Raised]:
 
 def _calculated_from(reproduction: Reproduction) -> tuple[ObjectRef, ...]:
     """The decision first, then the facts its first month was calculated from."""
-    refs = [reproduction.decision, *_trace_sources(reproduction.trace)]
-    return tuple(dict.fromkeys(refs))
-
-
-def _trace_sources(trace: Trace) -> list[ObjectRef]:
-    return [
-        source
-        for step in trace.steps
-        for value in step.inputs
-        for source in value.sources
-        if source.type is ObjectType.FACT
-    ]
+    facts = [r for r in trace_sources(reproduction.trace) if r.type is ObjectType.FACT]
+    return tuple(dict.fromkeys([reproduction.decision, *facts]))
 
 
 def _entitlements(assessment: Assessment) -> list[_Raised]:
@@ -120,9 +110,9 @@ def _key(payload: object, related: Sequence[ObjectRef]) -> Hashable:
     """What makes two findings of a kind the same (module docstring)."""
     objects = frozenset(related)
     if isinstance(payload, CalculationDiffersPayload):
-        return objects, payload.month, payload.calculated_amount
+        return objects, payload.month
     if isinstance(payload, PossibleEntitlementPayload):
-        return objects, payload.benefit_code, payload.estimated_monthly
+        return objects, payload.benefit_code
     raise TypeError(f"no key for a {type(payload).__name__}")
 
 
@@ -131,7 +121,8 @@ def _finding_key(finding: Finding) -> Hashable:
 
 
 async def _settle(ctx: CommandContext, kind: FindingKind, raised: list[_Raised]) -> list[ResultRef]:
-    """Withdraw the open findings of `kind` that no longer hold, then add those that are new."""
+    """Withdraw the open findings of `kind` that no longer hold, bring those that still hold up
+    to date (a new amount or rules version), then add those that are new."""
     findings = FindingRepository(ctx.session, ctx.cipher)
     current = {_key(r.payload, r.related): r for r in raised}
     refs: list[ResultRef] = []
@@ -140,6 +131,11 @@ async def _settle(ctx: CommandContext, kind: FindingKind, raised: list[_Raised])
         key = _finding_key(finding)
         if key in current and key not in still_open:
             still_open.add(key)
+            payload = current[key].payload
+            if finding.payload != payload:
+                updated = finding.evolve(payload=payload, updated_at=touched_at(ctx, finding))
+                await findings.update(updated)
+                refs.append(finding_ref(updated))
             continue
         withdrawn = await resolve_finding(ctx, finding, FindingStatus.DISMISSED)
         refs.append(finding_ref(withdrawn))

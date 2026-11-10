@@ -121,6 +121,11 @@
       "title": "Kontrollera det som lästes: {documentType}",
       "body": "{toCheck, plural, =0 {Inget att kontrollera} one {En uppgift att kontrollera} other {# uppgifter att kontrollera}}, {missing, plural, =0 {inga saknas} one {en saknas} other {# saknas}}.",
       "link": "Kontrollera dokumentet"
+    },
+    "calculation_differs": {
+      "title": "Vår beräkning skiljer sig från beslutet: {benefit}",
+      "body": "För {month} ger beslutet {decision} {perDay, select, true {per dag} other {i månaden}}. Vår beräkning utifrån beslutets egna grunder ger {calculated} {perDay, select, true {per dag} other {i månaden}}. Det är beslutet som gäller; vår beräkning är en uppskattning.",
+      "link": "Öppna beslutet"
     }
   },
   "entry": {

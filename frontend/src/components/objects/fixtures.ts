@@ -97,6 +97,19 @@ export const findings = {
     },
     { actions: [], actions_on: { type: "document", id: ids.document } },
   ),
+  calculation_differs: finding(
+    {
+      kind: "calculation_differs",
+      decision: { type: "decision", id: ids.decision },
+      benefit_code: "housing_allowance",
+      decision_amount: eur(41200),
+      calculated_amount: eur(0),
+      per_day: false,
+      month: "2026-09-01",
+      rules_version: "2026-11-10",
+    },
+    { severity: "info" },
+  ),
 } satisfies Record<S["FindingKind"], S["FindingItem"]>;
 
 export const deadlineEntry: S["DeadlineEntry"] = {

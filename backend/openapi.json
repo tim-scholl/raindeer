@@ -3198,6 +3198,56 @@
         ],
         "title": "BooleanValue"
       },
+      "CalculationDiffersPayload": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "calculation_differs",
+            "title": "Kind",
+            "default": "calculation_differs"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/ObjectRef"
+          },
+          "benefit_code": {
+            "$ref": "#/components/schemas/BenefitCode"
+          },
+          "decision_amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "calculated_amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "per_day": {
+            "type": "boolean",
+            "title": "Per Day",
+            "default": false
+          },
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "rules_version": {
+            "type": "string",
+            "title": "Rules Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "decision",
+          "benefit_code",
+          "decision_amount",
+          "calculated_amount",
+          "per_day",
+          "month",
+          "rules_version"
+        ],
+        "title": "CalculationDiffersPayload",
+        "description": "A decision whose amount doesn't follow from its own stated basis: the rules recompute the\nfirst month of its period (ADR-0028 \"Reproduction check\", D13, D20). A yleistuki decision\nstates a daily amount, so both amounts are daily (`per_day`)."
+      },
       "CatalogCitation": {
         "properties": {
           "type": {
@@ -7786,6 +7836,9 @@
               },
               {
                 "$ref": "#/components/schemas/DocumentReviewPayload"
+              },
+              {
+                "$ref": "#/components/schemas/CalculationDiffersPayload"
               }
             ],
             "title": "Payload",
@@ -7793,6 +7846,7 @@
               "propertyName": "kind",
               "mapping": {
                 "agent_proposal": "#/components/schemas/AgentProposalPayload",
+                "calculation_differs": "#/components/schemas/CalculationDiffersPayload",
                 "deadline_found": "#/components/schemas/DeadlineFoundPayload",
                 "document_review": "#/components/schemas/DocumentReviewPayload",
                 "income_mismatch": "#/components/schemas/IncomeMismatchPayload",
@@ -7889,6 +7943,9 @@
               },
               {
                 "$ref": "#/components/schemas/DocumentReviewPayload"
+              },
+              {
+                "$ref": "#/components/schemas/CalculationDiffersPayload"
               }
             ],
             "title": "Payload",
@@ -7896,6 +7953,7 @@
               "propertyName": "kind",
               "mapping": {
                 "agent_proposal": "#/components/schemas/AgentProposalView",
+                "calculation_differs": "#/components/schemas/CalculationDiffersPayload",
                 "deadline_found": "#/components/schemas/DeadlineFoundPayload",
                 "document_review": "#/components/schemas/DocumentReviewPayload",
                 "income_mismatch": "#/components/schemas/IncomeMismatchPayload",
@@ -7975,7 +8033,8 @@
           "possible_entitlement",
           "rule_change",
           "agent_proposal",
-          "document_review"
+          "document_review",
+          "calculation_differs"
         ],
         "title": "FindingKind"
       },

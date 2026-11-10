@@ -48,6 +48,8 @@ EXPECTED_POLICIES: dict[str, tuple[frozenset[ActorKind], AgentMode]] = {
     "mark_notification_sent": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
     # Only from POST /v1/chat (ADR-0023).
     "post_chat_message": (frozenset({USER}), AgentMode.FORBIDDEN),
+    # The benefits job and the seed only (ADR-0028, task 6.7).
+    "recompute_benefits": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
     # The chat turn's code only, never a tool (task 7.13).
     "record_chat_answer": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
     # The cross-check job only (ADR-0016).

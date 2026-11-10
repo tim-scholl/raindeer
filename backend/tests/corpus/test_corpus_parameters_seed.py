@@ -219,6 +219,26 @@ async def test_unreviewed_rows_are_stored_but_not_served(
     assert names == ["test.support_rate"]
 
 
+async def test_every_reviewed_period_is_read_for_the_rules_and_no_unreviewed_one(
+    session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    # The rules carry the latest reviewed period forward (D15); an unreviewed later period of
+    # the same parameter must not take its place (task 6.7).
+    seed = seed_of(
+        entry(),
+        entry(valid_from=date(2027, 1, 1), valid_to=None, reviewed_by=None, reviewed_on=None),
+        entry(name="test.unreviewed", reviewed_by=None, reviewed_on=None),
+    )
+    await seed_parameters(session_factory, seed, actor=ACTOR, clock=FixedClock())
+
+    async with session_factory() as session:
+        periods = await CorpusRepository(session).reviewed_parameter_periods()
+
+    assert [(p.name, p.valid_from, p.valid_to) for p in periods] == [
+        ("test.water", date(2026, 1, 1), date(2027, 1, 1))
+    ]
+
+
 async def test_a_reviewed_external_row_is_served_in_its_period_only(
     session_factory: async_sessionmaker[AsyncSession],
 ) -> None:

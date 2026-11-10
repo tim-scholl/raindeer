@@ -311,6 +311,33 @@ confirm)
   only `just lint` and the tests of the touched areas. Every commit still has one green full run.
   Faster tests (`pytest-xdist`, per-worker test databases) wait for a task after the phase.
   Reversible: yes. Owner to confirm: no (the owner's own answer).
+- 2026-11-10, 6.7 — finding keys. The first version keyed findings on the amount, so a moved
+  estimate (a new month, a new parameter period, the 2027 norms) would bring back a finding the
+  user had dismissed. Choice: `calculation_differs` keyed on the decision row's objects and month,
+  `possible_entitlement` on its objects and benefit code, like the cross-check (objects + month);
+  an open finding whose amount or rules version changes is updated in place; a key the user
+  answered isn't raised again. Reason: ADR-0028 and the cross-check's rule ("not raised again once
+  resolved"). Reversible: yes. Owner to confirm: yes.
+- 2026-11-10, 6.7 — the seed option of D18 is `seed_persona(..., benefits=False)` by default; only
+  `just seed` (`_seed_dev`, also the demo's) passes True, so every agent test, eval and phase 7
+  seed stays as recorded. The agent eval replay is unchanged (no misses). Agent-visible views
+  don't include findings and the demo's cassettes never call `list_benefits`, so the demo replay
+  shouldn't miss (inferred from the cassettes, `just demo-up` not run). Reversible: yes. Owner to
+  confirm: no.
+- 2026-11-10, 6.10 — review choices in the scenario engine. (1) take_job's `situation.main`
+  change counts only in the months of the job's income change, so a short job doesn't end
+  yleistuki after it (the spec still sets the situation from the start on confirm, ADR-0029).
+  (2) `paid_differs` only for housing allowance (1 EUR a month): a yleistuki decision states the
+  full daily rate while the payment is adjusted by wages, and toimeentulotuki decisions aren't
+  compared (ADR-0028). (3) `your_action` items need a decision paying the benefit (the duties are
+  the recipient's); `calculated` items show when either side computes it. (4) A yleistuki
+  recipient taking full-time work keeps the earnings-adjusted amount, disclosed with an assumption
+  code; whether full-time work ends yleistuki is a legal rule for the owner. (5) Toimeentulotuki in
+  a scenario counts the computed housing allowance on both sides (like with like, ADR-0029), so
+  What if can show an estimate where the Benefits view, which counts the paid amount (ADR-0028),
+  shows none. (6) Totals are the applicant's gross wages plus the three benefits (D22 doesn't say
+  whose wages); a partner's income lowers the benefits but isn't in the total, labelled "your
+  wages + benefits". Reversible: yes. Owner to confirm: yes ((4)–(6)).
 
 ---
 
@@ -653,7 +680,7 @@ Notes:
 ---
 
 ## 6.7 `recompute_benefits`, findings, the job and the seeds
-Status: in progress
+Status: done (2026-11-10)
 Model: opus high
 Owns: backend/src/raindeer/commands/recompute_benefits.py, backend/src/raindeer/commands/_facts.py
 (the recomputation hook), backend/src/raindeer/commands/_benefits.py,
@@ -679,28 +706,41 @@ Checks: `just lint test`; `just eval agents` (replay) through `eval-runner`: unc
   calculation differs from the decision") for the owner's sign-off.
 
 Done when:
-- [ ] Recompute writes one row per benefit with its trace, is idempotent (a second run changes
-  nothing and raises no finding twice), and follows the finding rules above (tests)
-- [ ] Confirming, correcting and dismissing a fact, reviewing a document and recording an
-  extraction each enqueue the job after commit (tests)
-- [ ] `just seed aleksi` yields Aleksi's benefits and the `calculation_differs` finding of 6.6;
+- [x] Recompute writes one row per benefit with its trace, is idempotent (a second run changes
+  nothing and raises no finding twice), and follows the finding rules above (tests) —
+  `test_commands_recompute_benefits.py` (incl. updates in place, a dismissed key stays dismissed)
+- [x] Confirming, correcting and dismissing a fact, reviewing a document and recording an
+  extraction each enqueue the job after commit (tests) — a failed command queues nothing
+- [x] `just seed aleksi` yields Aleksi's benefits and the `calculation_differs` finding of 6.6;
   the phase 7 integration test, the agent tests and `just eval agents` replay unchanged
-  (tests, eval report)
-- [ ] `just lint test` green
+  (tests, eval report) — `test_seed_benefits.py` (Aleksi's two findings, see the 6.6 decision);
+  `eval-agents-2026-11-10.replay.local` equals the 2026-11-07 baseline
+- [x] `just lint test` green — 7959 passed, 4 skipped, frontend 342
 
 Notes:
-- Run paused 2026-11-10 (owner's session limit): the implementer (opus, high) was stopped
-  mid-task and its partial work committed as `wip:`, unverified. Present: `commands/
-  recompute_benefits.py`, `commands/_benefits.py`, `FindingKind` change in `domain/findings.py`,
-  hooks in `_facts.py`, `review_document.py`, `record_extraction.py`, the worker task, a
-  "latest on or before" parameter read in `db/repositories/corpus.py`, changes in
-  `engines/rules/assess.py`, `evals/seed.py` and `tests/corpus_support.py`, and
-  `tests/commands/test_commands_recompute_benefits.py`. It was about to write
-  `tests/evals/test_seed_benefits.py`. Not yet seen: the fi/sv/en texts in
-  `frontend/src/messages/*/objects.json`, the seed option of D18, any test run. To resume: start an
-  implementer on 6.7 that first reads `git show HEAD --stat` and this note, runs the touched tests,
-  completes the task; then review, one full `just lint test`, `just eval agents` (replay) through
-  `eval-runner`, and a normal commit.
+- Implemented by `implementer`s (opus, high) in this checkout: the first was stopped at the
+  owner's session limit (wip commit `a6d1de6`), a second finished it. Outside Owns, minimal:
+  `queries/now.py` (`CalculationDiffersPayload` in Now's payload union, needed to serialise the
+  new kind), `openapi.json` and the frontend schema, `components/objects/finding-card.tsx` with
+  its test and fixtures, `db/repositories/corpus.py` (`reviewed_parameter_periods`, every
+  reviewed period, for D15), `engines/rules/assess.py` (`StoredAssessment`, public
+  `trace_sources`), `tests/commands/conftest.py`, `tests/integration/integration_support.py`
+  (`run_jobs(..., benefits=False)`; 6.14 opts in), `tests/corpus_support.py`, and two existing
+  command tests (the cross-check's job filter, the registry entry).
+- Decisions (log): finding keys without the amount, open findings updated in place; the seed
+  option `benefits=False` by default, only `just seed` passes True. Also: `review_document`
+  always queues the job; `answer_onboarding` queues it too; jobs dedupe per user, four attempts
+  with exponential wait like the cross-check.
+- `just eval agents` (replay): unchanged against `eval-agents-2026-11-07` (only the dates differ,
+  no cassette misses; the owner-rated gate 0.938 fails as in the baseline).
+- On the test database, `just seed`'s Aleksi: housing allowance paid 412.00, yleistuki paid
+  800.02, toimeentulotuki not relevant, two `calculation_differs` (Aug 455 vs 262.50, Sep 412 vs
+  0.00), none for yleistuki; Sanna, Jari and Iida get 6.6's estimates (`test_seed_benefits.py`).
+- Not verified: `just seed` and `just demo-up` against the dev database (they need migration 0011
+  and `just corpus-sync --parameters` first, else the rows say `missing_parameter`); the demo
+  replay is expected to hold (the cassettes never call `list_benefits`; findings aren't in
+  agent-visible views). In fi, `{month}` starts the sentence in lower case ("syyskuu 2026: …").
+- Needs owner review: the `finding.calculation_differs` texts in fi, sv and en.
 
 ---
 
@@ -786,7 +826,7 @@ Notes:
 ---
 
 ## 6.10 Scenario engine
-Status: todo
+Status: in progress
 Model: opus high
 Owns: backend/src/raindeer/engines/scenarios/ (all modules), backend/tests/engines/scenarios/
 Depends on: 6.6, 6.9

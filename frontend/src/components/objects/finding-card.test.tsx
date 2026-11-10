@@ -51,6 +51,10 @@ const english: Record<keyof typeof findings, [string, string]> = {
     "Check what was read: payslip",
     "3 values to check, one missing.",
   ],
+  calculation_differs: [
+    "Our calculation differs from the decision: housing allowance",
+    "For September 2026, the decision gives €412.00 a month. Our calculation from the decision's own basis gives €0.00 a month. The decision is what applies; our calculation is an estimate.",
+  ],
 };
 
 // Every number each Finnish card may show, as literals: its payload's values, formatted.
@@ -62,6 +66,7 @@ const finnishValues: Record<keyof typeof findings, string[]> = {
   rule_change: ["1. tammikuuta 2027"],
   agent_proposal: [],
   document_review: ["3 tietoa"],
+  calculation_differs: ["syyskuu 2026", "412,00 €", "0,00 €"],
 };
 
 function body(article: HTMLElement) {
@@ -110,6 +115,15 @@ describe("FindingCard", () => {
         .getByRole("link", { name: "Open the decision" })
         .getAttribute("href"),
     ).toBe(`/decisions/${ids.decision}`);
+  });
+
+  it("states both amounts of a daily decision as daily", () => {
+    const base = findings.calculation_differs;
+    const payload = { ...base.payload, per_day: true };
+    renderIn("en", <FindingCard finding={{ ...base, payload }} />);
+    expect(body(screen.getByRole("article"))).toBe(
+      "For September 2026, the decision gives €412.00 a day. Our calculation from the decision's own basis gives €0.00 a day. The decision is what applies; our calculation is an estimate.",
+    );
   });
 
   it("accepts or dismisses the finding itself", async () => {

@@ -242,7 +242,7 @@ def _estimates(
     }
 
 
-def _trace_sources(trace: Trace) -> tuple[ObjectRef, ...]:
+def trace_sources(trace: Trace) -> tuple[ObjectRef, ...]:
     """The case-file objects a trace's inputs come from, each once, in order."""
     seen: dict[ObjectRef, None] = {}
     for step in trace.steps:
@@ -335,7 +335,7 @@ def _item(
 ) -> BenefitAssessment:
     """The decisions first in the basis, then the objects the trace's inputs come from."""
     refs = [_decision_ref(d) for d in decisions]
-    refs.extend(_trace_sources(estimate.trace))
+    refs.extend(trace_sources(estimate.trace))
     return BenefitAssessment(
         benefit=code,
         status=status,

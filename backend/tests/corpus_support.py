@@ -17,11 +17,11 @@ from raindeer.db.repositories.corpus import CorpusRepository
 from raindeer.domain.corpus import (
     CorpusParameterSource,
     ExternalParameterSource,
-    Parameter,
-    ParameterSource,
     Language,
     LegalDocument,
     LegalSection,
+    Parameter,
+    ParameterSource,
     SectionVersion,
     statute_of_version,
 )

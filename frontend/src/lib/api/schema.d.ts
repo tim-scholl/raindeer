@@ -1014,6 +1014,35 @@ export interface components {
             /** Value */
             value: boolean;
         };
+        /**
+         * CalculationDiffersPayload
+         * @description A decision whose amount doesn't follow from its own stated basis: the rules recompute the
+         *     first month of its period (ADR-0028 "Reproduction check", D13, D20). A yleistuki decision
+         *     states a daily amount, so both amounts are daily (`per_day`).
+         */
+        CalculationDiffersPayload: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "calculation_differs";
+            decision: components["schemas"]["ObjectRef"];
+            benefit_code: components["schemas"]["BenefitCode"];
+            decision_amount: components["schemas"]["Money"];
+            calculated_amount: components["schemas"]["Money"];
+            /**
+             * Per Day
+             * @default false
+             */
+            per_day: boolean;
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Rules Version */
+            rules_version: string;
+        };
         /** CatalogCitation */
         CatalogCitation: {
             /**
@@ -2720,7 +2749,7 @@ export interface components {
             kind: components["schemas"]["FindingKind"];
             severity: components["schemas"]["Severity"];
             /** Payload */
-            payload: components["schemas"]["NewDecisionPayload"] | components["schemas"]["IncomeMismatchPayload"] | components["schemas"]["DeadlineFoundPayload"] | components["schemas"]["PossibleEntitlementPayload"] | components["schemas"]["RuleChangePayload"] | components["schemas"]["AgentProposalPayload"] | components["schemas"]["DocumentReviewPayload"];
+            payload: components["schemas"]["NewDecisionPayload"] | components["schemas"]["IncomeMismatchPayload"] | components["schemas"]["DeadlineFoundPayload"] | components["schemas"]["PossibleEntitlementPayload"] | components["schemas"]["RuleChangePayload"] | components["schemas"]["AgentProposalPayload"] | components["schemas"]["DocumentReviewPayload"] | components["schemas"]["CalculationDiffersPayload"];
             /** Title */
             title: string | null;
             /** Body */
@@ -2742,7 +2771,7 @@ export interface components {
             kind: components["schemas"]["FindingKind"];
             severity: components["schemas"]["Severity"];
             /** Payload */
-            payload: components["schemas"]["NewDecisionPayload"] | components["schemas"]["IncomeMismatchPayload"] | components["schemas"]["DeadlineFoundPayload"] | components["schemas"]["PossibleEntitlementPayload"] | components["schemas"]["RuleChangePayload"] | components["schemas"]["AgentProposalView"] | components["schemas"]["DocumentReviewPayload"];
+            payload: components["schemas"]["NewDecisionPayload"] | components["schemas"]["IncomeMismatchPayload"] | components["schemas"]["DeadlineFoundPayload"] | components["schemas"]["PossibleEntitlementPayload"] | components["schemas"]["RuleChangePayload"] | components["schemas"]["AgentProposalView"] | components["schemas"]["DocumentReviewPayload"] | components["schemas"]["CalculationDiffersPayload"];
             /** Title */
             title: string | null;
             /** Body */
@@ -2762,7 +2791,7 @@ export interface components {
          * FindingKind
          * @enum {string}
          */
-        FindingKind: "new_decision" | "income_mismatch" | "deadline_found" | "possible_entitlement" | "rule_change" | "agent_proposal" | "document_review";
+        FindingKind: "new_decision" | "income_mismatch" | "deadline_found" | "possible_entitlement" | "rule_change" | "agent_proposal" | "document_review" | "calculation_differs";
         /**
          * FindingStatus
          * @enum {string}

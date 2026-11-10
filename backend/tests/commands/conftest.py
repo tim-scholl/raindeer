@@ -6,7 +6,7 @@ requests), and deletes the users it saw afterwards.
 """
 
 import dataclasses
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Mapping
 from uuid import UUID
 
 import pytest
@@ -15,6 +15,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection, async_sessionmaker, create_async_engine
 
 from raindeer.commands import registry
+from raindeer.commands._benefits import RECOMPUTE_TASK
 from raindeer.commands._framework import CommandServices, InMemoryJobQueue
 from raindeer.config import Settings
 from raindeer.storage.memory import InMemoryDocumentStore
@@ -26,14 +27,20 @@ def _clear_effects() -> None:
 
 
 @pytest.fixture
-def recomputations(monkeypatch: pytest.MonkeyPatch) -> list[UUID]:
-    """The users whose benefits a fact command asked to recompute after its commit."""
+def recomputations(services: CommandServices, monkeypatch: pytest.MonkeyPatch) -> list[UUID]:
+    """The users whose benefits a command asked to recompute after its commit: the
+    `recompute_benefits` jobs it queued (task 6.7)."""
     requested: list[UUID] = []
+    jobs = services.jobs
+    assert isinstance(jobs, InMemoryJobQueue)
+    defer = jobs.defer
 
-    async def record(user_id: UUID) -> None:
-        requested.append(user_id)
+    async def record(task: str, args: Mapping[str, str], *, lock: str | None) -> None:
+        if task == RECOMPUTE_TASK:
+            requested.append(UUID(args["user_id"]))
+        await defer(task, args, lock=lock)
 
-    monkeypatch.setattr("raindeer.commands._facts.recompute_benefits", record)
+    monkeypatch.setattr(jobs, "defer", record)
     return requested
 
 

@@ -121,6 +121,11 @@
       "title": "Check what was read: {documentType}",
       "body": "{toCheck, plural, =0 {Nothing to check} one {One value to check} other {# values to check}}, {missing, plural, =0 {none missing} one {one missing} other {# missing}}.",
       "link": "Review document"
+    },
+    "calculation_differs": {
+      "title": "Our calculation differs from the decision: {benefit}",
+      "body": "For {month}, the decision gives {decision} {perDay, select, true {a day} other {a month}}. Our calculation from the decision's own basis gives {calculated} {perDay, select, true {a day} other {a month}}. The decision is what applies; our calculation is an estimate.",
+      "link": "Open the decision"
     }
   },
   "entry": {

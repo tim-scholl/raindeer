@@ -28,6 +28,7 @@ from raindeer.db.repositories import (
 from raindeer.domain.drafts import DraftType
 from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.findings import (
+    CalculationDiffersPayload,
     DeadlineFoundPayload,
     DocumentReviewPayload,
     FindingKind,
@@ -93,7 +94,8 @@ FindingPayloadView = Annotated[
     | PossibleEntitlementPayload
     | RuleChangePayload
     | AgentProposalView
-    | DocumentReviewPayload,
+    | DocumentReviewPayload
+    | CalculationDiffersPayload,
     Field(discriminator="kind"),
 ]
 

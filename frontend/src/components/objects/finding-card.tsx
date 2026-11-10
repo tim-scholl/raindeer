@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Calculator,
   CircleAlert,
   Clock,
   Coins,
@@ -32,6 +33,7 @@ const icon: Record<S["FindingKind"], LucideIcon> = {
   rule_change: Scale,
   agent_proposal: CircleAlert,
   document_review: FileSearch,
+  calculation_differs: Calculator,
 };
 
 const tone: Record<S["Severity"], string> = {
@@ -201,6 +203,27 @@ function useFindingText(payload: S["FindingItem"]["payload"]): {
             className={linkClass}
           >
             {t("finding.document_review.link")}
+          </Link>
+        ),
+      };
+    // Both amounts come from the engine and the letter (ADR-0028); the card only states them.
+    case "calculation_differs":
+      return {
+        title: t("finding.calculation_differs.title", {
+          benefit: t(`benefit.${payload.benefit_code}`),
+        }),
+        body: t("finding.calculation_differs.body", {
+          month: format.month(payload.month),
+          decision: format.amount(payload.decision_amount),
+          calculated: format.amount(payload.calculated_amount),
+          perDay: String(payload.per_day),
+        }),
+        more: (
+          <Link
+            href={`/decisions/${payload.decision.id}`}
+            className={linkClass}
+          >
+            {t("finding.calculation_differs.link")}
           </Link>
         ),
       };

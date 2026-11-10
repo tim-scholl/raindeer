@@ -7,6 +7,7 @@ end, as for the cross-check. Values are TEST values.
 """
 
 from datetime import UTC, date, datetime
+from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
@@ -22,9 +23,10 @@ from command_support import (
     seed_review,
     user_key,
 )
-from corpus_support import seed_rule_parameters
 from procrastinate.testing import InMemoryConnector
+from sqlalchemy import text
 
+from corpus_support import seed_rule_parameters
 from raindeer.commands._benefits import RECOMPUTE_JOB, RECOMPUTE_TASK
 from raindeer.commands._framework import (
     Actor,
@@ -170,6 +172,15 @@ def _payload(finding: Finding) -> CalculationDiffersPayload:
     return finding.payload
 
 
+async def _set_parameter(services: CommandServices, name: str, value: str) -> None:
+    """A reviewed parameter's value changed in place (TEST): the rules read it on the next run."""
+    async with services.session_factory() as session, session.begin():
+        await session.execute(
+            text("UPDATE parameters SET value = :value WHERE name = :name"),
+            {"value": Decimal(value), "name": name},
+        )
+
+
 # --- Aleksi's seeded case file (task 6.6) -----------------------------------------------------
 
 
@@ -311,7 +322,8 @@ async def test_a_decision_that_now_follows_from_its_basis_withdraws_the_finding(
     user_id = await register(services)
     adults = await _home(services, user_id)
     await _wages(services, user_id, "800")
-    # Two adults: 0,7 x (652 + 40 - 0,5 x (1 650 - 855)) = 178,15; one adult gives 0.
+    # Two adults: 0,7 x (652 - 0,5 x (1 650 - 855)) = 178,15 (rent and water above the
+    # 652 EUR cap); one adult gives 0.
     decision = await _housing_decision(services, user_id, "178.15")
     await run_recompute_benefits(services, user_id)
     (finding,) = await _findings(services, user_id, DIFFERS)
@@ -382,6 +394,57 @@ async def test_a_difference_the_user_answered_is_not_raised_again(
     assert answered.status is status
 
 
+@pytest.mark.usefixtures("parameters")
+async def test_a_new_calculation_on_the_same_objects_updates_the_open_finding(
+    services: CommandServices,
+) -> None:
+    user_id = await register(services)
+    await _home(services, user_id, adults=2)
+    await _wages(services, user_id, "800")
+    await _housing_decision(services, user_id, "412")
+    await run_recompute_benefits(services, user_id)
+    (finding,) = await _findings(services, user_id, DIFFERS)
+    assert _payload(finding).calculated_amount == _cents("178.15")
+    later = datetime(2026, 9, 30, 9, tzinfo=UTC)
+    services.clock.value = later  # type: ignore[attr-defined]
+
+    # A parameter changes; the decision and the facts don't.
+    await _set_parameter(services, "housing_allowance.support_rate", "80")
+    await run_recompute_benefits(services, user_id)
+
+    (updated,) = await _findings(services, user_id, DIFFERS)
+    assert (updated.id, updated.status, updated.updated_at) == (
+        finding.id,
+        FindingStatus.NEW,
+        later,
+    )
+    # 0,8 x (652 - 397,50)
+    assert _payload(updated).calculated_amount == _cents("203.60")
+    assert updated.related_objects == finding.related_objects
+    last = [e for e in await read_events(services, user_id) if e.actor_id == RECOMPUTE_JOB][-1]
+    assert any(ref.id == finding.id for ref in last.result)
+
+
+@pytest.mark.usefixtures("parameters")
+async def test_a_difference_the_user_dismissed_stays_dismissed_when_the_amount_changes(
+    services: CommandServices,
+) -> None:
+    user_id = await register(services)
+    await _home(services, user_id, adults=2)
+    await _wages(services, user_id, "800")
+    await _housing_decision(services, user_id, "412")
+    await run_recompute_benefits(services, user_id)
+    (finding,) = await _findings(services, user_id, DIFFERS)
+    await _user(services, user_id, "dismiss_finding", {"finding_id": str(finding.id)})
+
+    await _set_parameter(services, "housing_allowance.support_rate", "80")
+    await run_recompute_benefits(services, user_id)
+
+    (dismissed,) = await _findings(services, user_id, DIFFERS)
+    assert (dismissed.id, dismissed.status) == (finding.id, FindingStatus.DISMISSED)
+    assert _payload(dismissed).calculated_amount == _cents("178.15")
+
+
 # --- possible_entitlement ---------------------------------------------------------------------
 
 
@@ -447,6 +510,40 @@ async def test_a_possible_entitlement_the_user_dismissed_is_not_raised_again(
     assert [f.status for f in await _findings(services, user_id, POSSIBLE)] == [
         FindingStatus.DISMISSED
     ] * 2
+
+
+@pytest.mark.usefixtures("parameters")
+async def test_a_new_estimate_on_the_same_objects_updates_the_open_finding(
+    services: CommandServices,
+) -> None:
+    user_id = await register(services)
+    await _home(services, user_id)
+    await _wages(services, user_id, "800")
+    await run_recompute_benefits(services, user_id)
+    before = {
+        f.payload.benefit_code: f
+        for f in await _findings(services, user_id, POSSIBLE)
+        if isinstance(f.payload, PossibleEntitlementPayload)
+    }
+    assert before[HA].payload == PossibleEntitlementPayload(
+        benefit_code=HA, estimated_monthly=_cents("299.25"), rules_version=RULES_VERSION
+    )
+
+    await _set_parameter(services, "housing_allowance.support_rate", "80")
+    await run_recompute_benefits(services, user_id)
+
+    after = {
+        f.payload.benefit_code: f
+        for f in await _findings(services, user_id, POSSIBLE)
+        if isinstance(f.payload, PossibleEntitlementPayload)
+    }
+    assert {c: (f.id, f.status) for c, f in after.items()} == {
+        c: (f.id, FindingStatus.NEW) for c, f in before.items()
+    }
+    estimate = after[HA].payload
+    assert isinstance(estimate, PossibleEntitlementPayload)
+    assert estimate.estimated_monthly == (await _benefits(services, user_id))[HA].amount_monthly
+    assert estimate.estimated_monthly != _cents("299.25")
 
 
 # --- Who runs it ------------------------------------------------------------------------------
@@ -570,3 +667,14 @@ async def test_the_worker_runs_the_queued_job(services: CommandServices) -> None
     statuses = [j["status"] for j in connector.jobs.values() if j["task_name"] == job.task]
     assert statuses == ["succeeded"]
     assert set(await _benefits(services, user_id)) == {YT, HA, TT}
+
+
+def test_the_job_runs_on_demand_only_and_is_retried() -> None:
+    # A run that fails for good waits for the next change to the case file.
+    app = create_worker_app(Settings(database_url="postgresql://raindeer:unused@127.0.0.1:1/x"))
+
+    task = app.tasks[RECOMPUTE_TASK]
+    periodic = app.periodic_registry.periodic_tasks.values()
+    assert RECOMPUTE_TASK not in [p.task.name for p in periodic]
+    assert task.retry_strategy is not None
+    assert task.retry_strategy.max_attempts == 4

@@ -14,6 +14,7 @@ import httpx
 from sqlalchemy import text
 
 from auth_support import new_rsa_key, signed_token
+from raindeer.commands._benefits import RECOMPUTE_TASK
 from raindeer.commands._crosscheck import CROSSCHECK_TASK
 from raindeer.commands._framework import CommandServices, InMemoryJobQueue
 from raindeer.commands._intake import INTAKE_TASK
@@ -33,7 +34,7 @@ from raindeer.llm.client import LlmClient
 from raindeer.llm.replay import MultiCassetteTransport
 from raindeer.llm.tracing import ModelTracer
 from raindeer.worker.intake import run_intake
-from raindeer.worker.tasks import run_crosscheck
+from raindeer.worker.tasks import run_crosscheck, run_recompute_benefits
 
 TEST_MASTER_KEY = base64.b64encode(b"\x5a" * 32).decode()
 KEY = new_rsa_key()
@@ -171,17 +172,23 @@ async def upload_golden(api: Api, rendering: Rendering) -> UUID:
     return UUID(ref["id"])
 
 
-async def run_jobs(api: Api, models: IntakeModels) -> list[str]:
-    """Run the queued jobs in order, as the worker would; returns their task names."""
+async def run_jobs(api: Api, models: IntakeModels, *, benefits: bool = False) -> list[str]:
+    """Run the queued jobs in order, as the worker would; returns their task names. The
+    benefit recomputations the commands ask for (task 6.7) run only with `benefits`; otherwise
+    they are dropped, as the flows before phase 6 predate the rules engine (D18)."""
     queue, ran = job_queue(api), []
     while queue.jobs:
         job = queue.jobs.pop(0)
         user_id = UUID(job.args["user_id"])
+        if job.task == RECOMPUTE_TASK and not benefits:
+            continue
         if job.task == INTAKE_TASK:
             document_id = UUID(job.args["document_id"])
             await run_intake(api.services, models, document_id, user_id, last_attempt=False)
         elif job.task == CROSSCHECK_TASK:
             await run_crosscheck(api.services, user_id)
+        elif job.task == RECOMPUTE_TASK:
+            await run_recompute_benefits(api.services, user_id)
         else:
             raise AssertionError(f"unexpected job {job.task}")
         ran.append(job.task)
