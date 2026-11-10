@@ -68,7 +68,7 @@ These follow the frameworks table in the concept doc, narrowed to one choice per
 | LLM gateway | LiteLLM proxy | Role aliases in `config.yaml`; its own Postgres database; local or shared instance (ADR-0012) |
 | Document parsing | Docling + an OCR engine, PyMuPDF | `OcrProvider` interface: a local engine or hosted OCR through the gateway |
 | PII | Microsoft Presidio | Custom Finnish recognizers: henkilötunnus with checksum, IBAN, phone, address |
-| Rules engine | Spike OpenFisca-core; fallback plain Python + versioned YAML parameters | Decided at the end of phase 6's spike |
+| Rules engine | Plain Python over the sourced `parameters` table and generated reference tables (ADR-0028) | Decided without a spike in the phase 6 planning (owner, 2026-11-10) |
 | Legal corpus | httpx, lxml (Akoma Ntoso), Trafilatura | Finlex API first, Kela pages later |
 | Search | Postgres FTS (`finnish`) + pgvector HNSW | Voikko lemmatization later if keyword recall is weak |
 | Frontend | Next.js (App Router), TypeScript, pnpm, Tailwind, shadcn/ui | Custom, following the prototype |
@@ -468,6 +468,8 @@ Planned (2026-10-24): `docs/tasks/phase-5.md`, ADR-0020 and ADR-0021 (proposed).
 **Done when:** your reference calculations match within 1 €, and traces render in the API.
 
 Re-planned (owner, 2026-10-28): after phases 7 and 8 and their alignment, not before; it takes 5.11's parameter seed and `get_parameter` along, and may take 5.12's deadline-source links. Until then the Benefits and What if screens show what exists without the engine.
+
+Planned (2026-11-10, orchestrated): `docs/tasks/phase-6.md`, 14 tasks for one `/run-phase 6`, ADR-0028 (rules engine, parameters, traces, benefit status) and ADR-0029 (scenarios and life events), with an ADR-0021 amendment, all accepted 2026-11-10. Owner: plain Python without the spike; parameters may cite committed external sources (the acts carry base-year amounts, the amounts in force are index-reviewed, the toimeentulotuki housing norms are in decree 144/2024 and yleistuki's amount in the Unemployment Security Act, none in the corpus); the parameter values researched and signed off in the planning session; 14 reference cases run in Kela's own calculators, all reproduced by the sourced formulas; all four scenario types; the frontend's Benefits trace and What if included; 5.11 and 5.12 taken in (6.1, 6.3). The synthetic Kela letters' amounts can't come out of the law (Aleksi's 412 EUR on 1 650 EUR of income is below the act's minimum), so the engine flags them (`calculation_differs`) and the "agent quality" task corrects the letters and re-records once. No model call and no agent change in the phase.
 
 ### Phase 7 — Agents
 

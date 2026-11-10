@@ -1,0 +1,725 @@
+# Phase 6 — Rules and scenarios
+
+Execution: orchestrated
+Branch: phase-6/rules-scenarios
+
+Goal: the case file computes. A rules engine in plain Python works out general housing
+allowance, yleistuki and basic toimeentulotuki from the confirmed facts and decisions, with
+parameters that each cite a corpus section version or a committed external source, and every
+result carries a trace (inputs → rule → result). Benefit status (paid, changed, maybe eligible,
+ended, not relevant) is recomputed when facts or decisions change; a decision that doesn't follow
+from its own stated basis is flagged. The What if view runs four scenario types month by month
+from catalog specs, saves them and, once confirmed, turns them into facts. No model is called and
+no agent changes. 
+Spec: `docs/implementation-plan.md` → Phase 6, Data model v1 (`benefits`, `scenarios`,
+`parameters`), Command layer (`save_scenario`, `confirm_life_event`), Catalog specs;
+`docs/product-concept.md` → Design principles, User flow (first Now view, ongoing loop), Object
+model (Benefit, Scenario), Adaptations ("Accuracy by construction"). Prototype:
+`docs/design/prototype/Benefits.dc.html`, `WhatIf.dc.html`, `M_WhatIf.dc.html`, `Main.dc.html`
+(the "maybe eligible" and "housing allowance revised" cards). Amounts in the prototype are
+illustrative and never rendered.
+Decisions: ADR-0006, ADR-0008, ADR-0009, ADR-0011, ADR-0016 (cross-check amendments), ADR-0018,
+ADR-0019, ADR-0020, ADR-0021 (and its amendment 2026-11-10), ADR-0024, ADR-0026, ADR-0027, and the
+new ADR-0028 (rules engine, parameters, traces, benefit status) and ADR-0029 (scenarios and life
+events), accepted 2026-11-10.
+Branch: `phase-6/rules-scenarios`, from `alignment/mvp` (the MVP checkpoint, pull request to
+`main` opened by the owner 2026-11-10), carrying the orchestrated workflow. Any developer can run
+it: no model calls, no secrets beyond the usual `.env`.
+Reference data: `evals/fixtures/reference/` (Finlex decree 144/2024 and the Unemployment Security
+Act 1290/2002, Statistics Finland's municipalities, Kela page excerpts; README there), fetched in
+the planning session. Reference calculations: `evals/golden/rules/kela-calculators-2026-11-10.yaml`
+(14 cases from Kela's own calculators, run in the planning session).
+
+Phase done when:
+- [ ] The engine reproduces every case in `evals/golden/rules/kela-calculators-2026-11-10.yaml`
+  within 1 EUR (5 housing allowance, 6 yleistuki, 3 toimeentulotuki; expected to the cent), as
+  table-driven tests and in `just eval rules`'s report (`evals/reports/eval-rules-<date>.md`)
+- [ ] Every parameter the rules use is in `parameters` with its source: a corpus section version
+  (resolved as of `valid_from`, quote found) or an external snapshot under
+  `evals/fixtures/reference/` (quote found); the seed refuses a wrong quote or a value not in the
+  quote; `get_parameter` serves only reviewed rows (tests; 5.11's criteria)
+- [ ] Every benefit row and every scenario result carries a trace: inputs with their provenance
+  and source objects → the rule (statute and section, or external source) with the parameters
+  used → the result, plus the assumption codes; `GET /v1/benefits` serves it, and the Benefits
+  view shows it ("how it was calculated") (tests)
+- [ ] Benefit status follows ADR-0028 and is recomputed after the fact, review and decision
+  commands (a worker job running `recompute_benefits`); on Aleksi's seeded file: housing
+  allowance and yleistuki `paid` from their decisions, toimeentulotuki assessed from his facts,
+  a `calculation_differs` finding on the housing allowance decision (its synthetic 412 EUR on a
+  1 650 EUR income basis; ADR-0028) and none on the yleistuki decision, which reproduces
+  (37,21 EUR a day) (`test_phase6_flow.py`)
+- [ ] The four scenario types have catalog specs, are served by `GET /v1/catalog`, preview month
+  by month (six months, baseline and scenario per benefit, totals before tax, what changes),
+  save (`save_scenario`) and confirm (`confirm_life_event`: facts created, scenario confirmed,
+  benefits recomputed), over HTTP; the What if view runs each type from its spec (tests)
+- [ ] Every Finlex source of the deadline table resolves to a section version in force on its
+  `checked_on` date containing its quote, or each mismatch is listed under "Needs owner review";
+  a deadline's provenance lists those section versions (tests; 5.12's criteria)
+- [ ] No model call and no agent change: no prompt, tool list, tool output or chat context
+  changes; every replay test passes unchanged (`just test`, `just eval agents` replay); purity
+  test and mypy strict cover `raindeer.engines.rules.*` and `raindeer.engines.scenarios.*`
+- [ ] New UI texts in fi, sv and en; axe clean at 1280 and 360 px on Benefits (with a trace
+  open), Now (the new cards) and What if (form, result, saved, confirm dialog) (Vitest)
+- [ ] ADR-0028, ADR-0029 and the ADR-0021 amendment accepted; `just lint test` green; migration
+  0011 run on the dev database by the owner; the owner signs off the new texts and the run's
+  logged decisions
+
+Who runs what: the run needs no model, no network and no owner presence. The owner, before the
+run: accepts the ADRs and answers the up-front decisions (this session). After the run: `just
+migrate` (0011), the fi and sv texts, the decision log, push and the pull request.
+
+Not in this phase:
+- explaining a benefit or a scenario in chat, value slots for calculated amounts (ADR-0024's
+  "comparisons and estimates wait for phase 6's engine"), agent access to `save_scenario` →
+  the "agent quality" task or later (ADR-0028: agents unchanged);
+- correcting the synthetic Kela letters' amounts and re-recording extraction, agent and demo
+  cassettes → the "agent quality" task (up-front decision D3);
+- the Now view's "expected this month" total, `rule_change` findings when parameters change,
+  recomputing saved scenarios → later;
+- assets, subtenants, disabled members, electricity in rent, children's ages, other adults'
+  benefits, tax calculation → documented assumptions (ADR-0028), each a candidate fact key later;
+- toimeentulotuki's supplementary and preventive parts, any discretionary part ("Kela decides
+  case by case");
+- the Swedish municipality and decree texts, Åland's rules (the engine refuses an Åland
+  municipality with a reason code);
+- obligations created by life events (ADR-0029: none sourced).
+
+Order: 6.1, 6.2 and 6.3 in parallel (group A) → 6.4 (needs 6.2) → 6.5 and 6.9 in parallel
+(group B; 6.9 needs 6.4's input kinds) → 6.6 (needs 6.5) → 6.7 (needs 6.1, 6.6) → 6.8 (needs 6.7)
+→ 6.10 (needs 6.6, 6.9) → 6.11 (needs 6.8, 6.10) → 6.12 (needs 6.8) and 6.13 (needs 6.11, 6.12)
+→ 6.14. Tasks that regenerate `backend/openapi.json` and `frontend/src/lib/api/schema.d.ts`
+(6.8, 6.9, 6.11) never run at the same time.
+
+---
+
+## Up-front decisions
+
+All answered by the owner in the planning session (2026-11-10); ADR-0028, ADR-0029 and the
+ADR-0021 amendment accepted the same day. The run applies them; anything not covered is decided
+by the orchestrator's recommendation and logged below.
+
+- [x] D1 Rules engine framework — OpenFisca after a spike / plain Python now — recommended: plain
+  Python, no spike task (ADR-0028) — **plain Python now** (owner, 2026-11-10)
+- [x] D2 Amounts not in the corpus (index-reviewed amounts, decree 144/2024, Act 1290/2002) —
+  parameters may cite an external committed snapshot / ingest them into the corpus — recommended:
+  external sources (ADR-0021 amendment 2026-11-10) — **external sources**; the values researched
+  in this session (D12) (owner, 2026-11-10)
+- [x] D3 The synthetic Kela letters' amounts can't come out of the law — flag now and fix the
+  letters later / no comparison in v1 / fix them in phase 6 with live re-recording — recommended:
+  flag now (`calculation_differs`), the letters corrected in the "agent quality" task, which
+  re-records the extraction, agent and demo cassettes once — **flag now, fix later** (owner,
+  2026-11-10)
+- [x] D4 Frontend in this phase — include Benefits trace, Now cards and What if / API only —
+  **include** (owner, 2026-11-10)
+- [x] D5 Scenario types — take a job and rent change (the plan) / all four — **all four**:
+  `take_job`, `job_ends`, `move_or_rent_change`, `household_change` (owner, 2026-11-10)
+- [x] D6 Toimeentulotuki depth — an estimate with an amount / eligibility only — **estimate**:
+  basic amounts + rent and water + the month's recorded health expense − net income, `maybe
+  eligible` with an estimated amount; discretionary parts not estimated (owner, 2026-11-10)
+- [x] D7 Reference calculations — Kela's calculators / hand derivations / the owner's own —
+  **Kela's calculators**, run in this session with synthetic inputs: 14 cases in
+  `evals/golden/rules/kela-calculators-2026-11-10.yaml`, every one consistent with the sourced
+  parameters (owner, 2026-11-10)
+- [x] D8 Task 5.12 (deadline sources linked to the corpus) — include / keep deferred — **include**
+  as task 6.3 (owner, 2026-11-10)
+- [x] D9 Toimeentulotuki rent above the municipality's norm — full rent with a note / cap at the
+  norm — **full rent with a note**, as Kela's calculator (1412/1997 § 7 a; Tampere's norm 589 EUR
+  for one person) (owner, 2026-11-10)
+- [x] D10 Electricity included in rent (Kela deducts it by floor area) — assume paid separately /
+  add two fact keys — **assume paid separately**, an assumption code in the trace (owner,
+  2026-11-10)
+- [x] D11 Net income for toimeentulotuki — the latest reviewed payslip's withholding rate, else
+  gross as net / ask in the form — **payslip rate, else gross as net, labelled** (owner,
+  2026-11-10)
+- [x] D12 The parameter seed (values, periods, sources, quotes) below — sign off as written so the
+  seed is written reviewed (`reviewed_by: owner`, `reviewed_on: 2026-11-10`) — recommended:
+  approve — owner's answer: **approved as written**; the seed is written reviewed (2026-11-10)
+- [x] D13 Reproduction check — recompute the first month of each active housing allowance and
+  yleistuki decision on the decision's own income basis (household, rent, municipality from the
+  facts valid then); tolerance 1 EUR a month (housing allowance), 1 cent a day (yleistuki);
+  toimeentulotuki decisions not compared — recommended as written (ADR-0028) — owner's answer: **approved as written** (2026-11-10)
+- [x] D14 Benefit status rules and amounts as in ADR-0028 ("Benefit status"): decision amounts
+  for paid and changed (yleistuki × 21,5, `calculated`), the estimate for maybe eligible
+  (`estimated`) with a `possible_entitlement` finding; current month by the clock — recommended
+  as written — owner's answer: **approved as written** (2026-11-10)
+- [x] D15 Months after a parameter's period (the next index review, e.g. 2027) — use the last
+  known value, trace says "assumed unchanged", provenance `estimated` / refuse to compute —
+  recommended: last known value — owner's answer: **approved as written** (2026-11-10)
+- [x] D16 Case-file mapping assumptions as in ADR-0028 ("Inputs from the case file"): utilities
+  > 0 means water paid separately and heating in the rent; children counted as under 10 for
+  toimeentulotuki; no assets, subtenant or disabled member; Åland refused — recommended as
+  written — owner's answer: **approved as written** (2026-11-10)
+- [x] D17 Income definitions — housing allowance: the household's gross earned + other income
+  of the month (else the latest month, marked carried forward); for a person receiving
+  yleistuki, `income.other_monthly` is taken as the yleistuki payment and replaced by the
+  computed amount; yleistuki from wages only (its means test of other income out of scope) —
+  recommended as written — owner's answer: **approved as written** (2026-11-10)
+- [x] D18 Agents and cassettes — no prompt, tool list, tool output or context change; `save_scenario`
+  user-only for now; `just seed` and the demo seed recompute benefits, the seeds of the agents'
+  replay tests and the agent eval don't (a seed option), so every recorded request stays
+  identical; if the demo's replay (`just demo-up`, A.4's story) misses because of phase 6, the
+  run logs it for the agent quality task's re-recording and doesn't call a model — recommended as
+  written — owner's answer: **approved as written** (2026-11-10)
+- [x] D19 Where amounts live — scalar parameters in `parameters` (DB, reviewed, loaded into a typed
+  `RuleParameters` by the command); tables (municipality groups, regions, housing norms) as
+  generated Python data in `engines/rules/reference/` with `TABLE_VERSION` and source;
+  `RULES_VERSION = "2026-11-10"` — recommended as written — owner's answer: **approved as written** (2026-11-10)
+- [x] D20 New `FindingKind.CALCULATION_DIFFERS` (severity `info`, payload: decision, its amount,
+  the calculated amount, month, rules version), calm texts drafted by the run in fi, sv, en for
+  the owner's sign-off — recommended as written — owner's answer: **approved as written** (2026-11-10)
+- [x] D21 Scenario details as in ADR-0029: inputs per type; six months from the current month,
+  the start within this or the next three months; "until further notice" confirms six months of
+  income facts; a new fact key `household.others_income_monthly_gross` (money, not periodic); no
+  obligations created; saved results are a snapshot — recommended as written — owner's answer: **approved as written** (2026-11-10)
+- [x] D22 Scenario totals — gross wages + benefits, labelled "before tax" / net via the payslip
+  rate — recommended: before tax (no tax engine; the payslip rate is only an estimate for
+  toimeentulotuki) — owner's answer: **approved as written** (2026-11-10)
+- [x] D23 Dependencies and migrations — no new dependency; one migration, 0011 (task 6.1:
+  `parameters` external source columns and constraint, `benefits.trace` encrypted, the new
+  finding kind if the kind is constrained in the database); the owner runs `just migrate` after
+  the run — recommended as written — owner's answer: **approved as written** (2026-11-10)
+
+### D12 — the parameter seed
+
+Units: `eur` (euros, two decimals), `percent`, `days`. Periods are `[valid_from, valid_to)`. A
+corpus source is resolved in Finnish as of `valid_from` (938/2014, 48/2026, 1412/1997); an
+external source names its snapshot. The seed's value check reads Finnish number formats (space
+as thousands separator, decimal comma) and percent signs.
+
+Housing allowance (938/2014):
+
+| Name | Value | Unit | Valid | Source | Quote |
+| --- | --- | --- | --- | --- | --- |
+| `housing_allowance.support_rate` | 70 | percent | 2026-01-01– | 938/2014 § 8 | "Ruokakunnalla on oikeus saada asumistukea 70 prosenttia" |
+| `housing_allowance.deductible_rate` | 50 | percent | 2026-01-01– | 938/2014 § 16 | "Perusomavastuuosuus on 50 prosenttia asumistuessa huomioon otettavista tuloista" |
+| `housing_allowance.deductible_minimum` | 10 | eur | 2026-01-01– | 938/2014 § 16 | "Jos perusomavastuuosuus on vähemmän kuin 10 euroa, sitä ei oteta huomioon." |
+| `housing_allowance.minimum_payable` | 15 | eur | 2026-01-01– | 938/2014 § 24 | "Jos maksettava asumistuen määrä olisi pienempi kuin 15 euroa, tukea ei makseta." |
+| `housing_allowance.full_support_income_base` | 667 | eur | 2026-01-01–2027-01-01 | Kela `asumismenojen-ylarajat.txt` | "Perusomavastuu = 0,5 x [T – (667 + 94 x A + 296 x L)]" |
+| `housing_allowance.full_support_income_per_adult` | 94 | eur | same | same | same |
+| `housing_allowance.full_support_income_per_child` | 296 | eur | same | same | same |
+| `housing_allowance.water_per_person` | 20 | eur | same | same | "Vesimaksuksi hyväksytään 20 e/kk henkilöä kohti." |
+| `housing_allowance.heating_first_person` | 46 | eur | same | same | "Jos ruokakunnassa on 1 henkilö, lämmityskuluiksi hyväksytään 46 e/kk." |
+| `housing_allowance.heating_additional_person` | 16 | eur | same | same | "lämmityskuluihin lisätään 16 e/kk jokaista seuraavaa henkilöä kohti." |
+| `housing_allowance.heating_first_person_east` | 48 | eur | same | same | "Etelä-Savon, Pohjois-Savon ja Pohjois-Karjalan maakunnissa hyväksytään lämmityskuluiksi 1 henkilön ruokakunnassa 48 e /kk" |
+| `housing_allowance.heating_additional_person_east` | 17 | eur | same | same | "...48 e /kk ja jokaista seuraavaa henkilöä kohti 17 e/kk." (the Etelä-Savo line) |
+| `housing_allowance.heating_first_person_north` | 50 | eur | same | same | "Pohjois-Pohjanmaan, Kainuun ja Lapin maakunnissa hyväksytään lämmityskuluiksi 1 henkilön ruokakunnassa 50 e/kk" |
+| `housing_allowance.heating_additional_person_north` | 17 | eur | same | same | "...50 e/kk ja jokaista seuraavaa henkilöä kohti 17 e/kk." (the Pohjois-Pohjanmaa line) |
+| `housing_allowance.max_costs.group_1.persons_1`–`_4` | 563, 808, 1 019, 1 188 | eur | same | same, under "Espoo, Helsinki, Kauniainen ja Vantaa" | "1 henkilö, asumismenoiksi hyväksytään enintään 563 e/kk" … "4 henkilöä, … 1 188 e/kk" |
+| `housing_allowance.max_costs.group_1.additional_person` | 148 | eur | same | same | "yli 4 henkilöä, … 1 188 e/kk + 148 e/kk jokaista seuraavaa henkilöä kohti." |
+| `housing_allowance.max_costs.group_2.persons_1`–`_4`, `.additional_person` | 447, 652, 828, 981; 134 | eur | same | same, under the 24 named towns (Tampere, Turku, …) | the group's lines |
+| `housing_allowance.max_costs.group_3.persons_1`–`_4`, `.additional_person` | 394, 574, 734, 875; 129 | eur | same | same, under "Muut kunnat" | the group's lines |
+
+The max-cost lines repeat per group with the same wording; the seed checks the quote against the
+lines under the group's heading (the snapshot keeps the order). Heating regions: Etelä-Savo,
+Pohjois-Savo, Pohjois-Karjala ("east"); Pohjois-Pohjanmaa, Kainuu, Lappi ("north") (938/2014 § 9
+2 mom; the municipality's region from `statfi/municipalities-2026.json`).
+
+Yleistuki (48/2026, 1290/2002):
+
+| Name | Value | Unit | Valid | Source | Quote |
+| --- | --- | --- | --- | --- | --- |
+| `yleistuki.full_daily` | 37.21 | eur | 2026-05-01–2027-01-01 | Kela `yleistuki.txt` (3.11.2026) | "37,21 e/pv" |
+| `yleistuki.days_per_month` | 21.5 | days | 2026-05-01– | 1290/2002 6 luku 2 § 3 mom, Finlex snapshot `fin@20260629` | "katsotaan kuukauteen sisältyvän 21,5 työpäivää" |
+| `yleistuki.earned_income_rate` | 50 | percent | 2026-05-01– | 1290/2002 4 luku 5 § (applied by 48/2026 § 15), Finlex snapshot | "Soviteltu työttömyysetuus lasketaan siten, että etuus ja 50 prosenttia saadusta tulosta" (the wording until 31.12.2026; the 2027 wording also deducts 50 per cent) |
+| `yleistuki.means_test_limit` | 311 | eur | 2026-05-01– | 48/2026 § 17 | "joka ylittää 311 euroa kuukaudessa" |
+| `yleistuki.means_test_rate` | 50 | percent | 2026-05-01– | 48/2026 § 17 | "vähennetään 50 prosenttia siitä 16 §:ssä säädetyn mukaisesti määrätystä tulojen osasta" |
+
+`means_test_*` are seeded for completeness and sourced, but v1 computes yleistuki from wages only
+(D17).
+
+Toimeentulotuki (1412/1997):
+
+| Name | Value | Unit | Valid | Source | Quote |
+| --- | --- | --- | --- | --- | --- |
+| `toimeentulotuki.basic_amount_single` | 596.32 | eur | 2026-01-01–2026-03-01 | Kela `toimeentulotuki-ohje.txt` (30.10.2026) | "1.1. - 28.2.2026 596,32 euroa" |
+| `toimeentulotuki.basic_amount_single` | 578.43 | eur | 2026-03-01–2027-01-01 | same | "Yksin asuvan henkilön perusosan määrä on 1.3.2026 alkaen 578,43 euroa" |
+| `toimeentulotuki.other_adult_share` | 86 | percent | 2026-01-01– | 1412/1997 § 9 | "muulla kuin 1 kohdassa tarkoitetulla 18 vuotta täyttäneellä henkilöllä 86 prosenttia" |
+| `toimeentulotuki.single_parent_increase` | 15 | percent | 2026-01-01– | 1412/1997 § 9 | "Yksinhuoltajalle maksetaan yksin asuvan henkilön perusosa 15 prosentilla korotettuna." |
+| `toimeentulotuki.child_10_17_share` | 72.2 | percent | 2026-01-01– | 1412/1997 § 9 | "10–17-vuotiaalla lapsella 72,2 prosenttia" |
+| `toimeentulotuki.child_under_10_share` | 65 | percent | 2026-01-01– | 1412/1997 § 9 | "alle 10-vuotiaalla lapsella 65 prosenttia" |
+| `toimeentulotuki.second_child_reduction` | 5 | percent | 2026-03-01– | Kela `toimeentulotuki-ohje.txt` | "perusosa toisesta lapsesta on 5 % ja kolmannesta ja sitä useammasta lapsesta 10 % alempi" (the act says it in words: "viisi prosenttiyksikköä") |
+| `toimeentulotuki.third_child_reduction` | 10 | percent | 2026-03-01– | same | same |
+
+Housing norms per municipality: the annex of decree 144/2024 for 2026 (`fin@20250965`) and for
+2027 (`fin@20260765`), a generated table (D19), e.g. Tampere 589 / 743 / 853 / 925 EUR for one
+to four persons, +107 per further person (2026). Rounding: basic amounts to the cent, halves up
+(Kela's table: 578,43 × 65 % = 375,98).
+
+---
+
+## Decision log
+
+(filled during the run: date, task, question, options, choice, reason, reversible, owner to
+confirm)
+
+---
+
+## 6.1 Parameter sources, migration 0011 and the seed
+Status: todo
+Model: opus high
+Owns: backend/src/raindeer/db/migrations/versions/0011_rules.py,
+backend/src/raindeer/db/models/corpus.py, backend/src/raindeer/db/models/case_file.py (the `benefits`
+trace column only), backend/src/raindeer/domain/corpus.py (parameters only),
+backend/src/raindeer/db/repositories/corpus.py (parameters only),
+backend/src/raindeer/commands/corpus/seed_parameters.py, backend/src/raindeer/corpus/parameters.yaml,
+backend/src/raindeer/corpus/tools.py (`get_parameter` only), backend/tests/corpus/test_corpus_parameters*.py,
+backend/tests/db/test_migration_0011*.py
+Depends on: owner: ADR-0021 amendment 2026-11-10 accepted, D12 signed off (both 2026-11-10)
+Parallel: A
+Checks: `just lint test`; the migration upgrades and downgrades on the test database
+
+What was task 5.11, with external sources (ADR-0021 amendment 2026-11-10):
+- Migration 0011: `parameters.source_section_version_id` nullable; `source_kind`, `source_title`,
+  `source_url`, `source_published`, `source_read_on`, `source_snapshot`; a check that a row is
+  exactly one kind; `benefits.trace` (encrypted, nullable); the new finding kind if `findings.kind`
+  is constrained in the database (D20, D23). Downgrade tested.
+- Domain `Parameter` and `ServedParameter` carry the source as a tagged union (corpus section
+  version id, or external title, URL, dates and snapshot path).
+- `corpus/parameters.yaml`: exactly D12's table, reviewed by the owner on 2026-11-10. Corpus
+  command `seed_parameters`: resolves a corpus source as of `valid_from` in Finnish and checks the
+  quote in that section version's text; checks an external quote in its snapshot (and for the
+  max-cost lines, under the group's heading); refuses a value not in the quote (Finnish number
+  formats); upserts by name and period; writes a `corpus_events` row; a second run writes nothing.
+- `get_parameter(name, as_of)` in `corpus/tools.py`: reviewed rows only, `NotFound` otherwise;
+  and a repository read of all reviewed parameters in force on a date, for 6.7.
+
+Done when:
+- [ ] The seed refuses a wrong quote, a quote outside its snapshot or group, and a value not in
+  its quote, for both source kinds (tests)
+- [ ] Every row of D12 seeds from the corpus fixtures and the reference snapshots; a second run
+  writes nothing (test on the test database)
+- [ ] An unreviewed parameter is stored but not served; a reviewed one is served for dates in its
+  period only (tests)
+- [ ] Migration 0011 upgrades and downgrades; `just lint test` green
+
+Notes:
+
+---
+
+## 6.2 Reference tables from the committed sources
+Status: todo
+Model: sonnet high
+Owns: backend/src/raindeer/engines/rules/reference/ (generated modules and `__init__.py`),
+backend/src/raindeer/evals/rules_tables.py (the generator; it reads files, so it stays outside
+the pure `engines/`),
+backend/tests/engines/rules/test_rules_reference*.py, justfile (one recipe `rules-tables`)
+Depends on: —
+Parallel: A
+Checks: `just lint test`; regenerating the tables changes nothing
+
+- A generator (not run at import) reads `evals/fixtures/reference/` and writes pure Python data
+  modules with `TABLE_VERSION = "2026-11-10"` and their source in the docstring:
+  - `municipalities`: code → Finnish name, region code and name (308 codes; Åland marked);
+  - `housing_allowance_groups`: code → group I, II or III (938/2014 § 10 3 mom: the named towns,
+    the rest group III);
+  - `heating_regions`: code → `standard`, `east` or `north` (§ 9 2 mom's regions);
+  - `toimeentulotuki_housing_norms`: per year (2026 from `fin@20250965`, 2027 from
+    `fin@20260765`) code → one to four persons and per further person, from the decree's annex.
+- `just rules-tables` regenerates them.
+
+Done when:
+- [ ] Every mainland municipality (292) has exactly one housing allowance group, region and a
+  housing norm for 2026 and 2027; Åland's are marked and have none (tests)
+- [ ] The group I and II names in the table equal the list in 938/2014 § 10's section version in
+  force on 2026-11-10 in the corpus fixtures, and the group II heading in
+  `kela/asumismenojen-ylarajat.txt` (tests)
+- [ ] Spot values: Tampere (837) group II, `standard`, norms 2026 589/743/853/925/+107 and 2027
+  589/765/853/971/+107; Helsinki (091) group I; Akaa (020) group III; a Lapland municipality
+  `north` (tests)
+- [ ] Regenerating gives a byte-identical result; the modules pass the engine purity test;
+  `just lint test` green
+
+Notes:
+
+---
+
+## 6.3 Deadline sources linked to the corpus (was 5.12)
+Status: todo
+Model: sonnet medium
+Owns: backend/src/raindeer/engines/deadlines/sources.py,
+backend/src/raindeer/queries/provenance.py, backend/tests/engines/deadlines/test_deadline_sources*.py,
+backend/tests/corpus/test_corpus_deadline_sources.py, backend/tests/queries/test_queries_provenance*.py
+Depends on: —
+Parallel: A
+Checks: `just lint test`; if `/v1/provenance` changes shape, `backend/openapi.json` and the
+frontend schema are regenerated (`just openapi`, `pnpm gen:api`)
+
+As 5.12 was specified (`docs/tasks/phase-5.md`):
+- Each Finlex `LegalSource` gets an anchor (statute id, section key, subsection where the quote is
+  one), plain data in the pure engine.
+- A test over every Finlex source: `get_section(anchor, as_of=checked_on, "fin")` returns a section
+  version whose text contains the quoted words (whitespace-normalised). EU sources stay text.
+- `/v1/provenance/deadline/{id}` lists the section versions of its rule's sources as of the
+  deadline's computation date, resolved at read time.
+
+Done when:
+- [ ] Every Finlex source resolves and contains its quote, or each mismatch is listed under
+  "Needs owner review" with the corpus wording (a signed-off quote is not edited)
+- [ ] A deadline's provenance shows its sources' section version ids (test)
+- [ ] The engine purity test still passes; `just lint test` green
+
+Notes:
+
+---
+
+## 6.4 Rules engine core and housing allowance
+Status: todo
+Model: opus high
+Owns: backend/src/raindeer/engines/rules/{__init__,inputs,params,trace,housing_allowance,rounding}.py,
+backend/tests/engines/rules/test_rules_core*.py, backend/tests/engines/rules/test_rules_housing_allowance*.py,
+backend/tests/engines/rules/cases/housing_allowance.yaml, backend/pyproject.toml (mypy strict list
+only, if `raindeer.engines.*` isn't covered yet)
+Depends on: 6.2; owner: ADR-0028 accepted (2026-11-10)
+Checks: `just lint test`
+
+- `inputs`: a typed `MonthInputs` (month, municipality code, adults, children, rent, utilities and
+  whether water and heating are paid separately, income components with their provenance and
+  source refs) and `Assumption` codes (D10, D16, D17).
+- `params`: `RuleParameters`, a typed set built from served parameters by name for one month
+  (missing → a clear error naming the parameter), with each value's source for the trace; and a
+  test helper building it from `corpus/parameters.yaml` without a database.
+- `trace`: `Trace` and `TraceStep` (step code, inputs, parameters used, rule citation: corpus
+  statute and section key or external source, result) and assumptions; JSON-serialisable for the
+  encrypted column and the API.
+- `rounding`: the rules of ADR-0028 (938/2014 § 52: income and caps to full euros, amounts to the
+  cent; halves up).
+- `housing_allowance.compute(inputs, params, tables) -> Result` (amount, trace): accepted costs
+  (rent + flat water per person + flat heating by region when paid separately), the cap by group
+  and size (+ per further person), the basic deductible (not below the 10 EUR minimum), 70 %,
+  the 15 EUR minimum; Åland refused with a reason code.
+- Table-driven cases (`cases/housing_allowance.yaml`, at least 20): every `housing_allowance` case
+  of `evals/golden/rules/kela-calculators-2026-11-10.yaml` read directly, plus edges: deductible
+  just under 10 EUR, result just under 15 EUR, five and seven persons, each region's heating, no
+  income, income rounding, a month in 2027 (parameters carried forward with the assumption).
+
+Done when:
+- [ ] The five Kela calculator cases give their amount, accepted costs and deductible to the cent
+  (tests)
+- [ ] At least 20 table-driven cases pass; each result's trace names 938/2014 §§ 8, 9, 10, 16, 24
+  and 52 or the Kela snapshot for each step, with the parameters used (tests)
+- [ ] `engines.rules` passes the purity test and mypy strict; `just lint test` green
+
+Notes:
+
+---
+
+## 6.5 Yleistuki and toimeentulotuki rules
+Status: todo
+Model: opus high
+Owns: backend/src/raindeer/engines/rules/{yleistuki,toimeentulotuki}.py,
+backend/tests/engines/rules/test_rules_yleistuki*.py, backend/tests/engines/rules/test_rules_toimeentulotuki*.py,
+backend/tests/engines/rules/cases/{yleistuki,toimeentulotuki}.yaml
+Depends on: 6.4
+Parallel: B
+Checks: `just lint test`
+
+- `yleistuki.compute`: daily = full daily − 50 % of the month's gross wages / 21,5, to the cent,
+  not below zero; monthly = daily × 21,5 to the cent, halves up (the Kela calculator's rule,
+  recorded cases); from wages only (D17), with the assumption code.
+- `toimeentulotuki.compute`: basic amounts by household (one adult alone; two or more adults at
+  86 % each; one adult with children as single parent +15 %; children as under 10 with the
+  sibling reductions, D16), rent and water as recorded (rent above the 2026/2027 norm counted in
+  full with the norm and a note, D9), the month's health expense (`expenses.large_recent_*` of
+  kind `health_care` or `dental` dated in the month), minus net income (wages and yleistuki at
+  the withholding rate, housing allowance as computed, D11); amount = expenses − income when
+  positive.
+- Interactions in one month: yleistuki → housing allowance (counts gross yleistuki, D17) →
+  toimeentulotuki (counts both, net); a function computing all three for a `MonthInputs` with
+  their traces.
+- Table-driven cases (at least 15 each): every yleistuki and toimeentulotuki case of the Kela
+  file, plus edges (wages above the full amount, the rounding half-up case, no payslip → gross as
+  net, rent above the norm, a single parent, three children, 2027 norms).
+
+Done when:
+- [ ] The six yleistuki and three toimeentulotuki Kela cases give their amounts to the cent
+  (tests)
+- [ ] At least 15 table-driven cases per benefit pass, and the combined month (all three with
+  their interactions) is tested on an Aleksi-like household (tests)
+- [ ] Traces cite 48/2026 § 15 and § 17, 1290/2002 (external), 1412/1997 §§ 7, 7 a, 9 and 11 or the
+  Kela snapshots, with each assumption code that applied (tests)
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## 6.6 Benefit assessment and the reproduction check
+Status: todo
+Model: opus high
+Owns: backend/src/raindeer/engines/rules/{assess,case_inputs}.py,
+backend/tests/engines/rules/test_rules_assess*.py, backend/tests/engines/rules/test_rules_case_inputs*.py
+Depends on: 6.5
+Checks: `just lint test`
+
+- `case_inputs`: pure mapping from domain objects (confirmed facts, active decisions, the
+  withholding rate) to `MonthInputs` for a month (ADR-0028 "Inputs from the case file", D16, D17),
+  each value keeping its provenance and source object; the latest month with income carried
+  forward with its assumption code.
+- `assess(case, month, params, tables) -> Assessment`: per benefit code the status, amount with
+  provenance, period, basis refs and trace (D14); the maybe-eligible estimates; and the
+  reproduction results for each active housing allowance and yleistuki decision (D13): computed
+  amount, decision amount, differs or not.
+- Tests on table cases and on each seeded persona's golden extraction-derived objects (no
+  database): Aleksi, Jari, Mikael, Sanna, Iida.
+
+Done when:
+- [ ] Each status rule of ADR-0028 has a test, including `changed` and `ended` (tests)
+- [ ] On Aleksi's objects: housing allowance and yleistuki `paid` from the decisions; the housing
+  allowance decision's second period differs (calculated 0 EUR on 1 650 EUR against 412 EUR), the
+  yleistuki decision reproduces (37,21 a day); toimeentulotuki assessed with the payslip's
+  withholding rate (tests)
+- [ ] An Åland municipality, a missing fact (no rent, no municipality) and a month without
+  parameters give a status with a reason code, not an exception (tests)
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## 6.7 `recompute_benefits`, findings, the job and the seeds
+Status: todo
+Model: opus high
+Owns: backend/src/raindeer/commands/recompute_benefits.py, backend/src/raindeer/commands/_facts.py
+(the recomputation hook), backend/src/raindeer/commands/_benefits.py,
+backend/src/raindeer/domain/findings.py, backend/src/raindeer/domain/kinds.py (if needed),
+backend/src/raindeer/worker/ (the job registration), backend/src/raindeer/evals/seed.py,
+backend/tests/commands/test_commands_recompute_benefits*.py, backend/tests/evals/test_seed*.py,
+frontend/src/messages/{fi,sv,en}/objects.json (the new kind's texts)
+Depends on: 6.1, 6.6
+Checks: `just lint test`; `just eval agents` (replay) through `eval-runner`: unchanged result
+
+- System command `recompute_benefits` (ADR-0008, system only): loads the confirmed facts, active
+  decisions, the latest reviewed payslip extraction's withholding rate and the reviewed
+  parameters for the months needed, runs `assess` for the current month (the clock), upserts one
+  `Benefit` row per benefit code with status, amount, period, basis, `rules_version` and the
+  encrypted trace; raises, keeps or dismisses `calculation_differs` (D20) and
+  `possible_entitlement` findings with the cross-check's rules (no duplicate while open; not
+  raised again once resolved; dismissed by the system when it no longer holds).
+- `request_recomputation` enqueues a worker job running it (like the cross-check), called after
+  commit by the fact commands, `review_document`, `record_extraction` and `confirm_life_event`.
+- The seed: `just seed` and the demo seed dispatch `recompute_benefits` on `seeded_on`; the
+  seeds of the agents' replay tests and the agent eval pass the option that skips it (D18).
+- `FindingKind.CALCULATION_DIFFERS` and its payload; fi, sv and en texts (calm, no blame: "Our
+  calculation differs from the decision") for the owner's sign-off.
+
+Done when:
+- [ ] Recompute writes one row per benefit with its trace, is idempotent (a second run changes
+  nothing and raises no finding twice), and follows the finding rules above (tests)
+- [ ] Confirming, correcting and dismissing a fact, reviewing a document and recording an
+  extraction each enqueue the job after commit (tests)
+- [ ] `just seed aleksi` yields Aleksi's benefits and the `calculation_differs` finding of 6.6;
+  the phase 7 integration test, the agent tests and `just eval agents` replay unchanged
+  (tests, eval report)
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## 6.8 Benefits API with traces
+Status: todo
+Model: sonnet high
+Owns: backend/src/raindeer/queries/{benefits,now}.py, backend/src/raindeer/api/ (benefit routes
+only), backend/openapi.json, frontend/src/lib/api/schema.d.ts, docs/api/examples/ (benefit
+examples), backend/tests/queries/test_queries_benefits*.py, backend/tests/queries/test_queries_now*.py
+Depends on: 6.7
+Checks: `just lint test` (the frontend schema check included)
+
+- `BenefitItem` gains `trace` (typed view models: steps, values as `Sourced`, parameter sources as
+  a corpus section version id or an external source, assumption codes) and the reproduction
+  result when the latest decision was compared; `GET /v1/benefits/{id}` if the list gets heavy
+  (the run decides, logged).
+- The Now view: the `calculation_differs` and `possible_entitlement` cards follow the existing
+  finding card shape; a benefit summary lists only what exists.
+- Examples under `docs/api/examples/` for a benefits view with a trace, validated by the existing
+  examples test; `just openapi`, `pnpm gen:api`.
+
+Done when:
+- [ ] `GET /v1/benefits` on Aleksi's seeded file returns three benefits with traces whose
+  citations resolve through `GET /v1/corpus/section-versions/{id}` (test over HTTP)
+- [ ] No personal value leaves through anything but the authenticated views (existing tests
+  extended); the examples validate; `just lint test` green
+
+Notes:
+
+---
+
+## 6.9 Scenario specs, loader and catalog
+Status: todo
+Model: sonnet high
+Owns: docs/catalog/scenarios/{take_job,job_ends,move_or_rent_change,household_change}.yaml,
+docs/catalog/README.md (the scenario specs section), backend/src/raindeer/scenarios/
+(`__init__`, `catalog.py`), backend/src/raindeer/domain/scenarios.py, backend/src/raindeer/domain/fact_keys.py
+(the new key only), backend/src/raindeer/queries/catalog.py, backend/openapi.json,
+frontend/src/lib/api/schema.d.ts, backend/tests/scenarios/test_scenarios_catalog*.py
+Depends on: 6.4
+Parallel: B
+Checks: `just lint test` (the frontend schema check included)
+
+- The spec format of ADR-0029 written into `docs/catalog/README.md`; four specs with their inputs,
+  changes, what-changes items (each `your_action` with its corpus source, e.g. 938/2014 § 20 for
+  reporting to Kela), `on_confirm` facts, and two golden cases each.
+- Loader `raindeer.scenarios.catalog`: refuses a spec whose fact keys aren't registered, whose
+  sources aren't in the corpus registry, whose inputs break the kinds' limits or whose
+  `on_confirm` doesn't match `changes`; loaded at start-up.
+- Fact key `household.others_income_monthly_gross` (D21).
+- `GET /v1/catalog` serves `ScenarioSpecView` per type (inputs with kinds, limits and defaults'
+  fact keys; what-changes codes), without working texts.
+
+Done when:
+- [ ] The four specs load; each refusal rule has a test with a broken spec (tests)
+- [ ] `GET /v1/catalog` lists the four types with their inputs (test over HTTP); `just lint test`
+  green
+
+Notes:
+
+---
+
+## 6.10 Scenario engine
+Status: todo
+Model: opus high
+Owns: backend/src/raindeer/engines/scenarios/ (all modules), backend/tests/engines/scenarios/
+Depends on: 6.6, 6.9
+Checks: `just lint test`
+
+- `engines.scenarios.run(spec, inputs, baseline, months, params, tables) -> ScenarioResult`
+  (pure): applies the spec's `changes` to the baseline's monthly inputs, computes six months
+  from the current month for baseline and scenario (ADR-0029), per month and benefit the two
+  amounts and their difference, gross wages, totals before tax (D22), the applicable
+  what-changes items, and a trace per benefit for the first month that changes; where a decision
+  pays a different amount than the baseline, the result says so.
+- Golden cases from the specs, plus Aleksi-like runs of each type (a job at 1 600 EUR from next
+  month for three months; his job ending; a move to Helsinki at 950 EUR; a partner with 2 000 EUR
+  moving in).
+
+Done when:
+- [ ] Each spec's golden cases and the four Aleksi-like runs give the expected month-by-month
+  amounts, derived from the Kela-checked rules (tests with the derivation in the case file)
+- [ ] Inputs outside the spec's limits are refused with the input's name (tests)
+- [ ] `engines.scenarios` passes the purity test and mypy strict; `just lint test` green
+
+Notes:
+
+---
+
+## 6.11 `save_scenario`, `confirm_life_event`, preview and the scenario views
+Status: todo
+Model: opus high
+Owns: backend/src/raindeer/commands/{save_scenario,confirm_life_event}.py,
+backend/src/raindeer/commands/_scenarios.py, backend/src/raindeer/queries/scenarios.py,
+backend/src/raindeer/api/ (scenario routes only), backend/openapi.json,
+frontend/src/lib/api/schema.d.ts, docs/api/examples/ (scenario examples),
+backend/tests/commands/test_commands_scenarios*.py, backend/tests/queries/test_queries_scenarios*.py
+Depends on: 6.8, 6.10
+Checks: `just lint test`; `just eval agents` (replay) unchanged
+
+- `POST /v1/scenarios/preview`: inputs → result, no write, no event (ADR-0029).
+- `save_scenario` (user only, D18): validates against the spec, computes, stores inputs and
+  results encrypted with `rules_version`, status `saved`.
+- `confirm_life_event` (user only): `saved` → `confirmed`, creates the spec's facts as confirmed
+  `user` facts with their validity (superseding as onboarding answers do), enqueues the
+  recomputation; refuses a confirmed scenario (409).
+- `GET /v1/scenarios` (type, status, inputs, headline, computed at) and `GET /v1/scenarios/{id}`
+  (results and traces); examples; `just openapi`, `pnpm gen:api`.
+
+Done when:
+- [ ] Preview, save, list, detail and confirm work over HTTP for each type; confirm creates the
+  facts and the recomputed benefits follow them (tests)
+- [ ] An agent can't call either command (permission tests); every command writes one event;
+  the agents' tool list is unchanged (test)
+- [ ] `just lint test` green; the agent replay unchanged
+
+Notes:
+
+---
+
+## 6.12 Benefits view with the trace, and the Now cards
+Status: todo
+Model: sonnet high
+Owns: frontend/src/app/(app)/benefits/, frontend/src/app/(app)/now/ (the new cards only),
+frontend/src/components/trace/, frontend/src/messages/{fi,sv,en}/{benefits,now}.json
+Depends on: 6.8
+Parallel: C
+Checks: `just lint test`
+
+- Benefits after `Benefits.dc.html`: each benefit with status, amount and its provenance badge,
+  and "How this was calculated": the trace's steps as inputs → rule → result, each value with its
+  provenance, each rule linking to the citation sheet (corpus) or showing the external source
+  (title, date, link), the assumptions in plain words; the reproduction result for a compared
+  decision.
+- Now: the `calculation_differs` and `possible_entitlement` cards, linking to the benefit.
+- A shared trace component in `components/trace/` for What if (6.13).
+- Texts in fi, sv and en (ADR-0026); nothing rendered from the prototype's numbers.
+
+Done when:
+- [ ] Vitest covers the three benefits with a trace open, each card, each assumption text, and
+  that every value shown comes from the response (`expectOnlyValues`) (tests)
+- [ ] axe clean at 1280 and 360 px with a trace open and with each card (tests)
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## 6.13 What if
+Status: todo
+Model: sonnet high
+Owns: frontend/src/app/(app)/what-if/, frontend/src/messages/{fi,sv,en}/whatIf.json
+Depends on: 6.11, 6.12
+Parallel: C (after 6.12's component exists)
+Checks: `just lint test`
+
+- After `WhatIf.dc.html` and `M_WhatIf.dc.html`: pick a type; the form generated from the spec
+  (`GET /v1/catalog`), defaults from the case file; live result from the preview (debounced);
+  month table (baseline, scenario, difference per benefit; wages; total before tax) and bars;
+  what changes, with sources; the trace component per benefit.
+- Save; saved scenarios listed with when they were computed; open one; confirm with a
+  confirmation dialog that lists the facts it will create; confirmed state.
+- Texts in fi, sv and en.
+
+Done when:
+- [ ] Vitest: each of the four types renders its form from a spec fixture, previews, saves and
+  confirms (mocked API); values only from responses (tests)
+- [ ] axe clean at 1280 and 360 px on the form, a result, the saved list and the confirm dialog
+  (tests)
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## 6.14 Rules eval, phase integration test and wrap-up
+Status: todo
+Model: opus high
+Owns: backend/src/raindeer/evals/rules/, backend/src/raindeer/evals/__main__.py (the `rules`
+suite), evals/rules/suite.yaml, evals/reports/eval-rules-<date>.md,
+backend/tests/integration/test_phase6_flow.py, frontend/e2e/what-if.spec.ts (if the demo stack
+runs), docs/tasks/phase-6.md, docs/implementation-plan.md (Phase 6 outcome), STATUS.md
+Depends on: 6.1–6.13
+Checks: `just lint test`; `just eval rules`; `just eval agents` (replay) unchanged; `just e2e` on
+the demo stack if it can be started (otherwise logged as not verified)
+
+- `just eval rules`: every Kela calculator case and each persona's benefit assessment, a report
+  with per-case expected and computed amounts and the persona results; exits 1 on a case off by
+  more than 1 EUR.
+- `test_phase6_flow.py` over HTTP: Aleksi seeded → benefits with traces → the
+  `calculation_differs` finding → a `take_job` preview, save and confirm → facts created →
+  benefits recomputed; and a `household_change` confirm.
+- Playwright: the What if story on the demo stack (pick take a job, save, confirm), axe at both
+  widths, if the stack runs; the A.4 demo story replayed once to see whether phase 6 changed any
+  agent request (D18: a miss is logged for the agent quality task, not re-recorded).
+- Each phase criterion ticked with evidence or left open with the reason; the "Run summary".
+
+Done when:
+- [ ] `just eval rules` passes with its report committed (eval report)
+- [ ] `test_phase6_flow.py` passes (test)
+- [ ] Every phase criterion has its evidence or its reason (this file)
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## Run summary
+
+(filled at the end of the run)
