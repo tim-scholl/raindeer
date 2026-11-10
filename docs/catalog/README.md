@@ -90,6 +90,11 @@ and golden cases. The models are `raindeer.domain.scenarios`; the form, the scen
     until changed
   - `when`: `{input: <name>, equals: <value>}`, for a fact that two changes set. A fact set more
     than once needs a `when` on each
+  - `restore_after` (a periodic change only): `{}` or `{unless: {input: <name>, equals:
+    <value>}}`. The month after the change's months gets back the value the rules read before the
+    change, so confirming doesn't carry the change on (income is carried forward, D17); not when
+    `unless` holds. `take_job` uses it unless the job lasts until further notice (owner, task
+    6.11)
 - `what_changes`: the items the result lists; the text of each is in the i18n files under its
   `code`, `text_en` is the working text:
   - `kind`: `calculated` (a number or comparison the engine works out; the trace is its source, so
@@ -100,12 +105,15 @@ and golden cases. The models are `raindeer.domain.scenarios`; the form, the scen
     served today in both languages with the quote
   - `when`: `{benefits: [<codes>]}` (the household has one of them), and/or an input condition
 - `on_confirm`: `facts`, exactly the fact keys of `changes` (a fact is created when one of its
-  changes applies to the inputs; they are created as confirmed facts
-  told by the user, valid from the change's first month; a periodic fact for its months), and
+  changes applies to the inputs; they are created as confirmed facts told by the user: a
+  periodic fact for each of its months and its restore month, superseding that month's confirmed
+  fact; any other fact replacing the key's as an onboarding answer does, so a scenario with such
+  a change can be confirmed only from its first month on), and
   `obligations` (each with a `code` and a `source`; none in v1, because no recurring duty of these
   changes is in the corpus)
 - `golden_cases` (two or more): `name`, `current_month`, `inputs` and the `changes` resolving them
-  must give (`fact_key`, `mode`, `value`, `first_month`, `months`); the loader resolves each
+  must give (`fact_key`, `mode`, `value`, `first_month`, `months`, `restore_month`); the loader
+  resolves each
 
 Adding a scenario type: a `ScenarioType` value, the spec, its i18n texts for the form and every
 `code` of `what_changes`, and the scenario engine's golden cases. The owner signs off the

@@ -279,30 +279,32 @@ async def test_a_proposed_decision_can_be_read_before_its_review(
     assert body["status"] == "proposed"
 
 
-async def test_scenarios_newest_first_without_inputs_or_results(
+async def test_scenarios_newest_first_with_their_inputs(
     services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
 ) -> None:
+    # Results that can't be read (not the engine's shape) leave the headline out (task 6.11).
     seed = await _seeder(services, sign_in)
     older = await seed.scenario(inputs={"note": "TEST-scenario-input"})
-    newer = await seed.scenario(type=ScenarioType.JOB_ENDS)
+    newer = await seed.scenario(type=ScenarioType.JOB_ENDS, inputs={})
 
     body = (await client.get("/v1/scenarios")).json()
 
+    common = {
+        "status": "saved",
+        "total_difference": None,
+        "rules_version": "rules-v0",
+        "computed_at": ISO_NOW,
+        "created_at": ISO_NOW,
+        "updated_at": ISO_NOW,
+    }
     assert body == {
         "scenarios": [
-            {
-                "id": str(newer.id),
-                "type": "job_ends",
-                "status": "saved",
-                "rules_version": "rules-v0",
-                "created_at": ISO_NOW,
-            },
+            {"id": str(newer.id), "type": "job_ends", "inputs": {}, **common},
             {
                 "id": str(older.id),
                 "type": "take_job",
-                "status": "saved",
-                "rules_version": "rules-v0",
-                "created_at": ISO_NOW,
+                "inputs": {"note": "TEST-scenario-input"},
+                **common,
             },
         ]
     }

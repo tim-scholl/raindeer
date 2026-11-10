@@ -30,6 +30,7 @@ from raindeer.domain.kinds import BenefitCode, ScenarioType
 from raindeer.domain.refs import ObjectType
 from raindeer.domain.scenarios import ScenarioInputError, add_months
 from raindeer.domain.values import CodeValue, Money, MoneyValue
+from raindeer.engines.rules.case_inputs import CaseFile
 from raindeer.engines.rules.inputs import Assumption
 from raindeer.engines.rules.trace import ReasonCode
 from raindeer.engines.scenarios import Baseline, ScenarioResult
@@ -377,3 +378,35 @@ def test_the_baseline_reads_the_case_file_month_by_month() -> None:
     assert {p.benefit for p in november.paid} == {HA, YT}
     # The housing allowance decision ends on 30.4.2027, the last month shown.
     assert {p.benefit for p in on.months[-1].paid} == {HA, YT}
+
+
+def test_the_wages_carry_their_provenance_and_carried_forward_wages_are_an_estimate() -> None:
+    # Task 6.11 review: the month's own wages keep the fact's provenance, wages carried forward
+    # from an earlier month are an estimate (D17), the wages of the scenario are told by the user;
+    # a carried wage plus a second job's pay is still an estimate.
+    september = date(2026, 9, 1)
+    on = baseline_of(aleksi_like(), september)
+    job = {
+        "gross_monthly_pay": 1600,
+        "work_time": "part_time",
+        "start_month": date(2026, 10, 1),
+        "duration": "one_month",
+    }
+    replacing = run_on(ScenarioType.TAKE_JOB, job | {"replaces_current_job": True}, on)
+    beside = run_on(ScenarioType.TAKE_JOB, job | {"replaces_current_job": False}, on)
+
+    first, october = replacing.months[0], replacing.months[1]
+    assert first.baseline_wages_provenance is ProvenanceKind.USER
+    assert first.scenario_wages_provenance is ProvenanceKind.USER
+    assert october.baseline_wages_provenance is ProvenanceKind.ESTIMATED
+    assert october.scenario_wages_provenance is ProvenanceKind.USER
+    assert beside.months[1].scenario_wages_provenance is ProvenanceKind.ESTIMATED
+
+
+def test_a_month_without_its_facts_has_no_wages_provenance() -> None:
+    result = run_on(ScenarioType.JOB_ENDS, {"last_pay_month": NOVEMBER}, baseline_of(CaseFile()))
+
+    assert (result.months[0].baseline_wages, result.months[0].baseline_wages_provenance) == (
+        None,
+        None,
+    )

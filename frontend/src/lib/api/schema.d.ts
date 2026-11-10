@@ -123,6 +123,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/commands/confirm_life_event": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Life Event */
+        post: operations["confirm_life_event"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/commands/correct_fact": {
         parameters: {
             query?: never;
@@ -344,6 +361,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/commands/save_scenario": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save Scenario */
+        post: operations["save_scenario"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/commands/track_deadline": {
         parameters: {
             query?: never;
@@ -540,6 +574,44 @@ export interface paths {
         };
         /** List Scenarios */
         get: operations["list_scenarios"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/scenarios/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Scenario Preview
+         * @description A scenario computed from its inputs, stored nowhere and without an event (ADR-0029): a
+         *     read with a body, for the What if form's live result.
+         */
+        post: operations["preview_scenario"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/scenarios/{scenario_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Scenario */
+        get: operations["get_scenario"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1084,6 +1156,13 @@ export interface components {
             draft_types: components["schemas"]["DraftTypeEntry"][];
             onboarding: components["schemas"]["OnboardingCatalog"];
         };
+        /**
+         * ChangeMode
+         * @description `set`: the month's value becomes the change's value; `add`: it is added to the value the
+         *     household has (a second job beside the first).
+         * @enum {string}
+         */
+        ChangeMode: "set" | "add";
         /** ChatAnswer */
         ChatAnswer: {
             kind: components["schemas"]["ChatAnswerKind"];
@@ -1435,6 +1514,14 @@ export interface components {
              * Format: uuid
              */
             fact_id: string;
+        };
+        /** ConfirmLifeEvent */
+        ConfirmLifeEvent: {
+            /**
+             * Scenario Id
+             * Format: uuid
+             */
+            scenario_id: string;
         };
         /** CorrectFact */
         CorrectFact: {
@@ -3292,6 +3379,14 @@ export interface components {
             missing_required: string[];
         };
         /**
+         * PaidAmountView
+         * @description What an active decision pays in the month.
+         */
+        PaidAmountView: {
+            amount: components["schemas"]["SourcedMoney"];
+            decision: components["schemas"]["ObjectRef"];
+        };
+        /**
          * ParameterUnit
          * @description `eur`: euros, at most cents; `percent`: per cent, not a ratio; `days`: a count of days.
          * @enum {string}
@@ -3594,6 +3689,17 @@ export interface components {
             /** Section Version Id */
             section_version_id: string | null;
         };
+        /**
+         * SaveScenario
+         * @description A scenario type and its inputs, as for the preview.
+         */
+        SaveScenario: {
+            type: components["schemas"]["ScenarioType"];
+            /** Inputs */
+            inputs: {
+                [key: string]: components["schemas"]["ScenarioInputValueInput"];
+            };
+        };
         /** Scenario */
         Scenario: {
             /**
@@ -3634,6 +3740,73 @@ export interface components {
             rules_version: string;
             status: components["schemas"]["ScenarioStatus"];
         };
+        /** ScenarioBenefitMonthView */
+        ScenarioBenefitMonthView: {
+            benefit: components["schemas"]["BenefitCode"];
+            baseline: components["schemas"]["ScenarioSideView"];
+            scenario: components["schemas"]["ScenarioSideView"];
+            difference: components["schemas"]["SourcedMoney"] | null;
+            paid: components["schemas"]["PaidAmountView"] | null;
+            /** Paid Differs */
+            paid_differs: boolean;
+        };
+        /**
+         * ScenarioChangeView
+         * @description A fact the scenario sets, as resolved from its inputs: what confirming it creates. Monthly
+         *     income from `first_month` for `months` months; another fact (`months` None) replaces the
+         *     current one, confirmable once `first_month` has started. `add` adds to the current value.
+         */
+        ScenarioChangeView: {
+            /** Fact Key */
+            fact_key: string;
+            mode: components["schemas"]["ChangeMode"];
+            /** Value */
+            value: components["schemas"]["MoneyValue"] | components["schemas"]["IntegerValue"] | components["schemas"]["BooleanValue"] | components["schemas"]["DateValue"] | components["schemas"]["PeriodValue"] | components["schemas"]["CodeValue"];
+            /**
+             * First Month
+             * Format: date
+             */
+            first_month: string;
+            /** Months */
+            months: number | null;
+            /** Restore Month */
+            restore_month: string | null;
+        };
+        /** ScenarioDetail */
+        ScenarioDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            type: components["schemas"]["ScenarioType"];
+            status: components["schemas"]["ScenarioStatus"];
+            /** Inputs */
+            inputs: {
+                [key: string]: components["schemas"]["ScenarioInputValue"];
+            };
+            total_difference: components["schemas"]["SourcedMoney"] | null;
+            /** Rules Version */
+            rules_version: string;
+            /**
+             * Computed At
+             * Format: date-time
+             */
+            computed_at: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            result: components["schemas"]["ScenarioResultView"] | null;
+        };
+        ScenarioInputValue: components["schemas"]["Money"] | boolean | number | string;
+        ScenarioInputValueInput: components["schemas"]["MoneyInput"] | boolean | number | string;
         /**
          * ScenarioInputView
          * @description One question of a scenario's form. Which limits are set depends on the kind: `minimum` and
@@ -3668,13 +3841,90 @@ export interface components {
             id: string;
             type: components["schemas"]["ScenarioType"];
             status: components["schemas"]["ScenarioStatus"];
+            /** Inputs */
+            inputs: {
+                [key: string]: components["schemas"]["ScenarioInputValue"];
+            };
+            total_difference: components["schemas"]["SourcedMoney"] | null;
             /** Rules Version */
             rules_version: string;
+            /**
+             * Computed At
+             * Format: date-time
+             */
+            computed_at: string;
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** ScenarioMonthView */
+        ScenarioMonthView: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Benefits */
+            benefits: components["schemas"]["ScenarioBenefitMonthView"][];
+            baseline_wages: components["schemas"]["SourcedMoney"] | null;
+            scenario_wages: components["schemas"]["SourcedMoney"] | null;
+            baseline_total: components["schemas"]["SourcedMoney"] | null;
+            scenario_total: components["schemas"]["SourcedMoney"] | null;
+            total_difference: components["schemas"]["SourcedMoney"] | null;
+        };
+        /**
+         * ScenarioRequest
+         * @description A scenario as the What if form sends it; the spec decides what each input must be.
+         */
+        ScenarioRequest: {
+            type: components["schemas"]["ScenarioType"];
+            /** Inputs */
+            inputs: {
+                [key: string]: components["schemas"]["ScenarioInputValueInput"];
+            };
+        };
+        /** ScenarioResultView */
+        ScenarioResultView: {
+            type: components["schemas"]["ScenarioType"];
+            /** Spec Version */
+            spec_version: number;
+            /** Rules Version */
+            rules_version: string;
+            /**
+             * Current Month
+             * Format: date
+             */
+            current_month: string;
+            /** Changes */
+            changes: components["schemas"]["ScenarioChangeView"][];
+            /** Months */
+            months: components["schemas"]["ScenarioMonthView"][];
+            total_difference: components["schemas"]["SourcedMoney"] | null;
+            /** What Changes */
+            what_changes: string[];
+            /** Traces */
+            traces: components["schemas"]["ScenarioTraceView"][];
+        };
+        /**
+         * ScenarioSideView
+         * @description A benefit's amount on one side of one month, or the rules' reason for none (`missing`
+         *     names the facts or the parameter lacking). `applies` false: yleistuki doesn't apply to the
+         *     situation, so it is zero.
+         */
+        ScenarioSideView: {
+            amount: components["schemas"]["SourcedMoney"] | null;
+            reason: components["schemas"]["ReasonCode"] | null;
+            /** Missing */
+            missing: string[];
+            /** Applies */
+            applies: boolean;
         };
         /** ScenarioSourceView */
         ScenarioSourceView: {
@@ -3702,6 +3952,23 @@ export interface components {
          * @enum {string}
          */
         ScenarioStatus: "saved" | "confirmed";
+        /**
+         * ScenarioTraceView
+         * @description How a benefit was calculated on both sides in the first month its amount changes; when it
+         *     doesn't (`amount_changes` false), the first month whose inputs change.
+         */
+        ScenarioTraceView: {
+            benefit: components["schemas"]["BenefitCode"];
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Amount Changes */
+            amount_changes: boolean;
+            baseline: components["schemas"]["TraceView"];
+            scenario: components["schemas"]["TraceView"];
+        };
         /**
          * ScenarioType
          * @description Scenario types v1 from the concept.
@@ -4300,7 +4567,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
+            /** @description Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4363,7 +4630,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
+            /** @description Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4426,7 +4693,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
+            /** @description Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4489,7 +4756,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
+            /** @description Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4552,7 +4819,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
+            /** @description Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4615,7 +4882,70 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
+            /** @description Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_life_event: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmLifeEvent"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Actor not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Object missing or owned by another user */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4678,7 +5008,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
+            /** @description Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4741,7 +5071,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
+            /** @description Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4804,7 +5134,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
+            /** @description Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4867,7 +5197,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
+            /** @description Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4930,7 +5260,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
+            /** @description Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4993,7 +5323,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
+            /** @description Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5056,7 +5386,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
+            /** @description Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5119,7 +5449,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
+            /** @description Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5182,7 +5512,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
+            /** @description Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5245,7 +5575,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
+            /** @description Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5308,7 +5638,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
+            /** @description Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5371,7 +5701,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
+            /** @description Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5434,7 +5764,70 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
+            /** @description Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_scenario: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveScenario"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Actor not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Object missing or owned by another user */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5497,7 +5890,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
+            /** @description Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5560,7 +5953,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
+            /** @description Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5623,7 +6016,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid transition, idempotency conflict, or an outdated proposal */
+            /** @description Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5964,6 +6357,89 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    preview_scenario: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScenarioRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioResultView"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An input the scenario's spec refuses, named in `loc` */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_scenario: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scenario_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioDetail"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Object missing or owned by another user */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

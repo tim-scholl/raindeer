@@ -60,8 +60,12 @@ describe("What if", () => {
           id: "0190a000-0000-7000-8000-0000000000f1",
           type: "take_job",
           status: "saved",
+          inputs: {},
+          total_difference: null,
           rules_version: "2026-10-17",
+          computed_at: "2026-10-02T12:30:00Z",
           created_at: "2026-10-02T12:30:00Z",
+          updated_at: "2026-10-02T12:30:00Z",
         },
       ],
     });

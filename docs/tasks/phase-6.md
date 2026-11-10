@@ -364,6 +364,20 @@ confirm)
   (documents supersede life-event facts, ADR-0029); a saved result whose current month has passed
   is refused at confirm ("preview again"); wages and totals built on carried-forward income are
   `estimated`. Reversible: yes. Owner to confirm: no.
+- 2026-11-11, 6.11 — with "confirm once it starts", a stale rule on the result's month made
+  `job_ends` unconfirmable (its situation changes next month at the earliest). Choice: `stale_result`
+  only when a change would write a fact for a month before the current one; `not_started` while a
+  non-periodic change starts later. So a saved change is confirmable in its start month without
+  saving again. A limited take_job's restore month is a spec field, `restore_after` (periodic
+  changes only, unless "until further notice"). Reversible: yes. Owner to confirm: no.
+- 2026-11-11, 6.11 — known limitation: a confirmed non-periodic change (rent, municipality,
+  household) replaces the fact without validity, as onboarding answers do (ADR-0008), so earlier
+  months, and a past decision's reproduction, read the new value. A yleistuki recipient's
+  `income.other_monthly` isn't written into a job's months, so the rules don't read it there.
+  After a limited job, take_job's `situation.main` stays at the job's working time (written as an
+  onboarding answer, no end), while the scenario applied it only during the job; and with no
+  income recorded before the job, nothing is written for the month after, so D17 carries the
+  job's pay forward. Reversible: yes. Owner to confirm: yes.
 
 ---
 
@@ -922,7 +936,7 @@ Notes:
 ---
 
 ## 6.11 `save_scenario`, `confirm_life_event`, preview and the scenario views
-Status: in progress
+Status: done (2026-11-11)
 Model: opus high
 Owns: backend/src/raindeer/commands/{save_scenario,confirm_life_event}.py,
 backend/src/raindeer/commands/_scenarios.py, backend/src/raindeer/queries/scenarios.py,
@@ -942,13 +956,42 @@ Checks: `just lint test`; `just eval agents` (replay) unchanged
   (results and traces); examples; `just openapi`, `pnpm gen:api`.
 
 Done when:
-- [ ] Preview, save, list, detail and confirm work over HTTP for each type; confirm creates the
-  facts and the recomputed benefits follow them (tests)
-- [ ] An agent can't call either command (permission tests); every command writes one event;
-  the agents' tool list is unchanged (test)
-- [ ] `just lint test` green; the agent replay unchanged
+- [x] Preview, save, list, detail and confirm work over HTTP for each type; confirm creates the
+  facts and the recomputed benefits follow them (tests) —
+  `test_preview_save_list_detail_and_confirm_each_type`, `test_the_benefits_follow_a_confirmed_move`,
+  the command tests in `test_commands_scenarios.py`
+- [x] An agent can't call either command (permission tests); every command writes one event;
+  the agents' tool list is unchanged (test) — `test_an_agent_cant_call_either_command`, the
+  command matrix, `test_the_agents_tool_list_is_unchanged`
+- [x] `just lint test` green; the agent replay unchanged — 8130 passed, 4 skipped, frontend 361
+  (before the last restore-month fix, which touched `_scenarios.py` and its tests only: those 41
+  tests and `just lint` after it); `just eval agents` replay equal to the 2026-11-07 baseline
 
 Notes:
+- Implemented by an `implementer` (opus, high) in this checkout, stopped once at the usage limit
+  and resumed. `POST /v1/scenarios/preview` (no write, no event), `save_scenario` and
+  `confirm_life_event` (user only, FORBIDDEN for agents), `GET /v1/scenarios` (headline
+  `total_difference`) and `GET /v1/scenarios/{id}`; money inputs in cents, refusals 422 with the
+  input named; confirm writes the stored changes (what the user saw), queues the recomputation and,
+  for income, the cross-check. Examples `scenario-preview.json` and `scenario-saved.json`, rebuilt
+  by a test.
+- Owner decisions during the run (log): a non-periodic change is confirmed once it starts
+  (409 `not_started` before) and supersedes as onboarding answers do; a limited take_job also
+  writes the month after with the income the scenario showed then (new spec field
+  `restore_after`; skipped when that month has its own confirmed income or no income came before).
+  Orchestrator: 409 `stale_result` only when a change would write a past month; monthly income
+  doesn't supersede a document's pending proposal; wages and totals carry the wage's provenance
+  (carried forward → estimated).
+- Outside Owns, minimal: `commands/_benefits.py` (`read_case_file`), `commands/_framework/errors.py`
+  and `__init__.py`, `api/commands.py` (the two 409s), `engines/rules/case_inputs.py`
+  (`income_month_of`), `engines/scenarios/{result,engine}.py` (wage provenance),
+  `domain/scenarios.py`, `scenarios/catalog.py`, `docs/catalog/scenarios/take_job.yaml` and
+  `docs/catalog/README.md` (`restore_after`), `queries/benefits.py` (`resolve_citations`), test
+  support and matrix files, `frontend/.../what-if/what-if.test.tsx` (fixture fields).
+- For 6.13: texts for the 409 codes `not_started` and `stale_result`; the confirm dialog should say
+  what confirming writes. Known limitations (log, owner to confirm): non-periodic facts without
+  validity; a recipient's `income.other_monthly` not written into a job's months; the situation
+  after a limited job; nothing restored when no income came before.
 
 ---
 

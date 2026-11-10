@@ -88,7 +88,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
+            "description": "Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month"
           },
           "422": {
             "description": "Validation Error",
@@ -158,7 +158,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
+            "description": "Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month"
           },
           "422": {
             "description": "Validation Error",
@@ -228,7 +228,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
+            "description": "Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month"
           },
           "422": {
             "description": "Validation Error",
@@ -298,7 +298,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
+            "description": "Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month"
           },
           "422": {
             "description": "Validation Error",
@@ -368,7 +368,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
+            "description": "Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month"
           },
           "422": {
             "description": "Validation Error",
@@ -438,7 +438,77 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
+            "description": "Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/commands/confirm_life_event": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Confirm Life Event",
+        "operationId": "confirm_life_event",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmLifeEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Actor not permitted"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "409": {
+            "description": "Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month"
           },
           "422": {
             "description": "Validation Error",
@@ -508,7 +578,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
+            "description": "Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month"
           },
           "422": {
             "description": "Validation Error",
@@ -578,7 +648,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
+            "description": "Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month"
           },
           "422": {
             "description": "Validation Error",
@@ -648,7 +718,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
+            "description": "Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month"
           },
           "422": {
             "description": "Validation Error",
@@ -718,7 +788,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
+            "description": "Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month"
           },
           "422": {
             "description": "Validation Error",
@@ -788,7 +858,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
+            "description": "Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month"
           },
           "422": {
             "description": "Validation Error",
@@ -858,7 +928,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
+            "description": "Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month"
           },
           "422": {
             "description": "Validation Error",
@@ -928,7 +998,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
+            "description": "Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month"
           },
           "422": {
             "description": "Validation Error",
@@ -998,7 +1068,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
+            "description": "Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month"
           },
           "422": {
             "description": "Validation Error",
@@ -1068,7 +1138,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
+            "description": "Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month"
           },
           "422": {
             "description": "Validation Error",
@@ -1138,7 +1208,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
+            "description": "Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month"
           },
           "422": {
             "description": "Validation Error",
@@ -1208,7 +1278,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
+            "description": "Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month"
           },
           "422": {
             "description": "Validation Error",
@@ -1278,7 +1348,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
+            "description": "Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month"
           },
           "422": {
             "description": "Validation Error",
@@ -1348,7 +1418,77 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
+            "description": "Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/commands/save_scenario": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Save Scenario",
+        "operationId": "save_scenario",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveScenario"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Actor not permitted"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "409": {
+            "description": "Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month"
           },
           "422": {
             "description": "Validation Error",
@@ -1418,7 +1558,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
+            "description": "Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month"
           },
           "422": {
             "description": "Validation Error",
@@ -1488,7 +1628,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
+            "description": "Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month"
           },
           "422": {
             "description": "Validation Error",
@@ -1558,7 +1698,7 @@
             "description": "Object missing or owned by another user"
           },
           "409": {
-            "description": "Invalid transition, idempotency conflict, or an outdated proposal"
+            "description": "Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month"
           },
           "422": {
             "description": "Validation Error",
@@ -1956,6 +2096,103 @@
             "HTTPBearer": []
           }
         ]
+      }
+    },
+    "/v1/scenarios/preview": {
+      "post": {
+        "tags": [
+          "views"
+        ],
+        "summary": "Post Scenario Preview",
+        "description": "A scenario computed from its inputs, stored nowhere and without an event (ADR-0029): a\nread with a body, for the What if form's live result.",
+        "operationId": "preview_scenario",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScenarioRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioResultView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "422": {
+            "description": "An input the scenario's spec refuses, named in `loc`"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/scenarios/{scenario_id}": {
+      "get": {
+        "tags": [
+          "views"
+        ],
+        "summary": "Get Scenario",
+        "operationId": "get_scenario",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Scenario Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/drafts": {
@@ -3385,6 +3622,15 @@
         ],
         "title": "CatalogView"
       },
+      "ChangeMode": {
+        "type": "string",
+        "enum": [
+          "set",
+          "add"
+        ],
+        "title": "ChangeMode",
+        "description": "`set`: the month's value becomes the change's value; `add`: it is added to the value the\nhousehold has (a second job beside the first)."
+      },
       "ChatAnswer": {
         "properties": {
           "kind": {
@@ -4280,6 +4526,21 @@
           "fact_id"
         ],
         "title": "ConfirmFact"
+      },
+      "ConfirmLifeEvent": {
+        "properties": {
+          "scenario_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Scenario Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scenario_id"
+        ],
+        "title": "ConfirmLifeEvent"
       },
       "CorrectFact": {
         "properties": {
@@ -9360,6 +9621,24 @@
         ],
         "title": "OnboardingState"
       },
+      "PaidAmountView": {
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/SourcedMoney"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/ObjectRef"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount",
+          "decision"
+        ],
+        "title": "PaidAmountView",
+        "description": "What an active decision pays in the month."
+      },
       "ParameterUnit": {
         "type": "string",
         "enum": [
@@ -10160,6 +10439,34 @@
         "title": "RuleSource",
         "description": "A statute section a deadline rule follows. For a Finlex source `section_version_id` is the\nwording in force on the day the deadline was computed; None for an EU source (text only) and\nwhen the corpus has no wording served that day."
       },
+      "SaveScenario": {
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/ScenarioType"
+          },
+          "inputs": {
+            "patternProperties": {
+              "^[a-z0-9][a-z0-9_]*$": {
+                "$ref": "#/components/schemas/ScenarioInputValueInput"
+              }
+            },
+            "propertyNames": {
+              "maxLength": 64
+            },
+            "type": "object",
+            "maxProperties": 32,
+            "title": "Inputs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "inputs"
+        ],
+        "title": "SaveScenario",
+        "description": "A scenario type and its inputs, as for the preview."
+      },
       "Scenario": {
         "properties": {
           "id": {
@@ -10234,6 +10541,249 @@
           "status"
         ],
         "title": "Scenario"
+      },
+      "ScenarioBenefitMonthView": {
+        "properties": {
+          "benefit": {
+            "$ref": "#/components/schemas/BenefitCode"
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/ScenarioSideView"
+          },
+          "scenario": {
+            "$ref": "#/components/schemas/ScenarioSideView"
+          },
+          "difference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourcedMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paid": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaidAmountView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paid_differs": {
+            "type": "boolean",
+            "title": "Paid Differs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "benefit",
+          "baseline",
+          "scenario",
+          "difference",
+          "paid",
+          "paid_differs"
+        ],
+        "title": "ScenarioBenefitMonthView"
+      },
+      "ScenarioChangeView": {
+        "properties": {
+          "fact_key": {
+            "type": "string",
+            "title": "Fact Key"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/ChangeMode"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MoneyValue"
+              },
+              {
+                "$ref": "#/components/schemas/IntegerValue"
+              },
+              {
+                "$ref": "#/components/schemas/BooleanValue"
+              },
+              {
+                "$ref": "#/components/schemas/DateValue"
+              },
+              {
+                "$ref": "#/components/schemas/PeriodValue"
+              },
+              {
+                "$ref": "#/components/schemas/CodeValue"
+              }
+            ],
+            "title": "Value",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "boolean": "#/components/schemas/BooleanValue",
+                "code": "#/components/schemas/CodeValue",
+                "date": "#/components/schemas/DateValue",
+                "integer": "#/components/schemas/IntegerValue",
+                "money": "#/components/schemas/MoneyValue",
+                "period": "#/components/schemas/PeriodValue"
+              }
+            }
+          },
+          "first_month": {
+            "type": "string",
+            "format": "date",
+            "title": "First Month"
+          },
+          "months": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Months"
+          },
+          "restore_month": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restore Month"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fact_key",
+          "mode",
+          "value",
+          "first_month",
+          "months",
+          "restore_month"
+        ],
+        "title": "ScenarioChangeView",
+        "description": "A fact the scenario sets, as resolved from its inputs: what confirming it creates. Monthly\nincome from `first_month` for `months` months; another fact (`months` None) replaces the\ncurrent one, confirmable once `first_month` has started. `add` adds to the current value."
+      },
+      "ScenarioDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ScenarioType"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ScenarioStatus"
+          },
+          "inputs": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ScenarioInputValue"
+            },
+            "type": "object",
+            "title": "Inputs"
+          },
+          "total_difference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourcedMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rules_version": {
+            "type": "string",
+            "title": "Rules Version"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScenarioResultView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "status",
+          "inputs",
+          "total_difference",
+          "rules_version",
+          "computed_at",
+          "created_at",
+          "updated_at",
+          "result"
+        ],
+        "title": "ScenarioDetail"
+      },
+      "ScenarioInputValue": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Money"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string",
+            "maxLength": 64
+          }
+        ]
+      },
+      "ScenarioInputValueInput": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/MoneyInput"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string",
+            "maxLength": 64
+          }
+        ]
       },
       "ScenarioInputView": {
         "properties": {
@@ -10351,14 +10901,41 @@
           "status": {
             "$ref": "#/components/schemas/ScenarioStatus"
           },
+          "inputs": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ScenarioInputValue"
+            },
+            "type": "object",
+            "title": "Inputs"
+          },
+          "total_difference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourcedMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "rules_version": {
             "type": "string",
             "title": "Rules Version"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
           },
           "created_at": {
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
           }
         },
         "additionalProperties": false,
@@ -10367,10 +10944,239 @@
           "id",
           "type",
           "status",
+          "inputs",
+          "total_difference",
           "rules_version",
-          "created_at"
+          "computed_at",
+          "created_at",
+          "updated_at"
         ],
         "title": "ScenarioItem"
+      },
+      "ScenarioMonthView": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "benefits": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioBenefitMonthView"
+            },
+            "type": "array",
+            "title": "Benefits"
+          },
+          "baseline_wages": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourcedMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scenario_wages": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourcedMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "baseline_total": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourcedMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scenario_total": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourcedMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total_difference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourcedMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "month",
+          "benefits",
+          "baseline_wages",
+          "scenario_wages",
+          "baseline_total",
+          "scenario_total",
+          "total_difference"
+        ],
+        "title": "ScenarioMonthView"
+      },
+      "ScenarioRequest": {
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/ScenarioType"
+          },
+          "inputs": {
+            "patternProperties": {
+              "^[a-z0-9][a-z0-9_]*$": {
+                "$ref": "#/components/schemas/ScenarioInputValueInput"
+              }
+            },
+            "propertyNames": {
+              "maxLength": 64
+            },
+            "type": "object",
+            "maxProperties": 32,
+            "title": "Inputs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "inputs"
+        ],
+        "title": "ScenarioRequest",
+        "description": "A scenario as the What if form sends it; the spec decides what each input must be."
+      },
+      "ScenarioResultView": {
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/ScenarioType"
+          },
+          "spec_version": {
+            "type": "integer",
+            "title": "Spec Version"
+          },
+          "rules_version": {
+            "type": "string",
+            "title": "Rules Version"
+          },
+          "current_month": {
+            "type": "string",
+            "format": "date",
+            "title": "Current Month"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioChangeView"
+            },
+            "type": "array",
+            "title": "Changes"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioMonthView"
+            },
+            "type": "array",
+            "title": "Months"
+          },
+          "total_difference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourcedMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "what_changes": {
+            "items": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9][a-z0-9_]*$"
+            },
+            "type": "array",
+            "title": "What Changes"
+          },
+          "traces": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioTraceView"
+            },
+            "type": "array",
+            "title": "Traces"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "spec_version",
+          "rules_version",
+          "current_month",
+          "changes",
+          "months",
+          "total_difference",
+          "what_changes",
+          "traces"
+        ],
+        "title": "ScenarioResultView"
+      },
+      "ScenarioSideView": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourcedMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReasonCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing"
+          },
+          "applies": {
+            "type": "boolean",
+            "title": "Applies"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount",
+          "reason",
+          "missing",
+          "applies"
+        ],
+        "title": "ScenarioSideView",
+        "description": "A benefit's amount on one side of one month, or the rules' reason for none (`missing`\nnames the facts or the parameter lacking). `applies` false: yleistuki doesn't apply to the\nsituation, so it is zero."
       },
       "ScenarioSourceView": {
         "properties": {
@@ -10440,6 +11246,39 @@
           "confirmed"
         ],
         "title": "ScenarioStatus"
+      },
+      "ScenarioTraceView": {
+        "properties": {
+          "benefit": {
+            "$ref": "#/components/schemas/BenefitCode"
+          },
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "amount_changes": {
+            "type": "boolean",
+            "title": "Amount Changes"
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/TraceView"
+          },
+          "scenario": {
+            "$ref": "#/components/schemas/TraceView"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "benefit",
+          "month",
+          "amount_changes",
+          "baseline",
+          "scenario"
+        ],
+        "title": "ScenarioTraceView",
+        "description": "How a benefit was calculated on both sides in the first month its amount changes; when it\ndoesn't (`amount_changes` false), the first month whose inputs change."
       },
       "ScenarioType": {
         "type": "string",

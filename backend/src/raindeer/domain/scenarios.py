@@ -183,6 +183,14 @@ class MonthRef(DomainModel):
     offset: int = Field(default=0, ge=0, le=SCENARIO_MONTHS)
 
 
+class Restore(DomainModel):
+    """After its months, a periodic change gives the next month back the value the rules read
+    before it (a job of a set duration: the income before the job), so the confirmed facts don't
+    carry the change on (D17); not when `unless` holds (until further notice)."""
+
+    unless: Condition | None = None
+
+
 class Change(DomainModel):
     """One fact the scenario sets. `months` is for how many months a periodic fact holds; a fact
     that isn't periodic holds from the start month until changed."""
@@ -193,6 +201,7 @@ class Change(DomainModel):
     from_month: MonthRef
     months: ValueSpec | None = None
     when: Condition | None = None
+    restore_after: Restore | None = None
 
 
 class QuoteTexts(DomainModel):
@@ -247,6 +256,7 @@ class ExpectedChange(DomainModel):
     value: StrictInt | StrictBool | Code
     first_month: date
     months: int | None = None
+    restore_month: date | None = None
 
 
 class GoldenCase(DomainModel):
@@ -387,13 +397,15 @@ def check_inputs(
 
 
 class ResolvedChange(DomainModel):
-    """A fact the scenario sets, from `first_month` for `months` months (None: until changed)."""
+    """A fact the scenario sets, from `first_month` for `months` months (None: until changed).
+    `restore_month`: the month after, which gets back the value from before the change."""
 
     fact_key: str
     mode: ChangeMode
     value: FactValue
     first_month: date
     months: int | None = None
+    restore_month: date | None = None
 
 
 def _applies(condition: Condition | None, inputs: Mapping[str, InputScalar]) -> bool:
@@ -445,16 +457,23 @@ def resolve_changes(
         start = inputs[change.from_month.input]
         if not isinstance(start, date):
             raise ValueError("inconsistent spec: from_month names a month input")
+        first = add_months(start, change.from_month.offset)
         months = None
         if change.months is not None:
             months = _whole_number(_scalar(change.months, inputs), "months")
+        restore = None
+        after = change.restore_after
+        unless = None if after is None else after.unless
+        if months is not None and after is not None and not (unless and _applies(unless, inputs)):
+            restore = add_months(first, months)
         resolved.append(
             ResolvedChange(
                 fact_key=change.fact_key,
                 mode=change.mode,
                 value=scalar_fact_value(change.fact_key, _scalar(change.value, inputs)),
-                first_month=add_months(start, change.from_month.offset),
+                first_month=first,
                 months=months,
+                restore_month=restore,
             )
         )
     return tuple(resolved)

@@ -403,7 +403,7 @@ def served_version_id(versions: Sequence[SectionVersion], day: date, label: str)
     return candidates[0].id if candidates else None
 
 
-async def _resolve(ctx: ViewContext, keys: set[CitationKey]) -> dict[CitationKey, UUID]:
+async def resolve_citations(ctx: ViewContext, keys: set[CitationKey]) -> dict[CitationKey, UUID]:
     """The Finnish section version in force for each citation, where the corpus holds one;
     one query for all of them."""
     stored = await CorpusRepository(ctx.session).stored_wordings(
@@ -483,4 +483,4 @@ async def load_benefits(ctx: ViewContext) -> BenefitsView:
     benefits = await sorted_benefits(ctx)
     stored = {benefit.id: stored_assessment(benefit) for benefit in benefits}
     keys = {key for item in stored.values() for t in _traces(item) for key in citation_keys(t)}
-    return benefits_view(benefits, decisions, stored, await _resolve(ctx, keys))
+    return benefits_view(benefits, decisions, stored, await resolve_citations(ctx, keys))

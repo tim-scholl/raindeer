@@ -77,11 +77,18 @@ def test_each_spec_has_two_golden_cases_that_resolve_as_stated(
     for case in spec.golden_cases:
         inputs = check_inputs(spec, case.inputs, case.current_month)
         got = [
-            (c.fact_key, c.mode, c.first_month, c.months, c.value)
+            (c.fact_key, c.mode, c.first_month, c.months, c.restore_month, c.value)
             for c in resolve_changes(spec, inputs)
         ]
         want = [
-            (e.fact_key, e.mode, e.first_month, e.months, _fact_value(e.fact_key, e.value))
+            (
+                e.fact_key,
+                e.mode,
+                e.first_month,
+                e.months,
+                e.restore_month,
+                _fact_value(e.fact_key, e.value),
+            )
             for e in case.changes
         ]
         assert got == want, case.name
@@ -150,6 +157,27 @@ def test_a_job_beside_the_current_one_adds_and_a_replacing_job_sets() -> None:
 def _item(scenario_type: ScenarioType, code: str) -> Any:
     (found,) = [i for i in SPECS[scenario_type].what_changes if i.code == code]
     return found
+
+
+def test_a_job_of_a_set_duration_gives_the_month_after_it_back_its_earlier_income() -> None:
+    # Owner, task 6.11 review: confirming writes that month too, so the facts match the result.
+    spec = SPECS[ScenarioType.TAKE_JOB]
+    base = {
+        "gross_monthly_pay": 1600,
+        "work_time": "full_time",
+        "start_month": date(2026, 12, 1),
+        "replaces_current_job": False,
+    }
+    for duration, restore in (
+        ("one_month", date(2027, 1, 1)),
+        ("three_months", date(2027, 3, 1)),
+        ("six_months", date(2027, 6, 1)),
+        ("until_further_notice", None),
+    ):
+        (change,) = resolve_changes(spec, check_inputs(spec, base | {"duration": duration}, NOW))
+        assert change.restore_month == restore, duration
+    for change in SPECS[ScenarioType.JOB_ENDS].changes:
+        assert change.restore_after is None
 
 
 def test_the_move_item_fires_for_a_move_and_the_rent_item_for_a_rent_change_only() -> None:
@@ -310,6 +338,22 @@ def _input_that_changes_nothing(spec: dict[str, Any]) -> None:
     spec["inputs"].append({"name": "bonus", "kind": "boolean"})
 
 
+def _restore_on_a_fact_that_isnt_periodic(spec: dict[str, Any]) -> None:
+    spec["changes"][2]["restore_after"] = {}
+
+
+def _restore_unless_an_unknown_input(spec: dict[str, Any]) -> None:
+    spec["changes"][0]["restore_after"]["unless"]["input"] = "tenure"
+
+
+def _restore_unless_a_benefit(spec: dict[str, Any]) -> None:
+    spec["changes"][0]["restore_after"]["unless"] = {"benefits": ["yleistuki"]}
+
+
+def _golden_restore_that_resolution_doesnt_give(spec: dict[str, Any]) -> None:
+    spec["golden_cases"][0]["changes"][0]["restore_month"] = date(2027, 6, 1)
+
+
 def _change_reads_an_unknown_input(spec: dict[str, Any]) -> None:
     spec["changes"][0]["value"]["input"] = "salary"
 
@@ -438,6 +482,10 @@ REFUSED: list[Callable[[dict[str, Any]], None]] = [
     _repeated_input,
     _input_that_changes_nothing,
     _change_reads_an_unknown_input,
+    _restore_on_a_fact_that_isnt_periodic,
+    _restore_unless_an_unknown_input,
+    _restore_unless_a_benefit,
+    _golden_restore_that_resolution_doesnt_give,
     _input_of_the_wrong_kind_for_the_fact,
     _start_that_is_not_a_month_input,
     _map_that_misses_a_code,

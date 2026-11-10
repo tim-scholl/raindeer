@@ -271,7 +271,7 @@ def _component(fact: Fact, kind: IncomeKind, earner: Earner) -> IncomeComponent:
     )
 
 
-def _income_month(case: CaseFile, month: date) -> date | None:
+def income_month_of(case: CaseFile, month: date) -> date | None:
     """The month itself if it has income, else the latest earlier month with income."""
     months = [
         fact_month(f.key, f.valid_from)
@@ -335,7 +335,7 @@ def month_inputs(case: CaseFile, month: date) -> MonthInputs:
     _check_month(month)
     missing: list[str] = []
     home = _home(case, month, missing)
-    income_month = _income_month(case, month)
+    income_month = income_month_of(case, month)
     if income_month is None:
         missing.append(EARNED)
     if home is None or income_month is None:

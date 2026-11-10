@@ -40,7 +40,13 @@ USER_ONLY_COMMANDS = [
 # below.
 # post_chat_message's optional thread and context: test_commands_chat.py.
 OPTIONAL_SOURCE = {"create_draft", "add_obligation", "post_chat_message"}
-WITHOUT_OBJECT = {"answer_onboarding", "update_preferences", "export_case_file", "delete_account"}
+WITHOUT_OBJECT = {
+    "answer_onboarding",
+    "update_preferences",
+    "export_case_file",
+    "delete_account",
+    "save_scenario",
+}
 # Commands whose input names the new object they create: a taken id is tested per command
 # (test_commands_register_document.py).
 CREATES_NAMED_OBJECT = {"register_document"}

@@ -97,6 +97,7 @@ class _Computed:
     sides: Mapping[BenefitCode, Side]
     traces: Mapping[BenefitCode, Trace]
     wages: Money | None
+    wages_provenance: ProvenanceKind | None
 
 
 # --- Inputs ----------------------------------------------------------------------------------
@@ -260,6 +261,7 @@ def _refused(
         sides={code: side for code in BENEFITS},
         traces={code: _refused_trace(code, month, reason, tables) for code in BENEFITS},
         wages=None,
+        wages_provenance=None,
     )
 
 
@@ -292,7 +294,25 @@ def _compute(
         sides[result.benefit] = side
         traces[result.benefit] = trace
     wages = sum((c.amount for c in inputs.income if c.kind is IncomeKind.WAGES), Money.zero())
-    return _Computed(sides=sides, traces=traces, wages=wages)
+    return _Computed(
+        sides=sides, traces=traces, wages=wages, wages_provenance=_wages_provenance(inputs)
+    )
+
+
+def _wages_provenance(inputs: MonthInputs) -> ProvenanceKind:
+    """A wage from a fact carried forward from an earlier month is an estimate (D17); one the
+    scenario sets has no source fact and is told by the user. Several sources: calculated."""
+    carried = Assumption.INCOME_CARRIED_FORWARD in inputs.assumptions
+    found = {
+        ProvenanceKind.ESTIMATED if carried and c.sources else c.provenance
+        for c in inputs.income
+        if c.kind is IncomeKind.WAGES
+    }
+    if not found:
+        return ProvenanceKind.ESTIMATED if carried else ProvenanceKind.CALCULATED
+    if ProvenanceKind.ESTIMATED in found:
+        return ProvenanceKind.ESTIMATED
+    return found.pop() if len(found) == 1 else ProvenanceKind.CALCULATED
 
 
 @dataclass(frozen=True, slots=True)
@@ -366,6 +386,8 @@ def _month_result(item: _Month) -> MonthResult:
         benefits=tuple(_benefit_month(item, code) for code in BENEFITS),
         baseline_wages=item.baseline.wages,
         scenario_wages=item.scenario.wages,
+        baseline_wages_provenance=item.baseline.wages_provenance,
+        scenario_wages_provenance=item.scenario.wages_provenance,
         baseline_total=baseline_total,
         scenario_total=scenario_total,
         total_difference=_difference(scenario_total, baseline_total),

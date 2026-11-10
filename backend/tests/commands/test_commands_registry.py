@@ -30,6 +30,8 @@ EXPECTED_POLICIES: dict[str, tuple[frozenset[ActorKind], AgentMode]] = {
     "answer_onboarding": (frozenset({USER, AGENT}), AgentMode.PROPOSE),
     "complete_deadline": (frozenset({USER}), AgentMode.FORBIDDEN),
     "confirm_fact": (frozenset({USER}), AgentMode.FORBIDDEN),
+    # Users only until agents get scenarios (D18, ADR-0029).
+    "confirm_life_event": (frozenset({USER}), AgentMode.FORBIDDEN),
     "correct_fact": (frozenset({USER}), AgentMode.FORBIDDEN),
     "create_draft": (frozenset({USER, AGENT}), AgentMode.DIRECT),
     "delete_account": (frozenset({USER}), AgentMode.FORBIDDEN),
@@ -65,6 +67,7 @@ EXPECTED_POLICIES: dict[str, tuple[frozenset[ActorKind], AgentMode]] = {
     "retry_document": (frozenset({USER}), AgentMode.FORBIDDEN),
     # Agents can't review documents until an ADR gives them a propose mode (ADR-0016).
     "review_document": (frozenset({USER}), AgentMode.FORBIDDEN),
+    "save_scenario": (frozenset({USER}), AgentMode.FORBIDDEN),
     "start_document_intake": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
     "track_deadline": (frozenset({USER, AGENT}), AgentMode.PROPOSE),
     "update_draft_fields": (frozenset({USER, AGENT}), AgentMode.DIRECT),

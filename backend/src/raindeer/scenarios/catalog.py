@@ -26,6 +26,7 @@ from raindeer.domain.fact_keys import FACT_KEYS, FactValueError, fact_key, valid
 from raindeer.domain.kinds import ScenarioType
 from raindeer.domain.scenarios import (
     SCENARIO_MONTHS,
+    Change,
     ChangeMode,
     Condition,
     InputKind,
@@ -183,6 +184,20 @@ def _months_problems(spec: ScenarioSpec, label: str, months: ValueSpec) -> list[
     return []
 
 
+def _restore_problems(spec: ScenarioSpec, label: str, change: Change) -> list[str]:
+    """Only a periodic change ends and gives back the earlier value; `unless` names an input."""
+    restore = change.restore_after
+    if restore is None:
+        return []
+    problems: list[str] = []
+    if change.months is None:
+        problems.append(f"{label}: restore_after goes with a periodic change")
+    unless = restore.unless
+    if unless is not None and (unless.benefits or unless.input is None):
+        problems.append(f"{label}: restore_after's unless names an input, not benefits")
+    return problems + _condition_problems(spec, f"{label} restore_after", unless)
+
+
 def _change_problems(spec: ScenarioSpec) -> list[str]:
     problems: list[str] = []
     for index, change in enumerate(spec.changes):
@@ -207,6 +222,7 @@ def _change_problems(spec: ScenarioSpec) -> list[str]:
         if change.when is not None and change.when.benefits:
             problems.append(f"{label}: a change can't depend on the benefits, only on inputs")
         problems += _condition_problems(spec, label, change.when)
+        problems += _restore_problems(spec, label, change)
     repeated = _repeated(c.fact_key for c in spec.changes)
     for key in repeated:
         if any(c.when is None for c in spec.changes if c.fact_key == key):
@@ -221,8 +237,10 @@ def _used_inputs(spec: ScenarioSpec) -> set[str]:
         for value in (change.value, change.months):
             if value is not None and value.input is not None:
                 used.add(value.input)
-        if change.when is not None and change.when.input is not None:
-            used.add(change.when.input)
+        unless = None if change.restore_after is None else change.restore_after.unless
+        for condition in (change.when, unless):
+            if condition is not None and condition.input is not None:
+                used.add(condition.input)
     for item in spec.what_changes:
         if item.when is not None and item.when.input is not None:
             used.add(item.when.input)
@@ -281,16 +299,20 @@ def _golden_problems(spec: ScenarioSpec) -> list[str]:
                     e.mode,
                     e.first_month,
                     e.months,
+                    e.restore_month,
                     scalar_fact_value(e.fact_key, e.value),
                 )
                 for e in case.changes
             ]
-            for e, value in zip(case.changes, [w[4] for w in want], strict=True):
+            for e, value in zip(case.changes, [w[5] for w in want], strict=True):
                 validate_fact_value(e.fact_key, value)
         except (ScenarioInputError, FactValueError, KeyError, ValueError) as error:
             problems.append(f"{label}: {error}")
             continue
-        if [(c.fact_key, c.mode, c.first_month, c.months, c.value) for c in got] != want:
+        resolved = [
+            (c.fact_key, c.mode, c.first_month, c.months, c.restore_month, c.value) for c in got
+        ]
+        if resolved != want:
             problems.append(f"{label}: resolving the inputs doesn't give the stated changes")
     return problems
 

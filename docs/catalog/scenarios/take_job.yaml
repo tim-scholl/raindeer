@@ -43,6 +43,10 @@ changes:
       input: duration
       map: {one_month: 1, three_months: 3, six_months: 6, until_further_notice: 6}
     when: {input: replaces_current_job, equals: true}
+    # The month after a job of a set duration gets back the income from before the job, so the
+    # confirmed facts don't carry the job's pay on (owner, task 6.11).
+    restore_after:
+      unless: {input: duration, equals: until_further_notice}
   - fact_key: income.earned_monthly_gross
     mode: add
     value: {input: gross_monthly_pay}
@@ -51,6 +55,8 @@ changes:
       input: duration
       map: {one_month: 1, three_months: 3, six_months: 6, until_further_notice: 6}
     when: {input: replaces_current_job, equals: false}
+    restore_after:
+      unless: {input: duration, equals: until_further_notice}
   - fact_key: situation.main
     value:
       input: work_time
@@ -131,7 +137,7 @@ golden_cases:
       duration: three_months
       replaces_current_job: true
     changes:
-      - {fact_key: income.earned_monthly_gross, mode: set, value: 1600, first_month: 2026-12-01, months: 3}
+      - {fact_key: income.earned_monthly_gross, mode: set, value: 1600, first_month: 2026-12-01, months: 3, restore_month: 2027-03-01}
       - {fact_key: situation.main, mode: set, value: full_time_work, first_month: 2026-12-01}
   - name: extra_part_time_job_until_further_notice
     current_month: 2026-11-01

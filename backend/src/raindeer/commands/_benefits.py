@@ -9,6 +9,8 @@ see it, and writing the benefit rows.
 from decimal import Decimal
 from uuid import UUID
 
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from raindeer.commands._case import touched_at
 from raindeer.commands._framework import CommandContext
 from raindeer.db.repositories import (
@@ -26,6 +28,7 @@ from raindeer.domain.statuses import DocumentStatus, FactStatus
 from raindeer.engines.rules.assess import Assessment, StoredAssessment
 from raindeer.engines.rules.case_inputs import CaseFile, withholding_rate
 from raindeer.engines.rules.inputs import InputValue
+from raindeer.security.crypto import FieldCipher
 
 RECOMPUTE_TASK = "raindeer.worker.recompute_benefits"
 # The system actor's name on the job's events.
@@ -39,25 +42,30 @@ def benefit_ref(benefit: Benefit) -> ResultRef:
 async def load_case_file(ctx: CommandContext) -> CaseFile:
     """The confirmed facts, every decision (a revision's superseded rows tell a change) and the
     withholding rate of the latest reviewed payslip (D11)."""
-    facts = await FactRepository(ctx.session, ctx.cipher).list(status=FactStatus.CONFIRMED)
-    decisions = await DecisionRepository(ctx.session, ctx.cipher).list()
+    return await read_case_file(ctx.session, ctx.cipher)
+
+
+async def read_case_file(session: AsyncSession, cipher: FieldCipher) -> CaseFile:
+    """`load_case_file` for a read without a command: the scenario preview (task 6.11)."""
+    facts = await FactRepository(session, cipher).list(status=FactStatus.CONFIRMED)
+    decisions = await DecisionRepository(session, cipher).list()
     return CaseFile(
         facts=tuple(facts),
         decisions=tuple(decisions),
-        withholding_rate=await _withholding_rate(ctx),
+        withholding_rate=await _withholding_rate(session, cipher),
     )
 
 
-async def _withholding_rate(ctx: CommandContext) -> InputValue[Decimal] | None:
+async def _withholding_rate(
+    session: AsyncSession, cipher: FieldCipher
+) -> InputValue[Decimal] | None:
     """The latest received reviewed payslip's rate; None without one or when it can't be read."""
-    documents = await DocumentRepository(ctx.session, ctx.cipher).list(
-        status=DocumentStatus.REVIEWED
-    )
+    documents = await DocumentRepository(session, cipher).list(status=DocumentStatus.REVIEWED)
     payslips = [d for d in documents if d.type is DocumentType.PAYSLIP]
     if not payslips:
         return None
     latest: Document = max(payslips, key=lambda d: (d.received_at, d.id))
-    extraction = await ExtractionRepository(ctx.session, ctx.cipher).latest_for_document(latest.id)
+    extraction = await ExtractionRepository(session, cipher).latest_for_document(latest.id)
     return None if extraction is None else withholding_rate(extraction)
 
 

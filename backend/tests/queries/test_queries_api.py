@@ -38,6 +38,7 @@ DETAIL_PATHS = [
     "/v1/decisions/{id}",
     "/v1/provenance/fact/{id}",
     "/v1/drafts/{id}",
+    "/v1/scenarios/{id}",
 ]
 
 EMPTY = {
@@ -238,6 +239,7 @@ def test_every_view_route_has_a_typed_response_model(app: FastAPI) -> None:
         "/v1/decisions/{decision_id}",
         "/v1/provenance/{object_type}/{object_id}",
         "/v1/drafts/{draft_id}",
+        "/v1/scenarios/{scenario_id}",
         # The agents' contract (task 7.1); answered 501 until their tasks land.
         "/v1/decisions/{decision_id}/explanation",
         "/v1/chat/threads",

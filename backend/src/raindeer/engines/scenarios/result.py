@@ -80,6 +80,11 @@ class MonthResult(DomainModel):
     benefits: tuple[BenefitMonth, ...]
     baseline_wages: Money | None
     scenario_wages: Money | None
+    # Where the wages come from: a fact's provenance, `user` for the scenario's own, `estimated`
+    # when carried forward from an earlier month (D17), `calculated` for a sum of several
+    # sources. None with the wages; also in results saved before task 6.11's review.
+    baseline_wages_provenance: ProvenanceKind | None = None
+    scenario_wages_provenance: ProvenanceKind | None = None
     baseline_total: Money | None
     scenario_total: Money | None
     total_difference: Money | None

@@ -22,6 +22,8 @@ response model, so an example can't drift from `backend/openapi.json`.
 | `decision-proposed.json` | `GET /v1/decisions/{id}`: the Kela decision's proposed row | `DecisionDetail` |
 | `decision-seeded.json` | `GET /v1/decisions/{id}`: Aleksi's seeded housing allowance decision (September's row) on the demo clock, its found deadline untracked | `DecisionDetail` |
 | `benefits-seeded.json` | `GET /v1/benefits`: Aleksi's three benefits for October 2026 with their traces, the housing allowance and yleistuki decisions' reproductions (task 6.8) | `BenefitsView` |
+| `scenario-preview.json` | `POST /v1/scenarios/preview`: Aleksi taking a 1 600 EUR job from November 2026 for three months, computed for October 2026 (task 6.11) | `ScenarioResultView` |
+| `scenario-saved.json` | `GET /v1/scenarios/{id}`: the same scenario saved | `ScenarioDetail` |
 | `now-seeded.json`, `now-tracked.json` | `GET /v1/now`: Aleksi's seeded case file on the demo clock, before and after tracking his found deadline | `NowView` |
 | `timeline-tracked.json` | `GET /v1/timeline`: the same case file after tracking that deadline | `TimelineView` |
 | `chat-answer.sse` | `POST /v1/chat`: an answer with tool calls | `ChatStreamEvent` per `data:` line |
@@ -52,6 +54,12 @@ so they resolve nowhere, and so is every other id (uuid5), which keeps the file 
 `tests/queries/test_queries_benefits_http.py` shows them resolving on the seeded database. It is
 about 43 kB compact: the list is the whole view, there is no per-benefit route. Re-generate it
 when the rules, the seed or the view change.
+
+The scenario examples are computed the same way: Aleksi's case file in memory, the scenario
+engine run for October 2026 with D12's reviewed parameters, written through the views' own
+mapping with uuid5 ids; `backend/tests/queries/test_queries_scenarios_examples.py` rebuilds them
+(`WRITE_EXAMPLES=1` rewrites them). Money inputs are cents, months ISO dates. Each is about
+130 kB with indentation, most of it the six traces (baseline and scenario per benefit).
 
 The A.2 examples are recorded on the dev stack with the development mapping (2026-11-09):
 `just seed aleksi --user aino.testi` (the dev clock, not the demo's), then `request_explanation`
