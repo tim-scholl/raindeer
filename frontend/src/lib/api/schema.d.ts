@@ -2837,6 +2837,11 @@ export interface components {
             /** Observed Sources */
             observed_sources: components["schemas"]["ObjectRef"][];
         };
+        /**
+         * InputKind
+         * @enum {string}
+         */
+        InputKind: "money" | "month" | "integer" | "choice" | "boolean" | "municipality";
         /** IntegerValue */
         IntegerValue: {
             /**
@@ -3542,6 +3547,31 @@ export interface components {
             rules_version: string;
             status: components["schemas"]["ScenarioStatus"];
         };
+        /**
+         * ScenarioInputView
+         * @description One question of a scenario's form. Which limits are set depends on the kind: `minimum` and
+         *     `maximum` (euros or persons) for money and integer, `min_offset` and `max_offset` (months
+         *     from the current month) for a month, `codes` for a choice.
+         */
+        ScenarioInputView: {
+            /** Name */
+            name: string;
+            kind: components["schemas"]["InputKind"];
+            /** Required */
+            required: boolean;
+            /** Default Fact Key */
+            default_fact_key: string | null;
+            /** Minimum */
+            minimum: number | null;
+            /** Maximum */
+            maximum: number | null;
+            /** Min Offset */
+            min_offset: number | null;
+            /** Max Offset */
+            max_offset: number | null;
+            /** Codes */
+            codes: string[] | null;
+        };
         /** ScenarioItem */
         ScenarioItem: {
             /**
@@ -3559,6 +3589,27 @@ export interface components {
              */
             created_at: string;
         };
+        /** ScenarioSourceView */
+        ScenarioSourceView: {
+            /** Statute Id */
+            statute_id: string;
+            /** Section Key */
+            section_key: string;
+        };
+        /**
+         * ScenarioSpecView
+         * @description A scenario type's catalog spec (ADR-0029), without working texts and golden cases.
+         */
+        ScenarioSpecView: {
+            /** Version */
+            version: number;
+            /** Inputs */
+            inputs: components["schemas"]["ScenarioInputView"][];
+            /** What Changes */
+            what_changes: components["schemas"]["WhatChangesView"][];
+            /** Confirm Fact Keys */
+            confirm_fact_keys: string[];
+        };
         /**
          * ScenarioStatus
          * @enum {string}
@@ -3573,6 +3624,7 @@ export interface components {
         /** ScenarioTypeEntry */
         ScenarioTypeEntry: {
             code: components["schemas"]["ScenarioType"];
+            spec: components["schemas"]["ScenarioSpecView"] | null;
         };
         /** ScenariosView */
         ScenariosView: {
@@ -3926,6 +3978,30 @@ export interface components {
             slot: string;
             /** Ref */
             ref: string | null;
+        };
+        /**
+         * WhatChangesKind
+         * @description `calculated`: a number or a comparison the engine works out (its trace sources it);
+         *     `your_action`: something the user does, with its legal source; `reminder`: something the user
+         *     should know, with its legal source.
+         * @enum {string}
+         */
+        WhatChangesKind: "calculated" | "your_action" | "reminder";
+        /**
+         * WhatChangesView
+         * @description An item of "what changes". Its text comes from the i18n files by `code`.
+         */
+        WhatChangesView: {
+            /** Code */
+            code: string;
+            kind: components["schemas"]["WhatChangesKind"];
+            /** Benefits */
+            benefits: components["schemas"]["BenefitCode"][];
+            /** Input */
+            input: string | null;
+            /** Equals */
+            equals: boolean | string | null;
+            source: components["schemas"]["ScenarioSourceView"] | null;
         };
     };
     responses: never;

@@ -4,8 +4,9 @@ The onboarding spec is read from `docs/catalog/onboarding.yaml` when the app sta
 question gets its value type, unit and codes from the fact key registry, not from the YAML.
 The working texts (`text_en`, `help_en`) are for review and are not served; the UI takes its
 texts from the i18n files. A draft type with a spec in `docs/catalog/drafts` carries it, without
-its templates, texts and golden cases (task 7.9); the other draft types are codes. Document and
-scenario types stay empty until phases 3 and 6.
+its templates, texts and golden cases (task 7.9); the other draft types are codes. A scenario type
+carries its spec from `docs/catalog/scenarios` the same way (task 6.9): the inputs, the
+what-changes codes and the facts a confirmation creates. Document types stay empty until phase 3.
 """
 
 from pathlib import Path
@@ -20,9 +21,11 @@ from raindeer.domain.fact_keys import FACT_KEYS, Unit, fact_key
 from raindeer.domain.findings import Identifier
 from raindeer.domain.kinds import AppealType, BenefitCode, DocumentType, Locale, ScenarioType
 from raindeer.domain.refs import ObjectType
+from raindeer.domain.scenarios import InputKind, ScenarioSpec, WhatChangesKind
 from raindeer.domain.values import Code, FactValueType
 from raindeer.drafts.catalog import DraftSpec, DraftSpecError, load_draft_specs
 from raindeer.queries._view import ViewModel
+from raindeer.scenarios.catalog import ScenarioSpecError, load_scenario_specs
 
 # Read from the repository checkout; an API image without the repo needs another way to ship
 # the catalog (parked in STATUS.md).
@@ -112,8 +115,55 @@ class DocumentTypeEntry(ViewModel):
     code: DocumentType
 
 
+class ScenarioInputView(ViewModel):
+    """One question of a scenario's form. Which limits are set depends on the kind: `minimum` and
+    `maximum` (euros or persons) for money and integer, `min_offset` and `max_offset` (months
+    from the current month) for a month, `codes` for a choice."""
+
+    name: Code
+    kind: InputKind
+    required: bool
+    # The fact whose current value fills the form in; None: no default.
+    default_fact_key: str | None
+    minimum: int | None
+    maximum: int | None
+    min_offset: int | None
+    max_offset: int | None
+    codes: list[Code] | None
+
+
+class ScenarioSourceView(ViewModel):
+    statute_id: StatuteId
+    section_key: SectionKey
+
+
+class WhatChangesView(ViewModel):
+    """An item of "what changes". Its text comes from the i18n files by `code`."""
+
+    code: Code
+    kind: WhatChangesKind
+    # Shown only when the household has one of these benefits; empty: always.
+    benefits: list[BenefitCode]
+    # Shown only when this input has this value (a boolean's true or false, a choice's code).
+    input: Code | None
+    equals: bool | Code | None
+    # The corpus section behind a your_action or reminder item; None for a calculated one.
+    source: ScenarioSourceView | None
+
+
+class ScenarioSpecView(ViewModel):
+    """A scenario type's catalog spec (ADR-0029), without working texts and golden cases."""
+
+    version: NonNegativeInt
+    inputs: list[ScenarioInputView]
+    what_changes: list[WhatChangesView]
+    # The facts confirming the scenario creates.
+    confirm_fact_keys: list[str]
+
+
 class ScenarioTypeEntry(ViewModel):
     code: ScenarioType
+    spec: ScenarioSpecView | None
 
 
 class DraftSourceSpec(ViewModel):
@@ -213,8 +263,44 @@ def _draft_spec_view(spec: DraftSpec) -> DraftSpecView:
     )
 
 
+def _scenario_spec_view(spec: ScenarioSpec) -> ScenarioSpecView:
+    return ScenarioSpecView(
+        version=spec.version,
+        inputs=[
+            ScenarioInputView(
+                name=i.name,
+                kind=i.kind,
+                required=i.required,
+                default_fact_key=i.default_from,
+                minimum=i.minimum,
+                maximum=i.maximum,
+                min_offset=i.min_offset,
+                max_offset=i.max_offset,
+                codes=None if i.codes is None else list(i.codes),
+            )
+            for i in spec.inputs
+        ],
+        what_changes=[
+            WhatChangesView(
+                code=w.code,
+                kind=w.kind,
+                benefits=[] if w.when is None else list(w.when.benefits),
+                input=None if w.when is None else w.when.input,
+                equals=None if w.when is None else w.when.equals,
+                source=None
+                if w.source is None
+                else ScenarioSourceView(statute_id=w.source.statute, section_key=w.source.section),
+            )
+            for w in spec.what_changes
+        ],
+        confirm_fact_keys=list(spec.on_confirm.facts),
+    )
+
+
 def load_catalog(
-    onboarding_path: Path | None = None, drafts_dir: Path | None = None
+    onboarding_path: Path | None = None,
+    drafts_dir: Path | None = None,
+    scenarios_dir: Path | None = None,
 ) -> CatalogView:
     """Read and check the catalog files. Raises CatalogError, so a broken spec stops startup."""
     onboarding_path = onboarding_path or ONBOARDING_SPEC
@@ -227,6 +313,10 @@ def load_catalog(
         draft_specs = load_draft_specs(drafts_dir)
     except DraftSpecError as error:
         raise CatalogError(str(error)) from error
+    try:
+        scenario_specs = load_scenario_specs(scenarios_dir)
+    except ScenarioSpecError as error:
+        raise CatalogError(str(error)) from error
     onboarding = OnboardingCatalog(
         version=spec.version,
         sections=[
@@ -236,7 +326,13 @@ def load_catalog(
     )
     return CatalogView(
         document_types=[],
-        scenario_types=[],
+        scenario_types=[
+            ScenarioTypeEntry(
+                code=code,
+                spec=_scenario_spec_view(scenario_specs[code]) if code in scenario_specs else None,
+            )
+            for code in ScenarioType
+        ],
         draft_types=[
             DraftTypeEntry(
                 code=code,

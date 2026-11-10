@@ -671,7 +671,7 @@ Notes:
 ---
 
 ## 6.9 Scenario specs, loader and catalog
-Status: in progress
+Status: done (2026-11-10)
 Model: sonnet high
 Owns: docs/catalog/scenarios/{take_job,job_ends,move_or_rent_change,household_change}.yaml,
 docs/catalog/README.md (the scenario specs section), backend/src/raindeer/scenarios/
@@ -693,11 +693,33 @@ Checks: `just lint test` (the frontend schema check included)
   fact keys; what-changes codes), without working texts.
 
 Done when:
-- [ ] The four specs load; each refusal rule has a test with a broken spec (tests)
-- [ ] `GET /v1/catalog` lists the four types with their inputs (test over HTTP); `just lint test`
-  green
+- [x] The four specs load; each refusal rule has a test with a broken spec (tests) —
+  `tests/scenarios/test_scenarios_catalog.py` (42 refusal cases, each checked by the reviewer to
+  fail for its intended reason)
+- [x] `GET /v1/catalog` lists the four types with their inputs (test over HTTP); `just lint test`
+  green — `tests/queries/test_queries_catalog.py`; 7801 passed, 4 skipped, frontend 338 (with 6.5)
 
 Notes:
+- Implemented by an `implementer` (sonnet, high) in this checkout. Outside Owns:
+  `scenarios/citations.py`, `tests/corpus/test_corpus_scenario_citations.py` (the citation DB
+  test lives in `tests/corpus` for its `sync` helper), and the scenario tests in
+  `tests/queries/test_queries_catalog.py` and `tests/commands/test_commands_onboarding_catalog.py`
+  (the onboarding list grows by the new key). The tests were written alongside the code, not
+  seen failing first; the review fixes' tests were.
+- Spec format in `docs/catalog/README.md`: `changes` with `mode: set|add`, `value`,
+  `from_month`, `months`, `when`; `check_inputs` and `resolve_changes` in `domain/scenarios.py`
+  for 6.10 and 6.11; "until further notice" is six months; `ScenarioTypeEntry.spec` nullable;
+  `WhatChangesView` serves benefit and input conditions.
+- Review fixes (legal content following the cited sections): 938/2014 § 20 4 kohta only for a
+  move (new input `moves`); a rent change without a move gets § 20 5 kohta's item, whose text
+  names the 50 EUR decrease threshold; § 20 6 kohta's item names the 400 EUR rise threshold;
+  `situation.main` is set only when the new job replaces the current one.
+- For 6.10: the `IncomeKind` of `household.others_income_monthly_gross` is open;
+  `situation.main` has no `MonthInputs` field. For 6.13: `gross_monthly_pay`'s default
+  (current earned income, may be 0) is below its minimum 1.
+- Needs owner review: the what-changes items and their sections (938/2014 § 20 4, 5 and 6 kohta
+  and § 27; 48/2026 § 22, whose reference to 1290/2002 11 luku 4 § can't be checked in the corpus;
+  1412/1997 §§ 17 and 18) and which items go on which type.
 
 ---
 

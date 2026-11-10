@@ -83,6 +83,9 @@ _SPECS = [
     # Household: people who live and share costs with the user, the user included.
     _spec("household.adults", _I, Unit.PERSONS),
     _spec("household.children", _I, Unit.PERSONS),
+    # The other adults' gross income together; set by a household change (ADR-0029), not asked in
+    # onboarding yet. Not periodic: it holds from its validity start until changed.
+    _spec("household.others_income_monthly_gross", _M, Unit.EUR_PER_MONTH),
     # Housing and rent
     _spec(
         "housing.type",

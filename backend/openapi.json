@@ -2767,7 +2767,7 @@
               "$ref": "#/components/schemas/OnboardingAnswer"
             },
             "type": "array",
-            "maxItems": 15,
+            "maxItems": 16,
             "title": "Answers"
           }
         },
@@ -8150,6 +8150,18 @@
         ],
         "title": "IncomeMismatchPayload"
       },
+      "InputKind": {
+        "type": "string",
+        "enum": [
+          "money",
+          "month",
+          "integer",
+          "choice",
+          "boolean",
+          "municipality"
+        ],
+        "title": "InputKind"
+      },
       "IntegerValue": {
         "properties": {
           "type": {
@@ -10006,6 +10018,109 @@
         ],
         "title": "Scenario"
       },
+      "ScenarioInputView": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_]*$",
+            "title": "Name"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/InputKind"
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required"
+          },
+          "default_fact_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Fact Key"
+          },
+          "minimum": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimum"
+          },
+          "maximum": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximum"
+          },
+          "min_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Offset"
+          },
+          "max_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Offset"
+          },
+          "codes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "pattern": "^[a-z0-9][a-z0-9_]*$"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "kind",
+          "required",
+          "default_fact_key",
+          "minimum",
+          "maximum",
+          "min_offset",
+          "max_offset",
+          "codes"
+        ],
+        "title": "ScenarioInputView",
+        "description": "One question of a scenario's form. Which limits are set depends on the kind: `minimum` and\n`maximum` (euros or persons) for money and integer, `min_offset` and `max_offset` (months\nfrom the current month) for a month, `codes` for a choice."
+      },
       "ScenarioItem": {
         "properties": {
           "id": {
@@ -10040,6 +10155,67 @@
         ],
         "title": "ScenarioItem"
       },
+      "ScenarioSourceView": {
+        "properties": {
+          "statute_id": {
+            "type": "string",
+            "pattern": "^[1-9]\\d*/\\d{4}$",
+            "title": "Statute Id"
+          },
+          "section_key": {
+            "type": "string",
+            "pattern": "^(\\d+[a-z]{0,2}:)?\\d+[a-z]{0,2}$",
+            "title": "Section Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "statute_id",
+          "section_key"
+        ],
+        "title": "ScenarioSourceView"
+      },
+      "ScenarioSpecView": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Version"
+          },
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioInputView"
+            },
+            "type": "array",
+            "title": "Inputs"
+          },
+          "what_changes": {
+            "items": {
+              "$ref": "#/components/schemas/WhatChangesView"
+            },
+            "type": "array",
+            "title": "What Changes"
+          },
+          "confirm_fact_keys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Confirm Fact Keys"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "inputs",
+          "what_changes",
+          "confirm_fact_keys"
+        ],
+        "title": "ScenarioSpecView",
+        "description": "A scenario type's catalog spec (ADR-0029), without working texts and golden cases."
+      },
       "ScenarioStatus": {
         "type": "string",
         "enum": [
@@ -10063,12 +10239,23 @@
         "properties": {
           "code": {
             "$ref": "#/components/schemas/ScenarioType"
+          },
+          "spec": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScenarioSpecView"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "code"
+          "code",
+          "spec"
         ],
         "title": "ScenarioTypeEntry"
       },
@@ -10911,6 +11098,87 @@
         ],
         "title": "ValueSlot",
         "description": "A value the model names but never spells; resolved from a stored object."
+      },
+      "WhatChangesKind": {
+        "type": "string",
+        "enum": [
+          "calculated",
+          "your_action",
+          "reminder"
+        ],
+        "title": "WhatChangesKind",
+        "description": "`calculated`: a number or a comparison the engine works out (its trace sources it);\n`your_action`: something the user does, with its legal source; `reminder`: something the user\nshould know, with its legal source."
+      },
+      "WhatChangesView": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_]*$",
+            "title": "Code"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/WhatChangesKind"
+          },
+          "benefits": {
+            "items": {
+              "$ref": "#/components/schemas/BenefitCode"
+            },
+            "type": "array",
+            "title": "Benefits"
+          },
+          "input": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9_]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input"
+          },
+          "equals": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9_]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Equals"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScenarioSourceView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "kind",
+          "benefits",
+          "input",
+          "equals",
+          "source"
+        ],
+        "title": "WhatChangesView",
+        "description": "An item of \"what changes\". Its text comes from the i18n files by `code`."
       }
     },
     "securitySchemes": {
