@@ -13,7 +13,11 @@ job would run it:
   failure (system);
 - on the persona's `seeded_on` day: `review_document` (user) confirming everything read, the
   cross-check each review asks for (`record_crosscheck`, system), and `track_deadline` (user)
-  for every found deadline the persona doesn't leave untracked.
+  for every found deadline the persona doesn't leave untracked;
+- with `benefits` (`just seed`, so the demo too): `recompute_benefits` (system) once, last, on
+  `seeded_on`. The agents' tests, the agent eval and the phase 7 integration test seed without
+  it, so every request they recorded stays the same (ADR-0028, D18); the recomputation jobs the
+  commands ask for are dropped either way.
 
 The seed runs on its own clock and job queue: the commands carry the persona's dates, and the
 intake jobs `register_document` asks for are dropped instead of reaching a worker that would
@@ -39,6 +43,7 @@ from uuid import UUID
 import yaml
 from pydantic import BaseModel, ConfigDict, ValidationError, model_validator
 
+from raindeer.commands._benefits import RECOMPUTE_TASK
 from raindeer.commands._crosscheck import CROSSCHECK_TASK
 from raindeer.commands._framework import (
     Actor,
@@ -67,7 +72,7 @@ from raindeer.queries.documents import load_document
 from raindeer.security.crypto import FileCipher, file_hash
 from raindeer.security.keys import EnvKeyProvider
 from raindeer.storage.s3 import S3DocumentStore
-from raindeer.worker.tasks import run_crosscheck
+from raindeer.worker.tasks import run_crosscheck, run_recompute_benefits
 
 PERSONAS_DIR: Final = REPO_DIR / "evals" / "personas"
 PERSONAS: Final = ("aleksi", "sanna", "jari", "mikael", "iida")
@@ -173,17 +178,21 @@ class _Seeding:
         )
 
     async def run_jobs(self) -> None:
-        """Run the queued cross-checks as the worker would; intake is the seed's own work."""
+        """Run the queued cross-checks as the worker would; intake is the seed's own work, and
+        benefits are recomputed once at the end, if at all."""
         while self.jobs.jobs:
             job = self.jobs.jobs.pop(0)
             if job.task == CROSSCHECK_TASK:
                 await run_crosscheck(self.services, UUID(job.args["user_id"]))
-            elif job.task != INTAKE_TASK:
+            elif job.task not in (INTAKE_TASK, RECOMPUTE_TASK):
                 raise RuntimeError(f"the seed can't run job {job.task}")
 
 
-async def seed_persona(services: CommandServices, persona: Persona, keycloak_sub: str) -> UUID:
-    """Replace the subject's case file with the persona's; returns the new user's id."""
+async def seed_persona(
+    services: CommandServices, persona: Persona, keycloak_sub: str, *, benefits: bool = False
+) -> UUID:
+    """Replace the subject's case file with the persona's; returns the new user's id.
+    `benefits`: recompute the benefits on `seeded_on` (module docstring)."""
     golden = load_golden(GOLDEN_DIR)
     documents = [golden[d] for d in persona.documents]
     seeding = _Seeding(services)
@@ -214,6 +223,8 @@ async def seed_persona(services: CommandServices, persona: Persona, keycloak_sub
             await _review(seeding, user_id, document_id)
             await seeding.run_jobs()
     await _track_deadlines(seeding, user_id, persona, loaded)
+    if benefits:
+        await run_recompute_benefits(seeding.services, user_id)
     return user_id
 
 
@@ -379,7 +390,7 @@ async def _seed_dev(name: str, username: str) -> UUID:
         jobs=InMemoryJobQueue(),
     )
     try:
-        return await seed_persona(services, persona, sub)
+        return await seed_persona(services, persona, sub, benefits=True)
     finally:
         store.close()
         await engine.dispose()

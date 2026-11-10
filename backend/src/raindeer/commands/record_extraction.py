@@ -20,7 +20,7 @@ from uuid import UUID
 from pydantic import BaseModel, Field, JsonValue, StringConstraints, ValidationError
 
 from raindeer.commands._case import lock_case_file, touched_at
-from raindeer.commands._facts import dismiss, fact_ref
+from raindeer.commands._facts import dismiss, fact_ref, request_recomputation
 from raindeer.commands._findings import add_system_finding, finding_ref, resolve_finding
 from raindeer.commands._framework import CommandContext, CommandInput, InvalidInputError, command
 from raindeer.commands._intake import document_ref, load_document
@@ -110,6 +110,9 @@ async def record_extraction(ctx: CommandContext, input: RecordExtraction) -> Seq
     )
     await DocumentRepository(ctx.session, ctx.cipher).update(extracted)
     refs.append(document_ref(extracted))
+    # Like every command changing what was read from the case file (ADR-0028); the job counts
+    # only what is confirmed or active.
+    request_recomputation(ctx)
     return refs
 
 

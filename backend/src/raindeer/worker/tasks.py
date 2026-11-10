@@ -17,6 +17,7 @@ import structlog
 from procrastinate import App, JobContext, RetryStrategy, builtin_tasks
 
 from raindeer.agents.explainer import ExplainerModels
+from raindeer.commands._benefits import RECOMPUTE_JOB, RECOMPUTE_TASK
 from raindeer.commands._crosscheck import CROSSCHECK_JOB, CROSSCHECK_TASK
 from raindeer.commands._draft_text import DRAFT_TASK
 from raindeer.commands._explanations import EXPLAIN_TASK
@@ -89,6 +90,16 @@ def register(app: App) -> None:
     )
     async def crosscheck(context: JobContext, user_id: str) -> None:
         await run_crosscheck(_services(context), UUID(user_id))
+
+    # Queued by `request_recomputation` with the user's lock (ADR-0028); retried like the
+    # cross-check, and a run that fails for good waits for the next change.
+    @app.task(
+        name=RECOMPUTE_TASK,
+        pass_context=True,
+        retry=RetryStrategy(max_attempts=4, exponential_wait=2),
+    )
+    async def recompute_benefits(context: JobContext, user_id: str) -> None:
+        await run_recompute_benefits(_services(context), UUID(user_id))
 
     @app.task(name=INTAKE_TASK, pass_context=True, retry=INTAKE_RETRY)
     async def intake_document(context: JobContext, document_id: str, user_id: str) -> None:
@@ -210,6 +221,22 @@ async def run_crosscheck(services: CommandServices, user_id: UUID) -> None:
         )
     except ObjectNotFoundError:
         logger.info("crosscheck_user_gone", user_id=str(user_id))
+
+
+async def run_recompute_benefits(services: CommandServices, user_id: UUID) -> None:
+    """Recompute one user's benefits; a user deleted since is skipped. A new idempotency key
+    per run, as for the cross-check: each run reads the case file as it is then."""
+    try:
+        await dispatch(
+            services,
+            "recompute_benefits",
+            {},
+            actor=Actor.system(RECOMPUTE_JOB),
+            user_id=user_id,
+            idempotency_key=new_id(),
+        )
+    except ObjectNotFoundError:
+        logger.info("recompute_benefits_user_gone", user_id=str(user_id))
 
 
 def _services(context: JobContext) -> CommandServices:

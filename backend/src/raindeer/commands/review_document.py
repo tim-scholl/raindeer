@@ -263,8 +263,8 @@ async def review_document(ctx: CommandContext, input: ReviewDocument) -> Sequenc
     done = document.evolve(status=reviewed, updated_at=touched_at(ctx, document))
     await documents.update(done)
     refs.append(ResultRef(type=ObjectType.DOCUMENT, id=done.id, status=done.status.value))
-    if facts or input.missing:
-        request_recomputation(ctx)
+    # Confirmed facts and decisions both change what the rules read.
+    request_recomputation(ctx)
     income = [f.key for f in facts] + [a.key for a in input.missing]
     if confirmed or any(is_income_key(key) for key in income):
         request_crosscheck(ctx)

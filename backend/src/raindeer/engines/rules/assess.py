@@ -149,6 +149,20 @@ class Assessment(DomainModel):
         raise KeyError(code)
 
 
+class StoredAssessment(DomainModel):
+    """What a benefit row keeps of its assessment (`benefits.trace`, encrypted; task 6.7): the
+    assessment with its trace, and the reproduction of each compared decision of the benefit."""
+
+    assessment: BenefitAssessment
+    reproductions: tuple[Reproduction, ...] = ()
+
+    @model_validator(mode="after")
+    def _of_the_benefit(self) -> Self:
+        if any(r.benefit is not self.assessment.benefit for r in self.reproductions):
+            raise ValueError("the reproductions are of the assessed benefit")
+        return self
+
+
 @dataclass(frozen=True, slots=True)
 class _Estimate:
     trace: Trace

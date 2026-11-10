@@ -305,6 +305,12 @@ confirm)
   Mikael). `ended` comes before `maybe_eligible` and doesn't expire, as ADR-0028 words it, though
   a monthly toimeentulotuki decision that ended then hides a new estimate. Reversible: yes. Owner
   to confirm: yes (both).
+- 2026-11-10, run (from 6.7) — test runs: the full `just lint test` takes about 12 minutes.
+  Choice (owner, asked during the run): one full `just lint test` per task, on the final state
+  after the review and its fixes, right before the commit; while implementing and in fix rounds
+  only `just lint` and the tests of the touched areas. Every commit still has one green full run.
+  Faster tests (`pytest-xdist`, per-worker test databases) wait for a task after the phase.
+  Reversible: yes. Owner to confirm: no (the owner's own answer).
 
 ---
 
@@ -647,7 +653,7 @@ Notes:
 ---
 
 ## 6.7 `recompute_benefits`, findings, the job and the seeds
-Status: todo
+Status: in progress
 Model: opus high
 Owns: backend/src/raindeer/commands/recompute_benefits.py, backend/src/raindeer/commands/_facts.py
 (the recomputation hook), backend/src/raindeer/commands/_benefits.py,
@@ -683,6 +689,18 @@ Done when:
 - [ ] `just lint test` green
 
 Notes:
+- Run paused 2026-11-10 (owner's session limit): the implementer (opus, high) was stopped
+  mid-task and its partial work committed as `wip:`, unverified. Present: `commands/
+  recompute_benefits.py`, `commands/_benefits.py`, `FindingKind` change in `domain/findings.py`,
+  hooks in `_facts.py`, `review_document.py`, `record_extraction.py`, the worker task, a
+  "latest on or before" parameter read in `db/repositories/corpus.py`, changes in
+  `engines/rules/assess.py`, `evals/seed.py` and `tests/corpus_support.py`, and
+  `tests/commands/test_commands_recompute_benefits.py`. It was about to write
+  `tests/evals/test_seed_benefits.py`. Not yet seen: the fi/sv/en texts in
+  `frontend/src/messages/*/objects.json`, the seed option of D18, any test run. To resume: start an
+  implementer on 6.7 that first reads `git show HEAD --stat` and this note, runs the touched tests,
+  completes the task; then review, one full `just lint test`, `just eval agents` (replay) through
+  `eval-runner`, and a normal commit.
 
 ---
 

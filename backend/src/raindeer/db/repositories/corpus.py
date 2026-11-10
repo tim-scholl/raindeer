@@ -623,6 +623,17 @@ class CorpusRepository:
         )
         return [_parameter(row).served() for row in await self._all(statement)]
 
+    async def reviewed_parameter_periods(self) -> list[ServedParameter]:
+        """Every reviewed period of every parameter, by name and period. The rules pick for each
+        month the period in force, else the latest one on or before it, carried forward as
+        assumed unchanged (D15; `RuleParameters.for_month`)."""
+        statement = (
+            select(_parameters)
+            .where(_parameters.c.reviewed_by.is_not(None))
+            .order_by(_parameters.c.name, _parameters.c.valid_from)
+        )
+        return [_parameter(row).served() for row in await self._all(statement)]
+
     async def parameters_named(self, names: Collection[str]) -> list[Parameter]:
         """Every stored period of these parameters, reviewed or not, by name and period."""
         if not names:
