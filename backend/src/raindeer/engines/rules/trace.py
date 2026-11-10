@@ -96,6 +96,11 @@ class ReasonCode(StrEnum):
     # Before the rules' first month, e.g. toimeentulotuki before 1.3.2026 (the pre-reform § 9 and
     # § 11 of 1412/1997 aren't modelled).
     MONTH_BEFORE_SUPPORTED_PERIOD = "month_before_supported_period"
+    # The case file lacks a fact the month needs (rent, municipality, household, income; task
+    # 6.6).
+    MISSING_FACT = "missing_fact"
+    # No reviewed parameter for the month, e.g. before the first period (task 6.6).
+    MISSING_PARAMETER = "missing_parameter"
 
 
 class Trace(DomainModel):

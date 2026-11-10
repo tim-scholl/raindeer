@@ -55,12 +55,15 @@ def compute_month(
     tables: RuleTables,
     *,
     receives_yleistuki: bool | None = None,
+    housing_allowance_paid: InputValue[Money] | None = None,
 ) -> MonthResults:
     """Yleistuki → housing allowance → toimeentulotuki for one month, each with its trace.
 
     `receives_yleistuki`: count the computed yleistuki as the applicant's income; by default
     when the inputs carry an applicant yleistuki payment. When False, the inputs' income is
-    counted as recorded. Raises MissingParameterError naming a missing parameter."""
+    counted as recorded. `housing_allowance_paid`: the month's housing allowance as a decision
+    pays it, which toimeentulotuki counts instead of the computed one (ADR-0028: "as paid").
+    Raises MissingParameterError naming a missing parameter."""
     computed = yleistuki.compute(inputs, params, tables)
     receives = (
         any(_is_applicants_yleistuki(c) for c in inputs.income)
@@ -69,7 +72,7 @@ def compute_month(
     )
     counted = _with_computed_yleistuki(inputs, computed) if receives else inputs
     allowance = housing_allowance.compute(counted, params, tables)
-    allowance_income = (
+    allowance_income = housing_allowance_paid or (
         None
         if allowance.amount is None
         else InputValue[Money](value=allowance.amount, provenance=allowance.provenance)

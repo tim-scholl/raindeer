@@ -289,6 +289,22 @@ confirm)
   months before 2026-03-01 (the pre-reform § 9 and § 11 aren't modelled). Reason: ADR-0028's
   assumptions are documented in the trace. Reversible: yes. Owner to confirm: yes (the codes and
   their wording).
+- 2026-11-10, 6.6 — which decisions the reproduction check (D13) compares. In the domain,
+  `DecisionStatus.ACTIVE` is a review status, and a letter becomes one decision row per period.
+  Options: every active row, ended periods included / only rows in force on the current month /
+  one comparison per letter. Choice: **every active row with a period and amount, on its first
+  month**; 6.7 raises one `calculation_differs` per row. So Aleksi's housing allowance letter
+  gives two findings: August (455 EUR on 905 EUR, calculated 262.50) and September (412 EUR on
+  1 650 EUR, calculated 0); the yleistuki decision reproduces. Reason: D13 reads per row; per letter
+  the 412 EUR row would never be compared; rows in force only would dismiss the finding once the
+  period ends although the letter's amounts still stand. Reversible: yes (6.7 can group by
+  `document_id`). Owner to confirm: yes.
+- 2026-11-10, 6.6 — no income recorded up to the month is a missing fact
+  (`income.earned_monthly_gross`), so the estimates are refused with a reason code instead of
+  assuming zero income (which would raise a `possible_entitlement` on an unknown income, e.g.
+  Mikael). `ended` comes before `maybe_eligible` and doesn't expire, as ADR-0028 words it, though
+  a monthly toimeentulotuki decision that ended then hides a new estimate. Reversible: yes. Owner
+  to confirm: yes (both).
 
 ---
 
@@ -570,7 +586,7 @@ Notes:
 ---
 
 ## 6.6 Benefit assessment and the reproduction check
-Status: todo
+Status: done (2026-11-10)
 Model: opus high
 Owns: backend/src/raindeer/engines/rules/{assess,case_inputs}.py,
 backend/tests/engines/rules/test_rules_assess*.py, backend/tests/engines/rules/test_rules_case_inputs*.py
@@ -589,16 +605,44 @@ Checks: `just lint test`
   database): Aleksi, Jari, Mikael, Sanna, Iida.
 
 Done when:
-- [ ] Each status rule of ADR-0028 has a test, including `changed` and `ended` (tests)
-- [ ] On Aleksi's objects: housing allowance and yleistuki `paid` from the decisions; the housing
+- [x] Each status rule of ADR-0028 has a test, including `changed` and `ended` (tests) —
+  `test_rules_assess.py` (paid, corrected amount, yleistuki × 21,5, changed, ended, ended with a
+  future decision, maybe eligible per benefit, not relevant)
+- [x] On Aleksi's objects: housing allowance and yleistuki `paid` from the decisions; the housing
   allowance decision's second period differs (calculated 0 EUR on 1 650 EUR against 412 EUR), the
   yleistuki decision reproduces (37,21 a day); toimeentulotuki assessed with the payslip's
-  withholding rate (tests)
-- [ ] An Åland municipality, a missing fact (no rent, no municipality) and a month without
-  parameters give a status with a reason code, not an exception (tests)
-- [ ] `just lint test` green
+  withholding rate (tests) — `test_rules_assess_personas.py`; the first period differs too (455
+  against 262.50; decision log)
+- [x] An Åland municipality, a missing fact (no rent, no municipality) and a month without
+  parameters give a status with a reason code, not an exception (tests) — `test_rules_assess.py`
+  (also no income)
+- [x] `just lint test` green — 7915 passed, 4 skipped, frontend 338; the review fixes after it
+  (pure engine modules nothing else imports yet): `tests/engines` 902 passed, `just lint` clean
 
 Notes:
+- Implemented by an `implementer` (opus, high) in this checkout. `assess(case, month, parameters,
+  tables)` takes every reviewed `ServedParameter` and builds `RuleParameters` per month needed;
+  `CaseFile(facts, decisions, withholding_rate)` and a `withholding_rate(extraction)` helper for
+  6.7. Outside Owns, minimal: `inputs.py` (`CHILD_BENEFIT_AS_RECORDED`), `toimeentulotuki.py`,
+  `trace.py` (`MISSING_FACT`, `MISSING_PARAMETER`), `month.py` (`housing_allowance_paid`), and
+  `tests/engines/rules/case_support.py` (in-memory facts and decisions).
+- Decisions (log): every active decision row compared on its first month (Aleksi: two differing
+  rows); no income recorded is a missing fact; `ended` before `maybe_eligible`. Also: the trace is
+  the month's estimate from the case file for every status, the paid yleistuki × 21,5 conversion
+  isn't a trace step; toimeentulotuki counts housing allowance as a decision pays it, else as
+  computed (so Aleksi's October toimeentulotuki is `not_relevant`, estimate 0); only confirmed
+  facts count, utilities left out are 0; `household.others_income_monthly_gross` is
+  `IncomeKind.OTHER` of `OTHER_MEMBERS`; a housing allowance row without an income basis isn't
+  compared, a yleistuki row without one counts as no wages; a "receives yleistuki" answer
+  without a decision gives `not_relevant`.
+- Review fixes: rows starting after the month don't count as the latest; a future active decision
+  holds back `maybe_eligible` (`ended` with it as basis, or `not_relevant` while none has started);
+  the yleistuki reproduction doesn't need a rent fact.
+- Persona estimates (golden objects, in memory): Sanna yleistuki maybe eligible 179.96; Jari
+  housing allowance 290.85; Iida housing allowance 350 and toimeentulotuki 164.56. Sanna's
+  (145.25 vs 318) and Mikael's (0 vs 296) decisions differ as well (D3). Not verified: that the
+  in-memory build matches the database seed (it skips intake validation; Jari's misprinted payslip
+  counts here) — 6.7's seed tests show it.
 
 ---
 

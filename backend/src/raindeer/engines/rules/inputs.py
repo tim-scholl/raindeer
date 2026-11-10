@@ -54,6 +54,10 @@ class Assumption(StrEnum):
     # (1412/1997 § 9 1 mom 2 kohta applied to every adult, 3 kohta and 2 mom's first sentence not
     # applied; § 11 1 mom).
     HOUSEHOLD_IS_ONE_FAMILY = "household_is_one_family"
+    # Toimeentulotuki counts child benefit as income (1412/1997 § 11; § 11 2 mom doesn't exclude
+    # it), but the case file has no key for it: it counts only as far as the recorded other
+    # income holds it, so toimeentulotuki for a family may be overstated (task 6.6).
+    CHILD_BENEFIT_AS_RECORDED = "child_benefit_as_recorded"
     # D17: no income recorded for the month; the latest month with income is carried forward.
     INCOME_CARRIED_FORWARD = "income_carried_forward"
     # D11: net income from the latest reviewed payslip's withholding rate, or gross as net.

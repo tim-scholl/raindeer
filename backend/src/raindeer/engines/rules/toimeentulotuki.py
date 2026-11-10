@@ -91,6 +91,7 @@ _MAPPING_ASSUMPTIONS = frozenset(
         Assumption.WATER_AND_HEATING_FROM_UTILITIES,
         Assumption.INCOME_CARRIED_FORWARD,
         Assumption.OTHER_INCOME_IS_YLEISTUKI,
+        Assumption.CHILD_BENEFIT_AS_RECORDED,
     }
 )
 
