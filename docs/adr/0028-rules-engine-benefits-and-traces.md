@@ -130,3 +130,15 @@ agents don't see benefits in their recorded tests until they are re-recorded. On
   served, reviewed parameter table that `get_parameter` reads; two homes for amounts would drift.
 - Comparing decisions with the engine on current facts: that is the income cross-check's job;
   the reproduction check asks whether the letter follows from its own stated basis.
+
+## Amendments
+
+**2026-11-10 — The yleistuki means test (owner, during `/run-phase 6`, task 6.5).** Kela's
+calculator cases yt-3 and yt-5 (`evals/golden/rules/kela-calculators-2026-11-10.yaml`) can't be
+reproduced from wages alone. The engine applies 48/2026 § 17: the part of the applicant's other
+income (not yleistuki itself) above `yleistuki.means_test_limit` (311 EUR a month) reduces the
+monthly amount by `yleistuki.means_test_rate` (50 %), with the parameters already seeded (D12).
+The case-file mapping above is unchanged: for a person receiving yleistuki, `income.other_monthly`
+is still taken as the yleistuki payment, so on the case file the means test sees no other income
+unless a scenario or input carries some. "Computed from wages only" in "Inputs from the case
+file" reads accordingly.

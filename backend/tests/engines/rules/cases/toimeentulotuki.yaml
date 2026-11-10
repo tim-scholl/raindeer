@@ -1,0 +1,257 @@
+# Table-driven basic toimeentulotuki cases (task 6.5, ADR-0028), besides the three Kela calculator
+# cases the test reads straight from evals/golden/rules/kela-calculators-2026-11-10.yaml.
+# Synthetic households (TEST). Schema and defaults: test_rules_toimeentulotuki.py.
+#
+# The values (D12): basic amount of a person living alone 578,43 from 1.3.2026 (596,32 before);
+# other adults 86 % each (497,45); a single parent +15 % (665,19); children counted as under 10
+# (D16): 65 % (375,98), the second 60 % (347,06), the third and later 55 % (318,14), each to the
+# cent, halves up (1412/1997 § 9). Housing costs are rent + utilities as recorded; rent above the
+# municipality's norm (decree 144/2024) is counted in full with a note (D9). Income is net: gross
+# x (1 - the payslip's withholding rate), else gross as net (D11), plus the housing allowance as
+# paid. The amount is expenses - income when positive (§ 6 1 mom). Months before 1.3.2026 are
+# refused: the pre-reform § 9 and § 11 aren't modelled (26/2026's transitional provision).
+# `gross_income` is the applicant's, `others_income` the other household members'.
+
+- id: single-no-income-helsinki
+  derivation: "578,43 + rent 600 (Helsinki's norm 715) = 1 178,43; no income"
+  month: "2026-11"
+  municipality: "091"
+  adults: 1
+  children: 0
+  rent: 600.00
+  expected: {amount: 1178.43, basic_amount_adults: 578.43, housing_costs: 600.00, housing_norm: 715.00, expenses: 1178.43, net_income: 0.00, income: 0.00}
+
+- id: single-wages-payslip-rate
+  derivation: "578,43 + 550 + 20 = 1 148,43; wages 1 000 x (1 - 0,20) = 800; 348,43"
+  month: "2026-11"
+  municipality: "837"
+  adults: 1
+  children: 0
+  gross_income: {wages: 1000.00}
+  withholding_rate: "0.20"
+  rent: 550.00
+  utilities: 20.00
+  expected: {amount: 348.43, expenses: 1148.43, net_income: 800.00, income: 800.00, assumptions: [net_from_payslip_rate]}
+
+- id: single-wages-no-payslip
+  derivation: "as above without a payslip: the gross 1 000 counted as net (D11); 148,43"
+  month: "2026-11"
+  municipality: "837"
+  adults: 1
+  children: 0
+  gross_income: {wages: 1000.00}
+  rent: 550.00
+  utilities: 20.00
+  expected: {amount: 148.43, expenses: 1148.43, net_income: 1000.00, income: 1000.00, assumptions: [gross_as_net]}
+
+- id: net-income-rounding
+  derivation: "1 234,57 x (1 - 0,1825) = 1 009,260975 -> 1 009,26; 1 148,43 - 1 009,26 = 139,17"
+  month: "2026-11"
+  municipality: "837"
+  adults: 1
+  children: 0
+  gross_income: {wages: 1234.57}
+  withholding_rate: "0.1825"
+  rent: 550.00
+  utilities: 20.00
+  expected: {amount: 139.17, net_income: 1009.26, assumptions: [net_from_payslip_rate]}
+
+# Rent and the municipality's norm (decree 144/2024; D9).
+- id: rent-above-norm
+  derivation: "Tampere, 1 person: rent 650 > norm 589, counted in full with the note; 578,43 + 650 + 20"
+  month: "2026-11"
+  municipality: "837"
+  adults: 1
+  children: 0
+  rent: 650.00
+  utilities: 20.00
+  expected: {amount: 1248.43, housing_costs: 670.00, housing_norm: 589.00, expenses: 1248.43, assumptions: [rent_above_norm]}
+
+- id: rent-at-norm
+  derivation: "Tampere, 1 person: rent 589 = norm 589, not above; 578,43 + 589"
+  month: "2026-11"
+  municipality: "837"
+  adults: 1
+  children: 0
+  rent: 589.00
+  expected: {amount: 1167.43, housing_norm: 589.00, not_assumed: [rent_above_norm]}
+
+- id: water-not-compared-with-the-norm
+  derivation: "Tampere, 1 person: rent 580 + water 20 = 600 > 589, but the norm is for rent (7 a § 2 mom), no note"
+  month: "2026-11"
+  municipality: "837"
+  adults: 1
+  children: 0
+  rent: 580.00
+  utilities: 20.00
+  expected: {amount: 1178.43, housing_costs: 600.00, not_assumed: [rent_above_norm]}
+
+# Households: a single parent, three and four children, three adults.
+- id: single-parent-one-child
+  derivation: "665,19 + 375,98 + rent 700 (norm 743) + 40 = 1 781,17; 1 500 x 0,85 = 1 275; 506,17"
+  month: "2026-11"
+  municipality: "837"
+  adults: 1
+  children: 1
+  gross_income: {wages: 1500.00}
+  withholding_rate: "0.15"
+  rent: 700.00
+  utilities: 40.00
+  expected: {amount: 506.17, basic_amount_adults: 665.19, basic_amount_children: 375.98, housing_norm: 743.00, expenses: 1781.17, net_income: 1275.00, assumptions: [children_under_10, net_from_payslip_rate], not_assumed: [rent_above_norm, household_is_one_family]}
+
+- id: single-parent-child-with-income
+  derivation: "665,19 + 375,98 + rent 600 (norm 743) = 1 641,17; the child's 100 counted (one family, § 11 1 mom), gross as net; 1 541,17"
+  month: "2026-11"
+  municipality: "837"
+  adults: 1
+  children: 1
+  others_income: {other: 100.00}
+  rent: 600.00
+  expected: {amount: 1541.17, expenses: 1641.17, net_income: 100.00, assumptions: [household_is_one_family, gross_as_net]}
+
+- id: couple-three-children
+  derivation: "2 x 497,45 + 375,98 + 347,06 + 318,14 + rent 1 200 (Helsinki 5 persons 1 122 + 122) + 100 = 3 336,08; 2 800 x 0,8 = 2 240; 1 096,08"
+  month: "2026-11"
+  municipality: "091"
+  adults: 2
+  children: 3
+  gross_income: {wages: 2800.00}
+  withholding_rate: "0.20"
+  rent: 1200.00
+  utilities: 100.00
+  expected: {amount: 1096.08, basic_amount_adults: 994.90, basic_amount_children: 1041.18, housing_costs: 1300.00, housing_norm: 1244.00, expenses: 3336.08, net_income: 2240.00, assumptions: [children_under_10, household_is_one_family], not_assumed: [rent_above_norm]}
+
+- id: single-parent-four-children
+  derivation: "665,19 + 375,98 + 347,06 + 2 x 318,14 = 2 024,51; Akaa 5 persons 824 + 96 = 920 < rent 950; yleistuki 800,02 gross as net; 2 174,49"
+  month: "2026-11"
+  municipality: "020"
+  adults: 1
+  children: 4
+  gross_income: {yleistuki: 800.02}
+  rent: 950.00
+  expected: {amount: 2174.49, basic_amount_adults: 665.19, basic_amount_children: 1359.32, housing_norm: 920.00, expenses: 2974.51, net_income: 800.02, assumptions: [children_under_10, gross_as_net, rent_above_norm]}
+
+- id: three-adults
+  derivation: "3 x 497,45 = 1 492,35; Tampere 3 persons 853 < rent 900; + 60 = 2 452,35; others' 1 000 gross as net; 1 452,35"
+  month: "2026-11"
+  municipality: "837"
+  adults: 3
+  children: 0
+  others_income: {other: 1000.00}
+  rent: 900.00
+  utilities: 60.00
+  expected: {amount: 1452.35, basic_amount_adults: 1492.35, housing_norm: 853.00, expenses: 2452.35, net_income: 1000.00, assumptions: [gross_as_net, rent_above_norm, household_is_one_family]}
+
+# Health expense, the housing allowance, and income above the expenses.
+- id: health-expense-of-the-month
+  derivation: "578,43 + 500 + 20 + health 85,40 = 1 183,83; other 600 x 0,9 = 540; 643,83"
+  month: "2026-11"
+  municipality: "837"
+  adults: 1
+  children: 0
+  gross_income: {other: 600.00}
+  withholding_rate: "0.10"
+  rent: 500.00
+  utilities: 20.00
+  health_expense: 85.40
+  expected: {amount: 643.83, expenses: 1183.83, net_income: 540.00}
+
+- id: housing-allowance-counted
+  derivation: "578,43 + 700 + 20 = 1 298,43; (812,50 + 393,67) x 0,82 = 989,0594 -> 989,06; + allowance 157,15 = 1 146,21; 152,22"
+  month: "2026-11"
+  municipality: "837"
+  adults: 1
+  children: 0
+  gross_income: {wages: 812.50, yleistuki: 393.67}
+  withholding_rate: "0.18"
+  housing_allowance: 157.15
+  rent: 700.00
+  utilities: 20.00
+  expected: {amount: 152.22, expenses: 1298.43, net_income: 989.06, income: 1146.21, assumptions: [net_from_payslip_rate, rent_above_norm]}
+
+- id: income-above-expenses
+  derivation: "578,43 + 500 = 1 078,43; 2 500 x 0,75 = 1 875; no support"
+  month: "2026-11"
+  municipality: "837"
+  adults: 1
+  children: 0
+  gross_income: {wages: 2500.00}
+  withholding_rate: "0.25"
+  rent: 500.00
+  expected: {amount: 0.00, expenses: 1078.43, net_income: 1875.00}
+
+# The year's norms and the basic amount's periods (D12, D15).
+- id: couple-december-2026-norm
+  derivation: "Tampere 2 persons 2026: norm 743 < rent 760; 2 x 497,45 + 760 + 30 = 1 784,90"
+  month: "2026-12"
+  municipality: "837"
+  adults: 2
+  children: 0
+  rent: 760.00
+  utilities: 30.00
+  expected: {amount: 1784.90, housing_norm: 743.00, assumptions: [rent_above_norm, household_is_one_family]}
+
+- id: couple-january-2027-norm
+  derivation: "Tampere 2 persons 2027 (765/2026): norm 765 > rent 760, no note; the 2026 basic amount assumed unchanged"
+  month: "2027-01"
+  municipality: "837"
+  adults: 2
+  children: 0
+  rent: 760.00
+  utilities: 30.00
+  expected: {amount: 1784.90, housing_norm: 765.00, assumed_unchanged: true, assumptions: [household_is_one_family], not_assumed: [rent_above_norm]}
+
+- id: norm-of-2027-carried-into-2028
+  derivation: "March 2028: the 2027 norm 589 carried forward (assumed unchanged) < rent 600; 578,43 + 600"
+  month: "2028-03"
+  municipality: "837"
+  adults: 1
+  children: 0
+  rent: 600.00
+  expected: {amount: 1178.43, housing_norm: 589.00, assumed_unchanged: true, assumptions: [rent_above_norm]}
+
+- id: march-2026-first-supported-month
+  derivation: "from 1.3.2026 a person living alone gets 578,43; + rent 500 = 1 078,43"
+  month: "2026-03"
+  municipality: "837"
+  adults: 1
+  children: 0
+  rent: 500.00
+  expected: {amount: 1078.43, basic_amount_adults: 578.43, not_assumed: [household_is_one_family]}
+
+# Refused with a reason code: before 1.3.2026 (the pre-reform § 9 and § 11), Åland (D16).
+- id: february-2026-refused
+  derivation: "applications for time before 1.3.2026 use the earlier § 9 and § 11 (26/2026), not modelled"
+  month: "2026-02"
+  municipality: "837"
+  adults: 1
+  children: 0
+  rent: 500.00
+  expected: {refused: month_before_supported_period}
+
+- id: january-2026-couple-refused
+  derivation: "as above, a couple in January 2026"
+  month: "2026-01"
+  municipality: "837"
+  adults: 2
+  children: 0
+  rent: 700.00
+  expected: {refused: month_before_supported_period}
+
+- id: aland-refused
+  derivation: "Maarianhamina (Ahvenanmaa): Åland's rules are out of scope"
+  month: "2026-11"
+  municipality: "478"
+  adults: 1
+  children: 0
+  rent: 600.00
+  expected: {refused: aland_municipality}
+
+- id: unknown-municipality-refused
+  derivation: "999 isn't a municipality of 1.1.2026"
+  month: "2026-11"
+  municipality: "999"
+  adults: 1
+  children: 0
+  rent: 600.00
+  expected: {refused: unknown_municipality}

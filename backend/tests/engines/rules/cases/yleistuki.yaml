@@ -1,0 +1,152 @@
+# Table-driven yleistuki cases (task 6.5, ADR-0028), besides the six Kela calculator cases the test
+# reads straight from evals/golden/rules/kela-calculators-2026-11-10.yaml. Synthetic (TEST).
+# Schema and defaults: test_rules_yleistuki.py.
+#
+# The values (D12): full daily amount 37,21 (to 31.12.2026); 50 % of the month's gross wages,
+# spread over 21,5 days, deducted from it (1290/2002 4 luku 5 §, applied by 48/2026 § 15); the
+# applicant's other income, each item rounded down to full euros, reduces the month by 50 % of
+# its part above 311 (48/2026 § 17, the D17 amendment of 2026-11-10);
+# daily = round(37,21 - (0,5 x wages + 0,5 x max(0, other - 311)) / 21,5, 2), not below 0;
+# monthly = round(daily x 21,5, 2), halves up. The yleistuki payment itself and the other
+# household members' income don't change it (48/2026 § 16: the recipient's income).
+
+# Rounding: the daily amount to the cent, then x 21,5 to the cent, halves up.
+- id: one-cent-of-wages
+  derivation: "0,005 / 21,5 rounds away: daily 37,21; 37,21 x 21,5 = 800,015 -> 800,02 (half up)"
+  month: "2026-11"
+  wages: 0.01
+  expected: {daily: 37.21, monthly: 800.02, earnings_adjustment: 0.00}
+
+- id: wages-43
+  derivation: "0,5 x 43 / 21,5 = 1,00; daily 36,21; x 21,5 = 778,515 -> 778,52"
+  month: "2026-11"
+  wages: 43.00
+  expected: {daily: 36.21, monthly: 778.52, earnings_adjustment: 1.00}
+
+- id: wages-100
+  derivation: "0,5 x 100 / 21,5 = 2,3256; 37,21 - 2,3256 = 34,8844 -> 34,88; x 21,5 = 749,92"
+  month: "2026-11"
+  wages: 100.00
+  expected: {daily: 34.88, monthly: 749.92, earnings_adjustment: 2.33}
+
+- id: wages-860-half-up
+  derivation: "0,5 x 860 / 21,5 = 20,00; daily 17,21; x 21,5 = 370,015 -> 370,02 (half up)"
+  month: "2026-11"
+  wages: 860.00
+  expected: {daily: 17.21, monthly: 370.02, earnings_adjustment: 20.00}
+
+- id: wages-1000-monthly-half-up
+  derivation: "0,5 x 1000 / 21,5 = 23,2558; 37,21 - 23,2558 = 13,9542 -> 13,95; x 21,5 = 299,925 -> 299,93 (half up)"
+  month: "2026-11"
+  wages: 1000.00
+  expected: {daily: 13.95, monthly: 299.93, earnings_adjustment: 23.26}
+
+- id: smallest-daily-amount
+  derivation: "0,5 x 1599,60 / 21,5 = 37,20; daily 0,01; x 21,5 = 0,215 -> 0,22 (half up)"
+  month: "2026-11"
+  wages: 1599.60
+  expected: {daily: 0.01, monthly: 0.22, earnings_adjustment: 37.20}
+
+# Wages that use up the full amount: not below zero.
+- id: wages-just-under-the-full-amount
+  derivation: "0,5 x 1600,02 / 21,5 = 37,20977; 37,21 - 37,20977 = 0,00023 -> 0,00"
+  month: "2026-11"
+  wages: 1600.02
+  expected: {daily: 0.00, monthly: 0.00, earnings_adjustment: 37.21}
+
+- id: wages-equal-to-the-full-amount
+  derivation: "0,5 x 1600,03 / 21,5 = 37,21; daily 0"
+  month: "2026-11"
+  wages: 1600.03
+  expected: {daily: 0.00, monthly: 0.00, earnings_adjustment: 37.21}
+
+- id: wages-far-above-the-full-amount
+  derivation: "0,5 x 3000 / 21,5 = 69,77 > 37,21; daily 0, not negative"
+  month: "2026-11"
+  wages: 3000.00
+  expected: {daily: 0.00, monthly: 0.00, earnings_adjustment: 69.77}
+
+# Whose income: the applicant's wages and other income (48/2026 § 16).
+- id: other-members-wages-ignored
+  derivation: "the applicant's 812,50 as yt-2 (18,31 / 393,67); the other members' 2 000 don't count"
+  month: "2026-11"
+  wages: 812.50
+  others_wages: 2000.00
+  expected: {daily: 18.31, monthly: 393.67, earnings_adjustment: 18.90, means_test: 0.00}
+
+- id: other-members-other-income-ignored
+  derivation: "the other members' other income 1 000 isn't the applicant's: no means test reduction"
+  month: "2026-11"
+  others_other_income: 1000.00
+  expected: {daily: 37.21, monthly: 800.02, means_test: 0.00}
+
+- id: the-payment-itself-ignored
+  derivation: "the recorded yleistuki 597,60 is the payment, not income (D17): from wages 812,50 only"
+  month: "2026-11"
+  wages: 812.50
+  yleistuki: 597.60
+  expected: {daily: 18.31, monthly: 393.67, earnings_adjustment: 18.90, means_test: 0.00}
+
+# The means test of other income (48/2026 § 17): 50 % of the part above 311 a month.
+- id: other-income-at-the-limit
+  derivation: "other income 311 = the limit: no reduction; 37,21 / 800,02"
+  month: "2026-11"
+  other_income: 311.00
+  expected: {daily: 37.21, monthly: 800.02, means_test: 0.00}
+
+- id: other-income-just-above-the-limit
+  derivation: "312: 0,5 x 1 = 0,50 a month; 37,21 - 0,50 / 21,5 = 37,18674 -> 37,19; x 21,5 = 799,585 -> 799,59"
+  month: "2026-11"
+  other_income: 312.00
+  expected: {daily: 37.19, monthly: 799.59, means_test: 0.50}
+
+- id: other-income-rounded-down-at-the-limit
+  derivation: "311,99 rounded down to 311 (§ 17 1 mom): no reduction"
+  month: "2026-11"
+  other_income: 311.99
+  expected: {daily: 37.21, monthly: 800.02, means_test: 0.00}
+
+- id: other-income-rounded-down
+  derivation: "411,99 rounded down to 411: 0,5 x 100 = 50; as yt-3, 34,88 / 749,92"
+  month: "2026-11"
+  other_income: 411.99
+  expected: {daily: 34.88, monthly: 749.92, means_test: 50.00}
+
+- id: other-income-500
+  derivation: "0,5 x (500 - 311) = 94,50 a month; 37,21 - 94,50 / 21,5 = 32,81465 -> 32,81; x 21,5 = 705,415 -> 705,42"
+  month: "2026-11"
+  other_income: 500.00
+  expected: {daily: 32.81, monthly: 705.42, earnings_adjustment: 0.00, means_test: 94.50}
+
+- id: other-income-uses-up-the-full-amount
+  derivation: "0,5 x (2 000 - 311) = 844,50 a month > 800,02: daily 0, not negative"
+  month: "2026-11"
+  other_income: 2000.00
+  expected: {daily: 0.00, monthly: 0.00, means_test: 844.50}
+
+# Months after the full amount's period (D15) and the start of yleistuki.
+- id: january-2027-assumed-unchanged
+  derivation: "the 2026 full amount carried forward to 2027 (assumed unchanged): as wages-100"
+  month: "2027-01"
+  wages: 100.00
+  expected: {daily: 34.88, monthly: 749.92, earnings_adjustment: 2.33, assumed_unchanged: true}
+
+- id: first-month-of-yleistuki
+  derivation: "May 2026, the act's first month (48/2026 in force 1.5.2026): as yt-2"
+  month: "2026-05"
+  wages: 812.50
+  expected: {daily: 18.31, monthly: 393.67, earnings_adjustment: 18.90}
+
+# Refused with a reason code (D16).
+- id: aland-refused
+  derivation: "Maarianhamina (Ahvenanmaa): Åland's rules are out of scope"
+  month: "2026-11"
+  municipality: "478"
+  wages: 500.00
+  expected: {refused: aland_municipality}
+
+- id: unknown-municipality-refused
+  derivation: "999 isn't a municipality of 1.1.2026"
+  month: "2026-11"
+  municipality: "999"
+  expected: {refused: unknown_municipality}

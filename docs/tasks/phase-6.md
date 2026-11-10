@@ -153,7 +153,10 @@ by the orchestrator's recommendation and logged below.
   of the month (else the latest month, marked carried forward); for a person receiving
   yleistuki, `income.other_monthly` is taken as the yleistuki payment and replaced by the
   computed amount; yleistuki from wages only (its means test of other income out of scope) —
-  recommended as written — owner's answer: **approved as written** (2026-11-10)
+  recommended as written — owner's answer: **approved as written** (2026-11-10). Amended
+  2026-11-10 during the run (owner, task 6.5): yleistuki applies the 48/2026 § 17 means test to the
+  applicant's other income (not yleistuki), so Kela's cases yt-3 and yt-5 reproduce; the case-file
+  mapping is unchanged (ADR-0028 amendment 2026-11-10)
 - [x] D18 Agents and cassettes — no prompt, tool list, tool output or context change; `save_scenario`
   user-only for now; `just seed` and the demo seed recompute benefits, the seeds of the agents'
   replay tests and the agent eval don't (a seed option), so every recorded request stays
@@ -271,6 +274,21 @@ confirm)
   `CALCULATION_DIFFERS` (D20, D23); the enum value comes with 6.7. "A second run writes nothing"
   read literally: an unchanged run writes no `corpus_events` row. Reversible: yes. Owner to
   confirm: no.
+- 2026-11-10, 6.5 — Kela's yleistuki cases yt-3 (other income 411 EUR) and yt-5 (wages and
+  other income) need the 48/2026 § 17 means test, which D17 and ADR-0028 left out, but the phase
+  criterion asks for all six. Options: apply § 17 with the seeded `means_test_*` parameters
+  (amends D17 and ADR-0028) / narrow the criterion to the four wage-only cases. Choice: **apply
+  § 17**, decided by the owner when asked during the run. Reason: the parameters are sourced and
+  signed off (D12); yt-3 then gives Kela's 34.88 EUR a day; the case-file mapping doesn't change.
+  Reversible: yes. Owner to confirm: no (the owner's own answer).
+- 2026-11-10, 6.5 — the review found simplifications the traces didn't disclose. Choice: new
+  assumption codes, no change to the computation: `electricity_and_insurance_not_counted`
+  (toimeentulotuki; 1412/1997 § 7 a 1 mom 4 and 5 kohta), `household_is_one_family` (every adult
+  at 86 % and every member's income counted; § 9 1 mom 3 kohta, § 9 2 mom, § 11 1 mom),
+  `not_living_with_parents` (yleistuki; 48/2026 § 18 not modelled); toimeentulotuki refuses
+  months before 2026-03-01 (the pre-reform § 9 and § 11 aren't modelled). Reason: ADR-0028's
+  assumptions are documented in the trace. Reversible: yes. Owner to confirm: yes (the codes and
+  their wording).
 
 ---
 
@@ -492,7 +510,7 @@ Notes:
 ---
 
 ## 6.5 Yleistuki and toimeentulotuki rules
-Status: todo
+Status: done (2026-11-10)
 Model: opus high
 Owns: backend/src/raindeer/engines/rules/{yleistuki,toimeentulotuki}.py,
 backend/tests/engines/rules/test_rules_yleistuki*.py, backend/tests/engines/rules/test_rules_toimeentulotuki*.py,
@@ -519,15 +537,35 @@ Checks: `just lint test`
   net, rent above the norm, a single parent, three children, 2027 norms).
 
 Done when:
-- [ ] The six yleistuki and three toimeentulotuki Kela cases give their amounts to the cent
-  (tests)
-- [ ] At least 15 table-driven cases per benefit pass, and the combined month (all three with
-  their interactions) is tested on an Aleksi-like household (tests)
-- [ ] Traces cite 48/2026 § 15 and § 17, 1290/2002 (external), 1412/1997 §§ 7, 7 a, 9 and 11 or the
-  Kela snapshots, with each assumption code that applied (tests)
-- [ ] `just lint test` green
+- [x] The six yleistuki and three toimeentulotuki Kela cases give their amounts to the cent
+  (tests) — yt-3 and yt-5 with the § 17 means test (owner, decision log); read from the golden
+  file (`test_rules_yleistuki.py`, `test_rules_toimeentulotuki.py`)
+- [x] At least 15 table-driven cases per benefit pass, and the combined month (all three with
+  their interactions) is tested on an Aleksi-like household (tests) — yleistuki 6 Kela + over 16
+  table cases, toimeentulotuki 3 Kela + over 20; `test_rules_toimeentulotuki_month.py`
+  (393.67 / 157.15 / 277.22)
+- [x] Traces cite 48/2026 § 15 and § 17, 1290/2002 (external), 1412/1997 §§ 7, 7 a, 9 and 11 or the
+  Kela snapshots, with each assumption code that applied (tests) — also 48/2026 § 16, 1412/1997
+  §§ 6 and 7 b, decree 144/2024's annex (external)
+- [x] `just lint test` green — 7801 passed, 4 skipped, frontend 338 (with 6.9)
 
 Notes:
+- Implemented by an `implementer` (opus, high) in a worktree. The combined month is
+  `engines/rules/month.py` (`compute_month`, outside Owns, the task's "function computing all
+  three"); minimal additions to `inputs.py` (assumption codes) and `trace.py` (one reason code).
+- The owner decided the § 17 means test during the run (ADR-0028 amendment, D17 amendment,
+  decision log): the applicant's other income (not yleistuki), each item rounded down to full
+  euros (§ 17 1 mom), above 311 EUR reduces the monthly amount by 50 %. Not modelled and
+  disclosed: § 16 2 mom's exclusions, § 17 3 and 4 mom, § 18 (`not_living_with_parents`).
+- Review: new assumption codes `means_test_income_as_recorded` (replaces
+  `yleistuki_from_wages_only`), `not_living_with_parents`, `electricity_and_insurance_not_counted`,
+  `household_is_one_family`; toimeentulotuki refuses months before 2026-03-01
+  (`month_before_supported_period`); the norm step cites decree 144/2024's annex snapshot.
+  Decisions: the housing norm is compared with rent only (§ 7 a 2 mom); the payslip withholding
+  rate applies to every earner's gross income (D11 names one rate); the computed yleistuki counts
+  as income only when the inputs carry a yleistuki payment.
+- For 6.6: child benefit isn't excluded by 1412/1997 § 11 2 mom, so it counts as income; if the
+  case file's `income.other_monthly` leaves it out, toimeentulotuki for families is overstated.
 
 ---
 
@@ -633,7 +671,7 @@ Notes:
 ---
 
 ## 6.9 Scenario specs, loader and catalog
-Status: todo
+Status: in progress
 Model: sonnet high
 Owns: docs/catalog/scenarios/{take_job,job_ends,move_or_rent_change,household_change}.yaml,
 docs/catalog/README.md (the scenario specs section), backend/src/raindeer/scenarios/

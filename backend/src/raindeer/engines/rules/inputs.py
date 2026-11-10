@@ -39,8 +39,21 @@ class Assumption(StrEnum):
     CHILDREN_UNDER_10 = "children_under_10"
     # D17: `income.other_monthly` of a person receiving yleistuki is the yleistuki payment.
     OTHER_INCOME_IS_YLEISTUKI = "other_income_is_yleistuki"
-    # D17: yleistuki from wages only; its means test of other income is out of scope.
-    YLEISTUKI_FROM_WAGES_ONLY = "yleistuki_from_wages_only"
+    # D17 (amended 2026-11-10): yleistuki's means test counts the applicant's other income as
+    # recorded; 48/2026 § 16 2 mom's exclusions (child benefit and the like) aren't applied, nor
+    # § 17 3 mom (the cap under 1290/2002 4 luku 7 § 1 mom) or § 17 4 mom (no means test during
+    # employment-promoting services).
+    MEANS_TEST_INCOME_AS_RECORDED = "means_test_income_as_recorded"
+    # 48/2026 § 18 (partial yleistuki for a person living in the parents' household) isn't
+    # modelled.
+    NOT_LIVING_WITH_PARENTS = "not_living_with_parents"
+    # Toimeentulotuki counts rent and utilities as recorded, not household electricity or home
+    # insurance (1412/1997 § 7 a 1 mom 4 and 5 kohta).
+    ELECTRICITY_AND_INSURANCE_NOT_COUNTED = "electricity_and_insurance_not_counted"
+    # Toimeentulotuki: every adult at 86 % and every member's income counted, as one family
+    # (1412/1997 § 9 1 mom 2 kohta applied to every adult, 3 kohta and 2 mom's first sentence not
+    # applied; § 11 1 mom).
+    HOUSEHOLD_IS_ONE_FAMILY = "household_is_one_family"
     # D17: no income recorded for the month; the latest month with income is carried forward.
     INCOME_CARRIED_FORWARD = "income_carried_forward"
     # D11: net income from the latest reviewed payslip's withholding rate, or gross as net.

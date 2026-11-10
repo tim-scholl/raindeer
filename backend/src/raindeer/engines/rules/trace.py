@@ -93,6 +93,9 @@ class ReasonCode(StrEnum):
     ALAND_MUNICIPALITY = "aland_municipality"
     # Not a municipality code of the reference tables.
     UNKNOWN_MUNICIPALITY = "unknown_municipality"
+    # Before the rules' first month, e.g. toimeentulotuki before 1.3.2026 (the pre-reform § 9 and
+    # § 11 of 1412/1997 aren't modelled).
+    MONTH_BEFORE_SUPPORTED_PERIOD = "month_before_supported_period"
 
 
 class Trace(DomainModel):
