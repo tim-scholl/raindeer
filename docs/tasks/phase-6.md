@@ -385,7 +385,7 @@ Notes:
 ---
 
 ## 6.3 Deadline sources linked to the corpus (was 5.12)
-Status: in progress
+Status: done (2026-11-10)
 Model: sonnet medium
 Owns: backend/src/raindeer/engines/deadlines/sources.py,
 backend/src/raindeer/queries/provenance.py, backend/tests/engines/deadlines/test_deadline_sources*.py,
@@ -404,17 +404,34 @@ As 5.12 was specified (`docs/tasks/phase-5.md`):
   deadline's computation date, resolved at read time.
 
 Done when:
-- [ ] Every Finlex source resolves and contains its quote, or each mismatch is listed under
-  "Needs owner review" with the corpus wording (a signed-off quote is not edited)
-- [ ] A deadline's provenance shows its sources' section version ids (test)
-- [ ] The engine purity test still passes; `just lint test` green
+- [x] Every Finlex source resolves and contains its quote, or each mismatch is listed under
+  "Needs owner review" with the corpus wording (a signed-off quote is not edited) — all 13
+  resolve and contain their quotes, no mismatch, no quote edited
+  (`test_corpus_deadline_sources.py::test_every_finlex_source_resolves_and_contains_its_quote` on
+  the test database; the same check offline in `test_deadline_sources.py`)
+- [x] A deadline's provenance shows its sources' section version ids (test) —
+  `test_queries_provenance_sources.py`
+- [x] The engine purity test still passes; `just lint test` green — 7432 passed, 4 skipped,
+  frontend 338
 
 Notes:
+- Implemented by an `implementer` (sonnet, medium) in a worktree. `CorpusAnchor` (statute, section
+  key, subsection where the quote is one) on each Finlex `LegalSource`; 434/2003 59 § has no
+  subsection (its quote spans 1 and 2 mom). `DeadlineRule.sources` (new `RuleSource`) in
+  `/v1/provenance/deadline/{id}`; `openapi.json` and the frontend schema regenerated.
+- Decisions: the computation date is the deadline's `created_at` in Helsinki (commands set it to
+  `ctx.now`; nothing rewrites a deadline's rule); sources come from the current table, not the
+  deadline's `table_version` (one version so far; a rule id in two tables fails at import); a
+  Finlex source without wording that day is listed with `section_version_id: null`.
+- Review fix: 150/1930 2 § and 5 § (the counting rule and holidays every Finnish deadline uses)
+  are listed after the rule's own and the delivery rule's sources when one of those is Finlex.
+- Check fix: the endpoint tests lacked the module's `user_id` fixture (setup errors in the full
+  run).
 
 ---
 
 ## 6.4 Rules engine core and housing allowance
-Status: todo
+Status: in progress
 Model: opus high
 Owns: backend/src/raindeer/engines/rules/{__init__,inputs,params,trace,housing_allowance,rounding}.py,
 backend/tests/engines/rules/test_rules_core*.py, backend/tests/engines/rules/test_rules_housing_allowance*.py,

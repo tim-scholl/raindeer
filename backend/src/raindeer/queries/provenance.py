@@ -2,22 +2,30 @@
 
 Each step shows the event that created the object, every event whose result lists it (the
 commands that created or changed it), for a fact where its value comes from, and for a deadline
-the engine's rule, table version and inputs. A fact's step shows its value, and its chain
-continues through `supersedes_id` to the facts it replaced, newest first.
+the engine's rule, table version and inputs, and the legal sources of the rule with the section
+version of each Finlex one that was in force when the deadline was computed (task 6.3). A fact's
+step shows its value, and its chain continues through `supersedes_id` to the facts it replaced,
+newest first.
 """
 
+from datetime import date
 from enum import StrEnum
 from typing import Protocol, TypeGuard
 from uuid import UUID
 
 from pydantic import AwareDatetime, JsonValue
 
+from raindeer.commands._framework import HELSINKI
 from raindeer.db.repositories import CASE_REPOSITORIES, EventRepository
+from raindeer.db.repositories.corpus import CorpusRepository
 from raindeer.domain.actors import ActorKind
+from raindeer.domain.corpus import Language
 from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.models import Deadline, Decision, Event, Fact
 from raindeer.domain.refs import ObjectRef, ObjectType
 from raindeer.domain.values import FactValue
+from raindeer.engines.deadlines import rules, sources
+from raindeer.engines.deadlines.sources import LegalSource
 from raindeer.queries._view import ViewContext, ViewModel, ViewNotFoundError
 
 
@@ -68,6 +76,18 @@ class ProvenanceEvent(ViewModel):
 RuleInput = str | int | list[str] | None
 
 
+class RuleSource(ViewModel):
+    """A statute section a deadline rule follows. For a Finlex source `section_version_id` is the
+    wording in force on the day the deadline was computed; None for an EU source (text only) and
+    when the corpus has no wording served that day."""
+
+    statute: str
+    statute_id: str
+    section: str
+    url: str
+    section_version_id: UUID | None
+
+
 class DeadlineRule(ViewModel):
     """The deadline engine's rule and every input it used (ADR-0018)."""
 
@@ -75,6 +95,9 @@ class DeadlineRule(ViewModel):
     # None for a deadline made without the rules table.
     table_version: str | None
     inputs: dict[str, RuleInput]
+    # The rule's own sources, then those of the delivery rule it used. Empty for a rule the
+    # table doesn't know.
+    sources: list[RuleSource]
 
 
 class ProvenanceStep(ViewModel):
@@ -132,7 +155,7 @@ async def _step(ctx: ViewContext, type: ObjectType, obj: _Stored) -> ProvenanceS
         value=obj.value if isinstance(obj, Fact) else None,
         source=_fact_source(obj, origin) if isinstance(obj, Fact) else None,
         source_object=_source_object(obj),
-        rule=_rule(obj) if isinstance(obj, Deadline) else None,
+        rule=await _rule(ctx, obj) if isinstance(obj, Deadline) else None,
         origin=_event(origin),
         history=[_event(event) for event in await events.list_about(type, obj.id)],
     )
@@ -149,8 +172,52 @@ def _source_object(obj: _Stored) -> ObjectRef | None:
     return None
 
 
-def _rule(deadline: Deadline) -> DeadlineRule:
+# The current table's sources by rule id, not the deadline's own `table_version` (there is one
+# version so far; an older table would need its rows kept). Rule ids are unique across the tables.
+_ALL_RULES: tuple[rules.DeliveryRule | rules.AppealWindow | rules.ReplyRule, ...] = (
+    *rules.DELIVERY_RULES,
+    *rules.APPEAL_WINDOWS,
+    *rules.REPLY_RULES,
+)
+_TABLE_SOURCES: dict[str, tuple[LegalSource, ...]] = {rule.id: rule.sources for rule in _ALL_RULES}
+if len(_TABLE_SOURCES) != len(_ALL_RULES):
+    raise RuntimeError("a rule id is used in more than one of the deadline rule tables")
+
+# Every Finnish deadline is counted and rolled by 150/1930 (`calendar.py`).
+_COUNTING_SOURCES = (sources.COUNTING_RULE, sources.DEADLINE_HOLIDAYS)
+
+
+def rule_sources(rule_id: str, delivery_rule_id: str | None) -> tuple[LegalSource, ...]:
+    """The sources of the table's rule `rule_id`, then those of the delivery rule it counted the
+    day of service by, then the counting rules of 150/1930 when any of them is a Finlex source
+    (the EU reply rule counts by 1182/71 instead). A rule the table doesn't have (the letter's own
+    period, a seeded test rule) contributes none."""
+    delivery = () if delivery_rule_id is None else _TABLE_SOURCES.get(delivery_rule_id, ())
+    own = _TABLE_SOURCES.get(rule_id, ()) + delivery
+    if not any(source.anchor is not None for source in own):
+        return own
+    return own + tuple(source for source in _COUNTING_SOURCES if source not in own)
+
+
+async def _rule_source(ctx: ViewContext, source: LegalSource, as_of: date) -> RuleSource:
+    found = None
+    if source.anchor is not None:
+        found = await CorpusRepository(ctx.session).section_version_in_force(
+            source.anchor.statute_id, source.anchor.section_key, Language.FIN, as_of
+        )
+    return RuleSource(
+        statute=source.statute,
+        statute_id=source.statute_id,
+        section=source.section,
+        url=source.url,
+        section_version_id=None if found is None else found.id,
+    )
+
+
+async def _rule(ctx: ViewContext, deadline: Deadline) -> DeadlineRule:
     version = deadline.rule_inputs.get("table_version")
+    delivery = deadline.rule_inputs.get("delivery_rule_id")
+    computed_on = deadline.created_at.astimezone(HELSINKI).date()
     return DeadlineRule(
         rule_id=deadline.rule_id,
         table_version=version if isinstance(version, str) else None,
@@ -158,6 +225,12 @@ def _rule(deadline: Deadline) -> DeadlineRule:
         inputs={
             name: value for name, value in deadline.rule_inputs.items() if _is_rule_input(value)
         },
+        sources=[
+            await _rule_source(ctx, source, computed_on)
+            for source in rule_sources(
+                deadline.rule_id, delivery if isinstance(delivery, str) else None
+            )
+        ],
     )
 
 

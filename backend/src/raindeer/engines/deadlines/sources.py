@@ -1,12 +1,15 @@
-"""Legal sources of the deadline rules, cited as text (ADR-0018).
+"""Legal sources of the deadline rules (ADR-0018).
 
-Linking them to corpus section versions comes with phase 5; until then each rule carries the
-statute, the section, the URL (Finlex, or EUR-Lex for an EU regulation), the date it was checked
-and the wording it relies on.
+Each carries the statute, the section, the URL (Finlex, or EUR-Lex for an EU regulation), the
+date it was checked and the wording it relies on. A Finlex source also has an anchor into the
+corpus (task 6.3): plain data, resolved to a section version by `get_section` where it is read,
+never here (the engine stays pure). The EU sources aren't in the corpus and stay text.
 Every source here is listed under "Needs owner review" in `STATUS.md` until signed off.
 """
 
 from datetime import date
+
+from pydantic import Field
 
 from raindeer.domain.base import DomainModel
 
@@ -21,15 +24,25 @@ EUR_LEX_2016_679 = "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:32
 EUR_LEX_1182_71 = "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:31971R1182"
 
 
+class CorpusAnchor(DomainModel):
+    """Where a Finlex source sits in the corpus: the act, the section key as the corpus keys it
+    (`49c`, not `49 c §`) and, where the quote is one subsection, its number counted from 1."""
+
+    statute_id: str
+    section_key: str
+    subsection: int | None = Field(default=None, ge=1)
+
+
 class LegalSource(DomainModel):
     """A statute section a rule follows: `statute_id` as Finlex numbers it (`150/1930`) or the
     EU regulation's number (`2016/679`), the section (`5 §`, `12 artikla 3 kohta`), the text's
-    URL, when it was read, and the words relied on."""
+    URL, when it was read, and the words relied on. `anchor` is None for an EU source."""
 
     statute: str
     statute_id: str
     section: str
     url: str
+    anchor: CorpusAnchor | None = None
     checked_on: date
     text: str
 
@@ -39,6 +52,7 @@ COUNTING_RULE = LegalSource(
     statute_id="150/1930",
     section="2 §",
     url=FINLEX_150_1930,
+    anchor=CorpusAnchor(statute_id="150/1930", section_key="2", subsection=1),
     checked_on=date(2026, 10, 16),
     text=(
         "Jos ajanmääräyksenä on jokin määrä päiviä nimitetyn päivän jälkeen, niin tätä päivää ei "
@@ -54,6 +68,7 @@ DEADLINE_HOLIDAYS = LegalSource(
     statute_id="150/1930",
     section="5 §",
     url=FINLEX_150_1930,
+    anchor=CorpusAnchor(statute_id="150/1930", section_key="5", subsection=1),
     checked_on=date(2026, 10, 16),
     text=(
         "Kun määräpäivä tai määräajan viimeinen päivä on pyhäpäivä, itsenäisyyspäivä, "
@@ -69,6 +84,7 @@ ORDINARY_SERVICE = LegalSource(
     statute_id="434/2003",
     section="59 §",
     url=FINLEX_434_2003,
+    anchor=CorpusAnchor(statute_id="434/2003", section_key="59"),
     checked_on=date(2026, 10, 16),
     text=(
         "Tavallinen tiedoksianto toimitetaan postitse kirjeellä vastaanottajalle. "
@@ -82,6 +98,7 @@ HANDED_OVER = LegalSource(
     statute_id="434/2003",
     section="60 §",
     url=FINLEX_434_2003,
+    anchor=CorpusAnchor(statute_id="434/2003", section_key="60", subsection=2),
     checked_on=date(2026, 10, 16),
     text=(
         "Asiakirja voidaan myös luovuttaa tiedoksiannon vastaanottajalle tai tämän edustajalle. "
@@ -95,6 +112,7 @@ ELECTRONIC_SERVICE = LegalSource(
     statute_id="13/2003",
     section="19 §",
     url=FINLEX_13_2003,
+    anchor=CorpusAnchor(statute_id="13/2003", section_key="19", subsection=3),
     checked_on=date(2026, 10, 16),
     text=(
         "Asiakirja katsotaan annetun tiedoksi kolmantena päivänä viestin lähettämisestä, jollei "
@@ -107,6 +125,7 @@ KELA_POSTED_DECISION = LegalSource(
     statute_id="731/2001",
     section="20 a §",
     url=FINLEX_731_2001,
+    anchor=CorpusAnchor(statute_id="731/2001", section_key="20a", subsection=1),
     checked_on=date(2026, 10, 16),
     text=(
         "Kansaneläkelaitoksen toimeenpantavaksi säädettyä etuutta koskeva päätös lähetetään "
@@ -121,6 +140,7 @@ KELA_ELECTRONIC_DECISION = LegalSource(
     statute_id="731/2001",
     section="20 a §",
     url=FINLEX_731_2001,
+    anchor=CorpusAnchor(statute_id="731/2001", section_key="20a", subsection=2),
     checked_on=date(2026, 10, 16),
     text=(
         "Päätöksen sähköisestä tiedoksiannosta säädetään sähköisestä asioinnista "
@@ -137,6 +157,7 @@ RECONSIDERATION_PERIOD = LegalSource(
     statute_id="434/2003",
     section="49 c §",
     url=FINLEX_434_2003,
+    anchor=CorpusAnchor(statute_id="434/2003", section_key="49c", subsection=1),
     checked_on=date(2026, 10, 16),
     text="Oikaisuvaatimus on tehtävä 30 päivän kuluessa päätöksen tiedoksisaannista.",
 )
@@ -148,6 +169,7 @@ HOUSING_ALLOWANCE_APPEAL = LegalSource(
     statute_id="938/2014",
     section="34 §",
     url=FINLEX_938_2014,
+    anchor=CorpusAnchor(statute_id="938/2014", section_key="34", subsection=2),
     checked_on=date(2026, 10, 16),
     text=(
         "Kansaneläkelaitoksen tämän lain nojalla antamaan päätökseen tyytymätön saa hakea siihen "
@@ -160,6 +182,7 @@ HOUSING_ALLOWANCE_APPEAL_PERIOD = LegalSource(
     statute_id="938/2014",
     section="35 §",
     url=FINLEX_938_2014,
+    anchor=CorpusAnchor(statute_id="938/2014", section_key="35", subsection=1),
     checked_on=date(2026, 10, 16),
     text=(
         "Valituskirjelmä on toimitettava Kansaneläkelaitokselle viimeistään 30 päivänä sen "
@@ -175,6 +198,7 @@ YLEISTUKI_APPEAL = LegalSource(
     statute_id="48/2026",
     section="35 §",
     url=FINLEX_48_2026,
+    anchor=CorpusAnchor(statute_id="48/2026", section_key="35", subsection=1),
     checked_on=date(2026, 10, 16),
     text=(
         "Kansaneläkelaitoksen tämän lain nojalla antamaan päätökseen tyytymätön saa hakea siihen "
@@ -187,6 +211,7 @@ YLEISTUKI_APPEAL_PERIOD = LegalSource(
     statute_id="48/2026",
     section="36 §",
     url=FINLEX_48_2026,
+    anchor=CorpusAnchor(statute_id="48/2026", section_key="36", subsection=1),
     checked_on=date(2026, 10, 16),
     text=(
         "Valituskirjelmä on toimitettava Kansaneläkelaitokselle viimeistään 30 päivänä sen "
@@ -199,6 +224,7 @@ TOIMEENTULOTUKI_RECONSIDERATION = LegalSource(
     statute_id="1412/1997",
     section="24 §",
     url=FINLEX_1412_1997,
+    anchor=CorpusAnchor(statute_id="1412/1997", section_key="24", subsection=2),
     checked_on=date(2026, 10, 16),
     text=(
         "Tässä laissa tarkoitettuun Kansaneläkelaitoksen päätökseen saa vaatia oikaisua. "

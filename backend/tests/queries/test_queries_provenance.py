@@ -397,7 +397,10 @@ async def test_a_deadline_shows_its_rule_table_version_and_inputs(
 
     (step,) = (await _provenance(client, "deadline", deadline.id))["chain"]
 
-    assert step["rule"] == {
+    # The sources are checked in test_queries_provenance_sources.py.
+    rule = dict(step["rule"])
+    rule.pop("sources")
+    assert rule == {
         "rule_id": "appeal.letter_period",
         "table_version": TABLE_VERSION,
         "inputs": result.rule_inputs,
@@ -417,5 +420,6 @@ async def test_a_deadline_without_a_table_version(
         "rule_id": "test.rule",
         "table_version": None,
         "inputs": {"note": "TEST rule input"},
+        "sources": [],
     }
     assert step["source_object"] is None

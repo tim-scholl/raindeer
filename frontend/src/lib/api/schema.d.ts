@@ -1576,6 +1576,8 @@ export interface components {
             inputs: {
                 [key: string]: string | number | string[] | null;
             };
+            /** Sources */
+            sources: components["schemas"]["RuleSource"][];
         };
         /**
          * DeadlineStatus
@@ -3481,6 +3483,24 @@ export interface components {
              * @default []
              */
             affected: components["schemas"]["ObjectRef"][];
+        };
+        /**
+         * RuleSource
+         * @description A statute section a deadline rule follows. For a Finlex source `section_version_id` is the
+         *     wording in force on the day the deadline was computed; None for an EU source (text only) and
+         *     when the corpus has no wording served that day.
+         */
+        RuleSource: {
+            /** Statute */
+            statute: string;
+            /** Statute Id */
+            statute_id: string;
+            /** Section */
+            section: string;
+            /** Url */
+            url: string;
+            /** Section Version Id */
+            section_version_id: string | null;
         };
         /** Scenario */
         Scenario: {
