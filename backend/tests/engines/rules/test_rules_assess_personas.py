@@ -1,8 +1,6 @@
 """The assessment on the five seeded personas (task 6.6), without a database: each persona's case
-file is built in memory as the seed leaves it (task 7.2) — the onboarding answers, then every
-golden document's facts and decision rows in arrival order, each confirmed fact superseding the
-key's confirmed one (for its month, if periodic) — from the golden extractions as recorded. The
-latest payslip gives the withholding rate (D11). TEST personas, synthetic data.
+file built in memory as the seed leaves it (`raindeer.evals.rules.personas`). TEST personas,
+synthetic data.
 
 The synthetic Kela letters' amounts weren't derived from the law (up-front decision D3): their
 reproduction differs, except Aleksi's yleistuki (37,21 EUR a day, the full amount).
@@ -10,148 +8,26 @@ reproduction differs, except Aleksi's yleistuki (37,21 EUR a day, the full amoun
 
 from datetime import date
 from decimal import Decimal
-from uuid import NAMESPACE_URL, UUID, uuid5
 
-from case_support import AT, EVENT, USER, cents, ref
-from rules_support import served_parameters
+from case_support import cents, ref
 
-from raindeer.domain.extraction import EXTRACTION_MODELS, EXTRACTION_SCHEMA_VERSION
-from raindeer.domain.extraction.kela_decision import KelaDecisionExtraction
-from raindeer.domain.fact_keys import ProvenanceKind, fact_month
-from raindeer.domain.ids import new_id
-from raindeer.domain.kinds import BenefitCode, DocumentType, ParsePath
-from raindeer.domain.models import Decision, Extraction, Fact
-from raindeer.domain.statuses import (
-    BenefitStatus,
-    DecisionStatus,
-    ExtractionStatus,
-    FactStatus,
-)
-from raindeer.domain.values import FactValue, Money, MoneyValue
-from raindeer.engines.rules.assess import Assessment, assess
-from raindeer.engines.rules.case_inputs import CaseFile, withholding_rate
+from raindeer.domain.fact_keys import ProvenanceKind
+from raindeer.domain.kinds import BenefitCode
+from raindeer.domain.statuses import BenefitStatus
+from raindeer.domain.values import Money, MoneyValue
 from raindeer.engines.rules.inputs import Assumption
-from raindeer.engines.rules.params import REFERENCE_TABLES
-from raindeer.evals.documents.golden import load_golden
-from raindeer.evals.documents.paths import GOLDEN_DIR
-from raindeer.evals.seed import load_persona
-from raindeer.intake.catalog import document_specs
-from raindeer.intake.decisions import proposed_decisions
-from raindeer.intake.facts import plan_facts
+from raindeer.evals.rules.personas import PersonaCaseFile
 
 HA = BenefitCode.HOUSING_ALLOWANCE
 YT = BenefitCode.YLEISTUKI
 TT = BenefitCode.TOIMEENTULOTUKI
-GOLDEN = load_golden(GOLDEN_DIR)
-
-
-class _Built:
-    def __init__(self, name: str) -> None:
-        self.persona = load_persona(name)
-        self.facts: list[Fact] = []
-        self.decisions: dict[str, list[Decision]] = {}
-        self.payslips: list[Extraction] = []
-        for answer in self.persona.onboarding:
-            self._confirm(answer.key, answer.value, None, None, ProvenanceKind.USER, None)
-        for document_id in self.persona.documents:
-            self._document(document_id)
-
-    def _confirm(
-        self,
-        key: str,
-        value: FactValue,
-        valid_from: date | None,
-        valid_to: date | None,
-        source_type: ProvenanceKind,
-        source_id: UUID | None,
-    ) -> None:
-        month = fact_month(key, valid_from)
-        for index, existing in enumerate(self.facts):
-            same = existing.key == key and existing.status is FactStatus.CONFIRMED
-            if same and fact_month(key, existing.valid_from) == month:
-                self.facts[index] = existing.evolve(status=FactStatus.SUPERSEDED)
-        self.facts.append(
-            Fact(
-                id=new_id(),
-                user_id=USER,
-                origin_event_id=EVENT,
-                created_at=AT,
-                updated_at=AT,
-                key=key,
-                value=value,
-                valid_from=valid_from,
-                valid_to=valid_to,
-                status=FactStatus.CONFIRMED,
-                source_type=source_type,
-                source_id=source_id,
-            )
-        )
-
-    def _document(self, golden_id: str) -> None:
-        golden = GOLDEN[golden_id]
-        if golden.expected_failure is not None or golden.type is None:
-            return
-        assert golden.extraction is not None
-        document_id = uuid5(NAMESPACE_URL, f"raindeer-test:{golden_id}")
-        model = EXTRACTION_MODELS[golden.type].model_validate(golden.extraction)
-        plan = plan_facts(document_specs()[golden.type], model, {})
-        for proposed in plan.proposed:
-            self._confirm(
-                proposed.key,
-                proposed.value,
-                proposed.valid_from,
-                proposed.valid_to,
-                ProvenanceKind.DOCUMENT,
-                document_id,
-            )
-        if isinstance(model, KelaDecisionExtraction):
-            self.decisions[golden_id] = [
-                Decision(
-                    id=new_id(),
-                    user_id=USER,
-                    origin_event_id=EVENT,
-                    created_at=AT,
-                    updated_at=AT,
-                    document_id=document_id,
-                    status=DecisionStatus.ACTIVE,
-                    **{name: getattr(row, name) for name in row.__dataclass_fields__},
-                )
-                for row in proposed_decisions(model)
-            ]
-        if golden.type is DocumentType.PAYSLIP:
-            self.payslips.append(
-                Extraction(
-                    id=new_id(),
-                    user_id=USER,
-                    origin_event_id=EVENT,
-                    created_at=AT,
-                    updated_at=AT,
-                    document_id=document_id,
-                    schema_type=golden.type.value,
-                    schema_version=EXTRACTION_SCHEMA_VERSION,
-                    payload=model.model_dump(mode="json"),
-                    model_alias="raindeer-extract",
-                    prompt_version="extract_payslip/v1",
-                    parse_path=ParsePath.TEXT_LAYER,
-                    status=ExtractionStatus.RECORDED,
-                )
-            )
-
-    def case(self) -> CaseFile:
-        rate = withholding_rate(self.payslips[-1]) if self.payslips else None
-        decisions = tuple(d for rows in self.decisions.values() for d in rows)
-        return CaseFile(facts=tuple(self.facts), decisions=decisions, withholding_rate=rate)
-
-    def assess(self, month: date | None = None) -> Assessment:
-        when = month or self.persona.seeded_on.replace(day=1)
-        return assess(self.case(), when, served_parameters(), REFERENCE_TABLES)
 
 
 # --- Aleksi: Tampere, part-time wages, yleistuki and a revised housing allowance -------------
 
 
 def test_aleksis_housing_allowance_and_yleistuki_are_paid_from_the_decisions() -> None:
-    built = _Built("aleksi")
+    built = PersonaCaseFile("aleksi")
     revised, yleistuki = (
         built.decisions["aleksi-housing-allowance-revised"],
         (built.decisions["aleksi-yleistuki"]),
@@ -174,7 +50,7 @@ def test_aleksis_housing_allowance_and_yleistuki_are_paid_from_the_decisions() -
 
 
 def test_aleksis_housing_allowance_differs_from_its_basis_and_yleistuki_reproduces() -> None:
-    built = _Built("aleksi")
+    built = PersonaCaseFile("aleksi")
     august, september = built.decisions["aleksi-housing-allowance-revised"]
     (yleistuki,) = built.decisions["aleksi-yleistuki"]
     by_decision = {r.decision: r for r in built.assess().reproductions}
@@ -197,7 +73,7 @@ def test_aleksis_housing_allowance_differs_from_its_basis_and_yleistuki_reproduc
 
 
 def test_aleksis_toimeentulotuki_is_assessed_with_the_payslips_withholding_rate() -> None:
-    built = _Built("aleksi")
+    built = PersonaCaseFile("aleksi")
     item = built.assess().benefit(TT)
     rate = built.case().withholding_rate
     assert rate is not None and rate.value == Decimal(15031) / Decimal(81250)
@@ -218,7 +94,7 @@ def test_aleksis_toimeentulotuki_is_assessed_with_the_payslips_withholding_rate(
 
 
 def test_sanna() -> None:
-    built = _Built("sanna")
+    built = PersonaCaseFile("sanna")
     october = built.assess()
     (row,) = built.decisions["sanna-housing-allowance"]
     assert october.benefit(HA).status is BenefitStatus.PAID
@@ -242,7 +118,7 @@ def test_sanna() -> None:
 
 
 def test_jari() -> None:
-    built = _Built("jari")
+    built = PersonaCaseFile("jari")
     october = built.assess()
     assert october.benefit(TT).status is BenefitStatus.PAID
     assert october.benefit(TT).amount == cents("312.45")
@@ -267,7 +143,7 @@ def test_jari() -> None:
 
 
 def test_mikael() -> None:
-    built = _Built("mikael")
+    built = PersonaCaseFile("mikael")
     june = built.assess()
     assert june.month == date(2026, 6, 1)
     for item in june.benefits:
@@ -286,7 +162,7 @@ def test_mikael() -> None:
 
 
 def test_iida() -> None:
-    built = _Built("iida")
+    built = PersonaCaseFile("iida")
     september = built.assess()
     assert september.month == date(2026, 9, 1)
     assert september.reproductions == ()

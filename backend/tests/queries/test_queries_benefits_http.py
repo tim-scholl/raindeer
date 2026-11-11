@@ -11,9 +11,11 @@ from query_support import Seeder, register, stored_trace
 
 from corpus_support import seed_rule_parameters, seed_section_version
 from raindeer.commands._framework import CommandServices
+from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.ids import new_id
-from raindeer.domain.kinds import BenefitCode
+from raindeer.domain.kinds import BenefitCode, DecisionField
 from raindeer.domain.refs import ObjectRef, ObjectType
+from raindeer.domain.statuses import BenefitStatus
 from raindeer.evals.seed import load_persona, seed_persona
 
 HA, YT, TT = BenefitCode.HOUSING_ALLOWANCE, BenefitCode.YLEISTUKI, BenefitCode.TOIMEENTULOTUKI
@@ -188,6 +190,82 @@ async def test_a_stored_trace_is_served_with_its_inputs_and_sources(
     assert (item["trace"]["month"], item["missing"]) == ("2026-09-01", [])
     # No compared decision, no reproduction.
     assert item["reproduction"] is None
+
+
+async def test_a_paid_amount_is_the_decisions_and_a_daily_amount_times_days_is_calculated(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    user_id = await register(services)
+    sign_in(user_id)
+    seed = Seeder(services, user_id)
+    document = await seed.document()
+    decision = await seed.decision(document.id)
+    source = ObjectRef(type=ObjectType.DECISION, id=decision.id)
+    # ADR-0028: the housing allowance is the decision's (document), yleistuki's is daily x 21,5
+    # (calculated); the period is the decision's either way.
+    await seed.benefit(
+        benefit_code=HA,
+        trace=stored_trace(HA, "TEST-ha", source, provenance=ProvenanceKind.DOCUMENT),
+    )
+    await seed.benefit(
+        benefit_code=YT,
+        status=BenefitStatus.CHANGED,
+        trace=stored_trace(
+            YT,
+            "TEST-yt",
+            source,
+            status=BenefitStatus.CHANGED,
+            provenance=ProvenanceKind.CALCULATED,
+        ),
+    )
+    await seed.benefit(
+        benefit_code=TT,
+        status=BenefitStatus.MAYBE_ELIGIBLE,
+        trace=stored_trace(
+            TT,
+            "TEST-tt",
+            source,
+            status=BenefitStatus.MAYBE_ELIGIBLE,
+            provenance=ProvenanceKind.ESTIMATED,
+        ),
+    )
+
+    items = {i["benefit_code"]: i for i in (await client.get("/v1/benefits")).json()["benefits"]}
+    summary = {i["benefit_code"]: i for i in (await client.get("/v1/now")).json()["benefits"]}
+
+    shown = {
+        c: (i["amount_monthly"]["provenance"], i["period"]["provenance"]) for c, i in items.items()
+    }
+    assert shown == {
+        "housing_allowance": ("document", "document"),
+        "yleistuki": ("calculated", "document"),
+        "toimeentulotuki": ("estimated", "estimated"),
+    }
+    assert {c: i["amount_monthly"]["provenance"] for c, i in summary.items()} == {
+        "housing_allowance": "document",
+        "yleistuki": "calculated",
+        "toimeentulotuki": "estimated",
+    }
+
+
+async def test_a_corrected_period_of_the_covering_decision_is_told_by_the_user(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    user_id = await register(services)
+    sign_in(user_id)
+    seed = Seeder(services, user_id)
+    document = await seed.document()
+    decision = await seed.decision(document.id, corrected_fields=[DecisionField.PERIOD])
+    source = ObjectRef(type=ObjectType.DECISION, id=decision.id)
+    await seed.benefit(
+        benefit_code=HA,
+        trace=stored_trace(HA, "TEST-ha", source, provenance=ProvenanceKind.DOCUMENT),
+    )
+
+    (item,) = (await client.get("/v1/benefits")).json()["benefits"]
+
+    assert item["period"]["provenance"] == "user"
+    assert item["amount_monthly"]["provenance"] == "document"
 
 
 async def test_a_trace_that_cant_be_read_leaves_the_benefit_without_one(

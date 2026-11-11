@@ -127,7 +127,14 @@ function MonthTable({
   const format = useValueFormat();
   const th = "py-2 pl-3 text-right text-sm font-normal text-muted-foreground";
   return (
-    <div className="overflow-x-auto">
+    // Scrolls sideways on a narrow screen: focusable, so the keyboard can scroll it (WCAG 2.1.1).
+    // A group, not a region: the wages and total sections already are landmarks with this name.
+    <div
+      role="group"
+      aria-label={caption}
+      tabIndex={0}
+      className="overflow-x-auto rounded-[6px] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
       <table className="w-full min-w-[19rem] text-[15px]">
         <caption className="sr-only">{caption}</caption>
         <thead>

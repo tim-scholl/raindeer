@@ -148,6 +148,11 @@ class Assessment(DomainModel):
                 return item
         raise KeyError(code)
 
+    def differing(self) -> tuple[Reproduction, ...]:
+        """The rows whose first month doesn't follow from their basis, in `reproductions`'
+        order: one `calculation_differs` finding each (D20). Each has a calculated amount."""
+        return tuple(r for r in self.reproductions if r.differs)
+
 
 class StoredAssessment(DomainModel):
     """What a benefit row keeps of its assessment (`benefits.trace`, encrypted; task 6.7): the

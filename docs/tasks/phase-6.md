@@ -31,38 +31,52 @@ the planning session. Reference calculations: `evals/golden/rules/kela-calculato
 (14 cases from Kela's own calculators, run in the planning session).
 
 Phase done when:
-- [ ] The engine reproduces every case in `evals/golden/rules/kela-calculators-2026-11-10.yaml`
+- [x] The engine reproduces every case in `evals/golden/rules/kela-calculators-2026-11-10.yaml`
   within 1 EUR (5 housing allowance, 6 yleistuki, 3 toimeentulotuki; expected to the cent), as
   table-driven tests and in `just eval rules`'s report (`evals/reports/eval-rules-<date>.md`)
-- [ ] Every parameter the rules use is in `parameters` with its source: a corpus section version
+  — 14 / 14 to the cent in `evals/reports/eval-rules-2026-11-11.md`; table-driven in 6.4 and 6.5
+- [x] Every parameter the rules use is in `parameters` with its source: a corpus section version
   (resolved as of `valid_from`, quote found) or an external snapshot under
   `evals/fixtures/reference/` (quote found); the seed refuses a wrong quote or a value not in the
-  quote; `get_parameter` serves only reviewed rows (tests; 5.11's criteria)
-- [ ] Every benefit row and every scenario result carries a trace: inputs with their provenance
+  quote; `get_parameter` serves only reviewed rows (tests; 5.11's criteria) — 6.1: all 42 D12
+  rows seed, refusal and serving tests; the owner seeds the dev database with
+  `just corpus-sync --parameters`
+- [x] Every benefit row and every scenario result carries a trace: inputs with their provenance
   and source objects → the rule (statute and section, or external source) with the parameters
   used → the result, plus the assumption codes; `GET /v1/benefits` serves it, and the Benefits
-  view shows it ("how it was calculated") (tests)
-- [ ] Benefit status follows ADR-0028 and is recomputed after the fact, review and decision
+  view shows it ("how it was calculated") (tests) — 6.6, 6.8 (`GET /v1/benefits` with traces),
+  6.10 (scenario traces), 6.12 (Vitest with a trace open); `test_phase6_flow.py`
+- [x] Benefit status follows ADR-0028 and is recomputed after the fact, review and decision
   commands (a worker job running `recompute_benefits`); on Aleksi's seeded file: housing
   allowance and yleistuki `paid` from their decisions, toimeentulotuki assessed from his facts,
   a `calculation_differs` finding on the housing allowance decision (its synthetic 412 EUR on a
   1 650 EUR income basis; ADR-0028) and none on the yleistuki decision, which reproduces
-  (37,21 EUR a day) (`test_phase6_flow.py`)
-- [ ] The four scenario types have catalog specs, are served by `GET /v1/catalog`, preview month
+  (37,21 EUR a day) (`test_phase6_flow.py`) — passes; recompute after the commands in 6.7
+- [x] The four scenario types have catalog specs, are served by `GET /v1/catalog`, preview month
   by month (six months, baseline and scenario per benefit, totals before tax, what changes),
   save (`save_scenario`) and confirm (`confirm_life_event`: facts created, scenario confirmed,
-  benefits recomputed), over HTTP; the What if view runs each type from its spec (tests)
-- [ ] Every Finlex source of the deadline table resolves to a section version in force on its
+  benefits recomputed), over HTTP; the What if view runs each type from its spec (tests) — 6.9,
+  6.10, 6.11 (each type over HTTP), 6.13 (Vitest per type); `test_phase6_flow.py` (take_job and
+  household_change confirmed); Playwright `what-if.spec.ts` on the demo stack
+- [x] Every Finlex source of the deadline table resolves to a section version in force on its
   `checked_on` date containing its quote, or each mismatch is listed under "Needs owner review";
-  a deadline's provenance lists those section versions (tests; 5.12's criteria)
-- [ ] No model call and no agent change: no prompt, tool list, tool output or chat context
+  a deadline's provenance lists those section versions (tests; 5.12's criteria) — 6.3: all 13
+  resolve, no mismatch
+- [x] No model call and no agent change: no prompt, tool list, tool output or chat context
   changes; every replay test passes unchanged (`just test`, `just eval agents` replay); purity
-  test and mypy strict cover `raindeer.engines.rules.*` and `raindeer.engines.scenarios.*`
-- [ ] New UI texts in fi, sv and en; axe clean at 1280 and 360 px on Benefits (with a trace
-  open), Now (the new cards) and What if (form, result, saved, confirm dialog) (Vitest)
+  test and mypy strict cover `raindeer.engines.rules.*` and `raindeer.engines.scenarios.*` —
+  `just eval agents` replay 2026-11-11 identical to the 2026-11-07 baseline at every check (the
+  owner-rated gate fails at 0.938 as in the baseline); `just e2e aleksi` on the demo stack: 0
+  cassette misses, `evals/fixtures/llm/` unchanged; purity and mypy strict in 6.4 and 6.10
+- [x] New UI texts in fi, sv and en; axe clean at 1280 and 360 px on Benefits (with a trace
+  open), Now (the new cards) and What if (form, result, saved, confirm dialog) (Vitest) — Vitest
+  in 6.12 and 6.13 (DOM rules); Playwright at 1280 and 360 px in 6.14 (layout and contrast) after
+  two fixes (Notes of 6.14)
 - [ ] ADR-0028, ADR-0029 and the ADR-0021 amendment accepted; `just lint test` green; migration
   0011 run on the dev database by the owner; the owner signs off the new texts and the run's
-  logged decisions
+  logged decisions — open: ADRs accepted 2026-11-10, `just lint test` green (backend 8177, frontend
+  384), 0011 migrated by the owner 2026-11-11; the sign-off of the texts and the decision log is
+  the owner's
 
 Who runs what: the run needs no model, no network and no owner presence. The owner, before the
 run: accepts the ADRs and answers the up-front decisions (this session). After the run: `just
@@ -384,6 +398,22 @@ confirm)
   `resolve_citations` call as the traces, at the result's month, so a saved snapshot cites the
   wording of its month; the frontend opens the citation sheet for each. Reversible: yes. Owner to
   confirm: no.
+- 2026-11-11, phase review — Benefits and the Now summary labelled a paid or changed benefit's
+  amount and period `calculated`; ADR-0028 says the decision's (`document`; only yleistuki's daily
+  amount × 21,5 is `calculated`). Fixed in `queries/benefits.py` and `queries/now.py` from the stored
+  assessment. The agents' `list_benefits` card keeps the old label (D18: no tool output change),
+  for the agent quality task. Reversible: yes. Owner to confirm: no.
+- 2026-11-11, 6.14 — the Playwright pass at 360 px found two layout faults in What if: the month
+  tables' sideways-scrolling box wasn't keyboard-focusable (axe `scrollable-region-focusable`) and
+  the trace buttons' long labels didn't wrap. Fixed outside 6.14's `Owns:` in
+  `what-if/result.tsx` (the box is a focusable `role="group"` named by the table caption; a
+  `region` collided with the wages and total landmarks' names) and `components/trace/trace.tsx`
+  (`whitespace-normal`). Reversible: yes. Owner to confirm: no.
+- 2026-11-11, 6.14 — `what-if.spec.ts` seeds Aleksi itself (`just seed aleksi --user aino.testi`),
+  because earlier specs of a full run empty aino.testi's file, and pins the browser clock to the
+  demo instant: the form offers months from the browser's today while the demo API's month is
+  2026-10. The same mismatch exists in the demo for a person (Later in `STATUS.md`). Reversible:
+  yes. Owner to confirm: no.
 
 ---
 
@@ -1095,7 +1125,7 @@ Notes:
 ---
 
 ## 6.14 Rules eval, phase integration test and wrap-up
-Status: todo
+Status: done (2026-11-11)
 Model: opus high
 Owns: backend/src/raindeer/evals/rules/, backend/src/raindeer/evals/__main__.py (the `rules`
 suite), evals/rules/suite.yaml, evals/reports/eval-rules-<date>.md,
@@ -1117,15 +1147,86 @@ the demo stack if it can be started (otherwise logged as not verified)
 - Each phase criterion ticked with evidence or left open with the reason; the "Run summary".
 
 Done when:
-- [ ] `just eval rules` passes with its report committed (eval report)
-- [ ] `test_phase6_flow.py` passes (test)
-- [ ] Every phase criterion has its evidence or its reason (this file)
-- [ ] `just lint test` green
+- [x] `just eval rules` passes with its report committed (eval report) —
+  `evals/reports/eval-rules-2026-11-11.md`: 14 / 14 Kela cases to the cent, 5 / 5 personas;
+  `test_eval_rules.py` (exit 1 on a case off by more than 1 EUR, exactly 1 EUR passes)
+- [x] `test_phase6_flow.py` passes (test) — Aleksi seeded → three benefits with traces → the
+  `calculation_differs` findings → take_job preview, save, confirm → facts → benefits recomputed;
+  a household_change confirm; amounts labelled `document` for paid benefits
+- [x] Every phase criterion has its evidence or its reason (this file) — eight ticked; the last
+  is open for the owner's sign-off
+- [x] `just lint test` green — backend 8177 passed, 4 skipped; frontend 38 files, 384 tests; after
+  the two Playwright fixes `just lint-frontend test-frontend` again clean, 384 passed
 
 Notes:
+- Implemented by `implementer`s (opus, high) in this checkout: the rules eval and the flow test,
+  then the Playwright pass. `just eval rules` reads the reviewed rows of `corpus/parameters.yaml`
+  and the generated tables; no model, no database. The personas' expectations: the housing
+  allowance `calculation_differs` (Aleksi: August 455 vs 262.50 and September 412 vs 0, decision
+  log 6.6) and yleistuki reproducing at 37.21 EUR a day.
+- Phase review (Opus): one blocker, the provenance labels of paid benefits (decision log), fixed
+  in `queries/benefits.py` and `queries/now.py`; `recompute_benefits` skips and logs a benefit
+  with no assessment instead of a bare assert. `docs/api/examples/benefits-seeded.json` rebuilt.
+- Changed outside `Owns:`: `engines/rules/assess.py` (`Assessment.differing()`, used by the eval
+  and by `recompute_benefits`), `commands/recompute_benefits.py`, `queries/benefits.py`,
+  `queries/now.py`, their tests, `tests/llm/test_no_model_names.py` (the eval's `raindeer-test`
+  stub alias is not a model name), `tests/evals/test_eval_extraction_report.py` (the unknown suite
+  name), the `justfile` comment of `just eval`, and the two frontend fixes (decision log).
+- Checks on the demo stack (`just demo-up`): `just e2e what-if` passed twice after the fixes;
+  axe at 1280 and 360 px clean on What if (form, result, saved list, confirm dialog), Benefits
+  with a trace open and Now with the `calculation_differs` cards. `just e2e aleksi` (A.4, D18)
+  passed with 0 cassette misses and no POST to the gateway; `evals/fixtures/llm/` unchanged.
+  `just eval agents` replay identical to the 2026-11-07 baseline (owner-rated 0.938 fails there
+  too).
+- Not verified: the full `just e2e` (documents, sign-in, your-file specs). The dev database's
+  aino.testi now holds Aleksi's seed with a confirmed take_job.
 
 ---
 
 ## Run summary
 
-(filled at the end of the run)
+Run 2026-11-10 to 2026-11-11 on `phase-6/rules-scenarios`, one orchestrator session (Opus 5.5)
+with two pauses at the owner's usage limit (the `wip:` commit `a6d1de6`). All 14 tasks done.
+
+| Task | Commit | Implementer |
+| --- | --- | --- |
+| 6.1 parameter sources, 0011, the seed | `0ce431a` | opus high |
+| 6.2 reference tables | `6a292d7` | sonnet high |
+| 6.3 deadline sources and the corpus | `1d579b5` | sonnet medium |
+| 6.4 engine core, housing allowance | `f2b6f9c` | opus high |
+| 6.5 yleistuki, toimeentulotuki | `6835a33` | opus high |
+| 6.9 scenario specs, catalog | `557ccf1` | sonnet high |
+| 6.6 assessment, reproduction check | `725c69e` | opus high |
+| 6.7 `recompute_benefits`, findings, job | `a6d1de6` (wip), `a81748b` | opus high |
+| 6.10 scenario engine | `aeda9cb` | opus high |
+| 6.8 benefits API with traces | `5306b62` | sonnet high |
+| 6.12 Benefits trace, Now cards | `f3b376e` | sonnet high |
+| 6.11 save, confirm, preview | `fa67d90` (+ `bc65230` STATUS) | opus high |
+| 6.13 What if | `2834548` | sonnet high |
+| 6.14 rules eval, flow test, wrap-up | this commit | opus high |
+
+Every task had a `reviewer` (Opus) pass and one full `just lint test` after its fixes (owner's
+choice from 6.7; before that, a full run before and after review). One whole-phase review at the
+end.
+
+Results: 14 / 14 Kela calculator cases to the cent; 5 / 5 personas; `just lint test` green
+(backend 8177, frontend 384); the agent replay and the A.4 demo story unchanged (D18); axe clean
+at 1280 and 360 px in Vitest and Playwright.
+
+Decisions: 22 in the decision log. Asked of the owner during the run: the § 17 means test (6.5,
+ADR-0028 amendment), one full run per task, "confirm once it starts" and "write the month after"
+(6.11). Owner to confirm: the trace disclosures (6.5), which decisions the reproduction check
+compares (6.6), finding keys (6.7), the scenario engine's review choices (4)–(6) (6.10), and 6.11's
+known limitations.
+
+Needs owner review (`STATUS.md`): the parameter values and quotes (6.1), the engine's legal
+readings and assumption texts (6.4, 6.5), status and
+reproduction rules (6.6, 6.7), scenario specs and their texts (6.9, 6.10, 6.11), and every new UI
+text in fi, sv and en (6.12, 6.13; fi and sv drafted by agents).
+
+Owner actions left: sign off the texts and the decision log (the last phase criterion); seed the
+parameters on the dev database with `just corpus-sync --parameters` if not done after the
+migration; push and open the pull request.
+
+Not verified: the full `just e2e` (only `what-if` and `aleksi` ran); the Swedish texts by a
+native speaker; the engine against Kela's calculators beyond the 14 cases.

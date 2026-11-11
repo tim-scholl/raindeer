@@ -44,7 +44,11 @@ export function TraceDisclosure({
         aria-expanded={open}
         aria-controls={open ? panel : undefined}
         onClick={() => setOpen(!open)}
-        className={cn(buttonVariants({ variant: "outline" }), "w-fit")}
+        // Long labels ("How this was calculated without the change") wrap at 360 px.
+        className={cn(
+          buttonVariants({ variant: "outline" }),
+          "w-fit py-2 text-left whitespace-normal",
+        )}
       >
         {label ?? t("show")}
         <ChevronDown

@@ -13,6 +13,7 @@ NOT_ALIASES = {
     "raindeer-api",  # the OIDC audience (ADR-0010)
     "raindeer-notifier",  # the Keycloak client that reads email addresses (ADR-0019)
     "raindeer-dev",  # the dev realm's password-grant client the seed command uses (ADR-0010)
+    "raindeer-test",  # the uuid5 name prefix of TEST objects' made-up ids (evals.rules.support)
 }
 
 # Model families and provider names that must not appear in backend/src. Matched

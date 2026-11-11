@@ -9,18 +9,12 @@ Rewrite them with
 
 import json
 import os
-import sys
 from datetime import UTC, date, datetime
 from itertools import count
 from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
 
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "engines" / "rules"))
-
-import test_rules_assess_personas as personas
-from rules_support import served_parameters
 
 from raindeer.commands._scenarios import ScenarioRequest, typed_inputs
 from raindeer.domain.fact_keys import ProvenanceKind
@@ -30,6 +24,8 @@ from raindeer.domain.statuses import ScenarioStatus
 from raindeer.domain.values import Money
 from raindeer.engines.rules.params import REFERENCE_TABLES
 from raindeer.engines.scenarios import ScenarioResult, baseline_from_case, run
+from raindeer.evals.rules import personas
+from raindeer.evals.rules.support import served_parameters
 from raindeer.queries.scenarios import (
     ScenarioDetail,
     ScenarioResultView,
@@ -65,7 +61,7 @@ def _uuid(name: str) -> str:
 def _result(monkeypatch: pytest.MonkeyPatch) -> ScenarioResult:
     numbers = count()
     monkeypatch.setattr(personas, "new_id", lambda: uuid5(NAMESPACE_URL, _uuid(str(next(numbers)))))
-    case = personas._Built("aleksi").case()
+    case = personas.PersonaCaseFile("aleksi").case()
     parameters = served_parameters()
     spec = scenario_specs()[ScenarioType.TAKE_JOB]
     baseline = baseline_from_case(case, OCTOBER, parameters, REFERENCE_TABLES)

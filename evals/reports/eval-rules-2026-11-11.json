@@ -1,0 +1,442 @@
+{
+  "format": 1,
+  "date": "2026-11-11",
+  "started_at": "2026-11-11T03:19:37.248243+00:00",
+  "suite_version": "v1",
+  "rules_version": "2026-11-10",
+  "tables_version": "2026-11-10",
+  "golden_file": "evals/golden/rules/kela-calculators-2026-11-10.yaml",
+  "tolerance": "1.00",
+  "failed": false,
+  "gate": {
+    "cases_within": 14,
+    "cases": 14,
+    "personas_passed": 5,
+    "personas": 5
+  },
+  "cases": [
+    {
+      "id": "ha-1-tampere-single-part-time",
+      "benefit": "housing_allowance",
+      "month": "2026-11-01",
+      "expected": "85.75",
+      "computed": "85.75",
+      "difference": "0.00",
+      "expected_daily": null,
+      "computed_daily": null,
+      "reason": null,
+      "passed": true
+    },
+    {
+      "id": "ha-2-tampere-single-letter-income",
+      "benefit": "housing_allowance",
+      "month": "2026-11-01",
+      "expected": "0.00",
+      "computed": "0.00",
+      "difference": "0.00",
+      "expected_daily": null,
+      "computed_daily": null,
+      "reason": null,
+      "passed": true
+    },
+    {
+      "id": "ha-3-helsinki-couple-child",
+      "benefit": "housing_allowance",
+      "month": "2026-11-01",
+      "expected": "276.15",
+      "computed": "276.15",
+      "difference": "0.00",
+      "expected_daily": null,
+      "computed_daily": null,
+      "reason": null,
+      "passed": true
+    },
+    {
+      "id": "ha-4-turku-couple-three-children-heating",
+      "benefit": "housing_allowance",
+      "month": "2026-11-01",
+      "expected": "340.55",
+      "computed": "340.55",
+      "difference": "0.00",
+      "expected_daily": null,
+      "computed_daily": null,
+      "reason": null,
+      "passed": true
+    },
+    {
+      "id": "ha-5-akaa-single-no-deductible",
+      "benefit": "housing_allowance",
+      "month": "2026-11-01",
+      "expected": "275.80",
+      "computed": "275.80",
+      "difference": "0.00",
+      "expected_daily": null,
+      "computed_daily": null,
+      "reason": null,
+      "passed": true
+    },
+    {
+      "id": "yt-1-no-income",
+      "benefit": "yleistuki",
+      "month": "2026-11-01",
+      "expected": "800.02",
+      "computed": "800.02",
+      "difference": "0.00",
+      "expected_daily": "37.21",
+      "computed_daily": "37.21",
+      "reason": null,
+      "passed": true
+    },
+    {
+      "id": "yt-2-part-time-wages",
+      "benefit": "yleistuki",
+      "month": "2026-11-01",
+      "expected": "393.67",
+      "computed": "393.67",
+      "difference": "0.00",
+      "expected_daily": "18.31",
+      "computed_daily": "18.31",
+      "reason": null,
+      "passed": true
+    },
+    {
+      "id": "yt-3-other-income-above-limit",
+      "benefit": "yleistuki",
+      "month": "2026-11-01",
+      "expected": "749.92",
+      "computed": "749.92",
+      "difference": "0.00",
+      "expected_daily": "34.88",
+      "computed_daily": "34.88",
+      "reason": null,
+      "passed": true
+    },
+    {
+      "id": "yt-4-wages-rounding",
+      "benefit": "yleistuki",
+      "month": "2026-11-01",
+      "expected": "299.50",
+      "computed": "299.50",
+      "difference": "0.00",
+      "expected_daily": "13.93",
+      "computed_daily": "13.93",
+      "reason": null,
+      "passed": true
+    },
+    {
+      "id": "yt-5-wages-and-other-income",
+      "benefit": "yleistuki",
+      "month": "2026-11-01",
+      "expected": "405.49",
+      "computed": "405.49",
+      "difference": "0.00",
+      "expected_daily": "18.86",
+      "computed_daily": "18.86",
+      "reason": null,
+      "passed": true
+    },
+    {
+      "id": "yt-6-wages-above-full-amount",
+      "benefit": "yleistuki",
+      "month": "2026-11-01",
+      "expected": "0.00",
+      "computed": "0.00",
+      "difference": "0.00",
+      "expected_daily": "0.00",
+      "computed_daily": "0.00",
+      "reason": null,
+      "passed": true
+    },
+    {
+      "id": "tt-1-tampere-single-below-norm",
+      "benefit": "toimeentulotuki",
+      "month": "2026-11-01",
+      "expected": "498.43",
+      "computed": "498.43",
+      "difference": "0.00",
+      "expected_daily": null,
+      "computed_daily": null,
+      "reason": null,
+      "passed": true
+    },
+    {
+      "id": "tt-2-tampere-single-above-norm-health",
+      "benefit": "toimeentulotuki",
+      "month": "2026-11-01",
+      "expected": "768.43",
+      "computed": "768.43",
+      "difference": "0.00",
+      "expected_daily": null,
+      "computed_daily": null,
+      "reason": null,
+      "passed": true
+    },
+    {
+      "id": "tt-3-helsinki-couple-child-under-10",
+      "benefit": "toimeentulotuki",
+      "month": "2026-11-01",
+      "expected": "830.88",
+      "computed": "830.88",
+      "difference": "0.00",
+      "expected_daily": null,
+      "computed_daily": null,
+      "reason": null,
+      "passed": true
+    }
+  ],
+  "personas": {
+    "aleksi": {
+      "month": "2026-10-01",
+      "passed": true,
+      "problems": [],
+      "benefits": [
+        {
+          "benefit": "housing_allowance",
+          "status": "paid",
+          "amount": "412.00",
+          "provenance": "document",
+          "estimate": "157.15",
+          "missing": []
+        },
+        {
+          "benefit": "yleistuki",
+          "status": "paid",
+          "amount": "800.02",
+          "provenance": "calculated",
+          "estimate": "393.67",
+          "missing": []
+        },
+        {
+          "benefit": "toimeentulotuki",
+          "status": "not_relevant",
+          "amount": null,
+          "provenance": null,
+          "estimate": "0.00",
+          "missing": []
+        }
+      ],
+      "reproductions": [
+        {
+          "benefit": "yleistuki",
+          "month": "2026-05-01",
+          "per_day": true,
+          "decision_amount": "37.21",
+          "calculated_amount": "37.21",
+          "differs": false
+        },
+        {
+          "benefit": "housing_allowance",
+          "month": "2026-08-01",
+          "per_day": false,
+          "decision_amount": "455.00",
+          "calculated_amount": "262.50",
+          "differs": true
+        },
+        {
+          "benefit": "housing_allowance",
+          "month": "2026-09-01",
+          "per_day": false,
+          "decision_amount": "412.00",
+          "calculated_amount": "0.00",
+          "differs": true
+        }
+      ],
+      "calculation_differs": [
+        {
+          "benefit": "housing_allowance",
+          "month": "2026-08-01",
+          "decision_amount": "455.00",
+          "calculated_amount": "262.50"
+        },
+        {
+          "benefit": "housing_allowance",
+          "month": "2026-09-01",
+          "decision_amount": "412.00",
+          "calculated_amount": "0.00"
+        }
+      ],
+      "possible_entitlement": []
+    },
+    "sanna": {
+      "month": "2026-10-01",
+      "passed": true,
+      "problems": [],
+      "benefits": [
+        {
+          "benefit": "housing_allowance",
+          "status": "paid",
+          "amount": "318.00",
+          "provenance": "document",
+          "estimate": "145.25",
+          "missing": []
+        },
+        {
+          "benefit": "yleistuki",
+          "status": "maybe_eligible",
+          "amount": "179.96",
+          "provenance": "estimated",
+          "estimate": "179.96",
+          "missing": []
+        },
+        {
+          "benefit": "toimeentulotuki",
+          "status": "not_relevant",
+          "amount": null,
+          "provenance": null,
+          "estimate": "0.00",
+          "missing": []
+        }
+      ],
+      "reproductions": [
+        {
+          "benefit": "housing_allowance",
+          "month": "2026-09-01",
+          "per_day": false,
+          "decision_amount": "318.00",
+          "calculated_amount": "145.25",
+          "differs": true
+        }
+      ],
+      "calculation_differs": [
+        {
+          "benefit": "housing_allowance",
+          "month": "2026-09-01",
+          "decision_amount": "318.00",
+          "calculated_amount": "145.25"
+        }
+      ],
+      "possible_entitlement": [
+        "yleistuki"
+      ]
+    },
+    "jari": {
+      "month": "2026-10-01",
+      "passed": true,
+      "problems": [],
+      "benefits": [
+        {
+          "benefit": "housing_allowance",
+          "status": "maybe_eligible",
+          "amount": "290.85",
+          "provenance": "estimated",
+          "estimate": "290.85",
+          "missing": []
+        },
+        {
+          "benefit": "yleistuki",
+          "status": "not_relevant",
+          "amount": null,
+          "provenance": null,
+          "estimate": "543.95",
+          "missing": []
+        },
+        {
+          "benefit": "toimeentulotuki",
+          "status": "paid",
+          "amount": "312.45",
+          "provenance": "document",
+          "estimate": "52.02",
+          "missing": []
+        }
+      ],
+      "reproductions": [],
+      "calculation_differs": [],
+      "possible_entitlement": [
+        "housing_allowance"
+      ]
+    },
+    "mikael": {
+      "month": "2026-06-01",
+      "passed": true,
+      "problems": [],
+      "benefits": [
+        {
+          "benefit": "housing_allowance",
+          "status": "not_relevant",
+          "amount": null,
+          "provenance": null,
+          "estimate": null,
+          "missing": [
+            "income.earned_monthly_gross"
+          ]
+        },
+        {
+          "benefit": "yleistuki",
+          "status": "not_relevant",
+          "amount": null,
+          "provenance": null,
+          "estimate": null,
+          "missing": [
+            "income.earned_monthly_gross"
+          ]
+        },
+        {
+          "benefit": "toimeentulotuki",
+          "status": "not_relevant",
+          "amount": null,
+          "provenance": null,
+          "estimate": null,
+          "missing": [
+            "income.earned_monthly_gross"
+          ]
+        }
+      ],
+      "reproductions": [
+        {
+          "benefit": "housing_allowance",
+          "month": "2026-07-01",
+          "per_day": false,
+          "decision_amount": "296.00",
+          "calculated_amount": "0.00",
+          "differs": true
+        }
+      ],
+      "calculation_differs": [
+        {
+          "benefit": "housing_allowance",
+          "month": "2026-07-01",
+          "decision_amount": "296.00",
+          "calculated_amount": "0.00"
+        }
+      ],
+      "possible_entitlement": []
+    },
+    "iida": {
+      "month": "2026-09-01",
+      "passed": true,
+      "problems": [],
+      "benefits": [
+        {
+          "benefit": "housing_allowance",
+          "status": "maybe_eligible",
+          "amount": "350.00",
+          "provenance": "estimated",
+          "estimate": "350.00",
+          "missing": []
+        },
+        {
+          "benefit": "yleistuki",
+          "status": "not_relevant",
+          "amount": null,
+          "provenance": null,
+          "estimate": "668.01",
+          "missing": []
+        },
+        {
+          "benefit": "toimeentulotuki",
+          "status": "maybe_eligible",
+          "amount": "164.56",
+          "provenance": "estimated",
+          "estimate": "164.56",
+          "missing": []
+        }
+      ],
+      "reproductions": [],
+      "calculation_differs": [],
+      "possible_entitlement": [
+        "housing_allowance",
+        "toimeentulotuki"
+      ]
+    }
+  }
+}

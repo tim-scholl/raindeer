@@ -1,7 +1,10 @@
 """GET /v1/benefits: every benefit the rules engine has assessed, grouped by status.
 
-Amounts and periods are `calculated` by the rules engine, or `estimated` for a benefit the user
-may be eligible for (task 1.9 rule, owner review in STATUS.md).
+A benefit read from its stored assessment carries the provenance the rules gave it (ADR-0028): the
+amount of a paid benefit is its decision's (`document`, or `user` once corrected), yleistuki's
+daily amount x 21,5 is `calculated`, an estimate is `estimated`; the period of a paid benefit is
+the decision's. A row without a readable assessment keeps the older labels: `calculated`, or
+`estimated` for a benefit the user may be eligible for (task 1.9 rule, owner review in STATUS.md).
 
 Each benefit carries the trace of its calculation (ADR-0028, task 6.8), read from the encrypted
 `benefits.trace`, and, when its latest decision was compared, that decision's reproduction. The
@@ -197,10 +200,28 @@ def _provenance(benefit: Benefit) -> ProvenanceKind:
     return ProvenanceKind.CALCULATED
 
 
-def amount_monthly(benefit: Benefit) -> Sourced[Money] | None:
+def amount_monthly(
+    benefit: Benefit, stored: StoredAssessment | None = None
+) -> Sourced[Money] | None:
     if benefit.amount_monthly is None:
         return None
-    return Sourced[Money](value=benefit.amount_monthly, provenance=_provenance(benefit))
+    provenance = None if stored is None else stored.assessment.provenance
+    return Sourced[Money](
+        value=benefit.amount_monthly, provenance=provenance or _provenance(benefit)
+    )
+
+
+def _period_provenance(
+    benefit: Benefit, decision: Decision | None, stored: StoredAssessment | None
+) -> ProvenanceKind:
+    """A paid or ended benefit's period is the covering decision's, which is the first object of
+    the assessment's basis; an estimate's month is an estimate."""
+    if stored is None or benefit.status is BenefitStatus.MAYBE_ELIGIBLE:
+        return _provenance(benefit)
+    basis = stored.assessment.basis
+    if decision is not None and basis and basis[0].id == decision.id:
+        return decision_provenance(decision, DecisionField.PERIOD)
+    return ProvenanceKind.DOCUMENT
 
 
 async def sorted_benefits(ctx: ViewContext) -> list[Benefit]:
@@ -420,15 +441,19 @@ async def resolve_citations(ctx: ViewContext, keys: set[CitationKey]) -> dict[Ci
     return resolved
 
 
-def _card(benefit: Benefit, decision: Decision | None) -> BenefitCard:
+def _card(
+    benefit: Benefit, decision: Decision | None, stored: StoredAssessment | None = None
+) -> BenefitCard:
     period = None
     if benefit.period is not None:
-        period = Sourced[DatePeriod](value=benefit.period, provenance=_provenance(benefit))
+        period = Sourced[DatePeriod](
+            value=benefit.period, provenance=_period_provenance(benefit, decision, stored)
+        )
     return BenefitCard(
         id=benefit.id,
         benefit_code=benefit.benefit_code,
         status=benefit.status,
-        amount_monthly=amount_monthly(benefit),
+        amount_monthly=amount_monthly(benefit, stored),
         period=period,
         basis=list(benefit.basis),
         rules_version=benefit.rules_version,
@@ -449,7 +474,7 @@ def _benefit_item(
         if compared:
             reproduction = reproduction_view(compared[0], decision, resolved)
     return BenefitItem(
-        **dict(_card(benefit, decision)),
+        **dict(_card(benefit, decision, stored)),
         trace=None if stored is None else trace_view(stored.assessment.trace, resolved),
         missing=[] if stored is None else list(stored.assessment.missing),
         reproduction=reproduction,

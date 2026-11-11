@@ -67,7 +67,12 @@ from raindeer.queries._view import (
     deadline_actions,
     finding_actions,
 )
-from raindeer.queries.benefits import BenefitSummary, amount_monthly, sorted_benefits
+from raindeer.queries.benefits import (
+    BenefitSummary,
+    amount_monthly,
+    sorted_benefits,
+    stored_assessment,
+)
 from raindeer.queries.timeline import timeline_entries
 
 COMING_UP_LIMIT = 5
@@ -265,7 +270,7 @@ async def load_now(ctx: ViewContext) -> NowView:
             id=benefit.id,
             benefit_code=benefit.benefit_code,
             status=benefit.status,
-            amount_monthly=amount_monthly(benefit),
+            amount_monthly=amount_monthly(benefit, stored_assessment(benefit)),
         )
         for benefit in await sorted_benefits(ctx)
     ]

@@ -208,9 +208,10 @@ rules-tables *args:
 corpus-sync *args:
     {{ uv_run }} python -m raindeer.corpus {{ args }}
 
-# Run an evaluation suite (`extraction`, `retrieval`, `agents`; default: all) and write its report
-# under evals/reports/; replays the cassettes unless `--record` (rewrites them) or `--live` (writes
-# none) calls the gateway. `agents --record --only answer/` records only the chat answers
+# Run an evaluation suite (`extraction`, `retrieval`, `agents`, `rules`; default: all) and write its
+# report under evals/reports/; replays the cassettes unless `--record` (rewrites them) or `--live`
+# (writes none) calls the gateway (`rules` calls no model). `agents --record --only answer/`
+# records only the chat answers
 [working-directory('backend')]
 eval suite="all" *args:
     {{ uv_run }} python -m raindeer.evals {{ suite }} {{ args }}

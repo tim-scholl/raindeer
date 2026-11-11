@@ -347,6 +347,16 @@ def test_each_active_row_is_compared_in_period_order() -> None:
     assert [r.decision for r in reproductions] == [ref(yleistuki), ref(august), ref(later)]
 
 
+def test_differing_lists_the_rows_a_calculation_differs_finding_is_raised_for() -> None:
+    # 400 EUR: 229,25 calculated (above); the yleistuki row reproduces 37,21 a day.
+    differs = decision(HA, "2026-09-01", "2026-09-30", "300.00", basis="1000.00")
+    reproduces = decision(HA, "2026-10-01", None, "229.25", basis="1000.00")
+    yleistuki = decision(YT, "2026-05-01", None, "37.21")
+    assessment = _assess(_file(*_earning("400.00"), decisions=[reproduces, differs, yleistuki]))
+    assert len(assessment.reproductions) == 3
+    assert [r.decision for r in assessment.differing()] == [ref(differs)]
+
+
 def test_a_decision_without_the_facts_of_its_first_month_is_not_reproduced() -> None:
     rent = fact("housing.rent_monthly", cents("600.00"), valid_from=date(2026, 10, 1))
     row = decision(HA, "2026-09-01", None, "412.00", basis="1650.00")

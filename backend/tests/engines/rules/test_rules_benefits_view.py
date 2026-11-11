@@ -14,7 +14,6 @@ from pathlib import Path
 from uuid import NAMESPACE_URL, UUID, uuid5
 
 import pytest
-import test_rules_assess_personas as personas
 from case_support import AT, EVENT, USER, decision
 from rules_support import month_inputs, month_of, rule_parameters
 
@@ -28,6 +27,7 @@ from raindeer.engines.rules.assess import Assessment, Reproduction, StoredAssess
 from raindeer.engines.rules.inputs import Assumption
 from raindeer.engines.rules.params import REFERENCE_TABLES
 from raindeer.engines.rules.toimeentulotuki import compute
+from raindeer.evals.rules import personas
 from raindeer.queries.benefits import (
     BenefitsView,
     CitationKey,
@@ -104,7 +104,7 @@ def _benefit(code: BenefitCode, stored: StoredAssessment) -> Benefit:
 
 
 def _stored_housing() -> StoredAssessment:
-    assessment = personas._Built("aleksi").assess()
+    assessment = personas.PersonaCaseFile("aleksi").assess()
     return StoredAssessment(
         assessment=assessment.benefit(HA),
         reproductions=tuple(r for r in assessment.reproductions if r.benefit is HA),
@@ -191,7 +191,7 @@ def _example(monkeypatch: pytest.MonkeyPatch) -> str:
         "new_id",
         lambda: uuid5(NAMESPACE_URL, f"raindeer-test:benefits-seeded:{next(numbers)}"),
     )
-    built = personas._Built("aleksi")
+    built = personas.PersonaCaseFile("aleksi")
     assessment: Assessment = built.assess(date(2026, 10, 1))
     at = datetime(2026, 10, 5, 6, 0, tzinfo=UTC)
     benefits: list[Benefit] = []

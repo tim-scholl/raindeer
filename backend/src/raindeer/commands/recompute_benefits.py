@@ -22,6 +22,8 @@ by the system stays answered.
 from collections.abc import Hashable, Sequence
 from dataclasses import dataclass
 
+import structlog
+
 from raindeer.commands._benefits import load_case_file, write_benefits
 from raindeer.commands._case import lock_case_file, touched_at
 from raindeer.commands._findings import finding_ref, resolve_finding
@@ -41,6 +43,8 @@ from raindeer.domain.refs import ObjectRef, ObjectType, ResultRef
 from raindeer.domain.statuses import BenefitStatus, FindingStatus
 from raindeer.engines.rules.assess import Assessment, Reproduction, assess, trace_sources
 from raindeer.engines.rules.params import REFERENCE_TABLES
+
+logger = structlog.get_logger(__name__)
 
 type _Payload = CalculationDiffersPayload | PossibleEntitlementPayload
 
@@ -70,8 +74,13 @@ async def recompute_benefits(ctx: CommandContext, input: RecomputeBenefits) -> S
 
 def _differences(assessment: Assessment) -> list[_Raised]:
     raised: list[_Raised] = []
-    for reproduction in assessment.reproductions:
-        if not reproduction.differs or reproduction.calculated_amount is None:
+    for reproduction in assessment.differing():
+        # Only a calculated amount differs (`Reproduction`'s validator); skip a row without one
+        # rather than raise a finding with nothing to compare.
+        if reproduction.calculated_amount is None:
+            logger.error(
+                "reproduction_differs_without_amount", decision_id=str(reproduction.decision.id)
+            )
             continue
         payload = CalculationDiffersPayload(
             decision=reproduction.decision,

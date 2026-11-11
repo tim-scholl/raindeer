@@ -16,7 +16,7 @@
           "start": "2026-05-01",
           "end": null
         },
-        "provenance": "calculated"
+        "provenance": "document"
       },
       "basis": [
         {
@@ -784,14 +784,14 @@
           "cents": 41200,
           "currency": "EUR"
         },
-        "provenance": "calculated"
+        "provenance": "document"
       },
       "period": {
         "value": {
           "start": "2026-09-01",
           "end": "2027-04-30"
         },
-        "provenance": "calculated"
+        "provenance": "document"
       },
       "basis": [
         {

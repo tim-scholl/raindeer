@@ -98,10 +98,17 @@ _SUBMITTED_OR_LATER = {DraftStatus.SUBMITTED, DraftStatus.AWAITING, DraftStatus.
 
 
 def stored_trace(
-    code: BenefitCode, marker: str, source: ObjectRef, *, month: date = date(2026, 9, 1)
+    code: BenefitCode,
+    marker: str,
+    source: ObjectRef,
+    *,
+    month: date = date(2026, 9, 1),
+    status: BenefitStatus = BenefitStatus.PAID,
+    provenance: ProvenanceKind = ProvenanceKind.CALCULATED,
 ) -> dict[str, JsonValue]:
     """A benefit row's stored assessment (task 6.7) with one step: `marker` is in the external
-    source's title and `source` is the object the step's input comes from."""
+    source's title and `source` is the object the step's input comes from. `status` and
+    `provenance` are the assessment's own (the amount's provenance, ADR-0028)."""
     external = ExternalParameterSource(
         title=marker,
         url="https://example.test/rules",
@@ -132,9 +139,9 @@ def stored_trace(
     )
     assessment = BenefitAssessment(
         benefit=code,
-        status=BenefitStatus.PAID,
+        status=status,
         amount=Money(cents=41_200),
-        provenance=ProvenanceKind.CALCULATED,
+        provenance=provenance,
         period=None,
         basis=(source,),
         estimate=Money(cents=41_200),
