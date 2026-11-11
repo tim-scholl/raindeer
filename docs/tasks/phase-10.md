@@ -28,11 +28,20 @@ implementation, screenshots, the owner's review, one commit.
 
 - Keycloak stays the identity provider, with a custom look (ADR-0030).
 - Self-registration is turned on: the site isn't deployed and the demo starts at sign-up.
-- The logo is the reindeer antler mark. The repository has `frontend/public/icons/icon.svg`
-  (antlers on the old blue); the deck shows another drawing (a head outline with dotted
-  antlers, the "AI" of the wordmark in purple). Task 10.1 recolours the repository's mark and
-  takes the wordmark's purple "AI" from the deck. Open: whether the deck's drawing should
-  replace it; if so, the owner adds its SVG before 10.1.
+- The logo is the deck's drawing: a reindeer head outline with antlers ending in purple dots.
+  The owner's files are in `docs/design/logo/` (`rAIndeer-logo.svg`, the mark, and
+  `rAIndeer-logo-with-text.svg`, the mark with the wordmark; added 2026-11-11). The antlers on
+  blue in `frontend/public/icons/icon.svg` are not the logo and are replaced in task 10.1.
+  What the files fix and what the app derives from them:
+  - The files are drawn for a dark ground: strokes `#E9E9ED`, dots `#9184D9`. In the app the
+    strokes follow the theme's text colour and the dots take the brand token.
+  - The dots are `#9184D9`, one step off the accent the owner gave (`#9284D9`). The app uses
+    the one token, `#9284D9`; the difference can't be seen.
+  - The lockup's wordmark is SVG text in Inter, which the app doesn't load, so as an image it
+    would fall back to another typeface. The app takes the mark from the file's paths and sets
+    the wordmark as live text, the "AI" in the brand colour. Task 10.1 shows it in Public Sans
+    (the app's typeface) and in Inter (the lockup's; a new font, the owner's approval) for the
+    owner to pick.
 - The timeline gets past events from the API: decisions and received documents (task 10.7).
 - A dark theme is part of the phase.
 - `#9284D9` is the accent; the deck gives the rest of the palette. It reaches 3.2:1 on the
@@ -106,7 +115,7 @@ Every task that changes a screen also, without saying so again:
 
 ## 10.1 Design foundations: tokens, themes, type, motion, component page
 Status: todo
-Depends on: owner: review ADR-0031; the logo question above
+Depends on: owner: review ADR-0031
 Suggested model: opus high
 
 - The tokens of ADR-0031 in `globals.css`: the brand colour, the primary per theme, the four
@@ -120,14 +129,16 @@ Suggested model: opus high
   skeleton, segmented control, page header; the button's press, hover and pending states.
 - A component page at `/styleguide`, in development only (404 in a production build): every
   token and component in both themes.
-- The mark recoloured, the PWA icons and the manifest's colours with it; the wordmark with the
-  "AI" in the brand colour as one component.
+- The logo from `docs/design/logo/` as components: the mark from the file's paths, in the
+  theme's colours, and the wordmark as live text with the "AI" in the brand colour, in the
+  two typefaces for the owner's choice. The app icon, the PWA icons and the manifest's colours
+  rebuilt from the mark.
 - `devIndicators: false`.
 
 Files: `frontend/src/app/globals.css`, `frontend/src/app/layout.tsx`,
 `frontend/src/lib/theme/`, `frontend/src/components/ui/`, `frontend/src/components/shell/`,
 `frontend/src/app/styleguide/`, `frontend/next.config.ts`, `frontend/public/icons/`,
-`frontend/src/app/manifest.ts`.
+`frontend/src/app/manifest.ts`, `docs/design/logo/` (read only).
 
 Done when:
 - [ ] A test reads the token values and checks ADR-0031's contrast rule for every pair in use,
@@ -139,7 +150,10 @@ Done when:
 - [ ] The existing Playwright stories pass in the light theme; no number in running text is
   tabular, and the tables named above still align
 - [ ] The development indicator is gone from `pnpm dev`
-- [ ] The owner picked the light ground and approved the component page (date in Notes);
+- [ ] The mark and the wordmark are legible on both themes' grounds and at 16 px (the
+  favicon); the old antler icon is in no file the app serves
+- [ ] The owner picked the light ground and the wordmark's typeface and approved the component
+  page (date in Notes);
   ADR-0031 carries the final values and is accepted
 
 Notes:
