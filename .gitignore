@@ -7,6 +7,8 @@
 private/
 CLAUDE.local.md
 .claude/settings.local.json
+# Subagents' git worktrees (checkouts of this repository)
+.claude/worktrees/
 
 # Real documents never enter the repository
 evals/private/
