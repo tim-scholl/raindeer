@@ -84,7 +84,7 @@ what_changes:
       quote:
         fi: Toimeentulotuki tarkistetaan, jos henkilön tai perheen olosuhteissa tai tuen tarpeessa tapahtuu tai on tapahtunut muutoksia.
         sv: Utkomststödet justeras om en persons eller familjs förhållanden eller behov av stöd förändras eller har förändrats.
-    text_en: Kela reviews toimeentulotuki when the circumstances change.
+    text_en: Social assistance is reviewed when the circumstances change.
 
 on_confirm:
   facts: [income.earned_monthly_gross, situation.main]

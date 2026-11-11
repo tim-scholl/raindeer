@@ -2,91 +2,205 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 
-import { Timestamp } from "@/components/objects/values";
+import { Amount, Timestamp } from "@/components/objects/values";
 import { PageTitle } from "@/components/shell/page-title";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { errorKey, unwrap } from "@/lib/api/use-command";
+import { cn } from "@/lib/utils";
+
+import { ScenarioForm } from "./form";
+import { card } from "./result";
+import { SavedScenario } from "./saved";
 
 type S = components["schemas"];
+type View =
+  | { kind: "none" }
+  | { kind: "form"; type: S["ScenarioType"] }
+  | { kind: "saved"; id: string; justSaved: boolean };
 
-// The API's `ScenarioType`; phase 6 brings their catalog specs and the form.
-const types: S["ScenarioType"][] = [
-  "take_job",
-  "job_ends",
-  "move_or_rent_change",
-  "household_change",
-];
-
-const card = "rounded-[14px] border border-border bg-card";
-
-/** What if, after WhatIf.dc.html: the scenario types as coming and `GET /v1/scenarios`. */
+/**
+ * What if, after WhatIf.dc.html: pick a type, fill in the form the catalog's spec describes, see
+ * the result as you type, save it, open saved ones and confirm them once the change has happened
+ * (ADR-0029).
+ */
 export function WhatIf() {
   const t = useTranslations("whatIf");
   const tErrors = useTranslations("errors");
-  const query = useQuery({
+  const [view, setView] = useState<View>({ kind: "none" });
+  const catalog = useQuery({
+    queryKey: ["catalog"],
+    queryFn: () => unwrap(api.GET("/v1/catalog")),
+  });
+  const scenarios = useQuery({
     queryKey: ["scenarios"],
     queryFn: () => unwrap(api.GET("/v1/scenarios")),
   });
-  const view = query.data;
+  // The form's defaults come from the file; without it the form just starts empty.
+  const file = useQuery({
+    queryKey: ["file"],
+    queryFn: () => unwrap(api.GET("/v1/file")),
+  });
+  const types = catalog.data?.scenario_types;
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-1">
+      <header className="flex max-w-3xl flex-col gap-1">
         <PageTitle>{t("title")}</PageTitle>
         <p className="text-secondary-foreground">{t("intro")}</p>
       </header>
-      {!view ? (
-        query.isError ? (
-          <p role="alert">{tErrors(errorKey(query.error))}</p>
+      {!types ? (
+        catalog.isError ? (
+          <p role="alert">{tErrors(errorKey(catalog.error))}</p>
         ) : (
           <p role="status">{t("loading")}</p>
         )
+      ) : view.kind === "saved" ? (
+        <SavedScenario
+          id={view.id}
+          catalog={types}
+          justSaved={view.justSaved}
+          onBack={() => setView({ kind: "none" })}
+        />
       ) : (
-        view.scenarios.length > 0 && (
-          <Card title={t("savedTitle")}>
-            <ul>
-              {view.scenarios.map((scenario) => (
-                <li
-                  key={scenario.id}
-                  className="flex flex-wrap items-baseline justify-between gap-2 border-t border-border py-3"
-                >
-                  <span className="font-medium">
-                    {t(`type.${scenario.type}.title`)}
-                  </span>
-                  <span className="text-sm text-muted-foreground">
-                    {t(`status.${scenario.status}`)} ·{" "}
-                    <Timestamp value={scenario.created_at} />
-                  </span>
-                </li>
+        <>
+          <Card title={t("pickTitle")}>
+            <ul className="grid gap-3 pb-3 sm:grid-cols-2">
+              {types.map((entry) => (
+                <TypeButton
+                  key={entry.code}
+                  type={entry.code}
+                  available={entry.spec !== null}
+                  pressed={view.kind === "form" && view.type === entry.code}
+                  onPick={() => setView({ kind: "form", type: entry.code })}
+                />
               ))}
             </ul>
           </Card>
-        )
+          {view.kind === "form" &&
+            (() => {
+              const spec = types.find((e) => e.code === view.type)?.spec;
+              if (!spec) return null;
+              if (file.isLoading) return <p role="status">{t("loading")}</p>;
+              return (
+                <ScenarioForm
+                  key={view.type}
+                  type={view.type}
+                  spec={spec}
+                  facts={file.data?.facts ?? []}
+                  onSaved={(id) =>
+                    setView({ kind: "saved", id, justSaved: true })
+                  }
+                />
+              );
+            })()}
+        </>
       )}
-      <Card title={t("comingTitle")}>
-        <p className="text-secondary-foreground">{t("coming")}</p>
-        <ul>
-          {types.map((type) => (
-            <li
-              key={type}
-              className="flex items-start justify-between gap-3 border-t border-border py-3"
-            >
-              <div className="flex flex-col gap-0.5">
-                <h3 className="font-medium">{t(`type.${type}.title`)}</h3>
-                <p className="text-sm text-secondary-foreground">
-                  {t(`type.${type}.body`)}
-                </p>
-              </div>
-              <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold">
-                {t("soon")}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Card>
+      {view.kind !== "saved" &&
+        (scenarios.data ? (
+          scenarios.data.scenarios.length > 0 && (
+            <Card title={t("savedTitle")}>
+              <ul>
+                {scenarios.data.scenarios.map((scenario) => (
+                  <SavedItem
+                    key={scenario.id}
+                    scenario={scenario}
+                    onOpen={() =>
+                      setView({
+                        kind: "saved",
+                        id: scenario.id,
+                        justSaved: false,
+                      })
+                    }
+                  />
+                ))}
+              </ul>
+            </Card>
+          )
+        ) : scenarios.isError ? (
+          <p role="alert">{tErrors(errorKey(scenarios.error))}</p>
+        ) : null)}
     </div>
+  );
+}
+
+function TypeButton({
+  type,
+  available,
+  pressed,
+  onPick,
+}: {
+  type: S["ScenarioType"];
+  available: boolean;
+  pressed: boolean;
+  onPick: () => void;
+}) {
+  const t = useTranslations("whatIf");
+  return (
+    <li>
+      <button
+        type="button"
+        aria-pressed={pressed}
+        disabled={!available}
+        onClick={onPick}
+        className={cn(
+          "flex h-full w-full flex-col items-start gap-0.5 rounded-[10px] border border-input bg-card px-4 py-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60",
+          pressed && "border-primary bg-primary/5",
+        )}
+      >
+        <span className="flex w-full items-start justify-between gap-3">
+          <span className="font-medium">{t(`type.${type}.title`)}</span>
+          {!available && (
+            <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold">
+              {t("soon")}
+            </span>
+          )}
+        </span>
+        <span className="text-sm text-secondary-foreground">
+          {t(`type.${type}.body`)}
+        </span>
+      </button>
+    </li>
+  );
+}
+
+/** One saved scenario: what it is, when it was calculated and its headline, opening on a click. */
+function SavedItem({
+  scenario,
+  onOpen,
+}: {
+  scenario: S["ScenarioItem"];
+  onOpen: () => void;
+}) {
+  const t = useTranslations("whatIf");
+  return (
+    <li className="border-t border-border">
+      <button
+        type="button"
+        onClick={onOpen}
+        className="flex min-h-11 w-full flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        <span className="font-medium">{t(`type.${scenario.type}.title`)}</span>
+        <span className="flex flex-col text-sm text-muted-foreground sm:items-end">
+          <span>
+            {t(`status.${scenario.status}`)} ·{" "}
+            {t.rich("saved.computed", {
+              when: () => <Timestamp value={scenario.computed_at} />,
+            })}
+          </span>
+          {scenario.total_difference && (
+            <span>
+              {t.rich("saved.total", {
+                amount: () => (
+                  <Amount value={scenario.total_difference!.value} />
+                ),
+              })}
+            </span>
+          )}
+        </span>
+      </button>
+    </li>
   );
 }
 

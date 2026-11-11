@@ -11110,6 +11110,13 @@
             "type": "array",
             "title": "What Changes"
           },
+          "what_changes_sources": {
+            "items": {
+              "$ref": "#/components/schemas/WhatChangesSourceView"
+            },
+            "type": "array",
+            "title": "What Changes Sources"
+          },
           "traces": {
             "items": {
               "$ref": "#/components/schemas/ScenarioTraceView"
@@ -11129,6 +11136,7 @@
           "months",
           "total_difference",
           "what_changes",
+          "what_changes_sources",
           "traces"
         ],
         "title": "ScenarioResultView"
@@ -12525,6 +12533,48 @@
         ],
         "title": "WhatChangesKind",
         "description": "`calculated`: a number or a comparison the engine works out (its trace sources it);\n`your_action`: something the user does, with its legal source; `reminder`: something the user\nshould know, with its legal source."
+      },
+      "WhatChangesSourceView": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_]*$",
+            "title": "Code"
+          },
+          "statute_id": {
+            "type": "string",
+            "pattern": "^[1-9]\\d*/\\d{4}$",
+            "title": "Statute Id"
+          },
+          "section_key": {
+            "type": "string",
+            "pattern": "^(\\d+[a-z]{0,2}:)?\\d+[a-z]{0,2}$",
+            "title": "Section Key"
+          },
+          "section_version_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Version Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "statute_id",
+          "section_key",
+          "section_version_id"
+        ],
+        "title": "WhatChangesSourceView",
+        "description": "The corpus section an applying what-changes item cites, with the Finnish wording in force\nin the result's current month; `section_version_id` None when the corpus holds none."
       },
       "WhatChangesView": {
         "properties": {

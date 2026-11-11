@@ -378,6 +378,12 @@ confirm)
   onboarding answer, no end), while the scenario applied it only during the job; and with no
   income recorded before the job, nothing is written for the month after, so D17 carries the
   job's pay forward. Reversible: yes. Owner to confirm: yes.
+- 2026-11-11, 6.13 — What if's what-changes sources had no section version, so they showed as
+  plain text (AGENTS.md rule 7). Choice: `ScenarioResultView` gains an additive
+  `what_changes_sources` (code, statute, section, section version id or none), resolved in the same
+  `resolve_citations` call as the traces, at the result's month, so a saved snapshot cites the
+  wording of its month; the frontend opens the citation sheet for each. Reversible: yes. Owner to
+  confirm: no.
 
 ---
 
@@ -1044,7 +1050,7 @@ Notes:
 ---
 
 ## 6.13 What if
-Status: todo
+Status: done (2026-11-11)
 Model: sonnet high
 Owns: frontend/src/app/(app)/what-if/, frontend/src/messages/{fi,sv,en}/whatIf.json
 Depends on: 6.11, 6.12
@@ -1060,13 +1066,31 @@ Checks: `just lint test`
 - Texts in fi, sv and en.
 
 Done when:
-- [ ] Vitest: each of the four types renders its form from a spec fixture, previews, saves and
-  confirms (mocked API); values only from responses (tests)
-- [ ] axe clean at 1280 and 360 px on the form, a result, the saved list and the confirm dialog
-  (tests)
-- [ ] `just lint test` green
+- [x] Vitest: each of the four types renders its form from a spec fixture, previews, saves and
+  confirms (mocked API); values only from responses (tests) — `what-if.test.tsx` (`it.each` over
+  the four types, `expectOnlyFrom` with the confirm dialog open in each; the saved list and
+  detail), `inputs.test.ts`
+- [x] axe clean at 1280 and 360 px on the form, a result, the saved list and the confirm dialog
+  (tests) — in Vitest at innerWidth 1280 and 360 (jsdom: DOM rules); layout and contrast in 6.14's
+  Playwright pass (decision log)
+- [x] `just lint test` green — lint clean; backend 8173 passed with two failures in 6.14's new
+  code (fixed there); frontend 38 files, 384 tests
 
 Notes:
+- Implemented by an `implementer` (sonnet, high) in a worktree (it started at `main`'s alignment
+  merge and was reset onto the phase branch); review fixes in this checkout. Form generated from
+  `GET /v1/catalog`, defaults from `GET /v1/file` (the newest confirmed fact started by today;
+  money, integer and municipality inputs only; a default outside the limits isn't used), month
+  options from today in Helsinki plus the spec's offsets (the API validates again); debounced
+  preview; month table and bars; what changes with sources; the shared trace component; save,
+  saved list, open, confirm dialog listing the facts from `result.changes` with the owner's
+  notes (confirmed once it starts; the month after a limited job); 409 texts.
+- Review fix (decision log): `ScenarioResultView.what_changes_sources` with section version ids
+  resolved at the result's month, so every source opens the citation sheet (backend
+  `queries/scenarios.py`, openapi, schema, examples regenerated). The § 18 item no longer names
+  Kela (spec `text_en` aligned in `job_ends.yaml`).
+- Needs owner review: every new text in `messages/{fi,sv,en}/whatIf.json` (fi and sv drafted by
+  agents); "400 euros" and "50 euros" come from 938/2014 § 20's quotes.
 
 ---
 

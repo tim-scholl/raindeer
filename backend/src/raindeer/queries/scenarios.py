@@ -22,6 +22,7 @@ from pydantic import AwareDatetime, TypeAdapter, ValidationError
 
 from raindeer.commands._scenarios import ScenarioInputValue, ScenarioRequest, compute_scenario
 from raindeer.db.repositories import ScenarioRepository
+from raindeer.domain.corpus import SectionKey, StatuteId
 from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.kinds import BenefitCode, ScenarioType
 from raindeer.domain.models import Scenario
@@ -34,6 +35,7 @@ from raindeer.engines.scenarios import BenefitMonth, MonthResult, ScenarioResult
 from raindeer.queries._view import Sourced, ViewContext, ViewModel, ViewNotFoundError
 from raindeer.queries.benefits import CitationKey, TraceView, citation_keys, resolve_citations
 from raindeer.queries.benefits import trace_view as benefit_trace_view
+from raindeer.scenarios.catalog import scenario_specs
 
 logger = structlog.get_logger(__name__)
 
@@ -107,6 +109,16 @@ class ScenarioTraceView(ViewModel):
     scenario: TraceView
 
 
+class WhatChangesSourceView(ViewModel):
+    """The corpus section an applying what-changes item cites, with the Finnish wording in force
+    in the result's current month; `section_version_id` None when the corpus holds none."""
+
+    code: Code
+    statute_id: StatuteId
+    section_key: SectionKey
+    section_version_id: UUID | None
+
+
 class ScenarioResultView(ViewModel):
     type: ScenarioType
     spec_version: int
@@ -119,6 +131,8 @@ class ScenarioResultView(ViewModel):
     total_difference: Sourced[Money] | None
     # Codes of the spec's what-changes items that apply, in the spec's order.
     what_changes: list[Code]
+    # The sources of those items that cite one, in the same order.
+    what_changes_sources: list[WhatChangesSourceView]
     traces: list[ScenarioTraceView]
 
 
@@ -231,13 +245,34 @@ def _headline(result: ScenarioResult) -> Sourced[Money] | None:
 # --- The views -----------------------------------------------------------------------------------
 
 
+def _what_changes_sources(result: ScenarioResult) -> list[tuple[Code, str, str]]:
+    """(code, statute, section) of the applying what-changes items that cite a section, in the
+    spec's order. A type without a spec, or a code the spec no longer has, gives none."""
+    spec = scenario_specs().get(result.type)
+    if spec is None:
+        return []
+    applying = set(result.what_changes)
+    return [
+        (item.code, item.source.statute, item.source.section)
+        for item in spec.what_changes
+        if item.code in applying and item.source is not None
+    ]
+
+
 def result_citations(result: ScenarioResult) -> set[CitationKey]:
-    return {
+    """The traces' citations, each for its trace's month, and the what-changes sources, for the
+    current month (a saved snapshot cites the wording of its month)."""
+    keys = {
         key
         for item in result.traces
         for trace in (item.baseline, item.scenario)
         for key in citation_keys(trace)
     }
+    keys.update(
+        (statute, section, result.current_month)
+        for _, statute, section in _what_changes_sources(result)
+    )
+    return keys
 
 
 def result_view(result: ScenarioResult, resolved: Mapping[CitationKey, UUID]) -> ScenarioResultView:
@@ -261,6 +296,15 @@ def result_view(result: ScenarioResult, resolved: Mapping[CitationKey, UUID]) ->
         months=[_month(m) for m in result.months],
         total_difference=_headline(result),
         what_changes=list(result.what_changes),
+        what_changes_sources=[
+            WhatChangesSourceView(
+                code=code,
+                statute_id=statute,
+                section_key=section,
+                section_version_id=resolved.get((statute, section, result.current_month)),
+            )
+            for code, statute, section in _what_changes_sources(result)
+        ],
         traces=[
             ScenarioTraceView(
                 benefit=t.benefit,

@@ -14,7 +14,7 @@ import pytest
 from query_support import FixedClock, Seeder, register
 from sqlalchemy import text
 
-from corpus_support import seed_rule_parameters
+from corpus_support import seed_rule_parameters, seed_section_version
 from raindeer.commands._framework import CommandServices
 from raindeer.db.repositories import FactRepository
 from raindeer.domain.ids import new_id
@@ -23,6 +23,7 @@ from raindeer.domain.statuses import FactStatus
 from raindeer.domain.values import CodeValue, IntegerValue, Money, MoneyValue
 from raindeer.queries._view import open_view
 from raindeer.queries.scenarios import ScenarioDetail, ScenarioResultView, ScenariosView
+from raindeer.scenarios.catalog import scenario_specs
 from raindeer.worker.tasks import run_recompute_benefits
 
 SEPTEMBER = date(2026, 9, 1)
@@ -171,6 +172,53 @@ async def test_preview_save_list_detail_and_confirm_each_type(
     assert all(f.status is FactStatus.CONFIRMED for f in created)
     again = await _command(client, "confirm_life_event", {"scenario_id": ref["id"]})
     assert (again.status_code, again.json()) == (409, {"detail": "invalid_transition"})
+
+
+@pytest.mark.parametrize("type", sorted(TYPES))
+async def test_the_what_changes_sources_come_with_the_wording_in_force_in_the_current_month(
+    services: CommandServices,
+    sign_in: Callable[[UUID], None],
+    client: httpx.AsyncClient,
+    type: str,
+) -> None:
+    await _home(services, sign_in)
+    inputs, _ = TYPES[type]
+    request = {"type": type, "inputs": inputs}
+
+    async def preview() -> ScenarioResultView:
+        response = await client.post("/v1/scenarios/preview", json=request)
+        assert response.status_code == 200, response.text
+        return ScenarioResultView.model_validate(response.json())
+
+    before = await preview()
+
+    # The spec's items that apply and cite a section, in the spec's order.
+    spec = next(s for t, s in scenario_specs().items() if t.value == type)
+    expected = [
+        (i.code, i.source.statute, i.source.section)
+        for i in spec.what_changes
+        if i.code in before.what_changes and i.source is not None
+    ]
+    assert expected
+    assert [(s.code, s.statute_id, s.section_key) for s in before.what_changes_sources] == expected
+    # No statute is in the test corpus yet: the source is kept, unresolved.
+    assert all(s.section_version_id is None for s in before.what_changes_sources)
+    async with services.session_factory() as session, session.begin():
+        for statute_id, section_key in sorted({(s, k) for _, s, k in expected}):
+            await seed_section_version(
+                session, statute_id, section_key, valid_from=date(2015, 1, 1)
+            )
+
+    after = await preview()
+
+    assert all(s.section_version_id is not None for s in after.what_changes_sources)
+    for source in after.what_changes_sources:
+        detail = await client.get(f"/v1/corpus/section-versions/{source.section_version_id}")
+        assert detail.status_code == 200
+        assert (detail.json()["statute_id"], detail.json()["section_key"]) == (
+            source.statute_id,
+            source.section_key,
+        )
 
 
 async def test_a_result_whose_change_starts_in_a_past_month_is_refused_as_out_of_date(

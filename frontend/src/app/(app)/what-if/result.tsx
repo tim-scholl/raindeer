@@ -1,0 +1,515 @@
+"use client";
+
+import { useFormatter, useTranslations } from "next-intl";
+import { useId, type ReactNode } from "react";
+
+import { useValueFormat } from "@/components/objects/format";
+import { ProvenanceBadge } from "@/components/provenance/provenance-badge";
+import { SectionVersionSheet } from "@/components/provenance/section-version-sheet";
+import { TraceDisclosure } from "@/components/trace/trace";
+import type { components } from "@/lib/api/schema";
+import { cn } from "@/lib/utils";
+
+import { useWhatIfLabels } from "./labels";
+
+type S = components["schemas"];
+type Kind = S["ProvenanceKind"];
+
+export const card = "rounded-[14px] border border-border bg-card";
+
+const linkClass =
+  "w-fit text-left font-medium text-primary underline underline-offset-2";
+
+/** A currency amount with its sign, `+` included: a difference reads as one. */
+function useSigned() {
+  const formatter = useFormatter();
+  return (value: S["Money"]) =>
+    formatter.number(value.cents / 100, {
+      style: "currency",
+      currency: value.currency,
+      signDisplay: "exceptZero",
+    });
+}
+
+/**
+ * A scenario's result: the change in wages and benefits, each benefit month by month with and
+ * without the change, the wages and the total before tax, how each benefit was calculated, and
+ * what changes for you. Every figure comes from the response (ADR-0024); nothing is computed here
+ * except bar lengths.
+ */
+export function ResultView({
+  result,
+  spec,
+}: {
+  result: S["ScenarioResultView"];
+  spec: S["ScenarioSpecView"] | null | undefined;
+}) {
+  const t = useTranslations("whatIf.result");
+  const format = useValueFormat();
+  const signed = useSigned();
+  const heading = useId();
+  const benefits = result.months[0]?.benefits.map((b) => b.benefit) ?? [];
+  return (
+    <div className="flex min-w-0 flex-col gap-4">
+      <section
+        aria-labelledby={heading}
+        className={`${card} flex flex-col gap-5 px-5 pt-5 pb-5 sm:px-6`}
+      >
+        <h2 id={heading} className="font-heading text-xl font-medium">
+          {t("title")}
+        </h2>
+        <div aria-live="polite" className="flex flex-col gap-1">
+          <p className="text-sm text-muted-foreground">{t("headline")}</p>
+          {result.total_difference ? (
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="font-heading text-4xl font-medium tabular-nums">
+                {signed(result.total_difference.value)}
+              </span>
+              <ProvenanceBadge kind={result.total_difference.provenance} />
+            </p>
+          ) : (
+            <p>{t("noTotal")}</p>
+          )}
+          <p className="text-sm text-muted-foreground">{t("headlineNote")}</p>
+        </div>
+        <p className="text-sm text-secondary-foreground">
+          {t("estimate", { date: format.date(result.rules_version) })}
+        </p>
+        {benefits.map((code) => (
+          <BenefitBlock key={code} code={code} result={result} />
+        ))}
+        <WagesBlock result={result} />
+        <TotalBlock result={result} />
+      </section>
+      <WhatChanges result={result} spec={spec} />
+    </div>
+  );
+}
+
+/** A titled block of a result; a single provenance for all its figures is shown once. */
+function Block({
+  title,
+  kinds,
+  children,
+}: {
+  title: string;
+  kinds: Kind[];
+  children: (mixed: boolean) => ReactNode;
+}) {
+  const id = useId();
+  const distinct = [...new Set(kinds)];
+  return (
+    <section
+      aria-labelledby={id}
+      className="flex min-w-0 flex-col gap-2 border-t border-border pt-4"
+    >
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <h3 id={id} className="font-semibold first-letter:uppercase">
+          {title}
+        </h3>
+        {distinct.length === 1 && <ProvenanceBadge kind={distinct[0]} />}
+      </div>
+      {children(distinct.length > 1)}
+    </section>
+  );
+}
+
+function MonthTable({
+  caption,
+  head,
+  rows,
+}: {
+  caption: string;
+  head: string[];
+  rows: { month: string; cells: ReactNode[] }[];
+}) {
+  const t = useTranslations("whatIf.result");
+  const format = useValueFormat();
+  const th = "py-2 pl-3 text-right text-sm font-normal text-muted-foreground";
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[19rem] text-[15px]">
+        <caption className="sr-only">{caption}</caption>
+        <thead>
+          <tr>
+            <th
+              scope="col"
+              className="py-2 pr-3 text-left text-sm font-normal text-muted-foreground"
+            >
+              {t("month")}
+            </th>
+            {head.map((label) => (
+              <th key={label} scope="col" className={th}>
+                {label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.month} className="border-t border-border">
+              <th scope="row" className="py-2 pr-3 text-left font-normal">
+                {format.month(row.month)}
+              </th>
+              {row.cells.map((cell, index) => (
+                <td key={index} className="py-2 pl-3 text-right align-top">
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Figure({
+  value,
+  badge,
+  signedAmount,
+}: {
+  value: S["SourcedMoney"] | null;
+  badge: boolean;
+  signedAmount?: boolean;
+}) {
+  const t = useTranslations("whatIf.result");
+  const format = useValueFormat();
+  const signed = useSigned();
+  if (!value)
+    return (
+      <>
+        <span aria-hidden>—</span>
+        <span className="sr-only">{t("noAmount")}</span>
+      </>
+    );
+  return (
+    <span className="inline-flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
+      <span className="whitespace-nowrap tabular-nums">
+        {signedAmount ? signed(value.value) : format.amount(value.value)}
+      </span>
+      {badge && <ProvenanceBadge kind={value.provenance} />}
+    </span>
+  );
+}
+
+/** One side of a benefit's month: the amount, or the rules' reason for none. */
+function Side({
+  side,
+  paid,
+  badge,
+}: {
+  side: S["ScenarioSideView"];
+  paid: S["PaidAmountView"] | null;
+  badge: boolean;
+}) {
+  const t = useTranslations("whatIf.result");
+  const tTrace = useTranslations("benefits.trace");
+  const format = useValueFormat();
+  const note = "text-sm text-muted-foreground";
+  return (
+    <div className="flex flex-col items-end gap-1">
+      {side.amount ? (
+        <Figure value={side.amount} badge={badge} />
+      ) : (
+        <span className="text-sm text-secondary-foreground">
+          {side.reason ? tTrace(`reason.${side.reason}`) : t("noAmount")}
+        </span>
+      )}
+      {!side.applies && <span className={note}>{t("notApplicable")}</span>}
+      {paid && (
+        <span className={note}>
+          {t("paidBy", { amount: format.amount(paid.amount.value) })}
+        </span>
+      )}
+    </div>
+  );
+}
+
+const present = <T,>(value: T | null | undefined): value is T =>
+  value !== null && value !== undefined;
+
+function BenefitBlock({
+  code,
+  result,
+}: {
+  code: S["BenefitCode"];
+  result: S["ScenarioResultView"];
+}) {
+  const t = useTranslations("whatIf.result");
+  const tObjects = useTranslations("objects");
+  const format = useValueFormat();
+  const rows = result.months.map((m) => ({
+    month: m.month,
+    item: m.benefits.find((b) => b.benefit === code),
+  }));
+  const kinds = rows
+    .flatMap(({ item }) =>
+      item
+        ? [
+            item.baseline.amount?.provenance,
+            item.scenario.amount?.provenance,
+            item.difference?.provenance,
+          ]
+        : [],
+    )
+    .filter(present);
+  const trace = result.traces.find((x) => x.benefit === code);
+  const name = tObjects(`benefit.${code}`);
+  return (
+    <Block title={name} kinds={kinds}>
+      {(mixed) => (
+        <>
+          <MonthTable
+            caption={t("caption", { name })}
+            head={[t("without"), t("with"), t("difference")]}
+            rows={rows.flatMap(({ month, item }) =>
+              item
+                ? [
+                    {
+                      month,
+                      cells: [
+                        <Side
+                          key="a"
+                          side={item.baseline}
+                          paid={item.paid_differs ? item.paid : null}
+                          badge={mixed}
+                        />,
+                        <Side
+                          key="b"
+                          side={item.scenario}
+                          paid={null}
+                          badge={mixed}
+                        />,
+                        <Figure
+                          key="c"
+                          value={item.difference}
+                          badge={mixed}
+                          signedAmount
+                        />,
+                      ],
+                    },
+                  ]
+                : [],
+            )}
+          />
+          {trace && (
+            <div className="flex flex-col items-start gap-3 pt-2">
+              <p className="text-sm text-secondary-foreground">
+                {t(trace.amount_changes ? "traceFirst" : "traceSame", {
+                  month: format.month(trace.month),
+                })}
+              </p>
+              <TraceSide trace={trace.baseline} label={t("traceWithout")} />
+              <TraceSide trace={trace.scenario} label={t("traceWith")} />
+            </div>
+          )}
+        </>
+      )}
+    </Block>
+  );
+}
+
+/** A trace to open; one the rules refused has no steps, so the label goes with its reason. */
+function TraceSide({ trace, label }: { trace: S["TraceView"]; label: string }) {
+  const tTrace = useTranslations("benefits.trace");
+  if (trace.reason !== null)
+    return (
+      <p className="text-sm">
+        <span className="font-medium">{label}.</span>{" "}
+        {tTrace(`reason.${trace.reason}`)}
+      </p>
+    );
+  return <TraceDisclosure trace={trace} label={label} level={4} />;
+}
+
+function WagesBlock({ result }: { result: S["ScenarioResultView"] }) {
+  const t = useTranslations("whatIf.result");
+  const kinds = result.months
+    .flatMap((m) => [
+      m.baseline_wages?.provenance,
+      m.scenario_wages?.provenance,
+    ])
+    .filter(present);
+  if (kinds.length === 0) return null;
+  return (
+    <Block title={t("wages")} kinds={kinds}>
+      {(mixed) => (
+        <MonthTable
+          caption={t("wages")}
+          head={[t("without"), t("with")]}
+          rows={result.months.map((m) => ({
+            month: m.month,
+            cells: [
+              <Figure key="a" value={m.baseline_wages} badge={mixed} />,
+              <Figure key="b" value={m.scenario_wages} badge={mixed} />,
+            ],
+          }))}
+        />
+      )}
+    </Block>
+  );
+}
+
+function TotalBlock({ result }: { result: S["ScenarioResultView"] }) {
+  const t = useTranslations("whatIf.result");
+  const kinds = result.months
+    .flatMap((m) => [
+      m.baseline_total?.provenance,
+      m.scenario_total?.provenance,
+      m.total_difference?.provenance,
+    ])
+    .filter(present);
+  if (kinds.length === 0) return null;
+  return (
+    <Block title={t("total")} kinds={kinds}>
+      {(mixed) => (
+        <>
+          <p className="text-sm text-secondary-foreground">{t("totalNote")}</p>
+          <Bars months={result.months} />
+          <MonthTable
+            caption={t("total")}
+            head={[t("without"), t("with"), t("difference")]}
+            rows={result.months.map((m) => ({
+              month: m.month,
+              cells: [
+                <Figure key="a" value={m.baseline_total} badge={mixed} />,
+                <Figure key="b" value={m.scenario_total} badge={mixed} />,
+                <Figure
+                  key="c"
+                  value={m.total_difference}
+                  badge={mixed}
+                  signedAmount
+                />,
+              ],
+            }))}
+          />
+        </>
+      )}
+    </Block>
+  );
+}
+
+/**
+ * The totals as two bars a month, to the same scale. Only a picture of the table below it, so it
+ * is hidden from assistive technology; the bars' lengths are the one thing computed here.
+ */
+function Bars({ months }: { months: S["ScenarioMonthView"][] }) {
+  const t = useTranslations("whatIf.result");
+  const format = useValueFormat();
+  const largest = Math.max(
+    1,
+    ...months.flatMap((m) =>
+      [m.baseline_total, m.scenario_total]
+        .filter(present)
+        .map((v) => v.value.cents),
+    ),
+  );
+  const bar = (value: S["SourcedMoney"] | null, tone: string) => (
+    <span
+      className={cn("block h-2.5 rounded-full", tone)}
+      style={{
+        width: `${value ? Math.max(1, Math.round((value.value.cents / largest) * 100)) : 0}%`,
+      }}
+    />
+  );
+  return (
+    <div aria-hidden className="flex flex-col gap-3 py-2">
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        <li className="flex items-center gap-1.5">
+          <span className="size-2.5 rounded-full bg-border" />
+          {t("without")}
+        </li>
+        <li className="flex items-center gap-1.5">
+          <span className="size-2.5 rounded-full bg-primary" />
+          {t("with")}
+        </li>
+      </ul>
+      {months.map((m) => (
+        <div key={m.month} className="flex flex-col gap-1">
+          <span className="text-xs text-muted-foreground">
+            {format.month(m.month)}
+          </span>
+          {bar(m.baseline_total, "bg-border")}
+          {bar(m.scenario_total, "bg-primary")}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function WhatChanges({
+  result,
+  spec,
+}: {
+  result: S["ScenarioResultView"];
+  spec: S["ScenarioSpecView"] | null | undefined;
+}) {
+  const t = useTranslations("whatIf.changes");
+  const tTrace = useTranslations("benefits.trace");
+  const labels = useWhatIfLabels();
+  const heading = useId();
+  if (result.what_changes.length === 0) return null;
+  return (
+    <section
+      aria-labelledby={heading}
+      className={`${card} flex flex-col gap-1 px-5 pt-5 pb-3 sm:px-6`}
+    >
+      <h2 id={heading} className="font-heading text-xl font-medium">
+        {t("title")}
+      </h2>
+      <ul>
+        {result.what_changes.map((code) => {
+          const view = spec?.what_changes.find((w) => w.code === code);
+          const source = view?.source;
+          // "7a" is section 7 a.
+          const section = source?.section_key.replace(
+            /^(\d+)([a-z])$/i,
+            "$1 $2",
+          );
+          const cite =
+            source &&
+            tTrace("rule.section", {
+              statute: source.statute_id,
+              section: section!,
+            });
+          // The wording in force in the result's current month.
+          const sourceId =
+            result.what_changes_sources.find((s) => s.code === code)
+              ?.section_version_id ?? null;
+          return (
+            <li
+              key={code}
+              className="flex flex-col gap-1 border-t border-border py-3 first:border-t-0"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+                <p className="min-w-0 flex-1 basis-60">{labels.item(code)}</p>
+                {view && (
+                  <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold">
+                    {t(`kind.${view.kind}`)}
+                  </span>
+                )}
+              </div>
+              {cite && (
+                <p className="text-sm text-muted-foreground">
+                  {sourceId ? (
+                    <SectionVersionSheet
+                      id={sourceId}
+                      asOf={result.current_month}
+                    >
+                      <button type="button" className={linkClass}>
+                        {t("source", { section: cite })}
+                      </button>
+                    </SectionVersionSheet>
+                  ) : (
+                    t("source", { section: cite })
+                  )}
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

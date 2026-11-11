@@ -1079,6 +1079,32 @@
     "report_income_to_kela_housing_allowance",
     "housing_allowance_reviewed"
   ],
+  "what_changes_sources": [
+    {
+      "code": "report_work_to_kela_yleistuki",
+      "statute_id": "48/2026",
+      "section_key": "22",
+      "section_version_id": "32b61730-a815-5fdd-b94f-c115760b4bd5"
+    },
+    {
+      "code": "tell_employment_services_yleistuki",
+      "statute_id": "48/2026",
+      "section_key": "22",
+      "section_version_id": "32b61730-a815-5fdd-b94f-c115760b4bd5"
+    },
+    {
+      "code": "report_income_to_kela_housing_allowance",
+      "statute_id": "938/2014",
+      "section_key": "20",
+      "section_version_id": "f401cabe-e884-5be1-b254-e96b742d38d3"
+    },
+    {
+      "code": "housing_allowance_reviewed",
+      "statute_id": "938/2014",
+      "section_key": "27",
+      "section_version_id": "0541eab1-6343-5332-a393-c170ebb5d13c"
+    }
+  ],
   "traces": [
     {
       "benefit": "yleistuki",

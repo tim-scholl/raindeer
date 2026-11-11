@@ -1,9 +1,8 @@
 {
   "title": "What if",
-  "intro": "See how a change in your life would affect your benefits, before you decide.",
-  "loading": "Loading your scenarios…",
-  "comingTitle": "Coming soon",
-  "coming": "Simulations are calculated once the benefit rules are in place. These are the changes you'll be able to try:",
+  "intro": "See how a change in your life would affect your benefits, before you decide. Trying a change doesn't alter your file.",
+  "loading": "Loading…",
+  "pickTitle": "What might change?",
   "soon": "Coming",
   "type": {
     "take_job": {
@@ -23,9 +22,142 @@
       "body": "Moving in together, separating or a child joining the household."
     }
   },
+  "inputs": {
+    "gross_monthly_pay": { "label": "Gross pay per month" },
+    "work_time": {
+      "label": "Working time",
+      "codes": { "part_time": "Part time", "full_time": "Full time" }
+    },
+    "start_month": { "label": "Start month" },
+    "duration": {
+      "label": "How long",
+      "codes": {
+        "one_month": "One month",
+        "three_months": "Three months",
+        "six_months": "Six months",
+        "until_further_notice": "Until further notice"
+      }
+    },
+    "replaces_current_job": {
+      "label": "Does this job replace your current job?"
+    },
+    "last_pay_month": { "label": "Last month with pay" },
+    "moves": { "label": "Are you moving to another home?" },
+    "from_month": { "label": "From which month" },
+    "rent": { "label": "Rent per month" },
+    "utilities": { "label": "Water, heating and similar charges per month" },
+    "municipality": { "label": "Municipality" },
+    "adults": { "label": "Adults in the household, including you" },
+    "children": { "label": "Children in the household" },
+    "others_income": {
+      "label": "Gross income of the other adults, together, per month"
+    }
+  },
+  "form": {
+    "fromFile": "Filled in from your file.",
+    "limits": "Between {min} and {max}.",
+    "range": "Enter a value between {min} and {max}.",
+    "refused": "The calculation can't use this answer. Check it and try again.",
+    "choose": "Choose…",
+    "incomplete": "Fill in all the details to see the result.",
+    "calculating": "Calculating…",
+    "save": "Save this scenario",
+    "saving": "Saving…",
+    "saveNote": "Saving keeps the result as it is now. It doesn't change your file."
+  },
+  "result": {
+    "title": "Result",
+    "headline": "Change in your wages and benefits, before tax",
+    "headlineNote": "Added up over the months shown below.",
+    "noTotal": "No total can be worked out for this change.",
+    "estimate": "These are estimates by the rules of {date}, not a decision by Kela. Where an amount couldn't be worked out, the reason is given.",
+    "month": "Month",
+    "without": "Without the change",
+    "with": "With the change",
+    "difference": "Difference",
+    "caption": "{name}, month by month",
+    "wages": "Your wages, before tax",
+    "total": "Your wages + benefits, before tax",
+    "totalNote": "Your wages plus the three benefits. Income of other people in your household affects the benefits but isn't included here.",
+    "noAmount": "No estimate",
+    "notApplicable": "Does not apply",
+    "paidBy": "The decision pays {amount}",
+    "traceFirst": "The amount first changes in {month}.",
+    "traceSame": "The inputs first change in {month}. The amount stays the same.",
+    "traceWithout": "How this was calculated without the change",
+    "traceWith": "How this was calculated with the change"
+  },
+  "changes": {
+    "title": "What changes",
+    "kind": {
+      "calculated": "Calculated",
+      "your_action": "Your action",
+      "reminder": "Good to know"
+    },
+    "source": "Source: {section}",
+    "item": {
+      "wages_before_tax": "Your gross wages in each month, before tax.",
+      "benefit_amounts": "What each benefit would be each month with the change, next to without it.",
+      "report_work_to_kela_yleistuki": "Tell Kela without delay that the job starts, as a change that may affect your general support.",
+      "tell_employment_services_yleistuki": "Tell the employment services without delay about the change in your circumstances.",
+      "report_income_to_kela_housing_allowance": "If your household's continuing monthly income rises by at least 400 euros a month, tell Kela.",
+      "report_change_to_kela_toimeentulotuki": "Tell Kela and your wellbeing services county without delay about the change.",
+      "housing_allowance_reviewed": "Kela reviews the housing allowance when your household's income changes enough, or its home or make-up changes.",
+      "report_work_ending_to_kela_yleistuki": "Tell Kela without delay that the job ends, as a change that may affect your general support.",
+      "toimeentulotuki_reviewed": "Social assistance is reviewed when your circumstances change.",
+      "report_housing_change_to_kela_housing_allowance": "Tell Kela about the move or the change of home.",
+      "report_rent_decrease_to_kela_housing_allowance": "If your household's housing costs fall by at least 50 euros a month, tell Kela.",
+      "report_change_to_kela_yleistuki": "Tell Kela without delay about a change that may affect your general support.",
+      "report_household_change_to_kela_housing_allowance": "Tell Kela about the change in the number of people or the make-up of your household."
+    }
+  },
   "savedTitle": "Saved scenarios",
   "status": {
     "saved": "Saved",
     "confirmed": "Confirmed"
+  },
+  "saved": {
+    "computed": "Calculated <when></when>",
+    "total": "Change in wages and benefits, before tax: <amount></amount>",
+    "back": "Back to What if",
+    "entered": "What you entered",
+    "snapshot": "This is the result as it was calculated {when}, by the rules of {date}. It doesn't change when the rules or your file do.",
+    "noResult": "This scenario has no result to show.",
+    "justSaved": "Saved. You can come back to it from the list on this page.",
+    "confirmed": "Confirmed. The facts below are in your file, and your benefits are being recalculated from them.",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "confirm": {
+    "button": "It has happened: confirm",
+    "hint": "Confirm once the change has really happened. Until then this stays a what-if and your file doesn't change.",
+    "title": "Confirm this change?",
+    "intro": "Confirming adds these facts to your file, as told by you. Your benefits are then recalculated from them.",
+    "facts": "Facts that will be added",
+    "from": "from {month}",
+    "forMonths": "for {count, plural, one {# month} other {# months}}",
+    "add": "added to the income you have now",
+    "restore": "For {month}, the income you had before the job is recorded again, if there was any.",
+    "starts": "Changes to your home, household or situation can be confirmed only once they start. Before then, confirming is refused.",
+    "replace": "Documents you add later, such as a payslip, can replace these figures after you review them.",
+    "notSent": "Nothing is sent to Kela or anyone else. You report changes yourself.",
+    "submit": "Confirm",
+    "submitting": "Confirming…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "fact": {
+      "income_earned_monthly_gross": "Earned income",
+      "situation_main": "Main situation",
+      "housing_rent_monthly": "Rent",
+      "housing_utilities_monthly": "Water, heating and similar charges",
+      "housing_municipality": "Municipality",
+      "household_adults": "Adults in the household",
+      "household_children": "Children in the household",
+      "household_others_income_monthly_gross": "Gross income of the other adults, together"
+    }
+  },
+  "error": {
+    "not_started": "This change can be confirmed only once it starts. Come back in the month it starts.",
+    "stale_result": "A change in this result starts in a month that has passed. Try it again with new dates."
   }
 }

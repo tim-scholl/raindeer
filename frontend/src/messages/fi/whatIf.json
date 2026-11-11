@@ -1,9 +1,8 @@
 {
   "title": "Entä jos",
-  "intro": "Katso, miten elämäsi muutos vaikuttaisi etuuksiisi, ennen kuin päätät.",
-  "loading": "Ladataan skenaarioitasi…",
-  "comingTitle": "Pian tulossa",
-  "coming": "Simulaatiot lasketaan, kun etuuksien säännöt ovat käytössä. Näitä muutoksia voit kokeilla:",
+  "intro": "Katso, miten elämäsi muutos vaikuttaisi etuuksiisi, ennen kuin päätät. Muutoksen kokeileminen ei muuta tietojasi.",
+  "loading": "Ladataan…",
+  "pickTitle": "Mikä voisi muuttua?",
   "soon": "Tulossa",
   "type": {
     "take_job": {
@@ -23,9 +22,140 @@
       "body": "Yhteen muutto, ero tai lapsi kotitalouteen."
     }
   },
+  "inputs": {
+    "gross_monthly_pay": { "label": "Bruttopalkka kuukaudessa" },
+    "work_time": {
+      "label": "Työaika",
+      "codes": { "part_time": "Osa-aikainen", "full_time": "Kokoaikainen" }
+    },
+    "start_month": { "label": "Aloituskuukausi" },
+    "duration": {
+      "label": "Kuinka kauan",
+      "codes": {
+        "one_month": "Yksi kuukausi",
+        "three_months": "Kolme kuukautta",
+        "six_months": "Kuusi kuukautta",
+        "until_further_notice": "Toistaiseksi"
+      }
+    },
+    "replaces_current_job": { "label": "Korvaako tämä työ nykyisen työsi?" },
+    "last_pay_month": { "label": "Viimeinen palkkakuukausi" },
+    "moves": { "label": "Muutatko toiseen asuntoon?" },
+    "from_month": { "label": "Mistä kuukaudesta alkaen" },
+    "rent": { "label": "Vuokra kuukaudessa" },
+    "utilities": { "label": "Vesi, lämmitys ja vastaavat maksut kuukaudessa" },
+    "municipality": { "label": "Kunta" },
+    "adults": { "label": "Aikuiset kotitaloudessa, sinä mukaan lukien" },
+    "children": { "label": "Lapset kotitaloudessa" },
+    "others_income": {
+      "label": "Muiden aikuisten bruttotulot yhteensä kuukaudessa"
+    }
+  },
+  "form": {
+    "fromFile": "Täytetty tiedoistasi.",
+    "limits": "Väliltä {min}–{max}.",
+    "range": "Anna arvo väliltä {min}–{max}.",
+    "refused": "Laskelma ei voi käyttää tätä vastausta. Tarkista se ja yritä uudelleen.",
+    "choose": "Valitse…",
+    "incomplete": "Täytä kaikki tiedot nähdäksesi tuloksen.",
+    "calculating": "Lasketaan…",
+    "save": "Tallenna skenaario",
+    "saving": "Tallennetaan…",
+    "saveNote": "Tallennus säilyttää tuloksen sellaisena kuin se nyt on. Se ei muuta tietojasi."
+  },
+  "result": {
+    "title": "Tulos",
+    "headline": "Palkkasi ja etuuksiesi muutos ennen veroja",
+    "headlineNote": "Laskettu yhteen alla näkyvien kuukausien ajalta.",
+    "noTotal": "Tälle muutokselle ei voida laskea yhteissummaa.",
+    "estimate": "Nämä ovat arvioita sääntöversiolla {date}, eivät Kelan päätös. Jos summaa ei voitu laskea, syy kerrotaan.",
+    "month": "Kuukausi",
+    "without": "Ilman muutosta",
+    "with": "Muutoksen kanssa",
+    "difference": "Ero",
+    "caption": "{name} kuukausittain",
+    "wages": "Palkkasi ennen veroja",
+    "total": "Palkkasi + etuutesi ennen veroja",
+    "totalNote": "Palkkasi ja kolme etuutta yhteensä. Kotitaloutesi muiden henkilöiden tulot vaikuttavat etuuksiin, mutta niitä ei ole tässä mukana.",
+    "noAmount": "Ei arviota",
+    "notApplicable": "Ei koske sinua",
+    "paidBy": "Päätöksen mukaan maksetaan {amount}",
+    "traceFirst": "Summa muuttuu ensimmäisen kerran kuukautena {month}.",
+    "traceSame": "Laskennan lähtötiedot muuttuvat ensimmäisen kerran kuukautena {month}. Summa pysyy samana.",
+    "traceWithout": "Miten tämä laskettiin ilman muutosta",
+    "traceWith": "Miten tämä laskettiin muutoksen kanssa"
+  },
+  "changes": {
+    "title": "Mikä muuttuu",
+    "kind": {
+      "calculated": "Laskettu",
+      "your_action": "Sinun tehtäväsi",
+      "reminder": "Hyvä tietää"
+    },
+    "source": "Lähde: {section}",
+    "item": {
+      "wages_before_tax": "Bruttopalkkasi kunakin kuukautena ennen veroja.",
+      "benefit_amounts": "Mitä kukin etuus olisi kunakin kuukautena muutoksen kanssa ja ilman sitä.",
+      "report_work_to_kela_yleistuki": "Ilmoita Kelalle viipymättä, että työ alkaa, koska se voi vaikuttaa yleistukeesi.",
+      "tell_employment_services_yleistuki": "Ilmoita työvoimaviranomaiselle viipymättä olosuhteidesi muutoksesta.",
+      "report_income_to_kela_housing_allowance": "Jos kotitaloutesi jatkuvat kuukausitulot nousevat vähintään 400 euroa kuukaudessa, ilmoita siitä Kelalle.",
+      "report_change_to_kela_toimeentulotuki": "Ilmoita muutoksesta viipymättä Kelalle ja hyvinvointialueellesi.",
+      "housing_allowance_reviewed": "Kela tarkistaa asumistuen, kun kotitaloutesi tulot muuttuvat riittävästi tai sen asunto tai kokoonpano muuttuu.",
+      "report_work_ending_to_kela_yleistuki": "Ilmoita Kelalle viipymättä, että työ päättyy, koska se voi vaikuttaa yleistukeesi.",
+      "toimeentulotuki_reviewed": "Toimeentulotuki tarkistetaan, kun olosuhteesi muuttuvat.",
+      "report_housing_change_to_kela_housing_allowance": "Ilmoita Kelalle muuttamisesta tai asunnon vaihtumisesta.",
+      "report_rent_decrease_to_kela_housing_allowance": "Jos kotitaloutesi asumismenot laskevat vähintään 50 euroa kuukaudessa, ilmoita siitä Kelalle.",
+      "report_change_to_kela_yleistuki": "Ilmoita Kelalle viipymättä muutoksesta, joka voi vaikuttaa yleistukeesi.",
+      "report_household_change_to_kela_housing_allowance": "Ilmoita Kelalle kotitaloutesi henkilömäärän tai kokoonpanon muutoksesta."
+    }
+  },
   "savedTitle": "Tallennetut skenaariot",
   "status": {
     "saved": "Tallennettu",
     "confirmed": "Vahvistettu"
+  },
+  "saved": {
+    "computed": "Laskettu <when></when>",
+    "total": "Palkan ja etuuksien muutos ennen veroja: <amount></amount>",
+    "back": "Takaisin Entä jos -näkymään",
+    "entered": "Antamasi tiedot",
+    "snapshot": "Tämä on tulos sellaisena kuin se laskettiin {when} sääntöversiolla {date}. Se ei muutu, vaikka säännöt tai tietosi muuttuisivat.",
+    "noResult": "Tälle skenaariolle ei ole näytettävää tulosta.",
+    "justSaved": "Tallennettu. Voit palata tähän sivun luettelosta.",
+    "confirmed": "Vahvistettu. Alla olevat tiedot ovat tiedoissasi, ja etuutesi lasketaan niiden pohjalta uudelleen.",
+    "yes": "Kyllä",
+    "no": "Ei"
+  },
+  "confirm": {
+    "button": "Se on tapahtunut: vahvista",
+    "hint": "Vahvista vasta, kun muutos on oikeasti tapahtunut. Siihen asti tämä on vain kokeilu, eivätkä tietosi muutu.",
+    "title": "Vahvistetaanko tämä muutos?",
+    "intro": "Vahvistaminen lisää nämä tiedot tietoihisi sinun kertomanasi. Etuutesi lasketaan sen jälkeen niiden pohjalta uudelleen.",
+    "facts": "Lisättävät tiedot",
+    "from": "{month} alkaen",
+    "forMonths": "{count, plural, one {# kuukauden} other {# kuukauden}} ajalta",
+    "add": "lisätään nykyisiin tuloihisi",
+    "restore": "Kuukaudelle {month} kirjataan uudelleen tulosi ennen työtä, jos sinulla oli tuloja.",
+    "starts": "Asuntoon, kotitalouteen tai tilanteeseesi liittyvät muutokset voi vahvistaa vasta, kun ne ovat alkaneet. Sitä ennen vahvistus evätään.",
+    "replace": "Myöhemmin lisäämäsi asiakirjat, kuten palkkalaskelma, voivat korvata nämä luvut, kun olet tarkistanut ne.",
+    "notSent": "Mitään ei lähetetä Kelalle eikä muille. Ilmoitat muutokset itse.",
+    "submit": "Vahvista",
+    "submitting": "Vahvistetaan…",
+    "cancel": "Peruuta",
+    "close": "Sulje",
+    "fact": {
+      "income_earned_monthly_gross": "Ansiotulot",
+      "situation_main": "Pääasiallinen tilanne",
+      "housing_rent_monthly": "Vuokra",
+      "housing_utilities_monthly": "Vesi, lämmitys ja vastaavat maksut",
+      "housing_municipality": "Kunta",
+      "household_adults": "Aikuiset kotitaloudessa",
+      "household_children": "Lapset kotitaloudessa",
+      "household_others_income_monthly_gross": "Muiden aikuisten bruttotulot yhteensä"
+    }
+  },
+  "error": {
+    "not_started": "Tämän muutoksen voi vahvistaa vasta, kun se on alkanut. Palaa takaisin sen alkamiskuukautena.",
+    "stale_result": "Tämän tuloksen muutos alkaa kuukaudesta, joka on jo mennyt. Kokeile uudelleen uusilla päivämäärillä."
   }
 }

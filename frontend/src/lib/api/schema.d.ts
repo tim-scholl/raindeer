@@ -3909,6 +3909,8 @@ export interface components {
             total_difference: components["schemas"]["SourcedMoney"] | null;
             /** What Changes */
             what_changes: string[];
+            /** What Changes Sources */
+            what_changes_sources: components["schemas"]["WhatChangesSourceView"][];
             /** Traces */
             traces: components["schemas"]["ScenarioTraceView"][];
         };
@@ -4468,6 +4470,21 @@ export interface components {
          * @enum {string}
          */
         WhatChangesKind: "calculated" | "your_action" | "reminder";
+        /**
+         * WhatChangesSourceView
+         * @description The corpus section an applying what-changes item cites, with the Finnish wording in force
+         *     in the result's current month; `section_version_id` None when the corpus holds none.
+         */
+        WhatChangesSourceView: {
+            /** Code */
+            code: string;
+            /** Statute Id */
+            statute_id: string;
+            /** Section Key */
+            section_key: string;
+            /** Section Version Id */
+            section_version_id: string | null;
+        };
         /**
          * WhatChangesView
          * @description An item of "what changes". Its text comes from the i18n files by `code`.
