@@ -159,7 +159,7 @@ function FactRow({
         {label}
       </span>
       <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="font-medium tabular-nums">
+        <span className="font-medium">
           {text(question, fact.value, fact.unit)}
         </span>
         <ProvenanceBadge

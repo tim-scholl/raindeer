@@ -17,7 +17,8 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Pages only: not the API proxy (which would buffer bodies), auth routes, static files or the
-  // offline page, which the service worker precaches.
-  matcher: ["/((?!api/|auth/|_next/|offline$|.*\\.[a-z0-9]+$).*)"],
+  // Pages only: not the API proxy (which would buffer bodies), auth routes, static files, the
+  // offline page, which the service worker precaches, or the component page, which has no data
+  // and exists in development only.
+  matcher: ["/((?!api/|auth/|_next/|offline$|styleguide$|.*\\.[a-z0-9]+$).*)"],
 };

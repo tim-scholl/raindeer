@@ -1,8 +1,9 @@
 # ADR-0031: Design system v2 — brand palette, light and dark theme, motion
 
-- Status: Proposed (the directions are the owner's, 2026-11-11: `#9284D9` as the accent, the
-  progress-review deck as colour inspiration, a dark theme, subtle motion; the token values are
-  fixed in task 10.1 after the owner's review of the component page)
+- Status: Accepted 2026-11-11 (the directions are the owner's: `#9284D9` as the accent, the
+  progress-review deck as colour inspiration, a dark theme, subtle motion; the token values were
+  fixed in task 10.1 and approved by the owner on the component page the same day, with the cool
+  light ground, Inter for the wordmark and the primary's step for its "AI": "Final values" below)
 - Date: 2026-11-11
 
 ## Context
@@ -36,7 +37,11 @@ Contrast of `#9284D9`, computed with the WCAG formula:
 | a darker step `#5B4BB7` on `#FFFEFB` | 6.64 | passes | passes |
 | white on `#5B4BB7` | 6.70 | passes | — |
 
-The navy and card values are read off the deck's pages by eye; task 10.1 takes the exact ones.
+The navy and card values were read off the deck's pages by eye; task 10.1 took the exact ones from
+the deck's PPTX theme (`rAIndeer_Progress_Review_V4.pptx` on `origin/doc/progress-review`) and
+checked them on the rendered PDF: ground `#161826`, card `#292B31`, purple card `#2B2741`, text
+`#E9E9ED`, lavender `#D2CEFD`, indigo `#262A60`, greys `#3F424D` and `#595D6C`. "Final values" has
+the ratios the test computes.
 
 ## Decision
 
@@ -116,3 +121,62 @@ The navy and card values are read off the deck's pages by eye; task 10.1 takes t
 - The theme as an API preference next to the locale: a command and a migration for a setting
   no engine or agent needs.
 - An animation library: a dependency for what transitions and keyframes do.
+
+## Final values (task 10.1, owner, 2026-11-11)
+
+The tokens are in `frontend/src/app/globals.css`, each colour as `light-dark(<light>, <dark>)`;
+`frontend/src/app/design-tokens.test.ts` checks the rule above for every pair in use, in both
+themes. Ratios are WCAG contrast.
+
+| Token | Light | Dark | Ratios (light / dark) |
+| --- | --- | --- | --- |
+| `--background` | `#F3F3F8` (cool neutral) | `#161826` (deck ground) | |
+| `--card` | `#FFFFFF` | `#292B31` (deck card) | |
+| `--popover` | `#FFFFFF` | `#30323A` | |
+| `--muted`, `--secondary` | `#EAEAF1` | `#33353D` | |
+| `--accent` (hover) | `#E1E1EB` | `#373A44` | |
+| `--sidebar` | `#EAEAF1` | `#1E2030` | |
+| `--foreground` | `#161826` | `#E9E9ED` | on card 17.6 / 11.7 |
+| `--muted-foreground` | `#5A5F67` | `#A9ACBA` | on card 6.4 / 6.3 |
+| `--brand` | `#9284D9` | `#9284D9` | a mark on cards; label `#161826` 5.5 |
+| `--primary` | `#5B4BB7` | `#A89DE3` | on card 6.7 / 5.8; label white 6.7 / `#161826` 7.2 |
+| `--brand-subtle` / foreground | `#ECE9FA` / `#4A3C9E` | `#2B2741` / `#D2CEFD` | 7.2 / 9.5 |
+| `--wordmark-ai` | `#5B4BB7` | `#9284D9` | large text, 3:1 on every ground |
+| `--success` / foreground | `#E3F2E8` / `#1E6B3A` | `#1F3A2C` / `#7FD4A0` | 5.6 / 7.0 |
+| `--info` / foreground | `#E5ECF8` / `#2F4F9A` | `#1F2A4A` / `#9DB8F2` | 6.5 / 7.1 |
+| `--warning` / foreground | `#FAEFD8` / `#7A4B00` | `#3A2E14` / `#F2C46B` | 6.5 / 8.2 |
+| `--danger` / foreground | `#FBE6E4` / `#B42318` | `#43201F` / `#F59B93` | 5.5 / 6.8 |
+| `--border` (decorative) | `#DCDCE6` | `#3F424D` | |
+| `--input` (control boundary) | `#827D90` | `#7A7E90` | 3:1 on every ground |
+| `--ring` | the primary | the primary | |
+
+Changes against the decision above, each approved with the page:
+- The dark primary is `#A89DE3`, a lighter step than the brand: `#9284D9` reaches only 4.40 on
+  the deck's card and 4.26 on the hover ground, so as link text on a card it would fail. The
+  brand colour stays for marks, the logo's tips and fills.
+- The wordmark's "AI" takes `--wordmark-ai`, the primary's step in the light theme: the brand
+  colour reaches 2.9:1 on the light ground. WCAG exempts logotypes, but axe can't tell, and every
+  page with the logo would report it.
+- The light ground is the cool neutral; the warm paper is retired with the blue. Shadows give
+  elevation in the light theme; in the dark one the lighter surface does.
+- The wordmark is set in Inter 500 (the logo file's typeface), loaded for it only; the rest of
+  the app stays in Public Sans and Newsreader.
+- `--input` was raised to 3:1: the prototype's `#CFCABD` reached 1.45, below WCAG 1.4.11.
+
+How the themes are built: the root layout writes `data-theme` from the cookie `raindeer_theme`
+(`light` or `dark`; no cookie follows the system through `color-scheme: light dark`). Tailwind's
+CSS pipeline (Lightning CSS) turns `light-dark()` into variables that resolve where a token is
+declared, so the tokens are declared on `:root` and again on every `[data-theme]` element; a
+region with its own theme (the component page's panels) gets its own values. Reduced motion is
+`frontend/src/app/reduced-motion.css`, imported after `globals.css`, because Tailwind writes the
+theme's keyframes at the end of that file and the later keyframes of a name win.
+
+Motion: `--motion-fast` 120 ms, `--motion-base` 180 ms, `--motion-slow` 240 ms, `ease-standard`
+`cubic-bezier(0.2, 0, 0, 1)`. Spacing: `gutter` 1 rem, `stack` 0.75 rem, `card` 1.25 rem,
+`section` and `page` 2 rem. Radius: `--radius` 0.625 rem and the scale from it. Elevation: three
+steps (`shadow-xs`/`sm`, `shadow-md`, `shadow-lg`) from `--shadow-color`.
+
+The icons (`frontend/public/icons/`) are built from the mark by `frontend/scripts/build-icons.mjs`
+on the dark ground; the favicon's strokes are 1.35 times the file's, so the mark holds at 16 px.
+The web manifest: `background_color` `#F3F3F8`, `theme_color` `#161826`.
+

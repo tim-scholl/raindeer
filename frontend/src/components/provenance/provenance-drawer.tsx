@@ -125,11 +125,7 @@ function Step({
           </span>
         )}
       </p>
-      {value && step.value && (
-        <p className="tabular-nums">
-          {t("value", { value: value(step.value) })}
-        </p>
-      )}
+      {value && step.value && <p>{t("value", { value: value(step.value) })}</p>}
       {step.source && <p>{t(`source.${step.source}`)}</p>}
       {source && isKey(sourceHref, source.type) && (
         <Link

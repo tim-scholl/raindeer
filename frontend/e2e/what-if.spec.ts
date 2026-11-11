@@ -106,6 +106,15 @@ test("What if: take a job, save, confirm; then Benefits and Now", async ({
   await expect(
     result.getByText("Change in your wages and benefits, before tax"),
   ).toBeVisible();
+  // Tabular figures in the month tables only, not in the headline (task 10.1).
+  await expect(result.locator("table").first()).toHaveCSS(
+    "font-variant-numeric",
+    "tabular-nums",
+  );
+  await expect(result.locator("p.flex span.font-heading").first()).toHaveCSS(
+    "font-variant-numeric",
+    "normal",
+  );
   await check(page);
 
   await save.click();

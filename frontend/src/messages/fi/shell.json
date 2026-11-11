@@ -12,5 +12,11 @@
     "drafts": "Luonnokset",
     "yourFile": "Oma kansio",
     "settings": "Asetukset"
+  },
+  "theme": {
+    "label": "Ulkoasu",
+    "light": "Vaalea",
+    "dark": "Tumma",
+    "system": "Järjestelmä"
   }
 }

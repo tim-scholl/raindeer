@@ -15,7 +15,7 @@ export function Amount({
   unit?: S["SlotUnit"] | null;
 }) {
   return (
-    <span className="whitespace-nowrap tabular-nums">
+    <span className="whitespace-nowrap">
       {useValueFormat().amount(value, unit)}
     </span>
   );

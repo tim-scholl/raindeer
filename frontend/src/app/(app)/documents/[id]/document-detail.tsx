@@ -130,7 +130,7 @@ function Facts({ facts }: { facts: S["FactItem"][] }) {
               {label(fact.key)}
             </span>
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="font-medium tabular-nums">{valueOf(fact)}</span>
+              <span className="font-medium">{valueOf(fact)}</span>
               <ProvenanceBadge
                 kind={fact.provenance}
                 of={{ type: "fact", id: fact.id }}

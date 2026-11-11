@@ -50,7 +50,7 @@ implementation, screenshots, the owner's review, one commit.
 
 Open, each with a recommendation, decided in the task named:
 - The light theme's ground: the warm paper or a cooler neutral. Both on the component page;
-  the owner picks (10.1).
+  the owner picks (10.1). Decided 2026-11-11: the cool neutral (`#F3F3F8`, white cards).
 - Pictures of the product on the landing page: cards built from the app's own components with
   the synthetic TEST persona's values, marked "Example" (recommended), or no values at all
   (10.9; AGENTS.md rule 1).
@@ -114,7 +114,7 @@ Every task that changes a screen also, without saying so again:
 ---
 
 ## 10.1 Design foundations: tokens, themes, type, motion, component page
-Status: todo
+Status: done
 Depends on: owner: review ADR-0031
 Suggested model: opus high
 
@@ -141,22 +141,57 @@ Files: `frontend/src/app/globals.css`, `frontend/src/app/layout.tsx`,
 `frontend/src/app/manifest.ts`, `docs/design/logo/` (read only).
 
 Done when:
-- [ ] A test reads the token values and checks ADR-0031's contrast rule for every pair in use,
+- [x] A test reads the token values and checks ADR-0031's contrast rule for every pair in use,
   in both themes
-- [ ] A test fails on a colour written in `frontend/src` outside `globals.css` and `manifest.ts`
-- [ ] A test checks that reduced motion leaves only opacity transitions
-- [ ] The theme follows the system without a cookie and the cookie when set, rendered by the
+- [x] A test fails on a colour written in `frontend/src` outside `globals.css` and `manifest.ts`
+- [x] A test checks that reduced motion leaves only opacity transitions
+- [x] The theme follows the system without a cookie and the cookie when set, rendered by the
   server (no flash on reload; a Playwright check)
-- [ ] The existing Playwright stories pass in the light theme; no number in running text is
+- [x] The existing Playwright stories pass in the light theme; no number in running text is
   tabular, and the tables named above still align
-- [ ] The development indicator is gone from `pnpm dev`
-- [ ] The mark and the wordmark are legible on both themes' grounds and at 16 px (the
+- [x] The development indicator is gone from `pnpm dev`
+- [x] The mark and the wordmark are legible on both themes' grounds and at 16 px (the
   favicon); the old antler icon is in no file the app serves
-- [ ] The owner picked the light ground and the wordmark's typeface and approved the component
+- [x] The owner picked the light ground and the wordmark's typeface and approved the component
   page (date in Notes);
   ADR-0031 carries the final values and is accepted
 
 Notes:
+- Done 2026-11-11 on `phase-10/ui-redesign`. The owner picked the cool neutral ground, Inter for
+  the wordmark and the primary's step for the wordmark's "AI" in the light theme, and approved
+  the component page (2026-11-11); ADR-0031 accepted with its final values ("Final values").
+- Evidence: `src/app/design-tokens.test.ts` (ADR-0031's rule over every pair in use, both
+  themes), `src/app/colour-literals.test.ts` (hex, colour functions, Tailwind palette classes and
+  SVG paints outside `globals.css` and `manifest.ts`; tests and the generated API schema are
+  exempt), `e2e/foundations.spec.ts` (the server-rendered theme with JavaScript off, with and
+  without the cookie; the switch; reduced motion leaves only opacity, with a control that finds
+  motion without the preference; tabular figures in columns only; no development indicator; axe
+  at 1280 and 360 px in both themes), `e2e/what-if.spec.ts` (the month table tabular, the
+  headline not). `just e2e` 18 / 18 on the local stack (the five stories in the light theme and
+  the foundations spec); `just lint test` green (backend 8177, frontend 437). Screenshots: `docs/tasks/screenshots/10.1-styleguide-{desktop,mobile}-{light,dark}.png`.
+- The deck's exact colours come from its PPTX theme on `origin/doc/progress-review` and the
+  rendered PDF: ground `#161826`, card `#292B31` (ADR-0031).
+- Changes from the plan, approved with the page: the dark primary is `#A89DE3` (the brand reaches
+  only 4.40 on the deck's card as link text); the wordmark's "AI" has its own token,
+  `--wordmark-ai`; `--input` raised to 3:1 (the old `#CFCABD` was 1.45, WCAG 1.4.11); the
+  destructive button uses the danger tint; the sheet's overlay is a token.
+- How: the tokens are `light-dark()` pairs declared on `:root` and on every `[data-theme]`
+  element, because Tailwind's CSS pipeline (Lightning CSS) turns `light-dark()` into variables
+  that resolve where declared. Reduced motion is its own file, `reduced-motion.css`, imported
+  after `globals.css`: Tailwind writes its theme keyframes at the end of `globals.css`, and the
+  later keyframes win. `/styleguide` is outside the sign-in proxy (no data; 404 in production).
+- Numbers: `tabular-nums` moved from `Amount` and the single values (Your file, a document's
+  facts, the review form, the provenance drawer, the What if headline) to the columns: the What
+  if month tables, the trace's values (unchanged) and Benefits' reproduction rows (the decision's
+  amount above ours).
+- Icons: `frontend/scripts/build-icons.mjs` reads the mark from `docs/design/logo/rAIndeer-logo.svg`
+  and renders `public/icons/` with Playwright's Chromium (no new dependency); the favicon's
+  strokes are 1.35 times the file's so it holds at 16 px. `icon.svg` had been deleted from the
+  working tree before this session's changes (not by this task); it is rebuilt.
+- New texts for the owner's sign-off (`shell.json`, `theme`): label "Appearance" / "Ulkoasu" /
+  "Utseende"; "Light" / "Vaalea" / "Ljust"; "Dark" / "Tumma" / "Mörkt"; "System" /
+  "Järjestelmä" / "System". The component page's own labels are English (development only).
+- The theme switch is not placed yet: 10.2 (user menu) and 10.12 (Settings).
 
 ## 10.2 App shell: side bar, logo, user menu, mobile bar, page headers
 Status: todo

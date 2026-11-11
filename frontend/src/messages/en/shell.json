@@ -12,5 +12,11 @@
     "drafts": "Drafts",
     "yourFile": "Your file",
     "settings": "Settings"
+  },
+  "theme": {
+    "label": "Appearance",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
   }
 }

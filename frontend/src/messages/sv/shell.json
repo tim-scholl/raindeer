@@ -12,5 +12,11 @@
     "drafts": "Utkast",
     "yourFile": "Din mapp",
     "settings": "Inställningar"
+  },
+  "theme": {
+    "label": "Utseende",
+    "light": "Ljust",
+    "dark": "Mörkt",
+    "system": "System"
   }
 }

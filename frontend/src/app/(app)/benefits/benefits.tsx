@@ -14,6 +14,7 @@ import { TraceDisclosure } from "@/components/trace/trace";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { errorKey, unwrap } from "@/lib/api/use-command";
+import { cn } from "@/lib/utils";
 
 type S = components["schemas"];
 
@@ -179,7 +180,7 @@ function Reproduction({
   const heading = useId();
   const amount = (value: S["Money"]) =>
     reproduction.per_day ? (
-      <span className="whitespace-nowrap tabular-nums">
+      <span className="whitespace-nowrap">
         {t("perDay", { amount: format.amount(value) })}
       </span>
     ) : (
@@ -200,11 +201,11 @@ function Reproduction({
         <Row label={t("reproduction.month")}>
           {format.month(reproduction.month)}
         </Row>
-        <Row label={t("reproduction.decisionSays")}>
+        <Row label={t("reproduction.decisionSays")} figures>
           {amount(decision.value)}
           <ProvenanceBadge kind={decision.provenance} />
         </Row>
-        <Row label={t("reproduction.ours")}>
+        <Row label={t("reproduction.ours")} figures>
           {ours ? (
             <>
               {amount(ours.value)}
@@ -240,11 +241,25 @@ function Reproduction({
   );
 }
 
-function Row({ label, children }: { label: string; children: ReactNode }) {
+function Row({
+  label,
+  figures = false,
+  children,
+}: {
+  label: string;
+  /** Tabular figures: the decision's amount and ours, one above the other, compare digit by digit. */
+  figures?: boolean;
+  children: ReactNode;
+}) {
   return (
     <div className="grid gap-1 border-t border-border py-3 text-[15px] sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:gap-4">
       <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <dd
+        className={cn(
+          "flex flex-wrap items-center gap-x-2 gap-y-1",
+          figures && "tabular-nums",
+        )}
+      >
         {children}
       </dd>
     </div>

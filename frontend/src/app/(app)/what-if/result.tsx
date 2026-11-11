@@ -62,7 +62,7 @@ export function ResultView({
           <p className="text-sm text-muted-foreground">{t("headline")}</p>
           {result.total_difference ? (
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="font-heading text-4xl font-medium tabular-nums">
+              <span className="font-heading text-4xl font-medium">
                 {signed(result.total_difference.value)}
               </span>
               <ProvenanceBadge kind={result.total_difference.provenance} />
@@ -135,7 +135,7 @@ function MonthTable({
       tabIndex={0}
       className="overflow-x-auto rounded-[6px] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     >
-      <table className="w-full min-w-[19rem] text-[15px]">
+      <table className="w-full min-w-[19rem] text-[15px] tabular-nums">
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr>
@@ -192,7 +192,7 @@ function Figure({
     );
   return (
     <span className="inline-flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
-      <span className="whitespace-nowrap tabular-nums">
+      <span className="whitespace-nowrap">
         {signedAmount ? signed(value.value) : format.amount(value.value)}
       </span>
       {badge && <ProvenanceBadge kind={value.provenance} />}
