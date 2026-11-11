@@ -3,6 +3,8 @@
   "skipToContent": "Skip to content",
   "navLabel": "Main",
   "more": "More",
+  "account": "Account",
+  "close": "Close",
   "nav": {
     "now": "Now",
     "benefits": "Benefits",
@@ -18,5 +20,10 @@
     "light": "Light",
     "dark": "Dark",
     "system": "System"
+  },
+  "counts": {
+    "documents": "{count} to review",
+    "drafts": "{count, plural, one {# needs action} other {# need action}}",
+    "timeline": "{count, plural, one {# open deadline} other {# open deadlines}}"
   }
 }

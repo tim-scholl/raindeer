@@ -10,7 +10,8 @@ import { Period, Timestamp } from "@/components/objects/values";
 import { ProvenanceBadge } from "@/components/provenance/provenance-badge";
 import { useFactLabel, useFactValue } from "@/components/review/labels";
 import { ReviewForm } from "@/components/review/review-form";
-import { PageTitle } from "@/components/shell/page-title";
+import { PageSkeleton } from "@/components/shell/page-skeleton";
+import { PageHeader } from "@/components/ui/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
@@ -60,7 +61,7 @@ export function DocumentDetail({ id }: { id: string }) {
         {query.isError ? (
           <p role="alert">{tErrors(errorKey(query.error))}</p>
         ) : (
-          <p role="status">{t("loading")}</p>
+          <PageSkeleton label={t("loading")} />
         )}
       </div>
     );
@@ -70,14 +71,14 @@ export function DocumentDetail({ id }: { id: string }) {
     <div className="flex max-w-2xl flex-col gap-6">
       {back}
       <div className="flex flex-col gap-2">
-        <PageTitle>
-          <span className="block first-letter:uppercase">
-            <DocumentName document={document} />
-          </span>
-        </PageTitle>
-        <span className="text-sm text-muted-foreground">
-          <Timestamp value={document.received_at} />
-        </span>
+        <PageHeader
+          title={
+            <span className="block first-letter:uppercase">
+              <DocumentName document={document} />
+            </span>
+          }
+          description={<Timestamp value={document.received_at} />}
+        />
         <DocumentStatus document={document} />
       </div>
       {/* shortcut: a 404 or 503 from the file route downloads its JSON error; check the

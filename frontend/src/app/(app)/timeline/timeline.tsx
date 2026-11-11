@@ -10,7 +10,8 @@ import {
 } from "@/components/objects/entry-cards";
 import { useValueFormat } from "@/components/objects/format";
 import { DateValue } from "@/components/objects/values";
-import { PageTitle } from "@/components/shell/page-title";
+import { PageSkeleton } from "@/components/shell/page-skeleton";
+import { PageHeader } from "@/components/ui/page-header";
 import { api } from "@/lib/api/client";
 import { errorKey, unwrap } from "@/lib/api/use-command";
 
@@ -33,20 +34,19 @@ export function Timeline() {
   }
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-1">
-        {view && (
-          <span className="text-sm text-muted-foreground">
-            {t.rich("today", { date: () => <DateValue value={view.today} /> })}
-          </span>
-        )}
-        <PageTitle>{t("title")}</PageTitle>
-        <p className="text-secondary-foreground">{t("intro")}</p>
-      </header>
+      <PageHeader
+        eyebrow={
+          view &&
+          t.rich("today", { date: () => <DateValue value={view.today} /> })
+        }
+        title={t("title")}
+        description={t("intro")}
+      />
       {!view ? (
         query.isError ? (
           <p role="alert">{tErrors(errorKey(query.error))}</p>
         ) : (
-          <p role="status">{t("loading")}</p>
+          <PageSkeleton label={t("loading")} />
         )
       ) : months.size === 0 ? (
         <p className="max-w-2xl rounded-[14px] border border-border bg-card p-6 text-secondary-foreground">

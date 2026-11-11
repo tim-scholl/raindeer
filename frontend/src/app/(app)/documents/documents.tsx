@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useValueFormat } from "@/components/objects/format";
 import { api } from "@/lib/api/client";
 import { errorKey, unwrap } from "@/lib/api/use-command";
+import { PageSkeleton } from "@/components/shell/page-skeleton";
 
 import {
   DocumentName,
@@ -34,7 +35,7 @@ export function Documents() {
         query.isError ? (
           <p role="alert">{tErrors(errorKey(query.error))}</p>
         ) : (
-          <p role="status">{t("loading")}</p>
+          <PageSkeleton label={t("loading")} />
         )
       ) : query.data.documents.length === 0 ? (
         <p className="text-muted-foreground">{t("empty")}</p>

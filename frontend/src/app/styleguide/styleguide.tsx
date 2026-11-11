@@ -10,9 +10,14 @@ import {
   Plus,
   Upload,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useId, useState, type ReactNode } from "react";
 
 import { Logo, LogoMark, Wordmark } from "@/components/shell/logo";
+import { navItems } from "@/components/shell/nav-items";
+import { NavLink } from "@/components/shell/nav-link";
+import { counted } from "@/components/shell/use-nav-counts";
+import { AccountSection } from "@/components/shell/user-menu";
 import { ThemeSwitch } from "@/components/shell/theme-switch";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -540,6 +545,54 @@ function LogoDemo() {
   );
 }
 
+// TEST counts, as the views would serve them.
+const sampleCounts: Record<string, number> = {
+  documents: 1,
+  drafts: 2,
+  timeline: 3,
+};
+
+/**
+ * The shell's parts in one theme: the side bar's entries with the current one marked as the moving
+ * indicator marks it, and the user menu's contents. The bar's layout follows the viewport (rail
+ * from 768 px, side bar from 1024 px); the open popover and sheet are checked on Now.
+ */
+function ShellDemo() {
+  const t = useTranslations("shell");
+  return (
+    <div className="flex flex-wrap items-start gap-4">
+      <div className="flex w-60 flex-col gap-4 rounded-xl bg-sidebar p-3">
+        <Logo className="px-3 pt-2" />
+        <ul className="flex flex-col gap-1">
+          {navItems.map((item) => (
+            <li key={item.key} className="relative">
+              {item.key === "documents" && (
+                <span
+                  aria-hidden
+                  className="absolute inset-0 rounded-lg bg-card shadow-xs"
+                >
+                  <span className="absolute inset-y-2.5 left-1 w-1 rounded-full bg-brand" />
+                </span>
+              )}
+              <NavLink
+                href="#shell"
+                icon={item.icon}
+                label={t(`nav.${item.key}`)}
+                current={item.key === "documents"}
+                countKey={counted(item.key) ? item.key : undefined}
+                count={sampleCounts[item.key]}
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="flex w-max min-w-64 flex-col gap-1 rounded-xl border border-border bg-popover p-2 text-sm text-popover-foreground shadow-lg">
+        <AccountSection onNavigate={() => {}} />
+      </div>
+    </div>
+  );
+}
+
 export function Styleguide() {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-12 px-gutter py-page sm:px-page">
@@ -561,6 +614,16 @@ export function Styleguide() {
         note="The mark from docs/design/logo/: strokes in the theme's text colour, tips in --brand. The wordmark is live text in Inter, the AI in --wordmark-ai (owner, 2026-11-11)."
       >
         <LogoDemo />
+      </Section>
+
+      <Section
+        id="shell"
+        title="Shell"
+        note="The side bar's entries with counts (TEST values) and the user menu (task 10.2)."
+      >
+        <Both>
+          <ShellDemo />
+        </Both>
       </Section>
 
       <Section id="colours" title="Colour tokens">

@@ -24,6 +24,7 @@ import {
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { ApiError, errorKey, unwrap, useCommand } from "@/lib/api/use-command";
+import { PageSkeleton } from "@/components/shell/page-skeleton";
 
 import { useWhatIfLabels } from "./labels";
 import { ResultView, card } from "./result";
@@ -79,7 +80,7 @@ export function SavedScenario({
     return query.isError ? (
       <p role="alert">{tErrors(errorKey(query.error))}</p>
     ) : (
-      <p role="status">{t("loading")}</p>
+      <PageSkeleton label={t("loading")} />
     );
   const spec = catalog.find((entry) => entry.code === scenario.type)?.spec;
   const when = format.timestamp(scenario.computed_at);

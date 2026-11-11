@@ -44,6 +44,8 @@ test("signs in through the BFF, calls the API through the proxy and signs out", 
   );
   expect(await page.content()).not.toMatch(JWT);
 
+  // Sign out is in the user menu, still a form POST through the Origin check.
+  await page.getByRole("button", { name: "Account" }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
   // Without the ID token, Keycloak asks to confirm.
   await page.getByRole("button", { name: /log ?out/i }).click();

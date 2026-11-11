@@ -292,7 +292,8 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   ).toBeVisible();
   await check(page);
 
-  // Your file, and where a value comes from.
+  // Your file, and where a value comes from; it and Settings are in the user menu.
+  await page.getByRole("button", { name: "Account" }).click();
   await page.getByRole("link", { name: "Your file" }).click();
   await page.waitForURL(/\/your-file$/);
   await check(page);
@@ -307,6 +308,7 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   await page.keyboard.press("Escape");
 
   // Switch to Finnish; the rest of the story is in Finnish.
+  await page.getByRole("button", { name: "Account" }).click();
   await page.getByRole("link", { name: "Settings" }).click();
   await page.waitForURL(/\/settings$/);
   await page.getByRole("radio", { name: "Suomi" }).check();
@@ -328,7 +330,7 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   await page.getByLabel("Vahvista kirjoittamalla POISTA").fill("POISTA");
   await page.getByRole("button", { name: "Poista tietoni" }).click();
   // Without the ID token, Keycloak asks to confirm (as in sign-in.spec.ts).
-  // Keycloak's own page, in English: the app's nav also has a "Kirjaudu ulos".
+  // Keycloak's own page, in English (the app's "Kirjaudu ulos" is in the closed user menu).
   await page.getByRole("button", { name: "Logout", exact: true }).click();
   await expect(page.getByLabel(/username/i)).toBeVisible();
 });

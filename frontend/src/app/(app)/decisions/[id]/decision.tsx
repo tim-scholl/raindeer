@@ -12,7 +12,8 @@ import { useValueFormat } from "@/components/objects/format";
 import { Amount, DateValue, Period } from "@/components/objects/values";
 import { ProvenanceBadge } from "@/components/provenance/provenance-badge";
 import { SectionVersionSheet } from "@/components/provenance/section-version-sheet";
-import { PageTitle } from "@/components/shell/page-title";
+import { PageSkeleton } from "@/components/shell/page-skeleton";
+import { PageHeader } from "@/components/ui/page-header";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
@@ -45,7 +46,7 @@ export function Decision({ id }: { id: string }) {
     return query.isError ? (
       <p role="alert">{tErrors(errorKey(query.error))}</p>
     ) : (
-      <p role="status">{t("loading")}</p>
+      <PageSkeleton label={t("loading")} />
     );
   return <DecisionView decision={decision} />;
 }
@@ -58,13 +59,11 @@ function DecisionView({ decision }: { decision: S["DecisionDetail"] }) {
   return (
     <div className="flex flex-col gap-6 xl:grid xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start">
       <div className="flex flex-col gap-6">
-        <header className="flex flex-col gap-1">
-          {decision.authority && (
-            <span className="text-sm text-muted-foreground">
-              {tDocuments(`authority.${decision.authority}`)}
-            </span>
-          )}
-          <PageTitle>
+        <PageHeader
+          eyebrow={
+            decision.authority && tDocuments(`authority.${decision.authority}`)
+          }
+          title={
             <span className="block first-letter:uppercase">
               {decision.benefit
                 ? t("title", {
@@ -72,8 +71,8 @@ function DecisionView({ decision }: { decision: S["DecisionDetail"] }) {
                   })
                 : t("unknownBenefit")}
             </span>
-          </PageTitle>
-        </header>
+          }
+        />
         {/* One column beside the chat from xl; two again once there's room for both (2xl). */}
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] xl:grid-cols-1 2xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-5">

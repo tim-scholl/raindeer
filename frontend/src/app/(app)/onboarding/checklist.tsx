@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 
-import { PageTitle } from "@/components/shell/page-title";
+import { PageHeader } from "@/components/ui/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import type { components } from "@/lib/api/schema";
 
@@ -28,8 +28,7 @@ export function Checklist({ focus }: { focus: boolean }) {
   }, [focus]);
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-6">
-      <PageTitle ref={title}>{t("title")}</PageTitle>
-      <p>{t("body")}</p>
+      <PageHeader titleRef={title} title={t("title")} description={t("body")} />
       <ul className="flex flex-col gap-3">
         {types.map((type) => (
           <li

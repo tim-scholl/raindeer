@@ -8,7 +8,8 @@ import type { Question } from "@/app/(app)/onboarding/questions";
 import { ActionButtons } from "@/components/objects/action-buttons";
 import { Period } from "@/components/objects/values";
 import { ProvenanceBadge } from "@/components/provenance/provenance-badge";
-import { PageTitle } from "@/components/shell/page-title";
+import { PageSkeleton } from "@/components/shell/page-skeleton";
+import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
@@ -75,8 +76,7 @@ export function YourFile() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-6">
-      <PageTitle>{tNav("yourFile")}</PageTitle>
-      <p>{t("intro")}</p>
+      <PageHeader title={tNav("yourFile")} description={t("intro")} />
       {file.data && catalog.data ? (
         file.data.facts.length === 0 ? (
           <p>{t("empty")}</p>
@@ -105,7 +105,7 @@ export function YourFile() {
       ) : file.isError || catalog.isError ? (
         <p role="alert">{tErrors(errorKey(file.error ?? catalog.error))}</p>
       ) : (
-        <p role="status">{t("loading")}</p>
+        <PageSkeleton label={t("loading")} />
       )}
     </div>
   );

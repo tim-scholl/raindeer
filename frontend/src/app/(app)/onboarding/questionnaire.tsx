@@ -4,7 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useMessages, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
-import { PageTitle } from "@/components/shell/page-title";
+import { PageSkeleton } from "@/components/shell/page-skeleton";
+import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
@@ -52,7 +53,7 @@ export function Onboarding() {
     return catalog.isError || file.isError ? (
       <p role="alert">{t("loadError")}</p>
     ) : (
-      <p role="status">{t("loading")}</p>
+      <PageSkeleton label={t("loading")} />
     );
   // Mounted once: the refetch after each answer doesn't reset the interview.
   return (
@@ -186,10 +187,10 @@ function QuestionForm({
       noValidate
       className="mx-auto flex max-w-xl flex-col gap-6"
     >
-      <PageTitle>{t("title")}</PageTitle>
-      <p className="text-sm text-muted-foreground">
-        {t("progress", { number, total })}
-      </p>
+      <PageHeader
+        title={t("title")}
+        description={t("progress", { number, total })}
+      />
       <fieldset ref={fieldset} className="flex flex-col gap-3">
         <legend
           id={`${id}-legend`}

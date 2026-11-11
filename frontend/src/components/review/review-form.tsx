@@ -115,7 +115,10 @@ function Form({
       onSubmit={(event) => {
         event.preventDefault();
         setTried(true);
-        if (input) command.mutate(input, { onSuccess: onDone });
+        // `mutateAsync`: its promise settles even after the refetch has replaced this form
+        // (the document is reviewed); `mutate`'s callbacks would be dropped. A refusal shows as
+        // the command's error below.
+        if (input) command.mutateAsync(input).then(onDone, () => undefined);
         else setAttempt((n) => n + 1);
       }}
     >

@@ -195,7 +195,7 @@ Notes:
 - The theme switch is not placed yet: 10.2 (user menu) and 10.12 (Settings).
 
 ## 10.2 App shell: side bar, logo, user menu, mobile bar, page headers
-Status: todo
+Status: done
 Depends on: 10.1
 Suggested model: sonnet high
 
@@ -213,12 +213,78 @@ Files: `frontend/src/components/shell/`, `frontend/src/app/(app)/layout.tsx`,
 `frontend/src/messages/*/shell.json`.
 
 Done when:
-- [ ] The screen rule holds for the shell on Now, at 1280, 900 and 360 px
-- [ ] The counts match the views in a component test; a count of zero shows nothing
-- [ ] Skip link, focus order and `aria-current` as before (the existing shell tests, extended)
-- [ ] Sign-out still passes the Origin check (the sign-in story)
+- [x] The screen rule holds for the shell on Now, at 1280, 900 and 360 px
+- [x] The counts match the views in a component test; a count of zero shows nothing
+- [x] Skip link, focus order and `aria-current` as before (the existing shell tests, extended)
+- [x] Sign-out still passes the Origin check (the sign-in story)
 
 Notes:
+- Done 2026-11-11 on `phase-10/ui-redesign`. The owner approved the screenshots and signed off the
+  new texts below as written (2026-11-11). Plan approved by the owner as proposed:
+  Your file and Settings moved from the side bar into the user menu; no new leads (each
+  screen's own task writes its lead; existing intro lines became the header's description);
+  the mobile bar keeps Now, Documents, What if, Drafts and More; `/styleguide` shows the shell's
+  parts closed (open popovers render outside the themed panels, so they are checked on Now).
+- What it is: `src/components/shell/app-shell.tsx` (one `<nav>` in every layout: a top bar with
+  the logo and the mobile bar below 768 px, an icon rail with labels under the icons from 768 px,
+  the side bar with the wordmark from 1024 px), `user-menu.tsx` (a Radix Popover, not a menu: the
+  theme switch is a radio group a menu's arrow keys would take over), `nav-link.tsx`,
+  `nav-items.ts`, `use-nav-counts.ts`, `page-skeleton.tsx`; `src/components/ui/popover.tsx`
+  (shadcn source on the installed `radix-ui`, no new package). The side bar's indicator is
+  measured onto the current entry in a layout effect and moves with a transform (180 ms); with
+  reduced motion it jumps (`reduced-motion.css`). Its brand bar shows from 1024 px only (in the
+  rail it overlapped the label).
+- Counts: documents with status `extracted` (`GET /v1/documents`), `drafts_needing_action` and
+  `open_deadline_count` (`GET /v1/now`), under the screens' own query keys, so the cache is shared
+  and every command's invalidation refreshes them. A count is a badge in the primary fill (the
+  brand tint was too faint on the light side bar), and its words reach screen readers through
+  `aria-describedby` to a hidden span, so the link names stay "Documents" and so on. On a phone
+  the timeline's count is behind "More": a dot on the tab and the same description. Every (app)
+  page now also requests those two views; no request of the demo story changed shape, and no
+  model request is involved.
+- `GET /v1/me` (`MeView`) serves no name, so the menu's trigger says "Account". On Your file and
+  Settings no entry in the open navigation is current, so the Account trigger (and More on a
+  phone) carries `aria-current="page"` (from the review).
+- Page headers: `PageHeader` on every (app) screen (Now, Benefits, Timeline, Documents and a
+  document, What if, Drafts and a draft, a decision, Your file, Settings, onboarding's questions
+  and checklist). It gained `eyebrow`, a short line above the title (Now's and the timeline's
+  date, a decision's authority, a draft's letter language), and lost its bottom padding: the
+  screens' own gap spaces it, the padding doubled it. `/welcome` and `/auth/error` are outside
+  the shell (10.10, 10.12). `PageSkeleton` replaced the screen-level "Loading…" lines; it keeps
+  `role="status"` and the text for screen readers. The loading lines inside widgets (chat, the
+  review form, What if's form) stay.
+- Evidence: `src/components/shell/app-shell.test.tsx` (entries and `aria-current` in fi, sv and
+  en; skip link, then the navigation, then main; counts 1, 2 and 3 against served views and none
+  for zero; Account and More current on `/settings` and `/your-file`; the user menu's and the
+  sheet's contents, sign-out as a POST to `/auth/logout`, Escape returning focus; axe with each
+  open; `PageSkeleton`), `src/components/ui/ui.test.tsx` (the eyebrow), `e2e/shell.spec.ts` (Now at
+  1280, 900 and 360 px in both themes: the layout per width, axe with the menu or sheet closed
+  and open, no overflow; the skip link; the indicator moving to Documents). `aleksi.spec.ts` and
+  `sign-in.spec.ts` open the user menu before Your file, Settings and Sign out. `just lint test`
+  green (backend 8177, frontend 446). `just e2e` 21 / 21 on the local stack (the demo stack,
+  `just demo-up`). Screenshots: `docs/tasks/screenshots/10.2-{now,styleguide}-{desktop,mobile}-{light,dark}.png`.
+- Review (`reviewer`, Opus): nothing blocking. Fixed: the zero-count test now waits for a
+  positive signal; the current state of Account and More; tests for the eyebrow and
+  `PageSkeleton`; `aria-busy` dropped from the skeleton (it can hold back the announcement);
+  the indicator no longer slides in from a stale position after Your file or Settings. Left: the
+  component page's two account previews hold real sign-out forms (development only).
+- Two fixes outside the shell that `just e2e` called for:
+  - `components/review/review-form.tsx`: the review's "Review saved." set `done` through
+    `mutate`'s `onSuccess`, which React Query drops when the form has unmounted. `useCommand`
+    awaits the invalidation of every view first, and the document's own refetch (now `reviewed`)
+    replaces the form; with the shell's two views to refetch as well, the invalidation ended after
+    that, so the line never showed (`documents.spec.ts` failed every time). Now
+    `mutateAsync(...).then(onDone)`, as `decisions/[id]/explanation.tsx` already does.
+  - `e2e/foundations.spec.ts`: the component page has three theme switches now (its header's and
+    the two account previews), so the switch test takes the header's.
+- New texts for the owner's sign-off (`shell.json`):
+  - `account`: "Account" / "Tili" / "Konto"
+  - `close` (the sheet's close button): "Close" / "Sulje" / "Stäng"
+  - `counts.documents`: "{count} to review" / "{count} tarkistettavana" / "{count} att granska"
+  - `counts.drafts`: "1 needs action", "# need action" / "{count} odottaa toimiasi" /
+    "{count} väntar på dig"
+  - `counts.timeline`: "1 open deadline", "# open deadlines" / "1 avoin määräaika",
+    "# avointa määräaikaa" / "1 öppen tidsfrist", "# öppna tidsfrister"
 
 ## 10.3 Now: the dashboard and the first steps
 Status: todo

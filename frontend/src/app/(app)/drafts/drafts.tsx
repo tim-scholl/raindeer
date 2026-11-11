@@ -8,7 +8,8 @@ import { useId, useState } from "react";
 
 import { useValueFormat } from "@/components/objects/format";
 import { DueDate } from "@/components/objects/values";
-import { PageTitle } from "@/components/shell/page-title";
+import { PageSkeleton } from "@/components/shell/page-skeleton";
+import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
@@ -43,17 +44,14 @@ export function Drafts() {
   const drafts = query.data?.drafts;
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-1">
-        <PageTitle>{t("title")}</PageTitle>
-        <p className="max-w-2xl text-secondary-foreground">{t("intro")}</p>
-      </header>
+      <PageHeader title={t("title")} description={t("intro")} />
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-5">
           {!drafts ? (
             query.isError ? (
               <p role="alert">{tErrors(errorKey(query.error))}</p>
             ) : (
-              <p role="status">{t("loading")}</p>
+              <PageSkeleton label={t("loading")} />
             )
           ) : drafts.length === 0 ? (
             <p className={cn(card, "p-6 text-secondary-foreground")}>

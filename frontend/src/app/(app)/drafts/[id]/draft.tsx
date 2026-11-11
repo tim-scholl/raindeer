@@ -8,7 +8,8 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { DueDate, Timestamp } from "@/components/objects/values";
 import { ProvenanceBadge } from "@/components/provenance/provenance-badge";
-import { PageTitle } from "@/components/shell/page-title";
+import { PageSkeleton } from "@/components/shell/page-skeleton";
+import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
@@ -53,7 +54,7 @@ export function Draft({ id }: { id: string }) {
     return query.isError || catalog.isError ? (
       <p role="alert">{tErrors(errorKey(query.error ?? catalog.error))}</p>
     ) : (
-      <p role="status">{t("loading")}</p>
+      <PageSkeleton label={t("loading")} />
     );
   const spec =
     catalog.data.draft_types.find((entry) => entry.code === draft.type)?.spec ??
@@ -73,16 +74,14 @@ function DraftView({
   const editable = draft.actions.includes("update_draft_fields");
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-1">
-        <Link href="/drafts" className="w-fit text-sm">
-          {t("detail.back")}
-        </Link>
-        <PageTitle>{tObjects(`draftType.${draft.type}`)}</PageTitle>
-        <p className="text-sm text-muted-foreground">
-          {t(`letterLanguage.${draft.language}`)}
-        </p>
-        <p className="max-w-2xl text-secondary-foreground">{t("intro")}</p>
-      </header>
+      <Link href="/drafts" className="w-fit text-sm">
+        {t("detail.back")}
+      </Link>
+      <PageHeader
+        eyebrow={t(`letterLanguage.${draft.language}`)}
+        title={tObjects(`draftType.${draft.type}`)}
+        description={t("intro")}
+      />
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-5">
           <Fields draft={draft} spec={spec} editable={editable} />

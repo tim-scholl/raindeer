@@ -54,12 +54,14 @@ test("the switch changes the theme now and for the next load", async ({
 }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto(PAGE);
-  await page.getByRole("radio", { name: "Dark" }).click();
+  // The page header's switch; the shell's account previews (10.2) have their own.
+  const header = page.getByRole("banner");
+  await header.getByRole("radio", { name: "Dark" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   expect(await ground(page)).toBe(DARK_GROUND);
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.getByRole("radio", { name: "System" }).click();
+  await header.getByRole("radio", { name: "System" }).click();
   await page.reload();
   expect(await page.locator("html").getAttribute("data-theme")).toBeNull();
   expect(await ground(page)).toBe(LIGHT_GROUND);

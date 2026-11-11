@@ -124,6 +124,15 @@ describe("PageHeader", () => {
     screen.getByText("What you have uploaded.");
     screen.getByRole("button", { name: "Upload" });
   });
+
+  it("puts a short line above the title", () => {
+    render(<PageHeader eyebrow="October 5, 2026" title="Your situation now" />);
+    const title = screen.getByRole("heading", { level: 1 });
+    const eyebrow = screen.getByText("October 5, 2026");
+    expect(
+      eyebrow.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
 });
 
 describe("EmptyState", () => {

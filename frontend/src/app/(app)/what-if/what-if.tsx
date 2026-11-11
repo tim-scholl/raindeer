@@ -5,7 +5,8 @@ import { useTranslations } from "next-intl";
 import { useId, useState, type ReactNode } from "react";
 
 import { Amount, Timestamp } from "@/components/objects/values";
-import { PageTitle } from "@/components/shell/page-title";
+import { PageSkeleton } from "@/components/shell/page-skeleton";
+import { PageHeader } from "@/components/ui/page-header";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { errorKey, unwrap } from "@/lib/api/use-command";
@@ -46,15 +47,12 @@ export function WhatIf() {
   const types = catalog.data?.scenario_types;
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex max-w-3xl flex-col gap-1">
-        <PageTitle>{t("title")}</PageTitle>
-        <p className="text-secondary-foreground">{t("intro")}</p>
-      </header>
+      <PageHeader title={t("title")} description={t("intro")} />
       {!types ? (
         catalog.isError ? (
           <p role="alert">{tErrors(errorKey(catalog.error))}</p>
         ) : (
-          <p role="status">{t("loading")}</p>
+          <PageSkeleton label={t("loading")} />
         )
       ) : view.kind === "saved" ? (
         <SavedScenario

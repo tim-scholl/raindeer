@@ -8,7 +8,8 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 import { useValueFormat } from "@/components/objects/format";
 import { Amount, DateValue, Period } from "@/components/objects/values";
 import { ProvenanceBadge } from "@/components/provenance/provenance-badge";
-import { PageTitle } from "@/components/shell/page-title";
+import { PageSkeleton } from "@/components/shell/page-skeleton";
+import { PageHeader } from "@/components/ui/page-header";
 import { useTraceLabels } from "@/components/trace/labels";
 import { TraceDisclosure } from "@/components/trace/trace";
 import { api } from "@/lib/api/client";
@@ -47,15 +48,12 @@ export function Benefits() {
   }, [view]);
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-1">
-        <PageTitle>{t("title")}</PageTitle>
-        <p className="text-secondary-foreground">{t("intro")}</p>
-      </header>
+      <PageHeader title={t("title")} description={t("intro")} />
       {!view ? (
         query.isError ? (
           <p role="alert">{tErrors(errorKey(query.error))}</p>
         ) : (
-          <p role="status">{t("loading")}</p>
+          <PageSkeleton label={t("loading")} />
         )
       ) : view.benefits.length === 0 ? (
         <div

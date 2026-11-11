@@ -12,7 +12,8 @@ import {
 import { FindingCard } from "@/components/objects/finding-card";
 import { Amount, DateValue, DueDate } from "@/components/objects/values";
 import { ProvenanceBadge } from "@/components/provenance/provenance-badge";
-import { PageTitle } from "@/components/shell/page-title";
+import { PageSkeleton } from "@/components/shell/page-skeleton";
+import { PageHeader } from "@/components/ui/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
@@ -52,19 +53,15 @@ export function Now() {
   const now = query.data;
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-1">
-        {now && (
-          <span className="text-sm text-muted-foreground">
-            <DateValue value={now.today} />
-          </span>
-        )}
-        <PageTitle>{t("title")}</PageTitle>
-      </header>
+      <PageHeader
+        eyebrow={now && <DateValue value={now.today} />}
+        title={t("title")}
+      />
       {!now || !file.data ? (
         query.isError || file.isError ? (
           <p role="alert">{tErrors(errorKey(query.error ?? file.error))}</p>
         ) : (
-          <p role="status">{t("loading")}</p>
+          <PageSkeleton label={t("loading")} />
         )
       ) : isEmpty(now, file.data) ? (
         <EmptyFile />
