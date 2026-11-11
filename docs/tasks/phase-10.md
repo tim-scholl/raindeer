@@ -1,7 +1,8 @@
 # Phase 10 — UI redesign
 
 Goal: the app the owner wants to show. One design system in the brand's colours with a light and
-a dark theme and quiet motion; every main screen reorganised so it gives an overview at a glance
+a dark theme, a modern sans typeface and motion that explains what changes (ADR-0032, added
+2026-11-11 after task 10.3); every main screen reorganised so it gives an overview at a glance
 instead of a list of cards; a dashboard that leads a new user through the first steps; a real
 timeline; a public landing page; and a sign-in and sign-up in the brand design. No new product
 feature: the screens show what the views already serve, plus past events on the timeline.
@@ -11,7 +12,9 @@ deck (October 2026) for the colours; `docs/design/prototype/` for the screens' f
 This phase isn't in `docs/implementation-plan.md`'s original list; it is added there under
 "Revised order" (2026-11-11).
 Decisions: ADR-0030 (landing page, themed Keycloak sign-in, self-registration) and ADR-0031
-(palette, themes, type, motion), both proposed 2026-11-11; ADR-0026 (session, proxy, client,
+(palette, themes, type, motion), both proposed 2026-11-11; ADR-0032 (the design refresh:
+typeface, surfaces, richer motion; amends ADR-0031's type and motion), proposed 2026-11-11
+after task 10.3; ADR-0026 (session, proxy, client,
 i18n; ADR-0030 opens `/`), ADR-0010 (first sign-in registers the user), ADR-0016 (employment
 services letters and receipts are classified, not extracted), ADR-0024 (claims, value slots,
 citations), ADR-0027 (demo clock, replayed intake and agents).
@@ -57,6 +60,33 @@ Open, each with a recommendation, decided in the task named:
 - The email address as the username at registration (recommended, ADR-0030), or a separate
   username (10.10).
 
+## The design refresh (owner, 2026-11-11, after task 10.3)
+
+The owner's look at 10.1 to 10.3: the colours are right, the look is still too traditional.
+Asked for: a more modern and "fancy" look, a modern typeface for headings and figures in place
+of the serif, transitions and animations where they fit. The deck and the logo are the
+starting point, not a template; other typefaces are welcome.
+
+- Where it goes: a new task, 10.14, run next, before 10.4. The type, the surfaces and the
+  motion live in the tokens and the shared components, so changing them before the nine
+  screens still to come means each is built once. 10.1 isn't reopened (done and accepted);
+  the shell and Now (10.2, 10.3) are brought to the new look inside 10.14, which also makes
+  them the proof of it. The task keeps the number 10.14 so no reference to 10.4 to 10.13 in
+  the ADRs, `STATUS.md` and the owner checklist changes; it stands in this file where it runs.
+- What changes for the other tasks: the screen rule gains two lines (below); 10.4 to 10.6,
+  10.8, 10.9, 10.11 and 10.12 depend on 10.14; 10.9, 10.10 and 10.13 gain a bullet each.
+- ADR-0032 (proposed) has the decision; it amends ADR-0031's type and motion and leaves its
+  palette, contrast rule and themes.
+
+Open, each with a recommendation, decided in 10.14 on the component page:
+- The typeface for headings and figures: Manrope (recommended), Space Grotesk, or Inter
+  throughout; the body in Inter (recommended) or still Public Sans.
+- Which of the depth treatments are used: the brand glow or gradient behind headers and hero
+  areas, the blurred translucent ground for floating layers, the brand-tinted hover.
+  Recommended: all three, sparingly, with a solid ground wherever contrast can't be shown.
+- Page transitions with React's `<ViewTransition>` (recommended if it works on the installed
+  Next.js; no new package) or CSS entrances only.
+
 ## Findings from planning
 
 - "This type of document isn't supported yet" on the receipt and the employment services
@@ -91,6 +121,11 @@ Every task that changes a screen also, without saying so again:
   the screen;
 - puts every new or changed text in fi, sv and en and lists it in the task's Notes for the
   owner's sign-off;
+- from 10.14 on: uses the type scale, the card heads and the motion utilities of ADR-0032 and
+  writes no keyframes or heading sizes of its own; its sections enter in order, what opens or
+  leaves is animated, and no amount, date or count animates through values it doesn't have;
+- from 10.14 on: is checked with `prefers-reduced-motion: reduce` as well (only opacity
+  changes), and its Playwright story waits for content, never for an animation's time;
 - changes no API request the demo story makes, unless the task says so;
 - saves screenshots as `docs/tasks/screenshots/10.M-<screen>-<desktop|mobile>-<light|dark>.png`
   and waits for the owner's look before the task is closed;
@@ -106,9 +141,12 @@ Every task that changes a screen also, without saying so again:
   360 px, in the light and the dark theme
 - [ ] The contrast test over the design tokens passes (ADR-0031's rule, both themes)
 - [ ] No colour is written in `frontend/src` outside `globals.css` and `manifest.ts` (a test)
-- [ ] With `prefers-reduced-motion: reduce` no transition or animation runs but opacity (a test)
+- [ ] With `prefers-reduced-motion: reduce` no transition or animation runs but opacity (a test),
+  page transitions and every motion utility of ADR-0032 included
+- [ ] No serif is left in the app, and no screen sets a heading's size or a keyframe outside
+  the type scale and the motion utilities (a test)
 - [ ] `just lint test` green; `backend/openapi.json` and the generated client in step
-- [ ] ADR-0030 and ADR-0031 accepted; the owner signed off the new texts in fi, sv and en and
+- [ ] ADR-0030, ADR-0031 and ADR-0032 accepted; the owner signed off the new texts in fi, sv and en and
   the screenshots of every screen
 
 ---
@@ -404,9 +442,74 @@ Notes:
   - Removed with the old layout: `now.empty.*`, `now.drafts.*`, `now.findings.title`, `.new`
     and `.empty`, `now.comingUp.empty`.
 
+## 10.14 Design refresh: typeface, surfaces, motion; the shell and Now in the new look
+Status: todo
+Depends on: 10.3, owner: review ADR-0032
+Suggested model: opus high
+
+Runs next, before 10.4 (added 2026-11-11; "The design refresh" above has why and the number).
+
+- Type: the candidates of ADR-0032 on the component page with the app's own headings, amounts
+  and dates in fi, sv and en; each checked first for ä, ö, å, the euro sign, tabular figures
+  and its licence. The owner's pick becomes `--font-heading` (and `--font-sans` if the body
+  moves); Newsreader, and a family no longer used, leave `layout.tsx`. The type scale as
+  tokens (display, title, section, body, small, eyebrow); `PageTitle`, `PageHeader`, the
+  card's title, `StatTile` and the section headings take it, and the heading sizes written in
+  the screens today are replaced by it.
+- Surfaces: the card's head (icon on a tinted square, eyebrow, title), the highlighted card,
+  numbered step circles, the stat tile's display figure, chips and buttons in the new shape;
+  the depth treatments of ADR-0032 as tokens, side by side for the owner's pick, each with
+  its contrast cases in the token test.
+- Motion: the slower step and the entrance easing as tokens; the utilities (enter, stagger,
+  lift, reveal) with their reduced forms; page transitions, with React's `<ViewTransition>`
+  after a trial on the installed Next.js (its guide is in `node_modules/next/dist/docs`), or
+  CSS entrances if the trial fails; the logo's antler tips lighting in turn as a component
+  for 10.9, 10.10 and 10.12. Every utility on the component page with a replay control.
+- The shell and Now in the new look: the side bar, rail, mobile bar and user menu; Now's
+  header band, tiles, attention list, guided start (a step completing is a brand moment) and
+  Coming up; sections entering in order, a row leaving the attention list when it is handled.
+  No figure counts up.
+- The screens not yet redesigned take the new typeface through the tokens and must not break:
+  no overflow, their stories green. Their look is their own task's.
+- ADR-0032 with its final values, accepted; a line under "Amendments" in ADR-0031 pointing to
+  it.
+
+Files: `frontend/src/app/layout.tsx`, `frontend/src/app/globals.css`,
+`frontend/src/app/reduced-motion.css`, `frontend/src/components/ui/`,
+`frontend/src/components/shell/`, `frontend/src/app/(app)/layout.tsx`,
+`frontend/src/app/(app)/now/`, `frontend/src/app/styleguide/`,
+`frontend/src/app/design-tokens.test.ts`, `frontend/e2e/`, `docs/adr/0031-*.md`,
+`docs/adr/0032-*.md`, `docs/tasks/screenshots/`.
+
+Done when:
+- [ ] The owner picked the typeface, the body's family, the depth treatments and the page
+  transition on the component page and approved it (date in Notes); ADR-0032 carries the
+  final values and is accepted
+- [ ] A test fails on a serif family in `frontend/src`, on a heading size outside the type
+  scale and on a keyframe outside `globals.css` and `reduced-motion.css`
+- [ ] The token test covers the new pairs: a display figure in the brand hue on its grounds,
+  and text over each gradient and translucent ground at its weakest point, in both themes
+- [ ] With reduced motion only opacity changes: the existing check extended to every new
+  utility and to a page transition, with the control that finds motion without the preference
+- [ ] A component test: a stat tile and a countdown render the served value at once, with no
+  intermediate number in the DOM
+- [ ] The screen rule holds for the shell at 1280, 900 and 360 px and for Now with Aleksi's
+  file, an empty file and a half-started one; their screenshots (10.2's and 10.3's names) are
+  retaken, and the component page's (10.1's)
+- [ ] Every (app) screen has no overflow at 360 px in the new typeface, and `just e2e` passes
+  without a story waiting on an animation's time
+- [ ] `just lint test` green
+
+Notes:
+- Planned 2026-11-11 (Fable 5.2), after the owner's look at 10.1 to 10.3. The deck's PPTX
+  theme names Arial and the PDF embeds it; the logo's wordmark is Inter 500. The heading
+  typeface is one token used through `font-heading` in 24 files. If the session's plan shows
+  the task doesn't fit one session, the shell and Now part is split off as 10.15 before work
+  starts (`docs/tasks/README.md`).
+
 ## 10.4 Documents: an overview in groups, and the types that aren't read
 Status: todo
-Depends on: 10.2
+Depends on: 10.2, 10.14
 Suggested model: sonnet high
 
 - Backend, tests first: `document_actions` doesn't offer `retry_document` for a document that
@@ -437,7 +540,7 @@ Notes:
 
 ## 10.5 Decision: the explanation, values and citations without the clutter
 Status: todo
-Depends on: 10.2
+Depends on: 10.2, 10.14
 Suggested model: opus high
 
 - `Claims`: a value in a sentence carries its origin on itself (ADR-0031: underline style and
@@ -470,7 +573,7 @@ Notes:
 
 ## 10.6 Your file: categories side by side, series as one row
 Status: todo
-Depends on: 10.2
+Depends on: 10.2, 10.14
 Suggested model: sonnet high
 
 - A header that says what the file holds: values by origin, and what is still to confirm.
@@ -519,7 +622,7 @@ Notes:
 
 ## 10.8 Timeline: an axis with today on it
 Status: todo
-Depends on: 10.2, 10.7
+Depends on: 10.2, 10.7, 10.14
 Suggested model: opus high
 
 - A time axis: months as marks, today as a line, the past above it (decisions, documents,
@@ -545,7 +648,7 @@ Notes:
 
 ## 10.9 Landing page
 Status: todo
-Depends on: 10.1, owner: accept ADR-0030
+Depends on: 10.1, 10.14, owner: accept ADR-0030
 Suggested model: opus high
 
 - `/` as a public page (ADR-0030): what rAIndeer does, the deal, how it starts, the language
@@ -553,6 +656,10 @@ Suggested model: opus high
   and nothing else.
 - Pictures of the product as the open decision above settles it; if with values, cards from
   the app's components on the TEST persona's fixture values, marked "Example".
+- The page is where the refresh shows most (ADR-0032): the hero on the brand gradient with
+  the logo's antler tips lighting in turn, sections revealed on scroll as an enhancement (the
+  content is there at once without support and with reduced motion), the example cards
+  entering in order.
 - Texts in a new `landing.json` in fi, sv and en; page metadata.
 - The service worker doesn't serve a stale `/` across a sign-in or sign-out.
 - The Playwright stories start on `/`.
@@ -580,8 +687,10 @@ Suggested model: opus high
   theme, what a `login` theme may override, how messages and locales work, and how a client
   asks for the registration page and a language.
 - The `raindeer` login theme in `infra/keycloak/themes/`: the tokens of ADR-0031 for both
-  colour schemes, the mark, the typefaces from the theme's own resources, the texts in fi, sv
-  and en, the notice on the registration page. Mounted in Compose.
+  colour schemes, the mark, the typefaces from the theme's own resources (the ones picked in
+  10.14, ADR-0032; their files bundled, nothing fetched), the hero ground and the card's
+  entrance in plain CSS with their reduced-motion form, the texts in fi, sv and en, the
+  notice on the registration page. Mounted in Compose.
 - The realm file: `loginTheme`, `displayName` "rAIndeer", registration on with the email as
   the username, the three locales.
 - The app: "Create an account" on the landing page; `/auth/login` passes the app's language
@@ -606,7 +715,7 @@ Notes:
 
 ## 10.11 Benefits, What if and Drafts in the new design
 Status: todo
-Depends on: 10.2
+Depends on: 10.2, 10.14
 Suggested model: sonnet high
 
 - The three screens and the draft's page on the shared components: page header, cards, stat
@@ -626,7 +735,7 @@ Notes:
 
 ## 10.12 The remaining screens: welcome, onboarding, settings, document, chat
 Status: todo
-Depends on: 10.2, 10.5
+Depends on: 10.2, 10.5, 10.14
 Suggested model: sonnet high
 
 - The deal screen and the onboarding questions as the first screens after sign-up: the mark,
@@ -649,13 +758,15 @@ Notes:
 
 ## 10.13 Wrap-up: the stories, both themes, the sign-off
 Status: todo
-Depends on: 10.3–10.12
+Depends on: 10.3–10.12, 10.14
 Suggested model: sonnet high
 
 - The Aleksi story and the sign-up story in both themes at both widths; the axe runs for every
   page and dialog they visit.
 - One pass over all screens for what the single tasks can't see: the same spacing, headers,
   chips and empty states everywhere; nothing left on the old classes.
+- The same pass for motion (ADR-0032): entrances and page transitions feel alike on every
+  screen, nothing runs twice or on every refetch, the stories pass with reduced motion too.
 - The list of new and changed texts in fi, sv and en for the owner; the prototype's README
   says that ADR-0031 and the component page are the reference now.
 - `docs/implementation-plan.md` and `STATUS.md` with the outcome.

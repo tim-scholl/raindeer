@@ -526,10 +526,11 @@ Added 2026-11-11 (owner), after phase 6 and before phase 9. No new product featu
 - The main screens reorganised for overview: Now as a dashboard with the first steps for a new file, Documents in groups, the decision's explanation without a pill after every value, Your file by category, a Timeline with an axis and past events (`GET /v1/timeline` gains decisions and received documents; a query, no command).
 - A public landing page at `/`; Keycloak stays the identity provider with a custom login theme; self-registration on for the local demo (ADR-0030).
 - The other screens (Benefits, What if, Drafts, onboarding, settings, chat) on the same components.
+- Added 2026-11-11 (owner, after tasks 10.1 to 10.3): a design refresh before the remaining screens: a modern sans typeface in place of the serif for headings and figures, card heads and depth, page transitions and entrances, with reduced motion still leaving only opacity (ADR-0032, task 10.14).
 
 **Done when:** the Aleksi story and a sign-up story pass from the landing page on, with no serious accessibility violation at 1280 and 360 px in both themes, and the owner has signed off the texts and the screenshots.
 
-Planned (2026-11-11): `docs/tasks/phase-10.md`, 13 tasks, branch `phase-10/ui-redesign`; ADR-0030 and ADR-0031 proposed.
+Planned (2026-11-11): `docs/tasks/phase-10.md`, 13 tasks, branch `phase-10/ui-redesign`; ADR-0030 and ADR-0031 proposed. Task 10.14 added the same day, run after 10.3; ADR-0032 proposed.
 
 ## Agent working rules (AGENTS.md)
 
