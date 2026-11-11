@@ -73,6 +73,11 @@ Tick items here so agents can see what's available. Never paste secrets into thi
 - [x] End of the phase 6 spike: OpenFisca or plain Python rules — plain Python, decided without a spike in the phase 6 planning (owner, 2026-11-10; ADR-0028)
 - [x] Phase 6 (before `/run-phase 6`): accept ADR-0028 (rules engine), ADR-0029 (scenarios) and the ADR-0021 amendment of 2026-11-10 (external parameter sources); answer the up-front decisions D1–D23 and sign off the parameter seed (D12) in `docs/tasks/phase-6.md` — done 2026-11-10
 - [ ] Phase 6 (after the run): `just migrate` on the dev database (migration 0011); sign off the new fi and sv texts and the run's decision log (`STATUS.md`, "Needs owner review"); push `phase-6/rules-scenarios` and open the pull request — migration 0011 and `just corpus-sync --parameters` (42 rows) done 2026-11-11; the sign-off, the push and the pull request open
+- [ ] Phase 10 (before task 10.1): review ADR-0031 (palette, themes, type, motion); say whether the deck's logo drawing replaces the repository's antler mark, and add its SVG if so
+- [ ] Phase 10 (task 10.1): pick the light theme's ground on the component page and accept ADR-0031 with its final values
+- [ ] Phase 10 (before task 10.9): accept or amend ADR-0030 (landing page, themed Keycloak sign-in, self-registration); decide the landing page's pictures (with the TEST persona's values marked "Example", or without values)
+- [ ] Phase 10 (task 10.10): be present; then delete the `raindeer` realm in the admin console and recreate Keycloak, as in the phase 4 steps above, so the theme, the locales and registration are imported
+- [ ] Phase 10 (each screen task and 10.13): look at the screenshots; sign off the new texts in fi, sv and en
 - [ ] Before staging: cloud provider, FTN broker test account, domain, DPIA, legal review — not applicable: university project, not deployed (re-plan 2026-10-28)
 - [ ] Task 5.16 (re-plan 2026-10-28): hosted provider accounts, API keys in `infra/compose/.env`, the budget split (about 100 €) and caps, ADR-0022 accepted — the budget split decided 2026-10-29 (40 € development, 30 € showcase, 30 € reserve; ADR-0022); 5.16a (no live calls) done; steps 1, 3 and the keys of step 4 done 2026-10-29:
   1. [x] Review and accept or amend ADR-0022 (`docs/adr/0022-hosted-model-providers.md`) — accepted 2026-10-29.

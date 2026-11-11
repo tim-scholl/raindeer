@@ -1,0 +1,465 @@
+# Phase 10 — UI redesign
+
+Goal: the app the owner wants to show. One design system in the brand's colours with a light and
+a dark theme and quiet motion; every main screen reorganised so it gives an overview at a glance
+instead of a list of cards; a dashboard that leads a new user through the first steps; a real
+timeline; a public landing page; and a sign-in and sign-up in the brand design. No new product
+feature: the screens show what the views already serve, plus past events on the timeline.
+Spec: the owner's review of the running app (2026-11-11, seven screenshots; "Findings from
+planning" below); `docs/product-concept.md` → Design principles, User flow; the progress-review
+deck (October 2026) for the colours; `docs/design/prototype/` for the screens' first design.
+This phase isn't in `docs/implementation-plan.md`'s original list; it is added there under
+"Revised order" (2026-11-11).
+Decisions: ADR-0030 (landing page, themed Keycloak sign-in, self-registration) and ADR-0031
+(palette, themes, type, motion), both proposed 2026-11-11; ADR-0026 (session, proxy, client,
+i18n; ADR-0030 opens `/`), ADR-0010 (first sign-in registers the user), ADR-0016 (employment
+services letters and receipts are classified, not extracted), ADR-0024 (claims, value slots,
+citations), ADR-0027 (demo clock, replayed intake and agents).
+
+Branch: `phase-10/ui-redesign`, from `phase-6/rules-scenarios` (Benefits and What if as phase 6
+left them); rebased or merged onto `main` once phase 6's pull request is in.
+
+Working mode (owner, 2026-11-11): one task per session, each with the owner's look at the
+result. Read from "Yes, one session" as the recommended option; if one orchestrated run was
+meant, the file is converted before the first task. Every session: plan, approval, tests,
+implementation, screenshots, the owner's review, one commit.
+
+## Decisions from planning (owner, 2026-11-11)
+
+- Keycloak stays the identity provider, with a custom look (ADR-0030).
+- Self-registration is turned on: the site isn't deployed and the demo starts at sign-up.
+- The logo is the reindeer antler mark. The repository has `frontend/public/icons/icon.svg`
+  (antlers on the old blue); the deck shows another drawing (a head outline with dotted
+  antlers, the "AI" of the wordmark in purple). Task 10.1 recolours the repository's mark and
+  takes the wordmark's purple "AI" from the deck. Open: whether the deck's drawing should
+  replace it; if so, the owner adds its SVG before 10.1.
+- The timeline gets past events from the API: decisions and received documents (task 10.7).
+- A dark theme is part of the phase.
+- `#9284D9` is the accent; the deck gives the rest of the palette. It reaches 3.2:1 on the
+  light card and 2.85:1 on the paper ground, so in the light theme it can't carry text or white
+  labels; ADR-0031 has the numbers and the rule.
+
+Open, each with a recommendation, decided in the task named:
+- The light theme's ground: the warm paper or a cooler neutral. Both on the component page;
+  the owner picks (10.1).
+- Pictures of the product on the landing page: cards built from the app's own components with
+  the synthetic TEST persona's values, marked "Example" (recommended), or no values at all
+  (10.9; AGENTS.md rule 1).
+- The email address as the username at registration (recommended, ADR-0030), or a separate
+  username (10.10).
+
+## Findings from planning
+
+- "This type of document isn't supported yet" on the receipt and the employment services
+  letter is by design: ADR-0016 has both classified and not extracted, ending `failed` with
+  `unsupported_type`. The screen is what misleads: "Couldn't be read" and a "Try again" that
+  would end the same way (`document_actions` offers the retry for every failed document).
+  Task 10.4 changes the wording and the offer. Reading these two types is intake work (specs,
+  models, prompts, evals) and not part of this phase; parked in `STATUS.md`.
+- The digits that look like another typeface: `globals.css` sets `tabular-nums` on the whole
+  document. The explanation's headline is also set in Newsreader over a Public Sans body, and
+  the mode's first sentence repeats it. Tasks 10.1 and 10.5.
+- The "N" at the bottom left is the Next.js development indicator, shown by `next dev` only.
+  `devIndicators: false` in `next.config.ts` (the option is in the installed Next.js 16.3.6).
+  Task 10.1.
+- The timeline view serves deadlines, obligations and draft replies only
+  (`backend/src/raindeer/queries/timeline.py`: "Decisions and payments are not on it yet"),
+  which is why the screen dropped the prototype's lanes. Tasks 10.7 and 10.8.
+- The session keeps no ID token (ADR-0026), so the shell has the user's name only if
+  `GET /v1/me` serves it. Task 10.2 checks; a user menu without a name is fine.
+- The end-to-end stories find Keycloak's fields by label and the demo's agent answers are
+  replayed by request. A screen task must not change a model request; a changed label means a
+  changed spec in the same task.
+
+## The screen rule
+
+Every task that changes a screen also, without saying so again:
+- keeps what the screen can do: every action, every value's origin and every citation stays
+  reachable (AGENTS.md rule 7), by keyboard too;
+- works at 1280 and 360 px, in the light and the dark theme, with axe reporting no serious
+  violation in each of the four;
+- updates the Vitest tests of the components it changes and the Playwright stories that visit
+  the screen;
+- puts every new or changed text in fi, sv and en and lists it in the task's Notes for the
+  owner's sign-off;
+- changes no API request the demo story makes, unless the task says so;
+- saves screenshots as `docs/tasks/screenshots/10.M-<screen>-<desktop|mobile>-<light|dark>.png`
+  and waits for the owner's look before the task is closed;
+- ends with `just lint test` green.
+
+## Phase done when
+
+- [ ] The Aleksi story passes twice in a row on `just demo-up`, starting on the landing page,
+  with every model answer replayed
+- [ ] A sign-up story passes in Playwright: landing page, create an account, the deal screen,
+  onboarding, Now's guided start, a first document uploaded
+- [ ] axe reports no serious violation on every page and dialog the stories visit, at 1280 and
+  360 px, in the light and the dark theme
+- [ ] The contrast test over the design tokens passes (ADR-0031's rule, both themes)
+- [ ] No colour is written in `frontend/src` outside `globals.css` and `manifest.ts` (a test)
+- [ ] With `prefers-reduced-motion: reduce` no transition or animation runs but opacity (a test)
+- [ ] `just lint test` green; `backend/openapi.json` and the generated client in step
+- [ ] ADR-0030 and ADR-0031 accepted; the owner signed off the new texts in fi, sv and en and
+  the screenshots of every screen
+
+---
+
+## 10.1 Design foundations: tokens, themes, type, motion, component page
+Status: todo
+Depends on: owner: review ADR-0031; the logo question above
+Suggested model: opus high
+
+- The tokens of ADR-0031 in `globals.css`: the brand colour, the primary per theme, the four
+  states, elevation, radius, spacing and motion; the dark theme; the two candidates for the
+  light ground side by side on the component page.
+- The theme: a cookie the root layout reads (next to the locale's), `color-scheme`, the system
+  as default; a theme switch component, placed by 10.2 and 10.12.
+- Type: the document-wide `tabular-nums` removed; a utility for columns of numbers, applied
+  where numbers align today (the What if month tables, the calculation trace, Benefits).
+- Shared components every later task uses: card, stat tile, status chip, badge, empty state,
+  skeleton, segmented control, page header; the button's press, hover and pending states.
+- A component page at `/styleguide`, in development only (404 in a production build): every
+  token and component in both themes.
+- The mark recoloured, the PWA icons and the manifest's colours with it; the wordmark with the
+  "AI" in the brand colour as one component.
+- `devIndicators: false`.
+
+Files: `frontend/src/app/globals.css`, `frontend/src/app/layout.tsx`,
+`frontend/src/lib/theme/`, `frontend/src/components/ui/`, `frontend/src/components/shell/`,
+`frontend/src/app/styleguide/`, `frontend/next.config.ts`, `frontend/public/icons/`,
+`frontend/src/app/manifest.ts`.
+
+Done when:
+- [ ] A test reads the token values and checks ADR-0031's contrast rule for every pair in use,
+  in both themes
+- [ ] A test fails on a colour written in `frontend/src` outside `globals.css` and `manifest.ts`
+- [ ] A test checks that reduced motion leaves only opacity transitions
+- [ ] The theme follows the system without a cookie and the cookie when set, rendered by the
+  server (no flash on reload; a Playwright check)
+- [ ] The existing Playwright stories pass in the light theme; no number in running text is
+  tabular, and the tables named above still align
+- [ ] The development indicator is gone from `pnpm dev`
+- [ ] The owner picked the light ground and approved the component page (date in Notes);
+  ADR-0031 carries the final values and is accepted
+
+Notes:
+
+## 10.2 App shell: side bar, logo, user menu, mobile bar, page headers
+Status: todo
+Depends on: 10.1
+Suggested model: sonnet high
+
+- The side bar with the mark and the wordmark, an active indicator that moves, and counts on
+  the entries that need the user (documents to review, drafts needing action, open deadlines),
+  from `GET /v1/now` and `GET /v1/documents` as the screens already query them.
+- A user menu at the foot in place of the bare sign-out: Your file, Settings, the theme, sign
+  out (still a form POST, ADR-0026); the name only if `GET /v1/me` serves one.
+- An icon rail between 768 and 1023 px; the mobile bar and its "More" sheet in the new design,
+  with a top bar carrying the mark.
+- The page header (title, lead, actions) on every screen; skeletons in place of the "Loading…"
+  lines at the shell's level.
+
+Files: `frontend/src/components/shell/`, `frontend/src/app/(app)/layout.tsx`,
+`frontend/src/messages/*/shell.json`.
+
+Done when:
+- [ ] The screen rule holds for the shell on Now, at 1280, 900 and 360 px
+- [ ] The counts match the views in a component test; a count of zero shows nothing
+- [ ] Skip link, focus order and `aria-current` as before (the existing shell tests, extended)
+- [ ] Sign-out still passes the Origin check (the sign-in story)
+
+Notes:
+
+## 10.3 Now: the dashboard and the first steps
+Status: todo
+Depends on: 10.2
+Suggested model: opus high
+
+- A header with the date and the primary action "Add a document", which uploads from the
+  dashboard (the Documents upload, reused); beside it the ways into What if and Drafts.
+- One "Needs your attention" list: findings, documents waiting for review, drafts needing
+  action. Stat tiles for the expected monthly total and the open deadlines with the next one's
+  countdown; coming up as a short strip of the timeline; the benefits; the latest documents.
+- A new file: a guided start of three steps with their progress (answer the questions, add a
+  first document, check what was read), each step's state derived from the existing views;
+  sections without content stay away until there is some. A half-started file (answers but no
+  document) shows the remaining steps above the dashboard.
+- Every amount and date as the views serve them, with their origin; nothing new is computed.
+
+Files: `frontend/src/app/(app)/now/`, `frontend/src/components/objects/`,
+`frontend/src/app/(app)/documents/upload.tsx`, `frontend/src/messages/*/now.json`.
+
+Done when:
+- [ ] The screen rule holds for Now with Aleksi's file, with an empty file and with a
+  half-started one
+- [ ] A document uploaded from Now appears in the attention list while it is read and after
+  (Playwright, replayed intake)
+- [ ] The guided start's three states are covered by component tests on fixtures
+- [ ] The demo story's steps on Now pass unchanged in what they do
+
+Notes:
+
+## 10.4 Documents: an overview in groups, and the types that aren't read
+Status: todo
+Depends on: 10.2
+Suggested model: sonnet high
+
+- Backend, tests first: `document_actions` doesn't offer `retry_document` for a document that
+  failed with `unsupported_type`. The command itself is unchanged.
+- The wording for such a document: stored, of a type rAIndeer doesn't read yet; a neutral
+  chip, not a failure. "Couldn't be read" stays for the failures a retry can help.
+- The list: what needs the user on top (ready for review, being read, failed), then groups by
+  kind (decisions and letters, income, housing, expenses) in a grid of one to three columns;
+  each card with the type's icon, a short date and a status chip; chips to filter by group,
+  with counts; newest first.
+- The upload as an action in the page header and a drop target over the whole page; the large
+  drop box only while the list is empty.
+
+Files: `backend/src/raindeer/queries/_view.py`, `backend/src/raindeer/queries/documents.py`,
+`backend/tests/queries/`, `frontend/src/app/(app)/documents/`,
+`frontend/src/messages/*/documents.json`.
+
+Done when:
+- [ ] A query test: a document failed as `unsupported_type` has no actions; one failed as
+  `models_unavailable` still offers the retry
+- [ ] The screen rule holds for the list with Aleksi's documents, an empty list and one
+  document being read
+- [ ] Filtering and the groups are covered by component tests; a group without documents isn't
+  shown
+- [ ] `documents.spec.ts` passes with its changes
+
+Notes:
+
+## 10.5 Decision: the explanation, values and citations without the clutter
+Status: todo
+Depends on: 10.2
+Suggested model: opus high
+
+- `Claims`: a value in a sentence carries its origin on itself (ADR-0031: underline style and
+  icon per origin, with a name for screen readers), not a pill after it; one legend line per
+  card.
+- Citations: each sentence keeps a small numbered mark; the sources are listed once at the
+  card's foot, each still opening its sheet or drawer. Every claim keeps its citation
+  (AGENTS.md rule 7).
+- The headline once: the mode's first sentence isn't repeated when it says the same; the task
+  checks the stored explanations for how often it does.
+- A strip of the decision's key values on top (amount, period, the appeal deadline with its
+  countdown), from `DecisionDetail`.
+- "What the decision says": one note for the origin when every row has the same, a mark only
+  on a row that differs.
+- `Claims` is shared with the chat's answers and the drafted fields: both checked.
+
+Files: `frontend/src/components/objects/claims.tsx`, `frontend/src/components/provenance/`,
+`frontend/src/app/(app)/decisions/[id]/`, `frontend/src/messages/*/decision.json`,
+`frontend/src/messages/*/provenance.json`.
+
+Done when:
+- [ ] The screen rule holds for Aleksi's decision in each of the three modes
+- [ ] Component tests: every value slot has an origin name in the accessibility tree; every
+  citation of a claim is reachable from its mark; a headline repeated in a mode shows once
+- [ ] The chat panel's answer and a drafted field render with the new `Claims` (their tests
+  and the demo story's chat and draft steps)
+- [ ] No model request of the demo story changes
+
+Notes:
+
+## 10.6 Your file: categories side by side, series as one row
+Status: todo
+Depends on: 10.2
+Suggested model: sonnet high
+
+- A header that says what the file holds: values by origin, and what is still to confirm.
+- A card per category in two columns (one below 1024 px); a value per row with its label, its
+  origin mark and an edit control named after the value; proposed values on top with their
+  confirm and dismiss.
+- A value recorded month by month (earned income) is one row showing the current month, with
+  the months in a small table behind it, each correctable.
+- The correction stays in place, with the focus handling it has.
+
+Files: `frontend/src/app/(app)/your-file/`, `frontend/src/messages/*/file.json`.
+
+Done when:
+- [ ] The screen rule holds for Aleksi's file and an empty one
+- [ ] Component tests: a monthly series renders as one row with its months; correcting a month
+  moves the focus as before
+- [ ] `your-file.spec.ts` passes with its changes
+
+Notes:
+
+## 10.7 Timeline API: decisions and received documents as past events
+Status: todo
+Depends on: —
+Suggested model: sonnet high
+
+- `GET /v1/timeline` gains `events`, sorted by date: a decision (its decision date as stored,
+  with its origin, benefit and authority) and a received document (the date it was received,
+  in Europe/Helsinki, its type and status). `entries` is unchanged, so Now's "coming up" is.
+- No new date is computed and none comes from a model: the decision's date is the reviewed
+  value on the decision, the document's is `received_at`.
+- A query only: no command, no migration. `backend/openapi.json` regenerated, the frontend
+  client with it.
+
+Files: `backend/src/raindeer/queries/timeline.py`, `backend/src/raindeer/queries/_items.py`,
+`backend/tests/queries/`, `backend/openapi.json`, `frontend/src/lib/api/schema.d.ts`,
+`docs/api/examples/` if the timeline has an example there.
+
+Done when:
+- [ ] Query tests, written first: the events of a seeded persona in order; a decision without
+  a date and a dismissed document are left out or handled as the test names; another user's
+  events never appear
+- [ ] `just openapi` and `pnpm gen:api` leave no diff; `just lint test` green
+- [ ] The frontend builds and the existing timeline tests pass without reading `events`
+
+Notes:
+
+## 10.8 Timeline: an axis with today on it
+Status: todo
+Depends on: 10.2, 10.7
+Suggested model: opus high
+
+- A time axis: months as marks, today as a line, the past above it (decisions, documents,
+  finished deadlines) and what is coming below, each entry on the rail at its date. In the
+  markup it is an ordered list.
+- From 1024 px a strip above it: the months across, a dot per entry in its lane (your
+  deadlines, obligations, replies you wait for, decisions and documents), today marked; a dot
+  leads to its entry. Chips filter by lane.
+- An entry shows how close it is in calm words and a tone, its status, its actions (track,
+  dismiss, complete) and its link, as today.
+- Now's "coming up" uses the same row.
+
+Files: `frontend/src/app/(app)/timeline/`, `frontend/src/components/objects/entry-cards.tsx`,
+`frontend/src/messages/*/timeline.json`.
+
+Done when:
+- [ ] The screen rule holds for Aleksi's timeline and an empty one
+- [ ] Component tests: entries and events in date order around today; the lane filter; the
+  strip's dots match the list
+- [ ] Tracking and dismissing a deadline from the timeline pass in the demo story
+
+Notes:
+
+## 10.9 Landing page
+Status: todo
+Depends on: 10.1, owner: accept ADR-0030
+Suggested model: opus high
+
+- `/` as a public page (ADR-0030): what rAIndeer does, the deal, how it starts, the language
+  switch, "Sign in". A valid session goes on to `/now`. The proxy's matcher lets `/` through
+  and nothing else.
+- Pictures of the product as the open decision above settles it; if with values, cards from
+  the app's components on the TEST persona's fixture values, marked "Example".
+- Texts in a new `landing.json` in fi, sv and en; page metadata.
+- The service worker doesn't serve a stale `/` across a sign-in or sign-out.
+- The Playwright stories start on `/`.
+
+Files: `frontend/src/app/page.tsx`, `frontend/src/app/(landing)/` or beside `page.tsx`,
+`frontend/src/proxy.ts`, `frontend/src/messages/*/landing.json`,
+`frontend/src/messages/*/index.ts`, `frontend/serwist.config.mjs`, `frontend/e2e/`.
+
+Done when:
+- [ ] Signed out, `/` renders the landing page and `/now` still redirects to sign-in with
+  `returnTo`; signed in, `/` redirects to `/now` (proxy tests and the sign-in story)
+- [ ] The screen rule holds for the landing page; it makes no API request
+- [ ] Sign-out ends on the landing page
+- [ ] No amount or date on the page comes from anywhere but the fixtures, and each pictured
+  card is marked as an example (a component test)
+
+Notes:
+
+## 10.10 Sign-in and sign-up in the brand design
+Status: todo
+Depends on: 10.1, 10.9, owner: accept ADR-0030; owner present (the realm is recreated)
+Suggested model: opus high
+
+- First, the theme mechanics of the pinned Keycloak version from its documentation: the parent
+  theme, what a `login` theme may override, how messages and locales work, and how a client
+  asks for the registration page and a language.
+- The `raindeer` login theme in `infra/keycloak/themes/`: the tokens of ADR-0031 for both
+  colour schemes, the mark, the typefaces from the theme's own resources, the texts in fi, sv
+  and en, the notice on the registration page. Mounted in Compose.
+- The realm file: `loginTheme`, `displayName` "rAIndeer", registration on with the email as
+  the username, the three locales.
+- The app: "Create an account" on the landing page; `/auth/login` passes the app's language
+  on, and with `register=1` starts on the registration page.
+- Playwright: the sign-in story on the themed page, a sign-up story with a new address per run.
+
+Files: `infra/keycloak/themes/raindeer/login/`, `infra/keycloak/realm-raindeer.json`,
+`infra/compose/docker-compose.yml`, `frontend/src/app/auth/login/route.ts`,
+`frontend/src/lib/session/oidc.ts`, `frontend/e2e/`, `docs/owner-checklist.md`,
+the backend's realm tests.
+
+Done when:
+- [ ] The sign-in, registration, logout confirmation and error pages show the theme in fi, sv
+  and en, in both colour schemes, at 1280 and 360 px (screenshots); axe reports no serious
+  violation on them
+- [ ] The Keycloak pages request nothing from another origin (the browser's network log)
+- [ ] The sign-up story passes: landing page, create an account, the deal screen
+- [ ] The sign-in story and the realm tests pass on the recreated realm
+- [ ] The owner checklist has the steps to recreate the realm, and the owner has run them
+
+Notes:
+
+## 10.11 Benefits, What if and Drafts in the new design
+Status: todo
+Depends on: 10.2
+Suggested model: sonnet high
+
+- The three screens and the draft's page on the shared components: page header, cards, stat
+  tiles, status chips, skeletons, the number utility in their tables.
+- Each reorganised where it is a plain list today (the saved scenarios, the drafts list); the
+  calculation trace and the month tables keep their content.
+- No change to what is computed or sent.
+
+Files: `frontend/src/app/(app)/benefits/`, `frontend/src/app/(app)/what-if/`,
+`frontend/src/app/(app)/drafts/`, `frontend/src/components/trace/`.
+
+Done when:
+- [ ] The screen rule holds for each screen with Aleksi's file and with an empty one
+- [ ] `what-if.spec.ts` and the demo story's draft steps pass with their changes
+
+Notes:
+
+## 10.12 The remaining screens: welcome, onboarding, settings, document, chat
+Status: todo
+Depends on: 10.2, 10.5
+Suggested model: sonnet high
+
+- The deal screen and the onboarding questions as the first screens after sign-up: the mark,
+  progress, one clear action per step.
+- Settings with the theme and the language; the document's page and the review form; the chat
+  panel; the provenance drawer and the section sheet; the sign-in error and the offline page.
+
+Files: `frontend/src/app/welcome/`, `frontend/src/app/(app)/onboarding/`,
+`frontend/src/app/(app)/settings/`, `frontend/src/app/(app)/documents/[id]/`,
+`frontend/src/components/review/`, `frontend/src/components/chat/`,
+`frontend/src/components/provenance/`, `frontend/src/app/auth/error/`,
+`frontend/src/app/offline/`.
+
+Done when:
+- [ ] The screen rule holds for each of these screens and dialogs
+- [ ] The theme chosen in Settings holds across a reload and a sign-out
+- [ ] The demo story's onboarding, review, chat and provenance steps pass with their changes
+
+Notes:
+
+## 10.13 Wrap-up: the stories, both themes, the sign-off
+Status: todo
+Depends on: 10.3–10.12
+Suggested model: sonnet high
+
+- The Aleksi story and the sign-up story in both themes at both widths; the axe runs for every
+  page and dialog they visit.
+- One pass over all screens for what the single tasks can't see: the same spacing, headers,
+  chips and empty states everywhere; nothing left on the old classes.
+- The list of new and changed texts in fi, sv and en for the owner; the prototype's README
+  says that ADR-0031 and the component page are the reference now.
+- `docs/implementation-plan.md` and `STATUS.md` with the outcome.
+
+Files: `frontend/e2e/`, `docs/design/prototype/README.md`, `docs/implementation-plan.md`,
+`STATUS.md`, `docs/tasks/screenshots/`.
+
+Done when:
+- [ ] Every phase criterion above is ticked with its evidence
+- [ ] The owner signed off the texts and the screenshots
+
+Notes:

@@ -390,7 +390,8 @@ The coding agent works through these in order, in small pull requests. Each phas
 2. Phase 7 (the owner) and phase 8 (a co-developer) run in parallel on their own branches from `main`. Phase 7's first task fixes the API contract for explanations and chat and merges to `main` early; the frontend builds against it with mocks and regenerates its client from `main`. Backend API changes reach `main` in small merges, not at the end. A seed command for a synthetic case file lets the frontend work without paying for intake calls.
 3. An alignment session after both: the frontend against the agents' API, the chat panel, the Aleksi story end to end. That is the MVP checkpoint. Planned 2026-11-08 as five tasks in `docs/tasks/alignment.md` (branch `alignment/mvp`), with an ADR-0027 amendment (accepted 2026-11-09): the demo records its own agent cassettes on its own story, since the agents' requests depend on the day. Reached 2026-11-09 on `alignment/mvp` (A.1–A.6, closed 2026-11-10 with CI green; A.6 after the owner's own try of the chat: its object cards only what the answer cites, each named): on `just demo-up` the Aleksi story reads his decision's explanation in each mode and opens a citation, asks the chat, accepts the agent's proposal to track the appeal deadline, has the appeal drafted, downloads it as DOCX and PDF and marks it submitted, twice in a row with every model answer replayed; axe clean at 1280 and 360 px on each new state; the demo's recording cost about 0.08 USD. A.3's fi and sv texts signed off 2026-11-10 (owner). Seen in the session, for the "agent quality" task: answers that leave claims out (in the demo, "2 statements were left out"); on the dev stack (A.3), no catalog citation served (no agent passes `catalog` to the verifier) and the chat sometimes answering without its proposal.
 4. Phase 6 (rules and scenarios), with 5.11's parameter seed; any developer can take it, since it needs no models. Next after the alignment session (owner, 2026-11-10), before the "agent quality" task, and the first phase run as one orchestrated session: planned with `/plan-phase 6 orchestrated`, its decisions settled up front, then implemented by `/run-phase 6`, which hands each task to an implementer subagent on the model its plan names (`docs/tasks/README.md`, "Orchestrated phases").
-5. Phase 9 as showcase readiness.
+5. Phase 10, the UI redesign (added by the owner, 2026-11-11, after a review of the running app): one design system in the brand's colours with a light and a dark theme, the main screens reorganised, a landing page, and sign-in and sign-up in the brand design. Not in the original phase list; it comes before phase 9 because the showcase shows it. Planned in `docs/tasks/phase-10.md`, one task per session.
+6. Phase 9 as showcase readiness.
 
 Added (owner, 2026-11-09; moved after phase 6 on 2026-11-10): an "agent quality" task after the alignment session's demo testing (7.16b's rating follow-ups, the redaction misses of 7.3b, the verifier's repeatability), and an "export fonts" task before phase 9 (the PDF's glyphs, the DOCX's language); both described in `STATUS.md` under "Later / parked ideas".
 
@@ -516,6 +517,19 @@ Merged (2026-11-04): phase 8 to `main` as PR #10, after 8.15a and 8.15b took the
 **Done when:** the checklist is complete and a restore from backup has been tested.
 
 Re-planned (owner, 2026-10-28): the university project isn't deployed, so phase 9 becomes showcase readiness: demo data, the showcase model mapping, a budget check, and a reliable way to run the demo. The ASVS review, malware scanning, backup and restore, retention jobs, the DPIA inputs and staging are out of scope.
+
+### Phase 10 — UI redesign
+
+Added 2026-11-11 (owner), after phase 6 and before phase 9. No new product feature.
+
+- A design system v2: the brand purple `#9284D9` and the progress-review deck's palette, a light and a dark theme, tabular figures only in columns, shared components, short CSS motion (ADR-0031).
+- The main screens reorganised for overview: Now as a dashboard with the first steps for a new file, Documents in groups, the decision's explanation without a pill after every value, Your file by category, a Timeline with an axis and past events (`GET /v1/timeline` gains decisions and received documents; a query, no command).
+- A public landing page at `/`; Keycloak stays the identity provider with a custom login theme; self-registration on for the local demo (ADR-0030).
+- The other screens (Benefits, What if, Drafts, onboarding, settings, chat) on the same components.
+
+**Done when:** the Aleksi story and a sign-up story pass from the landing page on, with no serious accessibility violation at 1280 and 360 px in both themes, and the owner has signed off the texts and the screenshots.
+
+Planned (2026-11-11): `docs/tasks/phase-10.md`, 13 tasks, branch `phase-10/ui-redesign`; ADR-0030 and ADR-0031 proposed.
 
 ## Agent working rules (AGENTS.md)
 
