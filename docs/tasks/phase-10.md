@@ -191,6 +191,7 @@ Notes:
 - New texts for the owner's sign-off (`shell.json`, `theme`): label "Appearance" / "Ulkoasu" /
   "Utseende"; "Light" / "Vaalea" / "Ljust"; "Dark" / "Tumma" / "Mörkt"; "System" /
   "Järjestelmä" / "System". The component page's own labels are English (development only).
+  Signed off by the owner 2026-11-11, approved as written.
 - The theme switch is not placed yet: 10.2 (user menu) and 10.12 (Settings).
 
 ## 10.2 App shell: side bar, logo, user menu, mobile bar, page headers
