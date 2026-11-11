@@ -8,6 +8,12 @@
       "port": 8100
     },
     {
+      "name": "demo",
+      "runtimeExecutable": "just",
+      "runtimeArgs": ["demo-up"],
+      "port": 8100
+    },
+    {
       "name": "web",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["--dir", "frontend", "dev"],
