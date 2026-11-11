@@ -2,6 +2,7 @@
   "upload": {
     "title": "Lägg till ett dokument",
     "hint": "PDF, JPEG eller PNG, högst 20 MB. Släpp en fil här eller välj en.",
+    "formats": "PDF, JPEG eller PNG, högst 20 MB.",
     "choose": "Välj en fil",
     "uploading": "Skickar…",
     "oneAtATime": "Lägg till en fil i taget.",

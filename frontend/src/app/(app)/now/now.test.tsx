@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { findings } from "@/components/objects/fixtures";
+import { POLL_MS } from "@/app/(app)/documents/document-status";
+import { draftSummary, findings, ids } from "@/components/objects/fixtures";
 import type { components } from "@/lib/api/schema";
 import { expectOnlyValues, messages, renderIn, violations } from "@/test-utils";
 
@@ -19,6 +20,7 @@ const fetchMock = vi.hoisted(() => {
   globalThis.fetch = mock as unknown as typeof fetch;
   return mock;
 });
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 const read = (name: string) =>
   JSON.parse(
@@ -42,12 +44,6 @@ const empty: S["NowView"] = {
   expected_monthly_total: null,
   drafts_needing_action: [],
   reminders: [],
-};
-
-// The seed reviews every document, so a review card is added to its view.
-const withReview: S["NowView"] = {
-  ...seeded,
-  findings: [...seeded.findings, findings.document_review],
 };
 
 const full: S["NowView"] = {
@@ -78,18 +74,63 @@ const full: S["NowView"] = {
   ],
 };
 
-const fact = { id: "0190a000-0000-7000-8000-0000000000f1" } as S["FactItem"];
+const me = (missing: string[] = []): S["MeView"] => ({
+  locale: "en",
+  plain_language: false,
+  email_reminders: false,
+  onboarding: { catalog_version: 1, missing_required: missing },
+});
+
+function documentItem(
+  overrides: Partial<S["DocumentItem"]> = {},
+): S["DocumentItem"] {
+  return {
+    id: ids.document,
+    type: "payslip",
+    status: "reviewed",
+    mime: "application/pdf",
+    pages: 1,
+    received_via: "upload",
+    received_at: "2026-10-01T06:00:00Z",
+    created_at: "2026-10-01T06:00:00Z",
+    failure_reason: null,
+    delayed: false,
+    actions: [],
+    ...overrides,
+  };
+}
+
+// The file's three states for the guided start (task 10.3).
+const newUser = me(["household_adults"]);
+const answered = me();
+const reviewed = [documentItem()];
 
 /**
- * `GET /v1/now` answers `view()`, `GET /v1/file` `facts`; a command answers as the API does and
- * records its body.
+ * The API: `GET /v1/now` answers `view()`, `/v1/documents` `documents()`, `/v1/me` `profile`;
+ * an upload answers `upload`, a command as the API does, and both are recorded.
  */
-function serve(view: () => S["NowView"], facts: S["FactItem"][] = [fact]) {
+function serve({
+  view = () => full,
+  documents = () => reviewed,
+  profile = answered,
+  upload,
+}: {
+  view?: () => S["NowView"];
+  documents?: () => S["DocumentItem"][];
+  profile?: S["MeView"];
+  upload?: () => Response;
+} = {}) {
   const commands: [string, unknown][] = [];
   fetchMock.mockImplementation(async (request) => {
     const path = new URL(request.url).pathname;
     if (path === "/api/v1/now") return Response.json(view());
-    if (path === "/api/v1/file") return Response.json({ facts });
+    if (path === "/api/v1/documents")
+      return Response.json({ documents: documents() });
+    if (path === "/api/v1/me") return Response.json(profile);
+    if (path === "/api/v1/uploads" && upload) {
+      commands.push(["upload", null]);
+      return upload();
+    }
     const command = path.match(/^\/api\/v1\/commands\/(\w+)$/)?.[1];
     if (command && request.method === "POST") {
       commands.push([command, await request.json()]);
@@ -100,138 +141,322 @@ function serve(view: () => S["NowView"], facts: S["FactItem"][] = [fact]) {
   return commands;
 }
 
-const section = (name: string) =>
+const region = (name: string) =>
   screen.getByRole("region", { name: new RegExp(`^${name}`) });
+const findRegion = (name: string) =>
+  screen.findByRole("region", { name: new RegExp(`^${name}`) });
 
-describe("Now", () => {
+/** A step of the guided start, by its title, and its state in words. */
+function step(title: string) {
+  const item = within(region("Getting started"))
+    .getByRole("heading", { name: title })
+    .closest("li")!;
+  return {
+    item,
+    state: item.querySelector("[data-slot=status-chip]")!.textContent,
+  };
+}
+
+describe("Now: the guided start", () => {
   beforeEach(() => {
     fetchMock.mockReset();
   });
 
-  it("shows the seeded deadline card with Track and the income mismatch, and no other number", async () => {
-    serve(() => seeded);
+  it("leads an empty file to the questions first and shows nothing else", async () => {
+    serve({ view: () => empty, documents: () => [], profile: newUser });
     const { container } = renderIn("en", <Now />);
-    const inbox = await screen.findByRole("region", {
-      name: /^Findings to review/,
+    const start = await findRegion("Getting started");
+    expect(start.textContent).toContain("0 of 3 done");
+    expect(step("Tell us about your situation").state).toBe("Next");
+    expect(step("Add your first document").state).toBe("Later");
+    expect(step("Check what was read").state).toBe("Later");
+    expect(
+      within(start)
+        .getByRole("link", { name: "Answer the questions" })
+        .getAttribute("href"),
+    ).toBe("/onboarding");
+    // Sections without content stay away: the start is the only region.
+    expect(screen.getAllByRole("region")).toEqual([start]);
+    // The header's upload is there from the start.
+    expect(screen.getByLabelText("Add a document")).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("shows a half-started file's remaining steps above the dashboard", async () => {
+    serve({ view: () => tracked, documents: () => [], profile: answered });
+    const { container } = renderIn("en", <Now />);
+    const start = await findRegion("Getting started");
+    expect(start.textContent).toContain("1 of 3 done");
+    expect(step("Tell us about your situation").state).toBe("Done");
+    expect(step("Add your first document").state).toBe("Next");
+    expect(step("Check what was read").state).toBe("Later");
+    expect(
+      within(start).queryByRole("link", { name: "Answer the questions" }),
+    ).toBeNull();
+    // Above the dashboard's sections, which show what the view has.
+    const comingUp = region("Coming up");
+    expect(
+      start.compareDocumentPosition(comingUp) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("links the last step to a document that was read and waits for its review", async () => {
+    const waiting = documentItem({ status: "extracted" });
+    serve({
+      view: () => ({ ...empty, findings: [findings.document_review] }),
+      documents: () => [waiting],
     });
-    const card = within(inbox).getByRole("article", {
+    renderIn("en", <Now />);
+    const start = await findRegion("Getting started");
+    expect(start.textContent).toContain("2 of 3 done");
+    expect(step("Check what was read").state).toBe("Next");
+    expect(
+      within(start)
+        .getByRole("link", { name: "Check the document" })
+        .getAttribute("href"),
+    ).toBe(`/documents/${waiting.id}`);
+    // The review finding is the document's one entry in the list.
+    const attention = region("Needs your attention");
+    expect(within(attention).getAllByRole("article")).toHaveLength(1);
+    within(attention).getByRole("article", {
+      name: "Check what was read: payslip",
+    });
+  });
+
+  it("says the document is being read while it is", async () => {
+    serve({
+      view: () => empty,
+      documents: () => [
+        documentItem({ status: "parsing", type: "unclassified" }),
+      ],
+    });
+    renderIn("en", <Now />);
+    const start = await findRegion("Getting started");
+    expect(step("Add your first document").state).toBe("Done");
+    expect(start.textContent).toContain(messages.en.now.start.review.reading);
+    expect(
+      within(start).queryByRole("link", { name: "Check the document" }),
+    ).toBeNull();
+  });
+
+  it("says when nothing could be read, so the last step isn't left without a way on", async () => {
+    serve({
+      view: () => empty,
+      documents: () => [
+        documentItem({
+          status: "failed",
+          type: "receipt",
+          failure_reason: "unsupported_type",
+        }),
+      ],
+    });
+    renderIn("en", <Now />);
+    const start = await findRegion("Getting started");
+    expect(step("Check what was read").state).toBe("Next");
+    expect(start.textContent).toContain(
+      "Your document couldn't be read. Add a decision, a payslip or a rental agreement.",
+    );
+    // Nothing to do on that document, so the list stays away.
+    expect(
+      screen.queryByRole("region", { name: /^Needs your attention/ }),
+    ).toBeNull();
+  });
+
+  it("is gone once all three steps are done", async () => {
+    serve({ view: () => empty });
+    renderIn("en", <Now />);
+    expect(
+      await screen.findByText(messages.en.now.attention.empty),
+    ).toBeTruthy();
+    expect(
+      screen.queryByRole("region", { name: /^Getting started/ }),
+    ).toBeNull();
+  });
+});
+
+describe("Now: the dashboard", () => {
+  beforeEach(() => {
+    fetchMock.mockReset();
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("shows the seeded deadline card with Track and the income mismatch, and no other number", async () => {
+    serve({ view: () => seeded });
+    const { container } = renderIn("en", <Now />);
+    const attention = await findRegion("Needs your attention");
+    const card = within(attention).getByRole("article", {
       name: /October 23, 2026/,
     });
     expect(
       within(card).getByRole("button", { name: "Track deadline" }),
     ).toBeTruthy();
-    within(inbox).getByRole("article", { name: /income/i });
-    expect(within(inbox).getByText("2 new")).toBeTruthy();
-    // No expected total in the seed (no rules engine before phase 6), so no card for it.
+    within(attention).getByRole("article", { name: /income/i });
+    // No expected total and no tracked deadline in the seed, so no tiles.
     expect(screen.queryByText("Expected each month")).toBeNull();
+    expect(screen.queryByText("Open deadlines")).toBeNull();
     expectOnlyValues(container, [
       "October 5, 2026",
       "October 23, 2026",
       "September 1 – 30, 2026",
       "€1,650.00",
       "€1,410.10",
-      "2 new",
-      "0",
+      // The upload's formats, then the latest document's receipt time.
+      "20 MB",
+      "October 1, 2026",
+      "9:00 AM",
     ]);
     expect(await violations(container)).toEqual([]);
   });
 
-  it("shows a document review card linking to its document", async () => {
-    serve(() => withReview);
-    renderIn("en", <Now />);
-    const inbox = await screen.findByRole("region", {
-      name: /^Findings to review/,
+  it("lists findings, documents in reading or failed with a retry, and drafts, in that order", async () => {
+    serve({
+      view: () => ({
+        ...empty,
+        findings: [findings.deadline_found],
+        drafts_needing_action: [draftSummary],
+      }),
+      documents: () => [
+        documentItem({
+          id: "0190a000-0000-7000-8000-0000000000d1",
+          status: "received",
+          type: "unclassified",
+        }),
+        documentItem({
+          id: "0190a000-0000-7000-8000-0000000000d2",
+          status: "failed",
+          type: "kela_decision",
+          failure_reason: "models_unavailable",
+          actions: ["retry_document"],
+        }),
+        // Read, but its review finding isn't in this view yet.
+        documentItem({
+          id: "0190a000-0000-7000-8000-0000000000d3",
+          status: "extracted",
+          type: "rental_agreement",
+        }),
+        // Nothing to do here: not in the list.
+        documentItem({
+          id: "0190a000-0000-7000-8000-0000000000d4",
+          status: "failed",
+          type: "receipt",
+          failure_reason: "unsupported_type",
+        }),
+        documentItem(),
+      ],
     });
-    const link = within(inbox).getByRole("link", { name: /review/i });
-    expect(link.getAttribute("href")).toBe(
-      `/documents/${findings.document_review.payload.kind === "document_review" && findings.document_review.payload.document.id}`,
-    );
-    expect(within(inbox).getByText("3 new")).toBeTruthy();
+    const { container } = renderIn("en", <Now />);
+    const attention = await findRegion("Needs your attention");
+    const titles = within(attention)
+      .getAllByRole("heading", { level: 3 })
+      .map((heading) => heading.textContent);
+    expect(titles).toEqual([
+      "Deadline found: October 23, 2026",
+      "New document",
+      "Kela decision",
+      "rental agreement",
+      "Reconsideration request",
+    ]);
+    const failed = within(attention).getByRole("article", {
+      name: "Kela decision",
+    });
+    within(failed).getByText("Couldn't be read");
+    within(failed).getByRole("button", { name: "Try again" });
+    expect(
+      within(failed)
+        .getByRole("link", { name: "Open the document" })
+        .getAttribute("href"),
+    ).toBe("/documents/0190a000-0000-7000-8000-0000000000d2");
+    within(attention).getByText("Waiting to be read");
+    within(attention).getByText("Ready for your review");
+    expect(await violations(container)).toEqual([]);
   });
 
-  it("moves the deadline from the inbox to coming up when tracked, without a reload", async () => {
+  it("shows the open deadlines tile with the next one's countdown and origin", async () => {
+    serve({ view: () => tracked });
+    renderIn("en", <Now />);
+    const tile = (await screen.findByText("Open deadlines")).closest("dl")!;
+    expect(within(tile).getByText("1")).toBeTruthy();
+    expect(tile.textContent).toContain("Next: Reconsideration request");
+    expect(within(tile).getByText("October 23, 2026")).toBeTruthy();
+    expect(tile.textContent).toContain("in 18 days");
+    within(tile).getByRole("button", { name: /Calculated/ });
+  });
+
+  it("moves the deadline from the attention list to coming up when tracked, without a reload", async () => {
     let view = seeded;
-    const commands = serve(() => view);
+    const commands = serve({ view: () => view });
     renderIn("en", <Now />);
     const track = await screen.findByRole("button", { name: "Track deadline" });
     view = tracked;
     await userEvent.setup().click(track);
     await vi.waitFor(() =>
-      expect(within(section("Coming up")).getByRole("article")).toBeTruthy(),
+      expect(within(region("Coming up")).getByRole("article")).toBeTruthy(),
     );
     expect(commands).toEqual([
       ["track_deadline", { deadline_id: deadline.id }],
     ]);
     expect(
-      within(section("Findings to review")).queryByRole("article", {
+      within(region("Needs your attention")).queryByRole("article", {
         name: /October 23/,
       }),
     ).toBeNull();
+    const entry = within(region("Coming up")).getByRole("article");
+    within(entry).getByRole("heading", { name: "Reconsideration request" });
+    // The entry's actions stay on Now.
+    within(entry).getByRole("button", { name: "Mark done" });
     expect(
-      within(section("Coming up")).getByRole("heading", {
-        name: "Reconsideration request",
-      }),
-    ).toBeTruthy();
-    const deadlines = section("Open deadlines");
-    expect(within(deadlines).getByText("1")).toBeTruthy();
-    expect(deadlines.textContent).toContain("Next: Reconsideration request");
-    expect(within(deadlines).getByText("October 23, 2026")).toBeTruthy();
+      (await screen.findByText("Open deadlines")).closest("dl")!.textContent,
+    ).toContain("Next: Reconsideration request");
   });
 
-  it("shows the onboarding prompt for an empty case file, not empty boxes", async () => {
-    serve(() => empty, []);
+  it("shows the expected total, benefits, latest documents and reminders when the views have them", async () => {
+    serve({ view: () => full });
     const { container } = renderIn("en", <Now />);
-    const link = await screen.findByRole("link", {
-      name: "Answer the questions",
-    });
-    expect(link.getAttribute("href")).toBe("/onboarding");
-    expect(screen.queryAllByRole("heading", { level: 2 })).toHaveLength(1);
-    expect(screen.queryByRole("region")).toBeNull();
-    expect(await violations(container)).toEqual([]);
-  });
-
-  it("shows the sections, not the prompt, for a file with facts and nothing new", async () => {
-    serve(() => empty);
-    renderIn("en", <Now />);
-    expect(
-      await screen.findByText(messages.en.now.findings.empty),
-    ).toBeTruthy();
-    expect(screen.queryByText(messages.en.now.empty.title)).toBeNull();
-  });
-
-  it("shows the expected total, benefits and reminders when the view has them", async () => {
-    serve(() => full);
-    const { container } = renderIn("en", <Now />);
-    const total = await screen.findByRole("region", {
-      name: /^Expected each month/,
-    });
+    const total = (await screen.findByText("Expected each month")).closest(
+      "dl",
+    )!;
     expect(total.textContent).toContain("€412.00");
     expect(within(total).getByText("Calculated")).toBeTruthy();
-    within(section("Your benefits")).getByText("Paid");
-    within(section("Reminders")).getByText("Sent 14 days before");
+    within(region("Your benefits")).getByText("Paid");
+    within(region("Reminders")).getByText("Sent 14 days before");
+    const latest = region("Latest documents");
+    expect(
+      within(latest)
+        .getByRole("link", { name: "payslip" })
+        .getAttribute("href"),
+    ).toBe(`/documents/${ids.document}`);
+    within(latest).getByText("Reviewed");
+    expect(
+      within(latest)
+        .getByRole("link", { name: "All documents" })
+        .getAttribute("href"),
+    ).toBe("/documents");
     expect(await violations(container)).toEqual([]);
   });
 
   it("shows the calculation and possible-entitlement cards, each linking to its benefit", async () => {
-    serve(() => ({
-      ...seeded,
-      // The fixtures share one id; a view gives each finding its own.
-      findings: [
-        {
-          ...findings.calculation_differs,
-          id: "0190a000-0000-7000-8000-0000000000e1",
-        },
-        {
-          ...findings.possible_entitlement,
-          id: "0190a000-0000-7000-8000-0000000000e2",
-        },
-      ],
-    }));
-    const { container } = renderIn("en", <Now />);
-    const inbox = await screen.findByRole("region", {
-      name: /^Findings to review/,
+    serve({
+      view: () => ({
+        ...seeded,
+        // The fixtures share one id; a view gives each finding its own.
+        findings: [
+          {
+            ...findings.calculation_differs,
+            id: "0190a000-0000-7000-8000-0000000000e1",
+          },
+          {
+            ...findings.possible_entitlement,
+            id: "0190a000-0000-7000-8000-0000000000e2",
+          },
+        ],
+      }),
+      documents: () => [],
     });
-    const differs = within(inbox).getByRole("article", {
+    renderIn("en", <Now />);
+    const attention = await findRegion("Needs your attention");
+    const differs = within(attention).getByRole("article", {
       name: "Our calculation differs from the decision: housing allowance",
     });
     expect(differs.textContent).toContain("the decision gives €412.00 a month");
@@ -241,44 +466,121 @@ describe("Now", () => {
         .getByRole("link", { name: "See this benefit" })
         .getAttribute("href"),
     ).toBe("/benefits#benefit-housing_allowance");
-    // The card still links to the decision itself.
     expect(
       within(differs).getByRole("link", { name: "Open the decision" }),
     ).toBeTruthy();
-    const possible = within(inbox).getByRole("article", {
+    const possible = within(attention).getByRole("article", {
       name: "You may be entitled to general support",
     });
     expect(possible.textContent).toContain("Estimated at €83.30 a month");
     expect(within(possible).getByText("Estimate")).toBeTruthy();
+  });
+
+  it("offers the upload and the ways into What if and Drafts in the header", async () => {
+    serve();
+    renderIn("en", <Now />);
+    const header = (await screen.findByRole("heading", { level: 1 })).closest(
+      "header",
+    )!;
+    within(header).getByLabelText("Add a document");
     expect(
-      within(possible)
-        .getByRole("link", { name: "See this benefit" })
+      within(header)
+        .getByRole("link", { name: "Try a change" })
         .getAttribute("href"),
-    ).toBe("/benefits#benefit-yleistuki");
-    expectOnlyValues(container, [
-      "October 5, 2026",
-      "September 2026",
-      "€412.00",
-      "€0.00",
-      "€83.30",
-      "2 new",
-      "0",
-    ]);
-    expect(await violations(container)).toEqual([]);
+    ).toBe("/what-if");
+    expect(
+      within(header)
+        .getByRole("link", { name: "Write a letter" })
+        .getAttribute("href"),
+    ).toBe("/drafts");
+  });
+
+  it("uploads from Now and lists the new document while it is read, then its review", async () => {
+    vi.useFakeTimers({
+      toFake: ["setTimeout", "setInterval", "clearTimeout", "clearInterval"],
+    });
+    const added = documentItem({
+      id: "0190a000-0000-7000-8000-0000000000d9",
+      status: "received",
+      type: "unclassified",
+    });
+    let documents = reviewed;
+    let view = empty;
+    const commands = serve({
+      view: () => view,
+      documents: () => documents,
+      upload: () => {
+        documents = [added, ...reviewed];
+        return Response.json({
+          event_id: "e",
+          replayed: false,
+          objects: [{ type: "document", id: added.id, status: "received" }],
+          duplicate: false,
+        });
+      },
+    });
+    renderIn("en", <Now />);
+    // Testing Library's `findBy` waits on the faked timers; `vi.waitFor` doesn't.
+    const input = await vi.waitFor(() =>
+      screen.getByLabelText("Add a document"),
+    );
+    // A change event: user-event's pointer waits on the faked timers too.
+    fireEvent.change(input, {
+      target: {
+        files: [
+          new File(["%PDF-1.7 TEST"], "test.pdf", { type: "application/pdf" }),
+        ],
+      },
+    });
+    await vi.waitFor(() => expect(commands).toEqual([["upload", null]]));
+    await vi.waitFor(() =>
+      expect(screen.getByRole("status").textContent).toBe(
+        messages.en.documents.upload.added,
+      ),
+    );
+    await vi.waitFor(() =>
+      within(region("Needs your attention")).getByRole("article", {
+        name: "New document",
+      }),
+    );
+
+    // Read: the documents poll sees it, and Now's view is fetched again for its review.
+    documents = [
+      { ...added, status: "extracted", type: "kela_decision" },
+      ...reviewed,
+    ];
+    view = {
+      ...empty,
+      findings: [
+        {
+          ...findings.document_review,
+          payload: {
+            ...findings.document_review.payload,
+            document: { type: "document", id: added.id },
+            document_type: "kela_decision",
+          } as S["DocumentReviewPayload"],
+        },
+      ],
+    };
+    await act(() => vi.advanceTimersByTimeAsync(POLL_MS));
+    await vi.waitFor(() =>
+      within(region("Needs your attention")).getByRole("article", {
+        name: "Check what was read: Kela decision",
+      }),
+    );
+    expect(
+      within(region("Needs your attention")).getAllByRole("article"),
+    ).toHaveLength(1);
   });
 
   it("renders in Finnish", async () => {
-    serve(() => seeded);
+    serve({ view: () => empty, documents: () => [], profile: newUser });
     renderIn("fi", <Now />);
     expect(
       await screen.findByRole("heading", { level: 1, name: "Tilanteesi nyt" }),
     ).toBeTruthy();
-    expect(await screen.findByText("2 uutta")).toBeTruthy();
-  });
-
-  it("says one new finding in the singular", async () => {
-    serve(() => ({ ...seeded, findings: seeded.findings.slice(0, 1) }));
-    renderIn("fi", <Now />);
-    expect(await screen.findByText("1 uusi")).toBeTruthy();
+    expect((await findRegion("Näin pääset alkuun")).textContent).toContain(
+      "0 / 3 valmiina",
+    );
   });
 });

@@ -1,6 +1,41 @@
 {
   "title": "Tilanteesi nyt",
   "loading": "Ladataan tilannettasi…",
+  "actions": {
+    "whatIf": "Kokeile muutosta",
+    "drafts": "Kirjoita kirje"
+  },
+  "start": {
+    "title": "Näin pääset alkuun",
+    "intro": "Kolme vaihetta, ja sen jälkeen näet täällä, mikä vaatii huomiotasi.",
+    "progress": "{done} / 3 valmiina",
+    "status": {
+      "done": "Valmis",
+      "next": "Seuraavaksi",
+      "later": "Myöhemmin"
+    },
+    "questions": {
+      "title": "Kerro tilanteestasi",
+      "body": "Muutama kysymys kotitaloudestasi, asumisestasi ja tuloistasi.",
+      "action": "Vastaa kysymyksiin"
+    },
+    "document": {
+      "title": "Lisää ensimmäinen asiakirjasi",
+      "body": "Päätös, palkkalaskelma tai vuokrasopimus. Käytä sivun yläreunan painiketta ”Lisää asiakirja”."
+    },
+    "review": {
+      "title": "Tarkista, mitä luettiin",
+      "body": "Vahvista tai korjaa asiakirjastasi luetut tiedot.",
+      "reading": "Asiakirjaasi luetaan. Tämä kestää hetken.",
+      "failed": "{count, plural, one {Asiakirjaasi ei voitu lukea.} other {Asiakirjojasi ei voitu lukea.}} Lisää päätös, palkkalaskelma tai vuokrasopimus.",
+      "action": "Tarkista asiakirja"
+    }
+  },
+  "attention": {
+    "title": "Vaatii huomiotasi",
+    "empty": "Mikään ei vaadi huomiotasi juuri nyt.",
+    "openDocument": "Avaa asiakirja"
+  },
   "expected": {
     "label": "Kuukaudessa odotettavissa",
     "note": "Maksussa olevat etuutesi yhteensä"
@@ -10,33 +45,23 @@
     "next": "Seuraava: {what}"
   },
   "findings": {
-    "title": "Tarkistettavat havainnot",
-    "new": "{count, plural, one {# uusi} other {# uutta}}",
-    "empty": "Ei uutta tarkistettavaa.",
     "seeBenefit": "Avaa etuus"
   },
   "comingUp": {
     "title": "Tulossa",
-    "timeline": "Avaa aikajana",
-    "empty": "Ei tulossa olevia asioita."
+    "timeline": "Avaa aikajana"
   },
   "benefits": {
     "title": "Etuutesi",
     "all": "Kaikki etuudet"
   },
-  "drafts": {
-    "title": "Keskeneräiset luonnokset",
-    "all": "Kaikki luonnokset"
+  "documents": {
+    "title": "Viimeisimmät asiakirjat",
+    "all": "Kaikki asiakirjat"
   },
   "reminders": {
     "title": "Muistutukset",
     "about": "{type, select, deadline {Määräaika} obligation {Velvoite} other {Muistutus}}",
     "sent": "Lähetetty {days, plural, one {# päivä} other {# päivää}} ennen"
-  },
-  "empty": {
-    "title": "Kansiosi on vielä tyhjä",
-    "body": "Vastaa muutamaan kysymykseen tilanteestasi ja lisää ensimmäinen asiakirjasi. Sen jälkeen näet täällä, mikä vaatii huomiotasi.",
-    "onboarding": "Vastaa kysymyksiin",
-    "documents": "Lisää asiakirja"
   }
 }

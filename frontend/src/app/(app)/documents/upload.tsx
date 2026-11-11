@@ -1,9 +1,10 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { FilePlus } from "lucide-react";
 import { useMessages, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState, type DragEvent } from "react";
+import { useId, useState, type DragEvent } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { api } from "@/lib/api/client";
@@ -13,14 +14,16 @@ import { cn } from "@/lib/utils";
 // What the API accepts (ADR-0015). iOS converts a HEIC photo to JPEG for such an input.
 const ACCEPT = "application/pdf,image/jpeg,image/png";
 
-/** Upload by file picker or drag and drop; a duplicate opens the document already there. */
-export function Upload() {
+/**
+ * Sends one file to `POST /v1/uploads`; a duplicate opens the document already there. `status` is
+ * what the live region says, `problem` a refusal in words.
+ */
+function useUpload() {
   const t = useTranslations("documents.upload");
   const tErrors = useTranslations("errors");
   const refusals = useMessages().documents.upload.error;
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [dragging, setDragging] = useState(false);
   const [several, setSeveral] = useState(false);
   const upload = useMutation({
     mutationFn: (file: File) =>
@@ -46,18 +49,91 @@ export function Upload() {
     if (files?.length === 1) upload.mutate(files[0]);
   }
 
-  function drop(event: DragEvent) {
-    event.preventDefault();
-    setDragging(false);
-    if (!upload.isPending) send(event.dataTransfer.files);
-  }
-
   const error = upload.error;
   const problem = several
     ? t("oneAtATime")
     : error instanceof ApiError && Object.hasOwn(refusals, error.code)
       ? t(`error.${error.code as keyof typeof refusals}`)
       : error && tErrors(errorKey(error));
+  const status = upload.isPending
+    ? t("uploading")
+    : upload.isSuccess && !upload.data.duplicate
+      ? t("added")
+      : "";
+  return { pending: upload.isPending, send, status, problem };
+}
+
+/** The file input inside its label, styled as a button; the label is its name. */
+function FileButton({
+  label,
+  hint,
+  upload,
+  icon = false,
+  className,
+}: {
+  label: string;
+  hint?: string;
+  upload: ReturnType<typeof useUpload>;
+  icon?: boolean;
+  className?: string;
+}) {
+  const t = useTranslations("documents.upload");
+  return (
+    <label
+      className={buttonVariants({
+        className: cn(
+          "has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50",
+          className,
+        ),
+      })}
+      aria-disabled={upload.pending}
+      style={upload.pending ? { opacity: 0.6 } : undefined}
+    >
+      {icon && <FilePlus aria-hidden />}
+      {upload.pending ? t("uploading") : label}
+      <input
+        type="file"
+        accept={ACCEPT}
+        aria-describedby={hint}
+        disabled={upload.pending}
+        className="sr-only"
+        onChange={(event) => {
+          upload.send(event.target.files);
+          // The same file can be chosen again after a refusal.
+          event.target.value = "";
+        }}
+      />
+    </label>
+  );
+}
+
+/** What the upload says: mounted throughout, so screen readers announce what it comes to say. */
+function UploadMessages({ upload }: { upload: ReturnType<typeof useUpload> }) {
+  return (
+    <>
+      <p role="status" className="text-sm">
+        {upload.status}
+      </p>
+      {upload.problem && (
+        <p role="alert" className="text-sm text-destructive">
+          {upload.problem}
+        </p>
+      )}
+    </>
+  );
+}
+
+/** Upload by file picker or drag and drop: the Documents page's drop zone. */
+export function Upload() {
+  const t = useTranslations("documents.upload");
+  const upload = useUpload();
+  const [dragging, setDragging] = useState(false);
+
+  function drop(event: DragEvent) {
+    event.preventDefault();
+    setDragging(false);
+    if (!upload.pending) upload.send(event.dataTransfer.files);
+  }
 
   return (
     <section
@@ -79,41 +155,30 @@ export function Upload() {
       <p id="upload-hint" className="text-sm text-muted-foreground">
         {t("hint")}
       </p>
-      <label
-        className={buttonVariants({
-          className:
-            "self-start has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50",
-        })}
-        aria-disabled={upload.isPending}
-        style={upload.isPending ? { opacity: 0.6 } : undefined}
-      >
-        {upload.isPending ? t("uploading") : t("choose")}
-        <input
-          type="file"
-          accept={ACCEPT}
-          aria-describedby="upload-hint"
-          disabled={upload.isPending}
-          className="sr-only"
-          onChange={(event) => {
-            send(event.target.files);
-            // The same file can be chosen again after a refusal.
-            event.target.value = "";
-          }}
-        />
-      </label>
-      {/* Mounted throughout, so screen readers announce what it comes to say. */}
-      <p role="status" className="text-sm">
-        {upload.isPending
-          ? t("uploading")
-          : upload.isSuccess && !upload.data.duplicate
-            ? t("added")
-            : ""}
-      </p>
-      {problem && (
-        <p role="alert" className="text-sm text-destructive">
-          {problem}
-        </p>
-      )}
+      <FileButton
+        label={t("choose")}
+        hint="upload-hint"
+        upload={upload}
+        className="self-start"
+      />
+      <UploadMessages upload={upload} />
     </section>
+  );
+}
+
+/** The same upload as one button, for a page header (Now's primary action). */
+export function UploadButton() {
+  const t = useTranslations("documents.upload");
+  const upload = useUpload();
+  const hint = useId();
+  return (
+    // Capped, so a long refusal wraps instead of pushing the header's other actions aside.
+    <div className="flex max-w-xs flex-col gap-1">
+      <FileButton label={t("title")} hint={hint} upload={upload} icon />
+      <p id={hint} className="sr-only">
+        {t("formats")}
+      </p>
+      <UploadMessages upload={upload} />
+    </div>
   );
 }

@@ -287,7 +287,7 @@ Notes:
     "# avointa määräaikaa" / "1 öppen tidsfrist", "# öppna tidsfrister"
 
 ## 10.3 Now: the dashboard and the first steps
-Status: todo
+Status: done
 Depends on: 10.2
 Suggested model: opus high
 
@@ -306,14 +306,103 @@ Files: `frontend/src/app/(app)/now/`, `frontend/src/components/objects/`,
 `frontend/src/app/(app)/documents/upload.tsx`, `frontend/src/messages/*/now.json`.
 
 Done when:
-- [ ] The screen rule holds for Now with Aleksi's file, with an empty file and with a
+- [x] The screen rule holds for Now with Aleksi's file, with an empty file and with a
   half-started one
-- [ ] A document uploaded from Now appears in the attention list while it is read and after
+- [x] A document uploaded from Now appears in the attention list while it is read and after
   (Playwright, replayed intake)
-- [ ] The guided start's three states are covered by component tests on fixtures
-- [ ] The demo story's steps on Now pass unchanged in what they do
+- [x] The guided start's three states are covered by component tests on fixtures
+- [x] The demo story's steps on Now pass unchanged in what they do
 
 Notes:
+- Done 2026-11-11 on `phase-10/ui-redesign`. The owner approved the screenshots and signed off the new texts below as written (2026-11-11).
+  Plan approved by the owner with
+  the recommended choices: one upload control on Now, in the header (step 2 of the guided start
+  points to it, so there is one file input on the page); failed documents in the attention list
+  only while they offer an action; the header's links "Try a change" and "Write a letter";
+  screenshots taken by `e2e/now.spec.ts` when `RAINDEER_SCREENSHOTS=1` is set. The job offers
+  card the owner raised in this session is parked in `STATUS.md` as its own phase after phase 10.
+- What it is: `now/now.tsx` (header with the date, "Add a document" and the two links; the
+  guided start; the tiles; Coming up; the attention list beside benefits, latest documents and
+  reminders), `now/guided-start.tsx`, `now/attention-list.tsx`, `now/section.tsx`. Now reads
+  `GET /v1/now`, `GET /v1/documents` and `GET /v1/me` under `["now"]`, `["documents"]` and
+  `["me"]` (shared with the shell, Documents and the deal screen) and no longer `GET /v1/file`.
+  No API request changed shape and no model request is involved.
+- The guided start's steps come from the views: the questions are done when
+  `me.onboarding.missing_required` is empty (as the sign-in callback decides), a document when
+  `GET /v1/documents` has one, the check when one is `reviewed`. The first open step is "Next".
+  Step 3 links the newest `extracted` document, says when one is being read, and says when every
+  document failed (from the review: otherwise a file with only an unsupported receipt had no way
+  on). While a step is open, every section without content stays away, the attention list too;
+  once all three are done the start goes and the list shows "Nothing needs your attention".
+- The attention list: the view's findings in its order (a document waiting for review is its
+  `document_review` finding), then documents being read, read without their finding in the
+  view yet, or failed with an action, then drafts needing action (their own section is gone; the
+  header links to Drafts). Now polls `["documents"]` as Documents does while one is being read
+  and fetches `["now"]` again when the set being read changes, so the review finding replaces
+  the document's row without a reload.
+- Tiles: `StatTile` for the expected total (with its origin) and the open deadlines with the
+  next one's `DueDate` (the API's `days_remaining`, its origin). Each only when the view has one:
+  a file with no tracked deadline no longer shows "0" (from the review, for the owner's look).
+  Coming up is a strip of tiles (`TimelineEntryCard`'s new `tile` layout) with each entry's
+  actions; latest documents are the view's three newest.
+- `documents/upload.tsx`: `useUpload` with the Documents drop zone (unchanged) and an
+  `UploadButton` for a header, its formats read out through `aria-describedby`.
+- Evidence: `now/now.test.tsx` (15: the guided start empty, half-started, waiting for the check,
+  being read, all failed and done; the list's makeup and order and no duplicate for a review
+  finding; the tiles; tracking without a reload; the header; uploading from Now through reading
+  to the review finding, with the poll; Finnish), the Documents upload tests unchanged and green.
+  `e2e/now.spec.ts` (delete, sign in as new, the empty file, onboarding, the half-started file, the
+  decision uploaded from Now's header shown "Waiting to be read" / "Being read" in the list and
+  then as "Check what was read: Kela decision", its review, Aleksi's file; axe at 1280 and 360 px
+  in both themes and no overflow at 360 px for each state). `aleksi.spec.ts` unchanged in what it
+  does (`answerOnboarding`, `check` and `expectNoOverflow` moved to `e2e/support.ts`).
+  `just lint test` green (backend 8177, frontend 451, then 452 after the review's fixes, with
+  `just lint-frontend` again). `just e2e` 22 / 22 on the demo stack. Screenshots:
+  `docs/tasks/screenshots/10.3-now-{empty,started,aleksi}-{desktop,mobile}-{light,dark}.png`.
+- Review (`reviewer`, Opus): nothing blocking. Fixed: the Notes; step 3 when every document
+  failed; "Later" in English to match fi and sv; the upload's messages capped in width. Checked:
+  the e2e order (the full run passes with `now.spec.ts` before shell, What if and Your file).
+  Left: the finding card's comment names the prototype's "Findings to review" section, which is
+  still that file's name for it.
+- New texts for the owner's sign-off (`now.json`, and one in `documents.json`):
+  - `actions.whatIf`: "Try a change" / "Kokeile muutosta" / "Pröva en ändring"
+  - `actions.drafts`: "Write a letter" / "Kirjoita kirje" / "Skriv ett brev"
+  - `start.title`: "Getting started" / "Näin pääset alkuun" / "Kom i gång"
+  - `start.intro`: "Three steps, then this page shows what needs your attention." / "Kolme
+    vaihetta, ja sen jälkeen näet täällä, mikä vaatii huomiotasi." / "Tre steg, sedan visar den
+    här sidan vad som behöver din uppmärksamhet."
+  - `start.progress`: "{done} of 3 done" / "{done} / 3 valmiina" / "{done} av 3 klara"
+  - `start.status`: "Done", "Next", "Later" / "Valmis", "Seuraavaksi", "Myöhemmin" / "Klart",
+    "Nästa", "Senare"
+  - `start.questions`: "Tell us about your situation", "A few questions about your household,
+    housing and income.", "Answer the questions" / "Kerro tilanteestasi", "Muutama kysymys
+    kotitaloudestasi, asumisestasi ja tuloistasi.", "Vastaa kysymyksiin" / "Berätta om din
+    situation", "Några frågor om ditt hushåll, ditt boende och dina inkomster.", "Svara på
+    frågorna"
+  - `start.document`: "Add your first document", "A decision, a payslip or your rental
+    agreement. Use “Add a document” at the top of the page." / "Lisää ensimmäinen asiakirjasi",
+    "Päätös, palkkalaskelma tai vuokrasopimus. Käytä sivun yläreunan painiketta ”Lisää
+    asiakirja”." / "Lägg till ditt första dokument", "Ett beslut, en lönespecifikation eller ditt
+    hyresavtal. Använd ”Lägg till ett dokument” högst upp på sidan."
+  - `start.review`: "Check what was read", "Confirm or correct the values read from your
+    document.", "Your document is being read. This takes a moment.", "Your document couldn't be
+    read." (plural "Your documents couldn't be read.") + " Add a decision, a payslip or a rental
+    agreement.", "Check the document" / "Tarkista, mitä luettiin", "Vahvista tai korjaa
+    asiakirjastasi luetut tiedot.", "Asiakirjaasi luetaan. Tämä kestää hetken.", "Asiakirjaasi
+    (Asiakirjojasi) ei voitu lukea. Lisää päätös, palkkalaskelma tai vuokrasopimus.", "Tarkista
+    asiakirja" / "Kontrollera det som lästes", "Bekräfta eller rätta värdena som lästes från ditt
+    dokument.", "Ditt dokument läses. Det tar en stund.", "Ditt dokument (Dina dokument) kunde
+    inte läsas. Lägg till ett beslut, en lönespecifikation eller ett hyresavtal.", "Kontrollera
+    dokumentet"
+  - `attention`: "Needs your attention", "Nothing needs your attention right now.", "Open the
+    document" / "Vaatii huomiotasi", "Mikään ei vaadi huomiotasi juuri nyt.", "Avaa asiakirja" /
+    "Behöver din uppmärksamhet", "Inget behöver din uppmärksamhet just nu.", "Öppna dokumentet"
+  - `documents`: "Latest documents", "All documents" / "Viimeisimmät asiakirjat", "Kaikki
+    asiakirjat" / "Senaste dokument", "Alla dokument"
+  - `documents.upload.formats` (the header upload's description): "PDF, JPEG or PNG, up to
+    20 MB." / "PDF, JPEG tai PNG, enintään 20 Mt." / "PDF, JPEG eller PNG, högst 20 MB."
+  - Removed with the old layout: `now.empty.*`, `now.drafts.*`, `now.findings.title`, `.new`
+    and `.empty`, `now.comingUp.empty`.
 
 ## 10.4 Documents: an overview in groups, and the types that aren't read
 Status: todo

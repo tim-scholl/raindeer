@@ -2,6 +2,7 @@
   "upload": {
     "title": "Lisää asiakirja",
     "hint": "PDF, JPEG tai PNG, enintään 20 Mt. Pudota tiedosto tähän tai valitse se.",
+    "formats": "PDF, JPEG tai PNG, enintään 20 Mt.",
     "choose": "Valitse tiedosto",
     "uploading": "Lähetetään…",
     "oneAtATime": "Lisää yksi tiedosto kerrallaan.",

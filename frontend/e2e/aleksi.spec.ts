@@ -1,9 +1,12 @@
 import { readFile } from "node:fs/promises";
 
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 import {
+  answerOnboarding,
   api,
+  check,
+  expectNoOverflow,
   expectNoSeriousViolations,
   password,
   signIn,
@@ -18,64 +21,6 @@ const DECISION =
 // An agent's answer: replayed on `just demo-up` it comes in seconds; recorded on
 // `just demo-record` the models are live (evals/fixtures/llm/demo/README.md).
 const AGENT_TIMEOUT = 180_000;
-
-/** No element extends past a 360 px viewport; a failure names the elements. */
-async function expectNoOverflow(page: Page) {
-  const overflowing = await page.evaluate(() =>
-    [...document.querySelectorAll("body *")]
-      .filter((e) => e.getBoundingClientRect().right > innerWidth)
-      .map((e) => `${e.tagName.toLowerCase()}.${e.getAttribute("class")}`),
-  );
-  expect(overflowing).toEqual([]);
-}
-
-/** axe at desktop and phone width, and no horizontal scrolling at 360 px. */
-async function check(page: Page) {
-  await expectNoSeriousViolations(page);
-  await page.setViewportSize({ width: 360, height: 780 });
-  await expectNoSeriousViolations(page);
-  await expectNoOverflow(page);
-  await page.setViewportSize({ width: 1280, height: 720 });
-}
-
-/**
- * Answers the questions with the first choice, a municipality or a small number, skipping what
- * may be skipped; each input kind is checked the first time it shows. A required date question
- * would stall here: the catalog's only one (`situation_since`) is optional.
- */
-async function answerOnboarding(page: Page) {
-  const done = page.getByRole("heading", { name: "Bring your documents" });
-  const skip = page.getByRole("button", { name: "Skip", exact: true });
-  const radio = page.getByRole("radio").first();
-  const date = page.locator("main input[type=date]");
-  const text = page.locator("main input[type=text]");
-  const checked = new Set<string>();
-  await expect(page.getByText(/^Question 1 of/)).toBeVisible();
-  while (!(await done.isVisible())) {
-    const progress = await page.getByText(/^Question \d+ of/).textContent();
-    const kind = (await radio.isVisible())
-      ? "choice"
-      : (await date.isVisible())
-        ? "date"
-        : (await text.getAttribute("list"))
-          ? "municipality"
-          : "number";
-    if (!checked.has(kind)) {
-      checked.add(kind);
-      await check(page);
-    }
-    if (await skip.isVisible()) await skip.click();
-    else {
-      if (kind === "choice") await radio.check();
-      else await text.fill(kind === "municipality" ? "Tampere" : "1");
-      await page.getByRole("button", { name: "Next", exact: true }).click();
-    }
-    // The next question, or the checklist after the last.
-    await expect(done.or(page.getByText(/^Question \d+ of/))).not.toHaveText(
-      progress!,
-    );
-  }
-}
 
 test("Aleksi's story: from sign-in to a deleted account", async ({
   page,

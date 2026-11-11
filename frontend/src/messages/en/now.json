@@ -1,6 +1,41 @@
 {
   "title": "Your situation now",
   "loading": "Loading your situation…",
+  "actions": {
+    "whatIf": "Try a change",
+    "drafts": "Write a letter"
+  },
+  "start": {
+    "title": "Getting started",
+    "intro": "Three steps, then this page shows what needs your attention.",
+    "progress": "{done} of 3 done",
+    "status": {
+      "done": "Done",
+      "next": "Next",
+      "later": "Later"
+    },
+    "questions": {
+      "title": "Tell us about your situation",
+      "body": "A few questions about your household, housing and income.",
+      "action": "Answer the questions"
+    },
+    "document": {
+      "title": "Add your first document",
+      "body": "A decision, a payslip or your rental agreement. Use “Add a document” at the top of the page."
+    },
+    "review": {
+      "title": "Check what was read",
+      "body": "Confirm or correct the values read from your document.",
+      "reading": "Your document is being read. This takes a moment.",
+      "failed": "{count, plural, one {Your document couldn't be read.} other {Your documents couldn't be read.}} Add a decision, a payslip or a rental agreement.",
+      "action": "Check the document"
+    }
+  },
+  "attention": {
+    "title": "Needs your attention",
+    "empty": "Nothing needs your attention right now.",
+    "openDocument": "Open the document"
+  },
   "expected": {
     "label": "Expected each month",
     "note": "Your paid benefits together"
@@ -10,33 +45,23 @@
     "next": "Next: {what}"
   },
   "findings": {
-    "title": "Findings to review",
-    "new": "{count} new",
-    "empty": "Nothing new to review.",
     "seeBenefit": "See this benefit"
   },
   "comingUp": {
     "title": "Coming up",
-    "timeline": "Open timeline",
-    "empty": "Nothing coming up."
+    "timeline": "Open timeline"
   },
   "benefits": {
     "title": "Your benefits",
     "all": "All benefits"
   },
-  "drafts": {
-    "title": "Drafts to finish",
-    "all": "All drafts"
+  "documents": {
+    "title": "Latest documents",
+    "all": "All documents"
   },
   "reminders": {
     "title": "Reminders",
     "about": "{type, select, deadline {Deadline} obligation {Obligation} other {Reminder}}",
     "sent": "Sent {days, plural, one {# day} other {# days}} before"
-  },
-  "empty": {
-    "title": "Your file is still empty",
-    "body": "Answer a few questions about your situation and add your first document. Then this page shows what needs your attention.",
-    "onboarding": "Answer the questions",
-    "documents": "Add a document"
   }
 }

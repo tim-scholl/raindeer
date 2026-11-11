@@ -30,23 +30,42 @@ export function Assumptions({ items }: { items: S["DeadlineAssumption"][] }) {
   );
 }
 
-/** A row as in Main.dc.html's "Coming up": the short date, then what and when. */
+/**
+ * A row as in Main.dc.html's "Coming up": the short date, then what and when. `tile` sets it as a
+ * card of its own, for Now's strip of what's coming up.
+ */
 function EntryRow({
   date,
   title,
+  tile = false,
   children,
 }: {
   date: string;
   title: string;
+  tile?: boolean;
   children: ReactNode;
 }) {
   const format = useValueFormat();
+  // The full date is in the entry; the short one is for the eye.
+  const short = (
+    <span
+      aria-hidden
+      className="font-heading text-lg font-medium text-foreground"
+    >
+      {format.shortDate(date)}
+    </span>
+  );
+  if (tile)
+    return (
+      <article className="flex min-w-0 flex-col gap-1 rounded-xl border border-border bg-card p-4 text-[13px] text-muted-foreground shadow-xs">
+        {short}
+        <h3 className="text-[15px] font-medium text-foreground">{title}</h3>
+        {children}
+      </article>
+    );
   return (
     <article className="grid grid-cols-[64px_minmax(0,1fr)] gap-3 border-t border-border py-3">
-      {/* The full date is in the row; this column is for the eye. */}
-      <span aria-hidden className="font-heading text-lg font-medium">
-        {format.shortDate(date)}
-      </span>
+      {short}
       <div className="flex min-w-0 flex-col gap-1 text-[13px] text-muted-foreground">
         <h3 className="text-[15px] font-medium text-foreground">{title}</h3>
         {children}
@@ -61,15 +80,21 @@ function Reminder({ at }: { at: string | null }) {
   return at && <p>{t("reminder", { date: format.timestamp(at) })}</p>;
 }
 
-/** Now's "Coming up" and Timeline's entries, by kind. */
-export function TimelineEntryCard({ entry }: { entry: TimelineEntry }) {
+/** Now's "Coming up" (as tiles) and Timeline's entries, by kind. */
+export function TimelineEntryCard({
+  entry,
+  tile = false,
+}: {
+  entry: TimelineEntry;
+  tile?: boolean;
+}) {
   switch (entry.kind) {
     case "deadline":
-      return <DeadlineCard entry={entry} linked />;
+      return <DeadlineCard entry={entry} linked tile={tile} />;
     case "obligation":
-      return <ObligationCard entry={entry} />;
+      return <ObligationCard entry={entry} tile={tile} />;
     case "draft_reply":
-      return <DraftReplyCard entry={entry} />;
+      return <DraftReplyCard entry={entry} tile={tile} />;
   }
 }
 
@@ -77,9 +102,11 @@ export function TimelineEntryCard({ entry }: { entry: TimelineEntry }) {
 export function DeadlineCard({
   entry,
   linked = false,
+  tile = false,
 }: {
   entry: S["DeadlineEntry"];
   linked?: boolean;
+  tile?: boolean;
 }) {
   const t = useTranslations("objects");
   const ref = { type: "deadline", id: entry.id } as const;
@@ -87,6 +114,7 @@ export function DeadlineCard({
     <EntryRow
       date={entry.due.value}
       title={t(`deadlineKind.${entry.deadline_kind}`)}
+      tile={tile}
     >
       <p>{t(`deadlineStatus.${entry.status}`)}</p>
       <DueDate due={entry.due} of={ref} />
@@ -105,12 +133,19 @@ export function DeadlineCard({
   );
 }
 
-export function ObligationCard({ entry }: { entry: S["ObligationEntry"] }) {
+export function ObligationCard({
+  entry,
+  tile = false,
+}: {
+  entry: S["ObligationEntry"];
+  tile?: boolean;
+}) {
   const t = useTranslations("objects");
   return (
     <EntryRow
       date={entry.due.value}
       title={t(`obligationKind.${entry.obligation_kind}`)}
+      tile={tile}
     >
       <DueDate due={entry.due} of={{ type: "obligation", id: entry.id }} />
       <Reminder at={entry.next_reminder_at} />
@@ -118,10 +153,20 @@ export function ObligationCard({ entry }: { entry: S["ObligationEntry"] }) {
   );
 }
 
-export function DraftReplyCard({ entry }: { entry: S["DraftReplyEntry"] }) {
+export function DraftReplyCard({
+  entry,
+  tile = false,
+}: {
+  entry: S["DraftReplyEntry"];
+  tile?: boolean;
+}) {
   const t = useTranslations("objects");
   return (
-    <EntryRow date={entry.due.value} title={t(`draftType.${entry.draft_type}`)}>
+    <EntryRow
+      date={entry.due.value}
+      title={t(`draftType.${entry.draft_type}`)}
+      tile={tile}
+    >
       <p>
         {t(`draftStatus.${entry.status}`)} · {t("entry.replyExpected")}
       </p>
