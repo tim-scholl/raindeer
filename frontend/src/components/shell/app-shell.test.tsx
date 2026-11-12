@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { components } from "@/lib/api/schema";
+import { readStartRecord, writeStartRecord } from "@/lib/start-record";
 import { ThemeProvider } from "@/lib/theme/theme-provider";
 import { messages, renderIn, violations } from "@/test-utils";
 
@@ -278,6 +279,20 @@ describe("AppShell", () => {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(document.activeElement).toBe(account);
+  });
+
+  it("forgets the guided start's record on sign-out, so the next user starts afresh", async () => {
+    renderShell();
+    await userEvent.click(
+      within(nav()).getByRole("button", { name: "Account" }),
+    );
+    const menu = await screen.findByRole("dialog", { name: "Account" });
+    writeStartRecord({ open: true, done: ["questions"] });
+    // jsdom doesn't navigate; the form's submit handler runs before the POST would leave.
+    fireEvent.submit(
+      within(menu).getByRole("button", { name: "Sign out" }).closest("form")!,
+    );
+    expect(readStartRecord()).toBeNull();
   });
 
   it("opens More with the entries the mobile bar has no room for", async () => {

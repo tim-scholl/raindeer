@@ -45,6 +45,7 @@ function CardHead({
   eyebrow,
   title,
   level = 2,
+  titleId,
   aside,
   className,
   ...props
@@ -54,6 +55,8 @@ function CardHead({
   eyebrow?: React.ReactNode;
   title: React.ReactNode;
   level?: 2 | 3;
+  /** The heading's id, for a section the card is (`aria-labelledby`). */
+  titleId?: string;
   aside?: React.ReactNode;
 }) {
   const Heading = level === 2 ? "h2" : "h3";
@@ -68,7 +71,9 @@ function CardHead({
         {eyebrow && (
           <span className="type-eyebrow text-muted-foreground">{eyebrow}</span>
         )}
-        <Heading className="type-section">{title}</Heading>
+        <Heading id={titleId} className="type-section">
+          {title}
+        </Heading>
       </div>
       {aside && <div className="shrink-0 text-sm font-medium">{aside}</div>}
     </div>

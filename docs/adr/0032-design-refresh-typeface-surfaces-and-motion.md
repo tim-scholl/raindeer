@@ -232,6 +232,21 @@ Changes against the decision above, each approved with the plan or with the page
   where it is missing, which is also what the unit tests see.
 - Buttons became pills: the task's "in the new shape", approved with the page.
 
+Added in task 10.15 (the shell and Now in the new look; owner, 2026-11-12, with the plan), each
+in `globals.css` with its fade-only form in `reduced-motion.css` and on the component page:
+- `motion-leave`: a row going from a list fades, then its space closes (400 ms, the grid row
+  collapsing); `LeavingList` in `components/ui/leaving-list.tsx` keeps a removed row where it
+  stood, inert and hidden from assistive technology, until its animation ends (or 500 ms
+  without one). Now's attention list uses it.
+- `motion-pop` and `motion-grow`: a step of the guided start completing, the brand moment
+  named above. The step's circle pops in with a brand ring (`StepCircle moment`), its part of
+  the progress bar grows to full. Once per step: the browser keeps the steps it has shown done
+  (`localStorage`, step names only, cleared on sign-out; `lib/start-record.ts`). When the last
+  step completes the start shows one visit more, finished, where this browser saw it open.
+- `PageHeader band`: the page's header band. The shell paints `glow-header` on its content
+  area (`main`) when a band is in it, so the glow fades out on its own instead of ending at
+  the header's edge. Now uses it; each later screen decides in its own task.
+
 Tests: `frontend/src/app/type-and-motion.test.ts` fails on a serif family, on a heading or a
 `type-*` class list with a size class, on `font-heading` set by hand, and on keyframes or a
 written-out animation outside `globals.css` and `reduced-motion.css`;
@@ -243,7 +258,8 @@ Known limits, found in the task:
   template docs; inferred, not run). `(app)/template.tsx` therefore animates between the app's
   sections but not between a list and its item (`/documents` to `/documents/[id]`). A screen
   task that wants that, and the shared element ADR-0032 names for it, adds a template at the
-  list's segment (10.4, 10.15).
+  list's segment (10.4; 10.15 left Now's latest documents opening without one, as the
+  template belongs to Documents).
 - After a client navigation the document has no title until the page transition has run
   (about 400 ms in `next dev`; on a production build only on the first navigation, about 23
   frames), and Next's route announcer then announces the page's h1 instead of its title. The

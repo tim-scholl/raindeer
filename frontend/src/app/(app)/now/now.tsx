@@ -1,6 +1,14 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  BellRing,
+  CalendarClock,
+  CalendarDays,
+  FileText,
+  HandCoins,
+  Wallet,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
@@ -25,7 +33,12 @@ import type { components } from "@/lib/api/schema";
 import { errorKey, unwrap } from "@/lib/api/use-command";
 
 import { AttentionList, documentsNeedingAttention } from "./attention-list";
-import { GuidedStart, startSteps } from "./guided-start";
+import {
+  GuidedStart,
+  startOpen,
+  startSteps,
+  useStartDisplay,
+} from "./guided-start";
 import { Section } from "./section";
 
 type S = components["schemas"];
@@ -57,9 +70,11 @@ export function Now() {
   });
   useNowAfterReading(documents.data?.documents);
   const error = now.error ?? documents.error ?? me.error;
+  // The sections enter in order (ADR-0032), the header band first; refetches don't replay it.
   return (
-    <div className="flex flex-col gap-6">
+    <div className="motion-stagger flex flex-col gap-6">
       <PageHeader
+        band
         eyebrow={now.data && <DateValue value={now.data.today} />}
         title={t("title")}
         actions={
@@ -125,19 +140,27 @@ function Dashboard({
 }) {
   const t = useTranslations("now");
   const steps = startSteps(me, documents);
+  const start = useStartDisplay(steps);
   const attention = documentsNeedingAttention(documents, now.findings);
   // While the start isn't done, a section shows only once it has something (task 10.3).
   const showAttention =
-    !steps ||
+    !startOpen(steps) ||
     now.findings.length + attention.length + now.drafts_needing_action.length >
       0;
   return (
     <>
-      {steps && <GuidedStart steps={steps} documents={documents} />}
+      {start.show && (
+        <GuidedStart
+          steps={steps}
+          moments={start.moments}
+          documents={documents}
+        />
+      )}
       <Tiles now={now} />
       {now.coming_up.length > 0 && (
         <Section
           title={t("comingUp.title")}
+          icon={CalendarDays}
           aside={
             <Link href="/timeline" className={linkClass}>
               {t("comingUp.timeline")}
@@ -163,6 +186,7 @@ function Dashboard({
           {now.benefits.length > 0 && (
             <Section
               title={t("benefits.title")}
+              icon={HandCoins}
               aside={
                 <Link href="/benefits" className={linkClass}>
                   {t("benefits.all")}
@@ -178,7 +202,7 @@ function Dashboard({
             <LatestDocuments documents={documents.slice(0, LATEST_DOCUMENTS)} />
           )}
           {now.reminders.length > 0 && (
-            <Section title={t("reminders.title")}>
+            <Section title={t("reminders.title")} icon={BellRing}>
               {now.reminders.map((reminder) => (
                 <Reminder key={reminder.id} reminder={reminder} />
               ))}
@@ -202,6 +226,8 @@ function Tiles({ now }: { now: S["NowView"] }) {
       {total && (
         <StatTile
           label={t("expected.label")}
+          icon={Wallet}
+          tone="brand"
           value={<Amount value={total.value} />}
           hint={
             <span className="flex flex-wrap items-center gap-2">
@@ -214,6 +240,7 @@ function Tiles({ now }: { now: S["NowView"] }) {
       {now.open_deadline_count > 0 && (
         <StatTile
           label={t("deadlines.label")}
+          icon={CalendarClock}
           value={now.open_deadline_count}
           hint={
             next && (
@@ -265,6 +292,7 @@ function LatestDocuments({ documents }: { documents: S["DocumentItem"][] }) {
   return (
     <Section
       title={t("now.documents.title")}
+      icon={FileText}
       aside={
         <Link href="/documents" className={linkClass}>
           {t("now.documents.all")}

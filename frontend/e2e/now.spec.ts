@@ -42,6 +42,7 @@ async function checkNow(page: Page, variant: string) {
           await page.setViewportSize({ width, height: Math.max(height, full) });
           await page.screenshot({
             path: `../docs/tasks/screenshots/10.3-now-${variant}-${device}-${colorScheme}.png`,
+            animations: "disabled",
           });
         }
       });
@@ -109,9 +110,15 @@ test("Now leads a new file through the first steps, and a document uploaded ther
   await page.getByRole("button", { name: "Send the review" }).click();
   await expect(page.getByText("Reviewed", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Now" }).click();
-  await expect(
-    attention.getByRole("heading", { level: 3, name: /^Deadline found: / }),
-  ).toBeVisible();
+  const found = attention.getByRole("heading", {
+    level: 3,
+    name: /^Deadline found: /,
+  });
+  await expect(found).toBeVisible();
+  // The finished start shows once more, its last step's moment with it, then not again (10.15).
+  await expect(start).toContainText("3 of 3 done");
+  await page.reload();
+  await expect(found).toBeVisible();
   await expect(start).toBeHidden();
   await checkNow(page, "aleksi");
 });

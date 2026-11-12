@@ -7,6 +7,7 @@ import { field } from "@/app/(app)/drafts/drafts";
 import { Section } from "@/components/objects/section";
 import { Button } from "@/components/ui/button";
 import { errorKey, useCommand } from "@/lib/api/use-command";
+import { clearStartRecord } from "@/lib/start-record";
 import { cn } from "@/lib/utils";
 
 /**
@@ -104,7 +105,13 @@ export function Account({ consoleUrl }: { consoleUrl: string }) {
         </Button>
       </form>
       {/* The logout route takes a same-origin POST (ADR-0026). */}
-      <form ref={signOut} action="/auth/logout" method="post" hidden />
+      <form
+        ref={signOut}
+        action="/auth/logout"
+        method="post"
+        onSubmit={clearStartRecord}
+        hidden
+      />
       <div className="flex flex-col items-start gap-1 border-t border-border py-3">
         <p className="text-sm text-muted-foreground">{t("signInAccount")}</p>
         <a href={consoleUrl}>{t("accountConsole")}</a>

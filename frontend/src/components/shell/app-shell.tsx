@@ -45,12 +45,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         {t("skipToContent")}
       </a>
-      <header className="flex h-14 items-center border-b border-border bg-card px-4 md:hidden">
+      {/* Translucent bars over the content (ADR-0032): the top one holds the logo only. */}
+      <header className="surface-bar sticky top-0 z-30 flex h-14 items-center border-b border-border px-4 md:hidden">
         <Logo />
       </header>
       <nav
         aria-label={t("navLabel")}
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:border-t-0 md:border-r md:bg-sidebar md:px-2 md:py-5 lg:px-4 lg:py-7"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border pb-[env(safe-area-inset-bottom)] max-md:surface-float md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:border-t-0 md:border-r md:bg-sidebar md:px-2 md:py-5 lg:px-4 lg:py-7"
       >
         <div className="flex flex-col items-center gap-1.5 pb-6 max-md:hidden lg:items-start lg:px-3 lg:pb-7">
           <LogoMark title="rAIndeer" className="lg:hidden" />
@@ -95,10 +96,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           <UserMenu />
         </div>
       </nav>
+      {/* A page whose header is a band (PageHeader `band`) gets the brand glow behind the top of the
+          content area, where it fades out on its own (ADR-0032). */}
       <main
         id="main"
         tabIndex={-1}
-        className="min-w-0 px-4 pt-6 pb-28 md:px-10 md:py-10 lg:px-14"
+        className="min-w-0 px-4 pt-6 pb-28 has-data-band:glow-header md:px-10 md:py-10 lg:px-14"
       >
         {children}
       </main>
@@ -200,7 +203,8 @@ function More({ counts }: { counts: NavCounts }) {
         aria-describedby={undefined}
         className="max-h-[85dvh] gap-1 overflow-y-auto rounded-t-2xl px-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]"
       >
-        <SheetHeader className="px-3 pb-2">
+        {/* Sticky without a z-index: the close button, later in the DOM, stays on top of it. */}
+        <SheetHeader className="surface-bar sticky top-0 px-3 pb-2">
           <SheetTitle>{t("more")}</SheetTitle>
         </SheetHeader>
         <ul className="flex flex-col gap-0.5">

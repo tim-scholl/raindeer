@@ -464,6 +464,62 @@
   animation: unfold var(--motion-slower) var(--ease-enter) backwards;
 }
 
+/* Leave: a row going from a list (handled, moved elsewhere). It fades, then the space closes;
+   on a grid wrapper whose one row collapses (components/ui/leaving-list.tsx). It stays filled
+   until the row is removed, so the space doesn't open again for a frame. */
+@keyframes leave {
+  0% {
+    grid-template-rows: 1fr;
+  }
+  50% {
+    opacity: 0;
+    grid-template-rows: 1fr;
+  }
+  100% {
+    opacity: 0;
+    grid-template-rows: 0fr;
+  }
+}
+
+@utility motion-leave {
+  grid-template-rows: 1fr;
+  animation: leave var(--motion-slower) var(--ease-standard) forwards;
+}
+
+/* Pop: a step completing, the guided start's brand moment (once per step, task 10.15). It waits
+   for an entrance's time, so it doesn't play while its card is still arriving. */
+@keyframes pop {
+  0% {
+    scale: 0.6;
+    box-shadow: 0 0 0 0 var(--brand);
+  }
+  55% {
+    scale: 1.15;
+  }
+  100% {
+    box-shadow: 0 0 0 0.6rem transparent;
+  }
+}
+
+@utility motion-pop {
+  animation: pop var(--motion-slower) var(--ease-enter) var(--motion-slower)
+    backwards;
+}
+
+/* Grow: a bar growing to its value from its start (the guided start's progress); after an
+   entrance's time, as motion-pop. */
+@keyframes grow {
+  from {
+    scale: 0 1;
+  }
+}
+
+@utility motion-grow {
+  transform-origin: left;
+  animation: grow var(--motion-slower) var(--ease-enter) var(--motion-slower)
+    backwards;
+}
+
 /*
  * Page transitions, React's <ViewTransition> (components/shell/page-transition.tsx): the old
  * content fades out fast, the new fades in and rises; `morph` is one object opening into its page.

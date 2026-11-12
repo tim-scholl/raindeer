@@ -8,8 +8,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POLL_MS } from "@/app/(app)/documents/document-status";
 import { draftSummary, findings, ids } from "@/components/objects/fixtures";
 import type { components } from "@/lib/api/schema";
+import { readStartRecord, writeStartRecord } from "@/lib/start-record";
 import { expectOnlyValues, messages, renderIn, violations } from "@/test-utils";
 
+import { startDisplay, type StartSteps } from "./guided-start";
 import { Now } from "./now";
 
 type S = components["schemas"];
@@ -157,9 +159,14 @@ function step(title: string) {
   };
 }
 
+/** A step's numbered circle, which carries the step's moment (ADR-0032) when it has one. */
+const circle = (title: string) =>
+  step(title).item.querySelector("[data-slot=step-circle]")!;
+
 describe("Now: the guided start", () => {
   beforeEach(() => {
     fetchMock.mockReset();
+    localStorage.clear();
   });
 
   it("leads an empty file to the questions first and shows nothing else", async () => {
@@ -276,9 +283,152 @@ describe("Now: the guided start", () => {
   });
 });
 
+describe("startDisplay", () => {
+  const half: StartSteps = {
+    questions: "done",
+    document: "next",
+    review: "later",
+  };
+  const all: StartSteps = {
+    questions: "done",
+    document: "done",
+    review: "done",
+  };
+
+  it("shows an open start, with a moment for each done step this browser hasn't shown done", () => {
+    expect(startDisplay(half, null)).toEqual({
+      show: true,
+      moments: ["questions"],
+      record: { open: true, done: ["questions"] },
+    });
+    expect(
+      startDisplay(half, { open: true, done: ["questions"] }).moments,
+    ).toEqual([]);
+  });
+
+  it("shows a finished start once where this browser saw it open, by the steps' names", () => {
+    expect(
+      startDisplay(all, { open: true, done: ["questions", "document"] }),
+    ).toEqual({
+      show: true,
+      moments: ["review"],
+      record: { open: true, done: ["questions", "document", "review"] },
+    });
+    // Three entries, but not the three steps: not yet shown finished.
+    expect(
+      startDisplay(all, { open: true, done: ["questions", "x", "y"] }).show,
+    ).toBe(true);
+    expect(
+      startDisplay(all, {
+        open: true,
+        done: ["questions", "document", "review"],
+      }).show,
+    ).toBe(false);
+  });
+
+  it("shows nothing of a finished start this browser never saw open", () => {
+    expect(startDisplay(all, { open: false, done: [] })).toEqual({
+      show: false,
+      moments: [],
+      record: { open: false, done: ["questions", "document", "review"] },
+    });
+  });
+
+  it("follows a step that is open again (a deleted document) without a moment for it", () => {
+    const back: StartSteps = {
+      questions: "done",
+      document: "done",
+      review: "next",
+    };
+    const display = startDisplay(back, {
+      open: true,
+      done: ["questions", "document", "review"],
+    });
+    expect(display.show).toBe(true);
+    expect(display.moments).toEqual([]);
+    expect(display.record.done).toEqual(["questions", "document"]);
+  });
+});
+
+describe("Now: the guided start's moments", () => {
+  beforeEach(() => {
+    fetchMock.mockReset();
+    localStorage.clear();
+  });
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it("marks a step shown done for the first time with its moment, once", async () => {
+    serve({ view: () => tracked, documents: () => [], profile: answered });
+    const first = renderIn("en", <Now />);
+    await findRegion("Getting started");
+    expect(
+      circle("Tell us about your situation").hasAttribute("data-moment"),
+    ).toBe(true);
+    expect(circle("Add your first document").hasAttribute("data-moment")).toBe(
+      false,
+    );
+    await vi.waitFor(() =>
+      expect(readStartRecord()).toEqual({ open: true, done: ["questions"] }),
+    );
+    first.unmount();
+    renderIn("en", <Now />);
+    await findRegion("Getting started");
+    expect(
+      circle("Tell us about your situation").hasAttribute("data-moment"),
+    ).toBe(false);
+  });
+
+  it("shows the finished start once more where this browser saw it open, then not again", async () => {
+    writeStartRecord({ open: true, done: ["questions", "document"] });
+    serve({ view: () => empty });
+    const first = renderIn("en", <Now />);
+    const start = await findRegion("Getting started");
+    expect(start.textContent).toContain("3 of 3 done");
+    expect(step("Check what was read").state).toBe("Done");
+    expect(circle("Check what was read").hasAttribute("data-moment")).toBe(
+      true,
+    );
+    expect(circle("Add your first document").hasAttribute("data-moment")).toBe(
+      false,
+    );
+    // Finished, the start offers nothing more to do: no link.
+    expect(within(start).queryAllByRole("link")).toEqual([]);
+    await vi.waitFor(() => expect(readStartRecord()?.done).toHaveLength(3));
+    first.unmount();
+    renderIn("en", <Now />);
+    expect(
+      await screen.findByText(messages.en.now.attention.empty),
+    ).toBeTruthy();
+    expect(
+      screen.queryByRole("region", { name: /^Getting started/ }),
+    ).toBeNull();
+  });
+
+  it("shows nothing of a finished start this browser never saw open", async () => {
+    serve({ view: () => empty });
+    renderIn("en", <Now />);
+    expect(
+      await screen.findByText(messages.en.now.attention.empty),
+    ).toBeTruthy();
+    expect(
+      screen.queryByRole("region", { name: /^Getting started/ }),
+    ).toBeNull();
+    await vi.waitFor(() =>
+      expect(readStartRecord()).toEqual({
+        open: false,
+        done: ["questions", "document", "review"],
+      }),
+    );
+  });
+});
+
 describe("Now: the dashboard", () => {
   beforeEach(() => {
     fetchMock.mockReset();
+    // A record of a start seen open would show the finished start once more.
+    localStorage.clear();
   });
   afterEach(() => vi.useRealTimers());
 
@@ -402,6 +552,15 @@ describe("Now: the dashboard", () => {
         name: /October 23/,
       }),
     ).toBeNull();
+    // Its row leaves the list (hidden from then on), and is gone once it has.
+    expect(
+      region("Needs your attention").querySelector("[data-leaving]"),
+    ).not.toBeNull();
+    await vi.waitFor(() =>
+      expect(
+        region("Needs your attention").querySelector("[data-leaving]"),
+      ).toBeNull(),
+    );
     const entry = within(region("Coming up")).getByRole("article");
     within(entry).getByRole("heading", { name: "Reconsideration request" });
     // The entry's actions stay on Now.

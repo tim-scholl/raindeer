@@ -1,9 +1,9 @@
 "use client";
 
-import { FileText, LoaderCircle } from "lucide-react";
+import { FileText, Inbox, LoaderCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useId } from "react";
+import { useId, useRef } from "react";
 
 import {
   DocumentName,
@@ -12,6 +12,7 @@ import {
 } from "@/app/(app)/documents/document-status";
 import { DraftSummaryCard, linkClass } from "@/components/objects/entry-cards";
 import { FindingCard } from "@/components/objects/finding-card";
+import { LeavingList } from "@/components/ui/leaving-list";
 import type { components } from "@/lib/api/schema";
 
 import { Section } from "./section";
@@ -41,7 +42,10 @@ export function documentsNeedingAttention(
   );
 }
 
-/** Findings first (in the view's order: most severe, then newest), then documents, then drafts. */
+/**
+ * Findings first (in the view's order: most severe, then newest), then documents, then drafts. A
+ * row that is handled (tracked, dismissed, reviewed) leaves the list instead of vanishing.
+ */
 export function AttentionList({
   findings,
   documents,
@@ -52,24 +56,32 @@ export function AttentionList({
   drafts: S["DraftSummary"][];
 }) {
   const t = useTranslations("now.attention");
-  const empty =
-    findings.length === 0 && documents.length === 0 && drafts.length === 0;
+  const section = useRef<HTMLElement>(null);
   return (
-    <Section title={t("title")}>
-      {empty && (
-        <p className="border-t border-border py-4 text-sm text-muted-foreground">
-          {t("empty")}
-        </p>
-      )}
-      {findings.map((finding) => (
-        <FindingCard key={finding.id} finding={finding} />
-      ))}
-      {documents.map((document) => (
-        <DocumentRow key={document.id} document={document} />
-      ))}
-      {drafts.map((draft) => (
-        <DraftSummaryCard key={draft.id} draft={draft} />
-      ))}
+    <Section ref={section} title={t("title")} icon={Inbox}>
+      <LeavingList
+        // Shown once the last row has left, not under it while it fades.
+        empty={
+          <p className="border-t border-border py-4 text-sm text-muted-foreground">
+            {t("empty")}
+          </p>
+        }
+        focusFallback={() => section.current}
+        entries={[
+          ...findings.map((finding) => ({
+            key: `finding-${finding.id}`,
+            node: <FindingCard finding={finding} />,
+          })),
+          ...documents.map((document) => ({
+            key: `document-${document.id}`,
+            node: <DocumentRow document={document} />,
+          })),
+          ...drafts.map((draft) => ({
+            key: `draft-${draft.id}`,
+            node: <DraftSummaryCard draft={draft} />,
+          })),
+        ]}
+      />
     </Section>
   );
 }

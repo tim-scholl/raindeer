@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleUserRound } from "lucide-react";
+import { ChevronsUpDown, CircleUserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -75,12 +75,18 @@ export function UserMenu() {
             current && "font-semibold text-foreground lg:bg-card lg:shadow-xs",
           )}
         >
-          <span className="flex h-7 w-12 items-center justify-center lg:w-auto">
+          <span className="flex h-7 w-12 shrink-0 items-center justify-center rounded-full lg:size-8 lg:bg-secondary lg:text-secondary-foreground">
             <CircleUserRound aria-hidden size={20} strokeWidth={1.7} />
           </span>
           <span className="text-center leading-tight lg:text-left">
             {t("account")}
           </span>
+          <ChevronsUpDown
+            aria-hidden
+            size={16}
+            strokeWidth={1.7}
+            className="ml-auto text-muted-foreground max-lg:hidden"
+          />
         </button>
       </PopoverTrigger>
       <PopoverContent

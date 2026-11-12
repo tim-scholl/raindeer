@@ -12,6 +12,14 @@ async function expectNoOverflow(page: Page) {
   expect(overflowing).toEqual([]);
 }
 
+// `RAINDEER_SCREENSHOTS=1 just e2e shell` also saves the shell's screenshots (10.2's names, task 10.15).
+const SCREENSHOTS = process.env.RAINDEER_SCREENSHOTS === "1";
+const device = {
+  "side bar": "desktop",
+  rail: null,
+  "mobile bar": "mobile",
+} as const;
+
 // The side bar from 1024 px, the icon rail from 768 px, the mobile bar below (task 10.2).
 const layouts = [
   { width: 1280, layout: "side bar" },
@@ -63,6 +71,11 @@ test("the shell on Now: side bar, rail and mobile bar, in both themes", async ({
         }
         await expectNoSeriousViolations(page);
         await expectNoOverflow(page);
+        if (SCREENSHOTS && device[layout])
+          await page.screenshot({
+            path: `../docs/tasks/screenshots/10.2-now-${device[layout]}-${colorScheme}.png`,
+            animations: "disabled",
+          });
 
         // The user menu, or the "More" sheet on a phone; Escape closes it and focus returns.
         const trigger = layout === "mobile bar" ? more : account;
@@ -87,6 +100,12 @@ test("the shell on Now: side bar, rail and mobile bar, in both themes", async ({
         await page.keyboard.press("Escape");
         await expect(panel).toBeHidden();
         await expect(trigger).toBeFocused();
+        // The sheet's own close button, on top of its sticky header, closes it by pointer too.
+        if (layout === "mobile bar") {
+          await trigger.click();
+          await panel.getByRole("button", { name: "Close" }).click();
+          await expect(panel).toBeHidden();
+        }
       });
     }
 });
@@ -130,4 +149,25 @@ test("the side bar's indicator moves to the entry of the page", async ({
     "page",
   );
   await expect.poll(indicatorTop).toBe(await top("Documents"));
+});
+
+// The shell's parts on the component page, closed (10.2's names; open ones are checked on Now).
+test("the shell's parts on the component page", async ({ page }) => {
+  test.skip(!SCREENSHOTS, "only takes screenshots");
+  for (const colorScheme of ["light", "dark"] as const)
+    for (const [name, width] of [
+      ["desktop", 1280],
+      ["mobile", 360],
+    ] as const) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+      await page.goto("/styleguide");
+      // The id is the heading's; the section is the region it names.
+      await page
+        .getByRole("region", { name: "Shell", exact: true })
+        .screenshot({
+          path: `../docs/tasks/screenshots/10.2-styleguide-${name}-${colorScheme}.png`,
+          animations: "disabled",
+        });
+    }
 });

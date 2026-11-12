@@ -8,7 +8,7 @@ import { Logo, LogoMark, Wordmark } from "@/components/shell/logo";
 import { navItems } from "@/components/shell/nav-items";
 import { NavLink } from "@/components/shell/nav-link";
 import { counted } from "@/components/shell/use-nav-counts";
-import { AccountSection } from "@/components/shell/user-menu";
+import { AccountSection, UserMenu } from "@/components/shell/user-menu";
 import { ThemeSwitch } from "@/components/shell/theme-switch";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -488,6 +488,10 @@ function ShellDemo() {
             </li>
           ))}
         </ul>
+        {/* The side bar's foot: the user menu's trigger (task 10.15). */}
+        <div className="border-t border-border pt-3">
+          <UserMenu />
+        </div>
       </div>
       <div className="flex w-max min-w-64 flex-col gap-1 rounded-xl border border-border bg-popover p-2 text-sm text-popover-foreground shadow-lg">
         <AccountSection onNavigate={() => {}} />
@@ -573,7 +577,7 @@ export function Styleguide({
       <Section
         id="shell"
         title="Shell"
-        note="The side bar's entries with counts (TEST values) and the user menu (task 10.2)."
+        note="The side bar's entries with counts (TEST values), the user menu's trigger and its contents (tasks 10.2, 10.15)."
       >
         <Both>
           <ShellDemo />

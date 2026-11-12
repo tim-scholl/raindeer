@@ -1,28 +1,44 @@
-import { useId, type ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
+import { useId, type ReactNode, type Ref } from "react";
 
-/** A titled card of Now, with an optional link beside the title ("All benefits"). */
+import { Card, CardHead } from "@/components/ui/card";
+
+/**
+ * A titled card of Now: the card's head (its icon, the title, an optional link beside it, "All
+ * benefits") over the section's rows. With `ref` the section can take the focus from a script
+ * (a row that had it leaving), announced by its name.
+ */
 export function Section({
   title,
+  icon,
   aside,
+  ref,
   children,
 }: {
   title: string;
+  icon: LucideIcon;
   aside?: ReactNode;
+  ref?: Ref<HTMLElement>;
   children: ReactNode;
 }) {
   const id = useId();
   return (
     <section
+      ref={ref}
       aria-labelledby={id}
-      className="rounded-xl border border-border bg-card px-card pt-5 pb-2 shadow-xs"
+      tabIndex={ref ? -1 : undefined}
+      className="rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pb-3 text-sm font-medium">
-        <h2 id={id} className="type-section">
-          {title}
-        </h2>
-        {aside}
-      </div>
-      {children}
+      <Card className="pb-2">
+        <CardHead
+          icon={icon}
+          title={title}
+          titleId={id}
+          aside={aside}
+          className="items-center pb-3"
+        />
+        <div className="px-card">{children}</div>
+      </Card>
     </section>
   );
 }

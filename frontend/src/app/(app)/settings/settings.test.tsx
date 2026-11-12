@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PreferencesForm } from "@/app/welcome/preferences-form";
+import { readStartRecord, writeStartRecord } from "@/lib/start-record";
 import { renderIn, violations } from "@/test-utils";
 
 import { Account } from "./account";
@@ -102,7 +103,13 @@ describe("Settings", () => {
       .spyOn(HTMLFormElement.prototype, "requestSubmit")
       .mockImplementation(function (this: HTMLFormElement) {
         expect(this.getAttribute("action")).toBe("/auth/logout");
+        // What requestSubmit does first; jsdom doesn't navigate on a dispatched event.
+        this.dispatchEvent(
+          new Event("submit", { bubbles: true, cancelable: true }),
+        );
       });
+    // The guided start's record goes with the session, as on the menu's sign-out.
+    writeStartRecord({ open: true, done: ["questions"] });
     const user = userEvent.setup();
     // As on the page: `me` is in view, and a refetch after the deletion would register again.
     renderIn(
@@ -129,6 +136,7 @@ describe("Settings", () => {
     const before = meRequests();
     await user.click(remove);
     await vi.waitFor(() => expect(signOut).toHaveBeenCalledOnce());
+    expect(readStartRecord()).toBeNull();
     expect(sent).toEqual([["delete_account", { confirm: true }]]);
     expect(meRequests()).toBe(before);
     expect(

@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHead } from "@/components/ui/card";
 import { IconTile } from "@/components/ui/icon-tile";
+import { LeavingList } from "@/components/ui/leaving-list";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { StatTile } from "@/components/ui/stat-tile";
 import { StatusChip } from "@/components/ui/status-chip";
@@ -416,6 +417,51 @@ function Replay({
   );
 }
 
+const leaveRows = ["Deadline found", "Check what was read", "A draft waits"];
+
+/** motion-leave through LeavingList: a handled row fades, then its space closes. */
+function LeaveDemo() {
+  const [rows, setRows] = useState(leaveRows);
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm">
+          <code>motion-leave</code>
+          <span className="text-muted-foreground">
+            : a handled row leaving a list (LeavingList)
+          </span>
+        </p>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() =>
+            setRows((current) =>
+              current.length === leaveRows.length
+                ? current.filter((row) => row !== leaveRows[1])
+                : leaveRows,
+            )
+          }
+        >
+          <Play /> Play the leave
+        </Button>
+      </div>
+      <div className="flex flex-col rounded-xl border border-border bg-card px-3">
+        <LeavingList
+          entries={rows.map((row) => ({
+            key: row,
+            node: (
+              <div className="flex items-center gap-3 border-t border-border py-3">
+                <IconTile icon={FileText} size="sm" />
+                <span className="type-item">{row}</span>
+              </div>
+            ),
+          }))}
+        />
+      </div>
+    </div>
+  );
+}
+
 /** Every motion utility of ADR-0032 with a replay control, and the way to the page transition. */
 export function MotionUtilitiesDemo() {
   return (
@@ -470,6 +516,31 @@ export function MotionUtilitiesDemo() {
             </p>
           </CardContent>
         </Card>
+      </Replay>
+      <LeaveDemo />
+      <Replay
+        label="Complete a step"
+        utility="motion-pop, motion-grow"
+        note="a step of the guided start completing: its check pops in, its part of the bar grows; once per step"
+      >
+        <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
+          <div aria-hidden className="flex gap-1.5">
+            <span className="h-1.5 flex-1 rounded-full bg-muted">
+              <span className="block h-full rounded-full bg-primary" />
+            </span>
+            <span className="h-1.5 flex-1 rounded-full bg-muted">
+              <span className="motion-grow block h-full rounded-full bg-primary" />
+            </span>
+            <span className="h-1.5 flex-1 rounded-full bg-muted" />
+          </div>
+          <div className="flex items-center gap-3">
+            <StepCircle number={1} state="done" />
+            <StepCircle number={2} state="done" moment />
+            <StepCircle number={3} state="next" />
+            <span className="type-item">Add your first document</span>
+            <StatusChip tone="success">Done</StatusChip>
+          </div>
+        </div>
       </Replay>
       <div className="flex flex-col gap-2">
         <p className="text-sm">

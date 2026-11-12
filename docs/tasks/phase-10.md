@@ -561,7 +561,7 @@ Notes:
   `docs/tasks/screenshots/10.1-styleguide-{desktop,mobile}-{light,dark}.png`.
 
 ## 10.15 The shell and Now in the new look
-Status: todo
+Status: done
 Depends on: 10.14
 Suggested model: opus high
 
@@ -580,17 +580,62 @@ Files: `frontend/src/components/shell/`, `frontend/src/app/(app)/layout.tsx`,
 `frontend/e2e/`, `docs/tasks/screenshots/`.
 
 Done when:
-- [ ] The screen rule holds for the shell at 1280, 900 and 360 px and for Now with Aleksi's
+- [x] The screen rule holds for the shell at 1280, 900 and 360 px and for Now with Aleksi's
   file, an empty file and a half-started one
-- [ ] Their screenshots (10.2's and 10.3's names) are retaken, and the owner looked at them
-- [ ] `just e2e` passes without a story waiting on an animation's time
-- [ ] `just lint test` green
+- [x] Their screenshots (10.2's and 10.3's names) are retaken, and the owner looked at them
+- [x] `just e2e` passes without a story waiting on an animation's time
+- [x] `just lint test` green
 
 Notes:
 - The proof of the look on two real screens before the nine still to come are built in it.
 - From 10.14: `(app)/template.tsx` animates between sections only; a template remounts only
   when its own child segment changes, so a list-to-item transition needs a template at the
   list's segment (ADR-0032, "Known limits").
+- Done 2026-11-12 on `phase-10/ui-redesign`. The owner approved the screenshots (2026-11-12).
+- Plan approved by the owner as proposed (2026-11-12), with both recommendations: the moments
+  remembered by the browser, and the finished start shown once more.
+- What it is. Shell (`app-shell.tsx`, `nav-link.tsx`, `user-menu.tsx`): the phone's top bar
+  sticky on `surface-bar` (the logo only), the mobile bar on `surface-float`, the current
+  entry's icon on the brand-subtle ground (a pill on a phone and in the rail, a rounded square
+  in the side bar, beside the moving indicator), the account trigger with its icon on a tinted
+  circle and a chevron, the "More" sheet's header sticky on `surface-bar`. Now: `PageHeader
+  band` (the shell paints `glow-header` on `main` when a band is in it: on the header alone the
+  glow ended at a hard edge), sections as cards with `CardHead` and an icon (`Section`), the
+  tiles with icons and the expected total in `tone="brand"`, the page's sections entering with
+  `motion-stagger`, the guided start as a card with the progress as its eyebrow, `StepCircle`
+  and the next step highlighted.
+- New shared parts (ADR-0032, "Added in task 10.15"): `motion-leave` and `LeavingList` (a
+  handled row fades and closes up, inert and hidden meanwhile; the list's empty line shows only
+  once it has gone; the focus moves to the section when the row that had it leaves), used by
+  the attention list; `motion-pop` and `motion-grow` with `StepCircle moment`, the step
+  moment, after an entrance's time so it doesn't play while its card arrives; each with its
+  fade-only form and on the component page (with the account trigger in the shell's parts).
+- The moments: `lib/start-record.ts` keeps `{open, done}` (step names) in `localStorage`;
+  cleared by the menu's sign-out and by the account deletion's. A step shown done for the first
+  time gets its moment; when all are done the start shows once more, finished, where this
+  browser saw it open. Not keyed per user (`GET /v1/me` has no id): a session that ends without
+  signing out leaves the record to the next user of the browser, who may see a moment or the
+  finished start once; only step names are stored.
+- No user-facing text is new or changed (the component page's labels are English and not
+  user-facing); no API or model request changed. Not done: a shared element from Now's latest
+  documents into a document (its template belongs to Documents, 10.4).
+- Review (`reviewer`, Opus). Blocking, fixed: the sheet's sticky header covered its close button
+  (`z-10` dropped; `shell.spec.ts` now closes the sheet by the button too). Fixed: the account
+  deletion's sign-out clears the record; focus and the empty line when the last row leaves; the
+  moment waits for the card's entrance; the record compared by step names; `startDisplay`
+  tested directly; the Now test proves the row leaving. Left: `LEAVE_MS` (500 ms) is tied to
+  `--motion-slower` by a comment, not a test.
+- Evidence: `components/ui/leaving-list.test.tsx` (12), `lib/start-record.test.ts` (4),
+  `now/now.test.tsx` (the moments, `startDisplay`, the row leaving), `app-shell.test.tsx` and
+  `settings.test.tsx` (the record cleared on both sign-outs). `e2e/foundations.spec.ts`:
+  `leave`, `pop` and `grow` moving without the preference and only fading with it, now sampled
+  frame by frame (one full run missed the 400 ms leave with a single read); `now.spec.ts`: the
+  finished start once, then gone after a reload; `shell.spec.ts`: the sheet's close button.
+  `just e2e` 29 / 29 on the demo stack. `just lint test` green (backend 8177 passed, 4 skipped;
+  frontend 510, then 517 after the review's fixes with the frontend checks again; the backend
+  unchanged since). Screenshots: `docs/tasks/screenshots/10.2-{now,styleguide}-{desktop,mobile}-{light,dark}.png`,
+  `10.3-now-{empty,started,aleksi}-{desktop,mobile}-{light,dark}.png`; the component page's
+  `10.1-styleguide-*` retaken with them.
 
 ## 10.4 Documents: an overview in groups, and the types that aren't read
 Status: todo

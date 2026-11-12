@@ -108,21 +108,27 @@ function motion(page: Page) {
 
 /**
  * Starts every motion utility of ADR-0032 by its replay control, then hovers a card that lifts;
- * the page's spinners and skeletons run by themselves.
+ * the page's spinners and skeletons run by themselves. Returns what every animation changed
+ * meanwhile, sampled frame by frame: a short one (a row leaving, then removed) may be over
+ * before a single read under a loaded run.
  */
 async function setInMotion(page: Page) {
   await page.goto(PAGE);
+  const seen = await sampleAnimations(page);
   for (const name of [
     "Play the entrance",
     "Play the stagger",
     "Play the reveal",
     "Light the antler tips",
+    "Play the leave",
+    "Complete a step",
   ])
     await page.getByRole("button", { name }).first().click();
   await page
     .getByRole("link", { name: /Hover or focus it/ })
     .first()
     .hover();
+  return seen;
 }
 
 test("without a preference, the page has motion to turn off", async ({
@@ -134,22 +140,31 @@ test("without a preference, the page has motion to turn off", async ({
 
 test("reduced motion leaves only opacity changes", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await setInMotion(page);
+  const seen = await setInMotion(page);
   expect(await motion(page)).toEqual([]);
+  // Sampled: `name | where | properties`, each changing opacity or nothing at all.
+  expect(
+    (await seen()).filter((entry) => !/\| (opacity)?$/.test(entry)),
+  ).toEqual([]);
 });
 
 // ADR-0032's utilities by the keyframes they run; each must be seen moving without the
 // preference, so the reduced-motion check below can't pass by finding nothing.
 test("every motion utility moves without a preference", async ({ page }) => {
-  await setInMotion(page);
-  const found = (await motion(page)).join("\n");
-  for (const moving of [
-    "animation rise translate", // motion-enter and motion-stagger
-    "animation unfold clipPath", // motion-reveal
-    "animation tip-light scale", // the logo's antler tips
-    "transition translate", // motion-lift
+  const seen = await setInMotion(page);
+  expect((await motion(page)).join("\n")).toContain("transition translate"); // motion-lift
+  const sampled = (await seen()).join("\n");
+  for (const [keyframes, property] of [
+    ["rise", "translate"], // motion-enter and motion-stagger
+    ["unfold", "clipPath"], // motion-reveal
+    ["tip-light", "scale"], // the logo's antler tips
+    ["leave", "gridTemplateRows"], // motion-leave, a row leaving a list
+    ["pop", "scale"], // motion-pop, a step completing
+    ["grow", "scale"], // motion-grow, its part of the bar
   ])
-    expect(found).toContain(moving);
+    expect(sampled).toMatch(
+      new RegExp(`^${keyframes} \\| .* \\| .*\\b${property}\\b`, "m"),
+    );
 });
 
 /**

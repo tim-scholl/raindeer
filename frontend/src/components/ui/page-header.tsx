@@ -6,7 +6,9 @@ import { cn } from "@/lib/utils";
 /**
  * The top of a page: its one h1, a line on what it's for, and the page's own actions. `eyebrow` is
  * a short tracked line above the title (today's date, the authority). The page's own gap spaces it from
- * what follows.
+ * what follows. `band` marks it as the page's header band: the shell then paints the brand glow
+ * behind the top of its content area (ADR-0032), so the glow fades out on its own instead of
+ * ending at the header's edge.
  */
 function PageHeader({
   title,
@@ -14,6 +16,7 @@ function PageHeader({
   description,
   actions,
   titleRef,
+  band = false,
   className,
 }: {
   title: ReactNode;
@@ -21,11 +24,13 @@ function PageHeader({
   description?: ReactNode;
   actions?: ReactNode;
   titleRef?: Ref<HTMLHeadingElement>;
+  band?: boolean;
   className?: string;
 }) {
   return (
     <header
       data-slot="page-header"
+      data-band={band || undefined}
       className={cn(
         "flex flex-wrap items-end justify-between gap-x-6 gap-y-3",
         className,

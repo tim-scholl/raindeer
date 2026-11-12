@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useId } from "react";
 
 import { Badge } from "@/components/ui/badge";
+import { clearStartRecord } from "@/lib/start-record";
 import { cn } from "@/lib/utils";
 
 import type { CountKey } from "./use-nav-counts";
@@ -83,11 +84,12 @@ export function NavLink({
           current ? "font-semibold text-foreground" : entryHover,
         )}
       >
+        {/* The current entry's icon on a brand-tinted ground: a pill on a phone and in the rail, a
+            rounded square in the side bar (ADR-0032's card head). */}
         <span
           className={cn(
-            "flex h-7 w-12 items-center justify-center rounded-full lg:w-auto",
-            current &&
-              "max-md:bg-brand-subtle max-md:text-brand-subtle-foreground",
+            "flex h-7 w-12 shrink-0 items-center justify-center rounded-full transition-colors duration-(--motion-base) ease-standard lg:size-8 lg:rounded-lg",
+            current && "bg-brand-subtle text-brand-subtle-foreground",
           )}
         >
           <Icon aria-hidden size={20} strokeWidth={1.7} />
@@ -145,11 +147,14 @@ export function RowLink({
   );
 }
 
-/** A form POST, so the logout route can check the Origin (ADR-0026). */
+/**
+ * A form POST, so the logout route can check the Origin (ADR-0026). The guided start's record goes
+ * with the session, so the next user of this browser gets their own moments.
+ */
 export function SignOut({ className }: { className?: string }) {
   const t = useTranslations("auth");
   return (
-    <form action="/auth/logout" method="post">
+    <form action="/auth/logout" method="post" onSubmit={clearStartRecord}>
       <button type="submit" className={cn(rowClass, className)}>
         <LogOut aria-hidden size={20} strokeWidth={1.7} />
         {t("signOut")}
