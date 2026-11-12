@@ -51,6 +51,7 @@ describe("proxy", () => {
     ["/offline/x", true],
     // Development only (404 in a production build), and it holds no data.
     ["/styleguide", false],
+    ["/styleguide/transition/a", false],
     ["/styleguides", true],
     ["/sw.js", false],
     ["/manifest.webmanifest", false],

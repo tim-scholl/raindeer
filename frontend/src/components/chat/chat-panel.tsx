@@ -209,7 +209,7 @@ function Chat({
         aria-label={conversation.title}
         className="sticky top-10 hidden h-[calc(100dvh-5rem)] flex-col gap-3 rounded-[14px] border border-border bg-card px-5 pt-5 pb-4 xl:flex"
       >
-        <h2 className="text-base font-semibold">{conversation.title}</h2>
+        <h2 className="type-item">{conversation.title}</h2>
         <ConversationView {...conversation} />
       </aside>
       <div className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] md:bottom-4 xl:hidden">
@@ -271,7 +271,7 @@ function ConversationView({ busy, status, problem, ask }: Conversation) {
         role="log"
         className="flex min-h-0 grow flex-col gap-4 overflow-y-auto"
       >
-        <p className="font-heading leading-relaxed">{t("intro")}</p>
+        <p className="leading-relaxed">{t("intro")}</p>
         <ThreadPrimitive.Messages
           components={{ UserMessage, AssistantMessage }}
         />

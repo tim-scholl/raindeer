@@ -88,7 +88,7 @@ function DocumentRow({ document }: { document: S["DocumentItem"] }) {
         <Icon aria-hidden className="size-5" strokeWidth={1.7} />
       </span>
       <div className="flex min-w-0 grow flex-col gap-1.5">
-        <h3 id={id} className="text-base font-semibold first-letter:uppercase">
+        <h3 id={id} className="type-item first-letter:uppercase">
           <DocumentName document={document} />
         </h3>
         <DocumentStatus document={document} />

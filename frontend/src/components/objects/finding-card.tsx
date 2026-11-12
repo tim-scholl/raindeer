@@ -71,7 +71,7 @@ export function FindingCard({
         <Icon aria-hidden className="size-5" strokeWidth={1.7} />
       </span>
       <div className="flex min-w-0 grow flex-col gap-1.5">
-        <h3 id={headingId} className="text-base font-semibold">
+        <h3 id={headingId} className="type-item">
           {title}
         </h3>
         <p className="text-sm leading-normal text-secondary-foreground">

@@ -121,7 +121,7 @@ function Facts({ facts }: { facts: S["FactItem"][] }) {
   const valueOf = useFactValue();
   return (
     <section aria-labelledby="facts-title" className="flex flex-col gap-3">
-      <h2 id="facts-title" className="font-heading text-xl font-medium">
+      <h2 id="facts-title" className="type-section">
         {t("detail.facts")}
       </h2>
       <ul className="flex flex-col gap-3">
@@ -157,7 +157,7 @@ function Decisions({ decisions }: { decisions: S["DecisionSummary"][] }) {
   const format = useValueFormat();
   return (
     <section aria-labelledby="decisions-title" className="flex flex-col gap-3">
-      <h2 id="decisions-title" className="font-heading text-xl font-medium">
+      <h2 id="decisions-title" className="type-section">
         {t("detail.decisions")}
       </h2>
       <ul className="flex flex-col gap-3">

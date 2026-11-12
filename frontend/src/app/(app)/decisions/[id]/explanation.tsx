@@ -78,7 +78,7 @@ function Modes({ modes: explanation }: { modes: S["ExplanationModes"] }) {
   const { claims, removed_claims } = explanation[mode];
   return (
     <div className="flex flex-col gap-4 pb-2">
-      <div className="font-heading text-xl leading-snug">
+      <div className="type-section">
         <Claim claim={explanation.headline} />
       </div>
       <div

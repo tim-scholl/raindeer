@@ -1,17 +1,8 @@
 "use client";
 
-import {
-  Bell,
-  CalendarClock,
-  FileText,
-  LayoutGrid,
-  List,
-  Play,
-  Plus,
-  Upload,
-} from "lucide-react";
+import { Bell, FileText, LayoutGrid, List, Plus, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState } from "react";
 
 import { Logo, LogoMark, Wordmark } from "@/components/shell/logo";
 import { navItems } from "@/components/shell/nav-items";
@@ -35,67 +26,20 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatTile } from "@/components/ui/stat-tile";
 import { StatusChip } from "@/components/ui/status-chip";
+import type { Locale } from "@/i18n/locale";
 import { cn } from "@/lib/utils";
 
-type Look = { theme: "light" | "dark"; name: string };
-
-const LIGHT: Look = { theme: "light", name: "Light" };
-const DARK: Look = { theme: "dark", name: "Dark" };
-
-/** A region in one theme, whatever the page's own theme. */
-function Panel({ look, children }: { look: Look; children: ReactNode }) {
-  return (
-    <section
-      aria-label={look.name}
-      data-theme={look.theme}
-      className="flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-background p-5 text-foreground sm:p-6"
-    >
-      <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-        {look.name}
-      </p>
-      {children}
-    </section>
-  );
-}
-
-/** The same content in the light and the dark theme, side by side. */
-function Both({ children }: { children: ReactNode }) {
-  return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <Panel look={LIGHT}>{children}</Panel>
-      <Panel look={DARK}>{children}</Panel>
-    </div>
-  );
-}
-
-function Section({
-  id,
-  title,
-  note,
-  children,
-}: {
-  id: string;
-  title: string;
-  note?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <section aria-labelledby={id} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h2
-          id={id}
-          className="font-heading text-2xl font-medium tracking-tight"
-        >
-          {title}
-        </h2>
-        {note && (
-          <p className="max-w-prose text-sm text-muted-foreground">{note}</p>
-        )}
-      </div>
-      {children}
-    </section>
-  );
-}
+import { Both, Section } from "./parts";
+import {
+  FloatDemo,
+  GlowDemo,
+  HoverDemo,
+  MotionUtilitiesDemo,
+  SurfacesDemo,
+  TypeScaleDemo,
+  TypeSpecimen,
+  type Specimen,
+} from "./refresh";
 
 /** A screen in miniature: what a ground looks like with the app on it. TEST values. */
 function ScreenSample() {
@@ -111,9 +55,7 @@ function ScreenSample() {
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-4 bg-background p-4">
         <div className="flex flex-col gap-1">
-          <p className="font-heading text-2xl font-medium tracking-tight">
-            Now
-          </p>
+          <p className="type-title">Now</p>
           <p className="text-sm text-muted-foreground">
             What needs you this week.
           </p>
@@ -395,63 +337,24 @@ function NumbersDemo() {
   );
 }
 
-function TypeDemo() {
+function MotionTokens() {
   return (
-    <div className="flex flex-col gap-2">
-      <p className="font-heading text-4xl font-medium tracking-tight">
-        Newsreader 36
-      </p>
-      <p className="font-heading text-3xl font-medium tracking-tight">
-        Page title 30
-      </p>
-      <p className="font-heading text-xl font-medium tracking-tight">
-        Card title 20
-      </p>
-      <p>Public Sans 16: body text, labels and values.</p>
-      <p className="text-sm text-muted-foreground">
-        Public Sans 14, muted: secondary lines.
-      </p>
-    </div>
-  );
-}
-
-function MotionDemo() {
-  const [shown, setShown] = useState(true);
-  return (
-    <div className="flex flex-col gap-3">
-      <ul className="text-sm text-muted-foreground">
-        <li>
-          <code>--motion-fast</code> 120 ms: press, hover, a chip
-        </li>
-        <li>
-          <code>--motion-base</code> 180 ms: a card&apos;s lift, a list entering
-        </li>
-        <li>
-          <code>--motion-slow</code> 240 ms: a drawer or sheet
-        </li>
-        <li>With reduced motion, only opacity changes remain.</li>
-      </ul>
-      <Button
-        variant="outline"
-        className="w-fit"
-        onClick={() => {
-          setShown(false);
-          requestAnimationFrame(() => setShown(true));
-        }}
-      >
-        <Play /> Play the entrance
-      </Button>
-      {shown && (
-        <Card className="animate-in duration-(--motion-base) ease-standard fade-in-0 slide-in-from-bottom-2">
-          <CardContent className="flex-row items-center gap-3">
-            <CalendarClock aria-hidden className="size-5 text-primary" />
-            <span className="text-sm">
-              A card entering: a fade and 8 px of travel.
-            </span>
-          </CardContent>
-        </Card>
-      )}
-    </div>
+    <ul className="text-sm text-muted-foreground">
+      <li>
+        <code>--motion-fast</code> 120 ms: press, hover, a chip
+      </li>
+      <li>
+        <code>--motion-base</code> 180 ms: a card&apos;s lift, a toggle
+      </li>
+      <li>
+        <code>--motion-slow</code> 240 ms: a drawer or sheet, a page arriving
+      </li>
+      <li>
+        <code>--motion-slower</code> 400 ms with <code>ease-enter</code>: what
+        enters or moves
+      </li>
+      <li>With reduced motion, only opacity changes remain.</li>
+    </ul>
   );
 }
 
@@ -593,14 +496,65 @@ function ShellDemo() {
   );
 }
 
-export function Styleguide() {
+export function Styleguide({
+  specimens,
+}: {
+  specimens: Record<Locale, Specimen>;
+}) {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-12 px-gutter py-page sm:px-page">
       <PageHeader
         title="Components"
-        description="The tokens and shared components of ADR-0031 in both themes: the reference for phase 10's screens. Development only."
+        description="The tokens and shared components of ADR-0031 and ADR-0032 in both themes: the reference for phase 10's screens. Development only."
         actions={<ThemeSwitch />}
       />
+
+      <Section
+        id="typeface"
+        title="Typeface"
+        note="Manrope for headings and display figures over Inter for everything else (ADR-0032; owner, 2026-11-12), on Now's own texts with an amount and dates (TEST values)."
+      >
+        <Both>
+          <TypeSpecimen specimens={specimens} />
+        </Both>
+      </Section>
+
+      <Section
+        id="depth"
+        title="Depth"
+        note="Three treatments beyond the shadow steps (ADR-0032). Text on each passes the contrast rule at the weakest point of what can be behind it (design-tokens.test.ts)."
+      >
+        <Both>
+          <GlowDemo tagline={specimens.fi.tagline} />
+        </Both>
+        <Both>
+          <FloatDemo />
+        </Both>
+        <Both>
+          <HoverDemo />
+        </Both>
+      </Section>
+
+      <Section
+        id="motion"
+        title="Motion"
+        note="The motion utilities, each with a replay control, and the two pages that show a navigation with React's ViewTransition."
+      >
+        <Both>
+          <MotionTokens />
+          <MotionUtilitiesDemo />
+        </Both>
+      </Section>
+
+      <Section
+        id="surfaces"
+        title="Surfaces"
+        note="The card's head, the highlighted card, step circles and the stat tile's display figure (ADR-0032)."
+      >
+        <Both>
+          <SurfacesDemo />
+        </Both>
+      </Section>
 
       <Section id="themes" title="Light and dark">
         <Both>
@@ -632,9 +586,13 @@ export function Styleguide() {
         </Both>
       </Section>
 
-      <Section id="type" title="Type and numbers">
+      <Section
+        id="type"
+        title="Type scale and numbers"
+        note="Seven steps; a screen sets its headings and figures with these and writes no size of its own."
+      >
         <Both>
-          <TypeDemo />
+          <TypeScaleDemo />
           <NumbersDemo />
         </Both>
       </Section>
@@ -656,12 +614,6 @@ export function Styleguide() {
       <Section id="shape" title="Elevation, radius, spacing">
         <Both>
           <ShapesDemo />
-        </Both>
-      </Section>
-
-      <Section id="motion" title="Motion">
-        <Both>
-          <MotionDemo />
         </Both>
       </Section>
     </div>

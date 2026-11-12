@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { FileText } from "lucide-react";
 import { describe, expect, it, vi } from "vitest";
 
-import { violations } from "@/test-utils";
+import { textsOver, violations } from "@/test-utils";
 
 import { Badge } from "./badge";
 import { Button } from "./button";
@@ -11,15 +11,18 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardHead,
   CardHeader,
   CardTitle,
 } from "./card";
 import { EmptyState } from "./empty-state";
+import { IconTile } from "./icon-tile";
 import { PageHeader } from "./page-header";
 import { SegmentedControl } from "./segmented-control";
 import { Skeleton } from "./skeleton";
 import { StatTile } from "./stat-tile";
 import { StatusChip, type StatusTone } from "./status-chip";
+import { StepCircle } from "./step-circle";
 
 describe("Button", () => {
   it("is busy and can't be pressed again while pending", async () => {
@@ -159,6 +162,90 @@ describe("StatTile", () => {
   });
 });
 
+describe("StatTile's figure", () => {
+  it("is the served value from the first frame and never another number", async () => {
+    const { container } = render(
+      <StatTile
+        className="motion-enter"
+        label="Expected each month"
+        value={"1\u00a0506,55\u00a0€"}
+        tone="brand"
+      />,
+    );
+    expect(await textsOver(container.querySelector("dd")!)).toEqual([
+      "1\u00a0506,55\u00a0€",
+    ]);
+  });
+
+  it("takes the brand hue only through its token", () => {
+    const { container } = render(
+      <StatTile label="Open" value="3" tone="brand" />,
+    );
+    expect(container.querySelector("dd")?.className).toContain("text-figure");
+  });
+});
+
+describe("Card", () => {
+  it("has a head with a tracked line above the title and what stands beside it", () => {
+    render(
+      <Card>
+        <CardHead
+          icon={FileText}
+          eyebrow="Kela"
+          title="Housing allowance"
+          aside={<a href="#all">All</a>}
+        />
+      </Card>,
+    );
+    screen.getByRole("heading", { level: 2, name: "Housing allowance" });
+    screen.getByText("Kela");
+    screen.getByRole("link", { name: "All" });
+  });
+
+  it("can take its title a level down", () => {
+    render(<CardHead title="A row's card" level={3} />);
+    screen.getByRole("heading", { level: 3, name: "A row's card" });
+  });
+
+  it("marks the one highlighted card", () => {
+    const { container } = render(
+      <>
+        <Card highlighted>Next</Card>
+        <Card>Other</Card>
+      </>,
+    );
+    expect(container.querySelectorAll("[data-highlighted]")).toHaveLength(1);
+  });
+});
+
+describe("IconTile and StepCircle", () => {
+  it("are decoration: hidden from assistive technology", () => {
+    const { container } = render(
+      <>
+        <IconTile icon={FileText} />
+        <StepCircle number={2} state="next" />
+      </>,
+    );
+    for (const element of container.children)
+      expect(element.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("show a step's number until it is done, then a check", () => {
+    const { container } = render(
+      <>
+        <StepCircle number={1} state="done" />
+        <StepCircle number={2} state="next" />
+        <StepCircle number={3} state="later" />
+      </>,
+    );
+    const [done, next, later] = container.children;
+    expect(done.textContent).toBe("");
+    expect(done.querySelector("svg")).not.toBeNull();
+    expect(next.textContent).toBe("2");
+    expect(later.textContent).toBe("3");
+  });
+});
+
 describe("Skeleton", () => {
   it("is hidden from assistive technology", () => {
     const { container } = render(<Skeleton className="h-4 w-20" />);
@@ -181,8 +268,14 @@ describe("the shared components", () => {
           <CardContent>
             <Badge>New</Badge>
             <StatusChip tone="warning">Due soon</StatusChip>
-            <StatTile label="Open" value="3" />
+            <StatTile label="Open" value="3" icon={FileText} highlighted />
             <Skeleton className="h-4" />
+          </CardContent>
+        </Card>
+        <Card highlighted>
+          <CardHead icon={FileText} eyebrow="1 of 3 done" title="Next" />
+          <CardContent>
+            <StepCircle number={1} state="done" />
           </CardContent>
         </Card>
         <SegmentedControl

@@ -169,7 +169,7 @@ export function ScenarioForm({
         }}
         className={`${card} flex flex-col gap-5 p-5`}
       >
-        <h2 id={heading} className="font-heading text-xl font-medium">
+        <h2 id={heading} className="type-section">
           {t(`type.${type}.title`)}
         </h2>
         {spec.inputs.map((input) => (

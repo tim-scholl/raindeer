@@ -104,7 +104,7 @@ export function SavedScenario({
             id="saved-heading"
             ref={heading}
             tabIndex={-1}
-            className="font-heading text-xl font-medium outline-none"
+            className="type-section outline-none"
           >
             {t(`type.${scenario.type}.title`)}
           </h2>
@@ -185,7 +185,7 @@ function Entered({
   if (entered.length === 0) return null;
   return (
     <div className="flex flex-col gap-1">
-      <h3 className="font-semibold">{t("saved.entered")}</h3>
+      <h3 className="type-item">{t("saved.entered")}</h3>
       <dl>
         {entered.map((name) => (
           <div
@@ -289,7 +289,7 @@ function ConfirmDialog({
         </SheetHeader>
         <div className="flex flex-col gap-4 px-4 text-[15px]">
           <div className="flex flex-col gap-1">
-            <h3 className="font-semibold">{t("confirm.facts")}</h3>
+            <h3 className="type-item">{t("confirm.facts")}</h3>
             <ul>
               {result.changes.map((c) => (
                 <li

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
-import { Inter, Newsreader, Public_Sans } from "next/font/google";
+import { Inter, Manrope } from "next/font/google";
 import { cookies } from "next/headers";
 
 import { ServiceWorker } from "@/components/shell/service-worker";
@@ -13,19 +13,14 @@ import { cn } from "@/lib/utils";
 import "./globals.css";
 import "./reduced-motion.css";
 
-const publicSans = Public_Sans({
+// ADR-0032 (owner, 2026-11-12): Manrope for headings and display figures, Inter for the body and
+// the wordmark (the logo file's typeface). Both variable, the latin subset.
+const manrope = Manrope({
   subsets: ["latin"],
-  variable: "--font-public-sans",
+  variable: "--font-manrope",
 });
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  axes: ["opsz"],
-  variable: "--font-newsreader",
-});
-// The wordmark's typeface only (owner, 2026-11-11; ADR-0031): the logo file's.
 const inter = Inter({
   subsets: ["latin"],
-  weight: "500",
   variable: "--font-inter",
 });
 
@@ -49,7 +44,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang={await getLocale()}
       data-theme={theme ?? undefined}
-      className={cn(publicSans.variable, newsreader.variable, inter.variable)}
+      className={cn(manrope.variable, inter.variable)}
     >
       <body>
         <ServiceWorker />

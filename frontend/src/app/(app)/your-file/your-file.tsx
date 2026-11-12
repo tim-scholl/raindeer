@@ -121,7 +121,7 @@ function Category({
   const id = useId();
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3">
-      <h2 id={id} className="font-heading text-xl font-medium">
+      <h2 id={id} className="type-section">
         {title}
       </h2>
       <ul className="flex flex-col gap-3">{children}</ul>

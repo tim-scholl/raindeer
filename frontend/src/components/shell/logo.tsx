@@ -21,13 +21,19 @@ const tips: [number, number][] = [
   [68.5, 40.5],
 ];
 
-/** The mark alone. With `title` it is an image with that name; without, decoration. */
+/**
+ * The mark alone. With `title` it is an image with that name; without, decoration. `animated`
+ * lights the antler tips in turn once, when the mark appears: a brand moment for the landing
+ * page, the sign-in and the first load, never for a working screen (ADR-0032).
+ */
 export function LogoMark({
   className,
   title,
+  animated = false,
 }: {
   className?: string;
   title?: string;
+  animated?: boolean;
 }) {
   return (
     <svg
@@ -47,7 +53,7 @@ export function LogoMark({
           <path key={d} d={d} />
         ))}
       </g>
-      <g className="fill-brand">
+      <g className={cn("fill-brand", animated && "motion-tips")}>
         {tips.map(([cx, cy]) => (
           <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={4.2} />
         ))}

@@ -180,3 +180,12 @@ The icons (`frontend/public/icons/`) are built from the mark by `frontend/script
 on the dark ground; the favicon's strokes are 1.35 times the file's, so the mark holds at 16 px.
 The web manifest: `background_color` `#F3F3F8`, `theme_color` `#161826`.
 
+## Amendments
+
+**2026-11-12 — type and motion are ADR-0032's (task 10.14).** "Type and numbers" and "Motion"
+above are replaced, and "Density and emphasis" is added to, by ADR-0032 (the design refresh):
+Manrope for headings and display figures over Inter in place of Newsreader over Public Sans, a
+type scale, card heads and depth, and motion up to 400 ms an element with page transitions.
+The palette, the contrast rule, the themes and the rule that no colour is written outside the
+tokens stand as they are; "Final values" above stays right for the colours, the spacing, the
+radius and the three shorter motion steps.

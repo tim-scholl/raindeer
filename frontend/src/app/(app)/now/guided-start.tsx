@@ -72,7 +72,7 @@ export function GuidedStart({
       className="flex flex-col gap-4 rounded-xl border border-border bg-card p-card shadow-xs"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id={id} className="font-heading text-xl font-medium tracking-tight">
+        <h2 id={id} className="type-section">
           {t("title")}
         </h2>
         <span className="text-sm font-medium text-muted-foreground">
@@ -154,7 +154,7 @@ function Step({
       </span>
       <div className="flex min-w-0 flex-col gap-1.5 text-sm text-muted-foreground">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h3 className="text-[15px] font-medium text-foreground">{title}</h3>
+          <h3 className="type-item text-foreground">{title}</h3>
           <StatusChip tone={tone[state]}>{t(state)}</StatusChip>
         </div>
         {state !== "done" && children}

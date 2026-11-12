@@ -1,7 +1,8 @@
 /**
  * WCAG 2.1 contrast over the design tokens (ADR-0031): the tokens' values are read from
  * `globals.css`, where each colour token is `light-dark(<light>, <dark>)`, a hex value, or
- * `var(--other)`.
+ * `var(--other)`. A translucent token (a glow's stop, a floating ground; ADR-0032) writes its
+ * sides in the rgb notation with an alpha: three channels, a slash, the opacity.
  */
 
 export type Rgb = readonly [number, number, number];
@@ -73,4 +74,23 @@ export function resolve(
     return inner ? resolve(tokens, inner[1], scheme) : parseHex(side);
   }
   return parseHex(value);
+}
+
+export type Translucent = { colour: Rgb; alpha: number };
+
+/** A translucent token's colour and opacity in `scheme`: both sides in rgb with an alpha. */
+export function resolveTranslucent(
+  tokens: TokenValues,
+  name: string,
+  scheme: Scheme,
+): Translucent {
+  const value = tokens[name];
+  if (value === undefined) throw new Error(`No token ${name}`);
+  const sides = [
+    ...value.matchAll(/rgb\(\s*(\d+) (\d+) (\d+) \/ ([\d.]+)\s*\)/g),
+  ];
+  if (!/^light-dark\(/.test(value) || sides.length !== 2)
+    throw new Error(`Not a translucent token: ${name}`);
+  const [, r, g, b, alpha] = sides[scheme === "light" ? 0 : 1];
+  return { colour: [Number(r), Number(g), Number(b)], alpha: Number(alpha) };
 }

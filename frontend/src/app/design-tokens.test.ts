@@ -9,6 +9,8 @@ import {
   over,
   parseHex,
   resolve,
+  resolveTranslucent,
+  type Rgb,
   type Scheme,
   type TokenValues,
 } from "@/lib/theme/contrast";
@@ -77,6 +79,26 @@ const pairs: Pair[] = [
       min: MARK,
     })),
   ),
+  // ADR-0032. A display figure in the brand hue, on every ground a tile or a card can have.
+  ...["--card", "--background", "--muted", "--brand-subtle"].map((bg) => ({
+    fg: "--figure",
+    bg,
+    min: TEXT,
+  })),
+  // The highlighted card: text, secondary text and links on the brand-subtle ground.
+  ...["--foreground", "--muted-foreground", "--primary"].map((fg) => ({
+    fg,
+    bg: "--brand-subtle",
+    min: TEXT,
+  })),
+  // A hero area: its text on every stop of its gradient.
+  ...["--hero-foreground", "--hero-muted-foreground"].flatMap((fg) =>
+    ["--hero-from", "--hero-via", "--hero-to"].map((bg) => ({
+      fg,
+      bg,
+      min: TEXT,
+    })),
+  ),
   // The brand fill as a mark sits on cards; on the ground the primary marks instead.
   { fg: "--brand", bg: "--card", min: MARK },
   ...[1, 2, 3, 4, 5].map((n) => ({
@@ -120,10 +142,105 @@ describe("the tokens' contrast", () => {
   );
 });
 
+// Every fill that can be behind a floating layer once the page has scrolled under it: the user's
+// chat bubble is the text colour, and a hero area its gradient's stops.
+const fills = [
+  ...surfaces,
+  "--foreground",
+  "--hero-from",
+  "--hero-via",
+  "--hero-to",
+  "--brand",
+  "--primary",
+  "--brand-subtle",
+  "--success",
+  "--info",
+  "--warning",
+  "--danger",
+];
+
+/** `fg`'s ratios below `min` on what `grounds` yields in `scheme`: `name: ratio` each. */
+function failing(
+  scheme: Scheme,
+  texts: [fg: string, min: number][],
+  grounds: [name: string, ground: Rgb][],
+) {
+  return texts.flatMap(([fg, min]) =>
+    grounds
+      .map(([name, ground]) => ({
+        name,
+        value: contrast(resolve(root, fg, scheme), ground),
+      }))
+      .filter(({ value }) => value < min)
+      .map(
+        ({ name, value }) => `${fg} on ${name}: ${value.toFixed(2)} < ${min}`,
+      ),
+  );
+}
+
+// ADR-0032: text over a gradient or a translucent ground passes at the weakest point of what can
+// be behind it.
+describe.each(["light", "dark"] as const)("depth in the %s theme", (scheme) => {
+  const text: [string, number][] = [
+    ["--foreground", TEXT],
+    ["--muted-foreground", TEXT],
+    ["--primary", TEXT],
+  ];
+
+  it("keeps text readable over the header glow's stops", () => {
+    const ground = resolve(root, "--background", scheme);
+    const brand = resolveTranslucent(root, "--glow-brand", scheme);
+    const indigo = resolveTranslucent(root, "--glow-indigo", scheme);
+    const onBrand = over(brand.colour, brand.alpha, ground);
+    expect(
+      failing(scheme, text, [
+        ["the brand stop", onBrand],
+        ["the indigo stop", over(indigo.colour, indigo.alpha, ground)],
+        // Where the two glows overlap at full strength: indigo is glow-header's top layer.
+        ["both stops", over(indigo.colour, indigo.alpha, onBrand)],
+      ]),
+    ).toEqual([]);
+  });
+
+  it("keeps any text readable on the floating ground over every fill", () => {
+    const float = resolveTranslucent(root, "--surface-float", scheme);
+    expect(
+      failing(
+        scheme,
+        text,
+        fills.map((fill) => [
+          `--surface-float over ${fill}`,
+          over(float.colour, float.alpha, resolve(root, fill, scheme)),
+        ]),
+      ),
+    ).toEqual([]);
+  });
+
+  it("keeps a title and the logo readable on the bar's ground over every fill", () => {
+    const bar = resolveTranslucent(root, "--surface-bar", scheme);
+    expect(
+      failing(
+        scheme,
+        [
+          ["--foreground", TEXT],
+          ["--wordmark-ai", LARGE_TEXT],
+        ],
+        fills.map((fill) => [
+          `--surface-bar over ${fill}`,
+          over(bar.colour, bar.alpha, resolve(root, fill, scheme)),
+        ]),
+      ),
+    ).toEqual([]);
+  });
+});
+
 describe("the tokens", () => {
   it("give both themes a value for every colour", () => {
     const colours = Object.keys(root).filter(
-      (name) => !/^--(radius|motion|shadow-color|elevation|overlay)/.test(name),
+      (name) =>
+        !/^--(radius|motion|shadow-color|shadow-brand|elevation|overlay|glow|surface)/.test(
+          name,
+        ),
     );
     for (const name of colours)
       for (const scheme of ["light", "dark"] as const)

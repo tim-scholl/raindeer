@@ -72,7 +72,7 @@ export function Account({ consoleUrl }: { consoleUrl: string }) {
             );
         }}
       >
-        <h3 className="font-medium">{t("deleteTitle")}</h3>
+        <h3 className="type-item">{t("deleteTitle")}</h3>
         <p className="text-sm">{t("deleteBody")}</p>
         <label htmlFor={id} className="text-sm">
           {t("confirmLabel", { word })}

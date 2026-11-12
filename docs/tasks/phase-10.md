@@ -73,6 +73,8 @@ starting point, not a template; other typefaces are welcome.
   the shell and Now (10.2, 10.3) are brought to the new look inside 10.14, which also makes
   them the proof of it. The task keeps the number 10.14 so no reference to 10.4 to 10.13 in
   the ADRs, `STATUS.md` and the owner checklist changes; it stands in this file where it runs.
+  Split before it started (owner, 2026-11-11, with 10.14's plan): the shell and Now part is
+  task 10.15, run after 10.14 and before 10.4.
 - What changes for the other tasks: the screen rule gains two lines (below); 10.4 to 10.6,
   10.8, 10.9, 10.11 and 10.12 depend on 10.14; 10.9, 10.10 and 10.13 gain a bullet each.
 - ADR-0032 (proposed) has the decision; it amends ADR-0031's type and motion and leaves its
@@ -442,8 +444,8 @@ Notes:
   - Removed with the old layout: `now.empty.*`, `now.drafts.*`, `now.findings.title`, `.new`
     and `.empty`, `now.comingUp.empty`.
 
-## 10.14 Design refresh: typeface, surfaces, motion; the shell and Now in the new look
-Status: todo
+## 10.14 Design refresh: typeface, surfaces, motion
+Status: done
 Depends on: 10.3, owner: review ADR-0032
 Suggested model: opus high
 
@@ -465,12 +467,9 @@ Runs next, before 10.4 (added 2026-11-11; "The design refresh" above has why and
   after a trial on the installed Next.js (its guide is in `node_modules/next/dist/docs`), or
   CSS entrances if the trial fails; the logo's antler tips lighting in turn as a component
   for 10.9, 10.10 and 10.12. Every utility on the component page with a replay control.
-- The shell and Now in the new look: the side bar, rail, mobile bar and user menu; Now's
-  header band, tiles, attention list, guided start (a step completing is a brand moment) and
-  Coming up; sections entering in order, a row leaving the attention list when it is handled.
-  No figure counts up.
-- The screens not yet redesigned take the new typeface through the tokens and must not break:
-  no overflow, their stories green. Their look is their own task's.
+- The screens, the shell and Now included, take the new typeface and the type scale through
+  the tokens and must not break: no overflow, their stories green. Their look is their own
+  task's; the shell's and Now's is 10.15's.
 - ADR-0032 with its final values, accepted; a line under "Amendments" in ADR-0031 pointing to
   it.
 
@@ -482,23 +481,21 @@ Files: `frontend/src/app/layout.tsx`, `frontend/src/app/globals.css`,
 `docs/adr/0032-*.md`, `docs/tasks/screenshots/`.
 
 Done when:
-- [ ] The owner picked the typeface, the body's family, the depth treatments and the page
+- [x] The owner picked the typeface, the body's family, the depth treatments and the page
   transition on the component page and approved it (date in Notes); ADR-0032 carries the
   final values and is accepted
-- [ ] A test fails on a serif family in `frontend/src`, on a heading size outside the type
+- [x] A test fails on a serif family in `frontend/src`, on a heading size outside the type
   scale and on a keyframe outside `globals.css` and `reduced-motion.css`
-- [ ] The token test covers the new pairs: a display figure in the brand hue on its grounds,
+- [x] The token test covers the new pairs: a display figure in the brand hue on its grounds,
   and text over each gradient and translucent ground at its weakest point, in both themes
-- [ ] With reduced motion only opacity changes: the existing check extended to every new
+- [x] With reduced motion only opacity changes: the existing check extended to every new
   utility and to a page transition, with the control that finds motion without the preference
-- [ ] A component test: a stat tile and a countdown render the served value at once, with no
+- [x] A component test: a stat tile and a countdown render the served value at once, with no
   intermediate number in the DOM
-- [ ] The screen rule holds for the shell at 1280, 900 and 360 px and for Now with Aleksi's
-  file, an empty file and a half-started one; their screenshots (10.2's and 10.3's names) are
-  retaken, and the component page's (10.1's)
-- [ ] Every (app) screen has no overflow at 360 px in the new typeface, and `just e2e` passes
+- [x] The component page's screenshots (10.1's names) are retaken
+- [x] Every (app) screen has no overflow at 360 px in the new typeface, and `just e2e` passes
   without a story waiting on an animation's time
-- [ ] `just lint test` green
+- [x] `just lint test` green
 
 Notes:
 - Planned 2026-11-11 (Fable 5.2), after the owner's look at 10.1 to 10.3. The deck's PPTX
@@ -506,6 +503,94 @@ Notes:
   typeface is one token used through `font-heading` in 24 files. If the session's plan shows
   the task doesn't fit one session, the shell and Now part is split off as 10.15 before work
   starts (`docs/tasks/README.md`).
+- Split 2026-11-11 (owner, with the session's plan): the shell and Now in the new look are
+  task 10.15. Why: this part already stops twice for the owner (the picks, then the look at
+  the page), the type scale touches the headings of every screen, and the shell and Now add
+  20 screenshots and the Now story's three file states.
+- Done 2026-11-12 on `phase-10/ui-redesign`. The owner approved the component page's
+  screenshots (2026-11-12).
+- Picks (owner, 2026-11-12, on the component page, each as recommended): Manrope for headings
+  and display figures, Inter for the body, all three depth treatments, page transitions with
+  React's `<ViewTransition>`. ADR-0032 accepted as to its direction 2026-11-11 (owner, after
+  reading it) and with its final values 2026-11-12.
+- The check of the candidates (Manrope, Space Grotesk, Inter, Public Sans): each has ä ö å Ä Ö Å,
+  the euro sign, the minus sign and the no-break space; tabular figures as the `tnum` feature
+  (default digits proportional); `next/font/google` serves each as a variable font; SIL OFL
+  1.1 with no reserved font name, so the files may go in the Keycloak theme with the licence.
+  Read from Google Fonts' files and licences, then measured in the served files by
+  `e2e/foundations.spec.ts` for the two picked.
+- What it is: the type scale (`type-*`, seven steps: the plan's six and `type-item` for a
+  row's heading, approved with the plan, plus `type-display-fit` for a stat tile's figure),
+  depth and motion tokens and utilities in `globals.css`, each keyframe's fade-only form in
+  `reduced-motion.css`; `IconTile`, `StepCircle`, `CardHead`, `Card highlighted`, `StatTile`
+  (display figure, `tone`, `icon`), pill buttons, chips with a ring, the popover on the
+  translucent ground; `LogoMark animated`; `PageTransition` and `SharedElement` in
+  `components/shell/page-transition.tsx`, used by `(app)/template.tsx`. Every screen's
+  headings moved to the scale (about 40 places, no heading level changed). Newsreader and
+  Public Sans left `layout.tsx`. The component page shows the typeface on Now's texts in fi,
+  sv and en, the three depth treatments, every motion utility with a replay control, and a
+  pair of pages under `/styleguide/transition` for the page transition and a shared element;
+  `proxy.ts` lets pages under `/styleguide` through without sign-in (development only).
+- No user-facing text is new or changed (the component page's own labels are English and not
+  user-facing); no API or model request changed.
+- From the review (reviewer agent): the glow's layers were painted in the other order than the
+  test composited them (dark `--primary` 4.35 on the overlap): swapped so indigo is on top;
+  the translucent grounds' fills missed the text colour (the user's chat bubble) and the
+  hero's stops: added, and the opacities raised (float 84 / 95 %, bar 66 / 88 %); the
+  question's legend in onboarding was title-sized next to the h1: `type-section`; the guard
+  missed large sizes outside a heading tag and arbitrary sizes: it now fails on `text-xl` and
+  up and on `fontSize` outside the stylesheets (the wordmark allowed by name); entrances fill
+  `backwards`; no `saturate()` on the blur. Recorded, not changed: a template remounts only
+  for its own segment, so the list-to-item transition is for 10.4 and 10.15; the document's
+  title is missing for about 400 ms after a client navigation (ADR-0032, "Known limits").
+- Evidence: `src/app/type-and-motion.test.ts` (24: the source files, and the cases it must
+  catch and allow); `design-tokens.test.ts` (11: the figure on four grounds, the highlighted
+  card, the hero's stops, both glows and their overlap, both translucent grounds over every
+  fill, both themes); `ui.test.tsx` and `values.test.tsx` (`textsOver`: a tile's figure and a
+  countdown hold one text through a second of fake time); `logo.test.tsx`,
+  `page-transition.test.tsx`, `proxy.test.ts`. `e2e/foundations.spec.ts` (18: every utility
+  and a page transition moving without the preference and only fading with it; the served
+  Manrope and Inter files; axe at 1280 and 360 px in both themes and no overflow at 360 px).
+  `e2e/overflow.spec.ts`: /now, /benefits, /timeline, /documents, /what-if, /drafts,
+  /your-file, /settings, /onboarding, /documents/[id] and /decisions/[id] without overflow at
+  360 px (a draft's page wasn't in the test user's file). `just e2e` 28 / 28 on the demo stack
+  (`support.ts` waits for the page's title, never for a time). `just lint test` green
+  (backend 8177 passed, 4 skipped; frontend 488, then 493 after the review's fixes, with the
+  frontend checks again). One Vitest run after the fixes had one failure that three reruns
+  didn't show; not identified. Screenshots:
+  `docs/tasks/screenshots/10.1-styleguide-{desktop,mobile}-{light,dark}.png`.
+
+## 10.15 The shell and Now in the new look
+Status: todo
+Depends on: 10.14
+Suggested model: opus high
+
+Split from 10.14 before it started (2026-11-11). Runs after 10.14 and before 10.4.
+
+- The side bar, rail, mobile bar and user menu in ADR-0032's look, with the depth treatments
+  and the page transition the owner picked in 10.14.
+- Now: the header band, tiles, attention list, guided start (a step completing is a brand
+  moment) and Coming up; sections entering in order, a row leaving the attention list when it
+  is handled. No figure counts up.
+- Only the shared components, the type scale and the motion utilities of 10.14; a part that is
+  missing is added to the shared components and the component page, not to the screen.
+
+Files: `frontend/src/components/shell/`, `frontend/src/app/(app)/layout.tsx`,
+`frontend/src/app/(app)/now/`, `frontend/src/components/ui/`, `frontend/src/app/styleguide/`,
+`frontend/e2e/`, `docs/tasks/screenshots/`.
+
+Done when:
+- [ ] The screen rule holds for the shell at 1280, 900 and 360 px and for Now with Aleksi's
+  file, an empty file and a half-started one
+- [ ] Their screenshots (10.2's and 10.3's names) are retaken, and the owner looked at them
+- [ ] `just e2e` passes without a story waiting on an animation's time
+- [ ] `just lint test` green
+
+Notes:
+- The proof of the look on two real screens before the nine still to come are built in it.
+- From 10.14: `(app)/template.tsx` animates between sections only; a template remounts only
+  when its own child segment changes, so a list-to-item transition needs a template at the
+  list's segment (ADR-0032, "Known limits").
 
 ## 10.4 Documents: an overview in groups, and the types that aren't read
 Status: todo
@@ -537,6 +622,9 @@ Done when:
 - [ ] `documents.spec.ts` passes with its changes
 
 Notes:
+- From 10.14: the page transition doesn't run from the list to a document (the template sits
+  at `(app)`); a shared element from a document's card into its page needs a template at
+  `documents/` (ADR-0032, "Known limits").
 
 ## 10.5 Decision: the explanation, values and citations without the clutter
 Status: todo
@@ -570,6 +658,9 @@ Done when:
 - [ ] No model request of the demo story changes
 
 Notes:
+- From 10.14: the explanation's headline (`explanation.tsx`, a sentence of claims) took
+  `type-section`, weight 600, in the move to the type scale; a sentence may want the body's
+  weight. This task decides.
 
 ## 10.6 Your file: categories side by side, series as one row
 Status: todo
@@ -758,7 +849,7 @@ Notes:
 
 ## 10.13 Wrap-up: the stories, both themes, the sign-off
 Status: todo
-Depends on: 10.3–10.12, 10.14
+Depends on: 10.3–10.12, 10.14, 10.15
 Suggested model: sonnet high
 
 - The Aleksi story and the sign-up story in both themes at both widths; the axe runs for every

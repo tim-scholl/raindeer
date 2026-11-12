@@ -209,7 +209,7 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
       aria-labelledby={id}
       className={`${card} flex max-w-3xl flex-col gap-3 px-6 pt-5 pb-3`}
     >
-      <h2 id={id} className="font-heading text-xl font-medium">
+      <h2 id={id} className="type-section">
         {title}
       </h2>
       {children}

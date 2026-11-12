@@ -85,7 +85,7 @@ function Group({
   const tObjects = useTranslations("objects");
   return (
     <section aria-labelledby={id} className={cn(card, "px-6 pt-5 pb-2")}>
-      <h2 id={id} className="pb-2 font-heading text-xl font-medium">
+      <h2 id={id} className="pb-2 type-section">
         {tObjects(`draftStatus.${status}`)}
       </h2>
       {drafts.map((draft) => (
@@ -101,7 +101,7 @@ function DraftRow({ draft }: { draft: S["DraftItem"] }) {
   const format = useValueFormat();
   return (
     <article className="flex flex-col gap-1 border-t border-border py-3 text-sm text-muted-foreground">
-      <h3 className="text-[15px] font-medium">
+      <h3 className="type-item">
         <Link href={`/drafts/${draft.id}`}>
           {tObjects(`draftType.${draft.type}`)}
         </Link>
@@ -140,7 +140,7 @@ function NewDraft() {
       aria-labelledby={id}
       className={cn(card, "flex flex-col gap-3 px-6 pt-5 pb-5")}
     >
-      <h2 id={id} className="font-heading text-xl font-medium">
+      <h2 id={id} className="type-section">
         {t("new.title")}
       </h2>
       <label className="flex flex-col gap-1 text-sm font-medium">

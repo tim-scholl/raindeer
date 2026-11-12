@@ -21,9 +21,7 @@ export default async function Page() {
           });
           return (
             <section key={locale} lang={locale} className="flex flex-col gap-3">
-              <h1 className="font-heading text-2xl font-medium">
-                {t("offlineTitle")}
-              </h1>
+              <h1 className="type-title">{t("offlineTitle")}</h1>
               <p className="text-secondary-foreground">{t("offline")}</p>
               <Retry>{t("retry")}</Retry>
             </section>

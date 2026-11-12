@@ -48,6 +48,12 @@ export async function signInTo(page: Page, path: string) {
 }
 
 export async function expectNoSeriousViolations(page: Page) {
+  // A known transient (ADR-0032, Consequences): after a client navigation the document has no
+  // title until the page transition has run, about 400 ms, and Next's route announcer reads the
+  // h1 instead. A page that never gets its title still fails here, after 5 s.
+  await page.waitForFunction(() => document.title !== "", undefined, {
+    timeout: 5_000,
+  });
   // A sheet fading in has its colours half-mixed; axe would read the contrast mid-animation.
   await page.waitForFunction(
     () => document.getAnimations().every((a) => a.playState !== "running"),

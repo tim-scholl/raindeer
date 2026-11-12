@@ -149,7 +149,7 @@ export function Upload() {
         dragging && "border-primary bg-primary/5",
       )}
     >
-      <h2 id="upload-title" className="font-medium">
+      <h2 id="upload-title" className="type-item">
         {t("title")}
       </h2>
       <p id="upload-hint" className="text-sm text-muted-foreground">

@@ -77,10 +77,7 @@ function Month({
       aria-labelledby={id}
       className="rounded-[14px] border border-border bg-card px-6 pt-5 pb-2"
     >
-      <h2
-        id={id}
-        className="pb-3 font-heading text-xl font-medium first-letter:uppercase"
-      >
+      <h2 id={id} className="pb-3 type-section first-letter:uppercase">
         {format.month(first)}
       </h2>
       {entries.map((entry) => (

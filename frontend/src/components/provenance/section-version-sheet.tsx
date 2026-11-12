@@ -101,7 +101,7 @@ function SectionText({ id, asOf }: { id: string; asOf?: string }) {
           {data.chapter_heading && (
             <p className="text-muted-foreground">{data.chapter_heading}</p>
           )}
-          {data.heading && <h3 className="font-semibold">{data.heading}</h3>}
+          {data.heading && <h3 className="type-item">{data.heading}</h3>}
           {data.subsections.map((text, index) => (
             <p key={index}>{text}</p>
           ))}

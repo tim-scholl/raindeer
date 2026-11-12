@@ -36,9 +36,7 @@ export function ObjectCards({ objects }: { objects: S["ObjectRef"][] }) {
   if (objects.length === 0) return null;
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-xs font-semibold text-muted-foreground">
-        {t("objects")}
-      </h3>
+      <h3 className="type-eyebrow text-muted-foreground">{t("objects")}</h3>
       <ul className="flex flex-col gap-2">
         {objects.map((object) => (
           <li key={`${object.type}-${object.id}`}>

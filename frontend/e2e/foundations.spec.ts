@@ -1,8 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-// Task 10.1 on the component page, which needs no sign-in and exists in `next dev` only.
+import { expectNoOverflow } from "./support";
+
+// Tasks 10.1 and 10.14 on the component page, which needs no sign-in and exists in `next dev`
+// only.
 const PAGE = "/styleguide";
+
+// `RAINDEER_SCREENSHOTS=1 just e2e foundations` also saves the component page's screenshots.
+const SCREENSHOTS = process.env.RAINDEER_SCREENSHOTS === "1";
 
 // The tokens' --background (globals.css): the cool neutral and the deck's navy.
 const LIGHT_GROUND = "rgb(243, 243, 248)";
@@ -100,11 +106,23 @@ function motion(page: Page) {
   });
 }
 
-/** Hovers a button, starts a card's entrance and shows the spinners and skeletons. */
+/**
+ * Starts every motion utility of ADR-0032 by its replay control, then hovers a card that lifts;
+ * the page's spinners and skeletons run by themselves.
+ */
 async function setInMotion(page: Page) {
   await page.goto(PAGE);
-  await page.getByRole("button", { name: "Primary" }).first().hover();
-  await page.getByRole("button", { name: "Play the entrance" }).first().click();
+  for (const name of [
+    "Play the entrance",
+    "Play the stagger",
+    "Play the reveal",
+    "Light the antler tips",
+  ])
+    await page.getByRole("button", { name }).first().click();
+  await page
+    .getByRole("link", { name: /Hover or focus it/ })
+    .first()
+    .hover();
 }
 
 test("without a preference, the page has motion to turn off", async ({
@@ -119,6 +137,149 @@ test("reduced motion leaves only opacity changes", async ({ page }) => {
   await setInMotion(page);
   expect(await motion(page)).toEqual([]);
 });
+
+// ADR-0032's utilities by the keyframes they run; each must be seen moving without the
+// preference, so the reduced-motion check below can't pass by finding nothing.
+test("every motion utility moves without a preference", async ({ page }) => {
+  await setInMotion(page);
+  const found = (await motion(page)).join("\n");
+  for (const moving of [
+    "animation rise translate", // motion-enter and motion-stagger
+    "animation unfold clipPath", // motion-reveal
+    "animation tip-light scale", // the logo's antler tips
+    "transition translate", // motion-lift
+  ])
+    expect(found).toContain(moving);
+});
+
+/**
+ * Collects, frame by frame, what every running animation changes: `name | where | properties`.
+ * A page transition's pseudo-elements live only while it runs, so they are sampled, not read once.
+ * A zero-length effect changes nothing over time; `mixBlendMode` is how a cross-fade's two
+ * opacities add up, not a movement.
+ */
+async function sampleAnimations(page: Page) {
+  await page.evaluate(() => {
+    const seen = new Set<string>();
+    (window as unknown as { seen: Set<string> }).seen = seen;
+    const still = new Set([
+      "offset",
+      "computedOffset",
+      "easing",
+      "composite",
+      "mixBlendMode",
+    ]);
+    const tick = () => {
+      for (const animation of document.getAnimations()) {
+        const effect = animation.effect as KeyframeEffect | null;
+        if (!effect || !Number(effect.getTiming().duration)) continue;
+        const properties = new Set(
+          effect
+            .getKeyframes()
+            .flatMap((frame) => Object.keys(frame))
+            .filter((property) => !still.has(property)),
+        );
+        const name = (animation as CSSAnimation).animationName ?? "transition";
+        const where = effect.pseudoElement ?? effect.target?.tagName;
+        seen.add(`${name} | ${where} | ${[...properties].sort().join(",")}`);
+      }
+      requestAnimationFrame(tick);
+    };
+    tick();
+  });
+  return () =>
+    page.evaluate(() => [...(window as unknown as { seen: Set<string> }).seen]);
+}
+
+/** Opens the first document of the transition pages: a page transition and a shared element. */
+async function navigate(page: Page) {
+  await page.goto(`${PAGE}/transition/a`);
+  const seen = await sampleAnimations(page);
+  await page.getByRole("link", { name: /Kela decision/ }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Housing allowance decision" }),
+  ).toBeVisible();
+  // The content is there; the transition's last frames are sampled until nothing runs.
+  await page.waitForFunction(() =>
+    document.getAnimations().every((a) => a.playState !== "running"),
+  );
+  return (await seen()).filter((entry) => entry.includes("::view-transition"));
+}
+
+test("a page transition moves without a preference", async ({ page }) => {
+  const seen = (await navigate(page)).join("\n");
+  // The new page rises as it fades in, and the shared element travels and resizes.
+  expect(seen).toMatch(
+    /page-in \| ::view-transition-new\(.+\) \| opacity,translate/,
+  );
+  expect(seen).toMatch(
+    /::view-transition-group\(document-1-icon\) \| .*transform/,
+  );
+});
+
+test("reduced motion leaves a page transition only its cross-fade", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const seen = await navigate(page);
+  expect(seen.length).toBeGreaterThan(0);
+  expect(seen.filter((entry) => !entry.endsWith("| opacity"))).toEqual([]);
+});
+
+// The font files as `next/font` serves them (the latin subset), not the family's full file:
+// Manrope for headings and figures, Inter for the body (ADR-0032).
+const typefaces = ["--font-manrope", "--font-inter"];
+
+for (const family of typefaces)
+  test(`${family} as served has ä, ö, å, the euro sign and tabular figures`, async ({
+    page,
+  }) => {
+    await page.goto(PAGE);
+    await page.evaluate(() => document.fonts.ready);
+    const measured = await page.evaluate(async (family) => {
+      // The variable, which the root layout sets, holds the family and next/font's metric
+      // fallback (a local font, which would stand in for a missing glyph): only the family
+      // itself is measured.
+      const [face] = getComputedStyle(document.querySelector("h1")!)
+        .getPropertyValue(family)
+        .split(",");
+      const probe = document.createElement("span");
+      probe.style.fontSize = "40px";
+      // Out of the flow, so its box is as wide as its text.
+      probe.style.position = "absolute";
+      document.body.append(probe);
+      await document.fonts.load(`40px ${face}`);
+      const width = (text: string, fallback: string, numeric = "normal") => {
+        probe.style.fontFamily = `${face}, ${fallback}`;
+        probe.style.fontVariantNumeric = numeric;
+        probe.textContent = text;
+        return probe.getBoundingClientRect().width;
+      };
+      // A glyph the file has is as wide whatever the fallback is; one it lacks takes the
+      // fallback's width, and two unlike fallbacks then disagree (two named system fonts with
+      // Latin and Cyrillic: the generic families have no Cyrillic here).
+      const fromFile = (text: string) =>
+        width(text, "'Courier New'") === width(text, "'Times New Roman'");
+      const digits = (numeric: string) =>
+        new Set(
+          [..."0123456789"].map((d) => width(d, "'Courier New'", numeric)),
+        ).size;
+      const result = {
+        missing: [..."äöåÄÖÅ€\u2212"].filter((glyph) => !fromFile(glyph)),
+        // The control: a Cyrillic letter is not in the latin subset.
+        controlFromFile: fromFile("Ж"),
+        tabularWidths: digits("tabular-nums"),
+        defaultWidths: digits("normal"),
+      };
+      probe.remove();
+      return result;
+    }, family);
+    expect(measured.missing).toEqual([]);
+    expect(measured.controlFromFile).toBe(false);
+    expect(measured.tabularWidths).toBe(1);
+    // The control: without tabular-nums the digits keep their own widths.
+    expect(measured.defaultWidths).toBeGreaterThan(1);
+  });
 
 test("figures are tabular in columns only", async ({ page }) => {
   await page.goto(PAGE);
@@ -159,6 +320,16 @@ for (const [colorScheme, width] of [
     await page.setViewportSize({ width, height: 800 });
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await page.goto(PAGE);
+    // An entrance still fading in has its colours half-mixed; the loading states loop and stay.
+    await page.waitForFunction(() =>
+      document
+        .getAnimations()
+        .every(
+          (animation) =>
+            animation.playState !== "running" ||
+            animation.effect?.getComputedTiming().iterations === Infinity,
+        ),
+    );
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(
       violations
@@ -168,4 +339,10 @@ for (const [colorScheme, width] of [
             `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
         ),
     ).toEqual([]);
+    if (width === 360) await expectNoOverflow(page);
+    if (SCREENSHOTS)
+      await page.screenshot({
+        path: `../docs/tasks/screenshots/10.1-styleguide-${width === 360 ? "mobile" : "desktop"}-${colorScheme}.png`,
+        fullPage: true,
+      });
   });

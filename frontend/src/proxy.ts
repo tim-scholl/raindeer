@@ -18,7 +18,10 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Pages only: not the API proxy (which would buffer bodies), auth routes, static files, the
-  // offline page, which the service worker precaches, or the component page, which has no data
-  // and exists in development only.
-  matcher: ["/((?!api/|auth/|_next/|offline$|styleguide$|.*\\.[a-z0-9]+$).*)"],
+  // offline page, which the service worker precaches, or the component page and the pages under
+  // it, which have no data and exist in development only (each layout there answers 404 in a
+  // production build, which is what makes skipping sign-in safe).
+  matcher: [
+    "/((?!api/|auth/|_next/|offline$|styleguide$|styleguide/|.*\\.[a-z0-9]+$).*)",
+  ],
 };

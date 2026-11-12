@@ -192,10 +192,7 @@ function QuestionForm({
         description={t("progress", { number, total })}
       />
       <fieldset ref={fieldset} className="flex flex-col gap-3">
-        <legend
-          id={`${id}-legend`}
-          className="mb-3 font-heading text-2xl font-medium"
-        >
+        <legend id={`${id}-legend`} className="mb-3 type-section">
           {texts.text}
         </legend>
         {help && (

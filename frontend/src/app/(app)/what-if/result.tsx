@@ -55,14 +55,14 @@ export function ResultView({
         aria-labelledby={heading}
         className={`${card} flex flex-col gap-5 px-5 pt-5 pb-5 sm:px-6`}
       >
-        <h2 id={heading} className="font-heading text-xl font-medium">
+        <h2 id={heading} className="type-section">
           {t("title")}
         </h2>
         <div aria-live="polite" className="flex flex-col gap-1">
           <p className="text-sm text-muted-foreground">{t("headline")}</p>
           {result.total_difference ? (
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="font-heading text-4xl font-medium">
+              <span className="type-display">
                 {signed(result.total_difference.value)}
               </span>
               <ProvenanceBadge kind={result.total_difference.provenance} />
@@ -104,7 +104,7 @@ function Block({
       className="flex min-w-0 flex-col gap-2 border-t border-border pt-4"
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h3 id={id} className="font-semibold first-letter:uppercase">
+        <h3 id={id} className="type-item first-letter:uppercase">
           {title}
         </h3>
         {distinct.length === 1 && <ProvenanceBadge kind={distinct[0]} />}
@@ -462,7 +462,7 @@ function WhatChanges({
       aria-labelledby={heading}
       className={`${card} flex flex-col gap-1 px-5 pt-5 pb-3 sm:px-6`}
     >
-      <h2 id={heading} className="font-heading text-xl font-medium">
+      <h2 id={heading} className="type-section">
         {t("title")}
       </h2>
       <ul>

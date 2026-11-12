@@ -123,7 +123,7 @@ function Form({
       }}
     >
       <div className="flex flex-col gap-1">
-        <h2 id="review-title" className="font-heading text-xl font-medium">
+        <h2 id="review-title" className="type-section">
           {t("title")}
         </h2>
         <p className="text-sm text-muted-foreground">{t("intro")}</p>
@@ -204,7 +204,7 @@ function Section({
   const id = useId();
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3">
-      <h3 id={id} className="font-heading text-lg font-medium">
+      <h3 id={id} className="type-item">
         {title}
       </h3>
       {hint && <p className="text-sm text-muted-foreground">{hint}</p>}

@@ -5,7 +5,10 @@ import type * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-/** A panel anchored to its trigger; Escape and a click outside close it, focus returns. */
+/**
+ * A panel anchored to its trigger; Escape and a click outside close it, focus returns. It floats
+ * over content, so its ground is the translucent one (ADR-0032).
+ */
 function Popover({
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
@@ -31,7 +34,7 @@ function PopoverContent({
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          "z-50 flex flex-col gap-1 rounded-xl border border-border bg-popover p-2 text-sm text-popover-foreground shadow-lg outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          "surface-float z-50 flex flex-col gap-1 rounded-xl border border-border p-2 text-sm text-popover-foreground shadow-lg outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
           className,
         )}
         {...props}

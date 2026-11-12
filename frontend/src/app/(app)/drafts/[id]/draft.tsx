@@ -172,7 +172,7 @@ function Text({
       )}
       {draft.translation && (
         <>
-          <h3 className="font-medium">{t("translation")}</h3>
+          <h3 className="type-item">{t("translation")}</h3>
           <Letter text={draft.translation} />
         </>
       )}

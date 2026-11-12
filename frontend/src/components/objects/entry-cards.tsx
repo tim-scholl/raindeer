@@ -48,10 +48,7 @@ function EntryRow({
   const format = useValueFormat();
   // The full date is in the entry; the short one is for the eye.
   const short = (
-    <span
-      aria-hidden
-      className="font-heading text-lg font-medium text-foreground"
-    >
+    <span aria-hidden className="type-item text-foreground">
       {format.shortDate(date)}
     </span>
   );
@@ -59,7 +56,7 @@ function EntryRow({
     return (
       <article className="flex min-w-0 flex-col gap-1 rounded-xl border border-border bg-card p-4 text-[13px] text-muted-foreground shadow-xs">
         {short}
-        <h3 className="text-[15px] font-medium text-foreground">{title}</h3>
+        <h3 className="type-item text-foreground">{title}</h3>
         {children}
       </article>
     );
@@ -67,7 +64,7 @@ function EntryRow({
     <article className="grid grid-cols-[64px_minmax(0,1fr)] gap-3 border-t border-border py-3">
       {short}
       <div className="flex min-w-0 flex-col gap-1 text-[13px] text-muted-foreground">
-        <h3 className="text-[15px] font-medium text-foreground">{title}</h3>
+        <h3 className="type-item text-foreground">{title}</h3>
         {children}
       </div>
     </article>
@@ -184,7 +181,7 @@ export function DraftSummaryCard({ draft }: { draft: S["DraftSummary"] }) {
   const format = useValueFormat();
   return (
     <article className="flex flex-col gap-1 border-t border-border py-3 text-[13px] text-muted-foreground">
-      <h3 className="text-[15px] font-medium text-foreground">
+      <h3 className="type-item text-foreground">
         {t(`draftType.${draft.type}`)}
       </h3>
       <p>

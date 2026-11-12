@@ -41,7 +41,7 @@ function StatusChip({
       data-slot="status-chip"
       data-tone={tone}
       className={cn(
-        "inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full py-0.5 pr-2.5 pl-2 text-xs font-medium whitespace-nowrap",
+        "inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full py-1 pr-3 pl-2 text-xs font-semibold whitespace-nowrap ring-1 ring-current/15 ring-inset",
         toneClass,
         className,
       )}

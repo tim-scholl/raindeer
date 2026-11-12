@@ -2,7 +2,12 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { ProvenanceBadge } from "@/components/provenance/provenance-badge";
-import { expectOnlyValues, renderIn, violations } from "@/test-utils";
+import {
+  expectOnlyValues,
+  renderIn,
+  textsOver,
+  violations,
+} from "@/test-utils";
 
 import { Amount, DateValue, DueDate, Period, Timestamp } from "./values";
 
@@ -65,6 +70,24 @@ describe("values", () => {
       />,
     );
     expect(text(container)).toBe(`October 23, 2026 · ${words}Calculated`);
+  });
+
+  it("shows a countdown's served days at once and never another number", async () => {
+    const { container } = renderIn(
+      "en",
+      <div className="motion-enter">
+        <DueDate
+          due={{
+            value: "2026-10-23",
+            provenance: "calculated",
+            days_remaining: 12,
+          }}
+        />
+      </div>,
+    );
+    expect(await textsOver(container)).toEqual([
+      "October 23, 2026 · in 12 daysCalculated",
+    ]);
   });
 
   it("passes axe on every value component and a plain badge", async () => {

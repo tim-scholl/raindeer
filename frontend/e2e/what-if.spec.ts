@@ -111,7 +111,7 @@ test("What if: take a job, save, confirm; then Benefits and Now", async ({
     "font-variant-numeric",
     "tabular-nums",
   );
-  await expect(result.locator("p.flex span.font-heading").first()).toHaveCSS(
+  await expect(result.locator("p.flex span.type-display").first()).toHaveCSS(
     "font-variant-numeric",
     "normal",
   );

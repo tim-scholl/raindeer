@@ -27,7 +27,7 @@ export function Section({
         id={id}
         ref={headingRef}
         tabIndex={headingRef ? -1 : undefined}
-        className="font-heading text-xl font-medium outline-none"
+        className="type-section outline-none"
       >
         {title}
       </h2>

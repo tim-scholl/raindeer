@@ -26,6 +26,15 @@ describe("the logo", () => {
     );
   });
 
+  it("lights its tips in turn only when asked to", () => {
+    const tips = (container: HTMLElement) =>
+      container.querySelectorAll("g")[1].getAttribute("class");
+    expect(tips(render(<LogoMark />).container)).not.toContain("motion-tips");
+    expect(tips(render(<LogoMark animated />).container)).toContain(
+      "motion-tips",
+    );
+  });
+
   it("is an image with a name when it stands alone", () => {
     render(<LogoMark title="rAIndeer" />);
     screen.getByRole("img", { name: "rAIndeer" });

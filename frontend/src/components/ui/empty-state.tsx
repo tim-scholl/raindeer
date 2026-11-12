@@ -32,9 +32,7 @@ function EmptyState({
       <span className="flex size-12 items-center justify-center rounded-full bg-brand-subtle text-brand-subtle-foreground">
         <Icon aria-hidden className="size-6" />
       </span>
-      <Heading className="font-heading text-xl font-medium tracking-tight">
-        {title}
-      </Heading>
+      <Heading className="type-section">{title}</Heading>
       {description && (
         <p className="max-w-prose text-sm text-muted-foreground">
           {description}

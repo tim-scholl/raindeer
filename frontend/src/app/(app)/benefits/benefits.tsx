@@ -93,7 +93,7 @@ function BenefitCard({ benefit }: { benefit: S["BenefitItem"] }) {
       className={`${card} flex scroll-mt-4 flex-col gap-3 px-6 pt-5 pb-4`}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-heading text-xl font-medium first-letter:uppercase">
+        <h2 className="type-section first-letter:uppercase">
           {tObjects(`benefit.${benefit.benefit_code}`)}
         </h2>
         <span className="rounded-full bg-muted px-2.5 py-0.5 text-sm font-semibold">
@@ -192,7 +192,7 @@ function Reproduction({
       aria-labelledby={heading}
       className="flex flex-col gap-3 rounded-[10px] bg-muted/50 p-4"
     >
-      <h3 id={heading} className="font-semibold">
+      <h3 id={heading} className="type-item">
         {t("reproduction.title")}
       </h3>
       <dl>
