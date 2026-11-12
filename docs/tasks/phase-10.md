@@ -670,8 +670,8 @@ Notes:
 - From 10.14: the page transition doesn't run from the list to a document (the template sits
   at `(app)`); a shared element from a document's card into its page needs a template at
   `documents/` (ADR-0032, "Known limits"). Not done here.
-- Done 2026-11-12 on `phase-10/ui-redesign`. The owner approved the screenshots (2026-11-12);
-  the texts below wait for their sign-off ("Needs owner review" in `STATUS.md`).
+- Done 2026-11-12 on `phase-10/ui-redesign`. The owner approved the screenshots and signed off
+  the texts below as written (2026-11-12).
 - Plan approved by the owner as proposed (2026-11-12), with every recommendation: the texts as
   drafted, Now's getting-started line reworded, the unsupported document leaving Now's attention
   list, `PageHeader band` on Documents, `FilterChips` and `format.shortTimestamp` as shared
