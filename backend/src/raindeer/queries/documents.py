@@ -102,7 +102,7 @@ def _document_item(ctx: ViewContext, document: Document) -> DocumentItem:
         # `updated_at` is when intake started it; a retried job doesn't change it.
         delayed=document.status is DocumentStatus.PARSING
         and ctx.now - document.updated_at > DELAYED_AFTER,
-        actions=document_actions(document.status),
+        actions=document_actions(document.status, document.failure_reason),
     )
 
 

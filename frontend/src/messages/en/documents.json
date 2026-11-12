@@ -16,26 +16,38 @@
       "unreadable_pdf": "The PDF can't be opened. It may be damaged.",
       "storage_unavailable": "The file couldn't be saved right now. Please try again in a moment."
     },
-    "added": "Document added. It is being read now."
+    "added": "Document added. It is being read now.",
+    "drop": "Drop the file to add it"
   },
   "list": {
     "loading": "Loading your documents…",
-    "empty": "No documents yet. Add your first one above.",
+    "empty": "No documents yet",
     "received": "Received {date}",
-    "newDocument": "New document"
+    "newDocument": "New document",
+    "needsYou": "Needs you",
+    "filter": "Show documents",
+    "all": "All",
+    "kind": {
+      "letters": "Decisions and letters",
+      "income": "Income",
+      "housing": "Housing",
+      "expenses": "Expenses",
+      "other": "Other"
+    }
   },
   "status": {
     "received": "Waiting to be read",
     "parsing": "Being read",
     "extracted": "Ready for your review",
     "reviewed": "Reviewed",
-    "failed": "Couldn't be read"
+    "failed": "Couldn't be read",
+    "notRead": "Stored, not read"
   },
   "delayed": "Reading is taking longer than usual. It continues on its own.",
   "failure": {
     "unreadable": "The text in the file couldn't be read.",
     "not_recognized": "The document type wasn't recognised.",
-    "unsupported_type": "This type of document isn't supported yet.",
+    "unsupported_type": "rAIndeer doesn't read this type of document yet. It's kept with your documents.",
     "extraction_failed": "The values couldn't be read from the document.",
     "models_unavailable": "The reading service wasn't available."
   },

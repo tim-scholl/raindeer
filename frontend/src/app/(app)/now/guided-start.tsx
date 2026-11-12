@@ -175,9 +175,7 @@ export function GuidedStart({
               {steps.review !== "done" && reading && (
                 <p>{t("review.reading")}</p>
               )}
-              {steps.review !== "done" && failed && (
-                <p>{t("review.failed", { count: documents.length })}</p>
-              )}
+              {steps.review !== "done" && failed && <p>{t("review.failed")}</p>}
               {steps.review !== "done" && toCheck && (
                 <Link href={`/documents/${toCheck.id}`} className={linkClass}>
                   {t("review.action")}

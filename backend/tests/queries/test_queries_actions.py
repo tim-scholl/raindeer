@@ -135,7 +135,20 @@ async def test_document_actions(
     candidates: dict[UserAction, dict[str, Any]] = {
         UserAction.RETRY_DOCUMENT: {"document_id": None},
     }
-    await _check(services, document_actions(status), candidates, seed, user_id)
+    await _check(services, document_actions(status, failure), candidates, seed, user_id)
+
+
+async def test_a_document_of_a_type_not_read_is_offered_no_retry(
+    services: CommandServices, user_id: UUID
+) -> None:
+    # Reading it again ends the same way (ADR-0016): the view withholds the retry it would accept.
+    assert document_actions(DocumentStatus.FAILED, DocumentFailureReason.UNSUPPORTED_TYPE) == []
+    document = await Seeder(services, user_id).document(
+        status=DocumentStatus.FAILED, failure_reason=DocumentFailureReason.UNSUPPORTED_TYPE
+    )
+    assert await _accepts(
+        services, user_id, UserAction.RETRY_DOCUMENT.value, {"document_id": str(document.id)}
+    )
 
 
 @pytest.mark.parametrize("status", list(DraftStatus))

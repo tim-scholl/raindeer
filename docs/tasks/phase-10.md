@@ -638,7 +638,7 @@ Notes:
   `10.1-styleguide-*` retaken with them.
 
 ## 10.4 Documents: an overview in groups, and the types that aren't read
-Status: todo
+Status: done
 Depends on: 10.2, 10.14
 Suggested model: sonnet high
 
@@ -658,18 +658,70 @@ Files: `backend/src/raindeer/queries/_view.py`, `backend/src/raindeer/queries/do
 `frontend/src/messages/*/documents.json`.
 
 Done when:
-- [ ] A query test: a document failed as `unsupported_type` has no actions; one failed as
+- [x] A query test: a document failed as `unsupported_type` has no actions; one failed as
   `models_unavailable` still offers the retry
-- [ ] The screen rule holds for the list with Aleksi's documents, an empty list and one
+- [x] The screen rule holds for the list with Aleksi's documents, an empty list and one
   document being read
-- [ ] Filtering and the groups are covered by component tests; a group without documents isn't
+- [x] Filtering and the groups are covered by component tests; a group without documents isn't
   shown
-- [ ] `documents.spec.ts` passes with its changes
+- [x] `documents.spec.ts` passes with its changes
 
 Notes:
 - From 10.14: the page transition doesn't run from the list to a document (the template sits
   at `(app)`); a shared element from a document's card into its page needs a template at
-  `documents/` (ADR-0032, "Known limits").
+  `documents/` (ADR-0032, "Known limits"). Not done here.
+- Done 2026-11-12 on `phase-10/ui-redesign`. The owner approved the screenshots (2026-11-12);
+  the texts below wait for their sign-off ("Needs owner review" in `STATUS.md`).
+- Plan approved by the owner as proposed (2026-11-12), with every recommendation: the texts as
+  drafted, Now's getting-started line reworded, the unsupported document leaving Now's attention
+  list, `PageHeader band` on Documents, `FilterChips` and `format.shortTimestamp` as shared
+  additions; `not_recognized` keeps its retry.
+- What it is. Backend: `document_actions(status, failure_reason)` offers no `retry_document` for
+  `unsupported_type`; `retry_document` itself still accepts it (tested). Documents
+  (`documents.tsx`, `document-groups.ts`): the header band with the upload; "Needs you" on top
+  (being read, ready for review, failed with a retry) as rows in a card, a reviewed one leaving
+  with `LeavingList` and the section closing after its last row, the focus moving to the first
+  group; then the groups by kind (decisions and letters, income, housing, expenses, other for a
+  failed unclassified one) as a grid of one to three cards by container width, each card one
+  stretched link with the type's icon, a short date and a status chip; newest first; the filter
+  (`FilterChips`, a radio group) with counts that include the top, shown from two kinds on, a
+  kind with no documents left falling back to all; a document being read has no kind yet and
+  shows under every filter. A stored type: the neutral chip "Stored, not read" and the line
+  "rAIndeer doesn't read this type of document yet…", on the list, the detail page and Now's
+  latest documents. Upload: one state for the header button, the empty list's box and a drop
+  anywhere on the page (`usePageDrop`: files only, an overlay with `motion-enter`, none while a
+  file is being sent); the large box only while the list is empty.
+- Shared additions: `components/ui/filter-chips.tsx` (on the component page, with tests),
+  `format.shortTimestamp` ("Oct 5, 2026"). `DocumentStatus` shows its state as a `StatusChip`
+  (info while read, warning for the review, success when reviewed, danger for a failure, neutral
+  when stored), so Now's attention rows show the chip too.
+- Texts for sign-off, fi, sv and en (`documents.json`): `list.empty` (now the empty state's
+  title), `list.needsYou`, `list.filter`, `list.all`, `list.kind.*`, `status.notRead`,
+  `failure.unsupported_type` (reworded), `upload.drop`; `now.json`: `start.review.failed`
+  (reworded, no count). fi and sv drafted by the agent.
+- Outside the files list: `now/now.tsx` (latest documents' wording), `now/guided-start.tsx`
+  (the count argument dropped), two unit tests made robust to load, both passing alone before:
+  Benefits' "opens the three seeded benefits' traces" given 15 s (3.9 s of its 5 s at HEAD
+  under the full suite, 5.5 s with this task's tests), the decision chat test waiting for the
+  panel, which mounts after its own threads request.
+- Review (`reviewer`, Opus): nothing blocking. Fixed: the "Needs you" section unmounted before
+  its last row could leave (now it closes after, the focus moving to the first group); Now's
+  latest documents still said "Couldn't be read" for a stored type; the filter's fallback
+  untested (now tested, and the choice let go); the drop overlay shown while a file was being
+  sent (now none, and a second drop sends nothing, tested); the overlay moved out of the
+  stagger; an unused id; the groups' count badges decoration. Left: the story checks the list
+  with reduced motion only (`foundations.spec.ts` covers the utilities moving).
+- Evidence: `document-groups.test.ts` (16), `documents.test.tsx` (the groups, the filter and its
+  fallback, a stored type on the list and the detail page, a row leaving and the section closing,
+  the page drop, a drop while sending, the empty box), `ui.test.tsx` (`FilterChips`),
+  `now.test.tsx` (a stored latest document); backend `test_queries_documents.py` and
+  `test_queries_actions.py`. `documents.spec.ts`: the empty list, one document being read (the
+  real response held at `parsing` during the checks, as the replayed reading can end first), the
+  payslip dropped on the page and reviewed, then Aleksi's seeded file with the stored letter and
+  receipt and the filter by keyboard; axe at 1280 and 360 px in both themes with reduced motion.
+  `just e2e` 29 passed, 1 skipped (`shell.spec.ts`'s screenshot-only test) on the demo stack.
+  `just lint test` green (backend 8179 passed, 4 skipped; frontend 548). Screenshots:
+  `docs/tasks/screenshots/10.4-documents-{aleksi,reading,empty}-{desktop,mobile}-{light,dark}.png`.
 
 ## 10.5 Decision: the explanation, values and citations without the clutter
 Status: todo

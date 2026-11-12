@@ -24,6 +24,7 @@ from raindeer.domain.lifecycles import (
 )
 from raindeer.domain.statuses import (
     DeadlineStatus,
+    DocumentFailureReason,
     DocumentStatus,
     DraftStatus,
     FactStatus,
@@ -158,8 +159,14 @@ def finding_actions(status: FindingStatus) -> list[UserAction]:
     return actions
 
 
-def document_actions(status: DocumentStatus) -> list[UserAction]:
+def document_actions(
+    status: DocumentStatus, failure_reason: DocumentFailureReason | None
+) -> list[UserAction]:
     # The review (`review_document`) answers a whole document; the detail view builds it.
+    # A type intake doesn't read ends the same way when read again (ADR-0016): the command
+    # would accept the retry, the view doesn't offer it.
+    if failure_reason is DocumentFailureReason.UNSUPPORTED_TYPE:
+        return []
     if DOCUMENT_LIFECYCLE.can_transition(status, DocumentStatus.RECEIVED):
         return [UserAction.RETRY_DOCUMENT]
     return []

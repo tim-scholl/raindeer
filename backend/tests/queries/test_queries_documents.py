@@ -72,6 +72,30 @@ async def test_a_failed_document_shows_its_reason_and_can_be_retried(
     assert item["actions"] == ["retry_document"]
 
 
+async def test_a_document_of_a_type_not_read_has_no_retry(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed = await _seeder(services, sign_in)
+    unsupported = await seed.document(
+        type=DocumentType.RECEIPT,
+        status=DocumentStatus.FAILED,
+        failure_reason=DocumentFailureReason.UNSUPPORTED_TYPE,
+    )
+    unavailable = await seed.document(
+        status=DocumentStatus.FAILED,
+        failure_reason=DocumentFailureReason.MODELS_UNAVAILABLE,
+        received_at=NOW - timedelta(days=1),
+    )
+
+    items = {d["id"]: d for d in (await client.get("/v1/documents")).json()["documents"]}
+
+    assert items[str(unsupported.id)]["failure_reason"] == "unsupported_type"
+    assert items[str(unsupported.id)]["actions"] == []
+    assert items[str(unavailable.id)]["actions"] == ["retry_document"]
+    detail = (await client.get(f"/v1/documents/{unsupported.id}")).json()
+    assert detail["document"]["actions"] == []
+
+
 async def test_a_document_parsing_for_more_than_ten_minutes_is_delayed(
     services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
 ) -> None:

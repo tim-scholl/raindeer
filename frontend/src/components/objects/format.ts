@@ -66,6 +66,9 @@ export function useValueFormat() {
         year: "numeric",
         timeZone: "UTC",
       }),
+    /** A moment as a short date, "Oct 5, 2026": when a document arrived, on its card. */
+    shortTimestamp: (value: string) =>
+      format.dateTime(new Date(value), { dateStyle: "medium" }),
     /** A moment (an event, a reminder), in the configured zone, Europe/Helsinki. */
     timestamp: (value: string) =>
       format.dateTime(new Date(value), {

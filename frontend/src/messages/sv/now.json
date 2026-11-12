@@ -27,7 +27,7 @@
       "title": "Kontrollera det som lästes",
       "body": "Bekräfta eller rätta värdena som lästes från ditt dokument.",
       "reading": "Ditt dokument läses. Det tar en stund.",
-      "failed": "{count, plural, one {Ditt dokument kunde inte läsas.} other {Dina dokument kunde inte läsas.}} Lägg till ett beslut, en lönespecifikation eller ett hyresavtal.",
+      "failed": "Ingenting kunde läsas från dina dokument ännu. Lägg till ett beslut, en lönespecifikation eller ett hyresavtal.",
       "action": "Kontrollera dokumentet"
     }
   },

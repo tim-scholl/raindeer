@@ -16,6 +16,7 @@ import {
   CardTitle,
 } from "./card";
 import { EmptyState } from "./empty-state";
+import { FilterChips } from "./filter-chips";
 import { IconTile } from "./icon-tile";
 import { PageHeader } from "./page-header";
 import { SegmentedControl } from "./segmented-control";
@@ -111,6 +112,47 @@ describe("SegmentedControl", () => {
     await userEvent.keyboard("{ArrowRight>}");
     // Radix moves the roving focus on the next tick.
     await waitFor(() => expect(onValueChange).toHaveBeenCalledWith("b"));
+  });
+});
+
+describe("FilterChips", () => {
+  const options = [
+    { value: "all", label: "All", count: 3 },
+    { value: "income", label: "Income", count: 2 },
+  ];
+
+  it("is a labelled radio group, each chip with its count, that reports the choice", async () => {
+    const onValueChange = vi.fn();
+    const { container } = render(
+      <FilterChips
+        label="Show documents"
+        value="all"
+        onValueChange={onValueChange}
+        options={options}
+      />,
+    );
+    screen.getByRole("radiogroup", { name: "Show documents" });
+    expect(
+      screen.getByRole("radio", { name: "All 3" }).getAttribute("aria-checked"),
+    ).toBe("true");
+    await userEvent.click(screen.getByRole("radio", { name: "Income 2" }));
+    expect(onValueChange).toHaveBeenCalledWith("income");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("moves with the arrow keys", async () => {
+    const onValueChange = vi.fn();
+    render(
+      <FilterChips
+        label="Show documents"
+        value="all"
+        onValueChange={onValueChange}
+        options={options}
+      />,
+    );
+    screen.getByRole("radio", { name: "All 3" }).focus();
+    await userEvent.keyboard("{ArrowRight>}");
+    await waitFor(() => expect(onValueChange).toHaveBeenCalledWith("income"));
   });
 });
 

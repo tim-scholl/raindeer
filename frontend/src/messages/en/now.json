@@ -27,7 +27,7 @@
       "title": "Check what was read",
       "body": "Confirm or correct the values read from your document.",
       "reading": "Your document is being read. This takes a moment.",
-      "failed": "{count, plural, one {Your document couldn't be read.} other {Your documents couldn't be read.}} Add a decision, a payslip or a rental agreement.",
+      "failed": "Nothing could be read from your documents yet. Add a decision, a payslip or a rental agreement.",
       "action": "Check the document"
     }
   },

@@ -435,7 +435,9 @@ describe("Benefits", () => {
       expect(await violations(container)).toEqual([]);
       unmount();
     }
-  });
+    // Three renders with an axe run each: about 1.5 s alone, near the 5 s default when the whole
+    // suite runs in parallel (task 10.4).
+  }, 15_000);
 
   it("says why there is no amount when the rules could not compute one, and what is missing", async () => {
     const view: S["BenefitsView"] = {

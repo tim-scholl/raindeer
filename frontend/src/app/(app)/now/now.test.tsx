@@ -263,7 +263,7 @@ describe("Now: the guided start", () => {
     const start = await findRegion("Getting started");
     expect(step("Check what was read").state).toBe("Next");
     expect(start.textContent).toContain(
-      "Your document couldn't be read. Add a decision, a payslip or a rental agreement.",
+      "Nothing could be read from your documents yet. Add a decision, a payslip or a rental agreement.",
     );
     // Nothing to do on that document, so the list stays away.
     expect(
@@ -568,6 +568,24 @@ describe("Now: the dashboard", () => {
     expect(
       (await screen.findByText("Open deadlines")).closest("dl")!.textContent,
     ).toContain("Next: Reconsideration request");
+  });
+
+  it("shows a latest document of a type that isn't read as stored, not as a failure", async () => {
+    serve({
+      view: () => full,
+      documents: () => [
+        documentItem({
+          status: "failed",
+          type: "receipt",
+          failure_reason: "unsupported_type",
+        }),
+      ],
+    });
+    renderIn("en", <Now />);
+    await screen.findByText("Expected each month");
+    const latest = region("Latest documents");
+    within(latest).getByText("Stored, not read");
+    expect(within(latest).queryByText("Couldn't be read")).toBeNull();
   });
 
   it("shows the expected total, benefits, latest documents and reminders when the views have them", async () => {

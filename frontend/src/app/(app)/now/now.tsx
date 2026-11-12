@@ -18,6 +18,7 @@ import {
   POLL_MS,
   processing,
 } from "@/app/(app)/documents/document-status";
+import { notRead } from "@/app/(app)/documents/document-groups";
 import { UploadButton } from "@/app/(app)/documents/upload";
 import { TimelineEntryCard, linkClass } from "@/components/objects/entry-cards";
 import { useValueFormat } from "@/components/objects/format";
@@ -311,7 +312,13 @@ function LatestDocuments({ documents }: { documents: S["DocumentItem"][] }) {
             >
               <DocumentName document={document} />
             </Link>
-            <span>{t(`documents.status.${document.status}`)}</span>
+            <span>
+              {t(
+                notRead(document)
+                  ? "documents.status.notRead"
+                  : `documents.status.${document.status}`,
+              )}
+            </span>
             <span>
               {t("documents.list.received", {
                 date: format.timestamp(document.received_at),

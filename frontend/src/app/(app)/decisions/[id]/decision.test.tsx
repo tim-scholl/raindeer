@@ -308,7 +308,9 @@ describe("Decision", () => {
     const appeal = await vi.waitFor(() => section("If you disagree"));
     expect(within(appeal).getByText("Found, not tracked")).toBeTruthy();
 
-    const panel = screen.getByRole("complementary");
+    // The panel mounts once its threads have loaded, a request of its own (task 10.4: under the
+    // whole suite's load the decision could arrive first).
+    const panel = await screen.findByRole("complementary");
     const user = userEvent.setup();
     await user.type(
       within(panel).getByRole("textbox"),

@@ -16,26 +16,38 @@
       "unreadable_pdf": "PDF:ää ei voi avata. Se voi olla vioittunut.",
       "storage_unavailable": "Tiedostoa ei voitu tallentaa juuri nyt. Yritä hetken kuluttua uudelleen."
     },
-    "added": "Asiakirja lisätty. Sitä luetaan nyt."
+    "added": "Asiakirja lisätty. Sitä luetaan nyt.",
+    "drop": "Pudota tiedosto lisätäksesi sen"
   },
   "list": {
     "loading": "Ladataan asiakirjojasi…",
-    "empty": "Ei vielä asiakirjoja. Lisää ensimmäinen yllä.",
+    "empty": "Ei vielä asiakirjoja",
     "received": "Vastaanotettu {date}",
-    "newDocument": "Uusi asiakirja"
+    "newDocument": "Uusi asiakirja",
+    "needsYou": "Odottaa sinua",
+    "filter": "Näytä asiakirjat",
+    "all": "Kaikki",
+    "kind": {
+      "letters": "Päätökset ja kirjeet",
+      "income": "Tulot",
+      "housing": "Asuminen",
+      "expenses": "Menot",
+      "other": "Muut"
+    }
   },
   "status": {
     "received": "Odottaa lukemista",
     "parsing": "Luetaan",
     "extracted": "Valmis tarkistettavaksi",
     "reviewed": "Tarkistettu",
-    "failed": "Ei voitu lukea"
+    "failed": "Ei voitu lukea",
+    "notRead": "Tallennettu, ei luettu"
   },
   "delayed": "Lukeminen kestää tavallista kauemmin. Se jatkuu itsestään.",
   "failure": {
     "unreadable": "Tiedoston tekstiä ei voitu lukea.",
     "not_recognized": "Asiakirjan tyyppiä ei tunnistettu.",
-    "unsupported_type": "Tämän tyyppisiä asiakirjoja ei vielä tueta.",
+    "unsupported_type": "rAIndeer ei vielä lue tämäntyyppisiä asiakirjoja. Asiakirja säilyy asiakirjoissasi.",
     "extraction_failed": "Asiakirjasta ei voitu lukea tietoja.",
     "models_unavailable": "Lukupalvelu ei ollut käytettävissä."
   },

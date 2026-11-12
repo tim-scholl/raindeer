@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
+import { FilterChips } from "@/components/ui/filter-chips";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatTile } from "@/components/ui/stat-tile";
@@ -276,6 +277,7 @@ function StatesDemo() {
 
 function ControlsDemo() {
   const [view, setView] = useState<"cards" | "list">("cards");
+  const [kind, setKind] = useState("all");
   const inputId = useId();
   return (
     <div className="flex flex-col gap-3">
@@ -286,6 +288,18 @@ function ControlsDemo() {
         options={[
           { value: "cards", label: "Cards", icon: LayoutGrid },
           { value: "list", label: "List", icon: List },
+        ]}
+      />
+      <FilterChips
+        label="Show documents"
+        value={kind}
+        onValueChange={setKind}
+        options={[
+          { value: "all", label: "All", count: 9 },
+          { value: "letters", label: "Decisions and letters", count: 4 },
+          { value: "income", label: "Income", count: 3 },
+          { value: "housing", label: "Housing", count: 1 },
+          { value: "expenses", label: "Expenses", count: 1 },
         ]}
       />
       <div className="flex flex-col gap-1.5 text-sm">

@@ -1,12 +1,13 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { FilePlus } from "lucide-react";
+import { FilePlus, FileUp } from "lucide-react";
 import { useMessages, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useId, useState, type DragEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { api } from "@/lib/api/client";
 import { ApiError, errorKey, unwrap } from "@/lib/api/use-command";
 import { cn } from "@/lib/utils";
@@ -18,7 +19,7 @@ const ACCEPT = "application/pdf,image/jpeg,image/png";
  * Sends one file to `POST /v1/uploads`; a duplicate opens the document already there. `status` is
  * what the live region says, `problem` a refusal in words.
  */
-function useUpload() {
+export function useUpload() {
   const t = useTranslations("documents.upload");
   const tErrors = useTranslations("errors");
   const refusals = useMessages().documents.upload.error;
@@ -63,6 +64,8 @@ function useUpload() {
   return { pending: upload.isPending, send, status, problem };
 }
 
+export type Upload = ReturnType<typeof useUpload>;
+
 /** The file input inside its label, styled as a button; the label is its name. */
 function FileButton({
   label,
@@ -73,7 +76,7 @@ function FileButton({
 }: {
   label: string;
   hint?: string;
-  upload: ReturnType<typeof useUpload>;
+  upload: Upload;
   icon?: boolean;
   className?: string;
 }) {
@@ -108,7 +111,7 @@ function FileButton({
 }
 
 /** What the upload says: mounted throughout, so screen readers announce what it comes to say. */
-function UploadMessages({ upload }: { upload: ReturnType<typeof useUpload> }) {
+function UploadMessages({ upload }: { upload: Upload }) {
   return (
     <>
       <p role="status" className="text-sm">
@@ -123,53 +126,81 @@ function UploadMessages({ upload }: { upload: ReturnType<typeof useUpload> }) {
   );
 }
 
-/** Upload by file picker or drag and drop: the Documents page's drop zone. */
-export function Upload() {
-  const t = useTranslations("documents.upload");
-  const upload = useUpload();
+/**
+ * A file dragged anywhere over the window: `dragging` while it's over, `onFiles` when dropped.
+ * Only a drag carrying files counts, so dragging text or a link changes nothing.
+ */
+export function usePageDrop(onFiles: (files: FileList | null) => void) {
   const [dragging, setDragging] = useState(false);
+  const latest = useRef(onFiles);
+  useLayoutEffect(() => {
+    latest.current = onFiles;
+  });
+  useEffect(() => {
+    // dragenter and dragleave fire for every element crossed: count them to know when it's out.
+    let depth = 0;
+    const files = (event: globalThis.DragEvent) =>
+      Array.from(event.dataTransfer?.types ?? []).includes("Files");
+    const enter = (event: globalThis.DragEvent) => {
+      if (!files(event)) return;
+      depth += 1;
+      setDragging(true);
+    };
+    // Without it the browser opens the file in place of the page.
+    const over = (event: globalThis.DragEvent) => {
+      if (files(event)) event.preventDefault();
+    };
+    const leave = (event: globalThis.DragEvent) => {
+      if (!files(event)) return;
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) setDragging(false);
+    };
+    const drop = (event: globalThis.DragEvent) => {
+      if (!files(event)) return;
+      event.preventDefault();
+      depth = 0;
+      setDragging(false);
+      latest.current(event.dataTransfer?.files ?? null);
+    };
+    const listeners = [
+      ["dragenter", enter],
+      ["dragover", over],
+      ["dragleave", leave],
+      ["drop", drop],
+    ] as const;
+    for (const [name, listener] of listeners)
+      window.addEventListener(name, listener);
+    return () => {
+      for (const [name, listener] of listeners)
+        window.removeEventListener(name, listener);
+    };
+  }, []);
+  return dragging;
+}
 
-  function drop(event: DragEvent) {
-    event.preventDefault();
-    setDragging(false);
-    if (!upload.pending) upload.send(event.dataTransfer.files);
-  }
-
+/** The large drop box of an empty list: what's missing, the formats, and the file picker. */
+export function UploadBox({ upload }: { upload: Upload }) {
+  const t = useTranslations("documents");
   return (
-    <section
-      aria-labelledby="upload-title"
-      onDragOver={(event) => {
-        event.preventDefault();
-        setDragging(true);
-      }}
-      onDragLeave={() => setDragging(false)}
-      onDrop={drop}
-      className={cn(
-        "flex flex-col gap-3 rounded-[10px] border border-dashed border-input bg-card p-5",
-        dragging && "border-primary bg-primary/5",
-      )}
-    >
-      <h2 id="upload-title" className="type-item">
-        {t("title")}
-      </h2>
-      <p id="upload-hint" className="text-sm text-muted-foreground">
-        {t("hint")}
-      </p>
-      <FileButton
-        label={t("choose")}
-        hint="upload-hint"
-        upload={upload}
-        className="self-start"
-      />
-      <UploadMessages upload={upload} />
-    </section>
+    <EmptyState
+      icon={FileUp}
+      title={t("list.empty")}
+      description={<span id="upload-hint">{t("upload.hint")}</span>}
+      action={
+        <FileButton
+          label={t("upload.choose")}
+          hint="upload-hint"
+          upload={upload}
+        />
+      }
+      className="border-2 bg-card"
+    />
   );
 }
 
-/** The same upload as one button, for a page header (Now's primary action). */
-export function UploadButton() {
+/** The upload as a page header's button, with what it says under it. */
+export function UploadAction({ upload }: { upload: Upload }) {
   const t = useTranslations("documents.upload");
-  const upload = useUpload();
   const hint = useId();
   return (
     // Capped, so a long refusal wraps instead of pushing the header's other actions aside.
@@ -181,4 +212,9 @@ export function UploadButton() {
       <UploadMessages upload={upload} />
     </div>
   );
+}
+
+/** The upload button with an upload of its own, for a page that has no other (Now's header). */
+export function UploadButton() {
+  return <UploadAction upload={useUpload()} />;
 }
