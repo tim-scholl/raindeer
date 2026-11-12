@@ -3,7 +3,12 @@
 import { useMessages, useTranslations } from "next-intl";
 import { useId, useState, type FormEvent } from "react";
 
-import { Claims } from "@/components/objects/claims";
+import { numberSources, originsOf } from "@/components/objects/claim-sources";
+import {
+  Claims,
+  ClaimsFoot,
+  type SharedSources,
+} from "@/components/objects/claims";
 import { useValueFormat } from "@/components/objects/format";
 import { ProvenanceBadge } from "@/components/provenance/provenance-badge";
 import { Button } from "@/components/ui/button";
@@ -55,6 +60,10 @@ function useLabels() {
  * field's claims until the user edits it, text and choices as inputs while the draft is editable.
  * Saving sends the changed fields; the API returns a ready draft to drafting.
  */
+/** A drafted field the user hasn't changed shows the drafter's claims. */
+const isClaimed = (field: S["DraftFieldView"]) =>
+  field.kind === "drafted" && !field.user_edited && field.claims.length > 0;
+
 export function Fields({
   draft,
   spec,
@@ -67,6 +76,7 @@ export function Fields({
   const t = useTranslations("drafts.fields");
   const tErrors = useTranslations("errors");
   const command = useCommand("update_draft_fields");
+  const sourcesId = useId();
   const [edits, setEdits] = useState<Record<string, string>>({});
   // shortcut: until task 7.14 the view lists only the stored fields, untyped, and no
   // `spec_version`; the spec's fields fill the gaps (a stored one outside the spec is dropped, as
@@ -97,6 +107,15 @@ export function Fields({
     ),
   );
   const dirty = Object.keys(changed).length > 0;
+  // One foot for the card: the drafted fields' claims, their sources numbered once across the
+  // fields and the origins of their values (a field being edited keeps its sources listed).
+  const drafted = details
+    .filter((field) => isClaimed(field))
+    .flatMap((field) => field.claims);
+  const shared: SharedSources = {
+    id: sourcesId,
+    sources: numberSources(drafted).sources,
+  };
   // Each problem at its field; the others above the form, with a summary when any is at a field
   // so the alert names that too.
   const problems =
@@ -147,12 +166,18 @@ export function Fields({
                 ),
               ]}
               editable={editable}
+              shared={shared}
               text={edits[field.name]}
               onChange={(text) =>
                 setEdits((current) => ({ ...current, [field.name]: text }))
               }
             />
           ))}
+          <ClaimsFoot
+            id={sourcesId}
+            sources={shared.sources}
+            origins={originsOf(drafted)}
+          />
           {editable && (
             <>
               <p className="text-sm text-muted-foreground">
@@ -181,6 +206,7 @@ function Field({
   spec,
   errors,
   editable,
+  shared,
   text,
   onChange,
 }: {
@@ -189,6 +215,7 @@ function Field({
   // The last save's messages for this field.
   errors: string[];
   editable: boolean;
+  shared: SharedSources;
   // The user's unsaved text; undefined while unchanged.
   text: string | undefined;
   onChange: (text: string) => void;
@@ -239,14 +266,13 @@ function Field({
       </div>
     );
 
-  const claimed =
-    field.kind === "drafted" && !field.user_edited && field.claims.length > 0;
+  const claimed = isClaimed(field);
   if (!editable || (claimed && !editing))
     return (
       <div className={row}>
         {heading}
         {claimed ? (
-          <Claims claims={field.claims} />
+          <Claims claims={field.claims} shared={shared} />
         ) : (
           <span className="break-words whitespace-pre-wrap">
             {field.kind === "choice" && field.text

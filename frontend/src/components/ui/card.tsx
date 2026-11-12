@@ -46,6 +46,7 @@ function CardHead({
   title,
   level = 2,
   titleId,
+  titleRef,
   aside,
   className,
   ...props
@@ -57,6 +58,8 @@ function CardHead({
   level?: 2 | 3;
   /** The heading's id, for a section the card is (`aria-labelledby`). */
   titleId?: string;
+  /** Lets a script move the focus to the title (a control in the card that leaves the page). */
+  titleRef?: React.Ref<HTMLHeadingElement>;
   aside?: React.ReactNode;
 }) {
   const Heading = level === 2 ? "h2" : "h3";
@@ -71,7 +74,12 @@ function CardHead({
         {eyebrow && (
           <span className="type-eyebrow text-muted-foreground">{eyebrow}</span>
         )}
-        <Heading id={titleId} className="type-section">
+        <Heading
+          id={titleId}
+          ref={titleRef}
+          tabIndex={titleRef ? -1 : undefined}
+          className="type-section outline-none"
+        >
           {title}
         </Heading>
       </div>

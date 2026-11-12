@@ -724,7 +724,7 @@ Notes:
   `docs/tasks/screenshots/10.4-documents-{aleksi,reading,empty}-{desktop,mobile}-{light,dark}.png`.
 
 ## 10.5 Decision: the explanation, values and citations without the clutter
-Status: todo
+Status: done
 Depends on: 10.2, 10.14
 Suggested model: opus high
 
@@ -747,17 +747,82 @@ Files: `frontend/src/components/objects/claims.tsx`, `frontend/src/components/pr
 `frontend/src/messages/*/provenance.json`.
 
 Done when:
-- [ ] The screen rule holds for Aleksi's decision in each of the three modes
-- [ ] Component tests: every value slot has an origin name in the accessibility tree; every
+- [x] The screen rule holds for Aleksi's decision in each of the three modes
+- [x] Component tests: every value slot has an origin name in the accessibility tree; every
   citation of a claim is reachable from its mark; a headline repeated in a mode shows once
-- [ ] The chat panel's answer and a drafted field render with the new `Claims` (their tests
+- [x] The chat panel's answer and a drafted field render with the new `Claims` (their tests
   and the demo story's chat and draft steps)
-- [ ] No model request of the demo story changes
+- [x] No model request of the demo story changes
 
 Notes:
 - From 10.14: the explanation's headline (`explanation.tsx`, a sentence of claims) took
   `type-section`, weight 600, in the move to the type scale; a sentence may want the body's
-  weight. This task decides.
+  weight. This task decides. Decided (plan, owner 2026-11-12): `type-section` at weight 500,
+  the values in it at 600; it reads as a sentence and needs no new step on the scale.
+- Done 2026-11-12 on `phase-10/ui-redesign`. The owner approved the screenshots and signed off
+  the texts below as written (2026-11-12).
+- Plan approved by the owner as proposed (2026-11-12), with every recommendation.
+- The stored explanations, checked: 8 (the demo cassette, the six explain cassettes of the agent
+  eval, the recorded API example). In 3 of them, plain language's first sentence is the headline
+  word for word (the demo's, Aleksi 2026-08 and 2026-09), and in the recorded example too; easy
+  language and legal detail never repeat it. So only an exact repeat goes: the same words around
+  the same values (spaces, case and the closing stop ignored); its citations move to the
+  headline (`claim-sources.ts`, `withoutRepeatedLead`).
+- What it is. `Claims` (`claims.tsx`, `claim-sources.ts`, `provenance/origin.tsx`): a value is
+  underlined by its origin (document solid, calculated double, estimate wavy, told by you dotted,
+  unknown dashed) with an icon, named for screen readers ("€412.00 (From a document)"); a value
+  whose slot names its object (`decision.*`, `deadline.*` with `ref`, ADR-0024) opens that
+  object's origin, as a `span role=button` so a period still wraps. After each sentence the
+  numbers of its sources; at the foot the sources once, numbered as the marks, each opening its
+  sheet or drawer, and one legend line of the origins used. A mark opens what its entry opens; a
+  catalog entry, which opens nothing, is linked from its mark. An optional `lead` sentence (the
+  headline). The decision: a strip of the amount, the period (`format.shortPeriod`) and the
+  appeal deadline's days left (the API's `days_remaining`, the status's word once done or
+  missed); "What the decision says" with one origin note and a badge only on a row that
+  differs; the cards with heads and icons (`decisions/[id]/section.tsx`; `CardHead` gained
+  `titleRef`); the mode switch on the shared `SegmentedControl` (a radio group now), the text
+  entering on a change; the page's sections in order (`motion-stagger`), the header band.
+  Drafts: the card numbers its drafted fields' sources once and shows one foot (`shared`,
+  `ClaimsFoot`). Chat answers: their own foot, per answer. The component page shows the
+  origins, marks, sources and legend (`/styleguide#claims`).
+- Found in the screenshots: Chrome breaks a line at the end of a span that wraps even inside a
+  `nowrap` one, so a mark after a period's icon fell to a line of its own. A period now wraps
+  only up to its last word, which stays with the icon and the marks (tested).
+- Texts for sign-off, fi, sv and en: `provenance.json`: `inText` ("({origin})"), `legend`
+  ("Where the values come from"), `sources` ("Sources"), `sourceMark` ("Source {number}:
+  {source}", a mark's name); `decision.json`: `fields.originAll` ("Where these values come
+  from:"), `fields.originRest` ("Where the unmarked values come from:"), `keyValues.daysLeft`
+  ("{days} days left"), `keyValues.today` ("Today"), `keyValues.by` ("By {date}"). fi and sv
+  drafted by the agent.
+- Outside the files list: `components/ui/card.tsx` (`titleRef`), `components/objects/format.ts`
+  (`shortPeriod`), `drafts/[id]/fields.tsx` (one foot for the card), the styleguide, the tests of
+  chat, drafts and Claims, `e2e/aleksi.spec.ts`.
+- Left as is: the marks are about 11.5 px wide, enough for WCAG 2.1 AA (2.5.8 is 2.2) but small
+  on a phone: worth the owner's eye on the mobile screenshots. A field being edited keeps its
+  sources in the card's list while its claims are hidden. Radix's trigger puts `type="button"`
+  on the value's span (harmless). The decision's own "Legal sources" card (the letter's legal
+  basis from intake) is unchanged but for its head.
+- Review (`reviewer`, Opus): nothing blocking. Fixed: the notes (texts, the headline's weight,
+  the check of the stored explanations); one sources list for the drafts card, not one per field
+  (tested with two fields citing the same decision); the drafts legend using the same check as
+  the claimed fields; "Passed" only from the API's `missed`, a deadline past its day otherwise
+  "2 days ago" (`objects.due.ago`); a comment on which appeal deadline the tile takes.
+- Found by `just e2e`: the component page's demo with a period broke hydration (Node and
+  Chrome format a date range with different spaces), and React rebuilt the page under
+  `foundations.spec.ts`. The demo shows a date for that origin instead. The app's screens load
+  their values on the client, so they don't meet this; a period rendered on the server would.
+- Evidence: `claim-sources.test.ts` (15: numbering, the repeat, origins), `claims.test.tsx` (24:
+  every origin named, a value opening its object by mouse and keyboard, every citation from its
+  mark, sources once, the legend, the lead, marks held to their last word), `decision.test.tsx`
+  (the strip, its deadline states, the origin note, the headline once on the recorded
+  explanation, the modes as a radio group), `draft.test.tsx` (one foot for two fields citing the
+  decision), `chat-panel.test.tsx` (the answer's value, mark, sources and legend).
+  `aleksi.spec.ts`: the decision in each mode at 1280 and 360 px, light and dark, reduced
+  motion, axe and no overflow, the headline once; its chat and draft steps unchanged and
+  passing. The demo stack logged no cassette miss and no error: no model request changed (the
+  diff touches no request). `just e2e` 29 passed, 1 skipped (`shell.spec.ts`'s
+  screenshot-only test). `just lint test` green (backend 8179 passed, 4 skipped; frontend 584).
+  Screenshots: `docs/tasks/screenshots/10.5-decision-{plain,easy,legal}-{desktop,mobile}-{light,dark}.png`.
 
 ## 10.6 Your file: categories side by side, series as one row
 Status: todo

@@ -15,7 +15,14 @@
     "legalBasis": "Lainkohdat",
     "appeal": "Muutoksenhaku",
     "notGiven": "Ei asiakirjassa",
-    "corrected": "Korjasit tämän"
+    "corrected": "Korjasit tämän",
+    "originAll": "Mistä nämä arvot tulevat:",
+    "originRest": "Mistä merkitsemättömät arvot tulevat:"
+  },
+  "keyValues": {
+    "daysLeft": "{days, plural, one {# päivä} other {# päivää}} jäljellä",
+    "today": "Tänään",
+    "by": "Viimeistään {date}"
   },
   "delivery": {
     "post": "Postitse",

@@ -183,11 +183,28 @@ describe("ChatPanel", () => {
     expect(
       await within(panel).findByText(/Voit valittaa päätöksestä/),
     ).toBeTruthy();
-    // The slot's value formatted from the API's date, with its provenance.
-    expect(within(panel).getByText("December 7, 2026")).toBeTruthy();
-    expect(within(panel).getByText("Calculated")).toBeTruthy();
+    // The slot's value formatted from the API's date, its origin on it and in the legend.
     expect(
-      within(panel).getByRole("button", { name: "938/2014 34 §" }),
+      within(panel).getByRole("button", {
+        name: "December 7, 2026 (Calculated)",
+      }),
+    ).toBeTruthy();
+    expect(
+      within(
+        within(panel).getByRole("list", { name: "Where the values come from" }),
+      ).getByText("Calculated"),
+    ).toBeTruthy();
+    // The section from its mark and from the answer's sources.
+    expect(
+      within(panel).getByRole("button", {
+        name: /^Source \d: 938\/2014 34 §$/,
+      }),
+    ).toBeTruthy();
+    expect(
+      within(within(panel).getByRole("list", { name: "Sources" })).getByRole(
+        "button",
+        { name: "938/2014 34 §" },
+      ),
     ).toBeTruthy();
     expect(within(panel).getByText("Read the decision")).toBeTruthy();
     expect(within(panel).getByText("Checked your deadlines")).toBeTruthy();

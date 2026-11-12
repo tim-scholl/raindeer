@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import {
   answerOnboarding,
@@ -21,6 +21,39 @@ const DECISION =
 // An agent's answer: replayed on `just demo-up` it comes in seconds; recorded on
 // `just demo-record` the models are live (evals/fixtures/llm/demo/README.md).
 const AGENT_TIMEOUT = 180_000;
+
+// `RAINDEER_SCREENSHOTS=1 just e2e aleksi` also saves the decision's screenshots (task 10.5).
+const SCREENSHOTS = process.env.RAINDEER_SCREENSHOTS === "1";
+
+const sizes = [
+  { device: "desktop", width: 1280, height: 900 },
+  { device: "mobile", width: 360, height: 780 },
+] as const;
+
+/** The decision in one explanation mode at 1280 and 360 px in both themes; the screenshots if asked. */
+async function checkDecision(page: Page, mode: string) {
+  for (const colorScheme of ["light", "dark"] as const)
+    for (const { device, width, height } of sizes)
+      await test.step(`decision, ${mode}, ${colorScheme}, ${width} px`, async () => {
+        await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+        await page.setViewportSize({ width, height });
+        await expectNoSeriousViolations(page);
+        if (device === "mobile") await expectNoOverflow(page);
+        if (SCREENSHOTS) {
+          // The whole page in one viewport, so the fixed side bar and mobile bar sit where they do.
+          const full = await page.evaluate(
+            () => document.documentElement.scrollHeight,
+          );
+          await page.setViewportSize({ width, height: Math.max(height, full) });
+          await page.screenshot({
+            path: `../docs/tasks/screenshots/10.5-decision-${mode}-${device}-${colorScheme}.png`,
+            animations: "disabled",
+          });
+        }
+      });
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: null });
+  await page.setViewportSize({ width: 1280, height: 720 });
+}
 
 test("Aleksi's story: from sign-in to a deleted account", async ({
   page,
@@ -88,18 +121,22 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   await explanation
     .getByRole("button", { name: "Explain this decision" })
     .click();
-  const modes = explanation.getByRole("group", { name: "Explanation style" });
+  const modes = explanation.getByRole("radiogroup", {
+    name: "Explanation style",
+  });
   await expect(modes).toBeVisible({ timeout: AGENT_TIMEOUT });
-  await check(page);
-  for (const mode of ["Easy language", "Legal detail"]) {
-    await modes.getByRole("button", { name: mode }).click();
-    await expect(modes.getByRole("button", { name: mode })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    await check(page);
+  // The headline once: the replayed plain language opens with the same sentence (task 10.5).
+  await expect(explanation.getByText(/^Kela decided to grant/)).toHaveCount(1);
+  await checkDecision(page, "plain");
+  for (const [mode, name] of [
+    ["easy", "Easy language"],
+    ["legal", "Legal detail"],
+  ] as const) {
+    await modes.getByRole("radio", { name }).click();
+    await expect(modes.getByRole("radio", { name })).toBeChecked();
+    await checkDecision(page, mode);
   }
-  // A section citation's button reads "<statute> <section> §".
+  // A section citation's mark and its source at the foot read "<statute> <section> §".
   await explanation.getByRole("button", { name: /§/ }).first().click();
   // Loaded: the sheet's title is the section's ("34 §, …"), not its loading title.
   await expect(

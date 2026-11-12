@@ -7,6 +7,10 @@
     "unknown": "Origin unknown"
   },
   "showOrigin": "Show where this comes from",
+  "inText": "({origin})",
+  "legend": "Where the values come from",
+  "sources": "Sources",
+  "sourceMark": "Source {number}: {source}",
   "title": "Where this comes from",
   "description": "Each step shows how this got into your file and what changed it.",
   "close": "Close",

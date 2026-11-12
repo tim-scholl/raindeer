@@ -7,6 +7,10 @@
     "unknown": "Okänt ursprung"
   },
   "showOrigin": "Visa var det här kommer ifrån",
+  "inText": "({origin})",
+  "legend": "Var värdena kommer ifrån",
+  "sources": "Källor",
+  "sourceMark": "Källa {number}: {source}",
   "title": "Var det här kommer ifrån",
   "description": "Varje steg visar hur uppgiften kom till din mapp och vad som ändrade den.",
   "close": "Stäng",

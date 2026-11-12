@@ -4,6 +4,7 @@ import { Bell, FileText, LayoutGrid, List, Plus, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
+import { Claims } from "@/components/objects/claims";
 import { Logo, LogoMark, Wordmark } from "@/components/shell/logo";
 import { navItems } from "@/components/shell/nav-items";
 import { NavLink } from "@/components/shell/nav-link";
@@ -28,6 +29,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { StatTile } from "@/components/ui/stat-tile";
 import { StatusChip } from "@/components/ui/status-chip";
 import type { Locale } from "@/i18n/locale";
+import type { components } from "@/lib/api/schema";
 import { cn } from "@/lib/utils";
 
 import { Both, Section } from "./parts";
@@ -181,6 +183,50 @@ function ButtonsDemo() {
         </Button>
       </div>
     </div>
+  );
+}
+
+// TEST values: every origin on a value in running text, a section and a catalog entry cited.
+const claimsSample: components["schemas"]["ClaimView"][] = (
+  [
+    ["document", { type: "money", value: { cents: 41200, currency: "EUR" } }],
+    ["calculated", { type: "date", value: "2026-10-23" }],
+    ["estimated", { type: "money", value: { cents: 43400, currency: "EUR" } }],
+    ["user", { type: "integer", value: 2 }],
+    // Not a period: Node and the browser format a date range with different spaces, and this
+    // page is rendered on the server (a hydration mismatch); the app's values load on the client.
+    ["unknown", { type: "date", value: "2026-09-01" }],
+  ] as const
+).map(([provenance, value], index) => ({
+  kind: index === 0 ? "legal" : "catalog",
+  parts: [
+    { type: "text", text: `TEST value ${"ABCDE"[index]}: ` },
+    { type: "slot", slot: "x.y", ref: null, value, unit: null, provenance },
+    { type: "text", text: "." },
+  ],
+  citations:
+    index === 0
+      ? [
+          {
+            type: "section_version",
+            citation_id: "00000000-0000-7000-8000-000000000001",
+            section_version_id: "00000000-0000-7000-8000-000000000002",
+            statute_id: "938/2014",
+            section_key: "17",
+            label: "17 §",
+            heading: "Asumistuen määrä",
+            language: "fin",
+            as_of: "2026-09-01",
+          },
+        ]
+      : [{ type: "catalog", entry: "referral.kela_service" }],
+}));
+
+function ClaimsDemo() {
+  return (
+    <Card className="p-card">
+      <Claims claims={claimsSample} />
+    </Card>
   );
 }
 
@@ -571,6 +617,16 @@ export function Styleguide({
       >
         <Both>
           <SurfacesDemo />
+        </Both>
+      </Section>
+
+      <Section
+        id="claims"
+        title="Values and sources in text"
+        note="A value's origin on the value, an underline style and an icon each, named for screen readers; a numbered mark after each sentence; the sources once at the foot and one legend (ADR-0031, task 10.5)."
+      >
+        <Both>
+          <ClaimsDemo />
         </Both>
       </Section>
 

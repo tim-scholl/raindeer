@@ -43,6 +43,7 @@ const recorded = read<S["ExplanationView"]>("explanation-recorded.json");
 const recordedFailed = read<S["ExplanationView"]>("explanation-failed.json");
 const spec = read<S["DraftSpecView"]>("draft-spec.json");
 const [deadline] = seeded.deadlines as [S["DeadlineEntry"]];
+const deadlineId = deadline.id;
 
 // The served reconsideration spec (task 7.9): decisions on toimeentulotuki with that route; and
 // a spec without an appeal route, which a draft started without a type never gets (8.15a).
@@ -153,10 +154,14 @@ describe("Decision", () => {
       "How to appeal",
     ])
       expect(within(fields).getByText(label)).toBeTruthy();
-    // Nothing corrected: every field is the document's, its badge opening the decision's origin.
+    // Nothing corrected: every field is the document's, said once above the rows, the badge
+    // opening the decision's origin.
+    expect(
+      within(fields).getByText("Where these values come from:"),
+    ).toBeTruthy();
     expect(
       within(fields).getAllByRole("button", { name: /^From a document/ }),
-    ).toHaveLength(10);
+    ).toHaveLength(1);
     expect(within(fields).queryByText("Corrected by you")).toBeNull();
 
     const appeal = section("If you disagree");
@@ -176,6 +181,9 @@ describe("Decision", () => {
     ).toBe(`/documents/${seeded.document_id}`);
 
     expectOnlyValues(container, [
+      // The key values: the amount (also a row), the period, the days left to disagree.
+      "Sep 1, 2026 – Apr 30, 2027",
+      "18 days left",
       "September 15, 2026",
       "September 16, 2026",
       "September 1, 2026 – April 30, 2027",
@@ -355,13 +363,123 @@ describe("Decision", () => {
     renderIn("en", <Decision id={seeded.id} />);
     await title();
     const fields = section("What the decision says");
+    // The rows that differ carry their own mark; the note names the others' origin.
     expect(
       within(fields).getAllByRole("button", { name: /^Told by you/ }),
     ).toHaveLength(2);
     expect(within(fields).getAllByText("Corrected by you")).toHaveLength(2);
     expect(
+      within(fields).getByText("Where the unmarked values come from:"),
+    ).toBeTruthy();
+    expect(
       within(fields).getAllByRole("button", { name: /^From a document/ }),
-    ).toHaveLength(8);
+    ).toHaveLength(1);
+  });
+
+  it("shows the amount, the period and the days left to disagree on top, each with its origin", async () => {
+    serve();
+    const { container } = renderIn("en", <Decision id={seeded.id} />);
+    await title();
+    const tiles = [...container.querySelectorAll("[data-slot=stat-tile]")];
+    expect(
+      tiles.map((tile) =>
+        tile.querySelector("dt")?.textContent?.replace(/\s+/g, " "),
+      ),
+    ).toEqual(["Amount", "Period", "Reconsideration request"]);
+    const [amount, period, deadline] = tiles as [
+      HTMLElement,
+      HTMLElement,
+      HTMLElement,
+    ];
+    expect(amount.textContent).toContain("€412.00");
+    expect(period.textContent?.replace(/\s+/g, " ")).toContain(
+      "Sep 1, 2026 – Apr 30, 2027",
+    );
+    // The API's days remaining, as served; the tile leads while there is time.
+    expect(deadline.textContent).toContain("18 days left");
+    expect(deadline.textContent).toContain("By October 23, 2026");
+    expect(deadline.dataset.highlighted).toBe("true");
+    expect(
+      within(amount).getByRole("button", { name: /^From a document/ }),
+    ).toBeTruthy();
+    fetchMock.mockClear();
+    await userEvent.click(
+      within(deadline).getByRole("button", { name: /^Calculated/ }),
+    );
+    await screen.findByRole("dialog", { name: "Where this comes from" });
+    await vi.waitFor(() =>
+      expect(
+        fetchMock.mock.calls.some(
+          ([request]) =>
+            new URL(request.url).pathname ===
+            `/api/v1/provenance/deadline/${deadlineId}`,
+        ),
+      ).toBe(true),
+    );
+  });
+
+  it.each<[string, Partial<S["DeadlineEntry"]>, string, boolean]>([
+    [
+      "due today",
+      { due: { ...deadline.due, days_remaining: 0 } },
+      "Today",
+      true,
+    ],
+    [
+      "missed",
+      { status: "missed", due: { ...deadline.due, days_remaining: -2 } },
+      "Passed",
+      false,
+    ],
+    // Past its day but not marked missed: the API's days, not a status of its own.
+    [
+      "past its day",
+      { status: "tracked", due: { ...deadline.due, days_remaining: -2 } },
+      "2 days ago",
+      false,
+    ],
+    ["done", { status: "done" }, "Done", false],
+  ])(
+    "says when the time to disagree is %s",
+    async (_, change, shown, leads) => {
+      serve({
+        decision: { ...seeded, deadlines: [{ ...deadline, ...change }] },
+      });
+      const { container } = renderIn("en", <Decision id={seeded.id} />);
+      await title();
+      const tile = [
+        ...container.querySelectorAll<HTMLElement>("[data-slot=stat-tile]"),
+      ].at(-1)!;
+      expect(tile.querySelector("dd")?.textContent).toBe(shown);
+      expect(tile.dataset.highlighted === "true").toBe(leads);
+    },
+  );
+
+  it("leaves out a key value the decision doesn't have, and the strip without any", async () => {
+    serve({
+      decision: {
+        ...seeded,
+        amount: null,
+        deadlines: [{ ...deadline, status: "dismissed" }],
+      },
+    });
+    const { container, unmount } = renderIn("en", <Decision id={seeded.id} />);
+    await title();
+    expect(
+      [...container.querySelectorAll("[data-slot=stat-tile] dt")].map(
+        (label) => label.textContent,
+      ),
+    ).toEqual(["Period"]);
+    unmount();
+
+    serve({
+      decision: { ...seeded, amount: null, period: null, deadlines: [] },
+    });
+    const second = renderIn("en", <Decision id={seeded.id} />);
+    await title();
+    expect(
+      second.container.querySelectorAll("[data-slot=stat-tile]"),
+    ).toHaveLength(0);
   });
 
   it("starts one draft from the decision, its type and language left to the server, and opens it", async () => {
@@ -482,9 +600,9 @@ describe("Decision", () => {
       ),
     ).toBeTruthy();
 
-    const easy = within(area).getByRole("button", { name: "Easy language" });
+    const easy = within(area).getByRole("radio", { name: "Easy language" });
     await userEvent.click(easy);
-    expect(easy.getAttribute("aria-pressed")).toBe("true");
+    expect(easy.getAttribute("aria-checked")).toBe("true");
     expect(within(area).getByText(/Saat asumistukea/)).toBeTruthy();
     expect(within(area).queryByText(/Tuen määrään vaikuttavat/)).toBeNull();
     expect(within(area).queryByText(/left out/)).toBeNull();
@@ -510,17 +628,23 @@ describe("Decision", () => {
     const area = await screen.findByRole("region", {
       name: "Mitä tämä tarkoittaa",
     });
-    await within(area).findAllByText(
-      /Kela teki asumistukea koskevan päätöksen/,
-    );
-    // The model writes "päivää" after the slot; the slot goes bare.
+    // Plain language opens with the headline, word for word: it shows once.
+    expect(
+      await within(area).findAllByText(
+        /Kela teki asumistukea koskevan päätöksen/,
+      ),
+    ).toHaveLength(1);
+    // The model writes "päivää" after the slot; the slot goes bare, its origin on it.
     expect(area.textContent?.replace(/\s+/g, " ")).toMatch(
-      /Valitusajan pituus on 30 \S+ päivää ja/,
+      /Valitusajan pituus on 30 päivää ja/,
     );
+    expect(
+      within(area).getByRole("button", { name: "30 (Asiakirjasta)" }),
+    ).toBeTruthy();
     expect(area.textContent).not.toMatch(/päivää päivää/);
 
     await userEvent.click(
-      within(area).getByRole("button", {
+      within(area).getByRole("radio", {
         name: "Oikeudelliset yksityiskohdat",
       }),
     );

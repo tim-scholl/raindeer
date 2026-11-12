@@ -7,6 +7,10 @@
     "unknown": "Alkuperä tuntematon"
   },
   "showOrigin": "Näytä, mistä tämä tulee",
+  "inText": "({origin})",
+  "legend": "Mistä arvot tulevat",
+  "sources": "Lähteet",
+  "sourceMark": "Lähde {number}: {source}",
   "title": "Mistä tämä tulee",
   "description": "Jokainen vaihe näyttää, miten tieto tuli kansioosi ja mikä sitä muutti.",
   "close": "Sulje",
