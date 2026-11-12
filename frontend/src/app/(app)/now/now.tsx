@@ -168,11 +168,10 @@ function Dashboard({
             </Link>
           }
         >
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-3 pb-3">
-            {now.coming_up.map((entry) => (
-              <TimelineEntryCard key={entry.id} entry={entry} tile />
-            ))}
-          </div>
+          {/* Timeline's row, so an entry reads the same in both places (task 10.8). */}
+          {now.coming_up.map((entry) => (
+            <TimelineEntryCard key={entry.id} entry={entry} />
+          ))}
         </Section>
       )}
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">

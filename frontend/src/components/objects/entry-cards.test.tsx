@@ -2,6 +2,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { components } from "@/lib/api/schema";
 import { expectOnlyValues, renderIn, violations } from "@/test-utils";
 
 import {
@@ -16,6 +17,8 @@ import {
   ids,
   obligationEntry,
 } from "./fixtures";
+
+type S = components["schemas"];
 
 const commands = vi.hoisted(() => [] as [string, unknown][]);
 vi.mock("@/lib/api/use-command", async (importOriginal) => ({
@@ -111,6 +114,41 @@ describe("entry cards", () => {
       screen.getByRole("link", { name: "Avaa luonnos" }).getAttribute("href"),
     ).toBe(`/drafts/${ids.draft}`);
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("says how close an entry is in a word and a tone, a finished deadline by its status", () => {
+    const cases: [
+      S["DeadlineEntry"] | S["ObligationEntry"] | S["DraftReplyEntry"],
+      string,
+      string,
+    ][] = [
+      [deadlineEntry, "in 18 days", "info"],
+      [
+        { ...deadlineEntry, due: { ...deadlineEntry.due, days_remaining: 3 } },
+        "in 3 days",
+        "warning",
+      ],
+      [
+        { ...deadlineEntry, due: { ...deadlineEntry.due, days_remaining: 0 } },
+        "today",
+        "warning",
+      ],
+      [{ ...deadlineEntry, status: "done", actions: [] }, "Done", "success"],
+      [{ ...deadlineEntry, status: "missed", actions: [] }, "Passed", "danger"],
+      [obligationEntry, "in 26 days", "info"],
+      [draftReplyEntry, "yesterday", "neutral"],
+    ];
+    for (const [entry, label, tone] of cases) {
+      const { unmount } = renderIn("en", <TimelineEntryCard entry={entry} />);
+      const chip = screen
+        .getByRole("article")
+        .querySelector("[data-slot='status-chip']")!;
+      expect([chip.textContent, chip.getAttribute("data-tone")]).toEqual([
+        label,
+        tone,
+      ]);
+      unmount();
+    }
   });
 
   it("shows a draft summary", async () => {

@@ -34,7 +34,7 @@ const TONE: Record<S["DocumentStatus"], StatusTone> = {
 export function DocumentStatusChip({
   document,
 }: {
-  document: S["DocumentItem"];
+  document: Pick<S["DocumentItem"], "status" | "failure_reason">;
 }) {
   const t = useTranslations("documents.status");
   return notRead(document) ? (

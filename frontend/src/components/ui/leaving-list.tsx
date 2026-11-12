@@ -53,16 +53,20 @@ export function mergeLeaving(previous: Shown[], next: ListEntry[]): Shown[] {
  * vanishing. A leaving row keeps its last content, is hidden from assistive technology and can't
  * be reached, and is dropped once its animation ends. `empty` shows once no row is left, leaving
  * ones included; `focusFallback` takes the focus when the row that has it leaves, so a keyboard
- * user who handled a row isn't sent back to the top of the page.
+ * user who handled a row isn't sent back to the top of the page. `as="li"` makes each row a list
+ * item, for a list that is an `<ol>` or `<ul>` in the markup; `empty` is then shown as it is, so
+ * it must be a list item too.
  */
 export function LeavingList({
   entries,
   empty = null,
   focusFallback,
+  as = "div",
 }: {
   entries: ListEntry[];
   empty?: ReactNode;
   focusFallback?: () => HTMLElement | null;
+  as?: "div" | "li";
 }) {
   const [previous, setPrevious] = useState(entries);
   const [shown, setShown] = useState<Shown[]>(() =>
@@ -88,6 +92,7 @@ export function LeavingList({
       leaving={entry.leaving}
       onGone={drop}
       focusFallback={focusFallback}
+      as={as}
     >
       {entry.node}
     </Row>
@@ -99,15 +104,18 @@ function Row({
   leaving,
   onGone,
   focusFallback,
+  as: Element,
   children,
 }: {
   id: string;
   leaving: boolean;
   onGone: (id: string) => void;
   focusFallback?: () => HTMLElement | null;
+  as: "div" | "li";
   children: ReactNode;
 }) {
-  const row = useRef<HTMLDivElement>(null);
+  // One ref type for either element: only HTMLElement's members are used.
+  const row = useRef<HTMLDivElement & HTMLLIElement>(null);
   // Before the browser paints: an inert row's focus would otherwise drop to the page's body.
   useLayoutEffect(() => {
     if (leaving && row.current?.contains(document.activeElement))
@@ -131,7 +139,7 @@ function Row({
     };
   }, [leaving, id, onGone]);
   return (
-    <div
+    <Element
       ref={row}
       data-slot="leaving-row"
       data-leaving={leaving ? "" : undefined}
@@ -142,6 +150,6 @@ function Row({
       <div className={cn("min-h-0 min-w-0", leaving && "overflow-hidden")}>
         {children}
       </div>
-    </div>
+    </Element>
   );
 }

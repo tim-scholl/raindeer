@@ -256,11 +256,16 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   ).toBeVisible();
   await check(page);
 
-  // Timeline leads back to the decision.
+  // Timeline leads back to the decision from its appeal deadline. (The letter has two rows, so two
+  // decision events, each with its own link, stand above it; task 10.8.)
   await page.getByRole("link", { name: "Timeline" }).click();
   await page.waitForURL(/\/timeline$/);
   await expect(
-    page.getByRole("link", { name: "Open the decision" }).first(),
+    page
+      .getByRole("list", { name: "Your timeline" })
+      .getByRole("article")
+      .filter({ has: page.getByRole("heading", { name: "Appeal" }) })
+      .getByRole("link", { name: "Open the decision" }),
   ).toHaveAttribute("href", new URL(decisionUrl).pathname);
   await check(page);
 

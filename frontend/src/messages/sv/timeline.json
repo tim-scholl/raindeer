@@ -1,7 +1,30 @@
 {
   "title": "Tidslinje",
-  "intro": "Dina tidsfrister, skyldigheter och svar du väntar på, efter datum.",
+  "intro": "Vad som har hänt i ditt ärende och vad som kommer, efter datum.",
   "loading": "Tidslinjen läses in…",
-  "empty": "Det finns inget på din tidslinje ännu. Tidsfrister från dina beslut och utkast som väntar på svar visas här.",
-  "today": "I dag är det <date></date>"
+  "empty": {
+    "title": "Inget på din tidslinje ännu",
+    "description": "Dina dokument, dina beslut och tidsfristerna i dem visas här, vart och ett på sitt datum."
+  },
+  "today": "I dag är det <date></date>",
+  "todayMark": "I dag",
+  "list": "Din tidslinje",
+  "strip": "Månaderna i överblick",
+  "dot": "{lane}: {title}, {date}",
+  "filter": "Visa på tidslinjen",
+  "all": "Alla",
+  "lane": {
+    "deadline": "Dina tidsfrister",
+    "obligation": "Skyldigheter",
+    "reply": "Svar du väntar på",
+    "decision": "Beslut",
+    "document": "Dokument"
+  },
+  "earlier": "{count, plural, one {Visa # tidigare post} other {Visa # tidigare poster}}",
+  "decisionStatus": {
+    "active": "I kraft",
+    "superseded": "Ersatt av ett nyare beslut"
+  },
+  "received": "Mottaget {date}",
+  "openDocument": "Öppna dokumentet"
 }

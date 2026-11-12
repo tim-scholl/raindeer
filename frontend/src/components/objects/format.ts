@@ -73,6 +73,13 @@ export function useValueFormat() {
         year: "numeric",
         timeZone: "UTC",
       }),
+    /** "Oct", or "Oct 2026" with `year`: a month on Timeline's strip. */
+    monthShort: (value: string, year = false) =>
+      format.dateTime(day(value), {
+        month: "short",
+        ...(year && { year: "numeric" }),
+        timeZone: "UTC",
+      }),
     /** A moment as a short date, "Oct 5, 2026": when a document arrived, on its card. */
     shortTimestamp: (value: string) =>
       format.dateTime(new Date(value), { dateStyle: "medium" }),

@@ -955,7 +955,7 @@ Notes:
   shows two decision events that look alike.
 
 ## 10.8 Timeline: an axis with today on it
-Status: todo
+Status: in progress
 Depends on: 10.2, 10.7, 10.14
 Suggested model: opus high
 
@@ -973,12 +973,68 @@ Files: `frontend/src/app/(app)/timeline/`, `frontend/src/components/objects/entr
 `frontend/src/messages/*/timeline.json`.
 
 Done when:
-- [ ] The screen rule holds for Aleksi's timeline and an empty one
-- [ ] Component tests: entries and events in date order around today; the lane filter; the
+- [ ] The screen rule holds for Aleksi's timeline and an empty one (checked: axe at 1280 and
+  360 px in both themes with reduced motion, no overflow on a phone, screenshots saved; waiting
+  for the owner's look and the texts' sign-off)
+- [x] Component tests: entries and events in date order around today; the lane filter; the
   strip's dots match the list
-- [ ] Tracking and dismissing a deadline from the timeline pass in the demo story
+- [x] Tracking and dismissing a deadline from the timeline pass in the demo story (in the seeded
+  story `e2e/timeline.spec.ts`, owner's choice; see Notes)
 
 Notes:
+- Plan approved as proposed (2026-11-13), with the recommended answers: tracking and dismissing
+  in a new seeded story `e2e/timeline.spec.ts` (`just seed aleksi` leaves his appeal proposed),
+  since the Aleksi story tracks it from the chat before the timeline; the past shows its latest
+  5 entries and a "Show N earlier entries" button; five lanes with the chips at every width and
+  the strip from 1024 px; Now's "Coming up" as the same row instead of tiles.
+- The axis is one ordered list of month marks, rows and today's row (`aria-current="date"`), so a
+  row alone in its month leaves (`LeavingList`, which gained `as="li"`) with its mark, the focus
+  going to today; a filter reset (its lane emptied) also puts the focus on today. Items are
+  merged on the API's dates (`timeline-items.ts`): an event before an entry on the same day; a
+  deadline done before its due date stays at its due date. The strip's positions are layout
+  only; every date shown and the closeness words are the API's (`days_remaining`).
+- Tone: a deadline or obligation within 7 days a warning, a passed open deadline danger, done
+  success, missed danger, a reply's date info (neutral once passed). A finished deadline's
+  status is its chip.
+- Also changed outside the timeline: the decision page's deadline row (the same shared row: the
+  closeness chip, and the due date without "· in N days") and Now's "Coming up" (screenshots
+  `10.8-now-aleksi-*`). `aleksi.spec.ts`'s timeline step now takes the appeal row's link: the
+  letter's two rows put two decision events, each with its own link, above it.
+- Aleksi's two housing allowance decisions of 2026-09-15 give two strip dots with the same name
+  and different targets (known from 10.7).
+- `just e2e` was run with a config reusing the dev server another session had on port 3100;
+  `sign-in.spec.ts` then can't read `next.log` (it exists only when Playwright starts Next), its
+  other steps passed. Every other story passed.
+- New and changed texts (`timeline.json`, fi / sv / en), for the owner's sign-off:
+  - `intro`: What has happened in your case and what's coming, by date. / Mitä asiassasi on
+    tapahtunut ja mitä on tulossa, päivämäärän mukaan. / Vad som har hänt i ditt ärende och vad
+    som kommer, efter datum.
+  - `empty.title`: Nothing on your timeline yet / Aikajanallasi ei ole vielä mitään / Inget på
+    din tidslinje ännu
+  - `empty.description`: Your documents, your decisions and the deadlines they set show here,
+    each on its date. / Asiakirjasi, päätöksesi ja niiden määräajat näkyvät täällä, kukin omana
+    päivänään. / Dina dokument, dina beslut och tidsfristerna i dem visas här, vart och ett på
+    sitt datum.
+  - `todayMark`: Today / Tänään / I dag
+  - `list`: Your timeline / Aikajanasi / Din tidslinje
+  - `strip`: The months at a glance / Kuukaudet yhdellä silmäyksellä / Månaderna i överblick
+  - `dot`: {lane}: {title}, {date} (all three)
+  - `filter`: Show on the timeline / Näytä aikajanalla / Visa på tidslinjen
+  - `all`: All / Kaikki / Alla
+  - `lane`: Your deadlines, Obligations, Replies you wait for, Decisions, Documents /
+    Määräaikasi, Velvollisuudet, Odottamasi vastaukset, Päätökset, Asiakirjat / Dina
+    tidsfrister, Skyldigheter, Svar du väntar på, Beslut, Dokument
+  - `earlier`: Show # earlier entry / entries / Näytä # aiempi merkintä / aiempaa merkintää /
+    Visa # tidigare post / poster
+  - `decisionStatus`: In force, Replaced by a newer decision / Voimassa, Korvattu uudemmalla
+    päätöksellä / I kraft, Ersatt av ett nyare beslut
+  - `received`: Received {date} / Vastaanotettu {date} / Mottaget {date}
+  - `openDocument`: Open the document / Avaa asiakirja / Öppna dokumentet (as elsewhere)
+  - Reused: the decision's title ("Decision on {benefit}"), the document types and statuses,
+    the authorities, "Open the decision", the due words.
+- Reviewer: nothing blocking. Fixed from it: the focus lost when a lone row's month left or the
+  filter reset (the flat axis, two tests), a `slice` bound, the focus ring on an entry reached
+  from a dot, `DueDate`'s prop named `showWhen`.
 
 ## 10.9 Landing page
 Status: todo

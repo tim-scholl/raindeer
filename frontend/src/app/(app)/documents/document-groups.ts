@@ -69,7 +69,7 @@ export const kindOf = (document: Doc): Kind | null =>
     : KIND_OF[document.type];
 
 /** Stored, of a type intake doesn't read (ADR-0016): not a failure a retry could help. */
-export const notRead = (document: Doc) =>
+export const notRead = (document: Pick<Doc, "status" | "failure_reason">) =>
   document.status === "failed" &&
   document.failure_reason === "unsupported_type";
 
