@@ -563,6 +563,7 @@ describe("DocumentDetail", () => {
         category: "income",
         value: { type: "money", value: { cents: 245000, currency: "EUR" } },
         unit: "eur_per_month",
+        periodic: true,
         provenance: "document",
         source_id: DOC,
         valid_from: "2026-09-01",

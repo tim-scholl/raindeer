@@ -825,7 +825,7 @@ Notes:
   Screenshots: `docs/tasks/screenshots/10.5-decision-{plain,easy,legal}-{desktop,mobile}-{light,dark}.png`.
 
 ## 10.6 Your file: categories side by side, series as one row
-Status: todo
+Status: done
 Depends on: 10.2, 10.14
 Suggested model: sonnet high
 
@@ -840,12 +840,77 @@ Suggested model: sonnet high
 Files: `frontend/src/app/(app)/your-file/`, `frontend/src/messages/*/file.json`.
 
 Done when:
-- [ ] The screen rule holds for Aleksi's file and an empty one
-- [ ] Component tests: a monthly series renders as one row with its months; correcting a month
+- [x] The screen rule holds for Aleksi's file and an empty one
+- [x] Component tests: a monthly series renders as one row with its months; correcting a month
   moves the focus as before
-- [ ] `your-file.spec.ts` passes with its changes
+- [x] `your-file.spec.ts` passes with its changes
 
 Notes:
+- Done 2026-11-12 on `phase-10/ui-redesign`. The owner approved the screenshots and signed off
+  the texts below as written (2026-11-12).
+- Plan approved by the owner (2026-11-12) with option A: the API marks a key recorded month by
+  month. `FactItem.periodic` (`queries/_items.py`, from the registry's `periodic`, ADR-0016) is
+  new in the view; `openapi.json` and the client regenerated. No API request changed. The
+  frontend fixtures that build a `FactItem` carry it, and so do the recorded examples
+  `docs/api/examples/document-*.json`. The agents aren't shown it: `list_facts` and
+  `get_document` leave it out (`agents/tools.py`, `_FACTS_NOT_SHOWN`), so no model request
+  changes. Found by `just test`: the field reached the chat agent's tool results and the
+  replayed chat turns missed their cassettes; with it left out they replay again.
+- What it is. Header band, then two stat tiles: "Values in your file" (every value and every
+  month, the count by origin in each origin's underline and icon: the page's one legend) and "To
+  check" (highlighted while above 0). A card per category with `CardHead` and an icon, in a
+  grid of two columns from 1024 px (`lg`, where the side bar is full width), one below. A row: the label, the value underlined by its origin as a button opening
+  "Where this comes from" (named "€780.00 a month (From a document). Show where this comes
+  from"), the edit control named after the value ("Correct Rent"); a value to check carries the
+  "To check" chip and a bar with Confirm, Dismiss and Correct, and its row comes first in its
+  card. A dismissed row leaves (`LeavingList`), the focus going to the card's title.
+- A series (`file-rows.ts`): a periodic key's facts, from two months on, are one row, keyed by
+  the key so a corrected month keeps it (one month is a value with its period: a table of one
+  repeated it, found in the screenshots); it shows the newest month's value (its confirmed one, else the one to check)
+  and names the month. "Show the months (n)" (`aria-expanded`, `motion-reveal`) opens a table:
+  month (row header, the chip on a month to check), value with its origin, and Correct, or
+  Confirm, Dismiss and Correct. Open by itself while a month waits. A month's correction opens
+  in its row ("Correct value for Earned income, gross, August 2026"); after it, the new month's
+  Correct button takes the focus, as a single value's does, once: the page then forgets it, so a
+  table closed and opened again leaves the focus on its toggle; a dismissed month gives the focus
+  to the toggle. "Current month" is the newest on record: the frontend has no clock (the demo's is
+  the backend's).
+- Texts for sign-off, fi, sv and en (`file.json`): `empty.title`, `empty.description` (the old
+  `empty` split for `EmptyState`), `summary.values`, `summary.origin`, `summary.waiting`,
+  `summary.nothing`, `toCheck` (replaces `proposed`, "Waiting for you to check it"),
+  `correctLabel`, `months.show`, `months.hide`, `months.caption`, `months.month`, `months.value`,
+  `months.of`. fi and sv drafted by the agent.
+- Outside the files list: the backend view and its test, `agents/tools.py`, `openapi.json`,
+  `docs/api/examples/document-*.json`, `schema.d.ts`, the fixtures in `documents.test.tsx`, `questionnaire.test.tsx`, `what-if/fixtures.ts`,
+  `what-if/inputs.test.ts`.
+- For the owner's eye: the two-column grid lines cards up by row, so a short card (Household)
+  leaves space under it beside a long one (Housing). Two independent columns would close it but
+  read down each column first; left as a row grid, which keeps the category order for every
+  reader. "Values in your file" counts every month of a series (16 for Aleksi, 13 rows).
+- Left as is: dismissing the last value of a category removes its card, title included, so the
+  focus falls to the page; the old screen did the same for its section. After Confirm the row
+  moves out of the values to check and the focus falls to the page, as before.
+- Review (`reviewer`, Opus): nothing blocking. Fixed: a reopened months table took the focus
+  after a correction (the focus is now taken once; the test failed without the fix); tests for a
+  dismissed month's focus and for a value to check's Confirm and Dismiss with its card's title
+  taking the focus after a dismiss; the to-check state checked in the browser (the story uploads
+  a payslip into an empty file: axe in both themes and widths, screenshots); `monthOf`'s dead
+  fallback; a comment. A table of one month dropped (above).
+- Evidence: backend `test_queries_file.py` (`periodic` on a monthly key and not on rent),
+  `test_agents_chat_cassettes.py` (the chat turns replay: no model request changed),
+  `test_queries_agents_examples.py` (the examples with the field). `file-rows.test.ts` (11:
+  series, the shown month, the order, a single month as a value, the stable key, the counts),
+  `your-file.test.tsx` (11: the header's counts and legend, the cards in order, every value's
+  origin name and edit control, a series as one row with its table by keyboard, a month to check
+  opening it, a value corrected and a month corrected with the focus after, the focus taken once,
+  a dismissed month and a dismissed value, the invalid value, the empty file, axe).
+  `your-file.spec.ts`: values to check (a payslip uploaded into an empty file), Aleksi's seeded
+  file with its months opened by keyboard and a month's correction cancelled, and the empty file,
+  each at 1280 and 360 px in both themes with reduced motion, axe and no overflow. `just e2e` 30
+  passed, 1 skipped (`shell.spec.ts`'s screenshot-only test), before the review's fixes; after
+  them `your-file.spec.ts` and `aleksi.spec.ts` passed again. `just lint test` green (backend
+  8180 passed, 4 skipped; frontend 602). Screenshots:
+  `docs/tasks/screenshots/10.6-your-file-{aleksi,to-check,empty}-{desktop,mobile}-{light,dark}.png`.
 
 ## 10.7 Timeline API: decisions and received documents as past events
 Status: todo

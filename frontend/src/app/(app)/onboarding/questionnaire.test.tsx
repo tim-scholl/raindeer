@@ -26,6 +26,8 @@ function fileWith(answers: Answers): components["schemas"]["FileView"] {
       // No onboarding question is a period, where an input and a fact differ.
       value: value as components["schemas"]["FactItem"]["value"],
       unit: null,
+      // Onboarding asks for no monthly key.
+      periodic: false,
       provenance: "user",
       source_id: null,
       valid_from: null,

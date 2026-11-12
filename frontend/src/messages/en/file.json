@@ -1,7 +1,16 @@
 {
   "intro": "What rAIndeer knows about you, and where each value comes from. Correct anything that is wrong.",
   "loading": "Loading your file…",
-  "empty": "Your file is empty. Values appear here when you answer the questions or upload a document.",
+  "empty": {
+    "title": "Your file is empty",
+    "description": "Values appear here when you answer the questions or upload a document."
+  },
+  "summary": {
+    "values": "Values in your file",
+    "origin": "<name>{origin}</name>: {count}",
+    "waiting": "{count, plural, one {Waiting for you to confirm, correct or dismiss it} other {Waiting for you to confirm, correct or dismiss them}}",
+    "nothing": "Nothing is waiting for you"
+  },
   "category": {
     "household": "Household",
     "housing": "Housing",
@@ -10,12 +19,21 @@
     "benefits": "Benefits you receive",
     "expenses": "Expenses"
   },
-  "proposed": "Waiting for you to check it",
+  "toCheck": "To check",
   "correct": "Correct",
+  "correctLabel": "Correct {label}",
   "cancel": "Cancel",
   "save": "Save the correction",
   "saving": "Saving…",
   "newValue": "Correct value for {label}",
+  "months": {
+    "show": "Show the months ({count})",
+    "hide": "Hide the months",
+    "caption": "{label} by month",
+    "month": "Month",
+    "value": "Value",
+    "of": "{label}, {month}"
+  },
   "persons": "{count, plural, one {# person} other {# persons}}",
   "factKey": {
     "household": {

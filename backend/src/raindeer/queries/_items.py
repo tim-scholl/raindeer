@@ -55,6 +55,9 @@ class FactItem(ViewModel):
     category: FactCategory
     value: FactValue
     unit: Unit | None
+    # The key is recorded month by month (one fact per month, ADR-0016); the file shows its facts
+    # as one row with their months.
+    periodic: bool
     # Proposed facts carry the provenance of their source too, also an agent's proposal
     # (`user`, task 1.6); the UI tells them apart by `status`.
     provenance: ProvenanceKind
@@ -76,6 +79,7 @@ def fact_item(fact: Fact) -> FactItem:
         category=spec.category,
         value=fact.value,
         unit=spec.unit,
+        periodic=spec.periodic,
         provenance=fact.source_type,
         source_id=fact.source_id,
         valid_from=fact.valid_from,

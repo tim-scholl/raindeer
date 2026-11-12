@@ -1,7 +1,16 @@
 {
   "intro": "Vad rAIndeer vet om dig och var varje uppgift kommer ifrån. Rätta det som är fel.",
   "loading": "Dina uppgifter laddas…",
-  "empty": "Dina uppgifter är tomma. Uppgifter visas här när du svarar på frågorna eller laddar upp ett dokument.",
+  "empty": {
+    "title": "Dina uppgifter är tomma",
+    "description": "Uppgifter visas här när du svarar på frågorna eller laddar upp ett dokument."
+  },
+  "summary": {
+    "values": "Värden i dina uppgifter",
+    "origin": "<name>{origin}</name>: {count}",
+    "waiting": "{count, plural, one {Väntar på att du bekräftar, rättar eller avfärdar det} other {Väntar på att du bekräftar, rättar eller avfärdar dem}}",
+    "nothing": "Inget väntar på dig"
+  },
   "category": {
     "household": "Hushåll",
     "housing": "Boende",
@@ -10,12 +19,21 @@
     "benefits": "Förmåner du får",
     "expenses": "Utgifter"
   },
-  "proposed": "Väntar på att du kontrollerar den",
+  "toCheck": "Att granska",
   "correct": "Rätta",
+  "correctLabel": "Rätta: {label}",
   "cancel": "Avbryt",
   "save": "Spara rättelsen",
   "saving": "Sparar…",
   "newValue": "Rätt värde för {label}",
+  "months": {
+    "show": "Visa månaderna ({count})",
+    "hide": "Dölj månaderna",
+    "caption": "{label} per månad",
+    "month": "Månad",
+    "value": "Värde",
+    "of": "{label}, {month}"
+  },
   "persons": "{count, plural, one {# person} other {# personer}}",
   "factKey": {
     "household": {

@@ -2763,6 +2763,8 @@ export interface components {
             /** Value */
             value: components["schemas"]["MoneyValue"] | components["schemas"]["IntegerValue"] | components["schemas"]["BooleanValue"] | components["schemas"]["DateValue"] | components["schemas"]["PeriodValue"] | components["schemas"]["CodeValue"];
             unit: components["schemas"]["Unit"] | null;
+            /** Periodic */
+            periodic: boolean;
             provenance: components["schemas"]["ProvenanceKind"];
             /** Source Id */
             source_id: string | null;

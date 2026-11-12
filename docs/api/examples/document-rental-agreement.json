@@ -26,6 +26,7 @@
         }
       },
       "unit": "eur_per_month",
+      "periodic": false,
       "provenance": "document",
       "source_id": "01a1a211-20a9-7880-92cf-5828cde4c0f0",
       "valid_from": "2024-08-01",

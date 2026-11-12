@@ -300,6 +300,7 @@ const fact = (
   category,
   value,
   unit: null,
+  periodic: key.startsWith("income."),
   provenance: "user",
   source_id: null,
   valid_from: null,

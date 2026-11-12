@@ -1,36 +1,49 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import {
+  BriefcaseBusiness,
+  ClipboardCheck,
+  FolderOpen,
+  HandCoins,
+  House,
+  Layers,
+  Receipt,
+  UsersRound,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 import type { Question } from "@/app/(app)/onboarding/questions";
-import { ActionButtons } from "@/components/objects/action-buttons";
-import { Period } from "@/components/objects/values";
-import { ProvenanceBadge } from "@/components/provenance/provenance-badge";
+import { OriginIcon, origin, underline } from "@/components/provenance/origin";
 import { PageSkeleton } from "@/components/shell/page-skeleton";
+import { Card, CardContent, CardHead } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { LeavingList } from "@/components/ui/leaving-list";
 import { PageHeader } from "@/components/ui/page-header";
-import { Button } from "@/components/ui/button";
+import { StatTile } from "@/components/ui/stat-tile";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { errorKey, unwrap } from "@/lib/api/use-command";
+import { cn } from "@/lib/utils";
 
-import { CorrectFact } from "./correct-fact";
-import { useFactText, useLabel } from "./values";
+import { FactRow } from "./fact-row";
+import { SeriesRow } from "./fact-series";
+import { fileRows, fileSummary, type FileSummary } from "./file-rows";
+import { useLabel } from "./values";
 
 type S = components["schemas"];
 
-const categories: S["FactCategory"][] = [
-  "household",
-  "housing",
-  "income",
-  "situation",
-  "benefits",
-  "expenses",
+const categories: { category: S["FactCategory"]; icon: LucideIcon }[] = [
+  { category: "household", icon: UsersRound },
+  { category: "housing", icon: House },
+  { category: "income", icon: Wallet },
+  { category: "situation", icon: BriefcaseBusiness },
+  { category: "benefits", icon: HandCoins },
+  { category: "expenses", icon: Receipt },
 ];
-
-const card =
-  "flex min-w-0 flex-col gap-2 rounded-[10px] border border-border bg-card px-4 py-3";
 
 /**
  * The question a fact's correction asks: the catalog's for its key, else one of the fact's own
@@ -58,7 +71,10 @@ function questionFor(
   };
 }
 
-/** `GET /v1/file` by category: every value with its origin, to confirm, correct or dismiss. */
+/**
+ * `GET /v1/file`: what the file holds at a glance, then a card per category with every value and
+ * its origin, to confirm, correct or dismiss.
+ */
 export function YourFile() {
   const t = useTranslations("file");
   const tNav = useTranslations("shell.nav");
@@ -75,32 +91,41 @@ export function YourFile() {
   const [corrected, setCorrected] = useState<string>();
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
-      <PageHeader title={tNav("yourFile")} description={t("intro")} />
+    <div className="motion-stagger flex flex-col gap-6">
+      <PageHeader band title={tNav("yourFile")} description={t("intro")} />
       {file.data && catalog.data ? (
         file.data.facts.length === 0 ? (
-          <p>{t("empty")}</p>
+          <EmptyState
+            icon={FolderOpen}
+            title={t("empty.title")}
+            description={t("empty.description")}
+          />
         ) : (
-          categories.map((category) => {
-            const facts = file.data.facts.filter(
-              (fact) => fact.category === category,
-            );
-            return (
-              facts.length > 0 && (
-                <Category key={category} title={t(`category.${category}`)}>
-                  {facts.map((fact) => (
-                    <FactRow
-                      key={fact.id}
-                      fact={fact}
-                      question={questionFor(fact, catalog.data.onboarding)}
-                      focus={fact.id === corrected}
+          <>
+            <Summary summary={fileSummary(file.data.facts)} />
+            {/* Two columns from 1024 px, where the side bar is full width (task 10.6). */}
+            <div className="grid items-start gap-5 lg:grid-cols-2">
+              {categories.map(({ category, icon }) => {
+                const facts = file.data.facts.filter(
+                  (fact) => fact.category === category,
+                );
+                return (
+                  facts.length > 0 && (
+                    <CategoryCard
+                      key={category}
+                      title={t(`category.${category}`)}
+                      icon={icon}
+                      facts={facts}
+                      catalog={catalog.data.onboarding}
+                      corrected={corrected}
                       onCorrected={setCorrected}
+                      onFocused={() => setCorrected(undefined)}
                     />
-                  ))}
-                </Category>
-              )
-            );
-          })
+                  )
+                );
+              })}
+            </div>
+          </>
         )
       ) : file.isError || catalog.isError ? (
         <p role="alert">{tErrors(errorKey(file.error ?? catalog.error))}</p>
@@ -111,101 +136,121 @@ export function YourFile() {
   );
 }
 
-function Category({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
-  const id = useId();
+/** How many values the file holds and where they come from, and how many wait for the user. */
+function Summary({ summary }: { summary: FileSummary }) {
+  const t = useTranslations("file");
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-3">
-      <h2 id={id} className="type-section">
-        {title}
-      </h2>
-      <ul className="flex flex-col gap-3">{children}</ul>
-    </section>
+    <div className="grid gap-4 sm:grid-cols-2">
+      <StatTile
+        label={t("summary.values")}
+        icon={Layers}
+        value={summary.total}
+        hint={<OriginCounts origins={summary.origins} />}
+      />
+      <StatTile
+        label={t("toCheck")}
+        icon={ClipboardCheck}
+        value={summary.toCheck}
+        highlighted={summary.toCheck > 0}
+        hint={
+          summary.toCheck > 0
+            ? t("summary.waiting", { count: summary.toCheck })
+            : t("summary.nothing")
+        }
+      />
+    </div>
   );
 }
 
-function FactRow({
-  fact,
-  question,
-  focus,
-  onCorrected,
-}: {
-  fact: S["FactItem"];
-  question: Question | undefined;
-  focus: boolean;
-  onCorrected: (id: string) => void;
-}) {
+/** The values by origin, each origin in its underline and icon: the page's legend too. */
+function OriginCounts({ origins }: { origins: FileSummary["origins"] }) {
   const t = useTranslations("file");
-  const label = useLabel()(fact.key);
-  const text = useFactText();
-  const id = useId();
-  const [correcting, setCorrecting] = useState(false);
-  // After a cancel, or on the row a correction made, focus goes to the "Correct" button.
-  const [cancelled, setCancelled] = useState(false);
-  const correct = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (cancelled || focus) correct.current?.focus();
-  }, [cancelled, focus]);
-  const correctable = question && fact.actions.includes("correct_fact");
-
+  const tProvenance = useTranslations("provenance");
   return (
-    <li aria-labelledby={id} className={card}>
-      <span id={id} className="text-sm text-muted-foreground">
-        {label}
-      </span>
-      <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="font-medium">
-          {text(question, fact.value, fact.unit)}
-        </span>
-        <ProvenanceBadge
-          kind={fact.provenance}
-          of={{ type: "fact", id: fact.id }}
-          value={(value) => text(question, value, fact.unit)}
-        />
-      </span>
-      {fact.valid_from && (
-        <span className="text-sm text-muted-foreground">
-          <Period value={{ start: fact.valid_from, end: fact.valid_to }} />
-        </span>
-      )}
-      {fact.status === "proposed" && <p className="text-sm">{t("proposed")}</p>}
-      {correcting && question ? (
-        <CorrectFact
-          fact={fact}
-          question={question}
-          label={label}
-          onCancel={() => {
-            setCorrecting(false);
-            setCancelled(true);
-          }}
-          onCorrected={onCorrected}
-        />
-      ) : (
-        <div className="flex flex-wrap items-start gap-2">
-          {correctable && (
-            <Button
-              ref={correct}
-              variant="outline"
-              className="mt-1.5"
-              onClick={() => {
-                setCancelled(false);
-                setCorrecting(true);
-              }}
-            >
-              {t("correct")}
-            </Button>
-          )}
-          <ActionButtons
-            actions={fact.actions}
-            on={{ type: "fact", id: fact.id }}
-          />
-        </div>
-      )}
-    </li>
+    <ul
+      aria-label={tProvenance("legend")}
+      className="flex flex-wrap gap-x-4 gap-y-1"
+    >
+      {origins.map(({ kind, count }) => (
+        <li key={kind}>
+          {t.rich("summary.origin", {
+            origin: tProvenance(`kind.${kind}`),
+            count,
+            name: (chunks) => (
+              <>
+                <span className={cn(underline, origin[kind].line)}>
+                  {chunks}
+                </span>
+                <OriginIcon kind={kind} />
+              </>
+            ),
+          })}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A category's values, those to check first; a dismissed one leaves its card. */
+function CategoryCard({
+  title,
+  icon,
+  facts,
+  catalog,
+  corrected,
+  onCorrected,
+  onFocused,
+}: {
+  title: string;
+  icon: LucideIcon;
+  facts: S["FactItem"][];
+  catalog: S["OnboardingCatalog"];
+  corrected: string | undefined;
+  onCorrected: (id: string) => void;
+  onFocused: () => void;
+}) {
+  const id = useId();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const label = useLabel();
+  return (
+    <section aria-labelledby={id}>
+      <Card>
+        <CardHead icon={icon} title={title} titleId={id} titleRef={heading} />
+        <CardContent className="pt-1">
+          <div role="list" className="flex flex-col divide-y divide-border">
+            <LeavingList
+              focusFallback={() => heading.current}
+              entries={fileRows(facts).map((row) => {
+                const fact = row.kind === "value" ? row.fact : row.shown;
+                const question = questionFor(fact, catalog);
+                return {
+                  key: row.id,
+                  node:
+                    row.kind === "value" ? (
+                      <FactRow
+                        fact={row.fact}
+                        label={label(row.key)}
+                        question={question}
+                        focus={row.fact.id === corrected}
+                        onFocused={onFocused}
+                        onCorrected={onCorrected}
+                      />
+                    ) : (
+                      <SeriesRow
+                        row={row}
+                        label={label(row.key)}
+                        question={question}
+                        focusId={corrected}
+                        onFocused={onFocused}
+                        onCorrected={onCorrected}
+                      />
+                    ),
+                };
+              })}
+            />
+          </div>
+        </CardContent>
+      </Card>
+    </section>
   );
 }
