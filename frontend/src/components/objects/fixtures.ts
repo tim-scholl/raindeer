@@ -235,3 +235,25 @@ export const sectionVersion: S["SectionVersionDetail"] = {
     url: "https://www.finlex.fi/fi/lainsaadanto/2014/938#sec_34",
   },
 };
+
+/** A deadline the appeal rule computed from a decision, the decision's review its origin. */
+export const deadlineFromRule = (ruleId: string): S["ProvenanceView"] => ({
+  chain: [
+    {
+      type: "deadline",
+      id: ids.deadline,
+      status: "proposed",
+      value: null,
+      source: null,
+      source_object: { type: "decision", id: ids.decision },
+      rule: {
+        rule_id: ruleId,
+        table_version: "2026-10-17",
+        inputs: {},
+        sources: [],
+      },
+      origin: event(5, "review_document", "user", "2026-10-05T06:00:00Z"),
+      history: [],
+    },
+  ],
+});

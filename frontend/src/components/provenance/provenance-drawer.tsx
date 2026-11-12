@@ -135,16 +135,7 @@ function Step({
           {t(`sourceObject.${source.type}`)}
         </Link>
       )}
-      {step.rule && (
-        <p>
-          {step.rule.table_version
-            ? t("ruleTable", {
-                rule: step.rule.rule_id,
-                version: step.rule.table_version,
-              })
-            : t("rule", { rule: step.rule.rule_id })}
-        </p>
-      )}
+      {step.rule && <Rule rule={step.rule} />}
       <ul className="flex flex-col gap-0.5 text-sm text-muted-foreground">
         {events.map((event) => (
           <li key={event.event_id}>
@@ -153,6 +144,25 @@ function Step({
         ))}
       </ul>
     </li>
+  );
+}
+
+/**
+ * The rule that computed the step, by its name; a rule the texts don't name yet (one added to
+ * the deadline table later) shows its id, so the step can still be traced.
+ */
+function Rule({ rule }: { rule: S["DeadlineRule"] }) {
+  const t = useTranslations("provenance");
+  const names = useMessages().provenance.ruleName;
+  // Ids are dotted paths ("appeal.kela.housing_allowance.appeal"); the texts key them flat.
+  const key = rule.rule_id.replaceAll(".", "_");
+  const name = isKey(names, key) ? t(`ruleName.${key}`) : rule.rule_id;
+  return (
+    <p>
+      {rule.table_version
+        ? t("ruleTable", { rule: name, version: rule.table_version })
+        : t("rule", { rule: name })}
+    </p>
   );
 }
 

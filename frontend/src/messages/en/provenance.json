@@ -63,15 +63,22 @@
     "document": "Open the document",
     "decision": "Open the decision"
   },
-  "rule": "Computed by rule {rule}",
-  "ruleTable": "Computed by rule {rule}, rules table {version}",
+  "rule": "Computed by rule: {rule}",
+  "ruleTable": "Computed by rule: {rule}, rules table {version}",
+  "ruleName": {
+    "appeal_kela_housing_allowance_appeal": "the appeal period for a Kela housing allowance decision",
+    "appeal_kela_yleistuki_appeal": "the appeal period for a Kela general support decision",
+    "appeal_kela_toimeentulotuki_reconsideration": "the period to request reconsideration of a Kela social assistance decision",
+    "appeal_letter_period": "the period for seeking a change that the decision itself gives",
+    "reply_data_request": "the reply period for a data request"
+  },
   "command": {
     "register_document": "Uploaded",
     "start_document_intake": "Reading started",
     "record_extraction": "Values read",
     "fail_document": "Reading failed",
     "retry_document": "Reading retried",
-    "review_document": "Checked by you",
+    "review_document": "Checked",
     "answer_onboarding": "Answered when setting up",
     "confirm_fact": "Confirmed",
     "correct_fact": "Corrected",
