@@ -955,7 +955,7 @@ Notes:
   shows two decision events that look alike.
 
 ## 10.8 Timeline: an axis with today on it
-Status: in progress
+Status: done
 Depends on: 10.2, 10.7, 10.14
 Suggested model: opus high
 
@@ -973,9 +973,9 @@ Files: `frontend/src/app/(app)/timeline/`, `frontend/src/components/objects/entr
 `frontend/src/messages/*/timeline.json`.
 
 Done when:
-- [ ] The screen rule holds for Aleksi's timeline and an empty one (checked: axe at 1280 and
-  360 px in both themes with reduced motion, no overflow on a phone, screenshots saved; waiting
-  for the owner's look and the texts' sign-off)
+- [x] The screen rule holds for Aleksi's timeline and an empty one (axe at 1280 and 360 px in
+  both themes with reduced motion, no overflow on a phone; the owner approved the screenshots
+  and signed off the texts, 2026-11-13)
 - [x] Component tests: entries and events in date order around today; the lane filter; the
   strip's dots match the list
 - [x] Tracking and dismissing a deadline from the timeline pass in the demo story (in the seeded
@@ -1005,7 +1005,9 @@ Notes:
 - `just e2e` was run with a config reusing the dev server another session had on port 3100;
   `sign-in.spec.ts` then can't read `next.log` (it exists only when Playwright starts Next), its
   other steps passed. Every other story passed.
-- New and changed texts (`timeline.json`, fi / sv / en), for the owner's sign-off:
+- New and changed texts (`timeline.json`, fi / sv / en), signed off by the owner as written
+  (2026-11-13), with the screenshots (the 10.5 decision screenshots re-saved with the new
+  deadline row included):
   - `intro`: What has happened in your case and what's coming, by date. / Mitä asiassasi on
     tapahtunut ja mitä on tulossa, päivämäärän mukaan. / Vad som har hänt i ditt ärende och vad
     som kommer, efter datum.
