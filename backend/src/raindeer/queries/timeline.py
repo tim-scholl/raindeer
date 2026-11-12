@@ -1,8 +1,9 @@
-"""GET /v1/timeline: deadlines, obligations and draft reply dates, by date.
+"""GET /v1/timeline: deadlines, obligations and draft reply dates, by date; and past events.
 
 Deadlines in every status but dismissed; a proposed one offers track and dismiss on itself, also
 when its inbox card was dismissed (task 1.7). Active obligations with a next date. Drafts with a
-reply date, in any status. Decisions and payments are not on it yet.
+reply date, in any status. Events (task 10.7): active and superseded decisions on their reviewed
+decision date, and every received document on its Helsinki date. Payments are not on it yet.
 """
 
 from datetime import date
@@ -14,12 +15,14 @@ from raindeer.queries._items import (
     DraftReplyEntry,
     ObligationEntry,
     TimelineEntry,
+    TimelineEvent,
     deadline_entries,
     draft_reply_entry,
     entry_order,
     next_reminders,
     obligation_entry,
     shown_deadlines,
+    timeline_events,
 )
 from raindeer.queries._view import ViewContext, ViewModel
 
@@ -28,6 +31,8 @@ class TimelineView(ViewModel):
     # Today in Helsinki, which every `days_remaining` counts from.
     today: date
     entries: list[TimelineEntry]
+    # Decisions and received documents; Now doesn't show them, the agents aren't shown them.
+    events: list[TimelineEvent]
 
 
 async def timeline_entries(
@@ -48,4 +53,6 @@ async def timeline_entries(
 
 
 async def load_timeline(ctx: ViewContext) -> TimelineView:
-    return TimelineView(today=ctx.today, entries=await timeline_entries(ctx))
+    return TimelineView(
+        today=ctx.today, entries=await timeline_entries(ctx), events=await timeline_events(ctx)
+    )

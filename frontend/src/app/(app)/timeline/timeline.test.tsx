@@ -87,7 +87,7 @@ describe("Timeline", () => {
     const { container } = renderIn("en", <Timeline />);
     const october = await screen.findByRole("region", { name: "October 2026" });
     expect(
-      within(october).getByRole("heading", { name: "Reconsideration request" }),
+      within(october).getByRole("heading", { name: "Appeal" }),
     ).toBeTruthy();
     expectOnlyValues(container, [
       "October 5, 2026",

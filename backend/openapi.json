@@ -5449,6 +5449,50 @@
         ],
         "title": "DecisionDetail"
       },
+      "DecisionEvent": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "decision",
+            "title": "Kind"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "document_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Document Id"
+          },
+          "decision_date": {
+            "$ref": "#/components/schemas/SourcedDate"
+          },
+          "authority": {
+            "$ref": "#/components/schemas/Authority"
+          },
+          "benefit": {
+            "$ref": "#/components/schemas/BenefitCode"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DecisionStatus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "document_id",
+          "decision_date",
+          "authority",
+          "benefit",
+          "status"
+        ],
+        "title": "DecisionEvent",
+        "description": "A decision in force or superseded, on its decision date as reviewed."
+      },
       "DecisionField": {
         "type": "string",
         "enum": [
@@ -5785,6 +5829,53 @@
           "missing_values"
         ],
         "title": "DocumentDetail"
+      },
+      "DocumentEvent": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "document",
+            "title": "Kind"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "document_type": {
+            "$ref": "#/components/schemas/DocumentType"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DocumentStatus"
+          },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentFailureReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "received_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Received On"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "document_type",
+          "status",
+          "failure_reason",
+          "received_on"
+        ],
+        "title": "DocumentEvent",
+        "description": "A received document, in any status; `received_on` is its Helsinki date."
       },
       "DocumentFailureReason": {
         "type": "string",
@@ -11818,13 +11909,35 @@
             },
             "type": "array",
             "title": "Entries"
+          },
+          "events": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/DecisionEvent"
+                },
+                {
+                  "$ref": "#/components/schemas/DocumentEvent"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "decision": "#/components/schemas/DecisionEvent",
+                  "document": "#/components/schemas/DocumentEvent"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Events"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "today",
-          "entries"
+          "entries",
+          "events"
         ],
         "title": "TimelineView"
       },

@@ -53,7 +53,7 @@ EMPTY = {
         "reminders": [],
     },
     "/v1/benefits": {"benefits": []},
-    "/v1/timeline": {"today": TODAY.isoformat(), "entries": []},
+    "/v1/timeline": {"today": TODAY.isoformat(), "entries": [], "events": []},
     "/v1/documents": {"documents": []},
     "/v1/scenarios": {"scenarios": []},
     "/v1/drafts": {"drafts": []},

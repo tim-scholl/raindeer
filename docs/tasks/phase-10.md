@@ -913,7 +913,7 @@ Notes:
   `docs/tasks/screenshots/10.6-your-file-{aleksi,to-check,empty}-{desktop,mobile}-{light,dark}.png`.
 
 ## 10.7 Timeline API: decisions and received documents as past events
-Status: todo
+Status: done
 Depends on: —
 Suggested model: sonnet high
 
@@ -930,13 +930,29 @@ Files: `backend/src/raindeer/queries/timeline.py`, `backend/src/raindeer/queries
 `docs/api/examples/` if the timeline has an example there.
 
 Done when:
-- [ ] Query tests, written first: the events of a seeded persona in order; a decision without
+- [x] Query tests, written first: the events of a seeded persona in order; a decision without
   a date and a dismissed document are left out or handled as the test names; another user's
   events never appear
-- [ ] `just openapi` and `pnpm gen:api` leave no diff; `just lint test` green
-- [ ] The frontend builds and the existing timeline tests pass without reading `events`
+- [x] `just openapi` and `pnpm gen:api` leave no diff; `just lint test` green
+- [x] The frontend builds and the existing timeline tests pass without reading `events`
 
 Notes:
+- Done 2026-11-12, plan approved as proposed. `events` holds `DecisionEvent` (`decision_date` as
+  `Sourced[date]`, so a corrected date is the user's; authority, benefit, status, document) and
+  `DocumentEvent` (`received_on`, the Helsinki date of `received_at`, without provenance: it is
+  when the app stored the file; type, status, failure reason), by date, then a decision before a
+  document, then id.
+- Documents have no dismissed status, so the criterion reads as: proposed decisions (their date
+  not reviewed; a proposed one may have none) and dismissed ones are left out, superseded ones
+  kept, and every document is listed in any status, a failed one too (tested).
+- The chat's `list_deadlines` tool leaves `events` out, as 10.6 left out `periodic`: every
+  recorded agent request stays the same (a test checks the result's keys).
+- `timeline-tracked.json` re-recorded for its `events` (owner's choice: that file only). The
+  seed has made Aleksi's found deadline an appeal since 2026-11-03 (a0768f2), so the example's
+  deadline and the timeline test's heading changed with it; `decision-seeded.json` and the Now
+  examples still show the reconsideration request (parked in `STATUS.md`).
+- Aleksi has two housing allowance decisions on 2026-09-15 (the letter's two rows), so 10.8
+  shows two decision events that look alike.
 
 ## 10.8 Timeline: an axis with today on it
 Status: todo

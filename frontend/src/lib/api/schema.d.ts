@@ -1830,6 +1830,31 @@ export interface components {
             citations: components["schemas"]["CitationItem"][];
         };
         /**
+         * DecisionEvent
+         * @description A decision in force or superseded, on its decision date as reviewed.
+         */
+        DecisionEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "decision";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            decision_date: components["schemas"]["SourcedDate"];
+            authority: components["schemas"]["Authority"];
+            benefit: components["schemas"]["BenefitCode"];
+            status: components["schemas"]["DecisionStatus"];
+        };
+        /**
          * DecisionField
          * @description Decision fields a user can correct in a document review (ADR-0016).
          * @enum {string}
@@ -1966,6 +1991,30 @@ export interface components {
             facts: components["schemas"]["FactItem"][];
             /** Missing Values */
             missing_values: components["schemas"]["MissingValueItem"][];
+        };
+        /**
+         * DocumentEvent
+         * @description A received document, in any status; `received_on` is its Helsinki date.
+         */
+        DocumentEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "document";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            document_type: components["schemas"]["DocumentType"];
+            status: components["schemas"]["DocumentStatus"];
+            failure_reason: components["schemas"]["DocumentFailureReason"] | null;
+            /**
+             * Received On
+             * Format: date
+             */
+            received_on: string;
         };
         /**
          * DocumentFailureReason
@@ -4186,6 +4235,8 @@ export interface components {
             today: string;
             /** Entries */
             entries: (components["schemas"]["DeadlineEntry"] | components["schemas"]["ObligationEntry"] | components["schemas"]["DraftReplyEntry"])[];
+            /** Events */
+            events: (components["schemas"]["DecisionEvent"] | components["schemas"]["DocumentEvent"])[];
         };
         /** ToolPart */
         ToolPart: {

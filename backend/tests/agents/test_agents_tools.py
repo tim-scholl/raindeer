@@ -155,6 +155,17 @@ async def test_the_list_tools_return_the_objects_they_show(
         assert ctx.handles.handle(ref.id) in output.text
 
 
+async def test_list_deadlines_leaves_the_timelines_events_out(services: CommandServices) -> None:
+    # The events are for the timeline screen (task 10.7); every recorded agent request
+    # predates them, so leaving them out keeps those requests the same.
+    user_id, _, _ = await _aleksi(services)
+    tool: Tool[Any] = TOOLS["list_deadlines"]
+
+    output = await tool.run(tool_context(services, user_id), tool.arguments())
+
+    assert set(json.loads(output.text)) == {"today", "entries"}
+
+
 async def test_get_decision_returns_the_decision_and_its_deadlines(
     services: CommandServices,
 ) -> None:

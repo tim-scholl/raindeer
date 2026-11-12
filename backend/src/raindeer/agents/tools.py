@@ -141,9 +141,11 @@ class Tool[A: BaseModel]:
         return ToolSpec(name=self.name, description=self.description, parameters=self.arguments)
 
 
-# View fields the agents aren't shown: `FactItem.periodic` is for the file screen (task 10.6), and
-# every recorded agent request predates it, so leaving it out keeps them the same.
+# View fields the agents aren't shown: `FactItem.periodic` is for the file screen (task 10.6) and
+# the timeline's `events` for the timeline screen (task 10.7); every recorded agent request
+# predates them, so leaving them out keeps those requests the same.
 _FACTS_NOT_SHOWN: Final = {"facts": {"__all__": {"periodic"}}}
+_TIMELINE_NOT_SHOWN: Final = {"events": True}
 
 
 async def case_output(
@@ -235,7 +237,7 @@ async def _list_deadlines(ctx: ToolContext, args: NoArguments) -> ToolOutput:
     if timeline is None:
         return await error_output(ObjectNotFoundError.code)
     objects = [ObjectRef(type=_TIMELINE_TYPES[e.kind], id=e.id) for e in timeline.entries]
-    return await case_output(ctx, timeline, objects)
+    return await case_output(ctx, timeline, objects, exclude=_TIMELINE_NOT_SHOWN)
 
 
 class FactList(BaseModel):

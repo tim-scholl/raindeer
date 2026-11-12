@@ -3,23 +3,131 @@
   "entries": [
     {
       "kind": "deadline",
-      "id": "01a1a2aa-e145-7da0-88d5-930652f382ea",
-      "deadline_kind": "reconsideration_request",
+      "id": "01a1d1a4-47c0-7383-acfd-c37ec74a901d",
+      "deadline_kind": "appeal",
       "status": "tracked",
       "due": {
         "value": "2026-10-23",
         "provenance": "calculated",
         "days_remaining": 18
       },
-      "source_decision_id": "01a1a2aa-e0b8-7b6d-ba5c-e37da8426b15",
-      "assumptions": [
-        "letter_period_only"
-      ],
+      "source_decision_id": "01a1d1a4-4697-77ef-ba4e-25786c07510e",
+      "assumptions": [],
       "next_reminder_at": "2026-10-09T06:00:00Z",
       "actions": [
         "complete_deadline",
         "dismiss_deadline"
       ]
+    }
+  ],
+  "events": [
+    {
+      "kind": "document",
+      "id": "01a1d1a4-4612-79aa-90d0-13282f1b20b9",
+      "document_type": "rental_agreement",
+      "status": "reviewed",
+      "failure_reason": null,
+      "received_on": "2026-04-20"
+    },
+    {
+      "kind": "decision",
+      "id": "01a1d1a4-464f-7fed-9e16-0d1acf1cb9c6",
+      "document_id": "01a1d1a4-463f-7bd3-9315-d250c138031e",
+      "decision_date": {
+        "value": "2026-05-08",
+        "provenance": "document"
+      },
+      "authority": "kela",
+      "benefit": "yleistuki",
+      "status": "active"
+    },
+    {
+      "kind": "document",
+      "id": "01a1d1a4-463f-7bd3-9315-d250c138031e",
+      "document_type": "kela_decision",
+      "status": "reviewed",
+      "failure_reason": null,
+      "received_on": "2026-05-12"
+    },
+    {
+      "kind": "document",
+      "id": "01a1d1a4-4657-7434-8346-ca6c1144ecfc",
+      "document_type": "payslip",
+      "status": "reviewed",
+      "failure_reason": null,
+      "received_on": "2026-08-14"
+    },
+    {
+      "kind": "decision",
+      "id": "01a1d1a4-4696-7103-afd1-6adca32b7345",
+      "document_id": "01a1d1a4-4683-7ee9-9edb-fc474ae19c99",
+      "decision_date": {
+        "value": "2026-09-15",
+        "provenance": "document"
+      },
+      "authority": "kela",
+      "benefit": "housing_allowance",
+      "status": "active"
+    },
+    {
+      "kind": "decision",
+      "id": "01a1d1a4-4697-77ef-ba4e-25786c07510e",
+      "document_id": "01a1d1a4-4683-7ee9-9edb-fc474ae19c99",
+      "decision_date": {
+        "value": "2026-09-15",
+        "provenance": "document"
+      },
+      "authority": "kela",
+      "benefit": "housing_allowance",
+      "status": "active"
+    },
+    {
+      "kind": "document",
+      "id": "01a1d1a4-466b-7cc4-a816-0adba0b3db04",
+      "document_type": "payslip",
+      "status": "reviewed",
+      "failure_reason": null,
+      "received_on": "2026-09-15"
+    },
+    {
+      "kind": "document",
+      "id": "01a1d1a4-4683-7ee9-9edb-fc474ae19c99",
+      "document_type": "kela_decision",
+      "status": "reviewed",
+      "failure_reason": null,
+      "received_on": "2026-09-17"
+    },
+    {
+      "kind": "document",
+      "id": "01a1d1a4-469e-7d5c-b54f-730ea267d233",
+      "document_type": "invoice",
+      "status": "reviewed",
+      "failure_reason": null,
+      "received_on": "2026-09-24"
+    },
+    {
+      "kind": "document",
+      "id": "01a1d1a4-46ba-7221-b9a5-0aff34c5204e",
+      "document_type": "employment_services_letter",
+      "status": "failed",
+      "failure_reason": "unsupported_type",
+      "received_on": "2026-10-01"
+    },
+    {
+      "kind": "document",
+      "id": "01a1d1a4-46cc-7580-b2fe-4c5c38883935",
+      "document_type": "incomes_register_extract",
+      "status": "reviewed",
+      "failure_reason": null,
+      "received_on": "2026-10-02"
+    },
+    {
+      "kind": "document",
+      "id": "01a1d1a4-46e8-7d7b-acd4-83264e25c641",
+      "document_type": "receipt",
+      "status": "failed",
+      "failure_reason": "unsupported_type",
+      "received_on": "2026-10-03"
     }
   ]
 }

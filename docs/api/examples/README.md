@@ -25,7 +25,7 @@ response model, so an example can't drift from `backend/openapi.json`.
 | `scenario-preview.json` | `POST /v1/scenarios/preview`: Aleksi taking a 1 600 EUR job from November 2026 for three months, computed for October 2026 (task 6.11) | `ScenarioResultView` |
 | `scenario-saved.json` | `GET /v1/scenarios/{id}`: the same scenario saved | `ScenarioDetail` |
 | `now-seeded.json`, `now-tracked.json` | `GET /v1/now`: Aleksi's seeded case file on the demo clock, before and after tracking his found deadline | `NowView` |
-| `timeline-tracked.json` | `GET /v1/timeline`: the same case file after tracking that deadline | `TimelineView` |
+| `timeline-tracked.json` | `GET /v1/timeline`: Aleksi's seeded case file after tracking his found deadline, with the decisions and received documents as `events` (task 10.7) | `TimelineView` |
 | `chat-answer.sse` | `POST /v1/chat`: an answer with tool calls | `ChatStreamEvent` per `data:` line |
 | `chat-referral.sse` | `POST /v1/chat`: an out-of-scope question | `ChatStreamEvent` per `data:` line |
 | `chat-error.sse` | `POST /v1/chat`: a turn that fails | `ChatStreamEvent` per `data:` line |
@@ -41,8 +41,12 @@ uploaded through the API with intake replayed from the cassettes, as `tests/inte
 does (the payslip, register extract, invoice and Kela decision are Aleksi's, the rental agreement
 Iida's: it has a missing value). The Now examples are `just seed aleksi`'s case file (`seed_persona`
 on the integration harness) read at the demo clock, 2026-10-05T09:00+03:00, then after `track_deadline`
-on the found deadline; the decision and Timeline examples come from a second such run (task 8.9), so
-their ids differ from Now's. Re-record them when intake's output, the seed or these views change.
+on the found deadline; the decision example comes from a second such run (task 8.9), so its ids
+differ from Now's. `timeline-tracked.json` was recorded again for its `events` (task 10.7, the
+same seed and clock on the query tests' harness), so its ids differ from the decision example's,
+and its deadline is the appeal the seed has made since the Kela letters name the valitus route
+(2026-11-03); the Now and decision examples still show the earlier reconsideration request.
+Re-record them when intake's output, the seed or these views change.
 
 `benefits-seeded.json` is computed, not recorded: Aleksi's case file built in memory from the golden
 extractions (as `backend/tests/engines/rules/test_rules_assess_personas.py` does), assessed for
