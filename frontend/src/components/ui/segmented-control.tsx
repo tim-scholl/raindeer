@@ -9,6 +9,8 @@ export type Segment<T extends string> = {
   value: T;
   label: string;
   icon?: LucideIcon;
+  /** The label's language, where it differs from the page's (a language's own name). */
+  lang?: string;
 };
 
 /**
@@ -40,10 +42,11 @@ function SegmentedControl<T extends string>({
         className,
       )}
     >
-      {options.map(({ value: option, label: text, icon: Icon }) => (
+      {options.map(({ value: option, label: text, icon: Icon, lang }) => (
         <RadioGroup.Item
           key={option}
           value={option}
+          lang={lang}
           className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 text-sm font-medium text-muted-foreground transition-[color,background-color,box-shadow] duration-(--motion-fast) ease-standard outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=checked]:bg-card data-[state=checked]:text-foreground data-[state=checked]:shadow-xs"
         >
           {Icon && <Icon aria-hidden className="size-4" />}

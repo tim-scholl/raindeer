@@ -37,7 +37,8 @@
       opacity: 0.6;
     }
   }
-  /* ADR-0032's utilities and page transitions: the fade stays, the travel goes. */
+  /* ADR-0032's utilities and page transitions: the fade stays, the travel goes. motion-scroll
+     runs with no preference only (globals.css), so it has nothing here. */
   @keyframes rise {
     from {
       opacity: 0;

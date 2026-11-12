@@ -56,7 +56,8 @@ Open, each with a recommendation, decided in the task named:
   the owner picks (10.1). Decided 2026-11-11: the cool neutral (`#F3F3F8`, white cards).
 - Pictures of the product on the landing page: cards built from the app's own components with
   the synthetic TEST persona's values, marked "Example" (recommended), or no values at all
-  (10.9; AGENTS.md rule 1).
+  (10.9; AGENTS.md rule 1). Decided 2026-11-13 (owner, with 10.9's plan): the cards with the
+  TEST persona's values, marked "Example".
 - The email address as the username at registration (recommended, ADR-0030), or a separate
   username (10.10).
 
@@ -1039,7 +1040,7 @@ Notes:
   from a dot, `DueDate`'s prop named `showWhen`.
 
 ## 10.9 Landing page
-Status: todo
+Status: in progress
 Depends on: 10.1, 10.14, owner: accept ADR-0030
 Suggested model: opus high
 
@@ -1061,14 +1062,94 @@ Files: `frontend/src/app/page.tsx`, `frontend/src/app/(landing)/` or beside `pag
 `frontend/src/messages/*/index.ts`, `frontend/serwist.config.mjs`, `frontend/e2e/`.
 
 Done when:
-- [ ] Signed out, `/` renders the landing page and `/now` still redirects to sign-in with
+- [x] Signed out, `/` renders the landing page and `/now` still redirects to sign-in with
   `returnTo`; signed in, `/` redirects to `/now` (proxy tests and the sign-in story)
-- [ ] The screen rule holds for the landing page; it makes no API request
-- [ ] Sign-out ends on the landing page
-- [ ] No amount or date on the page comes from anywhere but the fixtures, and each pictured
+- [x] The screen rule holds for the landing page; it makes no API request
+- [x] Sign-out ends on the landing page
+- [x] No amount or date on the page comes from anywhere but the fixtures, and each pictured
   card is marked as an example (a component test)
 
 Notes:
+- Plan approved as proposed (2026-11-13), with the recommended answers: ADR-0030 accepted as
+  written (its two mentions of "task 10.9" for the Keycloak theme corrected to 10.10); the
+  pictures as cards with the TEST persona's values, marked "Example". "Create an account" comes
+  with 10.10.
+- The examples are Aleksi's housing allowance decision (`(landing)/example.ts`): the amounts,
+  periods and decision date of `evals/golden/extraction/aleksi-housing-allowance-revised.json`
+  and the deadline engine's golden case for it (due 2026-10-23, served 2026-09-23,
+  `backend/tests/engines/deadlines/cases/golden.yaml`); `example.test.ts` holds them to both
+  files. The cards are inert (no link, no button), each value with its origin on it and a
+  legend; no closeness chip ("in N days" needs a clock).
+- Proxy: `/` passes signed out and redirects a signed-in visit to `/now`; the matcher is
+  unchanged. Sign-out and account deletion already returned to the app's origin
+  (`post_logout_redirect_uri`); only the stories changed (`sign-in`, `your-file`, `aleksi`).
+- Service worker: `serwist.config.mjs` unchanged. It is network-only and precaches nothing of
+  the routes but `/offline`, and `/` renders per request (`no-cache`; the production build adds
+  `no-store`). `pwa.spec.ts` gained a check of `/` across a sign-out and a sign-in; not run in
+  this session (it needs port 3100 for a production build, see below).
+- The language switch writes the locale cookie and re-renders (`router.refresh()`), no request;
+  `SegmentedControl` gained an optional `lang` per segment, so each language is named in itself.
+- Motion: the hero's text enters, the logo's tips light, the example cards stagger; the
+  sections below take a new utility, `motion-scroll` (globals.css, on the component page):
+  scroll-driven `rise`, only with no motion preference and where `animation-timeline: view()`
+  is supported, so otherwise there is no animation at all. The landing story runs axe with
+  reduced motion, as the component page's does: mid-scroll a section is half-faded.
+- Stories: `signInTo` and the Aleksi story start on `/` and its "Sign in"; sign-in from there
+  lands on Now, then the story goes to its page. The re-sign-ins after deleting an account in
+  `documents`, `now` and `timeline` keep the deep link, which covers the `returnTo` path.
+- `just e2e` was run with a config reusing the dev server another session had on port 3100
+  (as in 10.8): `sign-in.spec.ts` then can't read `next.log`, its other steps passed; every
+  other story passed (the Aleksi story on the replaying demo worker). `pwa.spec.ts` not run.
+- Reviewer: nothing blocking in the code. Fixed from it: the fi and sv cards named the remedy
+  "oikaisuvaatimus" / "begäran om omprövning" where a housing allowance decision has a
+  "valitus" / "besvär" (as `provenance.json` names its rule); "Esittely-ympäristö"; the month
+  lines' grammar in fi and sv; wording nits in fi and sv; a comment in `pwa.spec.ts`.
+- New texts (`landing.json`, all new; en / fi / sv), for the owner's sign-off:
+  - `meta.title`: rAIndeer – Know what you're entitled to / rAIndeer – Tiedä, mihin sinulla on oikeus / rAIndeer – Vet vad du har rätt till
+  - `meta.description`: A personal case file for your benefit decisions, payslips and official letters: it explains them, keeps track of your deadlines and prepares drafts that you send yourself. / Henkilökohtainen kansio etuuspäätöksillesi, palkkalaskelmillesi ja viranomaisten kirjeille: se selittää ne, pitää kirjaa määräajoistasi ja valmistelee luonnoksia, jotka lähetät itse. / En personlig mapp för dina förmånsbeslut, lönespecifikationer och brev från myndigheter: den förklarar dem, håller reda på dina tidsfrister och förbereder utkast som du skickar själv.
+  - `signIn`: Sign in / Kirjaudu sisään / Logga in
+  - `language`: Language / Kieli / Språk
+  - `hero.eyebrow`: Your personal case file / Henkilökohtainen kansiosi / Din personliga mapp
+  - `hero.title`: Know what you're entitled to. / Tiedä, mihin sinulla on oikeus. / Vet vad du har rätt till.
+  - `hero.lead`: rAIndeer keeps your benefit decisions, payslips and official letters in one place. It explains what they say, keeps track of your deadlines and prepares drafts that you send yourself. / rAIndeer kokoaa etuuspäätöksesi, palkkalaskelmasi ja viranomaisten kirjeet yhteen paikkaan. Se selittää, mitä niissä sanotaan, pitää kirjaa määräajoistasi ja valmistelee luonnoksia, jotka lähetät itse. / rAIndeer samlar dina förmånsbeslut, lönespecifikationer och brev från myndigheter på ett ställe. Den förklarar vad de säger, håller reda på dina tidsfrister och förbereder utkast som du skickar själv.
+  - `hero.how`: How it starts / Näin pääset alkuun / Kom i gång
+  - `example.title`: An example case file / Esimerkkikansio / En exempelmapp
+  - `example.note`: Made-up values from a test case file. / Keksittyjä arvoja testikansiosta. / Påhittade värden från en testmapp.
+  - `example.badge`: Example / Esimerkki / Exempel
+  - `example.decision.eyebrow`: Kela · decision of {date} / Kela · päätös {date} / FPA · beslut {date}
+  - `example.decision.title`: Housing allowance / Asumistuki / Bostadsbidrag
+  - `example.decision.from`: From {date} / Alkaen {date} / Från {date}
+  - `example.decision.before`: Before, in {month}: / Aiemmin ({month}): / Tidigare, i {month}:
+  - `example.deadline.eyebrow`: Deadline / Määräaika / Tidsfrist
+  - `example.deadline.title`: Appeal against the decision / Valitus päätöksestä / Besvär över beslutet
+  - `example.deadline.due`: Due by / Viimeistään / Senast
+  - `example.deadline.basis`: Counted by the rules: received on {served}, then {days, plural, one {# day} other {# days}}. / Laskettu sääntöjen mukaan: tiedoksisaanti {served}, sen jälkeen {days, plural, one {# päivä} other {# päivää}}. / Beräknad enligt reglerna: delgiven {served}, därefter {days, plural, one {# dag} other {# dagar}}.
+  - `example.draft.eyebrow`: Draft / Luonnos / Utkast
+  - `example.draft.title`: Appeal to Kela / Valitus Kelan päätöksestä / Besvär till FPA
+  - `example.draft.body`: Written for you to read, change and send yourself. / Kirjoitettu sinulle luettavaksi ja muokattavaksi. Lähetät sen itse. / Skrivet för dig att läsa och ändra. Du skickar det själv.
+  - `features.title`: What it does / Mitä se tekee / Vad den gör
+  - `features.reads.title`: Reads your documents / Lukee asiakirjasi / Läser dina dokument
+  - `features.reads.body`: Upload a decision, a payslip or a letter. It reads the values and shows where each one came from. / Lisää päätös, palkkalaskelma tai kirje. Se lukee arvot ja näyttää, mistä kukin arvo on peräisin. / Lägg till ett beslut, en lönespecifikation eller ett brev. Den läser värdena och visar var vart och ett kommer ifrån.
+  - `features.explains.title`: Explains decisions / Selittää päätökset / Förklarar beslut
+  - `features.explains.body`: What was decided and why, in plain words, with the law and the authority's guidance cited. / Mitä päätettiin ja miksi, selkeästi sanottuna, lakiin ja viranomaisen ohjeisiin viitaten. / Vad som beslutades och varför, i klartext, med hänvisning till lagen och myndighetens anvisningar.
+  - `features.deadlines.title`: Keeps your deadlines / Pitää kirjaa määräajoista / Håller reda på tidsfrister
+  - `features.deadlines.body`: Appeal and reporting deadlines are counted by the rules, not guessed, with a reminder before they pass. / Muutoksenhaun ja ilmoitusten määräajat lasketaan sääntöjen mukaan eikä arvata, ja saat muistutuksen ennen kuin ne umpeutuvat. / Tidsfrister för besvär och anmälningar beräknas enligt reglerna, inte genom gissningar, med en påminnelse innan de går ut.
+  - `features.whatIf.title`: Simulates changes / Kokeilee muutoksia / Simulerar ändringar
+  - `features.whatIf.body`: If your income or rent changes, see what it would mean for your benefits before it happens. / Jos tulosi tai vuokrasi muuttuvat, näet etukäteen, mitä se tarkoittaisi etuuksillesi. / Om din inkomst eller hyra ändras ser du i förväg vad det skulle betyda för dina förmåner.
+  - `features.drafts.title`: Prepares drafts / Valmistelee luonnoksia / Förbereder utkast
+  - `features.drafts.body`: Replies, appeals and notices of change, drafted for you to check and send. / Vastaukset, valitukset ja muutosilmoitukset luonnoksina, jotka tarkistat ja lähetät itse. / Svar, besvär och ändringsanmälningar som utkast som du kontrollerar och skickar själv.
+  - `deal.title`: The deal / Näin palvelu toimii / Så fungerar tjänsten
+  - `deal.lead`: rAIndeer explains and prepares. You decide and act. / rAIndeer selittää ja valmistelee. Sinä päätät ja toimit. / rAIndeer förklarar och förbereder. Du bestämmer och agerar.
+  - `start.title`: How it starts / Näin pääset alkuun / Kom i gång
+  - `start.signIn.title`: Sign in / Kirjaudu sisään / Logga in
+  - `start.signIn.body`: Choose your language and whether you want plain language. / Valitse kieli ja se, haluatko selkeää kieltä. / Välj språk och om du vill ha klarspråk.
+  - `start.questions.title`: Answer a few questions / Vastaa muutamaan kysymykseen / Svara på några frågor
+  - `start.questions.body`: About your household, your housing and the benefits you receive. You can skip any of them. / Kotitaloudestasi, asumisestasi ja saamistasi etuuksista. Voit ohittaa minkä tahansa niistä. / Om ditt hushåll, ditt boende och de förmåner du får. Du kan hoppa över vilken som helst av dem.
+  - `start.documents.title`: Bring your documents / Tuo asiakirjasi / Ta med dina dokument
+  - `start.documents.body`: Upload a decision or a payslip and see what it says and what follows from it. / Lisää päätös tai palkkalaskelma ja näe, mitä siinä sanotaan ja mitä siitä seuraa. / Lägg till ett beslut eller en lönespecifikation och se vad det säger och vad som följer av det.
+  - `footer.demo`: A demonstration environment: use made-up details only, never your own. / Esittely-ympäristö: käytä vain keksittyjä tietoja, älä koskaan omiasi. / En demonstrationsmiljö: använd bara påhittade uppgifter, aldrig dina egna.
+  - Reused: the deal's three lines (`auth.welcome.deal`), the languages' names
+    (`auth.welcome.languages`), the origin names and the legend (`provenance`).
 
 ## 10.10 Sign-in and sign-up in the brand design
 Status: todo

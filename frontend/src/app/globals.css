@@ -464,6 +464,19 @@
   animation: unfold var(--motion-slower) var(--ease-enter) backwards;
 }
 
+/* Scroll: a section of the landing page rising as it scrolls into view, driven by the scroll
+   rather than by time. An enhancement only: without scroll-driven animations, or with reduced
+   motion, nothing runs and the section is simply there (ADR-0032). The landing page only. */
+@utility motion-scroll {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
 /* Leave: a row going from a list (handled, moved elsewhere). It fades, then the space closes;
    on a grid wrapper whose one row collapses (components/ui/leaving-list.tsx). It stays filled
    until the row is removed, so the space doesn't open again for a frame. */

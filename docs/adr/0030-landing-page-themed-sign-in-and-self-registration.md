@@ -1,7 +1,9 @@
 # ADR-0030: Public landing page, themed Keycloak sign-in and self-registration
 
-- Status: Proposed (the directions are the owner's, 2026-11-11: Keycloak stays, with a custom
-  look; self-registration on; the wording below is for the owner's review before task 10.9)
+- Status: Accepted 2026-11-13 (the directions are the owner's, 2026-11-11: Keycloak stays, with a
+  custom look; self-registration on; the wording accepted by the owner with task 10.9's plan,
+  which also settled the landing page's pictures: cards with the TEST persona's values, marked
+  "Example")
 - Date: 2026-11-11
 
 ## Context
@@ -49,7 +51,7 @@ Keycloak account is all a new user needs.
   `prefers-color-scheme`: Keycloak can't read the app's theme cookie), the logo and the
   typefaces, and its texts in fi, sv and en; the realm enables those three locales. It extends
   a Keycloak parent theme rather than replacing the templates wholesale, so a Keycloak upgrade
-  keeps working forms. Task 10.9 confirms the mechanics against the documentation of the
+  keeps working forms. Task 10.10 confirms the mechanics against the documentation of the
   pinned Keycloak version before it writes anything.
 - The fonts are served from the theme's own resources: the Keycloak pages load nothing from
   the app's origin or from a third party.
@@ -75,7 +77,7 @@ Keycloak account is all a new user needs.
   be shown.
 - The sign-in pages are still Keycloak's markup under our styles. The end-to-end tests find the
   fields by label; with the email as the username, the label and the specs change together.
-- The realm file is imported only when the realm doesn't exist. After task 10.9 the owner
+- The realm file is imported only when the realm doesn't exist. After task 10.10 the owner
   deletes the realm and recreates Keycloak (the procedure of task 4.8), or sets the theme, the
   locales and registration in the admin console.
 - A theme is tied to Keycloak's template structure: an image upgrade means a look at the

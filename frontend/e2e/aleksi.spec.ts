@@ -9,7 +9,7 @@ import {
   expectNoOverflow,
   expectNoSeriousViolations,
   password,
-  signIn,
+  signInFromLanding,
   signInTo,
 } from "./support";
 
@@ -75,9 +75,8 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   expect(deleted.status).toBe(200);
   await context.clearCookies();
 
-  // Sign in, the deal, onboarding.
-  await page.goto("/now");
-  await signIn(page);
+  // From the landing page: sign in, the deal, onboarding.
+  await signInFromLanding(page);
   await page.waitForURL(/\/welcome$/);
   await check(page);
   await page.getByRole("button", { name: "Continue" }).click();
@@ -319,5 +318,12 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   // Without the ID token, Keycloak asks to confirm (as in sign-in.spec.ts).
   // Keycloak's own page, in English (the app's "Kirjaudu ulos" is in the closed user menu).
   await page.getByRole("button", { name: "Logout", exact: true }).click();
-  await expect(page.getByLabel(/username/i)).toBeVisible();
+  // The deletion ends on the landing page (ADR-0030), in his language.
+  await expect(page).toHaveURL("http://localhost:3100/");
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "Tiedä, mihin sinulla on oikeus.",
+    }),
+  ).toBeVisible();
 });

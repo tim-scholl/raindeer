@@ -39,12 +39,22 @@ export const api = (page: Page, path: string, init?: RequestInit) =>
     { path, init },
   );
 
-/** Signs in from `path`; a new user accepts the deal screen first. */
-export async function signInTo(page: Page, path: string) {
-  await page.goto(path);
+/** From the landing page (ADR-0030), its "Sign in" to Keycloak's form, filled as the test user. */
+export async function signInFromLanding(page: Page) {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Sign in" }).first().click();
   await signIn(page);
-  await page.waitForURL(new RegExp(`/(welcome|${path.slice(1)})$`));
+}
+
+/**
+ * Starts on the landing page, signs in and goes on to `path`; a new user accepts the deal screen
+ * first. Sign-in from there lands on Now.
+ */
+export async function signInTo(page: Page, path: string) {
+  await signInFromLanding(page);
+  await page.waitForURL(/\/(welcome|now)$/);
   if (page.url().endsWith("/welcome")) await acceptDeal(page, path);
+  else if (path !== "/now") await page.goto(path);
 }
 
 export async function expectNoSeriousViolations(page: Page) {

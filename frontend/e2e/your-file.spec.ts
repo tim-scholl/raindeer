@@ -127,10 +127,11 @@ test("values to check, the file downloads, and deleting it signs out to an empty
 
   await page.getByLabel("Type DELETE to confirm").fill("DELETE");
   await page.getByRole("button", { name: "Delete my file" }).click();
-  // Signed out; without the ID token, Keycloak asks to confirm (as in sign-in.spec.ts).
+  // Signed out; without the ID token, Keycloak asks to confirm (as in sign-in.spec.ts). The
+  // deletion ends on the landing page (ADR-0030), where signing in starts again.
   await page.getByRole("button", { name: /log ?out/i }).click();
-  await expect(page.getByLabel(/username/i)).toBeVisible();
-
+  await expect(page).toHaveURL("http://localhost:3100/");
+  await page.getByRole("link", { name: "Sign in" }).first().click();
   await signIn(page);
   await page.waitForURL(/\/welcome$/);
   await acceptDeal(page, "/your-file");

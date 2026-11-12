@@ -517,6 +517,24 @@ export function MotionUtilitiesDemo() {
           </CardContent>
         </Card>
       </Replay>
+      <div className="flex flex-col gap-2">
+        <p className="text-sm">
+          <code>motion-scroll</code>
+          <span className="text-muted-foreground">
+            : a section of the landing page rising as it scrolls into view;
+            without support or with reduced motion it is simply there
+          </span>
+        </p>
+        <Card className="motion-scroll">
+          <CardContent>
+            <p className="type-item">What it does</p>
+            <p className="type-small text-muted-foreground">
+              Driven by the scroll, not by time: scroll this card in and out of
+              view.
+            </p>
+          </CardContent>
+        </Card>
+      </div>
       <LeaveDemo />
       <Replay
         label="Complete a step"
