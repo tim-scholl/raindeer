@@ -199,7 +199,8 @@ const title = () =>
 const current = () =>
   within(screen.getByRole("list", { name: "Steps" }))
     .getAllByRole("listitem")
-    .find((item) => item.getAttribute("aria-current") === "step")?.textContent;
+    .find((item) => item.getAttribute("aria-current") === "step")
+    ?.querySelector('[data-slot="step-label"]')?.textContent;
 
 const advanceLabels = [
   "Back to editing",
@@ -789,6 +790,61 @@ describe("Draft", () => {
     expect(commands).toEqual([["discard_draft", { draft_id: example.id }]]);
     expect(loads()).toBe(before);
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("shows the status as a stepper, the current step marked, and the cards with their heads", async () => {
+    serve(withStatus(example, "submitted"));
+    const { container } = renderIn("en", <Draft id={example.id} />);
+    await title();
+    const steps = within(
+      screen.getByRole("list", { name: "Steps" }),
+    ).getAllByRole("listitem");
+    expect(
+      steps.map((step) =>
+        step
+          .querySelector('[data-slot="step-circle"]')
+          ?.getAttribute("data-state"),
+      ),
+    ).toEqual(["done", "done", "next", "later", "later"]);
+    expect(steps.map((step) => step.getAttribute("aria-current"))).toEqual([
+      null,
+      null,
+      "step",
+      null,
+      null,
+    ]);
+    // The state in words beside the circle: done and current, the later ones without.
+    expect(
+      steps.map((step) => {
+        const chip = step.querySelector('[data-slot="status-chip"]');
+        return chip && [chip.textContent, chip.getAttribute("data-tone")];
+      }),
+    ).toEqual([
+      ["Done", "success"],
+      ["Done", "success"],
+      ["Current", "info"],
+      null,
+      null,
+    ]);
+    // The current status as a chip in the Status card's head, outside its heading.
+    const status = section("Status");
+    expect(status.getAttribute("data-slot")).toBe("card");
+    const head = status.querySelector('[data-slot="card-head"]')!;
+    const chip = head.querySelector('[data-slot="status-chip"]');
+    expect([chip?.textContent, chip?.getAttribute("data-tone")]).toEqual([
+      "Submitted",
+      "success",
+    ]);
+    for (const name of ["Details", "Letter", "Status", "Download"])
+      expect(
+        within(section(name)).getByRole("heading", { level: 2, name }),
+      ).toBeTruthy();
+    expect(
+      [section("Details"), section("Letter"), section("Download")].map((card) =>
+        card.getAttribute("data-slot"),
+      ),
+    ).toEqual(["card", "card", "card"]);
+    expect(await violations(container)).toEqual([]);
   });
 
   it("offers no discard when the view lists none, and never a discarded step", async () => {

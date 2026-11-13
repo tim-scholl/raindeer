@@ -1355,7 +1355,7 @@ Notes:
   `/^I take a job.*Saved/` matches).
 
 ## 10.11b Drafts and the draft's page in the new design
-Status: todo
+Status: in progress
 Depends on: 10.11a
 Suggested model: sonnet high
 
@@ -1371,11 +1371,55 @@ Files: `frontend/src/app/(app)/drafts/`, `frontend/src/messages/*/drafts.json`,
 `frontend/e2e/drafts.spec.ts` (new).
 
 Done when:
-- [ ] The screen rule holds for the Drafts list and the draft's page with Aleksi's file and with
+- [x] The screen rule holds for the Drafts list and the draft's page with Aleksi's file and with
   an empty one
-- [ ] The demo story's draft steps pass with their changes
+- [x] The demo story's draft steps pass with their changes
 
 Notes:
+- Done 2026-11-13 on `phase-10/ui-redesign`, waiting for the owner's look at the screenshots and
+  sign-off of the texts below.
+- What it is. The Drafts list: header band, the sections entering in order; each status group a
+  region named by its status with an icon and the count beside the heading (decoration, as
+  Documents'); each draft a `Card interactive` in a list whose type is one link stretched over the
+  card, with an icon per type (`draft-icon.ts`), its status as a chip (owner, with the plan: Draft
+  neutral, Ready to submit info, Submitted success, Waiting for a reply info, Answered success), the
+  letter's language and when it changed on one line, and the reply expected with its origin's
+  button raised above the link; "Start a draft" on `Card` with `CardHead`; the empty state on
+  `EmptyState`. The draft's page: header band; Details, Letter, Status and Download each a region on
+  `Card` with `CardHead` (`[id]/draft-card.tsx`; the Letter's heading still takes the focus after
+  "Write the text", through `titleRef`); the status steps as a stepper with `StepCircle` (done before
+  the current step, next on it, later after), `aria-current="step"` kept, the state in words as a
+  chip on the done steps ("Done") and the current one ("Current"), none on the later ones (owner,
+  with the plan); the current status as a chip in the Status card's head. The focus handling, the
+  confirm and the discard flows unchanged; `components/objects/section.tsx` unchanged (Settings).
+- One fix found by the new spec: a field's choice (`select`) is as wide as its longest option and
+  went past the card at 360 px (a data request's recipient); now capped at the card's width.
+- Texts for sign-off, fi, sv and en (fi and sv drafted by the agent):
+  - `drafts.empty.title` (the old `empty` split for `EmptyState`): "No drafts yet" / "Luonnoksia ei
+    vielä ole" / "Inga utkast ännu"; `drafts.empty.description`: the rest of the old sentence,
+    unchanged.
+  - `drafts.status.step.done`: "Done" / "Tehty" / "Klart"; `drafts.status.step.current`:
+    "Current" / "Nyt" / "Nu". ("Tehty", not "Valmis" as on Now, beside the step "Valmis
+    lähetettäväksi". "Nyt" and "Nu" say "now", shorter than "Nykyinen" / "Aktuell"; the
+    reviewer asks whether they should follow the English more closely.)
+- Evidence: `drafts.test.tsx` (each draft a card in a list with one link, the chips' word and tone,
+  the count, the reply's origin a button of its own, the empty state's heading beside "Start a
+  draft", the letter's language and update on one line), `draft.test.tsx` (the stepper's circle
+  states, `aria-current`, the chips on done and current steps, the head's chip, every card a region
+  with its heading; the status helper reads the step's label). `just lint test` green (backend 8197
+  passed, 4 skipped; Vitest 648). `drafts.spec.ts` (new): an empty file through `delete_account`
+  (the empty list, then a data request started from its card) and Aleksi's seeded file (an appeal
+  started through the API as the decision's "Draft request" starts it, marked ready and submitted
+  through the confirmation; a data request, the one type the reply table gives a period, submitted
+  too and another left at its first step; the list by status, the reply's origin opening over the
+  list above the card's link, the whole card opening the draft), each screen at 1280 and 360 px in both themes with reduced motion, axe and no overflow.
+  `aleksi.spec.ts`: its `checkDecision` generalised to `checkScreen`, which also checks the draft
+  with its written letter. `drafts.spec.ts` (2) and `aleksi.spec.ts` passed on `just demo-up`.
+  Screenshots: `docs/tasks/screenshots/10.11b-drafts-{empty,aleksi}-{desktop,mobile}-{light,dark}.png`,
+  `10.11b-draft-{new,submitted,letter}-{desktop,mobile}-{light,dark}.png`.
+- Review (`reviewer`, Opus): nothing blocking. Done: the reply's origin on a list card checked in
+  the browser (above); the list's card renamed `DraftItem` (the page's helper is `DraftCard`); the
+  count's `aria-hidden` asserted; a comment corrected. Left for the owner: "Nyt" / "Nu" (above).
 
 ## 10.12 The remaining screens: welcome, onboarding, settings, document, chat
 Status: todo

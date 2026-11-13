@@ -2,7 +2,10 @@
   "title": "Utkast och begäranden",
   "intro": "Allt här skickar du själv. rAIndeer förbereder, följer upp och påminner, men skickar aldrig något för din räkning.",
   "loading": "Utkasten laddas…",
-  "empty": "Inga utkast ännu. Börja ett här, eller från ett besluts besvärsanvisning.",
+  "empty": {
+    "title": "Inga utkast ännu",
+    "description": "Börja ett här, eller från ett besluts besvärsanvisning."
+  },
   "unavailable": "Det här är inte tillgängligt ännu.",
   "letterLanguage": {
     "fi": "Brev på finska",
@@ -71,6 +74,10 @@
   "status": {
     "title": "Status",
     "steps": "Steg",
+    "step": {
+      "done": "Klart",
+      "current": "Nu"
+    },
     "submittedAt": "Du markerade det som skickat <date></date>",
     "replyDue": "Svar väntas",
     "advance": {

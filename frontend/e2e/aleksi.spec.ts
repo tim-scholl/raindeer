@@ -23,7 +23,8 @@ const DECISION =
 // `just demo-record` the models are live (evals/fixtures/llm/demo/README.md).
 const AGENT_TIMEOUT = 180_000;
 
-// `RAINDEER_SCREENSHOTS=1 just e2e aleksi` also saves the decision's screenshots (task 10.5).
+// `RAINDEER_SCREENSHOTS=1 just e2e aleksi` also saves the decision's screenshots (task 10.5) and
+// the draft's with its letter (task 10.11b).
 const SCREENSHOTS = process.env.RAINDEER_SCREENSHOTS === "1";
 
 const sizes = [
@@ -31,11 +32,14 @@ const sizes = [
   { device: "mobile", width: 360, height: 780 },
 ] as const;
 
-/** The decision in one explanation mode at 1280 and 360 px in both themes; the screenshots if asked. */
-async function checkDecision(page: Page, mode: string) {
+/**
+ * A screen at 1280 and 360 px in both themes with reduced motion; the screenshots if asked, as
+ * `<shot>-<device>-<scheme>.png`.
+ */
+async function checkScreen(page: Page, step: string, shot: string) {
   for (const colorScheme of ["light", "dark"] as const)
     for (const { device, width, height } of sizes)
-      await test.step(`decision, ${mode}, ${colorScheme}, ${width} px`, async () => {
+      await test.step(`${step}, ${colorScheme}, ${width} px`, async () => {
         await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
         await page.setViewportSize({ width, height });
         await expectNoSeriousViolations(page);
@@ -47,7 +51,7 @@ async function checkDecision(page: Page, mode: string) {
           );
           await page.setViewportSize({ width, height: Math.max(height, full) });
           await page.screenshot({
-            path: `../docs/tasks/screenshots/10.5-decision-${mode}-${device}-${colorScheme}.png`,
+            path: `../docs/tasks/screenshots/${shot}-${device}-${colorScheme}.png`,
             animations: "disabled",
           });
         }
@@ -55,6 +59,10 @@ async function checkDecision(page: Page, mode: string) {
   await page.emulateMedia({ colorScheme: "light", reducedMotion: null });
   await page.setViewportSize({ width: 1280, height: 720 });
 }
+
+/** The decision in one explanation mode (task 10.5). */
+const checkDecision = (page: Page, mode: string) =>
+  checkScreen(page, `decision, ${mode}`, `10.5-decision-${mode}`);
 
 test("Aleksi's story: from sign-in to a deleted account", async ({
   page,
@@ -215,7 +223,7 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
     timeout: AGENT_TIMEOUT,
   });
   await expect(letter.getByText("The text couldn't be written.")).toBeHidden();
-  await check(page);
+  await checkScreen(page, "draft with its letter", "10.11b-draft-letter");
 
   // Downloaded as the API names them, dated on the demo instant.
   for (const [format, name, magic] of [

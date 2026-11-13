@@ -1,5 +1,6 @@
 "use client";
 
+import { ListChecks } from "lucide-react";
 import { useMessages, useTranslations } from "next-intl";
 import { useId, useState, type FormEvent } from "react";
 
@@ -23,8 +24,8 @@ import {
 } from "@/lib/api/use-command";
 import { cn } from "@/lib/utils";
 
-import { Section } from "@/components/objects/section";
 import { field as fieldClass } from "../drafts";
+import { DraftCard } from "./draft-card";
 
 type S = components["schemas"];
 
@@ -141,11 +142,11 @@ export function Fields({
       );
   };
   return (
-    <Section title={t("title")}>
+    <DraftCard icon={ListChecks} title={t("title")}>
       {details.length === 0 ? (
-        <p className="pb-2 text-muted-foreground">{t("none")}</p>
+        <p className="text-muted-foreground">{t("none")}</p>
       ) : (
-        <form onSubmit={save} className="flex flex-col gap-4 pb-2">
+        <form onSubmit={save} className="flex flex-col gap-4">
           {above.length > 0 && (
             <div role="alert" className="text-sm text-destructive">
               {above.map((key) => (
@@ -197,7 +198,7 @@ export function Fields({
           )}
         </form>
       )}
-    </Section>
+    </DraftCard>
   );
 }
 
@@ -306,7 +307,8 @@ function Field({
           aria-invalid={invalid || undefined}
           aria-describedby={invalid ? `${id}-error` : undefined}
           onChange={(event) => onChange(event.target.value)}
-          className={cn(fieldClass, "self-start")}
+          // As wide as its longest choice, but never past the card on a phone.
+          className={cn(fieldClass, "max-w-full self-start")}
         >
           <option value="">{t("choose")}</option>
           {(spec?.codes ?? []).map((code) => (

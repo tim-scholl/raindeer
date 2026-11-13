@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Download, FileText, Milestone } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -11,13 +12,16 @@ import { ProvenanceBadge } from "@/components/provenance/provenance-badge";
 import { PageSkeleton } from "@/components/shell/page-skeleton";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
+import { StatusChip } from "@/components/ui/status-chip";
+import { StepCircle, type StepCircleState } from "@/components/ui/step-circle";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { ApiError, errorKey, unwrap, useCommand } from "@/lib/api/use-command";
 import { cn } from "@/lib/utils";
 
-import { Section } from "@/components/objects/section";
+import { STATUS_TONE } from "../draft-icon";
 import { statuses } from "../drafts";
+import { DraftCard } from "./draft-card";
 import { Fields } from "./fields";
 
 type S = components["schemas"];
@@ -73,11 +77,12 @@ function DraftView({
   const tObjects = useTranslations("objects");
   const editable = draft.actions.includes("update_draft_fields");
   return (
-    <div className="flex flex-col gap-6">
+    <div className="motion-stagger flex flex-col gap-6">
       <Link href="/drafts" className="w-fit text-sm">
         {t("detail.back")}
       </Link>
       <PageHeader
+        band
         eyebrow={t(`letterLanguage.${draft.language}`)}
         title={tObjects(`draftType.${draft.type}`)}
         description={t("intro")}
@@ -151,7 +156,7 @@ function Text({
   // it doesn't fall to the body.
   const heading = useRef<HTMLHeadingElement>(null);
   return (
-    <Section title={t("title")} headingRef={heading}>
+    <DraftCard icon={FileText} title={t("title")} titleRef={heading}>
       {status === "preparing" && (
         <p role="status" className="text-muted-foreground">
           {t("preparing")}
@@ -177,7 +182,7 @@ function Text({
         </>
       )}
       {editable && drafted && (status === "none" || status === "failed") && (
-        <div className="flex flex-col gap-2 pb-2">
+        <div className="flex flex-col gap-2">
           <Button
             variant="outline"
             className="w-fit"
@@ -199,7 +204,7 @@ function Text({
           <CommandError error={command.error} />
         </div>
       )}
-    </Section>
+    </DraftCard>
   );
 }
 
@@ -228,22 +233,56 @@ function Status({ draft }: { draft: S["DraftDetail"] }) {
     stepped.current = true;
     command.mutate({ draft_id: draft.id, status });
   };
+  const currentIndex = statuses.indexOf(draft.status);
   return (
-    <Section title={t("title")}>
+    <DraftCard
+      icon={Milestone}
+      title={t("title")}
+      aside={
+        <StatusChip tone={STATUS_TONE[draft.status]}>
+          {tObjects(`draftStatus.${draft.status}`)}
+        </StatusChip>
+      }
+    >
       <ol aria-label={t("steps")} className="flex flex-col gap-1">
-        {statuses.map((status) => (
-          <li
-            key={status}
-            aria-current={status === draft.status ? "step" : undefined}
-            className={cn(
-              "rounded-md px-3 py-1.5 text-sm text-muted-foreground",
-              status === draft.status &&
-                "bg-secondary font-semibold text-foreground",
-            )}
-          >
-            {tObjects(`draftStatus.${status}`)}
-          </li>
-        ))}
+        {statuses.map((status, index) => {
+          const state: StepCircleState =
+            index < currentIndex
+              ? "done"
+              : index === currentIndex
+                ? "next"
+                : "later";
+          return (
+            <li
+              key={status}
+              aria-current={state === "next" ? "step" : undefined}
+              className={cn(
+                "flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border p-2 text-sm",
+                state === "next"
+                  ? "border-brand bg-brand-subtle"
+                  : "border-transparent",
+              )}
+            >
+              <StepCircle number={index + 1} state={state} />
+              <span
+                data-slot="step-label"
+                className={cn(
+                  state === "later"
+                    ? "text-muted-foreground"
+                    : "font-medium text-foreground",
+                )}
+              >
+                {tObjects(`draftStatus.${status}`)}
+              </span>
+              {/* The circle is decoration: the state in words beside it. */}
+              {state !== "later" && (
+                <StatusChip tone={state === "done" ? "success" : "info"}>
+                  {t(state === "done" ? "step.done" : "step.current")}
+                </StatusChip>
+              )}
+            </li>
+          );
+        })}
       </ol>
       {draft.submitted_at && (
         <p className="flex flex-wrap items-center gap-x-2 text-sm">
@@ -270,7 +309,7 @@ function Status({ draft }: { draft: S["DraftDetail"] }) {
         />
       ) : (
         draft.next_statuses.length > 0 && (
-          <div className="flex flex-wrap gap-2 pb-2">
+          <div className="flex flex-wrap gap-2">
             {/* The API never lists `discarded` here: `discard_draft` discards. */}
             {draft.next_statuses
               .filter((status) => status !== "discarded")
@@ -298,7 +337,7 @@ function Status({ draft }: { draft: S["DraftDetail"] }) {
         )
       )}
       <CommandError error={command.error} />
-    </Section>
+    </DraftCard>
   );
 }
 
@@ -365,8 +404,8 @@ function Export({ draftId }: { draftId: string }) {
     },
   });
   return (
-    <Section title={t("title")}>
-      <div className="flex flex-wrap gap-2 pb-2">
+    <DraftCard icon={Download} title={t("title")}>
+      <div className="flex flex-wrap gap-2">
         {formats.map((format) => (
           <Button
             key={format}
@@ -379,7 +418,7 @@ function Export({ draftId }: { draftId: string }) {
         ))}
       </div>
       <CommandError error={download.error} />
-    </Section>
+    </DraftCard>
   );
 }
 
