@@ -1,6 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { expectNoSeriousViolations, password, signInTo } from "./support";
+import {
+  confirmSignOut,
+  expectNoSeriousViolations,
+  password,
+  signInTo,
+} from "./support";
 
 /** Every URL in the page's Cache Storage. */
 const cachedUrls = (page: Page) =>
@@ -58,7 +63,7 @@ test("the app installs, caches its shell only and shows the offline page", async
   await expect(page).toHaveURL(/\/now$/);
   await page.getByRole("button", { name: "Account" }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
-  await page.getByRole("button", { name: /log ?out/i }).click();
+  await confirmSignOut(page);
   await expect(page).toHaveURL("http://localhost:3100/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   // The test clears every cookie (Keycloak's session's too), so the landing page reads in

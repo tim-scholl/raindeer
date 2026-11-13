@@ -6,6 +6,7 @@ import {
   answerOnboarding,
   api,
   check,
+  confirmSignOut,
   expectNoOverflow,
   expectNoSeriousViolations,
   password,
@@ -316,8 +317,7 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   await page.getByLabel("Vahvista kirjoittamalla POISTA").fill("POISTA");
   await page.getByRole("button", { name: "Poista tietoni" }).click();
   // Without the ID token, Keycloak asks to confirm (as in sign-in.spec.ts).
-  // Keycloak's own page, in English (the app's "Kirjaudu ulos" is in the closed user menu).
-  await page.getByRole("button", { name: "Logout", exact: true }).click();
+  await confirmSignOut(page);
   // The deletion ends on the landing page (ADR-0030), in his language.
   await expect(page).toHaveURL("http://localhost:3100/");
   await expect(

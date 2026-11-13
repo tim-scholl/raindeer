@@ -89,6 +89,14 @@ describe("Landing", () => {
       expect(link.getAttribute("href")).toBe("/auth/login");
   });
 
+  it("leads to sign-up through the login route's registration start, in the hero and at the end", () => {
+    renderIn("en", <Landing />);
+    const links = screen.getAllByRole("link", { name: "Create an account" });
+    expect(links.length).toBeGreaterThanOrEqual(2);
+    for (const link of links)
+      expect(link.getAttribute("href")).toBe("/auth/login?register=1");
+  });
+
   it("states what it does, the deal and how it starts, under one h1", async () => {
     const { container } = renderIn("en", <Landing />);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);

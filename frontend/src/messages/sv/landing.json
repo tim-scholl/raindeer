@@ -4,6 +4,7 @@
     "description": "En personlig mapp för dina förmånsbeslut, lönespecifikationer och brev från myndigheter: den förklarar dem, håller reda på dina tidsfrister och förbereder utkast som du skickar själv."
   },
   "signIn": "Logga in",
+  "createAccount": "Skapa ett konto",
   "language": "Språk",
   "hero": {
     "eyebrow": "Din personliga mapp",

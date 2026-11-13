@@ -4,6 +4,7 @@
     "description": "Henkilökohtainen kansio etuuspäätöksillesi, palkkalaskelmillesi ja viranomaisten kirjeille: se selittää ne, pitää kirjaa määräajoistasi ja valmistelee luonnoksia, jotka lähetät itse."
   },
   "signIn": "Kirjaudu sisään",
+  "createAccount": "Luo tili",
   "language": "Kieli",
   "hero": {
     "eyebrow": "Henkilökohtainen kansiosi",

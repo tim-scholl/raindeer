@@ -4,6 +4,7 @@
     "description": "A personal case file for your benefit decisions, payslips and official letters: it explains them, keeps track of your deadlines and prepares drafts that you send yourself."
   },
   "signIn": "Sign in",
+  "createAccount": "Create an account",
   "language": "Language",
   "hero": {
     "eyebrow": "Your personal case file",

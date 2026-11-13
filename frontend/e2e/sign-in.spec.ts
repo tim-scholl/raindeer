@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 
 import { NEXT_LOG } from "../playwright.config";
 
-import { acceptDeal, password, signIn } from "./support";
+import { acceptDeal, confirmSignOut, password, signIn } from "./support";
 
 // The landing page's h1 in any locale: after sign-out the page takes the user's language.
 const LANDING = {
@@ -61,7 +61,7 @@ test("signs in through the BFF, calls the API through the proxy and signs out", 
   await page.getByRole("button", { name: "Account" }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
   // Without the ID token, Keycloak asks to confirm; sign-out ends on the landing page.
-  await page.getByRole("button", { name: /log ?out/i }).click();
+  await confirmSignOut(page);
   await expect(page).toHaveURL("http://localhost:3100/");
   await expect(page.getByRole("heading", LANDING)).toBeVisible();
   expect(
@@ -73,7 +73,7 @@ test("signs in through the BFF, calls the API through the proxy and signs out", 
   // A second visit asks to sign in again.
   await page.goto("/now");
   await expect(page).toHaveURL(/localhost:8080\/realms\/raindeer\//);
-  await expect(page.getByLabel(/username/i)).toBeVisible();
+  await expect(page.getByLabel("Email", { exact: true })).toBeVisible();
 
   expect(readFileSync(NEXT_LOG, "utf8")).not.toMatch(JWT);
 });

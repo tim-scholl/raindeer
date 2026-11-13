@@ -1157,7 +1157,7 @@ Notes:
     (`auth.welcome.languages`), the origin names and the legend (`provenance`).
 
 ## 10.10 Sign-in and sign-up in the brand design
-Status: todo
+Status: done
 Depends on: 10.1, 10.9, owner: accept ADR-0030; owner present (the realm is recreated)
 Suggested model: opus high
 
@@ -1181,15 +1181,88 @@ Files: `infra/keycloak/themes/raindeer/login/`, `infra/keycloak/realm-raindeer.j
 the backend's realm tests.
 
 Done when:
-- [ ] The sign-in, registration, logout confirmation and error pages show the theme in fi, sv
+- [x] The sign-in, registration, logout confirmation and error pages show the theme in fi, sv
   and en, in both colour schemes, at 1280 and 360 px (screenshots); axe reports no serious
-  violation on them
-- [ ] The Keycloak pages request nothing from another origin (the browser's network log)
-- [ ] The sign-up story passes: landing page, create an account, the deal screen
-- [ ] The sign-in story and the realm tests pass on the recreated realm
-- [ ] The owner checklist has the steps to recreate the realm, and the owner has run them
+  violation on them (`keycloak-theme.spec.ts`, 2026-11-13; the owner's look at the screenshots
+  is open)
+- [x] The Keycloak pages request nothing from another origin (the browser's network log)
+- [x] The sign-up story passes: landing page, create an account, the deal screen
+- [x] The sign-in story and the realm tests pass on the recreated realm
+- [x] The owner checklist has the steps to recreate the realm, and the owner has run them
+  (2026-11-13)
 
 Notes:
+- Plan approved as proposed (2026-11-13), with the recommended answers: the email address as the
+  username; the two OFL texts downloaded from `github.com/google/fonts` (`ofl/manrope/`,
+  `ofl/inter/`); the realm's default locale Finnish, as the app's.
+- Keycloak 26.7.4's mechanics, read from the image's own theme jar and the server admin guide:
+  `keycloak.v2` (PatternFly 5, `parent=base`, `darkMode=true`, which follows
+  `prefers-color-scheme`) is the parent; a child theme inherits its templates, resources and
+  properties and overrides by file and by message key; `base` holds the logout confirmation,
+  error and info pages and the fi and sv messages. A client asks for the registration page with
+  `prompt=create` and for a language with `ui_locales` (after the user's own choice and profile,
+  before the cookie and Accept-Language).
+- The theme (`infra/keycloak/themes/raindeer/login/`): `keycloak.v2`'s stylesheet, then
+  `css/raindeer.css`: the app's tokens copied from `globals.css` (`keycloak-theme.test.ts` keeps
+  them equal), mapped onto PatternFly's variables; the hero gradient as the page ground in both
+  schemes; the mark (`img/mark.svg`, the logo's paths, white strokes on the hero ground) and the
+  wordmark as live text, the "AI" in the hero's lavender; Manrope and Inter as the latin woff2
+  files `next/font` already serves, with their licences; pill buttons, 44 px fields with a
+  3:1 border and a focus ring; underlined links in text. The card rises in (400 ms), with
+  reduced motion only fades. No template is replaced wholesale; two are copies with one change
+  each, to redo on an upgrade: `register.ftl` (the demo notice) and `logout-confirm.ftl` (its
+  button's `tabindex="4"` removed, a serious axe violation).
+- Realm: `loginTheme`, `displayName` "rAIndeer", `internationalizationEnabled` with fi, sv, en
+  (default fi), `registrationAllowed`, `registrationEmailAsUsername`, `verifyEmail: false`;
+  password reset stays off. The imported test users keep their usernames (`aino.testi`), so
+  `just token aino.testi` and `just seed --user aino.testi` work; they sign in by email address.
+  Compose mounts the theme read-only.
+- App: `/auth/login` passes the app's language (the locale cookie, else Accept-Language, as the
+  pages pick it) as `ui_locales`, and `register=1` adds `prompt=create`. The landing page has
+  "Create an account" in the hero (beside "Sign in", now a ghost button there) and with "Sign in"
+  at the end of "How it starts"; the header keeps "Sign in".
+- Stories: `signIn` fills "Email" with `aino.testi@example.com`; Keycloak's logout button is now
+  "Sign out" (`confirmSignOut`, in any of the three languages). New: `keycloak-theme.spec.ts`
+  (the four pages in en, fi and sv, both schemes, 1280 and 360 px: the h1, the language, the
+  wordmark, axe, no overflow, no subresource from another origin; the entrance and its reduced
+  form) and `sign-up.spec.ts` (landing page, "Create an account", a new `signup-<uuid>@example.com`
+  per run, the deal screen, onboarding). The sign-up accounts stay in the local realm until it is
+  recreated.
+- Before the realm was recreated, the theme was built and checked on a throwaway Keycloak
+  container (port 8081, in-memory, dummy secrets), removed afterwards.
+- New texts (en / fi / sv), for the owner's sign-off:
+  - `landing.createAccount`: Create an account / Luo tili / Skapa ett konto
+  - Theme `loginTitle` (the page title): the realm's name, "rAIndeer", in all three
+  - `loginAccountTitle`, `doLogIn`: Sign in / Kirjaudu sisään / Logga in
+  - `noAccount`: No account yet? / Eikö sinulla ole vielä tiliä? / Har du inget konto än?
+  - `registerTitle`: Create an account / Luo tili / Skapa ett konto
+  - `doRegister`: Create account / Luo tili / Skapa konto
+  - `backToLogin`: Back to sign-in / Takaisin kirjautumiseen / Tillbaka till inloggningen
+  - `raindeerDemoNotice`: This is a demonstration environment. Use made-up details only, never
+    your own name or email address. / Tämä on esittely-ympäristö. Käytä vain keksittyjä tietoja,
+    älä koskaan omaa nimeäsi tai sähköpostiosoitettasi. / Det här är en demonstrationsmiljö.
+    Använd bara påhittade uppgifter, aldrig ditt eget namn eller din egen e-postadress.
+  - `logoutConfirmTitle`, `doLogout`: Sign out / Kirjaudu ulos / Logga ut
+  - `logoutConfirmHeader`: Do you want to sign out? / Haluatko kirjautua ulos? / Vill du logga ut?
+  - `errorTitle`: Something went wrong / Jokin meni vikaan / Något gick fel
+  - `backToApplication`: Back to rAIndeer / Takaisin rAIndeeriin / Tillbaka till rAIndeer
+  - Keycloak's own texts stay for the rest (field labels, "Required fields", its error
+    messages).
+- Checks (2026-11-13, on the recreated realm): `just lint test` green (8197 backend, 646
+  frontend tests); the realm tests and the live Keycloak notifier tests, 19 passed, none skipped.
+  Playwright on `just demo-up`: every story, 41 passed and the shell's screenshot-only test
+  skipped; the Aleksi story then passed with its fix (it confirmed Keycloak's logout by the old
+  "Logout"; now `confirmSignOut`), every model answer replayed; `pwa.spec.ts` passed on a
+  production build. Against a plain `just api` without the worker, the stories that wait for a
+  document's reading or use the demo clock fail; that is the stack, not this task. The
+  network check counts subresources; the navigation passes through the app's login route by
+  design. Screenshots: `10.10-<page>[-fi|-sv]-<desktop|mobile>-<light|dark>.png` for `sign-in`,
+  `register`, `logout` and `error` (every combination in English, the desktop light in fi and
+  sv), and `10.10-landing-*` for the landing page's new action.
+- Reviewer: nothing blocking. Fixed from it: the card's and the header's entrance take ADR-0032's
+  entrance easing with `backwards` fill, as `motion-enter` (`--ease-enter` copied and under the
+  equality test); unused copied tokens dropped, and the mark's two written-out colours named in a
+  comment. Its username question was settled on the recreated realm (`just token aino.testi`).
 
 ## 10.11 Benefits, What if and Drafts in the new design
 Status: todo

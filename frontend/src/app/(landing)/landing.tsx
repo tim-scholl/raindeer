@@ -33,29 +33,45 @@ const features: {
 const deal = ["reads", "neverSignsIn", "neverSends"] as const;
 const steps = ["signIn", "questions", "documents"] as const;
 
-/** A plain link: the login route answers with a redirect to Keycloak (ADR-0026). */
-function SignIn({
+/**
+ * A plain link: the login route answers with a redirect to Keycloak (ADR-0026); with
+ * `register=1` Keycloak shows its registration page first (ADR-0030).
+ */
+function AuthLink({
+  action,
   className,
   hero = false,
+  secondary = false,
 }: {
+  action: "signIn" | "createAccount";
   className?: string;
   hero?: boolean;
+  secondary?: boolean;
 }) {
   const t = useTranslations("landing");
   return (
     <a
-      href="/auth/login"
+      href={
+        action === "createAccount" ? "/auth/login?register=1" : "/auth/login"
+      }
       className={cn(
-        buttonVariants(),
+        buttonVariants({
+          variant: secondary ? (hero ? "ghost" : "outline") : "default",
+        }),
         hero &&
-          "bg-hero-foreground text-(color:--hero-to) hover:bg-hero-foreground/90",
+          (secondary
+            ? heroGhost
+            : "bg-hero-foreground text-(color:--hero-to) hover:bg-hero-foreground/90"),
         className,
       )}
     >
-      {t("signIn")}
+      {t(action)}
     </a>
   );
 }
+
+const heroGhost =
+  "border-hero-muted-foreground/40 text-hero-foreground hover:bg-hero-foreground/10 hover:text-hero-foreground";
 
 /**
  * The public landing page (ADR-0030): what rAIndeer does, pictured with example cards, the deal
@@ -71,7 +87,7 @@ export function Landing() {
       <header className="flex flex-wrap items-center gap-3 py-4">
         <Logo className="me-auto" />
         <LanguageSwitch className="order-last sm:order-none" />
-        <SignIn />
+        <AuthLink action="signIn" />
       </header>
 
       <main className="flex flex-1 flex-col gap-16 pb-16 sm:gap-20">
@@ -91,13 +107,11 @@ export function Landing() {
               {t("hero.lead")}
             </p>
             <div className="flex flex-wrap gap-3">
-              <SignIn hero />
+              <AuthLink action="createAccount" hero />
+              <AuthLink action="signIn" hero secondary />
               <a
                 href="#how"
-                className={cn(
-                  buttonVariants({ variant: "ghost" }),
-                  "border-hero-muted-foreground/40 text-hero-foreground hover:bg-hero-foreground/10 hover:text-hero-foreground",
-                )}
+                className={cn(buttonVariants({ variant: "ghost" }), heroGhost)}
               >
                 {t("hero.how")}
               </a>
@@ -177,7 +191,10 @@ export function Landing() {
               </li>
             ))}
           </ol>
-          <SignIn className="self-start" />
+          <div className="flex flex-wrap gap-3">
+            <AuthLink action="createAccount" />
+            <AuthLink action="signIn" secondary />
+          </div>
         </section>
       </main>
 

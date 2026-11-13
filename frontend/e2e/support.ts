@@ -15,12 +15,23 @@ function testUserPassword(): string | undefined {
 }
 export const password = testUserPassword();
 
-/** Fills Keycloak's sign-in form as the test user. */
+/** Fills Keycloak's sign-in form as the test user; the email address is the username (ADR-0030). */
 export async function signIn(page: Page) {
-  await page.getByLabel(/username/i).fill("aino.testi");
+  await page
+    .getByLabel("Email", { exact: true })
+    .fill("aino.testi@example.com");
   await page.getByLabel("Password", { exact: true }).fill(password!);
-  await page.getByRole("button", { name: /sign in/i }).click();
+  await page.getByRole("button", { name: "Sign in" }).click();
 }
+
+/**
+ * Keycloak's logout confirmation (the session keeps no ID token, ADR-0026), in whichever of the
+ * theme's languages Keycloak picked.
+ */
+export const confirmSignOut = (page: Page) =>
+  page
+    .getByRole("button", { name: /^(Sign out|Kirjaudu ulos|Logga ut)$/ })
+    .click();
 
 /** A new user's deal screen, accepted after signing in: it leads to onboarding, then to `path`. */
 export async function acceptDeal(page: Page, path: string) {
