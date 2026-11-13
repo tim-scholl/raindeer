@@ -116,7 +116,7 @@
   },
   "saved": {
     "computed": "Laskettu <when></when>",
-    "total": "Palkan ja etuuksien muutos ennen veroja: <amount></amount>",
+    "totalLabel": "Palkan ja etuuksien muutos ennen veroja",
     "back": "Takaisin Entä jos -näkymään",
     "entered": "Antamasi tiedot",
     "snapshot": "Tämä on tulos sellaisena kuin se laskettiin {when} sääntöversiolla {date}. Se ei muutu, vaikka säännöt tai tietosi muuttuisivat.",

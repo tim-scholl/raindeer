@@ -2,7 +2,10 @@
   "title": "Etuutesi",
   "intro": "Mikä koskee sinua ja mikä on muuttunut, asiakirjojesi perusteella.",
   "loading": "Ladataan etuuksiasi…",
-  "empty": "Näytettäviä etuuksia ei vielä ole. Ne lasketaan vahvistamistasi tiedoista ja päätöksistäsi. Lisää ja tarkista asiakirjasi kohdassa Asiakirjat.",
+  "empty": {
+    "title": "Näytettäviä etuuksia ei vielä ole",
+    "description": "Ne lasketaan vahvistamistasi tiedoista ja päätöksistäsi. Lisää ja tarkista asiakirjasi kohdassa Asiakirjat."
+  },
   "toDocuments": "Siirry asiakirjoihin",
   "note": "”{status}” tarkoittaa, että säännöt viittaavat etuuteen, mutta sinun on haettava itse.",
   "fields": {
@@ -26,7 +29,12 @@
     "differs": "Laskelmamme päätöksen omista perusteista antaa eri summan. Voimassa on päätös; laskelmamme perustuu sääntöihin ja kansiosi tietoihin.",
     "noResult": "Emme voineet laskea päätöstä uudelleen kansiosi tiedoilla.",
     "open": "Avaa päätös",
-    "trace": "Miten laskelmamme tehtiin"
+    "trace": "Miten laskelmamme tehtiin",
+    "chip": {
+      "matches": "Täsmää",
+      "differs": "Eroaa",
+      "none": "Ei laskettu uudelleen"
+    }
   },
   "trace": {
     "show": "Miten tämä laskettiin",

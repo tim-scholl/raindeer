@@ -53,11 +53,14 @@ export function TraceDisclosure({
         {label ?? t("show")}
         <ChevronDown
           aria-hidden
-          className={cn("transition-transform", open && "rotate-180")}
+          className={cn(
+            "transition-transform duration-(--motion-base)",
+            open && "rotate-180",
+          )}
         />
       </button>
       {open && (
-        <div id={panel}>
+        <div id={panel} className="motion-reveal">
           <Trace trace={trace} level={level} />
         </div>
       )}

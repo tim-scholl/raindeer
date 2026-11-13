@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { CircleHelp, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useId, useRef, type ReactNode } from "react";
@@ -9,7 +10,12 @@ import { useValueFormat } from "@/components/objects/format";
 import { Amount, DateValue, Period } from "@/components/objects/values";
 import { ProvenanceBadge } from "@/components/provenance/provenance-badge";
 import { PageSkeleton } from "@/components/shell/page-skeleton";
+import { Card, CardHead } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { IconTile } from "@/components/ui/icon-tile";
 import { PageHeader } from "@/components/ui/page-header";
+import { StatTile } from "@/components/ui/stat-tile";
+import { StatusChip, type StatusTone } from "@/components/ui/status-chip";
 import { useTraceLabels } from "@/components/trace/labels";
 import { TraceDisclosure } from "@/components/trace/trace";
 import { api } from "@/lib/api/client";
@@ -17,9 +23,17 @@ import type { components } from "@/lib/api/schema";
 import { errorKey, unwrap } from "@/lib/api/use-command";
 import { cn } from "@/lib/utils";
 
+import { BENEFIT_ICON } from "./benefit-icon";
+
 type S = components["schemas"];
 
-const card = "rounded-[14px] border border-border bg-card";
+const STATUS_TONE: Record<S["BenefitStatus"], StatusTone> = {
+  paid: "success",
+  changed: "info",
+  maybe_eligible: "warning",
+  ended: "neutral",
+  not_relevant: "neutral",
+};
 
 /**
  * `GET /v1/benefits`, after Benefits.dc.html: each benefit with its status and amount, how it was
@@ -47,8 +61,8 @@ export function Benefits() {
     card.focus({ preventScroll: true });
   }, [view]);
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title={t("title")} description={t("intro")} />
+    <div className="motion-stagger flex flex-col gap-6">
+      <PageHeader band title={t("title")} description={t("intro")} />
       {!view ? (
         query.isError ? (
           <p role="alert">{tErrors(errorKey(query.error))}</p>
@@ -56,17 +70,20 @@ export function Benefits() {
           <PageSkeleton label={t("loading")} />
         )
       ) : view.benefits.length === 0 ? (
-        <div
-          className={`${card} flex max-w-2xl flex-col gap-3 p-6 text-secondary-foreground`}
-        >
-          <p>{t("empty")}</p>
-          <Link href="/documents" className="w-fit font-medium">
-            {t("toDocuments")}
-          </Link>
-        </div>
+        <EmptyState
+          icon={Wallet}
+          title={t("empty.title")}
+          description={t("empty.description")}
+          action={
+            <Link href="/documents" className="font-medium">
+              {t("toDocuments")}
+            </Link>
+          }
+          className="max-w-2xl"
+        />
       ) : (
         <>
-          <ul className="flex max-w-3xl flex-col gap-4">
+          <ul className="flex max-w-3xl flex-col gap-5">
             {view.benefits.map((benefit) => (
               <BenefitCard key={benefit.id} benefit={benefit} />
             ))}
@@ -80,6 +97,10 @@ export function Benefits() {
   );
 }
 
+/**
+ * A benefit: its status as a chip, its monthly amount and period as the leading figures (the
+ * view's values as they are; AGENTS.md rule 1), its latest decision, and how it was worked out.
+ */
 function BenefitCard({ benefit }: { benefit: S["BenefitItem"] }) {
   const t = useTranslations("benefits");
   const tObjects = useTranslations("objects");
@@ -90,54 +111,85 @@ function BenefitCard({ benefit }: { benefit: S["BenefitItem"] }) {
     <li
       id={`benefit-${benefit.benefit_code}`}
       tabIndex={-1}
-      className={`${card} flex scroll-mt-4 flex-col gap-3 px-6 pt-5 pb-4`}
+      className="scroll-mt-4 rounded-2xl"
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="type-section first-letter:uppercase">
-          {tObjects(`benefit.${benefit.benefit_code}`)}
-        </h2>
-        <span className="rounded-full bg-muted px-2.5 py-0.5 text-sm font-semibold">
-          {tObjects(`benefitStatus.${benefit.status}`)}
-        </span>
-      </div>
-      <dl>
-        {benefit.amount_monthly && (
-          <Row label={t("fields.amount")}>
-            <Amount value={benefit.amount_monthly.value} />
-            <ProvenanceBadge kind={benefit.amount_monthly.provenance} of={of} />
-          </Row>
-        )}
-        {benefit.period && (
-          <Row label={t("fields.period")}>
-            <Period value={benefit.period.value} />
-            <ProvenanceBadge kind={benefit.period.provenance} of={of} />
-          </Row>
-        )}
-        {decision && (
-          <Row label={t("fields.decision")}>
-            <Link href={`/decisions/${decision.id}`} className="font-medium">
-              {decision.decision_date
-                ? t.rich("decisionOf", {
-                    date: () => (
-                      <DateValue value={decision.decision_date!.value} />
-                    ),
-                  })
-                : t("decisionOpen")}
-            </Link>
-            {decision.decision_date && (
-              <ProvenanceBadge
-                kind={decision.decision_date.provenance}
-                of={{ type: "decision", id: decision.id }}
-              />
-            )}
-          </Row>
-        )}
-      </dl>
-      {benefit.missing.length > 0 && <Missing keys={benefit.missing} />}
-      {benefit.reproduction && (
-        <Reproduction reproduction={benefit.reproduction} />
-      )}
-      {benefit.trace && <TraceDisclosure trace={benefit.trace} />}
+      <Card className="gap-4 pb-card">
+        <CardHead
+          icon={BENEFIT_ICON[benefit.benefit_code]}
+          title={
+            <span className="block first-letter:uppercase">
+              {tObjects(`benefit.${benefit.benefit_code}`)}
+            </span>
+          }
+          aside={
+            <StatusChip tone={STATUS_TONE[benefit.status]}>
+              {tObjects(`benefitStatus.${benefit.status}`)}
+            </StatusChip>
+          }
+          className="items-center"
+        />
+        <div className="flex flex-col gap-4 px-card">
+          {(benefit.amount_monthly || benefit.period) && (
+            // A value alone takes the whole row.
+            <div className="grid gap-4 sm:grid-cols-2 sm:[&>*:last-child:nth-child(odd)]:col-span-2">
+              {benefit.amount_monthly && (
+                <StatTile
+                  label={t("fields.amount")}
+                  value={<Amount value={benefit.amount_monthly.value} />}
+                  hint={
+                    <ProvenanceBadge
+                      kind={benefit.amount_monthly.provenance}
+                      of={of}
+                    />
+                  }
+                />
+              )}
+              {benefit.period && (
+                <StatTile
+                  label={t("fields.period")}
+                  value={
+                    <span className="type-section block">
+                      <Period value={benefit.period.value} />
+                    </span>
+                  }
+                  hint={
+                    <ProvenanceBadge kind={benefit.period.provenance} of={of} />
+                  }
+                />
+              )}
+            </div>
+          )}
+          {decision && (
+            <dl>
+              <Row label={t("fields.decision")}>
+                <Link
+                  href={`/decisions/${decision.id}`}
+                  className="font-medium"
+                >
+                  {decision.decision_date
+                    ? t.rich("decisionOf", {
+                        date: () => (
+                          <DateValue value={decision.decision_date!.value} />
+                        ),
+                      })
+                    : t("decisionOpen")}
+                </Link>
+                {decision.decision_date && (
+                  <ProvenanceBadge
+                    kind={decision.decision_date.provenance}
+                    of={{ type: "decision", id: decision.id }}
+                  />
+                )}
+              </Row>
+            </dl>
+          )}
+          {benefit.missing.length > 0 && <Missing keys={benefit.missing} />}
+          {benefit.reproduction && (
+            <Reproduction reproduction={benefit.reproduction} />
+          )}
+          {benefit.trace && <TraceDisclosure trace={benefit.trace} />}
+        </div>
+      </Card>
     </li>
   );
 }
@@ -148,18 +200,21 @@ function Missing({ keys }: { keys: string[] }) {
   const labels = useTraceLabels();
   const id = useId();
   return (
-    <div className="flex flex-col gap-1.5 text-[15px]">
-      <p id={id} className="font-medium">
-        {t("missing.title")}
-      </p>
-      <ul
-        aria-labelledby={id}
-        className="list-disc pl-5 text-secondary-foreground"
-      >
-        {keys.map((key) => (
-          <li key={key}>{labels.missing(key)}</li>
-        ))}
-      </ul>
+    <div className="flex items-start gap-3 text-[15px]">
+      <IconTile icon={CircleHelp} tone="warning" size="sm" />
+      <div className="flex min-w-0 flex-col gap-1.5 pt-1">
+        <p id={id} className="font-medium">
+          {t("missing.title")}
+        </p>
+        <ul
+          aria-labelledby={id}
+          className="list-disc pl-5 text-secondary-foreground"
+        >
+          {keys.map((key) => (
+            <li key={key}>{labels.missing(key)}</li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }
@@ -186,15 +241,24 @@ function Reproduction({
     );
   const decision = reproduction.decision_amount;
   const ours = reproduction.calculated_amount;
+  // The answer to the title's question at a glance; the sentence below says it in full.
+  const [tone, verdict]: [StatusTone, string] = !ours
+    ? ["neutral", t("reproduction.chip.none")]
+    : reproduction.differs
+      ? ["warning", t("reproduction.chip.differs")]
+      : ["success", t("reproduction.chip.matches")];
   return (
     <div
       role="group"
       aria-labelledby={heading}
-      className="flex flex-col gap-3 rounded-[10px] bg-muted/50 p-4"
+      className="flex flex-col gap-3 rounded-xl bg-muted/50 p-4"
     >
-      <h3 id={heading} className="type-item">
-        {t("reproduction.title")}
-      </h3>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 id={heading} className="type-item">
+          {t("reproduction.title")}
+        </h3>
+        <StatusChip tone={tone}>{verdict}</StatusChip>
+      </div>
       <dl>
         <Row label={t("reproduction.month")}>
           {format.month(reproduction.month)}

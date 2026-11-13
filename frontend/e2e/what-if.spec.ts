@@ -2,7 +2,14 @@ import { execFileSync } from "node:child_process";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { api, expectNoSeriousViolations, password, signInTo } from "./support";
+import {
+  acceptDeal,
+  api,
+  expectNoSeriousViolations,
+  password,
+  signIn,
+  signInTo,
+} from "./support";
 
 // The demo instant (`just demo-up`, ADR-0027). The browser's clock is set to it too: the What if
 // form offers months from the browser's today, the API reckons them from its own.
@@ -39,6 +46,91 @@ async function check(page: Page) {
   await expectNoOverflow(page);
   await page.setViewportSize({ width: 1280, height: 720 });
 }
+
+// `RAINDEER_SCREENSHOTS=1 just e2e what-if` also saves the task's screenshots (task 10.11a).
+const SCREENSHOTS = process.env.RAINDEER_SCREENSHOTS === "1";
+
+const sizes = [
+  { device: "desktop", width: 1280, height: 900 },
+  { device: "mobile", width: 360, height: 780 },
+] as const;
+
+/**
+ * A screen at 1280 and 360 px in both themes with reduced motion (the screen rule): axe, no
+ * overflow on a phone, and the screenshots if asked.
+ */
+async function checkScreen(
+  page: Page,
+  screen: "benefits" | "what-if",
+  title: string,
+  variant: string,
+) {
+  for (const colorScheme of ["light", "dark"] as const)
+    for (const { device, width, height } of sizes)
+      await test.step(`${screen} ${variant}, ${colorScheme}, ${width} px`, async () => {
+        await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+        await page.setViewportSize({ width, height });
+        await expect(
+          page.getByRole("heading", { level: 1, name: title }),
+        ).toBeVisible();
+        await expectNoSeriousViolations(page);
+        if (device === "mobile") await expectNoOverflow(page);
+        if (SCREENSHOTS) {
+          // The whole page in one viewport, so the fixed side bar and mobile bar sit where they do.
+          const full = await page.evaluate(
+            () => document.documentElement.scrollHeight,
+          );
+          await page.setViewportSize({ width, height: Math.max(height, full) });
+          await page.screenshot({
+            path: `../docs/tasks/screenshots/10.11a-${screen}-${variant}-${device}-${colorScheme}.png`,
+            animations: "disabled",
+          });
+        }
+      });
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: null });
+  await page.setViewportSize({ width: 1280, height: 720 });
+}
+
+test("Benefits and What if with an empty file", async ({ page, context }) => {
+  test.skip(!password, "KEYCLOAK_TEST_USER_PASSWORD is not set");
+  test.setTimeout(120_000);
+
+  // An empty case file: delete what an earlier run left, then sign in again as a new user. Before
+  // the story below, which seeds Aleksi's file.
+  await signInTo(page, "/benefits");
+  const reset = await api(page, "/v1/commands/delete_account", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "idempotency-key": crypto.randomUUID(),
+    },
+    body: JSON.stringify({ confirm: true }),
+  });
+  expect(reset.status).toBe(200);
+  await context.clearCookies();
+  await page.goto("/benefits");
+  await signIn(page);
+  await page.waitForURL(/\/welcome$/);
+  await acceptDeal(page, "/benefits");
+
+  await expect(
+    page.getByRole("heading", { level: 2, name: "No benefits to show yet" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Go to Documents" }),
+  ).toHaveAttribute("href", "/documents");
+  await checkScreen(page, "benefits", "Your benefits", "empty");
+
+  // What if offers the types; nothing is saved yet.
+  await page.getByRole("link", { name: "What if" }).click();
+  await expect(
+    page.getByRole("button", { name: /^I take a job/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Saved scenarios" }),
+  ).toHaveCount(0);
+  await checkScreen(page, "what-if", "What if", "empty");
+});
 
 test("What if: take a job, save, confirm; then Benefits and Now", async ({
   page,
@@ -111,11 +203,11 @@ test("What if: take a job, save, confirm; then Benefits and Now", async ({
     "font-variant-numeric",
     "tabular-nums",
   );
-  await expect(result.locator("p.flex span.type-display").first()).toHaveCSS(
+  await expect(result.locator('[data-slot="stat-tile"] dd').first()).toHaveCSS(
     "font-variant-numeric",
     "normal",
   );
-  await check(page);
+  await checkScreen(page, "what-if", "What if", "result");
 
   await save.click();
   await expect(
@@ -128,7 +220,7 @@ test("What if: take a job, save, confirm; then Benefits and Now", async ({
   await page.getByRole("button", { name: "Back to What if" }).click();
   const saved = page.getByRole("region", { name: "Saved scenarios" });
   await expect(saved).toBeVisible();
-  await check(page);
+  await checkScreen(page, "what-if", "What if", "saved");
   await saved
     .getByRole("button", { name: /^I take a job.*Saved/ })
     .first()
@@ -153,6 +245,7 @@ test("What if: take a job, save, confirm; then Benefits and Now", async ({
   await expect(
     page.getByRole("button", { name: "It has happened: confirm" }),
   ).toHaveCount(0);
+  await checkScreen(page, "what-if", "What if", "confirmed");
 
   // Benefits, with how one was calculated opened. Every amount is the engine's (ADR-0028).
   await page.getByRole("link", { name: "Benefits" }).click();
@@ -168,7 +261,7 @@ test("What if: take a job, save, confirm; then Benefits and Now", async ({
     .first();
   await trace.click();
   await expect(trace).toHaveAttribute("aria-expanded", "true");
-  await check(page);
+  await checkScreen(page, "benefits", "Your benefits", "aleksi");
 
   // Now, with the cards of a decision our calculation doesn't reproduce.
   await page.getByRole("link", { name: "Now" }).click();

@@ -193,9 +193,13 @@ describe("Trace", () => {
     const user = userEvent.setup();
     await user.click(button);
     expect(button.getAttribute("aria-expanded")).toBe("true");
-    expect(
-      screen.getByRole("list", { name: "Calculation steps" }),
-    ).toBeTruthy();
+    const steps = screen.getByRole("list", { name: "Calculation steps" });
+    // The steps unfold under the button (ADR-0032's reveal), the panel it controls.
+    const panel = document.getElementById(
+      button.getAttribute("aria-controls")!,
+    )!;
+    expect(panel.contains(steps)).toBe(true);
+    expect(panel.classList.contains("motion-reveal")).toBe(true);
     await user.click(button);
     expect(
       screen.queryByRole("list", { name: "Calculation steps" }),

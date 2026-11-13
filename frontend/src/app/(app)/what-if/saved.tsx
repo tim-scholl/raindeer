@@ -12,6 +12,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { MUNICIPALITY, municipalities } from "@/app/(app)/onboarding/questions";
 import { useValueFormat } from "@/components/objects/format";
 import { Button } from "@/components/ui/button";
+import { Card, CardHead } from "@/components/ui/card";
 import {
   Sheet,
   SheetClose,
@@ -25,9 +26,11 @@ import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { ApiError, errorKey, unwrap, useCommand } from "@/lib/api/use-command";
 import { PageSkeleton } from "@/components/shell/page-skeleton";
+import { StatusChip } from "@/components/ui/status-chip";
 
 import { useWhatIfLabels } from "./labels";
-import { ResultView, card } from "./result";
+import { ResultView } from "./result";
+import { SCENARIO_ICON } from "./type-icon";
 
 type S = components["schemas"];
 type Codes = Record<string, { codes?: Record<string, string> } | undefined>;
@@ -95,39 +98,43 @@ export function SavedScenario({
       <Button variant="outline" className="w-fit" onClick={onBack}>
         {t("saved.back")}
       </Button>
-      <section
-        aria-labelledby="saved-heading"
-        className={`${card} flex flex-col gap-4 px-5 pt-5 pb-5 sm:px-6`}
-      >
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2
-            id="saved-heading"
-            ref={heading}
-            tabIndex={-1}
-            className="type-section outline-none"
-          >
-            {t(`type.${scenario.type}.title`)}
-          </h2>
-          <span className="rounded-full bg-muted px-2.5 py-0.5 text-sm font-semibold">
-            {t(`status.${scenario.status}`)}
-          </span>
-        </div>
-        {banner && <p role="status">{banner}</p>}
-        <p className="text-sm text-secondary-foreground">
-          {t("saved.snapshot", {
-            when,
-            date: format.date(scenario.rules_version),
-          })}
-        </p>
-        <Entered scenario={scenario} spec={spec} />
-        {scenario.status === "saved" && (
-          <div className="flex flex-col items-start gap-2 border-t border-border pt-4">
-            <Button onClick={() => setAsking(true)}>
-              {t("confirm.button")}
-            </Button>
-            <p className="text-sm text-muted-foreground">{t("confirm.hint")}</p>
+      <section aria-labelledby="saved-heading">
+        <Card className="gap-4 pb-card">
+          <CardHead
+            icon={SCENARIO_ICON[scenario.type]}
+            title={t(`type.${scenario.type}.title`)}
+            titleId="saved-heading"
+            titleRef={heading}
+            aside={
+              <StatusChip
+                tone={scenario.status === "confirmed" ? "success" : "neutral"}
+              >
+                {t(`status.${scenario.status}`)}
+              </StatusChip>
+            }
+            className="items-center"
+          />
+          <div className="flex flex-col gap-4 px-card">
+            {banner && <p role="status">{banner}</p>}
+            <p className="text-sm text-secondary-foreground">
+              {t("saved.snapshot", {
+                when,
+                date: format.date(scenario.rules_version),
+              })}
+            </p>
+            <Entered scenario={scenario} spec={spec} />
+            {scenario.status === "saved" && (
+              <div className="flex flex-col items-start gap-2 border-t border-border pt-4">
+                <Button onClick={() => setAsking(true)}>
+                  {t("confirm.button")}
+                </Button>
+                <p className="text-sm text-muted-foreground">
+                  {t("confirm.hint")}
+                </p>
+              </div>
+            )}
           </div>
-        )}
+        </Card>
       </section>
       {scenario.result ? (
         <ResultView result={scenario.result} spec={spec} />

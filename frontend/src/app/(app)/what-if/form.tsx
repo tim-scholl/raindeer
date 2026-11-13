@@ -15,6 +15,7 @@ import { AnswerInput } from "@/app/(app)/onboarding/answer-input";
 import type { Question } from "@/app/(app)/onboarding/questions";
 import { useValueFormat } from "@/components/objects/format";
 import { Button } from "@/components/ui/button";
+import { Card, CardHead } from "@/components/ui/card";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { ApiError, errorKey, unwrap, useCommand } from "@/lib/api/use-command";
@@ -29,7 +30,8 @@ import {
   type InputError,
 } from "./inputs";
 import { useWhatIfLabels } from "./labels";
-import { ResultView, card } from "./result";
+import { ResultView } from "./result";
+import { SCENARIO_ICON } from "./type-icon";
 
 type S = components["schemas"];
 type Input = S["ScenarioInputView"];
@@ -157,60 +159,67 @@ export function ScenarioForm({
 
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
-      <form
-        noValidate
-        onSubmit={submit}
-        aria-labelledby={heading}
-        onBlur={(event) => {
-          const name = (event.target as HTMLElement).closest<HTMLElement>(
-            "[data-input]",
-          )?.dataset.input;
-          if (name) setTouched((prev) => ({ ...prev, [name]: true }));
-        }}
-        className={`${card} flex flex-col gap-5 p-5`}
-      >
-        <h2 id={heading} className="type-section">
-          {t(`type.${type}.title`)}
-        </h2>
-        {spec.inputs.map((input) => (
-          <Field
-            key={input.name}
-            input={input}
-            draft={drafts[input.name] ?? ""}
-            fromFile={
-              defaults[input.name] !== undefined &&
-              drafts[input.name] === defaults[input.name]
-            }
-            now={now}
-            problem={
-              refused.has(input.name)
-                ? "refused"
-                : touched[input.name]
-                  ? checkInput(input, drafts[input.name] ?? "", now).error
-                  : null
-            }
-            onChange={(value) =>
-              setDrafts((prev) => ({ ...prev, [input.name]: value }))
-            }
-          />
-        ))}
-        <div className="flex flex-col gap-2 border-t border-border pt-4">
-          <Button type="submit" disabled={!current || save.isPending}>
-            {save.isPending ? t("form.saving") : t("form.save")}
-          </Button>
-          <p className="text-sm text-muted-foreground">{t("form.saveNote")}</p>
-          {otherError && (
-            <p role="alert" className="text-sm text-destructive">
-              {tErrors(errorKey(otherError))}
+      <Card>
+        <CardHead
+          icon={SCENARIO_ICON[type]}
+          title={t(`type.${type}.title`)}
+          titleId={heading}
+          className="items-center"
+        />
+        <form
+          noValidate
+          onSubmit={submit}
+          aria-labelledby={heading}
+          onBlur={(event) => {
+            const name = (event.target as HTMLElement).closest<HTMLElement>(
+              "[data-input]",
+            )?.dataset.input;
+            if (name) setTouched((prev) => ({ ...prev, [name]: true }));
+          }}
+          className="flex flex-col gap-5 p-card"
+        >
+          {spec.inputs.map((input) => (
+            <Field
+              key={input.name}
+              input={input}
+              draft={drafts[input.name] ?? ""}
+              fromFile={
+                defaults[input.name] !== undefined &&
+                drafts[input.name] === defaults[input.name]
+              }
+              now={now}
+              problem={
+                refused.has(input.name)
+                  ? "refused"
+                  : touched[input.name]
+                    ? checkInput(input, drafts[input.name] ?? "", now).error
+                    : null
+              }
+              onChange={(value) =>
+                setDrafts((prev) => ({ ...prev, [input.name]: value }))
+              }
+            />
+          ))}
+          <div className="flex flex-col gap-2 border-t border-border pt-4">
+            <Button type="submit" disabled={!current || save.isPending}>
+              {save.isPending ? t("form.saving") : t("form.save")}
+            </Button>
+            <p className="text-sm text-muted-foreground">
+              {t("form.saveNote")}
             </p>
-          )}
-        </div>
-      </form>
+            {otherError && (
+              <p role="alert" className="text-sm text-destructive">
+                {tErrors(errorKey(otherError))}
+              </p>
+            )}
+          </div>
+        </form>
+      </Card>
       <div aria-busy={preview.isFetching} className="min-w-0">
         {request === null ? (
-          <p className={`${card} p-5 text-secondary-foreground`}>
-            {t("form.incomplete")}
-          </p>
+          <Card className="p-card text-secondary-foreground">
+            <p>{t("form.incomplete")}</p>
+          </Card>
         ) : visible ? (
           <div className="flex flex-col gap-3">
             {!current && (
@@ -221,9 +230,9 @@ export function ScenarioForm({
             <ResultView result={visible} spec={spec} />
           </div>
         ) : preview.isError ? null : (
-          <p role="status" className={`${card} p-5 text-secondary-foreground`}>
-            {t("form.calculating")}
-          </p>
+          <Card role="status" className="p-card text-secondary-foreground">
+            <p>{t("form.calculating")}</p>
+          </Card>
         )}
       </div>
     </div>

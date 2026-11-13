@@ -1271,22 +1271,109 @@ Notes:
   comment. Its username question was settled on the recreated realm (`just token aino.testi`).
 
 ## 10.11 Benefits, What if and Drafts in the new design
-Status: todo
-Depends on: 10.2, 10.14
-Suggested model: sonnet high
 
-- The three screens and the draft's page on the shared components: page header, cards, stat
-  tiles, status chips, skeletons, the number utility in their tables.
+Split (owner, 2026-11-13, with the plan): four screens, the trace they share and up to 32
+screenshots don't fit one session. 10.11a takes Benefits and What if with the trace; 10.11b
+the Drafts list and the draft's page. What both share stays as written here:
+
+- The screens on the shared components: page header, cards, stat tiles, status chips,
+  skeletons, the number utility in their tables.
 - Each reorganised where it is a plain list today (the saved scenarios, the drafts list); the
   calculation trace and the month tables keep their content.
 - No change to what is computed or sent.
 
+## 10.11a Benefits and What if in the new design
+Status: in progress
+Depends on: 10.2, 10.14
+Suggested model: sonnet high
+
+- Benefits: a card per benefit with its status as a chip and its monthly amount as the lead
+  figure (the view's value, never summed); the reproduction with a chip saying whether ours
+  matches the decision; the empty state on `EmptyState`.
+- What if: the type picker as cards; the saved scenarios as a grid of cards instead of a list;
+  the result's headline as a stat tile, its blocks with card heads; the saved scenario's view
+  and the form on the shared card. The month tables and the bars keep their content and don't
+  animate.
+- The trace opens with the reveal motion; its content is unchanged.
+
 Files: `frontend/src/app/(app)/benefits/`, `frontend/src/app/(app)/what-if/`,
-`frontend/src/app/(app)/drafts/`, `frontend/src/components/trace/`.
+`frontend/src/components/trace/`, `frontend/src/messages/*/{benefits,whatIf}.json`,
+`frontend/e2e/what-if.spec.ts`.
 
 Done when:
-- [ ] The screen rule holds for each screen with Aleksi's file and with an empty one
-- [ ] `what-if.spec.ts` and the demo story's draft steps pass with their changes
+- [ ] The screen rule holds for Benefits and What if with Aleksi's file and with an empty one
+- [ ] `what-if.spec.ts` and the demo story's Benefits and What if steps pass with their changes
+
+Notes:
+- Implemented 2026-11-13 on `phase-10/ui-redesign`; waiting for the owner's look at the
+  screenshots and the sign-off of the texts below before the task is closed.
+- What it is. Benefits: header band, the sections entering in order; a card per benefit with
+  `CardHead` (an icon per benefit, `benefit-icon.ts`) and its status as a chip (paid success,
+  changed info, maybe eligible warning, ended and not relevant neutral); the monthly amount and
+  the period as stat tiles (the view's values as they are; one column below 640 px, the full
+  period kept so no shown value changes); the latest decision as a row; "Still needed" with a
+  warning icon; the reproduction with a chip (Matches success, Differs warning, Not recomputed
+  neutral) on the same branches as its sentence; the empty state on `EmptyState`. What if: header
+  band; the type picker as cards with an icon per type (`type-icon.ts`), the picked one
+  highlighted, "Coming" as a neutral chip; the saved scenarios as a grid of cards (type, status
+  chip, when calculated, the total); the form and the saved view on `Card` with `CardHead` (the
+  saved view's heading still takes the focus, through `titleRef`); the result's headline as a
+  highlighted stat tile, each benefit, the wages and the total a card of its own with the single
+  provenance in the head, "What changes" with its kinds as chips (calculated info, your action
+  warning, good to know neutral). The month tables and the bars keep their content and don't
+  animate. The trace opens with `motion-reveal`, its chevron on the motion token.
+- One visible change in a value's form: the saved card shows its total signed ("+€2,680.29"), as
+  the result's headline does; it was unsigned. The value is the response's (`useSigned` formats
+  it with `signDisplay: "exceptZero"`).
+- Texts for sign-off, fi, sv and en (fi and sv drafted by the agent):
+  - `benefits.empty.title` (the old `empty` split for `EmptyState`): "No benefits to show yet" /
+    "Näytettäviä etuuksia ei vielä ole" / "Det finns inga förmåner att visa ännu";
+    `benefits.empty.description`: the rest of the old sentence, unchanged.
+  - `benefits.reproduction.chip.matches`: "Matches" / "Täsmää" / "Stämmer";
+    `chip.differs`: "Differs" / "Eroaa" / "Skiljer sig"; `chip.none`: "Not recomputed" /
+    "Ei laskettu uudelleen" / "Inte omräknat".
+  - `whatIf.saved.totalLabel` (replaces `saved.total`, which carried the amount in the
+    sentence): "Change in wages and benefits, before tax" / "Palkan ja etuuksien muutos ennen
+    veroja" / "Förändring i lön och förmåner, före skatt".
+- Evidence: `benefits.test.tsx` (the status chips' tone and word, the stat tiles' label and
+  value, the reproduction's chip in its three cases, the empty state's heading), `what-if.test.tsx`
+  (the headline tile highlighted with its label and the signed total, the what-changes chips, the
+  "Coming" chip, the saved scenarios as cards in a list with the status chip and the signed total;
+  the per-type tests find the form by its name, now that its heading heads the card),
+  `trace.test.tsx` (the panel the button controls unfolds with `motion-reveal`). `just lint
+  test` green (backend 8197 passed, 4 skipped; Vitest 646). `what-if.spec.ts`: a new test with an empty file
+  (Benefits' empty state, What if with nothing saved), and the story's result, saved list,
+  confirmed scenario and Aleksi's Benefits with a trace open, each at 1280 and 360 px in both
+  themes with reduced motion, axe and no overflow; the headline tile not tabular, the month table
+  tabular. `what-if.spec.ts` (2) and `aleksi.spec.ts` passed on `just demo-up`. Screenshots:
+  `docs/tasks/screenshots/10.11a-benefits-{aleksi,empty}-{desktop,mobile}-{light,dark}.png`,
+  `10.11a-what-if-{empty,result,saved,confirmed}-{desktop,mobile}-{light,dark}.png`.
+- Review (`reviewer`, Opus): nothing blocking. Done: these Notes; a comment on the two buttons
+  that carry `Card`'s classes (a button can't be the div). Left: `text-[15px]` on "Still needed"
+  was there before (not a heading size); the saved card's accessible name no longer has the old
+  " · " and ": " separators between its parts (spans, so word breaks remain; the spec's
+  `/^I take a job.*Saved/` matches).
+
+## 10.11b Drafts and the draft's page in the new design
+Status: todo
+Depends on: 10.11a
+Suggested model: sonnet high
+
+- The Drafts list: the status groups stay regions with a count; a draft is a card that is one
+  link (type, status chip, letter language, updated, reply due); the new draft on a card with a
+  head; the empty state on `EmptyState`.
+- The draft's page: header band; the status steps as a stepper (`StepCircle`, `aria-current`
+  kept, a status chip); fields, letter, status and export on `Card` with `CardHead`. The focus
+  handling and the confirm and discard flows unchanged. `components/objects/section.tsx` stays
+  for Settings (10.12).
+
+Files: `frontend/src/app/(app)/drafts/`, `frontend/src/messages/*/drafts.json`,
+`frontend/e2e/drafts.spec.ts` (new).
+
+Done when:
+- [ ] The screen rule holds for the Drafts list and the draft's page with Aleksi's file and with
+  an empty one
+- [ ] The demo story's draft steps pass with their changes
 
 Notes:
 

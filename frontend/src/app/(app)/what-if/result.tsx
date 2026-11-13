@@ -1,12 +1,23 @@
 "use client";
 
+import {
+  Calculator,
+  Coins,
+  ListChecks,
+  Scale,
+  type LucideIcon,
+} from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useId, type ReactNode } from "react";
 
+import { BENEFIT_ICON } from "@/app/(app)/benefits/benefit-icon";
 import { useValueFormat } from "@/components/objects/format";
 import { ProvenanceBadge } from "@/components/provenance/provenance-badge";
 import { SectionVersionSheet } from "@/components/provenance/section-version-sheet";
 import { TraceDisclosure } from "@/components/trace/trace";
+import { Card, CardHead } from "@/components/ui/card";
+import { StatTile } from "@/components/ui/stat-tile";
+import { StatusChip, type StatusTone } from "@/components/ui/status-chip";
 import type { components } from "@/lib/api/schema";
 import { cn } from "@/lib/utils";
 
@@ -15,13 +26,17 @@ import { useWhatIfLabels } from "./labels";
 type S = components["schemas"];
 type Kind = S["ProvenanceKind"];
 
-export const card = "rounded-[14px] border border-border bg-card";
+const KIND_TONE: Record<S["WhatChangesKind"], StatusTone> = {
+  calculated: "info",
+  your_action: "warning",
+  reminder: "neutral",
+};
 
 const linkClass =
   "w-fit text-left font-medium text-primary underline underline-offset-2";
 
 /** A currency amount with its sign, `+` included: a difference reads as one. */
-function useSigned() {
+export function useSigned() {
   const formatter = useFormatter();
   return (value: S["Money"]) =>
     formatter.number(value.cents / 100, {
@@ -53,28 +68,47 @@ export function ResultView({
     <div className="flex min-w-0 flex-col gap-4">
       <section
         aria-labelledby={heading}
-        className={`${card} flex flex-col gap-5 px-5 pt-5 pb-5 sm:px-6`}
+        className="flex min-w-0 flex-col gap-4"
       >
-        <h2 id={heading} className="type-section">
-          {t("title")}
-        </h2>
-        <div aria-live="polite" className="flex flex-col gap-1">
-          <p className="text-sm text-muted-foreground">{t("headline")}</p>
-          {result.total_difference ? (
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="type-display">
-                {signed(result.total_difference.value)}
-              </span>
-              <ProvenanceBadge kind={result.total_difference.provenance} />
+        <Card className="gap-4 pb-card">
+          <CardHead
+            icon={Calculator}
+            title={t("title")}
+            titleId={heading}
+            className="items-center"
+          />
+          <div className="flex flex-col gap-3 px-card">
+            <div aria-live="polite">
+              {result.total_difference ? (
+                // The result's one leading figure: the response's total, signed.
+                <StatTile
+                  highlighted
+                  tone="brand"
+                  label={t("headline")}
+                  value={signed(result.total_difference.value)}
+                  hint={
+                    <span className="flex flex-col items-start gap-1">
+                      <ProvenanceBadge
+                        kind={result.total_difference.provenance}
+                      />
+                      {t("headlineNote")}
+                    </span>
+                  }
+                />
+              ) : (
+                <div className="flex flex-col gap-1">
+                  <p className="text-sm text-muted-foreground">
+                    {t("headline")}
+                  </p>
+                  <p>{t("noTotal")}</p>
+                </div>
+              )}
+            </div>
+            <p className="text-sm text-secondary-foreground">
+              {t("estimate", { date: format.date(result.rules_version) })}
             </p>
-          ) : (
-            <p>{t("noTotal")}</p>
-          )}
-          <p className="text-sm text-muted-foreground">{t("headlineNote")}</p>
-        </div>
-        <p className="text-sm text-secondary-foreground">
-          {t("estimate", { date: format.date(result.rules_version) })}
-        </p>
+          </div>
+        </Card>
         {benefits.map((code) => (
           <BenefitBlock key={code} code={code} result={result} />
         ))}
@@ -86,30 +120,37 @@ export function ResultView({
   );
 }
 
-/** A titled block of a result; a single provenance for all its figures is shown once. */
+/** A titled block of a result, a card of its own; a single provenance for its figures is shown once. */
 function Block({
   title,
+  icon,
   kinds,
   children,
 }: {
   title: string;
+  icon: LucideIcon;
   kinds: Kind[];
   children: (mixed: boolean) => ReactNode;
 }) {
   const id = useId();
   const distinct = [...new Set(kinds)];
   return (
-    <section
-      aria-labelledby={id}
-      className="flex min-w-0 flex-col gap-2 border-t border-border pt-4"
-    >
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h3 id={id} className="type-item first-letter:uppercase">
-          {title}
-        </h3>
-        {distinct.length === 1 && <ProvenanceBadge kind={distinct[0]} />}
-      </div>
-      {children(distinct.length > 1)}
+    <section aria-labelledby={id} className="min-w-0">
+      <Card className="gap-3 pb-card">
+        <CardHead
+          icon={icon}
+          level={3}
+          title={<span className="block first-letter:uppercase">{title}</span>}
+          titleId={id}
+          aside={
+            distinct.length === 1 && <ProvenanceBadge kind={distinct[0]} />
+          }
+          className="items-center"
+        />
+        <div className="flex min-w-0 flex-col gap-2 px-card">
+          {children(distinct.length > 1)}
+        </div>
+      </Card>
     </section>
   );
 }
@@ -264,7 +305,7 @@ function BenefitBlock({
   const trace = result.traces.find((x) => x.benefit === code);
   const name = tObjects(`benefit.${code}`);
   return (
-    <Block title={name} kinds={kinds}>
+    <Block title={name} icon={BENEFIT_ICON[code]} kinds={kinds}>
       {(mixed) => (
         <>
           <MonthTable
@@ -340,7 +381,7 @@ function WagesBlock({ result }: { result: S["ScenarioResultView"] }) {
     .filter(present);
   if (kinds.length === 0) return null;
   return (
-    <Block title={t("wages")} kinds={kinds}>
+    <Block title={t("wages")} icon={Coins} kinds={kinds}>
       {(mixed) => (
         <MonthTable
           caption={t("wages")}
@@ -369,7 +410,7 @@ function TotalBlock({ result }: { result: S["ScenarioResultView"] }) {
     .filter(present);
   if (kinds.length === 0) return null;
   return (
-    <Block title={t("total")} kinds={kinds}>
+    <Block title={t("total")} icon={Scale} kinds={kinds}>
       {(mixed) => (
         <>
           <p className="text-sm text-secondary-foreground">{t("totalNote")}</p>
@@ -458,65 +499,67 @@ function WhatChanges({
   const heading = useId();
   if (result.what_changes.length === 0) return null;
   return (
-    <section
-      aria-labelledby={heading}
-      className={`${card} flex flex-col gap-1 px-5 pt-5 pb-3 sm:px-6`}
-    >
-      <h2 id={heading} className="type-section">
-        {t("title")}
-      </h2>
-      <ul>
-        {result.what_changes.map((code) => {
-          const view = spec?.what_changes.find((w) => w.code === code);
-          const source = view?.source;
-          // "7a" is section 7 a.
-          const section = source?.section_key.replace(
-            /^(\d+)([a-z])$/i,
-            "$1 $2",
-          );
-          const cite =
-            source &&
-            tTrace("rule.section", {
-              statute: source.statute_id,
-              section: section!,
-            });
-          // The wording in force in the result's current month.
-          const sourceId =
-            result.what_changes_sources.find((s) => s.code === code)
-              ?.section_version_id ?? null;
-          return (
-            <li
-              key={code}
-              className="flex flex-col gap-1 border-t border-border py-3 first:border-t-0"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-                <p className="min-w-0 flex-1 basis-60">{labels.item(code)}</p>
-                {view && (
-                  <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold">
-                    {t(`kind.${view.kind}`)}
-                  </span>
-                )}
-              </div>
-              {cite && (
-                <p className="text-sm text-muted-foreground">
-                  {sourceId ? (
-                    <SectionVersionSheet
-                      id={sourceId}
-                      asOf={result.current_month}
-                    >
-                      <button type="button" className={linkClass}>
-                        {t("source", { section: cite })}
-                      </button>
-                    </SectionVersionSheet>
-                  ) : (
-                    t("source", { section: cite })
+    <section aria-labelledby={heading}>
+      <Card className="pb-2">
+        <CardHead
+          icon={ListChecks}
+          title={t("title")}
+          titleId={heading}
+          className="items-center"
+        />
+        <ul className="px-card pt-2">
+          {result.what_changes.map((code) => {
+            const view = spec?.what_changes.find((w) => w.code === code);
+            const source = view?.source;
+            // "7a" is section 7 a.
+            const section = source?.section_key.replace(
+              /^(\d+)([a-z])$/i,
+              "$1 $2",
+            );
+            const cite =
+              source &&
+              tTrace("rule.section", {
+                statute: source.statute_id,
+                section: section!,
+              });
+            // The wording in force in the result's current month.
+            const sourceId =
+              result.what_changes_sources.find((s) => s.code === code)
+                ?.section_version_id ?? null;
+            return (
+              <li
+                key={code}
+                className="flex flex-col gap-1 border-t border-border py-3 first:border-t-0"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+                  <p className="min-w-0 flex-1 basis-60">{labels.item(code)}</p>
+                  {view && (
+                    <StatusChip tone={KIND_TONE[view.kind]}>
+                      {t(`kind.${view.kind}`)}
+                    </StatusChip>
                   )}
-                </p>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+                </div>
+                {cite && (
+                  <p className="text-sm text-muted-foreground">
+                    {sourceId ? (
+                      <SectionVersionSheet
+                        id={sourceId}
+                        asOf={result.current_month}
+                      >
+                        <button type="button" className={linkClass}>
+                          {t("source", { section: cite })}
+                        </button>
+                      </SectionVersionSheet>
+                    ) : (
+                      t("source", { section: cite })
+                    )}
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </Card>
     </section>
   );
 }

@@ -287,7 +287,12 @@ describe("What if", () => {
     renderIn("en", <WhatIf />);
     const button = await screen.findByRole("button", { name: /^I take a job/ });
     expect((button as HTMLButtonElement).disabled).toBe(true);
-    expect(within(button).getByText("Coming")).toBeTruthy();
+    expect(
+      within(button)
+        .getByText("Coming")
+        .closest("[data-slot=status-chip]")
+        ?.getAttribute("data-tone"),
+    ).toBe("neutral");
   });
 
   it("fills the take job form from the file, previews as you type, and shows the result from the response", async () => {
@@ -341,8 +346,15 @@ describe("What if", () => {
       },
     });
 
-    // The headline is the response's total difference, signed.
-    expect(within(result).getByText("+€218.58")).toBeTruthy();
+    // The headline is the response's total difference, signed, as the result's leading figure.
+    const headline = result.querySelector<HTMLElement>(
+      '[data-slot="stat-tile"]',
+    )!;
+    expect(headline.dataset.highlighted).toBe("true");
+    expect(headline.querySelector("dt")!.textContent).toBe(
+      "Change in your wages and benefits, before tax",
+    );
+    expect(within(headline).getByText("+€218.58")).toBeTruthy();
     // One block a benefit, then the wages and the total, each a table by month.
     const names = within(result)
       .getAllByRole("heading", { level: 3 })
@@ -387,6 +399,14 @@ describe("What if", () => {
       ),
     ).toBeTruthy();
     expect(within(changesSection).getAllByText("Your action")).toHaveLength(2);
+    // Each item's kind as a chip, with an icon of its own.
+    expect(
+      within(changesSection)
+        .getAllByText("Your action")
+        .map((chip) =>
+          chip.closest("[data-slot=status-chip]")?.getAttribute("data-tone"),
+        ),
+    ).toEqual(["warning", "warning"]);
     expect(
       within(changesSection).getByText("Source: 48/2026, section 22"),
     ).toBeTruthy();
@@ -576,9 +596,11 @@ describe("What if", () => {
         }),
       );
       // One field a spec input, in the spec's order.
-      const form = screen
-        .getByRole("heading", { name: en.type[type].title, level: 2 })
-        .closest("form")!;
+      // The form is named by its card's heading.
+      expect(
+        screen.getByRole("heading", { name: en.type[type].title, level: 2 }),
+      ).toBeTruthy();
+      const form = screen.getByRole("form", { name: en.type[type].title });
       expect(
         within(form)
           .getAllByRole("group")
@@ -932,9 +954,17 @@ describe("What if", () => {
     const saved = (
       await screen.findByRole("heading", { name: "Sparade scenarier" })
     ).closest("section")!;
-    const open = within(saved).getByRole("button");
+    // A card a scenario, in a list: its type, its status as a chip, when it was calculated and
+    // its total as a signed figure, as the result's headline shows it.
+    const open = within(within(saved).getByRole("list")).getByRole("button");
+    expect(
+      within(open)
+        .getByText("Bekräftat")
+        .closest("[data-slot=status-chip]")
+        ?.getAttribute("data-tone"),
+    ).toBe("success");
     expect(open.textContent!.replace(/\s+/g, " ")).toBe(
-      "Jag tar emot ett jobbBekräftat · Beräknat 2 oktober 2026 kl. 15:30Förändring i lön och förmåner, före skatt: 218,58 €",
+      "Jag tar emot ett jobbBekräftatBeräknat 2 oktober 2026 kl. 15:30Förändring i lön och förmåner, före skatt+218,58 €",
     );
     expectOnlyFrom(saved, ["2 oktober 2026 kl. 15:30", "218,58 €"]);
     await axeAtBothWidths(container);

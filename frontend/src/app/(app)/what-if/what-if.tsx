@@ -1,20 +1,25 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState } from "react";
 
-import { Amount, Timestamp } from "@/components/objects/values";
+import { Timestamp } from "@/components/objects/values";
 import { PageSkeleton } from "@/components/shell/page-skeleton";
+import { Card, CardContent, CardHead } from "@/components/ui/card";
+import { IconTile } from "@/components/ui/icon-tile";
 import { PageHeader } from "@/components/ui/page-header";
+import { StatusChip } from "@/components/ui/status-chip";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { errorKey, unwrap } from "@/lib/api/use-command";
 import { cn } from "@/lib/utils";
 
 import { ScenarioForm } from "./form";
-import { card } from "./result";
+import { useSigned } from "./result";
 import { SavedScenario } from "./saved";
+import { SCENARIO_ICON } from "./type-icon";
 
 type S = components["schemas"];
 type View =
@@ -45,9 +50,10 @@ export function WhatIf() {
     queryFn: () => unwrap(api.GET("/v1/file")),
   });
   const types = catalog.data?.scenario_types;
+  const pickId = useId();
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title={t("title")} description={t("intro")} />
+    <div className="motion-stagger flex flex-col gap-6">
+      <PageHeader band title={t("title")} description={t("intro")} />
       {!types ? (
         catalog.isError ? (
           <p role="alert">{tErrors(errorKey(catalog.error))}</p>
@@ -63,19 +69,29 @@ export function WhatIf() {
         />
       ) : (
         <>
-          <Card title={t("pickTitle")}>
-            <ul className="grid gap-3 pb-3 sm:grid-cols-2">
-              {types.map((entry) => (
-                <TypeButton
-                  key={entry.code}
-                  type={entry.code}
-                  available={entry.spec !== null}
-                  pressed={view.kind === "form" && view.type === entry.code}
-                  onPick={() => setView({ kind: "form", type: entry.code })}
-                />
-              ))}
-            </ul>
-          </Card>
+          <section aria-labelledby={pickId} className="max-w-3xl">
+            <Card>
+              <CardHead
+                icon={Sparkles}
+                title={t("pickTitle")}
+                titleId={pickId}
+                className="items-center"
+              />
+              <CardContent>
+                <ul className="grid gap-3 sm:grid-cols-2">
+                  {types.map((entry) => (
+                    <TypeButton
+                      key={entry.code}
+                      type={entry.code}
+                      available={entry.spec !== null}
+                      pressed={view.kind === "form" && view.type === entry.code}
+                      onPick={() => setView({ kind: "form", type: entry.code })}
+                    />
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          </section>
           {view.kind === "form" &&
             (() => {
               const spec = types.find((e) => e.code === view.type)?.spec;
@@ -98,23 +114,10 @@ export function WhatIf() {
       {view.kind !== "saved" &&
         (scenarios.data ? (
           scenarios.data.scenarios.length > 0 && (
-            <Card title={t("savedTitle")}>
-              <ul>
-                {scenarios.data.scenarios.map((scenario) => (
-                  <SavedItem
-                    key={scenario.id}
-                    scenario={scenario}
-                    onOpen={() =>
-                      setView({
-                        kind: "saved",
-                        id: scenario.id,
-                        justSaved: false,
-                      })
-                    }
-                  />
-                ))}
-              </ul>
-            </Card>
+            <SavedList
+              scenarios={scenarios.data.scenarios}
+              onOpen={(id) => setView({ kind: "saved", id, justSaved: false })}
+            />
           )
         ) : scenarios.isError ? (
           <p role="alert">{tErrors(errorKey(scenarios.error))}</p>
@@ -123,6 +126,7 @@ export function WhatIf() {
   );
 }
 
+/** A scenario type as a card to pick; one without a spec yet says it is coming. */
 function TypeButton({
   type,
   available,
@@ -142,28 +146,62 @@ function TypeButton({
         aria-pressed={pressed}
         disabled={!available}
         onClick={onPick}
+        // A button can't be `Card` (a div), so it takes `Card`'s surface classes; keep them alike.
+        // The picked type is the one card that leads, as `Card`'s `highlighted`.
+        data-highlighted={pressed || undefined}
         className={cn(
-          "flex h-full w-full flex-col items-start gap-0.5 rounded-[10px] border border-input bg-card px-4 py-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60",
-          pressed && "border-primary bg-primary/5",
+          "flex h-full w-full items-start gap-3 rounded-2xl border px-4 py-3 text-left shadow-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60",
+          pressed ? "border-brand bg-brand-subtle" : "border-border bg-card",
+          available && "motion-lift lift-brand",
         )}
       >
-        <span className="flex w-full items-start justify-between gap-3">
-          <span className="font-medium">{t(`type.${type}.title`)}</span>
-          {!available && (
-            <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold">
-              {t("soon")}
-            </span>
-          )}
-        </span>
-        <span className="text-sm text-secondary-foreground">
-          {t(`type.${type}.body`)}
+        <IconTile icon={SCENARIO_ICON[type]} size="sm" />
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="flex w-full items-start justify-between gap-3">
+            <span className="font-medium">{t(`type.${type}.title`)}</span>
+            {!available && <StatusChip tone="neutral">{t("soon")}</StatusChip>}
+          </span>
+          <span className="text-sm text-secondary-foreground">
+            {t(`type.${type}.body`)}
+          </span>
         </span>
       </button>
     </li>
   );
 }
 
-/** One saved scenario: what it is, when it was calculated and its headline, opening on a click. */
+/** The saved scenarios as a grid of cards, each opening its scenario. */
+function SavedList({
+  scenarios,
+  onOpen,
+}: {
+  scenarios: S["ScenarioItem"][];
+  onOpen: (id: string) => void;
+}) {
+  const t = useTranslations("whatIf");
+  const id = useId();
+  return (
+    <section aria-labelledby={id} className="flex max-w-3xl flex-col gap-3">
+      <h2 id={id} className="type-section">
+        {t("savedTitle")}
+      </h2>
+      <ul className="grid gap-4 sm:grid-cols-2">
+        {scenarios.map((scenario) => (
+          <SavedItem
+            key={scenario.id}
+            scenario={scenario}
+            onOpen={() => onOpen(scenario.id)}
+          />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * One saved scenario: its type, its status, when it was calculated and its total, signed as the
+ * result's headline shows it; the whole card opens it.
+ */
 function SavedItem({
   scenario,
   onOpen,
@@ -172,47 +210,46 @@ function SavedItem({
   onOpen: () => void;
 }) {
   const t = useTranslations("whatIf");
+  const signed = useSigned();
   return (
-    <li className="border-t border-border">
+    <li>
       <button
         type="button"
         onClick={onOpen}
-        className="flex min-h-11 w-full flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        // `Card interactive`'s classes on a button, as TypeButton's.
+        className="motion-lift lift-brand flex h-full w-full flex-col gap-3 rounded-2xl border border-border bg-card p-card text-left text-card-foreground shadow-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        <span className="font-medium">{t(`type.${scenario.type}.title`)}</span>
-        <span className="flex flex-col text-sm text-muted-foreground sm:items-end">
-          <span>
-            {t(`status.${scenario.status}`)} ·{" "}
-            {t.rich("saved.computed", {
-              when: () => <Timestamp value={scenario.computed_at} />,
-            })}
-          </span>
-          {scenario.total_difference && (
-            <span>
-              {t.rich("saved.total", {
-                amount: () => (
-                  <Amount value={scenario.total_difference!.value} />
-                ),
+        <span className="flex w-full items-start gap-3">
+          <IconTile icon={SCENARIO_ICON[scenario.type]} size="sm" />
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="flex flex-wrap items-center justify-between gap-2">
+              <span className="type-item">
+                {t(`type.${scenario.type}.title`)}
+              </span>
+              <StatusChip
+                tone={scenario.status === "confirmed" ? "success" : "neutral"}
+              >
+                {t(`status.${scenario.status}`)}
+              </StatusChip>
+            </span>
+            <span className="text-sm text-muted-foreground">
+              {t.rich("saved.computed", {
+                when: () => <Timestamp value={scenario.computed_at} />,
               })}
             </span>
-          )}
+          </span>
         </span>
+        {scenario.total_difference && (
+          <span className="flex w-full flex-col gap-1 border-t border-border pt-3">
+            <span className="text-sm text-muted-foreground">
+              {t("saved.totalLabel")}
+            </span>
+            <span className="type-section">
+              {signed(scenario.total_difference.value)}
+            </span>
+          </span>
+        )}
       </button>
     </li>
-  );
-}
-
-function Card({ title, children }: { title: string; children: ReactNode }) {
-  const id = useId();
-  return (
-    <section
-      aria-labelledby={id}
-      className={`${card} flex max-w-3xl flex-col gap-3 px-6 pt-5 pb-3`}
-    >
-      <h2 id={id} className="type-section">
-        {title}
-      </h2>
-      {children}
-    </section>
   );
 }

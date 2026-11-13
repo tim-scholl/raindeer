@@ -2,7 +2,10 @@
   "title": "Your benefits",
   "intro": "What applies to you and what has changed, from your documents.",
   "loading": "Loading your benefits…",
-  "empty": "No benefits to show yet. They are worked out from the facts you have confirmed and from your decisions. Add and check your documents under Documents.",
+  "empty": {
+    "title": "No benefits to show yet",
+    "description": "They are worked out from the facts you have confirmed and from your decisions. Add and check your documents under Documents."
+  },
   "toDocuments": "Go to Documents",
   "note": "\"{status}\" means the rules suggest it, but you still need to apply yourself.",
   "fields": {
@@ -26,7 +29,12 @@
     "differs": "Our calculation, from the decision's own basis, gives a different amount. The decision is what applies; our calculation is based on the rules and your file.",
     "noResult": "We couldn't recompute this decision from what is in your file.",
     "open": "Open the decision",
-    "trace": "How our calculation was made"
+    "trace": "How our calculation was made",
+    "chip": {
+      "matches": "Matches",
+      "differs": "Differs",
+      "none": "Not recomputed"
+    }
   },
   "trace": {
     "show": "How this was calculated",

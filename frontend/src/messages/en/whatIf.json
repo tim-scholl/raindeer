@@ -118,7 +118,7 @@
   },
   "saved": {
     "computed": "Calculated <when></when>",
-    "total": "Change in wages and benefits, before tax: <amount></amount>",
+    "totalLabel": "Change in wages and benefits, before tax",
     "back": "Back to What if",
     "entered": "What you entered",
     "snapshot": "This is the result as it was calculated {when}, by the rules of {date}. It doesn't change when the rules or your file do.",

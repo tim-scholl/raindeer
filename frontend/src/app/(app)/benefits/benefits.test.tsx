@@ -152,6 +152,20 @@ async function openTraces(name: RegExp) {
 
 const calculated = /^(How this was calculated|How our calculation was made)$/;
 
+/** The status chips in an element, as their tone and their word. */
+const chips = (element: HTMLElement) =>
+  [...element.querySelectorAll('[data-slot="status-chip"]')].map((chip) => [
+    chip.getAttribute("data-tone"),
+    chip.textContent,
+  ]);
+
+/** The stat tiles in an element, as their label and their value (a range's thin spaces as spaces). */
+const tiles = (element: HTMLElement) =>
+  [...element.querySelectorAll('[data-slot="stat-tile"]')].map((tile) => [
+    tile.querySelector("dt")!.textContent,
+    tile.querySelector("dd")!.textContent!.replace(/\s/g, " "),
+  ]);
+
 // Every value benefits-seeded.json shows in English with all traces open (money, counts, dates,
 // periods, statute sections, parameter values), longest first.
 const seededValuesEn = [
@@ -247,7 +261,13 @@ describe("Benefits", () => {
     const housing = (
       await screen.findByRole("heading", { name: "housing allowance" })
     ).closest("li")!;
-    expect(within(housing).getByText("Paid")).toBeTruthy();
+    // The status as a chip: its tone has an icon of its own, so it isn't told by colour alone.
+    expect(chips(housing)).toEqual([["success", "Paid"]]);
+    // The amount and the period lead the card as figures, each the response's value.
+    expect(tiles(housing)).toEqual([
+      ["Per month", "€312.45"],
+      ["Period", "September 1, 2026 – August 31, 2027"],
+    ]);
     expect(within(housing).getAllByText("From a document")).toHaveLength(3);
     expect(
       within(housing)
@@ -259,8 +279,8 @@ describe("Benefits", () => {
     const other = screen
       .getByRole("heading", { name: "social assistance" })
       .closest("li")!;
-    expect(within(other).getByText("Maybe eligible")).toBeTruthy();
-    expect(within(other).queryByText("Per month")).toBeNull();
+    expect(chips(other)).toEqual([["warning", "Maybe eligible"]]);
+    expect(tiles(other)).toEqual([]);
     expect(within(other).queryByRole("link")).toBeNull();
     // A decision without a date links without one, and without a badge.
     const undated = screen
@@ -271,6 +291,7 @@ describe("Benefits", () => {
         .getByRole("link", { name: "Open the decision" })
         .getAttribute("href"),
     ).toBe(`/decisions/${UNDATED}`);
+    expect(chips(undated)).toEqual([["info", "Changed"]]);
     expect(within(undated).queryByText("From a document")).toBeNull();
     // Without a trace there is nothing to open.
     expect(screen.queryByRole("button", { name: calculated })).toBeNull();
@@ -286,7 +307,13 @@ describe("Benefits", () => {
     serve({ benefits: [] });
     const { container } = renderIn("fi", <Benefits />);
     expect(
-      await screen.findByText(/Näytettäviä etuuksia ei vielä ole/),
+      await screen.findByRole("heading", {
+        level: 2,
+        name: "Näytettäviä etuuksia ei vielä ole",
+      }),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(/^Ne lasketaan vahvistamistasi tiedoista/),
     ).toBeTruthy();
     expect(
       screen
@@ -306,6 +333,7 @@ describe("Benefits", () => {
     const check = within(card).getByRole("group", {
       name: "Does the decision match our calculation?",
     });
+    expect(chips(check)).toEqual([["warning", "Differs"]]);
     expect(within(check).getByText("The decision says")).toBeTruthy();
     expect(check.textContent).toContain("€412.00 a month");
     expect(check.textContent).toContain("€0.00 a month");
@@ -343,6 +371,7 @@ describe("Benefits", () => {
     const check = within(card).getByRole("group", {
       name: "Does the decision match our calculation?",
     });
+    expect(chips(check)).toEqual([["success", "Matches"]]);
     expect(check.textContent).toContain("€37.21 a day");
     expect(check.textContent).toContain(
       "Our calculation, from the decision's own basis, gives the same amount.",
@@ -493,6 +522,7 @@ describe("Benefits", () => {
     const check = await screen.findByRole("group", {
       name: "Does the decision match our calculation?",
     });
+    expect(chips(check)).toEqual([["neutral", "Not recomputed"]]);
     expect(within(check).getByText("Not calculated")).toBeTruthy();
     expect(
       within(check).getByText(

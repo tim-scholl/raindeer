@@ -120,7 +120,7 @@
   },
   "saved": {
     "computed": "Beräknat <when></when>",
-    "total": "Förändring i lön och förmåner, före skatt: <amount></amount>",
+    "totalLabel": "Förändring i lön och förmåner, före skatt",
     "back": "Tillbaka till Tänk om",
     "entered": "Det du angav",
     "snapshot": "Det här är resultatet så som det beräknades {when} enligt regelversionen från {date}. Det ändras inte när reglerna eller dina uppgifter ändras.",

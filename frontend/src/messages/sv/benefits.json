@@ -2,7 +2,10 @@
   "title": "Dina förmåner",
   "intro": "Vad som gäller dig och vad som har ändrats, utifrån dina dokument.",
   "loading": "Dina förmåner laddas…",
-  "empty": "Det finns inga förmåner att visa ännu. De räknas ut utifrån de uppgifter du har bekräftat och dina beslut. Lägg till och kontrollera dina dokument under Dokument.",
+  "empty": {
+    "title": "Det finns inga förmåner att visa ännu",
+    "description": "De räknas ut utifrån de uppgifter du har bekräftat och dina beslut. Lägg till och kontrollera dina dokument under Dokument."
+  },
   "toDocuments": "Gå till Dokument",
   "note": "”{status}” betyder att reglerna tyder på förmånen, men du måste ansöka själv.",
   "fields": {
@@ -26,7 +29,12 @@
     "differs": "Vår beräkning utifrån beslutets egna grunder ger ett annat belopp. Det är beslutet som gäller; vår beräkning bygger på reglerna och uppgifterna i din akt.",
     "noResult": "Vi kunde inte räkna om beslutet med uppgifterna i din akt.",
     "open": "Öppna beslutet",
-    "trace": "Hur vår beräkning gjordes"
+    "trace": "Hur vår beräkning gjordes",
+    "chip": {
+      "matches": "Stämmer",
+      "differs": "Skiljer sig",
+      "none": "Inte omräknat"
+    }
   },
   "trace": {
     "show": "Så här räknades det ut",
