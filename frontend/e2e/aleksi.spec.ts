@@ -24,8 +24,17 @@ const DECISION =
 const AGENT_TIMEOUT = 180_000;
 
 // `RAINDEER_SCREENSHOTS=1 just e2e aleksi` also saves the decision's screenshots (task 10.5), the
-// draft's with its letter (task 10.11b), and the document's, the chat's and the sheets' (10.12b).
+// draft's with its letter (task 10.11b), the chat's and the sheets' (10.12b), and the document's
+// with its original (10.16).
 const SCREENSHOTS = process.env.RAINDEER_SCREENSHOTS === "1";
+
+// The full Chromium: Playwright's headless shell has no PDF viewer (`navigator.pdfViewerEnabled`
+// false), so the document's page would offer a link instead of showing the original (task 10.16).
+// Its window as tall as the tallest screenshot: beyond the window it repeats the page's top.
+test.use({
+  channel: "chromium",
+  launchOptions: { args: ["--window-size=1280,8000"] },
+});
 
 const sizes = [
   { device: "desktop", width: 1280, height: 900 },
@@ -34,9 +43,15 @@ const sizes = [
 
 /**
  * A screen at 1280 and 360 px in both themes with reduced motion; the screenshots if asked, as
- * `<shot>-<device>-<scheme>.png`.
+ * `<shot>-<device>-<scheme>.png`. `fullPage`: the desktop shot at its viewport, for a page sized
+ * to it (the original's frame, 10.16), which a stretched viewport would grow.
  */
-async function checkScreen(page: Page, step: string, shot: string) {
+async function checkScreen(
+  page: Page,
+  step: string,
+  shot: string,
+  { fullPage = false } = {},
+) {
   for (const colorScheme of ["light", "dark"] as const)
     for (const { device, width, height } of sizes)
       await test.step(`${step}, ${colorScheme}, ${width} px`, async () => {
@@ -45,14 +60,23 @@ async function checkScreen(page: Page, step: string, shot: string) {
         await expectNoSeriousViolations(page);
         if (device === "mobile") await expectNoOverflow(page);
         if (SCREENSHOTS) {
-          // The whole page in one viewport, so the fixed side bar and mobile bar sit where they do.
-          const full = await page.evaluate(
-            () => document.documentElement.scrollHeight,
-          );
-          await page.setViewportSize({ width, height: Math.max(height, full) });
+          const desktopPage = fullPage && device === "desktop";
+          if (!desktopPage) {
+            // The whole page in one viewport, so the fixed side bar and mobile bar sit where they do.
+            const full = await page.evaluate(
+              () => document.documentElement.scrollHeight,
+            );
+            await page.setViewportSize({
+              width,
+              height: Math.max(height, full),
+            });
+          }
+          // A page that got shorter (a review sent at its end) keeps its scroll.
+          await page.evaluate(() => window.scrollTo(0, 0));
           await page.screenshot({
             path: `../docs/tasks/screenshots/${shot}-${device}-${colorScheme}.png`,
             animations: "disabled",
+            fullPage: desktopPage,
           });
         }
       });
@@ -99,15 +123,45 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   await check(page);
   await page.getByLabel("Choose a file").setInputFiles(DECISION);
   await expect(page.getByText(/Waiting to be read|Being read/)).toBeVisible();
+  // At 1280 px the document's page shows the PDF in the browser's viewer, from the inline file.
+  const original = page.waitForResponse(
+    (response) =>
+      response.url().includes("/file?disposition=inline") &&
+      response.request().frame() !== page.mainFrame(),
+    { timeout: 45_000 },
+  );
   await page.getByRole("link", { name: /New document|decision/i }).click();
   await expect(page.getByRole("heading", { name: "Your review" })).toBeVisible({
     timeout: 45_000,
   });
-  await checkScreen(page, "document's review", "10.12b-document-review");
+  const file = await original;
+  expect(file.status()).toBe(200);
+  expect(file.headers()["content-type"]).toBe("application/pdf");
+  expect(file.headers()["content-disposition"]).toMatch(/^inline; /);
+  await expect(
+    page
+      .getByRole("region", { name: "The original" })
+      .locator('iframe[title="The original"]'),
+  ).toBeVisible();
+  await checkScreen(page, "document's review", "10.16-document-review", {
+    fullPage: true,
+  });
+  // The original stays whole in view while the review scrolls.
+  await page
+    .getByRole("button", { name: "Send the review" })
+    .scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  const box = await page
+    .getByRole("region", { name: "The original" })
+    .boundingBox();
+  expect(box!.y).toBeGreaterThanOrEqual(0);
+  expect(box!.y + box!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
   await page.getByRole("button", { name: "Send the review" }).click();
   await expect(page.getByText("Reviewed", { exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Decisions" })).toBeVisible();
-  await checkScreen(page, "document reviewed", "10.12b-document-reviewed");
+  await checkScreen(page, "document reviewed", "10.16-document-reviewed", {
+    fullPage: true,
+  });
 
   // Now: the decision's deadline, as a finding. (`new_decision` comes only with a letter that
   // revises an earlier one in the file; Aleksi's is the first.)

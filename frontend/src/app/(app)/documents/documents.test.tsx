@@ -537,11 +537,32 @@ const labelOf = (region: HTMLElement) =>
   document.getElementById(region.getAttribute("aria-labelledby") ?? "")
     ?.textContent ?? "";
 
+/** The browser the page sees: from `lg` or not, and whether it has a PDF viewer. */
+function browser({ wide, pdfViewer }: { wide: boolean; pdfViewer: boolean }) {
+  vi.stubGlobal("matchMedia", (media: string) => ({
+    matches: wide,
+    media,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+  Object.defineProperty(navigator, "pdfViewerEnabled", {
+    value: pdfViewer,
+    configurable: true,
+  });
+}
+
 describe("DocumentDetail", () => {
   // A block: Vitest would call a returned function (the mock) as the cleanup.
   beforeEach(() => {
     fetchMock.mockReset();
+    browser({ wide: true, pdfViewer: true });
   });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    Reflect.deleteProperty(navigator, "pdfViewerEnabled");
+  });
+
+  const INLINE = `/api/v1/documents/${DOC}/file?disposition=inline`;
 
   // Synthetic: a reviewed Kela decision and a value read with it.
   const detail: S["DocumentDetail"] = {
@@ -596,7 +617,7 @@ describe("DocumentDetail", () => {
         .getByRole("link", { name: "Download the original" })
         .getAttribute("href"),
     ).toBe(`/api/v1/documents/${DOC}/file`);
-    expect(await violations(container)).toEqual([]);
+    expect(await violations(container, { iframes: false })).toEqual([]);
   });
 
   it("lays the page out as a header band, the document's card and the values' cards", async () => {
@@ -611,6 +632,7 @@ describe("DocumentDetail", () => {
     // The document first: its state and file, then what was read from it.
     expect(regionNames()).toEqual([
       "This document",
+      "The original",
       "Values read",
       "Decisions",
     ]);
@@ -635,6 +657,68 @@ describe("DocumentDetail", () => {
       expect(region.getAttribute("data-slot")).toBe("card");
   });
 
+  it("shows a PDF in the browser's viewer, in a frame titled with the card's name", async () => {
+    serve({ detail });
+    const { container } = renderIn("en", <DocumentDetail id={DOC} />);
+    const original = await screen.findByRole("region", {
+      name: "The original",
+    });
+    const frame = within(original).getByTitle("The original");
+    expect(frame.tagName).toBe("IFRAME");
+    expect(frame.getAttribute("src")).toBe(INLINE);
+    expect(
+      within(original).queryByRole("link", { name: "Open the original" }),
+    ).toBeNull();
+    expect(await violations(container, { iframes: false })).toEqual([]);
+  });
+
+  it.each([
+    ["no PDF viewer", { wide: true, pdfViewer: false }],
+    ["below lg", { wide: false, pdfViewer: true }],
+  ])("offers to open a PDF in a new tab with %s", async (_, seen) => {
+    browser(seen);
+    serve({ detail });
+    const { container } = renderIn("en", <DocumentDetail id={DOC} />);
+    const original = await screen.findByRole("region", {
+      name: "The original",
+    });
+    const open = within(original).getByRole("link", {
+      name: "Open the original",
+    });
+    expect(open.getAttribute("href")).toBe(INLINE);
+    expect(open.getAttribute("target")).toBe("_blank");
+    expect(open.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(original.querySelector("iframe")).toBeNull();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it.each([
+    ["image/jpeg", true],
+    ["image/png", false],
+  ])("shows a %s as an image (from lg: %s)", async (mime, wide) => {
+    browser({ wide, pdfViewer: false });
+    serve({
+      detail: {
+        ...detail,
+        document: documentItem({ status: "reviewed", mime }),
+      },
+    });
+    const { container } = renderIn("en", <DocumentDetail id={DOC} />);
+    const original = await screen.findByRole("region", {
+      name: "The original",
+    });
+    expect(
+      within(original)
+        .getByRole("img", { name: "The original" })
+        .getAttribute("src"),
+    ).toBe(INLINE);
+    expect(original.querySelector("iframe")).toBeNull();
+    expect(
+      within(original).queryByRole("link", { name: "Open the original" }),
+    ).toBeNull();
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("says on an empty state when nothing was read", async () => {
     serve({
       detail: { ...detail, decisions: [], facts: [], missing_values: [] },
@@ -649,13 +733,18 @@ describe("DocumentDetail", () => {
     expect(container.querySelector('[data-slot="empty-state"]')).toBeTruthy();
   });
 
-  it("names the document's card in Finnish and Swedish", async () => {
+  it("names the document's cards in Finnish and Swedish", async () => {
     for (const locale of ["fi", "sv"] as const) {
       serve({ detail });
       const { unmount } = renderIn(locale, <DocumentDetail id={DOC} />);
       expect(
         await screen.findByRole("region", {
           name: messages[locale].documents.detail.document,
+        }),
+      ).toBeTruthy();
+      expect(
+        screen.getByRole("region", {
+          name: messages[locale].documents.detail.original,
         }),
       ).toBeTruthy();
       unmount();

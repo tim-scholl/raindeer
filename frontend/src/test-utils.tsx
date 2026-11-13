@@ -61,8 +61,12 @@ export async function textsOver(element: Element, ms = 1000) {
   return seen;
 }
 
-export async function violations(container: Element) {
-  const results = await axe.run(container);
+// `iframes: false` where a frame shows the browser's own content (a PDF): jsdom can't reach into it.
+export async function violations(
+  container: Element,
+  options: axe.RunOptions = {},
+) {
+  const results = await axe.run(container, options);
   return results.violations.map(
     (v) => `${v.id}: ${v.nodes.map((n) => n.html).join(", ")}`,
   );

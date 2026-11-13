@@ -5,14 +5,23 @@ import {
   ChevronRight,
   CircleCheck,
   Download,
+  ExternalLink,
   FileSearch,
+  FileText,
   ListChecks,
   Scale,
   type LucideIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 
 import { useValueFormat } from "@/components/objects/format";
 import { Period, Timestamp } from "@/components/objects/values";
@@ -106,30 +115,33 @@ export function DocumentDetail({ id }: { id: string }) {
           {t("reviewDone")}
         </p>
       )}
-      {/* The document's card first, so a phone reads its state before the review; from lg it
-          stands in the right column. */}
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-        <DetailCard
-          icon={TYPE_ICON[document.type]}
-          tone="neutral"
-          title={t("document")}
-          className="lg:col-start-2 lg:row-start-1"
-        >
-          <DocumentStatus document={document} />
-          {/* shortcut: a 404 or 503 from the file route downloads its JSON error; check the
-              response first if users meet it. */}
-          <a
-            href={`/api/v1/documents/${document.id}/file`}
-            download
-            className={buttonVariants({
-              variant: "outline",
-              className: "self-start",
-            })}
+      {/* The document's cards first, so a phone reads its state before the review; from lg they
+          stand in the right column and stay in view while the review scrolls. */}
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-10 lg:col-start-2 lg:row-start-1">
+          <DetailCard
+            icon={TYPE_ICON[document.type]}
+            tone="neutral"
+            title={t("document")}
           >
-            <Download aria-hidden />
-            {t("download")}
-          </a>
-        </DetailCard>
+            <DocumentStatus document={document} />
+            {/* shortcut: a 404 or 503 from the file route downloads its JSON error, and the
+                original's frame, image or new tab shows it; check the response first if users
+                meet it. */}
+            <a
+              href={`/api/v1/documents/${document.id}/file`}
+              download
+              className={buttonVariants({
+                variant: "outline",
+                className: "self-start",
+              })}
+            >
+              <Download aria-hidden />
+              {t("download")}
+            </a>
+          </DetailCard>
+          <Original document={document} />
+        </div>
         {(reviewing || read || document.status === "reviewed") && (
           <div className="flex min-w-0 flex-col gap-5 lg:col-start-1 lg:row-start-1">
             {reviewing ? (
@@ -149,23 +161,94 @@ export function DocumentDetail({ id }: { id: string }) {
   );
 }
 
+const noSubscription = () => () => {};
+
+/** Whether the screen is `lg` wide; false on the server, so the first render matches. */
+function useWide() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia("(min-width: 64rem)");
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia("(min-width: 64rem)").matches,
+    () => false,
+  );
+}
+
+/** Whether the browser shows a PDF itself (false on Android Chrome, for one). */
+function usePdfViewer() {
+  return useSyncExternalStore(
+    noSubscription,
+    () => navigator.pdfViewerEnabled === true,
+    () => false,
+  );
+}
+
+/**
+ * The original file: a PDF in the browser's own viewer from lg (no PDF.js, task 10.16), else a link
+ * to it in a new tab; an image is shown everywhere.
+ */
+function Original({ document }: { document: S["DocumentItem"] }) {
+  const t = useTranslations("documents.detail");
+  const wide = useWide();
+  const pdfViewer = usePdfViewer();
+  const src = `/api/v1/documents/${document.id}/file?disposition=inline`;
+  const title = t("original");
+  let shown: ReactNode;
+  if (document.mime !== "application/pdf")
+    shown = (
+      // The file route answers the image itself; next/image would only pass it through.
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={src}
+        alt={title}
+        className="w-full rounded-lg border border-border object-contain lg:max-h-[min(40rem,calc(100dvh-24rem))]"
+      />
+    );
+  else if (wide && pdfViewer)
+    shown = (
+      // The sticky column fits the viewport: 24rem is its top, the document's card and this head.
+      <iframe
+        src={src}
+        title={title}
+        className="h-[min(40rem,calc(100dvh-24rem))] min-h-72 w-full rounded-lg border border-border"
+      />
+    );
+  else
+    shown = (
+      <a
+        href={src}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={buttonVariants({ variant: "outline", className: "w-fit" })}
+      >
+        {t("openOriginal")}
+        <ExternalLink aria-hidden />
+      </a>
+    );
+  return (
+    <DetailCard icon={FileText} tone="neutral" title={title}>
+      {shown}
+    </DetailCard>
+  );
+}
+
 /** A card of the document's page: a region named by its head's title. */
 function DetailCard({
   icon,
   tone,
   title,
-  className,
   children,
 }: {
   icon: LucideIcon;
   tone?: "neutral";
   title: string;
-  className?: string;
   children: ReactNode;
 }) {
   const id = useId();
   return (
-    <Card role="region" aria-labelledby={id} className={className}>
+    <Card role="region" aria-labelledby={id}>
       <CardHead
         icon={icon}
         tone={tone}

@@ -1905,6 +1905,23 @@
               "format": "uuid",
               "title": "Document Id"
             }
+          },
+          {
+            "name": "disposition",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "inline",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Disposition"
+            }
           }
         ],
         "responses": {

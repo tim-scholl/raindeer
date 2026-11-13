@@ -44,4 +44,19 @@ globalThis.Request = class extends NodeRequest {
   }
 };
 
+// jsdom has no matchMedia: by default no media query matches (a phone's narrow screen). A test
+// that needs another screen stubs it (documents.test.tsx).
+if (typeof window !== "undefined" && !window.matchMedia)
+  window.matchMedia = (media: string) =>
+    ({
+      matches: false,
+      media,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    }) as MediaQueryList;
+
 afterEach(cleanup);

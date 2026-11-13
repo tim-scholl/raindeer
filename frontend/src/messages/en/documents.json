@@ -56,6 +56,8 @@
     "back": "All documents",
     "document": "This document",
     "download": "Download the original",
+    "original": "The original",
+    "openOriginal": "Open the original",
     "facts": "Values read",
     "decisions": "Decisions",
     "missing": "Values not found",

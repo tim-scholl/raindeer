@@ -1573,7 +1573,7 @@ Notes:
   stub sits in the review form's test, the one suite that renders the radio group inside a form.
 
 ## 10.16 The original in the app: a PDF or image shown beside its document
-Status: todo
+Status: in progress
 Depends on: 10.12b
 Suggested model: sonnet high
 
@@ -1600,15 +1600,66 @@ Files: `backend/src/raindeer/api/queries.py`, its route test, `backend/openapi.j
 `frontend/src/messages/*/documents.json`, `frontend/e2e/aleksi.spec.ts`.
 
 Done when:
-- [ ] A backend test: `disposition=inline` answers `inline`, no parameter answers `attachment`, both
+- [x] A backend test: `disposition=inline` answers `inline`, no parameter answers `attachment`, both
   with `no-store` and `nosniff`; another user's document is still refused
-- [ ] Vitest: the frame for a PDF with its title, the image for a JPEG or PNG, "Open the original"
+- [x] Vitest: the frame for a PDF with its title, the image for a JPEG or PNG, "Open the original"
   when the browser has no PDF viewer, axe clean
-- [ ] The Aleksi story sees the decision's PDF frame load the inline file on the review, and the
+- [x] The Aleksi story sees the decision's PDF frame load the inline file on the review, and the
   screen rule holds for the document's page (screenshots `10.16-document-*`)
-- [ ] `just lint test` green; `backend/openapi.json` and the generated client in step
+- [x] `just lint test` green; `backend/openapi.json` and the generated client in step
 
 Notes:
+- Done 2026-11-13 on `phase-10/ui-redesign`, waiting for the owner's look at the screenshots and
+  the sign-off of the texts below. Plan approved as proposed (the original's card after "This
+  document" in one column, so a phone shows both before the review).
+- What it is. `GET /v1/documents/{id}/file?disposition=inline` answers `inline; filename=...`;
+  any other value is a 422; without it the download is unchanged. The document's page: from `lg`
+  two equal columns, the right one sticky (`lg:top-10`, as the chat panel) with "This document" and
+  "The original" (a document icon, neutral). A PDF in a frame titled "The original" when the screen
+  is `lg` wide and `navigator.pdfViewerEnabled` is true (both read with `useSyncExternalStore`,
+  false on the server); otherwise "Open the original" (outline button, external-link icon, a new
+  tab with `noopener noreferrer`). A JPEG or PNG as an image, alt "The original", everywhere; from
+  `lg` capped at the frame's height. The frame's height is `min(40rem, 100dvh - 24rem)`, at least
+  18rem, so the sticky column fits the viewport (24rem: its top, the document's card and the head).
+  No `sandbox` on the frame: it would stop Chrome's viewer.
+- Outside the Files list: `frontend/vitest.setup.ts` (a default `matchMedia` that matches nothing:
+  jsdom has none, and `review-form.test.tsx` renders the document's page too);
+  `frontend/src/test-utils.tsx` (`violations` takes axe's options: `iframes: false` where the frame
+  shows the browser's viewer, which axe in jsdom can't enter).
+- The story runs on the full Chromium (`channel: "chromium"`, in `aleksi.spec.ts` only): Playwright's
+  headless shell has no PDF viewer (`pdfViewerEnabled` false), so the page would show the link. Its
+  window is 1280 x 8000: a screenshot taller than the window repeats the page's top at the bottom.
+  At desktop width it still did over the last ~88 px, so the 10.16 desktop shots are `fullPage` at
+  the 900 px viewport (`checkScreen`'s new `fullPage` option, owner's choice): the sticky side bar
+  ends at 900 px in them, as it does at the top of the page. The phone shots stretch the viewport as
+  before. The story's run saves the 10.5, 10.11b and 10.12b screenshots again too; those were
+  restored to their committed versions, unlooked-at changes not kept.
+- What the screenshots can't show (the task's known risk): the frame is Chrome's viewer; Firefox's
+  and Safari's look different. Android Chrome has no viewer, so a phone or tablet there gets the
+  link at any width. Inference, not verified: iPadOS Safari reports a viewer and is `lg` wide in
+  landscape, but has drawn a PDF in a frame as its first page only.
+- Known shortcut, as the download's: a 404 or 503 from the file route shows its JSON error in the
+  frame, the image or the new tab (the comment in `document-detail.tsx` says so).
+- Text for sign-off, fi, sv and en (fi and sv drafted by the agent):
+  - `documents.detail.original`: "The original" / "Alkuperäinen" / "Originalet"
+  - `documents.detail.openOriginal`: "Open the original" / "Avaa alkuperäinen" / "Öppna originalet"
+- Evidence: `test_queries_document_file.py` (inline with its header, `no-store` and `nosniff`;
+  another value 422; another user's document 404 with and without the parameter; the attachment
+  test unchanged), `documents.test.tsx` (the frame with its title and inline `src`; the link with
+  `target` and `rel` without a viewer and below `lg`; JPEG and PNG as an image from `lg` and below;
+  the regions in order with "The original"; its name in fi and sv; axe in each). `just lint test`
+  green (backend 8200 passed, 4 skipped; Vitest 669). `backend/openapi.json` and `schema.d.ts`
+  regenerated (`just openapi`, `pnpm gen:api`). Playwright on `just demo-up`: `aleksi.spec.ts` passed:
+  the frame's request answers 200, `application/pdf`, `inline`; the frame visible; with the review
+  scrolled the original's card stays whole in the 1280 x 720 viewport; the document's review and the
+  reviewed document at 1280 and 360 px in both themes with reduced motion, axe and no overflow.
+  Screenshots: `docs/tasks/screenshots/10.16-document-{review,reviewed}-{desktop,mobile}-{light,dark}.png`.
+- Review (`reviewer`, Opus): nothing blocking. Done: the fit check asserts the page scrolled; the
+  shortcut comment covers the frame; `DetailCard`'s unused `className` removed; the iPadOS note
+  above. Left: the new tab is announced only by the icon (as the Finlex link); the image's alt
+  repeats the card's name; below `lg` a portrait scan is uncapped before the review (the task shows
+  images there); the 24rem is measured in English, a longer fi or sv status line could push the
+  frame's foot below a short viewport.
 - Known risk: axe may scan into the browser's PDF viewer frame, and headless Chrome may draw the
   frame without its viewer; the story then checks the frame's request and answer, and the owner is
   told what the screenshots can't show.

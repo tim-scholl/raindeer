@@ -6,7 +6,7 @@ the same as a missing one.
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 import structlog
@@ -122,7 +122,10 @@ _FILE_EXTENSIONS = {"application/pdf": ".pdf", "image/jpeg": ".jpg", "image/png"
     },
 )
 async def get_document_file(
-    document_id: UUID, principal: Signed_in, services: Services
+    document_id: UUID,
+    principal: Signed_in,
+    services: Services,
+    disposition: Literal["inline"] | None = None,
 ) -> Response:
     try:
         async with _view(services, principal) as ctx:
@@ -134,11 +137,13 @@ async def get_document_file(
         ) from None
     # The original name isn't stored (ADR-0015); the download is named by the id.
     name = f"document-{file.document_id}{_FILE_EXTENSIONS.get(file.mime, '')}"
+    # Inline for the document's page, which shows the original (task 10.16); a download otherwise.
+    shown = disposition or "attachment"
     return Response(
         content=file.data,
         media_type=file.mime,
         headers={
-            "Content-Disposition": f'attachment; filename="{name}"',
+            "Content-Disposition": f'{shown}; filename="{name}"',
             "Cache-Control": "no-store",
             "X-Content-Type-Options": "nosniff",
         },

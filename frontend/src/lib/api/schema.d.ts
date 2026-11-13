@@ -6259,7 +6259,9 @@ export interface operations {
     };
     get_document_file: {
         parameters: {
-            query?: never;
+            query?: {
+                disposition?: "inline" | null;
+            };
             header?: never;
             path: {
                 document_id: string;
