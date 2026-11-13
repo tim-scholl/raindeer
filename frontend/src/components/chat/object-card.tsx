@@ -8,7 +8,10 @@ import { useEffect, useRef, useState } from "react";
 
 import type { OnRun } from "@/components/objects/action-buttons";
 import { FindingCard } from "@/components/objects/finding-card";
+import { OBJECT_ICON } from "@/components/provenance/object-icon";
 import { ProvenanceDrawer } from "@/components/provenance/provenance-drawer";
+import { Card } from "@/components/ui/card";
+import { IconTile } from "@/components/ui/icon-tile";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { unwrap } from "@/lib/api/use-command";
@@ -103,14 +106,14 @@ function ProposalOutcome({
   const said = useRef<HTMLParagraphElement>(null);
   useEffect(() => said.current?.focus(), []);
   return (
-    <div className="flex items-center justify-between gap-3 rounded-[10px] border border-border bg-card px-3.5 py-2">
+    <Card className="motion-enter flex-row items-center justify-between gap-3 rounded-xl px-3 py-2">
       <p
         ref={said}
         role="status"
         tabIndex={-1}
         className="flex items-center gap-2 font-medium"
       >
-        <CircleCheck aria-hidden className="size-4 shrink-0 text-primary" />
+        <IconTile icon={CircleCheck} tone="success" size="sm" />
         {outcome.dismissed
           ? t("proposal.dismissed")
           : t("proposal.accepted", { command: outcome.command })}
@@ -126,7 +129,7 @@ function ProposalOutcome({
           </span>
         </button>
       </ProvenanceDrawer>
-    </div>
+    </Card>
   );
 }
 
@@ -135,13 +138,19 @@ function ObjectCard({ object }: { object: S["ObjectRef"] }) {
   const to = href[object.type]?.(object.id);
   const name = <ObjectName object={object} />;
   return (
-    <div className="flex items-center justify-between gap-3 rounded-[10px] border border-border bg-card px-3.5 py-2">
+    <Card className="flex-row items-center gap-3 rounded-xl px-3 py-2">
+      <IconTile icon={OBJECT_ICON[object.type]} tone="neutral" size="sm" />
       {to ? (
-        <Link href={to} className="font-medium first-letter:uppercase">
+        <Link
+          href={to}
+          className="min-w-0 grow font-medium first-letter:uppercase"
+        >
           {name}
         </Link>
       ) : (
-        <span className="font-medium first-letter:uppercase">{name}</span>
+        <span className="min-w-0 grow font-medium first-letter:uppercase">
+          {name}
+        </span>
       )}
       <ProvenanceDrawer of={object}>
         <button
@@ -152,6 +161,6 @@ function ObjectCard({ object }: { object: S["ObjectRef"] }) {
           <span className="sr-only">: {name}</span>
         </button>
       </ProvenanceDrawer>
-    </div>
+    </Card>
   );
 }

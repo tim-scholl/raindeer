@@ -54,6 +54,7 @@
   "detail": {
     "loading": "Ladataan asiakirjaa…",
     "back": "Kaikki asiakirjat",
+    "document": "Tämä asiakirja",
     "download": "Lataa alkuperäinen",
     "facts": "Luetut tiedot",
     "decisions": "Päätökset",

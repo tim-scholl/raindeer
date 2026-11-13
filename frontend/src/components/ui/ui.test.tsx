@@ -113,6 +113,25 @@ describe("SegmentedControl", () => {
     // Radix moves the roving focus on the next tick.
     await waitFor(() => expect(onValueChange).toHaveBeenCalledWith("b"));
   });
+
+  it("takes its name from another element", () => {
+    render(
+      <>
+        <span id="letters-name">Letters</span>
+        <SegmentedControl
+          labelledBy="letters-name"
+          value="a"
+          onValueChange={() => undefined}
+          options={options}
+        />
+      </>,
+    );
+    expect(
+      screen
+        .getByRole("radiogroup", { name: "Letters" })
+        .hasAttribute("aria-label"),
+    ).toBe(false);
+  });
 });
 
 describe("FilterChips", () => {

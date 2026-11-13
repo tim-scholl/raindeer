@@ -54,6 +54,7 @@
   "detail": {
     "loading": "Loading the document…",
     "back": "All documents",
+    "document": "This document",
     "download": "Download the original",
     "facts": "Values read",
     "decisions": "Decisions",

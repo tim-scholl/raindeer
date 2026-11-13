@@ -1,12 +1,23 @@
 "use client";
 
 import { useQueries } from "@tanstack/react-query";
+import {
+  Check,
+  FileQuestion,
+  ListChecks,
+  Pencil,
+  Scale,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { Period } from "@/components/objects/values";
 import { ProvenanceBadge } from "@/components/provenance/provenance-badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHead } from "@/components/ui/card";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { errorKey, unwrap, useCommand } from "@/lib/api/use-command";
@@ -24,8 +35,9 @@ import {
 
 type S = components["schemas"];
 
-const card =
-  "flex min-w-0 flex-col gap-3 rounded-[10px] border border-border bg-card px-4 py-3";
+// A card's entries as rows split by a line.
+const row =
+  "flex min-w-0 flex-col border-t border-border pt-4 first:border-t-0 first:pt-0";
 const field =
   "min-h-11 rounded-[10px] border border-input bg-card px-4 aria-invalid:border-destructive disabled:opacity-50";
 const option = "flex min-h-11 items-center gap-3";
@@ -129,7 +141,7 @@ function Form({
         <p className="text-sm text-muted-foreground">{t("intro")}</p>
       </div>
       {facts.length > 0 && (
-        <Section title={tDetail("facts")}>
+        <Section icon={ListChecks} title={tDetail("facts")}>
           {facts.map((fact) => (
             <FactReview
               key={fact.id}
@@ -142,7 +154,11 @@ function Form({
         </Section>
       )}
       {detail.missing_values.length > 0 && (
-        <Section title={tDetail("missing")} hint={tDetail("missingHint")}>
+        <Section
+          icon={FileQuestion}
+          title={tDetail("missing")}
+          hint={tDetail("missingHint")}
+        >
           {detail.missing_values.map((value) => (
             <MissingReview
               key={missingId(value)}
@@ -155,7 +171,7 @@ function Form({
         </Section>
       )}
       {decisions.length > 0 && (
-        <Section title={tDetail("decisions")}>
+        <Section icon={Scale} title={tDetail("decisions")}>
           {decisions.map((decision) => (
             <DecisionReview
               key={decision.id}
@@ -192,52 +208,41 @@ function Form({
   );
 }
 
+/** One part of the review on a card: a region named by its head, its entries as rows. */
 function Section({
+  icon,
   title,
   hint,
   children,
 }: {
+  icon: LucideIcon;
   title: string;
   hint?: string;
   children: ReactNode;
 }) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-3">
-      <h3 id={id} className="type-item">
-        {title}
-      </h3>
-      {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
-      <ul className="flex flex-col gap-3">{children}</ul>
-    </section>
+    <Card role="region" aria-labelledby={id}>
+      <CardHead
+        icon={icon}
+        title={title}
+        titleId={id}
+        level={3}
+        className="items-center"
+      />
+      <CardContent>
+        {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
+        <ul className="flex flex-col gap-4">{children}</ul>
+      </CardContent>
+    </Card>
   );
 }
 
-/** One choice of a radio group, as large as a touch target. */
-function Choice({
-  name,
-  checked,
-  onChange,
-  children,
-}: {
-  name: string;
-  checked: boolean;
-  onChange: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <label className={option}>
-      <input
-        type="radio"
-        name={name}
-        checked={checked}
-        onChange={onChange}
-        className="size-4 accent-primary"
-      />
-      {children}
-    </label>
-  );
-}
+const choiceIcon: Record<S["FactAction"], LucideIcon> = {
+  confirm: Check,
+  correct: Pencil,
+  dismiss: X,
+};
 
 /** A labelled field with its unit and, when it holds no answer, what to enter. */
 function Labelled({
@@ -353,13 +358,13 @@ function FactReview({
   const t = useTranslations("documents.review");
   const label = useFactLabel();
   const valueOf = useFactValue();
-  const name = useId();
+  const legend = useId();
   const answer = draft.facts[fact.id];
   const actions: S["FactAction"][] = ["confirm", "correct", "dismiss"];
   return (
-    <li className={card}>
+    <li className={row}>
       <fieldset className="flex min-w-0 flex-col gap-2">
-        <legend className="text-sm text-muted-foreground">
+        <legend id={legend} className="text-sm text-muted-foreground">
           {label(fact.key)}
         </legend>
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -374,22 +379,22 @@ function FactReview({
             <Period value={{ start: fact.valid_from, end: fact.valid_to }} />
           </span>
         )}
-        <div className="flex flex-wrap gap-x-6">
-          {actions.map((action) => (
-            <Choice
-              key={action}
-              name={name}
-              checked={answer.action === action}
-              onChange={() =>
-                update((d) => {
-                  d.facts[fact.id].action = action;
-                })
-              }
-            >
-              {t(`fact.${action}`)}
-            </Choice>
-          ))}
-        </div>
+        <SegmentedControl
+          labelledBy={legend}
+          value={answer.action}
+          onValueChange={(action) =>
+            update((d) => {
+              d.facts[fact.id].action = action;
+            })
+          }
+          options={actions.map((action) => ({
+            value: action,
+            label: t(`fact.${action}`),
+            icon: choiceIcon[action],
+          }))}
+          size="lg"
+          className="max-w-full flex-wrap"
+        />
         {answer.action === "correct" && (
           <ValueInput
             type={fact.value.type}
@@ -428,7 +433,7 @@ function MissingReview({
       Object.assign(d.missing[id], change);
     });
   return (
-    <li className={card}>
+    <li className={row}>
       <fieldset className="flex min-w-0 flex-col gap-2">
         <legend className="font-medium">{label(value.key)}</legend>
         {value.validity_known && value.valid_from && (
@@ -525,7 +530,7 @@ function DecisionReview({
   const t = useTranslations("documents.review");
   const tDocuments = useTranslations("documents");
   const tObjects = useTranslations("objects");
-  const name = useId();
+  const legend = useId();
   const answer = draft.decisions[decision.id];
   const actions: S["DecisionAction"][] = ["confirm", "dismiss"];
   const choices: Partial<Record<keyof DecisionText, [string, string][]>> = {
@@ -542,9 +547,9 @@ function DecisionReview({
   const fields = Object.keys(answer.text) as (keyof DecisionText)[];
 
   return (
-    <li className={card}>
+    <li className={row}>
       <fieldset className="flex min-w-0 flex-col gap-3">
-        <legend className="font-medium first-letter:uppercase">
+        <legend id={legend} className="font-medium first-letter:uppercase">
           {tDocuments("detail.decision", {
             benefit: decision.benefit
               ? tObjects(`benefit.${decision.benefit}`)
@@ -554,26 +559,29 @@ function DecisionReview({
               : tDocuments("detail.unknownAuthority"),
           })}
         </legend>
-        <ProvenanceBadge
-          kind="document"
-          of={{ type: "decision", id: decision.id }}
+        {/* A flex row, so the badge keeps its own width in the column. */}
+        <span className="flex">
+          <ProvenanceBadge
+            kind="document"
+            of={{ type: "decision", id: decision.id }}
+          />
+        </span>
+        <SegmentedControl
+          labelledBy={legend}
+          value={answer.action}
+          onValueChange={(action) =>
+            update((d) => {
+              d.decisions[decision.id].action = action;
+            })
+          }
+          options={actions.map((action) => ({
+            value: action,
+            label: t(`decision.${action}`),
+            icon: choiceIcon[action],
+          }))}
+          size="lg"
+          className="max-w-full flex-wrap"
         />
-        <div className="flex flex-wrap gap-x-6">
-          {actions.map((action) => (
-            <Choice
-              key={action}
-              name={name}
-              checked={answer.action === action}
-              onChange={() =>
-                update((d) => {
-                  d.decisions[decision.id].action = action;
-                })
-              }
-            >
-              {t(`decision.${action}`)}
-            </Choice>
-          ))}
-        </div>
         {answer.action === "confirm" && (
           <div className="grid gap-3 sm:grid-cols-2">
             {fields.map((key) => {
@@ -632,7 +640,7 @@ function DecisionReview({
           </div>
         )}
         {decision.legal_basis.length > 0 && (
-          <div className="flex flex-col gap-1 text-sm">
+          <div className="flex flex-col gap-1 rounded-xl bg-secondary px-4 py-3 text-sm">
             <span className="text-muted-foreground">{t("legalBasis")}</span>
             <ul>
               {decision.legal_basis.map((basis) => (

@@ -441,7 +441,10 @@ describe("Claims", () => {
     await within(dialog).findByRole("heading", { name: "Muutoksenhaku" });
     // `valid_to` is exclusive: shown as the day it no longer applies.
     expect(dialog.textContent).toContain(
-      "In force from January 1, 2015, no longer in force from January 1, 2026 · A newer version exists",
+      "In force from January 1, 2015, no longer in force from January 1, 2026",
+    );
+    expect(dialog.querySelector('[data-slot="status-chip"]')?.textContent).toBe(
+      "A newer version exists",
     );
   });
 

@@ -23,8 +23,8 @@ const DECISION =
 // `just demo-record` the models are live (evals/fixtures/llm/demo/README.md).
 const AGENT_TIMEOUT = 180_000;
 
-// `RAINDEER_SCREENSHOTS=1 just e2e aleksi` also saves the decision's screenshots (task 10.5) and
-// the draft's with its letter (task 10.11b).
+// `RAINDEER_SCREENSHOTS=1 just e2e aleksi` also saves the decision's screenshots (task 10.5), the
+// draft's with its letter (task 10.11b), and the document's, the chat's and the sheets' (10.12b).
 const SCREENSHOTS = process.env.RAINDEER_SCREENSHOTS === "1";
 
 const sizes = [
@@ -103,9 +103,11 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   await expect(page.getByRole("heading", { name: "Your review" })).toBeVisible({
     timeout: 45_000,
   });
-  await check(page);
+  await checkScreen(page, "document's review", "10.12b-document-review");
   await page.getByRole("button", { name: "Send the review" }).click();
   await expect(page.getByText("Reviewed", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Decisions" })).toBeVisible();
+  await checkScreen(page, "document reviewed", "10.12b-document-reviewed");
 
   // Now: the decision's deadline, as a finding. (`new_decision` comes only with a letter that
   // revises an earlier one in the file; Aleksi's is the first.)
@@ -150,7 +152,7 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   await expect(
     page.getByRole("dialog").getByRole("heading", { name: /§/ }),
   ).toBeVisible();
-  await check(page);
+  await checkScreen(page, "section sheet", "10.12b-section");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
 
@@ -165,16 +167,30 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   const accept = chat.getByRole("button", { name: "Accept" });
   await expect(accept).toBeVisible({ timeout: AGENT_TIMEOUT });
   await expect(chat.getByText("Mentioned in this answer")).toBeVisible();
-  await expectNoSeriousViolations(page);
-  // The same thread in the phone's sheet.
-  await page.setViewportSize({ width: 360, height: 780 });
-  await page.getByRole("button", { name: "Ask about this decision" }).click();
-  await expect(
-    page.getByRole("dialog").getByRole("button", { name: "Accept" }),
-  ).toBeVisible();
-  await expectNoSeriousViolations(page);
-  await expectNoOverflow(page);
-  await page.keyboard.press("Escape");
+  // At 360 px the panel is a button at the foot of the page.
+  await checkScreen(page, "chat", "10.12b-chat");
+  // The same thread in the phone's sheet, a phone's only.
+  for (const colorScheme of ["light", "dark"] as const)
+    await test.step(`chat sheet, ${colorScheme}, 360 px`, async () => {
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+      await page.setViewportSize({ width: 360, height: 780 });
+      await page
+        .getByRole("button", { name: "Ask about this decision" })
+        .click();
+      await expect(
+        page.getByRole("dialog").getByRole("button", { name: "Accept" }),
+      ).toBeVisible();
+      await expectNoSeriousViolations(page);
+      await expectNoOverflow(page);
+      if (SCREENSHOTS)
+        await page.screenshot({
+          path: `../docs/tasks/screenshots/10.12b-chat-sheet-mobile-${colorScheme}.png`,
+          animations: "disabled",
+        });
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toBeHidden();
+    });
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: null });
   await page.setViewportSize({ width: 1280, height: 720 });
 
   // Accepted from the chat (instead of the page's "Track deadline"): tracked without a reload.
@@ -299,7 +315,10 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   await expect(
     page.getByRole("dialog", { name: "Where this comes from" }),
   ).toBeVisible();
-  await check(page);
+  await expect(
+    page.getByRole("dialog").getByRole("list").first(),
+  ).toBeVisible();
+  await checkScreen(page, "provenance drawer", "10.12b-provenance");
   await page.keyboard.press("Escape");
 
   // Switch to Finnish; the rest of the story is in Finnish.

@@ -235,6 +235,38 @@ describe("ChatPanel", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("is a card with a head, its objects on cards, and asks from one bar", async () => {
+    serve();
+    renderIn("en", <ChatPanel context={DECISION} />);
+    const { panel } = await ask();
+    await within(panel).findByText(/Voit valittaa päätöksestä/);
+
+    expect(panel.getAttribute("data-slot")).toBe("card");
+    const head = panel.querySelector('[data-slot="card-head"]')!;
+    expect(
+      within(head as HTMLElement).getByRole("heading", { level: 2 })
+        .textContent,
+    ).toBe("Ask about this decision");
+    expect(head.querySelector('[data-slot="icon-tile"]')).toBeTruthy();
+    // The question and its button in one form, the button named by its word.
+    const question = within(panel).getByRole("textbox", {
+      name: "Your question",
+    });
+    expect(
+      within(question.closest("form")!).getByRole("button", { name: "Ask" }),
+    ).toBeTruthy();
+    // An object the answer names: a card with its type's icon, its link and its origin.
+    const card = within(panel)
+      .getByRole("link", { name: "Deadline" })
+      .closest<HTMLElement>('[data-slot="card"]')!;
+    expect(card.querySelector('[data-slot="icon-tile"]')).toBeTruthy();
+    expect(
+      within(card).getByRole("button", {
+        name: "Where this comes from: Deadline",
+      }),
+    ).toBeTruthy();
+  });
+
   // Task A.6: each card names its object from the view its page reads.
   it("names each object a chat can show from its page's view", async () => {
     serve({

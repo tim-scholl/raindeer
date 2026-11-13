@@ -145,6 +145,26 @@ describe("ProvenanceBadge", () => {
     );
   });
 
+  it("draws the chain as steps, each with its object's icon", async () => {
+    fetchMock.mockResolvedValue(Response.json(factFromUser));
+    const dialog = await openFor("user", /^Told by you\./);
+    const chain = within(dialog)
+      .getAllByRole("list")
+      .find((list) => list.tagName === "OL")!;
+    const items = within(chain)
+      .getAllByRole("listitem")
+      .filter((li) => li.parentElement === chain);
+    expect(items).toHaveLength(2);
+    for (const item of items)
+      expect(item.querySelector('[data-slot="icon-tile"]')).toBeTruthy();
+    // The sheet's head has an icon of its own beside the title.
+    expect(
+      dialog.querySelector(
+        '[data-slot="sheet-header"] [data-slot="icon-tile"]',
+      ),
+    ).toBeTruthy();
+  });
+
   it("says so when the chain can't be loaded", async () => {
     fetchMock.mockResolvedValue(
       Response.json({ detail: "not_found" }, { status: 404 }),

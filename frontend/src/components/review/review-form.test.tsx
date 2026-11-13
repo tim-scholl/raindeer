@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -16,6 +16,16 @@ const fetchMock = vi.hoisted(() => {
   globalThis.fetch = mock as unknown as typeof fetch;
   return mock;
 });
+
+// Radix's radio group measures its hidden form input; jsdom has no ResizeObserver.
+vi.stubGlobal(
+  "ResizeObserver",
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  },
+);
 
 /** The API with `detail` and the recorded decision; returns the review inputs it was sent. */
 function serve(
@@ -70,6 +80,54 @@ describe("ReviewForm", () => {
       expect(await violations(container)).toEqual([]);
     },
   );
+
+  it("puts each part of the review on a card, the choices as one control per value", async () => {
+    const detail = documents.rental_agreement;
+    serve(detail);
+    await show(detail);
+    const form = screen.getByRole("form", { name: "Your review" });
+    const cards = within(form).getAllByRole("region");
+    expect(
+      cards.map((card) => within(card).getByRole("heading").textContent),
+    ).toEqual(["Values read", "Values not found"]);
+    for (const card of cards) {
+      expect(card.getAttribute("data-slot")).toBe("card");
+      expect(within(card).getByRole("heading").tagName).toBe("H3");
+    }
+    // The choice is a radio group named by its value's legend; "Right" is chosen at first.
+    const value = within(cards[0]).getAllByRole("group")[0];
+    const choices = within(value).getByRole("radiogroup");
+    expect(choices.getAttribute("aria-labelledby")).toBe(
+      value.querySelector("legend")?.id,
+    );
+    expect(
+      within(choices)
+        .getAllByRole("radio")
+        .map((radio) => [
+          radio.textContent,
+          radio.getAttribute("aria-checked"),
+        ]),
+    ).toEqual([
+      ["Right", "true"],
+      ["Change", "false"],
+      ["Remove", "false"],
+    ]);
+    // The arrow keys move the choice, and the correction's field opens.
+    within(choices).getByRole("radio", { name: "Right" }).focus();
+    // Each a touch target on a phone (44 px).
+    for (const radio of within(choices).getAllByRole("radio"))
+      expect(radio.getAttribute("data-size")).toBe("lg");
+    // Held, as a person presses it; Radix moves the roving focus on the next tick.
+    await userEvent.keyboard("{ArrowRight>}");
+    await waitFor(() =>
+      expect(
+        within(choices)
+          .getByRole("radio", { name: "Change" })
+          .getAttribute("aria-checked"),
+      ).toBe("true"),
+    );
+    expect(within(value).getByLabelText("Correct value")).toBeTruthy();
+  });
 
   it("sends a decision's corrections and then shows the document reviewed", async () => {
     const detail = documents.kela_decision;
@@ -168,12 +226,14 @@ describe("ReviewForm", () => {
     const amount = screen.getByRole("group", { name: "Recent large expense" });
     const kind = screen.getByRole("group", { name: "Kind of expense" });
 
-    await userEvent.click(within(amount).getByLabelText("Change"));
+    await userEvent.click(
+      within(amount).getByRole("radio", { name: "Change" }),
+    );
     const input = within(amount).getByLabelText("Correct value");
     expect((input as HTMLInputElement).value).toBe("1245,60");
     await userEvent.clear(input);
     await userEvent.type(input, "1300");
-    await userEvent.click(within(kind).getByLabelText("Remove"));
+    await userEvent.click(within(kind).getByRole("radio", { name: "Remove" }));
     await submit();
 
     await screen.findByText("Review saved.");

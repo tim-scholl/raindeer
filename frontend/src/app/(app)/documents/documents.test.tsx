@@ -599,6 +599,69 @@ describe("DocumentDetail", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("lays the page out as a header band, the document's card and the values' cards", async () => {
+    serve({ detail });
+    const { container } = renderIn("en", <DocumentDetail id={DOC} />);
+    await screen.findByRole("heading", { level: 1, name: "Kela decision" });
+    expect(
+      container
+        .querySelector('[data-slot="page-header"]')
+        ?.hasAttribute("data-band"),
+    ).toBe(true);
+    // The document first: its state and file, then what was read from it.
+    expect(regionNames()).toEqual([
+      "This document",
+      "Values read",
+      "Decisions",
+    ]);
+    const own = screen.getByRole("region", { name: "This document" });
+    expect(within(own).getByText("Reviewed")).toBeTruthy();
+    expect(
+      within(own).getByRole("link", { name: "Download the original" }),
+    ).toBeTruthy();
+    const values = screen.getByRole("region", { name: "Values read" });
+    expect(within(values).getAllByRole("listitem")).toHaveLength(1);
+    const decisions = screen.getByRole("region", { name: "Decisions" });
+    expect(
+      within(decisions)
+        .getByRole("link", { name: "housing allowance · Kela" })
+        .getAttribute("href"),
+    ).toBe("/decisions/0190a000-0000-7000-8000-000000000010");
+    // The capital comes from CSS: only a block's first letter can take it.
+    const name = within(decisions).getByText("housing allowance · Kela");
+    expect(name.tagName).toBe("SPAN");
+    expect(name.className).toContain("first-letter:uppercase");
+    for (const region of [own, values, decisions])
+      expect(region.getAttribute("data-slot")).toBe("card");
+  });
+
+  it("says on an empty state when nothing was read", async () => {
+    serve({
+      detail: { ...detail, decisions: [], facts: [], missing_values: [] },
+    });
+    const { container } = renderIn("en", <DocumentDetail id={DOC} />);
+    expect(
+      await screen.findByRole("heading", {
+        level: 2,
+        name: "Nothing was read from this document.",
+      }),
+    ).toBeTruthy();
+    expect(container.querySelector('[data-slot="empty-state"]')).toBeTruthy();
+  });
+
+  it("names the document's card in Finnish and Swedish", async () => {
+    for (const locale of ["fi", "sv"] as const) {
+      serve({ detail });
+      const { unmount } = renderIn(locale, <DocumentDetail id={DOC} />);
+      expect(
+        await screen.findByRole("region", {
+          name: messages[locale].documents.detail.document,
+        }),
+      ).toBeTruthy();
+      unmount();
+    }
+  });
+
   it("says a type that isn't read is stored, and offers no retry", async () => {
     serve({
       detail: {

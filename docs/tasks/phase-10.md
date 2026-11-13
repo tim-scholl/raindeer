@@ -1510,7 +1510,7 @@ Notes:
   shared `checkScreen` beside the specs' own copies, for 10.13's pass.
 
 ## 10.12b The document's page, the review form, chat and the sheets
-Status: todo
+Status: in progress
 Depends on: 10.12a, 10.5
 Suggested model: sonnet high
 
@@ -1521,10 +1521,56 @@ Files: `frontend/src/app/(app)/documents/[id]/`, `frontend/src/components/review
 `frontend/src/components/chat/`, `frontend/src/components/provenance/`.
 
 Done when:
-- [ ] The screen rule holds for each of these screens and dialogs
-- [ ] The demo story's review, chat and provenance steps pass with their changes
+- [x] The screen rule holds for each of these screens and dialogs
+- [x] The demo story's review, chat and provenance steps pass with their changes
 
 Notes:
+- Done 2026-11-13 on `phase-10/ui-redesign`, waiting for the owner's look at the screenshots and
+  the sign-off of the text below. Plan approved as proposed (the shared `SegmentedControl` for
+  the review's choices, the shared `Sheet` left as it is).
+- What it is. The document's page (`documents/[id]/document-detail.tsx`): header band with the type
+  and the received time; a "This document" card (the type's icon, the status chip, the delay or
+  failure line, the retry, the download with an icon), first in the reading order so a phone shows
+  the state before the review, and in the right column from `lg` (so from `lg` the focus order runs
+  right, then left); after review "Values read" and "Decisions" as cards with rows split by lines,
+  each decision's name a link with a chevron; "Nothing was read" on `EmptyState`; "Review saved."
+  with a check icon, still focused. The review form: each part (values read, values not found,
+  decisions) a region card with a level-3 `CardHead`; the answers as `SegmentedControl` with icons,
+  a radio group named by the value's legend (new `labelledBy` prop) at 44 px (new `size="lg"`, the
+  touch target the old radios had); the legal basis on a tinted ground. Chat: the side panel on the
+  card surface with a head; the question in a brand-subtle bubble; the question and "Ask" as one bar;
+  messages enter with `motion-enter`; the phone's button a floating pill on the blurred surface; the
+  object cards on `Card` with an icon per object type (`provenance/object-icon.ts`). The provenance
+  drawer: an icon in its head, the chain as steps joined by a line, each with its object's icon. The
+  section sheet: the statute's name above the title (in the law's language), the section's text on a
+  tinted ground, the version's flags as status chips, Finlex as an outline button.
+- Fixed on the way (both already wrong before this task): the phone's chat sheet grew past the top
+  of the screen with a long thread (the sheet's `data-[side=bottom]:h-auto` beat the chat's height),
+  hiding its title and close button; the provenance drawer and the section sheet were three
+  quarters wide on a phone and `max-w-sm` on a desktop (the same cause). Now set by side.
+- Outside the Files list: `components/ui/segmented-control.tsx` (`labelledBy`, `size`) and its test;
+  `components/objects/claims.test.tsx` (the flag is a chip now, not appended to the validity line).
+  The 10.5 decision screenshots changed with the chat panel and are saved again.
+- Text for sign-off, fi, sv and en (fi and sv drafted by the agent):
+  - `documents.detail.document`: "This document" / "Tämä asiakirja" / "Det här dokumentet"
+- Evidence: `documents.test.tsx` (the header band; the regions in order, each a card; the decision
+  link; the empty state; the card's name in fi and sv), `review-form.test.tsx` (each part a region
+  card with an h3; the radio group named by the legend, 44 px, the arrow keys; the existing flows
+  with the choices as radios), `ui.test.tsx` (`labelledBy`), `chat-panel.test.tsx` (the card and its
+  head, the bar, the object card's icon and origin), `provenance-drawer.test.tsx` (a step per object
+  with its icon, the head's icon), `section-version-sheet.test.tsx` (new: the statute above the title
+  in Finnish, the text's ground, the flags as chips, axe). `just lint test` green (backend 8197
+  passed, 4 skipped; Vitest 664). Playwright on `just demo-up`: `aleksi.spec.ts` (each screen at 1280
+  and 360 px in both themes with reduced motion, axe and no overflow: the document's review, the
+  reviewed document, the section sheet, the chat, the phone's chat sheet, the provenance drawer) and
+  `documents.spec.ts` passed. Screenshots:
+  `docs/tasks/screenshots/10.12b-{document-review,document-reviewed,chat,section,provenance}-{desktop,mobile}-{light,dark}.png`
+  and `10.12b-chat-sheet-mobile-{light,dark}.png`.
+- Review (`reviewer`, Opus): nothing blocking. Done: the decision's name lost its capital as a flex
+  link (now on a span inside it); the review's answers back to 44 px. For the owner's look: the
+  statute's name in the section sheet is set as the tracked capitals of `type-eyebrow`. Left: the
+  chat's aside repeats `Card`'s classes (an `aside` can't be `Card`'s `div`); the `ResizeObserver`
+  stub sits in the review form's test, the one suite that renders the radio group inside a form.
 
 ## 10.13 Wrap-up: the stories, both themes, the sign-off
 Status: todo
