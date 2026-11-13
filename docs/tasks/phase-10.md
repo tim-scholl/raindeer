@@ -1682,7 +1682,7 @@ share stays as written here:
 - `docs/implementation-plan.md` and `STATUS.md` with the outcome.
 
 ## 10.13a The stories: both themes, both widths, reduced motion
-Status: in progress
+Status: done
 Depends on: 10.3–10.12, 10.14, 10.15, 10.16
 Suggested model: sonnet high
 
@@ -1709,6 +1709,8 @@ Done when:
 - [x] `just lint test` green
 
 Notes:
+- Done 2026-11-13 on `phase-10/ui-redesign`. The owner approved the screenshots
+  (`10.13a-landing-fi-mobile-<light|dark>.png`) on 2026-11-13; no text changed.
 - Evidence (2026-11-13, on `just demo-up` in replay): `playwright test aleksi sign-up
   --repeat-each=2`, 8 passed (7.5 min): each story twice in a row in the `default` project and
   twice in `reduced-motion`. `now`, `settings`, `pages` and `landing` (which use the changed
