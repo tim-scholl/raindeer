@@ -14,6 +14,7 @@ import {
 } from "@/i18n/locale";
 import { api } from "@/lib/api/client";
 import { errorKey, unwrap, useCommand } from "@/lib/api/use-command";
+import { cn } from "@/lib/utils";
 
 /**
  * Language and plain language (`update_preferences`), then on to the questionnaire; in
@@ -60,13 +61,20 @@ export function PreferencesForm({ settings = false }: { settings?: boolean }) {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-6">
-      <fieldset className="flex flex-col gap-2">
+      <fieldset className="grid gap-2 sm:grid-cols-3">
         <legend className="mb-2 font-medium">{t("language")}</legend>
         {locales.map((option) => (
           <label
             key={option}
             lang={option}
-            className="flex min-h-11 items-center gap-3 rounded-[10px] border border-input bg-card px-4"
+            // The chosen language is the one that leads, as `Card`'s `highlighted`.
+            data-highlighted={locale === option || undefined}
+            className={cn(
+              "flex min-h-11 items-center gap-3 rounded-xl border px-4 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50",
+              locale === option
+                ? "border-brand bg-brand-subtle"
+                : "border-input bg-card",
+            )}
           >
             <input
               type="radio"

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 // Only this value from infra/compose/.env (as for `just token`); the rest stays out of the run.
 function testUserPassword(): string | undefined {
@@ -98,6 +98,40 @@ export async function expectNoOverflow(page: Page) {
       .map((e) => `${e.tagName.toLowerCase()}.${e.getAttribute("class")}`),
   );
   expect(overflowing).toEqual([]);
+}
+
+const screenSizes = [
+  { device: "desktop", width: 1280, height: 900 },
+  { device: "mobile", width: 360, height: 780 },
+] as const;
+
+/**
+ * A screen at 1280 and 360 px in both themes with reduced motion (the screen rule): axe, no
+ * overflow on a phone, and with `RAINDEER_SCREENSHOTS=1` its screenshots as
+ * `docs/tasks/screenshots/<shot>-<device>-<scheme>.png`.
+ */
+export async function checkScreen(page: Page, step: string, shot: string) {
+  for (const colorScheme of ["light", "dark"] as const)
+    for (const { device, width, height } of screenSizes)
+      await test.step(`${step}, ${colorScheme}, ${width} px`, async () => {
+        await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+        await page.setViewportSize({ width, height });
+        await expectNoSeriousViolations(page);
+        if (device === "mobile") await expectNoOverflow(page);
+        if (process.env.RAINDEER_SCREENSHOTS === "1") {
+          // The whole page in one viewport, so the fixed side bar and mobile bar sit where they do.
+          const full = await page.evaluate(
+            () => document.documentElement.scrollHeight,
+          );
+          await page.setViewportSize({ width, height: Math.max(height, full) });
+          await page.screenshot({
+            path: `../docs/tasks/screenshots/${shot}-${device}-${colorScheme}.png`,
+            animations: "disabled",
+          });
+        }
+      });
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: null });
+  await page.setViewportSize({ width: 1280, height: 720 });
 }
 
 /** axe at desktop and phone width, and no horizontal scrolling at 360 px. */

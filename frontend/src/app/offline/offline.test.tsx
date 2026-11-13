@@ -19,6 +19,19 @@ describe("Offline page", () => {
       "Försök igen",
       "Try again",
     ]);
+    // The mark once, above the three; each language on a card of its own.
+    expect(
+      screen.getAllByText(
+        (_, element) =>
+          element?.textContent === "rAIndeer" &&
+          element.firstElementChild?.textContent === "AI",
+      ),
+    ).toHaveLength(1);
+    expect(
+      screen
+        .getAllByRole("heading")
+        .map((h) => !!h.closest("[data-slot=card]")),
+    ).toEqual([true, true, true]);
     expect(await violations(container)).toEqual([]);
   });
 });

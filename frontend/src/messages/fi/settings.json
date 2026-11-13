@@ -17,5 +17,8 @@
     "deleting": "Poistetaan…",
     "signInAccount": "Kirjautumistilisi säilyy. Voit hallita tai poistaa sen tilinhallinnassa.",
     "accountConsole": "Avaa tilinhallinta"
+  },
+  "reading": {
+    "title": "Kieli ja luettavuus"
   }
 }

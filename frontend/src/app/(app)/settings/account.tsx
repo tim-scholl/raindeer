@@ -1,14 +1,16 @@
 "use client";
 
+import { UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
 
 import { field } from "@/app/(app)/drafts/drafts";
-import { Section } from "@/components/objects/section";
 import { Button } from "@/components/ui/button";
 import { errorKey, useCommand } from "@/lib/api/use-command";
 import { clearStartRecord } from "@/lib/start-record";
 import { cn } from "@/lib/utils";
+
+import { SettingsCard } from "./settings-card";
 
 /**
  * The export (`export_case_file`, saved as JSON) and the deletion (`delete_account` after a typed
@@ -46,8 +48,8 @@ export function Account({ consoleUrl }: { consoleUrl: string }) {
   }
 
   return (
-    <Section title={t("title")}>
-      <div className="flex flex-col items-start gap-2 pb-3">
+    <SettingsCard icon={UserRound} title={t("title")}>
+      <div className="flex flex-col items-start gap-2">
         <p className="text-sm text-muted-foreground">{t("exportHint")}</p>
         <Button
           variant="outline"
@@ -63,7 +65,7 @@ export function Account({ consoleUrl }: { consoleUrl: string }) {
         )}
       </div>
       <form
-        className="flex flex-col items-start gap-2 border-t border-border py-3"
+        className="flex flex-col items-start gap-2 border-t border-border pt-stack"
         onSubmit={(event) => {
           event.preventDefault();
           if (confirmed)
@@ -112,10 +114,10 @@ export function Account({ consoleUrl }: { consoleUrl: string }) {
         onSubmit={clearStartRecord}
         hidden
       />
-      <div className="flex flex-col items-start gap-1 border-t border-border py-3">
+      <div className="flex flex-col items-start gap-1 border-t border-border pt-stack">
         <p className="text-sm text-muted-foreground">{t("signInAccount")}</p>
         <a href={consoleUrl}>{t("accountConsole")}</a>
       </div>
-    </Section>
+    </SettingsCard>
   );
 }

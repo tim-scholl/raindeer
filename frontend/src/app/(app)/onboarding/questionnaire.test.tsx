@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -287,11 +287,49 @@ describe("Onboarding", () => {
         ) as Answers,
       ),
     );
-    renderIn("en", <Onboarding />);
+    const { container } = renderIn("en", <Onboarding />);
     expect(
       await screen.findByRole("heading", { name: "Bring your documents" }),
     ).toBeTruthy();
-    expect(screen.getAllByRole("listitem")).toHaveLength(5);
+    // The setup's last step, then a card per type with its icon, and the upload as the one action.
+    expect(
+      within(screen.getByRole("list", { name: "Getting started" }))
+        .getByText("Your documents")
+        .closest("li")
+        ?.getAttribute("aria-current"),
+    ).toBe("step");
+    const types = screen.getByRole("list", { name: "Bring your documents" });
+    const items = within(types).getAllByRole("listitem");
+    expect(items).toHaveLength(5);
+    for (const item of items) {
+      expect(item.querySelector("[data-slot=card]")).not.toBeNull();
+      expect(item.querySelector("[data-slot=icon-tile]")).not.toBeNull();
+    }
+    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(
+      ["Upload documents"],
+    );
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("shows the setup's second step, the question on a card and the bar at its share", async () => {
+    serve();
+    const { container } = renderIn("en", <Onboarding />);
+    const group = await question(
+      "How many adults live in your household, including you?",
+    );
+    expect(
+      within(screen.getByRole("list", { name: "Getting started" }))
+        .getByText("A few questions")
+        .closest("li")
+        ?.getAttribute("aria-current"),
+    ).toBe("step");
+    expect(group.closest("[data-slot=card]")).not.toBeNull();
+    // The bar repeats "Question 1 of 11" for the eye.
+    const bar = container.querySelector("[data-slot=question-progress]")!;
+    expect(bar.getAttribute("aria-hidden")).toBe("true");
+    expect((bar.firstElementChild as HTMLElement).style.width).toBe(
+      `${(1 / 11) * 100}%`,
+    );
   });
 
   it("says so when the questions can't load", async () => {

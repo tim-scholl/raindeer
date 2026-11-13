@@ -7,12 +7,14 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { PageSkeleton } from "@/components/shell/page-skeleton";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { errorKey, unwrap, useCommand } from "@/lib/api/use-command";
 
 import { AnswerInput } from "./answer-input";
 import { Checklist } from "./checklist";
+import { SetupSteps } from "./setup-steps";
 import {
   answerOf,
   draftOf,
@@ -108,26 +110,51 @@ export function Questionnaire({
     go(list[list.findIndex((q) => q.id === question.id) + 1]);
   }
 
+  // The steps and the header stay; each question's card enters on its own.
   return (
-    <QuestionForm
-      key={question.id}
-      question={question}
-      number={index + 1}
-      total={asked.length}
-      initial={answers[question.fact_key]}
-      focus={moved}
-      pending={answer.isPending}
-      onNext={(value) => next(value).catch(() => {})}
-      onBack={index > 0 ? () => go(asked[index - 1]) : undefined}
-      failed={answer.isError ? errorKey(answer.error) : undefined}
-    />
+    <div className="mx-auto flex max-w-xl flex-col gap-6">
+      <SetupSteps current={2} />
+      <QuestionHeader number={index + 1} total={asked.length} />
+      <QuestionForm
+        key={question.id}
+        question={question}
+        initial={answers[question.fact_key]}
+        focus={moved}
+        pending={answer.isPending}
+        onNext={(value) => next(value).catch(() => {})}
+        onBack={index > 0 ? () => go(asked[index - 1]) : undefined}
+        failed={answer.isError ? errorKey(answer.error) : undefined}
+      />
+    </div>
+  );
+}
+
+/** The title, "Question N of M", and a bar that repeats it for the eye. */
+function QuestionHeader({ number, total }: { number: number; total: number }) {
+  const t = useTranslations("onboarding");
+  return (
+    <div className="flex flex-col gap-3">
+      <PageHeader
+        band
+        title={t("title")}
+        description={t("progress", { number, total })}
+      />
+      <div
+        data-slot="question-progress"
+        aria-hidden
+        className="h-1.5 overflow-hidden rounded-full bg-muted"
+      >
+        <span
+          className="block h-full rounded-full bg-primary"
+          style={{ width: `${(number / total) * 100}%` }}
+        />
+      </div>
+    </div>
   );
 }
 
 function QuestionForm({
   question,
-  number,
-  total,
   initial,
   focus,
   pending,
@@ -136,8 +163,6 @@ function QuestionForm({
   failed,
 }: {
   question: Question;
-  number: number;
-  total: number;
   initial: Answer | undefined;
   /** Moves focus to the question's field, after Next, Skip or Back. */
   focus: boolean;
@@ -182,75 +207,74 @@ function QuestionForm({
     .join(" ");
 
   return (
-    <form
-      onSubmit={submit}
-      noValidate
-      className="mx-auto flex max-w-xl flex-col gap-6"
-    >
-      <PageHeader
-        title={t("title")}
-        description={t("progress", { number, total })}
-      />
-      <fieldset ref={fieldset} className="flex flex-col gap-3">
-        <legend id={`${id}-legend`} className="mb-3 type-section">
-          {texts.text}
-        </legend>
-        {help && (
-          <p id={`${id}-help`} className="text-muted-foreground">
-            {help}
-          </p>
-        )}
-        {!question.required && (
-          <p id={`${id}-optional`} className="text-sm text-muted-foreground">
-            {t("optional")}
-          </p>
-        )}
-        <AnswerInput
-          question={question}
-          draft={draft}
-          onChange={(value) => {
-            setDraft(value);
-            setInvalid(false);
-          }}
-          labels={texts.codes ?? {}}
-          labelledBy={`${id}-legend`}
-          describedBy={describedBy}
-          invalid={invalid}
-        />
-        {invalid && (
-          <p id={`${id}-invalid`} role="alert" className="text-destructive">
-            {t(
-              `invalid.${municipality ? "municipality" : question.value_type}`,
+    <Card className="motion-enter">
+      <form onSubmit={submit} noValidate>
+        <CardContent className="gap-6">
+          <fieldset ref={fieldset} className="flex flex-col gap-3">
+            <legend id={`${id}-legend`} className="mb-3 type-section">
+              {texts.text}
+            </legend>
+            {help && (
+              <p id={`${id}-help`} className="text-muted-foreground">
+                {help}
+              </p>
             )}
-          </p>
-        )}
-      </fieldset>
-      {failed && <p role="alert">{tErrors(failed)}</p>}
-      <div className="flex flex-wrap gap-3">
-        {onBack && (
-          <Button
-            type="button"
-            variant="outline"
-            disabled={pending}
-            onClick={onBack}
-          >
-            {t("back")}
-          </Button>
-        )}
-        {!question.required && (
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={pending}
-            onClick={() => onNext(null)}
-          >
-            {t("skip")}
-          </Button>
-        )}
-        <Button type="submit" disabled={pending}>
-          {t("next")}
-        </Button>
-      </div>
-    </form>
+            {!question.required && (
+              <p
+                id={`${id}-optional`}
+                className="text-sm text-muted-foreground"
+              >
+                {t("optional")}
+              </p>
+            )}
+            <AnswerInput
+              question={question}
+              draft={draft}
+              onChange={(value) => {
+                setDraft(value);
+                setInvalid(false);
+              }}
+              labels={texts.codes ?? {}}
+              labelledBy={`${id}-legend`}
+              describedBy={describedBy}
+              invalid={invalid}
+            />
+            {invalid && (
+              <p id={`${id}-invalid`} role="alert" className="text-destructive">
+                {t(
+                  `invalid.${municipality ? "municipality" : question.value_type}`,
+                )}
+              </p>
+            )}
+          </fieldset>
+          {failed && <p role="alert">{tErrors(failed)}</p>}
+          <div className="flex flex-wrap gap-3">
+            {onBack && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={pending}
+                onClick={onBack}
+              >
+                {t("back")}
+              </Button>
+            )}
+            {!question.required && (
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={pending}
+                onClick={() => onNext(null)}
+              >
+                {t("skip")}
+              </Button>
+            )}
+            <Button type="submit" disabled={pending}>
+              {t("next")}
+            </Button>
+          </div>
+        </CardContent>
+      </form>
+    </Card>
   );
 }

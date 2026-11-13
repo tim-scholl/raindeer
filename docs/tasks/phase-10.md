@@ -1422,25 +1422,107 @@ Notes:
   count's `aria-hidden` asserted; a comment corrected; "Nyt" / "Nu" kept by the owner (above).
 
 ## 10.12 The remaining screens: welcome, onboarding, settings, document, chat
-Status: todo
-Depends on: 10.2, 10.5, 10.14
-Suggested model: sonnet high
+
+Split (owner, 2026-11-13, with the plan): about ten screens and dialogs and some 40 screenshots
+don't fit one session. 10.12a takes the first screens after sign-up, Settings and the two
+standalone pages; 10.12b the document's page, the review form, the chat panel and the two sheets.
+What both share stays as written here:
 
 - The deal screen and the onboarding questions as the first screens after sign-up: the mark,
   progress, one clear action per step.
 - Settings with the theme and the language; the document's page and the review form; the chat
   panel; the provenance drawer and the section sheet; the sign-in error and the offline page.
 
+## 10.12a Welcome, onboarding, Settings, the sign-in error and the offline page
+Status: in progress
+Depends on: 10.2, 10.14
+Suggested model: sonnet high
+
+- The deal screen: the mark and wordmark, the deal as rows with icons, the preferences on a card;
+  the setup's three steps (preferences, questions, what to bring) with `StepCircle` on the deal
+  screen, the questions and the checklist (owner, with the plan).
+- Onboarding stays in the app shell (owner, with the plan): the question on a card with a
+  progress bar beside "Question N of M"; the checklist as cards with an icon per type, the upload
+  as the one primary action.
+- Settings: header band; Appearance (the theme switch), Language and reading, Account, each on
+  `Card` with `CardHead`.
+- The sign-in error and the offline page: the mark, the content on a card, the retry on the
+  shared button.
+
 Files: `frontend/src/app/welcome/`, `frontend/src/app/(app)/onboarding/`,
-`frontend/src/app/(app)/settings/`, `frontend/src/app/(app)/documents/[id]/`,
-`frontend/src/components/review/`, `frontend/src/components/chat/`,
-`frontend/src/components/provenance/`, `frontend/src/app/auth/error/`,
-`frontend/src/app/offline/`.
+`frontend/src/app/(app)/settings/`, `frontend/src/app/auth/error/`, `frontend/src/app/offline/`,
+`frontend/src/components/ui/`, `frontend/src/messages/*/{auth,onboarding,settings}.json`,
+`frontend/e2e/{settings,sign-up,pwa}.spec.ts`.
+
+Done when:
+- [x] The screen rule holds for each of these screens
+- [x] The theme chosen in Settings holds across a reload and a sign-out
+- [x] The demo story's onboarding steps pass with their changes
+
+Notes:
+- Done 2026-11-13 on `phase-10/ui-redesign`, waiting for the owner's look at the screenshots and
+  the sign-off of the texts below.
+- What it is. The setup's three steps (`onboarding/setup-steps.tsx`): an ordered list named
+  "Getting started", a `StepCircle` per step, the current one `aria-current="step"`, a done one
+  "(done)" for a screen reader; below 640 px only the current step's name is shown. The deal
+  screen (`welcome/welcome.tsx`): the mark (its tips light once, the first load after sign-up)
+  and the wordmark on the header glow, step 1, the title, the deal on a card as rows with an icon,
+  the preferences on a card named by the step; the languages as cards, the chosen one highlighted
+  (Settings has the same form). Onboarding, in the shell: step 2, a header band with "Question N
+  of M" and a bar repeating it for the eye (`aria-hidden`, not animated), each question on a card
+  that enters as the one before it goes; the checklist: step 3, a card per type with its icon
+  (`TYPE_ICON` of Documents), the upload the one action. Settings: header band; Appearance (the
+  user menu's theme switch; below 640 px without its icons, as "Järjestelmä" doesn't fit a
+  phone's card beside them), Language and reading, Your account, each a region on `Card` with
+  `CardHead`. The sign-in error and the offline page: the logo on the header glow, the content on
+  a card, the error's retry on the shared button. `components/objects/section.tsx` removed (its
+  last user was Settings). The theme already held across a sign-out (the logout route deletes the
+  session cookie only); now tested.
+- Texts for sign-off, fi, sv and en (fi and sv drafted by the agent):
+  - `onboarding.setup.label`: "Getting started" / "Aloitus" / "Kom i gång"
+  - `onboarding.setup.preferences`: "Language and reading" / "Kieli ja luettavuus" / "Språk och
+    läsbarhet"; `settings.reading.title`: the same in each language
+  - `onboarding.setup.questions`: "A few questions" / "Muutama kysymys" / "Några frågor"
+  - `onboarding.setup.documents`: "Your documents" / "Asiakirjasi" / "Dina dokument"
+  - `onboarding.setup.done` (read after a done step's name, in brackets): "done" / "tehty" /
+    "klart"
+  - Settings' Appearance card takes the signed-off `shell.theme.label`.
+- Evidence: `setup-steps.test.tsx` (the names, `aria-current`, the done step in words, the circles'
+  states, fi), `welcome.test.tsx` (the wordmark, step 1 current, the deal as a named list, the
+  preferences region, one button), `questionnaire.test.tsx` (step 2, the question on a card, the
+  bar's share; the checklist's step 3, a card and icon per type, the one link, axe),
+  `settings.test.tsx` (three region cards, the theme chosen in Appearance sets `data-theme` and the
+  cookie), `error.test.tsx` (new: the wordmark, the title on a card, the retry a button link to
+  `/auth/login`), `offline.test.tsx` (the mark once, each language on a card), `route.test.ts`
+  (sign-out sets only the session cookie). `just lint test` green (backend 8197 passed, 4 skipped;
+  Vitest 655). Playwright, each screen at 1280 and 360 px in both
+  themes with reduced motion, axe and no overflow (`checkScreen`, now shared in `support.ts`):
+  `sign-up.spec.ts` (the deal screen, a question, the checklist), `settings.spec.ts` (new: Settings,
+  then Dark chosen, kept after a reload and on the landing page after a sign-out), `pages.spec.ts`
+  (new: the sign-in error and the offline page). `pages`, `settings`, `sign-up` and `aleksi.spec.ts`
+  passed on `just demo-up`. Screenshots:
+  `docs/tasks/screenshots/10.12a-{welcome,onboarding-question,onboarding-checklist,settings,sign-in-error,offline}-{desktop,mobile}-{light,dark}.png`.
+- Review (`reviewer`, Opus): blocking only Prettier on `sign-up.spec.ts` (done). Done: a comment on
+  the question card corrected (it enters; nothing leaves). Left for the owner: the email reminders
+  sit under "Language and reading" (the form is shared with the deal screen); the Appearance card
+  and its switch are both named "Appearance" (read twice, axe passes). Left: the checklist's list
+  is named by an `aria-label` with the title's text, as `PageHeader` gives its title no id; the
+  shared `checkScreen` beside the specs' own copies, for 10.13's pass.
+
+## 10.12b The document's page, the review form, chat and the sheets
+Status: todo
+Depends on: 10.12a, 10.5
+Suggested model: sonnet high
+
+- The document's page and the review form on the shared cards; the chat panel (the side panel
+  and the phone's sheet); the provenance drawer and the section sheet.
+
+Files: `frontend/src/app/(app)/documents/[id]/`, `frontend/src/components/review/`,
+`frontend/src/components/chat/`, `frontend/src/components/provenance/`.
 
 Done when:
 - [ ] The screen rule holds for each of these screens and dialogs
-- [ ] The theme chosen in Settings holds across a reload and a sign-out
-- [ ] The demo story's onboarding, review, chat and provenance steps pass with their changes
+- [ ] The demo story's review, chat and provenance steps pass with their changes
 
 Notes:
 
