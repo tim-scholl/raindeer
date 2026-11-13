@@ -1572,9 +1572,50 @@ Notes:
   chat's aside repeats `Card`'s classes (an `aside` can't be `Card`'s `div`); the `ResizeObserver`
   stub sits in the review form's test, the one suite that renders the radio group inside a form.
 
+## 10.16 The original in the app: a PDF or image shown beside its document
+Status: todo
+Depends on: 10.12b
+Suggested model: sonnet high
+
+Added 2026-11-13 by the owner after 10.12b, run next, before 10.13; numbered 10.16 so no reference
+to 10.13 changes. A small product feature in a phase that otherwise adds none (the owner's call):
+the original is shown in the app instead of only offered as a download. No new dependency: the
+browser's own PDF viewer; PDF.js was considered and left out (a new dependency and an ADR for a
+small gain on phones).
+
+- The file route (`GET /v1/documents/{id}/file`, `api/queries.py`) takes an optional
+  `disposition=inline` and then answers `Content-Disposition: inline`; without it the answer stays
+  `attachment`, so the download is unchanged. `backend/openapi.json` and the client regenerated.
+- The document's page: from `lg` two equal columns, the right one the "This document" card and a
+  new "The original" card, sticky while the review scrolls. A PDF in a frame titled with the card's
+  name, the browser's viewer; a JPEG or PNG as an image.
+- Below `lg`, or where the browser has no PDF viewer (`navigator.pdfViewerEnabled` false, as on
+  Android Chrome), the card offers "Open the original" (the inline file in a new tab) in place of the
+  frame; images are still shown.
+- New texts, fi, sv and en: "The original" / "Alkuperäinen" / "Originalet"; "Open the original" /
+  "Avaa alkuperäinen" / "Öppna originalet" (fi and sv drafted, for the owner's sign-off).
+
+Files: `backend/src/raindeer/api/queries.py`, its route test, `backend/openapi.json`,
+`frontend/src/lib/api/schema.d.ts`, `frontend/src/app/(app)/documents/[id]/`,
+`frontend/src/messages/*/documents.json`, `frontend/e2e/aleksi.spec.ts`.
+
+Done when:
+- [ ] A backend test: `disposition=inline` answers `inline`, no parameter answers `attachment`, both
+  with `no-store` and `nosniff`; another user's document is still refused
+- [ ] Vitest: the frame for a PDF with its title, the image for a JPEG or PNG, "Open the original"
+  when the browser has no PDF viewer, axe clean
+- [ ] The Aleksi story sees the decision's PDF frame load the inline file on the review, and the
+  screen rule holds for the document's page (screenshots `10.16-document-*`)
+- [ ] `just lint test` green; `backend/openapi.json` and the generated client in step
+
+Notes:
+- Known risk: axe may scan into the browser's PDF viewer frame, and headless Chrome may draw the
+  frame without its viewer; the story then checks the frame's request and answer, and the owner is
+  told what the screenshots can't show.
+
 ## 10.13 Wrap-up: the stories, both themes, the sign-off
 Status: todo
-Depends on: 10.3–10.12, 10.14, 10.15
+Depends on: 10.3–10.12, 10.14, 10.15, 10.16
 Suggested model: sonnet high
 
 - The Aleksi story and the sign-up story in both themes at both widths; the axe runs for every
