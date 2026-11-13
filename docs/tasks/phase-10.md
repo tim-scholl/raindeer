@@ -1283,7 +1283,7 @@ the Drafts list and the draft's page. What both share stays as written here:
 - No change to what is computed or sent.
 
 ## 10.11a Benefits and What if in the new design
-Status: in progress
+Status: done
 Depends on: 10.2, 10.14
 Suggested model: sonnet high
 
@@ -1301,12 +1301,12 @@ Files: `frontend/src/app/(app)/benefits/`, `frontend/src/app/(app)/what-if/`,
 `frontend/e2e/what-if.spec.ts`.
 
 Done when:
-- [ ] The screen rule holds for Benefits and What if with Aleksi's file and with an empty one
-- [ ] `what-if.spec.ts` and the demo story's Benefits and What if steps pass with their changes
+- [x] The screen rule holds for Benefits and What if with Aleksi's file and with an empty one
+- [x] `what-if.spec.ts` and the demo story's Benefits and What if steps pass with their changes
 
 Notes:
-- Implemented 2026-11-13 on `phase-10/ui-redesign`; waiting for the owner's look at the
-  screenshots and the sign-off of the texts below before the task is closed.
+- Done 2026-11-13 on `phase-10/ui-redesign`. The owner approved the screenshots and signed off
+  the texts below as written (2026-11-13).
 - What it is. Benefits: header band, the sections entering in order; a card per benefit with
   `CardHead` (an icon per benefit, `benefit-icon.ts`) and its status as a chip (paid success,
   changed info, maybe eligible warning, ended and not relevant neutral); the monthly amount and
