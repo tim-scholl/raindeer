@@ -1510,7 +1510,7 @@ Notes:
   shared `checkScreen` beside the specs' own copies, for 10.13's pass.
 
 ## 10.12b The document's page, the review form, chat and the sheets
-Status: in progress
+Status: done
 Depends on: 10.12a, 10.5
 Suggested model: sonnet high
 
@@ -1525,8 +1525,8 @@ Done when:
 - [x] The demo story's review, chat and provenance steps pass with their changes
 
 Notes:
-- Done 2026-11-13 on `phase-10/ui-redesign`, waiting for the owner's look at the screenshots and
-  the sign-off of the text below. Plan approved as proposed (the shared `SegmentedControl` for
+- Done 2026-11-13 on `phase-10/ui-redesign`. The owner approved the screenshots and signed off
+  the text below as written (2026-11-13). Plan approved as proposed (the shared `SegmentedControl` for
   the review's choices, the shared `Sheet` left as it is).
 - What it is. The document's page (`documents/[id]/document-detail.tsx`): header band with the type
   and the received time; a "This document" card (the type's icon, the status chip, the delay or
@@ -1567,8 +1567,8 @@ Notes:
   `docs/tasks/screenshots/10.12b-{document-review,document-reviewed,chat,section,provenance}-{desktop,mobile}-{light,dark}.png`
   and `10.12b-chat-sheet-mobile-{light,dark}.png`.
 - Review (`reviewer`, Opus): nothing blocking. Done: the decision's name lost its capital as a flex
-  link (now on a span inside it); the review's answers back to 44 px. For the owner's look: the
-  statute's name in the section sheet is set as the tracked capitals of `type-eyebrow`. Left: the
+  link (now on a span inside it); the review's answers back to 44 px. Kept as it is with the owner's
+  approval: the statute's name in the section sheet in the tracked capitals of `type-eyebrow`. Left: the
   chat's aside repeats `Card`'s classes (an `aside` can't be `Card`'s `div`); the `ResizeObserver`
   stub sits in the review form's test, the one suite that renders the radio group inside a form.
 
