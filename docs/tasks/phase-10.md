@@ -1087,8 +1087,8 @@ Notes:
   (`post_logout_redirect_uri`); only the stories changed (`sign-in`, `your-file`, `aleksi`).
 - Service worker: `serwist.config.mjs` unchanged. It is network-only and precaches nothing of
   the routes but `/offline`, and `/` renders per request (`no-cache`; the production build adds
-  `no-store`). `pwa.spec.ts` gained a check of `/` across a sign-out and a sign-in; not run in
-  this session (it needs port 3100 for a production build, see below).
+  `no-store`). `pwa.spec.ts` gained a check of `/` across a sign-out and a sign-in; it passed on a
+  production build (2026-11-13, after the owner's sign-off).
 - The language switch writes the locale cookie and re-renders (`router.refresh()`), no request;
   `SegmentedControl` gained an optional `lang` per segment, so each language is named in itself.
 - Motion: the hero's text enters, the logo's tips light, the example cards stagger; the
@@ -1101,7 +1101,9 @@ Notes:
   `documents`, `now` and `timeline` keep the deep link, which covers the `returnTo` path.
 - `just e2e` was run with a config reusing the dev server another session had on port 3100
   (as in 10.8): `sign-in.spec.ts` then can't read `next.log`, its other steps passed; every
-  other story passed (the Aleksi story on the replaying demo worker). `pwa.spec.ts` not run.
+  other story passed (the Aleksi story on the replaying demo worker). After the sign-off, with
+  port 3100 free, `pwa.spec.ts` (production build) and `sign-in.spec.ts` (its own dev server,
+  `next.log` included) passed.
 - Reviewer: nothing blocking in the code. Fixed from it: the fi and sv cards named the remedy
   "oikaisuvaatimus" / "begäran om omprövning" where a housing allowance decision has a
   "valitus" / "besvär" (as `provenance.json` names its rule); "Esittely-ympäristö"; the month
