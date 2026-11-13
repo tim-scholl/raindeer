@@ -136,20 +136,24 @@ Every task that changes a screen also, without saying so again:
 
 ## Phase done when
 
-- [ ] The Aleksi story passes twice in a row on `just demo-up`, starting on the landing page,
-  with every model answer replayed
-- [ ] A sign-up story passes in Playwright: landing page, create an account, the deal screen,
-  onboarding, Now's guided start, a first document uploaded
-- [ ] axe reports no serious violation on every page and dialog the stories visit, at 1280 and
-  360 px, in the light and the dark theme
-- [ ] The contrast test over the design tokens passes (ADR-0031's rule, both themes)
-- [ ] No colour is written in `frontend/src` outside `globals.css` and `manifest.ts` (a test)
-- [ ] With `prefers-reduced-motion: reduce` no transition or animation runs but opacity (a test),
-  page transitions and every motion utility of ADR-0032 included
-- [ ] No serif is left in the app, and no screen sets a heading's size or a keyframe outside
-  the type scale and the motion utilities (a test)
-- [ ] `just lint test` green; `backend/openapi.json` and the generated client in step
-- [ ] ADR-0030, ADR-0031 and ADR-0032 accepted; the owner signed off the new texts in fi, sv and en and
+- [x] The Aleksi story passes twice in a row on `just demo-up`, starting on the landing page,
+  with every model answer replayed (10.13a, again in 10.13b: twice in each Playwright project)
+- [x] A sign-up story passes in Playwright: landing page, create an account, the deal screen,
+  onboarding, Now's guided start, a first document uploaded (`sign-up.spec.ts`, 10.13a and 10.13b)
+- [x] axe reports no serious violation on every page and dialog the stories visit, at 1280 and
+  360 px, in the light and the dark theme (`check()` in `e2e/support.ts`, 10.13a)
+- [x] The contrast test over the design tokens passes (ADR-0031's rule, both themes)
+  (`design-tokens.test.ts`)
+- [x] No colour is written in `frontend/src` outside `globals.css` and `manifest.ts` (a test)
+  (`colour-literals.test.ts`)
+- [x] With `prefers-reduced-motion: reduce` no transition or animation runs but opacity (a test),
+  page transitions and every motion utility of ADR-0032 included (`foundations.spec.ts`; both
+  stories in the `reduced-motion` project)
+- [x] No serif is left in the app, and no screen sets a heading's size or a keyframe outside
+  the type scale and the motion utilities (a test) (`type-and-motion.test.ts`)
+- [x] `just lint test` green; `backend/openapi.json` and the generated client in step
+  (`test_openapi.py`; `just lint` checks `schema.d.ts`)
+- [x] ADR-0030, ADR-0031 and ADR-0032 accepted; the owner signed off the new texts in fi, sv and en and
   the screenshots of every screen
 
 ---
@@ -1745,7 +1749,7 @@ Notes:
   the logout confirmation and the Finnish landing page checked, the split laid out as 10.12's.
 
 ## 10.13b The pass over the screens, the texts, the sign-off
-Status: todo
+Status: done
 Depends on: 10.13a
 Suggested model: sonnet high
 
@@ -1762,7 +1766,79 @@ Files: `frontend/src/`, `docs/design/prototype/README.md`, `docs/implementation-
 `STATUS.md`, `docs/tasks/screenshots/`.
 
 Done when:
-- [ ] Every phase criterion above is ticked with its evidence
-- [ ] The owner signed off the texts and the screenshots
+- [x] Every phase criterion above is ticked with its evidence
+- [x] The owner signed off the texts and the screenshots
 
 Notes:
+- Done 2026-11-13 on `phase-10/ui-redesign`. The owner approved the screenshots
+  (`10.13b-{now,documents,drafts,benefits-empty,landing}-{desktop,mobile}-{light,dark}.png`) on
+  2026-11-13; no text changed.
+- The pass (2026-11-13): every screen photographed at 1280 and 360 px in both themes on
+  `just demo-up` (the screenshot stories with `RAINDEER_SCREENSHOTS_DIR` set to a scratch folder,
+  186 screenshots), compared side by side for headers, spacing, chips, empty states and entrances;
+  the seeded Aleksi file also in Finnish at 360 px (Now, Benefits, Timeline, Documents, Your file,
+  What if, Drafts and its three decisions): no overflow, and the Finnish amount ("412,00 €") fits
+  the decision's stat tile, as 10.13a asked (`type-display-fit` sizes the figure to the tile).
+- Found and fixed:
+  - Now: a benefit's state was a `Badge`, a document's state plain text; both are the shared
+    chips now (`StatusChip` in Benefits' tones, moved to `benefits/benefit-status.ts`;
+    `DocumentStatusChip`). The benefit's row puts its name and chip on one line and the amount
+    under them: the wider chip wrapped onto a line of its own beside the amount (reviewer).
+  - Documents and Drafts: the same hand-built count pill beside a group's heading is
+    `Badge variant="count"` (new; on the component page too).
+  - Benefits' empty state: its "Go to Documents" was a link styled `font-medium` only and read as
+    plain text; it is the primary button, as the empty state's one next step is on Documents.
+  - The landing page's deal: hand-built card items are the shared `Card`.
+  - The offline page: the only standalone page without an entrance; its mark and the three cards
+    now enter in order (`motion-stagger`, as on Welcome). No still screenshot shows it.
+- Left as they are, deliberately: What if's saved scenario (`Card interactive`'s classes on a
+  `<button>`, commented there) and its option buttons, the radio rows on Welcome, the step rows of
+  the guided start, the draft's field row (controls and rows, not cards); the original's frame on
+  the document's page (media); the chat panel (a sticky side panel, not a card in the flow); the
+  timeline's "Today" marks (placed on the axis); `Badge` in the side bar's counts and on the
+  landing page's examples (its purpose); `<h1>` without `PageHeader` on the landing page (the
+  hero's display title) and the offline page (one heading per language, each on its own card).
+- The motion pass: every screen's content enters with the shared `motion-stagger` or
+  `motion-enter` (a grep over the screens; the offline page was the one without), no screen
+  writes a keyframe (`type-and-motion.test.ts`), and the stories' refetch check (10.13a) found
+  nothing that runs twice. Reduced motion: both stories pass in the
+  `reduced-motion` project (below).
+- `e2e/support.ts` gained `screenshotDir` (`RAINDEER_SCREENSHOTS_DIR`, else
+  `docs/tasks/screenshots`), used by every spec that saves screenshots: the first run of the pass
+  showed that the specs' own helpers wrote into `docs/tasks/screenshots` and overwrote six
+  signed-off screenshots, which were restored from git.
+- The texts: no text is new or changed in 10.13b. The phase's texts, as the diff of
+  `frontend/src/messages/{fi,sv,en}` from the phase's base (`657f0bf`) to this commit gives them:
+  152 keys added, 6 changed, 16 removed, all three languages alike, each signed off by the owner
+  in its task (the task's Notes have the texts); plus the Keycloak theme's
+  `infra/keycloak/themes/raindeer/login/messages/messages_{fi,sv,en}.properties` (10.10, signed
+  off there). By task:
+  - 10.1: added `shell.theme.dark`, `shell.theme.label`, `shell.theme.light`, `shell.theme.system`
+  - 10.2: added `shell.account`, `shell.close`, `shell.counts.documents`, `shell.counts.drafts`, `shell.counts.timeline`
+  - 10.3: added `documents.upload.formats`, `now.actions.drafts`, `now.actions.whatIf`, `now.attention.empty`, `now.attention.openDocument`, `now.attention.title`, `now.documents.all`, `now.documents.title`, `now.start.document.body`, `now.start.document.title`, `now.start.intro`, `now.start.progress`, `now.start.questions.action`, `now.start.questions.body`, `now.start.questions.title`, `now.start.review.action`, `now.start.review.body`, `now.start.review.reading`, `now.start.review.title`, `now.start.status.done`, `now.start.status.later`, `now.start.status.next`, `now.start.title`; removed `now.comingUp.empty`, `now.drafts.all`, `now.drafts.title`, `now.empty.body`, `now.empty.documents`, `now.empty.onboarding`, `now.empty.title`, `now.findings.empty`, `now.findings.new`, `now.findings.title`
+  - 10.4: added `documents.list.all`, `documents.list.filter`, `documents.list.kind.expenses`, `documents.list.kind.housing`, `documents.list.kind.income`, `documents.list.kind.letters`, `documents.list.kind.other`, `documents.list.needsYou`, `documents.status.notRead`, `documents.upload.drop`, `now.start.review.failed`, `provenance.ruleName.appeal_kela_housing_allowance_appeal`, `provenance.ruleName.appeal_kela_toimeentulotuki_reconsideration`, `provenance.ruleName.appeal_kela_yleistuki_appeal`, `provenance.ruleName.appeal_letter_period`, `provenance.ruleName.reply_data_request`; changed `documents.failure.unsupported_type`, `documents.list.empty`, `provenance.command.review_document`, `provenance.rule`, `provenance.ruleTable`
+  - 10.5: added `decision.fields.originAll`, `decision.fields.originRest`, `decision.keyValues.by`, `decision.keyValues.daysLeft`, `decision.keyValues.today`, `provenance.inText`, `provenance.legend`, `provenance.sourceMark`, `provenance.sources`
+  - 10.6: added `file.correctLabel`, `file.empty.description`, `file.empty.title`, `file.months.caption`, `file.months.hide`, `file.months.month`, `file.months.of`, `file.months.show`, `file.months.value`, `file.summary.nothing`, `file.summary.origin`, `file.summary.values`, `file.summary.waiting`, `file.toCheck`; removed `file.empty`, `file.proposed`
+  - 10.8: added `timeline.all`, `timeline.decisionStatus.active`, `timeline.decisionStatus.superseded`, `timeline.dot`, `timeline.earlier`, `timeline.empty.description`, `timeline.empty.title`, `timeline.filter`, `timeline.lane.deadline`, `timeline.lane.decision`, `timeline.lane.document`, `timeline.lane.obligation`, `timeline.lane.reply`, `timeline.list`, `timeline.openDocument`, `timeline.received`, `timeline.strip`, `timeline.todayMark`; changed `timeline.intro`; removed `timeline.empty`
+  - 10.9: added `landing.deal.lead`, `landing.deal.title`, `landing.example.badge`, `landing.example.deadline.basis`, `landing.example.deadline.due`, `landing.example.deadline.eyebrow`, `landing.example.deadline.title`, `landing.example.decision.before`, `landing.example.decision.eyebrow`, `landing.example.decision.from`, `landing.example.decision.title`, `landing.example.draft.body`, `landing.example.draft.eyebrow`, `landing.example.draft.title`, `landing.example.note`, `landing.example.title`, `landing.features.deadlines.body`, `landing.features.deadlines.title`, `landing.features.drafts.body`, `landing.features.drafts.title`, `landing.features.explains.body`, `landing.features.explains.title`, `landing.features.reads.body`, `landing.features.reads.title`, `landing.features.title`, `landing.features.whatIf.body`, `landing.features.whatIf.title`, `landing.footer.demo`, `landing.hero.eyebrow`, `landing.hero.how`, `landing.hero.lead`, `landing.hero.title`, `landing.language`, `landing.meta.description`, `landing.meta.title`, `landing.signIn`, `landing.start.documents.body`, `landing.start.documents.title`, `landing.start.questions.body`, `landing.start.questions.title`, `landing.start.signIn.body`, `landing.start.signIn.title`, `landing.start.title`
+  - 10.10: added `landing.createAccount`
+  - 10.11a: added `benefits.empty.description`, `benefits.empty.title`, `benefits.reproduction.chip.differs`, `benefits.reproduction.chip.matches`, `benefits.reproduction.chip.none`, `whatIf.saved.totalLabel`; removed `benefits.empty`, `whatIf.saved.total`
+  - 10.11b: added `drafts.empty.description`, `drafts.empty.title`, `drafts.status.step.current`, `drafts.status.step.done`; removed `drafts.empty`
+  - 10.12a: added `onboarding.setup.documents`, `onboarding.setup.done`, `onboarding.setup.label`, `onboarding.setup.preferences`, `onboarding.setup.questions`, `settings.reading.title`
+  - 10.12b: added `documents.detail.document`
+  - 10.16: added `documents.detail.openOriginal`, `documents.detail.original`
+- Evidence (2026-11-13, on `just demo-up` in replay): `playwright test aleksi sign-up
+  --repeat-each=2`, 8 passed (7.4 min): each story twice in a row in the `default` project and
+  twice in `reduced-motion`, every page and dialog checked with axe in both themes at 1280 and
+  360 px (10.13a's `check()`); `foundations` 18 passed (reduced motion leaves only opacity, page
+  transitions included); the screenshot specs (`aleksi sign-up documents drafts landing now pages
+  settings timeline what-if your-file shell keycloak-theme`, `default` project) 28 passed.
+  `just lint test` green (backend 8200 passed, 4 skipped; Vitest 669 passed); after the
+  reviewer's fixes, which touched the frontend only, `just lint test-frontend` green again
+  (Vitest 669 passed).
+- Screenshots of the screens that changed: `10.13b-{now,documents,drafts,benefits-empty,landing}-
+  {desktop,mobile}-{light,dark}.png`.
+- Reviewer: nothing blocking. Fixed: Now's benefit row (the chip wrapped under the amount), the
+  count badge on the component page, `||` for an empty `RAINDEER_SCREENSHOTS_DIR`, the Benefits
+  test asserting the button's classes instead of the whole class string, an import's order. The
+  deliberate exceptions recorded above.

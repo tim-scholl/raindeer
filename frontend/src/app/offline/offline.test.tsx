@@ -32,6 +32,8 @@ describe("Offline page", () => {
         .getAllByRole("heading")
         .map((h) => !!h.closest("[data-slot=card]")),
     ).toEqual([true, true, true]);
+    // The mark and the three cards enter in order, as on the other standalone pages (10.13b).
+    expect(screen.getByRole("main").classList).toContain("motion-stagger");
     expect(await violations(container)).toEqual([]);
   });
 });

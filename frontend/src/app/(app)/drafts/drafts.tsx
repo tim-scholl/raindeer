@@ -10,6 +10,7 @@ import { useId, useState } from "react";
 import { useValueFormat } from "@/components/objects/format";
 import { DueDate } from "@/components/objects/values";
 import { PageSkeleton } from "@/components/shell/page-skeleton";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHead } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -99,12 +100,9 @@ function Group({
           {tObjects(`draftStatus.${status}`)}
         </h2>
         {/* Decoration: a list announces how many items it has. */}
-        <span
-          aria-hidden
-          className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground tabular-nums"
-        >
+        <Badge variant="count" aria-hidden>
           {drafts.length}
-        </span>
+        </Badge>
       </div>
       <ul className="flex flex-col gap-3">
         {drafts.map((draft) => (

@@ -315,11 +315,13 @@ describe("Benefits", () => {
     expect(
       screen.getByText(/^Ne lasketaan vahvistamistasi tiedoista/),
     ).toBeTruthy();
-    expect(
-      screen
-        .getByRole("link", { name: "Siirry asiakirjoihin" })
-        .getAttribute("href"),
-    ).toBe("/documents");
+    const toDocuments = screen.getByRole("link", {
+      name: "Siirry asiakirjoihin",
+    });
+    expect(toDocuments.getAttribute("href")).toBe("/documents");
+    // The empty state's one next step looks like one: the primary button (10.13b).
+    expect(toDocuments.classList).toContain("rounded-full");
+    expect(toDocuments.classList).toContain("bg-primary");
     expectOnlyValues(container, []);
     expect(await violations(container)).toEqual([]);
   });

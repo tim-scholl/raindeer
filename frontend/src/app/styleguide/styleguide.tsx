@@ -245,6 +245,7 @@ function ChipsDemo() {
         <Badge variant="brand">New</Badge>
         <Badge variant="secondary">Draft</Badge>
         <Badge variant="outline">Kela</Badge>
+        <Badge variant="count">9</Badge>
       </div>
     </div>
   );

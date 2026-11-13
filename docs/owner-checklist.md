@@ -81,7 +81,7 @@ Tick items here so agents can see what's available. Never paste secrets into thi
   2. `docker compose -f infra/compose/docker-compose.yml up -d --force-recreate --wait keycloak`: it mounts `infra/keycloak/themes/raindeer` and imports the realm file.
   3. Check: http://localhost:8080/realms/raindeer/account shows the rAIndeer sign-in page; `just token aino.testi` prints a token.
   4. `just seed aleksi --user aino.testi` (the test users get new Keycloak ids, as in phase 4; their old rows in the dev database are no longer reached, synthetic data). Users created by the sign-up story stay in the realm; deleting the realm again clears them.
-- [ ] Phase 10 (each screen task and 10.13): look at the screenshots; sign off the new texts in fi, sv and en
+- [x] Phase 10 (each screen task and 10.13): look at the screenshots; sign off the new texts in fi, sv and en — done 2026-11-13, the last with 10.13b
 - [ ] Before staging: cloud provider, FTN broker test account, domain, DPIA, legal review — not applicable: university project, not deployed (re-plan 2026-10-28)
 - [ ] Task 5.16 (re-plan 2026-10-28): hosted provider accounts, API keys in `infra/compose/.env`, the budget split (about 100 €) and caps, ADR-0022 accepted — the budget split decided 2026-10-29 (40 € development, 30 € showcase, 30 € reserve; ADR-0022); 5.16a (no live calls) done; steps 1, 3 and the keys of step 4 done 2026-10-29:
   1. [x] Review and accept or amend ADR-0022 (`docs/adr/0022-hosted-model-providers.md`) — accepted 2026-10-29.

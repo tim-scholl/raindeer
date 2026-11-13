@@ -596,7 +596,11 @@ describe("Now: the dashboard", () => {
     )!;
     expect(total.textContent).toContain("€412.00");
     expect(within(total).getByText("Calculated")).toBeTruthy();
-    within(region("Your benefits")).getByText("Paid");
+    // A state takes the StatusChip, in the same tone as on Benefits.
+    const paid = within(region("Your benefits")).getByText("Paid");
+    expect(
+      paid.closest("[data-slot=status-chip]")?.getAttribute("data-tone"),
+    ).toBe("success");
     within(region("Reminders")).getByText("Sent 14 days before");
     const latest = region("Latest documents");
     expect(
@@ -604,7 +608,13 @@ describe("Now: the dashboard", () => {
         .getByRole("link", { name: "payslip" })
         .getAttribute("href"),
     ).toBe(`/documents/${ids.document}`);
-    within(latest).getByText("Reviewed");
+    // The document's state on the same chip as on Documents (10.13b).
+    expect(
+      within(latest)
+        .getByText("Reviewed")
+        .closest("[data-slot=status-chip]")
+        ?.getAttribute("data-tone"),
+    ).toBe("success");
     expect(
       within(latest)
         .getByRole("link", { name: "All documents" })

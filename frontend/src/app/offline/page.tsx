@@ -14,7 +14,7 @@ import { Retry } from "./retry";
 export default async function Page() {
   return (
     <div className="glow-header min-h-dvh">
-      <main className="mx-auto flex max-w-xl flex-col gap-6 px-4 py-10 sm:py-16">
+      <main className="motion-stagger mx-auto flex max-w-xl flex-col gap-6 px-4 py-10 sm:py-16">
         <Logo />
         {await Promise.all(
           locales.map(async (locale) => {

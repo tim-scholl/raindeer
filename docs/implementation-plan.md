@@ -532,6 +532,8 @@ Added 2026-11-11 (owner), after phase 6 and before phase 9. No new product featu
 
 Planned (2026-11-11): `docs/tasks/phase-10.md`, 13 tasks, branch `phase-10/ui-redesign`; ADR-0030 and ADR-0031 proposed. Task 10.14 added the same day, run after 10.3; ADR-0032 proposed.
 
+Outcome (2026-11-13, task 10.13b): every screen task done (10.1 to 10.16, with 10.11 to 10.13 split in two and 10.16, the original shown in the app, added by the owner); ADR-0030, ADR-0031 and ADR-0032 accepted. The Aleksi story and the sign-up story pass from the landing page on `just demo-up`, twice in a row, with and without reduced motion, every page and dialog they visit checked with axe in both themes at 1280 and 360 px; tests hold the token contrast, the colour literals, the type scale and keyframes, and reduced motion. The last pass over all screens put the remaining hand-built chips, count pills and cards on the shared components. The owner signed off each task's texts and screenshots, 10.13b's last; phase 10 done.
+
 ## Agent working rules (AGENTS.md)
 
 Put this file at the repository root. Coding agents read it at the start of every session, so it carries the rules that must never be broken.

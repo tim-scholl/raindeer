@@ -8,6 +8,7 @@ import {
   expectNoOverflow,
   expectNoSeriousViolations,
   password,
+  screenshotDir,
   signIn,
   signInTo,
 } from "./support";
@@ -39,7 +40,7 @@ async function checkScreen(page: Page, screen: string, heading: string) {
           );
           await page.setViewportSize({ width, height: Math.max(height, full) });
           await page.screenshot({
-            path: `../docs/tasks/screenshots/10.8-${screen}-${device}-${colorScheme}.png`,
+            path: `${screenshotDir}/10.8-${screen}-${device}-${colorScheme}.png`,
             animations: "disabled",
           });
         }

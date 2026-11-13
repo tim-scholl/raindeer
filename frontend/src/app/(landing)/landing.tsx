@@ -159,12 +159,11 @@ export function Landing() {
           </div>
           <ul className="flex flex-col gap-3">
             {deal.map((key) => (
-              <li
-                key={key}
-                className="flex items-center gap-3 rounded-2xl border border-border bg-card p-card"
-              >
-                <IconTile icon={ShieldCheck} tone="success" size="sm" />
-                <span>{tDeal(key)}</span>
+              <li key={key}>
+                <Card className="flex-row items-center gap-3 p-card">
+                  <IconTile icon={ShieldCheck} tone="success" size="sm" />
+                  <span>{tDeal(key)}</span>
+                </Card>
               </li>
             ))}
           </ul>

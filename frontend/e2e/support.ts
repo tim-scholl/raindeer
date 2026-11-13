@@ -15,6 +15,13 @@ function testUserPassword(): string | undefined {
 }
 export const password = testUserPassword();
 
+/**
+ * Where `RAINDEER_SCREENSHOTS=1` saves screenshots. `RAINDEER_SCREENSHOTS_DIR` points a pass over
+ * all screens elsewhere, so it doesn't overwrite the signed-off ones (10.13b).
+ */
+export const screenshotDir =
+  process.env.RAINDEER_SCREENSHOTS_DIR || "../docs/tasks/screenshots";
+
 /** Fills Keycloak's sign-in form as the test user; the email address is the username (ADR-0030). */
 export async function signIn(page: Page) {
   await page
@@ -205,7 +212,7 @@ type Device = (typeof screenSizes)[number]["device"];
 /**
  * A screen at 1280 and 360 px in both themes with reduced motion (the screen rule): no motion on
  * a refetch, axe, no overflow on a phone, and with `RAINDEER_SCREENSHOTS=1` and a `shot` its
- * screenshots as `docs/tasks/screenshots/<shot>-<device>-<scheme>.png`. `fullPage`: the desktop
+ * screenshots as `<screenshotDir>/<shot>-<device>-<scheme>.png`. `fullPage`: the desktop
  * shot at its viewport, for a page sized to it (the original's frame, 10.16), which a stretched
  * viewport would grow. `devices`: a layer that exists at one width only (the user menu).
  */
@@ -243,7 +250,7 @@ export async function checkScreen(
           // A page that got shorter (a review sent at its end) keeps its scroll.
           await page.evaluate(() => window.scrollTo(0, 0));
           await page.screenshot({
-            path: `../docs/tasks/screenshots/${shot}-${device}-${colorScheme}.png`,
+            path: `${screenshotDir}/${shot}-${device}-${colorScheme}.png`,
             animations: "disabled",
             fullPage: desktopPage,
           });

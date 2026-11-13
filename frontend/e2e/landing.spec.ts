@@ -1,6 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { expectNoOverflow, expectNoSeriousViolations } from "./support";
+import {
+  expectNoOverflow,
+  expectNoSeriousViolations,
+  screenshotDir,
+} from "./support";
 
 // `RAINDEER_SCREENSHOTS=1 just e2e landing` also saves the task's screenshots (task 10.9).
 const SCREENSHOTS = process.env.RAINDEER_SCREENSHOTS === "1";
@@ -51,7 +55,7 @@ test("signed out, / is the landing page, in both themes at 1280 and 360 px, with
           );
           await page.setViewportSize({ width, height: Math.max(height, full) });
           await page.screenshot({
-            path: `../docs/tasks/screenshots/10.9-landing-${device}-${colorScheme}.png`,
+            path: `${screenshotDir}/10.9-landing-${device}-${colorScheme}.png`,
             animations: "disabled",
           });
         }

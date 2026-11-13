@@ -13,22 +13,23 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 
+import { BENEFIT_STATUS_TONE } from "@/app/(app)/benefits/benefit-status";
 import {
   DocumentName,
+  DocumentStatusChip,
   POLL_MS,
   processing,
 } from "@/app/(app)/documents/document-status";
-import { notRead } from "@/app/(app)/documents/document-groups";
 import { UploadButton } from "@/app/(app)/documents/upload";
 import { TimelineEntryCard, linkClass } from "@/components/objects/entry-cards";
 import { useValueFormat } from "@/components/objects/format";
 import { Amount, DateValue, DueDate } from "@/components/objects/values";
 import { ProvenanceBadge } from "@/components/provenance/provenance-badge";
 import { PageSkeleton } from "@/components/shell/page-skeleton";
-import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatTile } from "@/components/ui/stat-tile";
+import { StatusChip } from "@/components/ui/status-chip";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { errorKey, unwrap } from "@/lib/api/use-command";
@@ -267,21 +268,23 @@ function BenefitRow({ benefit }: { benefit: S["BenefitSummary"] }) {
   const t = useTranslations("objects");
   const amount = benefit.amount_monthly;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border py-3 text-[15px]">
-      <span className="first-letter:uppercase">
-        {t(`benefit.${benefit.benefit_code}`)}
-      </span>
-      <span className="flex flex-wrap items-center gap-2">
-        {amount && (
-          <>
-            <Amount value={amount.value} unit="eur_per_month" />
-            <ProvenanceBadge kind={amount.provenance} />
-          </>
-        )}
-        <Badge variant="secondary">
+    // The benefit and its state on one line, its amount under them: the chip with its icon
+    // doesn't fit beside an amount in the narrow column (10.13b).
+    <div className="flex flex-col gap-1.5 border-t border-border py-3 text-[15px]">
+      <span className="flex flex-wrap items-center justify-between gap-2">
+        <span className="first-letter:uppercase">
+          {t(`benefit.${benefit.benefit_code}`)}
+        </span>
+        <StatusChip tone={BENEFIT_STATUS_TONE[benefit.status]}>
           {t(`benefitStatus.${benefit.status}`)}
-        </Badge>
+        </StatusChip>
       </span>
+      {amount && (
+        <span className="flex flex-wrap items-center gap-2">
+          <Amount value={amount.value} unit="eur_per_month" />
+          <ProvenanceBadge kind={amount.provenance} />
+        </span>
+      )}
     </div>
   );
 }
@@ -311,13 +314,7 @@ function LatestDocuments({ documents }: { documents: S["DocumentItem"][] }) {
             >
               <DocumentName document={document} />
             </Link>
-            <span>
-              {t(
-                notRead(document)
-                  ? "documents.status.notRead"
-                  : `documents.status.${document.status}`,
-              )}
-            </span>
+            <DocumentStatusChip document={document} />
             <span>
               {t("documents.list.received", {
                 date: format.timestamp(document.received_at),

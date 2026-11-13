@@ -128,9 +128,10 @@ describe("Drafts", () => {
     const ready = screen.getByRole("region", { name: "Ready to submit" });
     // The count beside the group's heading; the region keeps the heading's name.
     // Decoration: the list says how many items it has.
-    expect(within(ready).getByText("1").getAttribute("aria-hidden")).toBe(
-      "true",
-    );
+    const count = within(ready).getByText("1");
+    expect(count.getAttribute("aria-hidden")).toBe("true");
+    // The shared count badge, as on Documents (10.13b).
+    expect(count.getAttribute("data-slot")).toBe("badge");
     const [card] = within(within(ready).getByRole("list")).getAllByRole(
       "listitem",
     );

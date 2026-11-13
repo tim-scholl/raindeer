@@ -9,6 +9,7 @@ import {
   expectNoOverflow,
   expectNoSeriousViolations,
   password,
+  screenshotDir,
   signIn,
   signInTo,
 } from "./support";
@@ -43,7 +44,7 @@ async function checkDocuments(page: Page, variant: string) {
           );
           await page.setViewportSize({ width, height: Math.max(height, full) });
           await page.screenshot({
-            path: `../docs/tasks/screenshots/10.4-documents-${variant}-${device}-${colorScheme}.png`,
+            path: `${screenshotDir}/10.4-documents-${variant}-${device}-${colorScheme}.png`,
             animations: "disabled",
           });
         }

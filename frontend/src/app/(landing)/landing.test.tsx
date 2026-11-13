@@ -108,6 +108,13 @@ describe("Landing", () => {
     ).toBeDefined();
     for (const name of ["What it does", "The deal", "How it starts"])
       expect(screen.getByRole("heading", { level: 2, name })).toBeDefined();
+    // Each promise of the deal on the shared card (10.13b).
+    const deal = within(
+      screen.getByRole("region", { name: "The deal" }),
+    ).getAllByRole("listitem");
+    expect(deal.length).toBeGreaterThan(0);
+    for (const item of deal)
+      expect(item.querySelector("[data-slot=card]")).not.toBeNull();
     expect(
       screen.getByText(
         "It never sends anything on your behalf. You submit everything yourself.",

@@ -13,6 +13,8 @@ const badgeVariants = cva(
         brand: "bg-brand-subtle text-brand-subtle-foreground",
         secondary: "bg-secondary text-secondary-foreground",
         outline: "border-border text-foreground",
+        // A group's size beside its heading (Documents, Drafts).
+        count: "bg-muted font-semibold text-muted-foreground tabular-nums",
       },
     },
     defaultVariants: { variant: "default" },

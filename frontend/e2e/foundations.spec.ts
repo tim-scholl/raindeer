@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-import { expectNoOverflow } from "./support";
+import { expectNoOverflow, screenshotDir } from "./support";
 
 // Tasks 10.1 and 10.14 on the component page, which needs no sign-in and exists in `next dev`
 // only.
@@ -357,7 +357,7 @@ for (const [colorScheme, width] of [
     if (width === 360) await expectNoOverflow(page);
     if (SCREENSHOTS)
       await page.screenshot({
-        path: `../docs/tasks/screenshots/10.1-styleguide-${width === 360 ? "mobile" : "desktop"}-${colorScheme}.png`,
+        path: `${screenshotDir}/10.1-styleguide-${width === 360 ? "mobile" : "desktop"}-${colorScheme}.png`,
         fullPage: true,
       });
   });

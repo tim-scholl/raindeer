@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { expectNoSeriousViolations, signInTo } from "./support";
+import { expectNoSeriousViolations, screenshotDir, signInTo } from "./support";
 
 /** No element extends past the viewport; a failure names the elements. */
 async function expectNoOverflow(page: Page) {
@@ -73,7 +73,7 @@ test("the shell on Now: side bar, rail and mobile bar, in both themes", async ({
         await expectNoOverflow(page);
         if (SCREENSHOTS && device[layout])
           await page.screenshot({
-            path: `../docs/tasks/screenshots/10.2-now-${device[layout]}-${colorScheme}.png`,
+            path: `${screenshotDir}/10.2-now-${device[layout]}-${colorScheme}.png`,
             animations: "disabled",
           });
 
@@ -166,7 +166,7 @@ test("the shell's parts on the component page", async ({ page }) => {
       await page
         .getByRole("region", { name: "Shell", exact: true })
         .screenshot({
-          path: `../docs/tasks/screenshots/10.2-styleguide-${name}-${colorScheme}.png`,
+          path: `${screenshotDir}/10.2-styleguide-${name}-${colorScheme}.png`,
           animations: "disabled",
         });
     }

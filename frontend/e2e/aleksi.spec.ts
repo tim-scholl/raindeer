@@ -12,6 +12,7 @@ import {
   expectNoSeriousViolations,
   password,
   resetMedia,
+  screenshotDir,
   signIn,
   signInTo,
 } from "./support";
@@ -207,7 +208,7 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
       await expectNoOverflow(page);
       if (SCREENSHOTS)
         await page.screenshot({
-          path: `../docs/tasks/screenshots/10.12b-chat-sheet-mobile-${colorScheme}.png`,
+          path: `${screenshotDir}/10.12b-chat-sheet-mobile-${colorScheme}.png`,
           animations: "disabled",
         });
       await page.keyboard.press("Escape");

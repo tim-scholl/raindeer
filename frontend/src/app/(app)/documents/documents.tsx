@@ -15,6 +15,7 @@ import {
 
 import { useValueFormat } from "@/components/objects/format";
 import { PageSkeleton } from "@/components/shell/page-skeleton";
+import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { FilterChips } from "@/components/ui/filter-chips";
 import { IconTile } from "@/components/ui/icon-tile";
@@ -226,12 +227,9 @@ function Group({
           {title}
         </h2>
         {/* Decoration: a list announces how many items it has. */}
-        <span
-          aria-hidden
-          className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground tabular-nums"
-        >
+        <Badge variant="count" aria-hidden>
           {count}
-        </span>
+        </Badge>
       </div>
       {children}
     </section>

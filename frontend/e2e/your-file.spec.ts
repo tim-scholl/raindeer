@@ -10,6 +10,7 @@ import {
   expectNoOverflow,
   expectNoSeriousViolations,
   password,
+  screenshotDir,
   signIn,
   signInTo,
 } from "./support";
@@ -44,7 +45,7 @@ async function checkFile(page: Page, variant: string) {
           );
           await page.setViewportSize({ width, height: Math.max(height, full) });
           await page.screenshot({
-            path: `../docs/tasks/screenshots/10.6-your-file-${variant}-${device}-${colorScheme}.png`,
+            path: `${screenshotDir}/10.6-your-file-${variant}-${device}-${colorScheme}.png`,
             animations: "disabled",
           });
         }

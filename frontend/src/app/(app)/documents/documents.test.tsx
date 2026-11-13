@@ -260,6 +260,10 @@ describe("Documents list", () => {
     ).toBe(`/documents/${OTHER}`);
     expect(within(letters).getByText("Reviewed")).toBeTruthy();
     expect(within(letters).getByText("Sep 12, 2026")).toBeTruthy();
+    // The group's count is the shared count badge, as on Drafts (10.13b).
+    const count = within(letters).getByText("1");
+    expect(count.getAttribute("data-slot")).toBe("badge");
+    expect(count.getAttribute("aria-hidden")).toBe("true");
     expect(await violations(container)).toEqual([]);
   });
 

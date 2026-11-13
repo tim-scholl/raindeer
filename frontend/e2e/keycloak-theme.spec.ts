@@ -1,6 +1,10 @@
 import { expect, test, type Browser } from "@playwright/test";
 
-import { expectNoOverflow, expectNoSeriousViolations } from "./support";
+import {
+  expectNoOverflow,
+  expectNoSeriousViolations,
+  screenshotDir,
+} from "./support";
 
 // `RAINDEER_SCREENSHOTS=1 just e2e keycloak-theme` also saves the task's screenshots (task 10.10).
 const SCREENSHOTS = process.env.RAINDEER_SCREENSHOTS === "1";
@@ -99,7 +103,7 @@ for (const language of languages)
               });
               const screen = language === "en" ? name : `${name}-${language}`;
               await page.screenshot({
-                path: `../docs/tasks/screenshots/10.10-${screen}-${device}-${colorScheme}.png`,
+                path: `${screenshotDir}/10.10-${screen}-${device}-${colorScheme}.png`,
                 animations: "disabled",
               });
             }

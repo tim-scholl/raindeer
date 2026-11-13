@@ -10,6 +10,7 @@ import { useValueFormat } from "@/components/objects/format";
 import { Amount, DateValue, Period } from "@/components/objects/values";
 import { ProvenanceBadge } from "@/components/provenance/provenance-badge";
 import { PageSkeleton } from "@/components/shell/page-skeleton";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardHead } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { IconTile } from "@/components/ui/icon-tile";
@@ -24,16 +25,9 @@ import { errorKey, unwrap } from "@/lib/api/use-command";
 import { cn } from "@/lib/utils";
 
 import { BENEFIT_ICON } from "./benefit-icon";
+import { BENEFIT_STATUS_TONE } from "./benefit-status";
 
 type S = components["schemas"];
-
-const STATUS_TONE: Record<S["BenefitStatus"], StatusTone> = {
-  paid: "success",
-  changed: "info",
-  maybe_eligible: "warning",
-  ended: "neutral",
-  not_relevant: "neutral",
-};
 
 /**
  * `GET /v1/benefits`, after Benefits.dc.html: each benefit with its status and amount, how it was
@@ -75,7 +69,7 @@ export function Benefits() {
           title={t("empty.title")}
           description={t("empty.description")}
           action={
-            <Link href="/documents" className="font-medium">
+            <Link href="/documents" className={buttonVariants()}>
               {t("toDocuments")}
             </Link>
           }
@@ -122,7 +116,7 @@ function BenefitCard({ benefit }: { benefit: S["BenefitItem"] }) {
             </span>
           }
           aside={
-            <StatusChip tone={STATUS_TONE[benefit.status]}>
+            <StatusChip tone={BENEFIT_STATUS_TONE[benefit.status]}>
               {tObjects(`benefitStatus.${benefit.status}`)}
             </StatusChip>
           }
