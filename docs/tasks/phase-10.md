@@ -1259,6 +1259,11 @@ Notes:
   design. Screenshots: `10.10-<page>[-fi|-sv]-<desktop|mobile>-<light|dark>.png` for `sign-in`,
   `register`, `logout` and `error` (every combination in English, the desktop light in fi and
   sv), and `10.10-landing-*` for the landing page's new action.
+- The owner's look (2026-11-13): the fields' outline faded out along the bottom edge while the
+  eye button beside them had one all round. PatternFly draws a field's bottom edge apart, in
+  `::after`, which the theme had made transparent; now `::before` carries all four sides and
+  `::after` none, and hover (primary), focus (ring) and an error (danger) recolour that one
+  outline. Screenshots retaken; `keycloak-theme.spec.ts` and `sign-up.spec.ts` passed again.
 - Reviewer: nothing blocking. Fixed from it: the card's and the header's entrance take ADR-0032's
   entrance easing with `backwards` fill, as `motion-enter` (`--ease-enter` copied and under the
   equality test); unused copied tokens dropped, and the mark's two written-out colours named in a

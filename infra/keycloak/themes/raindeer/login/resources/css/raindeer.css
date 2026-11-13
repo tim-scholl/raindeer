@@ -189,7 +189,9 @@
   text-decoration: underline;
 }
 
-/* Fields: a 3:1 boundary in --input, the primary on focus (WCAG 1.4.11). */
+/* Fields: one 3:1 outline in --input on all four sides, as the buttons beside them (WCAG 1.4.11).
+   PatternFly draws the bottom edge apart, in ::after; here ::before carries all four and ::after
+   none, and hover, focus and an error recolour that one outline. */
 .login-pf .pf-v5-c-form-control {
   --pf-v5-c-form-control--BackgroundColor: var(--card);
   --pf-v5-c-form-control--Color: var(--foreground);
@@ -197,10 +199,20 @@
   --pf-v5-c-form-control--before--BorderRightColor: var(--input);
   --pf-v5-c-form-control--before--BorderBottomColor: var(--input);
   --pf-v5-c-form-control--before--BorderLeftColor: var(--input);
-  --pf-v5-c-form-control--after--BorderBottomColor: transparent;
-  --pf-v5-c-form-control--hover--after--BorderBottomColor: var(--primary);
-  --pf-v5-c-form-control--focus--after--BorderBottomColor: var(--primary);
+  --pf-v5-c-form-control--before--BorderBottomWidth: var(--pf-v5-global--BorderWidth--sm);
+  --pf-v5-c-form-control--after--BorderBottomWidth: 0;
+  --pf-v5-c-form-control--focus--after--BorderBottomWidth: 0;
+  --pf-v5-c-form-control--m-error--after--BorderBottomWidth: 0;
   border-radius: var(--radius);
+}
+
+.login-pf .pf-v5-c-form-control:hover::before {
+  border-color: var(--primary);
+}
+
+.login-pf .pf-v5-c-form-control.pf-m-error::before,
+.login-pf .pf-v5-c-form-control:has(> [aria-invalid="true"])::before {
+  border-color: var(--danger-foreground);
 }
 
 .login-pf .pf-v5-c-form-control > input {
