@@ -1573,7 +1573,7 @@ Notes:
   stub sits in the review form's test, the one suite that renders the radio group inside a form.
 
 ## 10.16 The original in the app: a PDF or image shown beside its document
-Status: in progress
+Status: done
 Depends on: 10.12b
 Suggested model: sonnet high
 
@@ -1609,8 +1609,8 @@ Done when:
 - [x] `just lint test` green; `backend/openapi.json` and the generated client in step
 
 Notes:
-- Done 2026-11-13 on `phase-10/ui-redesign`, waiting for the owner's look at the screenshots and
-  the sign-off of the texts below. Plan approved as proposed (the original's card after "This
+- Done 2026-11-13 on `phase-10/ui-redesign`. The owner approved the screenshots and signed off
+  the texts below as written (2026-11-13). Plan approved as proposed (the original's card after "This
   document" in one column, so a phone shows both before the review).
 - What it is. `GET /v1/documents/{id}/file?disposition=inline` answers `inline; filename=...`;
   any other value is a 422; without it the download is unchanged. The document's page: from `lg`
