@@ -1183,8 +1183,8 @@ the backend's realm tests.
 Done when:
 - [x] The sign-in, registration, logout confirmation and error pages show the theme in fi, sv
   and en, in both colour schemes, at 1280 and 360 px (screenshots); axe reports no serious
-  violation on them (`keycloak-theme.spec.ts`, 2026-11-13; the owner's look at the screenshots
-  is open)
+  violation on them (`keycloak-theme.spec.ts`, 2026-11-13; the owner approved the screenshots
+  and signed off the texts, 2026-11-13)
 - [x] The Keycloak pages request nothing from another origin (the browser's network log)
 - [x] The sign-up story passes: landing page, create an account, the deal screen
 - [x] The sign-in story and the realm tests pass on the recreated realm
@@ -1230,7 +1230,8 @@ Notes:
   recreated.
 - Before the realm was recreated, the theme was built and checked on a throwaway Keycloak
   container (port 8081, in-memory, dummy secrets), removed afterwards.
-- New texts (en / fi / sv), for the owner's sign-off:
+- New texts (en / fi / sv), signed off by the owner as written (2026-11-13), with the
+  screenshots:
   - `landing.createAccount`: Create an account / Luo tili / Skapa ett konto
   - Theme `loginTitle` (the page title): the realm's name, "rAIndeer", in all three
   - `loginAccountTitle`, `doLogIn`: Sign in / Kirjaudu sisään / Logga in
