@@ -1040,7 +1040,7 @@ Notes:
   from a dot, `DueDate`'s prop named `showWhen`.
 
 ## 10.9 Landing page
-Status: in progress
+Status: done
 Depends on: 10.1, 10.14, owner: accept ADR-0030
 Suggested model: opus high
 
@@ -1064,7 +1064,9 @@ Files: `frontend/src/app/page.tsx`, `frontend/src/app/(landing)/` or beside `pag
 Done when:
 - [x] Signed out, `/` renders the landing page and `/now` still redirects to sign-in with
   `returnTo`; signed in, `/` redirects to `/now` (proxy tests and the sign-in story)
-- [x] The screen rule holds for the landing page; it makes no API request
+- [x] The screen rule holds for the landing page; it makes no API request (axe at 1280 and 360
+  px in both themes with reduced motion, no overflow on a phone; the owner approved the
+  screenshots and signed off the texts, 2026-11-13)
 - [x] Sign-out ends on the landing page
 - [x] No amount or date on the page comes from anywhere but the fixtures, and each pictured
   card is marked as an example (a component test)
@@ -1104,7 +1106,8 @@ Notes:
   "oikaisuvaatimus" / "begäran om omprövning" where a housing allowance decision has a
   "valitus" / "besvär" (as `provenance.json` names its rule); "Esittely-ympäristö"; the month
   lines' grammar in fi and sv; wording nits in fi and sv; a comment in `pwa.spec.ts`.
-- New texts (`landing.json`, all new; en / fi / sv), for the owner's sign-off:
+- New texts (`landing.json`, all new; en / fi / sv), signed off by the owner as written
+  (2026-11-13), with the screenshots:
   - `meta.title`: rAIndeer – Know what you're entitled to / rAIndeer – Tiedä, mihin sinulla on oikeus / rAIndeer – Vet vad du har rätt till
   - `meta.description`: A personal case file for your benefit decisions, payslips and official letters: it explains them, keeps track of your deadlines and prepares drafts that you send yourself. / Henkilökohtainen kansio etuuspäätöksillesi, palkkalaskelmillesi ja viranomaisten kirjeille: se selittää ne, pitää kirjaa määräajoistasi ja valmistelee luonnoksia, jotka lähetät itse. / En personlig mapp för dina förmånsbeslut, lönespecifikationer och brev från myndigheter: den förklarar dem, håller reda på dina tidsfrister och förbereder utkast som du skickar själv.
   - `signIn`: Sign in / Kirjaudu sisään / Logga in
