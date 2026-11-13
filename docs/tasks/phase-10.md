@@ -1434,7 +1434,7 @@ What both share stays as written here:
   panel; the provenance drawer and the section sheet; the sign-in error and the offline page.
 
 ## 10.12a Welcome, onboarding, Settings, the sign-in error and the offline page
-Status: in progress
+Status: done
 Depends on: 10.2, 10.14
 Suggested model: sonnet high
 
@@ -1460,8 +1460,8 @@ Done when:
 - [x] The demo story's onboarding steps pass with their changes
 
 Notes:
-- Done 2026-11-13 on `phase-10/ui-redesign`, waiting for the owner's look at the screenshots and
-  the sign-off of the texts below.
+- Done 2026-11-13 on `phase-10/ui-redesign`. The owner approved the screenshots and signed off
+  the texts below as written (2026-11-13).
 - What it is. The setup's three steps (`onboarding/setup-steps.tsx`): an ordered list named
   "Getting started", a `StepCircle` per step, the current one `aria-current="step"`, a done one
   "(done)" for a screen reader; below 640 px only the current step's name is shown. The deal
@@ -1503,7 +1503,7 @@ Notes:
   passed on `just demo-up`. Screenshots:
   `docs/tasks/screenshots/10.12a-{welcome,onboarding-question,onboarding-checklist,settings,sign-in-error,offline}-{desktop,mobile}-{light,dark}.png`.
 - Review (`reviewer`, Opus): blocking only Prettier on `sign-up.spec.ts` (done). Done: a comment on
-  the question card corrected (it enters; nothing leaves). Left for the owner: the email reminders
+  the question card corrected (it enters; nothing leaves). Kept as they are with the owner's approval: the email reminders
   sit under "Language and reading" (the form is shared with the deal screen); the Appearance card
   and its switch are both named "Appearance" (read twice, axe passes). Left: the checklist's list
   is named by an `aria-label` with the title's text, as `PageHeader` gives its title no id; the
