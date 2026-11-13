@@ -1355,7 +1355,7 @@ Notes:
   `/^I take a job.*Saved/` matches).
 
 ## 10.11b Drafts and the draft's page in the new design
-Status: in progress
+Status: done
 Depends on: 10.11a
 Suggested model: sonnet high
 
@@ -1376,8 +1376,8 @@ Done when:
 - [x] The demo story's draft steps pass with their changes
 
 Notes:
-- Done 2026-11-13 on `phase-10/ui-redesign`, waiting for the owner's look at the screenshots and
-  sign-off of the texts below.
+- Done 2026-11-13 on `phase-10/ui-redesign`. The owner approved the screenshots and signed off
+  the texts below as written (2026-11-13), "Nyt" and "Nu" included.
 - What it is. The Drafts list: header band, the sections entering in order; each status group a
   region named by its status with an icon and the count beside the heading (decoration, as
   Documents'); each draft a `Card interactive` in a list whose type is one link stretched over the
@@ -1400,8 +1400,8 @@ Notes:
     unchanged.
   - `drafts.status.step.done`: "Done" / "Tehty" / "Klart"; `drafts.status.step.current`:
     "Current" / "Nyt" / "Nu". ("Tehty", not "Valmis" as on Now, beside the step "Valmis
-    lähetettäväksi". "Nyt" and "Nu" say "now", shorter than "Nykyinen" / "Aktuell"; the
-    reviewer asks whether they should follow the English more closely.)
+    lähetettäväksi". "Nyt" and "Nu" say "now", shorter than "Nykyinen" / "Aktuell"; kept by the
+    owner.)
 - Evidence: `drafts.test.tsx` (each draft a card in a list with one link, the chips' word and tone,
   the count, the reply's origin a button of its own, the empty state's heading beside "Start a
   draft", the letter's language and update on one line), `draft.test.tsx` (the stepper's circle
@@ -1419,7 +1419,7 @@ Notes:
   `10.11b-draft-{new,submitted,letter}-{desktop,mobile}-{light,dark}.png`.
 - Review (`reviewer`, Opus): nothing blocking. Done: the reply's origin on a list card checked in
   the browser (above); the list's card renamed `DraftItem` (the page's helper is `DraftCard`); the
-  count's `aria-hidden` asserted; a comment corrected. Left for the owner: "Nyt" / "Nu" (above).
+  count's `aria-hidden` asserted; a comment corrected; "Nyt" / "Nu" kept by the owner (above).
 
 ## 10.12 The remaining screens: welcome, onboarding, settings, document, chat
 Status: todo
