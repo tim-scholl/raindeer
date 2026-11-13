@@ -1665,9 +1665,11 @@ Notes:
   told what the screenshots can't show.
 
 ## 10.13 Wrap-up: the stories, both themes, the sign-off
-Status: todo
-Depends on: 10.3–10.12, 10.14, 10.15, 10.16
-Suggested model: sonnet high
+
+Split (owner, 2026-11-13, with the plan): the stories' checks and the pass over the screens
+don't fit one session. 10.13a makes the stories check what the phase criteria ask; 10.13b makes
+the pass over the screens, writes the text list and the docs and ticks the criteria. What both
+share stays as written here:
 
 - The Aleksi story and the sign-up story in both themes at both widths; the axe runs for every
   page and dialog they visit.
@@ -1679,7 +1681,82 @@ Suggested model: sonnet high
   says that ADR-0031 and the component page are the reference now.
 - `docs/implementation-plan.md` and `STATUS.md` with the outcome.
 
-Files: `frontend/e2e/`, `docs/design/prototype/README.md`, `docs/implementation-plan.md`,
+## 10.13a The stories: both themes, both widths, reduced motion
+Status: in progress
+Depends on: 10.3–10.12, 10.14, 10.15, 10.16
+Suggested model: sonnet high
+
+- `check()` (`frontend/e2e/support.ts`) runs axe in the light and the dark theme at 1280 and
+  360 px with reduced motion, as `checkScreen` does; the Aleksi story's own `checkScreen` moves
+  into `support.ts` with its `fullPage` option.
+- The Aleksi story also checks the landing page, Keycloak's sign-in form and its logout
+  confirmation, the Account menu and the "More" sheet.
+- The sign-up story goes on past onboarding: Now's guided start, a first document uploaded (the
+  Aleksi decision, replayed on `just demo-up`), then deletes its case file.
+- A Playwright project runs both stories with `prefers-reduced-motion: reduce` throughout.
+- After a screen has settled, a refetch starts no animation or transition (ADR-0032: nothing
+  runs twice or on every refetch).
+
+Files: `frontend/e2e/`, `frontend/playwright.config.ts`, `frontend/playwright.pwa.config.ts`;
+`frontend/src/app/(landing)/examples.tsx` for the overflow the new checks found.
+
+Done when:
+- [x] The Aleksi story passes twice in a row on `just demo-up`, starting on the landing page
+- [x] The sign-up story passes: landing page, account, deal screen, onboarding, Now's guided
+  start, a first document uploaded
+- [x] Both stories pass in the reduced-motion project
+- [x] Every page and dialog the stories visit is checked with axe in both themes at both widths
+- [x] `just lint test` green
+
+Notes:
+- Evidence (2026-11-13, on `just demo-up` in replay): `playwright test aleksi sign-up
+  --repeat-each=2`, 8 passed (7.5 min): each story twice in a row in the `default` project and
+  twice in `reduced-motion`. `now`, `settings`, `pages` and `landing` (which use the changed
+  helpers) 8 passed. `just lint test` green (backend 8200 passed, 4 skipped; Vitest 669 passed).
+- What the stories check now: every `check()` is `checkScreen` without screenshots (light and
+  dark, 1280 and 360 px, reduced motion, axe, no overflow at 360). Added: the landing page (in
+  English at the start and in Finnish at the end), Keycloak's sign-in form, registration form
+  and logout confirmation, the "More" sheet (360 px only) and the user menu (1280 px only); the
+  sign-up story checks Now's guided start before and after its upload.
+- The refetch check (`expectNoMotionOnRefetch`): moves the pointer to the corner, waits for
+  every animation on the document's clock to end (delays included; scroll-driven ones excluded),
+  dispatches `visibilitychange` (TanStack Query 5.105 refetches stale queries on it; the client
+  keeps staleTime 0), waits for the responses' bodies, then two frames, and fails on any
+  `animationstart` or `transitionstart`. On an app screen it also asserts that a refetch
+  happened, so a later `refetchOnWindowFocus: false` or staleTime can't make it pass on nothing.
+- Found by the new checks and fixed: the Finnish landing page overflowed at 360 px: the
+  example's amount ("412,00 € kuukaudessa", display size) was held on one line with its origin's
+  icon. It now wraps at its plain space; a word joiner keeps the icon with the last word. The
+  number and the euro sign keep Intl's no-break space. Screenshots:
+  `10.13a-landing-fi-mobile-<light|dark>.png`. No text changed. The app's own `Amount` is also
+  `whitespace-nowrap`: whether a Finnish amount fits the decision's stat tile at 360 px is for
+  10.13b's pass (the story's decision is in English).
+- Not findings: a staggered entrance still in its delay and the pointer's hover on a layer that
+  opened under it read as motion on a refetch until the check waited for both; the "Review
+  saved." status can mount after the refetch shows "Reviewed", so the story waits for it.
+- `just e2e aleksi` now runs the story twice (both projects); `--project=default` runs it once,
+  as for the screenshots (`RAINDEER_SCREENSHOTS=1`). `playwright.pwa.config.ts` drops the
+  projects, so its run stays the PWA spec alone.
+- Reviewer: one blocking item fixed (the chat sheet's own reset dropped reduced motion in the
+  reduced-motion project; now `resetMedia`); fixed too: the response bodies awaited with a 10 s
+  bound, the refetch asserted on app screens, `transitionstart` watched, the listener removed,
+  the logout confirmation and the Finnish landing page checked, the split laid out as 10.12's.
+
+## 10.13b The pass over the screens, the texts, the sign-off
+Status: todo
+Depends on: 10.13a
+Suggested model: sonnet high
+
+- One pass over all screens for spacing, headers, chips and empty states, and for motion
+  (ADR-0032); nothing left on the old classes. A first grep in 10.13's plan: nine hand-built
+  card blocks outside `components/ui`, `ui/badge` in Now, the nav link and the landing page's
+  examples, `<h1>` without `PageHeader` on the offline and the landing page (maybe deliberate).
+- The list of new and changed texts in fi, sv and en for the owner; the prototype's README says
+  that ADR-0031 and the component page are the reference now.
+- `docs/implementation-plan.md` and `STATUS.md` with the outcome; every phase criterion ticked
+  with its evidence.
+
+Files: `frontend/src/`, `docs/design/prototype/README.md`, `docs/implementation-plan.md`,
 `STATUS.md`, `docs/tasks/screenshots/`.
 
 Done when:

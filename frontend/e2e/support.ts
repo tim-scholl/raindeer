@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Request } from "@playwright/test";
 
 // Only this value from infra/compose/.env (as for `just token`); the rest stays out of the run.
 function testUserPassword(): string | undefined {
@@ -68,6 +68,27 @@ export async function signInTo(page: Page, path: string) {
   else if (path !== "/now") await page.goto(path);
 }
 
+/**
+ * Every animation on the document's clock has ended, its delay included (a staggered entrance
+ * still waiting counts as running). Scroll-driven ones (`motion-scroll`) run on the scroll's.
+ * After the load event: before its stylesheets a page has no animation yet.
+ */
+export async function settled(page: Page) {
+  await page.waitForLoadState("load");
+  await page.waitForFunction(
+    () =>
+      document
+        .getAnimations()
+        .every(
+          (a) =>
+            !(a.timeline instanceof DocumentTimeline) ||
+            a.playState !== "running",
+        ),
+    undefined,
+    { timeout: 5_000 },
+  );
+}
+
 export async function expectNoSeriousViolations(page: Page) {
   // A known transient (ADR-0032, Consequences): after a client navigation the document has no
   // title until the page transition has run, about 400 ms, and Next's route announcer reads the
@@ -76,11 +97,7 @@ export async function expectNoSeriousViolations(page: Page) {
     timeout: 5_000,
   });
   // A sheet fading in has its colours half-mixed; axe would read the contrast mid-animation.
-  await page.waitForFunction(
-    () => document.getAnimations().every((a) => a.playState !== "running"),
-    undefined,
-    { timeout: 5_000 },
-  );
+  await settled(page);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(
     violations
@@ -100,48 +117,156 @@ export async function expectNoOverflow(page: Page) {
   expect(overflowing).toEqual([]);
 }
 
+/** A page of the app behind sign-in, whose queries refetch; not the public or standalone pages. */
+const isAppScreen = (url: URL) =>
+  url.origin === "http://localhost:3100" &&
+  !/^\/($|offline$|auth\/)/.test(url.pathname);
+
+/**
+ * A settled screen starts no animation or transition when its data is fetched again (ADR-0032:
+ * nothing runs on every refetch). The app's queries refetch when the window regains focus, which
+ * TanStack Query learns from `visibilitychange`; the check waits for those responses' bodies,
+ * then for two frames. On an app screen a refetch must happen, or the check would prove nothing.
+ */
+export async function expectNoMotionOnRefetch(page: Page) {
+  // The pointer where the last click left it hovers whatever a layer lays under it, later and on
+  // its own time; in the corner, its hover ends before `settled`.
+  await page.mouse.move(0, 0);
+  // `animationstart` fires when a delay ends: a staggered entrance would count as a new one.
+  await settled(page);
+  await page.evaluate(() => {
+    const started: string[] = [];
+    const record = (event: AnimationEvent | TransitionEvent) => {
+      const target = event.target as Element;
+      const what =
+        "animationName" in event ? event.animationName : event.propertyName;
+      started.push(
+        `${what} on ${target.tagName.toLowerCase()}.${target.getAttribute("class")}`,
+      );
+    };
+    document.addEventListener("animationstart", record, true);
+    document.addEventListener("transitionstart", record, true);
+    (window as unknown as { __motion: object }).__motion = {
+      started,
+      stop: () => {
+        document.removeEventListener("animationstart", record, true);
+        document.removeEventListener("transitionstart", record, true);
+      },
+    };
+  });
+  const requests: Request[] = [];
+  const onRequest = (request: Request) => {
+    if (new URL(request.url()).pathname.startsWith("/api/"))
+      requests.push(request);
+  };
+  page.on("request", onRequest);
+  await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        window.dispatchEvent(new Event("visibilitychange"));
+        setTimeout(resolve, 0);
+      }),
+  );
+  page.off("request", onRequest);
+  if (isAppScreen(new URL(page.url())))
+    expect(requests.length, "a refetch on focus").toBeGreaterThan(0);
+  // Bodies read, not just headers: the data reaches React only after that.
+  await expect(async () => {
+    await Promise.all(
+      requests.map(async (request) => (await request.response())?.finished()),
+    );
+  }).toPass({ timeout: 10_000 });
+  const started = await page.evaluate(
+    () =>
+      new Promise<string[]>((resolve) =>
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            const motion = (
+              window as unknown as {
+                __motion: { started: string[]; stop: () => void };
+              }
+            ).__motion;
+            motion.stop();
+            resolve(motion.started);
+          }),
+        ),
+      ),
+  );
+  expect(started).toEqual([]);
+}
+
 const screenSizes = [
   { device: "desktop", width: 1280, height: 900 },
   { device: "mobile", width: 360, height: 780 },
 ] as const;
 
+type Device = (typeof screenSizes)[number]["device"];
+
 /**
- * A screen at 1280 and 360 px in both themes with reduced motion (the screen rule): axe, no
- * overflow on a phone, and with `RAINDEER_SCREENSHOTS=1` its screenshots as
- * `docs/tasks/screenshots/<shot>-<device>-<scheme>.png`.
+ * A screen at 1280 and 360 px in both themes with reduced motion (the screen rule): no motion on
+ * a refetch, axe, no overflow on a phone, and with `RAINDEER_SCREENSHOTS=1` and a `shot` its
+ * screenshots as `docs/tasks/screenshots/<shot>-<device>-<scheme>.png`. `fullPage`: the desktop
+ * shot at its viewport, for a page sized to it (the original's frame, 10.16), which a stretched
+ * viewport would grow. `devices`: a layer that exists at one width only (the user menu).
  */
-export async function checkScreen(page: Page, step: string, shot: string) {
+export async function checkScreen(
+  page: Page,
+  step: string,
+  shot?: string,
+  {
+    fullPage = false,
+    devices = ["desktop", "mobile"],
+  }: { fullPage?: boolean; devices?: Device[] } = {},
+) {
+  await expectNoMotionOnRefetch(page);
   for (const colorScheme of ["light", "dark"] as const)
-    for (const { device, width, height } of screenSizes)
+    for (const { device, width, height } of screenSizes.filter((size) =>
+      devices.includes(size.device),
+    ))
       await test.step(`${step}, ${colorScheme}, ${width} px`, async () => {
         await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
         await page.setViewportSize({ width, height });
         await expectNoSeriousViolations(page);
         if (device === "mobile") await expectNoOverflow(page);
-        if (process.env.RAINDEER_SCREENSHOTS === "1") {
-          // The whole page in one viewport, so the fixed side bar and mobile bar sit where they do.
-          const full = await page.evaluate(
-            () => document.documentElement.scrollHeight,
-          );
-          await page.setViewportSize({ width, height: Math.max(height, full) });
+        if (shot && process.env.RAINDEER_SCREENSHOTS === "1") {
+          const desktopPage = fullPage && device === "desktop";
+          if (!desktopPage) {
+            // The whole page in one viewport, so the fixed side bar and mobile bar sit where they do.
+            const full = await page.evaluate(
+              () => document.documentElement.scrollHeight,
+            );
+            await page.setViewportSize({
+              width,
+              height: Math.max(height, full),
+            });
+          }
+          // A page that got shorter (a review sent at its end) keeps its scroll.
+          await page.evaluate(() => window.scrollTo(0, 0));
           await page.screenshot({
             path: `../docs/tasks/screenshots/${shot}-${device}-${colorScheme}.png`,
             animations: "disabled",
+            fullPage: desktopPage,
           });
         }
       });
-  await page.emulateMedia({ colorScheme: "light", reducedMotion: null });
+  await resetMedia(page);
+}
+
+/**
+ * The light theme at 1280 px and the project's motion setting, which the reduced-motion project
+ * keeps throughout. (A file's own `test.use({ reducedMotion })` isn't in `project.use`.)
+ */
+export async function resetMedia(page: Page) {
+  await page.emulateMedia({
+    colorScheme: "light",
+    reducedMotion: test.info().project.use.reducedMotion ?? null,
+  });
   await page.setViewportSize({ width: 1280, height: 720 });
 }
 
-/** axe at desktop and phone width, and no horizontal scrolling at 360 px. */
-export async function check(page: Page) {
-  await expectNoSeriousViolations(page);
-  await page.setViewportSize({ width: 360, height: 780 });
-  await expectNoSeriousViolations(page);
-  await expectNoOverflow(page);
-  await page.setViewportSize({ width: 1280, height: 720 });
-}
+/** The current page as `checkScreen` checks it, without screenshots. */
+export const check = (page: Page) =>
+  checkScreen(page, new URL(page.url()).pathname);
 
 /**
  * Answers the questions with the first choice, a municipality or a small number, skipping what

@@ -6,11 +6,13 @@ import {
   answerOnboarding,
   api,
   check,
+  checkScreen,
   confirmSignOut,
   expectNoOverflow,
   expectNoSeriousViolations,
   password,
-  signInFromLanding,
+  resetMedia,
+  signIn,
   signInTo,
 } from "./support";
 
@@ -23,9 +25,9 @@ const DECISION =
 // `just demo-record` the models are live (evals/fixtures/llm/demo/README.md).
 const AGENT_TIMEOUT = 180_000;
 
-// `RAINDEER_SCREENSHOTS=1 just e2e aleksi` also saves the decision's screenshots (task 10.5), the
-// draft's with its letter (task 10.11b), the chat's and the sheets' (10.12b), and the document's
-// with its original (10.16).
+// `RAINDEER_SCREENSHOTS=1 just e2e aleksi --project=default` also saves the decision's
+// screenshots (task 10.5), the draft's with its letter (task 10.11b), the chat's and the sheets'
+// (10.12b), and the document's with its original (10.16).
 const SCREENSHOTS = process.env.RAINDEER_SCREENSHOTS === "1";
 
 // The full Chromium: Playwright's headless shell has no PDF viewer (`navigator.pdfViewerEnabled`
@@ -35,54 +37,6 @@ test.use({
   channel: "chromium",
   launchOptions: { args: ["--window-size=1280,8000"] },
 });
-
-const sizes = [
-  { device: "desktop", width: 1280, height: 900 },
-  { device: "mobile", width: 360, height: 780 },
-] as const;
-
-/**
- * A screen at 1280 and 360 px in both themes with reduced motion; the screenshots if asked, as
- * `<shot>-<device>-<scheme>.png`. `fullPage`: the desktop shot at its viewport, for a page sized
- * to it (the original's frame, 10.16), which a stretched viewport would grow.
- */
-async function checkScreen(
-  page: Page,
-  step: string,
-  shot: string,
-  { fullPage = false } = {},
-) {
-  for (const colorScheme of ["light", "dark"] as const)
-    for (const { device, width, height } of sizes)
-      await test.step(`${step}, ${colorScheme}, ${width} px`, async () => {
-        await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
-        await page.setViewportSize({ width, height });
-        await expectNoSeriousViolations(page);
-        if (device === "mobile") await expectNoOverflow(page);
-        if (SCREENSHOTS) {
-          const desktopPage = fullPage && device === "desktop";
-          if (!desktopPage) {
-            // The whole page in one viewport, so the fixed side bar and mobile bar sit where they do.
-            const full = await page.evaluate(
-              () => document.documentElement.scrollHeight,
-            );
-            await page.setViewportSize({
-              width,
-              height: Math.max(height, full),
-            });
-          }
-          // A page that got shorter (a review sent at its end) keeps its scroll.
-          await page.evaluate(() => window.scrollTo(0, 0));
-          await page.screenshot({
-            path: `../docs/tasks/screenshots/${shot}-${device}-${colorScheme}.png`,
-            animations: "disabled",
-            fullPage: desktopPage,
-          });
-        }
-      });
-  await page.emulateMedia({ colorScheme: "light", reducedMotion: null });
-  await page.setViewportSize({ width: 1280, height: 720 });
-}
 
 /** The decision in one explanation mode (task 10.5). */
 const checkDecision = (page: Page, mode: string) =>
@@ -109,7 +63,18 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   await context.clearCookies();
 
   // From the landing page: sign in, the deal, onboarding.
-  await signInFromLanding(page);
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "Know what you're entitled to.",
+    }),
+  ).toBeVisible();
+  await check(page);
+  await page.getByRole("link", { name: "Sign in" }).first().click();
+  await expect(page).toHaveURL(/localhost:8080\/realms\/raindeer\//);
+  await check(page);
+  await signIn(page);
   await page.waitForURL(/\/welcome$/);
   await check(page);
   await page.getByRole("button", { name: "Continue" }).click();
@@ -159,6 +124,10 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   await page.getByRole("button", { name: "Send the review" }).click();
   await expect(page.getByText("Reviewed", { exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Decisions" })).toBeVisible();
+  // The confirmation enters once, on its own time: the refetch can show "Reviewed" first.
+  await expect(
+    page.getByRole("status").getByText("Review saved."),
+  ).toBeVisible();
   await checkScreen(page, "document reviewed", "10.16-document-reviewed", {
     fullPage: true,
   });
@@ -244,8 +213,7 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
       await page.keyboard.press("Escape");
       await expect(page.getByRole("dialog")).toBeHidden();
     });
-  await page.emulateMedia({ colorScheme: "light", reducedMotion: null });
-  await page.setViewportSize({ width: 1280, height: 720 });
+  await resetMedia(page);
 
   // Accepted from the chat (instead of the page's "Track deadline"): tracked without a reload.
   await accept.click();
@@ -357,8 +325,19 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   ).toBeVisible();
   await check(page);
 
-  // Your file, and where a value comes from; it and Settings are in the user menu.
+  // Your file, and where a value comes from; it and Settings are in the user menu, which is in
+  // "More" on a phone.
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.getByRole("button", { name: "More" }).click();
+  await expect(
+    page.getByRole("dialog").getByRole("link", { name: "Your file" }),
+  ).toBeVisible();
+  await checkScreen(page, "more sheet", undefined, { devices: ["mobile"] });
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
   await page.getByRole("button", { name: "Account" }).click();
+  await expect(page.getByRole("link", { name: "Your file" })).toBeVisible();
+  await checkScreen(page, "user menu", undefined, { devices: ["desktop"] });
   await page.getByRole("link", { name: "Your file" }).click();
   await page.waitForURL(/\/your-file$/);
   await check(page);
@@ -398,6 +377,8 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   await page.getByLabel("Vahvista kirjoittamalla POISTA").fill("POISTA");
   await page.getByRole("button", { name: "Poista tietoni" }).click();
   // Without the ID token, Keycloak asks to confirm (as in sign-in.spec.ts).
+  await expect(page).toHaveURL(/localhost:8080\/realms\/raindeer\//);
+  await check(page);
   await confirmSignOut(page);
   // The deletion ends on the landing page (ADR-0030), in his language.
   await expect(page).toHaveURL("http://localhost:3100/");
@@ -407,4 +388,5 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
       name: "Tiedä, mihin sinulla on oikeus.",
     }),
   ).toBeVisible();
+  await check(page);
 });

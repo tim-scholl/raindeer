@@ -65,9 +65,13 @@ function Sourced({
   kind: S["ProvenanceKind"];
   children: ReactNode;
 }) {
+  // A long amount ("455,00 € kuukaudessa") may wrap at a plain space, as a narrow card needs it
+  // to (the number and the euro sign keep their no-break space); the word joiner keeps the
+  // origin's icon on the line of the last word.
   return (
-    <span className="whitespace-nowrap">
+    <span>
       <span className={cn(underline, origin[kind].line)}>{children}</span>
+      {"⁠"}
       <OriginIcon kind={kind} />
     </span>
   );

@@ -16,6 +16,16 @@ export default defineConfig({
     locale: "en-FI",
     ...devices["Desktop Chrome"],
   },
+  // The two stories once more with reduced motion throughout (ADR-0032; task 10.13a);
+  // `--project=default` skips that run.
+  projects: [
+    { name: "default" },
+    {
+      name: "reduced-motion",
+      testMatch: ["aleksi.spec.ts", "sign-up.spec.ts"],
+      use: { reducedMotion: "reduce" },
+    },
+  ],
   webServer: {
     // Logged to a file, which the test searches for tokens.
     // `exec`, not `pnpm dev`: pnpm starts Next in its own process group, which outlives the run.
