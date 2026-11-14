@@ -7,11 +7,17 @@ checks of a scenario's inputs against the spec's limits, and `resolve_changes`, 
 checked inputs into the fact changes the spec states. The scenario engine (task 6.10) applies
 those changes to the baseline's months; confirming a life event (task 6.11) writes them as facts.
 
+Free-form changes (ADR-0033, task 11.2): the What if assistant states changes directly, without a
+spec. `check_free_changes` takes them as a tool sends them and gives `FreeChange`s, or refuses one
+with a `ChangeRefusal` naming its index and field; the limits per fact key (`ChangeLimit`) are
+the widest the catalog specs allow (`widest_range`), put together by the engine
+(`engines.scenarios.free_change_limits`), which then runs them (`run_changes`).
+
 Money inputs are euros as whole numbers or `Decimal`s with at most two decimals, held as `Money`
 (cents); a float is refused. A month is the first day of a calendar month.
 """
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
@@ -77,6 +83,7 @@ class ScenarioInputError(ValueError):
     def __init__(self, input_name: str, reason: str) -> None:
         super().__init__(f"{input_name}: {reason}")
         self.input_name = input_name
+        self.reason = reason
 
 
 class InputSpec(DomainModel):
@@ -477,3 +484,249 @@ def resolve_changes(
             )
         )
     return tuple(resolved)
+
+
+# --- Free-form changes (ADR-0033, task 11.2) -----------------------------------------------------
+
+# A free-form simulation changes at most this many facts (task 11.2).
+MAX_FREE_CHANGES = 8
+_FREE_FIELDS = ("fact_key", "mode", "value", "first_month", "months")
+
+
+class ChangeRefusal(ValueError):
+    """A free-form change refused. `index`: its place in the list, from 0 (None: the list as a
+    whole, with `field` "changes"); `field`: the field refused ("change" when the change isn't an
+    object, an unknown field's own name). The message reads `changes[1].value: <reason>`."""
+
+    def __init__(self, index: int | None, field: str, reason: str) -> None:
+        where = "changes" if index is None else f"changes[{index}].{field}"
+        super().__init__(f"{where}: {reason}")
+        self.index = index
+        self.field = field
+        self.reason = reason
+
+
+class ChangeLimit(DomainModel):
+    """What a free-form change of one fact key may set: an amount in euros (`money`) or a count
+    (`integer`) from `minimum` to `maximum`, or one of `codes` (`choice`; for `municipality` the
+    reference tables' municipality numbers). Only amounts and counts can be added to."""
+
+    kind: InputKind
+    minimum: StrictInt | None = None
+    maximum: StrictInt | None = None
+    codes: tuple[Code, ...] | None = None
+
+    @model_validator(mode="after")
+    def _limits_fit_the_kind(self) -> Self:
+        if self.addable:
+            if self.minimum is None or self.maximum is None or self.codes is not None:
+                raise ValueError(f"a {self.kind} limit has a minimum and a maximum only")
+            if not 0 <= self.minimum <= self.maximum:
+                raise ValueError("limits run from 0 up, minimum to maximum")
+        elif self.kind in (InputKind.CHOICE, InputKind.MUNICIPALITY):
+            if not self.codes or self.minimum is not None or self.maximum is not None:
+                raise ValueError(f"a {self.kind} limit has codes only")
+        else:
+            raise ValueError(f"no free-form change sets a {self.kind}")
+        return self
+
+    @property
+    def addable(self) -> bool:
+        return self.kind in (InputKind.MONEY, InputKind.INTEGER)
+
+
+class FreeChange(DomainModel):
+    """A free-form change as `check_free_changes` accepts it: a fact the engine applies, set or
+    added to, from `first_month` (one of the six months shown) for `months` months (None: to the
+    last month shown). The engine applies it as a spec's resolved change (`resolved`), without a
+    restore month: a free-form simulation isn't confirmed (ADR-0033)."""
+
+    fact_key: str
+    mode: ChangeMode = ChangeMode.SET
+    value: FactValue
+    first_month: date
+    months: StrictInt | None = Field(default=None, ge=1, le=SCENARIO_MONTHS)
+
+    def resolved(self) -> ResolvedChange:
+        return ResolvedChange(
+            fact_key=self.fact_key,
+            mode=self.mode,
+            value=self.value,
+            first_month=self.first_month,
+            months=self.months,
+        )
+
+
+def _whole_values(spec: ScenarioSpec, value: ValueSpec, key: str) -> list[int]:
+    if value.constant is not None:
+        return [_whole_number(value.constant, key)]
+    if value.map is not None:
+        return [_whole_number(mapped, key) for mapped in value.map.values()]
+    item = spec.input(_need(value.input, "a value is an input or a constant"))
+    return [_need(item.minimum, "minimum"), _need(item.maximum, "maximum")]
+
+
+def widest_range(key: str, specs: Iterable[ScenarioSpec]) -> tuple[int, int] | None:
+    """The lowest and the highest whole value (euros or persons) any spec's change of an amount
+    or a count can set: its constant, the numbers it maps to or its input's limits. None when no
+    spec changes the key."""
+    values: list[int] = []
+    for spec in specs:
+        for change in spec.changes:
+            if change.fact_key == key:
+                values.extend(_whole_values(spec, change.value, key))
+    return (min(values), max(values)) if values else None
+
+
+def _mode(index: int, given: object, limit: ChangeLimit) -> ChangeMode:
+    if given is None:
+        return ChangeMode.SET
+    if not isinstance(given, str) or given not in set(ChangeMode):
+        raise ChangeRefusal(index, "mode", "set or add")
+    mode = ChangeMode(given)
+    if mode is ChangeMode.ADD and not limit.addable:
+        raise ChangeRefusal(index, "mode", "only an amount or a count can be added to")
+    return mode
+
+
+def _value(
+    index: int, key: str, given: object, limit: ChangeLimit, current_month: date
+) -> FactValue:
+    if given is None:
+        raise ChangeRefusal(index, "value", "required")
+    if limit.addable:
+        spec = InputSpec(
+            name="value", kind=limit.kind, minimum=limit.minimum, maximum=limit.maximum
+        )
+        try:
+            scalar = _checked(spec, given, current_month)
+        except ScenarioInputError as error:
+            raise ChangeRefusal(index, "value", error.reason) from None
+        return scalar_fact_value(key, scalar)
+    codes = limit.codes or ()
+    if not isinstance(given, str) or given not in codes:
+        reason = (
+            "a municipality number of the reference tables"
+            if limit.kind is InputKind.MUNICIPALITY
+            else f"one of {', '.join(codes)}"
+        )
+        raise ChangeRefusal(index, "value", reason)
+    return CodeValue(value=given)
+
+
+def _first_month(index: int, given: object, current_month: date) -> date:
+    if isinstance(given, str):
+        try:
+            given = date.fromisoformat(given)
+        except ValueError:
+            raise ChangeRefusal(index, "first_month", "a month as YYYY-MM-01") from None
+    if not isinstance(given, date) or isinstance(given, datetime) or given.day != 1:
+        raise ChangeRefusal(index, "first_month", "the first day of a month")
+    if not 0 <= month_index(given) - month_index(current_month) < SCENARIO_MONTHS:
+        raise ChangeRefusal(
+            index,
+            "first_month",
+            f"one of the {SCENARIO_MONTHS} months from {current_month.isoformat()}",
+        )
+    return given
+
+
+def _months(index: int, given: object) -> int | None:
+    if given is None:
+        return None
+    if isinstance(given, bool) or not isinstance(given, int) or not 1 <= given <= SCENARIO_MONTHS:
+        raise ChangeRefusal(
+            index,
+            "months",
+            f"a whole number from 1 to {SCENARIO_MONTHS}, or none for until the last month shown",
+        )
+    return given
+
+
+def _free_change(
+    index: int, given: object, limits: Mapping[str, ChangeLimit], current_month: date
+) -> FreeChange:
+    if not isinstance(given, Mapping):
+        raise ChangeRefusal(index, "change", f"an object with {', '.join(_FREE_FIELDS)}")
+    for name in given:
+        if name not in _FREE_FIELDS:
+            raise ChangeRefusal(index, str(name), "not a field of a change")
+    key = given.get("fact_key")
+    if not isinstance(key, str) or key not in limits:
+        raise ChangeRefusal(index, "fact_key", f"one of {', '.join(sorted(limits))}")
+    limit = limits[key]
+    return FreeChange(
+        fact_key=key,
+        mode=_mode(index, given.get("mode"), limit),
+        value=_value(index, key, given.get("value"), limit, current_month),
+        first_month=_first_month(index, given.get("first_month"), current_month),
+        months=_months(index, given.get("months")),
+    )
+
+
+def _covered(change: FreeChange, current_month: date) -> set[int]:
+    """The change's months among the six, as offsets from the current month."""
+    start = month_index(change.first_month) - month_index(current_month)
+    end = SCENARIO_MONTHS if change.months is None else min(SCENARIO_MONTHS, start + change.months)
+    return set(range(start, end))
+
+
+def check_free_changes(
+    given: Sequence[object], limits: Mapping[str, ChangeLimit], current_month: date
+) -> tuple[FreeChange, ...]:
+    """The changes as typed values, or a `ChangeRefusal` naming the first change and field
+    refused. `given`: a list of objects with `fact_key`, `mode` (`set` or `add`, default `set`),
+    `value` (money in euros as a whole number or a `Decimal` of whole cents, or as `Money`; a
+    count; a code), `first_month` (a date or `YYYY-MM-01`) and `months` (none: to the end).
+    `limits`: what a change may set, per fact key (`engines.scenarios.free_change_limits`);
+    `current_month`: the first day of the baseline's current month. One to eight changes; of two
+    changes of one fact key that cover a month in common, the later one is refused."""
+    if isinstance(given, str) or not isinstance(given, Sequence):
+        raise ChangeRefusal(None, "changes", "a list of changes")
+    if not given:
+        raise ChangeRefusal(None, "changes", "at least one change")
+    if len(given) > MAX_FREE_CHANGES:
+        raise ChangeRefusal(None, "changes", f"at most {MAX_FREE_CHANGES} changes")
+    changes = tuple(
+        _free_change(index, item, limits, current_month) for index, item in enumerate(given)
+    )
+    for later, change in enumerate(changes):
+        covered = _covered(change, current_month)
+        for earlier, other in enumerate(changes[:later]):
+            if other.fact_key == change.fact_key and covered & _covered(other, current_month):
+                raise ChangeRefusal(
+                    later,
+                    "first_month",
+                    f"changes {change.fact_key} in a month changes[{earlier}] also changes it",
+                )
+    _check_situations_have_their_job(changes, current_month)
+    return changes
+
+
+# The engine applies a main situation change only in the months an earned-income change covers,
+# when there is one (a job's situation lasts as long as the job; `engines.scenarios`).
+_SITUATION_KEY = "situation.main"
+_EARNED_KEY = "income.earned_monthly_gross"
+
+
+def _check_situations_have_their_job(changes: tuple[FreeChange, ...], current_month: date) -> None:
+    """With earned-income changes, the engine drops a situation change's months none of them
+    covers without a word: a situation change must lie within them, or it is refused (on
+    `first_month` when its first month is outside them, else on `months`)."""
+    earned = [c for c in changes if c.fact_key == _EARNED_KEY]
+    if not earned:
+        return
+    job_months = set().union(*(_covered(c, current_month) for c in earned))
+    for index, change in enumerate(changes):
+        if change.fact_key != _SITUATION_KEY:
+            continue
+        covered = _covered(change, current_month)
+        if covered <= job_months:
+            continue
+        start = month_index(change.first_month) - month_index(current_month)
+        raise ChangeRefusal(
+            index,
+            "first_month" if start not in job_months else "months",
+            f"a situation change applies only in the months of the {_EARNED_KEY} changes, "
+            "and its months go beyond them",
+        )

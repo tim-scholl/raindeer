@@ -1,0 +1,92 @@
+# Free-form changes, month by month (task 11.2, ADR-0033): combined changes no catalog type
+# covers, on the Aleksi-like baseline household (tests/engines/scenarios/scenario_support.py).
+# TEST values, synthetic household. Schema: test_scenarios_changes.py.
+#
+# Each case's changes go through `check_free_changes` with the limits the catalog specs allow and
+# then `run_changes`. The current month is November 2026; the six months are 2026-11 to 2027-04.
+# The baseline month is `baselines.aleksi_like` of cases/scenarios.yaml (812,50 / 393,67 / 157,15
+# / 243,25). The amounts follow from the same rules, parameters and reference tables as
+# cases/scenarios.yaml, whose header lists them: housing allowance 938/2014 (full-support income
+# 667 + 94 per adult; 70 %; water 20 EUR a person; Tampere group 2: 447 / 652 for one / two
+# persons; Helsinki group 1: 563 for one), yleistuki 48/2026 § 15 (37,21 a day, 50 % of the wages
+# over 21,5 days, x 21,5) and toimeentulotuki 1412/1997 (578,43; 86 % per adult, 497,45; rent and
+# utilities as recorded, D9; net income at the payslip's withholding rate 150,31 / 812,50, D11).
+# 2027's parameters are assumed unchanged (D15). A month not listed under `scenario` is the
+# baseline's. Totals are before tax: gross wages + the three benefits (D22).
+#
+# How the engine reads a combination (task 6.10): a change to the main situation covers a month
+# only while an earned-income change does, if there is one (a job's situation lasts as long as the
+# job), so `check_free_changes` takes a situation change only within its earned-income changes;
+# every other change covers its own months.
+
+cases:
+  - id: aleksi_takes_a_job_and_moves_to_helsinki
+    changes:
+      - {fact_key: income.earned_monthly_gross, mode: set, value: 1600, first_month: 2026-12-01, months: 3}
+      - {fact_key: situation.main, value: full_time_work, first_month: 2026-12-01, months: 3}
+      - {fact_key: housing.rent_monthly, value: 950, first_month: 2027-01-01}
+      - {fact_key: housing.utilities_monthly, value: 25, first_month: 2027-01-01}
+      - {fact_key: housing.municipality, value: "091", first_month: 2027-01-01}
+    derivation: >-
+      A full-time job at 1 600 from December for three months, and a move to Helsinki (rent 950 +
+      utilities 25) from January until the end. December, the job in Tampere: as
+      replacing_job_full_time_for_three_months in cases/scenarios.yaml, 1 600 / 0,00 / 19,25 /
+      60,18. January and February, the job in Helsinki: yleistuki 37,21 - 0,5 x 1 600 / 21,5 =
+      0,0007 -> 0,00 (full-time work while receiving it, adjusted). Housing allowance: income
+      1 600; costs 950 + 20 = 970 capped at 563; deductible 0,5 x (1 600 - 761) = 419,50;
+      0,7 x (563 - 419,50) = 100,45. Toimeentulotuki: 578,43 + 950 + 25 = 1 553,43 against the
+      net 1 600 x (1 - 150,31 / 812,50) = 1 304,00 + 100,45 = 1 404,45: 148,98. Total 1 849,43.
+      March and April: the job is over, so the situation is unemployed again and the wages are
+      812,50 carried forward, in Helsinki: as aleksi_moves_to_helsinki_at_950, 812,50 / 393,67 /
+      238,35 / 332,05.
+    scenario:
+      "2026-12": {wages: 1600.00, yleistuki: 0.00, housing_allowance: 19.25, toimeentulotuki: 60.18}
+      "2027-01": &job_in_helsinki {wages: 1600.00, yleistuki: 0.00, housing_allowance: 100.45, toimeentulotuki: 148.98}
+      "2027-02": *job_in_helsinki
+      "2027-03": &helsinki_25 {wages: 812.50, yleistuki: 393.67, housing_allowance: 238.35, toimeentulotuki: 332.05}
+      "2027-04": *helsinki_25
+
+  - id: a_partner_moves_in_and_the_rent_rises
+    changes:
+      - {fact_key: household.adults, value: 2, first_month: 2026-12-01}
+      - {fact_key: household.others_income_monthly_gross, value: 600, first_month: 2026-12-01}
+      - {fact_key: housing.rent_monthly, value: 900, first_month: 2027-02-01}
+    derivation: >-
+      A partner with a gross income of 600 moves in from December; the rent rises to 900 from
+      February (utilities 25 and Tampere as before). December and January: yleistuki counts the
+      applicant's income only, 393,67. Housing allowance: income 812,50 + 393,67 + 600 =
+      1 806,17 -> 1 806; full-support income 667 + 2 x 94 = 855; deductible 0,5 x (1 806 - 855)
+      = 475,50; costs 780 + 2 x 20 = 820 capped at 652 (two persons); 0,7 x (652 - 475,50) =
+      123,55. Toimeentulotuki: 2 x 497,45 + 780 + 25 = 1 799,90 against the net 1 806,17 x (1 -
+      150,31 / 812,50) = 1 472,03 + 123,55 = 1 595,58: 204,32. Total 1 534,04 (the partner's
+      income isn't in it). February to April: housing allowance costs 900 + 40 = 940, still
+      capped at 652: 123,55. Toimeentulotuki: 2 x 497,45 + 900 + 25 = 1 919,90 against 1 595,58:
+      324,32. Total 1 654,04.
+    scenario:
+      "2026-12": &partner_600 {wages: 812.50, yleistuki: 393.67, housing_allowance: 123.55, toimeentulotuki: 204.32}
+      "2027-01": *partner_600
+      "2027-02": &partner_600_rent_900 {wages: 812.50, yleistuki: 393.67, housing_allowance: 123.55, toimeentulotuki: 324.32}
+      "2027-03": *partner_600_rent_900
+      "2027-04": *partner_600_rent_900
+
+  - id: the_job_ends_and_aleksi_moves_to_helsinki
+    changes:
+      - {fact_key: income.earned_monthly_gross, value: 0, first_month: 2026-12-01}
+      - {fact_key: situation.main, value: unemployed, first_month: 2026-12-01}
+      - {fact_key: housing.rent_monthly, value: 700, first_month: 2027-02-01}
+      - {fact_key: housing.utilities_monthly, value: 0, first_month: 2027-02-01}
+      - {fact_key: housing.municipality, value: "091", first_month: 2027-02-01}
+    derivation: >-
+      No wages from December until the end, unemployed; a move to Helsinki at a rent of 700 with
+      no charges on top from February. December and January: as job_ends_next_month in
+      cases/scenarios.yaml, 0,00 / 800,02 / 299,25 / 432,16. February to April: yleistuki
+      37,21 x 21,5 = 800,015 -> 800,02. Housing allowance: income 800,02 -> 800; no water (no
+      utilities, D16); costs 700 capped at 563; deductible 0,5 x (800 - 761) = 19,50; 0,7 x (563 -
+      19,50) = 380,45. Toimeentulotuki: 578,43 + 700 = 1 278,43 against the net 800,02 x (1 -
+      150,31 / 812,50) = 652,02 + 380,45 = 1 032,47: 245,96. Total 1 426,43.
+    scenario:
+      "2026-12": &no_job {wages: 0.00, yleistuki: 800.02, housing_allowance: 299.25, toimeentulotuki: 432.16}
+      "2027-01": *no_job
+      "2027-02": &no_job_helsinki_700 {wages: 0.00, yleistuki: 800.02, housing_allowance: 380.45, toimeentulotuki: 245.96}
+      "2027-03": *no_job_helsinki_700
+      "2027-04": *no_job_helsinki_700

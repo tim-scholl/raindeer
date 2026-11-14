@@ -213,7 +213,7 @@ Notes:
 ---
 
 ## 11.2 The scenario engine applies free-form changes
-Status: in progress
+Status: done (2026-11-14)
 Model: opus high
 Owns: backend/src/raindeer/engines/scenarios/, backend/src/raindeer/domain/scenarios.py (the
   free-form change types and their checks), backend/tests/engines/scenarios/
@@ -234,21 +234,53 @@ Checks: `just lint test`
   without a spec's type, version or what-changes items.
 
 Done when:
-- [ ] For every golden case of the four specs, `run_changes` on the spec's resolved changes gives
+- [x] For every golden case of the four specs, `run_changes` on the spec's resolved changes gives
   `run`'s months, totals and traces (table-driven test)
-- [ ] Three combined cases on an Aleksi-like file (a job and a move; a partner moving in and a
+  (`test_scenarios_changes.py::test_run_changes_on_a_specs_resolved_changes_gives_runs_months_totals_and_traces`,
+  8 golden cases on 3 baselines, and `test_a_catalog_type_said_as_free_changes_gives_the_catalog_types_result`)
+- [x] Three combined cases on an Aleksi-like file (a job and a move; a partner moving in and a
   rent change; a job ending and a move) give the expected months, with the derivation in the
-  case file
-- [ ] Each refusal has a test naming the position and field
-- [ ] The purity test and mypy strict cover the new code; the existing scenario tests pass
-  unchanged; `just lint test` green
+  case file (`backend/tests/engines/scenarios/cases/changes.yaml`; the reviewer recomputed every
+  month by hand)
+- [x] Each refusal has a test naming the position and field
+  (`test_each_refusal_names_the_changes_index_and_field`, 38 rows, and two engine-level tests)
+- [x] The purity test and mypy strict cover the new code; the existing scenario tests pass
+  unchanged; `just lint test` green (backend 8279 passed, 4 skipped; frontend 669;
+  `test_scenarios_engine.py` unchanged; `backend/openapi.json` unchanged)
 
 Notes:
+- Opus, high, in a worktree. The names later tasks build on: in `raindeer.domain.scenarios`,
+  `FreeChange` (fact_key, mode `set`|`add`, value, first_month, months or none for the end;
+  `.resolved()`), `ChangeLimit`, `widest_range`, `MAX_FREE_CHANGES = 8`,
+  `check_free_changes(given, limits, current_month) -> tuple[FreeChange, ...]` and the refusal
+  `ChangeRefusal(ValueError)` with `.index` (0-based; none for the list, field `changes`),
+  `.field`, `.reason`, its message `changes[1].value: …`. In `raindeer.engines.scenarios`,
+  `run_changes(changes, baseline, parameters, tables) -> ChangesResult` and
+  `free_change_limits(specs, tables)`; `ChangesResult` in `engines/scenarios/result.py`
+  (rules_version, current_month, changes, months, total_difference, traces; `.trace()`,
+  `.to_json()`). `run` and `run_changes` share `_core`. `ScenarioInputError` has `.reason`.
+- Decisions taken (open choices): the limits per key are the widest any spec allows, constants
+  included (earned income 0..20000); the three situation codes the engine tells apart; the
+  municipalities of the reference tables; two changes to one key overlap → the later refused on
+  `first_month`; an empty list refused; `add` refused for municipality and situation; `mode`
+  defaults to `set`; `months` 1..6 or until the end; money as whole euros, a whole-cent Decimal
+  or `Money`, floats refused (11.4's tool must parse the model's amounts as Decimal or strings).
+- Review: no blocking findings. Should-fix applied: a situation change outside its earned-income
+  changes is refused (L3; it was dropped silently). Moved to 11.4: an `add`'s resulting value
+  checked against the limit (L2). Nits left: the golden equality test is close to tautological
+  now that `run` calls `_core` (the unchanged scenario tests and the catalog-type-as-free-changes
+  test are the drift guards); `ChangesResult` repeats `ScenarioResult`'s fields (composing them
+  would change `openapi.json`).
+- Needs owner review (R5): the three combined cases' expected months rest on the parameters in
+  `cases/scenarios.yaml`'s header: 938/2014 (761/855 full-support income, 70 %, water 20 per
+  person, caps 447/652 Tampere and 563 Helsinki), 48/2026 § 15 (37,21 a day, 50 %, 21,5 days),
+  1412/1997 (578,43, 86 %). No new value.
+- Not verified in the worktree: the database tests (run after the merge, green).
 
 ---
 
 ## 11.3 The contract: estimates and simulations in an answer, and the thread's agent
-Status: todo
+Status: in progress
 Model: opus high
 Owns: backend/src/raindeer/domain/estimates.py, backend/src/raindeer/domain/claims.py,
   backend/src/raindeer/domain/chat.py, backend/src/raindeer/domain/models.py (`ChatMessage`),
