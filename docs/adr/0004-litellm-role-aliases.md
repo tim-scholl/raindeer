@@ -36,3 +36,6 @@ between models.
 **2026-11-14 — The showcase mapping's verifier is of the drafter's family (owner).** An exception
 to "the verifier uses a different model family from the drafter", on the showcase mapping only:
 ADR-0022's amendment of 2026-11-14. The development and local mappings keep the rule.
+
+**2026-11-14 — A tenth alias, `raindeer-scenario` (owner).** The What if assistant's own alias,
+so its model can change without moving `raindeer-explain`: ADR-0033.

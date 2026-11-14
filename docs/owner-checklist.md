@@ -82,6 +82,11 @@ Tick items here so agents can see what's available. Never paste secrets into thi
   3. Check: http://localhost:8080/realms/raindeer/account shows the rAIndeer sign-in page; `just token aino.testi` prints a token.
   4. `just seed aleksi --user aino.testi` (the test users get new Keycloak ids, as in phase 4; their old rows in the dev database are no longer reached, synthetic data). Users created by the sign-up story stay in the realm; deleting the realm again clears them.
 - [x] Phase 10 (each screen task and 10.13): look at the screenshots; sign off the new texts in fi, sv and en — done 2026-11-13, the last with 10.13b
+- [x] Phase 11 (before `/run-phase 11`): review and accept or amend ADR-0033 (the What if assistant and AI estimates; `docs/adr/0033-what-if-assistant-and-ai-estimates.md`). On acceptance AGENTS.md rule 1 gets its exception (D15) and ADR-0004, -0006, -0023, -0024 and -0029 a pointer to it — accepted as written 2026-11-14; the rule and the pointers written the same day
+- [x] Phase 11 (before `/run-phase 11`): answer D16 (`docs/tasks/phase-11.md`): may the run restart the `raindeer-litellm-1` container after it adds the alias to the mappings — yes (2026-11-14)
+- [ ] Phase 11 (before `/run-phase 11`): the local stack up (`just up`) on `LITELLM_MAPPING=dev` with its keys, and at least 8 USD left under the development gateway's 15 USD cap (LiteLLM's spend page; the run can't read it)
+- [ ] Phase 11 (after the run): `just migrate` (migration 0012, `chat_messages.agent`)
+- [ ] Phase 11 (after the run): sign off the new texts in fi, sv and en, the eval's estimate cases and the run's logged decisions; then task 11.10, attended
 - [ ] Before staging: cloud provider, FTN broker test account, domain, DPIA, legal review — not applicable: university project, not deployed (re-plan 2026-10-28)
 - [ ] Task 5.16 (re-plan 2026-10-28): hosted provider accounts, API keys in `infra/compose/.env`, the budget split (about 100 €) and caps, ADR-0022 accepted — the budget split decided 2026-10-29 (40 € development, 30 € showcase, 30 € reserve; ADR-0022); 5.16a (no live calls) done; steps 1, 3 and the keys of step 4 done 2026-10-29:
   1. [x] Review and accept or amend ADR-0022 (`docs/adr/0022-hosted-model-providers.md`) — accepted 2026-10-29.

@@ -30,3 +30,11 @@ in a time-boxed spike in phase 6.
 
 - Letting models compute with retrieved rules as context: faster to build, not trustworthy
   enough for benefit amounts and legal deadlines.
+
+## Amendments
+
+**2026-11-14 — One exception: AI estimates in the What if assistant (owner).** "A model-written
+number is never stored or shown" has one exception, in ADR-0033: where no engine covers an
+amount, the What if assistant's model may compute it as a structured estimate, recomputed by
+code and by a second model, labelled as an AI estimate and stored only in the chat message.
+Dates, deadlines and everything an engine computes stay with the engines.

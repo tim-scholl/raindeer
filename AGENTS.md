@@ -12,6 +12,9 @@ Progress and next steps: `STATUS.md` and `docs/tasks/`.
 
 1. Models never produce an amount, date or deadline that is stored or shown.
    Engines compute; models extract, explain and draft.
+   One exception (ADR-0033): in a What if assistant's answer a model may compute an amount
+   no engine covers; it is shown as an AI estimate with its working and sources, checked by
+   the verifier, and never stored as a fact, benefit or deadline.
 2. Every write goes through a command in `backend/src/raindeer/commands`.
    No direct database writes from routers, tasks or agents.
 3. Agent-initiated state changes use propose semantics; only users confirm.

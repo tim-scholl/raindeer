@@ -78,3 +78,11 @@ onboarding doesn't ask for yet.
   showed when it was saved.
 - Obligations for every life event (e.g. monthly income reporting): no sourced recurring duty
   fits these changes in the corpus; inventing one would be a legal rule without a source.
+
+## Amendments
+
+**2026-11-14 — Free-form changes for the What if assistant (owner, ADR-0033).** `engines.scenarios`
+gains a pure entry point that applies changes to the eight fact keys directly, without a spec,
+for the assistant's `simulate_changes`; its results aren't saved or confirmed. "Agents get
+[`save_scenario`] later" doesn't happen in phase 11: the assistant opens the form prefilled
+instead.

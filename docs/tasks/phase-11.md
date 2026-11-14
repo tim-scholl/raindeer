@@ -1,0 +1,494 @@
+# Phase 11 — The What if assistant
+
+Execution: orchestrated
+Branch: phase-11/what-if-assistant
+
+Goal: What if answers a change described in the person's own words. A second chat agent on the
+existing stream turns the description into engine inputs and answers with the scenario engine's
+amounts and traces, for a catalog type or for any combination of the eight facts the engine
+applies. Where no engine covers an amount, the agent may compute it as an AI estimate: structured,
+with its working and a source for every input, recomputed by code and by a second model, labelled
+as such, shown with a notice that it is AI output and not legal advice, and stored nowhere but in
+the chat message. The four catalog types, their forms and their results stay as they are, and
+saving and confirming stay on the form.
+Spec: ADR-0033 (this phase's decision); `docs/product-concept.md` → Design principles, Object
+model (Scenario); `docs/implementation-plan.md` → Phase 11. No prototype screen: the panel
+follows the decision page's chat (task 10.12b) and the What if page (task 10.11a).
+Decisions: ADR-0004, ADR-0006, ADR-0008, ADR-0013, ADR-0017, ADR-0022 (and its amendment
+2026-11-14), ADR-0023, ADR-0024, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0031, ADR-0032, and
+the new ADR-0033 (accepted 2026-11-14).
+Branch: `phase-11/what-if-assistant`, from `main` at `98b05a3` (PR #14: phases 6 and 10), with the
+showcase pairing (`dd21408`) as its first commit.
+
+Phase done when:
+- [ ] A described change of each catalog type is answered with the engine's amounts: on the
+  recorded cases the answer's simulation equals `POST /v1/scenarios/preview` on the case's
+  inputs, month by month, and the answer links to the form with those inputs (replayed tests;
+  `test_phase11_flow.py`)
+- [ ] A combined change (a job and a move) is answered through `simulate_changes`; `run_changes`
+  on a spec's resolved changes equals `run` on that spec for every golden case (tests)
+- [ ] An estimate is shown only when every input is found in its source, its working recomputes
+  to the cent, the engines don't cover its subject, and at least two of three `verify_estimate`
+  runs support it within 1 EUR; each refusal has a test; no sentence holds a digit; after a
+  turn no fact, benefit, deadline, scenario or finding row is new (tests)
+- [ ] A thread keeps its agent (`chat_messages.agent`, migration 0012); `POST /v1/chat` takes
+  `agent`, `GET /v1/chat/threads` filters by it; the export bundle is schema 8 (tests)
+- [ ] Nothing recorded before the phase changes: every existing cassette replays (`just test`),
+  and `just eval agents` in replay reproduces its stored outcomes
+- [ ] The What if page shows the assistant: a simulation with its traces, an estimate with its
+  chip, working, sources and the notice, the statements left out, and the prefilled form; texts
+  in fi, sv and en; axe clean at 1280 and 360 px in both themes (Vitest; Playwright with the chat
+  route answered from the example streams)
+- [ ] The eval's baseline is recorded (`evals/reports/eval-what-if-<date>.md`): its invariants at
+  1.0, its quality figures reported without a gate (D12)
+- [ ] ADR-0033 accepted and AGENTS.md rule 1 amended (D15; both 2026-11-14); `just lint test`
+  green; migration
+  0012 run on the dev database by the owner; the owner signs off the new texts, the eval's
+  estimate cases and the run's logged decisions
+
+Who runs what: unlike phase 6, the run calls models. It needs the local stack up on the
+development mapping with its keys, the gateway restarted after task 11.1's mapping edit, and
+budget headroom (D10). It needs no owner presence. The owner, before the run: checks the
+gateway's remaining budget (ADR-0033 accepted and D16 answered 2026-11-14). After the run:
+`just migrate` (0012), the fi and sv texts, the decision log, push and the pull request; then
+task 11.10, attended.
+
+Not in this phase:
+- tuning the prompts, the owner's rating of answers and any quality gate → task 11.10, attended;
+- the showcase mapping called live (the Anthropic key, the smoke run, a comparison of Qwen and
+  Sonnet 5.5 on the eval) → 11.10 or phase 9 (STATUS, "Later": the showcase smoke run);
+- the assistant in the demo story and its demo cassettes → the "agent quality" task's one
+  re-recording (D13), which also records this phase's cassettes again (D11);
+- a saved scenario as the thread's context, saving a free-form simulation, agent access to
+  `save_scenario` or `confirm_life_event` (D7, D8);
+- estimates of dates, deadlines or eligibility (D4); tax; benefits outside the three;
+- the Unemployment Security Act 1290/2002 or any new statute in the corpus;
+- the assistant anywhere but the What if page.
+
+Order: 11.1 and 11.2 in parallel (group A) → 11.3 → 11.4 and 11.7 in parallel (group B) → 11.5 →
+11.6 → 11.8 → 11.9. Only 11.3 regenerates `backend/openapi.json` and
+`frontend/src/lib/api/schema.d.ts`. Tasks that add a `justfile` recipe (11.1, 11.5, 11.6, 11.8)
+never run at the same time. 11.10 is not part of `/run-phase 11`.
+
+## Rules for the run
+
+- R1 No recorded request changes. The chat agent, the explainer, the drafter and `verify_claim`
+  keep their prompts, tool lists, tool outputs and structured output types (`ModelClaim`,
+  `ModelChatAnswer`, `Judgement`) byte for byte; the assistant gets its own. A task that makes an
+  existing cassette miss is wrong: restructure, don't re-record.
+- R2 Live calls are only: the smoke checks of the new alias (11.1), `just record-estimates`
+  (11.5), `just record-what-if` (11.6) and `just eval what_if --record` (11.8), each on the
+  development mapping. A `budget_exceeded` answer stops the run at a `wip:` commit with what
+  remains in STATUS.md.
+- R3 At most two versions of each new prompt in the run. Reading well is 11.10's work; the run
+  needs prompts whose answers pass the code checks.
+- R4 Texts are drafted in en, fi and sv and listed in the task's Notes for the owner's sign-off.
+- R5 Anything legal the run writes (an eval case's expected estimate, a prompt's statement of a
+  rule) cites its section or parameter and goes under "Needs owner review".
+
+## Up-front decisions
+
+All answered by the owner in the planning session (2026-11-14), each as recommended; ADR-0033
+accepted the same day, with AGENTS.md rule 1's exception and the pointers in ADR-0004, -0006,
+-0023, -0024 and -0029.
+
+- [x] D1 The assistant's alias — own alias / `raindeer-explain` — **own alias, `raindeer-scenario`**
+  (role `scenario`): Qwen 3.8 27B on the development and local mappings, Claude Sonnet 5.5 on the
+  showcase mapping (owner, 2026-11-14)
+- [x] D2 How a thread knows its agent — a column / inferred from a missing context / its own
+  endpoint and table — **migration 0012 adds `chat_messages.agent`**, `POST /v1/chat` takes
+  `agent` (owner, 2026-11-14)
+- [x] D3 Engine tools — catalog types only / also free-form changes — **both**: `preview_scenario`
+  on the engine as it is, `simulate_changes` on a new pure entry point (owner, 2026-11-14)
+- [x] D4 What a model may compute — **money amounts only**; never a date, a deadline or a verdict
+  on eligibility; refused where the engines cover the subject (owner, 2026-11-14)
+- [x] D5 The model's arithmetic — trusted / recomputed by code — **code recomputes the stated
+  working** and drops an estimate that doesn't match it (owner, 2026-11-14)
+- [x] D6 The second agent — one run / three — **three `verify_estimate` runs, kept when at least
+  two support it within 1 EUR** (owner, 2026-11-14)
+- [x] D7 Storage and hand-over — **in the chat message only**; a catalog-type simulation opens
+  the form prefilled and marked as taken from the question, and the person saves there; a
+  free-form simulation can't be saved (owner, 2026-11-14)
+- [x] D8 The thread's context object — **none in this phase** (owner, 2026-11-14)
+- [x] D9 Label and notice — **a new provenance kind `ai_estimate`**, shown as "AI estimate"; the
+  texts drafted in fi, sv and en in the run and signed off at its end (owner, 2026-11-14)
+- [x] D10 Recording budget — **up to 8 USD on the development mapping** for R2's live calls
+  (owner, 2026-11-14)
+- [x] D11 Order against the "agent quality" task — **phase 11 first**; agent quality records this
+  phase's cassettes again with the rest (owner, 2026-11-14)
+- [x] D12 The eval — **about 30 cases** (12 catalog paraphrases, 6 combined changes, 6 estimates,
+  6 out of scope), **a baseline without a quality gate**; the invariants must hold (owner,
+  2026-11-14)
+- [x] D13 Browser test and demo — **Vitest on recorded streams and an HTTP test on replayed
+  cassettes**; no demo recording in this phase, the Aleksi demo untouched (owner, 2026-11-14)
+- [x] D14 Placement — **the decision page's panel**: beside the content on wide screens, a bottom
+  sheet on narrow ones (owner, 2026-11-14)
+- [x] D15 AGENTS.md rule 1 — **amended once ADR-0033 is accepted**, with: "One exception
+  (ADR-0033): in a What if assistant's answer a model may compute an amount no engine covers; it
+  is shown as an AI estimate with its working and sources, checked by the verifier, and never
+  stored as a fact, benefit or deadline." (owner, 2026-11-14)
+- [x] The assistant is a separate agent with its own tool list (owner, 2026-11-14, before the
+  planning session); the eval records a baseline only (the same day).
+- [x] D16 The gateway restart — the run restarts `raindeer-litellm-1` after 11.1's mapping edit
+  (`docker restart`, as `docs/local-environment.md` describes) / the owner restarts it and the
+  run waits — recommended: the run restarts it — **the run restarts it** (owner, 2026-11-14)
+- [x] ADR-0033 — accept or amend — **accepted as written** (owner, 2026-11-14)
+
+## Decision log
+
+(filled during the run: date, task, question, options, choice, reason, reversible, owner to
+confirm)
+
+---
+
+## 11.1 The `raindeer-scenario` alias on the three mappings
+Status: todo
+Model: sonnet medium
+Owns: backend/src/raindeer/llm/aliases.py, infra/litellm/config.dev.yaml,
+  infra/litellm/config.local.yaml, infra/litellm/config.showcase.yaml, infra/compose/.env.example,
+  justfile (the `_demo` recipe's alias list), evals/smoke/suite.yaml,
+  evals/fixtures/llm/smoke/scenario/, evals/fixtures/llm/smoke/outcomes.json,
+  backend/tests/llm/test_smoke_suite.py, docs/local-environment.md
+Depends on: owner: the stack up on the development mapping
+Parallel: A
+Checks: `just smoke-models --record --alias scenario` (live, development mapping)
+
+- `Alias.SCENARIO = "raindeer-scenario"`, last in the enum, and last in `evals/smoke/suite.yaml`
+  (the test compares the order) with `explain`'s context and checks.
+- The mappings: `cerebras/qwen-3.8-27b` on development; `ollama_chat/qwen3.8:27b` with `num_ctx`
+  32768 and `think: false` on local (the main model's values, or Ollama reloads it);
+  `anthropic/claude-sonnet-5-5` dropping `temperature` on showcase. Each file's header comment
+  and `docs/local-environment.md`'s two alias tables follow.
+- The alias joins `.env.example`'s `RAINDEER_LLM_EXTERNAL_ALIASES` and the `_demo` recipe's
+  list; the local mapping's external set stays `raindeer-ocr`.
+- The gateway is restarted (D16), then the alias's smoke cassettes are recorded.
+
+Done when:
+- [ ] `test_external_aliases_config.py`, `test_egress.py`, `test_no_model_names.py`,
+  `test_smoke_suite.py` and `test_smoke_replay.py` pass with ten aliases
+- [ ] The smoke report (`evals/reports/smoke-models-<date>.md`) shows the alias's required checks
+  passing on the development mapping
+- [ ] No cassette outside `evals/fixtures/llm/smoke/` changed (`git status`); `just lint test`
+  green
+
+Notes:
+
+---
+
+## 11.2 The scenario engine applies free-form changes
+Status: todo
+Model: opus high
+Owns: backend/src/raindeer/engines/scenarios/, backend/src/raindeer/domain/scenarios.py (the
+  free-form change types and their checks), backend/tests/engines/scenarios/
+Depends on: —
+Parallel: A
+Checks: `just lint test`
+
+- `engines.scenarios.run_changes(changes, baseline, parameters, tables)` (pure): the six months
+  of `run`, from changes given directly. `run` resolves its spec's changes and goes through the
+  same core, so the two can't drift.
+- A free-form change: one of the eight fact keys the engine applies, `set` or `add`, a value of
+  the key's type within limits (the widest any catalog spec allows for that key; a municipality
+  of the reference tables; a situation code the engine knows), a first month among the six, a
+  number of months or until the end. At most eight changes; two changes to one key in the same
+  month are refused. A refusal names the change's position and field.
+- Its result is a new type that no route serves yet, so `backend/openapi.json` doesn't change in
+  this task: months, totals, differences and a trace per benefit as `ScenarioResult` has them,
+  without a spec's type, version or what-changes items.
+
+Done when:
+- [ ] For every golden case of the four specs, `run_changes` on the spec's resolved changes gives
+  `run`'s months, totals and traces (table-driven test)
+- [ ] Three combined cases on an Aleksi-like file (a job and a move; a partner moving in and a
+  rent change; a job ending and a move) give the expected months, with the derivation in the
+  case file
+- [ ] Each refusal has a test naming the position and field
+- [ ] The purity test and mypy strict cover the new code; the existing scenario tests pass
+  unchanged; `just lint test` green
+
+Notes:
+
+---
+
+## 11.3 The contract: estimates and simulations in an answer, and the thread's agent
+Status: todo
+Model: opus high
+Owns: backend/src/raindeer/domain/estimates.py, backend/src/raindeer/domain/claims.py,
+  backend/src/raindeer/domain/chat.py, backend/src/raindeer/domain/models.py (`ChatMessage`),
+  backend/src/raindeer/domain/fact_keys.py (`ProvenanceKind`),
+  backend/src/raindeer/db/models/case_file.py, backend/src/raindeer/db/repositories/ (chat
+  messages), backend/src/raindeer/db/migrations/versions/0012_chat_agent.py,
+  backend/src/raindeer/commands/post_chat_message.py,
+  backend/src/raindeer/commands/record_chat_answer.py, backend/src/raindeer/api/chat.py,
+  backend/src/raindeer/queries/chat.py, backend/src/raindeer/queries/_claims.py,
+  backend/src/raindeer/queries/export.py, backend/openapi.json,
+  frontend/src/lib/api/schema.d.ts, docs/api/examples/, and their tests
+Depends on: 11.2
+Checks: `just lint test`
+
+- Domain (ADR-0033): `Estimate` (subject as text runs, unit, amount, inputs each with one
+  source, steps, assumptions), a pure function that recomputes its steps, `Simulation` (catalog
+  type with its inputs, or free-form changes; the engine's result), `ClaimKind.CALCULATION` with
+  a citation of a simulation or an estimate, `ProvenanceKind.AI_ESTIMATE`.
+  `ChatAnswerContent` gains `simulations` (at most two) and `estimates` (at most three); a
+  content whose estimate doesn't recompute, or whose calculation claim cites a result it doesn't
+  hold, is refused by its type.
+- Migration 0012: `chat_messages.agent`, not null, default `chat`, `chat` or `what_if`.
+  `post_chat_message` takes `agent`; a thread fixes it (422 `agent_mismatch`); a What if thread
+  takes no context (422 `context_not_allowed`).
+- API: `POST /v1/chat` takes `agent` and answers 501 for `what_if` until 11.6;
+  `GET /v1/chat/threads` filters by `agent`; the thread view serves an answer's simulations as
+  the scenario view serves a result, and its estimates with their inputs' sources inline. The
+  export bundle goes to schema 8.
+- Examples from the TEST persona's values: `what-if-simulation.sse`, `what-if-estimate.sse`,
+  `what-if-thread.json`, checked against the schema by a test, for 11.7's mocks.
+
+Done when:
+- [ ] The migration upgrades and downgrades (test); an answer stored before the phase still
+  parses; a thread started by one agent refuses the other
+- [ ] The examples validate against the schema; the export test covers a What if answer
+- [ ] `backend/openapi.json` and `frontend/src/lib/api/schema.d.ts` regenerated; R1 holds (every
+  existing cassette test passes). If `ProvenanceKind`'s new member changes a recorded request,
+  the slot gets its own provenance enum instead (log it)
+- [ ] `just lint test` green
+
+Notes:
+
+---
+
+## 11.4 The assistant's tools and the slots over their results
+Status: todo
+Model: opus high
+Owns: backend/src/raindeer/agents/tools.py (a new `SCENARIO_TOOLS`; `READ_TOOLS` and
+  `CORPUS_TOOLS` untouched), backend/src/raindeer/agents/claims.py,
+  backend/src/raindeer/agents/handles.py, backend/tests/agents/test_agents_tools.py,
+  backend/tests/agents/test_agents_claims.py, backend/tests/security/ (the redaction test below)
+Depends on: 11.3
+Parallel: B
+Checks: `just lint test`
+
+- `preview_scenario(type, inputs)`: the catalog preview on the person's baseline, as
+  `POST /v1/scenarios/preview` computes it. `simulate_changes(changes)`: 11.2's entry point. Both
+  return the months, totals, differences, reason and assumption codes as redacted JSON under a
+  handle; a refused input goes back as a tool error naming it.
+- `get_parameters(benefit)`: the reviewed parameters in force in the answer's month, each with
+  its value, unit and source, under handles.
+- The run's evidence keeps the results a run's tools returned. Slots over them:
+  `simulation.total_difference`, `simulation.m<1–6>.<benefit>.<baseline|scenario|difference>`,
+  `simulation.m<1–6>.wages`, the month totals, `parameter.value`, `estimate.value`, each with the
+  provenance its source has (`ai_estimate` for an estimate).
+- A `calculation` claim may cite only a result of the same run, and its slots only results it
+  cites.
+
+Done when:
+- [ ] Each tool has tests for its result, its refusals and its handles; `preview_scenario`
+  equals the preview query on a seeded persona
+- [ ] Each slot name resolves from a result and fails its claim when the result isn't cited
+- [ ] `redact` keeps the amounts in a simulation's output and in sample questions in fi, sv and
+  en (five each), so no amount reaches a hosted alias as a placeholder (test)
+- [ ] The chat agent's tool list and tool outputs are unchanged (R1); `just lint test` green
+
+Notes:
+
+---
+
+## 11.5 Estimates: the code checks and the second agent
+Status: todo
+Model: opus high
+Owns: backend/src/raindeer/agents/estimates.py,
+  backend/src/raindeer/prompts/verify_estimate/v1.yaml,
+  backend/src/raindeer/prompts/versions.lock,
+  backend/src/raindeer/evals/what_if/estimate_cases.py, evals/golden/what_if/estimates.yaml,
+  evals/fixtures/llm/what_if/estimates/, justfile (`record-estimates`),
+  backend/tests/agents/test_agents_estimates.py,
+  backend/tests/agents/test_agents_estimates_cassettes.py
+Depends on: 11.4
+Checks: `just record-estimates` (live, the verify alias)
+
+- The model-facing estimate (sources as handles) and its checks in code: each input found in its
+  source (the stored value, the parameter or the simulation's value exactly; a number in the
+  cited passage or in the person's messages, read in Finnish, Swedish and English number
+  formats); the steps recompute to the cent; an estimate that names one of the three benefits in
+  one of the six months is refused. Each refusal has a code.
+- `verify_estimate` v1 on the verify alias: the subject, the inputs with their sources, the
+  passages and the question, never the writer's results; it answers supported or not, a reason
+  (`stated`, `not_stated`, `wrong_rule`, `input_misused`, `engine_covers`) and its own amount.
+  Three runs, each request carrying its run number so each is recorded; kept when at least two
+  support it within 1 EUR. An answer invalid twice counts as not supporting; an unavailable
+  model fails the turn, as the verifier does.
+- About ten labelled estimates on the TEST personas (supported; a wrong input; a wrong rule; an
+  engine-covered subject), each with its derivation and source, recorded once.
+
+Done when:
+- [ ] Every code check has a test for its pass and its refusal
+- [ ] The labelled estimates replay: the recorded verdicts are asserted as recorded, and the
+  Notes report how many came out as labelled and how often the three runs agreed
+- [ ] `verify_claim`'s requests are unchanged (R1); `just lint test` green
+
+Notes:
+
+---
+
+## 11.6 The What if agent and its turn
+Status: todo
+Model: opus high
+Owns: backend/src/raindeer/agents/what_if.py, backend/src/raindeer/prompts/what_if_route/,
+  backend/src/raindeer/prompts/what_if_answer/, backend/src/raindeer/prompts/versions.lock,
+  backend/src/raindeer/api/chat.py (the dispatch by agent), backend/src/raindeer/agents/chat.py
+  (only to share the turn's recording, without changing a chat request),
+  backend/src/raindeer/evals/what_if/chat_cases.py, evals/fixtures/llm/what_if/chat/, justfile
+  (`record-what-if`), backend/tests/agents/test_agents_what_if.py,
+  backend/tests/agents/test_agents_what_if_cassettes.py, backend/tests/queries/test_queries_chat.py
+Depends on: 11.5
+Checks: `just record-what-if` (live); `just eval agents` (replay, the stored outcomes reproduced)
+
+- The turn: `what_if_route` on the small alias (in scope: a change to the person's own situation
+  and its effect on their benefits or income; otherwise a referral from the catalog); the tool
+  loop of `what_if_answer` on `raindeer-scenario` with `list_facts`, `list_benefits`, the corpus
+  tools and `SCENARIO_TOOLS`, ten steps, no command tool; one structured call writes at most six
+  claims and three estimates; 11.4's and 11.5's checks; `verify_claim` judges each claim, a
+  calculation claim against the result it cites; a claim on a dropped estimate goes with it.
+- The answer holds the simulations its kept claims cite and the kept estimates, and is recorded
+  through `record_chat_answer` as a chat turn is, with the same failure codes and stream parts.
+- The prompt tells the model the order (engine first, estimate only where no engine covers,
+  otherwise no number), what the engines assume away (the assumption codes), and to ask back
+  when the change is unclear.
+- Recorded cases on the TEST personas: one per catalog type, one combined change, one estimate
+  (a household member the engine's assumptions leave out), one referral, one of them in Finnish.
+
+Done when:
+- [ ] Each catalog-type case's simulation equals the preview on its inputs; the combined case
+  went through `simulate_changes`; the referral case holds no model-written claim (replayed)
+- [ ] The estimate case's outcome is asserted as recorded (shown, or left out with its reason)
+  and reported in the Notes
+- [ ] No sentence of any recorded answer holds a digit; a turn leaves no new fact, benefit,
+  deadline, scenario or finding row (tests)
+- [ ] A What if turn replays under its idempotency key and a failed one stores its code, as chat
+  does (tests); `POST /v1/chat` no longer answers 501 for `what_if`
+- [ ] `just eval agents` in replay reproduces its outcomes and no existing cassette changed (R1);
+  `just lint test` green
+
+Notes:
+
+---
+
+## 11.7 The assistant on the What if page
+Status: todo
+Model: sonnet high
+Owns: frontend/src/components/chat/, frontend/src/lib/chat/, frontend/src/app/(app)/what-if/,
+  frontend/src/components/provenance/, frontend/src/components/objects/claims.tsx,
+  frontend/src/messages/{fi,sv,en}/chat.json, frontend/src/messages/{fi,sv,en}/whatIf.json,
+  frontend/src/messages/{fi,sv,en}/provenance.json, frontend/e2e/what-if-assistant.spec.ts
+Depends on: 11.3
+Parallel: B
+Checks: `just lint test`; `just e2e what-if-assistant` on `just demo-up`
+
+- `ChatPanel` takes an `agent` and an optional context; on the What if page it lists and
+  continues the newest What if thread. The decision page's chat is unchanged.
+- An answer's simulation renders as the page's result does (months, totals, traces); an
+  estimate as a card with the "AI estimate" chip, what it estimates, the amount, the working,
+  each input with its source (the section sheet or the provenance drawer) and the assumptions.
+  Every answer with an estimate shows the notice: AI output, an estimate, not legal advice.
+- "Open in the form" on a catalog-type simulation opens that type's form with the inputs filled
+  in and a note that they come from the question; saving is the form's own.
+- Texts in en, fi and sv (R4): the panel's title and empty state, the chip, the card's labels,
+  the notice, the form's note.
+
+Done when:
+- [ ] Vitest renders `what-if-simulation.sse` and `what-if-estimate.sse` through the panel: the
+  traces open, the estimate's sources open, the notice shows, the left-out count shows
+- [ ] The prefilled form shows the simulation's inputs and its note, and saves through
+  `save_scenario` (Vitest)
+- [ ] axe clean at 1280 and 360 px in both themes with reduced motion (Vitest; Playwright with
+  the chat route answered from the example streams)
+- [ ] The decision page's chat tests pass unchanged; `just lint test` green
+
+Notes:
+
+---
+
+## 11.8 The What if eval: cases, runner and the recorded baseline
+Status: todo
+Model: opus high
+Owns: evals/golden/what_if/questions.yaml, evals/golden/what_if/README.md,
+  evals/what_if/suite.yaml, backend/src/raindeer/evals/what_if/ (the runner, metrics, report and
+  CLI), backend/src/raindeer/evals/__main__.py, justfile (the `eval` recipe's comment),
+  evals/fixtures/llm/what_if/eval/, evals/reports/, backend/tests/evals/ (what if)
+Depends on: 11.6
+Checks: `just eval what_if --record` (live), then `just eval what_if` (replay reproduces it)
+
+- About 30 cases on the TEST personas (D12): 12 paraphrases of the specs' golden cases (three per
+  type, across fi, sv and en) with the expected preview; 6 combined changes with the expected
+  months from `run_changes`; 6 estimates the engines' assumptions leave open, each with the
+  expected amount derived from its parameters and sections (R5); 6 out of scope with the expected
+  referral.
+- Invariants, which fail the run: no digit in a sentence; every amount shown is a slot from a
+  simulation, a parameter or an estimate that passed its checks; no estimate of an
+  engine-covered amount shown.
+- Reported without a gate: the share of engine cases whose simulation equals the expected one;
+  estimates shown, within 1 EUR of the expected amount, and dropped by which check; referrals
+  right; statements left out; the judge runs' agreement; steps, tokens and cost per turn; each by
+  language.
+
+Done when:
+- [ ] The case file is checked by a test (every engine case's expected result recomputes from
+  the engine; every estimate case names its sources)
+- [ ] `evals/reports/eval-what-if-<date>.{md,json}` is committed from the recorded run, the
+  invariants at 1.0, and a replay reproduces its outcomes
+- [ ] The estimate cases and their derivations are listed under "Needs owner review";
+  `just lint test` green
+
+Notes:
+
+---
+
+## 11.9 Phase integration test, docs and wrap-up
+Status: todo
+Model: opus high
+Owns: backend/tests/integration/test_phase11_flow.py, docs/implementation-plan.md (Phase 11's
+  outcome), docs/tasks/phase-11.md, STATUS.md
+Depends on: 11.7, 11.8
+Checks: `just lint test`; `just eval what_if`; `just eval agents`
+
+- Over HTTP on replay, on Aleksi's seeded file: a take-a-job question answered with the engine's
+  simulation equal to the preview; the thread listed by its agent and read back; a combined
+  question; the estimate case; a referral; the same file's decision chat still answering; the
+  export at schema 8 with the What if answers.
+- The phase criteria ticked with their evidence; the decision log and the run summary; "Needs
+  owner review": the texts by task, the prompts, the eval's estimate cases, the logged decisions.
+
+Done when:
+- [ ] `test_phase11_flow.py` passes on replay
+- [ ] Every phase criterion is ticked with evidence or left open with its reason
+- [ ] `just lint test` green; STATUS.md says what the owner does next (migrate, sign-offs, 11.10)
+
+Notes:
+
+---
+
+## 11.10 Tuning and the owner's rating (attended, after the run)
+Status: todo
+Depends on: 11.9; owner: present
+Suggested model: opus high
+
+Not part of `/run-phase 11`: one session with the owner, as task 7.16b was.
+
+- Read the baseline: where the engine routing misses, which check drops the estimates, what the
+  left-out statements were.
+- Prompt versions against the eval, each recorded once; the owner rates a sample of 20 answers.
+- With the owner: whether the eval gets gates, and whether the assistant's alias moves on the
+  development mapping. A run of the eval on the showcase mapping needs the Anthropic key and the
+  showcase smoke run (STATUS, "Later").
+
+Done when:
+- [ ] The owner's rating is recorded with the eval's report, and the prompts in use are the
+  versions it rated
+- [ ] The decisions on gates and on the alias are recorded (an ADR-0033 amendment if one changes)
+
+Notes:
+
+---
+
+## Run summary
+
+(filled at the end of the run)
