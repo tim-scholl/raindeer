@@ -90,7 +90,7 @@ Code never names a model. It calls a role alias on LiteLLM, and the alias maps t
 | `raindeer-vision` | Page images: classification, layout-dependent fields, fallback when OCR is poor | A local or hosted vision-capable model | Image input over the OpenAI-compatible API |
 | `raindeer-explain` | Plain-language and selkokieli explanations, chat answers | Qwen 3.8 27B, a Gemma model, or a Mistral model | Good Finnish, reliable tool calling |
 | `raindeer-draft` | Finnish draft text inside draft templates | Same as explain | Formal Finnish register |
-| `raindeer-verify` | Checking claims against cited passages | A different model family from the drafter | Independence reduces shared blind spots |
+| `raindeer-verify` | Checking claims against cited passages | A different model family from the drafter (the showcase mapping is the exception: ADR-0022 amendment 2026-11-14) | Independence reduces shared blind spots |
 | `raindeer-small` | Routing, classification, PII assistance | A small Gemma model or a small hosted model | Fast, cheap |
 | `raindeer-embed` | Embeddings for corpus and user documents | A local embedding model (e.g. BGE-M3) or a hosted embedding API | Fixed dimension; store model name with every vector; switching means re-embedding |
 | `raindeer-rerank` | Reranking search results | A vLLM reranker or a hosted rerank API | Rerank or score endpoint |

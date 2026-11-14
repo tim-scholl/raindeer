@@ -30,3 +30,9 @@ between models.
 - Calling providers directly from code: simpler at first, but model names spread through the
   codebase and switching becomes a refactor.
 - Portkey: comparable features, but LiteLLM is self-hostable and widely used with Ollama and vLLM.
+
+## Amendments
+
+**2026-11-14 — The showcase mapping's verifier is of the drafter's family (owner).** An exception
+to "the verifier uses a different model family from the drafter", on the showcase mapping only:
+ADR-0022's amendment of 2026-11-14. The development and local mappings keep the rule.

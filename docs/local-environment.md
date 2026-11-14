@@ -32,15 +32,17 @@ The showcase mapping isn't called live yet (phase 9). Gemma 4 31B, the first cho
 aliases, is on Cerebras only as dedicated capacity, so Qwen 3.8 27B and GPT-OSS 120B carry them
 (ADR-0022 amendment 2026-10-29). Qwen keeps its default reasoning: about 700-1,100 output tokens
 for a 40-word answer. Prices below are LiteLLM v1.103.0's model table, in USD per million tokens
-(input / output).
+(input / output); the two Anthropic models' are Anthropic's first-party prices as Claude Code's
+bundled Claude API reference lists them (its model table marked as cached 2026-11-03), not
+checked on the provider's page or against LiteLLM's (ADR-0022 amendment 2026-11-14).
 
 | LiteLLM alias | Development (`config.dev.yaml`) | Showcase (`config.showcase.yaml`) |
 | --- | --- | --- |
 | `raindeer-extract` | Cerebras `qwen-3.8-27b` (0.99 / 1.49; window 65,536) | as development |
 | `raindeer-vision` | Cerebras `qwen-3.8-27b` | as development |
-| `raindeer-explain` | Cerebras `qwen-3.8-27b` | Anthropic `claude-sonnet-5` (2 / 10) |
-| `raindeer-draft` | Cerebras `qwen-3.8-27b` | Anthropic `claude-sonnet-5` |
-| `raindeer-verify` | Cerebras `gpt-oss-120b` (0.35 / 0.75; window 131,072) | as development |
+| `raindeer-explain` | Cerebras `qwen-3.8-27b` | Anthropic `claude-sonnet-5-5` (2 / 10; owner, 2026-11-14) |
+| `raindeer-draft` | Cerebras `qwen-3.8-27b` | Anthropic `claude-sonnet-5-5` |
+| `raindeer-verify` | Cerebras `gpt-oss-120b` (0.35 / 0.75; window 131,072) | Anthropic `claude-haiku-5-5` (0.10 / 0.50; the writers' family, ADR-0022 amendment 2026-11-14) |
 | `raindeer-small` | Cerebras `qwen-3.8-27b` | as development |
 | `raindeer-embed` | Voyage `voyage-4` (0.06; 1,024 dimensions) | as development |
 | `raindeer-rerank` | Voyage `rerank-2.5` (0.05) | as development |
