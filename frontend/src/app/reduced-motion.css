@@ -1,0 +1,89 @@
+/*
+ * Reduced motion (ADR-0031, ADR-0032): only opacity changes remain. Transitions are limited to opacity;
+ * keyframes that move, scale or resize are redefined as fades or as nothing. A file of its own,
+ * imported after globals.css: Tailwind writes the theme's keyframes at the end of that file, and
+ * of two keyframes with one name the later wins. Checked in e2e/foundations.spec.ts.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-property: opacity !important;
+    scroll-behavior: auto !important;
+  }
+  @keyframes enter {
+    from {
+      opacity: var(--tw-enter-opacity, 1);
+    }
+  }
+  @keyframes exit {
+    to {
+      opacity: var(--tw-exit-opacity, 1);
+    }
+  }
+  @keyframes spin {
+    50% {
+      opacity: 0.4;
+    }
+  }
+  @keyframes ping {
+    75%,
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes bounce {
+    50% {
+      opacity: 0.6;
+    }
+  }
+  /* ADR-0032's utilities and page transitions: the fade stays, the travel goes. motion-scroll
+     runs with no preference only (globals.css), so it has nothing here. */
+  @keyframes rise {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes unfold {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes tip-light {
+    0% {
+      opacity: 0.2;
+    }
+  }
+  @keyframes leave {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0.4;
+    }
+  }
+  @keyframes grow {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes page-in {
+    from {
+      opacity: 0;
+    }
+  }
+  /* A shared element doesn't travel or resize: its old and new image cross-fade in place. */
+  ::view-transition-group(*) {
+    animation: none !important;
+  }
+  @keyframes accordion-down {
+  }
+  @keyframes accordion-up {
+  }
+  @keyframes collapsible-down {
+  }
+  @keyframes collapsible-up {
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "title": "rAIndeer – Know what you're entitled to",
+    "description": "A personal case file for your benefit decisions, payslips and official letters: it explains them, keeps track of your deadlines and prepares drafts that you send yourself."
+  },
+  "signIn": "Sign in",
+  "createAccount": "Create an account",
+  "language": "Language",
+  "hero": {
+    "eyebrow": "Your personal case file",
+    "title": "Know what you're entitled to.",
+    "lead": "rAIndeer keeps your benefit decisions, payslips and official letters in one place. It explains what they say, keeps track of your deadlines and prepares drafts that you send yourself.",
+    "how": "How it starts"
+  },
+  "example": {
+    "title": "An example case file",
+    "note": "Made-up values from a test case file.",
+    "badge": "Example",
+    "decision": {
+      "eyebrow": "Kela · decision of {date}",
+      "title": "Housing allowance",
+      "from": "From {date}",
+      "before": "Before, in {month}:"
+    },
+    "deadline": {
+      "eyebrow": "Deadline",
+      "title": "Appeal against the decision",
+      "due": "Due by",
+      "basis": "Counted by the rules: received on {served}, then {days, plural, one {# day} other {# days}}."
+    },
+    "draft": {
+      "eyebrow": "Draft",
+      "title": "Appeal to Kela",
+      "body": "Written for you to read, change and send yourself."
+    }
+  },
+  "features": {
+    "title": "What it does",
+    "reads": {
+      "title": "Reads your documents",
+      "body": "Upload a decision, a payslip or a letter. It reads the values and shows where each one came from."
+    },
+    "explains": {
+      "title": "Explains decisions",
+      "body": "What was decided and why, in plain words, with the law and the authority's guidance cited."
+    },
+    "deadlines": {
+      "title": "Keeps your deadlines",
+      "body": "Appeal and reporting deadlines are counted by the rules, not guessed, with a reminder before they pass."
+    },
+    "whatIf": {
+      "title": "Simulates changes",
+      "body": "If your income or rent changes, see what it would mean for your benefits before it happens."
+    },
+    "drafts": {
+      "title": "Prepares drafts",
+      "body": "Replies, appeals and notices of change, drafted for you to check and send."
+    }
+  },
+  "deal": {
+    "title": "The deal",
+    "lead": "rAIndeer explains and prepares. You decide and act."
+  },
+  "start": {
+    "title": "How it starts",
+    "signIn": {
+      "title": "Sign in",
+      "body": "Choose your language and whether you want plain language."
+    },
+    "questions": {
+      "title": "Answer a few questions",
+      "body": "About your household, your housing and the benefits you receive. You can skip any of them."
+    },
+    "documents": {
+      "title": "Bring your documents",
+      "body": "Upload a decision or a payslip and see what it says and what follows from it."
+    }
+  },
+  "footer": {
+    "demo": "A demonstration environment: use made-up details only, never your own."
+  }
+}

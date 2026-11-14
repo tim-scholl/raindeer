@@ -1,9 +1,10 @@
-"""Items that several views show: facts, timeline entries and decision summaries.
+"""Items that several views show: facts, timeline entries and events, and decision summaries.
 
 The provenance of each shown value is set here (rules from task 1.9, under owner review in
 STATUS.md): a fact's value has the fact's `source_type`; a decision's dates and amounts come
 from the `document`; deadlines, obligations' next dates and drafts' reply dates are
-`calculated` by the engines.
+`calculated` by the engines. A document's received date is when the app stored it, not a value
+read from anything, so it carries no provenance.
 
 View models declare no defaults: OpenAPI then marks every field required, also `kind`.
 """
@@ -15,7 +16,14 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, Field
 
-from raindeer.db.repositories import DeadlineRepository, FactRepository, NotificationRepository
+from raindeer.commands._framework import HELSINKI
+from raindeer.db.repositories import (
+    DeadlineRepository,
+    DecisionRepository,
+    DocumentRepository,
+    FactRepository,
+    NotificationRepository,
+)
 from raindeer.domain.drafts import DraftType
 from raindeer.domain.fact_keys import FACT_KEYS, FactCategory, ProvenanceKind, Unit, fact_key
 from raindeer.domain.kinds import (
@@ -24,13 +32,16 @@ from raindeer.domain.kinds import (
     DeadlineAssumption,
     DeadlineKind,
     DecisionField,
+    DocumentType,
     ObligationKind,
 )
-from raindeer.domain.models import Deadline, Decision, Draft, Fact, Obligation
+from raindeer.domain.models import Deadline, Decision, Document, Draft, Fact, Obligation
 from raindeer.domain.refs import ObjectRef, ObjectType
 from raindeer.domain.statuses import (
     DeadlineStatus,
     DecisionStatus,
+    DocumentFailureReason,
+    DocumentStatus,
     DraftStatus,
     FactStatus,
     NotificationStatus,
@@ -55,6 +66,9 @@ class FactItem(ViewModel):
     category: FactCategory
     value: FactValue
     unit: Unit | None
+    # The key is recorded month by month (one fact per month, ADR-0016); the file shows its facts
+    # as one row with their months.
+    periodic: bool
     # Proposed facts carry the provenance of their source too, also an agent's proposal
     # (`user`, task 1.6); the UI tells them apart by `status`.
     provenance: ProvenanceKind
@@ -76,6 +90,7 @@ def fact_item(fact: Fact) -> FactItem:
         category=spec.category,
         value=fact.value,
         unit=spec.unit,
+        periodic=spec.periodic,
         provenance=fact.source_type,
         source_id=fact.source_id,
         valid_from=fact.valid_from,
@@ -252,6 +267,81 @@ def decision_date(decision: Decision) -> Sourced[date] | None:
         value=decision.decision_date,
         provenance=decision_provenance(decision, DecisionField.DECISION_DATE),
     )
+
+
+class DecisionEvent(ViewModel):
+    """A decision in force or superseded, on its decision date as reviewed."""
+
+    kind: Literal["decision"]
+    id: UUID
+    document_id: UUID
+    decision_date: Sourced[date]
+    authority: Authority
+    benefit: BenefitCode
+    status: DecisionStatus
+
+
+class DocumentEvent(ViewModel):
+    """A received document, in any status; `received_on` is its Helsinki date."""
+
+    kind: Literal["document"]
+    id: UUID
+    document_type: DocumentType
+    status: DocumentStatus
+    failure_reason: DocumentFailureReason | None
+    received_on: date
+
+
+TimelineEvent = Annotated[DecisionEvent | DocumentEvent, Field(discriminator="kind")]
+
+# A proposed decision's values aren't reviewed yet and a dismissed one is gone from the user's
+# view; a superseded one is still part of the case's history.
+_DECISIONS_AS_EVENTS = frozenset({DecisionStatus.ACTIVE, DecisionStatus.SUPERSEDED})
+_EVENT_KIND_ORDER = {"decision": 0, "document": 1}
+
+
+def _event_order(event: DecisionEvent | DocumentEvent) -> tuple[date, int, UUID]:
+    day = event.decision_date.value if event.kind == "decision" else event.received_on
+    return (day, _EVENT_KIND_ORDER[event.kind], event.id)
+
+
+def _decision_event(decision: Decision) -> DecisionEvent | None:
+    shown = decision_date(decision)
+    # In force the domain requires all three; the check only narrows the types.
+    if shown is None or decision.authority is None or decision.benefit is None:
+        return None
+    return DecisionEvent(
+        kind="decision",
+        id=decision.id,
+        document_id=decision.document_id,
+        decision_date=shown,
+        authority=decision.authority,
+        benefit=decision.benefit,
+        status=decision.status,
+    )
+
+
+def _document_event(document: Document) -> DocumentEvent:
+    return DocumentEvent(
+        kind="document",
+        id=document.id,
+        document_type=document.type,
+        status=document.status,
+        failure_reason=document.failure_reason,
+        received_on=document.received_at.astimezone(HELSINKI).date(),
+    )
+
+
+async def timeline_events(ctx: ViewContext) -> list[DecisionEvent | DocumentEvent]:
+    """Decisions and received documents by date, then a decision before a document."""
+    events: list[DecisionEvent | DocumentEvent] = []
+    for decision in await ctx.repo(DecisionRepository).list():
+        if decision.status in _DECISIONS_AS_EVENTS:
+            event = _decision_event(decision)
+            if event is not None:
+                events.append(event)
+    events.extend(_document_event(d) for d in await ctx.repo(DocumentRepository).list())
+    return sorted(events, key=_event_order)
 
 
 def decision_summary(decision: Decision) -> DecisionSummary:

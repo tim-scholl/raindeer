@@ -38,6 +38,7 @@ DETAIL_PATHS = [
     "/v1/decisions/{id}",
     "/v1/provenance/fact/{id}",
     "/v1/drafts/{id}",
+    "/v1/scenarios/{id}",
 ]
 
 EMPTY = {
@@ -52,7 +53,7 @@ EMPTY = {
         "reminders": [],
     },
     "/v1/benefits": {"benefits": []},
-    "/v1/timeline": {"today": TODAY.isoformat(), "entries": []},
+    "/v1/timeline": {"today": TODAY.isoformat(), "entries": [], "events": []},
     "/v1/documents": {"documents": []},
     "/v1/scenarios": {"scenarios": []},
     "/v1/drafts": {"drafts": []},
@@ -127,6 +128,11 @@ async def test_another_users_data_never_appears(
     assert "TEST-marker-user-a" in text
     assert str(case_a.drafts[0].id) in text
     assert "TEST-marker-user-b" not in text
+    # A benefit's trace is decrypted for its owner only: the marker is in a step's source title.
+    benefits = (await client.get("/v1/benefits")).json()["benefits"]
+    traced = [b["trace"] for b in benefits if b["trace"] is not None]
+    titles = [rule["title"] for t in traced for s in t["steps"] for rule in s["rules"]]
+    assert titles == ["TEST-marker-user-a"]
     for object_id in case_b.ids() | {user_b}:
         assert str(object_id) not in text
 
@@ -233,6 +239,7 @@ def test_every_view_route_has_a_typed_response_model(app: FastAPI) -> None:
         "/v1/decisions/{decision_id}",
         "/v1/provenance/{object_type}/{object_id}",
         "/v1/drafts/{draft_id}",
+        "/v1/scenarios/{scenario_id}",
         # The agents' contract (task 7.1); answered 501 until their tasks land.
         "/v1/decisions/{decision_id}/explanation",
         "/v1/chat/threads",

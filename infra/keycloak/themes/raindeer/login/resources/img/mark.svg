@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 21 68 68">
+  <!-- docs/design/logo/rAIndeer-logo.svg, cropped as the app's LogoMark: on the hero ground the
+       strokes take the hero's white and the tips the brand colour, in both colour schemes. -->
+  <g fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M46 54 L41.8 40 L40.5 26.5"/><path d="M43.9 47 L31.5 40.5"/>
+    <path d="M54 54 L58.2 40 L59.5 26.5"/><path d="M56.1 47 L68.5 40.5"/>
+    <path d="M37.6 59 L26 53.5"/><path d="M62.4 59 L74 53.5"/>
+    <path d="M37 56 L63 56 L59 76 L50 86 L41 76 Z"/>
+  </g>
+  <g fill="#9284d9">
+    <circle cx="40.5" cy="26.5" r="4.2"/><circle cx="31.5" cy="40.5" r="4.2"/>
+    <circle cx="59.5" cy="26.5" r="4.2"/><circle cx="68.5" cy="40.5" r="4.2"/>
+  </g>
+</svg>

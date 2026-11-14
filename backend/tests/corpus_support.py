@@ -10,13 +10,18 @@ from datetime import UTC, date, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from raindeer.commands.corpus.seed_parameters import CorpusSourceEntry, load_seed
 from raindeer.corpus.akn import Amendment, ParsedSection, ParsedStatute
 from raindeer.corpus.statutes import get_statute
 from raindeer.db.repositories.corpus import CorpusRepository
 from raindeer.domain.corpus import (
+    CorpusParameterSource,
+    ExternalParameterSource,
     Language,
     LegalDocument,
     LegalSection,
+    Parameter,
+    ParameterSource,
     SectionVersion,
     statute_of_version,
 )
@@ -123,6 +128,39 @@ async def citable_section_version(session: AsyncSession) -> SectionVersion:
         subsections=("TEST citable section.",),
         valid_from=date(2004, 1, 1),
     )
+
+
+async def seed_rule_parameters(session: AsyncSession) -> None:
+    """D12's reviewed rows (`corpus/parameters.yaml`) as `seed_parameters` stores them, for the
+    rules (task 6.7). Corpus sources point at the citable TEST section version: citations
+    aren't what the tests using this check."""
+    cited = await citable_section_version(session)
+    corpus = CorpusRepository(session)
+    for entry in load_seed().parameters:
+        source: ParameterSource
+        if isinstance(entry.source, CorpusSourceEntry):
+            source = CorpusParameterSource(section_version_id=cited.id)
+        else:
+            source = ExternalParameterSource.model_validate(
+                entry.source.model_dump(exclude={"under"})
+            )
+        await corpus.add_parameter(
+            Parameter(
+                id=new_id(),
+                created_at=SEEDED_AT,
+                updated_at=SEEDED_AT,
+                name=entry.name,
+                value=entry.value,
+                unit=entry.unit,
+                valid_from=entry.valid_from,
+                valid_to=entry.valid_to,
+                source=source,
+                source_quote=entry.quote,
+                reviewed_by=entry.reviewed_by,
+                reviewed_on=entry.reviewed_on,
+                notes=None,
+            )
+        )
 
 
 # --- Hand-built parsed versions (TEST texts) -----------------------------------------------------

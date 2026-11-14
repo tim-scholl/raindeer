@@ -7,6 +7,10 @@
     "unknown": "Alkuperä tuntematon"
   },
   "showOrigin": "Näytä, mistä tämä tulee",
+  "inText": "({origin})",
+  "legend": "Mistä arvot tulevat",
+  "sources": "Lähteet",
+  "sourceMark": "Lähde {number}: {source}",
   "title": "Mistä tämä tulee",
   "description": "Jokainen vaihe näyttää, miten tieto tuli kansioosi ja mikä sitä muutti.",
   "close": "Sulje",
@@ -63,15 +67,22 @@
     "document": "Avaa asiakirja",
     "decision": "Avaa päätös"
   },
-  "rule": "Laskettu säännöllä {rule}",
-  "ruleTable": "Laskettu säännöllä {rule}, sääntötaulukko {version}",
+  "rule": "Laskettu säännöllä: {rule}",
+  "ruleTable": "Laskettu säännöllä: {rule}, sääntötaulukko {version}",
+  "ruleName": {
+    "appeal_kela_housing_allowance_appeal": "Kelan asumistukipäätöksen valitusaika",
+    "appeal_kela_yleistuki_appeal": "Kelan yleistukipäätöksen valitusaika",
+    "appeal_kela_toimeentulotuki_reconsideration": "Kelan toimeentulotukipäätöksen oikaisuvaatimusaika",
+    "appeal_letter_period": "päätöksessä annettu muutoksenhakuaika",
+    "reply_data_request": "tietopyyntöön vastaamisen määräaika"
+  },
   "command": {
     "register_document": "Ladattu",
     "start_document_intake": "Lukeminen aloitettu",
     "record_extraction": "Tiedot luettu",
     "fail_document": "Lukeminen epäonnistui",
     "retry_document": "Luettu uudelleen",
-    "review_document": "Tarkistamasi",
+    "review_document": "Tarkistettu",
     "answer_onboarding": "Vastattu aloittaessa",
     "confirm_fact": "Vahvistettu",
     "correct_fact": "Korjattu",

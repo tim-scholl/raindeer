@@ -7,6 +7,10 @@
     "unknown": "Okänt ursprung"
   },
   "showOrigin": "Visa var det här kommer ifrån",
+  "inText": "({origin})",
+  "legend": "Var värdena kommer ifrån",
+  "sources": "Källor",
+  "sourceMark": "Källa {number}: {source}",
   "title": "Var det här kommer ifrån",
   "description": "Varje steg visar hur uppgiften kom till din mapp och vad som ändrade den.",
   "close": "Stäng",
@@ -63,15 +67,22 @@
     "document": "Öppna dokumentet",
     "decision": "Öppna beslutet"
   },
-  "rule": "Beräknad med regeln {rule}",
-  "ruleTable": "Beräknad med regeln {rule}, regeltabell {version}",
+  "rule": "Beräknad med regeln: {rule}",
+  "ruleTable": "Beräknad med regeln: {rule}, regeltabell {version}",
+  "ruleName": {
+    "appeal_kela_housing_allowance_appeal": "besvärstiden för FPA:s beslut om bostadsbidrag",
+    "appeal_kela_yleistuki_appeal": "besvärstiden för FPA:s beslut om allmänt stöd",
+    "appeal_kela_toimeentulotuki_reconsideration": "tiden att begära omprövning av FPA:s beslut om utkomststöd",
+    "appeal_letter_period": "tiden för att söka ändring som beslutet självt anger",
+    "reply_data_request": "svarstiden för en begäran om uppgifter"
+  },
   "command": {
     "register_document": "Uppladdat",
     "start_document_intake": "Läsningen började",
     "record_extraction": "Uppgifter lästa",
     "fail_document": "Läsningen misslyckades",
     "retry_document": "Lästes på nytt",
-    "review_document": "Kontrollerad av dig",
+    "review_document": "Kontrollerad",
     "answer_onboarding": "Besvarad när du kom i gång",
     "confirm_fact": "Bekräftad",
     "correct_fact": "Korrigerad",

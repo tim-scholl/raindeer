@@ -1,0 +1,316 @@
+# Table-driven general housing allowance cases (task 6.4, ADR-0028), besides the five Kela
+# calculator cases the test reads straight from evals/golden/rules/kela-calculators-2026-11-10.yaml.
+# Synthetic households (TEST). Schema and defaults: test_rules_housing_allowance.py.
+#
+# The 2026 values (D12): income for full support 667 + 94 per adult + 296 per child; water
+# 20 per person; heating 46 + 16 per further person (east 48 + 17, north 50 + 17); maximum costs
+# group I 563/808/1019/1188 +148, group II 447/652/828/981 +134, group III 394/574/734/875 +129;
+# deductible 50 % above the full-support income, ignored under 10; support 70 %; not paid under 15.
+# `gross_income` is the applicant's, `others_income` the other household members'.
+
+# The basic deductible's 10 EUR minimum (938/2014 § 16 1 mom).
+- id: deductible-just-under-minimum
+  derivation: "Tampere, 1 person, rent 400 < cap 447; 0,5 x (780 - 761) = 9,50 < 10 -> 0; 0,7 x 400"
+  month: "2026-11"
+  municipality: "837"
+  adults: 1
+  children: 0
+  gross_income: {wages: 780.00}
+  rent: 400.00
+  water_separately: false
+  heating_separately: false
+  expected: {amount: 280.00, accepted_costs: 400.00, basic_deductible: 0.00, household_income: 780.00}
+
+- id: deductible-at-minimum
+  derivation: "Tampere, 1 person, rent 400; 0,5 x (781 - 761) = 10,00, counted; 0,7 x (400 - 10)"
+  month: "2026-11"
+  municipality: "837"
+  adults: 1
+  children: 0
+  gross_income: {wages: 781.00}
+  rent: 400.00
+  water_separately: false
+  heating_separately: false
+  expected: {amount: 273.00, accepted_costs: 400.00, basic_deductible: 10.00, household_income: 781.00}
+
+# The 15 EUR minimum payable (938/2014 § 24 3 mom).
+- id: support-just-under-minimum-payable
+  derivation: "Tampere, 1 person, 780 + water 20 capped at 447; 0,5 x (1613 - 761) = 426; 0,7 x 21 = 14,70 < 15 -> 0"
+  month: "2026-11"
+  municipality: "837"
+  adults: 1
+  children: 0
+  gross_income: {wages: 1613.00}
+  rent: 780.00
+  water_separately: true
+  heating_separately: false
+  expected: {amount: 0.00, support: 14.70, accepted_costs: 447.00, basic_deductible: 426.00, household_income: 1613.00}
+
+- id: support-just-over-minimum-payable
+  derivation: "as above with 1612: deductible 425,50; 0,7 x 21,50 = 15,05, paid"
+  month: "2026-11"
+  municipality: "837"
+  adults: 1
+  children: 0
+  gross_income: {wages: 1612.00}
+  rent: 780.00
+  water_separately: true
+  heating_separately: false
+  expected: {amount: 15.05, support: 15.05, accepted_costs: 447.00, basic_deductible: 425.50, household_income: 1612.00}
+
+- id: deductible-above-costs
+  derivation: "Helsinki, 1 person, rent 563 = cap; 0,5 x (3000 - 761) = 1119,50 > 563 -> support 0"
+  month: "2026-11"
+  municipality: "091"
+  adults: 1
+  children: 0
+  gross_income: {wages: 3000.00}
+  rent: 563.00
+  water_separately: false
+  heating_separately: false
+  expected: {amount: 0.00, support: 0.00, accepted_costs: 563.00, basic_deductible: 1119.50, household_income: 3000.00}
+
+# Household sizes above four (938/2014 § 10 2 mom).
+- id: five-persons-group-1
+  derivation: >-
+    Helsinki, 2 adults + 3 children: 1500 + water 100 + heating 46 + 4 x 16 = 1710; cap 1188 +
+    148 = 1336; full-support income 667 + 188 + 888 = 1743; 0,5 x (3500 - 1743) = 878,50;
+    0,7 x (1336 - 878,50) = 320,25
+  month: "2026-11"
+  municipality: "091"
+  adults: 2
+  children: 3
+  gross_income: {wages: 3500.00}
+  rent: 1500.00
+  water_separately: true
+  heating_separately: true
+  expected: {amount: 320.25, accepted_costs: 1336.00, basic_deductible: 878.50, household_income: 3500.00, water: 100.00, heating: 110.00}
+
+- id: seven-persons-group-3
+  derivation: >-
+    Akaa, 2 adults + 5 children: 1200 + water 140 = 1340; cap 875 + 3 x 129 = 1262; full-support
+    income 667 + 188 + 1480 = 2335; 0,5 x (4000 - 2335) = 832,50; 0,7 x (1262 - 832,50) = 300,65
+  month: "2026-11"
+  municipality: "020"
+  adults: 2
+  children: 5
+  gross_income: {wages: 4000.00}
+  rent: 1200.00
+  water_separately: true
+  heating_separately: false
+  expected: {amount: 300.65, accepted_costs: 1262.00, basic_deductible: 832.50, household_income: 4000.00, water: 140.00}
+
+- id: six-persons-group-2-north
+  derivation: >-
+    Oulu, 2 adults + 4 children: 1400 + water 120 + heating 50 + 5 x 17 = 1655; cap 981 + 2 x
+    134 = 1249; full-support income 667 + 188 + 1184 = 2039; 0,5 x (4400 - 2039) = 1180,50;
+    0,7 x (1249 - 1180,50) = 47,95
+  month: "2026-11"
+  municipality: "564"
+  adults: 2
+  children: 4
+  gross_income: {wages: 2400.00}
+  others_income: {wages: 2000.00}
+  rent: 1400.00
+  water_separately: true
+  heating_separately: true
+  expected: {amount: 47.95, accepted_costs: 1249.00, basic_deductible: 1180.50, household_income: 4400.00, water: 120.00, heating: 135.00}
+
+# Heating by region (938/2014 § 9 2 mom, Kela's amounts).
+- id: heating-standard-one-person
+  derivation: "Akaa, 1 person: 300 + water 20 + heating 46 = 366 < 394; no income; 0,7 x 366"
+  month: "2026-11"
+  municipality: "020"
+  adults: 1
+  children: 0
+  rent: 300.00
+  water_separately: true
+  heating_separately: true
+  expected: {amount: 256.20, accepted_costs: 366.00, basic_deductible: 0.00, household_income: 0.00, water: 20.00, heating: 46.00}
+
+- id: heating-east-one-person
+  derivation: "Kuopio (Pohjois-Savo), 1 person: 350 + water 20 + heating 48 = 418 < 447; no income; 0,7 x 418"
+  month: "2026-11"
+  municipality: "297"
+  adults: 1
+  children: 0
+  rent: 350.00
+  water_separately: true
+  heating_separately: true
+  expected: {amount: 292.60, accepted_costs: 418.00, basic_deductible: 0.00, household_income: 0.00, water: 20.00, heating: 48.00}
+
+- id: heating-east-three-persons
+  derivation: >-
+    Enonkoski (Etelä-Savo, group III), 1 adult + 2 children: 500 + water 60 + heating 48 + 2 x 17
+    = 642 < 734; full-support income 667 + 94 + 592 = 1353; 0,5 x (2000 - 1353) = 323,50;
+    0,7 x (642 - 323,50) = 222,95
+  month: "2026-11"
+  municipality: "046"
+  adults: 1
+  children: 2
+  gross_income: {wages: 2000.00}
+  rent: 500.00
+  water_separately: true
+  heating_separately: true
+  expected: {amount: 222.95, accepted_costs: 642.00, basic_deductible: 323.50, household_income: 2000.00, water: 60.00, heating: 82.00}
+
+- id: heating-north-one-person
+  derivation: "Oulu, 1 person: 350 + water 20 + heating 50 = 420 < 447; 0,5 x (900 - 761) = 69,50; 0,7 x 350,50"
+  month: "2026-11"
+  municipality: "564"
+  adults: 1
+  children: 0
+  gross_income: {other: 900.00}
+  rent: 350.00
+  water_separately: true
+  heating_separately: true
+  expected: {amount: 245.35, accepted_costs: 420.00, basic_deductible: 69.50, household_income: 900.00, water: 20.00, heating: 50.00}
+
+- id: heating-north-two-persons-heating-only
+  derivation: >-
+    Rovaniemi (Lappi), 2 adults: 500 + heating 50 + 17 = 567 < 652; income 700 + 500 = 1200;
+    0,5 x (1200 - 855) = 172,50; 0,7 x (567 - 172,50) = 276,15
+  month: "2026-11"
+  municipality: "698"
+  adults: 2
+  children: 0
+  gross_income: {wages: 700.00}
+  others_income: {wages: 500.00}
+  rent: 500.00
+  water_separately: false
+  heating_separately: true
+  expected: {amount: 276.15, accepted_costs: 567.00, basic_deductible: 172.50, household_income: 1200.00, heating: 67.00}
+
+# No income, and the income rounding (938/2014 § 52: the household's total to full euros).
+- id: no-income-capped
+  derivation: "Helsinki, 1 person, rent 600 capped at 563; no income; 0,7 x 563"
+  month: "2026-11"
+  municipality: "091"
+  adults: 1
+  children: 0
+  rent: 600.00
+  water_separately: false
+  heating_separately: false
+  expected: {amount: 394.10, accepted_costs: 563.00, basic_deductible: 0.00, household_income: 0.00}
+
+- id: income-rounded-down
+  derivation: "Tampere, 1 person, capped 447; income 1000,49 -> 1000; 0,5 x 239 = 119,50; 0,7 x 327,50"
+  month: "2026-11"
+  municipality: "837"
+  adults: 1
+  children: 0
+  gross_income: {wages: 1000.49}
+  rent: 780.00
+  water_separately: true
+  heating_separately: false
+  expected: {amount: 229.25, accepted_costs: 447.00, basic_deductible: 119.50, household_income: 1000.00}
+
+- id: income-half-rounded-up
+  derivation: "as above with 1000,50 -> 1001; 0,5 x 240 = 120; 0,7 x 327"
+  month: "2026-11"
+  municipality: "837"
+  adults: 1
+  children: 0
+  gross_income: {wages: 1000.50}
+  rent: 780.00
+  water_separately: true
+  heating_separately: false
+  expected: {amount: 228.90, accepted_costs: 447.00, basic_deductible: 120.00, household_income: 1001.00}
+
+- id: income-total-rounded-not-its-parts
+  derivation: "500,40 + 500,40 = 1000,80 -> 1001 (the parts rounded would give 1000); as above"
+  month: "2026-11"
+  municipality: "837"
+  adults: 1
+  children: 0
+  gross_income: {wages: 500.40, other: 500.40}
+  rent: 780.00
+  water_separately: true
+  heating_separately: false
+  expected: {amount: 228.90, accepted_costs: 447.00, basic_deductible: 120.00, household_income: 1001.00}
+
+- id: support-rounded-half-up-to-the-cent
+  derivation: "Akaa, 1 person, rent 300,15 < 394; no income; 0,7 x 300,15 = 210,105 -> 210,11"
+  month: "2026-11"
+  municipality: "020"
+  adults: 1
+  children: 0
+  rent: 300.15
+  water_separately: false
+  heating_separately: false
+  expected: {amount: 210.11, accepted_costs: 300.15, basic_deductible: 0.00, household_income: 0.00}
+
+# Other household shapes.
+- id: couple-below-cap-group-1
+  derivation: "Helsinki, 2 adults: 700 + water 40 = 740 < 808; 0,5 x (1500 - 855) = 322,50; 0,7 x 417,50"
+  month: "2026-11"
+  municipality: "091"
+  adults: 2
+  children: 0
+  gross_income: {wages: 1500.00}
+  rent: 700.00
+  water_separately: true
+  heating_separately: false
+  expected: {amount: 292.25, accepted_costs: 740.00, basic_deductible: 322.50, household_income: 1500.00, water: 40.00}
+
+- id: four-persons-group-3
+  derivation: "Akaa, 2 + 2: rent 800 < 875; 0,5 x (2500 - 1447) = 526,50; 0,7 x 273,50"
+  month: "2026-11"
+  municipality: "020"
+  adults: 2
+  children: 2
+  gross_income: {wages: 1500.00, yleistuki: 400.00}
+  others_income: {other: 600.00}
+  rent: 800.00
+  water_separately: false
+  heating_separately: false
+  expected: {amount: 191.45, accepted_costs: 800.00, basic_deductible: 526.50, household_income: 2500.00}
+
+# Months after the 2026 amounts' period (D15): last known values, assumed unchanged, estimated.
+- id: january-2027-carried-forward
+  derivation: "ha-1's household in 1/2027 with the 2026 amounts: 0,7 x (447 - 324,50)"
+  month: "2027-01"
+  municipality: "837"
+  adults: 1
+  children: 0
+  gross_income: {wages: 812.50, yleistuki: 597.60}
+  rent: 780.00
+  water_separately: true
+  heating_separately: false
+  expected: {amount: 85.75, accepted_costs: 447.00, basic_deductible: 324.50, household_income: 1410.00, assumed_unchanged: true}
+
+- id: june-2027-carried-forward-five-persons
+  derivation: "five-persons-group-1's household in 6/2027 with the 2026 amounts"
+  month: "2027-06"
+  municipality: "091"
+  adults: 2
+  children: 3
+  gross_income: {wages: 3500.00}
+  rent: 1500.00
+  water_separately: true
+  heating_separately: true
+  expected: {amount: 320.25, accepted_costs: 1336.00, basic_deductible: 878.50, household_income: 3500.00, water: 100.00, heating: 110.00, assumed_unchanged: true}
+
+# Refused with a reason code (D16): Åland, and a code not in the 2026 classification.
+- id: aland-refused
+  derivation: "Maarianhamina (Ahvenanmaa): Åland's rules are out of scope"
+  month: "2026-11"
+  municipality: "478"
+  adults: 1
+  children: 0
+  gross_income: {wages: 900.00}
+  rent: 600.00
+  water_separately: true
+  heating_separately: false
+  expected: {refused: aland_municipality}
+
+- id: unknown-municipality-refused
+  derivation: "999 isn't a municipality of 1.1.2026"
+  month: "2026-11"
+  municipality: "999"
+  adults: 1
+  children: 0
+  rent: 600.00
+  water_separately: false
+  heating_separately: false
+  expected: {refused: unknown_municipality}

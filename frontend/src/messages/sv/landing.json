@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "title": "rAIndeer – Vet vad du har rätt till",
+    "description": "En personlig mapp för dina förmånsbeslut, lönespecifikationer och brev från myndigheter: den förklarar dem, håller reda på dina tidsfrister och förbereder utkast som du skickar själv."
+  },
+  "signIn": "Logga in",
+  "createAccount": "Skapa ett konto",
+  "language": "Språk",
+  "hero": {
+    "eyebrow": "Din personliga mapp",
+    "title": "Vet vad du har rätt till.",
+    "lead": "rAIndeer samlar dina förmånsbeslut, lönespecifikationer och brev från myndigheter på ett ställe. Den förklarar vad de säger, håller reda på dina tidsfrister och förbereder utkast som du skickar själv.",
+    "how": "Kom i gång"
+  },
+  "example": {
+    "title": "En exempelmapp",
+    "note": "Påhittade värden från en testmapp.",
+    "badge": "Exempel",
+    "decision": {
+      "eyebrow": "FPA · beslut {date}",
+      "title": "Bostadsbidrag",
+      "from": "Från {date}",
+      "before": "Tidigare, i {month}:"
+    },
+    "deadline": {
+      "eyebrow": "Tidsfrist",
+      "title": "Besvär över beslutet",
+      "due": "Senast",
+      "basis": "Beräknad enligt reglerna: delgiven {served}, därefter {days, plural, one {# dag} other {# dagar}}."
+    },
+    "draft": {
+      "eyebrow": "Utkast",
+      "title": "Besvär till FPA",
+      "body": "Skrivet för dig att läsa och ändra. Du skickar det själv."
+    }
+  },
+  "features": {
+    "title": "Vad den gör",
+    "reads": {
+      "title": "Läser dina dokument",
+      "body": "Lägg till ett beslut, en lönespecifikation eller ett brev. Den läser värdena och visar var vart och ett kommer ifrån."
+    },
+    "explains": {
+      "title": "Förklarar beslut",
+      "body": "Vad som beslutades och varför, i klartext, med hänvisning till lagen och myndighetens anvisningar."
+    },
+    "deadlines": {
+      "title": "Håller reda på tidsfrister",
+      "body": "Tidsfrister för besvär och anmälningar beräknas enligt reglerna, inte genom gissningar, med en påminnelse innan de går ut."
+    },
+    "whatIf": {
+      "title": "Simulerar ändringar",
+      "body": "Om din inkomst eller hyra ändras ser du i förväg vad det skulle betyda för dina förmåner."
+    },
+    "drafts": {
+      "title": "Förbereder utkast",
+      "body": "Svar, besvär och ändringsanmälningar som utkast som du kontrollerar och skickar själv."
+    }
+  },
+  "deal": {
+    "title": "Så fungerar tjänsten",
+    "lead": "rAIndeer förklarar och förbereder. Du bestämmer och agerar."
+  },
+  "start": {
+    "title": "Kom i gång",
+    "signIn": {
+      "title": "Logga in",
+      "body": "Välj språk och om du vill ha klarspråk."
+    },
+    "questions": {
+      "title": "Svara på några frågor",
+      "body": "Om ditt hushåll, ditt boende och de förmåner du får. Du kan hoppa över vilken som helst av dem."
+    },
+    "documents": {
+      "title": "Ta med dina dokument",
+      "body": "Lägg till ett beslut eller en lönespecifikation och se vad det säger och vad som följer av det."
+    }
+  },
+  "footer": {
+    "demo": "En demonstrationsmiljö: använd bara påhittade uppgifter, aldrig dina egna."
+  }
+}

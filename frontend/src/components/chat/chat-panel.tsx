@@ -9,11 +9,12 @@ import {
 import { useAISDKRuntime } from "@assistant-ui/react-ai-sdk";
 import { useQuery } from "@tanstack/react-query";
 import { APICallError } from "ai";
-import { MessageSquare } from "lucide-react";
+import { MessageSquare, SendHorizontal } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useRef, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
+import { CardHead } from "@/components/ui/card";
 import {
   Sheet,
   SheetContent,
@@ -205,21 +206,34 @@ function Chat({
   };
   return (
     <AssistantRuntimeProvider runtime={runtime}>
+      {/* The shared card's surface on an aside: a complementary region named by its title. */}
       <aside
         aria-label={conversation.title}
-        className="sticky top-10 hidden h-[calc(100dvh-5rem)] flex-col gap-3 rounded-[14px] border border-border bg-card px-5 pt-5 pb-4 xl:flex"
+        data-slot="card"
+        className="sticky top-10 hidden h-[calc(100dvh-5rem)] flex-col gap-3 rounded-2xl border border-border bg-card pb-4 text-card-foreground shadow-xs xl:flex"
       >
-        <h2 className="text-base font-semibold">{conversation.title}</h2>
-        <ConversationView {...conversation} />
+        <CardHead
+          icon={MessageSquare}
+          title={conversation.title}
+          className="items-center"
+        />
+        <div className="flex min-h-0 grow flex-col gap-3 px-card">
+          <ConversationView {...conversation} />
+        </div>
       </aside>
       <div className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] md:bottom-4 xl:hidden">
         <Sheet>
           <SheetTrigger asChild>
             <button
               type="button"
-              className="flex min-h-12 w-full items-center gap-2.5 rounded-full border border-input bg-card px-4 text-muted-foreground shadow-sm"
+              className="surface-float flex min-h-12 w-full items-center gap-2.5 rounded-full border border-border px-2 font-medium text-foreground shadow-md"
             >
-              <MessageSquare aria-hidden className="size-[18px]" />
+              <span
+                aria-hidden
+                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-subtle text-brand-subtle-foreground"
+              >
+                <MessageSquare className="size-4" />
+              </span>
               {conversation.title}
             </button>
           </SheetTrigger>
@@ -228,7 +242,9 @@ function Chat({
             closeLabel={t("close")}
             // The intro is the log's first line; a description would read it twice.
             aria-describedby={undefined}
-            className="h-[85dvh] gap-3 rounded-t-[20px] px-5 pt-5 pb-6"
+            // By side, as the sheet sets `h-auto`: a long thread scrolls in the log, and the
+            // title and close button stay on screen.
+            className="gap-3 rounded-t-3xl px-5 pt-5 pb-6 data-[side=bottom]:h-[85dvh]"
           >
             <SheetHeader className="p-0 pr-14">
               <SheetTitle>{conversation.title}</SheetTitle>
@@ -271,7 +287,7 @@ function ConversationView({ busy, status, problem, ask }: Conversation) {
         role="log"
         className="flex min-h-0 grow flex-col gap-4 overflow-y-auto"
       >
-        <p className="font-heading leading-relaxed">{t("intro")}</p>
+        <p className="leading-relaxed">{t("intro")}</p>
         <ThreadPrimitive.Messages
           components={{ UserMessage, AssistantMessage }}
         />
@@ -295,7 +311,11 @@ function ConversationView({ busy, status, problem, ask }: Conversation) {
           </Button>
         </div>
       )}
-      <form onSubmit={submit} className="flex items-center gap-2">
+      {/* One bar: the question and its button; the bar shows the focus ring of the field. */}
+      <form
+        onSubmit={submit}
+        className="flex items-center gap-2 rounded-full border border-input bg-card p-1 ps-4 transition-[border-color,box-shadow] duration-(--motion-fast) ease-standard focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50"
+      >
         <label htmlFor={inputId} className="sr-only">
           {t("question")}
         </label>
@@ -307,9 +327,12 @@ function ConversationView({ busy, status, problem, ask }: Conversation) {
           onChange={(event) => setDraft(event.target.value)}
           maxLength={2000}
           autoComplete="off"
-          className="h-11 min-w-0 grow rounded-[10px] border border-input bg-card px-3 text-sm"
+          className="h-10 min-w-0 grow bg-transparent text-sm outline-none"
         />
-        <Button type="submit">{t("send")}</Button>
+        <Button type="submit" className="rounded-full">
+          <SendHorizontal aria-hidden />
+          {t("send")}
+        </Button>
       </form>
       <p className="text-xs text-muted-foreground">{t("disclosure")}</p>
     </>
@@ -319,7 +342,7 @@ function ConversationView({ busy, status, problem, ask }: Conversation) {
 function UserMessage() {
   const t = useTranslations("chat");
   return (
-    <MessagePrimitive.Root className="max-w-[85%] self-end rounded-[14px] bg-foreground px-3.5 py-2.5 text-sm text-background">
+    <MessagePrimitive.Root className="motion-enter max-w-[85%] self-end rounded-2xl rounded-ee-md bg-brand-subtle px-3.5 py-2.5 text-sm text-brand-subtle-foreground">
       <span className="sr-only">{t("you")} </span>
       <MessagePrimitive.Parts />
     </MessagePrimitive.Root>
@@ -329,7 +352,7 @@ function UserMessage() {
 function AssistantMessage() {
   const t = useTranslations("chat");
   return (
-    <MessagePrimitive.Root className="flex flex-col gap-2">
+    <MessagePrimitive.Root className="motion-enter flex flex-col gap-2">
       <span className="sr-only">{t("answer")}</span>
       <MessagePrimitive.Parts
         components={{ data: { by_name: { tool: ToolCall, answer: Answer } } }}

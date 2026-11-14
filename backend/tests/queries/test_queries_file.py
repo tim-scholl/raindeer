@@ -52,6 +52,7 @@ async def test_a_fact_from_a_document(
         "category": "housing",
         "value": {"type": "money", "value": {"cents": 81_000, "currency": "EUR"}},
         "unit": "eur_per_month",
+        "periodic": False,
         "provenance": "document",
         "source_id": str(document.id),
         "valid_from": "2026-10-01",
@@ -114,4 +115,25 @@ async def test_facts_follow_the_registry_order_then_age(
         "housing",
         "housing",
         "benefits",
+    ]
+
+
+async def test_a_monthly_key_is_marked_periodic(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    # The file shows a key recorded month by month as one row with its months (task 10.6).
+    seed, get = await _file(services, sign_in, client)
+    await seed.fact()
+    await seed.fact(
+        key="income.earned_monthly_gross",
+        value=MoneyValue(value=Money(cents=118_000)),
+        valid_from=date(2026, 9, 1),
+        valid_to=date(2026, 9, 30),
+    )
+
+    facts = await get()
+
+    assert [(f["key"], f["periodic"]) for f in facts] == [
+        ("housing.rent_monthly", False),
+        ("income.earned_monthly_gross", True),
     ]

@@ -1,18 +1,20 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { Lightbulb } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
-import { Claim, Claims } from "@/components/objects/claims";
+import { withoutRepeatedLead } from "@/components/objects/claim-sources";
+import { Claims } from "@/components/objects/claims";
 import { Button } from "@/components/ui/button";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import type { Locale } from "@/i18n/locale";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { ApiError, errorKey, unwrap, useCommand } from "@/lib/api/use-command";
-import { cn } from "@/lib/utils";
 
-import { Section } from "@/components/objects/section";
+import { Section } from "./section";
 
 type S = components["schemas"];
 type Mode = Exclude<keyof S["ExplanationModes"], "headline">;
@@ -50,7 +52,7 @@ export function Explanation({ decisionId }: { decisionId: string }) {
   // focus, so it doesn't fall to the body.
   const heading = useRef<HTMLHeadingElement>(null);
   return (
-    <Section title={t("title")} headingRef={heading}>
+    <Section title={t("title")} icon={Lightbulb} headingRef={heading}>
       {unavailable ? (
         <div data-explanation="unavailable" className="min-h-12" />
       ) : query.isError ? (
@@ -58,7 +60,7 @@ export function Explanation({ decisionId }: { decisionId: string }) {
       ) : !view ? null : view.status === "ready" && view.modes ? (
         <Modes modes={view.modes} />
       ) : view.status === "preparing" ? (
-        <p role="status" className="pb-2 text-muted-foreground">
+        <p role="status" className="text-muted-foreground">
           {t("preparing")}
         </p>
       ) : (
@@ -76,37 +78,25 @@ function Modes({ modes: explanation }: { modes: S["ExplanationModes"] }) {
   const t = useTranslations("decision.explanation");
   const [mode, setMode] = useState<Mode>("plain_language");
   const { claims, removed_claims } = explanation[mode];
+  // The headline once: a mode opening with the same sentence starts after it.
+  const shown = withoutRepeatedLead(explanation.headline, claims);
   return (
-    <div className="flex flex-col gap-4 pb-2">
-      <div className="font-heading text-xl leading-snug">
-        <Claim claim={explanation.headline} />
+    <div className="flex flex-col gap-4">
+      <SegmentedControl
+        label={t("modes.label")}
+        value={mode}
+        onValueChange={setMode}
+        options={modes.map((id) => ({ value: id, label: t(`modes.${id}`) }))}
+      />
+      {/* Keyed by the mode: the new text enters as the old one goes. */}
+      <div key={mode} className="motion-enter flex flex-col gap-3">
+        <Claims lead={shown.lead} claims={shown.claims} />
+        {removed_claims > 0 && (
+          <p className="text-sm text-muted-foreground">
+            {t("removed", { count: removed_claims })}
+          </p>
+        )}
       </div>
-      <div
-        role="group"
-        aria-label={t("modes.label")}
-        className="flex w-fit flex-wrap gap-1 rounded-[11px] bg-secondary p-1"
-      >
-        {modes.map((id) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={mode === id}
-            onClick={() => setMode(id)}
-            className={cn(
-              "min-h-10 rounded-[9px] px-3.5 text-sm font-medium text-secondary-foreground",
-              mode === id && "bg-card font-semibold text-foreground shadow-sm",
-            )}
-          >
-            {t(`modes.${id}`)}
-          </button>
-        ))}
-      </div>
-      <Claims claims={claims} />
-      {removed_claims > 0 && (
-        <p className="text-sm text-muted-foreground">
-          {t("removed", { count: removed_claims })}
-        </p>
-      )}
     </div>
   );
 }
@@ -125,7 +115,7 @@ function Request({
   const locale = useLocale() as Locale;
   const command = useCommand("request_explanation");
   return (
-    <div className="flex flex-col gap-2 pb-2">
+    <div className="flex flex-col gap-2">
       <p className="text-muted-foreground">{t(failed ? "failed" : "none")}</p>
       <Button
         variant="outline"

@@ -2,7 +2,10 @@
   "title": "Luonnokset ja pyynnöt",
   "intro": "Lähetät kaiken täältä itse. rAIndeer valmistelee, seuraa ja muistuttaa, mutta ei koskaan lähetä mitään puolestasi.",
   "loading": "Ladataan luonnoksia…",
-  "empty": "Luonnoksia ei vielä ole. Aloita luonnos täältä tai päätöksen muutoksenhakuohjeista.",
+  "empty": {
+    "title": "Luonnoksia ei vielä ole",
+    "description": "Aloita luonnos täältä tai päätöksen muutoksenhakuohjeista."
+  },
   "unavailable": "Tämä ei ole vielä käytettävissä.",
   "letterLanguage": {
     "fi": "Kirje suomeksi",
@@ -71,6 +74,10 @@
   "status": {
     "title": "Tila",
     "steps": "Vaiheet",
+    "step": {
+      "done": "Tehty",
+      "current": "Nyt"
+    },
     "submittedAt": "Merkitsit sen lähetetyksi <date></date>",
     "replyDue": "Vastausta odotetaan",
     "advance": {

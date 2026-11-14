@@ -12,6 +12,7 @@ from query_support import NOW, TODAY, Seeder, register, seed_case
 from raindeer.commands._framework import CommandServices
 from raindeer.domain.findings import (
     AgentProposalPayload,
+    CalculationDiffersPayload,
     DeadlineFoundPayload,
     DocumentReviewPayload,
     PossibleEntitlementPayload,
@@ -295,6 +296,65 @@ async def test_coming_up_is_capped_but_the_deadline_count_is_not(
 
     assert [e["id"] for e in body["coming_up"]] == [str(d.id) for d in deadlines[:COMING_UP_LIMIT]]
     assert body["open_deadline_count"] == count
+
+
+async def test_a_calculation_differs_card_has_the_finding_card_shape(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed, get = await _now(services, sign_in, client)
+    document = await seed.document()
+    decision = await seed.decision(document.id)
+    ref = ObjectRef(type=ObjectType.DECISION, id=decision.id)
+    finding = await seed.finding(
+        CalculationDiffersPayload(
+            decision=ref,
+            benefit_code=BenefitCode.HOUSING_ALLOWANCE,
+            decision_amount=Money(cents=41_200),
+            calculated_amount=Money.zero(),
+            month=date(2026, 9, 1),
+            rules_version="rules-v0",
+        ),
+        related_objects=(ref,),
+    )
+
+    (item,) = (await get())["findings"]
+
+    # System findings carry no model text; the card is rendered from kind and payload.
+    assert item == {
+        "id": str(finding.id),
+        "kind": "calculation_differs",
+        "severity": "info",
+        "payload": {
+            "kind": "calculation_differs",
+            "decision": {"type": "decision", "id": str(decision.id)},
+            "benefit_code": "housing_allowance",
+            "decision_amount": {"cents": 41_200, "currency": "EUR"},
+            "calculated_amount": {"cents": 0, "currency": "EUR"},
+            "per_day": False,
+            "month": "2026-09-01",
+            "rules_version": "rules-v0",
+        },
+        "title": None,
+        "body": None,
+        "related_objects": [{"type": "decision", "id": str(decision.id)}],
+        "created_at": NOW.isoformat().replace("+00:00", "Z"),
+        "actions": ["accept_finding", "dismiss_finding"],
+        "actions_on": {"type": "finding", "id": str(finding.id)},
+    }
+
+
+async def test_benefit_summary_lists_only_the_benefits_that_exist(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed, get = await _now(services, sign_in, client)
+    assert (await get())["benefits"] == []
+    await seed.benefit(benefit_code=BenefitCode.HOUSING_ALLOWANCE)
+
+    body = await get()
+
+    assert [b["benefit_code"] for b in body["benefits"]] == ["housing_allowance"]
+    # The summary has no trace: that is the Benefits view's.
+    assert set(body["benefits"][0]) == {"id", "benefit_code", "status", "amount_monthly"}
 
 
 async def test_benefit_summary_and_expected_total(

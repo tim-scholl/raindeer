@@ -1165,7 +1165,7 @@ Notes:
 ---
 
 ## 5.11 Parameter table seed and get_parameter
-Status: moved to phase 6 (re-plan 2026-10-28: only phase 6's rules use the parameters)
+Status: moved to phase 6 (re-plan 2026-10-28: only phase 6's rules use the parameters; planned as task 6.1 with external sources, 2026-11-10)
 Depends on: 5.7; owner: sign-off of the seed
 Suggested model: opus high
 Parallel: yes (with 5.8 and 5.9)
@@ -1196,8 +1196,7 @@ Notes:
 ---
 
 ## 5.12 Deadline sources linked to the corpus
-Status: deferred (re-plan 2026-10-28: it improves provenance, the MVP doesn't need it; phase 6 or
-later)
+Status: moved to phase 6 as task 6.3 (owner, 2026-11-10; deferred by the re-plan 2026-10-28)
 Depends on: 5.10
 Suggested model: sonnet medium
 Parallel: yes (with 5.13)

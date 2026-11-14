@@ -26,6 +26,7 @@ class FindingKind(StrEnum):
     RULE_CHANGE = "rule_change"
     AGENT_PROPOSAL = "agent_proposal"
     DOCUMENT_REVIEW = "document_review"
+    CALCULATION_DIFFERS = "calculation_differs"
 
 
 class Severity(StrEnum):
@@ -109,6 +110,28 @@ class DocumentReviewPayload(DomainModel):
     values_missing: Annotated[int, Field(ge=0)]
 
 
+class CalculationDiffersPayload(DomainModel):
+    """A decision whose amount doesn't follow from its own stated basis: the rules recompute the
+    first month of its period (ADR-0028 "Reproduction check", D13, D20). A yleistuki decision
+    states a daily amount, so both amounts are daily (`per_day`)."""
+
+    kind: Literal[FindingKind.CALCULATION_DIFFERS] = FindingKind.CALCULATION_DIFFERS
+    decision: ObjectRef
+    benefit_code: BenefitCode
+    decision_amount: Money
+    calculated_amount: Money
+    per_day: bool = False
+    # The first day of the month recomputed.
+    month: date
+    rules_version: str
+
+    @model_validator(mode="after")
+    def _first_day(self) -> Self:
+        if self.month.day != 1:
+            raise ValueError("month is the first day of a month")
+        return self
+
+
 _PAYLOAD_MODELS = (
     NewDecisionPayload
     | IncomeMismatchPayload
@@ -117,6 +140,7 @@ _PAYLOAD_MODELS = (
     | RuleChangePayload
     | AgentProposalPayload
     | DocumentReviewPayload
+    | CalculationDiffersPayload
 )
 
 FindingPayload = Annotated[_PAYLOAD_MODELS, Field(discriminator="kind")]

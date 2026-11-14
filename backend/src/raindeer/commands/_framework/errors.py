@@ -52,6 +52,20 @@ class ProposalOutdatedError(CommandError):
     code = "proposal_outdated"
 
 
+class LifeEventNotStartedError(TransitionNotAllowedError):
+    """`confirm_life_event` on a change of a fact that isn't monthly before its first month: such
+    a fact is replaced as an onboarding answer replaces it, so only once it holds (task 6.11)."""
+
+    code = "not_started"
+
+
+class StaleScenarioError(TransitionNotAllowedError):
+    """`confirm_life_event` on a result with a change starting in a past month: preview and save
+    again."""
+
+    code = "stale_result"
+
+
 class NotImplementedYetError(CommandError):
     """A route or command whose contract is published before its task builds it (ADR-0023)."""
 

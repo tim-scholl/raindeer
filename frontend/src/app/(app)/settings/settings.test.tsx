@@ -1,11 +1,14 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PreferencesForm } from "@/app/welcome/preferences-form";
+import { readStartRecord, writeStartRecord } from "@/lib/start-record";
+import { ThemeProvider } from "@/lib/theme/theme-provider";
 import { renderIn, violations } from "@/test-utils";
 
 import { Account } from "./account";
+import { Settings } from "./settings";
 
 // openapi-fetch takes `globalThis.fetch` when the client is created, at import.
 const fetchMock = vi.hoisted(() => {
@@ -42,6 +45,40 @@ describe("Settings", () => {
     fetchMock.mockReset();
     refresh.mockReset();
     document.cookie = "raindeer_locale=; max-age=0; path=/";
+    document.cookie = "raindeer_theme=; max-age=0; path=/";
+    delete document.documentElement.dataset.theme;
+  });
+
+  it("shows Appearance, Language and reading and the account as cards, the theme switch in the first", async () => {
+    serve();
+    const user = userEvent.setup();
+    const { container } = renderIn(
+      "en",
+      <ThemeProvider initial={null}>
+        <Settings consoleUrl={CONSOLE} />
+      </ThemeProvider>,
+    );
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Settings" }),
+    ).toBeTruthy();
+    const regions = screen.getAllByRole("region");
+    expect(regions.map((region) => region.getAttribute("data-slot"))).toEqual([
+      "card",
+      "card",
+      "card",
+    ]);
+    const appearance = screen.getByRole("region", { name: "Appearance" });
+    expect(
+      screen.getByRole("region", { name: "Language and reading" }),
+    ).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Your account" })).toBeTruthy();
+    await screen.findByRole("checkbox", { name: /Email reminders/ });
+    expect(await violations(container)).toEqual([]);
+
+    // The theme is chosen in place, for this page and, by its cookie, the next.
+    await user.click(within(appearance).getByRole("radio", { name: "Dark" }));
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(document.cookie).toContain("raindeer_theme=dark");
   });
 
   it("saves the language, plain language and reminders, then re-renders in place", async () => {
@@ -102,7 +139,13 @@ describe("Settings", () => {
       .spyOn(HTMLFormElement.prototype, "requestSubmit")
       .mockImplementation(function (this: HTMLFormElement) {
         expect(this.getAttribute("action")).toBe("/auth/logout");
+        // What requestSubmit does first; jsdom doesn't navigate on a dispatched event.
+        this.dispatchEvent(
+          new Event("submit", { bubbles: true, cancelable: true }),
+        );
       });
+    // The guided start's record goes with the session, as on the menu's sign-out.
+    writeStartRecord({ open: true, done: ["questions"] });
     const user = userEvent.setup();
     // As on the page: `me` is in view, and a refetch after the deletion would register again.
     renderIn(
@@ -129,6 +172,7 @@ describe("Settings", () => {
     const before = meRequests();
     await user.click(remove);
     await vi.waitFor(() => expect(signOut).toHaveBeenCalledOnce());
+    expect(readStartRecord()).toBeNull();
     expect(sent).toEqual([["delete_account", { confirm: true }]]);
     expect(meRequests()).toBe(before);
     expect(

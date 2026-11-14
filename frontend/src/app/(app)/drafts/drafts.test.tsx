@@ -114,14 +114,58 @@ describe("Drafts", () => {
     ).toBe("/drafts/0190a000-0000-7000-8000-0000000000e2");
     expect(within(awaiting).getByText("Reply expected")).toBeTruthy();
     expect(within(awaiting).getByText("November 20, 2026")).toBeTruthy();
-    expect(within(awaiting).getByText("Letter in Finnish")).toBeTruthy();
+    // The letter's language and when it changed, on one line.
+    expect(
+      within(awaiting).getByText(/^Letter in Finnish · Updated /),
+    ).toBeTruthy();
     expect(await violations(container)).toEqual([]);
   });
 
-  it("says when there are no drafts", async () => {
-    serve({ drafts: [] });
+  it("shows each draft as a card in a list, one link to it, with its status as a chip", async () => {
+    serve();
     renderIn("en", <Drafts />);
-    expect(await screen.findByText(/No drafts yet/)).toBeTruthy();
+    await screen.findByRole("heading", { name: "Change report" });
+    const ready = screen.getByRole("region", { name: "Ready to submit" });
+    // The count beside the group's heading; the region keeps the heading's name.
+    // Decoration: the list says how many items it has.
+    const count = within(ready).getByText("1");
+    expect(count.getAttribute("aria-hidden")).toBe("true");
+    // The shared count badge, as on Documents (10.13b).
+    expect(count.getAttribute("data-slot")).toBe("badge");
+    const [card] = within(within(ready).getByRole("list")).getAllByRole(
+      "listitem",
+    );
+    expect(within(card).getAllByRole("link")).toHaveLength(1);
+    const chip = card.querySelector('[data-slot="status-chip"]');
+    expect(chip?.textContent).toBe("Ready to submit");
+    expect(chip?.getAttribute("data-tone")).toBe("info");
+    expect(card.querySelector('[data-slot="card"]')).toBeTruthy();
+    // The tones: a draft neutral, waiting info.
+    expect(
+      [...document.querySelectorAll('[data-slot="status-chip"]')].map((c) =>
+        c.getAttribute("data-tone"),
+      ),
+    ).toEqual(["neutral", "info", "info"]);
+    // The reply's origin stays a button of its own, not swallowed by the card's link.
+    const awaiting = screen.getByRole("region", {
+      name: "Waiting for a reply",
+    });
+    expect(
+      within(awaiting).getByRole("button", { name: /calculated/i }),
+    ).toBeTruthy();
+  });
+
+  it("says when there are no drafts, beside the new draft's card", async () => {
+    serve({ drafts: [] });
+    const { container } = renderIn("en", <Drafts />);
+    expect(
+      await screen.findByRole("heading", { name: "No drafts yet" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(/Start one here, or from a decision's appeal/),
+    ).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Start a draft" })).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
   });
 
   it("starts a draft of a type without sources once and opens it", async () => {

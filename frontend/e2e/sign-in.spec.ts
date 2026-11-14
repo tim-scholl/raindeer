@@ -4,7 +4,13 @@ import { expect, test } from "@playwright/test";
 
 import { NEXT_LOG } from "../playwright.config";
 
-import { acceptDeal, password, signIn } from "./support";
+import { acceptDeal, confirmSignOut, password, signIn } from "./support";
+
+// The landing page's h1 in any locale: after sign-out the page takes the user's language.
+const LANDING = {
+  level: 1,
+  name: /^(Know what you're entitled to|Tiedä, mihin sinulla on oikeus|Vet vad du har rätt till)\.$/,
+} as const;
 
 const JWT = /eyJ[\w-]+\.[\w-]+/;
 
@@ -14,7 +20,10 @@ test("signs in through the BFF, calls the API through the proxy and signs out", 
 }) => {
   test.skip(!password, "KEYCLOAK_TEST_USER_PASSWORD is not set");
 
-  await page.goto("/now");
+  // The landing page (ADR-0030), its "Sign in" to Keycloak.
+  await page.goto("/");
+  await expect(page.getByRole("heading", LANDING)).toBeVisible();
+  await page.getByRole("link", { name: "Sign in" }).first().click();
   await expect(page).toHaveURL(/localhost:8080\/realms\/raindeer\//);
   await signIn(page);
 
@@ -44,10 +53,17 @@ test("signs in through the BFF, calls the API through the proxy and signs out", 
   );
   expect(await page.content()).not.toMatch(JWT);
 
+  // Signed in, the landing page goes on to Now.
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/now$/);
+
+  // Sign out is in the user menu, still a form POST through the Origin check.
+  await page.getByRole("button", { name: "Account" }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
-  // Without the ID token, Keycloak asks to confirm.
-  await page.getByRole("button", { name: /log ?out/i }).click();
-  await expect(page.getByLabel(/username/i)).toBeVisible();
+  // Without the ID token, Keycloak asks to confirm; sign-out ends on the landing page.
+  await confirmSignOut(page);
+  await expect(page).toHaveURL("http://localhost:3100/");
+  await expect(page.getByRole("heading", LANDING)).toBeVisible();
   expect(
     (await context.cookies()).some(
       (cookie) => cookie.name === "raindeer_session",
@@ -57,7 +73,7 @@ test("signs in through the BFF, calls the API through the proxy and signs out", 
   // A second visit asks to sign in again.
   await page.goto("/now");
   await expect(page).toHaveURL(/localhost:8080\/realms\/raindeer\//);
-  await expect(page.getByLabel(/username/i)).toBeVisible();
+  await expect(page.getByLabel("Email", { exact: true })).toBeVisible();
 
   expect(readFileSync(NEXT_LOG, "utf8")).not.toMatch(JWT);
 });

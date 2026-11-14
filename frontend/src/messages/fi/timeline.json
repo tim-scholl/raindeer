@@ -1,7 +1,30 @@
 {
   "title": "Aikajana",
-  "intro": "Määräaikasi, velvollisuutesi ja odottamasi vastaukset päivämäärän mukaan.",
+  "intro": "Mitä asiassasi on tapahtunut ja mitä on tulossa, päivämäärän mukaan.",
   "loading": "Ladataan aikajanaa…",
-  "empty": "Aikajanallasi ei ole vielä mitään. Päätöstesi määräajat ja vastausta odottavat luonnokset näkyvät täällä.",
-  "today": "Tänään on <date></date>"
+  "empty": {
+    "title": "Aikajanallasi ei ole vielä mitään",
+    "description": "Asiakirjasi, päätöksesi ja niiden määräajat näkyvät täällä, kukin omana päivänään."
+  },
+  "today": "Tänään on <date></date>",
+  "todayMark": "Tänään",
+  "list": "Aikajanasi",
+  "strip": "Kuukaudet yhdellä silmäyksellä",
+  "dot": "{lane}: {title}, {date}",
+  "filter": "Näytä aikajanalla",
+  "all": "Kaikki",
+  "lane": {
+    "deadline": "Määräaikasi",
+    "obligation": "Velvollisuudet",
+    "reply": "Odottamasi vastaukset",
+    "decision": "Päätökset",
+    "document": "Asiakirjat"
+  },
+  "earlier": "{count, plural, one {Näytä # aiempi merkintä} other {Näytä # aiempaa merkintää}}",
+  "decisionStatus": {
+    "active": "Voimassa",
+    "superseded": "Korvattu uudemmalla päätöksellä"
+  },
+  "received": "Vastaanotettu {date}",
+  "openDocument": "Avaa asiakirja"
 }

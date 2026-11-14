@@ -12,14 +12,16 @@ from typing import Final
 from raindeer.evals.agents.cli import main as agents_main
 from raindeer.evals.extraction.cli import main as extraction_main
 from raindeer.evals.retrieval.cli import main as retrieval_main
+from raindeer.evals.rules.cli import main as rules_main
 from raindeer.log import configure_logging
 
 SUITES: Final[dict[str, Callable[[Sequence[str]], int]]] = {
     "extraction": extraction_main,
     "retrieval": retrieval_main,
     "agents": agents_main,
+    "rules": rules_main,
 }
-ALL: Final = ("extraction", "retrieval", "agents")
+ALL: Final = ("extraction", "retrieval", "agents", "rules")
 
 
 def main(argv: Sequence[str]) -> int:

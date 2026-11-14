@@ -1,0 +1,375 @@
+/*
+ * rAIndeer's login theme (ADR-0030) over keycloak.v2 (PatternFly 5). The colours are the app's
+ * tokens, copied from frontend/src/app/globals.css (frontend/src/app/keycloak-theme.test.ts keeps
+ * them equal); light-dark() follows the browser's colour scheme, as Keycloak can't read the app's
+ * theme cookie. Everything is served from this theme: no request leaves Keycloak's origin.
+ */
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../fonts/manrope-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/inter-latin.woff2") format("woff2");
+}
+
+:root {
+  --background: light-dark(#f3f3f8, #161826);
+  --foreground: light-dark(#161826, #e9e9ed);
+  --card: light-dark(#ffffff, #292b31);
+  --primary: light-dark(#5b4bb7, #a89de3);
+  --primary-foreground: light-dark(#ffffff, #161826);
+  --muted-foreground: light-dark(#5a5f67, #a9acba);
+  --accent: light-dark(#e1e1eb, #373a44);
+  --success: light-dark(#e3f2e8, #1f3a2c);
+  --success-foreground: light-dark(#1e6b3a, #7fd4a0);
+  --info: light-dark(#e5ecf8, #1f2a4a);
+  --info-foreground: light-dark(#2f4f9a, #9db8f2);
+  --warning: light-dark(#faefd8, #3a2e14);
+  --warning-foreground: light-dark(#7a4b00, #f2c46b);
+  --danger: light-dark(#fbe6e4, #43201f);
+  --danger-foreground: light-dark(#b42318, #f59b93);
+  --border: light-dark(#dcdce6, #3f424d);
+  --input: light-dark(#827d90, #7a7e90);
+  --ring: var(--primary);
+  --hero-from: light-dark(#4a3c9e, #4a3c9e);
+  --hero-via: light-dark(#262a60, #262a60);
+  --hero-to: light-dark(#161826, #161826);
+  --hero-foreground: light-dark(#ffffff, #ffffff);
+  --hero-muted-foreground: light-dark(#d2cefd, #d2cefd);
+  --glow-brand: light-dark(rgb(146 132 217 / 0.16), rgb(146 132 217 / 0.22));
+  --shadow-color: light-dark(rgb(22 24 38 / 0.08), rgb(0 0 0 / 0.35));
+  --elevation-3: 0 2px 4px var(--shadow-color), 0 12px 32px var(--shadow-color);
+  --radius: 0.625rem;
+  --motion-fast: 120ms;
+  --motion-slower: 400ms;
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light dark;
+}
+
+/* PatternFly's globals, mapped onto the tokens. `.login-pf` is the page's <html>; it outranks
+   PatternFly's `:where(.pf-v5-theme-dark)`, which has no specificity. */
+.login-pf {
+  --pf-v5-global--FontFamily--text: "Inter", system-ui, sans-serif;
+  --pf-v5-global--FontFamily--heading: "Manrope", "Inter", system-ui, sans-serif;
+  --pf-v5-global--Color--100: var(--foreground);
+  --pf-v5-global--Color--200: var(--muted-foreground);
+  --pf-v5-global--Color--dark-100: var(--foreground);
+  --pf-v5-global--Color--dark-200: var(--muted-foreground);
+  --pf-v5-global--BackgroundColor--100: var(--card);
+  --pf-v5-global--BackgroundColor--200: var(--background);
+  --pf-v5-global--BorderColor--100: var(--border);
+  --pf-v5-global--BorderColor--200: var(--input);
+  --pf-v5-global--BorderColor--300: var(--input);
+  --pf-v5-global--primary-color--100: var(--primary);
+  --pf-v5-global--primary-color--200: var(--primary);
+  --pf-v5-global--primary-color--dark-100: var(--primary);
+  --pf-v5-global--active-color--100: var(--primary);
+  --pf-v5-global--link--Color: var(--primary);
+  --pf-v5-global--link--Color--hover: var(--primary);
+  --pf-v5-global--link--Color--dark: var(--primary);
+  --pf-v5-global--link--Color--dark--hover: var(--primary);
+  --pf-v5-global--danger-color--100: var(--danger-foreground);
+  --pf-v5-global--danger-color--200: var(--danger-foreground);
+  --keycloak-card-top-color: transparent;
+}
+
+/* The hero ground (ADR-0032): the deck's section break with the brand glow, in both schemes. */
+.login-pf {
+  background:
+    radial-gradient(60rem 40rem at 15% -10%, var(--glow-brand), transparent 70%),
+    linear-gradient(160deg, var(--hero-from), var(--hero-via) 55%, var(--hero-to));
+  background-color: var(--hero-to);
+  background-repeat: no-repeat;
+  height: auto;
+  min-height: 100%;
+}
+
+.login-pf body {
+  background: transparent;
+  font-family: var(--pf-v5-global--FontFamily--text);
+  color: var(--foreground);
+}
+
+.login-pf .pf-v5-c-login {
+  padding-inline: 1rem;
+}
+
+.login-pf .pf-v5-c-login__container {
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 28rem;
+  padding-inline: 0;
+}
+
+/* The mark and the wordmark, as the app's logo: the "AI" in the hero's lavender on this ground.
+   img/mark.svg can't take tokens: its strokes are --hero-foreground and its tips --brand, written out. */
+.login-pf #kc-header-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding-block: 0.5rem;
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 1.75rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-transform: none;
+  color: var(--hero-foreground) !important;
+  animation: rd-fade var(--motion-slower) var(--ease-enter) backwards;
+}
+
+.login-pf #kc-header-wrapper::before {
+  content: "";
+  width: 3rem;
+  height: 3rem;
+  flex: none;
+  background: url("../img/mark.svg") center / contain no-repeat;
+}
+
+.login-pf #kc-header-wrapper .rd-wordmark {
+  white-space: nowrap;
+}
+
+.login-pf #kc-header-wrapper .rd-ai {
+  color: var(--hero-muted-foreground);
+}
+
+/* The card. */
+.login-pf .pf-v5-c-login__main {
+  background-color: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: 1.5rem;
+  box-shadow: var(--elevation-3);
+  overflow: hidden;
+  animation: rd-rise var(--motion-slower) var(--ease-enter) 60ms backwards;
+}
+
+.login-pf .pf-v5-c-login__main-header {
+  border-top: 0;
+  padding-block-start: 2rem;
+}
+
+.login-pf #kc-page-title {
+  font-family: var(--pf-v5-global--FontFamily--heading);
+  font-size: clamp(1.75rem, 1.55rem + 0.9vw, 2.125rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--foreground);
+}
+
+.login-pf .pf-v5-c-login__main-footer-band {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--muted-foreground);
+}
+
+.login-pf #kc-logout-confirm .instruction {
+  margin-block-end: 1.25rem;
+}
+
+.login-pf a {
+  color: var(--primary);
+  text-underline-offset: 0.2em;
+}
+
+/* A link in a line of text is underlined, not told by its colour alone (WCAG 1.4.1). */
+.login-pf .pf-v5-c-login__main a:not(.pf-v5-c-button) {
+  text-decoration: underline;
+}
+
+/* Fields: one 3:1 outline in --input on all four sides, as the buttons beside them (WCAG 1.4.11).
+   PatternFly draws the bottom edge apart, in ::after; here ::before carries all four and ::after
+   none, and hover, focus and an error recolour that one outline. */
+.login-pf .pf-v5-c-form-control {
+  --pf-v5-c-form-control--BackgroundColor: var(--card);
+  --pf-v5-c-form-control--Color: var(--foreground);
+  --pf-v5-c-form-control--before--BorderTopColor: var(--input);
+  --pf-v5-c-form-control--before--BorderRightColor: var(--input);
+  --pf-v5-c-form-control--before--BorderBottomColor: var(--input);
+  --pf-v5-c-form-control--before--BorderLeftColor: var(--input);
+  --pf-v5-c-form-control--before--BorderBottomWidth: var(--pf-v5-global--BorderWidth--sm);
+  --pf-v5-c-form-control--after--BorderBottomWidth: 0;
+  --pf-v5-c-form-control--focus--after--BorderBottomWidth: 0;
+  --pf-v5-c-form-control--m-error--after--BorderBottomWidth: 0;
+  border-radius: var(--radius);
+}
+
+.login-pf .pf-v5-c-form-control:hover::before {
+  border-color: var(--primary);
+}
+
+.login-pf .pf-v5-c-form-control.pf-m-error::before,
+.login-pf .pf-v5-c-form-control:has(> [aria-invalid="true"])::before {
+  border-color: var(--danger-foreground);
+}
+
+.login-pf .pf-v5-c-form-control > input {
+  min-height: 2.75rem;
+}
+
+.login-pf .pf-v5-c-form-control::before,
+.login-pf .pf-v5-c-form-control::after {
+  border-radius: var(--radius);
+}
+
+.login-pf .pf-v5-c-form-control:focus-within {
+  outline: 3px solid color-mix(in oklch, var(--ring) 50%, transparent);
+  outline-offset: 1px;
+}
+
+.login-pf .pf-v5-c-form-control:focus-within::before {
+  border-color: var(--ring);
+}
+
+/* The control's ring above marks focus; the field inside draws none of its own. */
+.login-pf .pf-v5-c-form-control > :is(input, select, textarea):focus {
+  outline: none;
+}
+
+.login-pf .pf-v5-c-form__label-text,
+.login-pf .pf-v5-c-form__label {
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+/* Buttons: pills, as the app's (ADR-0032), 44 px high (WCAG 2.5.5). */
+.login-pf .pf-v5-c-button {
+  --pf-v5-c-button--BorderRadius: 999px;
+  --pf-v5-c-button--FontWeight: 600;
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--primary);
+  --pf-v5-c-button--m-primary--Color: var(--primary-foreground);
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: color-mix(in oklch, var(--primary) 90%, var(--card));
+  --pf-v5-c-button--m-primary--hover--Color: var(--primary-foreground);
+  --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--primary);
+  --pf-v5-c-button--m-primary--focus--Color: var(--primary-foreground);
+  --pf-v5-c-button--m-primary--active--BackgroundColor: var(--primary);
+  --pf-v5-c-button--m-primary--active--Color: var(--primary-foreground);
+  --pf-v5-c-button--m-secondary--Color: var(--primary);
+  --pf-v5-c-button--m-secondary--BackgroundColor: var(--card);
+  --pf-v5-c-button--m-secondary--after--BorderColor: var(--input);
+  --pf-v5-c-button--m-secondary--hover--Color: var(--primary);
+  --pf-v5-c-button--m-secondary--hover--BackgroundColor: var(--accent);
+  --pf-v5-c-button--m-control--Color: var(--muted-foreground);
+  --pf-v5-c-button--m-control--BackgroundColor: var(--card);
+  --pf-v5-c-button--m-control--after--BorderTopColor: var(--input);
+  --pf-v5-c-button--m-control--after--BorderRightColor: var(--input);
+  --pf-v5-c-button--m-control--after--BorderBottomColor: var(--input);
+  --pf-v5-c-button--m-control--after--BorderLeftColor: var(--input);
+  --pf-v5-c-button--m-link--Color: var(--primary);
+  --pf-v5-c-button--m-link--hover--Color: var(--primary);
+  transition:
+    background-color var(--motion-fast) ease,
+    scale var(--motion-fast) ease;
+}
+
+.login-pf .pf-v5-c-button.pf-m-primary,
+.login-pf .pf-v5-c-button.pf-m-secondary {
+  min-height: 2.75rem;
+}
+
+.login-pf .pf-v5-c-button:focus-visible {
+  outline: 3px solid color-mix(in oklch, var(--ring) 50%, transparent);
+  outline-offset: 2px;
+}
+
+.login-pf .pf-v5-c-button:active {
+  scale: 0.98;
+}
+
+/* The password toggle sits beside its field and takes the field's corners. */
+.login-pf .pf-v5-c-input-group .pf-v5-c-button.pf-m-control,
+.login-pf .pf-v5-c-input-group .pf-v5-c-button.pf-m-control::after {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  border-start-end-radius: var(--radius);
+  border-end-end-radius: var(--radius);
+}
+
+.login-pf .pf-v5-c-input-group .pf-v5-c-input-group__item:first-child .pf-v5-c-form-control,
+.login-pf .pf-v5-c-input-group .pf-v5-c-input-group__item:first-child .pf-v5-c-form-control::before,
+.login-pf .pf-v5-c-input-group .pf-v5-c-input-group__item:first-child .pf-v5-c-form-control::after {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+/* Messages: a state's tint and its foreground, never colour alone (an icon and words). */
+.login-pf .pf-v5-c-alert {
+  --pf-v5-c-alert--BoxShadow: none;
+  --pf-v5-c-alert--BorderTopWidth: 0;
+  border-radius: var(--radius);
+}
+
+.login-pf .pf-v5-c-alert.pf-m-info {
+  --pf-v5-c-alert--BackgroundColor: var(--info);
+  --pf-v5-c-alert__icon--Color: var(--info-foreground);
+  --pf-v5-c-alert__title--Color: var(--info-foreground);
+}
+
+.login-pf .pf-v5-c-alert.pf-m-success {
+  --pf-v5-c-alert--BackgroundColor: var(--success);
+  --pf-v5-c-alert__icon--Color: var(--success-foreground);
+  --pf-v5-c-alert__title--Color: var(--success-foreground);
+}
+
+.login-pf .pf-v5-c-alert.pf-m-warning {
+  --pf-v5-c-alert--BackgroundColor: var(--warning);
+  --pf-v5-c-alert__icon--Color: var(--warning-foreground);
+  --pf-v5-c-alert__title--Color: var(--warning-foreground);
+}
+
+.login-pf .pf-v5-c-alert.pf-m-danger {
+  --pf-v5-c-alert--BackgroundColor: var(--danger);
+  --pf-v5-c-alert__icon--Color: var(--danger-foreground);
+  --pf-v5-c-alert__title--Color: var(--danger-foreground);
+}
+
+.login-pf #raindeer-demo-notice .pf-v5-c-alert__title {
+  font-weight: 500;
+  margin: 0;
+}
+
+.login-pf .pf-v5-c-helper-text__item.pf-m-error,
+.login-pf .kc-feedback-text.pf-m-error {
+  color: var(--danger-foreground);
+}
+
+/* The entrance, ADR-0032's `rise` with the entrance easing; `backwards`, as the app's motion-enter, so
+   nothing stays filled once it has run. With reduced motion only the opacity changes. */
+@keyframes rd-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+@keyframes rd-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-pf .pf-v5-c-login__main {
+    animation-name: rd-fade;
+  }
+
+  .login-pf .pf-v5-c-button {
+    transition: background-color var(--motion-fast) ease;
+  }
+
+  .login-pf .pf-v5-c-button:active {
+    scale: none;
+  }
+}

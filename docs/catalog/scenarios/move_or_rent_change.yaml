@@ -1,0 +1,140 @@
+# What if: move or rent change (ADR-0029, task 6.9). The user gives the month, the rent, the
+# charges on top of it and the municipality (default: the current ones); the scenario sets the
+# housing facts from that month.
+#
+# Drafted for the owner's sign-off (STATUS.md, "Needs owner review"): the what-changes items and
+# the sections they cite. Quotes: the wording in force on 2026-11-03 in the recorded Finlex
+# fixtures. Not legal advice. Format: docs/catalog/README.md, "Scenario specs".
+
+type: move_or_rent_change
+version: 1
+description: >-
+  The household moves, or the rent or the charges change, from a given month. The housing costs
+  and the municipality change from that month; the household and the income stay as they are.
+
+inputs:
+  # Whether the household changes home; a rent change alone is not a move.
+  - name: moves
+    kind: boolean
+  - name: from_month
+    kind: month
+    min_offset: 0
+    max_offset: 3
+  - name: rent
+    kind: money
+    minimum: 0
+    maximum: 10000
+    default_from: housing.rent_monthly
+  - name: utilities
+    kind: money
+    minimum: 0
+    maximum: 2000
+    default_from: housing.utilities_monthly
+  - name: municipality
+    kind: municipality
+    default_from: housing.municipality
+
+changes:
+  - fact_key: housing.rent_monthly
+    mode: set
+    value: {input: rent}
+    from_month: {input: from_month}
+  - fact_key: housing.utilities_monthly
+    mode: set
+    value: {input: utilities}
+    from_month: {input: from_month}
+  - fact_key: housing.municipality
+    mode: set
+    value: {input: municipality}
+    from_month: {input: from_month}
+
+what_changes:
+  - code: benefit_amounts
+    kind: calculated
+    text_en: What each benefit would be each month with the new housing costs, next to without.
+  - code: report_housing_change_to_kela_housing_allowance
+    kind: your_action
+    when:
+      benefits: [housing_allowance]
+      input: moves
+      equals: true
+    source:
+      statute: 938/2014
+      section: "20"
+      quote:
+        fi: ruokakunnan asunnosta pois muutosta ja asunnon vaihtumisesta
+        sv: hushållet flyttar från bostaden eller byter bostad
+    text_en: Tell Kela about the move or the change of home.
+  - code: report_rent_decrease_to_kela_housing_allowance
+    kind: your_action
+    when:
+      benefits: [housing_allowance]
+      input: moves
+      equals: false
+    source:
+      statute: 938/2014
+      section: "20"
+      quote:
+        fi: ruokakunnan asumismenojen alentumisesta vähintään 50 euroa kuukaudessa
+        sv: hushållets boendeutgifter minskar med minst 50 euro per månad
+    text_en: If the household's housing costs fall by at least 50 euros a month, tell Kela.
+  - code: report_change_to_kela_yleistuki
+    kind: your_action
+    when: {benefits: [yleistuki]}
+    source:
+      statute: 48/2026
+      section: "22"
+      quote:
+        fi: hänen tulee viipymättä ilmoittaa muutoksesta Kansaneläkelaitokselle
+        sv: ska stödmottagaren omedelbart underrätta Folkpensionsanstalten om förändringen
+    text_en: Tell Kela without delay about a change that may affect yleistuki.
+  - code: report_change_to_kela_toimeentulotuki
+    kind: your_action
+    when: {benefits: [toimeentulotuki]}
+    source:
+      statute: 1412/1997
+      section: "17"
+      quote:
+        fi: Toimeentulotuen saajan on välittömästi ilmoitettava Kansaneläkelaitokselle ja hyvinvointialueelle
+        sv: Mottagaren av utkomststöd ska omedelbart underrätta Folkpensionsanstalten och välfärdsområdet
+    text_en: Tell Kela and the wellbeing services county without delay about the change.
+  - code: housing_allowance_reviewed
+    kind: reminder
+    when: {benefits: [housing_allowance]}
+    source:
+      statute: 938/2014
+      section: "27"
+      quote:
+        fi: Asumistukea on tarkistettava myös, jos
+        sv: Bostadsbidraget ska justeras också, om
+    text_en: Kela reviews the housing allowance when the household changes home.
+
+on_confirm:
+  facts: [housing.rent_monthly, housing.utilities_monthly, housing.municipality]
+  obligations: []
+
+golden_cases:
+  - name: move_to_helsinki
+    current_month: 2026-11-01
+    inputs:
+      moves: true
+      from_month: 2027-01-01
+      rent: 950
+      utilities: 40
+      municipality: "091"
+    changes:
+      - {fact_key: housing.rent_monthly, mode: set, value: 950, first_month: 2027-01-01}
+      - {fact_key: housing.utilities_monthly, mode: set, value: 40, first_month: 2027-01-01}
+      - {fact_key: housing.municipality, mode: set, value: "091", first_month: 2027-01-01}
+  - name: rent_rises_next_month
+    current_month: 2026-11-01
+    inputs:
+      moves: false
+      from_month: 2026-12-01
+      rent: 720
+      utilities: 0
+      municipality: "837"
+    changes:
+      - {fact_key: housing.rent_monthly, mode: set, value: 720, first_month: 2026-12-01}
+      - {fact_key: housing.utilities_monthly, mode: set, value: 0, first_month: 2026-12-01}
+      - {fact_key: housing.municipality, mode: set, value: "837", first_month: 2026-12-01}

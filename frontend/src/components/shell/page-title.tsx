@@ -12,7 +12,7 @@ export function PageTitle({
     <h1
       ref={ref}
       tabIndex={ref ? -1 : undefined}
-      className="font-heading text-3xl font-medium tracking-tight outline-none"
+      className="type-title outline-none"
     >
       {children}
     </h1>

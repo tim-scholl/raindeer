@@ -121,6 +121,11 @@
       "title": "Tarkista luetut tiedot: {documentType}",
       "body": "{toCheck, plural, =0 {Ei tarkistettavaa} one {Yksi tieto tarkistettavana} other {# tietoa tarkistettavana}}, {missing, plural, =0 {ei puuttuvia} one {yksi puuttuu} other {# puuttuu}}.",
       "link": "Tarkista asiakirja"
+    },
+    "calculation_differs": {
+      "title": "Laskelmamme poikkeaa päätöksestä: {benefit}",
+      "body": "{month}: päätöksessä {decision} {perDay, select, true {päivässä} other {kuukaudessa}}. Laskelmamme päätöksen omista perusteista antaa {calculated} {perDay, select, true {päivässä} other {kuukaudessa}}. Voimassa on päätös; laskelmamme on arvio.",
+      "link": "Avaa päätös"
     }
   },
   "entry": {

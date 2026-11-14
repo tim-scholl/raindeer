@@ -1,0 +1,72 @@
+# Excerpt of Kela's benefit guideline "Toimeentulotuki 30.10.2026" (https://www.kela.fi/etti/Toimeentulotuki.pdf), section 1.1.4 Perusosan määrä, pages 15-16, read 2026-11-10.
+# Text extracted from the PDF with pypdfium2; line breaks as in the PDF.
+
+1.1.4 Perusosan määrä
+Perusosien määrää arvioitaessa lähtökohtana on asiakkaan tosiasiasiallisen asumisen
+luonne.
+Perustoimeentulotuen laskennassa käytetään lähtökohtana yksin asuvan perusosaa,
+jonka euromäärä vahvistetaan lailla. Muiden kuin yksin asuvien perusosat määritellään
+prosentteina yksin asuvan perusosasta.
+Määriä tarkistetaan vuosittain kansaneläkeindeksistä annetun lain mukaisesti.
+• Yksin asuvan henkilön perusosan määrä on 1.3.2026 alkaen 578,43 euroa
+– 1.1. - 28.2.2026 596,32 euroa
+– Vuonna 2025 593,55 euroa
+• Muiden kuin yksin asuvien eli yhteistaloudessa asuvan, 18 vuotta täyttäneiden
+henkilöiden perusosa on 86 % yksin asuvan henkilön perusosan määrästä.
+• Yksinhuoltajan perusosa on yksin asuvan perusosa, joka on korotettu 15 %:lla.
+• Vanhempiensa tai vanhempansa luona asuvan yli 18-vuotiaan perusosa on 73 %
+yksin asuvan henkilön perusosan määrästä.
+• 10-17 - vuotiaan lapsen perusosa on 72,2 % yksin asuvan henkilön perusosan
+määrästä.
+• Alle 10 -vuotiaan perusosa on 65 % yksin asuvan henkilön perusosan määrästä.
+Jos perheeseen kuuluu useampia 10-17-vuotiaita tai alle 10-vuotiaita lapsia, perusosa
+toisesta lapsesta on 5 % ja kolmannesta ja sitä useammasta lapsesta 10 % alempi kuin
+iän mukainen prosenttiosuus.
+Perusosa sisältää laskennallisia menoja seuraavassa suhteessa:
+• ravintomenot 49 %
+• vaate- ja jalkinemenot 9 %
+• informaatiomenot (puhelin, internet, lehdet) 20 %
+• vähäiset terveydenhuoltomenot 3 %
+• muut menot 19 %
+Edellä mainitut osuudet ovat laskennallisia. Niitä voidaan käyttää esimerkiksi
+laitoshoitotilanteessa ravintomenojen osalta.
+Jos perustoimeentulotukea myönnetään lyhyemmäksi ajaksi kuin kuukaudeksi,
+perustoimeentulotuen perusosan määrä lasketaan jakamalla kuukausittaisen
+perusosan määrä 30 päivällä ja kertomalla käsiteltyjen päivien lukumäärällä. Alla olevat
+päiväkohtaiset määrät ovat pyöristettyjä lukuja. Useamman päivän kohdalla pyöristys
+tehdään vasta loppusummasta.
+7
+=== page 16
+KELA Toimeentulotuki 30.10.2026
+1.3.2026 - 31.12.2026 Perusosa
+e/kk
+Perusosa
+e/pv
+Ravinnon
+osuus e/
+kk
+Ravinnon
+osuus e/
+pv
+Yksin asuva, lapseton 578,43 19,28 283,43 9,45
+Yhteistaloudessa asuva yli, 18-
+vuotias
+497,45 16,58 243,75 8,13
+Yksinhuoltaja 665,19 22,17 325,94 10,86
+Vanhempiensa tai vanhempansa
+luona asuva yli 18-vuotias
+422,25 14,08 206,90 6,90
+10 – 17 –vuotias lapsi
+sisarussarjan 1. lapsi 417,63 13,92 204,64 6,82
+sisarussarjan 2. lapsi 388,70 12,96 190,46 6,35
+sisarussarjan 3. lapsi ja sitä
+seuraavat, kukin
+359,78 11,99 176,29 5,88
+Alle 10 –vuotias lapsi
+sisarussarjan 1. lapsi 375,98 12,53 184,23 6,14
+sisarussarjan 2. lapsi 347,06 11,57 170,06 5,67
+sisarussarjan 3. lapsi ja sitä
+seuraavat, kukin
+318,14 10,60 155,89 5,20
+1.1. - 28.2.2026 Perusosa
+e/kk

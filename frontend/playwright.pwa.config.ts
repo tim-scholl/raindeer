@@ -8,6 +8,8 @@ export default defineConfig({
   ...base,
   testIgnore: undefined,
   testMatch: "pwa.spec.ts",
+  // The base's reduced-motion project would bring its stories along.
+  projects: undefined,
   webServer: {
     ...base.webServer,
     command: `mkdir -p test-results && pnpm build && exec node_modules/.bin/next start -p 3100 > ${NEXT_LOG} 2>&1`,

@@ -3,9 +3,16 @@ import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 
 import {
+  answerOnboarding,
   api,
+  check,
+  checkScreen,
+  confirmSignOut,
+  expectNoOverflow,
   expectNoSeriousViolations,
   password,
+  resetMedia,
+  screenshotDir,
   signIn,
   signInTo,
 } from "./support";
@@ -19,63 +26,22 @@ const DECISION =
 // `just demo-record` the models are live (evals/fixtures/llm/demo/README.md).
 const AGENT_TIMEOUT = 180_000;
 
-/** No element extends past a 360 px viewport; a failure names the elements. */
-async function expectNoOverflow(page: Page) {
-  const overflowing = await page.evaluate(() =>
-    [...document.querySelectorAll("body *")]
-      .filter((e) => e.getBoundingClientRect().right > innerWidth)
-      .map((e) => `${e.tagName.toLowerCase()}.${e.getAttribute("class")}`),
-  );
-  expect(overflowing).toEqual([]);
-}
+// `RAINDEER_SCREENSHOTS=1 just e2e aleksi --project=default` also saves the decision's
+// screenshots (task 10.5), the draft's with its letter (task 10.11b), the chat's and the sheets'
+// (10.12b), and the document's with its original (10.16).
+const SCREENSHOTS = process.env.RAINDEER_SCREENSHOTS === "1";
 
-/** axe at desktop and phone width, and no horizontal scrolling at 360 px. */
-async function check(page: Page) {
-  await expectNoSeriousViolations(page);
-  await page.setViewportSize({ width: 360, height: 780 });
-  await expectNoSeriousViolations(page);
-  await expectNoOverflow(page);
-  await page.setViewportSize({ width: 1280, height: 720 });
-}
+// The full Chromium: Playwright's headless shell has no PDF viewer (`navigator.pdfViewerEnabled`
+// false), so the document's page would offer a link instead of showing the original (task 10.16).
+// Its window as tall as the tallest screenshot: beyond the window it repeats the page's top.
+test.use({
+  channel: "chromium",
+  launchOptions: { args: ["--window-size=1280,8000"] },
+});
 
-/**
- * Answers the questions with the first choice, a municipality or a small number, skipping what
- * may be skipped; each input kind is checked the first time it shows. A required date question
- * would stall here: the catalog's only one (`situation_since`) is optional.
- */
-async function answerOnboarding(page: Page) {
-  const done = page.getByRole("heading", { name: "Bring your documents" });
-  const skip = page.getByRole("button", { name: "Skip", exact: true });
-  const radio = page.getByRole("radio").first();
-  const date = page.locator("main input[type=date]");
-  const text = page.locator("main input[type=text]");
-  const checked = new Set<string>();
-  await expect(page.getByText(/^Question 1 of/)).toBeVisible();
-  while (!(await done.isVisible())) {
-    const progress = await page.getByText(/^Question \d+ of/).textContent();
-    const kind = (await radio.isVisible())
-      ? "choice"
-      : (await date.isVisible())
-        ? "date"
-        : (await text.getAttribute("list"))
-          ? "municipality"
-          : "number";
-    if (!checked.has(kind)) {
-      checked.add(kind);
-      await check(page);
-    }
-    if (await skip.isVisible()) await skip.click();
-    else {
-      if (kind === "choice") await radio.check();
-      else await text.fill(kind === "municipality" ? "Tampere" : "1");
-      await page.getByRole("button", { name: "Next", exact: true }).click();
-    }
-    // The next question, or the checklist after the last.
-    await expect(done.or(page.getByText(/^Question \d+ of/))).not.toHaveText(
-      progress!,
-    );
-  }
-}
+/** The decision in one explanation mode (task 10.5). */
+const checkDecision = (page: Page, mode: string) =>
+  checkScreen(page, `decision, ${mode}`, `10.5-decision-${mode}`);
 
 test("Aleksi's story: from sign-in to a deleted account", async ({
   page,
@@ -97,8 +63,18 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   expect(deleted.status).toBe(200);
   await context.clearCookies();
 
-  // Sign in, the deal, onboarding.
-  await page.goto("/now");
+  // From the landing page: sign in, the deal, onboarding.
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "Know what you're entitled to.",
+    }),
+  ).toBeVisible();
+  await check(page);
+  await page.getByRole("link", { name: "Sign in" }).first().click();
+  await expect(page).toHaveURL(/localhost:8080\/realms\/raindeer\//);
+  await check(page);
   await signIn(page);
   await page.waitForURL(/\/welcome$/);
   await check(page);
@@ -113,13 +89,49 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   await check(page);
   await page.getByLabel("Choose a file").setInputFiles(DECISION);
   await expect(page.getByText(/Waiting to be read|Being read/)).toBeVisible();
+  // At 1280 px the document's page shows the PDF in the browser's viewer, from the inline file.
+  const original = page.waitForResponse(
+    (response) =>
+      response.url().includes("/file?disposition=inline") &&
+      response.request().frame() !== page.mainFrame(),
+    { timeout: 45_000 },
+  );
   await page.getByRole("link", { name: /New document|decision/i }).click();
   await expect(page.getByRole("heading", { name: "Your review" })).toBeVisible({
     timeout: 45_000,
   });
-  await check(page);
+  const file = await original;
+  expect(file.status()).toBe(200);
+  expect(file.headers()["content-type"]).toBe("application/pdf");
+  expect(file.headers()["content-disposition"]).toMatch(/^inline; /);
+  await expect(
+    page
+      .getByRole("region", { name: "The original" })
+      .locator('iframe[title="The original"]'),
+  ).toBeVisible();
+  await checkScreen(page, "document's review", "10.16-document-review", {
+    fullPage: true,
+  });
+  // The original stays whole in view while the review scrolls.
+  await page
+    .getByRole("button", { name: "Send the review" })
+    .scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  const box = await page
+    .getByRole("region", { name: "The original" })
+    .boundingBox();
+  expect(box!.y).toBeGreaterThanOrEqual(0);
+  expect(box!.y + box!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
   await page.getByRole("button", { name: "Send the review" }).click();
   await expect(page.getByText("Reviewed", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Decisions" })).toBeVisible();
+  // The confirmation enters once, on its own time: the refetch can show "Reviewed" first.
+  await expect(
+    page.getByRole("status").getByText("Review saved."),
+  ).toBeVisible();
+  await checkScreen(page, "document reviewed", "10.16-document-reviewed", {
+    fullPage: true,
+  });
 
   // Now: the decision's deadline, as a finding. (`new_decision` comes only with a letter that
   // revises an earlier one in the file; Aleksi's is the first.)
@@ -143,24 +155,28 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   await explanation
     .getByRole("button", { name: "Explain this decision" })
     .click();
-  const modes = explanation.getByRole("group", { name: "Explanation style" });
+  const modes = explanation.getByRole("radiogroup", {
+    name: "Explanation style",
+  });
   await expect(modes).toBeVisible({ timeout: AGENT_TIMEOUT });
-  await check(page);
-  for (const mode of ["Easy language", "Legal detail"]) {
-    await modes.getByRole("button", { name: mode }).click();
-    await expect(modes.getByRole("button", { name: mode })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    await check(page);
+  // The headline once: the replayed plain language opens with the same sentence (task 10.5).
+  await expect(explanation.getByText(/^Kela decided to grant/)).toHaveCount(1);
+  await checkDecision(page, "plain");
+  for (const [mode, name] of [
+    ["easy", "Easy language"],
+    ["legal", "Legal detail"],
+  ] as const) {
+    await modes.getByRole("radio", { name }).click();
+    await expect(modes.getByRole("radio", { name })).toBeChecked();
+    await checkDecision(page, mode);
   }
-  // A section citation's button reads "<statute> <section> §".
+  // A section citation's mark and its source at the foot read "<statute> <section> §".
   await explanation.getByRole("button", { name: /§/ }).first().click();
   // Loaded: the sheet's title is the section's ("34 §, …"), not its loading title.
   await expect(
     page.getByRole("dialog").getByRole("heading", { name: /§/ }),
   ).toBeVisible();
-  await check(page);
+  await checkScreen(page, "section sheet", "10.12b-section");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
 
@@ -175,17 +191,30 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   const accept = chat.getByRole("button", { name: "Accept" });
   await expect(accept).toBeVisible({ timeout: AGENT_TIMEOUT });
   await expect(chat.getByText("Mentioned in this answer")).toBeVisible();
-  await expectNoSeriousViolations(page);
-  // The same thread in the phone's sheet.
-  await page.setViewportSize({ width: 360, height: 780 });
-  await page.getByRole("button", { name: "Ask about this decision" }).click();
-  await expect(
-    page.getByRole("dialog").getByRole("button", { name: "Accept" }),
-  ).toBeVisible();
-  await expectNoSeriousViolations(page);
-  await expectNoOverflow(page);
-  await page.keyboard.press("Escape");
-  await page.setViewportSize({ width: 1280, height: 720 });
+  // At 360 px the panel is a button at the foot of the page.
+  await checkScreen(page, "chat", "10.12b-chat");
+  // The same thread in the phone's sheet, a phone's only.
+  for (const colorScheme of ["light", "dark"] as const)
+    await test.step(`chat sheet, ${colorScheme}, 360 px`, async () => {
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+      await page.setViewportSize({ width: 360, height: 780 });
+      await page
+        .getByRole("button", { name: "Ask about this decision" })
+        .click();
+      await expect(
+        page.getByRole("dialog").getByRole("button", { name: "Accept" }),
+      ).toBeVisible();
+      await expectNoSeriousViolations(page);
+      await expectNoOverflow(page);
+      if (SCREENSHOTS)
+        await page.screenshot({
+          path: `${screenshotDir}/10.12b-chat-sheet-mobile-${colorScheme}.png`,
+          animations: "disabled",
+        });
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toBeHidden();
+    });
+  await resetMedia(page);
 
   // Accepted from the chat (instead of the page's "Track deadline"): tracked without a reload.
   await accept.click();
@@ -233,7 +262,7 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
     timeout: AGENT_TIMEOUT,
   });
   await expect(letter.getByText("The text couldn't be written.")).toBeHidden();
-  await check(page);
+  await checkScreen(page, "draft with its letter", "10.11b-draft-letter");
 
   // Downloaded as the API names them, dated on the demo instant.
   for (const [format, name, magic] of [
@@ -274,11 +303,16 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   ).toBeVisible();
   await check(page);
 
-  // Timeline leads back to the decision.
+  // Timeline leads back to the decision from its appeal deadline. (The letter has two rows, so two
+  // decision events, each with its own link, stand above it; task 10.8.)
   await page.getByRole("link", { name: "Timeline" }).click();
   await page.waitForURL(/\/timeline$/);
   await expect(
-    page.getByRole("link", { name: "Open the decision" }).first(),
+    page
+      .getByRole("list", { name: "Your timeline" })
+      .getByRole("article")
+      .filter({ has: page.getByRole("heading", { name: "Appeal" }) })
+      .getByRole("link", { name: "Open the decision" }),
   ).toHaveAttribute("href", new URL(decisionUrl).pathname);
   await check(page);
 
@@ -292,7 +326,19 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   ).toBeVisible();
   await check(page);
 
-  // Your file, and where a value comes from.
+  // Your file, and where a value comes from; it and Settings are in the user menu, which is in
+  // "More" on a phone.
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.getByRole("button", { name: "More" }).click();
+  await expect(
+    page.getByRole("dialog").getByRole("link", { name: "Your file" }),
+  ).toBeVisible();
+  await checkScreen(page, "more sheet", undefined, { devices: ["mobile"] });
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await page.getByRole("button", { name: "Account" }).click();
+  await expect(page.getByRole("link", { name: "Your file" })).toBeVisible();
+  await checkScreen(page, "user menu", undefined, { devices: ["desktop"] });
   await page.getByRole("link", { name: "Your file" }).click();
   await page.waitForURL(/\/your-file$/);
   await check(page);
@@ -303,10 +349,14 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   await expect(
     page.getByRole("dialog", { name: "Where this comes from" }),
   ).toBeVisible();
-  await check(page);
+  await expect(
+    page.getByRole("dialog").getByRole("list").first(),
+  ).toBeVisible();
+  await checkScreen(page, "provenance drawer", "10.12b-provenance");
   await page.keyboard.press("Escape");
 
   // Switch to Finnish; the rest of the story is in Finnish.
+  await page.getByRole("button", { name: "Account" }).click();
   await page.getByRole("link", { name: "Settings" }).click();
   await page.waitForURL(/\/settings$/);
   await page.getByRole("radio", { name: "Suomi" }).check();
@@ -328,7 +378,16 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   await page.getByLabel("Vahvista kirjoittamalla POISTA").fill("POISTA");
   await page.getByRole("button", { name: "Poista tietoni" }).click();
   // Without the ID token, Keycloak asks to confirm (as in sign-in.spec.ts).
-  // Keycloak's own page, in English: the app's nav also has a "Kirjaudu ulos".
-  await page.getByRole("button", { name: "Logout", exact: true }).click();
-  await expect(page.getByLabel(/username/i)).toBeVisible();
+  await expect(page).toHaveURL(/localhost:8080\/realms\/raindeer\//);
+  await check(page);
+  await confirmSignOut(page);
+  // The deletion ends on the landing page (ADR-0030), in his language.
+  await expect(page).toHaveURL("http://localhost:3100/");
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "Tiedä, mihin sinulla on oikeus.",
+    }),
+  ).toBeVisible();
+  await check(page);
 });

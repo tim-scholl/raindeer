@@ -1,7 +1,30 @@
 {
   "title": "Timeline",
-  "intro": "Your deadlines, obligations and replies you're waiting for, by date.",
+  "intro": "What has happened in your case and what's coming, by date.",
   "loading": "Loading your timeline…",
-  "empty": "Nothing on your timeline yet. Deadlines from your decisions and drafts awaiting a reply show here.",
-  "today": "Today is <date></date>"
+  "empty": {
+    "title": "Nothing on your timeline yet",
+    "description": "Your documents, your decisions and the deadlines they set show here, each on its date."
+  },
+  "today": "Today is <date></date>",
+  "todayMark": "Today",
+  "list": "Your timeline",
+  "strip": "The months at a glance",
+  "dot": "{lane}: {title}, {date}",
+  "filter": "Show on the timeline",
+  "all": "All",
+  "lane": {
+    "deadline": "Your deadlines",
+    "obligation": "Obligations",
+    "reply": "Replies you wait for",
+    "decision": "Decisions",
+    "document": "Documents"
+  },
+  "earlier": "{count, plural, one {Show # earlier entry} other {Show # earlier entries}}",
+  "decisionStatus": {
+    "active": "In force",
+    "superseded": "Replaced by a newer decision"
+  },
+  "received": "Received {date}",
+  "openDocument": "Open the document"
 }

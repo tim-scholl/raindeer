@@ -15,7 +15,14 @@
     "legalBasis": "Lagrum",
     "appeal": "Ändringssökande",
     "notGiven": "Finns inte i dokumentet",
-    "corrected": "Rättat av dig"
+    "corrected": "Rättat av dig",
+    "originAll": "Var värdena kommer ifrån:",
+    "originRest": "Var de omärkta värdena kommer ifrån:"
+  },
+  "keyValues": {
+    "daysLeft": "{days, plural, one {# dag} other {# dagar}} kvar",
+    "today": "I dag",
+    "by": "Senast {date}"
   },
   "delivery": {
     "post": "Per post",

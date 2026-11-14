@@ -3,15 +3,16 @@
 import { useTranslations } from "next-intl";
 
 import { ActionButtons } from "@/components/objects/action-buttons";
+import { StatusChip, type StatusTone } from "@/components/ui/status-chip";
 import type { components } from "@/lib/api/schema";
+
+import { notRead, processing } from "./document-groups";
 
 type S = components["schemas"];
 
-export const POLL_MS = 3000;
+export { processing };
 
-/** Intake hasn't finished with `document`: its view is refetched until it has. */
-export const processing = (document?: S["DocumentItem"]) =>
-  document?.status === "received" || document?.status === "parsing";
+export const POLL_MS = 3000;
 
 /** The type's label; a document still being read has no type yet. */
 export function DocumentName({ document }: { document: S["DocumentItem"] }) {
@@ -21,12 +22,34 @@ export function DocumentName({ document }: { document: S["DocumentItem"] }) {
     : t(`objects.documentType.${document.type}`);
 }
 
-/** Where intake is, why it gave up, and the retry when it did. */
+const TONE: Record<S["DocumentStatus"], StatusTone> = {
+  received: "info",
+  parsing: "info",
+  extracted: "warning",
+  reviewed: "success",
+  failed: "danger",
+};
+
+/** Where intake is, in a word: a type that isn't read is stored, a neutral state, not a failure. */
+export function DocumentStatusChip({
+  document,
+}: {
+  document: Pick<S["DocumentItem"], "status" | "failure_reason">;
+}) {
+  const t = useTranslations("documents.status");
+  return notRead(document) ? (
+    <StatusChip tone="neutral">{t("notRead")}</StatusChip>
+  ) : (
+    <StatusChip tone={TONE[document.status]}>{t(document.status)}</StatusChip>
+  );
+}
+
+/** Where intake is, why it gave up, and the retry when one can help. */
 export function DocumentStatus({ document }: { document: S["DocumentItem"] }) {
   const t = useTranslations("documents");
   return (
-    <div className="flex flex-col gap-1 text-sm">
-      <span className="font-medium">{t(`status.${document.status}`)}</span>
+    <div className="flex flex-col items-start gap-1.5 text-sm">
+      <DocumentStatusChip document={document} />
       {document.delayed && (
         <span className="text-muted-foreground">{t("delayed")}</span>
       )}

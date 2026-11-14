@@ -199,7 +199,8 @@ const title = () =>
 const current = () =>
   within(screen.getByRole("list", { name: "Steps" }))
     .getAllByRole("listitem")
-    .find((item) => item.getAttribute("aria-current") === "step")?.textContent;
+    .find((item) => item.getAttribute("aria-current") === "step")
+    ?.querySelector('[data-slot="step-label"]')?.textContent;
 
 const advanceLabels = [
   "Back to editing",
@@ -218,6 +219,33 @@ describe("Draft", () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
+  it("lists the drafted fields' sources once for the card, each numbered once", async () => {
+    const grounds = example.field_details.find((f) => f.name === "grounds")!;
+    serve({
+      ...example,
+      // Two drafted fields citing the same decision.
+      field_details: example.field_details.map((field) =>
+        field.name === "demand"
+          ? { ...field, user_edited: false, claims: grounds.claims }
+          : field,
+      ),
+    });
+    renderIn("en", <Draft id={example.id} />);
+    await title();
+    const fields = section("Details");
+    expect(
+      within(fields).getAllByRole("list", { name: "Sources" }),
+    ).toHaveLength(1);
+    expect(
+      within(fields).getAllByRole("button", { name: "Source 1: Decision" }),
+    ).toHaveLength(2);
+    expect(
+      within(fields).getAllByRole("list", {
+        name: "Where the values come from",
+      }),
+    ).toHaveLength(1);
+  });
+
   it("shows the fields as the spec types them", async () => {
     serve();
     const { container } = renderIn("en", <Draft id={example.id} />);
@@ -230,6 +258,12 @@ describe("Draft", () => {
     expect(
       within(fields).getByRole("button", { name: "Decision" }),
     ).toBeTruthy();
+    // One legend for the card, not one per drafted field.
+    expect(
+      within(fields).getAllByRole("list", {
+        name: "Where the values come from",
+      }),
+    ).toHaveLength(1);
     // Text up to the spec's limit, a choice of the spec's codes only.
     const ownWords = within(fields).getByRole("textbox", {
       name: "In your own words",
@@ -255,6 +289,8 @@ describe("Draft", () => {
       "6,000",
       "1,000",
       "20,000",
+      // The drafted claim's mark: its source, the decision.
+      "1",
     ]);
     expect(screen.getByText("Letter in Finnish")).toBeTruthy();
     // The body read-only.
@@ -756,6 +792,61 @@ describe("Draft", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
+  it("shows the status as a stepper, the current step marked, and the cards with their heads", async () => {
+    serve(withStatus(example, "submitted"));
+    const { container } = renderIn("en", <Draft id={example.id} />);
+    await title();
+    const steps = within(
+      screen.getByRole("list", { name: "Steps" }),
+    ).getAllByRole("listitem");
+    expect(
+      steps.map((step) =>
+        step
+          .querySelector('[data-slot="step-circle"]')
+          ?.getAttribute("data-state"),
+      ),
+    ).toEqual(["done", "done", "next", "later", "later"]);
+    expect(steps.map((step) => step.getAttribute("aria-current"))).toEqual([
+      null,
+      null,
+      "step",
+      null,
+      null,
+    ]);
+    // The state in words beside the circle: done and current, the later ones without.
+    expect(
+      steps.map((step) => {
+        const chip = step.querySelector('[data-slot="status-chip"]');
+        return chip && [chip.textContent, chip.getAttribute("data-tone")];
+      }),
+    ).toEqual([
+      ["Done", "success"],
+      ["Done", "success"],
+      ["Current", "info"],
+      null,
+      null,
+    ]);
+    // The current status as a chip in the Status card's head, outside its heading.
+    const status = section("Status");
+    expect(status.getAttribute("data-slot")).toBe("card");
+    const head = status.querySelector('[data-slot="card-head"]')!;
+    const chip = head.querySelector('[data-slot="status-chip"]');
+    expect([chip?.textContent, chip?.getAttribute("data-tone")]).toEqual([
+      "Submitted",
+      "success",
+    ]);
+    for (const name of ["Details", "Letter", "Status", "Download"])
+      expect(
+        within(section(name)).getByRole("heading", { level: 2, name }),
+      ).toBeTruthy();
+    expect(
+      [section("Details"), section("Letter"), section("Download")].map((card) =>
+        card.getAttribute("data-slot"),
+      ),
+    ).toEqual(["card", "card", "card"]);
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("offers no discard when the view lists none, and never a discarded step", async () => {
     serve(withStatus(example, "submitted"));
     renderIn("en", <Draft id={example.id} />);
@@ -796,10 +887,14 @@ describe("Draft", () => {
       const { container } = renderIn("fi", <Draft id={recordedDrafted.id} />);
       await screen.findByRole("heading", { level: 1 });
       const fields = section("Tiedot");
-      // The model writes the word after the count in its case; the slot goes bare.
+      // The model writes the word after the count in its case; the slot goes bare, its origin
+      // on it.
       expect(fields.textContent?.replace(/\s+/g, " ")).toMatch(
-        /viimeistään 30 \S+ päivänä sen päivän jälkeen/,
+        /viimeistään 30 päivänä sen päivän jälkeen/,
       );
+      expect(
+        within(fields).getByRole("button", { name: "30 (Asiakirjasta)" }),
+      ).toBeTruthy();
       expect(container.textContent).not.toMatch(/päivää päivä/);
       expect(
         within(fields).getAllByRole("button", { name: "938/2014 34 §" }),

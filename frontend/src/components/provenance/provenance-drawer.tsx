@@ -1,11 +1,13 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { Route } from "lucide-react";
 import { useMessages, useTranslations } from "next-intl";
 import Link from "next/link";
 import type { ReactElement } from "react";
 
 import { useValueFormat } from "@/components/objects/format";
+import { IconTile } from "@/components/ui/icon-tile";
 import {
   Sheet,
   SheetContent,
@@ -17,6 +19,9 @@ import {
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { unwrap } from "@/lib/api/use-command";
+import { cn } from "@/lib/utils";
+
+import { OBJECT_ICON } from "./object-icon";
 
 type S = components["schemas"];
 /** A fact's value as its screen shows it, label and unit included. */
@@ -49,11 +54,14 @@ export function ProvenanceDrawer({
       <SheetTrigger asChild>{children}</SheetTrigger>
       <SheetContent
         closeLabel={t("close")}
-        className="w-full overflow-y-auto sm:max-w-md"
+        className="overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-md"
       >
-        <SheetHeader className="pr-14">
-          <SheetTitle>{t("title")}</SheetTitle>
-          <SheetDescription>{t("description")}</SheetDescription>
+        <SheetHeader className="flex-row items-start gap-3 pr-14">
+          <IconTile icon={Route} />
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <SheetTitle>{t("title")}</SheetTitle>
+            <SheetDescription>{t("description")}</SheetDescription>
+          </div>
         </SheetHeader>
         {/* The sheet mounts its content only while open, so the chain loads on demand. */}
         <Chain of={of} value={value} />
@@ -86,21 +94,30 @@ function Chain({ of, value }: { of: S["ObjectRef"]; value?: FactValueText }) {
       </p>
     );
   return (
-    <ol className="flex flex-col gap-5 px-4 pb-6">
+    <ol className="motion-stagger flex flex-col px-4 pb-6">
       {data.chain.map((step, index) => (
-        <Step key={step.id} step={step} earlier={index > 0} value={value} />
+        <Step
+          key={step.id}
+          step={step}
+          earlier={index > 0}
+          last={index === data.chain.length - 1}
+          value={value}
+        />
       ))}
     </ol>
   );
 }
 
+/** One object of the chain: its icon on the line that joins it to the step it came from. */
 function Step({
   step,
   earlier,
+  last,
   value,
 }: {
   step: S["ProvenanceStep"];
   earlier: boolean;
+  last: boolean;
   value?: FactValueText;
 }) {
   const t = useTranslations("provenance");
@@ -112,51 +129,71 @@ function Step({
     ...step.history.filter((e) => e.event_id !== step.origin.event_id),
   ];
   return (
-    <li className="flex flex-col gap-1.5 border-l-2 border-border pl-4">
-      {earlier && (
-        <p className="text-xs text-muted-foreground">{t("earlier")}</p>
+    <li className={cn("relative flex gap-3", !last && "pb-6")}>
+      {!last && (
+        <span
+          aria-hidden
+          className="absolute start-5 top-11 bottom-1 w-0.5 -translate-x-1/2 rounded-full bg-border"
+        />
       )}
-      <p className="font-semibold">
-        {t(`objectType.${step.type}`)}
-        {isKey(labels.status, step.status) && (
-          <span className="font-normal text-muted-foreground">
-            {" · "}
-            {t(`status.${step.status}`)}
-          </span>
+      <IconTile
+        icon={OBJECT_ICON[step.type]}
+        tone={earlier ? "neutral" : "brand"}
+      />
+      <div className="flex min-w-0 flex-col gap-1.5 pt-2">
+        {earlier && (
+          <p className="text-xs text-muted-foreground">{t("earlier")}</p>
         )}
-      </p>
-      {value && step.value && (
-        <p className="tabular-nums">
-          {t("value", { value: value(step.value) })}
+        <p className="font-semibold">
+          {t(`objectType.${step.type}`)}
+          {isKey(labels.status, step.status) && (
+            <span className="font-normal text-muted-foreground">
+              {" · "}
+              {t(`status.${step.status}`)}
+            </span>
+          )}
         </p>
-      )}
-      {step.source && <p>{t(`source.${step.source}`)}</p>}
-      {source && isKey(sourceHref, source.type) && (
-        <Link
-          href={`${sourceHref[source.type]}/${source.id}`}
-          className="w-fit"
-        >
-          {t(`sourceObject.${source.type}`)}
-        </Link>
-      )}
-      {step.rule && (
-        <p>
-          {step.rule.table_version
-            ? t("ruleTable", {
-                rule: step.rule.rule_id,
-                version: step.rule.table_version,
-              })
-            : t("rule", { rule: step.rule.rule_id })}
-        </p>
-      )}
-      <ul className="flex flex-col gap-0.5 text-sm text-muted-foreground">
-        {events.map((event) => (
-          <li key={event.event_id}>
-            <Event event={event} />
-          </li>
-        ))}
-      </ul>
+        {value && step.value && (
+          <p>{t("value", { value: value(step.value) })}</p>
+        )}
+        {step.source && <p>{t(`source.${step.source}`)}</p>}
+        {source && isKey(sourceHref, source.type) && (
+          <Link
+            href={`${sourceHref[source.type]}/${source.id}`}
+            className="w-fit"
+          >
+            {t(`sourceObject.${source.type}`)}
+          </Link>
+        )}
+        {step.rule && <Rule rule={step.rule} />}
+        <ul className="flex flex-col gap-0.5 text-sm text-muted-foreground">
+          {events.map((event) => (
+            <li key={event.event_id}>
+              <Event event={event} />
+            </li>
+          ))}
+        </ul>
+      </div>
     </li>
+  );
+}
+
+/**
+ * The rule that computed the step, by its name; a rule the texts don't name yet (one added to
+ * the deadline table later) shows its id, so the step can still be traced.
+ */
+function Rule({ rule }: { rule: S["DeadlineRule"] }) {
+  const t = useTranslations("provenance");
+  const names = useMessages().provenance.ruleName;
+  // Ids are dotted paths ("appeal.kela.housing_allowance.appeal"); the texts key them flat.
+  const key = rule.rule_id.replaceAll(".", "_");
+  const name = isKey(names, key) ? t(`ruleName.${key}`) : rule.rule_id;
+  return (
+    <p>
+      {rule.table_version
+        ? t("ruleTable", { rule: name, version: rule.table_version })
+        : t("rule", { rule: name })}
+    </p>
   );
 }
 

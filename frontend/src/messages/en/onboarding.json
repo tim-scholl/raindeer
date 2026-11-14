@@ -113,5 +113,12 @@
     }
   },
   "yes": "Yes",
-  "no": "No"
+  "no": "No",
+  "setup": {
+    "label": "Getting started",
+    "preferences": "Language and reading",
+    "questions": "A few questions",
+    "documents": "Your documents",
+    "done": "done"
+  }
 }

@@ -1,0 +1,1853 @@
+{
+ "source": "Statistics Finland classification API: kunta_1_20260101 and correspondence kunta_1_20260101#maakunta_1_20260101 (data.stat.fi/api/classifications/v2), fetched 2026-11-10, licence CC BY 4.0",
+ "municipalities": [
+  {
+   "code": "005",
+   "name_fi": "Alajärvi",
+   "region_code": "14",
+   "region_fi": "Etelä-Pohjanmaa"
+  },
+  {
+   "code": "009",
+   "name_fi": "Alavieska",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "010",
+   "name_fi": "Alavus",
+   "region_code": "14",
+   "region_fi": "Etelä-Pohjanmaa"
+  },
+  {
+   "code": "016",
+   "name_fi": "Asikkala",
+   "region_code": "07",
+   "region_fi": "Päijät-Häme"
+  },
+  {
+   "code": "018",
+   "name_fi": "Askola",
+   "region_code": "01",
+   "region_fi": "Uusimaa"
+  },
+  {
+   "code": "019",
+   "name_fi": "Aura",
+   "region_code": "02",
+   "region_fi": "Varsinais-Suomi"
+  },
+  {
+   "code": "020",
+   "name_fi": "Akaa",
+   "region_code": "06",
+   "region_fi": "Pirkanmaa"
+  },
+  {
+   "code": "035",
+   "name_fi": "Brändö",
+   "region_code": "21",
+   "region_fi": "Ahvenanmaa"
+  },
+  {
+   "code": "043",
+   "name_fi": "Eckerö",
+   "region_code": "21",
+   "region_fi": "Ahvenanmaa"
+  },
+  {
+   "code": "046",
+   "name_fi": "Enonkoski",
+   "region_code": "10",
+   "region_fi": "Etelä-Savo"
+  },
+  {
+   "code": "047",
+   "name_fi": "Enontekiö",
+   "region_code": "19",
+   "region_fi": "Lappi"
+  },
+  {
+   "code": "049",
+   "name_fi": "Espoo",
+   "region_code": "01",
+   "region_fi": "Uusimaa"
+  },
+  {
+   "code": "050",
+   "name_fi": "Eura",
+   "region_code": "04",
+   "region_fi": "Satakunta"
+  },
+  {
+   "code": "051",
+   "name_fi": "Eurajoki",
+   "region_code": "04",
+   "region_fi": "Satakunta"
+  },
+  {
+   "code": "052",
+   "name_fi": "Evijärvi",
+   "region_code": "14",
+   "region_fi": "Etelä-Pohjanmaa"
+  },
+  {
+   "code": "060",
+   "name_fi": "Finström",
+   "region_code": "21",
+   "region_fi": "Ahvenanmaa"
+  },
+  {
+   "code": "061",
+   "name_fi": "Forssa",
+   "region_code": "05",
+   "region_fi": "Kanta-Häme"
+  },
+  {
+   "code": "062",
+   "name_fi": "Föglö",
+   "region_code": "21",
+   "region_fi": "Ahvenanmaa"
+  },
+  {
+   "code": "065",
+   "name_fi": "Geta",
+   "region_code": "21",
+   "region_fi": "Ahvenanmaa"
+  },
+  {
+   "code": "069",
+   "name_fi": "Haapajärvi",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "071",
+   "name_fi": "Haapavesi",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "072",
+   "name_fi": "Hailuoto",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "074",
+   "name_fi": "Halsua",
+   "region_code": "16",
+   "region_fi": "Keski-Pohjanmaa"
+  },
+  {
+   "code": "075",
+   "name_fi": "Hamina",
+   "region_code": "08",
+   "region_fi": "Kymenlaakso"
+  },
+  {
+   "code": "076",
+   "name_fi": "Hammarland",
+   "region_code": "21",
+   "region_fi": "Ahvenanmaa"
+  },
+  {
+   "code": "077",
+   "name_fi": "Hankasalmi",
+   "region_code": "13",
+   "region_fi": "Keski-Suomi"
+  },
+  {
+   "code": "078",
+   "name_fi": "Hanko",
+   "region_code": "01",
+   "region_fi": "Uusimaa"
+  },
+  {
+   "code": "079",
+   "name_fi": "Harjavalta",
+   "region_code": "04",
+   "region_fi": "Satakunta"
+  },
+  {
+   "code": "081",
+   "name_fi": "Hartola",
+   "region_code": "07",
+   "region_fi": "Päijät-Häme"
+  },
+  {
+   "code": "082",
+   "name_fi": "Hattula",
+   "region_code": "05",
+   "region_fi": "Kanta-Häme"
+  },
+  {
+   "code": "086",
+   "name_fi": "Hausjärvi",
+   "region_code": "05",
+   "region_fi": "Kanta-Häme"
+  },
+  {
+   "code": "090",
+   "name_fi": "Heinävesi",
+   "region_code": "12",
+   "region_fi": "Pohjois-Karjala"
+  },
+  {
+   "code": "091",
+   "name_fi": "Helsinki",
+   "region_code": "01",
+   "region_fi": "Uusimaa"
+  },
+  {
+   "code": "092",
+   "name_fi": "Vantaa",
+   "region_code": "01",
+   "region_fi": "Uusimaa"
+  },
+  {
+   "code": "097",
+   "name_fi": "Hirvensalmi",
+   "region_code": "10",
+   "region_fi": "Etelä-Savo"
+  },
+  {
+   "code": "098",
+   "name_fi": "Hollola",
+   "region_code": "07",
+   "region_fi": "Päijät-Häme"
+  },
+  {
+   "code": "102",
+   "name_fi": "Huittinen",
+   "region_code": "04",
+   "region_fi": "Satakunta"
+  },
+  {
+   "code": "103",
+   "name_fi": "Humppila",
+   "region_code": "05",
+   "region_fi": "Kanta-Häme"
+  },
+  {
+   "code": "105",
+   "name_fi": "Hyrynsalmi",
+   "region_code": "18",
+   "region_fi": "Kainuu"
+  },
+  {
+   "code": "106",
+   "name_fi": "Hyvinkää",
+   "region_code": "01",
+   "region_fi": "Uusimaa"
+  },
+  {
+   "code": "108",
+   "name_fi": "Hämeenkyrö",
+   "region_code": "06",
+   "region_fi": "Pirkanmaa"
+  },
+  {
+   "code": "109",
+   "name_fi": "Hämeenlinna",
+   "region_code": "05",
+   "region_fi": "Kanta-Häme"
+  },
+  {
+   "code": "111",
+   "name_fi": "Heinola",
+   "region_code": "07",
+   "region_fi": "Päijät-Häme"
+  },
+  {
+   "code": "139",
+   "name_fi": "Ii",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "140",
+   "name_fi": "Iisalmi",
+   "region_code": "11",
+   "region_fi": "Pohjois-Savo"
+  },
+  {
+   "code": "142",
+   "name_fi": "Iitti",
+   "region_code": "07",
+   "region_fi": "Päijät-Häme"
+  },
+  {
+   "code": "143",
+   "name_fi": "Ikaalinen",
+   "region_code": "06",
+   "region_fi": "Pirkanmaa"
+  },
+  {
+   "code": "145",
+   "name_fi": "Ilmajoki",
+   "region_code": "14",
+   "region_fi": "Etelä-Pohjanmaa"
+  },
+  {
+   "code": "146",
+   "name_fi": "Ilomantsi",
+   "region_code": "12",
+   "region_fi": "Pohjois-Karjala"
+  },
+  {
+   "code": "148",
+   "name_fi": "Inari",
+   "region_code": "19",
+   "region_fi": "Lappi"
+  },
+  {
+   "code": "149",
+   "name_fi": "Inkoo",
+   "region_code": "01",
+   "region_fi": "Uusimaa"
+  },
+  {
+   "code": "151",
+   "name_fi": "Isojoki",
+   "region_code": "14",
+   "region_fi": "Etelä-Pohjanmaa"
+  },
+  {
+   "code": "152",
+   "name_fi": "Isokyrö",
+   "region_code": "14",
+   "region_fi": "Etelä-Pohjanmaa"
+  },
+  {
+   "code": "153",
+   "name_fi": "Imatra",
+   "region_code": "09",
+   "region_fi": "Etelä-Karjala"
+  },
+  {
+   "code": "165",
+   "name_fi": "Janakkala",
+   "region_code": "05",
+   "region_fi": "Kanta-Häme"
+  },
+  {
+   "code": "167",
+   "name_fi": "Joensuu",
+   "region_code": "12",
+   "region_fi": "Pohjois-Karjala"
+  },
+  {
+   "code": "169",
+   "name_fi": "Jokioinen",
+   "region_code": "05",
+   "region_fi": "Kanta-Häme"
+  },
+  {
+   "code": "170",
+   "name_fi": "Jomala",
+   "region_code": "21",
+   "region_fi": "Ahvenanmaa"
+  },
+  {
+   "code": "171",
+   "name_fi": "Joroinen",
+   "region_code": "11",
+   "region_fi": "Pohjois-Savo"
+  },
+  {
+   "code": "172",
+   "name_fi": "Joutsa",
+   "region_code": "13",
+   "region_fi": "Keski-Suomi"
+  },
+  {
+   "code": "176",
+   "name_fi": "Juuka",
+   "region_code": "12",
+   "region_fi": "Pohjois-Karjala"
+  },
+  {
+   "code": "177",
+   "name_fi": "Juupajoki",
+   "region_code": "06",
+   "region_fi": "Pirkanmaa"
+  },
+  {
+   "code": "178",
+   "name_fi": "Juva",
+   "region_code": "10",
+   "region_fi": "Etelä-Savo"
+  },
+  {
+   "code": "179",
+   "name_fi": "Jyväskylä",
+   "region_code": "13",
+   "region_fi": "Keski-Suomi"
+  },
+  {
+   "code": "181",
+   "name_fi": "Jämijärvi",
+   "region_code": "04",
+   "region_fi": "Satakunta"
+  },
+  {
+   "code": "182",
+   "name_fi": "Jämsä",
+   "region_code": "13",
+   "region_fi": "Keski-Suomi"
+  },
+  {
+   "code": "186",
+   "name_fi": "Järvenpää",
+   "region_code": "01",
+   "region_fi": "Uusimaa"
+  },
+  {
+   "code": "202",
+   "name_fi": "Kaarina",
+   "region_code": "02",
+   "region_fi": "Varsinais-Suomi"
+  },
+  {
+   "code": "204",
+   "name_fi": "Kaavi",
+   "region_code": "11",
+   "region_fi": "Pohjois-Savo"
+  },
+  {
+   "code": "205",
+   "name_fi": "Kajaani",
+   "region_code": "18",
+   "region_fi": "Kainuu"
+  },
+  {
+   "code": "208",
+   "name_fi": "Kalajoki",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "211",
+   "name_fi": "Kangasala",
+   "region_code": "06",
+   "region_fi": "Pirkanmaa"
+  },
+  {
+   "code": "213",
+   "name_fi": "Kangasniemi",
+   "region_code": "10",
+   "region_fi": "Etelä-Savo"
+  },
+  {
+   "code": "214",
+   "name_fi": "Kankaanpää",
+   "region_code": "04",
+   "region_fi": "Satakunta"
+  },
+  {
+   "code": "216",
+   "name_fi": "Kannonkoski",
+   "region_code": "13",
+   "region_fi": "Keski-Suomi"
+  },
+  {
+   "code": "217",
+   "name_fi": "Kannus",
+   "region_code": "16",
+   "region_fi": "Keski-Pohjanmaa"
+  },
+  {
+   "code": "218",
+   "name_fi": "Karijoki",
+   "region_code": "14",
+   "region_fi": "Etelä-Pohjanmaa"
+  },
+  {
+   "code": "224",
+   "name_fi": "Karkkila",
+   "region_code": "01",
+   "region_fi": "Uusimaa"
+  },
+  {
+   "code": "226",
+   "name_fi": "Karstula",
+   "region_code": "13",
+   "region_fi": "Keski-Suomi"
+  },
+  {
+   "code": "230",
+   "name_fi": "Karvia",
+   "region_code": "04",
+   "region_fi": "Satakunta"
+  },
+  {
+   "code": "231",
+   "name_fi": "Kaskinen",
+   "region_code": "15",
+   "region_fi": "Pohjanmaa"
+  },
+  {
+   "code": "232",
+   "name_fi": "Kauhajoki",
+   "region_code": "14",
+   "region_fi": "Etelä-Pohjanmaa"
+  },
+  {
+   "code": "233",
+   "name_fi": "Kauhava",
+   "region_code": "14",
+   "region_fi": "Etelä-Pohjanmaa"
+  },
+  {
+   "code": "235",
+   "name_fi": "Kauniainen",
+   "region_code": "01",
+   "region_fi": "Uusimaa"
+  },
+  {
+   "code": "236",
+   "name_fi": "Kaustinen",
+   "region_code": "16",
+   "region_fi": "Keski-Pohjanmaa"
+  },
+  {
+   "code": "239",
+   "name_fi": "Keitele",
+   "region_code": "11",
+   "region_fi": "Pohjois-Savo"
+  },
+  {
+   "code": "240",
+   "name_fi": "Kemi",
+   "region_code": "19",
+   "region_fi": "Lappi"
+  },
+  {
+   "code": "241",
+   "name_fi": "Keminmaa",
+   "region_code": "19",
+   "region_fi": "Lappi"
+  },
+  {
+   "code": "244",
+   "name_fi": "Kempele",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "245",
+   "name_fi": "Kerava",
+   "region_code": "01",
+   "region_fi": "Uusimaa"
+  },
+  {
+   "code": "249",
+   "name_fi": "Keuruu",
+   "region_code": "13",
+   "region_fi": "Keski-Suomi"
+  },
+  {
+   "code": "250",
+   "name_fi": "Kihniö",
+   "region_code": "06",
+   "region_fi": "Pirkanmaa"
+  },
+  {
+   "code": "256",
+   "name_fi": "Kinnula",
+   "region_code": "13",
+   "region_fi": "Keski-Suomi"
+  },
+  {
+   "code": "257",
+   "name_fi": "Kirkkonummi",
+   "region_code": "01",
+   "region_fi": "Uusimaa"
+  },
+  {
+   "code": "260",
+   "name_fi": "Kitee",
+   "region_code": "12",
+   "region_fi": "Pohjois-Karjala"
+  },
+  {
+   "code": "261",
+   "name_fi": "Kittilä",
+   "region_code": "19",
+   "region_fi": "Lappi"
+  },
+  {
+   "code": "263",
+   "name_fi": "Kiuruvesi",
+   "region_code": "11",
+   "region_fi": "Pohjois-Savo"
+  },
+  {
+   "code": "265",
+   "name_fi": "Kivijärvi",
+   "region_code": "13",
+   "region_fi": "Keski-Suomi"
+  },
+  {
+   "code": "271",
+   "name_fi": "Kokemäki",
+   "region_code": "04",
+   "region_fi": "Satakunta"
+  },
+  {
+   "code": "272",
+   "name_fi": "Kokkola",
+   "region_code": "16",
+   "region_fi": "Keski-Pohjanmaa"
+  },
+  {
+   "code": "273",
+   "name_fi": "Kolari",
+   "region_code": "19",
+   "region_fi": "Lappi"
+  },
+  {
+   "code": "275",
+   "name_fi": "Konnevesi",
+   "region_code": "13",
+   "region_fi": "Keski-Suomi"
+  },
+  {
+   "code": "276",
+   "name_fi": "Kontiolahti",
+   "region_code": "12",
+   "region_fi": "Pohjois-Karjala"
+  },
+  {
+   "code": "280",
+   "name_fi": "Korsnäs",
+   "region_code": "15",
+   "region_fi": "Pohjanmaa"
+  },
+  {
+   "code": "284",
+   "name_fi": "Koski Tl",
+   "region_code": "02",
+   "region_fi": "Varsinais-Suomi"
+  },
+  {
+   "code": "285",
+   "name_fi": "Kotka",
+   "region_code": "08",
+   "region_fi": "Kymenlaakso"
+  },
+  {
+   "code": "286",
+   "name_fi": "Kouvola",
+   "region_code": "08",
+   "region_fi": "Kymenlaakso"
+  },
+  {
+   "code": "287",
+   "name_fi": "Kristiinankaupunki",
+   "region_code": "15",
+   "region_fi": "Pohjanmaa"
+  },
+  {
+   "code": "288",
+   "name_fi": "Kruunupyy",
+   "region_code": "15",
+   "region_fi": "Pohjanmaa"
+  },
+  {
+   "code": "290",
+   "name_fi": "Kuhmo",
+   "region_code": "18",
+   "region_fi": "Kainuu"
+  },
+  {
+   "code": "291",
+   "name_fi": "Kuhmoinen",
+   "region_code": "06",
+   "region_fi": "Pirkanmaa"
+  },
+  {
+   "code": "295",
+   "name_fi": "Kumlinge",
+   "region_code": "21",
+   "region_fi": "Ahvenanmaa"
+  },
+  {
+   "code": "297",
+   "name_fi": "Kuopio",
+   "region_code": "11",
+   "region_fi": "Pohjois-Savo"
+  },
+  {
+   "code": "300",
+   "name_fi": "Kuortane",
+   "region_code": "14",
+   "region_fi": "Etelä-Pohjanmaa"
+  },
+  {
+   "code": "301",
+   "name_fi": "Kurikka",
+   "region_code": "14",
+   "region_fi": "Etelä-Pohjanmaa"
+  },
+  {
+   "code": "304",
+   "name_fi": "Kustavi",
+   "region_code": "02",
+   "region_fi": "Varsinais-Suomi"
+  },
+  {
+   "code": "305",
+   "name_fi": "Kuusamo",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "309",
+   "name_fi": "Outokumpu",
+   "region_code": "12",
+   "region_fi": "Pohjois-Karjala"
+  },
+  {
+   "code": "312",
+   "name_fi": "Kyyjärvi",
+   "region_code": "13",
+   "region_fi": "Keski-Suomi"
+  },
+  {
+   "code": "316",
+   "name_fi": "Kärkölä",
+   "region_code": "07",
+   "region_fi": "Päijät-Häme"
+  },
+  {
+   "code": "317",
+   "name_fi": "Kärsämäki",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "318",
+   "name_fi": "Kökar",
+   "region_code": "21",
+   "region_fi": "Ahvenanmaa"
+  },
+  {
+   "code": "320",
+   "name_fi": "Kemijärvi",
+   "region_code": "19",
+   "region_fi": "Lappi"
+  },
+  {
+   "code": "322",
+   "name_fi": "Kemiönsaari",
+   "region_code": "02",
+   "region_fi": "Varsinais-Suomi"
+  },
+  {
+   "code": "398",
+   "name_fi": "Lahti",
+   "region_code": "07",
+   "region_fi": "Päijät-Häme"
+  },
+  {
+   "code": "399",
+   "name_fi": "Laihia",
+   "region_code": "15",
+   "region_fi": "Pohjanmaa"
+  },
+  {
+   "code": "400",
+   "name_fi": "Laitila",
+   "region_code": "02",
+   "region_fi": "Varsinais-Suomi"
+  },
+  {
+   "code": "402",
+   "name_fi": "Lapinlahti",
+   "region_code": "11",
+   "region_fi": "Pohjois-Savo"
+  },
+  {
+   "code": "403",
+   "name_fi": "Lappajärvi",
+   "region_code": "14",
+   "region_fi": "Etelä-Pohjanmaa"
+  },
+  {
+   "code": "405",
+   "name_fi": "Lappeenranta",
+   "region_code": "09",
+   "region_fi": "Etelä-Karjala"
+  },
+  {
+   "code": "407",
+   "name_fi": "Lapinjärvi",
+   "region_code": "01",
+   "region_fi": "Uusimaa"
+  },
+  {
+   "code": "408",
+   "name_fi": "Lapua",
+   "region_code": "14",
+   "region_fi": "Etelä-Pohjanmaa"
+  },
+  {
+   "code": "410",
+   "name_fi": "Laukaa",
+   "region_code": "13",
+   "region_fi": "Keski-Suomi"
+  },
+  {
+   "code": "416",
+   "name_fi": "Lemi",
+   "region_code": "09",
+   "region_fi": "Etelä-Karjala"
+  },
+  {
+   "code": "417",
+   "name_fi": "Lemland",
+   "region_code": "21",
+   "region_fi": "Ahvenanmaa"
+  },
+  {
+   "code": "418",
+   "name_fi": "Lempäälä",
+   "region_code": "06",
+   "region_fi": "Pirkanmaa"
+  },
+  {
+   "code": "420",
+   "name_fi": "Leppävirta",
+   "region_code": "11",
+   "region_fi": "Pohjois-Savo"
+  },
+  {
+   "code": "421",
+   "name_fi": "Lestijärvi",
+   "region_code": "16",
+   "region_fi": "Keski-Pohjanmaa"
+  },
+  {
+   "code": "422",
+   "name_fi": "Lieksa",
+   "region_code": "12",
+   "region_fi": "Pohjois-Karjala"
+  },
+  {
+   "code": "423",
+   "name_fi": "Lieto",
+   "region_code": "02",
+   "region_fi": "Varsinais-Suomi"
+  },
+  {
+   "code": "425",
+   "name_fi": "Liminka",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "426",
+   "name_fi": "Liperi",
+   "region_code": "12",
+   "region_fi": "Pohjois-Karjala"
+  },
+  {
+   "code": "430",
+   "name_fi": "Loimaa",
+   "region_code": "02",
+   "region_fi": "Varsinais-Suomi"
+  },
+  {
+   "code": "433",
+   "name_fi": "Loppi",
+   "region_code": "05",
+   "region_fi": "Kanta-Häme"
+  },
+  {
+   "code": "434",
+   "name_fi": "Loviisa",
+   "region_code": "01",
+   "region_fi": "Uusimaa"
+  },
+  {
+   "code": "435",
+   "name_fi": "Luhanka",
+   "region_code": "13",
+   "region_fi": "Keski-Suomi"
+  },
+  {
+   "code": "436",
+   "name_fi": "Lumijoki",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "438",
+   "name_fi": "Lumparland",
+   "region_code": "21",
+   "region_fi": "Ahvenanmaa"
+  },
+  {
+   "code": "440",
+   "name_fi": "Luoto",
+   "region_code": "15",
+   "region_fi": "Pohjanmaa"
+  },
+  {
+   "code": "441",
+   "name_fi": "Luumäki",
+   "region_code": "09",
+   "region_fi": "Etelä-Karjala"
+  },
+  {
+   "code": "444",
+   "name_fi": "Lohja",
+   "region_code": "01",
+   "region_fi": "Uusimaa"
+  },
+  {
+   "code": "445",
+   "name_fi": "Parainen",
+   "region_code": "02",
+   "region_fi": "Varsinais-Suomi"
+  },
+  {
+   "code": "475",
+   "name_fi": "Maalahti",
+   "region_code": "15",
+   "region_fi": "Pohjanmaa"
+  },
+  {
+   "code": "478",
+   "name_fi": "Maarianhamina - Mariehamn",
+   "region_code": "21",
+   "region_fi": "Ahvenanmaa"
+  },
+  {
+   "code": "480",
+   "name_fi": "Marttila",
+   "region_code": "02",
+   "region_fi": "Varsinais-Suomi"
+  },
+  {
+   "code": "481",
+   "name_fi": "Masku",
+   "region_code": "02",
+   "region_fi": "Varsinais-Suomi"
+  },
+  {
+   "code": "483",
+   "name_fi": "Merijärvi",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "484",
+   "name_fi": "Merikarvia",
+   "region_code": "04",
+   "region_fi": "Satakunta"
+  },
+  {
+   "code": "489",
+   "name_fi": "Miehikkälä",
+   "region_code": "08",
+   "region_fi": "Kymenlaakso"
+  },
+  {
+   "code": "491",
+   "name_fi": "Mikkeli",
+   "region_code": "10",
+   "region_fi": "Etelä-Savo"
+  },
+  {
+   "code": "494",
+   "name_fi": "Muhos",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "495",
+   "name_fi": "Multia",
+   "region_code": "13",
+   "region_fi": "Keski-Suomi"
+  },
+  {
+   "code": "498",
+   "name_fi": "Muonio",
+   "region_code": "19",
+   "region_fi": "Lappi"
+  },
+  {
+   "code": "499",
+   "name_fi": "Mustasaari",
+   "region_code": "15",
+   "region_fi": "Pohjanmaa"
+  },
+  {
+   "code": "500",
+   "name_fi": "Muurame",
+   "region_code": "13",
+   "region_fi": "Keski-Suomi"
+  },
+  {
+   "code": "503",
+   "name_fi": "Mynämäki",
+   "region_code": "02",
+   "region_fi": "Varsinais-Suomi"
+  },
+  {
+   "code": "504",
+   "name_fi": "Myrskylä",
+   "region_code": "01",
+   "region_fi": "Uusimaa"
+  },
+  {
+   "code": "505",
+   "name_fi": "Mäntsälä",
+   "region_code": "01",
+   "region_fi": "Uusimaa"
+  },
+  {
+   "code": "507",
+   "name_fi": "Mäntyharju",
+   "region_code": "10",
+   "region_fi": "Etelä-Savo"
+  },
+  {
+   "code": "508",
+   "name_fi": "Mänttä-Vilppula",
+   "region_code": "06",
+   "region_fi": "Pirkanmaa"
+  },
+  {
+   "code": "529",
+   "name_fi": "Naantali",
+   "region_code": "02",
+   "region_fi": "Varsinais-Suomi"
+  },
+  {
+   "code": "531",
+   "name_fi": "Nakkila",
+   "region_code": "04",
+   "region_fi": "Satakunta"
+  },
+  {
+   "code": "535",
+   "name_fi": "Nivala",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "536",
+   "name_fi": "Nokia",
+   "region_code": "06",
+   "region_fi": "Pirkanmaa"
+  },
+  {
+   "code": "538",
+   "name_fi": "Nousiainen",
+   "region_code": "02",
+   "region_fi": "Varsinais-Suomi"
+  },
+  {
+   "code": "541",
+   "name_fi": "Nurmes",
+   "region_code": "12",
+   "region_fi": "Pohjois-Karjala"
+  },
+  {
+   "code": "543",
+   "name_fi": "Nurmijärvi",
+   "region_code": "01",
+   "region_fi": "Uusimaa"
+  },
+  {
+   "code": "545",
+   "name_fi": "Närpiö",
+   "region_code": "15",
+   "region_fi": "Pohjanmaa"
+  },
+  {
+   "code": "560",
+   "name_fi": "Orimattila",
+   "region_code": "07",
+   "region_fi": "Päijät-Häme"
+  },
+  {
+   "code": "561",
+   "name_fi": "Oripää",
+   "region_code": "02",
+   "region_fi": "Varsinais-Suomi"
+  },
+  {
+   "code": "562",
+   "name_fi": "Orivesi",
+   "region_code": "06",
+   "region_fi": "Pirkanmaa"
+  },
+  {
+   "code": "563",
+   "name_fi": "Oulainen",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "564",
+   "name_fi": "Oulu",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "576",
+   "name_fi": "Padasjoki",
+   "region_code": "07",
+   "region_fi": "Päijät-Häme"
+  },
+  {
+   "code": "577",
+   "name_fi": "Paimio",
+   "region_code": "02",
+   "region_fi": "Varsinais-Suomi"
+  },
+  {
+   "code": "578",
+   "name_fi": "Paltamo",
+   "region_code": "18",
+   "region_fi": "Kainuu"
+  },
+  {
+   "code": "580",
+   "name_fi": "Parikkala",
+   "region_code": "09",
+   "region_fi": "Etelä-Karjala"
+  },
+  {
+   "code": "581",
+   "name_fi": "Parkano",
+   "region_code": "06",
+   "region_fi": "Pirkanmaa"
+  },
+  {
+   "code": "583",
+   "name_fi": "Pelkosenniemi",
+   "region_code": "19",
+   "region_fi": "Lappi"
+  },
+  {
+   "code": "584",
+   "name_fi": "Perho",
+   "region_code": "16",
+   "region_fi": "Keski-Pohjanmaa"
+  },
+  {
+   "code": "592",
+   "name_fi": "Petäjävesi",
+   "region_code": "13",
+   "region_fi": "Keski-Suomi"
+  },
+  {
+   "code": "593",
+   "name_fi": "Pieksämäki",
+   "region_code": "10",
+   "region_fi": "Etelä-Savo"
+  },
+  {
+   "code": "595",
+   "name_fi": "Pielavesi",
+   "region_code": "11",
+   "region_fi": "Pohjois-Savo"
+  },
+  {
+   "code": "598",
+   "name_fi": "Pietarsaari",
+   "region_code": "15",
+   "region_fi": "Pohjanmaa"
+  },
+  {
+   "code": "599",
+   "name_fi": "Pedersören kunta",
+   "region_code": "15",
+   "region_fi": "Pohjanmaa"
+  },
+  {
+   "code": "601",
+   "name_fi": "Pihtipudas",
+   "region_code": "13",
+   "region_fi": "Keski-Suomi"
+  },
+  {
+   "code": "604",
+   "name_fi": "Pirkkala",
+   "region_code": "06",
+   "region_fi": "Pirkanmaa"
+  },
+  {
+   "code": "607",
+   "name_fi": "Polvijärvi",
+   "region_code": "12",
+   "region_fi": "Pohjois-Karjala"
+  },
+  {
+   "code": "608",
+   "name_fi": "Pomarkku",
+   "region_code": "04",
+   "region_fi": "Satakunta"
+  },
+  {
+   "code": "609",
+   "name_fi": "Pori",
+   "region_code": "04",
+   "region_fi": "Satakunta"
+  },
+  {
+   "code": "611",
+   "name_fi": "Pornainen",
+   "region_code": "01",
+   "region_fi": "Uusimaa"
+  },
+  {
+   "code": "614",
+   "name_fi": "Posio",
+   "region_code": "19",
+   "region_fi": "Lappi"
+  },
+  {
+   "code": "615",
+   "name_fi": "Pudasjärvi",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "616",
+   "name_fi": "Pukkila",
+   "region_code": "01",
+   "region_fi": "Uusimaa"
+  },
+  {
+   "code": "619",
+   "name_fi": "Punkalaidun",
+   "region_code": "06",
+   "region_fi": "Pirkanmaa"
+  },
+  {
+   "code": "620",
+   "name_fi": "Puolanka",
+   "region_code": "18",
+   "region_fi": "Kainuu"
+  },
+  {
+   "code": "623",
+   "name_fi": "Puumala",
+   "region_code": "10",
+   "region_fi": "Etelä-Savo"
+  },
+  {
+   "code": "624",
+   "name_fi": "Pyhtää",
+   "region_code": "08",
+   "region_fi": "Kymenlaakso"
+  },
+  {
+   "code": "625",
+   "name_fi": "Pyhäjoki",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "626",
+   "name_fi": "Pyhäjärvi",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "630",
+   "name_fi": "Pyhäntä",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "631",
+   "name_fi": "Pyhäranta",
+   "region_code": "02",
+   "region_fi": "Varsinais-Suomi"
+  },
+  {
+   "code": "635",
+   "name_fi": "Pälkäne",
+   "region_code": "06",
+   "region_fi": "Pirkanmaa"
+  },
+  {
+   "code": "636",
+   "name_fi": "Pöytyä",
+   "region_code": "02",
+   "region_fi": "Varsinais-Suomi"
+  },
+  {
+   "code": "638",
+   "name_fi": "Porvoo",
+   "region_code": "01",
+   "region_fi": "Uusimaa"
+  },
+  {
+   "code": "678",
+   "name_fi": "Raahe",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "680",
+   "name_fi": "Raisio",
+   "region_code": "02",
+   "region_fi": "Varsinais-Suomi"
+  },
+  {
+   "code": "681",
+   "name_fi": "Rantasalmi",
+   "region_code": "10",
+   "region_fi": "Etelä-Savo"
+  },
+  {
+   "code": "683",
+   "name_fi": "Ranua",
+   "region_code": "19",
+   "region_fi": "Lappi"
+  },
+  {
+   "code": "684",
+   "name_fi": "Rauma",
+   "region_code": "04",
+   "region_fi": "Satakunta"
+  },
+  {
+   "code": "686",
+   "name_fi": "Rautalampi",
+   "region_code": "11",
+   "region_fi": "Pohjois-Savo"
+  },
+  {
+   "code": "687",
+   "name_fi": "Rautavaara",
+   "region_code": "11",
+   "region_fi": "Pohjois-Savo"
+  },
+  {
+   "code": "689",
+   "name_fi": "Rautjärvi",
+   "region_code": "09",
+   "region_fi": "Etelä-Karjala"
+  },
+  {
+   "code": "691",
+   "name_fi": "Reisjärvi",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "694",
+   "name_fi": "Riihimäki",
+   "region_code": "05",
+   "region_fi": "Kanta-Häme"
+  },
+  {
+   "code": "697",
+   "name_fi": "Ristijärvi",
+   "region_code": "18",
+   "region_fi": "Kainuu"
+  },
+  {
+   "code": "698",
+   "name_fi": "Rovaniemi",
+   "region_code": "19",
+   "region_fi": "Lappi"
+  },
+  {
+   "code": "700",
+   "name_fi": "Ruokolahti",
+   "region_code": "09",
+   "region_fi": "Etelä-Karjala"
+  },
+  {
+   "code": "702",
+   "name_fi": "Ruovesi",
+   "region_code": "06",
+   "region_fi": "Pirkanmaa"
+  },
+  {
+   "code": "704",
+   "name_fi": "Rusko",
+   "region_code": "02",
+   "region_fi": "Varsinais-Suomi"
+  },
+  {
+   "code": "707",
+   "name_fi": "Rääkkylä",
+   "region_code": "12",
+   "region_fi": "Pohjois-Karjala"
+  },
+  {
+   "code": "710",
+   "name_fi": "Raasepori",
+   "region_code": "01",
+   "region_fi": "Uusimaa"
+  },
+  {
+   "code": "729",
+   "name_fi": "Saarijärvi",
+   "region_code": "13",
+   "region_fi": "Keski-Suomi"
+  },
+  {
+   "code": "732",
+   "name_fi": "Salla",
+   "region_code": "19",
+   "region_fi": "Lappi"
+  },
+  {
+   "code": "734",
+   "name_fi": "Salo",
+   "region_code": "02",
+   "region_fi": "Varsinais-Suomi"
+  },
+  {
+   "code": "736",
+   "name_fi": "Saltvik",
+   "region_code": "21",
+   "region_fi": "Ahvenanmaa"
+  },
+  {
+   "code": "738",
+   "name_fi": "Sauvo",
+   "region_code": "02",
+   "region_fi": "Varsinais-Suomi"
+  },
+  {
+   "code": "739",
+   "name_fi": "Savitaipale",
+   "region_code": "09",
+   "region_fi": "Etelä-Karjala"
+  },
+  {
+   "code": "740",
+   "name_fi": "Savonlinna",
+   "region_code": "10",
+   "region_fi": "Etelä-Savo"
+  },
+  {
+   "code": "742",
+   "name_fi": "Savukoski",
+   "region_code": "19",
+   "region_fi": "Lappi"
+  },
+  {
+   "code": "743",
+   "name_fi": "Seinäjoki",
+   "region_code": "14",
+   "region_fi": "Etelä-Pohjanmaa"
+  },
+  {
+   "code": "746",
+   "name_fi": "Sievi",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "747",
+   "name_fi": "Siikainen",
+   "region_code": "04",
+   "region_fi": "Satakunta"
+  },
+  {
+   "code": "748",
+   "name_fi": "Siikajoki",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "749",
+   "name_fi": "Siilinjärvi",
+   "region_code": "11",
+   "region_fi": "Pohjois-Savo"
+  },
+  {
+   "code": "751",
+   "name_fi": "Simo",
+   "region_code": "19",
+   "region_fi": "Lappi"
+  },
+  {
+   "code": "753",
+   "name_fi": "Sipoo",
+   "region_code": "01",
+   "region_fi": "Uusimaa"
+  },
+  {
+   "code": "755",
+   "name_fi": "Siuntio",
+   "region_code": "01",
+   "region_fi": "Uusimaa"
+  },
+  {
+   "code": "758",
+   "name_fi": "Sodankylä",
+   "region_code": "19",
+   "region_fi": "Lappi"
+  },
+  {
+   "code": "759",
+   "name_fi": "Soini",
+   "region_code": "14",
+   "region_fi": "Etelä-Pohjanmaa"
+  },
+  {
+   "code": "761",
+   "name_fi": "Somero",
+   "region_code": "02",
+   "region_fi": "Varsinais-Suomi"
+  },
+  {
+   "code": "762",
+   "name_fi": "Sonkajärvi",
+   "region_code": "11",
+   "region_fi": "Pohjois-Savo"
+  },
+  {
+   "code": "765",
+   "name_fi": "Sotkamo",
+   "region_code": "18",
+   "region_fi": "Kainuu"
+  },
+  {
+   "code": "766",
+   "name_fi": "Sottunga",
+   "region_code": "21",
+   "region_fi": "Ahvenanmaa"
+  },
+  {
+   "code": "768",
+   "name_fi": "Sulkava",
+   "region_code": "10",
+   "region_fi": "Etelä-Savo"
+  },
+  {
+   "code": "771",
+   "name_fi": "Sund",
+   "region_code": "21",
+   "region_fi": "Ahvenanmaa"
+  },
+  {
+   "code": "777",
+   "name_fi": "Suomussalmi",
+   "region_code": "18",
+   "region_fi": "Kainuu"
+  },
+  {
+   "code": "778",
+   "name_fi": "Suonenjoki",
+   "region_code": "11",
+   "region_fi": "Pohjois-Savo"
+  },
+  {
+   "code": "781",
+   "name_fi": "Sysmä",
+   "region_code": "07",
+   "region_fi": "Päijät-Häme"
+  },
+  {
+   "code": "783",
+   "name_fi": "Säkylä",
+   "region_code": "04",
+   "region_fi": "Satakunta"
+  },
+  {
+   "code": "785",
+   "name_fi": "Vaala",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "790",
+   "name_fi": "Sastamala",
+   "region_code": "06",
+   "region_fi": "Pirkanmaa"
+  },
+  {
+   "code": "791",
+   "name_fi": "Siikalatva",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "831",
+   "name_fi": "Taipalsaari",
+   "region_code": "09",
+   "region_fi": "Etelä-Karjala"
+  },
+  {
+   "code": "832",
+   "name_fi": "Taivalkoski",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "833",
+   "name_fi": "Taivassalo",
+   "region_code": "02",
+   "region_fi": "Varsinais-Suomi"
+  },
+  {
+   "code": "834",
+   "name_fi": "Tammela",
+   "region_code": "05",
+   "region_fi": "Kanta-Häme"
+  },
+  {
+   "code": "837",
+   "name_fi": "Tampere",
+   "region_code": "06",
+   "region_fi": "Pirkanmaa"
+  },
+  {
+   "code": "844",
+   "name_fi": "Tervo",
+   "region_code": "11",
+   "region_fi": "Pohjois-Savo"
+  },
+  {
+   "code": "845",
+   "name_fi": "Tervola",
+   "region_code": "19",
+   "region_fi": "Lappi"
+  },
+  {
+   "code": "846",
+   "name_fi": "Teuva",
+   "region_code": "14",
+   "region_fi": "Etelä-Pohjanmaa"
+  },
+  {
+   "code": "848",
+   "name_fi": "Tohmajärvi",
+   "region_code": "12",
+   "region_fi": "Pohjois-Karjala"
+  },
+  {
+   "code": "849",
+   "name_fi": "Toholampi",
+   "region_code": "16",
+   "region_fi": "Keski-Pohjanmaa"
+  },
+  {
+   "code": "850",
+   "name_fi": "Toivakka",
+   "region_code": "13",
+   "region_fi": "Keski-Suomi"
+  },
+  {
+   "code": "851",
+   "name_fi": "Tornio",
+   "region_code": "19",
+   "region_fi": "Lappi"
+  },
+  {
+   "code": "853",
+   "name_fi": "Turku",
+   "region_code": "02",
+   "region_fi": "Varsinais-Suomi"
+  },
+  {
+   "code": "854",
+   "name_fi": "Pello",
+   "region_code": "19",
+   "region_fi": "Lappi"
+  },
+  {
+   "code": "857",
+   "name_fi": "Tuusniemi",
+   "region_code": "11",
+   "region_fi": "Pohjois-Savo"
+  },
+  {
+   "code": "858",
+   "name_fi": "Tuusula",
+   "region_code": "01",
+   "region_fi": "Uusimaa"
+  },
+  {
+   "code": "859",
+   "name_fi": "Tyrnävä",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "886",
+   "name_fi": "Ulvila",
+   "region_code": "04",
+   "region_fi": "Satakunta"
+  },
+  {
+   "code": "887",
+   "name_fi": "Urjala",
+   "region_code": "06",
+   "region_fi": "Pirkanmaa"
+  },
+  {
+   "code": "889",
+   "name_fi": "Utajärvi",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "890",
+   "name_fi": "Utsjoki",
+   "region_code": "19",
+   "region_fi": "Lappi"
+  },
+  {
+   "code": "892",
+   "name_fi": "Uurainen",
+   "region_code": "13",
+   "region_fi": "Keski-Suomi"
+  },
+  {
+   "code": "893",
+   "name_fi": "Uusikaarlepyy",
+   "region_code": "15",
+   "region_fi": "Pohjanmaa"
+  },
+  {
+   "code": "895",
+   "name_fi": "Uusikaupunki",
+   "region_code": "02",
+   "region_fi": "Varsinais-Suomi"
+  },
+  {
+   "code": "905",
+   "name_fi": "Vaasa",
+   "region_code": "15",
+   "region_fi": "Pohjanmaa"
+  },
+  {
+   "code": "908",
+   "name_fi": "Valkeakoski",
+   "region_code": "06",
+   "region_fi": "Pirkanmaa"
+  },
+  {
+   "code": "915",
+   "name_fi": "Varkaus",
+   "region_code": "11",
+   "region_fi": "Pohjois-Savo"
+  },
+  {
+   "code": "918",
+   "name_fi": "Vehmaa",
+   "region_code": "02",
+   "region_fi": "Varsinais-Suomi"
+  },
+  {
+   "code": "921",
+   "name_fi": "Vesanto",
+   "region_code": "11",
+   "region_fi": "Pohjois-Savo"
+  },
+  {
+   "code": "922",
+   "name_fi": "Vesilahti",
+   "region_code": "06",
+   "region_fi": "Pirkanmaa"
+  },
+  {
+   "code": "924",
+   "name_fi": "Veteli",
+   "region_code": "16",
+   "region_fi": "Keski-Pohjanmaa"
+  },
+  {
+   "code": "925",
+   "name_fi": "Vieremä",
+   "region_code": "11",
+   "region_fi": "Pohjois-Savo"
+  },
+  {
+   "code": "927",
+   "name_fi": "Vihti",
+   "region_code": "01",
+   "region_fi": "Uusimaa"
+  },
+  {
+   "code": "931",
+   "name_fi": "Viitasaari",
+   "region_code": "13",
+   "region_fi": "Keski-Suomi"
+  },
+  {
+   "code": "934",
+   "name_fi": "Vimpeli",
+   "region_code": "14",
+   "region_fi": "Etelä-Pohjanmaa"
+  },
+  {
+   "code": "935",
+   "name_fi": "Virolahti",
+   "region_code": "08",
+   "region_fi": "Kymenlaakso"
+  },
+  {
+   "code": "936",
+   "name_fi": "Virrat",
+   "region_code": "06",
+   "region_fi": "Pirkanmaa"
+  },
+  {
+   "code": "941",
+   "name_fi": "Vårdö",
+   "region_code": "21",
+   "region_fi": "Ahvenanmaa"
+  },
+  {
+   "code": "946",
+   "name_fi": "Vöyri",
+   "region_code": "15",
+   "region_fi": "Pohjanmaa"
+  },
+  {
+   "code": "976",
+   "name_fi": "Ylitornio",
+   "region_code": "19",
+   "region_fi": "Lappi"
+  },
+  {
+   "code": "977",
+   "name_fi": "Ylivieska",
+   "region_code": "17",
+   "region_fi": "Pohjois-Pohjanmaa"
+  },
+  {
+   "code": "980",
+   "name_fi": "Ylöjärvi",
+   "region_code": "06",
+   "region_fi": "Pirkanmaa"
+  },
+  {
+   "code": "981",
+   "name_fi": "Ypäjä",
+   "region_code": "05",
+   "region_fi": "Kanta-Häme"
+  },
+  {
+   "code": "989",
+   "name_fi": "Ähtäri",
+   "region_code": "14",
+   "region_fi": "Etelä-Pohjanmaa"
+  },
+  {
+   "code": "992",
+   "name_fi": "Äänekoski",
+   "region_code": "13",
+   "region_fi": "Keski-Suomi"
+  }
+ ]
+}

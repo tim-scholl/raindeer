@@ -3,6 +3,8 @@
   "skipToContent": "Hoppa till innehållet",
   "navLabel": "Huvudmeny",
   "more": "Mer",
+  "account": "Konto",
+  "close": "Stäng",
   "nav": {
     "now": "Nu",
     "benefits": "Förmåner",
@@ -12,5 +14,16 @@
     "drafts": "Utkast",
     "yourFile": "Din mapp",
     "settings": "Inställningar"
+  },
+  "theme": {
+    "label": "Utseende",
+    "light": "Ljust",
+    "dark": "Mörkt",
+    "system": "System"
+  },
+  "counts": {
+    "documents": "{count} att granska",
+    "drafts": "{count} väntar på dig",
+    "timeline": "{count, plural, one {# öppen tidsfrist} other {# öppna tidsfrister}}"
   }
 }

@@ -58,6 +58,67 @@ one or more golden sources and `just documents`, then `just eval extraction --re
 owner (it records the cassettes the tests replay) and the report reviewed against the
 thresholds.
 
+## Scenario specs
+
+`scenarios/<type>.yaml`, one per What if type (ADR-0029): `take_job`, `job_ends`,
+`move_or_rent_change`, `household_change`. `raindeer.scenarios.catalog` loads the specs at start-up
+and refuses one that breaks the format below; `GET /v1/catalog` serves each as `ScenarioSpecView`
+(inputs, what-changes codes and sources, the facts a confirmation creates), without working texts
+and golden cases. The models are `raindeer.domain.scenarios`; the form, the scenario engine
+(task 6.10) and `confirm_life_event` (task 6.11) all read the spec.
+
+- `type` (the file name), `version`, `description` (working text for the reviewer)
+- `inputs`: `name`, `kind`, `required` (default true), `default_from` (the fact key whose current
+  value fills the form in) and the kind's limits:
+  - `money`: `minimum`, `maximum`, whole euros (an answer may have cents)
+  - `integer`: `minimum`, `maximum`
+  - `month`: `min_offset`, `max_offset`, months from the current month, 0 to 3 (D21: the start is
+    this month or one of the next three); an answer is the first day of a month
+  - `choice`: `codes`, two or more
+  - `boolean`, `municipality` (Statistics Finland's three digits): none
+  `default_from` must be a registered fact key of the type the kind feeds (a month has none). An
+  input that no change or condition uses is refused
+- `changes`: the facts the inputs set, resolved by `resolve_changes` for the scenario engine and
+  for confirmation:
+  - `fact_key` (registered), `mode` (`set`, or `add` to the household's value: a second job beside
+    the first; an amount or a count only)
+  - `value`: `{input: <name>}`, `{input: <choice>, map: {<code>: <code>}}` (a choice to a code
+    fact) or `{constant: <value>}` (euros for money)
+  - `from_month`: `{input: <month input>, offset: <months>}`
+  - `months`: for a periodic fact (income), how many months it holds, 1 to 6 (the horizon):
+    `{constant: 6}` or an input mapped to months; a fact that isn't periodic has none and holds
+    until changed
+  - `when`: `{input: <name>, equals: <value>}`, for a fact that two changes set. A fact set more
+    than once needs a `when` on each
+  - `restore_after` (a periodic change only): `{}` or `{unless: {input: <name>, equals:
+    <value>}}`. The month after the change's months gets back the value the rules read before the
+    change, so confirming doesn't carry the change on (income is carried forward, D17); not when
+    `unless` holds. `take_job` uses it unless the job lasts until further notice (owner, task
+    6.11)
+- `what_changes`: the items the result lists; the text of each is in the i18n files under its
+  `code`, `text_en` is the working text:
+  - `kind`: `calculated` (a number or comparison the engine works out; the trace is its source, so
+    it has none), `your_action` (something to do) or `reminder` (something to know); the last two
+    cite a corpus section
+  - `source`: `statute` (in the corpus registry), `section` and a `quote` in `fi` and `sv`;
+    `tests/corpus/test_corpus_scenario_citations.py` checks on the fixtures that the section is
+    served today in both languages with the quote
+  - `when`: `{benefits: [<codes>]}` (the household has one of them), and/or an input condition
+- `on_confirm`: `facts`, exactly the fact keys of `changes` (a fact is created when one of its
+  changes applies to the inputs; they are created as confirmed facts told by the user: a
+  periodic fact for each of its months and its restore month, superseding that month's confirmed
+  fact; any other fact replacing the key's as an onboarding answer does, so a scenario with such
+  a change can be confirmed only from its first month on), and
+  `obligations` (each with a `code` and a `source`; none in v1, because no recurring duty of these
+  changes is in the corpus)
+- `golden_cases` (two or more): `name`, `current_month`, `inputs` and the `changes` resolving them
+  must give (`fact_key`, `mode`, `value`, `first_month`, `months`, `restore_month`); the loader
+  resolves each
+
+Adding a scenario type: a `ScenarioType` value, the spec, its i18n texts for the form and every
+`code` of `what_changes`, and the scenario engine's golden cases. The owner signs off the
+what-changes items and their sections before they are shown.
+
 ## Draft specs
 
 `drafts/<type>.yaml`, one per draft type with a spec (ADR-0025); phase 7 specifies `appeal`,

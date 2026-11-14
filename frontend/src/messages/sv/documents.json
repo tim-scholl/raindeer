@@ -2,6 +2,7 @@
   "upload": {
     "title": "Lägg till ett dokument",
     "hint": "PDF, JPEG eller PNG, högst 20 MB. Släpp en fil här eller välj en.",
+    "formats": "PDF, JPEG eller PNG, högst 20 MB.",
     "choose": "Välj en fil",
     "uploading": "Skickar…",
     "oneAtATime": "Lägg till en fil i taget.",
@@ -15,33 +16,48 @@
       "unreadable_pdf": "PDF-filen kan inte öppnas. Den kan vara skadad.",
       "storage_unavailable": "Filen kunde inte sparas just nu. Försök igen om en stund."
     },
-    "added": "Dokumentet har lagts till. Det läses nu."
+    "added": "Dokumentet har lagts till. Det läses nu.",
+    "drop": "Släpp filen för att lägga till den"
   },
   "list": {
     "loading": "Dina dokument laddas…",
-    "empty": "Inga dokument ännu. Lägg till ditt första ovan.",
+    "empty": "Inga dokument ännu",
     "received": "Mottaget {date}",
-    "newDocument": "Nytt dokument"
+    "newDocument": "Nytt dokument",
+    "needsYou": "Väntar på dig",
+    "filter": "Visa dokument",
+    "all": "Alla",
+    "kind": {
+      "letters": "Beslut och brev",
+      "income": "Inkomster",
+      "housing": "Boende",
+      "expenses": "Utgifter",
+      "other": "Övriga"
+    }
   },
   "status": {
     "received": "Väntar på att läsas",
     "parsing": "Läses",
     "extracted": "Klart för din granskning",
     "reviewed": "Granskat",
-    "failed": "Kunde inte läsas"
+    "failed": "Kunde inte läsas",
+    "notRead": "Sparat, inte läst"
   },
   "delayed": "Läsningen tar längre tid än vanligt. Den fortsätter av sig själv.",
   "failure": {
     "unreadable": "Texten i filen kunde inte läsas.",
     "not_recognized": "Dokumenttypen kändes inte igen.",
-    "unsupported_type": "Den här typen av dokument stöds inte ännu.",
+    "unsupported_type": "rAIndeer läser inte den här typen av dokument ännu. Det finns kvar bland dina dokument.",
     "extraction_failed": "Uppgifterna kunde inte läsas ur dokumentet.",
     "models_unavailable": "Lästjänsten var inte tillgänglig."
   },
   "detail": {
     "loading": "Dokumentet laddas…",
     "back": "Alla dokument",
+    "document": "Det här dokumentet",
     "download": "Ladda ner originalet",
+    "original": "Originalet",
+    "openOriginal": "Öppna originalet",
     "facts": "Lästa uppgifter",
     "decisions": "Beslut",
     "missing": "Uppgifter som inte hittades",

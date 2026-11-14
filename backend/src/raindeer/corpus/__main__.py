@@ -11,14 +11,16 @@ need the gateway settings (`RAINDEER_LLM_BASE_URL`, `RAINDEER_LLM_API_KEY`), as 
 do. `--backfill` gives stored section versions the stages' rows they lack (references, chunks of
 the current format; task 5.15) before the embedding; on a database synced from the fixtures,
 `--fixtures --backfill` replays the cassette like a fresh sync. Prints the run report; `--report`
-also writes it to `evals/reports/corpus-sync-<date>.md`.
+also writes it to `evals/reports/corpus-sync-<date>.md`. `--parameters` syncs nothing and seeds
+`corpus/parameters.yaml` through `seed_parameters` (task 6.1), on a synced corpus; no model.
 
 Exit code 0 when every statute synced and every chunk has a vector; 1 when Finlex didn't serve a
 listed version (statutes synced before it stay written, nothing is embedded); 2 on a missing
 setting or a wrong option; 3 when the statutes are written but the embedding model was
 unavailable or the gateway's budget is spent (the next run fills the vectors; a `--reembed` needs
 another `--reembed`), or a recording was cut short; 4 when the fixture cassette has no answer
-(statutes stay written).
+(statutes stay written); 5 when the parameter seed was refused (every problem printed, nothing
+written).
 """
 
 import argparse
@@ -32,6 +34,12 @@ from typing import Final
 from raindeer.commands._framework.context import HELSINKI, Actor, Clock, SystemClock
 from raindeer.commands.corpus.backfill_stages import BackfillStage
 from raindeer.commands.corpus.embed_chunks import EmbedOutcome, embed_chunks
+from raindeer.commands.corpus.seed_parameters import (
+    ParameterSeedError,
+    SeedOutcome,
+    load_seed,
+    seed_parameters,
+)
 from raindeer.config import LlmReplayMode, Settings, get_settings
 from raindeer.corpus.finlex import FinlexClient, FinlexConfigMissingError
 from raindeer.corpus.ingest import (
@@ -166,6 +174,30 @@ def _record_main() -> int:
     return 0
 
 
+async def _seed_parameters(clock: Clock) -> SeedOutcome:
+    engine = create_engine(get_settings())
+    try:
+        return await seed_parameters(
+            create_session_factory(engine), load_seed(), actor=ACTOR, clock=clock
+        )
+    finally:
+        await engine.dispose()
+
+
+def _parameters_main(clock: Clock) -> int:
+    try:
+        outcome = asyncio.run(_seed_parameters(clock))
+    except ParameterSeedError as error:
+        print(f"corpus-sync: {error}", file=sys.stderr)
+        return 5
+    counts = outcome.counts
+    print(
+        f"corpus-sync: parameters: {counts['parameters_new']} new, "
+        f"{counts['parameters_updated']} updated, {counts['parameters_same']} unchanged"
+    )
+    return 0
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="corpus-sync", description="Sync the corpus acts into the database (task 5.7)."
@@ -199,12 +231,23 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="with --fixtures: record the embedding cassette live; writes no database",
     )
+    parser.add_argument(
+        "--parameters",
+        action="store_true",
+        help="seed corpus/parameters.yaml into a synced corpus instead of syncing (task 6.1)",
+    )
     parser.add_argument("--report-dir", type=Path, default=REPORTS_DIR, help=argparse.SUPPRESS)
     return parser
 
 
 def main(argv: Sequence[str] | None = None, clock: Clock | None = None) -> int:
     args = _parser().parse_args(argv)
+    if args.parameters:
+        sync_options = (args.fixtures, args.statute, args.language, args.report, args.reembed)
+        if any(sync_options) or args.backfill or args.record:
+            print("corpus-sync: --parameters takes no other option", file=sys.stderr)
+            return 2
+        return _parameters_main(clock or SystemClock())
     if args.record:
         if not args.fixtures or args.statute or args.language or args.reembed or args.backfill:
             print(

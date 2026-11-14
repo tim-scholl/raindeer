@@ -28,6 +28,7 @@ from sqlalchemy import (
     literal,
     or_,
     select,
+    tuple_,
     update,
 )
 from sqlalchemy.dialects.postgresql import REGCONFIG, TSQUERY
@@ -46,6 +47,7 @@ from raindeer.domain.corpus import (
     LegalVersion,
     LocatedSection,
     Parameter,
+    ParameterSourceKind,
     SectionRef,
     SectionVersion,
     SectionVersionSource,
@@ -144,6 +146,37 @@ def _document(row: dict[str, Any]) -> LegalDocument:
     return LegalDocument.model_validate(row)
 
 
+# The external source's fields as columns (migration 0011); a corpus source has none of them.
+_EXTERNAL_SOURCE_COLUMNS = {
+    "title": "source_title",
+    "url": "source_url",
+    "published": "source_published",
+    "read_on": "source_read_on",
+    "snapshot": "source_snapshot",
+}
+
+
+def _parameter_row(parameter: Parameter) -> dict[str, Any]:
+    values = _row(parameter)
+    source = values.pop("source")
+    values["source_kind"] = source.kind.value
+    values["source_section_version_id"] = getattr(source, "section_version_id", None)
+    for field, column in _EXTERNAL_SOURCE_COLUMNS.items():
+        values[column] = getattr(source, field, None)
+    return values
+
+
+def _parameter(row: dict[str, Any]) -> Parameter:
+    kind = row.pop("source_kind")
+    section_version_id = row.pop("source_section_version_id")
+    external = {field: row.pop(column) for field, column in _EXTERNAL_SOURCE_COLUMNS.items()}
+    if kind == ParameterSourceKind.CORPUS:
+        row["source"] = {"kind": kind, "section_version_id": section_version_id}
+    else:
+        row["source"] = {"kind": kind, **external}
+    return Parameter.model_validate(row)
+
+
 def _chunk_row(chunk: Chunk) -> dict[str, Any]:
     values = _row(chunk)
     values["embedding"] = None if chunk.embedding is None else list(chunk.embedding)
@@ -234,7 +267,23 @@ class CorpusRepository:
             raise NotFoundError(f"no chunk {chunk.id}")
 
     async def add_parameter(self, parameter: Parameter) -> None:
-        await self._insert(_parameters, _row(parameter))
+        await self._insert(_parameters, _parameter_row(parameter))
+
+    async def update_parameter(self, parameter: Parameter) -> None:
+        """Store everything of `parameter` but its id and `created_at`; `seed_parameters` updates
+        a row by name and period.
+
+        Raises NotFoundError if there is no such row."""
+        values = _parameter_row(parameter)
+        del values["id"], values["created_at"]
+        result = await self._session.execute(
+            update(_parameters)
+            .where(_parameters.c.id == parameter.id)
+            .values(values)
+            .returning(_parameters.c.id)
+        )
+        if result.first() is None:
+            raise NotFoundError(f"no parameter {parameter.id}")
 
     async def add_event(self, event: CorpusEvent) -> None:
         await self._insert(_events, _row(event, json_columns=frozenset({"result"})))
@@ -326,6 +375,36 @@ class CorpusRepository:
         )
         row = await self._one(statement)
         return None if row is None else SectionVersion.model_validate(row)
+
+    async def stored_wordings(
+        self, sections: Collection[tuple[StatuteId, str]], language: Language
+    ) -> dict[tuple[StatuteId, str], list[SectionVersion]]:
+        """Every wording of these sections in the language that isn't superseded, in one query,
+        by (statute, section key). The caller picks the one in force on a day, as
+        `section_version_in_force` does for one section; sections without a wording are absent."""
+        pairs = sorted(set(sections))
+        if not pairs:
+            return {}
+        statement = (
+            select(
+                _section_versions,
+                _documents.c.statute_id.label("located_statute_id"),
+                _sections.c.section_key.label("located_section_key"),
+            )
+            .join(_sections, _sections.c.id == _section_versions.c.section_id)
+            .join(_documents, _documents.c.id == _sections.c.document_id)
+            .where(
+                tuple_(_documents.c.statute_id, _sections.c.section_key).in_(pairs),
+                _section_versions.c.language == language.value,
+                _section_versions.c.superseded_at.is_(None),
+            )
+            .order_by(_section_versions.c.id)
+        )
+        found: dict[tuple[StatuteId, str], list[SectionVersion]] = {}
+        for row in await self._all(statement):
+            key = (row.pop("located_statute_id"), row.pop("located_section_key"))
+            found.setdefault(key, []).append(SectionVersion.model_validate(row))
+        return found
 
     async def has_wording(
         self, statute_id: StatuteId, section_key: str, language: Language
@@ -555,7 +634,7 @@ class CorpusRepository:
         """A parameter in force on `as_of`, only once reviewed (ADR-0021).
 
         Raises MultipleResultsFound if two reviewed periods of one name overlap; the seed
-        (task 5.11) must refuse that."""
+        (`seed_parameters`) refuses that."""
         statement = select(_parameters).where(
             _parameters.c.name == name,
             _parameters.c.reviewed_by.is_not(None),
@@ -563,7 +642,39 @@ class CorpusRepository:
             (_parameters.c.valid_to.is_(None)) | (_parameters.c.valid_to > as_of),
         )
         row = await self._one(statement)
-        return None if row is None else Parameter.model_validate(row).served()
+        return None if row is None else _parameter(row).served()
+
+    async def reviewed_parameters(self, as_of: date) -> list[ServedParameter]:
+        """Every reviewed parameter in force on `as_of`, by name (ADR-0028: the command running
+        the rules loads them)."""
+        statement = (
+            select(_parameters)
+            .where(_parameters.c.reviewed_by.is_not(None), _in_force(_parameters, as_of))
+            .order_by(_parameters.c.name)
+        )
+        return [_parameter(row).served() for row in await self._all(statement)]
+
+    async def reviewed_parameter_periods(self) -> list[ServedParameter]:
+        """Every reviewed period of every parameter, by name and period. The rules pick for each
+        month the period in force, else the latest one on or before it, carried forward as
+        assumed unchanged (D15; `RuleParameters.for_month`)."""
+        statement = (
+            select(_parameters)
+            .where(_parameters.c.reviewed_by.is_not(None))
+            .order_by(_parameters.c.name, _parameters.c.valid_from)
+        )
+        return [_parameter(row).served() for row in await self._all(statement)]
+
+    async def parameters_named(self, names: Collection[str]) -> list[Parameter]:
+        """Every stored period of these parameters, reviewed or not, by name and period."""
+        if not names:
+            return []
+        statement = (
+            select(_parameters)
+            .where(_parameters.c.name.in_(sorted(names)))
+            .order_by(_parameters.c.name, _parameters.c.valid_from)
+        )
+        return [_parameter(row) for row in await self._all(statement)]
 
     async def get_event(self, id: UUID) -> CorpusEvent | None:
         row = await self._one(select(_events).where(_events.c.id == id))

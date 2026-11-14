@@ -2,12 +2,64 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/*
+ * Design tokens, ADR-0031. Every colour token is `light-dark(<light>, <dark>)`: the theme is the
+ * element's `color-scheme`, which follows the system unless `data-theme` (the theme cookie, set
+ * by the root layout) fixes it. Values and their contrast: design-tokens.test.ts.
+ */
+
+/* `dark:` follows the same rule as the tokens: a dark `data-theme`, or a dark system without a
+   light one. Unlike the tokens it doesn't see the nearest region: inside a light region within a
+   dark page it still matches. Components use tokens; `dark:` is for what tokens can't say. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:not([data-theme="light"], [data-theme="light"] *)) {
+      @slot;
+    }
+  }
+}
+
+@theme {
+  /* Spacing rhythm: page gutters, sections, cards, stacked rows. */
+  --spacing-gutter: 1rem;
+  --spacing-page: 2rem;
+  --spacing-section: 2rem;
+  --spacing-card: 1.25rem;
+  --spacing-stack: 0.75rem;
+  /* Motion: answering an action is short (120 to 240 ms); what enters or moves takes the slower
+     step and the entrance easing (ADR-0032). */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 @theme inline {
-  --font-heading: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-heading:
+    var(--font-manrope), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-sans:
-    var(--font-public-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+    var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-wordmark: var(--font-inter), system-ui, sans-serif;
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-wordmark-ai: var(--wordmark-ai);
+  --color-brand-subtle: var(--brand-subtle);
+  --color-brand-subtle-foreground: var(--brand-subtle-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-overlay: var(--overlay);
+  --color-figure: var(--figure);
+  --color-hero-foreground: var(--hero-foreground);
+  --color-hero-muted-foreground: var(--hero-muted-foreground);
+  --color-border-brand: var(--border-brand);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -39,6 +91,10 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
+  --shadow-xs: var(--elevation-1);
+  --shadow-sm: var(--elevation-1);
+  --shadow-md: var(--elevation-2);
+  --shadow-lg: var(--elevation-3);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -48,42 +104,130 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
-  /* docs/design/prototype/README.md; light only, the prototype has no dark theme. */
-  --background: #f4f1ea;
-  --foreground: #1c1f24;
-  --card: #fffefb;
-  --card-foreground: #1c1f24;
-  --popover: #fffefb;
-  --popover-foreground: #1c1f24;
-  --primary: #1d4f91;
-  --primary-foreground: #ffffff;
-  --secondary: #ede9e0;
-  --secondary-foreground: #1c1f24;
-  --muted: #ede9e0;
-  --muted-foreground: #5a5f67;
-  --accent: #e4dfd3;
-  --accent-foreground: #1c1f24;
-  --destructive: oklch(0.577 0.245 27.325);
-  --warning: #faefd8;
-  --warning-foreground: #7a4b00;
-  --border: #dedad0;
-  --input: #cfcabd;
-  --ring: #1d4f91;
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+/* Declared again on every themed region, not only inherited from the root: Tailwind's CSS
+   pipeline turns light-dark() into variables that resolve where a token is declared, so a region
+   with its own data-theme (the component page's panels) needs its own declarations. */
+:root,
+[data-theme] {
+  /* The progress-review deck (October 2026): ground #161826, card #292B31, purple card
+     #2B2741, text #E9E9ED, lavender #D2CEFD. The light ground is a cool neutral (owner, 2026-11-11). */
+  --background: light-dark(#f3f3f8, #161826);
+  --foreground: light-dark(#161826, #e9e9ed);
+  --card: light-dark(#ffffff, #292b31);
+  --card-foreground: var(--foreground);
+  --popover: light-dark(#ffffff, #30323a);
+  --popover-foreground: var(--foreground);
+  /* The brand colour; in the light theme it can't carry text (3.2:1 on a card), so text,
+     links and filled buttons take the primary, a darker step of the same hue. */
+  --brand: light-dark(#9284d9, #9284d9);
+  --brand-foreground: light-dark(#161826, #161826);
+  /* The wordmark's "AI": the brand colour in the dark theme, the primary's step in the light one,
+     so the logo passes axe on every ground (owner, 2026-11-11). */
+  --wordmark-ai: light-dark(#5b4bb7, #9284d9);
+  --brand-subtle: light-dark(#ece9fa, #2b2741);
+  --brand-subtle-foreground: light-dark(#4a3c9e, #d2cefd);
+  --primary: light-dark(#5b4bb7, #a89de3);
+  --primary-foreground: light-dark(#ffffff, #161826);
+  --secondary: light-dark(#eaeaf1, #33353d);
+  --secondary-foreground: var(--foreground);
+  --muted: light-dark(#eaeaf1, #33353d);
+  --muted-foreground: light-dark(#5a5f67, #a9acba);
+  --accent: light-dark(#e1e1eb, #373a44);
+  --accent-foreground: var(--foreground);
+  /* States: a tint and its foreground. Never told by colour alone (WCAG 1.4.1). */
+  --success: light-dark(#e3f2e8, #1f3a2c);
+  --success-foreground: light-dark(#1e6b3a, #7fd4a0);
+  --info: light-dark(#e5ecf8, #1f2a4a);
+  --info-foreground: light-dark(#2f4f9a, #9db8f2);
+  --warning: light-dark(#faefd8, #3a2e14);
+  --warning-foreground: light-dark(#7a4b00, #f2c46b);
+  --danger: light-dark(#fbe6e4, #43201f);
+  --danger-foreground: light-dark(#b42318, #f59b93);
+  --destructive: var(--danger-foreground);
+  /* Decorative lines; a control's boundary takes --input, 3:1 (WCAG 1.4.11). */
+  --border: light-dark(#dcdce6, #3f424d);
+  --input: light-dark(#827d90, #7a7e90);
+  --ring: var(--primary);
+  --overlay: light-dark(rgb(22 24 38 / 0.35), rgb(0 0 0 / 0.55));
+  --chart-1: light-dark(#5b4bb7, #a89de3);
+  --chart-2: light-dark(#2f4f9a, #9db8f2);
+  --chart-3: light-dark(#1e6b3a, #7fd4a0);
+  --chart-4: light-dark(#7a4b00, #f2c46b);
+  --chart-5: light-dark(#b42318, #f59b93);
+  --sidebar: light-dark(#eaeaf1, #1e2030);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  /* Elevation: a shadow in the light theme; in the dark one the lighter surface carries it. */
+  --shadow-color: light-dark(rgb(22 24 38 / 0.08), rgb(0 0 0 / 0.35));
+  --elevation-1: 0 1px 2px var(--shadow-color);
+  --elevation-2: 0 1px 2px var(--shadow-color), 0 4px 12px var(--shadow-color);
+  --elevation-3: 0 2px 4px var(--shadow-color), 0 12px 32px var(--shadow-color);
+  /* Depth, ADR-0032. Text over a gradient or a translucent ground passes the contrast rule at the
+     weakest point of what can be behind it (design-tokens.test.ts). */
+  /* A display figure in the brand hue: the primary's step, which carries text on every ground. */
+  --figure: var(--primary);
+  /* The glow behind a page's header band: the brand purple and the deck's indigo, on the page
+     ground only. */
+  --glow-brand: light-dark(rgb(146 132 217 / 0.16), rgb(146 132 217 / 0.22));
+  --glow-indigo: light-dark(rgb(38 42 96 / 0.06), rgb(74 60 158 / 0.3));
+  /* A hero area (landing page, sign-in, welcome): the deck's section break, the same in both
+     themes. */
+  --hero-from: light-dark(#4a3c9e, #4a3c9e);
+  --hero-via: light-dark(#262a60, #262a60);
+  --hero-to: light-dark(#161826, #161826);
+  --hero-foreground: light-dark(#ffffff, #ffffff);
+  --hero-muted-foreground: light-dark(#d2cefd, #d2cefd);
+  /* A layer floating over content: the popover's or the card's ground at the lowest opacity that keeps its text readable
+     over any fill behind it. --surface-float carries any text (a popover); --surface-bar only
+     the logo and a title in the text colour (the mobile top bar, a sheet's header), so it can
+     be more transparent. */
+  --surface-float: light-dark(rgb(255 255 255 / 0.84), rgb(48 50 58 / 0.95));
+  --surface-bar: light-dark(rgb(255 255 255 / 0.66), rgb(41 43 49 / 0.88));
+  /* A card that is a link, under the pointer: a brand-tinted border and shadow. Decorative. */
+  --border-brand: light-dark(#b9b0ea, #5f55a0);
+  --shadow-brand: light-dark(rgb(91 75 183 / 0.22), rgb(146 132 217 / 0.2));
+  --elevation-brand:
+    0 1px 2px var(--shadow-color), 0 10px 28px var(--shadow-brand);
   --radius: 0.625rem;
-  --sidebar: #ede9e0;
-  --sidebar-foreground: #3f444b;
-  --sidebar-primary: #1d4f91;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e4dfd3;
-  --sidebar-accent-foreground: #1c1f24;
-  --sidebar-border: #dedad0;
-  --sidebar-ring: #1d4f91;
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --motion-slow: 240ms;
+  /* Entering and moving: up to 400 ms an element; a staggered group is done within 600 ms
+     (five steps of 40 ms, then the element's own 400). */
+  --motion-slower: 400ms;
+  --motion-stagger-step: 40ms;
+}
+
+/*
+ * The type scale, ADR-0032: screens set headings and figures with `type-*`, never with a size
+ * class of their own (type-and-motion.test.ts).
+ */
+:root {
+  --type-display-size: clamp(1.875rem, 1.5rem + 1.2vw, 2.5rem);
+  --type-title-size: clamp(1.75rem, 1.55rem + 0.9vw, 2.125rem);
+  --type-section-size: 1.25rem;
+  --type-item-size: 1rem;
+  --type-display-tracking: -0.03em;
+  --type-title-tracking: -0.025em;
+  --type-section-tracking: -0.015em;
+  --type-heading-weight: 600;
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 @layer base {
@@ -95,9 +239,339 @@
   }
   html {
     @apply font-sans;
-    font-variant-numeric: tabular-nums;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
   }
 }
+
+/* Display: a headline figure (a tile's value, a countdown, an amount) and a hero's title. */
+@utility type-display {
+  @apply font-heading;
+  font-size: var(--type-display-size);
+  line-height: 1.05;
+  letter-spacing: var(--type-display-tracking);
+  font-weight: var(--type-heading-weight);
+}
+
+/* The display step in a stat tile: held to the tile's width (the tile is the container), so a
+   long amount, which can't break, stays inside a narrow tile. */
+@utility type-display-fit {
+  @apply font-heading;
+  font-size: min(var(--type-display-size), 18cqi);
+  line-height: 1.05;
+  letter-spacing: var(--type-display-tracking);
+  font-weight: var(--type-heading-weight);
+}
+
+/* Title: a page's h1. */
+@utility type-title {
+  @apply font-heading;
+  font-size: var(--type-title-size);
+  line-height: 1.15;
+  letter-spacing: var(--type-title-tracking);
+  font-weight: var(--type-heading-weight);
+}
+
+/* Section: a section's or a card's heading. */
+@utility type-section {
+  @apply font-heading;
+  font-size: var(--type-section-size);
+  line-height: 1.3;
+  letter-spacing: var(--type-section-tracking);
+  font-weight: var(--type-heading-weight);
+}
+
+/* Item: the heading of a row or of an entry in a list. */
+@utility type-item {
+  @apply font-heading;
+  font-size: var(--type-item-size);
+  line-height: 1.4;
+  font-weight: var(--type-heading-weight);
+}
+
+@utility type-body {
+  @apply font-sans;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+@utility type-small {
+  @apply font-sans;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+/* Eyebrow: a small tracked label above a title. */
+@utility type-eyebrow {
+  @apply font-sans;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/*
+ * Depth, ADR-0032. Each is one utility over its tokens, so a screen never writes a gradient or a
+ * blur of its own.
+ */
+@utility glow-header {
+  /* The first layer paints on top: indigo over brand, as design-tokens.test.ts composites them. */
+  background-image:
+    radial-gradient(
+      36rem 14rem at 85% -10%,
+      var(--glow-indigo),
+      transparent 70%
+    ),
+    radial-gradient(42rem 16rem at 0% 0%, var(--glow-brand), transparent 72%);
+  background-repeat: no-repeat;
+}
+
+@utility surface-hero {
+  background-image: linear-gradient(
+    135deg,
+    var(--hero-from),
+    var(--hero-via) 45%,
+    var(--hero-to)
+  );
+  color: var(--hero-foreground);
+}
+
+/* Without backdrop-filter the ground is the solid card. */
+@utility surface-float {
+  background-color: var(--popover);
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    background-color: var(--surface-float);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+}
+
+/* For the logo and a title in the text colour only: no secondary text, no link. */
+@utility surface-bar {
+  background-color: var(--card);
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    background-color: var(--surface-bar);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+}
+
+/* With motion-lift, on a card that is one link: a brand-tinted border and shadow. */
+@utility lift-brand {
+  &:hover,
+  &:focus-within {
+    border-color: var(--border-brand);
+    box-shadow: var(--elevation-brand);
+  }
+}
+
+/*
+ * Motion utilities, ADR-0032: screens use these and write no keyframes of their own. Each has
+ * its reduced form in reduced-motion.css, where only opacity is left.
+ */
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes tip-light {
+  0% {
+    opacity: 0.2;
+    scale: 0.6;
+  }
+  60% {
+    opacity: 1;
+    scale: 1.3;
+  }
+}
+
+/* Enter: an element arriving, a fade and 12 px of travel. `backwards`: nothing stays filled once
+   it has run (a filling translate would make the element a containing block for fixed children). */
+@utility motion-enter {
+  animation: rise var(--motion-slower) var(--ease-enter) backwards;
+}
+
+/* Stagger: a group's children arriving in order, the sixth and later together. */
+@utility motion-stagger {
+  & > * {
+    animation: rise var(--motion-slower) var(--ease-enter) backwards;
+    animation-delay: calc(var(--motion-stagger-step) * var(--stagger-index, 0));
+  }
+  & > :nth-child(2) {
+    --stagger-index: 1;
+  }
+  & > :nth-child(3) {
+    --stagger-index: 2;
+  }
+  & > :nth-child(4) {
+    --stagger-index: 3;
+  }
+  & > :nth-child(5) {
+    --stagger-index: 4;
+  }
+  & > :nth-child(n + 6) {
+    --stagger-index: 5;
+  }
+}
+
+/* Lift: a card that is one link or button rising under the pointer or the focus. */
+@utility motion-lift {
+  transition-property: translate, box-shadow, border-color;
+  transition-duration: var(--motion-base);
+  transition-timing-function: var(--ease-standard);
+  &:hover,
+  &:focus-within {
+    translate: 0 -2px;
+    box-shadow: var(--elevation-2);
+  }
+}
+
+/* The logo's antler tips lighting in turn (a brand moment: once, never on a working screen). */
+@utility motion-tips {
+  & > * {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: tip-light var(--motion-slower) var(--ease-enter) both;
+    animation-delay: calc(60ms * var(--stagger-index, 0));
+  }
+  & > :nth-child(2) {
+    --stagger-index: 1;
+  }
+  & > :nth-child(3) {
+    --stagger-index: 2;
+  }
+  & > :nth-child(4) {
+    --stagger-index: 3;
+  }
+}
+
+/* Reveal: content opening downwards (a card expanding, details under a row). */
+@utility motion-reveal {
+  animation: unfold var(--motion-slower) var(--ease-enter) backwards;
+}
+
+/* Scroll: a section of the landing page rising as it scrolls into view, driven by the scroll
+   rather than by time. An enhancement only: without scroll-driven animations, or with reduced
+   motion, nothing runs and the section is simply there (ADR-0032). The landing page only. */
+@utility motion-scroll {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
+/* Leave: a row going from a list (handled, moved elsewhere). It fades, then the space closes;
+   on a grid wrapper whose one row collapses (components/ui/leaving-list.tsx). It stays filled
+   until the row is removed, so the space doesn't open again for a frame. */
+@keyframes leave {
+  0% {
+    grid-template-rows: 1fr;
+  }
+  50% {
+    opacity: 0;
+    grid-template-rows: 1fr;
+  }
+  100% {
+    opacity: 0;
+    grid-template-rows: 0fr;
+  }
+}
+
+@utility motion-leave {
+  grid-template-rows: 1fr;
+  animation: leave var(--motion-slower) var(--ease-standard) forwards;
+}
+
+/* Pop: a step completing, the guided start's brand moment (once per step, task 10.15). It waits
+   for an entrance's time, so it doesn't play while its card is still arriving. */
+@keyframes pop {
+  0% {
+    scale: 0.6;
+    box-shadow: 0 0 0 0 var(--brand);
+  }
+  55% {
+    scale: 1.15;
+  }
+  100% {
+    box-shadow: 0 0 0 0.6rem transparent;
+  }
+}
+
+@utility motion-pop {
+  animation: pop var(--motion-slower) var(--ease-enter) var(--motion-slower)
+    backwards;
+}
+
+/* Grow: a bar growing to its value from its start (the guided start's progress); after an
+   entrance's time, as motion-pop. */
+@keyframes grow {
+  from {
+    scale: 0 1;
+  }
+}
+
+@utility motion-grow {
+  transform-origin: left;
+  animation: grow var(--motion-slower) var(--ease-enter) var(--motion-slower)
+    backwards;
+}
+
+/*
+ * Page transitions, React's <ViewTransition> (components/shell/page-transition.tsx): the old
+ * content fades out fast, the new fades in and rises; `morph` is one object opening into its page.
+ */
+::view-transition {
+  pointer-events: none;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+/* What has no name of its own (the shell) stays as it is. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-old(.page) {
+  animation: page-out var(--motion-fast) var(--ease-exit) both;
+}
+
+::view-transition-new(.page) {
+  animation: page-in var(--motion-slow) var(--ease-enter) var(--motion-fast)
+    both;
+}
+
+::view-transition-group(.morph) {
+  animation-duration: var(--motion-slower);
+  animation-timing-function: var(--ease-enter);
+}
+
+/* Reduced motion: reduced-motion.css, imported after this file (its keyframes must come last). */

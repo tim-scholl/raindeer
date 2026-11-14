@@ -1,7 +1,16 @@
 {
   "intro": "Mitä rAIndeer tietää sinusta ja mistä kukin tieto on peräisin. Korjaa, jos jokin on väärin.",
   "loading": "Ladataan tietojasi…",
-  "empty": "Tiedoissasi ei ole vielä mitään. Tiedot näkyvät täällä, kun vastaat kysymyksiin tai lataat asiakirjan.",
+  "empty": {
+    "title": "Tiedoissasi ei ole vielä mitään",
+    "description": "Tiedot näkyvät täällä, kun vastaat kysymyksiin tai lataat asiakirjan."
+  },
+  "summary": {
+    "values": "Arvot tiedoissasi",
+    "origin": "<name>{origin}</name>: {count}",
+    "waiting": "{count, plural, one {Odottaa, että vahvistat, korjaat tai ohitat sen} other {Odottavat, että vahvistat, korjaat tai ohitat ne}}",
+    "nothing": "Mikään ei odota sinua"
+  },
   "category": {
     "household": "Talous",
     "housing": "Asuminen",
@@ -10,12 +19,21 @@
     "benefits": "Saamasi etuudet",
     "expenses": "Menot"
   },
-  "proposed": "Odottaa, että tarkistat sen",
+  "toCheck": "Tarkistettavana",
   "correct": "Korjaa",
+  "correctLabel": "Korjaa: {label}",
   "cancel": "Peruuta",
   "save": "Tallenna korjaus",
   "saving": "Tallennetaan…",
   "newValue": "Oikea arvo: {label}",
+  "months": {
+    "show": "Näytä kuukaudet ({count})",
+    "hide": "Piilota kuukaudet",
+    "caption": "{label} kuukausittain",
+    "month": "Kuukausi",
+    "value": "Arvo",
+    "of": "{label}, {month}"
+  },
   "persons": "{count, plural, one {# henkilö} other {# henkilöä}}",
   "factKey": {
     "household": {

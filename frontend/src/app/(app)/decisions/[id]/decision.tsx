@@ -1,6 +1,15 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import {
+  CalendarRange,
+  FileText,
+  Gavel,
+  Hourglass,
+  ListChecks,
+  Scale,
+  Wallet,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -12,15 +21,17 @@ import { useValueFormat } from "@/components/objects/format";
 import { Amount, DateValue, Period } from "@/components/objects/values";
 import { ProvenanceBadge } from "@/components/provenance/provenance-badge";
 import { SectionVersionSheet } from "@/components/provenance/section-version-sheet";
-import { PageTitle } from "@/components/shell/page-title";
+import { PageSkeleton } from "@/components/shell/page-skeleton";
+import { PageHeader } from "@/components/ui/page-header";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { StatTile } from "@/components/ui/stat-tile";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { errorKey, unwrap, useCommand } from "@/lib/api/use-command";
 import { cn } from "@/lib/utils";
 
 import { Explanation } from "./explanation";
-import { Section } from "@/components/objects/section";
+import { Section } from "./section";
 
 type S = components["schemas"];
 
@@ -45,7 +56,7 @@ export function Decision({ id }: { id: string }) {
     return query.isError ? (
       <p role="alert">{tErrors(errorKey(query.error))}</p>
     ) : (
-      <p role="status">{t("loading")}</p>
+      <PageSkeleton label={t("loading")} />
     );
   return <DecisionView decision={decision} />;
 }
@@ -57,14 +68,13 @@ function DecisionView({ decision }: { decision: S["DecisionDetail"] }) {
   // Flex below xl: the chat button sticks within the whole column, not a grid row of its own.
   return (
     <div className="flex flex-col gap-6 xl:grid xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start">
-      <div className="flex flex-col gap-6">
-        <header className="flex flex-col gap-1">
-          {decision.authority && (
-            <span className="text-sm text-muted-foreground">
-              {tDocuments(`authority.${decision.authority}`)}
-            </span>
-          )}
-          <PageTitle>
+      <div className="motion-stagger flex flex-col gap-6">
+        <PageHeader
+          band
+          eyebrow={
+            decision.authority && tDocuments(`authority.${decision.authority}`)
+          }
+          title={
             <span className="block first-letter:uppercase">
               {decision.benefit
                 ? t("title", {
@@ -72,8 +82,9 @@ function DecisionView({ decision }: { decision: S["DecisionDetail"] }) {
                   })
                 : t("unknownBenefit")}
             </span>
-          </PageTitle>
-        </header>
+          }
+        />
+        <KeyValues decision={decision} />
         {/* One column beside the chat from xl; two again once there's room for both (2xl). */}
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] xl:grid-cols-1 2xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-5">
@@ -85,10 +96,10 @@ function DecisionView({ decision }: { decision: S["DecisionDetail"] }) {
           </div>
           <div className="flex flex-col gap-5">
             <Appeal decision={decision} />
-            <Section title={t("document.title")}>
+            <Section title={t("document.title")} icon={FileText}>
               <Link
                 href={`/documents/${decision.document_id}`}
-                className="w-fit pb-3 font-medium"
+                className="w-fit font-medium"
               >
                 {t("document.open")}
               </Link>
@@ -97,6 +108,91 @@ function DecisionView({ decision }: { decision: S["DecisionDetail"] }) {
         </div>
       </div>
       <ChatPanel context={{ type: "decision", id: decision.id }} />
+    </div>
+  );
+}
+
+/**
+ * The appeal route's deadline: the one the decision's instructions give, unless dismissed. The
+ * engine computes one per decision (`engines/deadlines/appeal.py`); were the view to list more,
+ * the tile shows the first.
+ */
+function appealDeadline(decision: S["DecisionDetail"]) {
+  return decision.deadlines.find(
+    (deadline) =>
+      (deadline.deadline_kind === "reconsideration_request" ||
+        deadline.deadline_kind === "appeal") &&
+      deadline.status !== "dismissed",
+  );
+}
+
+/**
+ * The decision at a glance: its amount, its period and the time left to disagree. Each figure
+ * is the view's value as it is (AGENTS.md rule 1); the days left are the API's.
+ */
+function KeyValues({ decision }: { decision: S["DecisionDetail"] }) {
+  const t = useTranslations("decision");
+  const tObjects = useTranslations("objects");
+  const format = useValueFormat();
+  const of = { type: "decision", id: decision.id } as const;
+  const deadline = appealDeadline(decision);
+  if (!decision.amount && !decision.period && !deadline) return null;
+  // The API's status says whether it was met or missed; its days remaining, how long is left.
+  const days = deadline?.due.days_remaining ?? 0;
+  const open =
+    !!deadline &&
+    deadline.status !== "done" &&
+    deadline.status !== "missed" &&
+    days >= 0;
+  return (
+    // Two columns, the amount and the period side by side; the deadline, which leads, and a
+    // value alone take the whole row.
+    <div className="grid grid-cols-2 gap-4 [&>*:last-child:nth-child(odd)]:col-span-2">
+      {decision.amount && (
+        <StatTile
+          label={t("fields.amount")}
+          icon={Wallet}
+          value={<Amount value={decision.amount.value} />}
+          hint={<ProvenanceBadge kind={decision.amount.provenance} of={of} />}
+        />
+      )}
+      {decision.period && (
+        <StatTile
+          label={t("fields.period")}
+          icon={CalendarRange}
+          value={
+            <span className="type-section block">
+              {format.shortPeriod(decision.period.value)}
+            </span>
+          }
+          hint={<ProvenanceBadge kind={decision.period.provenance} of={of} />}
+        />
+      )}
+      {deadline && (
+        <StatTile
+          label={tObjects(`deadlineKind.${deadline.deadline_kind}`)}
+          icon={Hourglass}
+          highlighted={open}
+          value={
+            deadline.status === "done" || deadline.status === "missed"
+              ? tObjects(`deadlineStatus.${deadline.status}`)
+              : days < 0
+                ? tObjects("due.ago", { days: -days })
+                : days === 0
+                  ? t("keyValues.today")
+                  : t("keyValues.daysLeft", { days })
+          }
+          hint={
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              {t("keyValues.by", { date: format.date(deadline.due.value) })}
+              <ProvenanceBadge
+                kind={deadline.due.provenance}
+                of={{ type: "deadline", id: deadline.id }}
+              />
+            </span>
+          }
+        />
+      )}
     </div>
   );
 }
@@ -197,27 +293,39 @@ function Fields({ decision }: { decision: S["DecisionDetail"] }) {
     income_basis_monthly: decision.income_basis_monthly?.provenance,
   };
   const of = { type: "decision", id: decision.id } as const;
+  const kindOf = (field: S["DecisionField"]) =>
+    provenance[field] ??
+    (decision.corrected_fields.includes(field) ? "user" : "document");
+  const given = rows.filter(([, , value]) => value).map(([field]) => field);
+  const common = commonOrigin(given.map(kindOf));
   return (
-    <Section title={t("fields.title")}>
+    <Section title={t("fields.title")} icon={ListChecks}>
+      {common && (
+        <p className="type-small flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
+          {t(
+            given.every((field) => kindOf(field) === common)
+              ? "fields.originAll"
+              : "fields.originRest",
+          )}
+          <ProvenanceBadge kind={common} of={of} />
+        </p>
+      )}
       <dl className="flex flex-col">
         {rows.map(([field, label, value]) => {
           const corrected = decision.corrected_fields.includes(field);
+          const kind = kindOf(field);
           return (
             <div
               key={field}
-              className="grid gap-1 border-t border-border py-3 text-[15px] sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:gap-4"
+              className="grid gap-1 border-t border-border py-3 text-[15px] last:pb-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:gap-4"
             >
               <dt className="text-sm text-muted-foreground">{label}</dt>
               <dd className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 {value ? (
                   <>
                     <span>{value}</span>
-                    <ProvenanceBadge
-                      kind={
-                        provenance[field] ?? (corrected ? "user" : "document")
-                      }
-                      of={of}
-                    />
+                    {/* The note above names the common origin; a row marks only its own. */}
+                    {kind !== common && <ProvenanceBadge kind={kind} of={of} />}
                     {corrected && (
                       <span className="text-[13px] text-muted-foreground">
                         {t("fields.corrected")}
@@ -238,10 +346,24 @@ function Fields({ decision }: { decision: S["DecisionDetail"] }) {
   );
 }
 
+/** The origin most of the rows share; on a tie the document's, as the letter is the source. */
+function commonOrigin(
+  kinds: S["ProvenanceKind"][],
+): S["ProvenanceKind"] | null {
+  const counts = new Map<S["ProvenanceKind"], number>();
+  for (const kind of kinds) counts.set(kind, (counts.get(kind) ?? 0) + 1);
+  let best: S["ProvenanceKind"] | null = null;
+  for (const [kind, count] of counts) {
+    const top = best === null ? 0 : counts.get(best)!;
+    if (count > top || (count === top && kind === "document")) best = kind;
+  }
+  return best;
+}
+
 function Appeal({ decision }: { decision: S["DecisionDetail"] }) {
   const t = useTranslations("decision.appeal");
   return (
-    <Section title={t("title")}>
+    <Section title={t("title")} icon={Gavel}>
       {decision.deadlines.map((deadline) => (
         <DeadlineCard key={deadline.id} entry={deadline} />
       ))}
@@ -284,7 +406,7 @@ function DraftRequest({
     );
   const command = useCommand("create_draft");
   return (
-    <div className="flex flex-col gap-2 pb-2">
+    <div className="flex flex-col gap-2">
       <Button
         className="w-fit"
         // Pending or done, a second click would start a second draft.
@@ -325,12 +447,12 @@ function DraftRequest({
 function Citations({ citations }: { citations: S["CitationItem"][] }) {
   const t = useTranslations("decision.citations");
   return (
-    <Section title={t("title")}>
+    <Section title={t("title")} icon={Scale}>
       <ul className="flex flex-col">
         {citations.map((citation) => (
           <li
             key={citation.id}
-            className="flex flex-col gap-1 border-t border-border py-3"
+            className="flex flex-col gap-1 border-t border-border py-3 last:pb-0"
           >
             <span>{citation.claim}</span>
             <SectionVersionSheet id={citation.section_version_id}>

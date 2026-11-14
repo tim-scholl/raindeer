@@ -17,5 +17,8 @@
     "deleting": "Raderar…",
     "signInAccount": "Ditt inloggningskonto finns kvar. Hantera eller radera det i kontokonsolen.",
     "accountConsole": "Öppna kontokonsolen"
+  },
+  "reading": {
+    "title": "Språk och läsbarhet"
   }
 }

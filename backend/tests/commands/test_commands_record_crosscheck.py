@@ -62,8 +62,9 @@ SANNA = ("sanna-housing-allowance", "sanna-incomes-register")
 
 
 def _jobs(services: CommandServices) -> list[DeferredJob]:
+    """The queued cross-checks; the benefit recomputations queued alongside are 6.7's."""
     assert isinstance(services.jobs, InMemoryJobQueue)
-    return services.jobs.jobs
+    return [job for job in services.jobs.jobs if job.task == CROSSCHECK_TASK]
 
 
 def _crosscheck_job(user_id: UUID) -> DeferredJob:

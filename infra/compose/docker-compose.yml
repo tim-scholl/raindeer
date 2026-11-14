@@ -123,6 +123,8 @@ services:
       RAINDEER_NOTIFIER_CLIENT_SECRET: ${RAINDEER_NOTIFIER_CLIENT_SECRET:?set in infra/compose/.env}
     volumes:
       - ../keycloak/realm-raindeer.json:/opt/keycloak/data/import/realm-raindeer.json:ro
+      # The login theme (ADR-0030); start-dev doesn't cache themes, so edits show on reload.
+      - ../keycloak/themes/raindeer:/opt/keycloak/themes/raindeer:ro
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:

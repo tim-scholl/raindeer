@@ -30,6 +30,8 @@ EXPECTED_POLICIES: dict[str, tuple[frozenset[ActorKind], AgentMode]] = {
     "answer_onboarding": (frozenset({USER, AGENT}), AgentMode.PROPOSE),
     "complete_deadline": (frozenset({USER}), AgentMode.FORBIDDEN),
     "confirm_fact": (frozenset({USER}), AgentMode.FORBIDDEN),
+    # Users only until agents get scenarios (D18, ADR-0029).
+    "confirm_life_event": (frozenset({USER}), AgentMode.FORBIDDEN),
     "correct_fact": (frozenset({USER}), AgentMode.FORBIDDEN),
     "create_draft": (frozenset({USER, AGENT}), AgentMode.DIRECT),
     "delete_account": (frozenset({USER}), AgentMode.FORBIDDEN),
@@ -48,6 +50,8 @@ EXPECTED_POLICIES: dict[str, tuple[frozenset[ActorKind], AgentMode]] = {
     "mark_notification_sent": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
     # Only from POST /v1/chat (ADR-0023).
     "post_chat_message": (frozenset({USER}), AgentMode.FORBIDDEN),
+    # The benefits job and the seed only (ADR-0028, task 6.7).
+    "recompute_benefits": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
     # The chat turn's code only, never a tool (task 7.13).
     "record_chat_answer": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
     # The cross-check job only (ADR-0016).
@@ -63,6 +67,7 @@ EXPECTED_POLICIES: dict[str, tuple[frozenset[ActorKind], AgentMode]] = {
     "retry_document": (frozenset({USER}), AgentMode.FORBIDDEN),
     # Agents can't review documents until an ADR gives them a propose mode (ADR-0016).
     "review_document": (frozenset({USER}), AgentMode.FORBIDDEN),
+    "save_scenario": (frozenset({USER}), AgentMode.FORBIDDEN),
     "start_document_intake": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
     "track_deadline": (frozenset({USER, AGENT}), AgentMode.PROPOSE),
     "update_draft_fields": (frozenset({USER, AGENT}), AgentMode.DIRECT),

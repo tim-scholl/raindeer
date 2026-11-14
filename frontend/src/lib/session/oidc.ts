@@ -1,5 +1,7 @@
 import * as client from "openid-client";
 
+import type { Locale } from "@/i18n/locale";
+
 import { appOrigin, type LoginState, type Session } from "./cookie";
 
 const issuer =
@@ -44,9 +46,25 @@ function toSession(
   };
 }
 
+export type LoginOptions = { locale: Locale; register: boolean };
+
+/**
+ * What the credential pages are asked for (ADR-0030): the app's language (`ui_locales`) and, for
+ * a sign-up, the registration page first (`prompt=create`, Keycloak 26).
+ */
+export function loginParameters({
+  locale,
+  register,
+}: LoginOptions): Record<string, string> {
+  return register
+    ? { ui_locales: locale, prompt: "create" }
+    : { ui_locales: locale };
+}
+
 /** Keycloak's authorization URL and the login state to keep until the callback. */
 export async function startLogin(
   returnTo: string,
+  options: LoginOptions,
 ): Promise<{ url: URL; login: LoginState }> {
   const verifier = client.randomPKCECodeVerifier();
   const state = client.randomState();
@@ -56,6 +74,7 @@ export async function startLogin(
     code_challenge: await client.calculatePKCECodeChallenge(verifier),
     code_challenge_method: "S256",
     state,
+    ...loginParameters(options),
   });
   return { url, login: { verifier, state, returnTo } };
 }

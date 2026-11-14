@@ -192,6 +192,12 @@ record-image-path *args:
 corpus-fixtures *args:
     {{ uv_run }} python -m raindeer.evals.corpus_fixtures {{ args }}
 
+# Regenerate the rules engine's reference tables (backend/src/raindeer/engines/rules/reference/)
+# from evals/fixtures/reference/ and the corpus fixtures; offline; `--check` only compares
+[working-directory('backend')]
+rules-tables *args:
+    uv run python -m raindeer.evals.rules_tables {{ args }}
+
 # Sync the corpus acts into the database and the `corpus` bucket, from Finlex (live, public data)
 # or with `--fixtures` from the recorded fixtures, then embed the new chunks (`--fixtures` replays the
 # embedding cassette); `--statute 938/2014` (repeatable), `--language fin`, `--reembed` (a new model behind
@@ -202,9 +208,10 @@ corpus-fixtures *args:
 corpus-sync *args:
     {{ uv_run }} python -m raindeer.corpus {{ args }}
 
-# Run an evaluation suite (`extraction`, `retrieval`, `agents`; default: all) and write its report
-# under evals/reports/; replays the cassettes unless `--record` (rewrites them) or `--live` (writes
-# none) calls the gateway. `agents --record --only answer/` records only the chat answers
+# Run an evaluation suite (`extraction`, `retrieval`, `agents`, `rules`; default: all) and write its
+# report under evals/reports/; replays the cassettes unless `--record` (rewrites them) or `--live`
+# (writes none) calls the gateway (`rules` calls no model). `agents --record --only answer/`
+# records only the chat answers
 [working-directory('backend')]
 eval suite="all" *args:
     {{ uv_run }} python -m raindeer.evals {{ suite }} {{ args }}

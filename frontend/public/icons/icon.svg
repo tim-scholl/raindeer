@@ -1,8 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#1d4f91"/>
-  <g fill="none" stroke="#f4f1ea" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M256 400V250"/>
-    <path d="M256 250c0-60-30-100-80-130M176 120l-20-50M176 120l-56-6M206 170l-62 18"/>
-    <path d="M256 250c0-60 30-100 80-130M336 120l20-50M336 120l56-6M306 170l62 18"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6.41 11.41 87.18 87.18">
+  <title>rAIndeer</title>
+  <rect x="6.41" y="11.41" width="87.18" height="87.18" rx="19.18" fill="#161826"/>
+  <g fill="none" stroke="#e9e9ed" stroke-width="5.67" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M46 54 L41.8 40 L40.5 26.5"/>
+    <path d="M43.9 47 L31.5 40.5"/>
+    <path d="M54 54 L58.2 40 L59.5 26.5"/>
+    <path d="M56.1 47 L68.5 40.5"/>
+    <path d="M37.6 59 L26 53.5"/>
+    <path d="M62.4 59 L74 53.5"/>
+    <path d="M37 56 L63 56 L59 76 L50 86 L41 76 Z"/>
+  </g>
+  <g fill="#9284d9">
+    <circle cx="40.5" cy="26.5" r="5.67"/>
+    <circle cx="31.5" cy="40.5" r="5.67"/>
+    <circle cx="59.5" cy="26.5" r="5.67"/>
+    <circle cx="68.5" cy="40.5" r="5.67"/>
   </g>
 </svg>

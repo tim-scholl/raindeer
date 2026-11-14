@@ -140,7 +140,7 @@ class DecisionRepository(CaseRepository[Decision]):
 class BenefitRepository(CaseRepository[Benefit]):
     table = _tables["benefits"]
     model = Benefit
-    encrypted_columns = frozenset({"amount_monthly"})
+    encrypted_columns = frozenset({"amount_monthly", "trace"})
     json_columns = frozenset({"basis"})
     period_columns = MappingProxyType({"period": "period"})
 

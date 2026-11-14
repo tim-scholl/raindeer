@@ -7,6 +7,7 @@ import documents from "./documents.json";
 import drafts from "./drafts.json";
 import errors from "./errors.json";
 import file from "./file.json";
+import landing from "./landing.json";
 import now from "./now.json";
 import objects from "./objects.json";
 import onboarding from "./onboarding.json";
@@ -26,6 +27,7 @@ const messages = {
   drafts,
   errors,
   file,
+  landing,
   now,
   objects,
   onboarding,

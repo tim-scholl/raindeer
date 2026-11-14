@@ -1,0 +1,2972 @@
+{
+  "benefits": [
+    {
+      "id": "990cfb2b-6c5f-5f83-b20d-5a3565a2888e",
+      "benefit_code": "yleistuki",
+      "status": "paid",
+      "amount_monthly": {
+        "value": {
+          "cents": 80002,
+          "currency": "EUR"
+        },
+        "provenance": "calculated"
+      },
+      "period": {
+        "value": {
+          "start": "2026-05-01",
+          "end": null
+        },
+        "provenance": "document"
+      },
+      "basis": [
+        {
+          "type": "decision",
+          "id": "2ecfd6e4-0856-5ba6-98c8-815701f51221"
+        },
+        {
+          "type": "fact",
+          "id": "9347b996-a289-5879-9428-c6392b28ac27"
+        }
+      ],
+      "rules_version": "2026-11-10",
+      "latest_decision": {
+        "id": "2ecfd6e4-0856-5ba6-98c8-815701f51221",
+        "document_id": "11892e6e-8cad-582d-9287-04d6cbb3d70a",
+        "authority": "kela",
+        "benefit": "yleistuki",
+        "decision_date": {
+          "value": "2026-05-08",
+          "provenance": "document"
+        },
+        "status": "active"
+      },
+      "updated_at": "2026-10-05T06:00:00Z",
+      "trace": {
+        "month": "2026-10-01",
+        "rules_version": "2026-11-10",
+        "tables_version": "2026-11-10",
+        "steps": [
+          {
+            "code": "yleistuki.full_amount",
+            "inputs": [],
+            "parameters": [
+              {
+                "name": "yleistuki.full_daily",
+                "value": "37.21",
+                "unit": "eur",
+                "valid_from": "2026-05-01",
+                "valid_to": "2027-01-01",
+                "source": {
+                  "kind": "external",
+                  "title": "Kela: Yleistuki",
+                  "url": "https://www.kela.fi/yleistuki",
+                  "published": "2026-11-03",
+                  "read_on": "2026-11-10"
+                },
+                "assumed_unchanged": false
+              }
+            ],
+            "rules": [
+              {
+                "kind": "corpus",
+                "statute_id": "48/2026",
+                "section_key": "15",
+                "subsection": 1,
+                "section_version_id": "853e8294-66bf-5f5e-a10b-60a79ec0c57b"
+              },
+              {
+                "kind": "external",
+                "title": "Kela: Yleistuki",
+                "url": "https://www.kela.fi/yleistuki",
+                "published": "2026-11-03",
+                "read_on": "2026-11-10"
+              }
+            ],
+            "result": {
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 3721,
+                  "currency": "EUR"
+                }
+              },
+              "provenance": "calculated"
+            }
+          },
+          {
+            "code": "yleistuki.earnings_adjustment",
+            "inputs": [
+              {
+                "name": "income.applicant.wages",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 81250,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "document"
+                },
+                "sources": [
+                  {
+                    "type": "fact",
+                    "id": "9347b996-a289-5879-9428-c6392b28ac27"
+                  }
+                ]
+              }
+            ],
+            "parameters": [
+              {
+                "name": "yleistuki.earned_income_rate",
+                "value": "50",
+                "unit": "percent",
+                "valid_from": "2026-05-01",
+                "valid_to": null,
+                "source": {
+                  "kind": "external",
+                  "title": "Työttömyysturvalaki 1290/2002 (Finlex, ajantasainen versio 629/2026)",
+                  "url": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2002/1290/fin@20260629",
+                  "published": "2026-07-09",
+                  "read_on": "2026-11-10"
+                },
+                "assumed_unchanged": false
+              },
+              {
+                "name": "yleistuki.days_per_month",
+                "value": "21.5",
+                "unit": "days",
+                "valid_from": "2026-05-01",
+                "valid_to": null,
+                "source": {
+                  "kind": "external",
+                  "title": "Työttömyysturvalaki 1290/2002 (Finlex, ajantasainen versio 629/2026)",
+                  "url": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2002/1290/fin@20260629",
+                  "published": "2026-07-09",
+                  "read_on": "2026-11-10"
+                },
+                "assumed_unchanged": false
+              }
+            ],
+            "rules": [
+              {
+                "kind": "corpus",
+                "statute_id": "48/2026",
+                "section_key": "15",
+                "subsection": 2,
+                "section_version_id": "853e8294-66bf-5f5e-a10b-60a79ec0c57b"
+              },
+              {
+                "kind": "external",
+                "title": "Työttömyysturvalaki 1290/2002 (Finlex, ajantasainen versio 629/2026)",
+                "url": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2002/1290/fin@20260629",
+                "published": "2026-07-09",
+                "read_on": "2026-11-10"
+              }
+            ],
+            "result": {
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 1890,
+                  "currency": "EUR"
+                }
+              },
+              "provenance": "calculated"
+            }
+          },
+          {
+            "code": "yleistuki.means_test",
+            "inputs": [],
+            "parameters": [
+              {
+                "name": "yleistuki.means_test_limit",
+                "value": "311",
+                "unit": "eur",
+                "valid_from": "2026-05-01",
+                "valid_to": null,
+                "source": {
+                  "kind": "corpus",
+                  "section_version_id": "19780f8a-e422-5e7a-9cdb-2f1489547ca6"
+                },
+                "assumed_unchanged": false
+              },
+              {
+                "name": "yleistuki.means_test_rate",
+                "value": "50",
+                "unit": "percent",
+                "valid_from": "2026-05-01",
+                "valid_to": null,
+                "source": {
+                  "kind": "corpus",
+                  "section_version_id": "19780f8a-e422-5e7a-9cdb-2f1489547ca6"
+                },
+                "assumed_unchanged": false
+              }
+            ],
+            "rules": [
+              {
+                "kind": "corpus",
+                "statute_id": "48/2026",
+                "section_key": "16",
+                "subsection": 1,
+                "section_version_id": "05a735ff-e7ec-5475-9134-5ae7213c649b"
+              },
+              {
+                "kind": "corpus",
+                "statute_id": "48/2026",
+                "section_key": "17",
+                "subsection": 1,
+                "section_version_id": "19780f8a-e422-5e7a-9cdb-2f1489547ca6"
+              }
+            ],
+            "result": {
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 0,
+                  "currency": "EUR"
+                }
+              },
+              "provenance": "calculated"
+            }
+          },
+          {
+            "code": "yleistuki.daily",
+            "inputs": [
+              {
+                "name": "full_amount",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 3721,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "calculated"
+                },
+                "sources": []
+              },
+              {
+                "name": "earnings_adjustment",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 1890,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "calculated"
+                },
+                "sources": []
+              },
+              {
+                "name": "means_test",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 0,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "calculated"
+                },
+                "sources": []
+              }
+            ],
+            "parameters": [
+              {
+                "name": "yleistuki.days_per_month",
+                "value": "21.5",
+                "unit": "days",
+                "valid_from": "2026-05-01",
+                "valid_to": null,
+                "source": {
+                  "kind": "external",
+                  "title": "Työttömyysturvalaki 1290/2002 (Finlex, ajantasainen versio 629/2026)",
+                  "url": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2002/1290/fin@20260629",
+                  "published": "2026-07-09",
+                  "read_on": "2026-11-10"
+                },
+                "assumed_unchanged": false
+              }
+            ],
+            "rules": [
+              {
+                "kind": "corpus",
+                "statute_id": "48/2026",
+                "section_key": "15",
+                "subsection": 1,
+                "section_version_id": "853e8294-66bf-5f5e-a10b-60a79ec0c57b"
+              },
+              {
+                "kind": "corpus",
+                "statute_id": "48/2026",
+                "section_key": "15",
+                "subsection": 2,
+                "section_version_id": "853e8294-66bf-5f5e-a10b-60a79ec0c57b"
+              },
+              {
+                "kind": "corpus",
+                "statute_id": "48/2026",
+                "section_key": "17",
+                "subsection": 1,
+                "section_version_id": "19780f8a-e422-5e7a-9cdb-2f1489547ca6"
+              },
+              {
+                "kind": "external",
+                "title": "Työttömyysturvalaki 1290/2002 (Finlex, ajantasainen versio 629/2026)",
+                "url": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2002/1290/fin@20260629",
+                "published": "2026-07-09",
+                "read_on": "2026-11-10"
+              }
+            ],
+            "result": {
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 1831,
+                  "currency": "EUR"
+                }
+              },
+              "provenance": "calculated"
+            }
+          },
+          {
+            "code": "yleistuki.monthly",
+            "inputs": [
+              {
+                "name": "daily",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 1831,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "calculated"
+                },
+                "sources": []
+              }
+            ],
+            "parameters": [
+              {
+                "name": "yleistuki.days_per_month",
+                "value": "21.5",
+                "unit": "days",
+                "valid_from": "2026-05-01",
+                "valid_to": null,
+                "source": {
+                  "kind": "external",
+                  "title": "Työttömyysturvalaki 1290/2002 (Finlex, ajantasainen versio 629/2026)",
+                  "url": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2002/1290/fin@20260629",
+                  "published": "2026-07-09",
+                  "read_on": "2026-11-10"
+                },
+                "assumed_unchanged": false
+              }
+            ],
+            "rules": [
+              {
+                "kind": "corpus",
+                "statute_id": "48/2026",
+                "section_key": "15",
+                "subsection": 1,
+                "section_version_id": "853e8294-66bf-5f5e-a10b-60a79ec0c57b"
+              },
+              {
+                "kind": "external",
+                "title": "Työttömyysturvalaki 1290/2002 (Finlex, ajantasainen versio 629/2026)",
+                "url": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2002/1290/fin@20260629",
+                "published": "2026-07-09",
+                "read_on": "2026-11-10"
+              }
+            ],
+            "result": {
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 39367,
+                  "currency": "EUR"
+                }
+              },
+              "provenance": "calculated"
+            }
+          }
+        ],
+        "assumptions": [
+          "income_carried_forward",
+          "means_test_income_as_recorded",
+          "not_living_with_parents",
+          "other_income_is_yleistuki"
+        ],
+        "reason": null
+      },
+      "missing": [],
+      "reproduction": {
+        "decision": {
+          "type": "decision",
+          "id": "2ecfd6e4-0856-5ba6-98c8-815701f51221"
+        },
+        "month": "2026-05-01",
+        "per_day": true,
+        "decision_amount": {
+          "value": {
+            "cents": 3721,
+            "currency": "EUR"
+          },
+          "provenance": "document"
+        },
+        "calculated_amount": {
+          "value": {
+            "cents": 3721,
+            "currency": "EUR"
+          },
+          "provenance": "calculated"
+        },
+        "differs": false,
+        "missing": [],
+        "trace": {
+          "month": "2026-05-01",
+          "rules_version": "2026-11-10",
+          "tables_version": "2026-11-10",
+          "steps": [
+            {
+              "code": "yleistuki.full_amount",
+              "inputs": [],
+              "parameters": [
+                {
+                  "name": "yleistuki.full_daily",
+                  "value": "37.21",
+                  "unit": "eur",
+                  "valid_from": "2026-05-01",
+                  "valid_to": "2027-01-01",
+                  "source": {
+                    "kind": "external",
+                    "title": "Kela: Yleistuki",
+                    "url": "https://www.kela.fi/yleistuki",
+                    "published": "2026-11-03",
+                    "read_on": "2026-11-10"
+                  },
+                  "assumed_unchanged": false
+                }
+              ],
+              "rules": [
+                {
+                  "kind": "corpus",
+                  "statute_id": "48/2026",
+                  "section_key": "15",
+                  "subsection": 1,
+                  "section_version_id": "853e8294-66bf-5f5e-a10b-60a79ec0c57b"
+                },
+                {
+                  "kind": "external",
+                  "title": "Kela: Yleistuki",
+                  "url": "https://www.kela.fi/yleistuki",
+                  "published": "2026-11-03",
+                  "read_on": "2026-11-10"
+                }
+              ],
+              "result": {
+                "value": {
+                  "type": "money",
+                  "value": {
+                    "cents": 3721,
+                    "currency": "EUR"
+                  }
+                },
+                "provenance": "calculated"
+              }
+            },
+            {
+              "code": "yleistuki.earnings_adjustment",
+              "inputs": [],
+              "parameters": [
+                {
+                  "name": "yleistuki.earned_income_rate",
+                  "value": "50",
+                  "unit": "percent",
+                  "valid_from": "2026-05-01",
+                  "valid_to": null,
+                  "source": {
+                    "kind": "external",
+                    "title": "Työttömyysturvalaki 1290/2002 (Finlex, ajantasainen versio 629/2026)",
+                    "url": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2002/1290/fin@20260629",
+                    "published": "2026-07-09",
+                    "read_on": "2026-11-10"
+                  },
+                  "assumed_unchanged": false
+                },
+                {
+                  "name": "yleistuki.days_per_month",
+                  "value": "21.5",
+                  "unit": "days",
+                  "valid_from": "2026-05-01",
+                  "valid_to": null,
+                  "source": {
+                    "kind": "external",
+                    "title": "Työttömyysturvalaki 1290/2002 (Finlex, ajantasainen versio 629/2026)",
+                    "url": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2002/1290/fin@20260629",
+                    "published": "2026-07-09",
+                    "read_on": "2026-11-10"
+                  },
+                  "assumed_unchanged": false
+                }
+              ],
+              "rules": [
+                {
+                  "kind": "corpus",
+                  "statute_id": "48/2026",
+                  "section_key": "15",
+                  "subsection": 2,
+                  "section_version_id": "853e8294-66bf-5f5e-a10b-60a79ec0c57b"
+                },
+                {
+                  "kind": "external",
+                  "title": "Työttömyysturvalaki 1290/2002 (Finlex, ajantasainen versio 629/2026)",
+                  "url": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2002/1290/fin@20260629",
+                  "published": "2026-07-09",
+                  "read_on": "2026-11-10"
+                }
+              ],
+              "result": {
+                "value": {
+                  "type": "money",
+                  "value": {
+                    "cents": 0,
+                    "currency": "EUR"
+                  }
+                },
+                "provenance": "calculated"
+              }
+            },
+            {
+              "code": "yleistuki.means_test",
+              "inputs": [],
+              "parameters": [
+                {
+                  "name": "yleistuki.means_test_limit",
+                  "value": "311",
+                  "unit": "eur",
+                  "valid_from": "2026-05-01",
+                  "valid_to": null,
+                  "source": {
+                    "kind": "corpus",
+                    "section_version_id": "19780f8a-e422-5e7a-9cdb-2f1489547ca6"
+                  },
+                  "assumed_unchanged": false
+                },
+                {
+                  "name": "yleistuki.means_test_rate",
+                  "value": "50",
+                  "unit": "percent",
+                  "valid_from": "2026-05-01",
+                  "valid_to": null,
+                  "source": {
+                    "kind": "corpus",
+                    "section_version_id": "19780f8a-e422-5e7a-9cdb-2f1489547ca6"
+                  },
+                  "assumed_unchanged": false
+                }
+              ],
+              "rules": [
+                {
+                  "kind": "corpus",
+                  "statute_id": "48/2026",
+                  "section_key": "16",
+                  "subsection": 1,
+                  "section_version_id": "05a735ff-e7ec-5475-9134-5ae7213c649b"
+                },
+                {
+                  "kind": "corpus",
+                  "statute_id": "48/2026",
+                  "section_key": "17",
+                  "subsection": 1,
+                  "section_version_id": "19780f8a-e422-5e7a-9cdb-2f1489547ca6"
+                }
+              ],
+              "result": {
+                "value": {
+                  "type": "money",
+                  "value": {
+                    "cents": 0,
+                    "currency": "EUR"
+                  }
+                },
+                "provenance": "calculated"
+              }
+            },
+            {
+              "code": "yleistuki.daily",
+              "inputs": [
+                {
+                  "name": "full_amount",
+                  "value": {
+                    "value": {
+                      "type": "money",
+                      "value": {
+                        "cents": 3721,
+                        "currency": "EUR"
+                      }
+                    },
+                    "provenance": "calculated"
+                  },
+                  "sources": []
+                },
+                {
+                  "name": "earnings_adjustment",
+                  "value": {
+                    "value": {
+                      "type": "money",
+                      "value": {
+                        "cents": 0,
+                        "currency": "EUR"
+                      }
+                    },
+                    "provenance": "calculated"
+                  },
+                  "sources": []
+                },
+                {
+                  "name": "means_test",
+                  "value": {
+                    "value": {
+                      "type": "money",
+                      "value": {
+                        "cents": 0,
+                        "currency": "EUR"
+                      }
+                    },
+                    "provenance": "calculated"
+                  },
+                  "sources": []
+                }
+              ],
+              "parameters": [
+                {
+                  "name": "yleistuki.days_per_month",
+                  "value": "21.5",
+                  "unit": "days",
+                  "valid_from": "2026-05-01",
+                  "valid_to": null,
+                  "source": {
+                    "kind": "external",
+                    "title": "Työttömyysturvalaki 1290/2002 (Finlex, ajantasainen versio 629/2026)",
+                    "url": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2002/1290/fin@20260629",
+                    "published": "2026-07-09",
+                    "read_on": "2026-11-10"
+                  },
+                  "assumed_unchanged": false
+                }
+              ],
+              "rules": [
+                {
+                  "kind": "corpus",
+                  "statute_id": "48/2026",
+                  "section_key": "15",
+                  "subsection": 1,
+                  "section_version_id": "853e8294-66bf-5f5e-a10b-60a79ec0c57b"
+                },
+                {
+                  "kind": "corpus",
+                  "statute_id": "48/2026",
+                  "section_key": "15",
+                  "subsection": 2,
+                  "section_version_id": "853e8294-66bf-5f5e-a10b-60a79ec0c57b"
+                },
+                {
+                  "kind": "corpus",
+                  "statute_id": "48/2026",
+                  "section_key": "17",
+                  "subsection": 1,
+                  "section_version_id": "19780f8a-e422-5e7a-9cdb-2f1489547ca6"
+                },
+                {
+                  "kind": "external",
+                  "title": "Työttömyysturvalaki 1290/2002 (Finlex, ajantasainen versio 629/2026)",
+                  "url": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2002/1290/fin@20260629",
+                  "published": "2026-07-09",
+                  "read_on": "2026-11-10"
+                }
+              ],
+              "result": {
+                "value": {
+                  "type": "money",
+                  "value": {
+                    "cents": 3721,
+                    "currency": "EUR"
+                  }
+                },
+                "provenance": "calculated"
+              }
+            },
+            {
+              "code": "yleistuki.monthly",
+              "inputs": [
+                {
+                  "name": "daily",
+                  "value": {
+                    "value": {
+                      "type": "money",
+                      "value": {
+                        "cents": 3721,
+                        "currency": "EUR"
+                      }
+                    },
+                    "provenance": "calculated"
+                  },
+                  "sources": []
+                }
+              ],
+              "parameters": [
+                {
+                  "name": "yleistuki.days_per_month",
+                  "value": "21.5",
+                  "unit": "days",
+                  "valid_from": "2026-05-01",
+                  "valid_to": null,
+                  "source": {
+                    "kind": "external",
+                    "title": "Työttömyysturvalaki 1290/2002 (Finlex, ajantasainen versio 629/2026)",
+                    "url": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2002/1290/fin@20260629",
+                    "published": "2026-07-09",
+                    "read_on": "2026-11-10"
+                  },
+                  "assumed_unchanged": false
+                }
+              ],
+              "rules": [
+                {
+                  "kind": "corpus",
+                  "statute_id": "48/2026",
+                  "section_key": "15",
+                  "subsection": 1,
+                  "section_version_id": "853e8294-66bf-5f5e-a10b-60a79ec0c57b"
+                },
+                {
+                  "kind": "external",
+                  "title": "Työttömyysturvalaki 1290/2002 (Finlex, ajantasainen versio 629/2026)",
+                  "url": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2002/1290/fin@20260629",
+                  "published": "2026-07-09",
+                  "read_on": "2026-11-10"
+                }
+              ],
+              "result": {
+                "value": {
+                  "type": "money",
+                  "value": {
+                    "cents": 80002,
+                    "currency": "EUR"
+                  }
+                },
+                "provenance": "calculated"
+              }
+            }
+          ],
+          "assumptions": [
+            "means_test_income_as_recorded",
+            "not_living_with_parents"
+          ],
+          "reason": null
+        }
+      }
+    },
+    {
+      "id": "ed36c275-43fc-5a44-9742-d674d4e448f4",
+      "benefit_code": "housing_allowance",
+      "status": "paid",
+      "amount_monthly": {
+        "value": {
+          "cents": 41200,
+          "currency": "EUR"
+        },
+        "provenance": "document"
+      },
+      "period": {
+        "value": {
+          "start": "2026-09-01",
+          "end": "2027-04-30"
+        },
+        "provenance": "document"
+      },
+      "basis": [
+        {
+          "type": "decision",
+          "id": "fbbd2ae3-3898-5f13-9424-95ea7db975d7"
+        },
+        {
+          "type": "fact",
+          "id": "1f7d69fc-488a-5298-a1bb-015891ec0fff"
+        },
+        {
+          "type": "fact",
+          "id": "aa3667ff-d39e-5c2d-a46e-0dcdcb8b236c"
+        },
+        {
+          "type": "fact",
+          "id": "8bfa2189-f5e9-5b51-97bd-07cfc4cbe92a"
+        },
+        {
+          "type": "fact",
+          "id": "1e080110-4760-5390-9673-7c9677f868c7"
+        },
+        {
+          "type": "fact",
+          "id": "ecca4fba-02e5-5569-9b8a-3794015617f4"
+        },
+        {
+          "type": "fact",
+          "id": "9347b996-a289-5879-9428-c6392b28ac27"
+        }
+      ],
+      "rules_version": "2026-11-10",
+      "latest_decision": {
+        "id": "fbbd2ae3-3898-5f13-9424-95ea7db975d7",
+        "document_id": "7c2e66c8-70d0-5d93-afdd-6b0e2b952a11",
+        "authority": "kela",
+        "benefit": "housing_allowance",
+        "decision_date": {
+          "value": "2026-09-15",
+          "provenance": "document"
+        },
+        "status": "active"
+      },
+      "updated_at": "2026-10-05T06:00:00Z",
+      "trace": {
+        "month": "2026-10-01",
+        "rules_version": "2026-11-10",
+        "tables_version": "2026-11-10",
+        "steps": [
+          {
+            "code": "housing_allowance.household",
+            "inputs": [
+              {
+                "name": "adults",
+                "value": {
+                  "value": {
+                    "type": "integer",
+                    "value": 1
+                  },
+                  "provenance": "user"
+                },
+                "sources": [
+                  {
+                    "type": "fact",
+                    "id": "1f7d69fc-488a-5298-a1bb-015891ec0fff"
+                  }
+                ]
+              },
+              {
+                "name": "children",
+                "value": {
+                  "value": {
+                    "type": "integer",
+                    "value": 0
+                  },
+                  "provenance": "user"
+                },
+                "sources": [
+                  {
+                    "type": "fact",
+                    "id": "aa3667ff-d39e-5c2d-a46e-0dcdcb8b236c"
+                  }
+                ]
+              }
+            ],
+            "parameters": [],
+            "rules": [
+              {
+                "kind": "corpus",
+                "statute_id": "938/2014",
+                "section_key": "10",
+                "subsection": 1,
+                "section_version_id": "52789614-fb2e-5a09-9210-a91b2d8d5af7"
+              },
+              {
+                "kind": "corpus",
+                "statute_id": "938/2014",
+                "section_key": "10",
+                "subsection": 2,
+                "section_version_id": "52789614-fb2e-5a09-9210-a91b2d8d5af7"
+              }
+            ],
+            "result": {
+              "value": {
+                "type": "integer",
+                "value": 1
+              },
+              "provenance": "calculated"
+            }
+          },
+          {
+            "code": "housing_allowance.municipality_group",
+            "inputs": [
+              {
+                "name": "municipality",
+                "value": {
+                  "value": {
+                    "type": "code",
+                    "value": "837"
+                  },
+                  "provenance": "user"
+                },
+                "sources": [
+                  {
+                    "type": "fact",
+                    "id": "8bfa2189-f5e9-5b51-97bd-07cfc4cbe92a"
+                  }
+                ]
+              }
+            ],
+            "parameters": [],
+            "rules": [
+              {
+                "kind": "corpus",
+                "statute_id": "938/2014",
+                "section_key": "10",
+                "subsection": 3,
+                "section_version_id": "52789614-fb2e-5a09-9210-a91b2d8d5af7"
+              }
+            ],
+            "result": {
+              "value": {
+                "type": "code",
+                "value": "group_2"
+              },
+              "provenance": "calculated"
+            }
+          },
+          {
+            "code": "housing_allowance.water",
+            "inputs": [
+              {
+                "name": "water_paid_separately",
+                "value": {
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  },
+                  "provenance": "document"
+                },
+                "sources": [
+                  {
+                    "type": "fact",
+                    "id": "1e080110-4760-5390-9673-7c9677f868c7"
+                  }
+                ]
+              },
+              {
+                "name": "persons",
+                "value": {
+                  "value": {
+                    "type": "integer",
+                    "value": 1
+                  },
+                  "provenance": "calculated"
+                },
+                "sources": []
+              }
+            ],
+            "parameters": [
+              {
+                "name": "housing_allowance.water_per_person",
+                "value": "20",
+                "unit": "eur",
+                "valid_from": "2026-01-01",
+                "valid_to": "2027-01-01",
+                "source": {
+                  "kind": "external",
+                  "title": "Kela: Asumismenojen ylärajat",
+                  "url": "https://www.kela.fi/asumismenojen-ylarajat",
+                  "published": "2026-09-26",
+                  "read_on": "2026-11-10"
+                },
+                "assumed_unchanged": false
+              }
+            ],
+            "rules": [
+              {
+                "kind": "corpus",
+                "statute_id": "938/2014",
+                "section_key": "9",
+                "subsection": 1,
+                "section_version_id": "9b7410f0-f50d-5d69-a2f5-308a4222ce1e"
+              }
+            ],
+            "result": {
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 2000,
+                  "currency": "EUR"
+                }
+              },
+              "provenance": "calculated"
+            }
+          },
+          {
+            "code": "housing_allowance.housing_costs",
+            "inputs": [
+              {
+                "name": "rent",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 78000,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "document"
+                },
+                "sources": [
+                  {
+                    "type": "fact",
+                    "id": "ecca4fba-02e5-5569-9b8a-3794015617f4"
+                  }
+                ]
+              },
+              {
+                "name": "water",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 2000,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "calculated"
+                },
+                "sources": []
+              },
+              {
+                "name": "heating",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 0,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "calculated"
+                },
+                "sources": []
+              }
+            ],
+            "parameters": [],
+            "rules": [
+              {
+                "kind": "corpus",
+                "statute_id": "938/2014",
+                "section_key": "9",
+                "subsection": 1,
+                "section_version_id": "9b7410f0-f50d-5d69-a2f5-308a4222ce1e"
+              },
+              {
+                "kind": "corpus",
+                "statute_id": "938/2014",
+                "section_key": "52",
+                "subsection": null,
+                "section_version_id": "c7a4d02d-c44c-5547-80e9-e0f9c0179a49"
+              }
+            ],
+            "result": {
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 80000,
+                  "currency": "EUR"
+                }
+              },
+              "provenance": "calculated"
+            }
+          },
+          {
+            "code": "housing_allowance.max_costs",
+            "inputs": [
+              {
+                "name": "persons",
+                "value": {
+                  "value": {
+                    "type": "integer",
+                    "value": 1
+                  },
+                  "provenance": "calculated"
+                },
+                "sources": []
+              },
+              {
+                "name": "municipality_group",
+                "value": {
+                  "value": {
+                    "type": "code",
+                    "value": "group_2"
+                  },
+                  "provenance": "calculated"
+                },
+                "sources": []
+              }
+            ],
+            "parameters": [
+              {
+                "name": "housing_allowance.max_costs.group_2.persons_1",
+                "value": "447",
+                "unit": "eur",
+                "valid_from": "2026-01-01",
+                "valid_to": "2027-01-01",
+                "source": {
+                  "kind": "external",
+                  "title": "Kela: Asumismenojen ylärajat",
+                  "url": "https://www.kela.fi/asumismenojen-ylarajat",
+                  "published": "2026-09-26",
+                  "read_on": "2026-11-10"
+                },
+                "assumed_unchanged": false
+              }
+            ],
+            "rules": [
+              {
+                "kind": "corpus",
+                "statute_id": "938/2014",
+                "section_key": "10",
+                "subsection": 1,
+                "section_version_id": "52789614-fb2e-5a09-9210-a91b2d8d5af7"
+              },
+              {
+                "kind": "corpus",
+                "statute_id": "938/2014",
+                "section_key": "10",
+                "subsection": 2,
+                "section_version_id": "52789614-fb2e-5a09-9210-a91b2d8d5af7"
+              },
+              {
+                "kind": "corpus",
+                "statute_id": "938/2014",
+                "section_key": "52",
+                "subsection": null,
+                "section_version_id": "c7a4d02d-c44c-5547-80e9-e0f9c0179a49"
+              }
+            ],
+            "result": {
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 44700,
+                  "currency": "EUR"
+                }
+              },
+              "provenance": "calculated"
+            }
+          },
+          {
+            "code": "housing_allowance.accepted_costs",
+            "inputs": [
+              {
+                "name": "housing_costs",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 80000,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "calculated"
+                },
+                "sources": []
+              },
+              {
+                "name": "max_costs",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 44700,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "calculated"
+                },
+                "sources": []
+              }
+            ],
+            "parameters": [],
+            "rules": [
+              {
+                "kind": "corpus",
+                "statute_id": "938/2014",
+                "section_key": "8",
+                "subsection": 1,
+                "section_version_id": "372c5f97-20d1-5730-b011-ad343ad8ff24"
+              },
+              {
+                "kind": "corpus",
+                "statute_id": "938/2014",
+                "section_key": "10",
+                "subsection": 1,
+                "section_version_id": "52789614-fb2e-5a09-9210-a91b2d8d5af7"
+              }
+            ],
+            "result": {
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 44700,
+                  "currency": "EUR"
+                }
+              },
+              "provenance": "calculated"
+            }
+          },
+          {
+            "code": "housing_allowance.income",
+            "inputs": [
+              {
+                "name": "income.applicant.wages",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 81250,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "document"
+                },
+                "sources": [
+                  {
+                    "type": "fact",
+                    "id": "9347b996-a289-5879-9428-c6392b28ac27"
+                  }
+                ]
+              },
+              {
+                "name": "income.applicant.yleistuki",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 39367,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "calculated"
+                },
+                "sources": []
+              }
+            ],
+            "parameters": [],
+            "rules": [
+              {
+                "kind": "corpus",
+                "statute_id": "938/2014",
+                "section_key": "12",
+                "subsection": 1,
+                "section_version_id": "51eed359-53b0-5f6f-905a-20a79859674c"
+              },
+              {
+                "kind": "corpus",
+                "statute_id": "938/2014",
+                "section_key": "52",
+                "subsection": null,
+                "section_version_id": "c7a4d02d-c44c-5547-80e9-e0f9c0179a49"
+              }
+            ],
+            "result": {
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 120600,
+                  "currency": "EUR"
+                }
+              },
+              "provenance": "calculated"
+            }
+          },
+          {
+            "code": "housing_allowance.full_support_income",
+            "inputs": [
+              {
+                "name": "adults",
+                "value": {
+                  "value": {
+                    "type": "integer",
+                    "value": 1
+                  },
+                  "provenance": "user"
+                },
+                "sources": [
+                  {
+                    "type": "fact",
+                    "id": "1f7d69fc-488a-5298-a1bb-015891ec0fff"
+                  }
+                ]
+              },
+              {
+                "name": "children",
+                "value": {
+                  "value": {
+                    "type": "integer",
+                    "value": 0
+                  },
+                  "provenance": "user"
+                },
+                "sources": [
+                  {
+                    "type": "fact",
+                    "id": "aa3667ff-d39e-5c2d-a46e-0dcdcb8b236c"
+                  }
+                ]
+              }
+            ],
+            "parameters": [
+              {
+                "name": "housing_allowance.full_support_income_base",
+                "value": "667",
+                "unit": "eur",
+                "valid_from": "2026-01-01",
+                "valid_to": "2027-01-01",
+                "source": {
+                  "kind": "external",
+                  "title": "Kela: Asumismenojen ylärajat",
+                  "url": "https://www.kela.fi/asumismenojen-ylarajat",
+                  "published": "2026-09-26",
+                  "read_on": "2026-11-10"
+                },
+                "assumed_unchanged": false
+              },
+              {
+                "name": "housing_allowance.full_support_income_per_adult",
+                "value": "94",
+                "unit": "eur",
+                "valid_from": "2026-01-01",
+                "valid_to": "2027-01-01",
+                "source": {
+                  "kind": "external",
+                  "title": "Kela: Asumismenojen ylärajat",
+                  "url": "https://www.kela.fi/asumismenojen-ylarajat",
+                  "published": "2026-09-26",
+                  "read_on": "2026-11-10"
+                },
+                "assumed_unchanged": false
+              },
+              {
+                "name": "housing_allowance.full_support_income_per_child",
+                "value": "296",
+                "unit": "eur",
+                "valid_from": "2026-01-01",
+                "valid_to": "2027-01-01",
+                "source": {
+                  "kind": "external",
+                  "title": "Kela: Asumismenojen ylärajat",
+                  "url": "https://www.kela.fi/asumismenojen-ylarajat",
+                  "published": "2026-09-26",
+                  "read_on": "2026-11-10"
+                },
+                "assumed_unchanged": false
+              }
+            ],
+            "rules": [
+              {
+                "kind": "corpus",
+                "statute_id": "938/2014",
+                "section_key": "16",
+                "subsection": 1,
+                "section_version_id": "38c177ae-f021-5e66-988c-e8fe5d608832"
+              },
+              {
+                "kind": "corpus",
+                "statute_id": "938/2014",
+                "section_key": "52",
+                "subsection": null,
+                "section_version_id": "c7a4d02d-c44c-5547-80e9-e0f9c0179a49"
+              }
+            ],
+            "result": {
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 76100,
+                  "currency": "EUR"
+                }
+              },
+              "provenance": "calculated"
+            }
+          },
+          {
+            "code": "housing_allowance.basic_deductible",
+            "inputs": [
+              {
+                "name": "income",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 120600,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "calculated"
+                },
+                "sources": []
+              },
+              {
+                "name": "full_support_income",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 76100,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "calculated"
+                },
+                "sources": []
+              }
+            ],
+            "parameters": [
+              {
+                "name": "housing_allowance.deductible_rate",
+                "value": "50",
+                "unit": "percent",
+                "valid_from": "2026-01-01",
+                "valid_to": null,
+                "source": {
+                  "kind": "corpus",
+                  "section_version_id": "38c177ae-f021-5e66-988c-e8fe5d608832"
+                },
+                "assumed_unchanged": false
+              },
+              {
+                "name": "housing_allowance.deductible_minimum",
+                "value": "10",
+                "unit": "eur",
+                "valid_from": "2026-01-01",
+                "valid_to": null,
+                "source": {
+                  "kind": "corpus",
+                  "section_version_id": "38c177ae-f021-5e66-988c-e8fe5d608832"
+                },
+                "assumed_unchanged": false
+              }
+            ],
+            "rules": [
+              {
+                "kind": "corpus",
+                "statute_id": "938/2014",
+                "section_key": "16",
+                "subsection": 1,
+                "section_version_id": "38c177ae-f021-5e66-988c-e8fe5d608832"
+              },
+              {
+                "kind": "corpus",
+                "statute_id": "938/2014",
+                "section_key": "52",
+                "subsection": null,
+                "section_version_id": "c7a4d02d-c44c-5547-80e9-e0f9c0179a49"
+              }
+            ],
+            "result": {
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 22250,
+                  "currency": "EUR"
+                }
+              },
+              "provenance": "calculated"
+            }
+          },
+          {
+            "code": "housing_allowance.support",
+            "inputs": [
+              {
+                "name": "accepted_costs",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 44700,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "calculated"
+                },
+                "sources": []
+              },
+              {
+                "name": "basic_deductible",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 22250,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "calculated"
+                },
+                "sources": []
+              }
+            ],
+            "parameters": [
+              {
+                "name": "housing_allowance.support_rate",
+                "value": "70",
+                "unit": "percent",
+                "valid_from": "2026-01-01",
+                "valid_to": null,
+                "source": {
+                  "kind": "corpus",
+                  "section_version_id": "372c5f97-20d1-5730-b011-ad343ad8ff24"
+                },
+                "assumed_unchanged": false
+              }
+            ],
+            "rules": [
+              {
+                "kind": "corpus",
+                "statute_id": "938/2014",
+                "section_key": "8",
+                "subsection": 1,
+                "section_version_id": "372c5f97-20d1-5730-b011-ad343ad8ff24"
+              },
+              {
+                "kind": "corpus",
+                "statute_id": "938/2014",
+                "section_key": "52",
+                "subsection": null,
+                "section_version_id": "c7a4d02d-c44c-5547-80e9-e0f9c0179a49"
+              }
+            ],
+            "result": {
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 15715,
+                  "currency": "EUR"
+                }
+              },
+              "provenance": "calculated"
+            }
+          },
+          {
+            "code": "housing_allowance.payable",
+            "inputs": [
+              {
+                "name": "support",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 15715,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "calculated"
+                },
+                "sources": []
+              }
+            ],
+            "parameters": [
+              {
+                "name": "housing_allowance.minimum_payable",
+                "value": "15",
+                "unit": "eur",
+                "valid_from": "2026-01-01",
+                "valid_to": null,
+                "source": {
+                  "kind": "corpus",
+                  "section_version_id": "3858455e-0e80-5219-b247-95e28af2bfd6"
+                },
+                "assumed_unchanged": false
+              }
+            ],
+            "rules": [
+              {
+                "kind": "corpus",
+                "statute_id": "938/2014",
+                "section_key": "24",
+                "subsection": 3,
+                "section_version_id": "3858455e-0e80-5219-b247-95e28af2bfd6"
+              },
+              {
+                "kind": "corpus",
+                "statute_id": "938/2014",
+                "section_key": "52",
+                "subsection": null,
+                "section_version_id": "c7a4d02d-c44c-5547-80e9-e0f9c0179a49"
+              }
+            ],
+            "result": {
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 15715,
+                  "currency": "EUR"
+                }
+              },
+              "provenance": "calculated"
+            }
+          }
+        ],
+        "assumptions": [
+          "electricity_paid_separately",
+          "income_carried_forward",
+          "no_assets",
+          "no_disabled_member",
+          "no_subtenant",
+          "other_income_is_yleistuki",
+          "water_and_heating_from_utilities"
+        ],
+        "reason": null
+      },
+      "missing": [],
+      "reproduction": {
+        "decision": {
+          "type": "decision",
+          "id": "fbbd2ae3-3898-5f13-9424-95ea7db975d7"
+        },
+        "month": "2026-09-01",
+        "per_day": false,
+        "decision_amount": {
+          "value": {
+            "cents": 41200,
+            "currency": "EUR"
+          },
+          "provenance": "document"
+        },
+        "calculated_amount": {
+          "value": {
+            "cents": 0,
+            "currency": "EUR"
+          },
+          "provenance": "calculated"
+        },
+        "differs": true,
+        "missing": [],
+        "trace": {
+          "month": "2026-09-01",
+          "rules_version": "2026-11-10",
+          "tables_version": "2026-11-10",
+          "steps": [
+            {
+              "code": "housing_allowance.household",
+              "inputs": [
+                {
+                  "name": "adults",
+                  "value": {
+                    "value": {
+                      "type": "integer",
+                      "value": 1
+                    },
+                    "provenance": "user"
+                  },
+                  "sources": [
+                    {
+                      "type": "fact",
+                      "id": "1f7d69fc-488a-5298-a1bb-015891ec0fff"
+                    }
+                  ]
+                },
+                {
+                  "name": "children",
+                  "value": {
+                    "value": {
+                      "type": "integer",
+                      "value": 0
+                    },
+                    "provenance": "user"
+                  },
+                  "sources": [
+                    {
+                      "type": "fact",
+                      "id": "aa3667ff-d39e-5c2d-a46e-0dcdcb8b236c"
+                    }
+                  ]
+                }
+              ],
+              "parameters": [],
+              "rules": [
+                {
+                  "kind": "corpus",
+                  "statute_id": "938/2014",
+                  "section_key": "10",
+                  "subsection": 1,
+                  "section_version_id": "52789614-fb2e-5a09-9210-a91b2d8d5af7"
+                },
+                {
+                  "kind": "corpus",
+                  "statute_id": "938/2014",
+                  "section_key": "10",
+                  "subsection": 2,
+                  "section_version_id": "52789614-fb2e-5a09-9210-a91b2d8d5af7"
+                }
+              ],
+              "result": {
+                "value": {
+                  "type": "integer",
+                  "value": 1
+                },
+                "provenance": "calculated"
+              }
+            },
+            {
+              "code": "housing_allowance.municipality_group",
+              "inputs": [
+                {
+                  "name": "municipality",
+                  "value": {
+                    "value": {
+                      "type": "code",
+                      "value": "837"
+                    },
+                    "provenance": "user"
+                  },
+                  "sources": [
+                    {
+                      "type": "fact",
+                      "id": "8bfa2189-f5e9-5b51-97bd-07cfc4cbe92a"
+                    }
+                  ]
+                }
+              ],
+              "parameters": [],
+              "rules": [
+                {
+                  "kind": "corpus",
+                  "statute_id": "938/2014",
+                  "section_key": "10",
+                  "subsection": 3,
+                  "section_version_id": "52789614-fb2e-5a09-9210-a91b2d8d5af7"
+                }
+              ],
+              "result": {
+                "value": {
+                  "type": "code",
+                  "value": "group_2"
+                },
+                "provenance": "calculated"
+              }
+            },
+            {
+              "code": "housing_allowance.water",
+              "inputs": [
+                {
+                  "name": "water_paid_separately",
+                  "value": {
+                    "value": {
+                      "type": "boolean",
+                      "value": true
+                    },
+                    "provenance": "document"
+                  },
+                  "sources": [
+                    {
+                      "type": "fact",
+                      "id": "1e080110-4760-5390-9673-7c9677f868c7"
+                    }
+                  ]
+                },
+                {
+                  "name": "persons",
+                  "value": {
+                    "value": {
+                      "type": "integer",
+                      "value": 1
+                    },
+                    "provenance": "calculated"
+                  },
+                  "sources": []
+                }
+              ],
+              "parameters": [
+                {
+                  "name": "housing_allowance.water_per_person",
+                  "value": "20",
+                  "unit": "eur",
+                  "valid_from": "2026-01-01",
+                  "valid_to": "2027-01-01",
+                  "source": {
+                    "kind": "external",
+                    "title": "Kela: Asumismenojen ylärajat",
+                    "url": "https://www.kela.fi/asumismenojen-ylarajat",
+                    "published": "2026-09-26",
+                    "read_on": "2026-11-10"
+                  },
+                  "assumed_unchanged": false
+                }
+              ],
+              "rules": [
+                {
+                  "kind": "corpus",
+                  "statute_id": "938/2014",
+                  "section_key": "9",
+                  "subsection": 1,
+                  "section_version_id": "9b7410f0-f50d-5d69-a2f5-308a4222ce1e"
+                }
+              ],
+              "result": {
+                "value": {
+                  "type": "money",
+                  "value": {
+                    "cents": 2000,
+                    "currency": "EUR"
+                  }
+                },
+                "provenance": "calculated"
+              }
+            },
+            {
+              "code": "housing_allowance.housing_costs",
+              "inputs": [
+                {
+                  "name": "rent",
+                  "value": {
+                    "value": {
+                      "type": "money",
+                      "value": {
+                        "cents": 78000,
+                        "currency": "EUR"
+                      }
+                    },
+                    "provenance": "document"
+                  },
+                  "sources": [
+                    {
+                      "type": "fact",
+                      "id": "ecca4fba-02e5-5569-9b8a-3794015617f4"
+                    }
+                  ]
+                },
+                {
+                  "name": "water",
+                  "value": {
+                    "value": {
+                      "type": "money",
+                      "value": {
+                        "cents": 2000,
+                        "currency": "EUR"
+                      }
+                    },
+                    "provenance": "calculated"
+                  },
+                  "sources": []
+                },
+                {
+                  "name": "heating",
+                  "value": {
+                    "value": {
+                      "type": "money",
+                      "value": {
+                        "cents": 0,
+                        "currency": "EUR"
+                      }
+                    },
+                    "provenance": "calculated"
+                  },
+                  "sources": []
+                }
+              ],
+              "parameters": [],
+              "rules": [
+                {
+                  "kind": "corpus",
+                  "statute_id": "938/2014",
+                  "section_key": "9",
+                  "subsection": 1,
+                  "section_version_id": "9b7410f0-f50d-5d69-a2f5-308a4222ce1e"
+                },
+                {
+                  "kind": "corpus",
+                  "statute_id": "938/2014",
+                  "section_key": "52",
+                  "subsection": null,
+                  "section_version_id": "c7a4d02d-c44c-5547-80e9-e0f9c0179a49"
+                }
+              ],
+              "result": {
+                "value": {
+                  "type": "money",
+                  "value": {
+                    "cents": 80000,
+                    "currency": "EUR"
+                  }
+                },
+                "provenance": "calculated"
+              }
+            },
+            {
+              "code": "housing_allowance.max_costs",
+              "inputs": [
+                {
+                  "name": "persons",
+                  "value": {
+                    "value": {
+                      "type": "integer",
+                      "value": 1
+                    },
+                    "provenance": "calculated"
+                  },
+                  "sources": []
+                },
+                {
+                  "name": "municipality_group",
+                  "value": {
+                    "value": {
+                      "type": "code",
+                      "value": "group_2"
+                    },
+                    "provenance": "calculated"
+                  },
+                  "sources": []
+                }
+              ],
+              "parameters": [
+                {
+                  "name": "housing_allowance.max_costs.group_2.persons_1",
+                  "value": "447",
+                  "unit": "eur",
+                  "valid_from": "2026-01-01",
+                  "valid_to": "2027-01-01",
+                  "source": {
+                    "kind": "external",
+                    "title": "Kela: Asumismenojen ylärajat",
+                    "url": "https://www.kela.fi/asumismenojen-ylarajat",
+                    "published": "2026-09-26",
+                    "read_on": "2026-11-10"
+                  },
+                  "assumed_unchanged": false
+                }
+              ],
+              "rules": [
+                {
+                  "kind": "corpus",
+                  "statute_id": "938/2014",
+                  "section_key": "10",
+                  "subsection": 1,
+                  "section_version_id": "52789614-fb2e-5a09-9210-a91b2d8d5af7"
+                },
+                {
+                  "kind": "corpus",
+                  "statute_id": "938/2014",
+                  "section_key": "10",
+                  "subsection": 2,
+                  "section_version_id": "52789614-fb2e-5a09-9210-a91b2d8d5af7"
+                },
+                {
+                  "kind": "corpus",
+                  "statute_id": "938/2014",
+                  "section_key": "52",
+                  "subsection": null,
+                  "section_version_id": "c7a4d02d-c44c-5547-80e9-e0f9c0179a49"
+                }
+              ],
+              "result": {
+                "value": {
+                  "type": "money",
+                  "value": {
+                    "cents": 44700,
+                    "currency": "EUR"
+                  }
+                },
+                "provenance": "calculated"
+              }
+            },
+            {
+              "code": "housing_allowance.accepted_costs",
+              "inputs": [
+                {
+                  "name": "housing_costs",
+                  "value": {
+                    "value": {
+                      "type": "money",
+                      "value": {
+                        "cents": 80000,
+                        "currency": "EUR"
+                      }
+                    },
+                    "provenance": "calculated"
+                  },
+                  "sources": []
+                },
+                {
+                  "name": "max_costs",
+                  "value": {
+                    "value": {
+                      "type": "money",
+                      "value": {
+                        "cents": 44700,
+                        "currency": "EUR"
+                      }
+                    },
+                    "provenance": "calculated"
+                  },
+                  "sources": []
+                }
+              ],
+              "parameters": [],
+              "rules": [
+                {
+                  "kind": "corpus",
+                  "statute_id": "938/2014",
+                  "section_key": "8",
+                  "subsection": 1,
+                  "section_version_id": "372c5f97-20d1-5730-b011-ad343ad8ff24"
+                },
+                {
+                  "kind": "corpus",
+                  "statute_id": "938/2014",
+                  "section_key": "10",
+                  "subsection": 1,
+                  "section_version_id": "52789614-fb2e-5a09-9210-a91b2d8d5af7"
+                }
+              ],
+              "result": {
+                "value": {
+                  "type": "money",
+                  "value": {
+                    "cents": 44700,
+                    "currency": "EUR"
+                  }
+                },
+                "provenance": "calculated"
+              }
+            },
+            {
+              "code": "housing_allowance.income",
+              "inputs": [
+                {
+                  "name": "income.applicant.other",
+                  "value": {
+                    "value": {
+                      "type": "money",
+                      "value": {
+                        "cents": 165000,
+                        "currency": "EUR"
+                      }
+                    },
+                    "provenance": "document"
+                  },
+                  "sources": [
+                    {
+                      "type": "decision",
+                      "id": "fbbd2ae3-3898-5f13-9424-95ea7db975d7"
+                    }
+                  ]
+                }
+              ],
+              "parameters": [],
+              "rules": [
+                {
+                  "kind": "corpus",
+                  "statute_id": "938/2014",
+                  "section_key": "12",
+                  "subsection": 1,
+                  "section_version_id": "51eed359-53b0-5f6f-905a-20a79859674c"
+                },
+                {
+                  "kind": "corpus",
+                  "statute_id": "938/2014",
+                  "section_key": "52",
+                  "subsection": null,
+                  "section_version_id": "c7a4d02d-c44c-5547-80e9-e0f9c0179a49"
+                }
+              ],
+              "result": {
+                "value": {
+                  "type": "money",
+                  "value": {
+                    "cents": 165000,
+                    "currency": "EUR"
+                  }
+                },
+                "provenance": "calculated"
+              }
+            },
+            {
+              "code": "housing_allowance.full_support_income",
+              "inputs": [
+                {
+                  "name": "adults",
+                  "value": {
+                    "value": {
+                      "type": "integer",
+                      "value": 1
+                    },
+                    "provenance": "user"
+                  },
+                  "sources": [
+                    {
+                      "type": "fact",
+                      "id": "1f7d69fc-488a-5298-a1bb-015891ec0fff"
+                    }
+                  ]
+                },
+                {
+                  "name": "children",
+                  "value": {
+                    "value": {
+                      "type": "integer",
+                      "value": 0
+                    },
+                    "provenance": "user"
+                  },
+                  "sources": [
+                    {
+                      "type": "fact",
+                      "id": "aa3667ff-d39e-5c2d-a46e-0dcdcb8b236c"
+                    }
+                  ]
+                }
+              ],
+              "parameters": [
+                {
+                  "name": "housing_allowance.full_support_income_base",
+                  "value": "667",
+                  "unit": "eur",
+                  "valid_from": "2026-01-01",
+                  "valid_to": "2027-01-01",
+                  "source": {
+                    "kind": "external",
+                    "title": "Kela: Asumismenojen ylärajat",
+                    "url": "https://www.kela.fi/asumismenojen-ylarajat",
+                    "published": "2026-09-26",
+                    "read_on": "2026-11-10"
+                  },
+                  "assumed_unchanged": false
+                },
+                {
+                  "name": "housing_allowance.full_support_income_per_adult",
+                  "value": "94",
+                  "unit": "eur",
+                  "valid_from": "2026-01-01",
+                  "valid_to": "2027-01-01",
+                  "source": {
+                    "kind": "external",
+                    "title": "Kela: Asumismenojen ylärajat",
+                    "url": "https://www.kela.fi/asumismenojen-ylarajat",
+                    "published": "2026-09-26",
+                    "read_on": "2026-11-10"
+                  },
+                  "assumed_unchanged": false
+                },
+                {
+                  "name": "housing_allowance.full_support_income_per_child",
+                  "value": "296",
+                  "unit": "eur",
+                  "valid_from": "2026-01-01",
+                  "valid_to": "2027-01-01",
+                  "source": {
+                    "kind": "external",
+                    "title": "Kela: Asumismenojen ylärajat",
+                    "url": "https://www.kela.fi/asumismenojen-ylarajat",
+                    "published": "2026-09-26",
+                    "read_on": "2026-11-10"
+                  },
+                  "assumed_unchanged": false
+                }
+              ],
+              "rules": [
+                {
+                  "kind": "corpus",
+                  "statute_id": "938/2014",
+                  "section_key": "16",
+                  "subsection": 1,
+                  "section_version_id": "38c177ae-f021-5e66-988c-e8fe5d608832"
+                },
+                {
+                  "kind": "corpus",
+                  "statute_id": "938/2014",
+                  "section_key": "52",
+                  "subsection": null,
+                  "section_version_id": "c7a4d02d-c44c-5547-80e9-e0f9c0179a49"
+                }
+              ],
+              "result": {
+                "value": {
+                  "type": "money",
+                  "value": {
+                    "cents": 76100,
+                    "currency": "EUR"
+                  }
+                },
+                "provenance": "calculated"
+              }
+            },
+            {
+              "code": "housing_allowance.basic_deductible",
+              "inputs": [
+                {
+                  "name": "income",
+                  "value": {
+                    "value": {
+                      "type": "money",
+                      "value": {
+                        "cents": 165000,
+                        "currency": "EUR"
+                      }
+                    },
+                    "provenance": "calculated"
+                  },
+                  "sources": []
+                },
+                {
+                  "name": "full_support_income",
+                  "value": {
+                    "value": {
+                      "type": "money",
+                      "value": {
+                        "cents": 76100,
+                        "currency": "EUR"
+                      }
+                    },
+                    "provenance": "calculated"
+                  },
+                  "sources": []
+                }
+              ],
+              "parameters": [
+                {
+                  "name": "housing_allowance.deductible_rate",
+                  "value": "50",
+                  "unit": "percent",
+                  "valid_from": "2026-01-01",
+                  "valid_to": null,
+                  "source": {
+                    "kind": "corpus",
+                    "section_version_id": "38c177ae-f021-5e66-988c-e8fe5d608832"
+                  },
+                  "assumed_unchanged": false
+                },
+                {
+                  "name": "housing_allowance.deductible_minimum",
+                  "value": "10",
+                  "unit": "eur",
+                  "valid_from": "2026-01-01",
+                  "valid_to": null,
+                  "source": {
+                    "kind": "corpus",
+                    "section_version_id": "38c177ae-f021-5e66-988c-e8fe5d608832"
+                  },
+                  "assumed_unchanged": false
+                }
+              ],
+              "rules": [
+                {
+                  "kind": "corpus",
+                  "statute_id": "938/2014",
+                  "section_key": "16",
+                  "subsection": 1,
+                  "section_version_id": "38c177ae-f021-5e66-988c-e8fe5d608832"
+                },
+                {
+                  "kind": "corpus",
+                  "statute_id": "938/2014",
+                  "section_key": "52",
+                  "subsection": null,
+                  "section_version_id": "c7a4d02d-c44c-5547-80e9-e0f9c0179a49"
+                }
+              ],
+              "result": {
+                "value": {
+                  "type": "money",
+                  "value": {
+                    "cents": 44450,
+                    "currency": "EUR"
+                  }
+                },
+                "provenance": "calculated"
+              }
+            },
+            {
+              "code": "housing_allowance.support",
+              "inputs": [
+                {
+                  "name": "accepted_costs",
+                  "value": {
+                    "value": {
+                      "type": "money",
+                      "value": {
+                        "cents": 44700,
+                        "currency": "EUR"
+                      }
+                    },
+                    "provenance": "calculated"
+                  },
+                  "sources": []
+                },
+                {
+                  "name": "basic_deductible",
+                  "value": {
+                    "value": {
+                      "type": "money",
+                      "value": {
+                        "cents": 44450,
+                        "currency": "EUR"
+                      }
+                    },
+                    "provenance": "calculated"
+                  },
+                  "sources": []
+                }
+              ],
+              "parameters": [
+                {
+                  "name": "housing_allowance.support_rate",
+                  "value": "70",
+                  "unit": "percent",
+                  "valid_from": "2026-01-01",
+                  "valid_to": null,
+                  "source": {
+                    "kind": "corpus",
+                    "section_version_id": "372c5f97-20d1-5730-b011-ad343ad8ff24"
+                  },
+                  "assumed_unchanged": false
+                }
+              ],
+              "rules": [
+                {
+                  "kind": "corpus",
+                  "statute_id": "938/2014",
+                  "section_key": "8",
+                  "subsection": 1,
+                  "section_version_id": "372c5f97-20d1-5730-b011-ad343ad8ff24"
+                },
+                {
+                  "kind": "corpus",
+                  "statute_id": "938/2014",
+                  "section_key": "52",
+                  "subsection": null,
+                  "section_version_id": "c7a4d02d-c44c-5547-80e9-e0f9c0179a49"
+                }
+              ],
+              "result": {
+                "value": {
+                  "type": "money",
+                  "value": {
+                    "cents": 175,
+                    "currency": "EUR"
+                  }
+                },
+                "provenance": "calculated"
+              }
+            },
+            {
+              "code": "housing_allowance.payable",
+              "inputs": [
+                {
+                  "name": "support",
+                  "value": {
+                    "value": {
+                      "type": "money",
+                      "value": {
+                        "cents": 175,
+                        "currency": "EUR"
+                      }
+                    },
+                    "provenance": "calculated"
+                  },
+                  "sources": []
+                }
+              ],
+              "parameters": [
+                {
+                  "name": "housing_allowance.minimum_payable",
+                  "value": "15",
+                  "unit": "eur",
+                  "valid_from": "2026-01-01",
+                  "valid_to": null,
+                  "source": {
+                    "kind": "corpus",
+                    "section_version_id": "3858455e-0e80-5219-b247-95e28af2bfd6"
+                  },
+                  "assumed_unchanged": false
+                }
+              ],
+              "rules": [
+                {
+                  "kind": "corpus",
+                  "statute_id": "938/2014",
+                  "section_key": "24",
+                  "subsection": 3,
+                  "section_version_id": "3858455e-0e80-5219-b247-95e28af2bfd6"
+                },
+                {
+                  "kind": "corpus",
+                  "statute_id": "938/2014",
+                  "section_key": "52",
+                  "subsection": null,
+                  "section_version_id": "c7a4d02d-c44c-5547-80e9-e0f9c0179a49"
+                }
+              ],
+              "result": {
+                "value": {
+                  "type": "money",
+                  "value": {
+                    "cents": 0,
+                    "currency": "EUR"
+                  }
+                },
+                "provenance": "calculated"
+              }
+            }
+          ],
+          "assumptions": [
+            "electricity_paid_separately",
+            "no_assets",
+            "no_disabled_member",
+            "no_subtenant",
+            "water_and_heating_from_utilities"
+          ],
+          "reason": null
+        }
+      }
+    },
+    {
+      "id": "aa5fe712-9da4-5e6e-af98-16694af493d8",
+      "benefit_code": "toimeentulotuki",
+      "status": "not_relevant",
+      "amount_monthly": null,
+      "period": null,
+      "basis": [
+        {
+          "type": "fact",
+          "id": "1f7d69fc-488a-5298-a1bb-015891ec0fff"
+        },
+        {
+          "type": "fact",
+          "id": "aa3667ff-d39e-5c2d-a46e-0dcdcb8b236c"
+        },
+        {
+          "type": "fact",
+          "id": "8bfa2189-f5e9-5b51-97bd-07cfc4cbe92a"
+        },
+        {
+          "type": "fact",
+          "id": "ecca4fba-02e5-5569-9b8a-3794015617f4"
+        },
+        {
+          "type": "fact",
+          "id": "1e080110-4760-5390-9673-7c9677f868c7"
+        },
+        {
+          "type": "fact",
+          "id": "9347b996-a289-5879-9428-c6392b28ac27"
+        },
+        {
+          "type": "extraction",
+          "id": "03f2a61f-9fd8-5f79-84c8-ab3a8c6f3725"
+        },
+        {
+          "type": "decision",
+          "id": "fbbd2ae3-3898-5f13-9424-95ea7db975d7"
+        }
+      ],
+      "rules_version": "2026-11-10",
+      "latest_decision": null,
+      "updated_at": "2026-10-05T06:00:00Z",
+      "trace": {
+        "month": "2026-10-01",
+        "rules_version": "2026-11-10",
+        "tables_version": "2026-11-10",
+        "steps": [
+          {
+            "code": "toimeentulotuki.basic_amount_adults",
+            "inputs": [
+              {
+                "name": "adults",
+                "value": {
+                  "value": {
+                    "type": "integer",
+                    "value": 1
+                  },
+                  "provenance": "user"
+                },
+                "sources": [
+                  {
+                    "type": "fact",
+                    "id": "1f7d69fc-488a-5298-a1bb-015891ec0fff"
+                  }
+                ]
+              },
+              {
+                "name": "children",
+                "value": {
+                  "value": {
+                    "type": "integer",
+                    "value": 0
+                  },
+                  "provenance": "user"
+                },
+                "sources": [
+                  {
+                    "type": "fact",
+                    "id": "aa3667ff-d39e-5c2d-a46e-0dcdcb8b236c"
+                  }
+                ]
+              }
+            ],
+            "parameters": [
+              {
+                "name": "toimeentulotuki.basic_amount_single",
+                "value": "578.43",
+                "unit": "eur",
+                "valid_from": "2026-03-01",
+                "valid_to": "2027-01-01",
+                "source": {
+                  "kind": "external",
+                  "title": "Kela: Toimeentulotuki, etuusohje 30.10.2026, 1.1.4 Perusosan määrä",
+                  "url": "https://www.kela.fi/etti/Toimeentulotuki.pdf",
+                  "published": "2026-10-30",
+                  "read_on": "2026-11-10"
+                },
+                "assumed_unchanged": false
+              }
+            ],
+            "rules": [
+              {
+                "kind": "corpus",
+                "statute_id": "1412/1997",
+                "section_key": "9",
+                "subsection": 1,
+                "section_version_id": "04a89e3c-43ee-5be6-a3eb-0b852ea789bb"
+              },
+              {
+                "kind": "external",
+                "title": "Kela: Toimeentulotuki, etuusohje 30.10.2026, 1.1.4 Perusosan määrä",
+                "url": "https://www.kela.fi/etti/Toimeentulotuki.pdf",
+                "published": "2026-10-30",
+                "read_on": "2026-11-10"
+              }
+            ],
+            "result": {
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 57843,
+                  "currency": "EUR"
+                }
+              },
+              "provenance": "calculated"
+            }
+          },
+          {
+            "code": "toimeentulotuki.housing_norm",
+            "inputs": [
+              {
+                "name": "municipality",
+                "value": {
+                  "value": {
+                    "type": "code",
+                    "value": "837"
+                  },
+                  "provenance": "user"
+                },
+                "sources": [
+                  {
+                    "type": "fact",
+                    "id": "8bfa2189-f5e9-5b51-97bd-07cfc4cbe92a"
+                  }
+                ]
+              },
+              {
+                "name": "persons",
+                "value": {
+                  "value": {
+                    "type": "integer",
+                    "value": 1
+                  },
+                  "provenance": "calculated"
+                },
+                "sources": []
+              }
+            ],
+            "parameters": [],
+            "rules": [
+              {
+                "kind": "corpus",
+                "statute_id": "1412/1997",
+                "section_key": "7a",
+                "subsection": 2,
+                "section_version_id": "b886dbf2-9b2d-5ccd-8665-c960e02cc272"
+              },
+              {
+                "kind": "external",
+                "title": "Valtioneuvoston asetus toimeentulotuen tarpeellisen suuruisten asumismenojen määrästä 144/2024 (Finlex, ajantasainen versio 965/2025)",
+                "url": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2024/144/fin@20250965",
+                "published": "2026-08-27",
+                "read_on": "2026-11-10"
+              }
+            ],
+            "result": {
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 58900,
+                  "currency": "EUR"
+                }
+              },
+              "provenance": "calculated"
+            }
+          },
+          {
+            "code": "toimeentulotuki.housing_costs",
+            "inputs": [
+              {
+                "name": "rent",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 78000,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "document"
+                },
+                "sources": [
+                  {
+                    "type": "fact",
+                    "id": "ecca4fba-02e5-5569-9b8a-3794015617f4"
+                  }
+                ]
+              },
+              {
+                "name": "utilities",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 2500,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "document"
+                },
+                "sources": [
+                  {
+                    "type": "fact",
+                    "id": "1e080110-4760-5390-9673-7c9677f868c7"
+                  }
+                ]
+              },
+              {
+                "name": "housing_norm",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 58900,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "calculated"
+                },
+                "sources": []
+              }
+            ],
+            "parameters": [],
+            "rules": [
+              {
+                "kind": "corpus",
+                "statute_id": "1412/1997",
+                "section_key": "7",
+                "subsection": 2,
+                "section_version_id": "3b05e5d2-92f9-56d2-b11c-94b56f98f250"
+              },
+              {
+                "kind": "corpus",
+                "statute_id": "1412/1997",
+                "section_key": "7a",
+                "subsection": 1,
+                "section_version_id": "b886dbf2-9b2d-5ccd-8665-c960e02cc272"
+              },
+              {
+                "kind": "corpus",
+                "statute_id": "1412/1997",
+                "section_key": "7a",
+                "subsection": 4,
+                "section_version_id": "b886dbf2-9b2d-5ccd-8665-c960e02cc272"
+              }
+            ],
+            "result": {
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 80500,
+                  "currency": "EUR"
+                }
+              },
+              "provenance": "calculated"
+            }
+          },
+          {
+            "code": "toimeentulotuki.expenses",
+            "inputs": [
+              {
+                "name": "basic_amounts",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 57843,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "calculated"
+                },
+                "sources": []
+              },
+              {
+                "name": "housing_costs",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 80500,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "calculated"
+                },
+                "sources": []
+              }
+            ],
+            "parameters": [],
+            "rules": [
+              {
+                "kind": "corpus",
+                "statute_id": "1412/1997",
+                "section_key": "7",
+                "subsection": 1,
+                "section_version_id": "3b05e5d2-92f9-56d2-b11c-94b56f98f250"
+              },
+              {
+                "kind": "corpus",
+                "statute_id": "1412/1997",
+                "section_key": "7",
+                "subsection": 2,
+                "section_version_id": "3b05e5d2-92f9-56d2-b11c-94b56f98f250"
+              }
+            ],
+            "result": {
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 138343,
+                  "currency": "EUR"
+                }
+              },
+              "provenance": "calculated"
+            }
+          },
+          {
+            "code": "toimeentulotuki.net_income",
+            "inputs": [
+              {
+                "name": "income.applicant.wages",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 81250,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "document"
+                },
+                "sources": [
+                  {
+                    "type": "fact",
+                    "id": "9347b996-a289-5879-9428-c6392b28ac27"
+                  }
+                ]
+              },
+              {
+                "name": "income.applicant.yleistuki",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 39367,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "calculated"
+                },
+                "sources": []
+              },
+              {
+                "name": "withholding_rate",
+                "value": {
+                  "value": {
+                    "type": "rate",
+                    "value": "0.1849969230769230769230769231"
+                  },
+                  "provenance": "document"
+                },
+                "sources": [
+                  {
+                    "type": "extraction",
+                    "id": "03f2a61f-9fd8-5f79-84c8-ab3a8c6f3725"
+                  }
+                ]
+              }
+            ],
+            "parameters": [],
+            "rules": [
+              {
+                "kind": "corpus",
+                "statute_id": "1412/1997",
+                "section_key": "11",
+                "subsection": 1,
+                "section_version_id": "046b46db-abd7-55b6-b3bb-fca358a9b3ee"
+              }
+            ],
+            "result": {
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 98303,
+                  "currency": "EUR"
+                }
+              },
+              "provenance": "calculated"
+            }
+          },
+          {
+            "code": "toimeentulotuki.income",
+            "inputs": [
+              {
+                "name": "net_income",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 98303,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "calculated"
+                },
+                "sources": []
+              },
+              {
+                "name": "housing_allowance",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 41200,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "document"
+                },
+                "sources": [
+                  {
+                    "type": "decision",
+                    "id": "fbbd2ae3-3898-5f13-9424-95ea7db975d7"
+                  }
+                ]
+              }
+            ],
+            "parameters": [],
+            "rules": [
+              {
+                "kind": "corpus",
+                "statute_id": "1412/1997",
+                "section_key": "11",
+                "subsection": 1,
+                "section_version_id": "046b46db-abd7-55b6-b3bb-fca358a9b3ee"
+              }
+            ],
+            "result": {
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 139503,
+                  "currency": "EUR"
+                }
+              },
+              "provenance": "calculated"
+            }
+          },
+          {
+            "code": "toimeentulotuki.amount",
+            "inputs": [
+              {
+                "name": "expenses",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 138343,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "calculated"
+                },
+                "sources": []
+              },
+              {
+                "name": "income",
+                "value": {
+                  "value": {
+                    "type": "money",
+                    "value": {
+                      "cents": 139503,
+                      "currency": "EUR"
+                    }
+                  },
+                  "provenance": "calculated"
+                },
+                "sources": []
+              }
+            ],
+            "parameters": [],
+            "rules": [
+              {
+                "kind": "corpus",
+                "statute_id": "1412/1997",
+                "section_key": "6",
+                "subsection": 1,
+                "section_version_id": "e503464a-a5ae-5a43-8848-6ce5264962eb"
+              }
+            ],
+            "result": {
+              "value": {
+                "type": "money",
+                "value": {
+                  "cents": 0,
+                  "currency": "EUR"
+                }
+              },
+              "provenance": "calculated"
+            }
+          }
+        ],
+        "assumptions": [
+          "electricity_and_insurance_not_counted",
+          "income_carried_forward",
+          "net_from_payslip_rate",
+          "no_assets",
+          "other_income_is_yleistuki",
+          "rent_above_norm",
+          "water_and_heating_from_utilities"
+        ],
+        "reason": null
+      },
+      "missing": [],
+      "reproduction": null
+    }
+  ]
+}

@@ -113,5 +113,12 @@
     }
   },
   "yes": "Ja",
-  "no": "Nej"
+  "no": "Nej",
+  "setup": {
+    "label": "Kom i gång",
+    "preferences": "Språk och läsbarhet",
+    "questions": "Några frågor",
+    "documents": "Dina dokument",
+    "done": "klart"
+  }
 }

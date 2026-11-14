@@ -1,6 +1,41 @@
 {
   "title": "Din situation nu",
   "loading": "Din situation laddas…",
+  "actions": {
+    "whatIf": "Pröva en ändring",
+    "drafts": "Skriv ett brev"
+  },
+  "start": {
+    "title": "Kom i gång",
+    "intro": "Tre steg, sedan visar den här sidan vad som behöver din uppmärksamhet.",
+    "progress": "{done} av 3 klara",
+    "status": {
+      "done": "Klart",
+      "next": "Nästa",
+      "later": "Senare"
+    },
+    "questions": {
+      "title": "Berätta om din situation",
+      "body": "Några frågor om ditt hushåll, ditt boende och dina inkomster.",
+      "action": "Svara på frågorna"
+    },
+    "document": {
+      "title": "Lägg till ditt första dokument",
+      "body": "Ett beslut, en lönespecifikation eller ditt hyresavtal. Använd ”Lägg till ett dokument” högst upp på sidan."
+    },
+    "review": {
+      "title": "Kontrollera det som lästes",
+      "body": "Bekräfta eller rätta värdena som lästes från ditt dokument.",
+      "reading": "Ditt dokument läses. Det tar en stund.",
+      "failed": "Ingenting kunde läsas från dina dokument ännu. Lägg till ett beslut, en lönespecifikation eller ett hyresavtal.",
+      "action": "Kontrollera dokumentet"
+    }
+  },
+  "attention": {
+    "title": "Behöver din uppmärksamhet",
+    "empty": "Inget behöver din uppmärksamhet just nu.",
+    "openDocument": "Öppna dokumentet"
+  },
   "expected": {
     "label": "Väntas varje månad",
     "note": "Dina utbetalda förmåner sammanlagt"
@@ -10,32 +45,23 @@
     "next": "Nästa: {what}"
   },
   "findings": {
-    "title": "Iakttagelser att granska",
-    "new": "{count, plural, one {# ny} other {# nya}}",
-    "empty": "Inget nytt att granska."
+    "seeBenefit": "Öppna förmånen"
   },
   "comingUp": {
     "title": "På kommande",
-    "timeline": "Öppna tidslinjen",
-    "empty": "Inget på kommande."
+    "timeline": "Öppna tidslinjen"
   },
   "benefits": {
     "title": "Dina förmåner",
     "all": "Alla förmåner"
   },
-  "drafts": {
-    "title": "Utkast att slutföra",
-    "all": "Alla utkast"
+  "documents": {
+    "title": "Senaste dokument",
+    "all": "Alla dokument"
   },
   "reminders": {
     "title": "Påminnelser",
     "about": "{type, select, deadline {Tidsfrist} obligation {Skyldighet} other {Påminnelse}}",
     "sent": "Skickad {days, plural, one {# dag} other {# dagar}} före"
-  },
-  "empty": {
-    "title": "Din mapp är ännu tom",
-    "body": "Svara på några frågor om din situation och lägg till ditt första dokument. Sedan visar den här sidan vad som behöver din uppmärksamhet.",
-    "onboarding": "Svara på frågorna",
-    "documents": "Lägg till ett dokument"
   }
 }

@@ -1,0 +1,54 @@
+# Rules eval (task 6.14, ADR-0028). TEST: Kela's calculator cases are synthetic inputs
+# (evals/golden/rules/kela-calculators-2026-11-10.yaml, up-front decision D7); the personas are
+# the seeded synthetic case files (evals/personas), built in memory from the golden extractions.
+#
+# Gate: every Kela case's monthly amount within `tolerance_eur` of the calculator's (the phase
+# criterion: 1 EUR; they are expected to match to the cent), and every persona's assessment on its
+# seeding month as below. The tolerance isn't widened without the owner.
+version: v1
+
+thresholds:
+  tolerance_eur: "1.00"
+
+# Each persona's assessment on its `seeded_on` month, as `just seed` stores it (task 6.7): status
+# and monthly amount per benefit (euros; null when there is none), and the decision rows whose
+# first month doesn't follow from their stated basis (one `calculation_differs` finding each,
+# D13, D20; the synthetic letters' amounts, D3). Derivations in
+# backend/tests/engines/rules/test_rules_assess_personas.py.
+personas:
+  aleksi:
+    benefits:
+      housing_allowance: {status: paid, amount: "412.00"}
+      yleistuki: {status: paid, amount: "800.02"}
+      toimeentulotuki: {status: not_relevant, amount: null}
+    calculation_differs:
+      - {benefit: housing_allowance, month: 2026-08-01, decision_amount: "455.00", calculated_amount: "262.50"}
+      - {benefit: housing_allowance, month: 2026-09-01, decision_amount: "412.00", calculated_amount: "0.00"}
+  sanna:
+    benefits:
+      housing_allowance: {status: paid, amount: "318.00"}
+      yleistuki: {status: maybe_eligible, amount: "179.96"}
+      toimeentulotuki: {status: not_relevant, amount: null}
+    calculation_differs:
+      - {benefit: housing_allowance, month: 2026-09-01, decision_amount: "318.00", calculated_amount: "145.25"}
+  jari:
+    benefits:
+      housing_allowance: {status: maybe_eligible, amount: "290.85"}
+      yleistuki: {status: not_relevant, amount: null}
+      toimeentulotuki: {status: paid, amount: "312.45"}
+    calculation_differs: []
+  mikael:
+    # June: no income recorded yet, so nothing is estimated (6.6's decision log); his housing
+    # allowance decision starts in July.
+    benefits:
+      housing_allowance: {status: not_relevant, amount: null}
+      yleistuki: {status: not_relevant, amount: null}
+      toimeentulotuki: {status: not_relevant, amount: null}
+    calculation_differs:
+      - {benefit: housing_allowance, month: 2026-07-01, decision_amount: "296.00", calculated_amount: "0.00"}
+  iida:
+    benefits:
+      housing_allowance: {status: maybe_eligible, amount: "350.00"}
+      yleistuki: {status: not_relevant, amount: null}
+      toimeentulotuki: {status: maybe_eligible, amount: "164.56"}
+    calculation_differs: []

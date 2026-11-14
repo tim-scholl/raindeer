@@ -229,6 +229,7 @@ def make_benefit(owner: Owner) -> models.Benefit:
         period=DatePeriod(start=date(2026, 10, 1), end=date(2027, 9, 30)),
         basis=(ObjectRef(type=ObjectType.DECISION, id=owner.decision_id),),
         rules_version="rules-v0",
+        trace={"steps": [{"code": "test", "note": SENTINEL}]},
     )
 
 

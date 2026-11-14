@@ -15,22 +15,39 @@ beforeEach(() => {
   );
 });
 
-const visit = (cookie?: string) =>
+const visit = (cookie?: string, path = "/drafts?id=1") =>
   proxy(
-    new NextRequest("http://localhost:3100/drafts?id=1", {
+    new NextRequest(`http://localhost:3100${path}`, {
       headers: cookie ? { cookie: `${SESSION_COOKIE}=${cookie}` } : {},
     }),
   );
 
+const signedIn = () =>
+  seal({
+    accessToken: "a",
+    refreshToken: "r",
+    expiresAt: 0, // expired tokens are the API proxy's to refresh
+  });
+
 describe("proxy", () => {
   it("lets a signed-in visit through", async () => {
-    const cookie = await seal({
-      accessToken: "a",
-      refreshToken: "r",
-      expiresAt: 0, // expired tokens are the API proxy's to refresh
-    });
-    const response = await visit(cookie);
+    const response = await visit(await signedIn());
     expect(response.headers.get("x-middleware-next")).toBe("1");
+  });
+
+  // The landing page (ADR-0030): public signed out, Now signed in.
+  it.each([undefined, "tampered"])(
+    "shows the landing page to a signed-out visit (%s)",
+    async (cookie) => {
+      const response = await visit(cookie, "/");
+      expect(response.headers.get("x-middleware-next")).toBe("1");
+    },
+  );
+
+  it("sends a signed-in visit of the landing page to Now", async () => {
+    const response = await visit(await signedIn(), "/?from=x");
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe("http://localhost:3100/now");
   });
 
   it.each([undefined, "tampered"])(
@@ -45,10 +62,15 @@ describe("proxy", () => {
   );
 
   it.each([
+    ["/", true],
     ["/now", true],
     ["/offline", false],
     ["/offlinex", true],
     ["/offline/x", true],
+    // Development only (404 in a production build), and it holds no data.
+    ["/styleguide", false],
+    ["/styleguide/transition/a", false],
+    ["/styleguides", true],
     ["/sw.js", false],
     ["/manifest.webmanifest", false],
     ["/icons/icon-192.png", false],

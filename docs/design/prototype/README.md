@@ -3,6 +3,12 @@
 Exported from the design canvas "rAIndeer – prototype v1" (September 2026).
 Visual and interaction reference for phase 8. Not production code.
 
+**Superseded as the visual reference by phase 10.** From phase 10 on, ADR-0031 (palette, themes,
+contrast), ADR-0032 (type, surfaces, motion) and the component page (`/styleguide`, a route that
+exists in development only) are the reference. The files here stay as the record of the first
+design and of the screens' structure; their colours and the Newsreader serif below are no longer
+used.
+
 | File | Screen |
 | --- | --- |
 | `Main.dc.html` | Now — desktop |

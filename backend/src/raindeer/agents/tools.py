@@ -13,10 +13,10 @@ corpus text public. Ids in it are the run's handles (`agents/handles.py`).
 
 import asyncio
 import json
-from collections.abc import Awaitable, Callable, Iterable
+from collections.abc import Awaitable, Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import date
-from typing import Any
+from typing import Any, Final
 from uuid import UUID, uuid5
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -52,7 +52,7 @@ from raindeer.domain.refs import ObjectRef, ObjectType, ResultRef
 from raindeer.llm.types import ToolSpec
 from raindeer.queries._items import FactItem, fact_item, open_facts
 from raindeer.queries._view import ViewContext, ViewNotFoundError, open_view
-from raindeer.queries.benefits import load_benefits
+from raindeer.queries.benefits import load_benefit_cards
 from raindeer.queries.decisions import load_decision
 from raindeer.queries.documents import load_document
 from raindeer.queries.drafts import load_draft, load_drafts
@@ -141,11 +141,22 @@ class Tool[A: BaseModel]:
         return ToolSpec(name=self.name, description=self.description, parameters=self.arguments)
 
 
+# View fields the agents aren't shown: `FactItem.periodic` is for the file screen (task 10.6) and
+# the timeline's `events` for the timeline screen (task 10.7); every recorded agent request
+# predates them, so leaving them out keeps those requests the same.
+_FACTS_NOT_SHOWN: Final = {"facts": {"__all__": {"periodic"}}}
+_TIMELINE_NOT_SHOWN: Final = {"events": True}
+
+
 async def case_output(
-    ctx: ToolContext, result: BaseModel, objects: Iterable[ObjectRef] = ()
+    ctx: ToolContext,
+    result: BaseModel,
+    objects: Iterable[ObjectRef] = (),
+    exclude: Mapping[str, Any] | None = None,
 ) -> ToolOutput:
-    """A case-file result: JSON with handles, redacted."""
-    text = json.dumps(ctx.handles.jsonable(result), ensure_ascii=False)
+    """A case-file result: JSON with handles, redacted; `exclude` as Pydantic takes it."""
+    data = result.model_dump(mode="python", exclude=exclude) if exclude else result
+    text = json.dumps(ctx.handles.jsonable(data), ensure_ascii=False)
     return ToolOutput(text=await redacted(text), objects=tuple(objects))
 
 
@@ -204,7 +215,7 @@ async def _get_document(ctx: ToolContext, args: DocumentArguments) -> ToolOutput
     objects = [ObjectRef(type=ObjectType.DOCUMENT, id=found.document.id)]
     objects += [ObjectRef(type=ObjectType.DECISION, id=d.id) for d in found.decisions]
     objects += [ObjectRef(type=ObjectType.FACT, id=f.id) for f in found.facts]
-    return await case_output(ctx, found, objects)
+    return await case_output(ctx, found, objects, exclude=_FACTS_NOT_SHOWN)
 
 
 async def _get_draft(ctx: ToolContext, args: DraftArguments) -> ToolOutput:
@@ -226,7 +237,7 @@ async def _list_deadlines(ctx: ToolContext, args: NoArguments) -> ToolOutput:
     if timeline is None:
         return await error_output(ObjectNotFoundError.code)
     objects = [ObjectRef(type=_TIMELINE_TYPES[e.kind], id=e.id) for e in timeline.entries]
-    return await case_output(ctx, timeline, objects)
+    return await case_output(ctx, timeline, objects, exclude=_TIMELINE_NOT_SHOWN)
 
 
 class FactList(BaseModel):
@@ -241,7 +252,7 @@ async def _list_facts(ctx: ToolContext, args: NoArguments) -> ToolOutput:
     if facts is None:
         return await error_output(ObjectNotFoundError.code)
     objects = [ObjectRef(type=ObjectType.FACT, id=item.id) for item in facts.facts]
-    return await case_output(ctx, facts, objects)
+    return await case_output(ctx, facts, objects, exclude=_FACTS_NOT_SHOWN)
 
 
 async def _list_drafts(ctx: ToolContext, args: NoArguments) -> ToolOutput:
@@ -253,7 +264,7 @@ async def _list_drafts(ctx: ToolContext, args: NoArguments) -> ToolOutput:
 
 
 async def _list_benefits(ctx: ToolContext, args: NoArguments) -> ToolOutput:
-    benefits = await _in_view(ctx, load_benefits)
+    benefits = await _in_view(ctx, load_benefit_cards)
     if benefits is None:
         return await error_output(ObjectNotFoundError.code)
     objects: list[ObjectRef] = []

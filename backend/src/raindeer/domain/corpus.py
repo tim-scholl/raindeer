@@ -11,7 +11,7 @@ from collections.abc import Mapping
 from datetime import date
 from decimal import Decimal
 from enum import StrEnum
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 from uuid import UUID
 
 from pydantic import (
@@ -263,25 +263,81 @@ class ParameterNotReviewedError(ValueError):
     """A parameter is served only after the owner's review (ADR-0021)."""
 
 
+class ParameterUnit(StrEnum):
+    """`eur`: euros, at most cents; `percent`: per cent, not a ratio; `days`: a count of days."""
+
+    EUR = "eur"
+    PERCENT = "percent"
+    DAYS = "days"
+
+
+class ParameterSourceKind(StrEnum):
+    CORPUS = "corpus"
+    EXTERNAL = "external"
+
+
+# `housing_allowance.max_costs.group_1.persons_1`: lower-case dotted segments.
+ParameterName = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$")]
+# A relative path under evals/fixtures/reference/: no leading slash, no segment starting with a
+# dot (so no `..`).
+SnapshotPath = Annotated[
+    str,
+    StringConstraints(
+        pattern=r"^[A-Za-z0-9@_-][A-Za-z0-9@._-]*(/[A-Za-z0-9@_-][A-Za-z0-9@._-]*)*$"
+    ),
+]
+
+
+class CorpusParameterSource(DomainModel):
+    """A parameter written in a corpus section version, as resolved on its `valid_from`."""
+
+    kind: Literal[ParameterSourceKind.CORPUS] = ParameterSourceKind.CORPUS
+    section_version_id: UUID
+
+
+class ExternalParameterSource(DomainModel):
+    """A parameter from outside the corpus (a decree, an act not in the registry, Kela's page),
+    with the committed snapshot its quote is checked in (ADR-0021 amendment 2026-11-10)."""
+
+    kind: Literal[ParameterSourceKind.EXTERNAL] = ParameterSourceKind.EXTERNAL
+    title: NonEmptyText
+    url: Annotated[str, StringConstraints(pattern=r"^https://\S+$")]
+    # The date the source states ("Sivu päivitetty 26.9.2026"), and the day it was read.
+    published: date
+    read_on: date
+    snapshot: SnapshotPath
+
+    @model_validator(mode="after")
+    def _read_after_publication(self) -> Self:
+        if self.read_on < self.published:
+            raise ValueError("a source is read on or after the day it was published")
+        return self
+
+
+ParameterSource = Annotated[
+    CorpusParameterSource | ExternalParameterSource, Field(discriminator="kind")
+]
+
+
 class ServedParameter(_Validity):
     """A reviewed parameter, the only form `get_parameter` returns."""
 
-    name: NonEmptyText
+    name: ParameterName
     value: Decimal
-    unit: NonEmptyText
-    source_section_version_id: UUID
+    unit: ParameterUnit
+    source: ParameterSource
     source_quote: NonEmptyText
     reviewed_by: NonEmptyText
     reviewed_on: date
 
 
 class Parameter(Timestamped, _Validity):
-    """A number written in a statute, with its source wording and quote."""
+    """A number written in a source, with the source and the quote it is written in."""
 
-    name: NonEmptyText
+    name: ParameterName
     value: Decimal
-    unit: NonEmptyText
-    source_section_version_id: UUID
+    unit: ParameterUnit
+    source: ParameterSource
     source_quote: NonEmptyText
     reviewed_by: NonEmptyText | None
     reviewed_on: date | None
@@ -306,7 +362,7 @@ class Parameter(Timestamped, _Validity):
             unit=self.unit,
             valid_from=self.valid_from,
             valid_to=self.valid_to,
-            source_section_version_id=self.source_section_version_id,
+            source=self.source,
             source_quote=self.source_quote,
             reviewed_by=self.reviewed_by,
             reviewed_on=self.reviewed_on,

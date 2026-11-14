@@ -113,5 +113,12 @@
     }
   },
   "yes": "Kyllä",
-  "no": "Ei"
+  "no": "Ei",
+  "setup": {
+    "label": "Aloitus",
+    "preferences": "Kieli ja luettavuus",
+    "questions": "Muutama kysymys",
+    "documents": "Asiakirjasi",
+    "done": "tehty"
+  }
 }

@@ -1,9 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render } from "@testing-library/react";
+import { act, render } from "@testing-library/react";
 import axe from "axe-core";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
-import { expect } from "vitest";
+import { expect, vi } from "vitest";
 
 import type { Locale } from "@/i18n/locale";
 import en from "@/messages/en";
@@ -32,8 +32,41 @@ export function renderIn(locale: Locale, ui: ReactNode) {
   );
 }
 
-export async function violations(container: Element) {
-  const results = await axe.run(container);
+/**
+ * Every text `element` holds from now until `ms` have passed on fake timers, in order and without
+ * repeats: a figure that counted up to its value would show its steps here (ADR-0032).
+ */
+export async function textsOver(element: Element, ms = 1000) {
+  const seen = [element.textContent ?? ""];
+  const record = () => {
+    const now = element.textContent ?? "";
+    if (now !== seen.at(-1)) seen.push(now);
+  };
+  const observer = new MutationObserver(record);
+  observer.observe(element, {
+    subtree: true,
+    childList: true,
+    characterData: true,
+  });
+  vi.useFakeTimers();
+  try {
+    // In steps of a frame, so a timer or an animation frame that changed the text would run.
+    for (let elapsed = 0; elapsed < ms; elapsed += 16)
+      await act(() => vi.advanceTimersByTimeAsync(16));
+  } finally {
+    vi.useRealTimers();
+    observer.disconnect();
+  }
+  record();
+  return seen;
+}
+
+// `iframes: false` where a frame shows the browser's own content (a PDF): jsdom can't reach into it.
+export async function violations(
+  container: Element,
+  options: axe.RunOptions = {},
+) {
+  const results = await axe.run(container, options);
   return results.violations.map(
     (v) => `${v.id}: ${v.nodes.map((n) => n.html).join(", ")}`,
   );

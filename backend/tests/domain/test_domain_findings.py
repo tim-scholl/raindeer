@@ -9,6 +9,7 @@ from pydantic import TypeAdapter, ValidationError
 from raindeer.domain.findings import (
     FINDING_PAYLOAD_TYPES,
     AgentProposalPayload,
+    CalculationDiffersPayload,
     DeadlineFoundPayload,
     DocumentReviewPayload,
     FindingKind,
@@ -17,7 +18,7 @@ from raindeer.domain.findings import (
     Severity,
 )
 from raindeer.domain.ids import new_id
-from raindeer.domain.kinds import DeadlineAssumption, DocumentType
+from raindeer.domain.kinds import BenefitCode, DeadlineAssumption, DocumentType
 from raindeer.domain.refs import ObjectRef, ObjectType
 from raindeer.domain.values import DatePeriod, Money
 
@@ -41,6 +42,8 @@ def test_kinds_named_in_the_concept() -> None:
         "rule_change",
         "agent_proposal",
         "document_review",
+        # Phase 6 (ADR-0028, D20).
+        "calculation_differs",
     }
 
 
@@ -161,3 +164,20 @@ def test_income_mismatch_names_every_fact_it_adds_up() -> None:
     assert PAYLOAD.validate_json(PAYLOAD.dump_json(payload)) == payload
     with pytest.raises(ValidationError):
         IncomeMismatchPayload(**fields, observed_sources=())
+
+
+def test_calculation_differs_holds_both_amounts_of_one_month() -> None:
+    fields = {
+        "decision": ObjectRef(type=ObjectType.DECISION, id=new_id()),
+        "benefit_code": BenefitCode.HOUSING_ALLOWANCE,
+        "decision_amount": Money(cents=41_200),
+        "calculated_amount": Money(cents=0),
+        "rules_version": "2026-11-10",
+    }
+    payload = CalculationDiffersPayload(**fields, month=date(2026, 9, 1))
+    assert payload.kind is FindingKind.CALCULATION_DIFFERS
+    # A housing allowance decision states a monthly amount.
+    assert payload.per_day is False
+    assert PAYLOAD.validate_json(PAYLOAD.dump_json(payload)) == payload
+    with pytest.raises(ValidationError, match="first day"):
+        CalculationDiffersPayload(**fields, month=date(2026, 9, 15))

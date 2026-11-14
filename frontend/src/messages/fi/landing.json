@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "title": "rAIndeer – Tiedä, mihin sinulla on oikeus",
+    "description": "Henkilökohtainen kansio etuuspäätöksillesi, palkkalaskelmillesi ja viranomaisten kirjeille: se selittää ne, pitää kirjaa määräajoistasi ja valmistelee luonnoksia, jotka lähetät itse."
+  },
+  "signIn": "Kirjaudu sisään",
+  "createAccount": "Luo tili",
+  "language": "Kieli",
+  "hero": {
+    "eyebrow": "Henkilökohtainen kansiosi",
+    "title": "Tiedä, mihin sinulla on oikeus.",
+    "lead": "rAIndeer kokoaa etuuspäätöksesi, palkkalaskelmasi ja viranomaisten kirjeet yhteen paikkaan. Se selittää, mitä niissä sanotaan, pitää kirjaa määräajoistasi ja valmistelee luonnoksia, jotka lähetät itse.",
+    "how": "Näin pääset alkuun"
+  },
+  "example": {
+    "title": "Esimerkkikansio",
+    "note": "Keksittyjä arvoja testikansiosta.",
+    "badge": "Esimerkki",
+    "decision": {
+      "eyebrow": "Kela · päätös {date}",
+      "title": "Asumistuki",
+      "from": "Alkaen {date}",
+      "before": "Aiemmin ({month}):"
+    },
+    "deadline": {
+      "eyebrow": "Määräaika",
+      "title": "Valitus päätöksestä",
+      "due": "Viimeistään",
+      "basis": "Laskettu sääntöjen mukaan: tiedoksisaanti {served}, sen jälkeen {days, plural, one {# päivä} other {# päivää}}."
+    },
+    "draft": {
+      "eyebrow": "Luonnos",
+      "title": "Valitus Kelan päätöksestä",
+      "body": "Kirjoitettu sinulle luettavaksi ja muokattavaksi. Lähetät sen itse."
+    }
+  },
+  "features": {
+    "title": "Mitä se tekee",
+    "reads": {
+      "title": "Lukee asiakirjasi",
+      "body": "Lisää päätös, palkkalaskelma tai kirje. Se lukee arvot ja näyttää, mistä kukin arvo on peräisin."
+    },
+    "explains": {
+      "title": "Selittää päätökset",
+      "body": "Mitä päätettiin ja miksi, selkeästi sanottuna, lakiin ja viranomaisen ohjeisiin viitaten."
+    },
+    "deadlines": {
+      "title": "Pitää kirjaa määräajoista",
+      "body": "Muutoksenhaun ja ilmoitusten määräajat lasketaan sääntöjen mukaan eikä arvata, ja saat muistutuksen ennen kuin ne umpeutuvat."
+    },
+    "whatIf": {
+      "title": "Kokeilee muutoksia",
+      "body": "Jos tulosi tai vuokrasi muuttuvat, näet etukäteen, mitä se tarkoittaisi etuuksillesi."
+    },
+    "drafts": {
+      "title": "Valmistelee luonnoksia",
+      "body": "Vastaukset, valitukset ja muutosilmoitukset luonnoksina, jotka tarkistat ja lähetät itse."
+    }
+  },
+  "deal": {
+    "title": "Näin palvelu toimii",
+    "lead": "rAIndeer selittää ja valmistelee. Sinä päätät ja toimit."
+  },
+  "start": {
+    "title": "Näin pääset alkuun",
+    "signIn": {
+      "title": "Kirjaudu sisään",
+      "body": "Valitse kieli ja se, haluatko selkeää kieltä."
+    },
+    "questions": {
+      "title": "Vastaa muutamaan kysymykseen",
+      "body": "Kotitaloudestasi, asumisestasi ja saamistasi etuuksista. Voit ohittaa minkä tahansa niistä."
+    },
+    "documents": {
+      "title": "Tuo asiakirjasi",
+      "body": "Lisää päätös tai palkkalaskelma ja näe, mitä siinä sanotaan ja mitä siitä seuraa."
+    }
+  },
+  "footer": {
+    "demo": "Esittely-ympäristö: käytä vain keksittyjä tietoja, älä koskaan omiasi."
+  }
+}

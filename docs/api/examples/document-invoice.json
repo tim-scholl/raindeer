@@ -26,6 +26,7 @@
         }
       },
       "unit": "eur",
+      "periodic": false,
       "provenance": "document",
       "source_id": "01a1a211-2000-7a5d-a12b-5bd9ff4db0e8",
       "valid_from": "2026-09-22",
@@ -49,6 +50,7 @@
         "value": "dental"
       },
       "unit": null,
+      "periodic": false,
       "provenance": "document",
       "source_id": "01a1a211-2000-7a5d-a12b-5bd9ff4db0e8",
       "valid_from": "2026-09-22",

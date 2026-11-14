@@ -24,6 +24,8 @@ from raindeer.commands._framework import (
     dispatch,
     record_proposal,
 )
+from raindeer.commands._scenarios import typed_inputs
+from raindeer.commands.save_scenario import SaveScenario
 from raindeer.db.repositories import (
     BenefitRepository,
     CaseRepository,
@@ -106,9 +108,13 @@ from raindeer.domain.statuses import (
     ScenarioStatus,
 )
 from raindeer.domain.values import Money, MoneyValue
+from raindeer.engines.rules.case_inputs import CaseFile
+from raindeer.engines.rules.params import REFERENCE_TABLES
+from raindeer.engines.scenarios import baseline_from_case, run
 from raindeer.intake.catalog import document_specs
 from raindeer.intake.decisions import proposed_decisions
 from raindeer.intake.facts import plan_stored
+from raindeer.scenarios.catalog import scenario_specs
 from raindeer.security.crypto import FieldCipher, event_payload_hash
 from raindeer.security.keys import DataKey, EnvKeyProvider
 
@@ -959,6 +965,11 @@ async def command_input(services: CommandServices, user_id: UUID, name: str) -> 
             source = ObjectRef(type=ObjectType.DECISION, id=decision.id)
             draft = await seed_draft(services, user_id, type=DraftType.APPEAL, source_object=source)
             return {"draft_id": str(draft.id)}
+        case "save_scenario":
+            return _scenario_input(services)
+        case "confirm_life_event":
+            scenario_id = await _saved_scenario(services, user_id)
+            return {"scenario_id": str(scenario_id)}
         case "register_document":
             return {
                 "document_id": str(new_id()),
@@ -967,3 +978,39 @@ async def command_input(services: CommandServices, user_id: UUID, name: str) -> 
                 "pages": 1,
             }
     raise AssertionError(f"no input for {name}: add it here")
+
+
+def _scenario_input(services: CommandServices) -> dict[str, Any]:
+    """A second job this month (the clock's): only monthly income changes, so it is valid and
+    confirmable on any case file, also an empty one."""
+    month = services.clock.now().date().replace(day=1)
+    inputs = {
+        "gross_monthly_pay": {"cents": 50_000},
+        "work_time": "part_time",
+        "start_month": month.isoformat(),
+        "duration": "one_month",
+        "replaces_current_job": False,
+    }
+    return {"type": "take_job", "inputs": inputs}
+
+
+async def _saved_scenario(services: CommandServices, user_id: UUID) -> UUID:
+    """That scenario saved, as `save_scenario` leaves it (computed on an empty case file without
+    parameters: the rules' reasons instead of amounts)."""
+    request = SaveScenario.model_validate(_scenario_input(services))
+    spec = scenario_specs()[request.type]
+    month = services.clock.now().date().replace(day=1)
+    baseline = baseline_from_case(CaseFile(), month, (), REFERENCE_TABLES)
+    result = run(spec, typed_inputs(spec, request.inputs), baseline, (), REFERENCE_TABLES)
+    scenario = await _add(
+        services,
+        user_id,
+        ScenarioRepository,
+        Scenario,
+        type=request.type,
+        inputs=request.model_dump(mode="json")["inputs"],
+        results=result.to_json(),
+        rules_version=result.rules_version,
+        status=ScenarioStatus.SAVED,
+    )
+    return scenario.id

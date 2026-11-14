@@ -17,5 +17,8 @@
     "deleting": "Deleting…",
     "signInAccount": "Your sign-in account is kept. Manage or delete it in the account console.",
     "accountConsole": "Open the account console"
+  },
+  "reading": {
+    "title": "Language and reading"
   }
 }

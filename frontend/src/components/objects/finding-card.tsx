@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Calculator,
   CircleAlert,
   Clock,
   Coins,
@@ -32,6 +33,7 @@ const icon: Record<S["FindingKind"], LucideIcon> = {
   rule_change: Scale,
   agent_proposal: CircleAlert,
   document_review: FileSearch,
+  calculation_differs: Calculator,
 };
 
 const tone: Record<S["Severity"], string> = {
@@ -69,7 +71,7 @@ export function FindingCard({
         <Icon aria-hidden className="size-5" strokeWidth={1.7} />
       </span>
       <div className="flex min-w-0 grow flex-col gap-1.5">
-        <h3 id={headingId} className="text-base font-semibold">
+        <h3 id={headingId} className="type-item">
           {title}
         </h3>
         <p className="text-sm leading-normal text-secondary-foreground">
@@ -166,10 +168,15 @@ function useFindingText(payload: S["FindingItem"]["payload"]): {
               amount: format.amount(estimate),
             })
           : t("finding.possible_entitlement.bodyNoAmount"),
-        more: estimate && (
-          <span>
-            <ProvenanceBadge kind="estimated" />
-          </span>
+        more: (
+          <>
+            {estimate && (
+              <span>
+                <ProvenanceBadge kind="estimated" />
+              </span>
+            )}
+            <BenefitLink code={payload.benefit_code} />
+          </>
         ),
       };
     }
@@ -204,5 +211,39 @@ function useFindingText(payload: S["FindingItem"]["payload"]): {
           </Link>
         ),
       };
+    // Both amounts come from the engine and the letter (ADR-0028); the card only states them.
+    case "calculation_differs":
+      return {
+        title: t("finding.calculation_differs.title", {
+          benefit: t(`benefit.${payload.benefit_code}`),
+        }),
+        body: t("finding.calculation_differs.body", {
+          month: format.month(payload.month),
+          decision: format.amount(payload.decision_amount),
+          calculated: format.amount(payload.calculated_amount),
+          perDay: String(payload.per_day),
+        }),
+        more: (
+          <>
+            <Link
+              href={`/decisions/${payload.decision.id}`}
+              className={linkClass}
+            >
+              {t("finding.calculation_differs.link")}
+            </Link>
+            <BenefitLink code={payload.benefit_code} />
+          </>
+        ),
+      };
   }
+}
+
+/** The Benefits card of `code`, where the calculation and its trace are (task 6.12). */
+function BenefitLink({ code }: { code: S["BenefitCode"] }) {
+  const t = useTranslations("now.findings");
+  return (
+    <Link href={`/benefits#benefit-${code}`} className={linkClass}>
+      {t("seeBenefit")}
+    </Link>
+  );
 }

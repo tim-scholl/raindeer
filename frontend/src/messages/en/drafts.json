@@ -2,7 +2,10 @@
   "title": "Drafts and requests",
   "intro": "Everything here is sent by you. rAIndeer prepares, tracks and reminds; it never submits on your behalf.",
   "loading": "Loading drafts…",
-  "empty": "No drafts yet. Start one here, or from a decision's appeal instructions.",
+  "empty": {
+    "title": "No drafts yet",
+    "description": "Start one here, or from a decision's appeal instructions."
+  },
   "unavailable": "This isn't available yet.",
   "letterLanguage": {
     "fi": "Letter in Finnish",
@@ -71,6 +74,10 @@
   "status": {
     "title": "Status",
     "steps": "Steps",
+    "step": {
+      "done": "Done",
+      "current": "Current"
+    },
     "submittedAt": "You marked it submitted on <date></date>",
     "replyDue": "Reply expected",
     "advance": {

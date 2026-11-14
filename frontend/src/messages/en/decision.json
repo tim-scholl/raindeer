@@ -15,7 +15,14 @@
     "legalBasis": "Legal basis",
     "appeal": "How to appeal",
     "notGiven": "Not in the document",
-    "corrected": "Corrected by you"
+    "corrected": "Corrected by you",
+    "originAll": "Where these values come from:",
+    "originRest": "Where the unmarked values come from:"
+  },
+  "keyValues": {
+    "daysLeft": "{days, plural, one {# day} other {# days}} left",
+    "today": "Today",
+    "by": "By {date}"
   },
   "delivery": {
     "post": "By post",

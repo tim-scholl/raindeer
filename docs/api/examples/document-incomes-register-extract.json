@@ -26,6 +26,7 @@
         }
       },
       "unit": "eur_per_month",
+      "periodic": true,
       "provenance": "document",
       "source_id": "01a1a211-202a-7c6c-811d-7f4bd1c0bbef",
       "valid_from": "2026-09-01",
@@ -52,6 +53,7 @@
         }
       },
       "unit": "eur_per_month",
+      "periodic": true,
       "provenance": "document",
       "source_id": "01a1a211-202a-7c6c-811d-7f4bd1c0bbef",
       "valid_from": "2026-09-01",

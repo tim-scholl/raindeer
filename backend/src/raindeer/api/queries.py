@@ -6,7 +6,7 @@ the same as a missing one.
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 import structlog
@@ -14,6 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 
 from raindeer.api.deps import Principal, get_command_services, get_principal
 from raindeer.commands._framework import CommandServices
+from raindeer.commands._scenarios import ScenarioRequest, ScenarioRequestError
 from raindeer.domain.kinds import Locale
 from raindeer.domain.refs import ObjectType
 from raindeer.queries._view import ViewContext, ViewNotFoundError, open_view
@@ -33,7 +34,14 @@ from raindeer.queries.file import FileView, load_file
 from raindeer.queries.me import MeView, load_me
 from raindeer.queries.now import NowView, load_now
 from raindeer.queries.provenance import ProvenanceView, load_provenance
-from raindeer.queries.scenarios import ScenariosView, load_scenarios
+from raindeer.queries.scenarios import (
+    ScenarioDetail,
+    ScenarioResultView,
+    ScenariosView,
+    load_scenario,
+    load_scenarios,
+    preview_scenario,
+)
 from raindeer.queries.timeline import TimelineView, load_timeline
 from raindeer.storage import StorageError
 
@@ -114,7 +122,10 @@ _FILE_EXTENSIONS = {"application/pdf": ".pdf", "image/jpeg": ".jpg", "image/png"
     },
 )
 async def get_document_file(
-    document_id: UUID, principal: Signed_in, services: Services
+    document_id: UUID,
+    principal: Signed_in,
+    services: Services,
+    disposition: Literal["inline"] | None = None,
 ) -> Response:
     try:
         async with _view(services, principal) as ctx:
@@ -126,11 +137,13 @@ async def get_document_file(
         ) from None
     # The original name isn't stored (ADR-0015); the download is named by the id.
     name = f"document-{file.document_id}{_FILE_EXTENSIONS.get(file.mime, '')}"
+    # Inline for the document's page, which shows the original (task 10.16); a download otherwise.
+    shown = disposition or "attachment"
     return Response(
         content=file.data,
         media_type=file.mime,
         headers={
-            "Content-Disposition": f'attachment; filename="{name}"',
+            "Content-Disposition": f'{shown}; filename="{name}"',
             "Cache-Control": "no-store",
             "X-Content-Type-Options": "nosniff",
         },
@@ -162,6 +175,36 @@ async def get_explanation(
 async def list_scenarios(principal: Signed_in, services: Services) -> ScenariosView:
     async with _view(services, principal) as ctx:
         return await load_scenarios(ctx)
+
+
+@router.post(
+    "/scenarios/preview",
+    operation_id="preview_scenario",
+    responses={
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {
+            "description": "An input the scenario's spec refuses, named in `loc`"
+        }
+    },
+)
+async def post_scenario_preview(
+    body: ScenarioRequest, principal: Signed_in, services: Services
+) -> ScenarioResultView:
+    """A scenario computed from its inputs, stored nowhere and without an event (ADR-0029): a
+    read with a body, for the What if form's live result."""
+    async with _view(services, principal) as ctx:
+        try:
+            return await preview_scenario(ctx, body)
+        except ScenarioRequestError as error:
+            detail = [{"loc": ["body", *error.loc], "type": error.type}]
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=detail) from None
+
+
+@router.get("/scenarios/{scenario_id}", operation_id="get_scenario", responses=_DETAIL_RESPONSES)
+async def get_scenario(
+    scenario_id: UUID, principal: Signed_in, services: Services
+) -> ScenarioDetail:
+    async with _view(services, principal) as ctx:
+        return await load_scenario(ctx, scenario_id)
 
 
 @router.get("/drafts", operation_id="list_drafts")

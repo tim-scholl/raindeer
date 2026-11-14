@@ -21,8 +21,11 @@ response model, so an example can't drift from `backend/openapi.json`.
 | `document-payslip.json`, `document-incomes-register-extract.json`, `document-invoice.json`, `document-rental-agreement.json`, `document-kela-decision.json` | `GET /v1/documents/{id}`: one per extracted type, awaiting its review | `DocumentDetail` |
 | `decision-proposed.json` | `GET /v1/decisions/{id}`: the Kela decision's proposed row | `DecisionDetail` |
 | `decision-seeded.json` | `GET /v1/decisions/{id}`: Aleksi's seeded housing allowance decision (September's row) on the demo clock, its found deadline untracked | `DecisionDetail` |
+| `benefits-seeded.json` | `GET /v1/benefits`: Aleksi's three benefits for October 2026 with their traces, the housing allowance and yleistuki decisions' reproductions (task 6.8) | `BenefitsView` |
+| `scenario-preview.json` | `POST /v1/scenarios/preview`: Aleksi taking a 1 600 EUR job from November 2026 for three months, computed for October 2026 (task 6.11) | `ScenarioResultView` |
+| `scenario-saved.json` | `GET /v1/scenarios/{id}`: the same scenario saved | `ScenarioDetail` |
 | `now-seeded.json`, `now-tracked.json` | `GET /v1/now`: Aleksi's seeded case file on the demo clock, before and after tracking his found deadline | `NowView` |
-| `timeline-tracked.json` | `GET /v1/timeline`: the same case file after tracking that deadline | `TimelineView` |
+| `timeline-tracked.json` | `GET /v1/timeline`: Aleksi's seeded case file after tracking his found deadline, with the decisions and received documents as `events` (task 10.7) | `TimelineView` |
 | `chat-answer.sse` | `POST /v1/chat`: an answer with tool calls | `ChatStreamEvent` per `data:` line |
 | `chat-referral.sse` | `POST /v1/chat`: an out-of-scope question | `ChatStreamEvent` per `data:` line |
 | `chat-error.sse` | `POST /v1/chat`: a turn that fails | `ChatStreamEvent` per `data:` line |
@@ -38,8 +41,29 @@ uploaded through the API with intake replayed from the cassettes, as `tests/inte
 does (the payslip, register extract, invoice and Kela decision are Aleksi's, the rental agreement
 Iida's: it has a missing value). The Now examples are `just seed aleksi`'s case file (`seed_persona`
 on the integration harness) read at the demo clock, 2026-10-05T09:00+03:00, then after `track_deadline`
-on the found deadline; the decision and Timeline examples come from a second such run (task 8.9), so
-their ids differ from Now's. Re-record them when intake's output, the seed or these views change.
+on the found deadline; the decision example comes from a second such run (task 8.9), so its ids
+differ from Now's. `timeline-tracked.json` was recorded again for its `events` (task 10.7, the
+same seed and clock on the query tests' harness), so its ids differ from the decision example's,
+and its deadline is the appeal the seed has made since the Kela letters name the valitus route
+(2026-11-03); the Now and decision examples still show the earlier reconsideration request.
+Re-record them when intake's output, the seed or these views change.
+
+`benefits-seeded.json` is computed, not recorded: Aleksi's case file built in memory from the golden
+extractions (as `backend/tests/engines/rules/test_rules_assess_personas.py` does), assessed for
+2026-10-01 with D12's reviewed parameters, and written through the view's own mapping. The
+section version ids (parameters' corpus sources and the statute rules) are made-up uuid5 values,
+so they resolve nowhere, and so is every other id (uuid5), which keeps the file reproducible:
+`backend/tests/engines/rules/test_rules_benefits_view.py` rebuilds it and fails when it differs
+(`WRITE_EXAMPLES=1` rewrites it). The HTTP test
+`tests/queries/test_queries_benefits_http.py` shows them resolving on the seeded database. It is
+about 43 kB compact: the list is the whole view, there is no per-benefit route. Re-generate it
+when the rules, the seed or the view change.
+
+The scenario examples are computed the same way: Aleksi's case file in memory, the scenario
+engine run for October 2026 with D12's reviewed parameters, written through the views' own
+mapping with uuid5 ids; `backend/tests/queries/test_queries_scenarios_examples.py` rebuilds them
+(`WRITE_EXAMPLES=1` rewrites them). Money inputs are cents, months ISO dates. Each is about
+130 kB with indentation, most of it the six traces (baseline and scenario per benefit).
 
 The A.2 examples are recorded on the dev stack with the development mapping (2026-11-09):
 `just seed aleksi --user aino.testi` (the dev clock, not the demo's), then `request_explanation`

@@ -1,0 +1,32 @@
+# Excerpt of https://www.kela.fi/asumismenojen-ylarajat (Kela, "Sivu päivitetty 26.9.2026"), read 2026-11-10.
+# The lines the parameter seed quotes, in page order (one line per text block); "..." marks skipped text.
+
+Perusomavastuu = 0,5 x [T – (667 + 94 x A + 296 x L)]
+Täyteen asumistukeen oikeuttavat 667 euron tulot, joihin lisätään 94 euroa jokaista ruokakuntaan kuuluvaa aikuista ja 296 euroa jokaista ruokakuntaan kuuluvaa lasta kohti. Luvut ovat sidoksissa
+...
+Voit saada asumistukea vesimaksuihin, jos maksat niitä erikseen vuokran lisäksi. Vesimaksuksi hyväksytään 20 e/kk henkilöä kohti.
+Jos ruokakunnassa on 1 henkilö, lämmityskuluiksi hyväksytään 46 e/kk. Jos ruokakuntaan kuuluu useampi henkilö, lämmityskuluihin lisätään 16 e/kk jokaista seuraavaa henkilöä kohti.
+Etelä-Savon, Pohjois-Savon ja Pohjois-Karjalan maakunnissa hyväksytään lämmityskuluiksi 1 henkilön ruokakunnassa 48 e /kk ja jokaista seuraavaa henkilöä kohti 17 e/kk.
+Pohjois-Pohjanmaan, Kainuun ja Lapin maakunnissa hyväksytään lämmityskuluiksi 1 henkilön ruokakunnassa 50 e/kk ja jokaista seuraavaa henkilöä kohti 17 e/kk.
+...
+Espoo, Helsinki, Kauniainen ja Vantaa
+1 henkilö, asumismenoiksi hyväksytään enintään 563 e/kk
+2 henkilöä, asumismenoiksi hyväksytään enintään 808 e/kk
+3 henkilöä, asumismenoiksi hyväksytään enintään 1 019 e/kk
+4 henkilöä, asumismenoiksi hyväksytään enintään 1 188 e/kk
+yli 4 henkilöä, asumismenoiksi hyväksytään enintään 1 188 e/kk + 148 e/kk jokaista seuraavaa henkilöä kohti.
+Hyvinkää, Hämeenlinna, Joensuu, Jyväskylä, Järvenpää, Kerava, Kirkkonummi, Kuopio, Lahti, Lohja, Nokia, Nurmijärvi, Oulu, Porvoo, Raisio, Riihimäki, Rovaniemi, Seinäjoki, Sipoo, Siuntio, Tampere, Turku, Tuusula ja Vihti
+1 henkilö, asumismenoiksi hyväksytään enintään 447 e/kk
+2 henkilöä, asumismenoiksi hyväksytään enintään 652 e/kk
+3 henkilöä, asumismenoiksi hyväksytään enintään 828 e/kk
+4 henkilöä, asumismenoiksi hyväksytään enintään 981 e/kk
+yli 4 henkilöä, asumismenoiksi hyväksytään enintään 981 e/kk + 134 e/kk jokaista seuraavaa henkilöä kohti.
+Muut kunnat
+1 henkilö, asumismenoiksi hyväksytään enintään 394 e/kk
+2 henkilöä, asumismenoiksi hyväksytään enintään 574 e/kk
+3 henkilöä, asumismenoiksi hyväksytään enintään 734 e/kk
+4 henkilöä, asumismenoiksi hyväksytään enintään 875 e/kk
+yli 4 henkilöä, asumismenoiksi hyväksytään enintään 875 e/kk + 129 e/kk jokaista seuraavaa henkilöä kohti.
+...
+Sivu päivitetty
+26.9.2026

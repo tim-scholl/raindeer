@@ -54,14 +54,50 @@ async def test_returns_the_original_bytes(
     assert response.headers["x-content-type-options"] == "nosniff"
 
 
-async def test_another_users_file_is_not_found(
+async def test_inline_shows_the_original_in_the_browser(
     services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    # The document's page shows the original in a frame or as an image (task 10.16).
+    _, document_id = await _uploaded(services, sign_in, client)
+
+    response = await client.get(
+        f"/v1/documents/{document_id}/file", params={"disposition": "inline"}
+    )
+
+    assert response.status_code == 200
+    assert response.content == b"\x89PNG\r\n\x1a\n" + DATA
+    assert response.headers["content-type"] == "image/png"
+    assert response.headers["content-disposition"] == (
+        f'inline; filename="document-{document_id}.png"'
+    )
+    assert response.headers["cache-control"] == "no-store"
+    assert response.headers["x-content-type-options"] == "nosniff"
+
+
+async def test_another_disposition_is_refused(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    _, document_id = await _uploaded(services, sign_in, client)
+
+    response = await client.get(
+        f"/v1/documents/{document_id}/file", params={"disposition": "attachment"}
+    )
+
+    assert response.status_code == 422
+
+
+@pytest.mark.parametrize("params", [{}, {"disposition": "inline"}])
+async def test_another_users_file_is_not_found(
+    services: CommandServices,
+    sign_in: Callable[[UUID], None],
+    client: httpx.AsyncClient,
+    params: dict[str, str],
 ) -> None:
     _, document_id = await _uploaded(services, sign_in, client)
     other = await register(services)
     sign_in(other)
 
-    response = await client.get(f"/v1/documents/{document_id}/file")
+    response = await client.get(f"/v1/documents/{document_id}/file", params=params)
 
     assert (response.status_code, response.json()) == (404, {"detail": "not_found"})
 

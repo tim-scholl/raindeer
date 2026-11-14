@@ -27,6 +27,11 @@ Read only what the current task needs. The specs are long; don't load them whole
 4. Before finishing: checks green, `/review` run on the diff, task file and `STATUS.md` updated, one commit.
 5. Running low on context or time: stop at a clean point, commit with a `wip:` prefix, and write exactly what remains in `STATUS.md`.
 6. Never mark a task done while an acceptance criterion fails. Write down what failed and why.
+7. Orchestrated phases (from phase 6; `docs/tasks/README.md`, "Orchestrated phases") are the
+   exception to rule 1: planned with `/plan-phase N orchestrated`, which settles the decisions up
+   front, then implemented in one `/run-phase N` session that hands each task to an `implementer`
+   subagent and checks, reviews and commits it, without waiting for approval between tasks.
+   Rules 3–6 hold per task; the owner reviews the phase at the end.
 
 ## Don't
 
@@ -44,5 +49,8 @@ Read only what the current task needs. The specs are long; don't load them whole
 
 - `reviewer` (Opus): independent review of a diff. Use via `/review`.
 - `test-runner` (Haiku): runs checks and summarises failures; doesn't fix.
+- `implementer` (model set per task by the orchestrator): implements one task of an orchestrated phase, tests first; reports, doesn't commit.
 - `eval-runner` (Sonnet): runs eval suites and reports regressions against the baseline.
 - `/plan-phase N`: planning session that turns a phase into tasks. No application code in that session.
+  `/plan-phase N orchestrated` also fixes each task's model and files and the up-front decisions.
+- `/run-phase N`: the orchestrated run of a phase planned that way; resumable.

@@ -263,3 +263,26 @@ exit code (owner, task 5.9).**
   the search, and an unavailable embedder still fails it (the embed call goes first, so a capped
   gateway fails the whole search; this covers rerank-only failures). The retrieval eval still
   fails a run with an unreranked question; its vector stage already measures this order.
+
+**2026-11-10 — Parameters from sources outside the corpus (owner, phase 6 planning; accepted
+2026-11-10 with ADR-0028).**
+- Most amounts the rules need are not in the seven acts: the acts carry base-year figures that a
+  yearly decree, notice or Kela's index review updates (938/2014 § 51, 1412/1997 § 9 a), the
+  toimeentulotuki housing norms are in a Government decree (144/2024 and its yearly annex), and
+  yleistuki's amount and earnings adjustment are in the Unemployment Security Act (1290/2002),
+  which isn't in the corpus registry.
+- A parameter now cites either a corpus section version (as before) or an **external source**:
+  `source_kind` (`corpus` or `external`), and for an external source `source_title`,
+  `source_url`, `source_published` (the date the source states, e.g. "Sivu päivitetty
+  26.9.2026"), `source_read_on` and `source_snapshot` (a path under
+  `evals/fixtures/reference/`). `source_section_version_id` becomes nullable; a check constraint
+  requires exactly one of the two kinds' fields. Migration 0011 (task 6.1).
+- `seed_parameters` refuses an external entry whose quote isn't in its snapshot (whitespace
+  normalised) or whose value isn't in the quote, as it already does for the corpus. The
+  snapshots are committed excerpts fetched once (`evals/fixtures/reference/README.md`); a newer
+  source is a new snapshot and a new parameter period, never an edit.
+- Served only once reviewed, unchanged. The phase 6 seed was reviewed by the owner in the
+  planning session (2026-11-10, `docs/tasks/phase-6.md`, decision D12), so it is written with
+  `reviewed_by` and `reviewed_on` set.
+- Tables (municipality groups, the decree's housing norms per municipality) are not parameters:
+  they are generated reference data in `engines/rules` (ADR-0028).

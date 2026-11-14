@@ -9,6 +9,7 @@ is confirmed yet.
 from datetime import date
 from uuid import UUID
 
+from raindeer.commands._benefits import RECOMPUTE_TASK, recompute_lock
 from raindeer.commands._case import touched_at
 from raindeer.commands._framework import CommandContext
 from raindeer.db.repositories import FactRepository, FindingRepository, NotFoundError
@@ -186,15 +187,9 @@ async def dismiss(ctx: CommandContext, fact: Fact) -> list[ResultRef]:
     return refs
 
 
-async def recompute_benefits(user_id: UUID) -> None:
-    """Benefits follow from the confirmed facts. There is no rules engine before phase 6, so
-    there is nothing to recompute yet; the fact commands already ask for it after they commit."""
-
-
 def request_recomputation(ctx: CommandContext) -> None:
-    user_id = ctx.user_id
-
-    async def effect() -> None:
-        await recompute_benefits(user_id)
-
-    ctx.after_commit(effect)
+    """Queue the user's `recompute_benefits` job after commit (ADR-0028 "Recomputation"):
+    benefits follow from the confirmed facts and the active decisions."""
+    ctx.defer_after_commit(
+        RECOMPUTE_TASK, {"user_id": str(ctx.user_id)}, lock=recompute_lock(ctx.user_id)
+    )

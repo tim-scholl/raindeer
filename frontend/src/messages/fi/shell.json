@@ -3,6 +3,8 @@
   "skipToContent": "Siirry sisältöön",
   "navLabel": "Päävalikko",
   "more": "Lisää",
+  "account": "Tili",
+  "close": "Sulje",
   "nav": {
     "now": "Nyt",
     "benefits": "Etuudet",
@@ -12,5 +14,16 @@
     "drafts": "Luonnokset",
     "yourFile": "Oma kansio",
     "settings": "Asetukset"
+  },
+  "theme": {
+    "label": "Ulkoasu",
+    "light": "Vaalea",
+    "dark": "Tumma",
+    "system": "Järjestelmä"
+  },
+  "counts": {
+    "documents": "{count} tarkistettavana",
+    "drafts": "{count} odottaa toimiasi",
+    "timeline": "{count, plural, one {# avoin määräaika} other {# avointa määräaikaa}}"
   }
 }

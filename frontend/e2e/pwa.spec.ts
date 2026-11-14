@@ -1,6 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { expectNoSeriousViolations, password, signInTo } from "./support";
+import {
+  confirmSignOut,
+  expectNoSeriousViolations,
+  password,
+  signInTo,
+} from "./support";
 
 /** Every URL in the page's Cache Storage. */
 const cachedUrls = (page: Page) =>
@@ -14,6 +19,7 @@ const cachedUrls = (page: Page) =>
 
 test("the app installs, caches its shell only and shows the offline page", async ({
   page,
+  context,
 }) => {
   test.skip(!password, "KEYCLOAK_TEST_USER_PASSWORD is not set");
 
@@ -50,6 +56,22 @@ test("the app installs, caches its shell only and shows the offline page", async
         url !== "/offline",
     ),
   ).toEqual([]);
+
+  // Under the service worker, `/` is never a stale copy across a sign-out and a sign-in: the
+  // landing page signed out, Now signed in (ADR-0030).
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/now$/);
+  await page.getByRole("button", { name: "Account" }).click();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await confirmSignOut(page);
+  await expect(page).toHaveURL("http://localhost:3100/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  // The test clears every cookie (Keycloak's session's too), so the landing page reads in
+  // English again and Keycloak asks for the password.
+  await context.clearCookies();
+  await signInTo(page, "/now");
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/now$/);
 
   await page.context().setOffline(true);
   await page.goto("/timeline");
