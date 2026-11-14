@@ -4,7 +4,8 @@
     "calculated": "Beräknad",
     "estimated": "Uppskattning",
     "user": "Enligt dig",
-    "unknown": "Okänt ursprung"
+    "unknown": "Okänt ursprung",
+    "ai_estimate": "AI-uppskattning"
   },
   "showOrigin": "Visa var det här kommer ifrån",
   "inText": "({origin})",

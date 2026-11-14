@@ -18,7 +18,13 @@ from pydantic import (
 
 from raindeer.domain.actors import ActorKind
 from raindeer.domain.base import CaseObject, DomainModel, Timestamped
-from raindeer.domain.chat import ChatAnswerContent, ChatFailure, ChatText, ChatToolCall
+from raindeer.domain.chat import (
+    ChatAgent,
+    ChatAnswerContent,
+    ChatFailure,
+    ChatText,
+    ChatToolCall,
+)
 from raindeer.domain.drafts import LETTER_LOCALES, DraftedText, DraftType
 from raindeer.domain.explanations import ExplainPromptVersion, ExplanationContent
 from raindeer.domain.extraction.common import IndexedFieldPath
@@ -154,6 +160,8 @@ class Fact(CaseObject):
             raise ValueError("a periodic fact's validity must lie in one calendar month")
         if self.source_type is ProvenanceKind.DOCUMENT and self.source_id is None:
             raise ValueError("a fact from a document needs a source_id")
+        if self.source_type is ProvenanceKind.AI_ESTIMATE:
+            raise ValueError("an ai_estimate is never a fact (ADR-0033)")
         if self.supersedes_id == self.id:
             raise ValueError("a fact can't supersede itself")
         return self
@@ -380,6 +388,22 @@ class ChatMessage(CaseObject):
     content: ChatText | ChatAnswerContent | ChatFailure
     tool_calls: tuple[ChatToolCall, ...] = ()
     status: ChatMessageStatus
+    # The agent that answers the thread, as its first message fixed it (ADR-0033); messages
+    # written before migration 0012 are chat messages.
+    agent: ChatAgent = ChatAgent.CHAT
+
+    @model_validator(mode="after")
+    def _agent_holds_its_kind_of_answer(self) -> Self:
+        if self.agent is ChatAgent.WHAT_IF and self.context_object is not None:
+            # D8: no context object for a What if thread in this phase.
+            raise ValueError("a what_if thread has no context object")
+        content = self.content
+        has_results = isinstance(content, ChatAnswerContent) and bool(
+            content.simulations or content.estimates
+        )
+        if has_results and self.agent is not ChatAgent.WHAT_IF:
+            raise ValueError("only a what_if answer holds simulations and estimates")
+        return self
 
     @model_validator(mode="after")
     def _content_matches_role(self) -> Self:

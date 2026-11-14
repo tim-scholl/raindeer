@@ -40,6 +40,9 @@ class ProvenanceKind(StrEnum):
     ESTIMATED = "estimated"
     USER = "user"  # includes onboarding answers
     UNKNOWN = "unknown"
+    # An amount a model computed in a What if answer where no engine covers it (ADR-0033): shown
+    # with its working and sources, never a fact's, a benefit's or a deadline's.
+    AI_ESTIMATE = "ai_estimate"
 
 
 class FactValueError(ValueError):

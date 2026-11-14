@@ -32,7 +32,6 @@ from raindeer.domain.claims import (
     CatalogCitation,
     CitationRef,
     Claim,
-    ClaimKind,
     ClaimPart,
     ObjectCitation,
     ResolvedSlot,
@@ -41,6 +40,7 @@ from raindeer.domain.claims import (
     TextRun,
     ValueSlot,
 )
+from raindeer.domain.claims import ClaimKind as DomainClaimKind
 from raindeer.domain.corpus import Language
 from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.kinds import DecisionField
@@ -62,6 +62,16 @@ from raindeer.queries._items import decision_provenance
 
 class _Written(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class ClaimKind(StrEnum):
+    # The kinds the chat agent, the explainer and the drafter write: the domain's kinds before
+    # ADR-0033 added `calculation`. Their output schemas carry this enum under this name, with
+    # no description, and a recorded request is matched by its body (ADR-0013), so neither the
+    # name, the members nor the missing docstring may change (phase 11's R1).
+    LEGAL = "legal"
+    CASE = "case"
+    CATALOG = "catalog"
 
 
 class ModelText(_Written):
@@ -264,7 +274,8 @@ def check_claim(
         parts, slots = _parts(written, evidence, handles, sources)
     except _Refused as refused:
         return refused.reason
-    return CheckedClaim(Claim(kind=written.kind, parts=parts, citations=citations), slots)
+    kind = DomainClaimKind(written.kind.value)
+    return CheckedClaim(Claim(kind=kind, parts=parts, citations=citations), slots)
 
 
 def _resolve(handle: str, handles: Handles) -> UUID:

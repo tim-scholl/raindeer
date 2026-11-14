@@ -324,3 +324,11 @@ def test_the_evidence_keeps_every_distinct_output_of_an_object() -> None:
     evidence.add(ToolOutput(text=redact('{"summary": true}'), objects=(ref,)))
     assert evidence.objects[ref] == ('{"summary": true}', '{"detail": true}')
     assert evidence.object_ref(ref.id) == ref
+
+
+def test_the_written_kinds_are_the_domains_but_calculation() -> None:
+    # The chat agent's, explainer's and drafter's output schemas keep their three kinds (phase
+    # 11's R1); the What if assistant's calculation claims are written another way (task 11.4).
+    from raindeer.agents import claims as written
+
+    assert {k.value for k in written.ClaimKind} == {k.value for k in ClaimKind} - {"calculation"}

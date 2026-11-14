@@ -153,9 +153,10 @@ def test_the_contract_is_in_the_schema_with_typed_bodies(app: FastAPI) -> None:
         ("/v1/drafts/{draft_id}", "get"),
         ("/v1/drafts/{draft_id}/export", "get"),
         ("/v1/decisions/{decision_id}/explanation", "get"),
-        ("/v1/chat", "post"),
         ("/v1/chat/threads", "get"),
         ("/v1/chat/threads/{thread_id}", "get"),
     ]
     for path, method in landed:
         assert "501" not in paths[path][method]["responses"], path
+    # The chat answers; its `what_if` agent is 501 until task 11.6 (ADR-0033).
+    assert "501" in paths["/v1/chat"]["post"]["responses"]

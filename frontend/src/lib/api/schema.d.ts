@@ -1098,6 +1098,41 @@ export interface components {
             value: boolean;
         };
         /**
+         * CalculationCitation
+         * @description A simulation or an estimate of the same answer, by its id (`ChatAnswerContent` checks
+         *     that the answer holds it).
+         */
+        CalculationCitation: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "calculation";
+            result: components["schemas"]["CalculationResult"];
+            /**
+             * Result Id
+             * Format: uuid
+             */
+            result_id: string;
+        };
+        /**
+         * CalculationCitationView
+         * @description A simulation or an estimate of the same What if answer, by its id (ADR-0033).
+         */
+        CalculationCitationView: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "calculation";
+            result: components["schemas"]["CalculationResult"];
+            /**
+             * Result Id
+             * Format: uuid
+             */
+            result_id: string;
+        };
+        /**
          * CalculationDiffersPayload
          * @description A decision whose amount doesn't follow from its own stated basis: the rules recompute the
          *     first month of its period (ADR-0028 "Reproduction check", D13, D20). A yleistuki decision
@@ -1126,6 +1161,11 @@ export interface components {
             /** Rules Version */
             rules_version: string;
         };
+        /**
+         * CalculationResult
+         * @enum {string}
+         */
+        CalculationResult: "simulation" | "estimate";
         /** CatalogCitation */
         CatalogCitation: {
             /**
@@ -1146,6 +1186,54 @@ export interface components {
             /** Entry */
             entry: string;
         };
+        /**
+         * CatalogSimulation
+         * @description A catalog type's scenario as `POST /v1/scenarios/preview` computes it.
+         */
+        CatalogSimulation: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "catalog";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            type: components["schemas"]["ScenarioType"];
+            /** Inputs */
+            inputs: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+            /** Result */
+            result: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+        };
+        /**
+         * CatalogSimulationView
+         * @description A catalog type's simulation: the inputs the What if form opens with, as the form sends
+         *     them, and the result as the preview serves it (None when the stored result can't be read).
+         */
+        CatalogSimulationView: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "catalog";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            type: components["schemas"]["ScenarioType"];
+            /** Inputs */
+            inputs: {
+                [key: string]: components["schemas"]["ScenarioInputValue"];
+            };
+            result: components["schemas"]["ScenarioResultView"] | null;
+        };
         /** CatalogView */
         CatalogView: {
             /** Document Types */
@@ -1163,6 +1251,72 @@ export interface components {
          * @enum {string}
          */
         ChangeMode: "set" | "add";
+        /**
+         * ChangesResultView
+         * @description Free-form changes' six months (ADR-0033): a scenario's result without a spec's type,
+         *     version or what-changes items. A free-form change has no restore month.
+         */
+        ChangesResultView: {
+            /** Rules Version */
+            rules_version: string;
+            /**
+             * Current Month
+             * Format: date
+             */
+            current_month: string;
+            /** Changes */
+            changes: components["schemas"]["ScenarioChangeView"][];
+            /** Months */
+            months: components["schemas"]["ScenarioMonthView"][];
+            total_difference: components["schemas"]["SourcedMoney"] | null;
+            /** Traces */
+            traces: components["schemas"]["ScenarioTraceView"][];
+        };
+        /**
+         * ChangesSimulation
+         * @description Free-form changes as `check_free_changes` accepted them, run by `run_changes`.
+         */
+        ChangesSimulation: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "changes";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Changes */
+            changes: components["schemas"]["FreeChange"][];
+            /** Result */
+            result: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+        };
+        /**
+         * ChangesSimulationView
+         * @description Free-form changes' simulation, which can't be saved (D7); the changes are the result's.
+         */
+        ChangesSimulationView: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "changes";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            result: components["schemas"]["ChangesResultView"] | null;
+        };
+        /**
+         * ChatAgent
+         * @description Which agent answers a thread; its first message fixes it (ADR-0033).
+         * @enum {string}
+         */
+        ChatAgent: "chat" | "what_if";
         /** ChatAnswer */
         ChatAnswer: {
             kind: components["schemas"]["ChatAnswerKind"];
@@ -1173,6 +1327,10 @@ export interface components {
             referral: components["schemas"]["Referral"] | null;
             /** Objects */
             objects: components["schemas"]["ObjectRef"][];
+            /** Simulations */
+            simulations: (components["schemas"]["CatalogSimulationView"] | components["schemas"]["ChangesSimulationView"])[];
+            /** Estimates */
+            estimates: components["schemas"]["EstimateView"][];
         };
         /** ChatAnswerContent */
         ChatAnswerContent: {
@@ -1199,6 +1357,16 @@ export interface components {
              * Format: date
              */
             as_of: string;
+            /**
+             * Simulations
+             * @default []
+             */
+            simulations: (components["schemas"]["CatalogSimulation"] | components["schemas"]["ChangesSimulation"])[];
+            /**
+             * Estimates
+             * @default []
+             */
+            estimates: components["schemas"]["Estimate"][];
         };
         /**
          * ChatAnswerKind
@@ -1279,6 +1447,8 @@ export interface components {
              */
             tool_calls: components["schemas"]["ChatToolCall"][];
             status: components["schemas"]["ChatMessageStatus"];
+            /** @default chat */
+            agent: components["schemas"]["ChatAgent"];
         };
         /**
          * ChatMessageStatus
@@ -1331,6 +1501,7 @@ export interface components {
              */
             id: string;
             context_object: components["schemas"]["ObjectRef"] | null;
+            agent: components["schemas"]["ChatAgent"];
             /** Messages */
             messages: components["schemas"]["ChatMessageView"][];
         };
@@ -1342,6 +1513,7 @@ export interface components {
              */
             id: string;
             context_object: components["schemas"]["ObjectRef"] | null;
+            agent: components["schemas"]["ChatAgent"];
             /** Message Count */
             message_count: number;
             /**
@@ -1442,20 +1614,20 @@ export interface components {
             /** Parts */
             parts: (components["schemas"]["TextRun"] | components["schemas"]["ValueSlot"])[];
             /** Citations */
-            citations: (components["schemas"]["SectionCitation"] | components["schemas"]["ObjectCitation"] | components["schemas"]["CatalogCitation"])[];
+            citations: (components["schemas"]["SectionCitation"] | components["schemas"]["ObjectCitation"] | components["schemas"]["CatalogCitation"] | components["schemas"]["CalculationCitation"])[];
         };
         /**
          * ClaimKind
          * @enum {string}
          */
-        ClaimKind: "legal" | "case" | "catalog";
+        ClaimKind: "legal" | "case" | "catalog" | "calculation";
         /** ClaimView */
         ClaimView: {
             kind: components["schemas"]["ClaimKind"];
             /** Parts */
             parts: (components["schemas"]["TextRun"] | components["schemas"]["ResolvedSlot"])[];
             /** Citations */
-            citations: (components["schemas"]["LegalCitationView"] | components["schemas"]["ObjectCitationView"] | components["schemas"]["CatalogCitationView"])[];
+            citations: (components["schemas"]["LegalCitationView"] | components["schemas"]["ObjectCitationView"] | components["schemas"]["CatalogCitationView"] | components["schemas"]["CalculationCitationView"])[];
         };
         /** ClaimsView */
         ClaimsView: {
@@ -1522,6 +1694,22 @@ export interface components {
              * Format: uuid
              */
             scenario_id: string;
+        };
+        /**
+         * CorpusParameterSource
+         * @description A parameter written in a corpus section version, as resolved on its `valid_from`.
+         */
+        CorpusParameterSource: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "corpus";
+            /**
+             * Section Version Id
+             * Format: uuid
+             */
+            section_version_id: string;
         };
         /** CorrectFact */
         CorrectFact: {
@@ -2414,6 +2602,290 @@ export interface components {
             type: "error";
             errorText: components["schemas"]["ChatErrorCode"];
         };
+        /**
+         * Estimate
+         * @description An amount a model computed where no engine covers it (ADR-0033): shown as an AI estimate
+         *     (provenance `ai_estimate`) with its working and sources, never stored as a fact.
+         */
+        Estimate: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Subject */
+            subject: components["schemas"]["TextRun"][];
+            unit: components["schemas"]["EstimateUnit"];
+            amount: components["schemas"]["Money"];
+            /** Inputs */
+            inputs: components["schemas"]["EstimateInput"][];
+            /** Steps */
+            steps: components["schemas"]["EstimateStep"][];
+            /**
+             * Assumptions
+             * @default []
+             */
+            assumptions: components["schemas"]["TextRun"][];
+        };
+        /**
+         * EstimateCaseSource
+         * @description A value of the case file: a fact's value, or the named field of another object.
+         */
+        EstimateCaseSource: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "case";
+            object: components["schemas"]["ObjectRef"];
+            /** Field */
+            field: string | null;
+        };
+        /**
+         * EstimateCaseSourceView
+         * @description A value of the case file: a fact's value, or the named field of another object.
+         */
+        EstimateCaseSourceView: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "case";
+            object: components["schemas"]["ObjectRef"];
+            /** Field */
+            field: string | null;
+        };
+        /** EstimateInput */
+        EstimateInput: {
+            /** Name */
+            name: string;
+            /** Value */
+            value: string;
+            unit: components["schemas"]["QuantityUnit"];
+            /** Source */
+            source: components["schemas"]["EstimateCaseSource"] | components["schemas"]["EstimateParameterSource"] | components["schemas"]["EstimateSectionSource"] | components["schemas"]["EstimateMessageSource"] | components["schemas"]["EstimateSimulationSource"];
+        };
+        /** EstimateInputView */
+        EstimateInputView: {
+            /** Name */
+            name: string;
+            /** Value */
+            value: string;
+            unit: components["schemas"]["QuantityUnit"];
+            /** Source */
+            source: components["schemas"]["EstimateCaseSourceView"] | components["schemas"]["EstimateParameterSourceView"] | components["schemas"]["EstimateSectionSourceView"] | components["schemas"]["EstimateMessageSourceView"] | components["schemas"]["EstimateSimulationSourceView"];
+        };
+        /**
+         * EstimateMessageSource
+         * @description A number the person wrote in one of their messages in the thread.
+         */
+        EstimateMessageSource: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "message";
+            /**
+             * Message Id
+             * Format: uuid
+             */
+            message_id: string;
+        };
+        /**
+         * EstimateMessageSourceView
+         * @description A number the person wrote in their message of the thread.
+         */
+        EstimateMessageSourceView: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "message";
+            /**
+             * Message Id
+             * Format: uuid
+             */
+            message_id: string;
+        };
+        /**
+         * EstimateParameterSource
+         * @description A reviewed parameter as the run read it, with the source it is written in.
+         */
+        EstimateParameterSource: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "parameter";
+            /** Name */
+            name: string;
+            /** Value */
+            value: string;
+            unit: components["schemas"]["ParameterUnit"];
+            /**
+             * Valid From
+             * Format: date
+             */
+            valid_from: string;
+            /** Valid To */
+            valid_to: string | null;
+            /** Source */
+            source: components["schemas"]["CorpusParameterSource"] | components["schemas"]["ExternalParameterSource"];
+        };
+        /**
+         * EstimateParameterSourceView
+         * @description A reviewed parameter as the run read it, with where it is written (as a trace's).
+         */
+        EstimateParameterSourceView: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "parameter";
+            /** Name */
+            name: string;
+            /** Value */
+            value: string;
+            unit: components["schemas"]["ParameterUnit"];
+            /**
+             * Valid From
+             * Format: date
+             */
+            valid_from: string;
+            /** Valid To */
+            valid_to: string | null;
+            /** Source */
+            source: components["schemas"]["TraceCorpusSource"] | components["schemas"]["TraceExternalSource"];
+        };
+        /**
+         * EstimateSectionSource
+         * @description A number quoted in a section version the run retrieved.
+         */
+        EstimateSectionSource: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "section_version";
+            /**
+             * Section Version Id
+             * Format: uuid
+             */
+            section_version_id: string;
+        };
+        /**
+         * EstimateSectionSourceView
+         * @description A section version the number is quoted in, as served on the answer's `as_of`; its label
+         *     and statute come from the corpus.
+         */
+        EstimateSectionSourceView: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "section_version";
+            /**
+             * Section Version Id
+             * Format: uuid
+             */
+            section_version_id: string;
+            /** Statute Id */
+            statute_id: string;
+            /** Section Key */
+            section_key: string;
+            /** Label */
+            label: string;
+            /** Heading */
+            heading: string | null;
+            language: components["schemas"]["Language"];
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+        };
+        /**
+         * EstimateSimulationSource
+         * @description A value of a simulation the same answer holds, named by its slot, e.g.
+         *     `simulation.m1.housing_allowance.scenario`.
+         */
+        EstimateSimulationSource: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "simulation";
+            /**
+             * Simulation Id
+             * Format: uuid
+             */
+            simulation_id: string;
+            /** Slot */
+            slot: string;
+        };
+        /**
+         * EstimateSimulationSourceView
+         * @description A value of a simulation in the same answer, by its slot.
+         */
+        EstimateSimulationSourceView: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "simulation";
+            /**
+             * Simulation Id
+             * Format: uuid
+             */
+            simulation_id: string;
+            /** Slot */
+            slot: string;
+        };
+        /**
+         * EstimateStep
+         * @description One line of the working: an operation over inputs and earlier steps, named, and the result
+         *     the model states for it.
+         */
+        EstimateStep: {
+            /** Name */
+            name: string;
+            operation: components["schemas"]["StepOperation"];
+            /** Operands */
+            operands: string[];
+            /** Places */
+            places: number | null;
+            /** Result */
+            result: string;
+            unit: components["schemas"]["QuantityUnit"] | null;
+        };
+        /**
+         * EstimateUnit
+         * @description What an estimate's amount is: euros, or euros a month (D4: money only).
+         * @enum {string}
+         */
+        EstimateUnit: "eur" | "eur_per_month";
+        /**
+         * EstimateView
+         * @description An AI estimate (ADR-0033): its amount carries the provenance `ai_estimate`; its working
+         *     recomputed to the cent, and every answer with one shows the notice from the i18n files.
+         */
+        EstimateView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Subject */
+            subject: components["schemas"]["TextRun"][];
+            amount: components["schemas"]["SourcedMoney"];
+            unit: components["schemas"]["EstimateUnit"];
+            /** Inputs */
+            inputs: components["schemas"]["EstimateInputView"][];
+            /** Steps */
+            steps: components["schemas"]["EstimateStep"][];
+            /** Assumptions */
+            assumptions: components["schemas"]["TextRun"][];
+        };
         /** ExplainedMode */
         ExplainedMode: {
             /**
@@ -2545,7 +3017,7 @@ export interface components {
              * Schema Version
              * @constant
              */
-            schema_version: "7";
+            schema_version: "8";
             /**
              * Exported At
              * Format: date-time
@@ -2678,6 +3150,34 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /**
+         * ExternalParameterSource
+         * @description A parameter from outside the corpus (a decree, an act not in the registry, Kela's page),
+         *     with the committed snapshot its quote is checked in (ADR-0021 amendment 2026-11-10).
+         */
+        ExternalParameterSource: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "external";
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+            /**
+             * Published
+             * Format: date
+             */
+            published: string;
+            /**
+             * Read On
+             * Format: date
+             */
+            read_on: string;
+            /** Snapshot */
+            snapshot: string;
         };
         /** Extraction */
         Extraction: {
@@ -2965,6 +3465,28 @@ export interface components {
             eid: string;
             /** Url */
             url: string;
+        };
+        /**
+         * FreeChange
+         * @description A free-form change as `check_free_changes` accepts it: a fact the engine applies, set or
+         *     added to, from `first_month` (one of the six months shown) for `months` months (None: to the
+         *     last month shown). The engine applies it as a spec's resolved change (`resolved`), without a
+         *     restore month: a free-form simulation isn't confirmed (ADR-0033).
+         */
+        FreeChange: {
+            /** Fact Key */
+            fact_key: string;
+            /** @default set */
+            mode: components["schemas"]["ChangeMode"];
+            /** Value */
+            value: components["schemas"]["MoneyValue"] | components["schemas"]["IntegerValue"] | components["schemas"]["BooleanValue"] | components["schemas"]["DateValue"] | components["schemas"]["PeriodValue"] | components["schemas"]["CodeValue"];
+            /**
+             * First Month
+             * Format: date
+             */
+            first_month: string;
+            /** Months */
+            months: number | null;
         };
         /** GenerateDraftText */
         GenerateDraftText: {
@@ -3496,6 +4018,8 @@ export interface components {
             /** Message */
             message: string;
             locale: components["schemas"]["Locale"];
+            /** @default chat */
+            agent: components["schemas"]["ChatAgent"];
         };
         /** ProvenanceEvent */
         ProvenanceEvent: {
@@ -3520,7 +4044,7 @@ export interface components {
          * @description Where a value comes from; shown as the provenance badge on every value.
          * @enum {string}
          */
-        ProvenanceKind: "document" | "calculated" | "estimated" | "user" | "unknown";
+        ProvenanceKind: "document" | "calculated" | "estimated" | "user" | "unknown" | "ai_estimate";
         /** ProvenanceStep */
         ProvenanceStep: {
             type: components["schemas"]["ObjectType"];
@@ -3548,6 +4072,13 @@ export interface components {
             /** Chain */
             chain: components["schemas"]["ProvenanceStep"][];
         };
+        /**
+         * QuantityUnit
+         * @description What an input or a step's result counts. `percent` is per cent: the working reads 50 as
+         *     0,5, so a rate is written as its source writes it.
+         * @enum {string}
+         */
+        QuantityUnit: "eur" | "eur_per_month" | "eur_per_day" | "days" | "months" | "persons" | "percent" | "number";
         /**
          * RateValue
          * @description A ratio (0.1825 for 18,25 %), e.g. a payslip's withholding rate.
@@ -4216,6 +4747,11 @@ export interface components {
         StatusUpdate: {
             status: components["schemas"]["ChatStatus"];
         };
+        /**
+         * StepOperation
+         * @enum {string}
+         */
+        StepOperation: "add" | "subtract" | "multiply" | "divide" | "minimum" | "maximum" | "round";
         /** TextRun */
         TextRun: {
             /**
@@ -6814,14 +7350,19 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Validation Error */
+            /** @description Invalid body, or `context_mismatch`, `agent_mismatch` (a thread keeps its agent) or `context_not_allowed` (a What if thread has no context) in `detail` */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                content?: never;
+            };
+            /** @description not_implemented: its task hasn't landed */
+            501: {
+                headers: {
+                    [name: string]: unknown;
                 };
+                content?: never;
             };
         };
     };
@@ -6830,6 +7371,7 @@ export interface operations {
             query?: {
                 context_type?: ("document" | "decision" | "benefit" | "fact" | "deadline" | "obligation" | "finding" | "scenario" | "draft") | null;
                 context_id?: string | null;
+                agent?: components["schemas"]["ChatAgent"] | null;
             };
             header?: never;
             path?: never;

@@ -21,6 +21,7 @@ from command_support import (
     seed_fact,
 )
 from fastapi import FastAPI
+from test_commands_chat import what_if_answer
 
 from raindeer.api.app import create_app
 from raindeer.api.deps import Principal, get_command_services, get_principal
@@ -31,9 +32,12 @@ from raindeer.commands._framework import (
     InvalidInputError,
     dispatch,
 )
+from raindeer.commands.record_chat_answer import CHAT_AGENT
 from raindeer.config import Settings
 from raindeer.domain.actors import ActorKind
+from raindeer.domain.chat import ChatAnswerContent
 from raindeer.domain.ids import new_id
+from raindeer.domain.models import ChatMessage
 from raindeer.domain.statuses import FactStatus
 from raindeer.storage import StorageUnavailableError
 from raindeer.storage.memory import InMemoryDocumentStore
@@ -84,7 +88,7 @@ async def test_bundle_holds_the_decrypted_case_file(
     body = response.json()
     assert body["replayed"] is False
     bundle = body["bundle"]
-    assert bundle["schema_version"] == "7"
+    assert bundle["schema_version"] == "8"
     assert bundle["exported_at"] == NOW.isoformat().replace("+00:00", "Z")
     assert bundle["user"] == {
         "id": str(user_id),
@@ -110,6 +114,52 @@ async def test_bundle_holds_the_decrypted_case_file(
     events = [event["command"] for event in bundle["events"]]
     assert events == ["register_user", "export_case_file"]
     assert bundle["events"][-1]["id"] == body["event_id"]
+
+
+async def test_bundle_holds_a_what_if_answer_with_its_simulations_and_estimates(
+    services: CommandServices, app: FastAPI, client: httpx.AsyncClient
+) -> None:
+    user_id = await _signed_in(services, app)
+    turn = new_id()
+    asked = await dispatch(
+        services,
+        "post_chat_message",
+        {"message": "TEST Alivuokralainen maksaisi 300 euroa", "locale": "fi", "agent": "what_if"},
+        actor=Actor.user(user_id),
+        user_id=user_id,
+        idempotency_key=new_id(),
+        correlation_id=turn,
+    )
+    (question_ref,) = asked.objects
+    answer = what_if_answer(question_ref.id)
+    await dispatch(
+        services,
+        "record_chat_answer",
+        {
+            "message_id": str(new_id()),
+            "question_id": str(question_ref.id),
+            "outcome": answer.model_dump(mode="json"),
+            "verifier_alias": "raindeer-verify",
+        },
+        actor=Actor.system(CHAT_AGENT),
+        user_id=user_id,
+        idempotency_key=new_id(),
+        correlation_id=turn,
+    )
+
+    bundle = (await _export(client)).json()["bundle"]
+
+    question, exported = (ChatMessage.model_validate(m) for m in bundle["objects"]["chat_messages"])
+    assert (question.agent.value, exported.agent.value) == ("what_if", "what_if")
+    assert isinstance(exported.content, ChatAnswerContent)
+    assert exported.content == answer
+    (estimate,) = bundle["objects"]["chat_messages"][1]["content"]["estimates"]
+    # Exact quantities, as decimal strings; the amount in cents.
+    assert estimate["inputs"][0]["value"] == "780"
+    assert estimate["amount"] == {"cents": 48_000, "currency": "EUR"}
+    # An estimate is in the message alone: no fact, benefit, deadline or scenario.
+    for table in ("facts", "benefits", "deadlines", "scenarios", "findings"):
+        assert bundle["objects"][table] == []
 
 
 async def test_bundle_leaves_out_keys_hashes_and_the_subject(

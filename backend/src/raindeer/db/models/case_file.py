@@ -236,6 +236,8 @@ class ChatMessageRow(CaseTable, Base):
     role: Mapped[str]
     content: Mapped[bytes]
     tool_calls: Mapped[bytes]
+    # `chat` or `what_if`: the agent that answers the thread (ADR-0033, migration 0012).
+    agent: Mapped[str]
 
 
 class ExplanationRow(CaseTable, Base):

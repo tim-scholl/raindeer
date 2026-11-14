@@ -230,6 +230,7 @@ describe("ChatPanel", () => {
       context: DECISION,
       message: QUESTION,
       locale: "en",
+      agent: "chat",
     });
     expect(within(panel).getByRole("log")).toBeTruthy();
     expect(await violations(container)).toEqual([]);
@@ -466,6 +467,7 @@ describe("ChatPanel", () => {
       context: DECISION,
       message: QUESTION,
       locale: "sv",
+      agent: "chat",
     });
   });
 

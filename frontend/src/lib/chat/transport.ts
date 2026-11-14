@@ -47,6 +47,7 @@ export function createChatTransport({
             .map((part) => (part.type === "text" ? part.text : ""))
             .join(""),
           locale,
+          agent: "chat",
         },
       };
       sent.set(question.id, { key, request });

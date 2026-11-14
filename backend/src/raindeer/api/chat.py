@@ -13,6 +13,9 @@ order:
 - `data-answer` with the verified answer, then `finish`;
 - or, from any point, `error` with a fixed code, which ends the turn.
 
+`agent` names the agent that answers (ADR-0033): the chat agent, or the What if assistant, which
+answers 501 `not_implemented` until task 11.6 builds its turn; nothing is stored then.
+
 The question is stored before the stream starts, so a refusal is an HTTP status. The turn then
 runs in a task of its own and the response reads its parts: a client that goes away doesn't
 cancel it, and a retry with the same `Idempotency-Key` replays the recorded outcome (409 while
@@ -33,7 +36,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import ConfigDict, Field, RootModel, TypeAdapter
 
 from raindeer.agents.chat import ChatEvents, ChatModels, ChatTurn, run_turn
-from raindeer.api.commands import error_status
+from raindeer.api.commands import NOT_IMPLEMENTED_RESPONSE, error_status
 from raindeer.api.deps import Principal, get_command_services, get_principal
 from raindeer.commands._framework import (
     HELSINKI,
@@ -42,11 +45,13 @@ from raindeer.commands._framework import (
     CommandResult,
     CommandServices,
     InvalidInputError,
+    NotImplementedYetError,
     dispatch,
 )
 from raindeer.commands.post_chat_message import ChatContextType, PostChatMessage
 from raindeer.db.repositories import ChatMessageRepository, EventRepository
 from raindeer.domain.chat import (
+    ChatAgent,
     ChatAnswerContent,
     ChatErrorCode,
     ChatFailure,
@@ -226,6 +231,12 @@ class _EventStreamSchema(JSONResponse):
     responses={
         status.HTTP_404_NOT_FOUND: {"description": "Thread or context object not found"},
         status.HTTP_409_CONFLICT: {"description": "Idempotency conflict"},
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {
+            "description": "Invalid body, or `context_mismatch`, `agent_mismatch` (a thread keeps "
+            "its agent) or `context_not_allowed` (a What if thread has no context) in `detail`"
+        },
+        # The What if agent until task 11.6.
+        **NOT_IMPLEMENTED_RESPONSE,
     },
 )
 async def post_chat(
@@ -235,6 +246,8 @@ async def post_chat(
     services: Services,
     models: Models,
 ) -> EventStreamResponse:
+    if body.agent is ChatAgent.WHAT_IF:
+        raise NotImplementedYetError("the What if assistant's turn lands with task 11.6")
     user_id = principal.user_id
     correlation_id = new_id()
     try:
@@ -391,6 +404,7 @@ async def list_chat_threads(
     services: Services,
     context_type: ChatContextType | None = None,
     context_id: UUID | None = None,
+    agent: ChatAgent | None = None,
 ) -> ChatThreadsView:
     # Both filters or neither: the threads started on one object.
     if (context_type is None) != (context_id is None):
@@ -408,7 +422,7 @@ async def list_chat_threads(
     )
     try:
         async with open_view(services, principal.user_id) as view:
-            return await load_threads(view, context)
+            return await load_threads(view, context, agent)
     except ViewNotFoundError:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="not_found") from None
 

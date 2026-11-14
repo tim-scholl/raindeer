@@ -5,6 +5,7 @@ import {
   ChartSpline,
   CircleHelp,
   FileText,
+  Sparkles,
   UserRound,
   type LucideIcon,
 } from "lucide-react";
@@ -36,6 +37,11 @@ export const origin: Record<
   unknown: {
     icon: CircleHelp,
     line: "decoration-dashed decoration-muted-foreground",
+  },
+  // A What if answer's AI estimate (ADR-0033): told apart by its icon and colour.
+  ai_estimate: {
+    icon: Sparkles,
+    line: "decoration-wavy decoration-destructive",
   },
 };
 

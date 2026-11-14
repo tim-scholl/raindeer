@@ -84,6 +84,7 @@ describe("the chat stream on the pinned AI SDK", () => {
       context: DECISION,
       message: QUESTION,
       locale: "fi",
+      agent: "chat",
     });
     expect(request.headers.get("idempotency-key")).toMatch(UUID);
 
@@ -181,6 +182,7 @@ describe("the chat stream on the pinned AI SDK", () => {
       context: DECISION,
       message: "TEST Entä sitten?",
       locale: "fi",
+      agent: "chat",
     });
   });
 

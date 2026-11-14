@@ -4,7 +4,7 @@ data: {"type":"data-user-message","id":"user-message","data":{"message_id":"019a
 
 data: {"type":"data-status","id":"status","data":{"status":"thinking"},"transient":true}
 
-data: {"type":"data-answer","id":"answer","data":{"kind":"referral","claims":[],"removed_claims":0,"referral":{"code":"legal_aid"},"objects":[]}}
+data: {"type":"data-answer","id":"answer","data":{"kind":"referral","claims":[],"removed_claims":0,"referral":{"code":"legal_aid"},"objects":[],"simulations":[],"estimates":[]}}
 
 data: {"type":"finish"}
 

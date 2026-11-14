@@ -4,7 +4,8 @@
     "calculated": "Calculated",
     "estimated": "Estimate",
     "user": "Told by you",
-    "unknown": "Origin unknown"
+    "unknown": "Origin unknown",
+    "ai_estimate": "AI estimate"
   },
   "showOrigin": "Show where this comes from",
   "inText": "({origin})",

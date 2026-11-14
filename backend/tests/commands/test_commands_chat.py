@@ -3,6 +3,7 @@ a thread on its context; the turn's answer, referral or failure is stored once, 
 correlation id, with its section citations as `verified`."""
 
 from datetime import date
+from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
@@ -24,18 +25,41 @@ from raindeer.commands._framework import (
 from raindeer.commands.record_chat_answer import CHAT_AGENT
 from raindeer.db.repositories import ChatMessageRepository, CitationRepository
 from raindeer.domain.chat import (
+    ChatAgent,
     ChatAnswerContent,
     ChatAnswerKind,
     ChatErrorCode,
     ChatFailure,
     ChatToolCall,
 )
-from raindeer.domain.claims import Claim, ClaimKind, SectionCitation, ShownClaim, TextRun
+from raindeer.domain.claims import (
+    CalculationCitation,
+    CalculationResult,
+    Claim,
+    ClaimKind,
+    ResolvedSlot,
+    SectionCitation,
+    ShownClaim,
+    TextRun,
+    ValueSlot,
+)
+from raindeer.domain.estimates import (
+    CatalogSimulation,
+    Estimate,
+    EstimateInput,
+    EstimateMessageSource,
+    EstimateStep,
+    EstimateUnit,
+    QuantityUnit,
+    StepOperation,
+)
+from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.ids import new_id
-from raindeer.domain.kinds import ChatRole
+from raindeer.domain.kinds import ChatRole, ScenarioType
 from raindeer.domain.models import ChatMessage
 from raindeer.domain.refs import ObjectRef, ObjectType
 from raindeer.domain.statuses import ChatMessageStatus, CitationStatus
+from raindeer.domain.values import Money, MoneyValue
 from raindeer.llm.aliases import Alias
 from raindeer.security.crypto import FieldCipher
 
@@ -51,8 +75,11 @@ async def _ask(
     context: ObjectRef | None = None,
     thread_id: UUID | None = None,
     correlation_id: UUID | None = None,
+    agent: ChatAgent | None = None,
 ) -> ChatMessage:
     input: dict[str, Any] = {"message": message, "locale": "fi"}
+    if agent is not None:
+        input["agent"] = agent.value
     if context is not None:
         input["context"] = {"type": context.type.value, "id": str(context.id)}
     if thread_id is not None:
@@ -116,6 +143,72 @@ def _legal(section_version_id: UUID) -> ShownClaim:
             parts=(TextRun(text="TEST Valitus tehdään lautakunnalle."),),
             citations=(SectionCitation(section_version_id=section_version_id),),
         )
+    )
+
+
+def what_if_answer(question_id: UUID) -> ChatAnswerContent:
+    """A What if answer with a simulation, an estimate on the question's number and a claim on
+    the estimate (TEST values; the result's shape is the engine's, not checked here)."""
+    simulation = CatalogSimulation(
+        id=new_id(),
+        type=ScenarioType.TAKE_JOB,
+        inputs={"gross_monthly_pay": {"cents": 160_000, "currency": "EUR"}},
+        result={"type": "take_job", "months": []},
+    )
+    estimate = Estimate(
+        id=new_id(),
+        subject=(TextRun(text="TEST Oma osuutesi vuokrasta"),),
+        unit=EstimateUnit.EUR_PER_MONTH,
+        amount=Money(cents=48_000),
+        inputs=(
+            EstimateInput(
+                name="rent",
+                value=Decimal(780),
+                unit=QuantityUnit.EUR_PER_MONTH,
+                source=EstimateMessageSource(message_id=question_id),
+            ),
+            EstimateInput(
+                name="subtenant",
+                value=Decimal(300),
+                unit=QuantityUnit.EUR_PER_MONTH,
+                source=EstimateMessageSource(message_id=question_id),
+            ),
+        ),
+        steps=(
+            EstimateStep(
+                name="own_share",
+                operation=StepOperation.SUBTRACT,
+                operands=("rent", "subtenant"),
+                result=Decimal(480),
+            ),
+        ),
+    )
+    claim = ShownClaim(
+        claim=Claim(
+            kind=ClaimKind.CALCULATION,
+            parts=(
+                TextRun(text="TEST Osuutesi olisi noin "),
+                ValueSlot(slot="estimate.value", ref=estimate.id),
+            ),
+            citations=(
+                CalculationCitation(result=CalculationResult.ESTIMATE, result_id=estimate.id),
+            ),
+        ),
+        slots=(
+            ResolvedSlot(
+                slot="estimate.value",
+                ref=estimate.id,
+                value=MoneyValue(value=estimate.amount),
+                provenance=ProvenanceKind.AI_ESTIMATE,
+            ),
+        ),
+    )
+    return ChatAnswerContent(
+        kind=ChatAnswerKind.ANSWER,
+        claims=(claim,),
+        simulations=(simulation,),
+        estimates=(estimate,),
+        as_of=AS_OF,
     )
 
 
@@ -189,6 +282,48 @@ async def test_another_users_context_or_thread_is_not_found(services: CommandSer
         await _ask(services, other, context=context)
     with pytest.raises(ObjectNotFoundError):
         await _ask(services, other, thread_id=thread)
+
+
+async def test_a_question_is_a_chat_question_unless_it_names_the_what_if_agent(
+    services: CommandServices,
+) -> None:
+    user_id = await register(services)
+
+    chat = await _ask(services, user_id)
+    what_if = await _ask(services, user_id, agent=ChatAgent.WHAT_IF)
+    later = await _ask(services, user_id, thread_id=what_if.thread_id, agent=ChatAgent.WHAT_IF)
+
+    assert (chat.agent, what_if.agent, later.agent) == (
+        ChatAgent.CHAT,
+        ChatAgent.WHAT_IF,
+        ChatAgent.WHAT_IF,
+    )
+
+
+async def test_a_thread_started_by_one_agent_refuses_the_other(services: CommandServices) -> None:
+    user_id = await register(services)
+    chat = await _ask(services, user_id)
+    what_if = await _ask(services, user_id, agent=ChatAgent.WHAT_IF)
+
+    for thread_id, other in ((chat.thread_id, ChatAgent.WHAT_IF), (what_if.thread_id, None)):
+        with pytest.raises(InvalidInputError) as refused:
+            # None: the default, a chat question.
+            await _ask(services, user_id, thread_id=thread_id, agent=other)
+        assert refused.value.errors == [{"loc": ["agent"], "type": "agent_mismatch"}]
+
+
+async def test_a_what_if_thread_takes_no_context(services: CommandServices) -> None:
+    user_id = await register(services)
+    decision = await seed_decision(services, user_id)
+    context = ObjectRef(type=ObjectType.DECISION, id=decision.id)
+    thread = (await _ask(services, user_id, agent=ChatAgent.WHAT_IF)).thread_id
+
+    for thread_id in (None, thread):
+        with pytest.raises(InvalidInputError) as refused:
+            await _ask(
+                services, user_id, context=context, thread_id=thread_id, agent=ChatAgent.WHAT_IF
+            )
+        assert refused.value.errors == [{"loc": ["context"], "type": "context_not_allowed"}]
 
 
 async def test_a_question_keeps_its_turns_correlation_id(services: CommandServices) -> None:
@@ -298,6 +433,37 @@ async def test_a_referral_and_a_failure_are_stored(services: CommandServices) ->
         (ChatMessageStatus.COMPLETE, referral),
         (ChatMessageStatus.FAILED, failure),
     ]
+
+
+async def test_a_what_if_answer_is_stored_with_its_simulations_and_estimates(
+    services: CommandServices,
+) -> None:
+    user_id = await register(services)
+    turn = new_id()
+    question = await _ask(services, user_id, correlation_id=turn, agent=ChatAgent.WHAT_IF)
+    answer = what_if_answer(question.id)
+
+    await _record(services, user_id, question, turn, answer, alias=Alias.VERIFY)
+
+    (stored,) = [m for m in await _messages(services, user_id) if m.role is ChatRole.ASSISTANT]
+    assert stored.agent is ChatAgent.WHAT_IF
+    assert stored.content == answer
+    # Nothing but the message: no citation row for a calculation claim.
+    async with services.session_factory() as session:
+        cipher = FieldCipher(await user_key(session, user_id), user_id)
+        assert await CitationRepository(session, cipher).list() == []
+
+
+async def test_a_chat_answer_holds_no_simulation_or_estimate(services: CommandServices) -> None:
+    user_id = await register(services)
+    turn = new_id()
+    question = await _ask(services, user_id, correlation_id=turn)
+
+    with pytest.raises(InvalidInputError) as refused:
+        await _record(
+            services, user_id, question, turn, what_if_answer(question.id), alias=Alias.VERIFY
+        )
+    assert refused.value.errors == [{"loc": ["outcome"], "type": "agent_mismatch"}]
 
 
 async def test_a_question_is_answered_once(services: CommandServices) -> None:

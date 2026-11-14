@@ -159,6 +159,19 @@ confirm)
   `months: 3`, the months the engine applied, amounts unchanged. Reason: a model must
   not be shown a simulation of something other than what it asked. Reversible: yes. Owner to
   confirm: no.
+- L4 2026-11-14, 11.3 (R1). `ClaimKind` reaches the JSON schema of every recorded chat, explain
+  and draft request. Options: a new member in the shared enum (cassettes miss) / a slot enum.
+  Choice: **the domain's `ClaimKind` gains `calculation`; `agents/claims.py` keeps a local
+  three-member `ClaimKind`** (same title, no docstring), so recorded requests stay byte for
+  byte; a test ties its values to the domain's. 11.4's What if claim gets its own kind type.
+  `ProvenanceKind` reaches no recorded request, so it took `ai_estimate` directly (as the task
+  allows). Reversible: yes. Owner to confirm: no.
+- L5 2026-11-14, 11.3 (review). The estimate check compared every step to the cent, which let a
+  ratio step's rounding carry into later steps. Choice: **each step is compared at its stated
+  precision, never coarser than cents**; overflow is a refusal (`out_of_range`), a parameter
+  input must carry the parameter's unit, the last step must be money, and only a calculation
+  claim may show a simulation's or estimate's value. Reason: D5's recomputation. Reversible:
+  yes. Owner to confirm: no.
 
 ---
 
@@ -280,7 +293,7 @@ Notes:
 ---
 
 ## 11.3 The contract: estimates and simulations in an answer, and the thread's agent
-Status: in progress
+Status: done (2026-11-14)
 Model: opus high
 Owns: backend/src/raindeer/domain/estimates.py, backend/src/raindeer/domain/claims.py,
   backend/src/raindeer/domain/chat.py, backend/src/raindeer/domain/models.py (`ChatMessage`),
@@ -313,20 +326,65 @@ Checks: `just lint test`
   `what-if-thread.json`, checked against the schema by a test, for 11.7's mocks.
 
 Done when:
-- [ ] The migration upgrades and downgrades (test); an answer stored before the phase still
-  parses; a thread started by one agent refuses the other
-- [ ] The examples validate against the schema; the export test covers a What if answer
-- [ ] `backend/openapi.json` and `frontend/src/lib/api/schema.d.ts` regenerated; R1 holds (every
+- [x] The migration upgrades and downgrades (test); an answer stored before the phase still
+  parses; a thread started by one agent refuses the other (`tests/db/test_migration_0012.py`,
+  the downgrade removing What if messages and their citations;
+  `test_an_answer_stored_before_the_phase_still_parses`;
+  `test_a_thread_started_by_one_agent_refuses_the_other`)
+- [x] The examples validate against the schema; the export test covers a What if answer
+  (`tests/queries/test_queries_what_if_examples.py`: rebuilt byte for byte, validated against
+  `ChatThreadDetail` / `ChatStreamPart`, the catalog simulation equal to `POST /v1/scenarios/preview`;
+  the export at schema 8 with a What if answer and no fact, benefit, deadline, scenario or
+  finding row)
+- [x] `backend/openapi.json` and `frontend/src/lib/api/schema.d.ts` regenerated; R1 holds (every
   existing cassette test passes). If `ProvenanceKind`'s new member changes a recorded request,
-  the slot gets its own provenance enum instead (log it)
-- [ ] `just lint test` green
+  the slot gets its own provenance enum instead (log it) (every cassette replays; the reviewer
+  dumped the model and tool schemas at HEAD and on the tree: byte-identical; `ProvenanceKind`
+  reaches no request, `ClaimKind` does, hence L4)
+- [x] `just lint test` green (backend 8363 passed, 4 skipped; frontend 669)
 
 Notes:
+- Opus, high. Names later tasks build on: `raindeer.domain.estimates` (`Estimate`,
+  `EstimateInput`, `EstimateStep`, `StepOperation`, `QuantityUnit`, `EstimateUnit`, the five
+  `Estimate*Source` types: case, parameter, section_version, message, simulation;
+  `CatalogSimulation`, `ChangesSimulation`, `Simulation`; `recompute(inputs, steps)`,
+  `check_working(inputs, steps, amount)` raising `WorkingError(.reason: WorkingRefusal, .step)`,
+  reasons incl. `out_of_range`); `raindeer.domain.claims` (`ClaimKind.CALCULATION`,
+  `CalculationCitation(result, result_id)`); `raindeer.domain.chat` (`ChatAgent`,
+  `MAX_ANSWER_SIMULATIONS` 2, `MAX_ANSWER_ESTIMATES` 3, `ChatAnswerContent.simulations`,
+  `.estimates`, `.results()`; `ChatMessage.agent`); the API's `PostChatMessage.agent`,
+  `GET /v1/chat/threads?agent=`, 422 `agent_mismatch` (`loc` agent) and `context_not_allowed`
+  (`loc` context), reachable over HTTP from 11.6 (the 501 answers first); views in
+  `queries.chat` (`chat_answer`, `engine_results`, `SimulationView`, `EstimateView`) and
+  `queries.scenarios.ChangesResultView`; the examples rebuilt by
+  `tests/queries/test_queries_what_if_examples.py` with `WRITE_EXAMPLES=1`.
+- Decisions taken: L4 (the local `ClaimKind`), L5 (the review's estimate rules); a simulation's
+  engine result stored as JSON like `Scenario.results` (the domain can't import the engines);
+  `agent` a plain-text column without CHECK, filled `chat` then NOT NULL, no server default (as
+  0004; the model's default is `chat`); estimate numbers exact `Decimal`, floats refused,
+  `percent` inputs as value/100, later steps read earlier steps' stated results; a section
+  source is not a citation row (its view is a claim citation without `citation_id`).
+- Files outside Owns, each minimal: `agents/claims.py` (L4), `queries/scenarios.py`
+  (`ChangesResultView`), `evals/agents/{outcomes,rating}.py` (an exhaustive match), the
+  frontend's `transport.ts` (sends `agent: "chat"`; the generated type requires it),
+  `origin.tsx`, `provenance-badge.tsx`, `claims.tsx`, `claim-sources.ts` and
+  `provenance.json` fi/sv/en (the new union members).
+- Texts for the owner's sign-off (R4, D9): `provenance.kind.ai_estimate` en "AI estimate", fi
+  "Tekoälyn arvio", sv "AI-uppskattning"; 11.7 may refine them and the chip and underline
+  (the reviewer: the red wavy underline reads as an error; 11.7's call).
+- The examples' estimates use parameter 563 (`housing_allowance.max_costs.group_1.persons_1`)
+  and Aleksi's rent 780; their Finnish texts are TEST wording.
+- Review: two blocking findings fixed (L5: a step's rounding carried into later steps; large
+  values crashed instead of being refused); should-fixes applied (claims other than calculation
+  can't show a result's value, a parameter input's unit, the downgrade's citations tested, the
+  two `ClaimKind`s tied by a test, the last step money). Nits left: `ChangesSimulation` stores
+  its changes and the result's.
+- Not verified: no section source in the examples; Playwright (11.7).
 
 ---
 
 ## 11.4 The assistant's tools and the slots over their results
-Status: todo
+Status: in progress
 Model: opus high
 Owns: backend/src/raindeer/agents/tools.py (a new `SCENARIO_TOOLS`; `READ_TOOLS` and
   `CORPUS_TOOLS` untouched), backend/src/raindeer/agents/claims.py,

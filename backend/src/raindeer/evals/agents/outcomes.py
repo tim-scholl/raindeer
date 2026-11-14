@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any, Final
 
 from raindeer.domain.claims import (
+    CalculationCitation,
     CatalogCitation,
     CitationRef,
     ObjectCitation,
@@ -123,3 +124,6 @@ def _cited(shown: ShownRun, citation: CitationRef) -> str:
             return citation.object.type.value
         case CatalogCitation():
             return citation.entry
+        case CalculationCitation():
+            # The What if assistant's (ADR-0033); the agents this eval runs write none.
+            return f"{citation.result.value} of the answer"

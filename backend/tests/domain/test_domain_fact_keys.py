@@ -109,6 +109,8 @@ def test_provenance_kinds() -> None:
         "estimated",
         "user",
         "unknown",
+        # A What if answer's AI estimate (ADR-0033, task 11.3).
+        "ai_estimate",
     }
 
 

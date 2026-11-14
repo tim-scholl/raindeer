@@ -13,6 +13,8 @@ function sourceKey(source: Source): string {
       return `object:${source.object.type}:${source.object.id}`;
     case "catalog":
       return `catalog:${source.entry}`;
+    case "calculation":
+      return `calculation:${source.result_id}`;
   }
 }
 
