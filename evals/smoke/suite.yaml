@@ -52,6 +52,11 @@ aliases:
   rerank:
     # Task 5.5 (ADR-0021): both required.
     required: [rerank_finnish, rerank_swedish]
+  # Phase 11 (ADR-0033): the What if assistant's alias, checked as explain is.
+  scenario:
+    context: 32768
+    required: [finnish, tool_call]
+    informational: [json_schema, long_context]
 
 inputs:
   # The code hidden in the long-context filler; random, so a model can't guess it.

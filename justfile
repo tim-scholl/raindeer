@@ -78,7 +78,7 @@ _demo mode:
     # Nothing leaves the machine in replay; in record mode only the agents' calls do.
     export RAINDEER_FIXED_NOW=2026-10-05T09:00+03:00 RAINDEER_SYNTHETIC_DATA_ONLY=true \
         RAINDEER_LLM_REPLAY_MODE={{ mode }} \
-        RAINDEER_LLM_EXTERNAL_ALIASES=raindeer-extract,raindeer-vision,raindeer-explain,raindeer-draft,raindeer-verify,raindeer-small,raindeer-embed,raindeer-rerank,raindeer-ocr \
+        RAINDEER_LLM_EXTERNAL_ALIASES=raindeer-extract,raindeer-vision,raindeer-explain,raindeer-draft,raindeer-verify,raindeer-small,raindeer-embed,raindeer-rerank,raindeer-ocr,raindeer-scenario \
         RAINDEER_LLM_CASSETTES={{ quote(justfile_directory() / "evals/fixtures/llm/intake") }} \
         RAINDEER_LLM_AGENT_CASSETTES={{ quote(justfile_directory() / "evals/fixtures/llm/demo") }} \
         RAINDEER_INTAKE_OCR=hosted RAINDEER_INTAKE_IMAGE_PATH=ocr

@@ -145,11 +145,25 @@ confirm)
   owner raises it. Choice (owner, in the session): **raise to 23 USD** in
   `infra/litellm/config.dev.yaml` (and the note in `docs/local-environment.md`), in effect with
   11.1's gateway restart (D16). Reversible: yes. Owner to confirm: no (the owner's choice).
+- L2 2026-11-14, 11.2 (review). A free-form `add` is checked against the key's limit on the
+  added amount only; the resulting value (baseline plus addition) can pass the widest spec's
+  limit. Options: check the result in the engine / in 11.4's tool layer / leave it. Choice:
+  **11.4's `simulate_changes` checks the resulting value** against the same limits, where the
+  baseline and the limits are both at hand; the engine's check stays on the change as given.
+  Reason: keeps `run_changes`'s signature and the engine's equality with `run`. Reversible: yes.
+  Owner to confirm: no.
+- L3 2026-11-14, 11.2 (review). A situation change that no earned-income change covers was
+  dropped silently by the engine's coupling. Choice: **refused** by `check_free_changes` when
+  earned changes exist and any of its months lies outside them (on `first_month` if it starts
+  outside, on `months` if it outlasts them); combined case 1's situation change written with
+  `months: 3`, the months the engine applied, amounts unchanged. Reason: a model must
+  not be shown a simulation of something other than what it asked. Reversible: yes. Owner to
+  confirm: no.
 
 ---
 
 ## 11.1 The `raindeer-scenario` alias on the three mappings
-Status: in progress
+Status: done (2026-11-14)
 Model: sonnet medium
 Owns: backend/src/raindeer/llm/aliases.py, infra/litellm/config.dev.yaml,
   infra/litellm/config.local.yaml, infra/litellm/config.showcase.yaml, infra/compose/.env.example,
@@ -171,14 +185,30 @@ Checks: `just smoke-models --record --alias scenario` (live, development mapping
 - The gateway is restarted (D16), then the alias's smoke cassettes are recorded.
 
 Done when:
-- [ ] `test_external_aliases_config.py`, `test_egress.py`, `test_no_model_names.py`,
-  `test_smoke_suite.py` and `test_smoke_replay.py` pass with ten aliases
-- [ ] The smoke report (`evals/reports/smoke-models-<date>.md`) shows the alias's required checks
-  passing on the development mapping
-- [ ] No cassette outside `evals/fixtures/llm/smoke/` changed (`git status`); `just lint test`
-  green
+- [x] `test_external_aliases_config.py`, `test_egress.py`, `test_no_model_names.py`,
+  `test_smoke_suite.py` and `test_smoke_replay.py` pass with ten aliases (`pytest tests/llm`:
+  381 passed; the reviewer's run of the five with the smoke check and report tests: 207 passed)
+- [x] The smoke report (`evals/reports/smoke-models-<date>.md`) shows the alias's required checks
+  passing on the development mapping (`evals/reports/smoke-models-2026-11-14-scenario.md`: 2/2
+  required, `tool_call` and `finnish`, and 2/2 informational, `json_schema` and `long_context`
+  at 22299 of 32768 tokens)
+- [x] No cassette outside `evals/fixtures/llm/smoke/` changed (`git status`: only
+  `smoke/outcomes.json` and the new `smoke/scenario/`); `just lint test` green (backend 8205
+  passed, 4 skipped; frontend 669)
 
 Notes:
+- Sonnet, medium. The gateway restarted (`docker restart raindeer-litellm-1`, D16) at 17:19
+  Helsinki with `config.dev.yaml` mounted, which also put L1's 23 USD cap in effect; the smoke
+  run at 17:20 on the development mapping (the responses carry Cerebras's `time_info`); no
+  `budget_exceeded`. The report's name has the `-scenario` suffix the CLI gives an `--alias` run,
+  as earlier single-alias reports do.
+- The cassettes' request bodies equal `explain`'s apart from `model`; no headers, TEST document
+  only. Their `system_fingerprint` differs from the Qwen cassettes of 2026-10-29 (the reviewer's
+  guess: a Cerebras redeploy; not verified).
+- Not verified: the local and showcase mappings live (config tests only).
+- Review: no blocking findings. Should-fix, out of this task's files: `docs/implementation-plan.md`'s
+  alias table has no `raindeer-scenario` row (ADR-0033 amends ADR-0004 with a tenth alias) →
+  task 11.9 adds it. Nits left: three header comment lines run past the ~100-column wrap.
 
 ---
 

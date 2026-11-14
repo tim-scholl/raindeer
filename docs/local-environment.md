@@ -41,6 +41,7 @@ checked on the provider's page or against LiteLLM's (ADR-0022 amendment 2026-11-
 | `raindeer-extract` | Cerebras `qwen-3.8-27b` (0.99 / 1.49; window 65,536) | as development |
 | `raindeer-vision` | Cerebras `qwen-3.8-27b` | as development |
 | `raindeer-explain` | Cerebras `qwen-3.8-27b` | Anthropic `claude-sonnet-5-5` (2 / 10; owner, 2026-11-14) |
+| `raindeer-scenario` | Cerebras `qwen-3.8-27b` | Anthropic `claude-sonnet-5-5` (the What if assistant, ADR-0033; owner, 2026-11-14) |
 | `raindeer-draft` | Cerebras `qwen-3.8-27b` | Anthropic `claude-sonnet-5-5` |
 | `raindeer-verify` | Cerebras `gpt-oss-120b` (0.35 / 0.75; window 131,072) | Anthropic `claude-haiku-5-5` (0.10 / 0.50; the writers' family, ADR-0022 amendment 2026-11-14) |
 | `raindeer-small` | Cerebras `qwen-3.8-27b` | as development |
@@ -97,9 +98,10 @@ a smoke run and a re-record of that alias.
 
 | LiteLLM alias | Provider (local / hosted) | Model or tag | Context length | Notes (speed, cost, tool calling, JSON schema) |
 | --- | --- | --- | --- | --- |
-| `raindeer-extract` | local, Ollama on Unraid | `qwen3.8:27b` | 32768 | Main model, shared by extract, vision, explain and draft so Ollama loads it once. All four must request the same context, or Ollama reloads it. |
+| `raindeer-extract` | local, Ollama on Unraid | `qwen3.8:27b` | 32768 | Main model, shared by extract, vision, explain, scenario and draft so Ollama loads it once. All five must request the same context, or Ollama reloads it. |
 | `raindeer-vision` | local, Ollama on Unraid | `qwen3.8:27b` | 32768 | Same tag as extract; Ollama ships it with vision (owner, 2026-10-02). Fallback: `qwen3-vl:8b-instruct` (not installed). |
 | `raindeer-explain` | local, Ollama on Unraid | `qwen3.8:27b` | 32768 | Main model. Finnish quality to be checked in the phase 2 smoke suite. |
+| `raindeer-scenario` | local, Ollama on Unraid | `qwen3.8:27b` | 32768 | Main model, for the What if assistant (ADR-0033); same `num_ctx` and `think: false` as the others, or Ollama reloads it. |
 | `raindeer-draft` | local, Ollama on Unraid | `qwen3.8:27b` | 32768 | Main model. |
 | `raindeer-verify` | local, Ollama on Unraid | `gemma4:12b` | 16384 | Different family from explain and draft, as the plan requires. Main, verify, small and embed don't fit on the GPU together (task 2.1, confirmed 2026-10-03 with four parallel calls while the owner watched VRAM and the Ollama processes live): Ollama loads them one after another, loading verify unloaded bge-m3, and small, loaded last, ran 33%/67% CPU/GPU. All calls still succeeded. Remark (owner, not decided): once testing with artificial documents needs app-level speed (user tests, demos), a low-cost hosted Mistral model for one or more aliases could take load off the GPU; synthetic data only under the interim policy. |
 | `raindeer-small` | local, Ollama on Unraid | `qwen3.5:4b` | 8192 | Stays loaded next to the main model. |

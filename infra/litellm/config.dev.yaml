@@ -13,7 +13,7 @@
 # each route (model names, JSON schema, tools, vision, the reasoning block, Voyage's
 # encoding_format) before anything is recorded on it.
 #
-# Chat on Cerebras: Qwen 3.8 27B on every chat alias but verify, GPT-OSS 120B on verify, a
+# Chat on Cerebras: Qwen 3.8 27B on every chat alias but verify (scenario included), GPT-OSS 120B on verify, a
 # different family from explain and draft as the plan requires (owner, 2026-10-29, task 5.16b:
 # Gemma 4 31B, the first choice, is offered only as dedicated capacity, not pay as you go; the
 # public endpoints are these two). Qwen keeps its default reasoning: reasoning_effort "low"
@@ -30,6 +30,11 @@ model_list:
       model: cerebras/qwen-3.8-27b
       api_key: os.environ/CEREBRAS_API_KEY
   - model_name: raindeer-explain
+    litellm_params:
+      model: cerebras/qwen-3.8-27b
+      api_key: os.environ/CEREBRAS_API_KEY
+  # The What if assistant's own alias (ADR-0033, phase 11): the same model as explain.
+  - model_name: raindeer-scenario
     litellm_params:
       model: cerebras/qwen-3.8-27b
       api_key: os.environ/CEREBRAS_API_KEY

@@ -13,7 +13,7 @@
 #
 # num_ctx is sent per request (ollama_chat/ and ollama/ put it into Ollama's "options"). The owner's
 # Ollama defaults to a much larger context, and a request with a different context reloads the model,
-# so the four aliases on the main model must all ask for the same value.
+# so the five aliases on the main model must all ask for the same value.
 # think: false switches the models' thinking off (ollama_chat/ sends it as Ollama's "think" field); with
 # it on, every chat alias spent most of its tokens and time on a reasoning block (task 2.1).
 
@@ -31,6 +31,13 @@ model_list:
       num_ctx: 32768
       think: false
   - model_name: raindeer-explain
+    litellm_params:
+      model: ollama_chat/qwen3.8:27b
+      api_base: os.environ/OLLAMA_API_BASE
+      num_ctx: 32768
+      think: false
+  # The What if assistant's alias (ADR-0033): the main model, same num_ctx and think as the others.
+  - model_name: raindeer-scenario
     litellm_params:
       model: ollama_chat/qwen3.8:27b
       api_base: os.environ/OLLAMA_API_BASE

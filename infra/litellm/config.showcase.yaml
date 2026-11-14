@@ -8,7 +8,7 @@
 # artificial data only (RAINDEER_SYNTHETIC_DATA_ONLY=true). Only raindeer-ocr is approved.
 #
 # Not called live yet: its smoke run comes with the showcase preparation (phase 9), not task 5.16,
-# to save the budget. Explain and draft write the Finnish users read: Claude Sonnet 5.5 there, and
+# to save the budget. Explain and draft write the Finnish users read, and scenario (the What if assistant, ADR-0033) answers them: Claude Sonnet 5.5 there, and
 # Claude Haiku 5.5 on verify (owner, 2026-11-14, ADR-0022 amendment): the same family as explain
 # and draft, an exception to the plan's rule that holds on this mapping only. Extract, vision and
 # small, the bulk of the tokens, stay as on the development mapping (Qwen 3.8 27B) until the
@@ -20,7 +20,7 @@
 # against LiteLLM v1.103.0's model table, which the gateway's cap counts with), Qwen 3.8 27B at
 # 0.99 / 1.49 (LiteLLM's table).
 #
-# The three Anthropic aliases drop `temperature`: every prompt sets 0, and both models are
+# The four Anthropic aliases drop `temperature`: every prompt sets 0, and both models are
 # documented to refuse a non-default sampling value with a 400 (not checked live). Dropped here,
 # not in the app, so request bodies and cassettes stay as they are.
 
@@ -34,6 +34,11 @@ model_list:
       model: cerebras/qwen-3.8-27b
       api_key: os.environ/CEREBRAS_API_KEY
   - model_name: raindeer-explain
+    litellm_params:
+      model: anthropic/claude-sonnet-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+      additional_drop_params: ["temperature"]
+  - model_name: raindeer-scenario
     litellm_params:
       model: anthropic/claude-sonnet-5-5
       api_key: os.environ/ANTHROPIC_API_KEY

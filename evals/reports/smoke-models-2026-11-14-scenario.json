@@ -1,0 +1,74 @@
+{
+  "report": "smoke-models",
+  "format": 1,
+  "test_data": "TEST: every input is synthetic and fictional",
+  "date": "2026-11-14",
+  "started_at": "2026-11-14T17:20:10.442575+02:00",
+  "suite_version": "v1",
+  "mode": "record",
+  "gateway": "localhost:4000",
+  "aliases": [
+    "raindeer-scenario"
+  ],
+  "summary": {
+    "pass": 4,
+    "fail": 0,
+    "skip": 0,
+    "error": 0,
+    "required_not_passed": 0
+  },
+  "results": [
+    {
+      "alias": "raindeer-scenario",
+      "check": "json_schema",
+      "level": "informational",
+      "outcome": "pass",
+      "reason": "valid on the first answer",
+      "latency_seconds": 0.867,
+      "attempts": 1,
+      "retries": 0,
+      "error_class": null,
+      "reported_model": "raindeer-scenario",
+      "output": null
+    },
+    {
+      "alias": "raindeer-scenario",
+      "check": "tool_call",
+      "level": "required",
+      "outcome": "pass",
+      "reason": "one call with valid arguments",
+      "latency_seconds": 0.381,
+      "attempts": 1,
+      "retries": 0,
+      "error_class": null,
+      "reported_model": "raindeer-scenario",
+      "output": "{\"decision_date\": \"2026-09-15\", \"appeal_days\": 30}"
+    },
+    {
+      "alias": "raindeer-scenario",
+      "check": "finnish",
+      "level": "required",
+      "outcome": "pass",
+      "reason": "4 Finnish and 0 English stopwords in 39 words",
+      "latency_seconds": 1.091,
+      "attempts": 1,
+      "retries": 0,
+      "error_class": null,
+      "reported_model": "raindeer-scenario",
+      "output": "\n\nKeksityssä testiasiakirjassa olevassa päätöksessä testihenkilölle myönnettiin asumistukea 312,40 euroa kuukaudessa ajalle lokakuun 2026 alusta syyskuun 2027 loppuun.  \nTuohon päätökseen on huomioitu 780,00 euron kuukausivuokra ja yhden hengen ruokakunta.  \nPäätökseen voi hakea muutosta 30 päivän kuluessa sen tiedoksisaannista."
+    },
+    {
+      "alias": "raindeer-scenario",
+      "check": "long_context",
+      "level": "informational",
+      "outcome": "pass",
+      "reason": "code found; 22299 prompt tokens of 32768 (68%)",
+      "latency_seconds": 1.463,
+      "attempts": 1,
+      "retries": 0,
+      "error_class": null,
+      "reported_model": "raindeer-scenario",
+      "output": null
+    }
+  ]
+}
