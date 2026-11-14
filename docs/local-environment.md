@@ -49,7 +49,8 @@ checked on the provider's page or against LiteLLM's (ADR-0022 amendment 2026-11-
 | `raindeer-ocr` | Mistral `mistral-ocr-latest` (0.004 per page) | as development |
 
 Budget (owner, 2026-10-29, ADR-0022): about 100 €, 40 € development and testing, 30 € showcase,
-30 € reserve. Each developer's gateway on the development mapping stops at `max_budget` 15 USD;
+30 € reserve. Each developer's gateway on the development mapping stops at `max_budget` 15 USD
+(raised to 23 USD for phase 11's recordings, owner, 2026-11-14);
 the showcase mapping at 35 USD; both with `budget_duration: 365d` (LiteLLM needs one; the window
 outlasts the project). After editing a mapping, `docker restart raindeer-litellm-1`: the file is
 mounted, so `just up` doesn't recreate the container. Past the cap the gateway answers 429 with

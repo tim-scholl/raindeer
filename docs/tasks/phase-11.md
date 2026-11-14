@@ -139,10 +139,17 @@ accepted the same day, with AGENTS.md rule 1's exception and the pointers in ADR
 (filled during the run: date, task, question, options, choice, reason, reversible, owner to
 confirm)
 
+- L1 2026-11-14, preflight. The development gateway's headroom: LiteLLM's total spend is
+  12.67 USD against the gateway's `max_budget` 15 USD, so as little as 2.3 USD may be left for
+  D10's 8 USD. Options: raise the cap to 23 USD / keep it and stop on `budget_exceeded` / the
+  owner raises it. Choice (owner, in the session): **raise to 23 USD** in
+  `infra/litellm/config.dev.yaml` (and the note in `docs/local-environment.md`), in effect with
+  11.1's gateway restart (D16). Reversible: yes. Owner to confirm: no (the owner's choice).
+
 ---
 
 ## 11.1 The `raindeer-scenario` alias on the three mappings
-Status: todo
+Status: in progress
 Model: sonnet medium
 Owns: backend/src/raindeer/llm/aliases.py, infra/litellm/config.dev.yaml,
   infra/litellm/config.local.yaml, infra/litellm/config.showcase.yaml, infra/compose/.env.example,
@@ -176,7 +183,7 @@ Notes:
 ---
 
 ## 11.2 The scenario engine applies free-form changes
-Status: todo
+Status: in progress
 Model: opus high
 Owns: backend/src/raindeer/engines/scenarios/, backend/src/raindeer/domain/scenarios.py (the
   free-form change types and their checks), backend/tests/engines/scenarios/
