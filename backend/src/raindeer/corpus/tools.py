@@ -9,7 +9,8 @@ repository. Agents get them in phase 7. `as_of` is always an argument; nothing r
 - `get_parameter`: a reviewed parameter in force on a date, with its source (task 6.1).
 
 An agent reads their results as passages (`Passage`, task 7.6), sent to the model as public text
-by `public_result`: everything in them is corpus text or a handle (ADR-0022, ADR-0023).
+by `public_result`: everything in them is corpus text or a handle (ADR-0022, ADR-0023). The What
+if assistant reads reviewed parameters the same way (`public_parameters`, task 11.4).
 """
 
 import asyncio
@@ -23,6 +24,7 @@ from typing import Literal, Protocol
 from uuid import UUID
 
 import structlog
+from pydantic import JsonValue
 
 from raindeer.agents.handles import Handles
 from raindeer.commands.corpus.embed_chunks import Embedder
@@ -46,6 +48,7 @@ from raindeer.db.repositories.corpus import CorpusRepository
 from raindeer.domain.base import DomainModel
 from raindeer.domain.corpus import (
     BenefitTag,
+    CorpusParameterSource,
     Language,
     LocatedSection,
     SectionKey,
@@ -54,6 +57,7 @@ from raindeer.domain.corpus import (
     StatuteId,
     section_key,
 )
+from raindeer.domain.kinds import BenefitCode
 from raindeer.llm.aliases import Alias
 from raindeer.llm.errors import ModelUnavailableError
 from raindeer.llm.types import CallContext, RerankResult
@@ -161,6 +165,49 @@ def public_result(result: AgentCorpusResult, handles: Handles) -> PublicText:
     """A corpus tool's result as JSON for a model (ADR-0023), ids as the run's handles. The types
     hold corpus text only, so the JSON is public (ADR-0022)."""
     data = {"unserved": result.value} if isinstance(result, Unserved) else handles.jsonable(result)
+    return public_text(json.dumps(data, ensure_ascii=False))
+
+
+def public_parameters(
+    benefit: BenefitCode,
+    month: date,
+    found: Sequence[tuple[UUID, ServedParameter]],
+    handles: Handles,
+) -> PublicText:
+    """Reviewed parameters as JSON for a model (the What if assistant's `get_parameters`, task
+    11.4): each under the handle of its id, its value as a decimal string in its unit (a per cent
+    as written), its period and its source (a corpus section by handle, or an external source
+    without its snapshot path). Parameters are corpus data (ADR-0021), so public (ADR-0022);
+    redacted, their names and handles were taken for persons' names."""
+    items: list[JsonValue] = []
+    for id, parameter in found:
+        source = parameter.source
+        shown: dict[str, JsonValue]
+        if isinstance(source, CorpusParameterSource):
+            shown = {
+                "kind": source.kind.value,
+                "section_version_id": handles.handle(source.section_version_id),
+            }
+        else:
+            shown = {
+                "kind": source.kind.value,
+                "title": source.title,
+                "url": source.url,
+                "published": source.published.isoformat(),
+                "read_on": source.read_on.isoformat(),
+            }
+        items.append(
+            {
+                "id": handles.handle(id),
+                "name": parameter.name,
+                "value": str(parameter.value),
+                "unit": parameter.unit.value,
+                "valid_from": parameter.valid_from.isoformat(),
+                "valid_to": None if parameter.valid_to is None else parameter.valid_to.isoformat(),
+                "source": shown,
+            }
+        )
+    data = {"benefit": benefit.value, "month": month.isoformat(), "parameters": items}
     return public_text(json.dumps(data, ensure_ascii=False))
 
 

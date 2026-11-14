@@ -384,7 +384,7 @@ Notes:
 ---
 
 ## 11.4 The assistant's tools and the slots over their results
-Status: in progress
+Status: in progress (implemented, `just lint test` green; the review and the criteria's ticking left: the run stopped at the owner's weekly usage limit, 2026-11-14)
 Model: opus high
 Owns: backend/src/raindeer/agents/tools.py (a new `SCENARIO_TOOLS`; `READ_TOOLS` and
   `CORPUS_TOOLS` untouched), backend/src/raindeer/agents/claims.py,
@@ -416,6 +416,49 @@ Done when:
 - [ ] The chat agent's tool list and tool outputs are unchanged (R1); `just lint test` green
 
 Notes:
+- Run state (2026-11-14): implemented by Opus (high) and committed as `wip:`; the implementer's
+  checks: `just lint` exit 0, `just test` backend 8456 passed, 4 skipped, frontend 669, every
+  cassette replays; R1 checked by hashing `ModelChatAnswer`, `ModelRoute`, `Judgement` and every
+  READ/CORPUS tool's description and schema at HEAD and on the tree (identical). **Left on
+  resume:** the `reviewer` on this task's `wip:` commit (`git show` of it) against the criteria,
+  fixes for blocking findings, then tick the criteria, `Status: done`, and amend or follow the
+  `wip:` commit with the task's commit (`agents: the What if assistant's tools and the slots
+  over their results`, body `Task: 11.4`).
+- The implementer's evidence per criterion: tool results, refusals and handles in
+  `test_agents_tools.py` (19 new), `preview_scenario` equal to `queries.scenarios.preview_scenario`
+  on seeded Aleksi; every slot resolves and an uncited one fails `result_not_cited`
+  (`test_agents_claims.py`, 25 new); `tests/security/test_security_amounts.py` (15 questions,
+  fi/sv/en ×5, the simulation outputs, the parameter lists).
+- Names 11.5 and 11.6 build on: `SCENARIO_TOOLS` = `preview_scenario` (`PreviewArguments`),
+  `simulate_changes` (`SimulateArguments`/`ChangeArguments`), `get_parameters`
+  (`ParametersArguments`); refusals as `invalid_input` {input, reason} or `invalid_change`
+  {change, field, reason}; `check_added_values` (L2); `simulation_data`, `simulation_text`,
+  `parameter_id` (uuid5 of name and valid_from). `ToolOutput.results` holds `ToolSimulation`
+  (simulation, result, text) or `ToolParameter` (id, parameter); `RunEvidence` keeps
+  `.simulations`, `.parameters` by id and `.estimates` by cite (`add_estimate(estimate_cite(n),
+  est)`; `ESTIMATE_CITE`, `estimate_cite` in `handles.py`). Slots: `SIMULATION_SLOT_NAMES`
+  (`simulation.total_difference`; for m1–m6 `simulation.mN.<benefit>.<baseline|scenario|difference>`,
+  `.wages`, `.baseline_total`, `.scenario_total`, `.total_difference`), `PARAMETER_SLOT`,
+  `ESTIMATE_SLOT`; values by `simulation_values(result)`, `parameter_value`, `estimate_value`.
+  Claims in `agents/claims.py`: `WhatIfClaimKind` (four kinds), `WhatIfClaim`,
+  `check_what_if_claim(written, evidence, handles, sources, catalog=)`; a calculation claim cites
+  a simulation by `ref-N` or an estimate as `estimate-N` (its 1-based place among the answer's
+  written estimates; only kept estimates are in the evidence); a slot without a ref reads the
+  single cited result of its kind; new `ClaimRefusal` values `RESULT_NOT_RETURNED`,
+  `RESULT_NOT_CITED`.
+- Decisions taken (to log on review): `simulation.mN.wages` is the scenario side's wages;
+  `parameter.value` only in `legal` claims, whole-cent euros as Money and whole days as Integer,
+  per cents and fractions don't resolve (a per cent would need a new `SlotUnit`, an
+  `openapi.json` change); `get_parameters` returns public text through `corpus/tools.py`
+  (outside Owns: `public_parameters`), since redaction turned handles and parameter names into
+  [NAME] and parameters are corpus data (ADR-0021/0022); the tools compute for `ctx.as_of`'s
+  month and simulation ids are uuid5 of the call's idempotency key (replays give the same ids);
+  the simulation's handle goes last in the JSON when redaction loses it leading (16 of 600 lost
+  leading, 4 of 600 with the fallback); assumption codes as JSON keys (`rent_above_norm` in a
+  list was redacted as a name).
+- Open (not blocking): `redact` can turn a `ref-N` handle into [NAME] depending on context,
+  likely in the existing read tools too; a fix in `pii.py` needs an ADR-0017 amendment and may
+  change recorded requests → STATUS "Later".
 
 ---
 
