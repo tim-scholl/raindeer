@@ -49,7 +49,8 @@ Phase done when:
   chip, working, sources and the notice, the statements left out, and the prefilled form; texts
   in fi, sv and en; axe clean at 1280 and 360 px in both themes (Vitest; Playwright with the chat
   route answered from the example streams) (`assistant.test.tsx`; `just e2e what-if
-  what-if-assistant` 3 passed on `just demo-up`; `aleksi.spec.ts` waits for migration 0012)
+  what-if-assistant` 3 passed on `just demo-up`; `aleksi.spec.ts` passed in both projects after
+  the owner's `just migrate`, 2026-11-15)
 - [x] The eval's baseline is recorded (`evals/reports/eval-what-if-<date>.md`): its invariants at
   1.0, its quality figures reported without a gate (D12) (`eval-what-if-2026-11-15`; the replay
   on the final branch reproduces it)
@@ -57,8 +58,8 @@ Phase done when:
   green; migration
   0012 run on the dev database by the owner; the owner signs off the new texts, the eval's
   estimate cases and the run's logged decisions. **Done:** ADR-0033, rule 1, `just lint test`
-  green (backend 8852 passed, 4 skipped; frontend 685). **Open (owner):** `just migrate`, the
-  sign-offs (STATUS.md, "Needs owner review")
+  green (backend 8852 passed, 4 skipped; frontend 685). Migration 0012 run by the owner
+  (2026-11-15). **Open (owner):** the sign-offs (STATUS.md, "Needs owner review")
 
 Who runs what: unlike phase 6, the run calls models. It needs the local stack up on the
 development mapping with its keys, the gateway restarted after task 11.1's mapping edit, and
@@ -1002,11 +1003,10 @@ Owner review (STATUS.md, "Needs owner review"): the texts of 11.3 and 11.7 in fi
 prompts' statements of the law (11.5, 11.6); the labelled and eval estimate cases with their
 sources (11.5, 11.8); L6 to L11.
 
-Owner actions left: `just migrate` (0012) on the dev database, then `just e2e aleksi`; the
-sign-offs; push and the pull request; task 11.10 (attended: the prompts' known gaps, the four
+Owner actions left: the sign-offs (`just migrate` done and `just e2e aleksi` passed in both
+projects, 2026-11-15); push and the pull request; task 11.10 (attended: the prompts' known gaps, the four
 cut-off eval turns, the estimate names shown as the model's identifiers, the form's optional
 inputs).
 
-Not verified: the local and showcase mappings; the gateway's spend; `aleksi.spec.ts` (needs
-0012 on the dev database); the cases of `just eval agents` after in-10; the `reduced-motion`
+Not verified: the local and showcase mappings; the gateway's spend; the cases of `just eval agents` after in-10; the `reduced-motion`
 Playwright project for the assistant's spec; Langfuse spans of 11.8's recording.
