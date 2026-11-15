@@ -269,7 +269,8 @@ describe("What if", () => {
     expect(
       screen.queryByRole("heading", { name: "Saved scenarios" }),
     ).toBeNull();
-    expect(container.querySelector("form, input")).toBeNull();
+    // No form on the page itself; the assistant's panel beside it has its question bar.
+    expect(pick.parentElement!.querySelector("form, input")).toBeNull();
     expect(container.textContent).not.toMatch(/\d/);
     await axeAtBothWidths(container);
   });
@@ -474,6 +475,8 @@ describe("What if", () => {
       if (path === "/api/v1/scenarios/preview") return Response.json(refusing);
       if (path === "/api/v1/catalog") return Response.json(catalog);
       if (path === "/api/v1/file") return Response.json(file);
+      if (path === "/api/v1/chat/threads")
+        return Response.json({ threads: [] });
       return Response.json({ scenarios: [] });
     });
     const u = user();

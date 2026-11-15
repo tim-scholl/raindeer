@@ -122,7 +122,7 @@ export function SavedScenario({
                 date: format.date(scenario.rules_version),
               })}
             </p>
-            <Entered scenario={scenario} spec={spec} />
+            <Entered inputs={scenario.inputs} spec={spec} />
             {scenario.status === "saved" && (
               <div className="flex flex-col items-start gap-2 border-t border-border pt-4">
                 <Button onClick={() => setAsking(true)}>
@@ -154,13 +154,19 @@ export function SavedScenario({
   );
 }
 
-/** The answers the scenario was calculated from, in the spec's order. */
-function Entered({
-  scenario,
+/**
+ * The answers a scenario was calculated from, in the spec's order; the assistant's answer shows
+ * the inputs it took from a question the same way.
+ */
+export function Entered({
+  inputs,
   spec,
+  title,
 }: {
-  scenario: S["ScenarioDetail"];
+  inputs: Record<string, S["ScenarioInputValue"]>;
   spec: S["ScenarioSpecView"] | null | undefined;
+  /** The heading; "What you entered" by default. */
+  title?: string;
 }) {
   const t = useTranslations("whatIf");
   const labels = useWhatIfLabels();
@@ -169,7 +175,7 @@ function Entered({
   const municipality = useMunicipality();
   const names = spec
     ? spec.inputs.map((input) => input.name)
-    : Object.keys(scenario.inputs);
+    : Object.keys(inputs);
   const text = (name: string, value: S["ScenarioInputValue"]) => {
     if (typeof value === "object") return format.amount(value);
     const kind = spec?.inputs.find((input) => input.name === name)?.kind;
@@ -188,11 +194,11 @@ function Entered({
         return String(value);
     }
   };
-  const entered = names.filter((name) => name in scenario.inputs);
+  const entered = names.filter((name) => name in inputs);
   if (entered.length === 0) return null;
   return (
     <div className="flex flex-col gap-1">
-      <h3 className="type-item">{t("saved.entered")}</h3>
+      <h3 className="type-item">{title ?? t("saved.entered")}</h3>
       <dl>
         {entered.map((name) => (
           <div
@@ -202,7 +208,7 @@ function Entered({
             <dt className="text-sm text-muted-foreground">
               {labels.input(name)}
             </dt>
-            <dd>{text(name, scenario.inputs[name])}</dd>
+            <dd>{text(name, inputs[name])}</dd>
           </div>
         ))}
       </dl>
@@ -211,7 +217,7 @@ function Entered({
 }
 
 /** What `confirm_life_event` will write, as the saved result resolved it, in words. */
-function useChangeText() {
+export function useChangeText() {
   const t = useTranslations("whatIf.confirm");
   const tFile = useTranslations("file");
   const format = useValueFormat();

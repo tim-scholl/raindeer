@@ -622,7 +622,7 @@ Notes:
 ---
 
 ## 11.7 The assistant on the What if page
-Status: in progress (2026-11-15, in a worktree alongside 11.4's review)
+Status: done (2026-11-15)
 Model: sonnet high
 Owns: frontend/src/components/chat/, frontend/src/lib/chat/, frontend/src/app/(app)/what-if/,
   frontend/src/components/provenance/, frontend/src/components/objects/claims.tsx,
@@ -644,13 +644,18 @@ Checks: `just lint test`; `just e2e what-if-assistant` on `just demo-up`
   the notice, the form's note.
 
 Done when:
-- [ ] Vitest renders `what-if-simulation.sse` and `what-if-estimate.sse` through the panel: the
+- [x] Vitest renders `what-if-simulation.sse` and `what-if-estimate.sse` through the panel: the
   traces open, the estimate's sources open, the notice shows, the left-out count shows
-- [ ] The prefilled form shows the simulation's inputs and its note, and saves through
-  `save_scenario` (Vitest)
-- [ ] axe clean at 1280 and 360 px in both themes with reduced motion (Vitest; Playwright with
-  the chat route answered from the example streams)
-- [ ] The decision page's chat tests pass unchanged; `just lint test` green
+  (`what-if/assistant.test.tsx`)
+- [x] The prefilled form shows the simulation's inputs and its note, and saves through
+  `save_scenario` (Vitest) (`assistant.test.tsx`; the e2e spec saves on Aleksi's seeded file)
+- [x] axe clean at 1280 and 360 px in both themes with reduced motion (Vitest; Playwright with
+  the chat route answered from the example streams) (`just e2e what-if what-if-assistant` on
+  `just demo-up`: 3 passed, the narrow sheet with a calculation open included)
+- [x] The decision page's chat tests pass unchanged; `just lint test` green (`chat-panel.test.tsx`
+  untouched and passing; backend 8699 passed, 4 skipped, frontend 685). `aleksi.spec.ts` fails at
+  the decision's chat on the dev database without migration 0012 (`column chat_messages.agent
+  does not exist`): the owner's `just migrate`, then run it again
 
 Notes:
 - Sonnet, high, in a worktree (`2d7b7f8`, review fixes `f5f15cb`), squash-merged.
@@ -670,6 +675,12 @@ Notes:
   from the backend or the prompt: 11.10, "Needs owner review"); the form-level note stays after
   every field is edited; an optional input the simulation left out falls back to the file's
   value in the form (not checked against `preview_scenario`).
+- Playwright: `expectNoOverflow` in the assistant's spec skips elements inside a box that
+  scrolls sideways (the month tables, WCAG 1.4.10), as `what-if.spec.ts` does; `support.ts`
+  unchanged. Outside Owns also: `backend/tests/agents/test_agents_chat_texts.py`, whose
+  `chat.tool` branches now match the chat agent's tools and `SCENARIO_TOOLS`.
+- Not verified: `aleksi.spec.ts` (needs migration 0012 on the dev database); the
+  `reduced-motion` Playwright project for the assistant's spec (the spec runs in `default`).
 - Texts for the owner's sign-off (R4), en / fi / sv:
   - `chat.whatIf.title`: Ask what if / Kysy, entä jos / Fråga: tänk om
   - `chat.whatIf.intro`: Describe a change in your own words, for example taking a job or

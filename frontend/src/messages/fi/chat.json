@@ -13,7 +13,7 @@
     "searching": "Käydään läpi asiakirjojasi ja lakia…",
     "checking": "Tarkistetaan vastausta lähteitä vasten…"
   },
-  "tool": "{name, select, get_decision {Luettiin päätös} list_deadlines {Tarkistettiin määräaikasi} list_facts {Tarkistettiin tietosi} list_drafts {Tarkistettiin luonnoksesi} get_section {Luettiin lain pykälä} search_corpus {Haettiin laista} expand {Luettiin viereiset pykälät} get_document {Luettiin asiakirja} get_draft {Luettiin luonnos} list_benefits {Tarkistettiin etuutesi} track_deadline {Ehdotettiin määräajan seuraamista} dismiss_deadline {Ehdotettiin määräajan hylkäämistä} create_draft {Aloitettiin luonnos} discard_draft {Poistettiin luonnos} update_draft_fields {Täytettiin luonnoksen valintoja} generate_draft_text {Pyydettiin luonnoksen teksti} other {Haettiin tietoa}}",
+  "tool": "{name, select, get_decision {Luettiin päätös} list_deadlines {Tarkistettiin määräaikasi} list_facts {Tarkistettiin tietosi} list_drafts {Tarkistettiin luonnoksesi} get_section {Luettiin lain pykälä} search_corpus {Haettiin laista} expand {Luettiin viereiset pykälät} get_document {Luettiin asiakirja} get_draft {Luettiin luonnos} list_benefits {Tarkistettiin etuutesi} track_deadline {Ehdotettiin määräajan seuraamista} dismiss_deadline {Ehdotettiin määräajan hylkäämistä} create_draft {Aloitettiin luonnos} discard_draft {Poistettiin luonnos} update_draft_fields {Täytettiin luonnoksen valintoja} generate_draft_text {Pyydettiin luonnoksen teksti} preview_scenario {Laskettiin muutos} simulate_changes {Laskettiin muutokset yhdessä} get_parameters {Luettiin etuuden sääntöarvot} other {Haettiin tietoa}}",
   "removed": "{count, plural, one {Yksi väite jätettiin pois, koska sen lähdettä ei voitu tarkistaa.} other {# väitettä jätettiin pois, koska niiden lähteitä ei voitu tarkistaa.}}",
   "referral": "{code, select, legal_aid {rAIndeer ei osaa vastata tähän. Valtion oikeusaputoimisto voi neuvoa sinua.} tax {rAIndeer ei neuvo veroasioissa. Verohallinto vastaa kysymyksiin verokortista, veroilmoituksesta ja veropäätöksestä.} debt_advice {rAIndeer ei hoida velka-asioita. Oikeusaputoimiston talous- ja velkaneuvonta on maksutonta ja auttaa perintäkirjeissä, maksusuunnitelmissa ja velkajärjestelyssä.} social_ombudsman {Asia kuuluu hyvinvointialueesi sosiaalipalveluille. Sosiaaliasiavastaava neuvoo asiakkaita heidän oikeuksissaan maksutta.} social_emergency {Jos tarvitset apua tänään, ota yhteyttä hyvinvointialueesi sosiaalipäivystykseen. Välittömässä vaarassa soita 112.} union {Työhösi ja ansiosidonnaiseen päivärahaan liittyvät kysymykset kuuluvat ammattiliitollesi tai työttömyyskassallesi, jos olet jäsen.} kela_service {rAIndeer kattaa yleistuen, yleisen asumistuen ja perustoimeentulotuen. Muista Kelan etuuksista kysy Kelan asiakaspalvelusta tai katso OmaKelasta.} employment_services {Työllistymissuunnitelmasta ja työnhausta sovitaan kunnan työllisyyspalveluissa.} complaint {Jos viranomainen kohteli sinua huonosti, anna ensin palautetta viranomaiselle. Kantelun voi tehdä myös eduskunnan oikeusasiamiehelle. Jos haluat muuttaa itse päätöstä, hae siihen muutosta valittamalla; rAIndeer auttaa siinä.} submit_yourself {rAIndeer ei koskaan lähetä mitään puolestasi. Se valmistelee luonnoksen; sinä tarkistat sen ja lähetät sen itse viranomaisen omassa asiointipalvelussa tai postitse.} other {rAIndeer ei osaa vastata tähän. Kysy asiaasi käsittelevältä viranomaiselta.}}",
   "objects": "Vastauksessa mainitut",
@@ -28,5 +28,43 @@
     "budget_exceeded": "Avustajan käyttöraja on tällä hetkellä täynnä.",
     "cutOff": "Vastaus ei tullut perille."
   },
-  "retry": "Yritä uudelleen"
+  "retry": "Yritä uudelleen",
+  "whatIf": {
+    "title": "Kysy, entä jos",
+    "intro": "Kerro omin sanoin, mikä on muuttumassa, esimerkiksi työn aloittaminen tai muutto. Vastaus näyttää kuukausi kuukaudelta, miten muutos vaikuttaisi etuuksiisi. Laskelma perustuu tietoihisi. Muutoksen kokeileminen ei muuta tietojasi.",
+    "notice": "Tämä on tekoälyn tuottamaa. Tekoälyn arvio on summittainen luku, ei etuussääntöjen mukainen laskelma, eikä se ole oikeudellista neuvontaa. Tarkista sen laskutapa ja lähteet, ennen kuin luotat siihen.",
+    "simulation": {
+      "freeForm": "Muutoksesi kuukausi kuukaudelta",
+      "understood": "Kysymyksestäsi otettu",
+      "changed": "Mitä muutettiin",
+      "show": "Näytä laskelma",
+      "openForm": "Avaa lomakkeella",
+      "openFormHint": "Lomake aukeaa näillä vastauksilla. Tallennat sen siellä.",
+      "notSaved": "Tätä laskelmaa ei voi tallentaa. Se säilyy vain tässä keskustelussa."
+    },
+    "estimate": {
+      "show": "Näytä laskutapa ja lähteet",
+      "inputs": "Mihin se perustuu",
+      "working": "Laskutapa",
+      "assumptions": "Oletukset",
+      "stepLine": "{name}: {expression} = {result}",
+      "minimum": "pienempi luvuista {operands}",
+      "maximum": "suurempi luvuista {operands}",
+      "round": "{operands} pyöristettynä {places} desimaaliin",
+      "source": {
+        "case": "Tiedoistasi: {type}",
+        "message": "Kysymyksestäsi",
+        "simulation": "Yllä olevasta laskelmasta",
+        "simulationMonth": "Yllä olevasta laskelmasta, {month}",
+        "parameter": "Sääntöarvo voimassa {date} alkaen"
+      },
+      "unit": {
+        "eur_per_day": "{amount} päivässä",
+        "days": "{count, plural, one {# päivä} other {# päivää}}",
+        "months": "{count, plural, one {# kuukausi} other {# kuukautta}}",
+        "persons": "{count, plural, one {# henkilö} other {# henkilöä}}",
+        "percent": "{value} %"
+      }
+    }
+  }
 }

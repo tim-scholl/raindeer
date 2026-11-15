@@ -1,7 +1,8 @@
 """The chat panel's texts cover what the chat sends (task 7.13): a `chat.tool` branch for every
-tool the chat agent is offered and no other, and a `chat.referral` branch for every catalog code,
-in each locale. Otherwise the panel would show the `other` text for a tool or a referral it knows.
-A catalog citation of a referral is labelled with its organisation (`provenance.catalog`, A.3)."""
+tool the chat agent or the What if assistant (task 11.7) is offered and no other, and a
+`chat.referral` branch for every catalog code, in each locale. Otherwise the panel would show the
+`other` text for a tool or a referral it knows. A catalog citation of a referral is labelled
+with its organisation (`provenance.catalog`, A.3)."""
 
 import json
 import re
@@ -12,6 +13,7 @@ import pytest
 from agents.agent_support import unused_services
 from raindeer.agents.chat import chat_tools
 from raindeer.agents.referrals import load_referrals
+from raindeer.agents.tools import SCENARIO_TOOLS
 from raindeer.domain.kinds import Locale
 
 MESSAGES = Path(__file__).resolve().parents[3] / "frontend" / "src" / "messages"
@@ -28,7 +30,7 @@ def _branches(locale: Locale, key: str, file: str = "chat") -> set[str]:
 
 @pytest.mark.parametrize("locale", list(Locale))
 def test_every_chat_tool_has_a_text(locale: Locale) -> None:
-    offered = {tool.name for tool in chat_tools(unused_services())}
+    offered = {tool.name for tool in (*chat_tools(unused_services()), *SCENARIO_TOOLS)}
     assert _branches(locale, "tool") == offered
 
 

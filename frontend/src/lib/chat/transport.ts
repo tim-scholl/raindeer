@@ -23,9 +23,12 @@ export type ChatUIMessage = UIMessage<never, ChatDataTypes>;
 export function createChatTransport({
   locale,
   context,
+  agent = "chat",
 }: {
   locale: Locale;
   context?: Schemas["ChatContext"];
+  /** The What if assistant's thread takes no context (ADR-0033). */
+  agent?: Schemas["ChatAgent"];
 }) {
   // Per question: the request as first sent, so a resend (`regenerate`, which passes no body)
   // repeats it, thread included, under the same key.
@@ -47,7 +50,7 @@ export function createChatTransport({
             .map((part) => (part.type === "text" ? part.text : ""))
             .join(""),
           locale,
-          agent: "chat",
+          agent,
         },
       };
       sent.set(question.id, { key, request });

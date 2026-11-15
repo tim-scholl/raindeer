@@ -4,9 +4,14 @@ import type { DataMessagePartProps } from "@assistant-ui/react";
 import { useTranslations } from "next-intl";
 
 import { Claims } from "@/components/objects/claims";
+import type { components } from "@/lib/api/schema";
 import type { ChatDataTypes } from "@/lib/chat/transport";
 
+import { EstimateCard, EstimateNotice } from "./estimate";
 import { ObjectCards } from "./object-card";
+import { SimulationCard } from "./simulation";
+
+type S = components["schemas"];
 
 /** A tool call as the stream reports it: its name only, never its arguments (ADR-0023). */
 export function ToolCall({
@@ -28,6 +33,9 @@ export function Answer({
   data,
 }: DataMessagePartProps<ChatDataTypes["answer"]>) {
   const t = useTranslations("chat");
+  // The decision chat's answers hold none; one written before ADR-0033 lacks the lists.
+  const simulations: S["ChatAnswer"]["simulations"] = data.simulations ?? [];
+  const estimates: S["ChatAnswer"]["estimates"] = data.estimates ?? [];
   return (
     <div className="flex flex-col gap-3">
       {data.referral && <p>{t("referral", { code: data.referral.code })}</p>}
@@ -37,6 +45,17 @@ export function Answer({
           {t("removed", { count: data.removed_claims })}
         </p>
       )}
+      {simulations.map((simulation) => (
+        <SimulationCard key={simulation.id} simulation={simulation} />
+      ))}
+      {estimates.map((estimate) => (
+        <EstimateCard
+          key={estimate.id}
+          estimate={estimate}
+          simulations={simulations}
+        />
+      ))}
+      {estimates.length > 0 && <EstimateNotice />}
       <ObjectCards objects={data.objects} />
     </div>
   );

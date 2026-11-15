@@ -38,10 +38,11 @@ export const origin: Record<
     icon: CircleHelp,
     line: "decoration-dashed decoration-muted-foreground",
   },
-  // A What if answer's AI estimate (ADR-0033): told apart by its icon and colour.
+  // A What if answer's AI estimate (ADR-0033): a wavy line like the estimate's, told apart by its
+  // icon and the brand's colour; the error colour would read as a fault.
   ai_estimate: {
     icon: Sparkles,
-    line: "decoration-wavy decoration-destructive",
+    line: "decoration-wavy decoration-primary",
   },
 };
 

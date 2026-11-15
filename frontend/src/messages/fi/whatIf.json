@@ -53,6 +53,8 @@
   },
   "form": {
     "fromFile": "Täytetty tiedoistasi.",
+    "fromQuestion": "Otettu kysymyksestäsi.",
+    "fromQuestionNote": "Nämä vastaukset ovat peräisin kysymyksestäsi avustajalle. Tarkista ne ennen tallennusta. Tallennus tehdään tässä, alla olevalla painikkeella.",
     "limits": "Väliltä {min}–{max}.",
     "range": "Anna arvo väliltä {min}–{max}.",
     "refused": "Laskelma ei voi käyttää tätä vastausta. Tarkista se ja yritä uudelleen.",

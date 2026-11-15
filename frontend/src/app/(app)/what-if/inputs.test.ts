@@ -5,6 +5,7 @@ import type { components } from "@/lib/api/schema";
 import {
   checkInput,
   defaultDrafts,
+  draftsOf,
   monthChoices,
   requestOf,
   today,
@@ -196,6 +197,45 @@ describe("the form's helpers", () => {
     expect(requestOf(inputs, { pay: "1600", moves: "no" }, NOV)).toEqual({
       pay: { cents: 160000, currency: "EUR" },
       moves: false,
+    });
+  });
+});
+
+describe("draftsOf", () => {
+  const inputs = [
+    input({ name: "pay", minimum: 1, maximum: 20000 }),
+    input({ name: "hours", kind: "integer" }),
+    input({ name: "moves", kind: "boolean" }),
+    input({ name: "start", kind: "month", min_offset: 0, max_offset: 3 }),
+    input({ name: "kind", kind: "choice", codes: ["a", "b"] }),
+    input({ name: "place", kind: "municipality" }),
+  ];
+
+  it("writes the values of a simulation's inputs as the form's fields show them", () => {
+    const taken = {
+      pay: { cents: 160050, currency: "EUR" },
+      hours: 3,
+      moves: true,
+      start: "2026-12-01",
+      kind: "b",
+      place: "837",
+    } as const;
+    const drafts = draftsOf(inputs, taken);
+    expect(drafts).toEqual({
+      pay: "1600,50",
+      hours: "3",
+      moves: "yes",
+      start: "2026-12-01",
+      kind: "b",
+      place: "837",
+    });
+    // And back: what the form sends is what the simulation had.
+    expect(requestOf(inputs, drafts, NOV)).toEqual(taken);
+  });
+
+  it("leaves out an input the form doesn't ask and one the simulation lacks", () => {
+    expect(draftsOf(inputs, { moves: false, unknown: "x" })).toEqual({
+      moves: "no",
     });
   });
 });

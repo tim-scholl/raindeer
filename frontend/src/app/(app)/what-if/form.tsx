@@ -6,6 +6,7 @@ import {
   useEffect,
   useId,
   useMemo,
+  useRef,
   useState,
   type FormEvent,
   type ReactNode,
@@ -88,21 +89,35 @@ export function ScenarioForm({
   type,
   spec,
   facts,
+  taken,
   onSaved,
 }: {
   type: S["ScenarioType"];
   spec: S["ScenarioSpecView"];
   facts: S["FactItem"][];
+  /** Answers taken from a question to the assistant (D7): they replace the file's, and say so. */
+  taken?: Drafts;
   onSaved: (id: string) => void;
 }) {
   const t = useTranslations("whatIf");
   const tErrors = useTranslations("errors");
   const heading = useId();
   const [now] = useState(() => new Date());
-  const [defaults] = useState(() => defaultDrafts(spec.inputs, facts, now));
+  const [defaults] = useState<Drafts>(() => ({
+    ...defaultDrafts(spec.inputs, facts, now),
+    ...taken,
+  }));
   const [drafts, setDrafts] = useState<Drafts>(defaults);
-  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  // A taken answer counts as touched: one the form rejects shows its error from the start.
+  const [touched, setTouched] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(Object.keys(taken ?? {}).map((name) => [name, true])),
+  );
   const save = useCommand("save_scenario");
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  // A form the chat opened takes the focus, as the page's other views do when they replace one.
+  useEffect(() => {
+    if (taken) headingRef.current?.focus();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const request = useMemo(
     () => requestOf(spec.inputs, drafts, now),
@@ -158,14 +173,24 @@ export function ScenarioForm({
   }
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+    // One column beside the assistant's panel (xl), two again once there's room for both (2xl).
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] xl:grid-cols-1 2xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
       <Card>
         <CardHead
           icon={SCENARIO_ICON[type]}
           title={t(`type.${type}.title`)}
           titleId={heading}
+          titleRef={headingRef}
           className="items-center"
         />
+        {taken && (
+          <p
+            role="note"
+            className="mx-card mt-3 rounded-xl bg-brand-subtle px-3.5 py-2.5 text-sm text-brand-subtle-foreground"
+          >
+            {t("form.fromQuestionNote")}
+          </p>
+        )}
         <form
           noValidate
           onSubmit={submit}
@@ -183,9 +208,13 @@ export function ScenarioForm({
               key={input.name}
               input={input}
               draft={drafts[input.name] ?? ""}
-              fromFile={
+              origin={
                 defaults[input.name] !== undefined &&
                 drafts[input.name] === defaults[input.name]
+                  ? taken?.[input.name] !== undefined
+                    ? "question"
+                    : "file"
+                  : null
               }
               now={now}
               problem={
@@ -242,14 +271,15 @@ export function ScenarioForm({
 function Field({
   input,
   draft,
-  fromFile,
+  origin,
   now,
   problem,
   onChange,
 }: {
   input: Input;
   draft: string;
-  fromFile: boolean;
+  /** Where the untouched answer came from: the case file or the question to the assistant. */
+  origin: "file" | "question" | null;
   now: Date;
   problem: InputError | "refused" | null;
   onChange: (value: string) => void;
@@ -283,10 +313,12 @@ function Field({
         : problem === "range" && limits
           ? t("form.range", limits)
           : tOnboarding(`invalid.${invalidKey[input.kind]}`);
+  // A rejected answer shows its error, not where it came from.
+  const shownOrigin = message ? null : origin;
   const describedBy = cn(
     limits && `${id}-limits`,
     message && `${id}-problem`,
-    fromFile && `${id}-file`,
+    shownOrigin && `${id}-file`,
   );
   const codes = input.codes ?? [];
   return (
@@ -322,9 +354,9 @@ function Field({
           {t("form.limits", limits)}
         </p>
       )}
-      {fromFile && (
+      {shownOrigin && (
         <p id={`${id}-file`} className="text-sm text-muted-foreground">
-          {t("form.fromFile")}
+          {t(shownOrigin === "file" ? "form.fromFile" : "form.fromQuestion")}
         </p>
       )}
       {message && (
