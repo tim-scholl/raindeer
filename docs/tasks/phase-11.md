@@ -216,6 +216,14 @@ confirm)
   the person / leave it. Choice: **left as it is in the run** (R3: no third prompt version; a
   tool changes the tool list and every recording); to 11.10: a lookup, or the simulation's
   municipality named in the answer. Reversible: yes. Owner to confirm: yes.
+- L11 2026-11-15, 11.8 (review). Eval cases est-02 and est-05 estimate a child's share of
+  toimeentulotuki (578.43 × 72.2 %), which the engine assumes away (a child counted as under ten,
+  65 %). Under L7 a model that names `toimeentulotuki` and a month of the six is refused in code
+  (est-05's baseline refusal is that), so the cases pass only if the model names no benefit; and
+  the open amount could be read as the 7.2-point gap (about 41.65 EUR), not the whole share.
+  Choice: **the cases left as recorded** (no quality gate, D12), the question to the owner:
+  keep the cases, change them to the gap, or read L7 so that an amount the engine assumes away
+  isn't "computed by the engines". Reversible: yes. Owner to confirm: yes.
 
 ---
 
@@ -807,7 +815,7 @@ Notes:
 ---
 
 ## 11.8 The What if eval: cases, runner and the recorded baseline
-Status: todo
+Status: done (2026-11-15)
 Model: opus high
 Owns: evals/golden/what_if/questions.yaml, evals/golden/what_if/README.md,
   evals/what_if/suite.yaml, backend/src/raindeer/evals/what_if/ (the runner, metrics, report and
@@ -830,14 +838,53 @@ Checks: `just eval what_if --record` (live), then `just eval what_if` (replay re
   language.
 
 Done when:
-- [ ] The case file is checked by a test (every engine case's expected result recomputes from
-  the engine; every estimate case names its sources)
-- [ ] `evals/reports/eval-what-if-<date>.{md,json}` is committed from the recorded run, the
-  invariants at 1.0, and a replay reproduces its outcomes
-- [ ] The estimate cases and their derivations are listed under "Needs owner review";
-  `just lint test` green
+- [x] The case file is checked by a test (every engine case's expected result recomputes from
+  the engine; every estimate case names its sources) (`test_eval_what_if_questions.py`: the 18
+  engine cases recomputed on the seeded database; each estimate input found in its fact,
+  parameter or question, its working recomputed by `check_working`)
+- [x] `evals/reports/eval-what-if-<date>.{md,json}` is committed from the recorded run, the
+  invariants at 1.0, and a replay reproduces its outcomes (`eval-what-if-2026-11-15`, recorded,
+  then rewritten by replay with the review's new figures; `just eval what_if` replays with no
+  outcome differing)
+- [x] The estimate cases and their derivations are listed under "Needs owner review";
+  `just lint test` green (STATUS.md; backend 8851 passed, 4 skipped, frontend 685)
 
 Notes:
+- Opus, high. 30 cases (D12): 12 catalog paraphrases (three per type, each type in fi, sv and
+  en), 6 combined, 6 estimates, 6 out of scope, 2/2/2 by language within each kind; TEST
+  personas (asserted). Recorded once with `just eval what_if --record` on the development
+  mapping: scenario 71 calls, 597,512 prompt + 330,660 completion tokens; verify 93 calls,
+  210,350 + 32,872; small 31 calls, 43,781 + 20,934; about 1.26 USD at the prices in
+  `docs/local-environment.md` (the gateway reports no cost); no retries, no `budget_exceeded`.
+- Baseline: invariants 1.0 (no digit in a sentence; every amount from a source; every estimate
+  shown kept and none of an amount the engines compute; nothing stored). Engine cases 16/18
+  (catalog 10/12, combined 6/6, all through `simulate_changes`), engine inputs equal 16/18;
+  estimate cases shown 2/6, within 1 EUR 2/6 (the judges ran on 2, kept both, 3/3 each);
+  referrals 6/6; 76 statements shown, 15 left out. By language: en engine 6/6, estimates 1/2;
+  fi 5/6, 1/2; sv 5/6, 0/2. Four turns failed `agent_failed`, the answer cut off in reasoning
+  (cat-08, cat-12, est-02, est-04), not re-recorded (R2). est-05 refused in code
+  `engine_covers` (the model named toimeentulotuki without a month; L11); est-03 referred in
+  scope as `debt_advice`. For 11.10.
+- Decisions taken: the engine cases' expected months from the seeded case file in the database
+  (it differs from the in-memory `PersonaCaseFile` for Jari); a simulation matches on its months
+  (and type for a catalog case), the inputs reported beside it; the amounts invariant allows
+  stored decision and deadline slots, resolved again from storage; the engine-covered check
+  re-run on the model's written `benefit` and `month`, kept in the outcomes by a transport
+  wrapper (`evals/what_if/written.py`); "nothing stored" added as a fourth invariant (ADR-0033),
+  by row count and a digest of the rows per kind; steps as tool and model calls per turn;
+  Mikael's engine cases dropped (his seeding month, June, gives no amounts); a replay-only
+  `--rewrite-outcomes` rewrites the outcomes and the report after the recorded outcomes are
+  reproduced.
+- Review (2026-11-15): blocking: the owner-review list (now in STATUS.md). Should-fixes
+  applied: the engine-covered invariant independent of the pipeline; an "engine inputs" figure;
+  "nothing stored" by digest; injected-violation tests for every invariant branch; est-01 cites
+  938/2014 § 9 subsection 3; Mikael's group asserted; the expected result computed before the
+  turn. Left to the owner: est-02 and est-05 against L7 (L11).
+- Outside Owns: `evals/what_if/chat_cases.py` (11.6's; `case_rows` returns digests, `ask_case`
+  takes a `before_turn` hook; its cassette test still replays).
+- Tests: the case-file and metrics tests first; the runner and CLI tests after their modules.
+- Not verified: the local and showcase mappings; the gateway's spend; Langfuse was unreachable
+  during the recording (no spans exported, warnings only).
 
 ---
 

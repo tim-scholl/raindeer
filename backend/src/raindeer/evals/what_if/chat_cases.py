@@ -16,16 +16,17 @@ views read on the seeding day, and the case file's ids reach the model as handle
 
 import argparse
 import asyncio
+import hashlib
 import json
 import sys
-from collections.abc import Sequence
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 from typing import Final
 from uuid import UUID
 
-from pydantic import JsonValue, SecretStr
+from pydantic import BaseModel, JsonValue, SecretStr
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
@@ -160,8 +161,8 @@ class AskedCase:
     recorded: RecordedWhatIfTurn
     statuses: tuple[ChatStatus, ...]
     # The case file's rows of each kind before and after the turn.
-    rows_before: dict[str, int]
-    rows_after: dict[str, int]
+    rows_before: dict[str, str]
+    rows_after: dict[str, str]
 
 
 @dataclass
@@ -188,23 +189,39 @@ async def seed_reviewed_parameters(factory: async_sessionmaker[AsyncSession]) ->
     await seed_parameters(factory, load_seed(), actor=ACTOR)
 
 
-async def case_rows(services: CommandServices, user_id: UUID) -> dict[str, int]:
-    """How many facts, benefits, deadlines, scenarios and findings the case file holds."""
+async def case_rows(services: CommandServices, user_id: UUID) -> dict[str, str]:
+    """The case file's facts, benefits, deadlines, scenarios and findings, per kind: how many,
+    and a digest of their content, so a row changed in place or superseded changes it too."""
     async with open_view(services, user_id) as view:
-        return {
-            "facts": len(await view.repo(FactRepository).list()),
-            "benefits": len(await view.repo(BenefitRepository).list()),
-            "deadlines": len(await view.repo(DeadlineRepository).list()),
-            "scenarios": len(await view.repo(ScenarioRepository).list()),
-            "findings": len(await view.repo(FindingRepository).list()),
+        rows: dict[str, Sequence[BaseModel]] = {
+            "facts": await view.repo(FactRepository).list(),
+            "benefits": await view.repo(BenefitRepository).list(),
+            "deadlines": await view.repo(DeadlineRepository).list(),
+            "scenarios": await view.repo(ScenarioRepository).list(),
+            "findings": await view.repo(FindingRepository).list(),
         }
+    found: dict[str, str] = {}
+    for kind, listed in rows.items():
+        dumped = sorted(row.model_dump_json() for row in listed)
+        digest = hashlib.sha256("\n".join(dumped).encode()).hexdigest()[:12]
+        found[kind] = f"{len(listed)} rows, sha256 {digest}"
+    return found
 
 
-async def ask_case(services: CommandServices, case: WhatIfCase, models: ChatModels) -> AskedCase:
-    """Seed the persona, store the question as `POST /v1/chat` does, and run the turn."""
+async def ask_case(
+    services: CommandServices,
+    case: WhatIfCase,
+    models: ChatModels,
+    before_turn: Callable[[CommandServices, UUID], Awaitable[None]] | None = None,
+) -> AskedCase:
+    """Seed the persona, store the question as `POST /v1/chat` does, and run the turn.
+    `before_turn` runs on the seeded file (the seeding day's services, the user) before anything
+    is asked (the eval's checks of task 11.8)."""
     persona = load_persona(case.persona)
     user_id = await seed_persona(services, persona, f"TEST-what-if-{case.name}")
     on_day = on_seeding_day(services, persona)
+    if before_turn is not None:
+        await before_turn(on_day, user_id)
     correlation_id = new_id()
     result = await dispatch(
         on_day,

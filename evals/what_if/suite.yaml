@@ -1,0 +1,30 @@
+# The What if eval (task 11.8, D12, ADR-0033). TEST: the cases are synthetic
+# (evals/golden/what_if/questions.yaml), over the seeded personas and the recorded Finlex fixtures.
+#
+# Gated: the invariants, each the share of turns that hold it, at 1.0 (D12): no digit in a
+# sentence; every amount shown resolves to a simulation the answer holds, a reviewed parameter, a
+# kept estimate or a stored object; no estimate shown that names one of the three benefits for
+# one of the six months the engines show (checked again on what the model wrote) or that its
+# checks or judges didn't keep; nothing stored but the chat message (rows compared by content).
+# Reported without a gate (D12; a gate is task 11.10's): engine cases' simulations equal to the
+# expected ones, month by month, and those with the expected inputs or changes,
+# estimates shown and within a euro of the expected amount, why the others were dropped,
+# referrals right, statements left out, the judge runs' agreement, and calls, tokens and cost
+# per turn, each by language.
+version: v1
+
+thresholds:
+  digit_free: 1.0
+  amounts_from_sources: 1.0
+  estimates_kept: 1.0
+  nothing_stored: 1.0
+
+# USD per million tokens (input / output) on the development mapping, from
+# docs/local-environment.md (LiteLLM v1.103.0's model table): the cost per turn is estimated from
+# these and the recorded tokens; the gateway reports none.
+prices:
+  raindeer-scenario: {input: 0.99, output: 1.49}
+  raindeer-small: {input: 0.99, output: 1.49}
+  raindeer-verify: {input: 0.35, output: 0.75}
+  raindeer-embed: {input: 0.06, output: 0}
+  raindeer-rerank: {input: 0.05, output: 0}
