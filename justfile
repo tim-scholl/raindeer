@@ -179,6 +179,13 @@ record-draft *args:
 record-chat *args:
     {{ uv_run }} python -m raindeer.evals.agents.chat_cases {{ args }}
 
+# Record the estimate judge's cassettes: the labelled AI estimates of evals/golden/what_if/,
+# each judged three times by verify_estimate, with their outcomes (task 11.5); `--live` runs
+# without writing cassettes, `--case ID` records only that case
+[working-directory('backend')]
+record-estimates *args:
+    {{ uv_run }} python -m raindeer.evals.what_if.estimate_cases {{ args }}
+
 # Record classification and extraction cassettes on the golden scans, on each image path (owner's
 # machine; OCR replays from record-ocr's cassettes); `--live`, `--stage`, `--path`, `--document`,
 # `--type` and `--missing` limit it

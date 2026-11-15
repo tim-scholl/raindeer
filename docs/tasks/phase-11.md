@@ -183,6 +183,20 @@ confirm)
   document, then `calculated` (11.4's Notes say which). Reason: the judge reads the amount
   against the passage that states it. Reversible: yes. Owner to confirm: yes (the badge's text
   for a statute's amount).
+- L7 2026-11-15, 11.5 (review). ADR-0033 refuses in code "an estimate of an amount the engines
+  compute (a benefit of the three, in one of the six months)". Code can check only the
+  estimate's structured `benefit` and `month`, not its subject's text. Options: refuse in code
+  on the structured fields and leave an estimate naming no benefit to the judge's
+  `engine_covers` / make the model's `benefit` required (it can still name none truthfully) /
+  classify the subject's text (a model call). Choice: **code refuses any estimate naming one of
+  the three benefits in one of the six months, or naming one with no month whatever its unit;
+  one naming none goes to the three judge runs, whose `engine_covers` drops it** (the
+  recording: e-10 3/3 `engine_covers`, e-09 2/3). Reason: the code check is what code can know;
+  the judge reads the text. Reversible: yes. Owner to confirm: yes (a reading of ADR-0033).
+- L8 2026-11-15, 11.5 (review). Estimate case e-11 ("12 × the sixth month's difference") was
+  labelled supported; two of three judge runs answered `not_stated`, rightly, since it ignores
+  months 1–5 the simulation computes. Choice: **relabelled `not_stated`**, no new recording.
+  Reversible: yes. Owner to confirm: yes (R5, with the cases' labels).
 
 ---
 
@@ -489,7 +503,7 @@ Notes:
 ---
 
 ## 11.5 Estimates: the code checks and the second agent
-Status: todo
+Status: done (2026-11-15)
 Model: opus high
 Owns: backend/src/raindeer/agents/estimates.py,
   backend/src/raindeer/prompts/verify_estimate/v1.yaml,
@@ -516,12 +530,51 @@ Checks: `just record-estimates` (live, the verify alias)
   engine-covered subject), each with its derivation and source, recorded once.
 
 Done when:
-- [ ] Every code check has a test for its pass and its refusal
-- [ ] The labelled estimates replay: the recorded verdicts are asserted as recorded, and the
+- [x] Every code check has a test for its pass and its refusal (`test_agents_estimates.py`: each
+  of the 16 `EstimateRefusal` codes; numbers in fi, sv and en formats read, and none read inside
+  another number)
+- [x] The labelled estimates replay: the recorded verdicts are asserted as recorded, and the
   Notes report how many came out as labelled and how often the three runs agreed
-- [ ] `verify_claim`'s requests are unchanged (R1); `just lint test` green
+  (`test_agents_estimates_cassettes.py`; figures below)
+- [x] `verify_claim`'s requests are unchanged (R1); `just lint test` green (`verifier.py` and
+  `verify_claim` untouched, every cassette replays; backend 8689 passed, 4 skipped, frontend 669;
+  after the last regex fix `just lint` and `tests/agents` 493 passed)
 
 Notes:
+- Opus, high. Recorded once with `just record-estimates` on the development mapping's
+  `raindeer-verify`: 11 cases × 3 runs = 33 requests, no retries, 77,712 prompt and 17,580
+  completion tokens (the gateway reported no cost).
+- Outcome: **11 of 11 as labelled** (after L8's relabelling of e-11). The three runs agreed on
+  the verdict in 9 of 11 (split 2:1 on e-09, `engine_covers`, and e-11, `not_stated`) and on the
+  reason in 7 (e-01 to e-06, e-10).
+- Names 11.6 builds on, in `raindeer.agents.estimates`: `ModelEstimate` (`ModelEstimateInput`,
+  `ModelEstimateStep`, the `Model*Source` types); `check_estimate(written, evidence, handles,
+  sources, *, id) -> Estimate | EstimateRefusal`; `EstimateSources(facts, decisions, messages)`,
+  `PersonMessage(id, text)`, `load_estimate_sources(services, user_id, evidence, messages)`;
+  `verify_estimate(llm, estimate, evidence, handles, messages, *, correlation_id) ->
+  EstimateVerification(judgements, kept, alias)`; `EstimateJudgement`, `EstimateVerdict`,
+  `EstimateReason`, `JUDGE_RUNS`, `AMOUNT_TOLERANCE`.
+- Decisions taken: the estimate states `benefit` and `month`, and code refuses one of the three
+  benefits in one of the six months or with no month (L7); a message input carries no reference,
+  code reads the person's newest message holding the number; the judge sees the subject, unit,
+  assumptions and inputs with their sources, never the steps or the amount; temperature 0, as
+  `verify_claim`; names, units and slots as JSON keys (redaction turned `eur_per_month` into
+  [NAME] as a value); amounts in the model's schema an integer or a string, a float fails.
+- Review (2026-11-15): one blocking finding fixed: the number reader read fragments of a number
+  in another format ("780,50" also as 780 and 50), so a wrong input could pass
+  `value_not_in_source`; now no match inside another number or glued to a letter before it, a
+  unit glued after it allowed ("780e"); "1.234,56" reads as nothing (fi and sv write "1 234,56";
+  nothing is the safe failure). Should-fixes: a benefit with no month refused (L7), e-11
+  relabelled (L8), the judge's message holds every input value unchanged (test). Left: a
+  Finnish date without a year ("5.11.") reads as a decimal, which only weakens the check.
+- Outside Owns: `backend/src/raindeer/evals/what_if/__init__.py` (a package docstring; 11.8's
+  directory).
+- Needs owner review (R5): the cases' parameters and sections: 447 (`group_2.persons_1`), 563
+  and 808 (group 1), 394 (group 3), Kela, Asumismenojen ylärajat 26.9.2026; 70 %, 938/2014 § 8;
+  578.43, Kela, Toimeentulotuki etuusohje 30.10.2026, 1.1.4; 72.2 % and 65 %, 1412/1997 § 9(1)
+  points 4 and 5; the persona rents and utilities (780 and 25 Aleksi, 640 Mikael, 662 Jari);
+  e-11's 72.86 from `run_changes`; `verify_estimate` v1's wording of the rules; the labels (L8).
+- Not verified: the local and showcase mappings; the gateway's spend.
 
 ---
 
@@ -600,6 +653,77 @@ Done when:
 - [ ] The decision page's chat tests pass unchanged; `just lint test` green
 
 Notes:
+- Sonnet, high, in a worktree (`2d7b7f8`, review fixes `f5f15cb`), squash-merged.
+- Decisions taken: the panel beside the content from `xl` (grid `1fr | 380px`), a bottom sheet
+  below (D14); the scenario form one column at `xl` and two at `2xl` (changes the What if layout
+  at 1280, classes only); a simulation behind "Show the calculation" with the result view
+  embedded (headings from level 3); "Open in the form" on a narrow screen closes the sheet and
+  focuses the form's heading (the sheet stays open when the type has no form); pressing the open
+  type again keeps the prefilled answers; the decision page's threads query unchanged, What if
+  asks `?agent=what_if`; the `ai_estimate` mark a wavy underline in the primary colour with a
+  sparkle icon (was the destructive red, 11.3's review); a taken value the form rejects shows its
+  error. Outside Owns: `components/trace/trace.tsx` (`ExternalSource` exported),
+  `components/objects/claim-sources.ts` (`ai_estimate` in the legend's origins).
+- Review (2026-11-15): nothing blocking; should-fixes applied (a rejected taken value, the
+  embedded heading level, the sheet's focus, the narrow path in Playwright). Left: an estimate's
+  input and step names are the model's identifiers, shown as written in every language (a label
+  from the backend or the prompt: 11.10, "Needs owner review"); the form-level note stays after
+  every field is edited; an optional input the simulation left out falls back to the file's
+  value in the form (not checked against `preview_scenario`).
+- Texts for the owner's sign-off (R4), en / fi / sv:
+  - `chat.whatIf.title`: Ask what if / Kysy, entä jos / Fråga: tänk om
+  - `chat.whatIf.intro`: Describe a change in your own words, for example taking a job or
+    moving. The answer shows what it would do to your benefits, month by month, worked out from
+    your file. Trying a change doesn't alter your file. / Kerro omin sanoin, mikä on
+    muuttumassa, esimerkiksi työn aloittaminen tai muutto. Vastaus näyttää kuukausi
+    kuukaudelta, miten muutos vaikuttaisi etuuksiisi. Laskelma perustuu tietoihisi. Muutoksen
+    kokeileminen ei muuta tietojasi. / Beskriv med egna ord vad som håller på att förändras,
+    till exempel att du tar ett jobb eller flyttar. Svaret visar månad för månad hur det skulle
+    påverka dina förmåner, uträknat utifrån dina uppgifter. Att prova en förändring ändrar inte
+    dina uppgifter.
+  - `chat.whatIf.notice`: This is AI output. An AI estimate is a rough figure, not a calculation
+    by the benefit rules, and it is not legal advice. Check its working and sources before you
+    rely on it. / Tämä on tekoälyn tuottamaa. Tekoälyn arvio on summittainen luku, ei
+    etuussääntöjen mukainen laskelma, eikä se ole oikeudellista neuvontaa. Tarkista sen
+    laskutapa ja lähteet, ennen kuin luotat siihen. / Det här är AI-genererat. En
+    AI-uppskattning är en grov siffra, inte en beräkning enligt förmånsreglerna, och den är inte
+    juridisk rådgivning. Kontrollera uträkningen och källorna innan du litar på den.
+  - `chat.whatIf.simulation.*`: freeForm "Your changes, month by month" / "Muutoksesi kuukausi
+    kuukaudelta" / "Dina förändringar, månad för månad"; understood "Taken from your question" /
+    "Kysymyksestäsi otettu" / "Hämtat från din fråga"; changed "What was changed" / "Mitä
+    muutettiin" / "Vad som ändrades"; show "Show the calculation" / "Näytä laskelma" / "Visa
+    beräkningen"; openForm "Open in the form" / "Avaa lomakkeella" / "Öppna i formuläret";
+    openFormHint "The form opens with these answers. You save it there." / "Lomake aukeaa
+    näillä vastauksilla. Tallennat sen siellä." / "Formuläret öppnas med de här svaren. Du
+    sparar det där."; notSaved "This calculation can't be saved. It stays in this
+    conversation." / "Tätä laskelmaa ei voi tallentaa. Se säilyy vain tässä keskustelussa." /
+    "Den här beräkningen kan inte sparas. Den finns kvar bara i den här konversationen."
+  - `chat.whatIf.estimate.*`: show "Show the working and sources" / "Näytä laskutapa ja lähteet"
+    / "Visa uträkningen och källorna"; inputs "What it is based on" / "Mihin se perustuu" / "Vad
+    den bygger på"; working "Working" / "Laskutapa" / "Uträkning"; assumptions "Assumptions" /
+    "Oletukset" / "Antaganden"; stepLine "{name}: {expression} = {result}"; minimum "the smaller
+    of {operands}" / "pienempi luvuista {operands}" / "det mindre av {operands}"; maximum "the
+    larger of {operands}" / "suurempi luvuista {operands}" / "det större av {operands}"; round
+    "{operands} rounded to {places} decimal place(s)" / "{operands} pyöristettynä {places}
+    desimaaliin" / "{operands} avrundat till {places} decimal(er)"; source.case "From your file:
+    {type}" / "Tiedoistasi: {type}" / "Från dina uppgifter: {type}"; source.message "From your
+    question" / "Kysymyksestäsi" / "Från din fråga"; source.simulation "From the calculation
+    above" / "Yllä olevasta laskelmasta" / "Från beräkningen ovan" (source.simulationMonth
+    appends ", {month}"); source.parameter "Rule value in force from {date}" / "Sääntöarvo
+    voimassa {date} alkaen" / "Regelvärde som gäller från {date}"; unit.eur_per_day "{amount} a
+    day" / "{amount} päivässä" / "{amount} per dag"; unit.days, months, persons as plurals;
+    unit.percent "{value} %"
+  - `chat.tool.*`: preview_scenario "Calculated the change" / "Laskettiin muutos" / "Räknade ut
+    förändringen"; simulate_changes "Calculated the changes together" / "Laskettiin muutokset
+    yhdessä" / "Räknade ut förändringarna tillsammans"; get_parameters "Read the benefit's rule
+    values" / "Luettiin etuuden sääntöarvot" / "Läste förmånens regelvärden"
+  - `whatIf.form.fromQuestion`: Taken from your question. / Otettu kysymyksestäsi. / Hämtat från
+    din fråga. `whatIf.form.fromQuestionNote`: These answers come from your question to the
+    assistant. Check them before you save. Saving is done here, with the button below. / Nämä
+    vastaukset ovat peräisin kysymyksestäsi avustajalle. Tarkista ne ennen tallennusta.
+    Tallennus tehdään tässä, alla olevalla painikkeella. / De här svaren kommer från din fråga
+    till assistenten. Kontrollera dem innan du sparar. Du sparar här, med knappen nedan.
+  - `provenance.kind.ai_estimate` unchanged from 11.3.
 
 ---
 

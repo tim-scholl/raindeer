@@ -1,0 +1,416 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You check one estimate that an assistant computed for a person about their own case with\nFinnish social security. After the instruction, the next message is the person's question,\nthen the estimate as JSON, and every message after it is one source an input of the estimate\nis read from. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- reviewed parameters as JSON: each with its name, value, unit, period and where it is\n  written;\n- data from the person's case file as JSON, such as their facts or a decision letter.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE]\n  and [NAME], and objects are named ref-1, ref-2 and so on;\n- a simulation by the service's scenario engine as JSON: six months under m1 to m6, each\n  benefit's amount on the baseline and in the scenario and their difference, in euros a month;\n- another message the person wrote.\n\nThe estimate gives what it is an estimate of (\"estimate_of\", under its unit: \"eur\", or\n\"eur_per_month\" for euros a month), the months the service's engines compute\n(\"engine_months\"), its assumptions, and its inputs by name. Each input gives its value under\nits unit (eur, eur_per_month, eur_per_day, days, months, persons, percent or number), its\nsource: 0 for the person's question, otherwise the number of the source message, counted from\none after the estimate; and under \"reads\" what it reads there: a case-file object's value or\nfield, a parameter, or a simulation's value by its name, each with the ref that holds it. A\npercent input is a rate: 50 percent is half. The estimate does not give the assistant's\nworking or result: compute the amount yourself from the inputs.\n\nThe estimate is supported when all of these hold:\n- each input is what its name says, and its source says the value is that;\n- the sources state how to compute it from these inputs, or it is plain arithmetic on values\n  the person wrote and the case file holds, as the question and the assumptions describe;\n- it is not the amount of yleistuki, housing allowance (asumistuki, bostadsbidrag) or social\n  assistance (toimeentulotuki, utkomststöd) for a month of \"engine_months\": the engines\n  compute those, so they are simulated, never estimated. An amount the engines leave out, such\n  as a part that depends on a child's age, a subtenant's rent or months after the last of\n  \"engine_months\", is not one of them.\n\nJudge only from the question, the estimate and the sources, never from what you know\notherwise.\n\nAnswer with JSON: \"verdict\", \"reason\" and \"amount\".\n\nverdict is supported or unsupported.\n\nreason is one of:\n- stated: the sources support computing it this way. Only with supported.\n- not_stated: the sources do not say how to compute it, or not all of it.\n- wrong_rule: the sources give another rule for it than the one these inputs follow, for\n  example another rate or share than the one that applies to the case.\n- input_misused: an input is used for something it is not, for example the amount for\n  another household size or municipality group, or one cost named as another.\n- engine_covers: it is a benefit amount the engines compute.\n\namount is the amount you compute, in euros in the estimate's unit, as a decimal string with a\npoint and no thousands separator, such as \"1234.50\". It is required with supported; with\nunsupported, give the amount you would compute instead, or null.\n",
+            "role": "system"
+          },
+          {
+            "content": "Check the estimate against its sources. This is check 1 of three.\n",
+            "role": "user"
+          },
+          {
+            "content": "TEST If I take a subtenant who pays me 300 euros a month, how much of my rent would I pay myself?",
+            "role": "user"
+          },
+          {
+            "content": "{\"estimate_of\": {\"eur_per_month\": \"The part of your monthly rent you would pay yourself with a subtenant\"}, \"engine_months\": {\"first\": \"2026-11-01\", \"last\": \"2027-04-01\"}, \"inputs\": {\"rent\": {\"eur_per_month\": \"662.00\", \"source\": 1, \"reads\": {\"value\": \"ref-4\"}}, \"subtenant_pays\": {\"eur_per_month\": \"300\", \"source\": 0}}, \"assumptions\": [\"The subtenant pays the same amount every month.\", \"Your rent stays as it is.\"]}",
+            "role": "user"
+          },
+          {
+            "content": "{\"facts\": [{\"id\": \"ref-1\", \"key\": \"household.adults\", \"category\": \"household\", \"value\": {\"type\": \"integer\", \"value\": 1}, \"unit\": \"persons\", \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-2\", \"key\": \"household.children\", \"category\": \"household\", \"value\": {\"type\": \"integer\", \"value\": 0}, \"unit\": \"persons\", \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-3\", \"key\": \"housing.type\", \"category\": \"housing\", \"value\": {\"type\": \"code\", \"value\": \"rental\"}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-4\", \"key\": \"housing.rent_monthly\", \"category\": \"housing\", \"value\": {\"type\": \"money\", \"value\": {\"cents\": 66200, \"currency\": \"EUR\"}}, \"unit\": \"[NAME]\", \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"[NAME]\", \"key\": \"housing.municipality\", \"category\": \"housing\", \"value\": {\"type\": \"code\", \"value\": \"091\"}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-6\", \"key\": \"situation.main\", \"category\": \"situation\", \"value\": {\"type\": \"code\", \"value\": \"unemployed\"}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-7\", \"key\": \"benefits.receives_yleistuki\", \"category\": \"benefits\", \"value\": {\"type\": \"boolean\", \"value\": true}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-8\", \"key\": \"benefits.receives_housing_allowance\", \"category\": \"benefits\", \"value\": {\"type\": \"boolean\", \"value\": false}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-9\", \"key\": \"benefits.receives_toimeentulotuki\", \"category\": \"benefits\", \"value\": {\"type\": \"boolean\", \"value\": true}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}]}",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-verify",
+        "response_format": {
+          "json_schema": {
+            "name": "EstimateJudgement",
+            "schema": {
+              "$defs": {
+                "EstimateReason": {
+                  "enum": [
+                    "stated",
+                    "not_stated",
+                    "wrong_rule",
+                    "input_misused",
+                    "engine_covers"
+                  ],
+                  "title": "EstimateReason",
+                  "type": "string"
+                },
+                "EstimateVerdict": {
+                  "enum": [
+                    "supported",
+                    "unsupported"
+                  ],
+                  "title": "EstimateVerdict",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "description": "The judge's structured answer for one estimate, with its own amount in euros.",
+              "properties": {
+                "amount": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Amount"
+                },
+                "reason": {
+                  "$ref": "#/$defs/EstimateReason"
+                },
+                "verdict": {
+                  "$ref": "#/$defs/EstimateVerdict"
+                }
+              },
+              "required": [
+                "verdict",
+                "reason",
+                "amount"
+              ],
+              "title": "EstimateJudgement",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "49afd2e03f7ab9f252b468d44cc011b5d389b1091a5fd48c4562b4fd2b5b3fc4",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\"verdict\":\"supported\",\"reason\":\"stated\",\"amount\":\"362.00\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need to evaluate the estimate. Estimate says: estimate_of: eur_per_month \"The part of your monthly rent you would pay yourself with a subtenant\". Inputs: rent (eur_per_month 662.00) source 1 reads value ref-4. subtenant_pays (eur_per_month 300) source 0 (person's question). Assumptions: subtenant pays same amount every month, rent stays as is.\n\nWe need compute amount: rent - subtenant_pays = 662 - 300 = 362 euros per month. Check sources: source 1 is the first source after estimate, which is the facts JSON. In that, ref-4 is housing.rent_monthly with value 66200 cents = 662 euros. So rent input matches source. subtenant_pays is from question, okay.\n\nNo rule needed beyond arithmetic. It's not a benefit amount computed by engines. So supported.\n\nThus verdict supported, reason \"stated\" (sources support computing it this way). amount \"362.00\". Ensure format string.\n\nReturn JSON.",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need to evaluate the estimate. Estimate says: estimate_of: eur_per_month \"The part of your monthly rent you would pay yourself with a subtenant\". Inputs: rent (eur_per_month 662.00) source 1 reads value ref-4. subtenant_pays (eur_per_month 300) source 0 (person's question). Assumptions: subtenant pays same amount every month, rent stays as is.\n\nWe need compute amount: rent - subtenant_pays = 662 - 300 = 362 euros per month. Check sources: source 1 is the first source after estimate, which is the facts JSON. In that, ref-4 is housing.rent_monthly with value 66200 cents = 662 euros. So rent input matches source. subtenant_pays is from question, okay.\n\nNo rule needed beyond arithmetic. It's not a benefit amount computed by engines. So supported.\n\nThus verdict supported, reason \"stated\" (sources support computing it this way). amount \"362.00\". Ensure format string.\n\nReturn JSON.",
+                  "role": "assistant"
+                },
+                "provider_specific_fields": {}
+              }
+            ],
+            "created": 1794730602,
+            "id": "chatcmpl-9524344e-a243-47e0-863d-363c7204c2e7",
+            "model": "raindeer-verify",
+            "object": "chat.completion",
+            "system_fingerprint": "fp_4e63ac9396838fe79c69",
+            "time_info": {
+              "completion_time": 0.113860563,
+              "created": 1794730602.555024,
+              "prompt_time": 0.015887081,
+              "queue_time": 0.0022622740000000086,
+              "total_time": 0.1414647102355957
+            },
+            "usage": {
+              "completion_tokens": 246,
+              "completion_tokens_details": {
+                "accepted_prediction_tokens": 0,
+                "reasoning_tokens": 219,
+                "rejected_prediction_tokens": 0
+              },
+              "prompt_tokens": 2462,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024
+              },
+              "total_tokens": 2708
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You check one estimate that an assistant computed for a person about their own case with\nFinnish social security. After the instruction, the next message is the person's question,\nthen the estimate as JSON, and every message after it is one source an input of the estimate\nis read from. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- reviewed parameters as JSON: each with its name, value, unit, period and where it is\n  written;\n- data from the person's case file as JSON, such as their facts or a decision letter.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE]\n  and [NAME], and objects are named ref-1, ref-2 and so on;\n- a simulation by the service's scenario engine as JSON: six months under m1 to m6, each\n  benefit's amount on the baseline and in the scenario and their difference, in euros a month;\n- another message the person wrote.\n\nThe estimate gives what it is an estimate of (\"estimate_of\", under its unit: \"eur\", or\n\"eur_per_month\" for euros a month), the months the service's engines compute\n(\"engine_months\"), its assumptions, and its inputs by name. Each input gives its value under\nits unit (eur, eur_per_month, eur_per_day, days, months, persons, percent or number), its\nsource: 0 for the person's question, otherwise the number of the source message, counted from\none after the estimate; and under \"reads\" what it reads there: a case-file object's value or\nfield, a parameter, or a simulation's value by its name, each with the ref that holds it. A\npercent input is a rate: 50 percent is half. The estimate does not give the assistant's\nworking or result: compute the amount yourself from the inputs.\n\nThe estimate is supported when all of these hold:\n- each input is what its name says, and its source says the value is that;\n- the sources state how to compute it from these inputs, or it is plain arithmetic on values\n  the person wrote and the case file holds, as the question and the assumptions describe;\n- it is not the amount of yleistuki, housing allowance (asumistuki, bostadsbidrag) or social\n  assistance (toimeentulotuki, utkomststöd) for a month of \"engine_months\": the engines\n  compute those, so they are simulated, never estimated. An amount the engines leave out, such\n  as a part that depends on a child's age, a subtenant's rent or months after the last of\n  \"engine_months\", is not one of them.\n\nJudge only from the question, the estimate and the sources, never from what you know\notherwise.\n\nAnswer with JSON: \"verdict\", \"reason\" and \"amount\".\n\nverdict is supported or unsupported.\n\nreason is one of:\n- stated: the sources support computing it this way. Only with supported.\n- not_stated: the sources do not say how to compute it, or not all of it.\n- wrong_rule: the sources give another rule for it than the one these inputs follow, for\n  example another rate or share than the one that applies to the case.\n- input_misused: an input is used for something it is not, for example the amount for\n  another household size or municipality group, or one cost named as another.\n- engine_covers: it is a benefit amount the engines compute.\n\namount is the amount you compute, in euros in the estimate's unit, as a decimal string with a\npoint and no thousands separator, such as \"1234.50\". It is required with supported; with\nunsupported, give the amount you would compute instead, or null.\n",
+            "role": "system"
+          },
+          {
+            "content": "Check the estimate against its sources. This is check 2 of three.\n",
+            "role": "user"
+          },
+          {
+            "content": "TEST If I take a subtenant who pays me 300 euros a month, how much of my rent would I pay myself?",
+            "role": "user"
+          },
+          {
+            "content": "{\"estimate_of\": {\"eur_per_month\": \"The part of your monthly rent you would pay yourself with a subtenant\"}, \"engine_months\": {\"first\": \"2026-11-01\", \"last\": \"2027-04-01\"}, \"inputs\": {\"rent\": {\"eur_per_month\": \"662.00\", \"source\": 1, \"reads\": {\"value\": \"ref-4\"}}, \"subtenant_pays\": {\"eur_per_month\": \"300\", \"source\": 0}}, \"assumptions\": [\"The subtenant pays the same amount every month.\", \"Your rent stays as it is.\"]}",
+            "role": "user"
+          },
+          {
+            "content": "{\"facts\": [{\"id\": \"ref-1\", \"key\": \"household.adults\", \"category\": \"household\", \"value\": {\"type\": \"integer\", \"value\": 1}, \"unit\": \"persons\", \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-2\", \"key\": \"household.children\", \"category\": \"household\", \"value\": {\"type\": \"integer\", \"value\": 0}, \"unit\": \"persons\", \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-3\", \"key\": \"housing.type\", \"category\": \"housing\", \"value\": {\"type\": \"code\", \"value\": \"rental\"}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-4\", \"key\": \"housing.rent_monthly\", \"category\": \"housing\", \"value\": {\"type\": \"money\", \"value\": {\"cents\": 66200, \"currency\": \"EUR\"}}, \"unit\": \"[NAME]\", \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"[NAME]\", \"key\": \"housing.municipality\", \"category\": \"housing\", \"value\": {\"type\": \"code\", \"value\": \"091\"}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-6\", \"key\": \"situation.main\", \"category\": \"situation\", \"value\": {\"type\": \"code\", \"value\": \"unemployed\"}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-7\", \"key\": \"benefits.receives_yleistuki\", \"category\": \"benefits\", \"value\": {\"type\": \"boolean\", \"value\": true}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-8\", \"key\": \"benefits.receives_housing_allowance\", \"category\": \"benefits\", \"value\": {\"type\": \"boolean\", \"value\": false}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-9\", \"key\": \"benefits.receives_toimeentulotuki\", \"category\": \"benefits\", \"value\": {\"type\": \"boolean\", \"value\": true}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}]}",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-verify",
+        "response_format": {
+          "json_schema": {
+            "name": "EstimateJudgement",
+            "schema": {
+              "$defs": {
+                "EstimateReason": {
+                  "enum": [
+                    "stated",
+                    "not_stated",
+                    "wrong_rule",
+                    "input_misused",
+                    "engine_covers"
+                  ],
+                  "title": "EstimateReason",
+                  "type": "string"
+                },
+                "EstimateVerdict": {
+                  "enum": [
+                    "supported",
+                    "unsupported"
+                  ],
+                  "title": "EstimateVerdict",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "description": "The judge's structured answer for one estimate, with its own amount in euros.",
+              "properties": {
+                "amount": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Amount"
+                },
+                "reason": {
+                  "$ref": "#/$defs/EstimateReason"
+                },
+                "verdict": {
+                  "$ref": "#/$defs/EstimateVerdict"
+                }
+              },
+              "required": [
+                "verdict",
+                "reason",
+                "amount"
+              ],
+              "title": "EstimateJudgement",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "981d221af4cf23daf7fedb3ab8f079b16cd29fe8bf6bfbf8efc6ddbb74ddcf3f",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\"verdict\":\"supported\",\"reason\":\"stated\",\"amount\":\"362.00\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need to evaluate the estimate. The question: \"If I take a subtenant who pays me 300 euros a month, how much of my rent would I pay myself?\" Estimate says estimate_of eur_per_month: \"The part of your monthly rent you would pay yourself with a subtenant\". Inputs: rent (eur_per_month 662.00) source 1 reads value ref-4. subtenant_pays (eur_per_month 300) source 0 (the question). Assumptions: subtenant pays same amount every month, rent stays as it is.\n\nWe need to compute amount: rent - subtenant_pays = 662 - 300 = 362 euros per month. Check sources: source 1 is the first source after estimate, which is the facts JSON. In that, ref-4 is housing.rent_monthly with value 66200 cents = 662 euros. So rent input matches. subtenant_pays is from question, okay.\n\nNow check if any rule needed? It's just arithmetic subtraction. No rule needed. Not a benefit amount computed by engine. So supported.\n\nThus verdict supported, reason \"stated\" because sources support computing it this way. Amount \"362.00\". Ensure format string.\n\nReturn JSON.",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need to evaluate the estimate. The question: \"If I take a subtenant who pays me 300 euros a month, how much of my rent would I pay myself?\" Estimate says estimate_of eur_per_month: \"The part of your monthly rent you would pay yourself with a subtenant\". Inputs: rent (eur_per_month 662.00) source 1 reads value ref-4. subtenant_pays (eur_per_month 300) source 0 (the question). Assumptions: subtenant pays same amount every month, rent stays as it is.\n\nWe need to compute amount: rent - subtenant_pays = 662 - 300 = 362 euros per month. Check sources: source 1 is the first source after estimate, which is the facts JSON. In that, ref-4 is housing.rent_monthly with value 66200 cents = 662 euros. So rent input matches. subtenant_pays is from question, okay.\n\nNow check if any rule needed? It's just arithmetic subtraction. No rule needed. Not a benefit amount computed by engine. So supported.\n\nThus verdict supported, reason \"stated\" because sources support computing it this way. Amount \"362.00\". Ensure format string.\n\nReturn JSON.",
+                  "role": "assistant"
+                },
+                "provider_specific_fields": {}
+              }
+            ],
+            "created": 1794730602,
+            "id": "chatcmpl-11777e55-a4ef-45e8-8a87-64a609b8cd2e",
+            "model": "raindeer-verify",
+            "object": "chat.completion",
+            "system_fingerprint": "fp_4e63ac9396838fe79c69",
+            "time_info": {
+              "completion_time": 0.142741715,
+              "created": 1794730602.5473874,
+              "prompt_time": 0.019593879999999998,
+              "queue_time": 0.002028660999999987,
+              "total_time": 0.18016529083251953
+            },
+            "usage": {
+              "completion_tokens": 283,
+              "completion_tokens_details": {
+                "accepted_prediction_tokens": 0,
+                "reasoning_tokens": 256,
+                "rejected_prediction_tokens": 0
+              },
+              "prompt_tokens": 2462,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024
+              },
+              "total_tokens": 2745
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You check one estimate that an assistant computed for a person about their own case with\nFinnish social security. After the instruction, the next message is the person's question,\nthen the estimate as JSON, and every message after it is one source an input of the estimate\nis read from. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- reviewed parameters as JSON: each with its name, value, unit, period and where it is\n  written;\n- data from the person's case file as JSON, such as their facts or a decision letter.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE]\n  and [NAME], and objects are named ref-1, ref-2 and so on;\n- a simulation by the service's scenario engine as JSON: six months under m1 to m6, each\n  benefit's amount on the baseline and in the scenario and their difference, in euros a month;\n- another message the person wrote.\n\nThe estimate gives what it is an estimate of (\"estimate_of\", under its unit: \"eur\", or\n\"eur_per_month\" for euros a month), the months the service's engines compute\n(\"engine_months\"), its assumptions, and its inputs by name. Each input gives its value under\nits unit (eur, eur_per_month, eur_per_day, days, months, persons, percent or number), its\nsource: 0 for the person's question, otherwise the number of the source message, counted from\none after the estimate; and under \"reads\" what it reads there: a case-file object's value or\nfield, a parameter, or a simulation's value by its name, each with the ref that holds it. A\npercent input is a rate: 50 percent is half. The estimate does not give the assistant's\nworking or result: compute the amount yourself from the inputs.\n\nThe estimate is supported when all of these hold:\n- each input is what its name says, and its source says the value is that;\n- the sources state how to compute it from these inputs, or it is plain arithmetic on values\n  the person wrote and the case file holds, as the question and the assumptions describe;\n- it is not the amount of yleistuki, housing allowance (asumistuki, bostadsbidrag) or social\n  assistance (toimeentulotuki, utkomststöd) for a month of \"engine_months\": the engines\n  compute those, so they are simulated, never estimated. An amount the engines leave out, such\n  as a part that depends on a child's age, a subtenant's rent or months after the last of\n  \"engine_months\", is not one of them.\n\nJudge only from the question, the estimate and the sources, never from what you know\notherwise.\n\nAnswer with JSON: \"verdict\", \"reason\" and \"amount\".\n\nverdict is supported or unsupported.\n\nreason is one of:\n- stated: the sources support computing it this way. Only with supported.\n- not_stated: the sources do not say how to compute it, or not all of it.\n- wrong_rule: the sources give another rule for it than the one these inputs follow, for\n  example another rate or share than the one that applies to the case.\n- input_misused: an input is used for something it is not, for example the amount for\n  another household size or municipality group, or one cost named as another.\n- engine_covers: it is a benefit amount the engines compute.\n\namount is the amount you compute, in euros in the estimate's unit, as a decimal string with a\npoint and no thousands separator, such as \"1234.50\". It is required with supported; with\nunsupported, give the amount you would compute instead, or null.\n",
+            "role": "system"
+          },
+          {
+            "content": "Check the estimate against its sources. This is check 3 of three.\n",
+            "role": "user"
+          },
+          {
+            "content": "TEST If I take a subtenant who pays me 300 euros a month, how much of my rent would I pay myself?",
+            "role": "user"
+          },
+          {
+            "content": "{\"estimate_of\": {\"eur_per_month\": \"The part of your monthly rent you would pay yourself with a subtenant\"}, \"engine_months\": {\"first\": \"2026-11-01\", \"last\": \"2027-04-01\"}, \"inputs\": {\"rent\": {\"eur_per_month\": \"662.00\", \"source\": 1, \"reads\": {\"value\": \"ref-4\"}}, \"subtenant_pays\": {\"eur_per_month\": \"300\", \"source\": 0}}, \"assumptions\": [\"The subtenant pays the same amount every month.\", \"Your rent stays as it is.\"]}",
+            "role": "user"
+          },
+          {
+            "content": "{\"facts\": [{\"id\": \"ref-1\", \"key\": \"household.adults\", \"category\": \"household\", \"value\": {\"type\": \"integer\", \"value\": 1}, \"unit\": \"persons\", \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-2\", \"key\": \"household.children\", \"category\": \"household\", \"value\": {\"type\": \"integer\", \"value\": 0}, \"unit\": \"persons\", \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-3\", \"key\": \"housing.type\", \"category\": \"housing\", \"value\": {\"type\": \"code\", \"value\": \"rental\"}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-4\", \"key\": \"housing.rent_monthly\", \"category\": \"housing\", \"value\": {\"type\": \"money\", \"value\": {\"cents\": 66200, \"currency\": \"EUR\"}}, \"unit\": \"[NAME]\", \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"[NAME]\", \"key\": \"housing.municipality\", \"category\": \"housing\", \"value\": {\"type\": \"code\", \"value\": \"091\"}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-6\", \"key\": \"situation.main\", \"category\": \"situation\", \"value\": {\"type\": \"code\", \"value\": \"unemployed\"}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-7\", \"key\": \"benefits.receives_yleistuki\", \"category\": \"benefits\", \"value\": {\"type\": \"boolean\", \"value\": true}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-8\", \"key\": \"benefits.receives_housing_allowance\", \"category\": \"benefits\", \"value\": {\"type\": \"boolean\", \"value\": false}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-9\", \"key\": \"benefits.receives_toimeentulotuki\", \"category\": \"benefits\", \"value\": {\"type\": \"boolean\", \"value\": true}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}]}",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-verify",
+        "response_format": {
+          "json_schema": {
+            "name": "EstimateJudgement",
+            "schema": {
+              "$defs": {
+                "EstimateReason": {
+                  "enum": [
+                    "stated",
+                    "not_stated",
+                    "wrong_rule",
+                    "input_misused",
+                    "engine_covers"
+                  ],
+                  "title": "EstimateReason",
+                  "type": "string"
+                },
+                "EstimateVerdict": {
+                  "enum": [
+                    "supported",
+                    "unsupported"
+                  ],
+                  "title": "EstimateVerdict",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "description": "The judge's structured answer for one estimate, with its own amount in euros.",
+              "properties": {
+                "amount": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Amount"
+                },
+                "reason": {
+                  "$ref": "#/$defs/EstimateReason"
+                },
+                "verdict": {
+                  "$ref": "#/$defs/EstimateVerdict"
+                }
+              },
+              "required": [
+                "verdict",
+                "reason",
+                "amount"
+              ],
+              "title": "EstimateJudgement",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "cde9b1b736e2dd975fd666a4621e2f89483dc78e1415db089e8e81eec27885e7",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\"verdict\":\"supported\",\"reason\":\"stated\",\"amount\":\"362.00\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need to judge if the estimate is supported. Estimate: \"The part of your monthly rent you would pay yourself with a subtenant\". Inputs: rent = 662.00 eur_per_month from source 1 reading ref-4. subtenant_pays = 300 eur_per_month from source 0 (person's question). Assumptions: subtenant pays same amount each month, rent stays same.\n\nWe need compute amount: rent - subtenant_pays = 662 - 300 = 362 eur per month. That's the part you pay yourself.\n\nCheck sources: source 1 is the first source after estimate, which is the facts JSON. In that, ref-4 is housing.rent_monthly with value 66200 cents = 662 euros. So rent input matches source. subtenant_pays from source 0 is the question, which states subtenant pays 300 euros a month. So inputs are correct.\n\nNow does any rule contradict? No rule needed; it's simple arithmetic. Not a benefit amount computed by engines (engine_months given but not relevant). The estimate is not about yleistuki etc. So supported.\n\nThus verdict supported, reason \"stated\" (sources support computing it this way). Amount \"362.00\". Ensure format string.\n\nReturn JSON.",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need to judge if the estimate is supported. Estimate: \"The part of your monthly rent you would pay yourself with a subtenant\". Inputs: rent = 662.00 eur_per_month from source 1 reading ref-4. subtenant_pays = 300 eur_per_month from source 0 (person's question). Assumptions: subtenant pays same amount each month, rent stays same.\n\nWe need compute amount: rent - subtenant_pays = 662 - 300 = 362 eur per month. That's the part you pay yourself.\n\nCheck sources: source 1 is the first source after estimate, which is the facts JSON. In that, ref-4 is housing.rent_monthly with value 66200 cents = 662 euros. So rent input matches source. subtenant_pays from source 0 is the question, which states subtenant pays 300 euros a month. So inputs are correct.\n\nNow does any rule contradict? No rule needed; it's simple arithmetic. Not a benefit amount computed by engines (engine_months given but not relevant). The estimate is not about yleistuki etc. So supported.\n\nThus verdict supported, reason \"stated\" (sources support computing it this way). Amount \"362.00\". Ensure format string.\n\nReturn JSON.",
+                  "role": "assistant"
+                },
+                "provider_specific_fields": {}
+              }
+            ],
+            "created": 1794730602,
+            "id": "chatcmpl-7857a190-29c9-436a-bd4c-9684c4809dd1",
+            "model": "raindeer-verify",
+            "object": "chat.completion",
+            "system_fingerprint": "fp_365d1af6b3d96d47607a",
+            "time_info": {
+              "completion_time": 0.146646746,
+              "created": 1794730602.5782628,
+              "prompt_time": 0.00227795,
+              "queue_time": 0.043855953,
+              "total_time": 0.1984860897064209
+            },
+            "usage": {
+              "completion_tokens": 290,
+              "completion_tokens_details": {
+                "accepted_prediction_tokens": 0,
+                "reasoning_tokens": 263,
+                "rejected_prediction_tokens": 0
+              },
+              "prompt_tokens": 2462,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024
+              },
+              "total_tokens": 2752
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

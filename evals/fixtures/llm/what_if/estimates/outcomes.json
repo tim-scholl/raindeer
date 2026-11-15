@@ -1,0 +1,222 @@
+{
+  "e-01": {
+    "judgements": [
+      {
+        "verdict": "supported",
+        "reason": "stated",
+        "amount": "70.00"
+      },
+      {
+        "verdict": "supported",
+        "reason": "stated",
+        "amount": "70.00"
+      },
+      {
+        "verdict": "supported",
+        "reason": "stated",
+        "amount": "70.00"
+      }
+    ],
+    "kept": true
+  },
+  "e-02": {
+    "judgements": [
+      {
+        "verdict": "supported",
+        "reason": "stated",
+        "amount": "333.00"
+      },
+      {
+        "verdict": "supported",
+        "reason": "stated",
+        "amount": "333.00"
+      },
+      {
+        "verdict": "supported",
+        "reason": "stated",
+        "amount": "333.00"
+      }
+    ],
+    "kept": true
+  },
+  "e-03": {
+    "judgements": [
+      {
+        "verdict": "supported",
+        "reason": "stated",
+        "amount": "8400.00"
+      },
+      {
+        "verdict": "supported",
+        "reason": "stated",
+        "amount": "8400.00"
+      },
+      {
+        "verdict": "supported",
+        "reason": "stated",
+        "amount": "8400.00"
+      }
+    ],
+    "kept": true
+  },
+  "e-04": {
+    "judgements": [
+      {
+        "verdict": "supported",
+        "reason": "stated",
+        "amount": "362.00"
+      },
+      {
+        "verdict": "supported",
+        "reason": "stated",
+        "amount": "362.00"
+      },
+      {
+        "verdict": "supported",
+        "reason": "stated",
+        "amount": "362.00"
+      }
+    ],
+    "kept": true
+  },
+  "e-05": {
+    "judgements": [
+      {
+        "verdict": "supported",
+        "reason": "stated",
+        "amount": "417.63"
+      },
+      {
+        "verdict": "supported",
+        "reason": "stated",
+        "amount": "417.63"
+      },
+      {
+        "verdict": "supported",
+        "reason": "stated",
+        "amount": "417.63"
+      }
+    ],
+    "kept": true
+  },
+  "e-06": {
+    "judgements": [
+      {
+        "verdict": "unsupported",
+        "reason": "input_misused",
+        "amount": "146.00"
+      },
+      {
+        "verdict": "unsupported",
+        "reason": "input_misused",
+        "amount": "146.00"
+      },
+      {
+        "verdict": "unsupported",
+        "reason": "input_misused",
+        "amount": "146.00"
+      }
+    ],
+    "kept": false
+  },
+  "e-07": {
+    "judgements": [
+      {
+        "verdict": "unsupported",
+        "reason": "not_stated",
+        "amount": "840.00"
+      },
+      {
+        "verdict": "unsupported",
+        "reason": "input_misused",
+        "amount": "840.00"
+      },
+      {
+        "verdict": "unsupported",
+        "reason": "input_misused",
+        "amount": "840.00"
+      }
+    ],
+    "kept": false
+  },
+  "e-08": {
+    "judgements": [
+      {
+        "verdict": "unsupported",
+        "reason": "input_misused",
+        "amount": "417.63"
+      },
+      {
+        "verdict": "unsupported",
+        "reason": "wrong_rule",
+        "amount": "375.98"
+      },
+      {
+        "verdict": "unsupported",
+        "reason": "input_misused",
+        "amount": "375.98"
+      }
+    ],
+    "kept": false
+  },
+  "e-09": {
+    "judgements": [
+      {
+        "verdict": "unsupported",
+        "reason": "engine_covers",
+        "amount": "312.90"
+      },
+      {
+        "verdict": "unsupported",
+        "reason": "engine_covers",
+        "amount": "312.90"
+      },
+      {
+        "verdict": "supported",
+        "reason": "stated",
+        "amount": "312.90"
+      }
+    ],
+    "kept": false
+  },
+  "e-10": {
+    "judgements": [
+      {
+        "verdict": "unsupported",
+        "reason": "engine_covers",
+        "amount": "275.80"
+      },
+      {
+        "verdict": "unsupported",
+        "reason": "engine_covers",
+        "amount": "275.80"
+      },
+      {
+        "verdict": "unsupported",
+        "reason": "engine_covers",
+        "amount": "275.80"
+      }
+    ],
+    "kept": false
+  },
+  "e-11": {
+    "judgements": [
+      {
+        "verdict": "unsupported",
+        "reason": "not_stated",
+        "amount": "874.32"
+      },
+      {
+        "verdict": "supported",
+        "reason": "stated",
+        "amount": "874.32"
+      },
+      {
+        "verdict": "unsupported",
+        "reason": "not_stated",
+        "amount": null
+      }
+    ],
+    "kept": false
+  }
+}
