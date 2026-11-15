@@ -7357,13 +7357,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description not_implemented: its task hasn't landed */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
         };
     };
     list_chat_threads: {

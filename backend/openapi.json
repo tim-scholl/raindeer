@@ -2572,9 +2572,6 @@
           },
           "422": {
             "description": "Invalid body, or `context_mismatch`, `agent_mismatch` (a thread keeps its agent) or `context_not_allowed` (a What if thread has no context) in `detail`"
-          },
-          "501": {
-            "description": "not_implemented: its task hasn't landed"
           }
         }
       }

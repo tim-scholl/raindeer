@@ -37,7 +37,7 @@ from pydantic import ConfigDict, Field, RootModel, TypeAdapter
 
 from raindeer.agents import what_if
 from raindeer.agents.chat import ChatEvents, ChatModels, ChatTurn, run_turn
-from raindeer.api.commands import NOT_IMPLEMENTED_RESPONSE, error_status
+from raindeer.api.commands import error_status
 from raindeer.api.deps import Principal, get_command_services, get_principal
 from raindeer.commands._framework import (
     HELSINKI,
@@ -235,9 +235,6 @@ class _EventStreamSchema(JSONResponse):
             "description": "Invalid body, or `context_mismatch`, `agent_mismatch` (a thread keeps "
             "its agent) or `context_not_allowed` (a What if thread has no context) in `detail`"
         },
-        # Published while the What if agent's turn was to come (task 11.3); left in the schema,
-        # which only task 11.3 of phase 11 regenerates.
-        **NOT_IMPLEMENTED_RESPONSE,
     },
 )
 async def post_chat(
