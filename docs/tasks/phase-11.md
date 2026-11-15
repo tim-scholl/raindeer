@@ -202,8 +202,8 @@ confirm)
   for a statute's amount). **Owner (2026-11-15): the citation rule kept; the badge changed to
   "From the law"**: a new provenance kind `law` (`ProvenanceKind.LAW`, `openapi.json` and
   `schema.d.ts` regenerated, only the enum member), with the scale icon and a solid underline in
-  the text colour; texts en "From the law", fi "Laista", sv "Enligt lagen" (fi and sv drafted, to
-  sign off). No recorded outcome or example holds a parameter's slot, so no replay changed.
+  the text colour; texts en "From the law", fi "Laista", sv "Enligt lagen" (fi and sv signed
+  off by the owner 2026-11-15). No recorded outcome or example holds a parameter's slot, so no replay changed.
 - L7 2026-11-15, 11.5 (review). ADR-0033 refuses in code "an estimate of an amount the engines
   compute (a benefit of the three, in one of the six months)". Code can check only the
   estimate's structured `benefit` and `month`, not its subject's text. Options: refuse in code
