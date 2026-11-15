@@ -21,30 +21,44 @@ Branch: `phase-11/what-if-assistant`, from `main` at `98b05a3` (PR #14: phases 6
 showcase pairing (`dd21408`) as its first commit.
 
 Phase done when:
-- [ ] A described change of each catalog type is answered with the engine's amounts: on the
+- [x] A described change of each catalog type is answered with the engine's amounts: on the
   recorded cases the answer's simulation equals `POST /v1/scenarios/preview` on the case's
   inputs, month by month, and the answer links to the form with those inputs (replayed tests;
-  `test_phase11_flow.py`)
-- [ ] A combined change (a job and a move) is answered through `simulate_changes`; `run_changes`
+  `test_phase11_flow.py`) (`test_agents_what_if_cassettes.py`, all four types; the flow over
+  HTTP for take-a-job; the form prefilled in `assistant.test.tsx` and the e2e spec. An optional
+  input the simulation left out is filled from the file in the form: 11.10)
+- [x] A combined change (a job and a move) is answered through `simulate_changes`; `run_changes`
   on a spec's resolved changes equals `run` on that spec for every golden case (tests)
-- [ ] An estimate is shown only when every input is found in its source, its working recomputes
+  (`test_scenarios_changes.py`; the flow's job-and-move calls only `simulate_changes`)
+- [x] An estimate is shown only when every input is found in its source, its working recomputes
   to the cent, the engines don't cover its subject, and at least two of three `verify_estimate`
   runs support it within 1 EUR; each refusal has a test; no sentence holds a digit; after a
-  turn no fact, benefit, deadline, scenario or finding row is new (tests)
-- [ ] A thread keeps its agent (`chat_messages.agent`, migration 0012); `POST /v1/chat` takes
+  turn no fact, benefit, deadline, scenario or finding row is new (tests) (11.5's
+  `test_agents_estimates.py`, one test per refusal; the digit check in `check_what_if_claim`
+  and on every replay; row digests per turn; "the engines don't cover its subject" on the
+  estimate's stated benefit and month, L7)
+- [x] A thread keeps its agent (`chat_messages.agent`, migration 0012); `POST /v1/chat` takes
   `agent`, `GET /v1/chat/threads` filters by it; the export bundle is schema 8 (tests)
+  (`test_migration_0012.py`; the agent tests; the flow's threads and export)
 - [ ] Nothing recorded before the phase changes: every existing cassette replays (`just test`),
-  and `just eval agents` in replay reproduces its stored outcomes
-- [ ] The What if page shows the assistant: a simulation with its traces, an estimate with its
+  and `just eval agents` in replay reproduces its stored outcomes. **Open (L9):** every cassette
+  test replays and no recorded file changed, but `just eval agents` misses in-10 since phase
+  10's `170f896`, not this phase; in-01 to in-09 replay, the cases after it can't run until
+  in-10 is re-recorded ("agent quality")
+- [x] The What if page shows the assistant: a simulation with its traces, an estimate with its
   chip, working, sources and the notice, the statements left out, and the prefilled form; texts
   in fi, sv and en; axe clean at 1280 and 360 px in both themes (Vitest; Playwright with the chat
-  route answered from the example streams)
-- [ ] The eval's baseline is recorded (`evals/reports/eval-what-if-<date>.md`): its invariants at
-  1.0, its quality figures reported without a gate (D12)
+  route answered from the example streams) (`assistant.test.tsx`; `just e2e what-if
+  what-if-assistant` 3 passed on `just demo-up`; `aleksi.spec.ts` waits for migration 0012)
+- [x] The eval's baseline is recorded (`evals/reports/eval-what-if-<date>.md`): its invariants at
+  1.0, its quality figures reported without a gate (D12) (`eval-what-if-2026-11-15`; the replay
+  on the final branch reproduces it)
 - [ ] ADR-0033 accepted and AGENTS.md rule 1 amended (D15; both 2026-11-14); `just lint test`
   green; migration
   0012 run on the dev database by the owner; the owner signs off the new texts, the eval's
-  estimate cases and the run's logged decisions
+  estimate cases and the run's logged decisions. **Done:** ADR-0033, rule 1, `just lint test`
+  green (backend 8852 passed, 4 skipped; frontend 685). **Open (owner):** `just migrate`, the
+  sign-offs (STATUS.md, "Needs owner review")
 
 Who runs what: unlike phase 6, the run calls models. It needs the local stack up on the
 development mapping with its keys, the gateway restarted after task 11.1's mapping edit, and
@@ -889,7 +903,7 @@ Notes:
 ---
 
 ## 11.9 Phase integration test, docs and wrap-up
-Status: todo
+Status: done (2026-11-15)
 Model: opus high
 Owns: backend/tests/integration/test_phase11_flow.py, docs/implementation-plan.md (Phase 11's
   outcome), docs/tasks/phase-11.md, STATUS.md
@@ -904,11 +918,29 @@ Checks: `just lint test`; `just eval what_if`; `just eval agents`
   owner review": the texts by task, the prompts, the eval's estimate cases, the logged decisions.
 
 Done when:
-- [ ] `test_phase11_flow.py` passes on replay
-- [ ] Every phase criterion is ticked with evidence or left open with its reason
-- [ ] `just lint test` green; STATUS.md says what the owner does next (migrate, sign-offs, 11.10)
+- [x] `test_phase11_flow.py` passes on replay (every request replayed as recorded, no setup
+  change)
+- [x] Every phase criterion is ticked with evidence or left open with its reason
+- [x] `just lint test` green; STATUS.md says what the owner does next (migrate, sign-offs, 11.10)
+  (backend 8852 passed, 4 skipped; frontend 685)
 
 Notes:
+- Opus, high (the test, the plan's outcome); the criteria, the run summary and STATUS.md by the
+  orchestrator. The flow on Aleksi's seeded file in one rolled-back transaction: take-a-job
+  (one catalog simulation equal to `POST /v1/scenarios/preview`, the thread listed and read
+  back), job-and-move (`simulate_changes` only), subtenant (the estimate, `ai_estimate` on its
+  slots), tax-on-pay (a referral), nothing stored across the four, threads by agent, the
+  decision chat (`aleksi-appeal-time`, agent `chat`) answering, the export at schema 8.
+- The 501 for `what_if` dropped from `api/chat.py`, `openapi.json` and `schema.d.ts` (only that
+  entry changed on regeneration); `test_queries_agents_contract.py` lists `POST /v1/chat` as
+  landed. Outside Owns: those four files.
+- Phase review (2026-11-15, `main...HEAD`): nothing blocking; AGENTS.md's eight rules hold.
+  Left: the form fills an optional input the simulation left out from the file, so its preview
+  can differ from the answer's simulation (11.10); `answer.tsx`'s `?? []` fallback is dead;
+  `NOT_IMPLEMENTED_RESPONSE` in `api/commands.py` unused again; `components/chat/simulation.tsx`
+  imports from the What if route's modules.
+- `just eval what_if` in replay on the final branch: no outcome differing. `just eval agents`:
+  in-10 (L9).
 
 ---
 
@@ -937,4 +969,44 @@ Notes:
 
 ## Run summary
 
-(filled at the end of the run)
+Run 2026-11-14 to 2026-11-15 (`/run-phase 11`, stopped once at the owner's weekly usage limit
+after 11.4's implementation and resumed; two more API limits mid-task, resumed in place).
+Orchestrator: Opus 5.5. All nine run tasks done; two phase criteria open (below).
+
+| Task | Commit | Model | Notes |
+|---|---|---|---|
+| 11.1 the `raindeer-scenario` alias | `8c2b195` | sonnet medium | smoke 4/4 live; cap 23 USD (L1) |
+| 11.2 free-form changes in the engine | `4c233ce` | opus high | L2, L3 |
+| 11.3 the contract, migration 0012 | `95081d1` | opus high | L4, L5 |
+| 11.4 the assistant's tools and slots | `42598ee` (wip), `4015319` | opus high | L6 |
+| 11.5 estimate checks, `verify_estimate` | `bcc95ea` | opus high | 11 cases live, 11/11; L7, L8 |
+| 11.7 the assistant on the What if page | `e23395e` | sonnet high (worktree) | Playwright on `demo-up` |
+| 11.6 the What if agent and its turn | `1a58af7` | opus high | 7 cases live; L9, L10 |
+| 11.8 the What if eval | `072bd80` | opus high | 30 cases live, about 1.26 USD; L11 |
+| 11.9 the flow, the plan's outcome | `15370b0` + this commit | opus high | |
+
+Reviews: every task by the `reviewer`; blocking findings fixed in 11.5 (the number reader read
+fragments of numbers) and 11.8 (the owner-review list); real bugs found by review tests in 11.6
+(`_fit`) and 11.4 (an overflow crash). Live recordings (R2): 11.1's smoke, 11.5 (33 requests),
+11.6 (two runs, v1 discarded), 11.8 (195 calls); no `budget_exceeded`; the gateway reports no
+cost, so the spend is not verified (11.8's estimate about 1.26 USD).
+
+Decisions taken on the owner's behalf: L2 to L11 in the Decision log; **to confirm**: L6 (a
+statute amount's badge), L7 (the engine-covered check on the stated fields), L8 (e-11's label),
+L9 (in-10 left to "agent quality"), L10 (municipality codes), L11 (est-02 and est-05).
+
+Open criteria: "nothing recorded changes" (L9: `just eval agents` misses in-10 since phase 10);
+the owner's part of the last one (`just migrate`, the sign-offs).
+
+Owner review (STATUS.md, "Needs owner review"): the texts of 11.3 and 11.7 in fi, sv and en; the
+prompts' statements of the law (11.5, 11.6); the labelled and eval estimate cases with their
+sources (11.5, 11.8); L6 to L11.
+
+Owner actions left: `just migrate` (0012) on the dev database, then `just e2e aleksi`; the
+sign-offs; push and the pull request; task 11.10 (attended: the prompts' known gaps, the four
+cut-off eval turns, the estimate names shown as the model's identifiers, the form's optional
+inputs).
+
+Not verified: the local and showcase mappings; the gateway's spend; `aleksi.spec.ts` (needs
+0012 on the dev database); the cases of `just eval agents` after in-10; the `reduced-motion`
+Playwright project for the assistant's spec; Langfuse spans of 11.8's recording.
