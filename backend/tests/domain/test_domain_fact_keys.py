@@ -111,6 +111,8 @@ def test_provenance_kinds() -> None:
         "unknown",
         # A What if answer's AI estimate (ADR-0033, task 11.3).
         "ai_estimate",
+        # A statute's amount in a What if answer (phase 11, L6).
+        "law",
     }
 
 

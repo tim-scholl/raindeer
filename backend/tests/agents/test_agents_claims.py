@@ -749,8 +749,8 @@ def test_a_legal_claim_names_a_parameters_value(
     (resolved,) = result.slots
     assert (resolved.value, resolved.unit) == expected
     assert resolved.ref == parameter_id(served)
-    # Written in the source a reviewed parameter cites, which its claim cites.
-    assert resolved.provenance is ProvenanceKind.DOCUMENT
+    # From the law: the section a reviewed parameter cites, which its claim cites (L6).
+    assert resolved.provenance is ProvenanceKind.LAW
 
 
 def test_a_parameters_value_in_a_claim_not_citing_its_section_refuses_it() -> None:

@@ -11206,7 +11206,8 @@
           "estimated",
           "user",
           "unknown",
-          "ai_estimate"
+          "ai_estimate",
+          "law"
         ],
         "title": "ProvenanceKind",
         "description": "Where a value comes from; shown as the provenance badge on every value."

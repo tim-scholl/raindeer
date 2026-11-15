@@ -43,6 +43,9 @@ class ProvenanceKind(StrEnum):
     # An amount a model computed in a What if answer where no engine covers it (ADR-0033): shown
     # with its working and sources, never a fact's, a benefit's or a deadline's.
     AI_ESTIMATE = "ai_estimate"
+    # A reviewed parameter's value said in a What if answer, stated by the law its claim cites
+    # (L6); never a fact's.
+    LAW = "law"
 
 
 class FactValueError(ValueError):

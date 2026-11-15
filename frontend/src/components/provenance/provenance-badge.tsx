@@ -17,6 +17,7 @@ const tone: Record<S["ProvenanceKind"], string> = {
   unknown: "border border-dashed border-input text-muted-foreground",
   ai_estimate:
     "border border-warning-foreground bg-warning text-warning-foreground",
+  law: "bg-secondary text-secondary-foreground",
 };
 
 /**

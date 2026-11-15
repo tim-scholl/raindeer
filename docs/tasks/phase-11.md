@@ -54,12 +54,14 @@ Phase done when:
 - [x] The eval's baseline is recorded (`evals/reports/eval-what-if-<date>.md`): its invariants at
   1.0, its quality figures reported without a gate (D12) (`eval-what-if-2026-11-15`; the replay
   on the final branch reproduces it)
-- [ ] ADR-0033 accepted and AGENTS.md rule 1 amended (D15; both 2026-11-14); `just lint test`
+- [x] ADR-0033 accepted and AGENTS.md rule 1 amended (D15; both 2026-11-14); `just lint test`
   green; migration
   0012 run on the dev database by the owner; the owner signs off the new texts, the eval's
-  estimate cases and the run's logged decisions. **Done:** ADR-0033, rule 1, `just lint test`
-  green (backend 8852 passed, 4 skipped; frontend 685). Migration 0012 run by the owner
-  (2026-11-15). **Open (owner):** the sign-offs (STATUS.md, "Needs owner review")
+  estimate cases and the run's logged decisions (ADR-0033, rule 1; `just lint test` green;
+  migration 0012 run by the owner and `just e2e aleksi` passed, 2026-11-15; the owner signed off
+  the texts, the prompts' statements of the law, the estimate cases and L6 to L11 on
+  2026-11-15, L6 with the badge "From the law"; the fi and sv texts of that badge are left to
+  sign off)
 
 Who runs what: unlike phase 6, the run calls models. It needs the local stack up on the
 development mapping with its keys, the gateway restarted after task 11.1's mapping edit, and
@@ -197,7 +199,11 @@ confirm)
   the cited statute section), unless the frontend would open the parameter's id as a user's
   document, then `calculated` (11.4's Notes say which). Reason: the judge reads the amount
   against the passage that states it. Reversible: yes. Owner to confirm: yes (the badge's text
-  for a statute's amount).
+  for a statute's amount). **Owner (2026-11-15): the citation rule kept; the badge changed to
+  "From the law"**: a new provenance kind `law` (`ProvenanceKind.LAW`, `openapi.json` and
+  `schema.d.ts` regenerated, only the enum member), with the scale icon and a solid underline in
+  the text colour; texts en "From the law", fi "Laista", sv "Enligt lagen" (fi and sv drafted, to
+  sign off). No recorded outcome or example holds a parameter's slot, so no replay changed.
 - L7 2026-11-15, 11.5 (review). ADR-0033 refuses in code "an estimate of an amount the engines
   compute (a benefit of the three, in one of the six months)". Code can check only the
   estimate's structured `benefit` and `month`, not its subject's text. Options: refuse in code
@@ -1003,8 +1009,8 @@ Owner review (STATUS.md, "Needs owner review"): the texts of 11.3 and 11.7 in fi
 prompts' statements of the law (11.5, 11.6); the labelled and eval estimate cases with their
 sources (11.5, 11.8); L6 to L11.
 
-Owner actions left: the sign-offs (`just migrate` done and `just e2e aleksi` passed in both
-projects, 2026-11-15); push and the pull request; task 11.10 (attended: the prompts' known gaps, the four
+Owner actions left: the fi and sv texts of the "From the law" badge (the rest signed off and
+`just migrate` done, 2026-11-15); push and the pull request; task 11.10 (attended: the prompts' known gaps, the four
 cut-off eval turns, the estimate names shown as the model's identifiers, the form's optional
 inputs).
 

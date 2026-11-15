@@ -102,6 +102,7 @@ const ORIGINS: S["ProvenanceKind"][] = [
   "user",
   "unknown",
   "ai_estimate",
+  "law",
 ];
 
 /** The origins of the claims' values, each once, in the legend's order. */

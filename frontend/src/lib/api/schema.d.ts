@@ -4044,7 +4044,7 @@ export interface components {
          * @description Where a value comes from; shown as the provenance badge on every value.
          * @enum {string}
          */
-        ProvenanceKind: "document" | "calculated" | "estimated" | "user" | "unknown" | "ai_estimate";
+        ProvenanceKind: "document" | "calculated" | "estimated" | "user" | "unknown" | "ai_estimate" | "law";
         /** ProvenanceStep */
         ProvenanceStep: {
             type: components["schemas"]["ObjectType"];

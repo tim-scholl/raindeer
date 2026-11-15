@@ -5,6 +5,7 @@ import {
   ChartSpline,
   CircleHelp,
   FileText,
+  Scale,
   Sparkles,
   UserRound,
   type LucideIcon,
@@ -44,6 +45,9 @@ export const origin: Record<
     icon: Sparkles,
     line: "decoration-wavy decoration-primary",
   },
+  // A statute's amount in a What if answer (L6): solid like a document's, told apart by its icon
+  // and the text colour.
+  law: { icon: Scale, line: "decoration-solid decoration-foreground" },
 };
 
 export const underline =

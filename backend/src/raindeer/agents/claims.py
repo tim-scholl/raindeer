@@ -498,19 +498,19 @@ def parameter_value(parameter: ServedParameter) -> SlotValue | None:
     cents (no unit: its name says per what) or whole days. None for a per cent or a fraction of a
     day or a cent, which no slot type shows."""
     value = parameter.value
-    # `document`: the section its claim must cite is the document (L6); a parameter's slot opens
-    # no provenance drawer (only decision and deadline slots do), so no link follows its id.
+    # `law`: stated by the section its claim must cite (L6); a parameter's slot opens no
+    # provenance drawer (only decision and deadline slots do), so no link follows its id.
     match parameter.unit:
         case ParameterUnit.EUR:
             cents = value * 100
             if cents != cents.to_integral_value():
                 return None
             money = MoneyValue(value=Money(cents=int(cents)))
-            return SlotValue(money, None, ProvenanceKind.DOCUMENT)
+            return SlotValue(money, None, ProvenanceKind.LAW)
         case ParameterUnit.DAYS:
             if value != value.to_integral_value():
                 return None
-            return SlotValue(IntegerValue(value=int(value)), SlotUnit.DAYS, ProvenanceKind.DOCUMENT)
+            return SlotValue(IntegerValue(value=int(value)), SlotUnit.DAYS, ProvenanceKind.LAW)
         case ParameterUnit.PERCENT:
             return None
 

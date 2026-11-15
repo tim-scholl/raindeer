@@ -5,7 +5,8 @@
     "estimated": "Uppskattning",
     "user": "Enligt dig",
     "unknown": "Okänt ursprung",
-    "ai_estimate": "AI-uppskattning"
+    "ai_estimate": "AI-uppskattning",
+    "law": "Enligt lagen"
   },
   "showOrigin": "Visa var det här kommer ifrån",
   "inText": "({origin})",
