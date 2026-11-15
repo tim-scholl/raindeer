@@ -172,6 +172,17 @@ confirm)
   input must carry the parameter's unit, the last step must be money, and only a calculation
   claim may show a simulation's or estimate's value. Reason: D5's recomputation. Reversible:
   yes. Owner to confirm: no.
+- L6 2026-11-15, 11.4 (review). `parameter.value` in a legal claim: the parameter's own section
+  wasn't required among the claim's citations, and its provenance was `document`, which elsewhere
+  means the person's document. Options for the citation: require the parameter's section version
+  / leave it to the judge. Options for the kind: `document` / `calculated` / a new kind (an
+  `openapi.json` change beyond the plan). Choice: **the claim must cite the parameter's section
+  version, else `result_not_cited`; a parameter without a corpus section source is refused the
+  same way** (no passage to judge it against); the kind stays **`document`** ("From a document":
+  the cited statute section), unless the frontend would open the parameter's id as a user's
+  document, then `calculated` (11.4's Notes say which). Reason: the judge reads the amount
+  against the passage that states it. Reversible: yes. Owner to confirm: yes (the badge's text
+  for a statute's amount).
 
 ---
 
@@ -384,7 +395,7 @@ Notes:
 ---
 
 ## 11.4 The assistant's tools and the slots over their results
-Status: in progress (implemented, `just lint test` green; the review and the criteria's ticking left: the run stopped at the owner's weekly usage limit, 2026-11-14)
+Status: done (2026-11-15)
 Model: opus high
 Owns: backend/src/raindeer/agents/tools.py (a new `SCENARIO_TOOLS`; `READ_TOOLS` and
   `CORPUS_TOOLS` untouched), backend/src/raindeer/agents/claims.py,
@@ -408,12 +419,18 @@ Checks: `just lint test`
   cites.
 
 Done when:
-- [ ] Each tool has tests for its result, its refusals and its handles; `preview_scenario`
-  equals the preview query on a seeded persona
-- [ ] Each slot name resolves from a result and fails its claim when the result isn't cited
-- [ ] `redact` keeps the amounts in a simulation's output and in sample questions in fi, sv and
+- [x] Each tool has tests for its result, its refusals and its handles; `preview_scenario`
+  equals the preview query on a seeded persona (`test_agents_tools.py`, incl. the overflow
+  refusals; `test_preview_scenario_equals_the_preview_query` on seeded Aleksi)
+- [x] Each slot name resolves from a result and fails its claim when the result isn't cited
+  (`test_agents_claims.py`: resolve and uncited tests parametrized over every simulation slot
+  and `estimate.value`; `parameter.value` refused without its section's citation, L6)
+- [x] `redact` keeps the amounts in a simulation's output and in sample questions in fi, sv and
   en (five each), so no amount reaches a hosted alias as a placeholder (test)
-- [ ] The chat agent's tool list and tool outputs are unchanged (R1); `just lint test` green
+  (`tests/security/test_security_amounts.py`)
+- [x] The chat agent's tool list and tool outputs are unchanged (R1); `just lint test` green
+  (the reviewer read the diff: `READ_TOOLS`, `CORPUS_TOOLS`, `ModelClaim`, `ModelSlot`
+  untouched, `public_parameters` called by no existing tool; every cassette replays)
 
 Notes:
 - Run state (2026-11-14): implemented by Opus (high) and committed as `wip:`; the implementer's
@@ -456,6 +473,15 @@ Notes:
   the simulation's handle goes last in the JSON when redaction loses it leading (16 of 600 lost
   leading, 4 of 600 with the fallback); assumption codes as JSON keys (`rent_above_norm` in a
   list was redacted as a name).
+- Review (2026-11-15): nothing blocking. Should-fixes applied: a model-written `1e999999`
+  raised `decimal.Overflow` (now a refusal in `_money_input`; `_given_value` passes an amount
+  with an exponent beyond 12 on to `check_free_changes`, which refuses it by name; zero exempt);
+  `parameter.value` requires the parameter's own section citation (L6); the uncited test
+  parametrized. Provenance of a parameter's value kept `document` (L6): the frontend renders a
+  `parameter.value` slot as a plain value with the badge, no drawer or document link
+  (`claims.tsx`'s `slotObject` only for `decision.*` and `deadline.*`). Left: `_preview_scenario`
+  repeats `compute_scenario`'s body (held equal by the equality test); `simulation_data` shows
+  `baseline_wages` with no slot for it.
 - Open (not blocking): `redact` can turn a `ref-N` handle into [NAME] depending on context,
   likely in the existing read tools too; a fix in `pii.py` needs an ADR-0017 amendment and may
   change recorded requests → STATUS "Later".
@@ -543,7 +569,7 @@ Notes:
 ---
 
 ## 11.7 The assistant on the What if page
-Status: todo
+Status: in progress (2026-11-15, in a worktree alongside 11.4's review)
 Model: sonnet high
 Owns: frontend/src/components/chat/, frontend/src/lib/chat/, frontend/src/app/(app)/what-if/,
   frontend/src/components/provenance/, frontend/src/components/objects/claims.tsx,

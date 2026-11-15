@@ -18,7 +18,7 @@ import json
 from collections.abc import Awaitable, Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, Overflow
 from typing import Annotated, Any, Final, Literal
 from uuid import NAMESPACE_URL, UUID, uuid5
 
@@ -675,7 +675,10 @@ def _money_input(name: str, value: bool | int | str) -> Money:
         raise ScenarioInputError(name, _EUROS) from None
     if not euros.is_finite():
         raise ScenarioInputError(name, _EUROS)
-    cents = euros * 100
+    try:
+        cents = euros * 100
+    except Overflow:
+        raise ScenarioInputError(name, _EUROS) from None
     if cents != cents.to_integral_value():
         raise ScenarioInputError(name, "an amount in whole cents")
     return Money(cents=int(cents))
@@ -737,6 +740,11 @@ class SimulateArguments(_Arguments):
     changes: list[ChangeArguments]
 
 
+# No limit is near a trillion euros or a trillionth of one; beyond them, an amount's cents could
+# overflow the decimal context in `check_free_changes`.
+_MAX_EXPONENT = 12
+
+
 def _given_value(value: int | str, limit: ChangeLimit | None) -> object:
     """An amount as `check_free_changes` takes it: a `Decimal` from the model's string. Anything
     else goes as written, for the check to name."""
@@ -746,7 +754,11 @@ def _given_value(value: int | str, limit: ChangeLimit | None) -> object:
         euros = Decimal(value.strip())
     except InvalidOperation:
         return value
-    return euros if euros.is_finite() else value
+    if not euros.is_finite():
+        return value
+    if not euros.is_zero() and abs(euros.adjusted()) > _MAX_EXPONENT:
+        return value
+    return euros
 
 
 def _given(

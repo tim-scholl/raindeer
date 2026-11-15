@@ -48,7 +48,12 @@ from raindeer.domain.claims import (
     ValueSlot,
 )
 from raindeer.domain.claims import ClaimKind as DomainClaimKind
-from raindeer.domain.corpus import Language, ParameterUnit, ServedParameter
+from raindeer.domain.corpus import (
+    CorpusParameterSource,
+    Language,
+    ParameterUnit,
+    ServedParameter,
+)
 from raindeer.domain.estimates import Estimate, EstimateUnit
 from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.kinds import DecisionField
@@ -493,6 +498,8 @@ def parameter_value(parameter: ServedParameter) -> SlotValue | None:
     cents (no unit: its name says per what) or whole days. None for a per cent or a fraction of a
     day or a cent, which no slot type shows."""
     value = parameter.value
+    # `document`: the section its claim must cite is the document (L6); a parameter's slot opens
+    # no provenance drawer (only decision and deadline slots do), so no link follows its id.
     match parameter.unit:
         case ParameterUnit.EUR:
             cents = value * 100
@@ -526,7 +533,8 @@ def check_what_if_claim(
     - a calculation claim cites only simulations the run's tools returned and estimates in the
       evidence (`result_not_returned` otherwise), and its slots read only results it cites
       (`result_not_cited`); no other claim shows a result's value;
-    - `parameter.value` reads a parameter `get_parameters` returned, in a legal claim only."""
+    - `parameter.value` reads a parameter `get_parameters` returned, in a legal claim only that
+      cites the section version the parameter is written in (`result_not_cited` otherwise)."""
     try:
         if written.kind is WhatIfClaimKind.CALCULATION:
             citations: tuple[CitationRef, ...] = tuple(
@@ -586,7 +594,7 @@ def _what_if_parts(
             # A calculation claim's slots read only the results it cites (ADR-0033).
             raise _Refused(ClaimRefusal.RESULT_NOT_CITED)
         elif part.slot == PARAMETER_SLOT:
-            resolved = _parameter_slot(part, written.kind, evidence, handles)
+            resolved = _parameter_slot(part, written.kind, citations, evidence, handles)
         else:
             resolved = _object_slot(part, evidence, handles, sources)
         parts.append(ValueSlot(slot=resolved.slot, ref=resolved.ref))
@@ -629,15 +637,24 @@ def _result_slot(
 
 
 def _parameter_slot(
-    part: ModelSlot, kind: WhatIfClaimKind, evidence: RunEvidence, handles: Handles
+    part: ModelSlot,
+    kind: WhatIfClaimKind,
+    citations: tuple[CitationRef, ...],
+    evidence: RunEvidence,
+    handles: Handles,
 ) -> ResolvedSlot:
-    """A reviewed parameter's value, said in a legal claim: the judge reads it against the
-    passages the claim cites."""
+    """A reviewed parameter's value, said in a legal claim that cites the section version it is
+    written in: the judge reads it against that passage. A parameter from outside the corpus has
+    no passage to read it against, so its value isn't shown (L6)."""
     if kind is not WhatIfClaimKind.LEGAL or part.ref is None:
         raise _Refused(ClaimRefusal.UNRESOLVED_SLOT)
     found = evidence.parameters.get(_resolve(part.ref, handles))
     if found is None:
         raise _Refused(ClaimRefusal.RESULT_NOT_RETURNED)
+    source = found.parameter.source
+    cited = {c.section_version_id for c in citations if isinstance(c, SectionCitation)}
+    if not isinstance(source, CorpusParameterSource) or source.section_version_id not in cited:
+        raise _Refused(ClaimRefusal.RESULT_NOT_CITED)
     value = parameter_value(found.parameter)
     if value is None:
         raise _Refused(ClaimRefusal.UNRESOLVED_SLOT)

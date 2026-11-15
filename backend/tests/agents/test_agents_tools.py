@@ -514,6 +514,8 @@ async def test_a_replayed_preview_names_the_same_simulation(services: CommandSer
         ({"gross_monthly_pay": "25000"}, "gross_monthly_pay"),
         ({"gross_monthly_pay": "1600.005"}, "gross_monthly_pay"),
         ({"gross_monthly_pay": "noin tonni"}, "gross_monthly_pay"),
+        # Its cents overflow the decimal context: a refusal, not a failed run.
+        ({"gross_monthly_pay": "1e999999"}, "gross_monthly_pay"),
         ({"gross_monthly_pay": True}, "gross_monthly_pay"),
         ({"work_time": "nights"}, "work_time"),
         ({"start_month": "2027-06-01"}, "start_month"),
@@ -525,6 +527,7 @@ async def test_a_replayed_preview_names_the_same_simulation(services: CommandSer
         "above the limit",
         "a part of a cent",
         "not a number",
+        "an overflow",
         "a boolean",
         "not a choice",
         "too far ahead",
@@ -590,6 +593,9 @@ async def test_simulate_changes_runs_the_engine_on_the_changes(services: Command
         ([JOB_AND_MOVE[2], {**JOB_AND_MOVE[3], "first_month": "2027-09-01"}], 1, "first_month"),
         ([{**JOB_AND_MOVE[0], "value": "1600.505"}], 0, "value"),
         ([{**JOB_AND_MOVE[0], "value": "tuhat"}], 0, "value"),
+        # Its cents would overflow the decimal context: the check names it.
+        ([{**JOB_AND_MOVE[0], "value": "1e999999"}], 0, "value"),
+        ([{**JOB_AND_MOVE[2], "value": "-1e999999"}], 0, "value"),
         ([{**JOB_AND_MOVE[3], "mode": "add"}], 0, "mode"),
         ([{**JOB_AND_MOVE[0], "months": 9}], 0, "months"),
         # L2: an addition is checked with the value it is added to (812.50 EUR of wages).
@@ -602,6 +608,8 @@ async def test_simulate_changes_runs_the_engine_on_the_changes(services: Command
         "month outside",
         "a part of a cent",
         "not a number",
+        "an overflow",
+        "a negative overflow",
         "add to a code",
         "too many months",
         "added wages above the limit",

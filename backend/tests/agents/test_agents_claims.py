@@ -11,6 +11,7 @@ import pytest
 from claims_support import AS_OF, CATALOG, Run, checked, deadline, decision, passage, slot, text
 
 from raindeer.agents.claims import (
+    ESTIMATE_SLOT,
     SIMULATION_SLOT_NAMES,
     SLOT_READERS,
     CheckedClaim,
@@ -39,7 +40,14 @@ from raindeer.domain.claims import (
     TextRun,
     ValueSlot,
 )
-from raindeer.domain.corpus import CorpusParameterSource, Language, ParameterUnit, ServedParameter
+from raindeer.domain.corpus import (
+    CorpusParameterSource,
+    ExternalParameterSource,
+    Language,
+    ParameterSource,
+    ParameterUnit,
+    ServedParameter,
+)
 from raindeer.domain.estimates import (
     CatalogSimulation,
     ChangesSimulation,
@@ -436,13 +444,18 @@ def _catalog_simulation() -> tuple[CatalogSimulation, ScenarioResult]:
     return simulation, result
 
 
-def _served(name: str = MAX_COSTS, value: str = "563", unit: str = "eur") -> ServedParameter:
+def _served(
+    name: str = MAX_COSTS,
+    value: str = "563",
+    unit: str = "eur",
+    source: ParameterSource | None = None,
+) -> ServedParameter:
     return ServedParameter(
         name=name,
         value=Decimal(value),
         unit=ParameterUnit(unit),
         valid_from=date(2026, 1, 1),
-        source=CorpusParameterSource(section_version_id=new_id()),
+        source=source or CorpusParameterSource(section_version_id=new_id()),
         source_quote="TEST lainaus.",
         reviewed_by="owner",
         reviewed_on=date(2026, 1, 2),
@@ -495,6 +508,11 @@ class WhatIfRun(Run):
         found = ToolParameter(id=parameter_id(served), parameter=served)
         self.evidence.add(ToolOutput(text=redact("{}"), results=(found,)))
         return self.handles.handle(found.id)
+
+    def retrieve_source(self, served: ServedParameter) -> str:
+        """The section version a parameter is written in, retrieved."""
+        assert isinstance(served.source, CorpusParameterSource)
+        return self.retrieve(passage(section_version_id=served.source.section_version_id))
 
     def estimated(self, estimate: Estimate, position: int = 1) -> str:
         cite = estimate_cite(position)
@@ -633,14 +651,15 @@ def test_a_slot_without_ref_on_a_claim_citing_two_results_does_not_resolve() -> 
     assert run.check_what_if(claim) is ClaimRefusal.UNRESOLVED_SLOT
 
 
-def test_a_calculation_slot_reading_a_result_its_claim_doesnt_cite_refuses_it() -> None:
+@pytest.mark.parametrize("name", sorted(SIMULATION_SLOT_NAMES | {ESTIMATE_SLOT}))
+def test_a_calculation_slot_reading_a_result_its_claim_doesnt_cite_refuses_it(name: str) -> None:
     run = WhatIfRun()
     cited = run.simulated(*_changes_simulation(JOB_AND_MOVE))
     other = run.simulated(*_catalog_simulation())
     estimate = run.estimated(_estimate())
-    for name, ref in [("simulation.total_difference", other), ("estimate.value", estimate)]:
-        result = run.check_what_if(_calculation(cited, slot(name, ref)))
-        assert result is ClaimRefusal.RESULT_NOT_CITED, name
+    ref = estimate if name == ESTIMATE_SLOT else other
+    result = run.check_what_if(_calculation(cited, slot(name, ref)))
+    assert result is ClaimRefusal.RESULT_NOT_CITED
 
 
 @pytest.mark.parametrize("cite", ["parameter", "decision", "section", "estimate"])
@@ -721,7 +740,7 @@ def test_a_legal_claim_names_a_parameters_value(
     run = WhatIfRun()
     served = _served(value=value, unit=unit)
     handle = run.read_parameter(served)
-    section = run.retrieve(passage())
+    section = run.retrieve_source(served)
     result = checked(
         run.check_what_if(
             {"kind": "legal", "parts": [slot("parameter.value", handle)], "cites": [section]}
@@ -730,8 +749,33 @@ def test_a_legal_claim_names_a_parameters_value(
     (resolved,) = result.slots
     assert (resolved.value, resolved.unit) == expected
     assert resolved.ref == parameter_id(served)
-    # Written in the source a reviewed parameter cites.
+    # Written in the source a reviewed parameter cites, which its claim cites.
     assert resolved.provenance is ProvenanceKind.DOCUMENT
+
+
+def test_a_parameters_value_in_a_claim_not_citing_its_section_refuses_it() -> None:
+    # L6: the judge reads the value against the passage it is written in.
+    run = WhatIfRun()
+    handle = run.read_parameter(_served())
+    unrelated = run.retrieve(passage())
+    claim = {"kind": "legal", "parts": [slot("parameter.value", handle)], "cites": [unrelated]}
+    assert run.check_what_if(claim) is ClaimRefusal.RESULT_NOT_CITED
+
+
+def test_a_parameters_value_from_outside_the_corpus_is_not_shown() -> None:
+    # L6: no passage to read an external source's value against.
+    run = WhatIfRun()
+    external = ExternalParameterSource(
+        title="TEST Kelan sivu",
+        url="https://example.test/kela",
+        published=date(2026, 1, 1),
+        read_on=date(2026, 1, 2),
+        snapshot="kela/test.html",
+    )
+    handle = run.read_parameter(_served(source=external))
+    section = run.retrieve(passage())
+    claim = {"kind": "legal", "parts": [slot("parameter.value", handle)], "cites": [section]}
+    assert run.check_what_if(claim) is ClaimRefusal.RESULT_NOT_CITED
 
 
 @pytest.mark.parametrize(
@@ -741,8 +785,9 @@ def test_a_legal_claim_names_a_parameters_value(
 )
 def test_a_parameter_value_a_slot_cant_show_does_not_resolve(unit: str, value: str) -> None:
     run = WhatIfRun()
-    handle = run.read_parameter(_served(value=value, unit=unit))
-    section = run.retrieve(passage())
+    served = _served(value=value, unit=unit)
+    handle = run.read_parameter(served)
+    section = run.retrieve_source(served)
     claim = {"kind": "legal", "parts": [slot("parameter.value", handle)], "cites": [section]}
     assert run.check_what_if(claim) is ClaimRefusal.UNRESOLVED_SLOT
 
@@ -826,8 +871,9 @@ def test_checked_what_if_claims_make_an_answer_the_domain_accepts() -> None:
     handle = run.simulated(simulation, result)
     estimate = _estimate()
     cite = run.estimated(estimate)
-    parameter = run.read_parameter(_served())
-    section = run.retrieve(passage())
+    served = _served()
+    parameter = run.read_parameter(served)
+    section = run.retrieve_source(served)
     written = [
         _calculation(handle, slot("simulation.m2.housing_allowance.scenario", handle)),
         _calculation(cite, slot("estimate.value")),
