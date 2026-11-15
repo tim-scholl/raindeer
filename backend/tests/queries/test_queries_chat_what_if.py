@@ -1,5 +1,5 @@
-"""The What if contract over HTTP (ADR-0033, task 11.3): `POST /v1/chat` takes `agent` and
-answers 501 for `what_if` until task 11.6; `GET /v1/chat/threads` filters by agent; the thread view
+"""The What if contract over HTTP (ADR-0033, task 11.3): `POST /v1/chat` takes `agent` (its What if
+turn: test_queries_chat.py, task 11.6); `GET /v1/chat/threads` filters by agent; the thread view
 serves an answer's simulations as the scenario views serve a result, and its estimates with their
 inputs' sources inline. The fixed clock is 29.9.2026. TEST values, a synthetic household."""
 
@@ -277,20 +277,6 @@ def _claim(estimate: Estimate) -> ShownClaim:
 @pytest.fixture
 async def home(services: CommandServices, sign_in: Callable[[UUID], None]) -> UUID:
     return await _home(services, sign_in)
-
-
-async def test_the_what_if_agent_answers_501_until_its_task_lands_and_stores_nothing(
-    client: httpx.AsyncClient, services: CommandServices, home: UUID
-) -> None:
-    response = await client.post(
-        "/v1/chat",
-        json={"message": QUESTION, "locale": "fi", "agent": "what_if"},
-        headers={"Idempotency-Key": str(new_id())},
-    )
-
-    assert (response.status_code, response.json()) == (501, {"detail": "not_implemented"})
-    async with open_view(services, home) as ctx:
-        assert await ctx.repo(ChatMessageRepository).list() == []
 
 
 async def test_an_unknown_agent_is_422(client: httpx.AsyncClient, home: UUID) -> None:

@@ -186,6 +186,14 @@ record-chat *args:
 record-estimates *args:
     {{ uv_run }} python -m raindeer.evals.what_if.estimate_cases {{ args }}
 
+# Record the What if assistant's cassettes: a change of each catalog type, a combined change, an
+# AI estimate and a referral, each persona seeded afresh on the test database in a transaction
+# that is rolled back, with their outcomes (task 11.6); `--live` runs without writing cassettes,
+# `--case NAME` records only that case
+[working-directory('backend')]
+record-what-if *args:
+    {{ uv_run }} python -m raindeer.evals.what_if.chat_cases {{ args }}
+
 # Record classification and extraction cassettes on the golden scans, on each image path (owner's
 # machine; OCR replays from record-ocr's cassettes); `--live`, `--stage`, `--path`, `--document`,
 # `--type` and `--missing` limit it

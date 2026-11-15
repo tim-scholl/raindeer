@@ -197,6 +197,25 @@ confirm)
   labelled supported; two of three judge runs answered `not_stated`, rightly, since it ignores
   months 1–5 the simulation computes. Choice: **relabelled `not_stated`**, no new recording.
   Reversible: yes. Owner to confirm: yes (R5, with the cases' labels).
+- L9 2026-11-15, 11.6. `just eval agents` in replay misses in-10's chat answer request: the
+  document view's `actions` is `[]` where `["retry_document"]` was recorded, since phase 10's
+  `170f896` (2026-11-12, no retry for a type intake doesn't read); it misses at `95081d1` and
+  without phase 11's changes too. Options: re-record in-10 (a live call outside R2's list) /
+  restore the view (undoes an approved phase 10 change) / leave it to the "agent quality" task,
+  which re-records the agents' cassettes (D11). Choice: **left as it is**; the phase criterion
+  "`just eval agents` in replay reproduces its stored outcomes" stays open for in-10 with this
+  reason; the runner stops at its first miss and has no replay option to skip a case, so
+  in-01 to in-09 replayed and the cases after in-10 are not checked until in-10 is re-recorded
+  (the cassette tests in `just test` all replay); in-10's re-recording goes to "agent quality". Reason: not
+  caused by this phase; R1 forbids re-recording to make a cassette fit. Reversible: yes. Owner
+  to confirm: yes.
+- L10 2026-11-15, 11.6 (review). `what_if_answer` v2 asks the model for a municipality's
+  three-digit code from the place the person names; the engine checks only that the code exists,
+  so a wrong but valid code (another cost group) passes, and the judge reads the claim against
+  that simulation. Options: a lookup tool from names to codes / the place's code read back to
+  the person / leave it. Choice: **left as it is in the run** (R3: no third prompt version; a
+  tool changes the tool list and every recording); to 11.10: a lookup, or the simulation's
+  municipality named in the answer. Reversible: yes. Owner to confirm: yes.
 
 ---
 
@@ -579,7 +598,7 @@ Notes:
 ---
 
 ## 11.6 The What if agent and its turn
-Status: todo
+Status: done (2026-11-15; the `just eval agents` criterion open for in-10, L9)
 Model: opus high
 Owns: backend/src/raindeer/agents/what_if.py, backend/src/raindeer/prompts/what_if_route/,
   backend/src/raindeer/prompts/what_if_answer/, backend/src/raindeer/prompts/versions.lock,
@@ -606,18 +625,67 @@ Checks: `just record-what-if` (live); `just eval agents` (replay, the stored out
   (a household member the engine's assumptions leave out), one referral, one of them in Finnish.
 
 Done when:
-- [ ] Each catalog-type case's simulation equals the preview on its inputs; the combined case
+- [x] Each catalog-type case's simulation equals the preview on its inputs; the combined case
   went through `simulate_changes`; the referral case holds no model-written claim (replayed)
-- [ ] The estimate case's outcome is asserted as recorded (shown, or left out with its reason)
-  and reported in the Notes
-- [ ] No sentence of any recorded answer holds a digit; a turn leaves no new fact, benefit,
-  deadline, scenario or finding row (tests)
-- [ ] A What if turn replays under its idempotency key and a failed one stores its code, as chat
-  does (tests); `POST /v1/chat` no longer answers 501 for `what_if`
+  (`test_agents_what_if_cassettes.py`: all four types; over HTTP with a scripted model equal to
+  `POST /v1/scenarios/preview`)
+- [x] The estimate case's outcome is asserted as recorded (shown, or left out with its reason)
+  and reported in the Notes (aleksi-subtenant: shown, below)
+- [x] No sentence of any recorded answer holds a digit; a turn leaves no new fact, benefit,
+  deadline, scenario or finding row (tests) (a code check, `check_what_if_claim`'s `DIGIT`, and
+  the replay's `_check_no_digit`; rows compared per case)
+- [x] A What if turn replays under its idempotency key and a failed one stores its code, as chat
+  does (tests); `POST /v1/chat` no longer answers 501 for `what_if` (`test_queries_chat.py`)
 - [ ] `just eval agents` in replay reproduces its outcomes and no existing cassette changed (R1);
-  `just lint test` green
+  `just lint test` green. **Open for in-10 only (L9)**: its cassette misses since phase 10's
+  `170f896`, not this phase; in-01 to in-09 replay, the cases after it can't run until in-10 is
+  re-recorded. No existing cassette changed (git); every cassette test replays; `just lint test`
+  green (backend 8730 passed, 4 skipped; frontend 685)
 
 Notes:
+- Opus, high. Recorded with `just record-what-if` on the development mapping (`what_if_answer`
+  v2; v1 locked, never kept): 7 cases on Aleksi, 256k prompt and 78k completion tokens kept
+  (scenario 179k + 65k, verify 68k + 12k, small 10k + 1k); a first recording on v1 discarded
+  (about 200k + 113k: one answer cut off after 40,960 reasoning tokens, two refused for slots
+  without the `simulation.` prefix); no `budget_exceeded`, cost not reported.
+- Cases (claims kept / removed): takes-a-job (fi) 5/0; job-ends (en) 3/1; moves-to-helsinki (sv)
+  6/0; partner-moves-in (en) 3/2; job-and-move (fi) 6/0 through `simulate_changes`; subtenant
+  (fi) the estimate **shown**: 480.00 EUR a month (rent 780.00 from the case file minus the
+  subtenant's 300 from the question), 3 of 3 judges supported it at 480.00, 2/0; tax-on-pay (en)
+  a referral, `tax`.
+- Decisions taken: a dropped estimate counts among the removed statements (ADR-0033); the system
+  actor recording a What if answer is `what_if`; the date instruction sent first and again with
+  the final request for the JSON; `list_facts` and `list_benefits` loaded before the loop;
+  estimate ids uuid5 of the question and `estimate-N`; a calculation claim's judge is
+  `verify_claim` v1 with the simulation's output or the estimate's working; the route reuses
+  `ModelRoute`; the 501 stays in `openapi.json` (only 11.3 regenerates it; 11.9 may drop it);
+  what_if.py reuses chat.py's private helpers (commented as deliberate).
+- Review (2026-11-15): nothing blocking. Fixed: `_fit` filled the two simulation places with
+  estimates first, so an estimate reading a third simulation pushed out a claim's preview; now
+  claims first (with their simulations and those their estimates read), then the other kept
+  estimates (test). Left for 11.10 (R3 allows no third prompt version, and a change re-records):
+  `what_if_answer` v2 lists 6 of the engine's assumption codes, not `household_is_one_family`
+  (1412/1997 § 9, § 11), `means_test_income_as_recorded` (48/2026 § 16–17),
+  `child_benefit_as_recorded`, `other_income_is_yleistuki`; the municipality code from the
+  model's knowledge (L10); `what_if_route` v1's in-scope lines copied from the chat route
+  ("prepares the draft"), so an appeal question routes in scope to an agent that can't draft;
+  an estimate no claim cites is shown without a sentence on it. Quality for 11.10: job-and-move
+  set `situation.main` to part-time work unasked; the estimate's assumption text reads
+  "Moottorin etumäärät…".
+- Outside Owns: `tests/queries/test_queries_chat_what_if.py` (the 501 test removed).
+- Tests were written after `what_if.py` (not tests first); the review's `_fit` test was seen
+  failing first.
+- Needs owner review (R5): the engine's assumptions as `what_if_answer` v2 states them: children
+  counted as under ten for toimeentulotuki (1412/1997 § 9), electricity and home insurance not
+  counted (1412/1997 § 7 a), not living with parents (48/2026 § 18), from the `Assumption`
+  comments in `engines/rules/inputs.py`; v2's example estimate (850 − 780 = 70).
+- Names 11.8 builds on: `WhatIfCase(name, persona, locale, question, kind: CaseKind)` in
+  `evals/what_if/chat_cases.py`; `raindeer.agents.what_if.run_turn(services, models, turn,
+  events) -> RecordedWhatIfTurn` (outcome, tool_calls, claim_outcomes, estimate_outcomes,
+  evidence); `answer_question` gives `WhatIfAnswered`; replay: `ask_case(services, case,
+  models_of(client(settings, "replay", path)))` after `ingest_fixtures` and
+  `seed_reviewed_parameters`, compared by `outcome_data(...)` with `read_outcomes()`.
+- Not verified: the local and showcase mappings; the 5-minute turn timeout on a slow local turn.
 
 ---
 

@@ -13,8 +13,8 @@ order:
 - `data-answer` with the verified answer, then `finish`;
 - or, from any point, `error` with a fixed code, which ends the turn.
 
-`agent` names the agent that answers (ADR-0033): the chat agent, or the What if assistant, which
-answers 501 `not_implemented` until task 11.6 builds its turn; nothing is stored then.
+`agent` names the agent that answers (ADR-0033): the chat agent, or the What if assistant
+(`agents.what_if`, task 11.6). Both answer on this stream with the same parts and failure codes.
 
 The question is stored before the stream starts, so a refusal is an HTTP status. The turn then
 runs in a task of its own and the response reads its parts: a client that goes away doesn't
@@ -35,6 +35,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import ConfigDict, Field, RootModel, TypeAdapter
 
+from raindeer.agents import what_if
 from raindeer.agents.chat import ChatEvents, ChatModels, ChatTurn, run_turn
 from raindeer.api.commands import NOT_IMPLEMENTED_RESPONSE, error_status
 from raindeer.api.deps import Principal, get_command_services, get_principal
@@ -45,7 +46,6 @@ from raindeer.commands._framework import (
     CommandResult,
     CommandServices,
     InvalidInputError,
-    NotImplementedYetError,
     dispatch,
 )
 from raindeer.commands.post_chat_message import ChatContextType, PostChatMessage
@@ -235,7 +235,8 @@ class _EventStreamSchema(JSONResponse):
             "description": "Invalid body, or `context_mismatch`, `agent_mismatch` (a thread keeps "
             "its agent) or `context_not_allowed` (a What if thread has no context) in `detail`"
         },
-        # The What if agent until task 11.6.
+        # Published while the What if agent's turn was to come (task 11.3); left in the schema,
+        # which only task 11.3 of phase 11 regenerates.
         **NOT_IMPLEMENTED_RESPONSE,
     },
 )
@@ -246,8 +247,6 @@ async def post_chat(
     services: Services,
     models: Models,
 ) -> EventStreamResponse:
-    if body.agent is ChatAgent.WHAT_IF:
-        raise NotImplementedYetError("the What if assistant's turn lands with task 11.6")
     user_id = principal.user_id
     correlation_id = new_id()
     try:
@@ -279,7 +278,7 @@ async def post_chat(
     parts: asyncio.Queue[ChatStreamPart | None] = asyncio.Queue()
     parts.put_nowait(StartPart(messageId=turn.message_id))
     parts.put_nowait(_user_message(question))
-    task = asyncio.create_task(_run(services, models, turn, parts))
+    task = asyncio.create_task(_run(services, models, turn, parts, question.agent))
     _RUNNING.add(task)
     task.add_done_callback(_RUNNING.discard)
     return EventStreamResponse(_drain(parts))
@@ -290,8 +289,10 @@ async def _run(
     models: ChatModels,
     turn: ChatTurn,
     parts: asyncio.Queue[ChatStreamPart | None],
+    agent: ChatAgent,
 ) -> None:
-    """Run the turn and put its parts; the last is None. Never raises: the turn has no caller."""
+    """Run the turn of the thread's agent and put its parts; the last is None. Never raises: the
+    turn has no caller."""
 
     async def on_status(value: ChatStatus) -> None:
         parts.put_nowait(StatusPart(data=StatusUpdate(status=value)))
@@ -305,11 +306,13 @@ async def _run(
         )
 
     try:
-        recorded = await run_turn(
-            services, models, turn, ChatEvents(status=on_status, tool=on_tool)
-        )
-        if isinstance(recorded.outcome, ChatFailure):
-            parts.put_nowait(ErrorPart(errorText=recorded.outcome.error))
+        events = ChatEvents(status=on_status, tool=on_tool)
+        if agent is ChatAgent.WHAT_IF:
+            outcome = (await what_if.run_turn(services, models, turn, events)).outcome
+        else:
+            outcome = (await run_turn(services, models, turn, events)).outcome
+        if isinstance(outcome, ChatFailure):
+            parts.put_nowait(ErrorPart(errorText=outcome.error))
         else:
             # The stored answer: its section citations have their ids now.
             async with open_view(services, turn.user_id) as view:

@@ -1,6 +1,7 @@
 """POST /v1/chat and the chat threads over HTTP (ADR-0023, task 7.13), against a scripted model:
 the stream's parts in the examples' order, a replay under the same key, refusals as statuses
-before any stream, and the threads as stored."""
+before any stream, and the threads as stored; and the What if assistant on the same stream
+(ADR-0033, task 11.6)."""
 
 import json
 from collections.abc import Callable
@@ -15,8 +16,17 @@ from query_support import FixedClock, register
 from test_queries_agents_examples import check_sequence, parse_stream
 
 from agents.agent_support import completion, tool_call
-from agents.chat_support import Aleksi, Gateway, chat_models, claims, in_view, seed_aleksi, text
-from corpus_support import seed_section_version
+from agents.chat_support import (
+    Aleksi,
+    Gateway,
+    chat_models,
+    claims,
+    in_view,
+    seed_aleksi,
+    text,
+    tool_results,
+)
+from corpus_support import seed_rule_parameters, seed_section_version
 from raindeer.api.chat import TURN_TIMEOUT, get_chat_models
 from raindeer.commands._framework import Actor, CommandServices, dispatch
 from raindeer.domain.ids import new_id
@@ -303,3 +313,135 @@ async def test_threads_are_listed_most_recently_active_first(
     sign_in(await register(services))
     assert (await client.get("/v1/chat/threads")).json() == {"threads": []}
     assert (await client.get(f"/v1/chat/threads/{on_decision}")).status_code == 404
+
+
+# --- the What if assistant (ADR-0033, task 11.6) -------------------------------------------------
+
+TAKE_JOB = {
+    "gross_monthly_pay": "1600.00",
+    "work_time": "full_time",
+    "start_month": "2026-12-01",
+    "duration": "three_months",
+    "replaces_current_job": True,
+}
+
+
+def _what_if(message: str = QUESTION, **extra: Any) -> dict[str, Any]:
+    return {"message": message, "locale": "fi", "agent": "what_if", **extra}
+
+
+def _simulating() -> Gateway:
+    """A preview of the job, a prose answer, then one supported claim on the simulation."""
+
+    def written(messages: list[dict[str, Any]]) -> dict[str, Any]:
+        (simulated,) = [r for r in tool_results(messages) if "simulation" in r]
+        handle = simulated["simulation"]
+        claim = {
+            "kind": "calculation",
+            "parts": [
+                text("TUKEE Muutos kuudessa kuukaudessa: "),
+                {"type": "slot", "slot": "simulation.total_difference", "ref": handle},
+            ],
+            "cites": [handle],
+        }
+        return completion(json.dumps({"claims": [claim], "estimates": []}))
+
+    preview = {"type": "take_job", "inputs": TAKE_JOB}
+    return Gateway(
+        [
+            completion(calls=[tool_call("preview_scenario", preview)]),
+            completion("TEST Tuet muuttuisivat."),
+            written,
+        ]
+    )
+
+
+async def test_a_what_if_question_streams_the_answer_with_its_simulation(
+    app: FastAPI, client: httpx.AsyncClient, services: CommandServices, aleksi: Aleksi
+) -> None:
+    async with services.session_factory() as session, session.begin():
+        await seed_rule_parameters(session)
+    gateway = _simulating()
+    _use(app, gateway)
+    key = new_id()
+
+    response = await _post(client, _what_if(), key)
+
+    assert response.status_code == 200
+    parts = parse_stream(response.content)
+    check_sequence(parts)
+    assert [p.type for p in parts] == [
+        "start",
+        "data-user-message",
+        "data-status",
+        "data-status",
+        "data-tool",
+        "data-status",
+        "data-answer",
+        "finish",
+    ]
+    assert parts[4].data.name == "preview_scenario"
+    answer = parts[-2].data
+    (simulation,) = answer.simulations
+    assert simulation.kind == "catalog" and simulation.type.value == "take_job"
+    (claim,) = answer.claims
+    assert claim.citations[0].type == "calculation"
+    # The simulation is the preview's on its inputs, month by month.
+    preview = await client.post(
+        "/v1/scenarios/preview",
+        json={"type": "take_job", "inputs": simulation.model_dump(mode="json")["inputs"]},
+    )
+    assert preview.status_code == 200
+    assert simulation.result.model_dump(mode="json") == preview.json()
+    thread = parts[1].data.thread_id
+    listed = (await client.get("/v1/chat/threads", params={"agent": "what_if"})).json()
+    assert [t["id"] for t in listed["threads"]] == [str(thread)]
+
+    # Its key replays the recorded turn without a model call.
+    calls = len(gateway.bodies)
+    replayed = parse_stream((await _post(client, _what_if(), key)).content)
+    assert [p.type for p in replayed] == ["start", "data-user-message", "data-answer", "finish"]
+    assert replayed[2] == parts[-2] and len(gateway.bodies) == calls
+    assert gateway.calls(Alias.EXPLAIN) == []
+
+
+async def test_a_failed_what_if_turn_stores_its_code_and_replays_it(
+    app: FastAPI, client: httpx.AsyncClient, aleksi: Aleksi
+) -> None:
+    _use(app, Gateway([], status=503))
+    key = new_id()
+
+    parts = parse_stream((await _post(client, _what_if(), key)).content)
+
+    check_sequence(parts)
+    assert parts[-1].type == "error" and parts[-1].error_text.value == "model_unavailable"
+    detail = (await client.get(f"/v1/chat/threads/{parts[1].data.thread_id}")).json()
+    assert [(m["role"], m["status"]) for m in detail["messages"]] == [
+        ("user", "complete"),
+        ("assistant", "failed"),
+    ]
+    replayed = parse_stream((await _post(client, _what_if(), key)).content)
+    assert [p.type for p in replayed] == ["start", "data-user-message", "error"]
+    assert replayed[-1].error_text.value == "model_unavailable"
+
+
+async def test_a_what_if_referral_streams_the_referral_alone(
+    app: FastAPI, client: httpx.AsyncClient, aleksi: Aleksi
+) -> None:
+    gateway = Gateway([], route={"in_scope": False, "referral": "tax"})
+    _use(app, gateway)
+
+    parts = parse_stream((await _post(client, _what_if("TEST Paljonko veroa?"))).content)
+
+    assert [p.type for p in parts] == [
+        "start",
+        "data-user-message",
+        "data-status",
+        "data-answer",
+        "finish",
+    ]
+    answer = parts[-2].data
+    assert answer.referral.code == "tax" and answer.claims == [] and answer.simulations == []
+    (route,) = gateway.calls(Alias.SMALL)
+    # The What if assistant's own scope check, not the chat agent's.
+    assert "What if assistant" in route["messages"][0]["content"]

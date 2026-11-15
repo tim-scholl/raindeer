@@ -11,8 +11,8 @@ A turn, after `post_chat_message` stored the question:
 4. One structured call over the same conversation writes that answer as claims.
 5. The verifier checks and judges every claim; only `supported` ones are shown.
 `run_turn` then records the outcome through `record_chat_answer`, under the turn's correlation
-id: the answer, the referral, or the failure's code. No transaction is open while a model
-answers.
+id: the answer, the referral, or the failure's code (`record_turn`, which the What if assistant's
+turn shares, ADR-0033). No transaction is open while a model answers.
 """
 
 from collections.abc import Awaitable, Callable, Sequence
@@ -216,6 +216,38 @@ async def run_turn(
 ) -> RecordedTurn:
     """Answer the question and record the outcome. A model or agent failure is recorded as
     `failed` with its code; anything else is recorded as `agent_failed` and raised."""
+
+    async def answer(heard: ChatEvents) -> Answered:
+        return await answer_question(services, models, turn, heard)
+
+    recorded = await record_turn(services, turn, events, answer)
+    if recorded.answered is None:
+        return RecordedTurn(recorded.outcome, recorded.tool_calls)
+    answered = recorded.answered
+    return RecordedTurn(answered.content, recorded.tool_calls, answered.outcomes, answered.evidence)
+
+
+@dataclass(frozen=True)
+class TurnRecord[A: Answered]:
+    """What `record_turn` stored: the answer or the failure, the turn's tool calls, and the
+    answer as the agent gave it (None for a failure)."""
+
+    outcome: ChatAnswerContent | ChatFailure
+    tool_calls: tuple[ChatToolCall, ...]
+    answered: A | None = None
+
+
+async def record_turn[A: Answered](
+    services: CommandServices,
+    turn: ChatTurn,
+    events: ChatEvents,
+    answer: Callable[[ChatEvents], Awaitable[A]],
+    *,
+    actor: str = CHAT_AGENT,
+) -> TurnRecord[A]:
+    """Run `answer` and record its outcome through `record_chat_answer` as system `actor`: the
+    turn of either chat agent (ADR-0033). A model or agent failure is recorded as `failed` with
+    its code; anything else is recorded as `agent_failed` and raised."""
     calls: list[ChatToolCall] = []
 
     async def on_tool(call: ChatToolCall) -> None:
@@ -223,11 +255,9 @@ async def run_turn(
         await events.tool(call)
 
     failure: ChatErrorCode | None = None
-    answered: Answered | None = None
+    answered: A | None = None
     try:
-        answered = await answer_question(
-            services, models, turn, ChatEvents(status=events.status, tool=on_tool)
-        )
+        answered = await answer(ChatEvents(status=events.status, tool=on_tool))
     except ModelUnavailableError:
         failure = ChatErrorCode.MODEL_UNAVAILABLE
     except ModelRequestError as error:
@@ -236,7 +266,8 @@ async def run_turn(
     except (AgentRunError, StructuredOutputError, EgressRefusedError, ContextGoneError):
         failure = ChatErrorCode.AGENT_FAILED
     except Exception:
-        await _record(services, turn, ChatFailure(error=ChatErrorCode.AGENT_FAILED), calls, None)
+        failed = ChatFailure(error=ChatErrorCode.AGENT_FAILED)
+        await _record(services, turn, failed, calls, None, actor)
         raise
     if answered is None:
         assert failure is not None
@@ -244,16 +275,17 @@ async def run_turn(
             "chat.turn_failed", error=failure.value, correlation_id=str(turn.correlation_id)
         )
         recorded = ChatFailure(error=failure)
-        await _record(services, turn, recorded, calls, None)
-        return RecordedTurn(recorded, tuple(calls))
+        await _record(services, turn, recorded, calls, None, actor)
+        return TurnRecord(recorded, tuple(calls))
     try:
-        await _record(services, turn, answered.content, calls, answered.verifier_alias)
+        await _record(services, turn, answered.content, calls, answered.verifier_alias, actor)
     except Exception:
         # The refused answer wasn't committed, so the turn's key is free for its failure: a
         # turn always ends with a stored message (task 7.13 review).
-        await _record(services, turn, ChatFailure(error=ChatErrorCode.AGENT_FAILED), calls, None)
+        failed = ChatFailure(error=ChatErrorCode.AGENT_FAILED)
+        await _record(services, turn, failed, calls, None, actor)
         raise
-    return RecordedTurn(answered.content, tuple(calls), answered.outcomes, answered.evidence)
+    return TurnRecord(answered.content, tuple(calls), answered)
 
 
 async def _record(
@@ -262,6 +294,7 @@ async def _record(
     outcome: ChatAnswerContent | ChatFailure,
     calls: Sequence[ChatToolCall],
     verifier_alias: Alias | None,
+    actor: str,
 ) -> None:
     input = {
         "message_id": str(turn.message_id),
@@ -274,7 +307,7 @@ async def _record(
         services,
         "record_chat_answer",
         input,
-        actor=Actor.system(CHAT_AGENT),
+        actor=Actor.system(actor),
         user_id=turn.user_id,
         # One answer per question, also when the recording is retried.
         idempotency_key=uuid5(turn.question_id, "answer"),
