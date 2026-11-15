@@ -60,8 +60,7 @@ Phase done when:
   estimate cases and the run's logged decisions (ADR-0033, rule 1; `just lint test` green;
   migration 0012 run by the owner and `just e2e aleksi` passed, 2026-11-15; the owner signed off
   the texts, the prompts' statements of the law, the estimate cases and L6 to L11 on
-  2026-11-15, L6 with the badge "From the law"; the fi and sv texts of that badge are left to
-  sign off)
+  2026-11-15, L6 with the badge "From the law", whose fi and sv texts were signed off the same day)
 
 Who runs what: unlike phase 6, the run calls models. It needs the local stack up on the
 development mapping with its keys, the gateway restarted after task 11.1's mapping edit, and
@@ -1009,8 +1008,7 @@ Owner review (STATUS.md, "Needs owner review"): the texts of 11.3 and 11.7 in fi
 prompts' statements of the law (11.5, 11.6); the labelled and eval estimate cases with their
 sources (11.5, 11.8); L6 to L11.
 
-Owner actions left: the fi and sv texts of the "From the law" badge (the rest signed off and
-`just migrate` done, 2026-11-15); push and the pull request; task 11.10 (attended: the prompts' known gaps, the four
+Owner actions left (everything signed off and `just migrate` done, 2026-11-15): push and the pull request; task 11.10 (attended: the prompts' known gaps, the four
 cut-off eval turns, the estimate names shown as the model's identifiers, the form's optional
 inputs).
 
