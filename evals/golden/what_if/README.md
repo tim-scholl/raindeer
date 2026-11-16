@@ -47,5 +47,8 @@ for one of the six months the engines show, nor one without a month (checked aga
 `benefit` and `month` the model wrote, kept in `outcomes.json`), and passed its code checks and
 two of three judge runs; nothing stored but the chat message (the case file's rows compared by a
 digest of their content, so a change in place counts). The expected engine result is computed on
-the seeded file before any model is asked. The other figures are a baseline,
-reported without a gate; a gate is task 11.10's.
+the seeded file before any model is asked. Quality gates fail the run too (owner, task 11.10b,
+ADR-0033 amendment 2026-11-16): engine cases holding the expected simulation at least 0.9, every
+out-of-scope question given its referral, at most one in-scope question referred, no failed turn,
+and the owner's rating at least 0.95 (read from `owner-rating.yaml`; unmeasured, it fails
+nothing). The other figures are reported without a gate.

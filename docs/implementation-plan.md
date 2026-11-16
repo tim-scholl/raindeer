@@ -545,7 +545,7 @@ Added 2026-11-14 (owner), after phases 6 and 10. What if opens to a change descr
 - Engine first: a catalog type's preview, or any combination of the eight facts the scenario engine applies, through a new pure entry point; amounts and traces as in the form.
 - Where no engine covers an amount, an AI estimate: structured, a source for every input, its working recomputed by code and by a second model, labelled, with a notice that it is AI output and not legal advice, stored only in the chat message. The one exception to "engines compute" (ADR-0033).
 - Saving and confirming stay on the form, which a catalog-type answer opens prefilled.
-- An eval of about 30 cases, recorded as a baseline without a quality gate.
+- An eval of about 30 cases, recorded as a baseline without a quality gate; gated since task 11.10b (ADR-0033 amendment 2026-11-16).
 
 **Done when:** a described change of each catalog type and a combined change are answered with the engine's amounts, an estimate is shown only after its checks, nothing recorded before the phase changes, and the owner has signed off the texts.
 

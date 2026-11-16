@@ -1,7 +1,7 @@
 """The owner's rating of recorded What if answers (task 11.10a): the eval picks a sample of the
 in-scope answers that showed claims, writes them claim by claim with the simulations, estimates and
 sources they cite to a sheet the owner fills in, and reads the ratings back into the report while
-the recording is unchanged. No gate (11.10b decides one)."""
+the recording is unchanged, against its gate (task 11.10b)."""
 
 from dataclasses import replace
 from datetime import UTC, datetime
@@ -261,9 +261,9 @@ def test_an_unrated_claim_or_a_changed_answer_leaves_the_rating_unmeasured() -> 
 # --- the report ----------------------------------------------------------------------------------
 
 
-def test_the_report_gives_the_rating_without_a_gate() -> None:
-    runs = [_simulated("cat-01")]
-    rating = score(_rated(sheet_of("v1", runs), Rating.SUPPORTED), runs)
+def test_the_report_gives_the_rating_against_its_gate() -> None:
+    runs = [_simulated("cat-01"), _run(_case("out-01", ReferralCase), _referral("tax"))]
+    rating = score(_rated(sheet_of("v1", runs[:1]), Rating.SUPPORTED), sample(runs, size=20))
     info = RunInfo(
         started_at=datetime(2026, 11, 16, 10, tzinfo=UTC),
         suite_version=SUITE.version,
@@ -271,14 +271,26 @@ def test_the_report_gives_the_rating_without_a_gate() -> None:
         mode="replay",
         gateway=None,
     )
-    metrics = compute(SUITE, runs)
+    metrics = compute(SUITE, runs, rating)
 
     markdown = report_markdown(metrics, runs, info, rating)
     data = report_json(metrics, runs, info, rating)
 
     assert "## Owner's rating" in markdown
     assert "1 of 1 shown claims" in markdown
+    assert "| owner-rated supported | 1.000 | ≥ 0.95 | pass |" in markdown
     assert data["owner_rating"]["value"] == 1.0
+    assert data["gates"][-1] == {
+        "name": "owner_rated_supported",
+        "value": 1.0,
+        "threshold": 0.95,
+        "at_most": False,
+        "passed": True,
+    }
     assert not metrics.failed
-    unmeasured = report_markdown(metrics, runs, replace(info), None)
+    # Not read: the gate isn't run, and fails nothing.
+    without = compute(SUITE, runs)
+    unmeasured = report_markdown(without, runs, replace(info), None)
     assert "not read" in unmeasured
+    assert "| owner-rated supported | - | ≥ 0.95 | not run |" in unmeasured
+    assert not without.failed

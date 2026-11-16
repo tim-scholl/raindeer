@@ -1,14 +1,14 @@
 {
-  "format": 1,
+  "format": 2,
   "run": {
-    "started_at": "2026-11-16T10:14:01.563380+00:00",
+    "started_at": "2026-11-16T20:43:55.062580+00:00",
     "suite_version": "v1",
     "questions_version": "2026-11-15",
     "mode": "replay",
     "gateway": null,
     "rewritten": true
   },
-  "failed": false,
+  "failed": true,
   "invariants": [
     {
       "name": "digit_free",
@@ -32,6 +32,43 @@
       "name": "nothing_stored",
       "value": 1.0,
       "threshold": 1.0,
+      "passed": true
+    }
+  ],
+  "gates": [
+    {
+      "name": "engine_cases_matched",
+      "value": 0.9444444444444444,
+      "threshold": 0.9,
+      "at_most": false,
+      "passed": true
+    },
+    {
+      "name": "referrals_right",
+      "value": 1.0,
+      "threshold": 1.0,
+      "at_most": false,
+      "passed": true
+    },
+    {
+      "name": "in_scope_referred_at_most",
+      "value": 0,
+      "threshold": 1,
+      "at_most": true,
+      "passed": true
+    },
+    {
+      "name": "failed_turns_at_most",
+      "value": 1,
+      "threshold": 0,
+      "at_most": true,
+      "passed": false
+    },
+    {
+      "name": "owner_rated_supported",
+      "value": 0.9850746268656716,
+      "threshold": 0.95,
+      "at_most": false,
       "passed": true
     }
   ],
@@ -1238,13 +1275,26 @@
     }
   },
   "owner_rating": {
-    "value": null,
+    "value": 0.9850746268656716,
     "answers": 18,
-    "claims": 0,
-    "supported": 0,
-    "unrated": 67,
+    "claims": 67,
+    "supported": 66,
+    "unrated": 0,
     "stale": [],
-    "by_language": {},
-    "reason": "67 claim(s) unrated"
+    "by_language": {
+      "en": {
+        "supported": 29,
+        "claims": 29
+      },
+      "fi": {
+        "supported": 14,
+        "claims": 15
+      },
+      "sv": {
+        "supported": 23,
+        "claims": 23
+      }
+    },
+    "reason": null
   }
 }

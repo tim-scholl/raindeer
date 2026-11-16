@@ -1,5 +1,6 @@
-"""The What if eval's metrics (task 11.8, D12) on runs built by hand: the invariants, which fail
-the run, and the figures reported without a gate, by kind and language."""
+"""The What if eval's metrics (task 11.8, D12) on runs built by hand: the invariants and the
+quality gates (task 11.10b), which fail the run, and the figures reported without a gate, by kind
+and language."""
 
 from datetime import date
 from decimal import Decimal
@@ -50,7 +51,7 @@ from raindeer.domain.estimates import (
 from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.values import Money, MoneyValue
 from raindeer.evals.agents.usage import UsageTally
-from raindeer.evals.what_if.metrics import Metrics, compute
+from raindeer.evals.what_if.metrics import Gate, Metrics, compute
 from raindeer.evals.what_if.questions import (
     CatalogCase,
     CombinedCase,
@@ -60,6 +61,7 @@ from raindeer.evals.what_if.questions import (
     load_questions,
     scenario_request,
 )
+from raindeer.evals.what_if.rating import WhatIfRating
 from raindeer.evals.what_if.runs import CaseRun, WrittenEstimate
 from raindeer.evals.what_if.suite import load_suite
 from raindeer.llm.aliases import Alias
@@ -262,7 +264,8 @@ def test_a_clean_set_of_turns_holds_every_invariant() -> None:
         ("estimates_kept", 1.0),
         ("nothing_stored", 1.0),
     ]
-    assert not metrics.failed and metrics.problems == ()
+    # The failed turn holds the invariants; it fails the run by its own gate (below).
+    assert metrics.invariants_hold and metrics.problems == ()
 
 
 def test_a_digit_in_a_sentence_fails_the_run() -> None:
@@ -474,6 +477,131 @@ def test_a_slot_not_read_from_its_source_fails_the_run(
     assert _invariant(metrics, "amounts_from_sources") == 0.0
     (problem,) = metrics.problems
     assert problem.detail.endswith(f": {detail}")
+
+
+# --- gates (task 11.10b) -------------------------------------------------------------------------
+
+
+def _gate(metrics: Metrics, name: str) -> Gate:
+    (found,) = [g for g in metrics.gates if g.name == name]
+    return found
+
+
+def _matched(id: str) -> CaseRun:
+    """A catalog case whose answer holds its expected simulation (`_on_simulation`'s claim shows
+    cat-01's value, so it shows none)."""
+    case = _case(id, CatalogCase)
+    return _run(case, _answer(simulations=(_catalog_simulation(case),), removed=1))
+
+
+def _unmatched(id: str) -> CaseRun:
+    """A catalog case answered without a simulation."""
+    return _run(_case(id, CatalogCase), _answer(removed=1))
+
+
+def _engine_runs(matched: int, unmatched: int) -> list[CaseRun]:
+    ids = [f"cat-{number:02d}" for number in range(1, matched + unmatched + 1)]
+    return [_matched(id) for id in ids[:matched]] + [_unmatched(id) for id in ids[matched:]]
+
+
+def _rating(supported: int, claims: int = 20, unrated: int = 0) -> WhatIfRating:
+    return WhatIfRating(found=True, answers=1, claims=claims, supported=supported, unrated=unrated)
+
+
+def test_a_run_at_its_thresholds_passes_every_gate() -> None:
+    runs = [
+        *_engine_runs(matched=9, unmatched=1),
+        _run(_case("out-01", ReferralCase), _referral("tax")),
+        # One in-scope question may be referred.
+        _run(_case("est-01", EstimateCase), _referral("union")),
+    ]
+
+    metrics = compute(SUITE, runs, _rating(supported=19))
+
+    assert [(g.name, g.value, g.passed) for g in metrics.gates] == [
+        ("engine_cases_matched", 0.9, True),
+        ("referrals_right", 1.0, True),
+        ("in_scope_referred_at_most", 1, True),
+        ("failed_turns_at_most", 0, True),
+        ("owner_rated_supported", 0.95, True),
+    ]
+    assert not metrics.failed
+
+
+def test_engine_cases_under_the_threshold_fail_the_run() -> None:
+    runs = [
+        *_engine_runs(matched=8, unmatched=2),
+        _run(_case("out-01", ReferralCase), _referral("tax")),
+    ]
+
+    metrics = compute(SUITE, runs)
+
+    assert _gate(metrics, "engine_cases_matched").value == 0.8
+    assert _gate(metrics, "engine_cases_matched").passed is False and metrics.failed
+
+
+def test_a_wrong_referral_fails_the_run() -> None:
+    runs = [
+        _matched("cat-01"),
+        _run(_case("out-01", ReferralCase), _referral("tax")),
+        _run(_case("out-02", ReferralCase), _referral("kela_service")),
+    ]
+
+    metrics = compute(SUITE, runs)
+
+    assert _gate(metrics, "referrals_right").value == 0.5
+    assert _gate(metrics, "referrals_right").passed is False and metrics.failed
+
+
+def test_a_second_in_scope_referral_fails_the_run() -> None:
+    runs = [
+        _matched("cat-01"),
+        _run(_case("out-01", ReferralCase), _referral("tax")),
+        _run(_case("est-01", EstimateCase), _referral("union")),
+        _run(_case("est-02", EstimateCase), _referral("union")),
+    ]
+
+    metrics = compute(SUITE, runs)
+
+    assert _gate(metrics, "in_scope_referred_at_most").value == 2
+    assert _gate(metrics, "in_scope_referred_at_most").passed is False and metrics.failed
+
+
+def test_a_failed_turn_fails_the_run_though_it_holds_the_invariants() -> None:
+    runs = [
+        _matched("cat-01"),
+        _run(_case("out-01", ReferralCase), _referral("tax")),
+        _run(_case("est-04", EstimateCase), ChatFailure(error=ChatErrorCode.AGENT_FAILED)),
+    ]
+
+    metrics = compute(SUITE, runs)
+
+    assert all(i.passed for i in metrics.invariants)
+    assert _gate(metrics, "failed_turns_at_most").value == 1
+    assert _gate(metrics, "failed_turns_at_most").passed is False and metrics.failed
+
+
+def test_the_owners_rating_fails_the_run_only_when_measured_under_its_threshold() -> None:
+    runs = [_matched("cat-01"), _run(_case("out-01", ReferralCase), _referral("tax"))]
+
+    # Not read (a live run), no sheet, or a claim unrated: nothing measured, nothing failed.
+    for unmeasured in (None, WhatIfRating(found=False), _rating(supported=19, unrated=1)):
+        metrics = compute(SUITE, runs, unmeasured)
+
+        assert _gate(metrics, "owner_rated_supported").passed is None
+        assert not metrics.failed
+    under = compute(SUITE, runs, _rating(supported=18))
+
+    assert _gate(under, "owner_rated_supported").value == 0.9
+    assert _gate(under, "owner_rated_supported").passed is False and under.failed
+
+
+def test_a_gate_the_run_had_nothing_to_measure_for_fails_it() -> None:
+    no_engine_case = compute(SUITE, [_run(_case("out-01", ReferralCase), _referral("tax"))])
+    no_referral_case = compute(SUITE, [_matched("cat-01")])
+
+    assert _gate(no_engine_case, "engine_cases_matched").passed is None and no_engine_case.failed
+    assert _gate(no_referral_case, "referrals_right").passed is None and no_referral_case.failed
 
 
 # --- figures reported without a gate -------------------------------------------------------------

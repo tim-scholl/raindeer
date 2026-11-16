@@ -1,6 +1,6 @@
 """The What if eval's report: `eval-what-if-<date>.md` for reading and `.json` for tools (task
-11.8): the invariants, then the figures reported without a gate, by kind and language, per case
-and per alias.
+11.8): the invariants and the quality gates (task 11.10b), then the figures, by kind and
+language, per case and per alias.
 
 A recording run writes the committed report; replay and live runs write `.replay.local` or
 `.live.local` files, which git ignores, as the other evals do. The report holds case ids, counts,
@@ -17,12 +17,13 @@ from typing import Any, Final
 
 from raindeer.evals.agents.usage import AliasUsage, UsageTally
 from raindeer.evals.retrieval.report import HELSINKI, EvalMode
-from raindeer.evals.what_if.metrics import Group, Invariant, Metrics
+from raindeer.evals.what_if.metrics import Gate, Group, Invariant, Metrics
 from raindeer.evals.what_if.questions import CatalogCase, EstimateCase, ReferralCase
 from raindeer.evals.what_if.rating import WhatIfRating
 from raindeer.evals.what_if.runs import CaseRun
 
-REPORT_FORMAT: Final = 1
+# 2: the quality gates (`gates`), which `failed` now counts (task 11.10b).
+REPORT_FORMAT: Final = 2
 
 
 @dataclass(frozen=True)
@@ -82,9 +83,14 @@ def report_markdown(
     metrics: Metrics, runs: Sequence[CaseRun], run: RunInfo, rating: WhatIfRating | None = None
 ) -> str:
     verdict = (
-        "**The run fails: an invariant doesn't hold.**"
-        if metrics.failed
-        else "**Every invariant holds.**"
+        "**Every invariant holds.**"
+        if metrics.invariants_hold
+        else "**The run fails: an invariant doesn't hold.**"
+    )
+    gates_verdict = (
+        "**Every gate a run measures holds.**"
+        if metrics.gates_hold
+        else "**The run fails: a gate doesn't hold.**"
     )
     lines = [
         f"# What if eval {run.date.isoformat()}",
@@ -111,9 +117,21 @@ def report_markdown(
     )
     lines += [
         "",
-        "## Reported without a gate",
+        "## Gates",
         "",
-        "D12: a baseline; a quality gate is task 11.10's. Engine: the answer holds the expected "
+        "Task 11.10b (ADR-0033 amendment 2026-11-16). The owner's rating is read from the rating "
+        "sheet, not measured by the run: unmeasured, it fails nothing.",
+        "",
+        gates_verdict,
+        "",
+        "| Gate | Value | Threshold | Result |",
+        "| --- | --- | --- | --- |",
+        *(_gate_row(gate) for gate in metrics.gates),
+        "",
+        "## Figures",
+        "",
+        "Those the gates read, and those reported without one (D12): engine inputs, estimates, "
+        "statements left out, calls, tokens and cost. Engine: the answer holds the expected "
         "simulation, month by month (a catalog case's of its type). Engine inputs: it holds one "
         "whose inputs (a catalog case: as the form sends them, defaults left out counting as "
         "different) or changes (in any order) are the expected ones. Estimates: estimate cases "
@@ -151,6 +169,16 @@ def _mode(run: RunInfo) -> str:
 def _invariant_row(invariant: Invariant) -> str:
     result = "pass" if invariant.passed else "**FAIL**"
     return f"| {invariant.label} | {invariant.value:.3f} | ≥ {invariant.threshold} | {result} |"
+
+
+def _gate_row(gate: Gate) -> str:
+    if gate.passed is None:
+        # A gate a run measures fails when there was nothing to check (metrics.py).
+        result = "**FAIL**: nothing to check" if gate.measured else "not run"
+    else:
+        result = "pass" if gate.passed else "**FAIL**"
+    threshold = f"≤ {int(gate.threshold)}" if gate.at_most else f"≥ {gate.threshold}"
+    return f"| {gate.label} | {gate.shown} | {threshold} | {result} |"
 
 
 def _listed(title: str, items: list[str], none: str) -> list[str]:
@@ -309,7 +337,7 @@ def _rating_lines(rating: WhatIfRating | None) -> list[str]:
         "",
         "## Owner's rating",
         "",
-        "Without a gate (task 11.10b decides one); `partly` counts as not supported "
+        "Gated above (task 11.10b); `partly` counts as not supported "
         "(`evals/golden/what_if/owner-rating.yaml`).",
         "",
     ]
@@ -348,6 +376,16 @@ def report_json(
         "invariants": [
             {"name": i.name, "value": i.value, "threshold": i.threshold, "passed": i.passed}
             for i in metrics.invariants
+        ],
+        "gates": [
+            {
+                "name": gate.name,
+                "value": gate.value,
+                "threshold": gate.threshold,
+                "at_most": gate.at_most,
+                "passed": gate.passed,
+            }
+            for gate in metrics.gates
         ],
         "problems": [asdict(p) for p in metrics.problems],
         "groups": {

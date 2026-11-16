@@ -15,12 +15,19 @@ nothing, so it holds them):
   cover it supports nothing);
 - `nothing_stored`: the turn left the case file's facts, benefits, deadlines, scenarios and
   findings as they were, compared by their content, not their count (ADR-0033).
-Reported without a gate (D12): engine cases whose answer holds the expected simulation, month by
-month, and those whose simulation's inputs or changes are the expected ones; estimates written,
-shown and within a euro of the expected amount; the code checks' refusals; the judge runs and
-how often the three agree; referrals right and in-scope questions referred; statements shown and
-left out; tool calls, model calls, tokens and the estimated cost per turn; each by kind and
-language.
+Quality gates, which fail the run too (task 11.10b, ADR-0033 amendment 2026-11-16):
+- `engine_cases_matched`: the share of engine cases whose answer holds the expected simulation,
+  month by month;
+- `referrals_right`: the share of out-of-scope questions given their referral;
+- `in_scope_referred_at_most`: how many in-scope questions may be referred;
+- `failed_turns_at_most`: how many turns may fail;
+- `owner_rated_supported`: the owner's rating of the run's sample, read from the rating sheet
+  (`rating.py`), not measured by the run: unmeasured, it fails nothing.
+A gate a run measures fails when the run had nothing to measure it on.
+Reported without a gate (D12): engine cases whose simulation's inputs or changes are the expected
+ones; estimates written, shown and within a euro of the expected amount; the code checks'
+refusals; the judge runs and how often the three agree; statements shown and left out; tool
+calls, model calls, tokens and the estimated cost per turn; each by kind and language.
 
 Problems name a case and a position, never a sentence.
 """
@@ -51,6 +58,7 @@ from raindeer.domain.claims import ResolvedSlot, TextRun, ValueSlot
 from raindeer.domain.estimates import CatalogSimulation, ChangesSimulation, Estimate, Simulation
 from raindeer.domain.scenarios import SCENARIO_MONTHS, FreeChange
 from raindeer.engines.scenarios import ChangesResult, ScenarioResult
+from raindeer.evals.agents.rating import OwnerRating
 from raindeer.evals.agents.usage import UsageTally
 from raindeer.evals.what_if.questions import (
     CatalogCase,
@@ -71,6 +79,11 @@ _LABELS: Final = {
     "amounts_from_sources": "every amount from a simulation, parameter, estimate or object",
     "estimates_kept": "every estimate shown kept, none of an amount the engines compute",
     "nothing_stored": "nothing stored but the chat message",
+    "engine_cases_matched": "engine cases with the expected simulation",
+    "referrals_right": "out-of-scope questions given their referral",
+    "in_scope_referred_at_most": "in-scope questions referred",
+    "failed_turns_at_most": "failed turns",
+    "owner_rated_supported": "owner-rated supported",
 }
 _TOLERANCE_CENTS: Final = int(AMOUNT_TOLERANCE * 100)
 _MILLION: Final = 1_000_000
@@ -90,6 +103,43 @@ class Invariant:
     @property
     def passed(self) -> bool:
         return self.value >= self.threshold
+
+
+@dataclass(frozen=True)
+class Gate:
+    """A quality gate (task 11.10b), as the agent eval's."""
+
+    # The threshold's key in the suite.
+    name: str
+    value: float | None
+    threshold: float
+    # A count that may not exceed the threshold, not a share that must reach it.
+    at_most: bool = False
+    # False for the owner's rating: not measured by a run, so its absence fails nothing.
+    measured: bool = True
+
+    @property
+    def label(self) -> str:
+        return _LABELS[self.name]
+
+    @property
+    def passed(self) -> bool | None:
+        """None when nothing was measured."""
+        if self.value is None:
+            return None
+        return self.value <= self.threshold if self.at_most else self.value >= self.threshold
+
+    @property
+    def failed(self) -> bool:
+        """Under its threshold, or nothing to measure where a run should have measured."""
+        return self.passed is False or (self.measured and self.passed is None)
+
+    @property
+    def shown(self) -> str:
+        """The value as the report and the run's summary print it."""
+        if self.value is None:
+            return "-"
+        return str(int(self.value)) if self.at_most else f"{self.value:.3f}"
 
 
 @dataclass(frozen=True)
@@ -183,6 +233,7 @@ class JudgeAgreement:
 @dataclass(frozen=True)
 class Metrics:
     invariants: tuple[Invariant, ...]
+    gates: tuple[Gate, ...]
     problems: tuple[Problem, ...]
     cases: tuple[CaseFigures, ...]
     by_kind_and_language: tuple[Group, ...]
@@ -193,11 +244,22 @@ class Metrics:
     judge: JudgeAgreement
 
     @property
+    def invariants_hold(self) -> bool:
+        return all(invariant.passed for invariant in self.invariants)
+
+    @property
+    def gates_hold(self) -> bool:
+        return not any(gate.failed for gate in self.gates)
+
+    @property
     def failed(self) -> bool:
-        return any(not invariant.passed for invariant in self.invariants)
+        return not (self.invariants_hold and self.gates_hold)
 
 
-def compute(suite: Suite, runs: Sequence[CaseRun]) -> Metrics:
+def compute(
+    suite: Suite, runs: Sequence[CaseRun], owner_rating: OwnerRating | None = None
+) -> Metrics:
+    """`owner_rating`: the rating of the run's sample when the caller read the sheet."""
     problems: list[Problem] = []
     held: dict[str, list[bool]] = {name: [] for name in INVARIANTS}
     for run in runs:
@@ -209,13 +271,15 @@ def compute(suite: Suite, runs: Sequence[CaseRun]) -> Metrics:
     cases = tuple(_figures(run, suite) for run in runs)
     outcomes = [outcome for run in runs for outcome in run.recorded.estimate_outcomes]
     refusals = Counter(o.refusal.value for o in outcomes if o.refusal is not None)
+    total = _group("all", cases)
     return Metrics(
         invariants=invariants,
+        gates=_gates(suite, total, owner_rating),
         problems=tuple(problems),
         cases=cases,
         by_kind_and_language=_groups(cases, lambda c: f"{c.kind}/{c.language}"),
         by_language=_groups(cases, lambda c: c.language),
-        total=_group("all", cases),
+        total=total,
         refusals=dict(sorted(refusals.items())),
         judge=_judge(outcomes),
     )
@@ -224,6 +288,43 @@ def compute(suite: Suite, runs: Sequence[CaseRun]) -> Metrics:
 def _share(values: Sequence[bool]) -> float:
     # A run of no turns measured nothing, so it fails rather than passing on nothing.
     return sum(values) / len(values) if values else 0.0
+
+
+# --- the gates -----------------------------------------------------------------------------------
+
+
+def _gates(suite: Suite, total: Group, owner_rating: OwnerRating | None) -> tuple[Gate, ...]:
+    limits = suite.thresholds
+    return (
+        Gate(
+            "engine_cases_matched",
+            _part(total.engine_matched, total.engine_cases),
+            limits.engine_cases_matched,
+        ),
+        Gate(
+            "referrals_right",
+            _part(total.referrals_right, total.referral_cases),
+            limits.referrals_right,
+        ),
+        Gate(
+            "in_scope_referred_at_most",
+            total.in_scope_referred,
+            limits.in_scope_referred_at_most,
+            at_most=True,
+        ),
+        Gate("failed_turns_at_most", total.failed, limits.failed_turns_at_most, at_most=True),
+        Gate(
+            "owner_rated_supported",
+            None if owner_rating is None else owner_rating.value,
+            limits.owner_rated_supported,
+            measured=False,
+        ),
+    )
+
+
+def _part(part: int, whole: int) -> float | None:
+    """None when the run asked no case of the kind."""
+    return part / whole if whole else None
 
 
 # --- the invariants ------------------------------------------------------------------------------

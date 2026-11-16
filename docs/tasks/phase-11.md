@@ -1067,7 +1067,7 @@ Notes:
   nummer".
 
 ## 11.10b The owner's rating, the gates and the alias
-Status: todo
+Status: done (2026-11-16)
 Depends on: 11.10a; owner: present
 Suggested model: opus high
 
@@ -1079,9 +1079,12 @@ Suggested model: opus high
   smoke run (STATUS, "Later").
 
 Done when:
-- [ ] The owner's rating is recorded with the eval's report, and the prompts in use are the
-  versions it rated
-- [ ] The decisions on gates and on the alias are recorded (an ADR-0033 amendment if one changes)
+- [x] The owner's rating is recorded with the eval's report, and the prompts in use are the
+  versions it rated (`evals/reports/eval-what-if-2026-11-16.md`, "Owner's rating": 66 of 67,
+  0.985, none stale; `what_if_route` v2 and `what_if_answer` v3, `agents/what_if.py`)
+- [x] The decisions on gates and on the alias are recorded (an ADR-0033 amendment if one changes)
+  (ADR-0033, "Amendments", 2026-11-16: the gates; the alias unchanged, in the same amendment and
+  the notes below)
 
 Notes:
 - 2026-11-16, before the task: the owner's rating is in the sheet, 66 of 67 claims `supported`
@@ -1092,6 +1095,35 @@ Notes:
   measured": rewriting it with the rating is this task's first step. The `find_municipality`
   texts are signed off and L12 and L13 confirmed the same day; v3's statements of the law are
   still open.
+- 2026-11-16, the session (Fable 5.2, with the owner). Plan approved as proposed: the gates as
+  the task proposes them, the alias left where it is.
+- Gates (ADR-0033 amendment 2026-11-16; `evals/what_if/suite.yaml`): engine cases with the
+  expected simulation at least 0.9, referrals 1.0, at most one in-scope question referred, no
+  failed turn, the owner's rating at least 0.95. As in the agents' eval, the rating is read from
+  the sheet and fails nothing while unrated or changed, and a gate a run had nothing to measure
+  on fails. On `eval-what-if-2026-11-16`: 0.944, 1.0, 0, **1 failed turn (est-04): fails**,
+  0.985. The owner chose "no failed turn" over "at most one" (a threshold fitted to the result):
+  `just eval what_if` exits 1 until "agent quality" records again; the eval isn't run in CI.
+  Estimates shown (2/6) keep no gate.
+- The alias: `raindeer-scenario` stays on Qwen 3.8 27B with `reasoning_effort: medium`. A move
+  records all 30 eval cases and `record-what-if` again (about 2.2 USD of the 4.20 left under the
+  23 USD cap) and makes the 18 rated answers stale; the mapping's other chat model, GPT-OSS 120B,
+  is the estimate judge. No change to a mapping, so no amendment beyond the gates'.
+- The report: `just eval what_if --rewrite-outcomes` (a replay, no gateway call) rewrote
+  `evals/reports/eval-what-if-2026-11-16.{md,json}` with the gates and the rating (66 of 67,
+  0.985; en 29/29, fi 14/15, sv 23/23; none stale, so the recorded answers are the rated ones);
+  `outcomes.json` unchanged. The prompts in use: `ROUTE_PROMPT` `what_if_route` v2 and
+  `ANSWER_PROMPT` `what_if_answer` v3 (`agents/what_if.py`). The report's JSON is format 2
+  (`gates`; `failed` counts them).
+- Left to "agent quality": est-04's cut-off, now the one failing gate; the rest of 11.10a's list.
+- Review (`reviewer`): nothing blocking. Fixed: `docs/implementation-plan.md`'s phase 11 line
+  still called the eval ungated; the CLI test's assertion on the failed-turns line was met by
+  "FAILED" alone, now a pattern on the line; `invariants_hold` asserted directly; an ADR line
+  reflowed. Left: the report's JSON gives a gate's `passed` but not whether a run measures it
+  (only the owner's rating isn't), as the agents' report does.
+- Checks on the final code: `just lint test` green (backend 8888 passed, 4 skipped; frontend
+  686). `just eval what_if` in replay reproduces the recorded outcomes and exits 1 on the
+  failed-turns gate, as decided.
 
 ---
 

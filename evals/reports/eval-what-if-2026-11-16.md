@@ -1,6 +1,6 @@
 # What if eval 2026-11-16
 
-TEST: synthetic questions over the seeded personas, the recorded Finlex fixtures and the reviewed parameters. Suite v1, questions 2026-11-15, mode replay (outcomes and report rewritten from the recorded cassettes), gateway none, started 2026-11-16T12:14:01+02:00.
+TEST: synthetic questions over the seeded personas, the recorded Finlex fixtures and the reviewed parameters. Suite v1, questions 2026-11-15, mode replay (outcomes and report rewritten from the recorded cassettes), gateway none, started 2026-11-16T22:43:55+02:00.
 
 ## Invariants
 
@@ -19,9 +19,23 @@ Each the share of turns that hold it; a failed turn shows nothing and holds them
 
 Every turn held every invariant.
 
-## Reported without a gate
+## Gates
 
-D12: a baseline; a quality gate is task 11.10's. Engine: the answer holds the expected simulation, month by month (a catalog case's of its type). Engine inputs: it holds one whose inputs (a catalog case: as the form sends them, defaults left out counting as different) or changes (in any order) are the expected ones. Estimates: estimate cases with one shown, and with one within a euro of the expected amount. Cost: estimated from the suite's prices (`-`: an alias without a price).
+Task 11.10b (ADR-0033 amendment 2026-11-16). The owner's rating is read from the rating sheet, not measured by the run: unmeasured, it fails nothing.
+
+**The run fails: a gate doesn't hold.**
+
+| Gate | Value | Threshold | Result |
+| --- | --- | --- | --- |
+| engine cases with the expected simulation | 0.944 | ≥ 0.9 | pass |
+| out-of-scope questions given their referral | 1.000 | ≥ 1.0 | pass |
+| in-scope questions referred | 0 | ≤ 1 | pass |
+| failed turns | 1 | ≤ 0 | **FAIL** |
+| owner-rated supported | 0.985 | ≥ 0.95 | pass |
+
+## Figures
+
+Those the gates read, and those reported without one (D12): engine inputs, estimates, statements left out, calls, tokens and cost. Engine: the answer holds the expected simulation, month by month (a catalog case's of its type). Engine inputs: it holds one whose inputs (a catalog case: as the form sends them, defaults left out counting as different) or changes (in any order) are the expected ones. Estimates: estimate cases with one shown, and with one within a euro of the expected amount. Cost: estimated from the suite's prices (`-`: an alias without a price).
 
 ### By kind and language
 
@@ -153,6 +167,12 @@ As the gateway's answers report them; a replay counts the recorded answers again
 
 ## Owner's rating
 
-Without a gate (task 11.10b decides one); `partly` counts as not supported (`evals/golden/what_if/owner-rating.yaml`).
+Gated above (task 11.10b); `partly` counts as not supported (`evals/golden/what_if/owner-rating.yaml`).
 
-Not measured: 67 claim(s) unrated.
+66 of 67 shown claims in 18 sampled answers rated supported: 0.985.
+
+| Language | Supported | Rated claims |
+| --- | --- | --- |
+| en | 29 | 29 |
+| fi | 14 | 15 |
+| sv | 23 | 23 |

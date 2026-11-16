@@ -111,9 +111,10 @@ file, but it can still be wrong in the choice of rule, and both models can share
 (on the showcase mapping they are of one family, ADR-0022 amendment 2026-11-14). The assistant's
 quality rests on the model: the development mapping's Qwen is expected to route to the engines
 well and to estimate poorly, which the phase's eval records as a baseline without a gate (owner,
-2026-11-14). The corpus limits what an estimate can cite; without 1290/2002 it covers mostly what
-the engines assume away. Three judge runs per estimate and a ten-step loop cost more per turn than
-chat. A What if thread is chat-only for free-form results until they can be saved.
+2026-11-14; gated since 2026-11-16, "Amendments"). The corpus limits what an estimate can cite;
+without 1290/2002 it covers mostly what the engines assume away. Three judge runs per estimate
+and a ten-step loop cost more per turn than chat. A What if thread is chat-only for free-form
+results until they can be saved.
 
 ## Alternatives considered
 
@@ -130,3 +131,28 @@ chat. A What if thread is chat-only for free-form results until they can be save
   still wouldn't be covered.
 - Storing a free-form result as a scenario: `scenarios` is typed by the catalog, and confirming
   one would write facts from model-extracted values without a form to check them in.
+
+## Amendments
+
+**2026-11-16 — Quality gates on the What if eval; the alias stays (owner, task 11.10b).**
+
+- The eval is no longer a baseline without a gate (D12; "Consequences" above). Beside the four
+  invariants, `evals/what_if/suite.yaml` gates: engine cases whose answer holds the expected
+  simulation, at least 0.9; every out-of-scope question given its referral; at most one in-scope
+  question referred; no failed turn; and the owner's rating of the sampled answers, at least 0.95
+  with `partly` counted as not supported, as in the agents' eval. The rating is read from the
+  rating sheet, not measured by a run: unrated or changed, it fails nothing. A gate a run had
+  nothing to measure on fails it. The thresholds aren't changed afterwards to fit results.
+- The recording they were set on (`eval-what-if-2026-11-16`: `what_if_answer` v3, `what_if_route`
+  v2) passes four of the five: engine cases 17 of 18, referrals 6 of 6, no in-scope question
+  referred, 66 of 67 rated claims supported (0.985). "No failed turn" fails on est-04, cut off in
+  reasoning at medium (ADR-0022 amendment 2026-11-16). Accepted by the owner rather than set to
+  one: `just eval what_if` exits 1 until the "agent quality" task records again; until then a
+  replay's signal is that it reproduces the recorded outcomes.
+- Estimates keep no gate: two of the six estimate cases showed one, as expected of the
+  development mapping's Qwen.
+- `raindeer-scenario` stays on Qwen 3.8 27B with medium reasoning on the development mapping.
+  The rating is of this model's answers; another model means every What if recording and the
+  rating again. The mapping's other chat model, GPT-OSS 120B, judges the estimates
+  (`raindeer-verify`), so writer and judge would be one model; that isn't measured. A run on the
+  showcase mapping waits for its smoke run (phase 9).

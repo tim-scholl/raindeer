@@ -10,8 +10,8 @@ owner fills in each `rating` (`supported`, `partly` or `unsupported`) and may ad
 sheet keeps the ratings of answers whose fingerprint is unchanged.
 
 Every run reads the sheet back into the report: the share of rated claims called supported
-(`partly` is not), unmeasured while a claim is unrated or an answer changed. No gate until task
-11.10b decides one.
+(`partly` is not), unmeasured while a claim is unrated or an answer changed. Gated since task
+11.10b (`metrics.py`): a measured rating under the suite's threshold fails the run.
 
 TEST: the sheet holds synthetic answers over the seeded personas.
 """

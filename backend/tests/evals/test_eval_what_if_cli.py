@@ -1,15 +1,18 @@
 """`just eval what_if` (task 11.8): what it refuses before touching a database, that `all` runs it,
-the report it writes, and that a replay must reproduce the recorded outcomes."""
+the report it writes, that a replay must reproduce the recorded outcomes, and that a gate that
+doesn't hold fails it (task 11.10b)."""
 
 import json
+import re
 from datetime import UTC, date, datetime
 from pathlib import Path
 
 import pytest
+from test_eval_what_if_metrics import _case, _matched, _run
 
 from raindeer.agents.claims import RunEvidence, SlotSources
 from raindeer.agents.what_if import RecordedWhatIfTurn
-from raindeer.domain.chat import ChatAnswerContent, ChatAnswerKind
+from raindeer.domain.chat import ChatAnswerContent, ChatAnswerKind, ChatErrorCode, ChatFailure
 from raindeer.domain.corpus import Language
 from raindeer.evals import __main__ as evals_main
 from raindeer.evals.agents.usage import UsageTally
@@ -17,7 +20,7 @@ from raindeer.evals.retrieval.report import EvalMode
 from raindeer.evals.what_if import cli
 from raindeer.evals.what_if.metrics import compute
 from raindeer.evals.what_if.outcomes import outcomes_of, read_outcomes, write_outcomes
-from raindeer.evals.what_if.questions import load_questions
+from raindeer.evals.what_if.questions import EstimateCase, load_questions
 from raindeer.evals.what_if.report import RunInfo, report_stem, write_report
 from raindeer.evals.what_if.runner import ModelsStoppedError
 from raindeer.evals.what_if.runs import CaseRun
@@ -50,6 +53,11 @@ def _referral(case_id: str, code: str) -> CaseRun:
 
 def _info(mode: EvalMode) -> RunInfo:
     return RunInfo(STARTED, "v1", QUESTIONS.version, mode, None)
+
+
+def _passing(code: str = "tax") -> list[CaseRun]:
+    """Runs every gate has something to measure in: an engine case matched and out-01 referred."""
+    return [_matched("cat-01"), _referral("out-01", code)]
 
 
 # --- before the database -------------------------------------------------------------------------
@@ -117,12 +125,28 @@ def test_the_report_gives_the_invariants_figures_and_tokens_without_a_sentence(
     markdown = markdown_path.read_text(encoding="utf-8")
     assert "**Every invariant holds.**" in markdown
     assert "| no digit in a sentence | 1.000 | ≥ 1.0 | pass |" in markdown
+    # out-02's referral is wrong, and no engine case was asked.
+    assert "**The run fails: a gate doesn't hold.**" in markdown
+    assert "| out-of-scope questions given their referral | 0.500 | ≥ 1.0 | **FAIL** |" in markdown
+    assert (
+        "| engine cases with the expected simulation | - | ≥ 0.9 | **FAIL**: nothing to check |"
+        in markdown
+    )
+    assert "| in-scope questions referred | 0 | ≤ 1 | pass |" in markdown
+    assert "| failed turns | 0 | ≤ 0 | pass |" in markdown
     assert "| out-02 | fi | union | kela_service |" in markdown
     assert "| referral/en | 1 | 0 | - | - | - | - | 1/1 |" in markdown
     assert "| raindeer-small | 2 | 240 | 16 |" in markdown
     assert all(case.question not in markdown for case in QUESTIONS.cases)
     data = json.loads(json_path.read_text(encoding="utf-8"))
-    assert data["failed"] is False and data["groups"]["all"]["referrals_right"] == 1
+    assert data["failed"] is True and data["groups"]["all"]["referrals_right"] == 1
+    assert [(g["name"], g["passed"]) for g in data["gates"]] == [
+        ("engine_cases_matched", None),
+        ("referrals_right", False),
+        ("in_scope_referred_at_most", True),
+        ("failed_turns_at_most", True),
+        ("owner_rated_supported", None),
+    ]
     assert data["usage"] == {
         "raindeer-small": {"calls": 2, "prompt_tokens": 240, "completion_tokens": 16}
     }
@@ -139,6 +163,8 @@ def _evaluate(
 
     monkeypatch.setattr(cli._Run, "evaluate", evaluate)
     monkeypatch.setattr(cli, "REPORTS_DIR", tmp_path / "reports")
+    # No sheet: the owner's rating is unmeasured, whatever the repository's sheet holds.
+    monkeypatch.setattr(cli, "RATING_FILE", tmp_path / "owner-rating.yaml")
     suite = load_suite()
     return cli._evaluate(suite, QUESTIONS, None, "", "replay", (), rewrite=rewrite)  # type: ignore[arg-type]
 
@@ -148,15 +174,31 @@ def test_a_replay_must_reproduce_the_recorded_outcomes(
 ) -> None:
     outcomes = tmp_path / "outcomes.json"
     monkeypatch.setattr(cli, "OUTCOMES_FILE", outcomes)
-    write_outcomes(outcomes, outcomes_of([_referral("out-01", "tax")]))
+    write_outcomes(outcomes, outcomes_of(_passing()))
 
-    assert _evaluate(monkeypatch, tmp_path, [_referral("out-01", "tax")]) == 0
-    assert _evaluate(monkeypatch, tmp_path, [_referral("out-01", "union")]) == 1
+    assert _evaluate(monkeypatch, tmp_path, _passing()) == 0
+    assert _evaluate(monkeypatch, tmp_path, _passing("union")) == 1
     assert "1 outcome(s) differ from the recording: out-01" in capsys.readouterr().out
     assert all(
         p.name.endswith((".replay.local.md", ".replay.local.json"))
         for p in (tmp_path / "reports").iterdir()
     )
+
+
+def test_a_replay_that_reproduces_a_recording_under_a_gate_exits_1(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    failed = _run(_case("est-04", EstimateCase), ChatFailure(error=ChatErrorCode.AGENT_FAILED))
+    outcomes = tmp_path / "outcomes.json"
+    monkeypatch.setattr(cli, "OUTCOMES_FILE", outcomes)
+    write_outcomes(outcomes, outcomes_of([*_passing(), failed]))
+
+    assert _evaluate(monkeypatch, tmp_path, [*_passing(), failed]) == 1
+
+    printed = capsys.readouterr().out
+    assert "differ from the recording" not in printed
+    assert re.search(r"^failed turns\s+1\s+FAIL$", printed, flags=re.MULTILINE)
+    assert "suite v1: FAILED" in printed
 
 
 def test_a_recording_writes_each_case_as_it_ends(
@@ -198,11 +240,11 @@ def test_a_rewrite_writes_the_outcomes_and_the_committed_report_from_the_replay(
 ) -> None:
     outcomes = tmp_path / "outcomes.json"
     monkeypatch.setattr(cli, "OUTCOMES_FILE", outcomes)
-    recorded = outcomes_of([_referral("out-01", "tax")])
+    recorded = outcomes_of(_passing())
     del recorded["cases"]["out-01"]["written"]
     write_outcomes(outcomes, recorded)
 
-    assert _evaluate(monkeypatch, tmp_path, [_referral("out-01", "tax")], rewrite=True) == 0
+    assert _evaluate(monkeypatch, tmp_path, _passing(), rewrite=True) == 0
 
     found = read_outcomes(outcomes)
     assert found is not None and found["cases"]["out-01"]["written"] == []

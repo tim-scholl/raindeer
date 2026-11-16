@@ -13,16 +13,16 @@ the turns (`metrics.py`). All in one transaction that is rolled back.
 - `--only CASE`: with `--record` or `--live`, only these cases call the gateway; the others replay;
 - `--rating-sheet`: with a replay or `--record`, writes the owner's rating sheet for the run's
   sample (`rating.py`, task 11.10a), keeping the ratings of unchanged answers. Every replay and
-  recording reads the sheet back into the report, without a gate;
+  recording reads the sheet back into the report, against its gate (task 11.10b);
 - `--rewrite-outcomes`: a replay that, once it reproduces the recorded outcomes, writes them anew
   with what the outcomes have since kept besides (the written estimates' `benefit` and `month`)
   and the report under the recording's name. It calls no gateway.
 
 Writes `evals/reports/eval-what-if-<date>…` (`report.report_stem`). A spent budget or an
 unavailable model stops the run: the cassettes and outcomes recorded so far are kept, nothing is
-reported. Exit code: 0 when every invariant holds and a replay reproduces the recording, 1
-otherwise, 2 on bad usage, a missing setting, a case file the seeded file or the engine doesn't
-match, a database that already holds the corpus, or a stopped run.
+reported. Exit code: 0 when every invariant and gate holds (`metrics.py`) and a replay reproduces
+the recording, 1 otherwise, 2 on bad usage, a missing setting, a case file the seeded file or the
+engine doesn't match, a database that already holds the corpus, or a stopped run.
 """
 
 import argparse
@@ -198,7 +198,7 @@ def _evaluate(
     except RatingError as error:
         print(f"eval what_if: {error}", file=sys.stderr)
         return 2
-    metrics = compute(suite, runs)
+    metrics = compute(suite, runs, rating)
     info = RunInfo(
         started_at=started_at,
         suite_version=suite.version,
@@ -366,6 +366,9 @@ def _print_summary(suite: Suite, metrics: Metrics) -> None:
     for invariant in metrics.invariants:
         result = "pass" if invariant.passed else "FAIL"
         print(f"{invariant.label:65} {invariant.value:.3f}  {result}")
+    for gate in metrics.gates:
+        result = "FAIL" if gate.failed else "not run" if gate.passed is None else "pass"
+        print(f"{gate.label:65} {gate.shown:>5}  {result}")
     total = metrics.total
     print(
         f"engine cases matched {total.engine_matched}/{total.engine_cases}, estimate cases "
