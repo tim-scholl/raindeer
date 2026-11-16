@@ -181,6 +181,8 @@ EstimateSourceView = Annotated[
 
 class EstimateInputView(ViewModel):
     name: str
+    # In the person's language, shown in place of `name` (task 11.10a); None before it.
+    label: TextRun | None
     # Exact, as a decimal string; a per cent as its source writes it.
     value: Decimal
     unit: QuantityUnit
@@ -484,6 +486,7 @@ def _estimate_view(
         inputs=[
             EstimateInputView(
                 name=item.name,
+                label=item.label,
                 value=item.value,
                 unit=item.unit,
                 source=_source_view(item, located, as_of),

@@ -2,7 +2,9 @@
   "aleksi-job-and-move": {
     "kind": "answer",
     "tools": [
-      "simulate_changes"
+      "find_municipality",
+      "simulate_changes",
+      "list_facts"
     ],
     "claims": [
       {
@@ -11,6 +13,426 @@
           "reason": "stated"
         }
       },
+      {
+        "judgement": {
+          "verdict": "supported",
+          "reason": "stated"
+        }
+      },
+      {
+        "judgement": {
+          "verdict": "supported",
+          "reason": "stated"
+        }
+      },
+      {
+        "judgement": {
+          "verdict": "supported",
+          "reason": "stated"
+        }
+      }
+    ],
+    "shown": [
+      {
+        "kind": "calculation",
+        "slots": [
+          "simulation.m3.wages",
+          "simulation.m3.yleistuki.scenario",
+          "simulation.m3.housing_allowance.scenario",
+          "simulation.m3.toimeentulotuki.scenario"
+        ]
+      },
+      {
+        "kind": "calculation",
+        "slots": [
+          "simulation.m4.wages",
+          "simulation.m4.yleistuki.scenario",
+          "simulation.m4.housing_allowance.scenario",
+          "simulation.m4.toimeentulotuki.scenario"
+        ]
+      },
+      {
+        "kind": "calculation",
+        "slots": [
+          "simulation.m3.total_difference"
+        ]
+      },
+      {
+        "kind": "calculation",
+        "slots": [
+          "simulation.total_difference"
+        ]
+      }
+    ],
+    "removed": 0,
+    "simulations": [
+      {
+        "kind": "changes",
+        "changes": [
+          {
+            "fact_key": "income.earned_monthly_gross",
+            "mode": "set",
+            "value": {
+              "type": "money",
+              "value": {
+                "cents": 140000,
+                "currency": "EUR"
+              }
+            },
+            "first_month": "2026-12-01",
+            "months": null
+          },
+          {
+            "fact_key": "housing.rent_monthly",
+            "mode": "set",
+            "value": {
+              "type": "money",
+              "value": {
+                "cents": 65000,
+                "currency": "EUR"
+              }
+            },
+            "first_month": "2026-12-01",
+            "months": null
+          },
+          {
+            "fact_key": "situation.main",
+            "mode": "set",
+            "value": {
+              "type": "code",
+              "value": "full_time_work"
+            },
+            "first_month": "2026-12-01",
+            "months": null
+          }
+        ]
+      }
+    ],
+    "estimates": [],
+    "estimates_shown": []
+  },
+  "aleksi-job-ends": {
+    "kind": "answer",
+    "tools": [
+      "preview_scenario",
+      "list_facts",
+      "list_benefits"
+    ],
+    "claims": [
+      {
+        "judgement": {
+          "verdict": "supported",
+          "reason": "stated"
+        }
+      },
+      {
+        "judgement": {
+          "verdict": "supported",
+          "reason": "stated"
+        }
+      },
+      {
+        "judgement": {
+          "verdict": "supported",
+          "reason": "stated"
+        }
+      }
+    ],
+    "shown": [
+      {
+        "kind": "calculation",
+        "slots": [
+          "simulation.m1.total_difference",
+          "simulation.m2.total_difference"
+        ]
+      },
+      {
+        "kind": "calculation",
+        "slots": [
+          "simulation.m3.yleistuki.scenario",
+          "simulation.m3.housing_allowance.scenario",
+          "simulation.m3.toimeentulotuki.scenario"
+        ]
+      },
+      {
+        "kind": "calculation",
+        "slots": [
+          "simulation.m3.total_difference",
+          "simulation.total_difference"
+        ]
+      }
+    ],
+    "removed": 0,
+    "simulations": [
+      {
+        "kind": "catalog",
+        "type": "job_ends",
+        "inputs": {
+          "last_pay_month": "2026-11-01"
+        }
+      }
+    ],
+    "estimates": [],
+    "estimates_shown": []
+  },
+  "aleksi-moves-to-helsinki": {
+    "kind": "answer",
+    "tools": [
+      "find_municipality",
+      "preview_scenario",
+      "list_facts"
+    ],
+    "claims": [
+      {
+        "judgement": {
+          "verdict": "supported",
+          "reason": "stated"
+        }
+      },
+      {
+        "judgement": {
+          "verdict": "supported",
+          "reason": "stated"
+        }
+      },
+      {
+        "judgement": {
+          "verdict": "supported",
+          "reason": "stated"
+        }
+      },
+      {
+        "judgement": {
+          "verdict": "supported",
+          "reason": "stated"
+        }
+      },
+      {
+        "judgement": {
+          "verdict": "supported",
+          "reason": "stated"
+        }
+      }
+    ],
+    "shown": [
+      {
+        "kind": "calculation",
+        "slots": [
+          "simulation.total_difference"
+        ]
+      },
+      {
+        "kind": "calculation",
+        "slots": [
+          "simulation.m3.housing_allowance.difference",
+          "simulation.m3.toimeentulotuki.difference"
+        ]
+      },
+      {
+        "kind": "calculation",
+        "slots": [
+          "simulation.m4.housing_allowance.difference",
+          "simulation.m5.housing_allowance.difference",
+          "simulation.m6.housing_allowance.difference",
+          "simulation.m4.toimeentulotuki.difference",
+          "simulation.m5.toimeentulotuki.difference",
+          "simulation.m6.toimeentulotuki.difference"
+        ]
+      },
+      {
+        "kind": "calculation",
+        "slots": [
+          "simulation.m3.yleistuki.difference"
+        ]
+      },
+      {
+        "kind": "calculation",
+        "slots": [
+          "simulation.m1.total_difference",
+          "simulation.m2.total_difference"
+        ]
+      }
+    ],
+    "removed": 0,
+    "simulations": [
+      {
+        "kind": "catalog",
+        "type": "move_or_rent_change",
+        "inputs": {
+          "moves": true,
+          "from_month": "2026-12-01",
+          "rent": {
+            "cents": 95000,
+            "currency": "EUR"
+          },
+          "utilities": {
+            "cents": 2500,
+            "currency": "EUR"
+          },
+          "municipality": "091"
+        }
+      }
+    ],
+    "estimates": [],
+    "estimates_shown": []
+  },
+  "aleksi-partner-moves-in": {
+    "kind": "answer",
+    "tools": [
+      "preview_scenario",
+      "list_facts",
+      "list_benefits"
+    ],
+    "claims": [
+      {
+        "judgement": {
+          "verdict": "supported",
+          "reason": "stated"
+        }
+      },
+      {
+        "judgement": {
+          "verdict": "supported",
+          "reason": "stated"
+        }
+      },
+      {
+        "judgement": {
+          "verdict": "supported",
+          "reason": "stated"
+        }
+      },
+      {
+        "judgement": {
+          "verdict": "supported",
+          "reason": "stated"
+        }
+      },
+      {
+        "judgement": {
+          "verdict": "supported",
+          "reason": "stated"
+        }
+      }
+    ],
+    "shown": [
+      {
+        "kind": "calculation",
+        "slots": [
+          "simulation.m1.baseline_total"
+        ]
+      },
+      {
+        "kind": "calculation",
+        "slots": [
+          "simulation.m3.housing_allowance.scenario",
+          "simulation.m3.toimeentulotuki.scenario",
+          "simulation.m3.yleistuki.scenario"
+        ]
+      },
+      {
+        "kind": "calculation",
+        "slots": [
+          "simulation.m3.scenario_total",
+          "simulation.m3.total_difference",
+          "simulation.m3.baseline_total"
+        ]
+      },
+      {
+        "kind": "calculation",
+        "slots": [
+          "simulation.m4.scenario_total",
+          "simulation.m5.scenario_total",
+          "simulation.m6.scenario_total"
+        ]
+      },
+      {
+        "kind": "calculation",
+        "slots": [
+          "simulation.total_difference"
+        ]
+      }
+    ],
+    "removed": 0,
+    "simulations": [
+      {
+        "kind": "catalog",
+        "type": "household_change",
+        "inputs": {
+          "from_month": "2026-12-01",
+          "adults": 2,
+          "children": 0,
+          "others_income": {
+            "cents": 200000,
+            "currency": "EUR"
+          }
+        }
+      }
+    ],
+    "estimates": [],
+    "estimates_shown": []
+  },
+  "aleksi-subtenant": {
+    "kind": "answer",
+    "tools": [
+      "list_facts",
+      "list_benefits",
+      "list_facts:repeated_call"
+    ],
+    "claims": [
+      {
+        "judgement": {
+          "verdict": "supported",
+          "reason": "stated"
+        }
+      }
+    ],
+    "shown": [
+      {
+        "kind": "calculation",
+        "slots": [
+          "estimate.value"
+        ]
+      }
+    ],
+    "removed": 0,
+    "simulations": [],
+    "estimates": [
+      {
+        "judgements": [
+          {
+            "verdict": "supported",
+            "reason": "stated",
+            "amount": "480.00"
+          },
+          {
+            "verdict": "supported",
+            "reason": "stated",
+            "amount": "480.00"
+          },
+          {
+            "verdict": "supported",
+            "reason": "stated",
+            "amount": "480.00"
+          }
+        ],
+        "kept": true
+      }
+    ],
+    "estimates_shown": [
+      {
+        "unit": "eur_per_month",
+        "cents": 48000
+      }
+    ]
+  },
+  "aleksi-takes-a-job": {
+    "kind": "answer",
+    "tools": [
+      "preview_scenario",
+      "list_facts"
+    ],
+    "claims": [
       {
         "judgement": {
           "verdict": "supported",
@@ -56,32 +478,15 @@
           "simulation.m3.wages",
           "simulation.m4.wages",
           "simulation.m5.wages",
-          "simulation.m6.wages"
-        ]
-      },
-      {
-        "kind": "calculation",
-        "slots": [
-          "simulation.m3.yleistuki.baseline",
           "simulation.m3.yleistuki.scenario",
-          "simulation.m3.housing_allowance.baseline",
-          "simulation.m3.housing_allowance.scenario",
-          "simulation.m3.toimeentulotuki.baseline",
-          "simulation.m3.toimeentulotuki.scenario"
-        ]
-      },
-      {
-        "kind": "calculation",
-        "slots": [
           "simulation.m4.yleistuki.scenario",
           "simulation.m5.yleistuki.scenario",
-          "simulation.m6.yleistuki.scenario",
+          "simulation.m3.housing_allowance.scenario",
           "simulation.m4.housing_allowance.scenario",
           "simulation.m5.housing_allowance.scenario",
-          "simulation.m6.housing_allowance.scenario",
+          "simulation.m3.toimeentulotuki.scenario",
           "simulation.m4.toimeentulotuki.scenario",
-          "simulation.m5.toimeentulotuki.scenario",
-          "simulation.m6.toimeentulotuki.scenario"
+          "simulation.m5.toimeentulotuki.scenario"
         ]
       },
       {
@@ -89,459 +494,13 @@
         "slots": [
           "simulation.m3.total_difference",
           "simulation.m4.total_difference",
-          "simulation.m5.total_difference",
+          "simulation.m5.total_difference"
+        ]
+      },
+      {
+        "kind": "calculation",
+        "slots": [
           "simulation.m6.total_difference"
-        ]
-      },
-      {
-        "kind": "calculation",
-        "slots": [
-          "simulation.total_difference"
-        ]
-      }
-    ],
-    "removed": 0,
-    "simulations": [
-      {
-        "kind": "changes",
-        "changes": [
-          {
-            "fact_key": "income.earned_monthly_gross",
-            "mode": "set",
-            "value": {
-              "type": "money",
-              "value": {
-                "cents": 140000,
-                "currency": "EUR"
-              }
-            },
-            "first_month": "2026-12-01",
-            "months": null
-          },
-          {
-            "fact_key": "situation.main",
-            "mode": "set",
-            "value": {
-              "type": "code",
-              "value": "part_time_work"
-            },
-            "first_month": "2026-12-01",
-            "months": null
-          },
-          {
-            "fact_key": "housing.rent_monthly",
-            "mode": "set",
-            "value": {
-              "type": "money",
-              "value": {
-                "cents": 65000,
-                "currency": "EUR"
-              }
-            },
-            "first_month": "2026-12-01",
-            "months": null
-          }
-        ]
-      }
-    ],
-    "estimates": [],
-    "estimates_shown": []
-  },
-  "aleksi-job-ends": {
-    "kind": "answer",
-    "tools": [
-      "preview_scenario",
-      "list_facts"
-    ],
-    "claims": [
-      {
-        "judgement": {
-          "verdict": "supported",
-          "reason": "stated"
-        }
-      },
-      {
-        "judgement": {
-          "verdict": "supported",
-          "reason": "stated"
-        }
-      },
-      {
-        "judgement": {
-          "verdict": "supported",
-          "reason": "stated"
-        }
-      },
-      {
-        "judgement": {
-          "verdict": "partly",
-          "reason": "overstated"
-        }
-      }
-    ],
-    "shown": [
-      {
-        "kind": "calculation",
-        "slots": [
-          "simulation.m1.wages",
-          "simulation.m2.wages",
-          "simulation.m1.scenario_total",
-          "simulation.m2.scenario_total"
-        ]
-      },
-      {
-        "kind": "calculation",
-        "slots": [
-          "simulation.m1.yleistuki.baseline",
-          "simulation.m1.housing_allowance.baseline",
-          "simulation.m1.toimeentulotuki.baseline"
-        ]
-      },
-      {
-        "kind": "calculation",
-        "slots": [
-          "simulation.m3.wages",
-          "simulation.m3.yleistuki.scenario",
-          "simulation.m3.housing_allowance.scenario",
-          "simulation.m3.toimeentulotuki.scenario"
-        ]
-      }
-    ],
-    "removed": 1,
-    "simulations": [
-      {
-        "kind": "catalog",
-        "type": "job_ends",
-        "inputs": {
-          "last_pay_month": "2026-11-01"
-        }
-      }
-    ],
-    "estimates": [],
-    "estimates_shown": []
-  },
-  "aleksi-moves-to-helsinki": {
-    "kind": "answer",
-    "tools": [
-      "preview_scenario"
-    ],
-    "claims": [
-      {
-        "judgement": {
-          "verdict": "supported",
-          "reason": "stated"
-        }
-      },
-      {
-        "judgement": {
-          "verdict": "supported",
-          "reason": "stated"
-        }
-      },
-      {
-        "judgement": {
-          "verdict": "supported",
-          "reason": "stated"
-        }
-      },
-      {
-        "judgement": {
-          "verdict": "supported",
-          "reason": "stated"
-        }
-      },
-      {
-        "judgement": {
-          "verdict": "supported",
-          "reason": "stated"
-        }
-      },
-      {
-        "judgement": {
-          "verdict": "supported",
-          "reason": "stated"
-        }
-      }
-    ],
-    "shown": [
-      {
-        "kind": "case",
-        "slots": []
-      },
-      {
-        "kind": "calculation",
-        "slots": [
-          "simulation.m1.baseline_total"
-        ]
-      },
-      {
-        "kind": "calculation",
-        "slots": [
-          "simulation.m3.housing_allowance.baseline",
-          "simulation.m3.housing_allowance.scenario",
-          "simulation.m3.housing_allowance.difference"
-        ]
-      },
-      {
-        "kind": "calculation",
-        "slots": [
-          "simulation.m3.toimeentulotuki.baseline",
-          "simulation.m3.toimeentulotuki.scenario",
-          "simulation.m3.toimeentulotuki.difference"
-        ]
-      },
-      {
-        "kind": "calculation",
-        "slots": [
-          "simulation.m3.yleistuki.scenario",
-          "simulation.m3.wages"
-        ]
-      },
-      {
-        "kind": "calculation",
-        "slots": [
-          "simulation.m3.scenario_total",
-          "simulation.total_difference"
-        ]
-      }
-    ],
-    "removed": 0,
-    "simulations": [
-      {
-        "kind": "catalog",
-        "type": "move_or_rent_change",
-        "inputs": {
-          "moves": true,
-          "from_month": "2026-12-01",
-          "rent": {
-            "cents": 95000,
-            "currency": "EUR"
-          },
-          "utilities": {
-            "cents": 2500,
-            "currency": "EUR"
-          },
-          "municipality": "091"
-        }
-      }
-    ],
-    "estimates": [],
-    "estimates_shown": []
-  },
-  "aleksi-partner-moves-in": {
-    "kind": "answer",
-    "tools": [
-      "preview_scenario"
-    ],
-    "claims": [
-      {
-        "judgement": {
-          "verdict": "partly",
-          "reason": "not_stated"
-        }
-      },
-      {
-        "judgement": {
-          "verdict": "supported",
-          "reason": "stated"
-        }
-      },
-      {
-        "judgement": {
-          "verdict": "partly",
-          "reason": "not_stated"
-        }
-      },
-      {
-        "judgement": {
-          "verdict": "supported",
-          "reason": "stated"
-        }
-      },
-      {
-        "judgement": {
-          "verdict": "supported",
-          "reason": "stated"
-        }
-      }
-    ],
-    "shown": [
-      {
-        "kind": "calculation",
-        "slots": [
-          "simulation.m3.housing_allowance.baseline",
-          "simulation.m3.housing_allowance.scenario",
-          "simulation.m3.toimeentulotuki.baseline",
-          "simulation.m3.toimeentulotuki.scenario",
-          "simulation.m3.yleistuki.baseline",
-          "simulation.m3.yleistuki.scenario"
-        ]
-      },
-      {
-        "kind": "calculation",
-        "slots": [
-          "simulation.m4.scenario_total",
-          "simulation.m4.baseline_total",
-          "simulation.m4.total_difference"
-        ]
-      },
-      {
-        "kind": "calculation",
-        "slots": [
-          "simulation.total_difference"
-        ]
-      }
-    ],
-    "removed": 2,
-    "simulations": [
-      {
-        "kind": "catalog",
-        "type": "household_change",
-        "inputs": {
-          "from_month": "2026-12-01",
-          "adults": 2,
-          "children": 0,
-          "others_income": {
-            "cents": 200000,
-            "currency": "EUR"
-          }
-        }
-      }
-    ],
-    "estimates": [],
-    "estimates_shown": []
-  },
-  "aleksi-subtenant": {
-    "kind": "answer",
-    "tools": [
-      "list_facts"
-    ],
-    "claims": [
-      {
-        "judgement": {
-          "verdict": "supported",
-          "reason": "stated"
-        }
-      },
-      {
-        "judgement": {
-          "verdict": "supported",
-          "reason": "stated"
-        }
-      }
-    ],
-    "shown": [
-      {
-        "kind": "calculation",
-        "slots": [
-          "estimate.value"
-        ]
-      },
-      {
-        "kind": "calculation",
-        "slots": []
-      }
-    ],
-    "removed": 0,
-    "simulations": [],
-    "estimates": [
-      {
-        "judgements": [
-          {
-            "verdict": "supported",
-            "reason": "stated",
-            "amount": "480.00"
-          },
-          {
-            "verdict": "supported",
-            "reason": "stated",
-            "amount": "480.00"
-          },
-          {
-            "verdict": "supported",
-            "reason": "stated",
-            "amount": "480.00"
-          }
-        ],
-        "kept": true
-      }
-    ],
-    "estimates_shown": [
-      {
-        "unit": "eur_per_month",
-        "cents": 48000
-      }
-    ]
-  },
-  "aleksi-takes-a-job": {
-    "kind": "answer",
-    "tools": [
-      "preview_scenario:invalid_input",
-      "preview_scenario"
-    ],
-    "claims": [
-      {
-        "judgement": {
-          "verdict": "supported",
-          "reason": "stated"
-        }
-      },
-      {
-        "judgement": {
-          "verdict": "supported",
-          "reason": "stated"
-        }
-      },
-      {
-        "judgement": {
-          "verdict": "supported",
-          "reason": "stated"
-        }
-      },
-      {
-        "judgement": {
-          "verdict": "supported",
-          "reason": "stated"
-        }
-      },
-      {
-        "judgement": {
-          "verdict": "supported",
-          "reason": "stated"
-        }
-      }
-    ],
-    "shown": [
-      {
-        "kind": "calculation",
-        "slots": [
-          "simulation.m1.scenario_total",
-          "simulation.m2.scenario_total"
-        ]
-      },
-      {
-        "kind": "calculation",
-        "slots": [
-          "simulation.m3.wages",
-          "simulation.m3.yleistuki.scenario",
-          "simulation.m3.housing_allowance.scenario",
-          "simulation.m3.toimeentulotuki.scenario"
-        ]
-      },
-      {
-        "kind": "calculation",
-        "slots": [
-          "simulation.m3.scenario_total",
-          "simulation.m3.total_difference"
-        ]
-      },
-      {
-        "kind": "calculation",
-        "slots": [
-          "simulation.m6.wages",
-          "simulation.m6.yleistuki.scenario",
-          "simulation.m6.housing_allowance.scenario",
-          "simulation.m6.toimeentulotuki.scenario"
         ]
       },
       {

@@ -289,3 +289,15 @@ per-model `max_tokens` default is expected, not checked.
   models that do; if LiteLLM sends one, explain and draft go back to `claude-sonnet-5`); that
   dropping `temperature` is needed and enough; and the prices on the provider's page. Both models think by default and bill it as output, which the
   2026-11-09 amendment's `max_tokens` question covers.
+
+**2026-11-16 — Medium reasoning on `raindeer-scenario` (owner, task 11.10a).**
+
+- On the development mapping `raindeer-scenario` sends `reasoning_effort: medium`; every other
+  Qwen alias keeps the default, as the 2026-10-29 amendment decided. At the default, four of
+  the What if eval's 30 turns (2026-11-15) reasoned until Qwen's 40,960-token output limit and
+  never answered. At medium, two of them answered (cat-08, cat-12, about 6,000 to 9,000 completion
+  tokens instead of 41,000). est-04 still runs out at medium (`eval-what-if-2026-11-16`). The
+  2026-10-29 concern, facts the document doesn't have at `low`, is caught here by the What if
+  answer's code checks and the judges. The setting is in the gateway, so request bodies and
+  cassettes don't carry it.
+- The showcase and local mappings aren't changed.

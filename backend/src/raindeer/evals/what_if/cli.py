@@ -11,6 +11,9 @@ the turns (`metrics.py`). All in one transaction that is rolled back.
   writes each case's outcome as it ends;
 - `--live`: calls the gateway and writes no cassette;
 - `--only CASE`: with `--record` or `--live`, only these cases call the gateway; the others replay;
+- `--rating-sheet`: with a replay or `--record`, writes the owner's rating sheet for the run's
+  sample (`rating.py`, task 11.10a), keeping the ratings of unchanged answers. Every replay and
+  recording reads the sheet back into the report, without a gate;
 - `--rewrite-outcomes`: a replay that, once it reproduces the recorded outcomes, writes them anew
   with what the outcomes have since kept besides (the written estimates' `benefit` and `month`)
   and the report under the recording's name. It calls no gateway.
@@ -45,6 +48,7 @@ from raindeer.evals.agents.explain_cases import (
     corpus_client,
     services_on,
 )
+from raindeer.evals.agents.rating import RatingError
 from raindeer.evals.documents.paths import REPO_DIR
 from raindeer.evals.retrieval.report import EvalMode
 from raindeer.evals.retrieval.runner import CorpusNotEmptyError, ensure_empty, ingest_fixtures
@@ -63,6 +67,15 @@ from raindeer.evals.what_if.questions import (
     QuestionSet,
     WhatIfQuestion,
     load_questions,
+)
+from raindeer.evals.what_if.rating import (
+    RATING_FILE,
+    WhatIfRating,
+    read_sheet,
+    sample,
+    score,
+    sheet_of,
+    write_sheet,
 )
 from raindeer.evals.what_if.report import RunInfo, write_report
 from raindeer.evals.what_if.runner import ModelsStoppedError, SetMismatchError, run_cases
@@ -92,6 +105,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     mode: EvalMode = "record" if args.record else "live" if args.live else "replay"
     only: tuple[str, ...] = tuple(args.only or ())
     rewrite: bool = args.rewrite_outcomes
+    rating_sheet: bool = args.rating_sheet
+    if rating_sheet and mode == "live":
+        print(
+            "eval what_if: --rating-sheet rates a recorded run: replay or --record",
+            file=sys.stderr,
+        )
+        return 2
     if rewrite and mode != "replay":
         print("eval what_if: --rewrite-outcomes replays; it records nothing", file=sys.stderr)
         return 2
@@ -129,7 +149,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         return 2
     _migrate(database_url)
-    return _evaluate(suite, questions, settings, database_url, mode, only, rewrite=rewrite)
+    return _evaluate(
+        suite,
+        questions,
+        settings,
+        database_url,
+        mode,
+        only,
+        rewrite=rewrite,
+        rating_sheet=rating_sheet,
+    )
 
 
 def _evaluate(
@@ -141,6 +170,7 @@ def _evaluate(
     only: tuple[str, ...],
     *,
     rewrite: bool = False,
+    rating_sheet: bool = False,
 ) -> int:
     started_at = datetime.now(UTC)
     run = _Run(settings, database_url, mode, only)
@@ -163,6 +193,11 @@ def _evaluate(
     if rewrite and not reproduced:
         print("eval what_if: nothing rewritten", file=sys.stderr)
         return 1
+    try:
+        rating = _owner_rating(suite, runs, mode, write=rating_sheet)
+    except RatingError as error:
+        print(f"eval what_if: {error}", file=sys.stderr)
+        return 2
     metrics = compute(suite, runs)
     info = RunInfo(
         started_at=started_at,
@@ -172,10 +207,26 @@ def _evaluate(
         gateway=None if mode == "replay" else gateway_label(settings.llm_base_url),
         rewritten=rewrite,
     )
-    markdown_path, json_path = write_report(metrics, runs, info, REPORTS_DIR)
+    markdown_path, json_path = write_report(metrics, runs, info, REPORTS_DIR, rating)
     _print_summary(suite, metrics)
     print(f"report: {markdown_path}\n        {json_path}")
     return 1 if metrics.failed or not reproduced else 0
+
+
+def _owner_rating(
+    suite: Suite, runs: Sequence[CaseRun], mode: EvalMode, *, write: bool
+) -> WhatIfRating | None:
+    """The owner's rating of the run's sample; None for a live run, which rates nothing
+    recorded. Raises RatingError for a malformed sheet."""
+    if mode == "live":
+        return None
+    sampled = sample(runs, suite.owner_rating_sample)
+    sheet = read_sheet(RATING_FILE)
+    if write:
+        sheet = sheet_of(suite.version, sampled, sheet)
+        write_sheet(RATING_FILE, sheet)
+        print(f"rating sheet: {RATING_FILE} ({len(sheet.answers)} answers)")
+    return score(sheet, sampled)
 
 
 def _settings(mode: EvalMode, database_url: str) -> Settings | None:
@@ -343,6 +394,11 @@ def _parser() -> argparse.ArgumentParser:
         metavar="CASE",
         help="with --record or --live, call the gateway only for this case (cat-01); the "
         "others replay",
+    )
+    parser.add_argument(
+        "--rating-sheet",
+        action="store_true",
+        help="write the owner's rating sheet for this run's sample (replay or --record)",
     )
     parser.add_argument(
         "--rewrite-outcomes",

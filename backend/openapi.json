@@ -7582,6 +7582,16 @@
             "pattern": "^[a-z][a-z0-9_]*$",
             "title": "Name"
           },
+          "label": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TextRun"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "value": {
             "type": "string",
             "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
@@ -7627,6 +7637,7 @@
         "type": "object",
         "required": [
           "name",
+          "label",
           "value",
           "unit",
           "source"
@@ -7638,6 +7649,16 @@
           "name": {
             "type": "string",
             "title": "Name"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TextRun"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "value": {
             "type": "string",
@@ -7682,6 +7703,7 @@
         "type": "object",
         "required": [
           "name",
+          "label",
           "value",
           "unit",
           "source"
@@ -8022,6 +8044,16 @@
             "pattern": "^[a-z][a-z0-9_]*$",
             "title": "Name"
           },
+          "label": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TextRun"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "operation": {
             "$ref": "#/components/schemas/StepOperation"
           },
@@ -8071,6 +8103,7 @@
         "type": "object",
         "required": [
           "name",
+          "label",
           "operation",
           "operands",
           "places",

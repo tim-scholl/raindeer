@@ -5,7 +5,7 @@ from."""
 from pathlib import Path
 from typing import Final
 
-from pydantic import Field, NonNegativeFloat
+from pydantic import Field, NonNegativeFloat, PositiveInt
 
 from raindeer.evals.agents.refs import Golden, GoldenSetError, Text, load_file
 from raindeer.evals.documents.paths import REPO_DIR
@@ -39,6 +39,8 @@ class Suite(Golden):
     thresholds: Thresholds
     # By alias.
     prices: dict[str, Price]
+    # How many in-scope answers the owner's rating sheet samples (task 11.10a).
+    owner_rating_sample: PositiveInt
 
 
 def load_suite(path: Path = SUITE_FILE) -> Suite:

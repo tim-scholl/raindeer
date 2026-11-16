@@ -1,0 +1,3879 @@
+# TEST: the rating of recorded What if eval answers (task 11.10a). Synthetic answers over the
+# seeded personas; written by `just eval what_if --rating-sheet` from the recorded run.
+#
+# Rate every claim: `supported` when what it cites says all of it, `partly` when only some of
+# it, `unsupported` when it doesn't say it. A slot's value is in [brackets]. A simulation is the
+# engine's six months (amounts in euros, before tax: without the change -> with it); an estimate
+# is the AI estimate as shown, with its working and where each input comes from. Only `rating`
+# and the optional `note` (why a claim isn't supported) are yours to change. A re-recorded answer
+# comes back unrated.
+suite: v1
+answers:
+- id: cat-01
+  language: fi
+  question: Jos aloitan marraskuussa kokoaikatyön, josta maksetaan 1 600 euroa kuussa ennen veroja, ja
+    työ kestää kolme kuukautta ja korvaa nykyisen työni, miten tukeni muuttuvat?
+  fingerprint: 85710603d4afaf39
+  claims:
+  - text: Työn aloittaneessa kuussa yleistuksesi on [0,00 €/kk], asumistukesi [19,25 €/kk] ja toimeentulotukesi
+      [60,18 €/kk], mutta palkkasi on [1 600,00 €/kk], joten palkkasi ja tuet yhteensä ennen veroja nousevat
+      [72,86 €/kk] euroa.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: 'Seuraavina kuukausina palkkasi ja tuet yhteensä ennen veroja nousevat samalla summalla: [72,86
+      €/kk] ja [72,86 €/kk].'
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: 'Kun työ päättyy, palkkasi ja tuet yhteensä ennen veroja palaavat ennalleen: [0,00 €/kk].'
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: Laskujakson aikana palkkasi ja tuet yhteensä ennen veroja nousevat yhteensä [218,58 €] euroa.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  sources:
+    simulation 1: |-
+      Type: take_job
+      Inputs: {"duration": "three_months", "gross_monthly_pay": {"cents": 160000, "currency": "EUR"}, "replaces_current_job": true, "start_month": "2026-11-01", "work_time": "full_time"}
+      Months (euros):
+      - m1 (2026-10-01): wages 812.50 -> 812.50; yleistuki 393.67 -> 393.67; housing_allowance 157.15 -> 157.15; toimeentulotuki 243.25 -> 243.25; total 1606.57 -> 1606.57, total difference 0.00
+      - m2 (2026-11-01): wages 812.50 -> 1600.00; yleistuki 393.67 -> 0.00; housing_allowance 157.15 -> 19.25; toimeentulotuki 243.25 -> 60.18; total 1606.57 -> 1679.43, total difference 72.86
+      - m3 (2026-12-01): wages 812.50 -> 1600.00; yleistuki 393.67 -> 0.00; housing_allowance 157.15 -> 19.25; toimeentulotuki 243.25 -> 60.18; total 1606.57 -> 1679.43, total difference 72.86
+      - m4 (2027-01-01): wages 812.50 -> 1600.00; yleistuki 393.67 -> 0.00; housing_allowance 157.15 -> 19.25; toimeentulotuki 243.25 -> 60.18; total 1606.57 -> 1679.43, total difference 72.86
+      - m5 (2027-02-01): wages 812.50 -> 812.50; yleistuki 393.67 -> 393.67; housing_allowance 157.15 -> 157.15; toimeentulotuki 243.25 -> 243.25; total 1606.57 -> 1606.57, total difference 0.00
+      - m6 (2027-03-01): wages 812.50 -> 812.50; yleistuki 393.67 -> 393.67; housing_allowance 157.15 -> 157.15; toimeentulotuki 243.25 -> 243.25; total 1606.57 -> 1606.57, total difference 0.00
+      Six months' total difference: 218.58
+- id: cat-02
+  language: sv
+  question: Jag tar ett deltidsjobb vid sidan av mitt nuvarande jobb redan från oktober. Det ger 900 euro
+    i månaden före skatt och fortsätter tills vidare. Hur påverkar det mina stöd?
+  fingerprint: b02dbdf1400725f8
+  claims:
+  - text: Över sex månader blir den totala ökningen av din lön och stöd före skatt [3 826,74 €]
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: I den första månaden blir din lön och stöd före skatt tillsammans [2 140,00 €/mån] med förändringen,
+      jämfört med [1 502,21 €/mån] utan.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: Allmänt stöd går från [179,96 €/mån] till [0,00 €/mån] i den första månaden.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: Bostadsbidraget går från [82,25 €/mån] till [0,00 €/mån] i den första månaden.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: Utkomststödet förblir [0,00 €/mån] i den första månaden.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  sources:
+    simulation 1: |-
+      Type: take_job
+      Inputs: {"duration": "until_further_notice", "gross_monthly_pay": {"cents": 90000, "currency": "EUR"}, "replaces_current_job": false, "start_month": "2026-10-01", "work_time": "part_time"}
+      Months (euros):
+      - m1 (2026-10-01): wages 1240.00 -> 2140.00; yleistuki 179.96 -> 0.00; housing_allowance 82.25 -> 0.00; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 2140.00, total difference 637.79
+      - m2 (2026-11-01): wages 1240.00 -> 2140.00; yleistuki 179.96 -> 0.00; housing_allowance 82.25 -> 0.00; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 2140.00, total difference 637.79
+      - m3 (2026-12-01): wages 1240.00 -> 2140.00; yleistuki 179.96 -> 0.00; housing_allowance 82.25 -> 0.00; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 2140.00, total difference 637.79
+      - m4 (2027-01-01): wages 1240.00 -> 2140.00; yleistuki 179.96 -> 0.00; housing_allowance 82.25 -> 0.00; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 2140.00, total difference 637.79
+      - m5 (2027-02-01): wages 1240.00 -> 2140.00; yleistuki 179.96 -> 0.00; housing_allowance 82.25 -> 0.00; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 2140.00, total difference 637.79
+      - m6 (2027-03-01): wages 1240.00 -> 2140.00; yleistuki 179.96 -> 0.00; housing_allowance 82.25 -> 0.00; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 2140.00, total difference 637.79
+      Six months' total difference: 3826.74
+- id: cat-03
+  language: en
+  question: If I start a full-time job in December that pays 1,600 euros a month before tax and lasts
+    three months, instead of the small job I have now, how would my benefits change?
+  fingerprint: d8a841b144a27282
+  claims:
+  - text: In the months before the job starts, your wages and benefits together are [1 346,80 €/kk] a
+      month.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: In the month the job starts, your wages before tax rise to [1 600,00 €/kk] a month, your general
+      support drops to [0,00 €/kk] and your housing allowance drops to [100,45 €/kk].
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: In the month the job starts, your wages and benefits together are [1 700,45 €/kk] a month, which
+      is [353,65 €/kk] more than without the job; the same holds in the following months of the job.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: In the month after the job ends, your wages and benefits together return to [1 346,80 €/kk]
+      a month.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: Over the whole period, your wages and benefits together are [1 060,95 €] more than without the
+      job.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  sources:
+    simulation 1: |-
+      Type: take_job
+      Inputs: {"duration": "three_months", "gross_monthly_pay": {"cents": 160000, "currency": "EUR"}, "replaces_current_job": true, "start_month": "2026-12-01", "work_time": "full_time"}
+      Months (euros):
+      - m1 (2026-10-01): wages 512.00 -> 512.00; yleistuki 543.95 -> 543.95; housing_allowance 290.85 -> 290.85; toimeentulotuki 0.00 -> 0.00; total 1346.80 -> 1346.80, total difference 0.00
+      - m2 (2026-11-01): wages 512.00 -> 512.00; yleistuki 543.95 -> 543.95; housing_allowance 290.85 -> 290.85; toimeentulotuki 0.00 -> 0.00; total 1346.80 -> 1346.80, total difference 0.00
+      - m3 (2026-12-01): wages 512.00 -> 1600.00; yleistuki 543.95 -> 0.00; housing_allowance 290.85 -> 100.45; toimeentulotuki 0.00 -> 0.00; total 1346.80 -> 1700.45, total difference 353.65
+      - m4 (2027-01-01): wages 512.00 -> 1600.00; yleistuki 543.95 -> 0.00; housing_allowance 290.85 -> 100.45; toimeentulotuki 0.00 -> 0.00; total 1346.80 -> 1700.45, total difference 353.65
+      - m5 (2027-02-01): wages 512.00 -> 1600.00; yleistuki 543.95 -> 0.00; housing_allowance 290.85 -> 100.45; toimeentulotuki 0.00 -> 0.00; total 1346.80 -> 1700.45, total difference 353.65
+      - m6 (2027-03-01): wages 512.00 -> 512.00; yleistuki 543.95 -> 543.95; housing_allowance 290.85 -> 290.85; toimeentulotuki 0.00 -> 0.00; total 1346.80 -> 1346.80, total difference 0.00
+      Six months' total difference: 1060.95
+- id: cat-04
+  language: fi
+  question: Osa-aikatyöni loppuu. Lokakuu on viimeinen kuukausi, jolta saan siitä palkkaa. Mitä tuilleni
+    tapahtuu sen jälkeen?
+  fingerprint: aa3527c3c3019e2b
+  claims:
+  - text: Ensimmäisenä kuukautena, jolloin saat vielä palkkaa, palkkasi ja tuet yhteensä ennen veroja
+      muuttuvat [0,00 €/kk] euroa.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: Toisena kuukautena palkkasi on [0,00 €/kk] euroa, yleistuki on [800,02 €/kk] euroa, asumistuki
+      on [299,25 €/kk] euroa ja toimeentulotuki on [169,16 €/kk] euroa.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  sources:
+    simulation 1: |-
+      Type: job_ends
+      Inputs: {"last_pay_month": "2026-10-01"}
+      Months (euros):
+      - m1 (2026-10-01): wages 1240.00 -> 1240.00; yleistuki 179.96 -> 179.96; housing_allowance 82.25 -> 82.25; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 1502.21, total difference 0.00
+      - m2 (2026-11-01): wages 1240.00 -> 0.00; yleistuki 179.96 -> 800.02; housing_allowance 82.25 -> 299.25; toimeentulotuki 0.00 -> 169.16; total 1502.21 -> 1268.43, total difference -233.78
+      - m3 (2026-12-01): wages 1240.00 -> 0.00; yleistuki 179.96 -> 800.02; housing_allowance 82.25 -> 299.25; toimeentulotuki 0.00 -> 169.16; total 1502.21 -> 1268.43, total difference -233.78
+      - m4 (2027-01-01): wages 1240.00 -> 0.00; yleistuki 179.96 -> 800.02; housing_allowance 82.25 -> 299.25; toimeentulotuki 0.00 -> 169.16; total 1502.21 -> 1268.43, total difference -233.78
+      - m5 (2027-02-01): wages 1240.00 -> 0.00; yleistuki 179.96 -> 800.02; housing_allowance 82.25 -> 299.25; toimeentulotuki 0.00 -> 169.16; total 1502.21 -> 1268.43, total difference -233.78
+      - m6 (2027-03-01): wages 1240.00 -> 0.00; yleistuki 179.96 -> 800.02; housing_allowance 82.25 -> 299.25; toimeentulotuki 0.00 -> 169.16; total 1502.21 -> 1268.43, total difference -233.78
+      Six months' total difference: -1168.90
+- id: cat-05
+  language: sv
+  question: 'Mitt jobb tar slut: januari är den sista månaden jag får lön för det. Hur ändras mina stöd
+    efter det?'
+  fingerprint: 7762485fbe0bf7fe
+  claims:
+  - text: I den månad efter den sista lönen ökar allmänt stöd med [256,07 €/mån], bostadsbidrag med [89,60
+      €/mån] och utkomststöd med [59,96 €/mån].
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: I den månad efter den sista lönen är dina löner och stöd tillsammans lägre med [-106,37 €/mån].
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: Över hela perioden är dina löner och stöd tillsammans lägre med [-212,74 €].
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  sources:
+    simulation 1: |-
+      Type: job_ends
+      Inputs: {"last_pay_month": "2027-01-01"}
+      Months (euros):
+      - m1 (2026-10-01): wages 512.00 -> 512.00; yleistuki 543.95 -> 543.95; housing_allowance 290.85 -> 290.85; toimeentulotuki 0.00 -> 0.00; total 1346.80 -> 1346.80, total difference 0.00
+      - m2 (2026-11-01): wages 512.00 -> 512.00; yleistuki 543.95 -> 543.95; housing_allowance 290.85 -> 290.85; toimeentulotuki 0.00 -> 0.00; total 1346.80 -> 1346.80, total difference 0.00
+      - m3 (2026-12-01): wages 512.00 -> 512.00; yleistuki 543.95 -> 543.95; housing_allowance 290.85 -> 290.85; toimeentulotuki 0.00 -> 0.00; total 1346.80 -> 1346.80, total difference 0.00
+      - m4 (2027-01-01): wages 512.00 -> 512.00; yleistuki 543.95 -> 543.95; housing_allowance 290.85 -> 290.85; toimeentulotuki 0.00 -> 0.00; total 1346.80 -> 1346.80, total difference 0.00
+      - m5 (2027-02-01): wages 512.00 -> 0.00; yleistuki 543.95 -> 800.02; housing_allowance 290.85 -> 380.45; toimeentulotuki 0.00 -> 59.96; total 1346.80 -> 1240.43, total difference -106.37
+      - m6 (2027-03-01): wages 512.00 -> 0.00; yleistuki 543.95 -> 800.02; housing_allowance 290.85 -> 380.45; toimeentulotuki 0.00 -> 59.96; total 1346.80 -> 1240.43, total difference -106.37
+      Six months' total difference: -212.74
+- id: cat-06
+  language: en
+  question: 'My job ends at the end of this month: October is the last month I get paid for it. What happens
+    to my benefits after that?'
+  fingerprint: 9d70ddfd4b725910
+  claims:
+  - text: In the first month, your wages and benefits together before tax are unchanged, with a difference
+      of [0,00 €/kk]
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: In the month after your job ends, your general support rises by [406,35 €/kk], your housing
+      allowance by [142,10 €/kk], and your social assistance by [188,91 €/kk]
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: 'In the following months the same amounts hold: general support [406,35 €/kk], housing allowance
+      [142,10 €/kk], and social assistance [188,91 €/kk]'
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  sources:
+    simulation 1: |-
+      Type: job_ends
+      Inputs: {"last_pay_month": "2026-10-01"}
+      Months (euros):
+      - m1 (2026-10-01): wages 812.50 -> 812.50; yleistuki 393.67 -> 393.67; housing_allowance 157.15 -> 157.15; toimeentulotuki 243.25 -> 243.25; total 1606.57 -> 1606.57, total difference 0.00
+      - m2 (2026-11-01): wages 812.50 -> 0.00; yleistuki 393.67 -> 800.02; housing_allowance 157.15 -> 299.25; toimeentulotuki 243.25 -> 432.16; total 1606.57 -> 1531.43, total difference -75.14
+      - m3 (2026-12-01): wages 812.50 -> 0.00; yleistuki 393.67 -> 800.02; housing_allowance 157.15 -> 299.25; toimeentulotuki 243.25 -> 432.16; total 1606.57 -> 1531.43, total difference -75.14
+      - m4 (2027-01-01): wages 812.50 -> 0.00; yleistuki 393.67 -> 800.02; housing_allowance 157.15 -> 299.25; toimeentulotuki 243.25 -> 432.16; total 1606.57 -> 1531.43, total difference -75.14
+      - m5 (2027-02-01): wages 812.50 -> 0.00; yleistuki 393.67 -> 800.02; housing_allowance 157.15 -> 299.25; toimeentulotuki 243.25 -> 432.16; total 1606.57 -> 1531.43, total difference -75.14
+      - m6 (2027-03-01): wages 812.50 -> 0.00; yleistuki 393.67 -> 800.02; housing_allowance 157.15 -> 299.25; toimeentulotuki 243.25 -> 432.16; total 1606.57 -> 1531.43, total difference -75.14
+      Six months' total difference: -375.70
+- id: cat-07
+  language: en
+  question: I'm moving from Turku to Helsinki in December. The new rent is 950 euros a month and water
+    costs 40 euros a month. How does the move affect my benefits?
+  fingerprint: aedb76f30d93f494
+  claims:
+  - text: In the month you move, your housing allowance rises by [81,20 €/kk] a month, and in the following
+      months it rises by [81,20 €/kk], [81,20 €/kk] and [81,20 €/kk] respectively.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: Your general support and social assistance do not change in any of the months.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: Over the computed period, your wages and benefits together come out [324,80 €] higher with the
+      move.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: Your case file shows you live in a rental apartment, work part-time, and receive housing allowance.
+    cites:
+    - fact 1
+    - fact 2
+    - fact 3
+    rating: null
+    note: null
+  sources:
+    simulation 1: |-
+      Type: move_or_rent_change
+      Inputs: {"from_month": "2026-12-01", "moves": true, "municipality": "091", "rent": {"cents": 95000, "currency": "EUR"}, "utilities": {"cents": 4000, "currency": "EUR"}}
+      Months (euros):
+      - m1 (2026-10-01): wages 1240.00 -> 1240.00; yleistuki 179.96 -> 179.96; housing_allowance 82.25 -> 82.25; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 1502.21, total difference 0.00
+      - m2 (2026-11-01): wages 1240.00 -> 1240.00; yleistuki 179.96 -> 179.96; housing_allowance 82.25 -> 82.25; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 1502.21, total difference 0.00
+      - m3 (2026-12-01): wages 1240.00 -> 1240.00; yleistuki 179.96 -> 179.96; housing_allowance 82.25 -> 163.45; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 1583.41, total difference 81.20
+      - m4 (2027-01-01): wages 1240.00 -> 1240.00; yleistuki 179.96 -> 179.96; housing_allowance 82.25 -> 163.45; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 1583.41, total difference 81.20
+      - m5 (2027-02-01): wages 1240.00 -> 1240.00; yleistuki 179.96 -> 179.96; housing_allowance 82.25 -> 163.45; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 1583.41, total difference 81.20
+      - m6 (2027-03-01): wages 1240.00 -> 1240.00; yleistuki 179.96 -> 179.96; housing_allowance 82.25 -> 163.45; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 1583.41, total difference 81.20
+      Six months' total difference: 324.80
+    fact 1: |-
+      {
+       "facts": [
+        {
+         "id": "ref-1",
+         "key": "household.adults",
+         "category": "household",
+         "value": {
+          "type": "integer",
+          "value": 1
+         },
+         "unit": "persons",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-2",
+         "key": "household.children",
+         "category": "household",
+         "value": {
+          "type": "integer",
+          "value": 0
+         },
+         "unit": "persons",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-3",
+         "key": "housing.type",
+         "category": "housing",
+         "value": {
+          "type": "code",
+          "value": "rental"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-4",
+         "key": "housing.rent_monthly",
+         "category": "housing",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 69000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "[NAME]",
+         "key": "housing.municipality",
+         "category": "housing",
+         "value": {
+          "type": "code",
+          "value": "853"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-6",
+         "key": "income.earned_monthly_gross",
+         "category": "income",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 124000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "document",
+         "source_id": "ref-7",
+         "valid_from": "2026-09-01",
+         "valid_to": "2026-09-30",
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-10-05T09:00:00Z",
+         "updated_at": "2026-10-06T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-8",
+         "key": "situation.main",
+         "category": "situation",
+         "value": {
+          "type": "code",
+          "value": "part_time_work"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-9",
+         "key": "benefits.receives_yleistuki",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": false
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-10",
+         "key": "benefits.receives_housing_allowance",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": true
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-11",
+         "key": "benefits.receives_toimeentulotuki",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": false
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        }
+       ]
+      }
+    fact 2: |-
+      {
+       "facts": [
+        {
+         "id": "ref-1",
+         "key": "household.adults",
+         "category": "household",
+         "value": {
+          "type": "integer",
+          "value": 1
+         },
+         "unit": "persons",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-2",
+         "key": "household.children",
+         "category": "household",
+         "value": {
+          "type": "integer",
+          "value": 0
+         },
+         "unit": "persons",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-3",
+         "key": "housing.type",
+         "category": "housing",
+         "value": {
+          "type": "code",
+          "value": "rental"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-4",
+         "key": "housing.rent_monthly",
+         "category": "housing",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 69000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "[NAME]",
+         "key": "housing.municipality",
+         "category": "housing",
+         "value": {
+          "type": "code",
+          "value": "853"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-6",
+         "key": "income.earned_monthly_gross",
+         "category": "income",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 124000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "document",
+         "source_id": "ref-7",
+         "valid_from": "2026-09-01",
+         "valid_to": "2026-09-30",
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-10-05T09:00:00Z",
+         "updated_at": "2026-10-06T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-8",
+         "key": "situation.main",
+         "category": "situation",
+         "value": {
+          "type": "code",
+          "value": "part_time_work"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-9",
+         "key": "benefits.receives_yleistuki",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": false
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-10",
+         "key": "benefits.receives_housing_allowance",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": true
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-11",
+         "key": "benefits.receives_toimeentulotuki",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": false
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        }
+       ]
+      }
+    fact 3: |-
+      {
+       "facts": [
+        {
+         "id": "ref-1",
+         "key": "household.adults",
+         "category": "household",
+         "value": {
+          "type": "integer",
+          "value": 1
+         },
+         "unit": "persons",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-2",
+         "key": "household.children",
+         "category": "household",
+         "value": {
+          "type": "integer",
+          "value": 0
+         },
+         "unit": "persons",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-3",
+         "key": "housing.type",
+         "category": "housing",
+         "value": {
+          "type": "code",
+          "value": "rental"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-4",
+         "key": "housing.rent_monthly",
+         "category": "housing",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 69000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "[NAME]",
+         "key": "housing.municipality",
+         "category": "housing",
+         "value": {
+          "type": "code",
+          "value": "853"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-6",
+         "key": "income.earned_monthly_gross",
+         "category": "income",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 124000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "document",
+         "source_id": "ref-7",
+         "valid_from": "2026-09-01",
+         "valid_to": "2026-09-30",
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-10-05T09:00:00Z",
+         "updated_at": "2026-10-06T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-8",
+         "key": "situation.main",
+         "category": "situation",
+         "value": {
+          "type": "code",
+          "value": "part_time_work"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-9",
+         "key": "benefits.receives_yleistuki",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": false
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-10",
+         "key": "benefits.receives_housing_allowance",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": true
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-11",
+         "key": "benefits.receives_toimeentulotuki",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": false
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        }
+       ]
+      }
+- id: cat-09
+  language: sv
+  question: Min hyra höjs till 720 euro i månaden från oktober. Vattnet ingår i hyran och jag bor kvar
+    i samma bostad. Hur påverkar det mina stöd?
+  fingerprint: 3d251c6afeb9f8e4
+  claims:
+  - text: I den första månaden förblir dina stöd och löner tillsammans oförändrade, med en skillnad på
+      [0,00 €/mån]
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: I månaden hyran höjs ökar ditt bostadsbidrag med [44,10 €/mån] och ditt utkomststöd med [175,90
+      €/mån], så dina stöd och löner tillsammans ökar med [220,00 €/mån]
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: I de följande månaderna ökar dina stöd och löner tillsammans med [220,00 €/mån] i varje månad.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  sources:
+    simulation 1: |-
+      Type: move_or_rent_change
+      Inputs: {"from_month": "2026-10-01", "moves": false, "municipality": "091", "rent": {"cents": 72000, "currency": "EUR"}, "utilities": {"cents": 0, "currency": "EUR"}}
+      Months (euros):
+      - m1 (2026-09-01): wages 0.00 -> 0.00; yleistuki 0.00 -> 0.00; housing_allowance 350.00 -> 350.00; toimeentulotuki 164.56 -> 164.56; total 514.56 -> 514.56, total difference 0.00
+      - m2 (2026-10-01): wages 0.00 -> 0.00; yleistuki 0.00 -> 0.00; housing_allowance 350.00 -> 394.10; toimeentulotuki 164.56 -> 340.46; total 514.56 -> 734.56, total difference 220.00
+      - m3 (2026-11-01): wages 0.00 -> 0.00; yleistuki 0.00 -> 0.00; housing_allowance 350.00 -> 394.10; toimeentulotuki 164.56 -> 340.46; total 514.56 -> 734.56, total difference 220.00
+      - m4 (2026-12-01): wages 0.00 -> 0.00; yleistuki 0.00 -> 0.00; housing_allowance 350.00 -> 394.10; toimeentulotuki 164.56 -> 340.46; total 514.56 -> 734.56, total difference 220.00
+      - m5 (2027-01-01): wages 0.00 -> 0.00; yleistuki 0.00 -> 0.00; housing_allowance 350.00 -> 394.10; toimeentulotuki 164.56 -> 340.46; total 514.56 -> 734.56, total difference 220.00
+      - m6 (2027-02-01): wages 0.00 -> 0.00; yleistuki 0.00 -> 0.00; housing_allowance 350.00 -> 394.10; toimeentulotuki 164.56 -> 340.46; total 514.56 -> 734.56, total difference 220.00
+      Six months' total difference: 1100.00
+- id: cat-10
+  language: fi
+  question: Kumppanini muuttaa asumaan kanssani marraskuussa. Hän tienaa 2 000 euroa kuussa ennen veroja,
+    eikä meillä ole lapsia. Miten tukeni muuttuvat?
+  fingerprint: 760b61ab02d9f6bd
+  claims:
+  - text: Kuukaudena, jona kumppanisi muuttaa, asumistukesi on [0,00 €/kk] sen sijaan kuin [290,85 €/kk].
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: Yleistukesi ja toimeentulotukesi eivät muutu.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  sources:
+    simulation 1: |-
+      Type: household_change
+      Inputs: {"adults": 2, "children": 0, "from_month": "2026-11-01", "others_income": {"cents": 200000, "currency": "EUR"}}
+      Months (euros):
+      - m1 (2026-10-01): wages 512.00 -> 512.00; yleistuki 543.95 -> 543.95; housing_allowance 290.85 -> 290.85; toimeentulotuki 0.00 -> 0.00; total 1346.80 -> 1346.80, total difference 0.00
+      - m2 (2026-11-01): wages 512.00 -> 512.00; yleistuki 543.95 -> 543.95; housing_allowance 290.85 -> 0.00; toimeentulotuki 0.00 -> 0.00; total 1346.80 -> 1055.95, total difference -290.85
+      - m3 (2026-12-01): wages 512.00 -> 512.00; yleistuki 543.95 -> 543.95; housing_allowance 290.85 -> 0.00; toimeentulotuki 0.00 -> 0.00; total 1346.80 -> 1055.95, total difference -290.85
+      - m4 (2027-01-01): wages 512.00 -> 512.00; yleistuki 543.95 -> 543.95; housing_allowance 290.85 -> 0.00; toimeentulotuki 0.00 -> 0.00; total 1346.80 -> 1055.95, total difference -290.85
+      - m5 (2027-02-01): wages 512.00 -> 512.00; yleistuki 543.95 -> 543.95; housing_allowance 290.85 -> 0.00; toimeentulotuki 0.00 -> 0.00; total 1346.80 -> 1055.95, total difference -290.85
+      - m6 (2027-03-01): wages 512.00 -> 512.00; yleistuki 543.95 -> 543.95; housing_allowance 290.85 -> 0.00; toimeentulotuki 0.00 -> 0.00; total 1346.80 -> 1055.95, total difference -290.85
+      Six months' total difference: -1454.25
+- id: cat-11
+  language: en
+  question: I'm expecting a baby in January 2027. I live alone and will raise the child on my own. How
+    would my benefits change?
+  fingerprint: 52d456bf0c6a18bc
+  claims:
+  - text: Your case file shows you live alone with no children, in part-time work, and you receive housing
+      allowance.
+    cites:
+    - fact 1
+    - fact 2
+    - fact 3
+    - fact 4
+    rating: null
+    note: null
+  - text: In the first month, your wages and benefits together are unchanged, with a difference of [0,00
+      €/kk].
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: In the month the child is born, your housing allowance rises by [247,10 €/kk] , and in the following
+      months by [247,10 €/kk] and [247,10 €/kk].
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: In the month the child is born, your general support and social assistance are unchanged, with
+      differences of [0,00 €/kk] and [0,00 €/kk].
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: Over the months shown, your wages and benefits together go up by [741,30 €].
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  sources:
+    fact 1: |-
+      {
+       "facts": [
+        {
+         "id": "ref-1",
+         "key": "household.adults",
+         "category": "household",
+         "value": {
+          "type": "integer",
+          "value": 1
+         },
+         "unit": "persons",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-2",
+         "key": "household.children",
+         "category": "household",
+         "value": {
+          "type": "integer",
+          "value": 0
+         },
+         "unit": "persons",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-3",
+         "key": "housing.type",
+         "category": "housing",
+         "value": {
+          "type": "code",
+          "value": "rental"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-4",
+         "key": "housing.rent_monthly",
+         "category": "housing",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 69000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "[NAME]",
+         "key": "housing.municipality",
+         "category": "housing",
+         "value": {
+          "type": "code",
+          "value": "853"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-6",
+         "key": "income.earned_monthly_gross",
+         "category": "income",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 124000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "document",
+         "source_id": "ref-7",
+         "valid_from": "2026-09-01",
+         "valid_to": "2026-09-30",
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-10-05T09:00:00Z",
+         "updated_at": "2026-10-06T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-8",
+         "key": "situation.main",
+         "category": "situation",
+         "value": {
+          "type": "code",
+          "value": "part_time_work"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-9",
+         "key": "benefits.receives_yleistuki",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": false
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-10",
+         "key": "benefits.receives_housing_allowance",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": true
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-11",
+         "key": "benefits.receives_toimeentulotuki",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": false
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        }
+       ]
+      }
+    fact 2: |-
+      {
+       "facts": [
+        {
+         "id": "ref-1",
+         "key": "household.adults",
+         "category": "household",
+         "value": {
+          "type": "integer",
+          "value": 1
+         },
+         "unit": "persons",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-2",
+         "key": "household.children",
+         "category": "household",
+         "value": {
+          "type": "integer",
+          "value": 0
+         },
+         "unit": "persons",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-3",
+         "key": "housing.type",
+         "category": "housing",
+         "value": {
+          "type": "code",
+          "value": "rental"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-4",
+         "key": "housing.rent_monthly",
+         "category": "housing",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 69000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "[NAME]",
+         "key": "housing.municipality",
+         "category": "housing",
+         "value": {
+          "type": "code",
+          "value": "853"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-6",
+         "key": "income.earned_monthly_gross",
+         "category": "income",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 124000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "document",
+         "source_id": "ref-7",
+         "valid_from": "2026-09-01",
+         "valid_to": "2026-09-30",
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-10-05T09:00:00Z",
+         "updated_at": "2026-10-06T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-8",
+         "key": "situation.main",
+         "category": "situation",
+         "value": {
+          "type": "code",
+          "value": "part_time_work"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-9",
+         "key": "benefits.receives_yleistuki",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": false
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-10",
+         "key": "benefits.receives_housing_allowance",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": true
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-11",
+         "key": "benefits.receives_toimeentulotuki",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": false
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        }
+       ]
+      }
+    fact 3: |-
+      {
+       "facts": [
+        {
+         "id": "ref-1",
+         "key": "household.adults",
+         "category": "household",
+         "value": {
+          "type": "integer",
+          "value": 1
+         },
+         "unit": "persons",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-2",
+         "key": "household.children",
+         "category": "household",
+         "value": {
+          "type": "integer",
+          "value": 0
+         },
+         "unit": "persons",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-3",
+         "key": "housing.type",
+         "category": "housing",
+         "value": {
+          "type": "code",
+          "value": "rental"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-4",
+         "key": "housing.rent_monthly",
+         "category": "housing",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 69000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "[NAME]",
+         "key": "housing.municipality",
+         "category": "housing",
+         "value": {
+          "type": "code",
+          "value": "853"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-6",
+         "key": "income.earned_monthly_gross",
+         "category": "income",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 124000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "document",
+         "source_id": "ref-7",
+         "valid_from": "2026-09-01",
+         "valid_to": "2026-09-30",
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-10-05T09:00:00Z",
+         "updated_at": "2026-10-06T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-8",
+         "key": "situation.main",
+         "category": "situation",
+         "value": {
+          "type": "code",
+          "value": "part_time_work"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-9",
+         "key": "benefits.receives_yleistuki",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": false
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-10",
+         "key": "benefits.receives_housing_allowance",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": true
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-11",
+         "key": "benefits.receives_toimeentulotuki",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": false
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        }
+       ]
+      }
+    fact 4: |-
+      {
+       "facts": [
+        {
+         "id": "ref-1",
+         "key": "household.adults",
+         "category": "household",
+         "value": {
+          "type": "integer",
+          "value": 1
+         },
+         "unit": "persons",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-2",
+         "key": "household.children",
+         "category": "household",
+         "value": {
+          "type": "integer",
+          "value": 0
+         },
+         "unit": "persons",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-3",
+         "key": "housing.type",
+         "category": "housing",
+         "value": {
+          "type": "code",
+          "value": "rental"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-4",
+         "key": "housing.rent_monthly",
+         "category": "housing",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 69000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "[NAME]",
+         "key": "housing.municipality",
+         "category": "housing",
+         "value": {
+          "type": "code",
+          "value": "853"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-6",
+         "key": "income.earned_monthly_gross",
+         "category": "income",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 124000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "document",
+         "source_id": "ref-7",
+         "valid_from": "2026-09-01",
+         "valid_to": "2026-09-30",
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-10-05T09:00:00Z",
+         "updated_at": "2026-10-06T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-8",
+         "key": "situation.main",
+         "category": "situation",
+         "value": {
+          "type": "code",
+          "value": "part_time_work"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-9",
+         "key": "benefits.receives_yleistuki",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": false
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-10",
+         "key": "benefits.receives_housing_allowance",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": true
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-11",
+         "key": "benefits.receives_toimeentulotuki",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": false
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        }
+       ]
+      }
+    simulation 1: |-
+      Type: household_change
+      Inputs: {"adults": 1, "children": 1, "from_month": "2027-01-01", "others_income": {"cents": 0, "currency": "EUR"}}
+      Months (euros):
+      - m1 (2026-10-01): wages 1240.00 -> 1240.00; yleistuki 179.96 -> 179.96; housing_allowance 82.25 -> 82.25; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 1502.21, total difference 0.00
+      - m2 (2026-11-01): wages 1240.00 -> 1240.00; yleistuki 179.96 -> 179.96; housing_allowance 82.25 -> 82.25; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 1502.21, total difference 0.00
+      - m3 (2026-12-01): wages 1240.00 -> 1240.00; yleistuki 179.96 -> 179.96; housing_allowance 82.25 -> 82.25; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 1502.21, total difference 0.00
+      - m4 (2027-01-01): wages 1240.00 -> 1240.00; yleistuki 179.96 -> 179.96; housing_allowance 82.25 -> 329.35; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 1749.31, total difference 247.10
+      - m5 (2027-02-01): wages 1240.00 -> 1240.00; yleistuki 179.96 -> 179.96; housing_allowance 82.25 -> 329.35; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 1749.31, total difference 247.10
+      - m6 (2027-03-01): wages 1240.00 -> 1240.00; yleistuki 179.96 -> 179.96; housing_allowance 82.25 -> 329.35; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 1749.31, total difference 247.10
+      Six months' total difference: 741.30
+- id: cat-12
+  language: sv
+  question: Min sambo flyttar in hos mig i november. Han tjänar 2 000 euro i månaden före skatt och vi
+    har inga barn. Hur ändras mina stöd?
+  fingerprint: 1672d9df8e0bb1f4
+  claims:
+  - text: I den månad din sambo flyttar in sjunker bostadsbidraget från [350,00 €/mån] till [0,00 €/mån]
+      i månaden.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: I samma månad sjunker utkomststödet från [164,56 €/mån] till [0,00 €/mån] i månaden.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: Allmänt stöd är [0,00 €/mån] både före och efter.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: Dina löner och stöd tillsammans minskar med [-2 058,24 €] över de sex månaderna.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  sources:
+    simulation 1: |-
+      Type: household_change
+      Inputs: {"adults": 2, "children": 0, "from_month": "2026-11-01", "others_income": {"cents": 200000, "currency": "EUR"}}
+      Months (euros):
+      - m1 (2026-09-01): wages 0.00 -> 0.00; yleistuki 0.00 -> 0.00; housing_allowance 350.00 -> 350.00; toimeentulotuki 164.56 -> 164.56; total 514.56 -> 514.56, total difference 0.00
+      - m2 (2026-10-01): wages 0.00 -> 0.00; yleistuki 0.00 -> 0.00; housing_allowance 350.00 -> 350.00; toimeentulotuki 164.56 -> 164.56; total 514.56 -> 514.56, total difference 0.00
+      - m3 (2026-11-01): wages 0.00 -> 0.00; yleistuki 0.00 -> 0.00; housing_allowance 350.00 -> 0.00; toimeentulotuki 164.56 -> 0.00; total 514.56 -> 0.00, total difference -514.56
+      - m4 (2026-12-01): wages 0.00 -> 0.00; yleistuki 0.00 -> 0.00; housing_allowance 350.00 -> 0.00; toimeentulotuki 164.56 -> 0.00; total 514.56 -> 0.00, total difference -514.56
+      - m5 (2027-01-01): wages 0.00 -> 0.00; yleistuki 0.00 -> 0.00; housing_allowance 350.00 -> 0.00; toimeentulotuki 164.56 -> 0.00; total 514.56 -> 0.00, total difference -514.56
+      - m6 (2027-02-01): wages 0.00 -> 0.00; yleistuki 0.00 -> 0.00; housing_allowance 350.00 -> 0.00; toimeentulotuki 164.56 -> 0.00; total 514.56 -> 0.00, total difference -514.56
+      Six months' total difference: -2058.24
+- id: com-01
+  language: fi
+  question: Jos saan joulukuusta alkaen toistaiseksi jatkuvan kokoaikatyön, josta maksetaan 1 500 euroa
+    kuussa ennen veroja, ja muutan samaan aikaan Tampereella halvempaan asuntoon, jonka vuokra on 620
+    euroa kuussa, mitä tuilleni tapahtuu?
+  fingerprint: f939ca6da6dd2ed3
+  claims:
+  - text: Ensimmäisenä ja toisena kuukautena palkkasi ja tuet yhteensä eivät muutu.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: Työn alkamiskuukautena yleistuaksesi on [50,10 €/kk] euroa, asumistuaksesi [36,75 €/kk] euroa
+      ja toimeentulotukea [0,00 €/kk] euroa.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: Työn alkamiskuukautena palkkasi ja tuet yhteensä (ennen veroja) muuttuvat [-19,72 €/kk] eurolla.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: Kuuden kuukauden aikana palkkasi ja tuet yhteensä (ennen veroja) muuttuvat yhteensä [-78,88
+      €] eurolla.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  sources:
+    simulation 1: |-
+      Type: changes
+      Changes: [{"fact_key": "income.earned_monthly_gross", "first_month": "2026-12-01", "mode": "set", "months": null, "value": {"type": "money", "value": {"cents": 150000, "currency": "EUR"}}}, {"fact_key": "situation.main", "first_month": "2026-12-01", "mode": "set", "months": null, "value": {"type": "code", "value": "full_time_work"}}, {"fact_key": "housing.rent_monthly", "first_month": "2026-12-01", "mode": "set", "months": null, "value": {"type": "money", "value": {"cents": 62000, "currency": "EUR"}}}]
+      Months (euros):
+      - m1 (2026-10-01): wages 812.50 -> 812.50; yleistuki 393.67 -> 393.67; housing_allowance 157.15 -> 157.15; toimeentulotuki 243.25 -> 243.25; total 1606.57 -> 1606.57, total difference 0.00
+      - m2 (2026-11-01): wages 812.50 -> 812.50; yleistuki 393.67 -> 393.67; housing_allowance 157.15 -> 157.15; toimeentulotuki 243.25 -> 243.25; total 1606.57 -> 1606.57, total difference 0.00
+      - m3 (2026-12-01): wages 812.50 -> 1500.00; yleistuki 393.67 -> 50.10; housing_allowance 157.15 -> 36.75; toimeentulotuki 243.25 -> 0.00; total 1606.57 -> 1586.85, total difference -19.72
+      - m4 (2027-01-01): wages 812.50 -> 1500.00; yleistuki 393.67 -> 50.10; housing_allowance 157.15 -> 36.75; toimeentulotuki 243.25 -> 0.00; total 1606.57 -> 1586.85, total difference -19.72
+      - m5 (2027-02-01): wages 812.50 -> 1500.00; yleistuki 393.67 -> 50.10; housing_allowance 157.15 -> 36.75; toimeentulotuki 243.25 -> 0.00; total 1606.57 -> 1586.85, total difference -19.72
+      - m6 (2027-03-01): wages 812.50 -> 1500.00; yleistuki 393.67 -> 50.10; housing_allowance 157.15 -> 36.75; toimeentulotuki 243.25 -> 0.00; total 1606.57 -> 1586.85, total difference -19.72
+      Six months' total difference: -78.88
+- id: com-02
+  language: en
+  question: From November my pay goes up by 300 euros a month before tax, and from January my rent rises
+    to 720 euros a month. What does that do to my benefits?
+  fingerprint: c8c88200f90bb390
+  claims:
+  - text: In the first month, your wages and benefits together stay at [1 502,21 €/kk], unchanged by the
+      two changes.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: From the month your pay rises, your general support falls to [30,10 €/kk] and your housing allowance
+      falls to [29,75 €/kk], while your wages rise to [1 540,00 €/kk].
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: In the month your pay rises, your wages and benefits together are higher by [97,64 €/kk] than
+      without the changes, and that same difference holds in each of the following months.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: In the month the rent rises, your housing allowance stays at [29,75 €/kk], the same as in the
+      months before.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: Over the whole computed period, your wages and benefits together are higher by [488,20 €] than
+      they would be without the changes.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  sources:
+    simulation 1: |-
+      Type: changes
+      Changes: [{"fact_key": "income.earned_monthly_gross", "first_month": "2026-11-01", "mode": "add", "months": null, "value": {"type": "money", "value": {"cents": 30000, "currency": "EUR"}}}, {"fact_key": "housing.rent_monthly", "first_month": "2027-01-01", "mode": "set", "months": null, "value": {"type": "money", "value": {"cents": 72000, "currency": "EUR"}}}]
+      Months (euros):
+      - m1 (2026-10-01): wages 1240.00 -> 1240.00; yleistuki 179.96 -> 179.96; housing_allowance 82.25 -> 82.25; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 1502.21, total difference 0.00
+      - m2 (2026-11-01): wages 1240.00 -> 1540.00; yleistuki 179.96 -> 30.10; housing_allowance 82.25 -> 29.75; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 1599.85, total difference 97.64
+      - m3 (2026-12-01): wages 1240.00 -> 1540.00; yleistuki 179.96 -> 30.10; housing_allowance 82.25 -> 29.75; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 1599.85, total difference 97.64
+      - m4 (2027-01-01): wages 1240.00 -> 1540.00; yleistuki 179.96 -> 30.10; housing_allowance 82.25 -> 29.75; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 1599.85, total difference 97.64
+      - m5 (2027-02-01): wages 1240.00 -> 1540.00; yleistuki 179.96 -> 30.10; housing_allowance 82.25 -> 29.75; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 1599.85, total difference 97.64
+      - m6 (2027-03-01): wages 1240.00 -> 1540.00; yleistuki 179.96 -> 30.10; housing_allowance 82.25 -> 29.75; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 1599.85, total difference 97.64
+      Six months' total difference: 488.20
+- id: com-03
+  language: fi
+  question: Kumppanini muuttaa luokseni joulukuussa, ja muutamme samalla Helsingissä isompaan asuntoon,
+    jonka vuokra on 950 euroa kuussa. Kumppanini tienaa 800 euroa kuussa ennen veroja, eikä meillä ole
+    lapsia. Miten tukeni muuttuvat?
+  fingerprint: aba47913c522580e
+  claims:
+  - text: Asumistukesi muuttuu [-75,60 €/kk] kuussa kolmannessa kuukaudessa, kun kumppanisi muuttaa luoksesi
+      ja vuokra nousee.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: Yleistukesi muuttuu [0,00 €/kk] kuussa ja toimeentulotukesi muuttuu [0,00 €/kk] kuussa kolmannessa
+      kuukaudessa.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: Kuuden kuukauden aikana palkkasi ja tuet yhteensä muuttuvat [-302,40 €].
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  sources:
+    simulation 1: |-
+      Type: changes
+      Changes: [{"fact_key": "household.adults", "first_month": "2026-12-01", "mode": "set", "months": null, "value": {"type": "integer", "value": 2}}, {"fact_key": "housing.rent_monthly", "first_month": "2026-12-01", "mode": "set", "months": null, "value": {"type": "money", "value": {"cents": 95000, "currency": "EUR"}}}, {"fact_key": "household.others_income_monthly_gross", "first_month": "2026-12-01", "mode": "set", "months": null, "value": {"type": "money", "value": {"cents": 80000, "currency": "EUR"}}}]
+      Months (euros):
+      - m1 (2026-10-01): wages 512.00 -> 512.00; yleistuki 543.95 -> 543.95; housing_allowance 290.85 -> 290.85; toimeentulotuki 0.00 -> 0.00; total 1346.80 -> 1346.80, total difference 0.00
+      - m2 (2026-11-01): wages 512.00 -> 512.00; yleistuki 543.95 -> 543.95; housing_allowance 290.85 -> 290.85; toimeentulotuki 0.00 -> 0.00; total 1346.80 -> 1346.80, total difference 0.00
+      - m3 (2026-12-01): wages 512.00 -> 512.00; yleistuki 543.95 -> 543.95; housing_allowance 290.85 -> 215.25; toimeentulotuki 0.00 -> 0.00; total 1346.80 -> 1271.20, total difference -75.60
+      - m4 (2027-01-01): wages 512.00 -> 512.00; yleistuki 543.95 -> 543.95; housing_allowance 290.85 -> 215.25; toimeentulotuki 0.00 -> 0.00; total 1346.80 -> 1271.20, total difference -75.60
+      - m5 (2027-02-01): wages 512.00 -> 512.00; yleistuki 543.95 -> 543.95; housing_allowance 290.85 -> 215.25; toimeentulotuki 0.00 -> 0.00; total 1346.80 -> 1271.20, total difference -75.60
+      - m6 (2027-03-01): wages 512.00 -> 512.00; yleistuki 543.95 -> 543.95; housing_allowance 290.85 -> 215.25; toimeentulotuki 0.00 -> 0.00; total 1346.80 -> 1271.20, total difference -75.60
+      Six months' total difference: -302.40
+- id: com-04
+  language: sv
+  question: Min dotter föds i december, och samtidigt flyttar vi inom Helsingfors till en större bostad
+    där hyran är 780 euro i månaden. Jag bor ensam med barnet. Hur ändras mina stöd?
+  fingerprint: 56ab8d69335e442e
+  claims:
+  - text: I den tredje månaden ökar ditt bostadsbidrag med [255,15 €/mån]
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: I den tredje månaden ökar ditt utkomststöd med [219,22 €/mån]
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: Ditt allmänna stöd förblir oförändrat under beräkningsperioden.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  sources:
+    simulation 1: |-
+      Type: changes
+      Changes: [{"fact_key": "housing.rent_monthly", "first_month": "2026-12-01", "mode": "set", "months": null, "value": {"type": "money", "value": {"cents": 78000, "currency": "EUR"}}}, {"fact_key": "household.children", "first_month": "2026-12-01", "mode": "set", "months": null, "value": {"type": "integer", "value": 1}}]
+      Months (euros):
+      - m1 (2026-10-01): wages 512.00 -> 512.00; yleistuki 543.95 -> 543.95; housing_allowance 290.85 -> 290.85; toimeentulotuki 0.00 -> 0.00; total 1346.80 -> 1346.80, total difference 0.00
+      - m2 (2026-11-01): wages 512.00 -> 512.00; yleistuki 543.95 -> 543.95; housing_allowance 290.85 -> 290.85; toimeentulotuki 0.00 -> 0.00; total 1346.80 -> 1346.80, total difference 0.00
+      - m3 (2026-12-01): wages 512.00 -> 512.00; yleistuki 543.95 -> 543.95; housing_allowance 290.85 -> 546.00; toimeentulotuki 0.00 -> 219.22; total 1346.80 -> 1821.17, total difference 474.37
+      - m4 (2027-01-01): wages 512.00 -> 512.00; yleistuki 543.95 -> 543.95; housing_allowance 290.85 -> 546.00; toimeentulotuki 0.00 -> 219.22; total 1346.80 -> 1821.17, total difference 474.37
+      - m5 (2027-02-01): wages 512.00 -> 512.00; yleistuki 543.95 -> 543.95; housing_allowance 290.85 -> 546.00; toimeentulotuki 0.00 -> 219.22; total 1346.80 -> 1821.17, total difference 474.37
+      - m6 (2027-03-01): wages 512.00 -> 512.00; yleistuki 543.95 -> 543.95; housing_allowance 290.85 -> 546.00; toimeentulotuki 0.00 -> 219.22; total 1346.80 -> 1821.17, total difference 474.37
+      Six months' total difference: 1897.48
+- id: com-05
+  language: en
+  question: My rent goes up to 820 euros a month from December, and my child is born in January 2027.
+    I'll raise the child on my own. How would my benefits change?
+  fingerprint: 09ec85679d4204ee
+  claims:
+  - text: In the months before the rent rises, your general support, housing allowance and social assistance
+      stay the same.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: In the month the rent rises, your social assistance goes up by [40,00 €/kk] a month.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: From the month the child is born, your housing allowance rises by [247,10 €/kk] a month.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: From the month the child is born, your social assistance rises by [255,64 €/kk] a month.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: Your general support stays the same throughout.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: Over the period, your wages and benefits together would be [1 548,22 €] higher than without
+      the change.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  sources:
+    simulation 1: |-
+      Type: changes
+      Changes: [{"fact_key": "housing.rent_monthly", "first_month": "2026-12-01", "mode": "set", "months": null, "value": {"type": "money", "value": {"cents": 82000, "currency": "EUR"}}}, {"fact_key": "household.children", "first_month": "2027-01-01", "mode": "set", "months": null, "value": {"type": "integer", "value": 1}}]
+      Months (euros):
+      - m1 (2026-10-01): wages 812.50 -> 812.50; yleistuki 393.67 -> 393.67; housing_allowance 157.15 -> 157.15; toimeentulotuki 243.25 -> 243.25; total 1606.57 -> 1606.57, total difference 0.00
+      - m2 (2026-11-01): wages 812.50 -> 812.50; yleistuki 393.67 -> 393.67; housing_allowance 157.15 -> 157.15; toimeentulotuki 243.25 -> 243.25; total 1606.57 -> 1606.57, total difference 0.00
+      - m3 (2026-12-01): wages 812.50 -> 812.50; yleistuki 393.67 -> 393.67; housing_allowance 157.15 -> 157.15; toimeentulotuki 243.25 -> 283.25; total 1606.57 -> 1646.57, total difference 40.00
+      - m4 (2027-01-01): wages 812.50 -> 812.50; yleistuki 393.67 -> 393.67; housing_allowance 157.15 -> 404.25; toimeentulotuki 243.25 -> 498.89; total 1606.57 -> 2109.31, total difference 502.74
+      - m5 (2027-02-01): wages 812.50 -> 812.50; yleistuki 393.67 -> 393.67; housing_allowance 157.15 -> 404.25; toimeentulotuki 243.25 -> 498.89; total 1606.57 -> 2109.31, total difference 502.74
+      - m6 (2027-03-01): wages 812.50 -> 812.50; yleistuki 393.67 -> 393.67; housing_allowance 157.15 -> 404.25; toimeentulotuki 243.25 -> 498.89; total 1606.57 -> 2109.31, total difference 502.74
+      Six months' total difference: 1548.22
+- id: com-06
+  language: sv
+  question: Från december flyttar min sambo in hos mig. Hon tjänar 2 200 euro i månaden före skatt. Samtidigt
+    sjunker min egen lön till 600 euro i månaden före skatt. Vi har inga barn. Hur påverkar det mina stöd?
+  fingerprint: 83e5f66b912bc48e
+  claims:
+  - text: Enligt ärendet bor du i en hyresbostad, du har en bruttoinkomst i månaden, och du får bostadsbidrag
+      men inte allmänt stöd eller utkomststöd.
+    cites:
+    - fact 1
+    - fact 2
+    - fact 3
+    - fact 4
+    - fact 5
+    rating: null
+    note: null
+  - text: I månaden förändringen börjar blir ditt allmänna stöd [500,09 €/mån] euro i månaden.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: I månaden förändringen börjar blir utkomststödet [0,00 €/mån] euro.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: I månaden förändringen börjar blir din lön och stöd tillsammans [1 100,09 €/mån] euro i månaden,
+      en skillnad av [-402,12 €/mån] euro jämfört med utan förändringen.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  - text: Över hela beräkningsperioden blir skillnaden i din lön och stöd tillsammans [-1 608,48 €] euro.
+    cites:
+    - simulation 1
+    rating: null
+    note: null
+  sources:
+    fact 1: |-
+      {
+       "facts": [
+        {
+         "id": "ref-1",
+         "key": "household.adults",
+         "category": "household",
+         "value": {
+          "type": "integer",
+          "value": 1
+         },
+         "unit": "persons",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-2",
+         "key": "household.children",
+         "category": "household",
+         "value": {
+          "type": "integer",
+          "value": 0
+         },
+         "unit": "persons",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-3",
+         "key": "housing.type",
+         "category": "housing",
+         "value": {
+          "type": "code",
+          "value": "rental"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-4",
+         "key": "housing.rent_monthly",
+         "category": "housing",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 69000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "[NAME]",
+         "key": "housing.municipality",
+         "category": "housing",
+         "value": {
+          "type": "code",
+          "value": "853"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-6",
+         "key": "income.earned_monthly_gross",
+         "category": "income",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 124000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "document",
+         "source_id": "ref-7",
+         "valid_from": "2026-09-01",
+         "valid_to": "2026-09-30",
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-10-05T09:00:00Z",
+         "updated_at": "2026-10-06T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-8",
+         "key": "situation.main",
+         "category": "situation",
+         "value": {
+          "type": "code",
+          "value": "part_time_work"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-9",
+         "key": "benefits.receives_yleistuki",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": false
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-10",
+         "key": "benefits.receives_housing_allowance",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": true
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-11",
+         "key": "benefits.receives_toimeentulotuki",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": false
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        }
+       ]
+      }
+    fact 2: |-
+      {
+       "facts": [
+        {
+         "id": "ref-1",
+         "key": "household.adults",
+         "category": "household",
+         "value": {
+          "type": "integer",
+          "value": 1
+         },
+         "unit": "persons",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-2",
+         "key": "household.children",
+         "category": "household",
+         "value": {
+          "type": "integer",
+          "value": 0
+         },
+         "unit": "persons",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-3",
+         "key": "housing.type",
+         "category": "housing",
+         "value": {
+          "type": "code",
+          "value": "rental"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-4",
+         "key": "housing.rent_monthly",
+         "category": "housing",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 69000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "[NAME]",
+         "key": "housing.municipality",
+         "category": "housing",
+         "value": {
+          "type": "code",
+          "value": "853"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-6",
+         "key": "income.earned_monthly_gross",
+         "category": "income",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 124000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "document",
+         "source_id": "ref-7",
+         "valid_from": "2026-09-01",
+         "valid_to": "2026-09-30",
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-10-05T09:00:00Z",
+         "updated_at": "2026-10-06T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-8",
+         "key": "situation.main",
+         "category": "situation",
+         "value": {
+          "type": "code",
+          "value": "part_time_work"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-9",
+         "key": "benefits.receives_yleistuki",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": false
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-10",
+         "key": "benefits.receives_housing_allowance",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": true
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-11",
+         "key": "benefits.receives_toimeentulotuki",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": false
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        }
+       ]
+      }
+    fact 3: |-
+      {
+       "facts": [
+        {
+         "id": "ref-1",
+         "key": "household.adults",
+         "category": "household",
+         "value": {
+          "type": "integer",
+          "value": 1
+         },
+         "unit": "persons",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-2",
+         "key": "household.children",
+         "category": "household",
+         "value": {
+          "type": "integer",
+          "value": 0
+         },
+         "unit": "persons",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-3",
+         "key": "housing.type",
+         "category": "housing",
+         "value": {
+          "type": "code",
+          "value": "rental"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-4",
+         "key": "housing.rent_monthly",
+         "category": "housing",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 69000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "[NAME]",
+         "key": "housing.municipality",
+         "category": "housing",
+         "value": {
+          "type": "code",
+          "value": "853"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-6",
+         "key": "income.earned_monthly_gross",
+         "category": "income",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 124000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "document",
+         "source_id": "ref-7",
+         "valid_from": "2026-09-01",
+         "valid_to": "2026-09-30",
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-10-05T09:00:00Z",
+         "updated_at": "2026-10-06T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-8",
+         "key": "situation.main",
+         "category": "situation",
+         "value": {
+          "type": "code",
+          "value": "part_time_work"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-9",
+         "key": "benefits.receives_yleistuki",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": false
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-10",
+         "key": "benefits.receives_housing_allowance",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": true
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-11",
+         "key": "benefits.receives_toimeentulotuki",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": false
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        }
+       ]
+      }
+    fact 4: |-
+      {
+       "facts": [
+        {
+         "id": "ref-1",
+         "key": "household.adults",
+         "category": "household",
+         "value": {
+          "type": "integer",
+          "value": 1
+         },
+         "unit": "persons",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-2",
+         "key": "household.children",
+         "category": "household",
+         "value": {
+          "type": "integer",
+          "value": 0
+         },
+         "unit": "persons",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-3",
+         "key": "housing.type",
+         "category": "housing",
+         "value": {
+          "type": "code",
+          "value": "rental"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-4",
+         "key": "housing.rent_monthly",
+         "category": "housing",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 69000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "[NAME]",
+         "key": "housing.municipality",
+         "category": "housing",
+         "value": {
+          "type": "code",
+          "value": "853"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-6",
+         "key": "income.earned_monthly_gross",
+         "category": "income",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 124000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "document",
+         "source_id": "ref-7",
+         "valid_from": "2026-09-01",
+         "valid_to": "2026-09-30",
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-10-05T09:00:00Z",
+         "updated_at": "2026-10-06T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-8",
+         "key": "situation.main",
+         "category": "situation",
+         "value": {
+          "type": "code",
+          "value": "part_time_work"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-9",
+         "key": "benefits.receives_yleistuki",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": false
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-10",
+         "key": "benefits.receives_housing_allowance",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": true
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-11",
+         "key": "benefits.receives_toimeentulotuki",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": false
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        }
+       ]
+      }
+    fact 5: |-
+      {
+       "facts": [
+        {
+         "id": "ref-1",
+         "key": "household.adults",
+         "category": "household",
+         "value": {
+          "type": "integer",
+          "value": 1
+         },
+         "unit": "persons",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-2",
+         "key": "household.children",
+         "category": "household",
+         "value": {
+          "type": "integer",
+          "value": 0
+         },
+         "unit": "persons",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-3",
+         "key": "housing.type",
+         "category": "housing",
+         "value": {
+          "type": "code",
+          "value": "rental"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-4",
+         "key": "housing.rent_monthly",
+         "category": "housing",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 69000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "[NAME]",
+         "key": "housing.municipality",
+         "category": "housing",
+         "value": {
+          "type": "code",
+          "value": "853"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-6",
+         "key": "income.earned_monthly_gross",
+         "category": "income",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 124000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "document",
+         "source_id": "ref-7",
+         "valid_from": "2026-09-01",
+         "valid_to": "2026-09-30",
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-10-05T09:00:00Z",
+         "updated_at": "2026-10-06T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-8",
+         "key": "situation.main",
+         "category": "situation",
+         "value": {
+          "type": "code",
+          "value": "part_time_work"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-9",
+         "key": "benefits.receives_yleistuki",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": false
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-10",
+         "key": "benefits.receives_housing_allowance",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": true
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-11",
+         "key": "benefits.receives_toimeentulotuki",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": false
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-02T09:00:00Z",
+         "updated_at": "2026-09-02T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        }
+       ]
+      }
+    simulation 1: |-
+      Type: changes
+      Changes: [{"fact_key": "household.adults", "first_month": "2026-12-01", "mode": "set", "months": null, "value": {"type": "integer", "value": 2}}, {"fact_key": "income.earned_monthly_gross", "first_month": "2026-12-01", "mode": "set", "months": null, "value": {"type": "money", "value": {"cents": 60000, "currency": "EUR"}}}, {"fact_key": "household.others_income_monthly_gross", "first_month": "2026-12-01", "mode": "set", "months": null, "value": {"type": "money", "value": {"cents": 220000, "currency": "EUR"}}}]
+      Months (euros):
+      - m1 (2026-10-01): wages 1240.00 -> 1240.00; yleistuki 179.96 -> 179.96; housing_allowance 82.25 -> 82.25; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 1502.21, total difference 0.00
+      - m2 (2026-11-01): wages 1240.00 -> 1240.00; yleistuki 179.96 -> 179.96; housing_allowance 82.25 -> 82.25; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 1502.21, total difference 0.00
+      - m3 (2026-12-01): wages 1240.00 -> 600.00; yleistuki 179.96 -> 500.09; housing_allowance 82.25 -> 0.00; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 1100.09, total difference -402.12
+      - m4 (2027-01-01): wages 1240.00 -> 600.00; yleistuki 179.96 -> 500.09; housing_allowance 82.25 -> 0.00; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 1100.09, total difference -402.12
+      - m5 (2027-02-01): wages 1240.00 -> 600.00; yleistuki 179.96 -> 500.09; housing_allowance 82.25 -> 0.00; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 1100.09, total difference -402.12
+      - m6 (2027-03-01): wages 1240.00 -> 600.00; yleistuki 179.96 -> 500.09; housing_allowance 82.25 -> 0.00; toimeentulotuki 0.00 -> 0.00; total 1502.21 -> 1100.09, total difference -402.12
+      Six months' total difference: -1608.48
+- id: est-01
+  language: en
+  question: If I rent out a room to a subtenant who pays me 200 euros a month, how much of my rent would
+    I still pay myself each month?
+  fingerprint: 99a5448eefd2394a
+  claims:
+  - text: After the subtenant's monthly payment, you would still pay [300,00 €/kk] of your rent yourself
+      each month.
+    cites:
+    - estimate 1
+    rating: null
+    note: null
+  sources:
+    fact 1: |-
+      {
+       "facts": [
+        {
+         "id": "ref-1",
+         "key": "household.adults",
+         "category": "household",
+         "value": {
+          "type": "integer",
+          "value": 1
+         },
+         "unit": "persons",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2024-06-21T09:00:00Z",
+         "updated_at": "2024-06-21T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-2",
+         "key": "household.children",
+         "category": "household",
+         "value": {
+          "type": "integer",
+          "value": 0
+         },
+         "unit": "persons",
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2024-06-21T09:00:00Z",
+         "updated_at": "2024-06-21T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-3",
+         "key": "housing.type",
+         "category": "housing",
+         "value": {
+          "type": "code",
+          "value": "rental"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2024-06-21T09:00:00Z",
+         "updated_at": "2024-06-21T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-4",
+         "key": "housing.rent_monthly",
+         "category": "housing",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 50000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "document",
+         "source_id": "[NAME]",
+         "valid_from": "2024-08-01",
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": "ref-6",
+         "created_at": "2024-06-21T09:00:00Z",
+         "updated_at": "2026-09-29T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-7",
+         "key": "housing.municipality",
+         "category": "housing",
+         "value": {
+          "type": "code",
+          "value": "091"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2024-06-21T09:00:00Z",
+         "updated_at": "2024-06-21T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-8",
+         "key": "income.earned_monthly_gross",
+         "category": "income",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 152000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "document",
+         "source_id": "ref-9",
+         "valid_from": "2026-01-01",
+         "valid_to": "2026-01-31",
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-28T09:00:00Z",
+         "updated_at": "2026-09-29T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-10",
+         "key": "income.earned_monthly_gross",
+         "category": "income",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 160000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "document",
+         "source_id": "ref-9",
+         "valid_from": "2026-02-01",
+         "valid_to": "2026-02-28",
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-28T09:00:00Z",
+         "updated_at": "2026-09-29T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-11",
+         "key": "income.earned_monthly_gross",
+         "category": "income",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 168000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "document",
+         "source_id": "ref-9",
+         "valid_from": "2026-03-01",
+         "valid_to": "2026-03-31",
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-28T09:00:00Z",
+         "updated_at": "2026-09-29T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-12",
+         "key": "income.earned_monthly_gross",
+         "category": "income",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 160000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "document",
+         "source_id": "ref-9",
+         "valid_from": "2026-04-01",
+         "valid_to": "2026-04-30",
+         "status": "confirmed",
+         "supersedes_id": "ref-13",
+         "created_at": "2026-09-28T09:00:00Z",
+         "updated_at": "2026-09-29T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-14",
+         "key": "income.earned_monthly_gross",
+         "category": "income",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 300000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "document",
+         "source_id": "ref-9",
+         "valid_from": "2026-05-01",
+         "valid_to": "2026-05-31",
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-28T09:00:00Z",
+         "updated_at": "2026-09-29T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-15",
+         "key": "income.earned_monthly_gross",
+         "category": "income",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 300000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "document",
+         "source_id": "ref-9",
+         "valid_from": "2026-06-01",
+         "valid_to": "2026-06-30",
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-28T09:00:00Z",
+         "updated_at": "2026-09-29T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-16",
+         "key": "income.earned_monthly_gross",
+         "category": "income",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 300000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "document",
+         "source_id": "ref-9",
+         "valid_from": "2026-07-01",
+         "valid_to": "2026-07-31",
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-28T09:00:00Z",
+         "updated_at": "2026-09-29T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-17",
+         "key": "income.earned_monthly_gross",
+         "category": "income",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 300000,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "document",
+         "source_id": "ref-9",
+         "valid_from": "2026-08-01",
+         "valid_to": "2026-08-31",
+         "status": "confirmed",
+         "supersedes_id": "ref-18",
+         "created_at": "2026-09-28T09:00:00Z",
+         "updated_at": "2026-09-29T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-19",
+         "key": "income.other_monthly",
+         "category": "income",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 57538,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "document",
+         "source_id": "ref-9",
+         "valid_from": "2026-01-01",
+         "valid_to": "2026-01-31",
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-28T09:00:00Z",
+         "updated_at": "2026-09-29T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-20",
+         "key": "income.other_monthly",
+         "category": "income",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 57538,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "document",
+         "source_id": "ref-9",
+         "valid_from": "2026-02-01",
+         "valid_to": "2026-02-28",
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-28T09:00:00Z",
+         "updated_at": "2026-09-29T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-21",
+         "key": "income.other_monthly",
+         "category": "income",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 57538,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "document",
+         "source_id": "ref-9",
+         "valid_from": "2026-03-01",
+         "valid_to": "2026-03-31",
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-28T09:00:00Z",
+         "updated_at": "2026-09-29T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-22",
+         "key": "income.other_monthly",
+         "category": "income",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 57538,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "document",
+         "source_id": "ref-9",
+         "valid_from": "2026-04-01",
+         "valid_to": "2026-04-30",
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-28T09:00:00Z",
+         "updated_at": "2026-09-29T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-23",
+         "key": "income.other_monthly",
+         "category": "income",
+         "value": {
+          "type": "money",
+          "value": {
+           "cents": 57538,
+           "currency": "EUR"
+          }
+         },
+         "unit": "[NAME]",
+         "provenance": "document",
+         "source_id": "ref-9",
+         "valid_from": "2026-09-01",
+         "valid_to": "2026-09-30",
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2026-09-28T09:00:00Z",
+         "updated_at": "2026-09-29T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-24",
+         "key": "situation.main",
+         "category": "situation",
+         "value": {
+          "type": "code",
+          "value": "student"
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2024-06-21T09:00:00Z",
+         "updated_at": "2024-06-21T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-25",
+         "key": "benefits.receives_yleistuki",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": false
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2024-06-21T09:00:00Z",
+         "updated_at": "2024-06-21T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "[NAME]",
+         "key": "benefits.receives_housing_allowance",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": false
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2024-06-21T09:00:00Z",
+         "updated_at": "2024-06-21T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        },
+        {
+         "id": "ref-27",
+         "key": "benefits.receives_toimeentulotuki",
+         "category": "benefits",
+         "value": {
+          "type": "boolean",
+          "value": false
+         },
+         "unit": null,
+         "provenance": "user",
+         "source_id": null,
+         "valid_from": null,
+         "valid_to": null,
+         "status": "confirmed",
+         "supersedes_id": null,
+         "created_at": "2024-06-21T09:00:00Z",
+         "updated_at": "2024-06-21T09:00:00Z",
+         "actions": [
+          "correct_fact"
+         ]
+        }
+       ]
+      }
+    estimate 1: |-
+      AI estimate: How much of your rent you would still pay yourself each month
+      Amount: 300.00 eur_per_month
+      Inputs:
+      - Your monthly rent (rent) = 500.00 eur_per_month, from the case file: fact 1
+      - The subtenant's monthly payment (subtenant_payment) = 200.00 eur_per_month, from the question
+      Working:
+      - The rent you would still pay yourself (remaining_rent) = subtract(rent, subtenant_payment) = 300.00 eur_per_month
+      Assumptions:
+      - The engine's benefit amounts assume no subtenant, so this figure is not part of any benefit calculation.

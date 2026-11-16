@@ -33,6 +33,7 @@ from raindeer.agents.estimates import (
 from raindeer.agents.tools import READ_TOOLS, ToolOutput, ToolParameter, ToolSimulation
 from raindeer.agents.tools import parameter_id as tool_parameter_id
 from raindeer.commands._framework import CommandServices
+from raindeer.domain.claims import TextRun
 from raindeer.domain.corpus import (
     CorpusParameterSource,
     ExternalParameterSource,
@@ -445,6 +446,35 @@ def test_a_digit_in_the_subject_or_an_assumption_refuses_the_estimate(
 ) -> None:
     run = EstimateRun()
     assert run.check(rent_rise(run, **changes)) is EstimateRefusal.DIGIT
+
+
+def test_an_inputs_and_a_steps_label_in_the_persons_language_are_kept() -> None:
+    # Task 11.10a: the person reads labels, not the model's identifiers.
+    run = EstimateRun()
+    data = rent_rise(run)
+    data["inputs"][0]["label"] = "TEST Uusi vuokra"
+    data["steps"][0]["label"] = "TEST Vuokran nousu"
+
+    found = checked(run.check(data))
+
+    assert found.inputs[0].label == TextRun(text="TEST Uusi vuokra")
+    assert found.inputs[1].label is None
+    assert found.steps[0].label == TextRun(text="TEST Vuokran nousu")
+
+
+def test_a_blank_label_is_none() -> None:
+    run = EstimateRun()
+    data = rent_rise(run)
+    data["inputs"][0]["label"] = "   "
+    assert checked(run.check(data)).inputs[0].label is None
+
+
+@pytest.mark.parametrize("part", ["inputs", "steps"])
+def test_a_digit_in_a_label_refuses_the_estimate(part: str) -> None:
+    run = EstimateRun()
+    data = rent_rise(run)
+    data[part][0]["label"] = "TEST vuokra 2027"
+    assert run.check(data) is EstimateRefusal.DIGIT
 
 
 @pytest.mark.parametrize(

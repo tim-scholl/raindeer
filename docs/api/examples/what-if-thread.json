@@ -9095,6 +9095,7 @@
             "inputs": [
               {
                 "name": "new_rent",
+                "label": null,
                 "value": "950",
                 "unit": "eur_per_month",
                 "source": {
@@ -9104,6 +9105,7 @@
               },
               {
                 "name": "current_rent",
+                "label": null,
                 "value": "780",
                 "unit": "eur_per_month",
                 "source": {
@@ -9119,6 +9121,7 @@
             "steps": [
               {
                 "name": "rise",
+                "label": null,
                 "operation": "subtract",
                 "operands": [
                   "new_rent",
@@ -9155,6 +9158,7 @@
             "inputs": [
               {
                 "name": "sixth_month",
+                "label": null,
                 "value": "170",
                 "unit": "eur_per_month",
                 "source": {
@@ -9165,6 +9169,7 @@
               },
               {
                 "name": "months",
+                "label": null,
                 "value": "12",
                 "unit": "months",
                 "source": {
@@ -9176,6 +9181,7 @@
             "steps": [
               {
                 "name": "year",
+                "label": null,
                 "operation": "multiply",
                 "operands": [
                   "sixth_month",
@@ -9187,6 +9193,7 @@
               },
               {
                 "name": "rounded",
+                "label": null,
                 "operation": "round",
                 "operands": [
                   "year"
@@ -9226,6 +9233,7 @@
             "inputs": [
               {
                 "name": "new_rent",
+                "label": null,
                 "value": "950",
                 "unit": "eur_per_month",
                 "source": {
@@ -9235,6 +9243,7 @@
               },
               {
                 "name": "max_costs",
+                "label": null,
                 "value": "563",
                 "unit": "eur_per_month",
                 "source": {
@@ -9257,6 +9266,7 @@
             "steps": [
               {
                 "name": "above",
+                "label": null,
                 "operation": "subtract",
                 "operands": [
                   "new_rent",

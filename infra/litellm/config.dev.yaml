@@ -34,10 +34,13 @@ model_list:
       model: cerebras/qwen-3.8-27b
       api_key: os.environ/CEREBRAS_API_KEY
   # The What if assistant's own alias (ADR-0033, phase 11): the same model as explain.
+  # Task 11.10a: reasoning capped on this alias alone; at the default, four of the eval's turns
+  # reasoned until the 40,960-token limit and never answered.
   - model_name: raindeer-scenario
     litellm_params:
       model: cerebras/qwen-3.8-27b
       api_key: os.environ/CEREBRAS_API_KEY
+      reasoning_effort: medium
   - model_name: raindeer-draft
     litellm_params:
       model: cerebras/qwen-3.8-27b

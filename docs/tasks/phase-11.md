@@ -244,6 +244,18 @@ confirm)
   Choice: **the cases left as recorded** (no quality gate, D12), the question to the owner:
   keep the cases, change them to the gap, or read L7 so that an amount the engine assumes away
   isn't "computed by the engines". Reversible: yes. Owner to confirm: yes.
+- L12 2026-11-16, 11.10a (review). `what_if_route` v2 also keeps in scope a question that names
+  no change and asks about an appeal, a draft or a decision ("the assistant answers what it
+  can"), with no eval case behind it; the What if agent has no draft tools. Options: keep it
+  (no referral fits such a question, so v1 kept it in scope too, by the chat route's lines) /
+  drop the sentence in a v3. Choice: **kept**: it states what v1 already did. Reversible: yes.
+  Owner to confirm: yes.
+- L13 2026-11-16, 11.10a (review). An estimate's labels are shown to the person but neither
+  judge reads them (`verify_estimate`'s and the claim judge's renderings are unchanged, so the
+  recorded judge requests stay the same); a label could say more than its input is. Options:
+  add the labels to both renderings (every What if recording again, past the session's budget)
+  / leave them unjudged, held only by the digit check. Choice: **left unjudged** for now; to
+  11.10b or "agent quality" with the next recording. Reversible: yes. Owner to confirm: yes.
 
 ---
 
@@ -951,18 +963,118 @@ Notes:
 ---
 
 ## 11.10 Tuning and the owner's rating (attended, after the run)
-Status: todo
-Depends on: 11.9; owner: present
+
+Split (owner, 2026-11-16, with the plan): a prompt version needs a live recording and its review,
+and the owner's rating of 20 answers takes the owner's own time, as 7.16 and 7.16b did. 11.10a
+builds the rating sheet, tunes the prompts and records them; 11.10b reads the ratings back and
+settles the gates and the alias. The form filling an optional input the simulation left out
+(11.9's review) is a frontend fix, not tuning: moved to the "agent quality" task (STATUS.md).
+
+Not part of `/run-phase 11`: attended sessions with the owner, as task 7.16b was.
+
+## 11.10a The prompts tuned against the eval, the rating sheet
+Status: done (2026-11-16)
+Depends on: 11.9; owner: present for the live recordings
 Suggested model: opus high
 
-Not part of `/run-phase 11`: one session with the owner, as task 7.16b was.
-
 - Read the baseline: where the engine routing misses, which check drops the estimates, what the
-  left-out statements were.
-- Prompt versions against the eval, each recorded once; the owner rates a sample of 20 answers.
-- With the owner: whether the eval gets gates, and whether the assistant's alias moves on the
-  development mapping. A run of the eval on the showcase mapping needs the Anthropic key and the
-  showcase smoke run (STATUS, "Later").
+  left-out statements were, why four turns were cut off and why est-03 was referred.
+- The reasoning runaway first (four turns cut off at about 41,000 completion tokens): a reasoning
+  setting on `raindeer-scenario` alone in `config.dev.yaml`, measured with `--only` on the four
+  cases.
+- Prompt versions against the eval, at most two of each, each recorded once with
+  `just eval what_if --record`; the questions don't change. `what_if_answer` v3: the engine's ten
+  assumptions with their sections, every estimate cited by a claim, its assumption texts in the
+  person's language, an input's and a step's label in the person's language (a contract change:
+  `openapi.json`, `schema.d.ts`, the frontend), the municipality from a lookup tool if the
+  engine's data has names, else named in the answer (L10). `what_if_route` v2: What if's
+  in-scope lines. The final versions also re-record `just record-what-if`.
+- A rating sheet: `just eval what_if --rating-sheet` writes
+  `evals/golden/what_if/owner-rating.yaml` from the final run (20 in-scope answers, each shown
+  claim with its slot values and sources, each estimate with its working); the ratings are read
+  back into the report without a gate.
+- Live spend within 5 USD on the development mapping (owner, 2026-11-16).
+
+Done when:
+- [x] The rating sheet is written and read back (tests) (`test_eval_what_if_rating.py`;
+  `evals/golden/what_if/owner-rating.yaml`, 18 answers, 67 claims, unrated)
+- [x] The prompts' final versions are recorded against the eval, its invariants at 1.0, and
+  `just record-what-if`'s cassettes replay on them (`just test`) (`eval-what-if-2026-11-16`;
+  `what_if_answer` v3, `what_if_route` v2, with the repeat guard)
+- [x] `just lint test` green; the prompts' statements of the law under "Needs owner review"
+  (backend 8880 passed, 4 skipped; frontend 686; STATUS.md)
+
+Notes:
+- Opus 5.5, with the owner. Plan approved as proposed (the split, 5 USD ceiling, the lookup tool,
+  labels in v3); two later choices by the owner in the session: keep v3 rather than a v4 after its
+  recording, then add a loop guard when the subtenant fixture failed on v3's loop.
+- Baseline read (2026-11-15 recording): the four failed turns each reasoned to 40,960 completion
+  tokens and never answered; of the 15 statements left out, 8 called a total difference "total
+  income before tax" or stretched one month's value to "from then on" (overstated, not stated),
+  2 were the judge's `value_mismatch`, 3 were est-05's (L11); est-03 (electricity and insurance)
+  went to `debt_advice` after the route's first answer was invalid. With reasoning capped, est-02
+  and est-04 still failed: the model wrote "I have what I need, let me write the JSON" and called
+  `get_parameters` (seven times) or `list_facts` again instead of answering.
+- Changes: `reasoning_effort: medium` on `raindeer-scenario` only (`config.dev.yaml`; at the
+  default four turns ran out of tokens; extraction keeps Qwen's default, ADR-0022's amendment of
+  2026-11-16); `what_if_answer` v3 (the ten assumptions with their sections, the benefits' names
+  as the app's texts give them in each language, a total as "wages and benefits together", one
+  month per value, a baseline as "without the change", `benefit: null` for an amount about a
+  rule, every estimate given by a claim, labels, find_municipality, answer in text before the
+  JSON); `what_if_route` v2 (v1 plus one paragraph: the person's own costs are in scope; the
+  catalog's lines stay word for word, as the test requires); the tool `find_municipality` (the
+  engine's own municipality table by Finnish name, L10; What if only); labels on an estimate's
+  inputs and steps in the person's language (domain, model output, view, `openapi.json`,
+  `schema.d.ts`, the estimate card; a digit in one refuses the estimate, as in the subject); the
+  rating sheet; `AgentRun.stop_on_repeat` (What if only): a call repeated with the same
+  arguments isn't run, gets a fixed note (`repeated_call`), and the next request offers no tools.
+- Recordings: v3 once in full (`just eval what_if --record`); `just record-what-if` on v3, where
+  aleksi-subtenant looped on `list_facts` and failed, so `test_phase11_flow.py`'s estimate step
+  would fail; with the owner's go, the guard, then only the cases whose recording held a
+  repeated call recorded again: aleksi-subtenant and 13 eval cases (cat-01, 02, 04, 05, 09, 10,
+  11, com-01, 05, 06, est-01, 02, 06). The guard changes no request of a run without a repeat, so
+  the other 17 recordings stand; `just eval what_if` replays all 30 to the recorded outcomes.
+- Result against the baseline (2026-11-15 → 2026-11-16): invariants 1.0 → 1.0; failed turns
+  4 → 1 (est-04, cut off in reasoning); engine cases 16/18 → 17/18 (cat-08 asks what the utilities
+  will be instead of calculating); estimates shown 2/6 → 2/6 (est-01 and est-03 now; est-06's
+  estimate refused for a digit, est-02's and est-05's for naming toimeentulotuki, L7/L11);
+  referrals 6/6 → 6/6, in-scope questions referred 1 → 0; statements shown 76 → 67, left out
+  15 → 17 (two more answers now reach the judge); tool calls 30 → 76; estimated cost of a full
+  recording 1.26 → 1.67 USD.
+- Spend: the gateway's total went from 14.16 to 18.80 USD (4.64 of the 5 USD ceiling): two
+  `--live`/`--record --only` runs on v2 (0.76), the v3 recording (2.36), `record-what-if` (0.53)
+  and the re-recordings (about 1.0).
+- `stop_on_repeat` carries weight: its note is in 13 of the 30 eval recordings and in
+  aleksi-subtenant; once it fires the run has no tools for its remaining steps. Review (nothing
+  blocking): a blank municipality name and a blank label now find none and show the identifier,
+  the trace's finish says whether a repeat fired; L12 and L13 logged for the owner; no unit test
+  asserts the What if agent sets the flag (the cassette replays do).
+- Left for 11.10b or "agent quality": est-04 still runs out of reasoning tokens at medium (it
+  called `find_municipality` four times with different names, so the guard didn't fire); the
+  judge (`verify_claim`) twice gave `value_mismatch` for a claim stating an estimate's own amount
+  (est-06 in the baseline, est-03 on v3 before the guard); sentences on a total still judged
+  overstated in Swedish ("löner och stöd tillsammans"); the sheet has 18 answers, every in-scope
+  answer that showed a claim, under the suite's 20.
+- After the review: `test_phase11_flow.py` asserts the job-and-move turn's scenario tools (it now
+  calls `find_municipality` first); the What if examples rewritten (`WRITE_EXAMPLES=1`, each
+  estimate input's `label` as null). A first `just lint test` met three migration tests in a
+  deadlock with the reviewer's parallel run on the same test database; the second run, alone,
+  was green.
+- New texts for sign-off (R4): the tool's progress text `chat.tool` → `find_municipality`: en
+  "Looked up the municipality's number", fi "Haettiin kunnan numero", sv "Slog upp kommunens
+  nummer".
+
+## 11.10b The owner's rating, the gates and the alias
+Status: todo
+Depends on: 11.10a; owner: present
+Suggested model: opus high
+
+- The owner rates the sheet; the ratings read back into the report.
+- With the owner: whether the eval gets gates (proposal: the invariants at 1.0, engine cases at
+  least 0.9, referrals 1.0, at most one in-scope referral, no failed turns, the rating at least
+  0.95 as in the agents' eval), and whether the assistant's alias moves on the development
+  mapping. A run of the eval on the showcase mapping needs the Anthropic key and the showcase
+  smoke run (STATUS, "Later").
 
 Done when:
 - [ ] The owner's rating is recorded with the eval's report, and the prompts in use are the

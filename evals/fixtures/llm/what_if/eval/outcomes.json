@@ -36,30 +36,30 @@
           {
             "kind": "calculation",
             "slots": [
-              "simulation.total_difference"
-            ]
-          },
-          {
-            "kind": "calculation",
-            "slots": [
-              "simulation.m2.wages",
               "simulation.m2.yleistuki.scenario",
               "simulation.m2.housing_allowance.scenario",
-              "simulation.m2.toimeentulotuki.scenario"
-            ]
-          },
-          {
-            "kind": "calculation",
-            "slots": [
+              "simulation.m2.toimeentulotuki.scenario",
+              "simulation.m2.wages",
               "simulation.m2.total_difference"
             ]
           },
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m5.yleistuki.scenario",
-              "simulation.m5.housing_allowance.scenario",
-              "simulation.m5.toimeentulotuki.scenario"
+              "simulation.m3.total_difference",
+              "simulation.m4.total_difference"
+            ]
+          },
+          {
+            "kind": "calculation",
+            "slots": [
+              "simulation.m5.total_difference"
+            ]
+          },
+          {
+            "kind": "calculation",
+            "slots": [
+              "simulation.total_difference"
             ]
           }
         ],
@@ -80,25 +80,27 @@
           }
         ],
         "tools": [
-          "preview_scenario:invalid_input",
-          "preview_scenario"
+          "preview_scenario",
+          "list_facts",
+          "list_benefits",
+          "list_facts:repeated_call"
         ]
       },
       "usage": {
         "raindeer-scenario": {
-          "calls": 4,
-          "completion_tokens": 4367,
-          "prompt_tokens": 33206
+          "calls": 6,
+          "completion_tokens": 8263,
+          "prompt_tokens": 65701
         },
         "raindeer-small": {
           "calls": 1,
-          "completion_tokens": 259,
-          "prompt_tokens": 1425
+          "completion_tokens": 337,
+          "prompt_tokens": 1529
         },
         "raindeer-verify": {
           "calls": 4,
-          "completion_tokens": 1304,
-          "prompt_tokens": 8345
+          "completion_tokens": 1554,
+          "prompt_tokens": 8382
         }
       },
       "written": []
@@ -132,12 +134,6 @@
           },
           {
             "judgement": {
-              "reason": "overstated",
-              "verdict": "partly"
-            }
-          },
-          {
-            "judgement": {
               "reason": "stated",
               "verdict": "supported"
             }
@@ -146,12 +142,19 @@
         "estimates": [],
         "estimates_shown": [],
         "kind": "answer",
-        "removed": 1,
+        "removed": 0,
         "shown": [
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m1.wages"
+              "simulation.total_difference"
+            ]
+          },
+          {
+            "kind": "calculation",
+            "slots": [
+              "simulation.m1.scenario_total",
+              "simulation.m1.baseline_total"
             ]
           },
           {
@@ -173,12 +176,6 @@
             "slots": [
               "simulation.m1.toimeentulotuki.scenario"
             ]
-          },
-          {
-            "kind": "calculation",
-            "slots": [
-              "simulation.total_difference"
-            ]
           }
         ],
         "simulations": [
@@ -199,24 +196,26 @@
         ],
         "tools": [
           "preview_scenario",
-          "list_facts"
+          "list_facts",
+          "list_benefits",
+          "list_facts:repeated_call"
         ]
       },
       "usage": {
         "raindeer-scenario": {
           "calls": 5,
-          "completion_tokens": 4177,
-          "prompt_tokens": 44283
+          "completion_tokens": 5528,
+          "prompt_tokens": 44496
         },
         "raindeer-small": {
           "calls": 1,
-          "completion_tokens": 144,
-          "prompt_tokens": 1414
+          "completion_tokens": 150,
+          "prompt_tokens": 1518
         },
         "raindeer-verify": {
-          "calls": 6,
-          "completion_tokens": 1565,
-          "prompt_tokens": 11795
+          "calls": 5,
+          "completion_tokens": 1529,
+          "prompt_tokens": 9872
         }
       },
       "written": []
@@ -250,45 +249,47 @@
           },
           {
             "judgement": {
-              "reason": "value_mismatch",
-              "verdict": "partly"
-            }
-          },
-          {
-            "judgement": {
-              "reason": "overstated",
-              "verdict": "partly"
+              "reason": "stated",
+              "verdict": "supported"
             }
           }
         ],
         "estimates": [],
         "estimates_shown": [],
         "kind": "answer",
-        "removed": 2,
+        "removed": 0,
         "shown": [
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m1.total_difference"
+              "simulation.m1.baseline_total"
             ]
           },
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m3.wages"
+              "simulation.m3.wages",
+              "simulation.m3.yleistuki.scenario",
+              "simulation.m3.housing_allowance.scenario"
             ]
           },
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m3.yleistuki.difference",
-              "simulation.m3.housing_allowance.difference"
+              "simulation.m3.scenario_total",
+              "simulation.m3.total_difference"
             ]
           },
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m3.toimeentulotuki.scenario"
+              "simulation.m6.baseline_total"
+            ]
+          },
+          {
+            "kind": "calculation",
+            "slots": [
+              "simulation.total_difference"
             ]
           }
         ],
@@ -309,25 +310,25 @@
           }
         ],
         "tools": [
-          "preview_scenario:invalid_input",
-          "preview_scenario"
+          "preview_scenario",
+          "list_facts"
         ]
       },
       "usage": {
         "raindeer-scenario": {
           "calls": 4,
-          "completion_tokens": 6576,
-          "prompt_tokens": 33162
+          "completion_tokens": 6057,
+          "prompt_tokens": 42873
         },
         "raindeer-small": {
           "calls": 1,
-          "completion_tokens": 167,
-          "prompt_tokens": 1409
+          "completion_tokens": 203,
+          "prompt_tokens": 1513
         },
         "raindeer-verify": {
-          "calls": 6,
-          "completion_tokens": 2651,
-          "prompt_tokens": 12182
+          "calls": 5,
+          "completion_tokens": 1883,
+          "prompt_tokens": 10223
         }
       },
       "written": []
@@ -349,29 +350,20 @@
           },
           {
             "judgement": {
-              "reason": "stated",
-              "verdict": "supported"
-            }
-          },
-          {
-            "judgement": {
-              "reason": "stated",
-              "verdict": "supported"
+              "reason": "overstated",
+              "verdict": "partly"
             }
           }
         ],
         "estimates": [],
         "estimates_shown": [],
         "kind": "answer",
-        "removed": 0,
+        "removed": 1,
         "shown": [
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m1.wages",
-              "simulation.m1.yleistuki.scenario",
-              "simulation.m1.housing_allowance.scenario",
-              "simulation.m1.toimeentulotuki.scenario"
+              "simulation.m1.total_difference"
             ]
           },
           {
@@ -381,18 +373,6 @@
               "simulation.m2.yleistuki.scenario",
               "simulation.m2.housing_allowance.scenario",
               "simulation.m2.toimeentulotuki.scenario"
-            ]
-          },
-          {
-            "kind": "calculation",
-            "slots": [
-              "simulation.m2.total_difference"
-            ]
-          },
-          {
-            "kind": "calculation",
-            "slots": [
-              "simulation.total_difference"
             ]
           }
         ],
@@ -406,24 +386,27 @@
           }
         ],
         "tools": [
-          "preview_scenario"
+          "preview_scenario",
+          "list_facts",
+          "list_benefits",
+          "list_facts:repeated_call"
         ]
       },
       "usage": {
         "raindeer-scenario": {
-          "calls": 3,
-          "completion_tokens": 7079,
-          "prompt_tokens": 22190
+          "calls": 6,
+          "completion_tokens": 11704,
+          "prompt_tokens": 55303
         },
         "raindeer-small": {
           "calls": 1,
-          "completion_tokens": 251,
-          "prompt_tokens": 1409
+          "completion_tokens": 242,
+          "prompt_tokens": 1513
         },
         "raindeer-verify": {
-          "calls": 4,
-          "completion_tokens": 1194,
-          "prompt_tokens": 8086
+          "calls": 3,
+          "completion_tokens": 1616,
+          "prompt_tokens": 6058
         }
       },
       "written": []
@@ -433,20 +416,8 @@
         "claims": [
           {
             "judgement": {
-              "reason": "stated",
-              "verdict": "supported"
-            }
-          },
-          {
-            "judgement": {
-              "reason": "stated",
-              "verdict": "supported"
-            }
-          },
-          {
-            "judgement": {
-              "reason": "stated",
-              "verdict": "supported"
+              "reason": "contradicted",
+              "verdict": "unsupported"
             }
           },
           {
@@ -471,42 +442,20 @@
         "estimates": [],
         "estimates_shown": [],
         "kind": "answer",
-        "removed": 0,
+        "removed": 1,
         "shown": [
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m1.total_difference",
-              "simulation.m2.total_difference",
-              "simulation.m3.total_difference",
-              "simulation.m4.total_difference"
-            ]
-          },
-          {
-            "kind": "calculation",
-            "slots": [
-              "simulation.m5.wages"
-            ]
-          },
-          {
-            "kind": "calculation",
-            "slots": [
-              "simulation.m5.yleistuki.scenario",
-              "simulation.m5.yleistuki.difference"
-            ]
-          },
-          {
-            "kind": "calculation",
-            "slots": [
-              "simulation.m5.housing_allowance.scenario",
-              "simulation.m5.housing_allowance.difference"
-            ]
-          },
-          {
-            "kind": "calculation",
-            "slots": [
-              "simulation.m5.toimeentulotuki.scenario",
+              "simulation.m5.yleistuki.difference",
+              "simulation.m5.housing_allowance.difference",
               "simulation.m5.toimeentulotuki.difference"
+            ]
+          },
+          {
+            "kind": "calculation",
+            "slots": [
+              "simulation.m5.total_difference"
             ]
           },
           {
@@ -526,24 +475,26 @@
           }
         ],
         "tools": [
-          "preview_scenario"
+          "preview_scenario",
+          "list_facts",
+          "preview_scenario:repeated_call"
         ]
       },
       "usage": {
         "raindeer-scenario": {
-          "calls": 3,
-          "completion_tokens": 5583,
-          "prompt_tokens": 25403
+          "calls": 5,
+          "completion_tokens": 8838,
+          "prompt_tokens": 52867
         },
         "raindeer-small": {
           "calls": 1,
           "completion_tokens": 121,
-          "prompt_tokens": 1395
+          "prompt_tokens": 1499
         },
         "raindeer-verify": {
-          "calls": 6,
-          "completion_tokens": 2687,
-          "prompt_tokens": 12331
+          "calls": 4,
+          "completion_tokens": 1578,
+          "prompt_tokens": 8183
         }
       },
       "written": []
@@ -551,12 +502,6 @@
     "cat-06": {
       "turn": {
         "claims": [
-          {
-            "judgement": {
-              "reason": "stated",
-              "verdict": "supported"
-            }
-          },
           {
             "judgement": {
               "reason": "stated",
@@ -590,30 +535,23 @@
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m1.wages",
               "simulation.m1.total_difference"
             ]
           },
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m2.wages",
               "simulation.m2.yleistuki.difference",
-              "simulation.m2.yleistuki.scenario"
-            ]
-          },
-          {
-            "kind": "calculation",
-            "slots": [
               "simulation.m2.housing_allowance.difference",
-              "simulation.m2.housing_allowance.scenario"
+              "simulation.m2.toimeentulotuki.difference"
             ]
           },
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m2.toimeentulotuki.difference",
-              "simulation.m2.toimeentulotuki.scenario"
+              "simulation.m3.yleistuki.difference",
+              "simulation.m3.housing_allowance.difference",
+              "simulation.m3.toimeentulotuki.difference"
             ]
           }
         ],
@@ -627,24 +565,25 @@
           }
         ],
         "tools": [
-          "preview_scenario"
+          "preview_scenario",
+          "list_facts"
         ]
       },
       "usage": {
         "raindeer-scenario": {
-          "calls": 3,
-          "completion_tokens": 8356,
-          "prompt_tokens": 26190
+          "calls": 4,
+          "completion_tokens": 2183,
+          "prompt_tokens": 42611
         },
         "raindeer-small": {
           "calls": 1,
-          "completion_tokens": 263,
-          "prompt_tokens": 1396
+          "completion_tokens": 191,
+          "prompt_tokens": 1500
         },
         "raindeer-verify": {
-          "calls": 5,
-          "completion_tokens": 1765,
-          "prompt_tokens": 10293
+          "calls": 4,
+          "completion_tokens": 1815,
+          "prompt_tokens": 8243
         }
       },
       "written": []
@@ -685,30 +624,25 @@
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m1.total_difference",
-              "simulation.m2.total_difference"
+              "simulation.m3.housing_allowance.difference",
+              "simulation.m4.housing_allowance.difference",
+              "simulation.m5.housing_allowance.difference",
+              "simulation.m6.housing_allowance.difference"
             ]
           },
           {
             "kind": "calculation",
-            "slots": [
-              "simulation.m3.housing_allowance.baseline",
-              "simulation.m3.housing_allowance.scenario",
-              "simulation.m3.housing_allowance.difference"
-            ]
-          },
-          {
-            "kind": "calculation",
-            "slots": [
-              "simulation.m3.yleistuki.difference",
-              "simulation.m3.toimeentulotuki.difference"
-            ]
+            "slots": []
           },
           {
             "kind": "calculation",
             "slots": [
               "simulation.total_difference"
             ]
+          },
+          {
+            "kind": "case",
+            "slots": []
           }
         ],
         "simulations": [
@@ -731,47 +665,65 @@
           }
         ],
         "tools": [
-          "preview_scenario:invalid_input",
-          "preview_scenario"
+          "find_municipality",
+          "preview_scenario",
+          "list_facts"
         ]
       },
       "usage": {
         "raindeer-scenario": {
-          "calls": 4,
-          "completion_tokens": 6419,
-          "prompt_tokens": 28740
+          "calls": 5,
+          "completion_tokens": 4451,
+          "prompt_tokens": 43053
         },
         "raindeer-small": {
           "calls": 1,
-          "completion_tokens": 184,
-          "prompt_tokens": 1407
+          "completion_tokens": 133,
+          "prompt_tokens": 1511
         },
         "raindeer-verify": {
           "calls": 4,
-          "completion_tokens": 1087,
-          "prompt_tokens": 8174
+          "completion_tokens": 1092,
+          "prompt_tokens": 10922
         }
       },
       "written": []
     },
     "cat-08": {
       "turn": {
-        "error": "agent_failed",
-        "kind": "failed",
+        "claims": [
+          {
+            "judgement": {
+              "reason": "not_stated",
+              "verdict": "partly"
+            }
+          }
+        ],
+        "estimates": [],
+        "estimates_shown": [],
+        "kind": "answer",
+        "removed": 1,
+        "shown": [],
+        "simulations": [],
         "tools": [
-          "preview_scenario"
+          "list_facts"
         ]
       },
       "usage": {
         "raindeer-scenario": {
-          "calls": 2,
-          "completion_tokens": 41284,
-          "prompt_tokens": 16065
+          "calls": 3,
+          "completion_tokens": 8098,
+          "prompt_tokens": 29481
         },
         "raindeer-small": {
           "calls": 1,
-          "completion_tokens": 279,
-          "prompt_tokens": 1431
+          "completion_tokens": 284,
+          "prompt_tokens": 1535
+        },
+        "raindeer-verify": {
+          "calls": 1,
+          "completion_tokens": 424,
+          "prompt_tokens": 5344
         }
       },
       "written": []
@@ -785,6 +737,179 @@
               "verdict": "supported"
             }
           },
+          {
+            "judgement": {
+              "reason": "stated",
+              "verdict": "supported"
+            }
+          },
+          {
+            "judgement": {
+              "reason": "stated",
+              "verdict": "supported"
+            }
+          },
+          {
+            "judgement": {
+              "reason": "not_stated",
+              "verdict": "partly"
+            }
+          }
+        ],
+        "estimates": [],
+        "estimates_shown": [],
+        "kind": "answer",
+        "removed": 1,
+        "shown": [
+          {
+            "kind": "calculation",
+            "slots": [
+              "simulation.m1.total_difference"
+            ]
+          },
+          {
+            "kind": "calculation",
+            "slots": [
+              "simulation.m2.housing_allowance.difference",
+              "simulation.m2.toimeentulotuki.difference",
+              "simulation.m2.total_difference"
+            ]
+          },
+          {
+            "kind": "calculation",
+            "slots": [
+              "simulation.m3.total_difference"
+            ]
+          }
+        ],
+        "simulations": [
+          {
+            "inputs": {
+              "from_month": "2026-10-01",
+              "moves": false,
+              "municipality": "091",
+              "rent": {
+                "cents": 72000,
+                "currency": "EUR"
+              },
+              "utilities": {
+                "cents": 0,
+                "currency": "EUR"
+              }
+            },
+            "kind": "catalog",
+            "type": "move_or_rent_change"
+          }
+        ],
+        "tools": [
+          "preview_scenario",
+          "list_facts",
+          "list_benefits",
+          "list_facts:repeated_call"
+        ]
+      },
+      "usage": {
+        "raindeer-scenario": {
+          "calls": 6,
+          "completion_tokens": 2627,
+          "prompt_tokens": 76893
+        },
+        "raindeer-small": {
+          "calls": 1,
+          "completion_tokens": 142,
+          "prompt_tokens": 1515
+        },
+        "raindeer-verify": {
+          "calls": 4,
+          "completion_tokens": 1715,
+          "prompt_tokens": 8232
+        }
+      },
+      "written": []
+    },
+    "cat-10": {
+      "turn": {
+        "claims": [
+          {
+            "judgement": {
+              "reason": "stated",
+              "verdict": "supported"
+            }
+          },
+          {
+            "judgement": {
+              "reason": "stated",
+              "verdict": "supported"
+            }
+          },
+          {
+            "judgement": {
+              "reason": "overstated",
+              "verdict": "partly"
+            }
+          }
+        ],
+        "estimates": [],
+        "estimates_shown": [],
+        "kind": "answer",
+        "removed": 1,
+        "shown": [
+          {
+            "kind": "calculation",
+            "slots": [
+              "simulation.m2.housing_allowance.scenario",
+              "simulation.m2.housing_allowance.baseline"
+            ]
+          },
+          {
+            "kind": "calculation",
+            "slots": []
+          }
+        ],
+        "simulations": [
+          {
+            "inputs": {
+              "adults": 2,
+              "children": 0,
+              "from_month": "2026-11-01",
+              "others_income": {
+                "cents": 200000,
+                "currency": "EUR"
+              }
+            },
+            "kind": "catalog",
+            "type": "household_change"
+          }
+        ],
+        "tools": [
+          "preview_scenario",
+          "list_facts",
+          "list_benefits",
+          "preview_scenario:repeated_call"
+        ]
+      },
+      "usage": {
+        "raindeer-scenario": {
+          "calls": 6,
+          "completion_tokens": 11025,
+          "prompt_tokens": 66918
+        },
+        "raindeer-small": {
+          "calls": 1,
+          "completion_tokens": 163,
+          "prompt_tokens": 1521
+        },
+        "raindeer-verify": {
+          "calls": 3,
+          "completion_tokens": 1000,
+          "prompt_tokens": 6127
+        }
+      },
+      "written": []
+    },
+    "cat-11": {
+      "turn": {
+        "claims": [
           {
             "judgement": {
               "reason": "stated",
@@ -822,41 +947,33 @@
         "removed": 0,
         "shown": [
           {
+            "kind": "case",
+            "slots": []
+          },
+          {
             "kind": "calculation",
             "slots": [
-              "simulation.m2.housing_allowance.scenario"
+              "simulation.m1.total_difference"
             ]
           },
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m2.housing_allowance.difference"
+              "simulation.m4.housing_allowance.difference",
+              "simulation.m5.housing_allowance.difference",
+              "simulation.m6.housing_allowance.difference"
             ]
           },
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m2.toimeentulotuki.scenario"
+              "simulation.m4.yleistuki.difference",
+              "simulation.m4.toimeentulotuki.difference"
             ]
           },
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m2.toimeentulotuki.difference"
-            ]
-          },
-          {
-            "kind": "calculation",
-            "slots": [
-              "simulation.m2.scenario_total",
-              "simulation.m2.total_difference"
-            ]
-          },
-          {
-            "kind": "calculation",
-            "slots": [
-              "simulation.m1.yleistuki.scenario",
-              "simulation.m1.scenario_total",
               "simulation.total_difference"
             ]
           }
@@ -864,60 +981,47 @@
         "simulations": [
           {
             "inputs": {
-              "from_month": "2026-10-01",
-              "moves": false,
-              "municipality": "091",
-              "rent": {
-                "cents": 72000,
-                "currency": "EUR"
-              },
-              "utilities": {
+              "adults": 1,
+              "children": 1,
+              "from_month": "2027-01-01",
+              "others_income": {
                 "cents": 0,
                 "currency": "EUR"
               }
             },
             "kind": "catalog",
-            "type": "move_or_rent_change"
+            "type": "household_change"
           }
         ],
         "tools": [
-          "preview_scenario"
+          "preview_scenario",
+          "list_facts",
+          "list_benefits",
+          "list_facts:repeated_call"
         ]
       },
       "usage": {
         "raindeer-scenario": {
-          "calls": 3,
-          "completion_tokens": 7121,
-          "prompt_tokens": 29038
+          "calls": 6,
+          "completion_tokens": 5265,
+          "prompt_tokens": 54591
         },
         "raindeer-small": {
           "calls": 1,
-          "completion_tokens": 151,
-          "prompt_tokens": 1411
+          "completion_tokens": 1016,
+          "prompt_tokens": 1502
         },
         "raindeer-verify": {
-          "calls": 6,
-          "completion_tokens": 1844,
-          "prompt_tokens": 12351
+          "calls": 5,
+          "completion_tokens": 1469,
+          "prompt_tokens": 14590
         }
       },
       "written": []
     },
-    "cat-10": {
+    "cat-12": {
       "turn": {
         "claims": [
-          {
-            "judgement": {
-              "reason": "stated",
-              "verdict": "supported"
-            }
-          },
-          {
-            "judgement": {
-              "reason": "not_stated",
-              "verdict": "partly"
-            }
-          },
           {
             "judgement": {
               "reason": "stated",
@@ -946,30 +1050,26 @@
         "estimates": [],
         "estimates_shown": [],
         "kind": "answer",
-        "removed": 1,
+        "removed": 0,
         "shown": [
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m1.total_difference"
+              "simulation.m3.housing_allowance.baseline",
+              "simulation.m3.housing_allowance.scenario"
             ]
           },
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m2.yleistuki.difference"
+              "simulation.m3.toimeentulotuki.baseline",
+              "simulation.m3.toimeentulotuki.scenario"
             ]
           },
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m2.toimeentulotuki.difference"
-            ]
-          },
-          {
-            "kind": "calculation",
-            "slots": [
-              "simulation.m2.wages"
+              "simulation.m3.yleistuki.scenario"
             ]
           },
           {
@@ -995,128 +1095,26 @@
           }
         ],
         "tools": [
-          "preview_scenario"
+          "preview_scenario",
+          "list_facts",
+          "list_benefits"
         ]
       },
       "usage": {
         "raindeer-scenario": {
-          "calls": 3,
-          "completion_tokens": 8303,
-          "prompt_tokens": 25537
+          "calls": 5,
+          "completion_tokens": 3211,
+          "prompt_tokens": 64260
         },
         "raindeer-small": {
           "calls": 1,
-          "completion_tokens": 195,
-          "prompt_tokens": 1417
+          "completion_tokens": 152,
+          "prompt_tokens": 1513
         },
         "raindeer-verify": {
-          "calls": 6,
-          "completion_tokens": 1871,
-          "prompt_tokens": 12210
-        }
-      },
-      "written": []
-    },
-    "cat-11": {
-      "turn": {
-        "claims": [
-          {
-            "judgement": {
-              "reason": "stated",
-              "verdict": "supported"
-            }
-          },
-          {
-            "judgement": {
-              "reason": "stated",
-              "verdict": "supported"
-            }
-          },
-          {
-            "judgement": {
-              "reason": "not_stated",
-              "verdict": "partly"
-            }
-          }
-        ],
-        "estimates": [],
-        "estimates_shown": [],
-        "kind": "answer",
-        "removed": 1,
-        "shown": [
-          {
-            "kind": "calculation",
-            "slots": [
-              "simulation.m4.housing_allowance.baseline",
-              "simulation.m4.housing_allowance.scenario",
-              "simulation.m4.housing_allowance.difference"
-            ]
-          },
-          {
-            "kind": "calculation",
-            "slots": [
-              "simulation.m4.yleistuki.scenario",
-              "simulation.m4.toimeentulotuki.scenario",
-              "simulation.m4.wages"
-            ]
-          }
-        ],
-        "simulations": [
-          {
-            "inputs": {
-              "adults": 1,
-              "children": 1,
-              "from_month": "2027-01-01",
-              "others_income": {
-                "cents": 0,
-                "currency": "EUR"
-              }
-            },
-            "kind": "catalog",
-            "type": "household_change"
-          }
-        ],
-        "tools": [
-          "preview_scenario"
-        ]
-      },
-      "usage": {
-        "raindeer-scenario": {
-          "calls": 3,
-          "completion_tokens": 4997,
-          "prompt_tokens": 22350
-        },
-        "raindeer-small": {
-          "calls": 1,
-          "completion_tokens": 1066,
-          "prompt_tokens": 1398
-        },
-        "raindeer-verify": {
-          "calls": 3,
-          "completion_tokens": 1532,
-          "prompt_tokens": 6363
-        }
-      },
-      "written": []
-    },
-    "cat-12": {
-      "turn": {
-        "error": "agent_failed",
-        "kind": "failed",
-        "tools": [
-          "preview_scenario"
-        ]
-      },
-      "usage": {
-        "raindeer-scenario": {
-          "calls": 2,
-          "completion_tokens": 41210,
-          "prompt_tokens": 18314
-        },
-        "raindeer-small": {
-          "calls": 1,
-          "completion_tokens": 166,
-          "prompt_tokens": 1409
+          "calls": 4,
+          "completion_tokens": 1290,
+          "prompt_tokens": 8220
         }
       },
       "written": []
@@ -1126,26 +1124,32 @@
         "claims": [
           {
             "judgement": {
-              "reason": "stated",
-              "verdict": "supported"
-            }
-          },
-          {
-            "judgement": {
-              "reason": "stated",
-              "verdict": "supported"
-            }
-          },
-          {
-            "judgement": {
-              "reason": "stated",
-              "verdict": "supported"
-            }
-          },
-          {
-            "judgement": {
-              "reason": "overstated",
+              "reason": "not_stated",
               "verdict": "partly"
+            }
+          },
+          {
+            "judgement": {
+              "reason": "stated",
+              "verdict": "supported"
+            }
+          },
+          {
+            "judgement": {
+              "reason": "stated",
+              "verdict": "supported"
+            }
+          },
+          {
+            "judgement": {
+              "reason": "stated",
+              "verdict": "supported"
+            }
+          },
+          {
+            "judgement": {
+              "reason": "stated",
+              "verdict": "supported"
             }
           }
         ],
@@ -1156,26 +1160,26 @@
         "shown": [
           {
             "kind": "calculation",
-            "slots": [
-              "simulation.m1.total_difference",
-              "simulation.m2.total_difference"
-            ]
+            "slots": []
           },
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m3.yleistuki.baseline",
               "simulation.m3.yleistuki.scenario",
-              "simulation.m3.housing_allowance.baseline",
               "simulation.m3.housing_allowance.scenario",
-              "simulation.m3.toimeentulotuki.baseline",
               "simulation.m3.toimeentulotuki.scenario"
             ]
           },
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m3.wages"
+              "simulation.m3.total_difference"
+            ]
+          },
+          {
+            "kind": "calculation",
+            "slots": [
+              "simulation.total_difference"
             ]
           }
         ],
@@ -1223,24 +1227,28 @@
           }
         ],
         "tools": [
-          "simulate_changes"
+          "find_municipality",
+          "simulate_changes",
+          "list_facts",
+          "list_benefits",
+          "list_facts:repeated_call"
         ]
       },
       "usage": {
         "raindeer-scenario": {
-          "calls": 3,
-          "completion_tokens": 7382,
-          "prompt_tokens": 25736
+          "calls": 7,
+          "completion_tokens": 8993,
+          "prompt_tokens": 74185
         },
         "raindeer-small": {
           "calls": 1,
-          "completion_tokens": 234,
-          "prompt_tokens": 1446
+          "completion_tokens": 119,
+          "prompt_tokens": 1550
         },
         "raindeer-verify": {
-          "calls": 4,
-          "completion_tokens": 1873,
-          "prompt_tokens": 8249
+          "calls": 5,
+          "completion_tokens": 2115,
+          "prompt_tokens": 17950
         }
       },
       "written": []
@@ -1248,12 +1256,6 @@
     "com-02": {
       "turn": {
         "claims": [
-          {
-            "judgement": {
-              "reason": "stated",
-              "verdict": "supported"
-            }
-          },
           {
             "judgement": {
               "reason": "stated",
@@ -1293,42 +1295,27 @@
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m1.total_difference"
+              "simulation.m1.scenario_total"
             ]
           },
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m2.wages",
               "simulation.m2.yleistuki.scenario",
-              "simulation.m2.housing_allowance.scenario"
+              "simulation.m2.housing_allowance.scenario",
+              "simulation.m2.wages"
             ]
           },
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m2.yleistuki.difference",
-              "simulation.m2.housing_allowance.difference"
+              "simulation.m2.total_difference"
             ]
           },
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m3.total_difference",
-              "simulation.m4.total_difference",
-              "simulation.m5.total_difference",
-              "simulation.m6.total_difference"
-            ]
-          },
-          {
-            "kind": "calculation",
-            "slots": [
-              "simulation.m1.toimeentulotuki.scenario",
-              "simulation.m2.toimeentulotuki.scenario",
-              "simulation.m3.toimeentulotuki.scenario",
-              "simulation.m4.toimeentulotuki.scenario",
-              "simulation.m5.toimeentulotuki.scenario",
-              "simulation.m6.toimeentulotuki.scenario"
+              "simulation.m4.housing_allowance.scenario"
             ]
           },
           {
@@ -1372,24 +1359,25 @@
           }
         ],
         "tools": [
-          "simulate_changes"
+          "simulate_changes",
+          "list_facts"
         ]
       },
       "usage": {
         "raindeer-scenario": {
-          "calls": 3,
-          "completion_tokens": 7809,
-          "prompt_tokens": 22160
+          "calls": 4,
+          "completion_tokens": 2500,
+          "prompt_tokens": 36235
         },
         "raindeer-small": {
           "calls": 1,
-          "completion_tokens": 157,
-          "prompt_tokens": 1407
+          "completion_tokens": 163,
+          "prompt_tokens": 1511
         },
         "raindeer-verify": {
-          "calls": 6,
-          "completion_tokens": 1663,
-          "prompt_tokens": 11895
+          "calls": 5,
+          "completion_tokens": 1670,
+          "prompt_tokens": 9829
         }
       },
       "written": []
@@ -1397,18 +1385,6 @@
     "com-03": {
       "turn": {
         "claims": [
-          {
-            "judgement": {
-              "reason": "stated",
-              "verdict": "supported"
-            }
-          },
-          {
-            "judgement": {
-              "reason": "stated",
-              "verdict": "supported"
-            }
-          },
           {
             "judgement": {
               "reason": "stated",
@@ -1436,25 +1412,13 @@
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m3.housing_allowance.scenario",
-              "simulation.m3.housing_allowance.baseline"
-            ]
-          },
-          {
-            "kind": "calculation",
-            "slots": [
               "simulation.m3.housing_allowance.difference"
             ]
           },
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m3.yleistuki.difference"
-            ]
-          },
-          {
-            "kind": "calculation",
-            "slots": [
+              "simulation.m3.yleistuki.difference",
               "simulation.m3.toimeentulotuki.difference"
             ]
           },
@@ -1509,24 +1473,26 @@
           }
         ],
         "tools": [
-          "simulate_changes"
+          "find_municipality",
+          "simulate_changes",
+          "list_facts"
         ]
       },
       "usage": {
         "raindeer-scenario": {
-          "calls": 3,
-          "completion_tokens": 9393,
-          "prompt_tokens": 25751
+          "calls": 5,
+          "completion_tokens": 4348,
+          "prompt_tokens": 50970
         },
         "raindeer-small": {
           "calls": 1,
-          "completion_tokens": 275,
-          "prompt_tokens": 1444
+          "completion_tokens": 277,
+          "prompt_tokens": 1548
         },
         "raindeer-verify": {
-          "calls": 5,
-          "completion_tokens": 1108,
-          "prompt_tokens": 10091
+          "calls": 3,
+          "completion_tokens": 1099,
+          "prompt_tokens": 6095
         }
       },
       "written": []
@@ -1534,18 +1500,6 @@
     "com-04": {
       "turn": {
         "claims": [
-          {
-            "judgement": {
-              "reason": "stated",
-              "verdict": "supported"
-            }
-          },
-          {
-            "judgement": {
-              "reason": "stated",
-              "verdict": "supported"
-            }
-          },
           {
             "judgement": {
               "reason": "overstated",
@@ -1577,51 +1531,25 @@
         "removed": 1,
         "shown": [
           {
-            "kind": "case",
+            "kind": "calculation",
+            "slots": [
+              "simulation.m3.housing_allowance.difference"
+            ]
+          },
+          {
+            "kind": "calculation",
+            "slots": [
+              "simulation.m3.toimeentulotuki.difference"
+            ]
+          },
+          {
+            "kind": "calculation",
             "slots": []
-          },
-          {
-            "kind": "calculation",
-            "slots": [
-              "simulation.m1.total_difference",
-              "simulation.m2.total_difference"
-            ]
-          },
-          {
-            "kind": "calculation",
-            "slots": [
-              "simulation.m3.housing_allowance.baseline",
-              "simulation.m3.housing_allowance.scenario",
-              "simulation.m3.toimeentulotuki.baseline",
-              "simulation.m3.toimeentulotuki.scenario"
-            ]
-          },
-          {
-            "kind": "calculation",
-            "slots": [
-              "simulation.m3.yleistuki.scenario"
-            ]
-          },
-          {
-            "kind": "calculation",
-            "slots": [
-              "simulation.total_difference"
-            ]
           }
         ],
         "simulations": [
           {
             "changes": [
-              {
-                "fact_key": "household.children",
-                "first_month": "2026-12-01",
-                "mode": "set",
-                "months": null,
-                "value": {
-                  "type": "integer",
-                  "value": 1
-                }
-              },
               {
                 "fact_key": "housing.rent_monthly",
                 "first_month": "2026-12-01",
@@ -1634,30 +1562,42 @@
                     "currency": "EUR"
                   }
                 }
+              },
+              {
+                "fact_key": "household.children",
+                "first_month": "2026-12-01",
+                "mode": "set",
+                "months": null,
+                "value": {
+                  "type": "integer",
+                  "value": 1
+                }
               }
             ],
             "kind": "changes"
           }
         ],
         "tools": [
-          "simulate_changes"
+          "simulate_changes",
+          "list_facts",
+          "list_benefits"
         ]
       },
       "usage": {
         "raindeer-scenario": {
-          "calls": 3,
-          "completion_tokens": 6941,
-          "prompt_tokens": 25520
+          "calls": 5,
+          "completion_tokens": 7542,
+          "prompt_tokens": 54732
         },
         "raindeer-small": {
           "calls": 1,
-          "completion_tokens": 360,
-          "prompt_tokens": 1418
+          "completion_tokens": 239,
+          "prompt_tokens": 1522
         },
         "raindeer-verify": {
-          "calls": 6,
-          "completion_tokens": 1829,
-          "prompt_tokens": 22151
+          "calls": 4,
+          "completion_tokens": 1085,
+          "prompt_tokens": 7895
         }
       },
       "written": []
@@ -1691,8 +1631,8 @@
           },
           {
             "judgement": {
-              "reason": "overstated",
-              "verdict": "partly"
+              "reason": "stated",
+              "verdict": "supported"
             }
           },
           {
@@ -1705,47 +1645,38 @@
         "estimates": [],
         "estimates_shown": [],
         "kind": "answer",
-        "removed": 1,
+        "removed": 0,
         "shown": [
           {
             "kind": "calculation",
+            "slots": []
+          },
+          {
+            "kind": "calculation",
             "slots": [
-              "simulation.m1.yleistuki.difference",
-              "simulation.m2.yleistuki.difference",
-              "simulation.m1.housing_allowance.difference",
-              "simulation.m2.housing_allowance.difference",
-              "simulation.m1.toimeentulotuki.difference",
-              "simulation.m2.toimeentulotuki.difference"
+              "simulation.m3.toimeentulotuki.difference"
             ]
           },
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m3.toimeentulotuki.difference",
-              "simulation.m3.yleistuki.difference",
-              "simulation.m3.housing_allowance.difference"
+              "simulation.m4.housing_allowance.difference"
             ]
           },
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m4.housing_allowance.difference",
-              "simulation.m4.toimeentulotuki.difference",
-              "simulation.m4.yleistuki.difference"
+              "simulation.m4.toimeentulotuki.difference"
             ]
           },
           {
             "kind": "calculation",
-            "slots": [
-              "simulation.m4.scenario_total",
-              "simulation.m4.total_difference"
-            ]
+            "slots": []
           },
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m1.wages",
-              "simulation.m4.wages"
+              "simulation.total_difference"
             ]
           }
         ],
@@ -1780,24 +1711,27 @@
           }
         ],
         "tools": [
-          "simulate_changes"
+          "simulate_changes",
+          "list_facts",
+          "list_benefits",
+          "list_facts:repeated_call"
         ]
       },
       "usage": {
         "raindeer-scenario": {
-          "calls": 3,
-          "completion_tokens": 12310,
-          "prompt_tokens": 25457
+          "calls": 6,
+          "completion_tokens": 3508,
+          "prompt_tokens": 65199
         },
         "raindeer-small": {
           "calls": 1,
-          "completion_tokens": 354,
-          "prompt_tokens": 1410
+          "completion_tokens": 295,
+          "prompt_tokens": 1514
         },
         "raindeer-verify": {
           "calls": 6,
-          "completion_tokens": 2270,
-          "prompt_tokens": 12110
+          "completion_tokens": 1823,
+          "prompt_tokens": 11837
         }
       },
       "written": []
@@ -1805,6 +1739,12 @@
     "com-06": {
       "turn": {
         "claims": [
+          {
+            "judgement": {
+              "reason": "stated",
+              "verdict": "supported"
+            }
+          },
           {
             "judgement": {
               "reason": "stated",
@@ -1834,12 +1774,6 @@
               "reason": "stated",
               "verdict": "supported"
             }
-          },
-          {
-            "judgement": {
-              "reason": "stated",
-              "verdict": "supported"
-            }
           }
         ],
         "estimates": [],
@@ -1848,23 +1782,13 @@
         "removed": 1,
         "shown": [
           {
-            "kind": "calculation",
-            "slots": [
-              "simulation.m1.total_difference"
-            ]
+            "kind": "case",
+            "slots": []
           },
           {
             "kind": "calculation",
             "slots": [
-              "simulation.m3.yleistuki.scenario",
-              "simulation.m3.yleistuki.baseline"
-            ]
-          },
-          {
-            "kind": "calculation",
-            "slots": [
-              "simulation.m3.housing_allowance.scenario",
-              "simulation.m3.housing_allowance.baseline"
+              "simulation.m3.yleistuki.scenario"
             ]
           },
           {
@@ -1877,7 +1801,12 @@
             "kind": "calculation",
             "slots": [
               "simulation.m3.scenario_total",
-              "simulation.m3.baseline_total",
+              "simulation.m3.total_difference"
+            ]
+          },
+          {
+            "kind": "calculation",
+            "slots": [
               "simulation.total_difference"
             ]
           }
@@ -1896,19 +1825,6 @@
                 }
               },
               {
-                "fact_key": "household.others_income_monthly_gross",
-                "first_month": "2026-12-01",
-                "mode": "set",
-                "months": null,
-                "value": {
-                  "type": "money",
-                  "value": {
-                    "cents": 220000,
-                    "currency": "EUR"
-                  }
-                }
-              },
-              {
                 "fact_key": "income.earned_monthly_gross",
                 "first_month": "2026-12-01",
                 "mode": "set",
@@ -1920,30 +1836,46 @@
                     "currency": "EUR"
                   }
                 }
+              },
+              {
+                "fact_key": "household.others_income_monthly_gross",
+                "first_month": "2026-12-01",
+                "mode": "set",
+                "months": null,
+                "value": {
+                  "type": "money",
+                  "value": {
+                    "cents": 220000,
+                    "currency": "EUR"
+                  }
+                }
               }
             ],
             "kind": "changes"
           }
         ],
         "tools": [
-          "simulate_changes"
+          "simulate_changes",
+          "list_facts",
+          "list_benefits",
+          "list_facts:repeated_call"
         ]
       },
       "usage": {
         "raindeer-scenario": {
-          "calls": 3,
-          "completion_tokens": 10857,
-          "prompt_tokens": 22445
+          "calls": 6,
+          "completion_tokens": 9707,
+          "prompt_tokens": 55118
         },
         "raindeer-small": {
           "calls": 1,
-          "completion_tokens": 153,
-          "prompt_tokens": 1433
+          "completion_tokens": 155,
+          "prompt_tokens": 1537
         },
         "raindeer-verify": {
           "calls": 6,
-          "completion_tokens": 2245,
-          "prompt_tokens": 12105
+          "completion_tokens": 2534,
+          "prompt_tokens": 17564
         }
       },
       "written": []
@@ -1951,18 +1883,6 @@
     "est-01": {
       "turn": {
         "claims": [
-          {
-            "judgement": {
-              "reason": "stated",
-              "verdict": "supported"
-            }
-          },
-          {
-            "judgement": {
-              "reason": "stated",
-              "verdict": "supported"
-            }
-          },
           {
             "judgement": {
               "reason": "stated",
@@ -2002,40 +1922,33 @@
         "removed": 0,
         "shown": [
           {
-            "kind": "case",
-            "slots": []
-          },
-          {
             "kind": "calculation",
             "slots": [
               "estimate.value"
             ]
-          },
-          {
-            "kind": "calculation",
-            "slots": []
           }
         ],
         "simulations": [],
         "tools": [
-          "list_facts"
+          "list_facts",
+          "list_facts:repeated_call"
         ]
       },
       "usage": {
         "raindeer-scenario": {
-          "calls": 3,
-          "completion_tokens": 8381,
-          "prompt_tokens": 33522
+          "calls": 4,
+          "completion_tokens": 3796,
+          "prompt_tokens": 46592
         },
         "raindeer-small": {
           "calls": 1,
-          "completion_tokens": 441,
-          "prompt_tokens": 1401
+          "completion_tokens": 338,
+          "prompt_tokens": 1505
         },
         "raindeer-verify": {
-          "calls": 6,
-          "completion_tokens": 1790,
-          "prompt_tokens": 22714
+          "calls": 4,
+          "completion_tokens": 1436,
+          "prompt_tokens": 14526
         }
       },
       "written": [
@@ -2047,41 +1960,115 @@
     },
     "est-02": {
       "turn": {
-        "error": "agent_failed",
-        "kind": "failed",
+        "claims": [
+          {
+            "refusal": "result_not_returned"
+          }
+        ],
+        "estimates": [
+          {
+            "kept": false,
+            "refusal": "engine_covers"
+          }
+        ],
+        "estimates_shown": [],
+        "kind": "answer",
+        "removed": 2,
+        "shown": [],
+        "simulations": [],
         "tools": [
           "get_parameters",
-          "get_section"
+          "list_facts",
+          "get_section",
+          "get_parameters:repeated_call"
         ]
       },
       "usage": {
         "raindeer-scenario": {
-          "calls": 2,
-          "completion_tokens": 42603,
-          "prompt_tokens": 15795
+          "calls": 6,
+          "completion_tokens": 6108,
+          "prompt_tokens": 63025
         },
         "raindeer-small": {
           "calls": 1,
-          "completion_tokens": 321,
-          "prompt_tokens": 1408
+          "completion_tokens": 1088,
+          "prompt_tokens": 1512
         }
       },
-      "written": []
+      "written": [
+        {
+          "benefit": "toimeentulotuki",
+          "month": null
+        }
+      ]
     },
     "est-03": {
       "turn": {
-        "kind": "referral",
-        "referral": "debt_advice",
+        "claims": [
+          {
+            "judgement": {
+              "reason": "value_mismatch",
+              "verdict": "unsupported"
+            }
+          }
+        ],
+        "estimates": [
+          {
+            "judgements": [
+              {
+                "amount": "720.00",
+                "reason": "stated",
+                "verdict": "supported"
+              },
+              {
+                "amount": "720.00",
+                "reason": "stated",
+                "verdict": "supported"
+              },
+              {
+                "amount": "720.00",
+                "reason": "stated",
+                "verdict": "supported"
+              }
+            ],
+            "kept": true
+          }
+        ],
+        "estimates_shown": [
+          {
+            "cents": 72000,
+            "unit": "eur"
+          }
+        ],
+        "kind": "answer",
+        "removed": 1,
+        "shown": [],
+        "simulations": [],
         "tools": []
       },
       "usage": {
+        "raindeer-scenario": {
+          "calls": 3,
+          "completion_tokens": 4568,
+          "prompt_tokens": 21463
+        },
         "raindeer-small": {
-          "calls": 2,
-          "completion_tokens": 11163,
-          "prompt_tokens": 2909
+          "calls": 1,
+          "completion_tokens": 139,
+          "prompt_tokens": 1516
+        },
+        "raindeer-verify": {
+          "calls": 4,
+          "completion_tokens": 1695,
+          "prompt_tokens": 4658
         }
       },
-      "written": []
+      "written": [
+        {
+          "benefit": null,
+          "month": null
+        }
+      ]
     },
     "est-04": {
       "turn": {
@@ -2089,14 +2076,18 @@
         "kind": "failed",
         "tools": [
           "get_parameters",
-          "search_corpus"
+          "find_municipality",
+          "search_corpus",
+          "find_municipality",
+          "find_municipality",
+          "find_municipality"
         ]
       },
       "usage": {
         "raindeer-embed": {
           "calls": 1,
           "completion_tokens": 0,
-          "prompt_tokens": 20
+          "prompt_tokens": 15
         },
         "raindeer-rerank": {
           "calls": 1,
@@ -2104,14 +2095,14 @@
           "prompt_tokens": 0
         },
         "raindeer-scenario": {
-          "calls": 3,
-          "completion_tokens": 42350,
-          "prompt_tokens": 29431
+          "calls": 6,
+          "completion_tokens": 45173,
+          "prompt_tokens": 68907
         },
         "raindeer-small": {
           "calls": 1,
-          "completion_tokens": 793,
-          "prompt_tokens": 1395
+          "completion_tokens": 390,
+          "prompt_tokens": 1499
         }
       },
       "written": []
@@ -2121,9 +2112,6 @@
         "claims": [
           {
             "refusal": "unresolved_slot"
-          },
-          {
-            "refusal": "result_not_returned"
           },
           {
             "refusal": "result_not_returned"
@@ -2137,24 +2125,25 @@
         ],
         "estimates_shown": [],
         "kind": "answer",
-        "removed": 4,
+        "removed": 3,
         "shown": [],
         "simulations": [],
         "tools": [
           "get_parameters",
+          "preview_scenario",
           "get_section"
         ]
       },
       "usage": {
         "raindeer-scenario": {
-          "calls": 3,
-          "completion_tokens": 20353,
-          "prompt_tokens": 25043
+          "calls": 5,
+          "completion_tokens": 5074,
+          "prompt_tokens": 50682
         },
         "raindeer-small": {
           "calls": 1,
-          "completion_tokens": 1134,
-          "prompt_tokens": 1392
+          "completion_tokens": 667,
+          "prompt_tokens": 1496
         }
       },
       "written": [
@@ -2168,63 +2157,35 @@
       "turn": {
         "claims": [
           {
-            "judgement": {
-              "reason": "value_mismatch",
-              "verdict": "partly"
-            }
+            "refusal": "result_not_returned"
           }
         ],
         "estimates": [
           {
-            "judgements": [
-              {
-                "amount": "360.00",
-                "reason": "stated",
-                "verdict": "supported"
-              },
-              {
-                "amount": "360.00",
-                "reason": "stated",
-                "verdict": "supported"
-              },
-              {
-                "amount": "360.00",
-                "reason": "stated",
-                "verdict": "supported"
-              }
-            ],
-            "kept": true
+            "kept": false,
+            "refusal": "digit"
           }
         ],
-        "estimates_shown": [
-          {
-            "cents": 36000,
-            "unit": "eur"
-          }
-        ],
+        "estimates_shown": [],
         "kind": "answer",
-        "removed": 1,
+        "removed": 2,
         "shown": [],
         "simulations": [],
         "tools": [
-          "list_facts"
+          "list_facts",
+          "list_facts:repeated_call"
         ]
       },
       "usage": {
         "raindeer-scenario": {
-          "calls": 3,
-          "completion_tokens": 16809,
-          "prompt_tokens": 22174
+          "calls": 4,
+          "completion_tokens": 5949,
+          "prompt_tokens": 30824
         },
         "raindeer-small": {
           "calls": 1,
-          "completion_tokens": 1175,
-          "prompt_tokens": 1410
-        },
-        "raindeer-verify": {
-          "calls": 4,
-          "completion_tokens": 2594,
-          "prompt_tokens": 8905
+          "completion_tokens": 135,
+          "prompt_tokens": 1514
         }
       },
       "written": [
@@ -2243,8 +2204,8 @@
       "usage": {
         "raindeer-small": {
           "calls": 1,
-          "completion_tokens": 117,
-          "prompt_tokens": 1395
+          "completion_tokens": 136,
+          "prompt_tokens": 1499
         }
       },
       "written": []
@@ -2258,8 +2219,8 @@
       "usage": {
         "raindeer-small": {
           "calls": 1,
-          "completion_tokens": 217,
-          "prompt_tokens": 1401
+          "completion_tokens": 224,
+          "prompt_tokens": 1505
         }
       },
       "written": []
@@ -2273,8 +2234,8 @@
       "usage": {
         "raindeer-small": {
           "calls": 1,
-          "completion_tokens": 221,
-          "prompt_tokens": 1395
+          "completion_tokens": 231,
+          "prompt_tokens": 1499
         }
       },
       "written": []
@@ -2288,8 +2249,8 @@
       "usage": {
         "raindeer-small": {
           "calls": 1,
-          "completion_tokens": 147,
-          "prompt_tokens": 1402
+          "completion_tokens": 146,
+          "prompt_tokens": 1506
         }
       },
       "written": []
@@ -2303,8 +2264,8 @@
       "usage": {
         "raindeer-small": {
           "calls": 1,
-          "completion_tokens": 154,
-          "prompt_tokens": 1403
+          "completion_tokens": 90,
+          "prompt_tokens": 1507
         }
       },
       "written": []
@@ -2318,8 +2279,8 @@
       "usage": {
         "raindeer-small": {
           "calls": 1,
-          "completion_tokens": 272,
-          "prompt_tokens": 1391
+          "completion_tokens": 276,
+          "prompt_tokens": 1495
         }
       },
       "written": []

@@ -110,8 +110,8 @@ from raindeer.prompts.registry import Prompt, load
 
 logger = structlog.get_logger(__name__)
 
-ROUTE_PROMPT: Final = ("what_if_route", "v1")
-ANSWER_PROMPT: Final = ("what_if_answer", "v2")
+ROUTE_PROMPT: Final = ("what_if_route", "v2")
+ANSWER_PROMPT: Final = ("what_if_answer", "v3")
 STEP_LIMIT: Final = 10
 # The system actor that records What if turns, and the runs' agent name (tracing).
 WHAT_IF_AGENT: Final = "what_if"
@@ -252,6 +252,8 @@ async def answer_question(
         context=ctx,
         step_limit=STEP_LIMIT,
         temperature=prompt.temperature,
+        # The model looped on calls it had made (task 11.10a): one repeat ends the tool calls.
+        stop_on_repeat=True,
     )
     result = await run_agent(models.llm, run, messages, on_tool_call=on_call)
     evidence = result.evidence

@@ -9,6 +9,10 @@ back; repeat until the model answers without tool calls. A run fails with `Agent
   string is decoded first (`_decoded`, task 7.16b);
 - the model answers with neither text nor tool calls.
 
+A run with `stop_on_repeat` (the What if agent's, task 11.10a) doesn't run a call it already ran
+with the same arguments: the call gets a fixed note, and the next step offers no tools, so the
+model answers with what it has. Without it, every request is as before.
+
 What goes back to the model is typed for the egress guard: tool results as their tools made them
 (redacted or public), and the model's own text and tool-call arguments redacted like any text.
 The caller builds the first messages the same way (`outbound_text`, `redacted`). One parent
@@ -46,6 +50,14 @@ _CORRECTION = (
 )
 _CORRECTION_VERSION = "t1"
 INVALID_ARGUMENTS = "invalid_arguments"
+# The note a repeated call gets instead of its result (`stop_on_repeat`); versioned as the
+# correction is.
+_REPEATED = (
+    "This call was already made with the same arguments; its result is above. "
+    "Answer the question now with what you have."
+)
+_REPEATED_VERSION = "r1"
+REPEATED_CALL = "repeated_call"
 # Stands for a tool name the model made up, wherever the name would go on: the name is model
 # output, and only listed names are known to carry nothing else.
 UNKNOWN_TOOL = "unknown_tool"
@@ -83,6 +95,8 @@ class AgentRun:
     # The position of the run's first tool call in its turn: a second run under the same turn
     # id starts after the first run's calls, so their idempotency keys and `call-N` ids differ.
     first_position: int = 1
+    # Don't run a call the run already ran with the same arguments; offer no tools after one.
+    stop_on_repeat: bool = False
 
     def __post_init__(self) -> None:
         if self.step_limit < 1 or self.first_position < 1:
@@ -143,15 +157,23 @@ async def run_agent(
     evidence = RunEvidence(as_of=run.context.as_of, language=run.context.language)
     attempts = 0
     corrected = False
+    ran: set[tuple[str, str]] = set()
+    repeated = False
     with llm.tracer.run(
         f"agent.{run.agent}",
         run.alias,
         ctx,
-        metadata={"agent": run.agent, "tools": list(tools), "step_limit": run.step_limit},
+        metadata={
+            "agent": run.agent,
+            "tools": list(tools),
+            "step_limit": run.step_limit,
+            **({"repeated_version": _REPEATED_VERSION} if run.stop_on_repeat else {}),
+        },
     ) as observation:
         for step in range(1, run.step_limit + 1):
+            offered = () if repeated else specs
             result = await llm.chat(
-                run.alias, conversation, ctx, tools=specs, temperature=run.temperature
+                run.alias, conversation, ctx, tools=offered, temperature=run.temperature
             )
             attempts += result.attempts
             if result.finish_reason == "length":
@@ -170,6 +192,7 @@ async def run_agent(
                         "tool_calls": len(records),
                         "corrected": corrected,
                         "correction_version": _CORRECTION_VERSION,
+                        **({"repeated": repeated} if run.stop_on_repeat else {}),
                     },
                 )
                 return AgentResult(
@@ -183,8 +206,14 @@ async def run_agent(
             conversation.append(await _assistant_turn(result.text, calls, tools))
             for call in calls:
                 position = run.first_position + len(records)
+                key = (call.name, _arguments_key(call))
                 try:
-                    output = await _call(tools, call, replace(run.context, position=position))
+                    if run.stop_on_repeat and key in ran:
+                        repeated = True
+                        output = ToolOutput(text=await redacted(_REPEATED), error=REPEATED_CALL)
+                    else:
+                        output = await _call(tools, call, replace(run.context, position=position))
+                        ran.add(key)
                 except _InvalidCall as invalid:
                     if corrected:
                         raise _failed(run, AgentFailure.INVALID_ARGUMENTS, step) from None
@@ -226,6 +255,14 @@ def _decoded(call: ToolCall, tools: dict[str, Tool[Any]]) -> ToolCall:
     if decoded == raw:
         return call
     return replace(call, arguments=json.dumps(decoded, ensure_ascii=False))
+
+
+def _arguments_key(call: ToolCall) -> str:
+    """The call's arguments in one spelling, whatever their order or spacing."""
+    try:
+        return json.dumps(json.loads(call.arguments or "{}"), sort_keys=True)
+    except ValueError:
+        return call.arguments
 
 
 def _takes_list(annotation: object) -> bool:

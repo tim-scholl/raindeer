@@ -19,6 +19,7 @@ from raindeer.evals.agents.usage import AliasUsage, UsageTally
 from raindeer.evals.retrieval.report import HELSINKI, EvalMode
 from raindeer.evals.what_if.metrics import Group, Invariant, Metrics
 from raindeer.evals.what_if.questions import CatalogCase, EstimateCase, ReferralCase
+from raindeer.evals.what_if.rating import WhatIfRating
 from raindeer.evals.what_if.runs import CaseRun
 
 REPORT_FORMAT: Final = 1
@@ -46,14 +47,18 @@ def report_stem(run: RunInfo) -> str:
 
 
 def write_report(
-    metrics: Metrics, runs: Sequence[CaseRun], run: RunInfo, directory: Path
+    metrics: Metrics,
+    runs: Sequence[CaseRun],
+    run: RunInfo,
+    directory: Path,
+    rating: WhatIfRating | None = None,
 ) -> tuple[Path, Path]:
     directory.mkdir(parents=True, exist_ok=True)
     stem = report_stem(run)
     markdown_path = directory / f"{stem}.md"
     json_path = directory / f"{stem}.json"
-    markdown_path.write_text(report_markdown(metrics, runs, run), encoding="utf-8")
-    text = json.dumps(report_json(metrics, runs, run), indent=2, ensure_ascii=False)
+    markdown_path.write_text(report_markdown(metrics, runs, run, rating), encoding="utf-8")
+    text = json.dumps(report_json(metrics, runs, run, rating), indent=2, ensure_ascii=False)
     json_path.write_text(text + "\n", encoding="utf-8")
     return markdown_path, json_path
 
@@ -73,7 +78,9 @@ def usage_of(runs: Sequence[CaseRun]) -> UsageTally:
 # --- Markdown ------------------------------------------------------------------------------------
 
 
-def report_markdown(metrics: Metrics, runs: Sequence[CaseRun], run: RunInfo) -> str:
+def report_markdown(
+    metrics: Metrics, runs: Sequence[CaseRun], run: RunInfo, rating: WhatIfRating | None = None
+) -> str:
     verdict = (
         "**The run fails: an invariant doesn't hold.**"
         if metrics.failed
@@ -131,6 +138,7 @@ def report_markdown(metrics: Metrics, runs: Sequence[CaseRun], run: RunInfo) -> 
     )
     lines += _turn_lines(metrics)
     lines += _usage_lines(usage_of(runs))
+    lines += _rating_lines(rating)
     return "\n".join(lines) + "\n"
 
 
@@ -296,10 +304,36 @@ def _usage_lines(usage: UsageTally) -> list[str]:
     ]
 
 
+def _rating_lines(rating: WhatIfRating | None) -> list[str]:
+    lines = [
+        "",
+        "## Owner's rating",
+        "",
+        "Without a gate (task 11.10b decides one); `partly` counts as not supported "
+        "(`evals/golden/what_if/owner-rating.yaml`).",
+        "",
+    ]
+    if rating is None or rating.value is None:
+        reason = "not read" if rating is None else rating.reason
+        return [*lines, f"Not measured: {reason}."]
+    lines.append(
+        f"{rating.supported} of {rating.claims} shown claims in {rating.answers} sampled answers "
+        f"rated supported: {rating.value:.3f}."
+    )
+    lines += ["", "| Language | Supported | Rated claims |", "| --- | --- | --- |"]
+    lines += [
+        f"| {language} | {supported} | {claims} |"
+        for language, (supported, claims) in rating.by_language.items()
+    ]
+    return lines
+
+
 # --- JSON ----------------------------------------------------------------------------------------
 
 
-def report_json(metrics: Metrics, runs: Sequence[CaseRun], run: RunInfo) -> dict[str, Any]:
+def report_json(
+    metrics: Metrics, runs: Sequence[CaseRun], run: RunInfo, rating: WhatIfRating | None = None
+) -> dict[str, Any]:
     return {
         "format": REPORT_FORMAT,
         "run": {
@@ -325,4 +359,23 @@ def report_json(metrics: Metrics, runs: Sequence[CaseRun], run: RunInfo) -> dict
         "judge": asdict(metrics.judge),
         "cases": [asdict(c) for c in metrics.cases],
         "usage": usage_of(runs).as_json(),
+        "owner_rating": _rating_json(rating),
+    }
+
+
+def _rating_json(rating: WhatIfRating | None) -> dict[str, object] | None:
+    if rating is None:
+        return None
+    return {
+        "value": rating.value,
+        "answers": rating.answers,
+        "claims": rating.claims,
+        "supported": rating.supported,
+        "unrated": rating.unrated,
+        "stale": list(rating.stale),
+        "by_language": {
+            language: {"supported": supported, "claims": claims}
+            for language, (supported, claims) in rating.by_language.items()
+        },
+        "reason": rating.reason,
     }

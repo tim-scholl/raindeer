@@ -78,6 +78,11 @@ def test_only_names_a_case_of_the_set(capsys: pytest.CaptureFixture[str]) -> Non
     assert "--only names no case: cat-99" in capsys.readouterr().err
 
 
+def test_the_rating_sheet_rates_a_recorded_run(capsys: pytest.CaptureFixture[str]) -> None:
+    assert evals_main.main(["what_if", "--live", "--rating-sheet"]) == 2
+    assert "--rating-sheet rates a recorded run" in capsys.readouterr().err
+
+
 def test_record_and_live_exclude_each_other(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as exited:
         evals_main.main(["what_if", "--record", "--live"])

@@ -337,6 +337,48 @@ describe("the What if assistant in the chat panel", () => {
     ).toBeTruthy();
   });
 
+  it("names an estimate's inputs and steps by their labels where the answer gives them", async () => {
+    const answer = answerOf("what-if-estimate.sse");
+    const [rent, ...others] = answer.estimates;
+    const label = (text: string) => ({ type: "text" as const, text });
+    const labelled: S["ChatAnswer"] = {
+      ...answer,
+      estimates: [
+        {
+          ...rent,
+          // The new rent keeps its identifier: an answer before 11.10a has no labels.
+          inputs: rent.inputs.map((input) =>
+            input.name === "current_rent"
+              ? { ...input, label: label("Nykyinen vuokra") }
+              : input,
+          ),
+          steps: rent.steps.map((step) => ({
+            ...step,
+            label: label("Vuokran nousu"),
+          })),
+        },
+        ...others,
+      ],
+    };
+    serve({ chat: [streamWith("what-if-estimate.sse", labelled)] });
+    renderIn("en", <ChatPanel agent="what_if" />);
+    const { panel, user } = await ask();
+    const group = await within(panel).findByRole("group", {
+      name: /^Kuinka paljon enemmän vuokraa maksaisit/,
+    });
+    await user.click(
+      within(group).getByRole("button", { name: en.estimate.show }),
+    );
+
+    expect(within(group).getByText("Nykyinen vuokra")).toBeTruthy();
+    expect(
+      within(group).getByText(
+        "Vuokran nousu: new rent − Nykyinen vuokra = €170.00 a month",
+      ),
+    ).toBeTruthy();
+    expect(within(group).queryByText("current rent")).toBeNull();
+  });
+
   it("opens each kind of source an estimate's inputs read", async () => {
     const answer = answerOf("what-if-estimate.sse");
     const [rent, , limit] = answer.estimates;
@@ -350,6 +392,7 @@ describe("the What if assistant in the chat panel", () => {
             ...rent.inputs,
             {
               name: "appeal_days",
+              label: null,
               value: "30",
               unit: "days",
               source: {

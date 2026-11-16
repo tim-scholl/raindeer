@@ -236,7 +236,10 @@ async def _job_and_move(story: Story) -> UUID:
     case = WHAT_IF["aleksi-job-and-move"]
     thread_id, parts = await _ask(story, case)
     recorded = _check_as_recorded(case, parts)
-    assert _tools(parts) == ["simulate_changes"]
+    # The engine through free-form changes alone; the place's number looked up (11.10a).
+    scenario_tools = {"preview_scenario", "simulate_changes"}
+    assert [name for name in _tools(parts) if name in scenario_tools] == ["simulate_changes"]
+    assert "find_municipality" in _tools(parts)
     answer = _answer(parts)
     (simulation,) = answer.simulations
     shown = simulation.model_dump(mode="json")

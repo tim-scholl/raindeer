@@ -31,7 +31,8 @@ gateway and the smoke cassettes were recorded on it (`evals/reports/smoke-models
 The showcase mapping isn't called live yet (phase 9). Gemma 4 31B, the first choice for the chat
 aliases, is on Cerebras only as dedicated capacity, so Qwen 3.8 27B and GPT-OSS 120B carry them
 (ADR-0022 amendment 2026-10-29). Qwen keeps its default reasoning: about 700-1,100 output tokens
-for a 40-word answer. Prices below are LiteLLM v1.103.0's model table, in USD per million tokens
+for a 40-word answer; `raindeer-scenario` alone sends `reasoning_effort: medium` (ADR-0022
+amendment 2026-11-16). Prices below are LiteLLM v1.103.0's model table, in USD per million tokens
 (input / output); the two Anthropic models' are Anthropic's first-party prices as Claude Code's
 bundled Claude API reference lists them (its model table marked as cached 2026-11-03), not
 checked on the provider's page or against LiteLLM's (ADR-0022 amendment 2026-11-14).

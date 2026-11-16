@@ -395,10 +395,18 @@ def test_an_estimate_not_in_the_runs_evidence_fails_the_run() -> None:
     assert metrics.problems[0].detail == "estimate 1: not one the turn wrote"
 
 
-def test_a_digit_in_an_estimates_subject_or_assumptions_fails_the_run() -> None:
+def test_a_digit_in_an_estimates_subject_assumptions_or_labels_fails_the_run() -> None:
     digit = TextRun.model_construct(type="text", text="TEST For 12 months")
     estimate = _estimate()
-    for update in ({"subject": (digit,)}, {"assumptions": (digit,)}):
+    (item,), (step,) = estimate.inputs, estimate.steps
+    labelled_input = (item.model_copy(update={"label": digit}),)
+    labelled_step = (step.model_copy(update={"label": digit}),)
+    for update in (
+        {"subject": (digit,)},
+        {"assumptions": (digit,)},
+        {"inputs": labelled_input},
+        {"steps": labelled_step},
+    ):
         content, evidence = _shown_estimate(estimate.model_copy(update=update))
         run = _run(
             _case("est-02", EstimateCase),

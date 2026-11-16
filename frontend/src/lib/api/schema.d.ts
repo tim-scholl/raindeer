@@ -2659,6 +2659,7 @@ export interface components {
         EstimateInput: {
             /** Name */
             name: string;
+            label: components["schemas"]["TextRun"] | null;
             /** Value */
             value: string;
             unit: components["schemas"]["QuantityUnit"];
@@ -2669,6 +2670,7 @@ export interface components {
         EstimateInputView: {
             /** Name */
             name: string;
+            label: components["schemas"]["TextRun"] | null;
             /** Value */
             value: string;
             unit: components["schemas"]["QuantityUnit"];
@@ -2849,6 +2851,7 @@ export interface components {
         EstimateStep: {
             /** Name */
             name: string;
+            label: components["schemas"]["TextRun"] | null;
             operation: components["schemas"]["StepOperation"];
             /** Operands */
             operands: string[];

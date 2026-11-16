@@ -167,8 +167,14 @@ ModelEstimateSource = Annotated[
 ]
 
 
+# A name in the person's language for an input or a step, shown in place of its identifier
+# (task 11.10a); optional, so the eval's and the labelled cases' estimates read as before.
+_Label = Annotated[str, StringConstraints(min_length=1, max_length=200)]
+
+
 class ModelEstimateInput(_Written):
     name: _Name
+    label: _Label | None = None
     value: _Number
     unit: QuantityUnit
     source: ModelEstimateSource
@@ -176,6 +182,7 @@ class ModelEstimateInput(_Written):
 
 class ModelEstimateStep(_Written):
     name: _Name
+    label: _Label | None = None
     operation: StepOperation
     operands: list[_Name] = Field(min_length=1, max_length=MAX_STEP_OPERANDS)
     places: StrictInt | None = None
@@ -343,6 +350,13 @@ def check_estimate(
     )
 
 
+def _label(text: str | None) -> TextRun | None:
+    """A blank label is none: the identifier is shown instead."""
+    if text is None or not text.strip():
+        return None
+    return _text_run(text)
+
+
 def _text_run(text: str) -> TextRun:
     try:
         return TextRun(text=text)
@@ -396,9 +410,11 @@ def _money(written: int | str) -> Money:
 
 def _step(written: ModelEstimateStep) -> EstimateStep:
     result = _number(written.result)
+    label = _label(written.label)
     try:
         return EstimateStep(
             name=written.name,
+            label=label,
             operation=written.operation,
             operands=tuple(written.operands),
             places=written.places,
@@ -418,8 +434,9 @@ def _input(
     except ValidationError:
         raise _Refused(EstimateRefusal.INVALID_WORKING) from None
     source = _source(written, value, evidence, handles, sources)
+    label = _label(written.label)
     try:
-        return EstimateInput(name=name, value=value, unit=written.unit, source=source)
+        return EstimateInput(name=name, label=label, value=value, unit=written.unit, source=source)
     except ValidationError:
         # The value is the parameter's (checked in `_source`), so only its unit is left.
         raise _Refused(EstimateRefusal.UNIT_MISMATCH) from None

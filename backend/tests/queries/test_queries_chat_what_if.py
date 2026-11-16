@@ -196,6 +196,7 @@ def _estimate(
     inputs = (
         EstimateInput(
             name="rent",
+            label=TextRun(text="TEST Vuokrasi"),
             value=Decimal(780),
             unit=QuantityUnit.EUR_PER_MONTH,
             source=EstimateCaseSource(object=ObjectRef(type=ObjectType.FACT, id=rent_fact)),
@@ -350,6 +351,10 @@ async def test_the_thread_view_serves_simulations_and_estimates_and_threads_filt
     }
     assert [step["result"] for step in served["steps"]] == ["480", "240", "240"]
     sources = {item["name"]: item["source"] for item in served["inputs"]}
+    # Each input's label in the person's language (task 11.10a); none where the answer gave none.
+    labels = {item["name"]: item["label"] for item in served["inputs"]}
+    assert labels["rent"] == {"type": "text", "text": "TEST Vuokrasi"}
+    assert labels["subtenant"] is None
     assert sources["rent"] == {
         "type": "case",
         "object": {"type": "fact", "id": str(rent.id)},

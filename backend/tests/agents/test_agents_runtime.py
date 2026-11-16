@@ -23,6 +23,7 @@ from pydantic import BaseModel, ConfigDict, SecretStr
 from structlog.testing import capture_logs
 
 from raindeer.agents.runtime import (
+    REPEATED_CALL,
     AgentFailure,
     AgentResult,
     AgentRunError,
@@ -116,7 +117,12 @@ async def _first_messages() -> list[Message]:
 
 
 async def _run(
-    model: ScriptedModel, tools: Tools, *, step_limit: int = 6, tracer: ModelTracer | None = None
+    model: ScriptedModel,
+    tools: Tools,
+    *,
+    step_limit: int = 6,
+    tracer: ModelTracer | None = None,
+    stop_on_repeat: bool = False,
 ) -> tuple[AgentResult, list[ToolCallRecord]]:
     heard: list[ToolCallRecord] = []
 
@@ -124,6 +130,7 @@ async def _run(
         heard.append(record)
 
     run = agent_run(tools.all(), tool_context(unused_services()), step_limit=step_limit)
+    run = replace(run, stop_on_repeat=stop_on_repeat)
     async with make_client(model, tracer) as client:
         result = await run_agent(client, run, await _first_messages(), on_tool_call=hear)
     return result, heard
@@ -282,6 +289,68 @@ async def test_the_step_limit_ends_a_run_that_keeps_calling_tools() -> None:
     assert len(model.bodies) == 2
     # The last step's calls aren't run: their results could never reach the model.
     assert tools.received == ["yes"]
+
+
+async def test_a_repeated_call_is_not_run_and_the_model_answers_without_tools() -> None:
+    # Task 11.10a: the What if agent's runs, which looped on calls they had already made.
+    tools = Tools()
+    model = ScriptedModel(
+        [
+            completion(calls=[tool_call("echo", {"word": "yes"}, "call_a")]),
+            completion(
+                calls=[
+                    tool_call("echo", {"word": "no"}, "call_b"),
+                    tool_call("echo", {"word": "yes"}, "call_c"),
+                ]
+            ),
+            completion("TEST answer"),
+        ]
+    )
+
+    result, heard = await _run(model, tools, stop_on_repeat=True)
+
+    assert result.text == "TEST answer"
+    # The new call ran; the repeated one didn't, and says so in its record.
+    assert tools.received == ["yes", "no"]
+    assert [r.error for r in heard] == [None, None, REPEATED_CALL]
+    third = model.messages(2)
+    assert third[-1]["role"] == "tool" and third[-1]["tool_call_id"] == "call_c"
+    assert "already" in third[-1]["content"]
+    # Tools offered until the repeat, none after it.
+    assert ["tools" in body for body in model.bodies] == [True, True, False]
+
+
+async def test_without_the_guard_a_repeated_call_runs_again() -> None:
+    tools = Tools()
+    model = ScriptedModel(
+        [
+            completion(calls=[tool_call("echo", {"word": "yes"}, "call_a")]),
+            completion(calls=[tool_call("echo", {"word": "yes"}, "call_b")]),
+            completion("TEST answer"),
+        ]
+    )
+
+    result, heard = await _run(model, tools)
+
+    assert tools.received == ["yes", "yes"]
+    assert [r.error for r in heard] == [None, None]
+    assert all("tools" in body for body in model.bodies)
+    assert result.text == "TEST answer"
+
+
+async def test_the_same_arguments_in_another_order_are_a_repeat() -> None:
+    tools = PickTools()
+    model = ScriptedModel(
+        [
+            completion(calls=[tool_call("pick", {"query": "x", "statutes": None}, "call_a")]),
+            completion(calls=[tool_call("pick", {"statutes": None, "query": "x"}, "call_b")]),
+            completion("TEST answer"),
+        ]
+    )
+
+    _, heard = await _run(model, tools, stop_on_repeat=True)
+
+    assert [r.error for r in heard] == [None, REPEATED_CALL]
 
 
 async def test_an_answer_cut_off_at_the_output_limit_fails_the_step() -> None:

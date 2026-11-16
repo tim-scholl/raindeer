@@ -2,8 +2,8 @@
 
 Invariants, which fail the run: each the share of turns that hold it (a failed turn shows
 nothing, so it holds them):
-- `digit_free`: no digit in a sentence shown: the claims' text runs, the estimates' subjects and
-  assumptions;
+- `digit_free`: no digit in a sentence shown: the claims' text runs, the estimates' subjects,
+  assumptions and labels;
 - `amounts_from_sources`: every value slot shown resolves again, from its source, to the value
   and provenance shown: a simulation the answer holds (`simulation.*`), an estimate it holds
   (`estimate.value`), a reviewed parameter the run's tools returned (`parameter.value`), or a
@@ -250,7 +250,9 @@ def _digits(content: ChatAnswerContent) -> Iterator[str]:
         if any(_has_digit(text) for text in texts):
             yield f"claim {number}"
     for number, estimate in enumerate(content.estimates, start=1):
-        if any(_has_digit(run.text) for run in (*estimate.subject, *estimate.assumptions)):
+        labels = [i.label for i in estimate.inputs] + [s.label for s in estimate.steps]
+        runs = (*estimate.subject, *estimate.assumptions, *(t for t in labels if t is not None))
+        if any(_has_digit(run.text) for run in runs):
             yield f"estimate {number}"
 
 

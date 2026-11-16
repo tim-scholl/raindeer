@@ -25,6 +25,13 @@ const linkClass =
 const words = (name: string) => name.replaceAll("_", " ");
 
 /**
+ * An input or step as the person reads it: its label in their language where the answer gives one
+ * (task 11.10a), else its identifier as words (an answer stored before labels).
+ */
+const named = (item: { name: string; label: { text: string } | null }) =>
+  item.label?.text ?? words(item.name);
+
+/**
  * A number the working holds, as the model wrote it, formatted for the locale and its unit. Only
  * formatting: the stated working was recomputed by code before the answer was shown (D5).
  */
@@ -120,8 +127,10 @@ const SYMBOL = { add: "+", subtract: "−", multiply: "×", divide: "÷" } as co
 /** One step's operation over its operands, in words or with the operator between them. */
 function useExpression() {
   const t = useTranslations("chat.whatIf.estimate");
-  return (step: S["EstimateStep"]): string => {
-    const operands = step.operands.map(words);
+  return (step: S["EstimateStep"], names: Map<string, string>): string => {
+    const operands = step.operands.map(
+      (name) => names.get(name) ?? words(name),
+    );
     switch (step.operation) {
       case "add":
       case "subtract":
@@ -154,6 +163,13 @@ function Working({
   const working = useId();
   const assumptions = useId();
   const title = "type-item";
+  // Operands name inputs and earlier steps: shown by the same names as their own lines.
+  const names = new Map(
+    [...estimate.inputs, ...estimate.steps].map((item) => [
+      item.name,
+      named(item),
+    ]),
+  );
   return (
     <div className="flex min-w-0 flex-col gap-4 text-[15px]">
       <div className="flex flex-col gap-1.5">
@@ -167,7 +183,7 @@ function Working({
               className="flex flex-col gap-0.5 border-t border-border py-2 first:border-t-0"
             >
               <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                <span className="min-w-0 break-words">{words(input.name)}</span>
+                <span className="min-w-0 break-words">{named(input)}</span>
                 <span className="tabular-nums">
                   {quantity(input.value, input.unit)}
                 </span>
@@ -190,8 +206,8 @@ function Working({
           {estimate.steps.map((step) => (
             <li key={step.name} className="ps-1 break-words">
               {t("stepLine", {
-                name: words(step.name),
-                expression: expression(step),
+                name: named(step),
+                expression: expression(step, names),
                 result: quantity(step.result, step.unit),
               })}
             </li>

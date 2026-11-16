@@ -28,3 +28,7 @@ prices:
   raindeer-verify: {input: 0.35, output: 0.75}
   raindeer-embed: {input: 0.06, output: 0}
   raindeer-rerank: {input: 0.05, output: 0}
+
+# The owner rates the shown claims of this many sampled in-scope answers
+# (evals/golden/what_if/owner-rating.yaml, task 11.10a); reported without a gate until 11.10b.
+owner_rating_sample: 20

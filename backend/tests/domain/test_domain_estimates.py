@@ -228,6 +228,27 @@ def test_an_estimate_says_what_it_estimates_without_digits() -> None:
         _estimate(subject=())
 
 
+def test_an_inputs_and_a_steps_label_are_text_without_digits() -> None:
+    # Task 11.10a: shown in place of the identifier; none in an estimate stored before it.
+    assert _estimate().inputs[0].label is None
+    labelled = EstimateInput(
+        name="rent",
+        label=TextRun(text="TEST Vuokra"),
+        value=Decimal("780.00"),
+        unit=QuantityUnit.EUR_PER_MONTH,
+        source=EstimateMessageSource(message_id=new_id()),
+    )
+    assert labelled.label == TextRun(text="TEST Vuokra")
+    with pytest.raises(ValidationError, match="digit"):
+        EstimateStep(
+            name="rise",
+            label=TextRun(text="TEST Nousu 2027"),
+            operation=StepOperation.SUBTRACT,
+            operands=("new_rent", "rent"),
+            result=Decimal("70.00"),
+        )
+
+
 def test_an_estimate_needs_inputs_and_working() -> None:
     with pytest.raises(ValidationError):
         _estimate(inputs=())

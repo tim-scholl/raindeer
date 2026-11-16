@@ -177,6 +177,9 @@ _PARAMETER_UNITS: dict[ParameterUnit, frozenset[QuantityUnit]] = {
 
 class EstimateInput(DomainModel):
     name: Identifier
+    # The input named in the person's language, shown in place of `name` (task 11.10a); None in
+    # an estimate stored before it.
+    label: TextRun | None = None
     value: Quantity
     unit: QuantityUnit
     source: EstimateSource
@@ -212,6 +215,8 @@ class EstimateStep(DomainModel):
     the model states for it."""
 
     name: Identifier
+    # As an input's label (task 11.10a).
+    label: TextRun | None = None
     operation: StepOperation
     operands: Annotated[tuple[Identifier, ...], Field(min_length=1, max_length=MAX_STEP_OPERANDS)]
     places: Annotated[int, Field(ge=0, le=2)] | None = None

@@ -869,6 +869,33 @@ async def _get_parameters(ctx: ToolContext, args: ParametersArguments) -> ToolOu
     return ToolOutput(text=text, results=results)
 
 
+class MunicipalityArguments(_Arguments):
+    name: Annotated[str, StringConstraints(min_length=1, max_length=100)]
+
+
+# A name's start may fit many municipalities (Kauha-): a handful is enough to pick from.
+_MUNICIPALITIES_SHOWN: Final = 5
+
+
+async def _find_municipality(ctx: ToolContext, args: MunicipalityArguments) -> ToolOutput:
+    """The engine's own municipality numbers by Finnish name (L10, task 11.10a): an exact name
+    first, else the names it starts."""
+    wanted = args.name.strip().casefold()
+    table = REFERENCE_TABLES.municipalities
+    exact = [code for code, m in table.items() if m.name_fi.casefold() == wanted]
+    # A blank name starts every name: it finds none.
+    starts = [code for code, m in table.items() if m.name_fi.casefold().startswith(wanted)]
+    found = exact or (starts if wanted else [])
+    data = {
+        "municipalities": [
+            {"municipality": code, "name": table[code].name_fi, "region": table[code].region_fi}
+            for code in sorted(found)[:_MUNICIPALITIES_SHOWN]
+        ]
+    }
+    # Statistics Finland's names, but `public_text` is only the corpus's and the prompts': redacted.
+    return ToolOutput(text=await redacted(json.dumps(data, ensure_ascii=False)))
+
+
 SCENARIO_TOOLS: tuple[Tool[Any], ...] = (
     Tool(
         "preview_scenario",
@@ -908,6 +935,14 @@ SCENARIO_TOOLS: tuple[Tool[Any], ...] = (
         "each with its value, unit and source.",
         ParametersArguments,
         _get_parameters,
+    ),
+    Tool(
+        "find_municipality",
+        "A municipality's three-digit number, which preview_scenario and simulate_changes take, "
+        "by its Finnish name (Helsinki, Vaasa, Turku); a name's start gives the municipalities "
+        "it starts.",
+        MunicipalityArguments,
+        _find_municipality,
     ),
 )
 

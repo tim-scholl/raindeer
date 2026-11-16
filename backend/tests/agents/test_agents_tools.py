@@ -23,6 +23,7 @@ from agent_support import (
     tool_call,
     tool_context,
 )
+from pydantic import ValidationError
 from sqlalchemy import select
 
 from corpus_support import seed_rule_parameters, seed_section_version
@@ -423,6 +424,7 @@ def test_the_scenario_tools_are_the_assistants_own() -> None:
         "preview_scenario",
         "simulate_changes",
         "get_parameters",
+        "find_municipality",
     ]
     others = {t.name for t in (*READ_TOOLS, *CORPUS_TOOLS)}
     assert not others & set(SCENARIOS)
@@ -722,6 +724,38 @@ async def test_a_handle_redaction_takes_for_a_name_moves_to_the_end(
     assert data == simulation_data("ref-7", result)
     # A handle kept where it leads stays there.
     assert next(iter(json.loads(await simulation_text("ref-8", result)))) == "simulation"
+
+
+@pytest.mark.parametrize(
+    ("name", "found"),
+    [
+        ("Vaasa", [("905", "Vaasa")]),
+        # The case and the spaces around a name don't matter.
+        ("  helsinki ", [("091", "Helsinki")]),
+        # A name's start gives every municipality it starts, at most five.
+        ("Kauha", [("232", "Kauhajoki"), ("233", "Kauhava")]),
+        ("Tukholma", []),
+        ("   ", []),
+    ],
+    ids=["exact", "case-and-spaces", "start", "none", "blank"],
+)
+async def test_find_municipality_gives_a_places_three_digit_number(
+    services: CommandServices, name: str, found: list[tuple[str, str]]
+) -> None:
+    # L10, task 11.10a: the number from the engine's reference table, not the model's memory.
+    tool: Tool[Any] = SCENARIOS["find_municipality"]
+
+    output = await tool.run(tool_context(services), tool.arguments(name=name))
+
+    assert output.error is None and output.objects == () and output.results == ()
+    data = json.loads(output.text)
+    assert [(m["municipality"], m["name"]) for m in data["municipalities"]] == found
+
+
+def test_find_municipality_takes_a_name() -> None:
+    tool: Tool[Any] = SCENARIOS["find_municipality"]
+    with pytest.raises(ValidationError):
+        tool.arguments(name="")
 
 
 async def test_get_parameters_returns_the_reviewed_parameters_in_force(
