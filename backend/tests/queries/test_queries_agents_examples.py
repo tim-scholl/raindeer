@@ -59,8 +59,11 @@ JSON_EXAMPLES: dict[str, type[BaseModel]] = {
     "now-seeded.json": NowView,
     "now-tracked.json": NowView,
     "timeline-tracked.json": TimelineView,
+    # The What if assistant's thread (task 11.3), built by test_queries_what_if_examples.py.
+    "what-if-thread.json": ChatThreadDetail,
 }
 SSE_EXAMPLES = ["chat-answer.sse", "chat-referral.sse", "chat-error.sse"]
+WHAT_IF_SSE_EXAMPLES = ["what-if-simulation.sse", "what-if-estimate.sse"]
 PART: TypeAdapter[ChatStreamPart] = TypeAdapter(ChatStreamPart)
 # Parts that may come between the user message and the end of a turn.
 PROGRESS = {"data-status", "data-tool"}
@@ -95,7 +98,7 @@ def check_sequence(parts: list[ChatStreamPart]) -> None:
 
 def test_every_example_is_checked() -> None:
     files = {path.name for path in EXAMPLES.iterdir()} - {"README.md"}
-    assert files == set(JSON_EXAMPLES) | set(SSE_EXAMPLES)
+    assert files == set(JSON_EXAMPLES) | set(SSE_EXAMPLES) | set(WHAT_IF_SSE_EXAMPLES)
 
 
 @pytest.mark.parametrize("name", sorted(JSON_EXAMPLES))
@@ -112,7 +115,7 @@ def test_the_onboarding_example_is_the_served_catalog() -> None:
     assert load_catalog().onboarding.model_dump(mode="json", by_alias=True) == json.loads(raw)
 
 
-@pytest.mark.parametrize("name", SSE_EXAMPLES)
+@pytest.mark.parametrize("name", SSE_EXAMPLES + WHAT_IF_SSE_EXAMPLES)
 def test_an_sse_example_is_a_valid_stream(name: str) -> None:
     body = (EXAMPLES / name).read_bytes()
     parts = parse_stream(body)

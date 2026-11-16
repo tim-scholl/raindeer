@@ -1,5 +1,5 @@
 """A scenario's result: six months of baseline and scenario per benefit (ADR-0029, D21, D22;
-task 6.10).
+task 6.10); `ChangesResult` the same for free-form changes (ADR-0033, task 11.2).
 
 Both sides are the rules' amounts on the same assumptions: like is compared with like. So
 toimeentulotuki counts the housing allowance as the rules compute it on that side, not as a
@@ -112,6 +112,32 @@ class BenefitTrace(DomainModel):
             if trace.benefit is not self.benefit or trace.month != self.month:
                 raise ValueError("the traces are of the benefit and month")
         return self
+
+
+class ChangesResult(DomainModel):
+    """The six months of changes given directly (`run_changes`; ADR-0033, task 11.2): the
+    months, totals, differences and traces as a `ScenarioResult` has them, without a spec's type,
+    version or what-changes items. Not stored and served by no route in task 11.2; the What if
+    assistant's simulations hold it."""
+
+    rules_version: str
+    current_month: date
+    # The changes applied, in the order given.
+    changes: tuple[ResolvedChange, ...]
+    months: tuple[MonthResult, ...]
+    # The sum of the months' total differences; None when a month has none.
+    total_difference: Money | None
+    # One per benefit, in `BENEFITS` order.
+    traces: tuple[BenefitTrace, ...]
+
+    def trace(self, code: BenefitCode) -> BenefitTrace:
+        for item in self.traces:
+            if item.benefit is code:
+                return item
+        raise KeyError(code)
+
+    def to_json(self) -> dict[str, JsonValue]:
+        return self.model_dump(mode="json")
 
 
 class ScenarioResult(DomainModel):

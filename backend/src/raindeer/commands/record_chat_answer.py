@@ -5,7 +5,9 @@ It stores the assistant message under the id the stream announced in its `start`
 question's thread, with the turn's tool calls: the verified answer (`complete`), the referral
 alone (`complete`), or the failure's code (`failed`). An answer's section citations are stored as
 `verified` with the verifier's alias, owned by the message, in this transaction
-(`store_citations`); their ids go back into the stored claims. One answer per question.
+(`store_citations`); their ids go back into the stored claims. One answer per question. The
+answer takes its question's agent; only a What if answer holds simulations and estimates
+(ADR-0033), and they are stored in the message alone.
 """
 
 from collections.abc import Sequence
@@ -25,7 +27,7 @@ from raindeer.commands._framework import (
 )
 from raindeer.db.repositories import ChatMessageRepository, EventRepository, NotFoundError
 from raindeer.domain.actors import ActorKind
-from raindeer.domain.chat import ChatAnswerContent, ChatFailure, ChatToolCall
+from raindeer.domain.chat import ChatAgent, ChatAnswerContent, ChatFailure, ChatToolCall
 from raindeer.domain.claims import SectionCitation, VerifiedText
 from raindeer.domain.kinds import ChatRole
 from raindeer.domain.models import ChatMessage
@@ -72,6 +74,11 @@ async def record_chat_answer(ctx: CommandContext, input: RecordChatAnswer) -> Se
     if any(m.role is ChatRole.ASSISTANT for m in turn):
         raise TransitionNotAllowedError(f"question {question.id} is answered already")
     outcome = input.outcome
+    has_results = isinstance(outcome, ChatAnswerContent) and bool(
+        outcome.simulations or outcome.estimates
+    )
+    if has_results and question.agent is not ChatAgent.WHAT_IF:
+        raise InvalidInputError(_NAME, [{"loc": ["outcome"], "type": "agent_mismatch"}])
     if isinstance(outcome, ChatAnswerContent) and outcome.claims:
         assert input.verifier_alias is not None  # checked by the input
         owner = ObjectRef(type=ObjectType.CHAT_MESSAGE, id=input.message_id)
@@ -89,6 +96,7 @@ async def record_chat_answer(ctx: CommandContext, input: RecordChatAnswer) -> Se
         content=outcome,
         tool_calls=input.tool_calls,
         status=ChatMessageStatus.FAILED if failed else ChatMessageStatus.COMPLETE,
+        agent=question.agent,
     )
     await messages.add(message)
     return [ResultRef(type=ObjectType.CHAT_MESSAGE, id=message.id, status=message.status.value)]

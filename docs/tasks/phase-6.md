@@ -72,11 +72,11 @@ Phase done when:
   open), Now (the new cards) and What if (form, result, saved, confirm dialog) (Vitest) — Vitest
   in 6.12 and 6.13 (DOM rules); Playwright at 1280 and 360 px in 6.14 (layout and contrast) after
   two fixes (Notes of 6.14)
-- [ ] ADR-0028, ADR-0029 and the ADR-0021 amendment accepted; `just lint test` green; migration
+- [x] ADR-0028, ADR-0029 and the ADR-0021 amendment accepted; `just lint test` green; migration
   0011 run on the dev database by the owner; the owner signs off the new texts and the run's
-  logged decisions — open: ADRs accepted 2026-11-10, `just lint test` green (backend 8177, frontend
-  384), 0011 migrated by the owner 2026-11-11; the sign-off of the texts and the decision log is
-  the owner's
+  logged decisions — ADRs accepted 2026-11-10, `just lint test` green (backend 8177, frontend
+  384), 0011 migrated by the owner 2026-11-11; the texts and the decision log closed by the
+  owner on 2026-11-16 as approved, for now, with the phase considered done (merged as PR #14)
 
 Who runs what: the run needs no model, no network and no owner presence. The owner, before the
 run: accepts the ADRs and answers the up-front decisions (this session). After the run: `just
@@ -268,6 +268,10 @@ to four persons, +107 per further person (2026). Rounding: basic amounts to the 
 
 (filled during the run: date, task, question, options, choice, reason, reversible, owner to
 confirm)
+
+Closed 2026-11-16 (owner): every entry marked "Owner to confirm: yes" stands as chosen, for
+now; the phase is considered done. One wording item stays open in `STATUS.md` (two English
+texts that say "yleistuki"), and the limitations still in the code are parked there.
 
 - 2026-11-10, 6.1 — D12 dates four 1412/1997 § 9 rows (`toimeentulotuki.other_adult_share` 86,
   `single_parent_increase` 15, `child_10_17_share` 72.2, `child_under_10_share` 65) from

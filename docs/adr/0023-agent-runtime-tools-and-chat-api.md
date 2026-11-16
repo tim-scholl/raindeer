@@ -298,3 +298,11 @@ order, without the object in view. Each `tool` event still carries every referen
 returned. The stream keeps sending references only; the frontend names each card from the view
 its page reads (a fact's label, a deadline's kind, a decision's title), the type where no view
 gives a name. Answers stored before keep their objects as stored. Nothing sent to a model changes.
+
+**2026-11-14 — A second chat agent, and a thread's agent (owner, ADR-0033).** The What if
+assistant answers on this stream with its own prompts, tools and output types; `chat_messages`
+gains `agent`, which a thread's first message fixes, and `POST /v1/chat` takes it. The chat
+agent's requests don't change. The assistant gets no command tool: a catalog-type result opens
+the What if form prefilled and the person saves there, so the 2026-11-09 rule holds. The
+2026-11-05 amendment's "schema is version 5" is out of date: the export bundle is at 7 and goes
+to 8 with ADR-0033.

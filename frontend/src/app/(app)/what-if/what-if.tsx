@@ -5,6 +5,7 @@ import { Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
+import { ChatPanel } from "@/components/chat/chat-panel";
 import { Timestamp } from "@/components/objects/values";
 import { PageSkeleton } from "@/components/shell/page-skeleton";
 import { Card, CardContent, CardHead } from "@/components/ui/card";
@@ -17,6 +18,7 @@ import { errorKey, unwrap } from "@/lib/api/use-command";
 import { cn } from "@/lib/utils";
 
 import { ScenarioForm } from "./form";
+import { draftsOf, type Drafts } from "./inputs";
 import { useSigned } from "./result";
 import { SavedScenario } from "./saved";
 import { SCENARIO_ICON } from "./type-icon";
@@ -24,13 +26,15 @@ import { SCENARIO_ICON } from "./type-icon";
 type S = components["schemas"];
 type View =
   | { kind: "none" }
-  | { kind: "form"; type: S["ScenarioType"] }
+  // `taken`: the inputs a simulation took from a question (D7); `opened` tells two openings apart.
+  | { kind: "form"; type: S["ScenarioType"]; taken?: Drafts; opened?: number }
   | { kind: "saved"; id: string; justSaved: boolean };
 
 /**
  * What if, after WhatIf.dc.html: pick a type, fill in the form the catalog's spec describes, see
  * the result as you type, save it, open saved ones and confirm them once the change has happened
- * (ADR-0029).
+ * (ADR-0029). Beside it, or in a sheet on a narrow screen, the assistant answers a change
+ * described in words (ADR-0033); a catalog type's answer opens that type's form.
  */
 export function WhatIf() {
   const t = useTranslations("whatIf");
@@ -51,77 +55,105 @@ export function WhatIf() {
   });
   const types = catalog.data?.scenario_types;
   const pickId = useId();
+  const openInForm = (simulation: S["CatalogSimulationView"]) => {
+    const spec = types?.find((e) => e.code === simulation.type)?.spec;
+    if (!spec) return false;
+    setView({
+      kind: "form",
+      type: simulation.type,
+      taken: draftsOf(spec.inputs, simulation.inputs),
+      opened: Date.now(),
+    });
+    return true;
+  };
+  // Flex below xl: the assistant's button sticks within the whole column, not a grid row of its own.
   return (
-    <div className="motion-stagger flex flex-col gap-6">
-      <PageHeader band title={t("title")} description={t("intro")} />
-      {!types ? (
-        catalog.isError ? (
-          <p role="alert">{tErrors(errorKey(catalog.error))}</p>
-        ) : (
-          <PageSkeleton label={t("loading")} />
-        )
-      ) : view.kind === "saved" ? (
-        <SavedScenario
-          id={view.id}
-          catalog={types}
-          justSaved={view.justSaved}
-          onBack={() => setView({ kind: "none" })}
-        />
-      ) : (
-        <>
-          <section aria-labelledby={pickId} className="max-w-3xl">
-            <Card>
-              <CardHead
-                icon={Sparkles}
-                title={t("pickTitle")}
-                titleId={pickId}
-                className="items-center"
-              />
-              <CardContent>
-                <ul className="grid gap-3 sm:grid-cols-2">
-                  {types.map((entry) => (
-                    <TypeButton
-                      key={entry.code}
-                      type={entry.code}
-                      available={entry.spec !== null}
-                      pressed={view.kind === "form" && view.type === entry.code}
-                      onPick={() => setView({ kind: "form", type: entry.code })}
-                    />
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
-          </section>
-          {view.kind === "form" &&
-            (() => {
-              const spec = types.find((e) => e.code === view.type)?.spec;
-              if (!spec) return null;
-              if (file.isLoading) return <p role="status">{t("loading")}</p>;
-              return (
-                <ScenarioForm
-                  key={view.type}
-                  type={view.type}
-                  spec={spec}
-                  facts={file.data?.facts ?? []}
-                  onSaved={(id) =>
-                    setView({ kind: "saved", id, justSaved: true })
-                  }
-                />
-              );
-            })()}
-        </>
-      )}
-      {view.kind !== "saved" &&
-        (scenarios.data ? (
-          scenarios.data.scenarios.length > 0 && (
-            <SavedList
-              scenarios={scenarios.data.scenarios}
-              onOpen={(id) => setView({ kind: "saved", id, justSaved: false })}
-            />
+    <div className="flex flex-col gap-6 xl:grid xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start">
+      <div className="motion-stagger flex flex-col gap-6">
+        <PageHeader band title={t("title")} description={t("intro")} />
+        {!types ? (
+          catalog.isError ? (
+            <p role="alert">{tErrors(errorKey(catalog.error))}</p>
+          ) : (
+            <PageSkeleton label={t("loading")} />
           )
-        ) : scenarios.isError ? (
-          <p role="alert">{tErrors(errorKey(scenarios.error))}</p>
-        ) : null)}
+        ) : view.kind === "saved" ? (
+          <SavedScenario
+            id={view.id}
+            catalog={types}
+            justSaved={view.justSaved}
+            onBack={() => setView({ kind: "none" })}
+          />
+        ) : (
+          <>
+            <section aria-labelledby={pickId} className="max-w-3xl">
+              <Card>
+                <CardHead
+                  icon={Sparkles}
+                  title={t("pickTitle")}
+                  titleId={pickId}
+                  className="items-center"
+                />
+                <CardContent>
+                  <ul className="grid gap-3 sm:grid-cols-2">
+                    {types.map((entry) => (
+                      <TypeButton
+                        key={entry.code}
+                        type={entry.code}
+                        available={entry.spec !== null}
+                        pressed={
+                          view.kind === "form" && view.type === entry.code
+                        }
+                        // The open type again keeps its form, taken answers included.
+                        onPick={() =>
+                          setView((current) =>
+                            current.kind === "form" &&
+                            current.type === entry.code
+                              ? current
+                              : { kind: "form", type: entry.code },
+                          )
+                        }
+                      />
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+            </section>
+            {view.kind === "form" &&
+              (() => {
+                const spec = types.find((e) => e.code === view.type)?.spec;
+                if (!spec) return null;
+                if (file.isLoading) return <p role="status">{t("loading")}</p>;
+                return (
+                  <ScenarioForm
+                    key={`${view.type}-${view.opened ?? ""}`}
+                    type={view.type}
+                    spec={spec}
+                    facts={file.data?.facts ?? []}
+                    taken={view.taken}
+                    onSaved={(id) =>
+                      setView({ kind: "saved", id, justSaved: true })
+                    }
+                  />
+                );
+              })()}
+          </>
+        )}
+        {view.kind !== "saved" &&
+          (scenarios.data ? (
+            scenarios.data.scenarios.length > 0 && (
+              <SavedList
+                scenarios={scenarios.data.scenarios}
+                onOpen={(id) =>
+                  setView({ kind: "saved", id, justSaved: false })
+                }
+              />
+            )
+          ) : scenarios.isError ? (
+            <p role="alert">{tErrors(errorKey(scenarios.error))}</p>
+          ) : null)}
+      </div>
+      <ChatPanel agent="what_if" onOpenForm={openInForm} />
     </div>
   );
 }

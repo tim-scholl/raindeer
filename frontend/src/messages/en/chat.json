@@ -13,7 +13,7 @@
     "searching": "Looking through your file and the law…",
     "checking": "Checking the answer against its sources…"
   },
-  "tool": "{name, select, get_decision {Read the decision} list_deadlines {Checked your deadlines} list_facts {Checked your facts} list_drafts {Checked your drafts} get_section {Read a section of the law} search_corpus {Searched the law} expand {Read the surrounding sections} get_document {Read the document} get_draft {Read the draft} list_benefits {Checked your benefits} track_deadline {Proposed tracking the deadline} dismiss_deadline {Proposed dismissing the deadline} create_draft {Started a draft} discard_draft {Discarded a draft} update_draft_fields {Filled in choices in the draft} generate_draft_text {Asked for the draft's text} other {Looked something up}}",
+  "tool": "{name, select, get_decision {Read the decision} list_deadlines {Checked your deadlines} list_facts {Checked your facts} list_drafts {Checked your drafts} get_section {Read a section of the law} search_corpus {Searched the law} expand {Read the surrounding sections} get_document {Read the document} get_draft {Read the draft} list_benefits {Checked your benefits} track_deadline {Proposed tracking the deadline} dismiss_deadline {Proposed dismissing the deadline} create_draft {Started a draft} discard_draft {Discarded a draft} update_draft_fields {Filled in choices in the draft} generate_draft_text {Asked for the draft's text} preview_scenario {Calculated the change} simulate_changes {Calculated the changes together} get_parameters {Read the benefit's rule values} find_municipality {Looked up the municipality's number} other {Looked something up}}",
   "removed": "{count, plural, one {One statement was left out because its source couldn't be checked.} other {# statements were left out because their sources couldn't be checked.}}",
   "referral": "{code, select, legal_aid {rAIndeer can't answer this. A public legal aid office can advise you on it.} tax {rAIndeer doesn't advise on taxes. The Tax Administration answers questions about your tax card, tax return and tax decision.} debt_advice {rAIndeer doesn't handle debts. Financial and debt advice at the public legal aid office is free and helps with collection letters, payment plans and debt adjustment.} social_ombudsman {This is a matter for your wellbeing services county's social services. The social welfare ombudsman advises clients on their rights there, free of charge.} social_emergency {If you need help today, contact your wellbeing services county's emergency social services. In immediate danger, call 112.} union {Questions about your job and the earnings-related allowance belong to your trade union or unemployment fund, if you are a member.} kela_service {rAIndeer covers yleistuki, general housing allowance and basic social assistance. For other Kela benefits, ask Kela's customer service or see OmaKela.} employment_services {Your employment plan and job seeking are agreed with the municipal employment services.} complaint {If an authority treated you badly, give feedback to the authority first. A complaint can also go to the Parliamentary Ombudsman. To change a decision itself, appeal it; rAIndeer can help with that.} submit_yourself {rAIndeer never sends anything for you. It prepares the draft; you check it and submit it yourself, through the authority's own e-service or by post.} other {rAIndeer can't answer this. Ask the authority that handles your case.}}",
   "objects": "Mentioned in this answer",
@@ -28,5 +28,43 @@
     "budget_exceeded": "The assistant has reached its usage limit for now.",
     "cutOff": "The answer didn't come through."
   },
-  "retry": "Try again"
+  "retry": "Try again",
+  "whatIf": {
+    "title": "Ask what if",
+    "intro": "Describe a change in your own words, for example taking a job or moving. The answer shows what it would do to your benefits, month by month, worked out from your file. Trying a change doesn't alter your file.",
+    "notice": "This is AI output. An AI estimate is a rough figure, not a calculation by the benefit rules, and it is not legal advice. Check its working and sources before you rely on it.",
+    "simulation": {
+      "freeForm": "Your changes, month by month",
+      "understood": "Taken from your question",
+      "changed": "What was changed",
+      "show": "Show the calculation",
+      "openForm": "Open in the form",
+      "openFormHint": "The form opens with these answers. You save it there.",
+      "notSaved": "This calculation can't be saved. It stays in this conversation."
+    },
+    "estimate": {
+      "show": "Show the working and sources",
+      "inputs": "What it is based on",
+      "working": "Working",
+      "assumptions": "Assumptions",
+      "stepLine": "{name}: {expression} = {result}",
+      "minimum": "the smaller of {operands}",
+      "maximum": "the larger of {operands}",
+      "round": "{operands} rounded to {places, plural, one {# decimal place} other {# decimal places}}",
+      "source": {
+        "case": "From your file: {type}",
+        "message": "From your question",
+        "simulation": "From the calculation above",
+        "simulationMonth": "From the calculation above, {month}",
+        "parameter": "Rule value in force from {date}"
+      },
+      "unit": {
+        "eur_per_day": "{amount} a day",
+        "days": "{count, plural, one {# day} other {# days}}",
+        "months": "{count, plural, one {# month} other {# months}}",
+        "persons": "{count, plural, one {# person} other {# persons}}",
+        "percent": "{value} %"
+      }
+    }
+  }
 }

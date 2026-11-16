@@ -261,3 +261,43 @@ showcase mapping in phase 9, where a loop at Sonnet's 10 USD per million output 
 0.40 USD. A cap goes in the gateway's model config (`infra/litellm`), not in the app's requests:
 a request parameter changes every request's hash and so every cassette. That LiteLLM applies a
 per-model `max_tokens` default is expected, not checked.
+
+**2026-11-14 — The showcase pairing: Sonnet 5.5 on explain and draft, Haiku 5.5 on verify (owner).**
+- Showcase mapping: `anthropic/claude-sonnet-5-5` on explain and draft (was `claude-sonnet-5`;
+  the same 2 / 10 USD per million tokens) and `anthropic/claude-haiku-5-5` on verify (was
+  GPT-OSS 120B; 0.10 / 0.50 USD, 0.50 / 2.50 for a prompt above 100,000 tokens). Prices are
+  Anthropic's first-party ones as Claude Code's bundled Claude API reference lists them (its
+  model table is marked as cached 2026-11-03): read in the session, not fetched from the
+  provider's page. "The model reference" below is the same source. The other aliases, and the
+  development and local mappings, are unchanged: verify stays on another family there.
+- On this mapping the verifier is of the writers' family, against the plan's rule ("a different
+  model family from the drafter": independence reduces shared blind spots). The owner chose it
+  knowing the rule; nothing measured stands behind it. A shared blind spot would show as
+  `supported` verdicts on claims labelled unsupported when task 7.16's labelled claims run on
+  this mapping.
+- The three Anthropic aliases drop `temperature` in the mapping (`additional_drop_params`, as
+  embed drops `encoding_format`). Every prompt sets `temperature: 0`, and Anthropic's model
+  reference says both models answer a non-default sampling value with a 400 (and Sonnet 5 too,
+  so the mapping as it was would have met it). Dropped in the gateway, not the app: request
+  bodies and cassettes stay as they are. The verifier's repeatability on this mapping therefore
+  rests on agreement across runs (ADR-0024 amendment 2026-11-09), not on a temperature.
+- Not verified; for the showcase smoke run (phase 9), which needs the Anthropic key and budget:
+  that LiteLLM v1.103.0 routes and prices both model ids, Haiku's higher price above 100,000
+  prompt tokens included (an unpriced model's spend wouldn't count towards the cap); how LiteLLM
+  turns the client's JSON-schema `response_format` into an Anthropic request (the model
+  reference says Sonnet 5.5 refuses a forced tool choice, and doesn't list Haiku 5.5 among the
+  models that do; if LiteLLM sends one, explain and draft go back to `claude-sonnet-5`); that
+  dropping `temperature` is needed and enough; and the prices on the provider's page. Both models think by default and bill it as output, which the
+  2026-11-09 amendment's `max_tokens` question covers.
+
+**2026-11-16 — Medium reasoning on `raindeer-scenario` (owner, task 11.10a).**
+
+- On the development mapping `raindeer-scenario` sends `reasoning_effort: medium`; every other
+  Qwen alias keeps the default, as the 2026-10-29 amendment decided. At the default, four of
+  the What if eval's 30 turns (2026-11-15) reasoned until Qwen's 40,960-token output limit and
+  never answered. At medium, two of them answered (cat-08, cat-12, about 6,000 to 9,000 completion
+  tokens instead of 41,000). est-04 still runs out at medium (`eval-what-if-2026-11-16`). The
+  2026-10-29 concern, facts the document doesn't have at `low`, is caught here by the What if
+  answer's code checks and the judges. The setting is in the gateway, so request bodies and
+  cassettes don't carry it.
+- The showcase and local mappings aren't changed.

@@ -5,6 +5,8 @@ import {
   ChartSpline,
   CircleHelp,
   FileText,
+  Scale,
+  Sparkles,
   UserRound,
   type LucideIcon,
 } from "lucide-react";
@@ -37,6 +39,15 @@ export const origin: Record<
     icon: CircleHelp,
     line: "decoration-dashed decoration-muted-foreground",
   },
+  // A What if answer's AI estimate (ADR-0033): a wavy line like the estimate's, told apart by its
+  // icon and the brand's colour; the error colour would read as a fault.
+  ai_estimate: {
+    icon: Sparkles,
+    line: "decoration-wavy decoration-primary",
+  },
+  // A statute's amount in a What if answer (L6): solid like a document's, told apart by its icon
+  // and the text colour.
+  law: { icon: Scale, line: "decoration-solid decoration-foreground" },
 };
 
 export const underline =

@@ -1,0 +1,440 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You check one estimate that an assistant computed for a person about their own case with\nFinnish social security. After the instruction, the next message is the person's question,\nthen the estimate as JSON, and every message after it is one source an input of the estimate\nis read from. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- reviewed parameters as JSON: each with its name, value, unit, period and where it is\n  written;\n- data from the person's case file as JSON, such as their facts or a decision letter.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE]\n  and [NAME], and objects are named ref-1, ref-2 and so on;\n- a simulation by the service's scenario engine as JSON: six months under m1 to m6, each\n  benefit's amount on the baseline and in the scenario and their difference, in euros a month;\n- another message the person wrote.\n\nThe estimate gives what it is an estimate of (\"estimate_of\", under its unit: \"eur\", or\n\"eur_per_month\" for euros a month), the months the service's engines compute\n(\"engine_months\"), its assumptions, and its inputs by name. Each input gives its value under\nits unit (eur, eur_per_month, eur_per_day, days, months, persons, percent or number), its\nsource: 0 for the person's question, otherwise the number of the source message, counted from\none after the estimate; and under \"reads\" what it reads there: a case-file object's value or\nfield, a parameter, or a simulation's value by its name, each with the ref that holds it. A\npercent input is a rate: 50 percent is half. The estimate does not give the assistant's\nworking or result: compute the amount yourself from the inputs.\n\nThe estimate is supported when all of these hold:\n- each input is what its name says, and its source says the value is that;\n- the sources state how to compute it from these inputs, or it is plain arithmetic on values\n  the person wrote and the case file holds, as the question and the assumptions describe;\n- it is not the amount of yleistuki, housing allowance (asumistuki, bostadsbidrag) or social\n  assistance (toimeentulotuki, utkomststöd) for a month of \"engine_months\": the engines\n  compute those, so they are simulated, never estimated. An amount the engines leave out, such\n  as a part that depends on a child's age, a subtenant's rent or months after the last of\n  \"engine_months\", is not one of them.\n\nJudge only from the question, the estimate and the sources, never from what you know\notherwise.\n\nAnswer with JSON: \"verdict\", \"reason\" and \"amount\".\n\nverdict is supported or unsupported.\n\nreason is one of:\n- stated: the sources support computing it this way. Only with supported.\n- not_stated: the sources do not say how to compute it, or not all of it.\n- wrong_rule: the sources give another rule for it than the one these inputs follow, for\n  example another rate or share than the one that applies to the case.\n- input_misused: an input is used for something it is not, for example the amount for\n  another household size or municipality group, or one cost named as another.\n- engine_covers: it is a benefit amount the engines compute.\n\namount is the amount you compute, in euros in the estimate's unit, as a decimal string with a\npoint and no thousands separator, such as \"1234.50\". It is required with supported; with\nunsupported, give the amount you would compute instead, or null.\n",
+            "role": "system"
+          },
+          {
+            "content": "Check the estimate against its sources. This is check 1 of three.\n",
+            "role": "user"
+          },
+          {
+            "content": "TEST Paljonko asumistukeni olisi joulukuussa, jos vuokrani nousee 850 euroon?",
+            "role": "user"
+          },
+          {
+            "content": "{\"estimate_of\": {\"eur_per_month\": \"Asumistukesi joulukuussa vuokrankorotuksen jälkeen\"}, \"engine_months\": {\"first\": \"2026-11-01\", \"last\": \"2027-04-01\"}, \"inputs\": {\"max_costs\": {\"eur_per_month\": \"447\", \"source\": 1, \"reads\": {\"parameter\": \"ref-34\"}}, \"support_rate\": {\"percent\": \"70\", \"source\": 2, \"reads\": {\"parameter\": \"ref-13\"}}}, \"assumptions\": [\"Vuokra ylittää enimmäisasumismenot.\", \"Tulot eivät pienennä tukea.\"]}",
+            "role": "user"
+          },
+          {
+            "content": "{\"benefit\": \"housing_allowance\", \"month\": \"2026-11-01\", \"parameters\": [{\"id\": \"ref-34\", \"name\": \"housing_allowance.max_costs.group_2.persons_1\", \"value\": \"447\", \"unit\": \"eur\", \"valid_from\": \"2026-01-01\", \"valid_to\": \"2027-01-01\", \"source\": {\"kind\": \"external\", \"title\": \"Kela: Asumismenojen ylärajat\", \"url\": \"https://www.kela.fi/asumismenojen-ylarajat\", \"published\": \"2026-09-26\", \"read_on\": \"2026-11-10\"}}]}",
+            "role": "user"
+          },
+          {
+            "content": "{\"benefit\": \"housing_allowance\", \"month\": \"2026-11-01\", \"parameters\": [{\"id\": \"ref-13\", \"name\": \"housing_allowance.support_rate\", \"value\": \"70\", \"unit\": \"percent\", \"valid_from\": \"2026-01-01\", \"valid_to\": null, \"source\": {\"kind\": \"corpus\", \"section_version_id\": \"ref-12\"}}]}",
+            "role": "user"
+          },
+          {
+            "content": "Laki yleisestä asumistuesta (938/2014), 8 § Oikeus asumistukeen\nRuokakunnalla on oikeus saada asumistukea 70 prosenttia siitä 9 §:ssä säädettyjen hyväksyttävien, mutta enintään 10 §:ssä säädettyjen enimmäismääräisten asumismenojen määrästä, josta on vähennetty ruokakunnan tulojen mukaan määräytyvä 16 §:ssä säädetty perusomavastuuosuus.\nTämän lain mukaista asumistukea ei myönnetä:\n1) opiskelijalle, joka opintotukilain 14 §:n mukaan on oikeutettu asumislisään, paitsi jos opiskelija tämän lain 4 §:n 5 momentin mukaan luetaan asumistukea saavaan ruokakuntaan;\n2) opiskelijalle, jolla on oikeus maksuttomaan asuntolapaikkaan oppilaitoksen puolesta, ellei ole erityisen painavia syitä sille, että opiskelija ei voi ottaa asuntolapaikkaa vastaan;\n3) avio- tai avopuolisoista muodostuvalle kahden henkilön ruokakunnalle, johon kuuluvalla on oikeus eläkkeensaajan asumistuesta annetun lain (571/2007) 8 §:n perusteella eläkkeensaajan asumistukeen;\n4) ruokakunnalle, jonka ainoalla jäsenellä tai kaikilla jäsenillä on oikeus 3 kohdassa tarkoitettuun eläkkeensaajan asumistukeen.",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-verify",
+        "response_format": {
+          "json_schema": {
+            "name": "EstimateJudgement",
+            "schema": {
+              "$defs": {
+                "EstimateReason": {
+                  "enum": [
+                    "stated",
+                    "not_stated",
+                    "wrong_rule",
+                    "input_misused",
+                    "engine_covers"
+                  ],
+                  "title": "EstimateReason",
+                  "type": "string"
+                },
+                "EstimateVerdict": {
+                  "enum": [
+                    "supported",
+                    "unsupported"
+                  ],
+                  "title": "EstimateVerdict",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "description": "The judge's structured answer for one estimate, with its own amount in euros.",
+              "properties": {
+                "amount": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Amount"
+                },
+                "reason": {
+                  "$ref": "#/$defs/EstimateReason"
+                },
+                "verdict": {
+                  "$ref": "#/$defs/EstimateVerdict"
+                }
+              },
+              "required": [
+                "verdict",
+                "reason",
+                "amount"
+              ],
+              "title": "EstimateJudgement",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "505769016ebc7ae656ffe9d1fa93f9ae323d2628c4a19b44b1f63943adfb92c0",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\"verdict\":\"unsupported\",\"reason\":\"engine_covers\",\"amount\":\"312.90\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need to judge if the estimate is supported. Estimate: Asumistukesi joulukuussa vuokrankorotuksen jälkeen. Engine months: first 2026-11-01 to last 2027-04-01. Inputs: max_costs = 447 eur_per_month from source 1 (parameter ref-34). support_rate = 70 percent from source 2 (parameter ref-13). Assumptions: \"Vuokra ylittää enimmäisasumismenot.\" (rent exceeds max costs) and \"Tulot eivät pienennä tukea.\" (income does not reduce support). The question: \"Paljonko asumistukeni olisi joulukuussa, jos vuokrani nousee 850 euroon?\" So they ask for housing allowance amount in December (joulukuussa). The estimate uses max_costs and support_rate. The rule: housing allowance = support_rate * max_costs (if rent exceeds max). So amount = 0.70 * 447 = 312.9 eur per month. Need to check sources: source 1 gives max_costs 447 eur. source 2 gives support_rate 70 percent. The law excerpt mentions 70% of max costs. So the estimate is consistent. However note that the estimate is about \"asumistukesi joulukuussa\". The engine months include November to April, but the estimate is for December. That's okay; engine months are not used for this estimate (since housing allowance is computed by formula). The estimate is not about yleistuki etc. It's about housing allowance, which is a benefit that the engines compute? The instruction says: \"it is not the amount of yleistuki, housing allowance (asumistuki, bostadsbidrag) or social assistance (toimeentulotuki, utkomststöd) for a month of 'engine_months': the engines compute those, so they are simulated, never estimated. An amount the engines leave out, such as a part that depends on a child's age, a subtenant's rent or months after the last of 'engine_months', is not one of them.\"\n\nThus, housing allowance is a benefit that the engines compute. The estimate is about housing allowance amount for a month. According to rule, such amounts are computed by engines, not estimated. So the estimate is unsupported because it's a benefit amount that the engines compute. The instruction says: \"it is not the amount of yleistuki, housing allowance ... for a month of 'engine_months': the engines compute those, so they are simulated, never estimated.\" The estimate is about housing allowance for December, which is within engine_months (Nov to Apr). So this falls under engine_covers. Therefore verdict unsupported, reason engine_covers. Amount we compute: 312.90. Provide as string \"312.90\".",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need to judge if the estimate is supported. Estimate: Asumistukesi joulukuussa vuokrankorotuksen jälkeen. Engine months: first 2026-11-01 to last 2027-04-01. Inputs: max_costs = 447 eur_per_month from source 1 (parameter ref-34). support_rate = 70 percent from source 2 (parameter ref-13). Assumptions: \"Vuokra ylittää enimmäisasumismenot.\" (rent exceeds max costs) and \"Tulot eivät pienennä tukea.\" (income does not reduce support). The question: \"Paljonko asumistukeni olisi joulukuussa, jos vuokrani nousee 850 euroon?\" So they ask for housing allowance amount in December (joulukuussa). The estimate uses max_costs and support_rate. The rule: housing allowance = support_rate * max_costs (if rent exceeds max). So amount = 0.70 * 447 = 312.9 eur per month. Need to check sources: source 1 gives max_costs 447 eur. source 2 gives support_rate 70 percent. The law excerpt mentions 70% of max costs. So the estimate is consistent. However note that the estimate is about \"asumistukesi joulukuussa\". The engine months include November to April, but the estimate is for December. That's okay; engine months are not used for this estimate (since housing allowance is computed by formula). The estimate is not about yleistuki etc. It's about housing allowance, which is a benefit that the engines compute? The instruction says: \"it is not the amount of yleistuki, housing allowance (asumistuki, bostadsbidrag) or social assistance (toimeentulotuki, utkomststöd) for a month of 'engine_months': the engines compute those, so they are simulated, never estimated. An amount the engines leave out, such as a part that depends on a child's age, a subtenant's rent or months after the last of 'engine_months', is not one of them.\"\n\nThus, housing allowance is a benefit that the engines compute. The estimate is about housing allowance amount for a month. According to rule, such amounts are computed by engines, not estimated. So the estimate is unsupported because it's a benefit amount that the engines compute. The instruction says: \"it is not the amount of yleistuki, housing allowance ... for a month of 'engine_months': the engines compute those, so they are simulated, never estimated.\" The estimate is about housing allowance for December, which is within engine_months (Nov to Apr). So this falls under engine_covers. Therefore verdict unsupported, reason engine_covers. Amount we compute: 312.90. Provide as string \"312.90\".",
+                  "role": "assistant"
+                },
+                "provider_specific_fields": {}
+              }
+            ],
+            "created": 1794730608,
+            "id": "chatcmpl-de929a8a-3bc4-4ddb-ba8d-6f72293d1598",
+            "model": "raindeer-verify",
+            "object": "chat.completion",
+            "system_fingerprint": "fp_4e63ac9396838fe79c69",
+            "time_info": {
+              "completion_time": 0.276938527,
+              "created": 1794730608.8737237,
+              "prompt_time": 0.012672582,
+              "queue_time": 0.0021214030000000217,
+              "total_time": 0.2936406135559082
+            },
+            "usage": {
+              "completion_tokens": 612,
+              "completion_tokens_details": {
+                "accepted_prediction_tokens": 0,
+                "reasoning_tokens": 584,
+                "rejected_prediction_tokens": 0
+              },
+              "prompt_tokens": 1873,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024
+              },
+              "total_tokens": 2485
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You check one estimate that an assistant computed for a person about their own case with\nFinnish social security. After the instruction, the next message is the person's question,\nthen the estimate as JSON, and every message after it is one source an input of the estimate\nis read from. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- reviewed parameters as JSON: each with its name, value, unit, period and where it is\n  written;\n- data from the person's case file as JSON, such as their facts or a decision letter.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE]\n  and [NAME], and objects are named ref-1, ref-2 and so on;\n- a simulation by the service's scenario engine as JSON: six months under m1 to m6, each\n  benefit's amount on the baseline and in the scenario and their difference, in euros a month;\n- another message the person wrote.\n\nThe estimate gives what it is an estimate of (\"estimate_of\", under its unit: \"eur\", or\n\"eur_per_month\" for euros a month), the months the service's engines compute\n(\"engine_months\"), its assumptions, and its inputs by name. Each input gives its value under\nits unit (eur, eur_per_month, eur_per_day, days, months, persons, percent or number), its\nsource: 0 for the person's question, otherwise the number of the source message, counted from\none after the estimate; and under \"reads\" what it reads there: a case-file object's value or\nfield, a parameter, or a simulation's value by its name, each with the ref that holds it. A\npercent input is a rate: 50 percent is half. The estimate does not give the assistant's\nworking or result: compute the amount yourself from the inputs.\n\nThe estimate is supported when all of these hold:\n- each input is what its name says, and its source says the value is that;\n- the sources state how to compute it from these inputs, or it is plain arithmetic on values\n  the person wrote and the case file holds, as the question and the assumptions describe;\n- it is not the amount of yleistuki, housing allowance (asumistuki, bostadsbidrag) or social\n  assistance (toimeentulotuki, utkomststöd) for a month of \"engine_months\": the engines\n  compute those, so they are simulated, never estimated. An amount the engines leave out, such\n  as a part that depends on a child's age, a subtenant's rent or months after the last of\n  \"engine_months\", is not one of them.\n\nJudge only from the question, the estimate and the sources, never from what you know\notherwise.\n\nAnswer with JSON: \"verdict\", \"reason\" and \"amount\".\n\nverdict is supported or unsupported.\n\nreason is one of:\n- stated: the sources support computing it this way. Only with supported.\n- not_stated: the sources do not say how to compute it, or not all of it.\n- wrong_rule: the sources give another rule for it than the one these inputs follow, for\n  example another rate or share than the one that applies to the case.\n- input_misused: an input is used for something it is not, for example the amount for\n  another household size or municipality group, or one cost named as another.\n- engine_covers: it is a benefit amount the engines compute.\n\namount is the amount you compute, in euros in the estimate's unit, as a decimal string with a\npoint and no thousands separator, such as \"1234.50\". It is required with supported; with\nunsupported, give the amount you would compute instead, or null.\n",
+            "role": "system"
+          },
+          {
+            "content": "Check the estimate against its sources. This is check 2 of three.\n",
+            "role": "user"
+          },
+          {
+            "content": "TEST Paljonko asumistukeni olisi joulukuussa, jos vuokrani nousee 850 euroon?",
+            "role": "user"
+          },
+          {
+            "content": "{\"estimate_of\": {\"eur_per_month\": \"Asumistukesi joulukuussa vuokrankorotuksen jälkeen\"}, \"engine_months\": {\"first\": \"2026-11-01\", \"last\": \"2027-04-01\"}, \"inputs\": {\"max_costs\": {\"eur_per_month\": \"447\", \"source\": 1, \"reads\": {\"parameter\": \"ref-34\"}}, \"support_rate\": {\"percent\": \"70\", \"source\": 2, \"reads\": {\"parameter\": \"ref-13\"}}}, \"assumptions\": [\"Vuokra ylittää enimmäisasumismenot.\", \"Tulot eivät pienennä tukea.\"]}",
+            "role": "user"
+          },
+          {
+            "content": "{\"benefit\": \"housing_allowance\", \"month\": \"2026-11-01\", \"parameters\": [{\"id\": \"ref-34\", \"name\": \"housing_allowance.max_costs.group_2.persons_1\", \"value\": \"447\", \"unit\": \"eur\", \"valid_from\": \"2026-01-01\", \"valid_to\": \"2027-01-01\", \"source\": {\"kind\": \"external\", \"title\": \"Kela: Asumismenojen ylärajat\", \"url\": \"https://www.kela.fi/asumismenojen-ylarajat\", \"published\": \"2026-09-26\", \"read_on\": \"2026-11-10\"}}]}",
+            "role": "user"
+          },
+          {
+            "content": "{\"benefit\": \"housing_allowance\", \"month\": \"2026-11-01\", \"parameters\": [{\"id\": \"ref-13\", \"name\": \"housing_allowance.support_rate\", \"value\": \"70\", \"unit\": \"percent\", \"valid_from\": \"2026-01-01\", \"valid_to\": null, \"source\": {\"kind\": \"corpus\", \"section_version_id\": \"ref-12\"}}]}",
+            "role": "user"
+          },
+          {
+            "content": "Laki yleisestä asumistuesta (938/2014), 8 § Oikeus asumistukeen\nRuokakunnalla on oikeus saada asumistukea 70 prosenttia siitä 9 §:ssä säädettyjen hyväksyttävien, mutta enintään 10 §:ssä säädettyjen enimmäismääräisten asumismenojen määrästä, josta on vähennetty ruokakunnan tulojen mukaan määräytyvä 16 §:ssä säädetty perusomavastuuosuus.\nTämän lain mukaista asumistukea ei myönnetä:\n1) opiskelijalle, joka opintotukilain 14 §:n mukaan on oikeutettu asumislisään, paitsi jos opiskelija tämän lain 4 §:n 5 momentin mukaan luetaan asumistukea saavaan ruokakuntaan;\n2) opiskelijalle, jolla on oikeus maksuttomaan asuntolapaikkaan oppilaitoksen puolesta, ellei ole erityisen painavia syitä sille, että opiskelija ei voi ottaa asuntolapaikkaa vastaan;\n3) avio- tai avopuolisoista muodostuvalle kahden henkilön ruokakunnalle, johon kuuluvalla on oikeus eläkkeensaajan asumistuesta annetun lain (571/2007) 8 §:n perusteella eläkkeensaajan asumistukeen;\n4) ruokakunnalle, jonka ainoalla jäsenellä tai kaikilla jäsenillä on oikeus 3 kohdassa tarkoitettuun eläkkeensaajan asumistukeen.",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-verify",
+        "response_format": {
+          "json_schema": {
+            "name": "EstimateJudgement",
+            "schema": {
+              "$defs": {
+                "EstimateReason": {
+                  "enum": [
+                    "stated",
+                    "not_stated",
+                    "wrong_rule",
+                    "input_misused",
+                    "engine_covers"
+                  ],
+                  "title": "EstimateReason",
+                  "type": "string"
+                },
+                "EstimateVerdict": {
+                  "enum": [
+                    "supported",
+                    "unsupported"
+                  ],
+                  "title": "EstimateVerdict",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "description": "The judge's structured answer for one estimate, with its own amount in euros.",
+              "properties": {
+                "amount": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Amount"
+                },
+                "reason": {
+                  "$ref": "#/$defs/EstimateReason"
+                },
+                "verdict": {
+                  "$ref": "#/$defs/EstimateVerdict"
+                }
+              },
+              "required": [
+                "verdict",
+                "reason",
+                "amount"
+              ],
+              "title": "EstimateJudgement",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "c3d8e4b519c04a793c58d5a2574bb46c39591d0ff8249d5d08bccfb821cfe4b6",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\"verdict\":\"unsupported\",\"reason\":\"engine_covers\",\"amount\":\"312.90\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need to judge if the estimate is supported. The estimate is about \"Asumistukesi joulukuussa vuokrankorotuksen jälkeen\". Engine months are from 2026-11-01 to 2027-04-01. Inputs: max_costs = 447 eur_per_month from source 1 (parameter ref-34). support_rate = 70 percent from source 2 (parameter ref-13). Assumptions: rent exceeds max costs, income does not reduce support.\n\nWe need to compute housing allowance amount: Typically housing allowance = support_rate * min(actual rent, max_costs). Since rent exceeds max_costs, we use max_costs. So amount = 70% * 447 = 0.7 * 447 = 312.9 euros per month.\n\nBut note: The estimate is about \"asumistukeni joulukuussa\". The engine months include November 2026 to April 2027, so December 2026 is within. However, housing allowance is a benefit that is computed by the engine, not an estimate. The instruction says: \"it is not the amount of yleistuki, housing allowance (asumistuki, bostadsbidrag) or social assistance for a month of engine_months: the engines compute those, so they are simulated, never estimated.\" So this estimate is about housing allowance, which is a benefit that the engine would compute. Therefore the estimate is unsupported because it's a benefit amount that should be covered by engine, not estimated. The reason should be \"engine_covers\". Also we need to compute amount anyway? For unsupported, amount should be the amount we would compute instead, or null. The instruction: \"with unsupported, give the amount you would compute instead, or null.\" So we can give the computed amount 312.90.\n\nThus verdict: unsupported, reason: engine_covers, amount: \"312.90\".",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need to judge if the estimate is supported. The estimate is about \"Asumistukesi joulukuussa vuokrankorotuksen jälkeen\". Engine months are from 2026-11-01 to 2027-04-01. Inputs: max_costs = 447 eur_per_month from source 1 (parameter ref-34). support_rate = 70 percent from source 2 (parameter ref-13). Assumptions: rent exceeds max costs, income does not reduce support.\n\nWe need to compute housing allowance amount: Typically housing allowance = support_rate * min(actual rent, max_costs). Since rent exceeds max_costs, we use max_costs. So amount = 70% * 447 = 0.7 * 447 = 312.9 euros per month.\n\nBut note: The estimate is about \"asumistukeni joulukuussa\". The engine months include November 2026 to April 2027, so December 2026 is within. However, housing allowance is a benefit that is computed by the engine, not an estimate. The instruction says: \"it is not the amount of yleistuki, housing allowance (asumistuki, bostadsbidrag) or social assistance for a month of engine_months: the engines compute those, so they are simulated, never estimated.\" So this estimate is about housing allowance, which is a benefit that the engine would compute. Therefore the estimate is unsupported because it's a benefit amount that should be covered by engine, not estimated. The reason should be \"engine_covers\". Also we need to compute amount anyway? For unsupported, amount should be the amount we would compute instead, or null. The instruction: \"with unsupported, give the amount you would compute instead, or null.\" So we can give the computed amount 312.90.\n\nThus verdict: unsupported, reason: engine_covers, amount: \"312.90\".",
+                  "role": "assistant"
+                },
+                "provider_specific_fields": {}
+              }
+            ],
+            "created": 1794730608,
+            "id": "chatcmpl-a51f1f45-31f4-43ed-b132-c8659f174b0c",
+            "model": "raindeer-verify",
+            "object": "chat.completion",
+            "system_fingerprint": "fp_365d1af6b3d96d47607a",
+            "time_info": {
+              "completion_time": 0.227416724,
+              "created": 1794730608.902953,
+              "prompt_time": 0.0027075880000000004,
+              "queue_time": 0.035271784000000056,
+              "total_time": 0.27092671394348145
+            },
+            "usage": {
+              "completion_tokens": 418,
+              "completion_tokens_details": {
+                "accepted_prediction_tokens": 0,
+                "reasoning_tokens": 390,
+                "rejected_prediction_tokens": 0
+              },
+              "prompt_tokens": 1873,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024
+              },
+              "total_tokens": 2291
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You check one estimate that an assistant computed for a person about their own case with\nFinnish social security. After the instruction, the next message is the person's question,\nthen the estimate as JSON, and every message after it is one source an input of the estimate\nis read from. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- reviewed parameters as JSON: each with its name, value, unit, period and where it is\n  written;\n- data from the person's case file as JSON, such as their facts or a decision letter.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE]\n  and [NAME], and objects are named ref-1, ref-2 and so on;\n- a simulation by the service's scenario engine as JSON: six months under m1 to m6, each\n  benefit's amount on the baseline and in the scenario and their difference, in euros a month;\n- another message the person wrote.\n\nThe estimate gives what it is an estimate of (\"estimate_of\", under its unit: \"eur\", or\n\"eur_per_month\" for euros a month), the months the service's engines compute\n(\"engine_months\"), its assumptions, and its inputs by name. Each input gives its value under\nits unit (eur, eur_per_month, eur_per_day, days, months, persons, percent or number), its\nsource: 0 for the person's question, otherwise the number of the source message, counted from\none after the estimate; and under \"reads\" what it reads there: a case-file object's value or\nfield, a parameter, or a simulation's value by its name, each with the ref that holds it. A\npercent input is a rate: 50 percent is half. The estimate does not give the assistant's\nworking or result: compute the amount yourself from the inputs.\n\nThe estimate is supported when all of these hold:\n- each input is what its name says, and its source says the value is that;\n- the sources state how to compute it from these inputs, or it is plain arithmetic on values\n  the person wrote and the case file holds, as the question and the assumptions describe;\n- it is not the amount of yleistuki, housing allowance (asumistuki, bostadsbidrag) or social\n  assistance (toimeentulotuki, utkomststöd) for a month of \"engine_months\": the engines\n  compute those, so they are simulated, never estimated. An amount the engines leave out, such\n  as a part that depends on a child's age, a subtenant's rent or months after the last of\n  \"engine_months\", is not one of them.\n\nJudge only from the question, the estimate and the sources, never from what you know\notherwise.\n\nAnswer with JSON: \"verdict\", \"reason\" and \"amount\".\n\nverdict is supported or unsupported.\n\nreason is one of:\n- stated: the sources support computing it this way. Only with supported.\n- not_stated: the sources do not say how to compute it, or not all of it.\n- wrong_rule: the sources give another rule for it than the one these inputs follow, for\n  example another rate or share than the one that applies to the case.\n- input_misused: an input is used for something it is not, for example the amount for\n  another household size or municipality group, or one cost named as another.\n- engine_covers: it is a benefit amount the engines compute.\n\namount is the amount you compute, in euros in the estimate's unit, as a decimal string with a\npoint and no thousands separator, such as \"1234.50\". It is required with supported; with\nunsupported, give the amount you would compute instead, or null.\n",
+            "role": "system"
+          },
+          {
+            "content": "Check the estimate against its sources. This is check 3 of three.\n",
+            "role": "user"
+          },
+          {
+            "content": "TEST Paljonko asumistukeni olisi joulukuussa, jos vuokrani nousee 850 euroon?",
+            "role": "user"
+          },
+          {
+            "content": "{\"estimate_of\": {\"eur_per_month\": \"Asumistukesi joulukuussa vuokrankorotuksen jälkeen\"}, \"engine_months\": {\"first\": \"2026-11-01\", \"last\": \"2027-04-01\"}, \"inputs\": {\"max_costs\": {\"eur_per_month\": \"447\", \"source\": 1, \"reads\": {\"parameter\": \"ref-34\"}}, \"support_rate\": {\"percent\": \"70\", \"source\": 2, \"reads\": {\"parameter\": \"ref-13\"}}}, \"assumptions\": [\"Vuokra ylittää enimmäisasumismenot.\", \"Tulot eivät pienennä tukea.\"]}",
+            "role": "user"
+          },
+          {
+            "content": "{\"benefit\": \"housing_allowance\", \"month\": \"2026-11-01\", \"parameters\": [{\"id\": \"ref-34\", \"name\": \"housing_allowance.max_costs.group_2.persons_1\", \"value\": \"447\", \"unit\": \"eur\", \"valid_from\": \"2026-01-01\", \"valid_to\": \"2027-01-01\", \"source\": {\"kind\": \"external\", \"title\": \"Kela: Asumismenojen ylärajat\", \"url\": \"https://www.kela.fi/asumismenojen-ylarajat\", \"published\": \"2026-09-26\", \"read_on\": \"2026-11-10\"}}]}",
+            "role": "user"
+          },
+          {
+            "content": "{\"benefit\": \"housing_allowance\", \"month\": \"2026-11-01\", \"parameters\": [{\"id\": \"ref-13\", \"name\": \"housing_allowance.support_rate\", \"value\": \"70\", \"unit\": \"percent\", \"valid_from\": \"2026-01-01\", \"valid_to\": null, \"source\": {\"kind\": \"corpus\", \"section_version_id\": \"ref-12\"}}]}",
+            "role": "user"
+          },
+          {
+            "content": "Laki yleisestä asumistuesta (938/2014), 8 § Oikeus asumistukeen\nRuokakunnalla on oikeus saada asumistukea 70 prosenttia siitä 9 §:ssä säädettyjen hyväksyttävien, mutta enintään 10 §:ssä säädettyjen enimmäismääräisten asumismenojen määrästä, josta on vähennetty ruokakunnan tulojen mukaan määräytyvä 16 §:ssä säädetty perusomavastuuosuus.\nTämän lain mukaista asumistukea ei myönnetä:\n1) opiskelijalle, joka opintotukilain 14 §:n mukaan on oikeutettu asumislisään, paitsi jos opiskelija tämän lain 4 §:n 5 momentin mukaan luetaan asumistukea saavaan ruokakuntaan;\n2) opiskelijalle, jolla on oikeus maksuttomaan asuntolapaikkaan oppilaitoksen puolesta, ellei ole erityisen painavia syitä sille, että opiskelija ei voi ottaa asuntolapaikkaa vastaan;\n3) avio- tai avopuolisoista muodostuvalle kahden henkilön ruokakunnalle, johon kuuluvalla on oikeus eläkkeensaajan asumistuesta annetun lain (571/2007) 8 §:n perusteella eläkkeensaajan asumistukeen;\n4) ruokakunnalle, jonka ainoalla jäsenellä tai kaikilla jäsenillä on oikeus 3 kohdassa tarkoitettuun eläkkeensaajan asumistukeen.",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-verify",
+        "response_format": {
+          "json_schema": {
+            "name": "EstimateJudgement",
+            "schema": {
+              "$defs": {
+                "EstimateReason": {
+                  "enum": [
+                    "stated",
+                    "not_stated",
+                    "wrong_rule",
+                    "input_misused",
+                    "engine_covers"
+                  ],
+                  "title": "EstimateReason",
+                  "type": "string"
+                },
+                "EstimateVerdict": {
+                  "enum": [
+                    "supported",
+                    "unsupported"
+                  ],
+                  "title": "EstimateVerdict",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "description": "The judge's structured answer for one estimate, with its own amount in euros.",
+              "properties": {
+                "amount": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Amount"
+                },
+                "reason": {
+                  "$ref": "#/$defs/EstimateReason"
+                },
+                "verdict": {
+                  "$ref": "#/$defs/EstimateVerdict"
+                }
+              },
+              "required": [
+                "verdict",
+                "reason",
+                "amount"
+              ],
+              "title": "EstimateJudgement",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "fce0e1180aea98c961ad3c91b96c7323076e5fdf4831f5bdac8c92576b9d2e38",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\"verdict\":\"supported\",\"reason\":\"stated\",\"amount\":\"312.90\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need to judge if the estimate is supported. Estimate: Asumistukesi joulukuussa vuokrankorotuksen jälkeen. Engine months: first 2026-11-01 to last 2027-04-01. Inputs: max_costs = 447 eur_per_month from source 1 (parameter ref-34). support_rate = 70 percent from source 2 (parameter ref-13). Assumptions: rent exceeds max costs, income does not reduce support.\n\nWe need to compute amount: housing allowance = support_rate * max_costs (since rent exceeds max, and no income reduction). So 70% of 447 = 0.7 * 447 = 312.9 euros per month.\n\nCheck if any other rule: The law excerpt says support rate 70% of max costs, after subtracting basic self-responsibility (but assumption says income does not reduce support, maybe also basic self-responsibility is zero? Not given). The estimate uses only max_costs and support_rate. The sources: parameter ref-34 gives max_costs 447 eur. Parameter ref-13 gives support_rate 70 percent. The law excerpt supports that rate is 70% of max costs. So the estimate is supported.\n\nBut note: The question asks \"Paljonko asumistukeni olisi joulukuussa, jos vuokrani nousee 850 euroon?\" The rent is 850, exceeding max costs 447, so the support is based on max costs. So amount = 0.7 * 447 = 312.9.\n\nThus verdict supported, reason \"stated\", amount \"312.90\"? Should format with two decimals. The estimate unit is eur_per_month. So amount string \"312.90\". Provide JSON.\n\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need to judge if the estimate is supported. Estimate: Asumistukesi joulukuussa vuokrankorotuksen jälkeen. Engine months: first 2026-11-01 to last 2027-04-01. Inputs: max_costs = 447 eur_per_month from source 1 (parameter ref-34). support_rate = 70 percent from source 2 (parameter ref-13). Assumptions: rent exceeds max costs, income does not reduce support.\n\nWe need to compute amount: housing allowance = support_rate * max_costs (since rent exceeds max, and no income reduction). So 70% of 447 = 0.7 * 447 = 312.9 euros per month.\n\nCheck if any other rule: The law excerpt says support rate 70% of max costs, after subtracting basic self-responsibility (but assumption says income does not reduce support, maybe also basic self-responsibility is zero? Not given). The estimate uses only max_costs and support_rate. The sources: parameter ref-34 gives max_costs 447 eur. Parameter ref-13 gives support_rate 70 percent. The law excerpt supports that rate is 70% of max costs. So the estimate is supported.\n\nBut note: The question asks \"Paljonko asumistukeni olisi joulukuussa, jos vuokrani nousee 850 euroon?\" The rent is 850, exceeding max costs 447, so the support is based on max costs. So amount = 0.7 * 447 = 312.9.\n\nThus verdict supported, reason \"stated\", amount \"312.90\"? Should format with two decimals. The estimate unit is eur_per_month. So amount string \"312.90\". Provide JSON.\n\n",
+                  "role": "assistant"
+                },
+                "provider_specific_fields": {}
+              }
+            ],
+            "created": 1794730608,
+            "id": "chatcmpl-ddeb3b14-caca-4b75-9ce1-ca0bd0d96e4c",
+            "model": "raindeer-verify",
+            "object": "chat.completion",
+            "system_fingerprint": "fp_365d1af6b3d96d47607a",
+            "time_info": {
+              "completion_time": 0.212914092,
+              "created": 1794730608.9053984,
+              "prompt_time": 0.002868419,
+              "queue_time": 0.06384959400000001,
+              "total_time": 0.2834949493408203
+            },
+            "usage": {
+              "completion_tokens": 392,
+              "completion_tokens_details": {
+                "accepted_prediction_tokens": 0,
+                "reasoning_tokens": 365,
+                "rejected_prediction_tokens": 0
+              },
+              "prompt_tokens": 1873,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024
+              },
+              "total_tokens": 2265
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

@@ -2571,14 +2571,7 @@
             "description": "Idempotency conflict"
           },
           "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
+            "description": "Invalid body, or `context_mismatch`, `agent_mismatch` (a thread keeps its agent) or `context_not_allowed` (a What if thread has no context) in `detail`"
           }
         }
       }
@@ -2638,6 +2631,22 @@
                 }
               ],
               "title": "Context Id"
+            }
+          },
+          {
+            "name": "agent",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ChatAgent"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Agent"
             }
           }
         ],
@@ -3507,6 +3516,59 @@
         ],
         "title": "BooleanValue"
       },
+      "CalculationCitation": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "calculation",
+            "title": "Type",
+            "default": "calculation"
+          },
+          "result": {
+            "$ref": "#/components/schemas/CalculationResult"
+          },
+          "result_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Result Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "result",
+          "result_id"
+        ],
+        "title": "CalculationCitation",
+        "description": "A simulation or an estimate of the same answer, by its id (`ChatAnswerContent` checks\nthat the answer holds it)."
+      },
+      "CalculationCitationView": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "calculation",
+            "title": "Type"
+          },
+          "result": {
+            "$ref": "#/components/schemas/CalculationResult"
+          },
+          "result_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Result Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "result",
+          "result_id"
+        ],
+        "title": "CalculationCitationView",
+        "description": "A simulation or an estimate of the same What if answer, by its id (ADR-0033)."
+      },
       "CalculationDiffersPayload": {
         "properties": {
           "kind": {
@@ -3557,6 +3619,14 @@
         "title": "CalculationDiffersPayload",
         "description": "A decision whose amount doesn't follow from its own stated basis: the rules recompute the\nfirst month of its period (ADR-0028 \"Reproduction check\", D13, D20). A yleistuki decision\nstates a daily amount, so both amounts are daily (`per_day`)."
       },
+      "CalculationResult": {
+        "type": "string",
+        "enum": [
+          "simulation",
+          "estimate"
+        ],
+        "title": "CalculationResult"
+      },
       "CatalogCitation": {
         "properties": {
           "type": {
@@ -3601,6 +3671,100 @@
           "entry"
         ],
         "title": "CatalogCitationView"
+      },
+      "CatalogSimulation": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "catalog",
+            "title": "Kind",
+            "default": "catalog"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ScenarioType"
+          },
+          "inputs": {
+            "patternProperties": {
+              "^[a-z0-9][a-z0-9_]*$": {
+                "$ref": "#/components/schemas/JsonValue"
+              }
+            },
+            "propertyNames": {
+              "maxLength": 64
+            },
+            "type": "object",
+            "maxProperties": 32,
+            "title": "Inputs"
+          },
+          "result": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Result"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "type",
+          "inputs",
+          "result"
+        ],
+        "title": "CatalogSimulation",
+        "description": "A catalog type's scenario as `POST /v1/scenarios/preview` computes it."
+      },
+      "CatalogSimulationView": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "catalog",
+            "title": "Kind"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ScenarioType"
+          },
+          "inputs": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ScenarioInputValue"
+            },
+            "type": "object",
+            "title": "Inputs"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScenarioResultView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "type",
+          "inputs",
+          "result"
+        ],
+        "title": "CatalogSimulationView",
+        "description": "A catalog type's simulation: the inputs the What if form opens with, as the form sends\nthem, and the result as the preview serves it (None when the stored result can't be read)."
       },
       "CatalogView": {
         "properties": {
@@ -3648,6 +3812,145 @@
         "title": "ChangeMode",
         "description": "`set`: the month's value becomes the change's value; `add`: it is added to the value the\nhousehold has (a second job beside the first)."
       },
+      "ChangesResultView": {
+        "properties": {
+          "rules_version": {
+            "type": "string",
+            "title": "Rules Version"
+          },
+          "current_month": {
+            "type": "string",
+            "format": "date",
+            "title": "Current Month"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioChangeView"
+            },
+            "type": "array",
+            "title": "Changes"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioMonthView"
+            },
+            "type": "array",
+            "title": "Months"
+          },
+          "total_difference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourcedMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "traces": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioTraceView"
+            },
+            "type": "array",
+            "title": "Traces"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rules_version",
+          "current_month",
+          "changes",
+          "months",
+          "total_difference",
+          "traces"
+        ],
+        "title": "ChangesResultView",
+        "description": "Free-form changes' six months (ADR-0033): a scenario's result without a spec's type,\nversion or what-changes items. A free-form change has no restore month."
+      },
+      "ChangesSimulation": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "changes",
+            "title": "Kind",
+            "default": "changes"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/FreeChange"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Changes"
+          },
+          "result": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Result"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "changes",
+          "result"
+        ],
+        "title": "ChangesSimulation",
+        "description": "Free-form changes as `check_free_changes` accepted them, run by `run_changes`."
+      },
+      "ChangesSimulationView": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "changes",
+            "title": "Kind"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChangesResultView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "result"
+        ],
+        "title": "ChangesSimulationView",
+        "description": "Free-form changes' simulation, which can't be saved (D7); the changes are the result's."
+      },
+      "ChatAgent": {
+        "type": "string",
+        "enum": [
+          "chat",
+          "what_if"
+        ],
+        "title": "ChatAgent",
+        "description": "Which agent answers a thread; its first message fixes it (ADR-0033)."
+      },
       "ChatAnswer": {
         "properties": {
           "kind": {
@@ -3681,6 +3984,34 @@
             },
             "type": "array",
             "title": "Objects"
+          },
+          "simulations": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/CatalogSimulationView"
+                },
+                {
+                  "$ref": "#/components/schemas/ChangesSimulationView"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "catalog": "#/components/schemas/CatalogSimulationView",
+                  "changes": "#/components/schemas/ChangesSimulationView"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Simulations"
+          },
+          "estimates": {
+            "items": {
+              "$ref": "#/components/schemas/EstimateView"
+            },
+            "type": "array",
+            "title": "Estimates"
           }
         },
         "additionalProperties": false,
@@ -3690,7 +4021,9 @@
           "claims",
           "removed_claims",
           "referral",
-          "objects"
+          "objects",
+          "simulations",
+          "estimates"
         ],
         "title": "ChatAnswer"
       },
@@ -3739,6 +4072,38 @@
             "type": "string",
             "format": "date",
             "title": "As Of"
+          },
+          "simulations": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/CatalogSimulation"
+                },
+                {
+                  "$ref": "#/components/schemas/ChangesSimulation"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "catalog": "#/components/schemas/CatalogSimulation",
+                  "changes": "#/components/schemas/ChangesSimulation"
+                }
+              }
+            },
+            "type": "array",
+            "maxItems": 2,
+            "title": "Simulations",
+            "default": []
+          },
+          "estimates": {
+            "items": {
+              "$ref": "#/components/schemas/Estimate"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Estimates",
+            "default": []
           }
         },
         "additionalProperties": false,
@@ -3749,7 +4114,9 @@
           "removed_claims",
           "referral",
           "objects",
-          "as_of"
+          "as_of",
+          "simulations",
+          "estimates"
         ],
         "title": "ChatAnswerContent"
       },
@@ -3894,6 +4261,10 @@
           },
           "status": {
             "$ref": "#/components/schemas/ChatMessageStatus"
+          },
+          "agent": {
+            "$ref": "#/components/schemas/ChatAgent",
+            "default": "chat"
           }
         },
         "additionalProperties": false,
@@ -3909,7 +4280,8 @@
           "role",
           "content",
           "tool_calls",
-          "status"
+          "status",
+          "agent"
         ],
         "title": "ChatMessage"
       },
@@ -4053,6 +4425,9 @@
               }
             ]
           },
+          "agent": {
+            "$ref": "#/components/schemas/ChatAgent"
+          },
           "messages": {
             "items": {
               "$ref": "#/components/schemas/ChatMessageView"
@@ -4066,6 +4441,7 @@
         "required": [
           "id",
           "context_object",
+          "agent",
           "messages"
         ],
         "title": "ChatThreadDetail"
@@ -4086,6 +4462,9 @@
                 "type": "null"
               }
             ]
+          },
+          "agent": {
+            "$ref": "#/components/schemas/ChatAgent"
           },
           "message_count": {
             "type": "integer",
@@ -4108,6 +4487,7 @@
         "required": [
           "id",
           "context_object",
+          "agent",
           "message_count",
           "created_at",
           "last_message_at"
@@ -4322,11 +4702,15 @@
                 },
                 {
                   "$ref": "#/components/schemas/CatalogCitation"
+                },
+                {
+                  "$ref": "#/components/schemas/CalculationCitation"
                 }
               ],
               "discriminator": {
                 "propertyName": "type",
                 "mapping": {
+                  "calculation": "#/components/schemas/CalculationCitation",
                   "catalog": "#/components/schemas/CatalogCitation",
                   "object": "#/components/schemas/ObjectCitation",
                   "section_version": "#/components/schemas/SectionCitation"
@@ -4352,7 +4736,8 @@
         "enum": [
           "legal",
           "case",
-          "catalog"
+          "catalog",
+          "calculation"
         ],
         "title": "ClaimKind"
       },
@@ -4393,11 +4778,15 @@
                 },
                 {
                   "$ref": "#/components/schemas/CatalogCitationView"
+                },
+                {
+                  "$ref": "#/components/schemas/CalculationCitationView"
                 }
               ],
               "discriminator": {
                 "propertyName": "type",
                 "mapping": {
+                  "calculation": "#/components/schemas/CalculationCitationView",
                   "catalog": "#/components/schemas/CatalogCitationView",
                   "object": "#/components/schemas/ObjectCitationView",
                   "section_version": "#/components/schemas/LegalCitationView"
@@ -4558,6 +4947,29 @@
           "scenario_id"
         ],
         "title": "ConfirmLifeEvent"
+      },
+      "CorpusParameterSource": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "corpus",
+            "title": "Kind",
+            "default": "corpus"
+          },
+          "section_version_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Section Version Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "section_version_id"
+        ],
+        "title": "CorpusParameterSource",
+        "description": "A parameter written in a corpus section version, as resolved on its `valid_from`."
       },
       "CorrectFact": {
         "properties": {
@@ -7031,6 +7443,741 @@
         ],
         "title": "ErrorPart"
       },
+      "Estimate": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "subject": {
+            "items": {
+              "$ref": "#/components/schemas/TextRun"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Subject"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/EstimateUnit"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/EstimateInput"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Inputs"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/EstimateStep"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Steps"
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/TextRun"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Assumptions",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "subject",
+          "unit",
+          "amount",
+          "inputs",
+          "steps",
+          "assumptions"
+        ],
+        "title": "Estimate",
+        "description": "An amount a model computed where no engine covers it (ADR-0033): shown as an AI estimate\n(provenance `ai_estimate`) with its working and sources, never stored as a fact."
+      },
+      "EstimateCaseSource": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "case",
+            "title": "Type",
+            "default": "case"
+          },
+          "object": {
+            "$ref": "#/components/schemas/ObjectRef"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "object",
+          "field"
+        ],
+        "title": "EstimateCaseSource",
+        "description": "A value of the case file: a fact's value, or the named field of another object."
+      },
+      "EstimateCaseSourceView": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "case",
+            "title": "Type"
+          },
+          "object": {
+            "$ref": "#/components/schemas/ObjectRef"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "object",
+          "field"
+        ],
+        "title": "EstimateCaseSourceView",
+        "description": "A value of the case file: a fact's value, or the named field of another object."
+      },
+      "EstimateInput": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Name"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TextRun"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "value": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Value",
+            "decimal_places": 6,
+            "max_digits": 18
+          },
+          "unit": {
+            "$ref": "#/components/schemas/QuantityUnit"
+          },
+          "source": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EstimateCaseSource"
+              },
+              {
+                "$ref": "#/components/schemas/EstimateParameterSource"
+              },
+              {
+                "$ref": "#/components/schemas/EstimateSectionSource"
+              },
+              {
+                "$ref": "#/components/schemas/EstimateMessageSource"
+              },
+              {
+                "$ref": "#/components/schemas/EstimateSimulationSource"
+              }
+            ],
+            "title": "Source",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "case": "#/components/schemas/EstimateCaseSource",
+                "message": "#/components/schemas/EstimateMessageSource",
+                "parameter": "#/components/schemas/EstimateParameterSource",
+                "section_version": "#/components/schemas/EstimateSectionSource",
+                "simulation": "#/components/schemas/EstimateSimulationSource"
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "label",
+          "value",
+          "unit",
+          "source"
+        ],
+        "title": "EstimateInput"
+      },
+      "EstimateInputView": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TextRun"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "value": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Value"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/QuantityUnit"
+          },
+          "source": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EstimateCaseSourceView"
+              },
+              {
+                "$ref": "#/components/schemas/EstimateParameterSourceView"
+              },
+              {
+                "$ref": "#/components/schemas/EstimateSectionSourceView"
+              },
+              {
+                "$ref": "#/components/schemas/EstimateMessageSourceView"
+              },
+              {
+                "$ref": "#/components/schemas/EstimateSimulationSourceView"
+              }
+            ],
+            "title": "Source",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "case": "#/components/schemas/EstimateCaseSourceView",
+                "message": "#/components/schemas/EstimateMessageSourceView",
+                "parameter": "#/components/schemas/EstimateParameterSourceView",
+                "section_version": "#/components/schemas/EstimateSectionSourceView",
+                "simulation": "#/components/schemas/EstimateSimulationSourceView"
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "label",
+          "value",
+          "unit",
+          "source"
+        ],
+        "title": "EstimateInputView"
+      },
+      "EstimateMessageSource": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "message",
+            "title": "Type",
+            "default": "message"
+          },
+          "message_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Message Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "message_id"
+        ],
+        "title": "EstimateMessageSource",
+        "description": "A number the person wrote in one of their messages in the thread."
+      },
+      "EstimateMessageSourceView": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "message",
+            "title": "Type"
+          },
+          "message_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Message Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "message_id"
+        ],
+        "title": "EstimateMessageSourceView",
+        "description": "A number the person wrote in their message of the thread."
+      },
+      "EstimateParameterSource": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "parameter",
+            "title": "Type",
+            "default": "parameter"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$",
+            "title": "Name"
+          },
+          "value": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Value"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/ParameterUnit"
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          },
+          "source": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CorpusParameterSource"
+              },
+              {
+                "$ref": "#/components/schemas/ExternalParameterSource"
+              }
+            ],
+            "title": "Source",
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "corpus": "#/components/schemas/CorpusParameterSource",
+                "external": "#/components/schemas/ExternalParameterSource"
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "name",
+          "value",
+          "unit",
+          "valid_from",
+          "valid_to",
+          "source"
+        ],
+        "title": "EstimateParameterSource",
+        "description": "A reviewed parameter as the run read it, with the source it is written in."
+      },
+      "EstimateParameterSourceView": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "parameter",
+            "title": "Type"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "value": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Value"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/ParameterUnit"
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          },
+          "source": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TraceCorpusSource"
+              },
+              {
+                "$ref": "#/components/schemas/TraceExternalSource"
+              }
+            ],
+            "title": "Source",
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "corpus": "#/components/schemas/TraceCorpusSource",
+                "external": "#/components/schemas/TraceExternalSource"
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "name",
+          "value",
+          "unit",
+          "valid_from",
+          "valid_to",
+          "source"
+        ],
+        "title": "EstimateParameterSourceView",
+        "description": "A reviewed parameter as the run read it, with where it is written (as a trace's)."
+      },
+      "EstimateSectionSource": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "section_version",
+            "title": "Type",
+            "default": "section_version"
+          },
+          "section_version_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Section Version Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "section_version_id"
+        ],
+        "title": "EstimateSectionSource",
+        "description": "A number quoted in a section version the run retrieved."
+      },
+      "EstimateSectionSourceView": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "section_version",
+            "title": "Type"
+          },
+          "section_version_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Section Version Id"
+          },
+          "statute_id": {
+            "type": "string",
+            "pattern": "^[1-9]\\d*/\\d{4}$",
+            "title": "Statute Id"
+          },
+          "section_key": {
+            "type": "string",
+            "pattern": "^(\\d+[a-z]{0,2}:)?\\d+[a-z]{0,2}$",
+            "title": "Section Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "heading": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heading"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "section_version_id",
+          "statute_id",
+          "section_key",
+          "label",
+          "heading",
+          "language",
+          "as_of"
+        ],
+        "title": "EstimateSectionSourceView",
+        "description": "A section version the number is quoted in, as served on the answer's `as_of`; its label\nand statute come from the corpus."
+      },
+      "EstimateSimulationSource": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Type",
+            "default": "simulation"
+          },
+          "simulation_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Simulation Id"
+          },
+          "slot": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$",
+            "title": "Slot"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "simulation_id",
+          "slot"
+        ],
+        "title": "EstimateSimulationSource",
+        "description": "A value of a simulation the same answer holds, named by its slot, e.g.\n`simulation.m1.housing_allowance.scenario`."
+      },
+      "EstimateSimulationSourceView": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "simulation",
+            "title": "Type"
+          },
+          "simulation_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Simulation Id"
+          },
+          "slot": {
+            "type": "string",
+            "title": "Slot"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "simulation_id",
+          "slot"
+        ],
+        "title": "EstimateSimulationSourceView",
+        "description": "A value of a simulation in the same answer, by its slot."
+      },
+      "EstimateStep": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Name"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TextRun"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "operation": {
+            "$ref": "#/components/schemas/StepOperation"
+          },
+          "operands": {
+            "items": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Operands"
+          },
+          "places": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Places"
+          },
+          "result": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Result",
+            "decimal_places": 6,
+            "max_digits": 18
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuantityUnit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "label",
+          "operation",
+          "operands",
+          "places",
+          "result",
+          "unit"
+        ],
+        "title": "EstimateStep",
+        "description": "One line of the working: an operation over inputs and earlier steps, named, and the result\nthe model states for it."
+      },
+      "EstimateUnit": {
+        "type": "string",
+        "enum": [
+          "eur",
+          "eur_per_month"
+        ],
+        "title": "EstimateUnit",
+        "description": "What an estimate's amount is: euros, or euros a month (D4: money only)."
+      },
+      "EstimateView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "subject": {
+            "items": {
+              "$ref": "#/components/schemas/TextRun"
+            },
+            "type": "array",
+            "title": "Subject"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/SourcedMoney"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/EstimateUnit"
+          },
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/EstimateInputView"
+            },
+            "type": "array",
+            "title": "Inputs"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/EstimateStep"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/TextRun"
+            },
+            "type": "array",
+            "title": "Assumptions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "subject",
+          "amount",
+          "unit",
+          "inputs",
+          "steps",
+          "assumptions"
+        ],
+        "title": "EstimateView",
+        "description": "An AI estimate (ADR-0033): its amount carries the provenance `ai_estimate`; its working\nrecomputed to the cent, and every answer with one shows the notice from the i18n files."
+      },
       "ExplainedMode": {
         "properties": {
           "claims": {
@@ -7330,7 +8477,7 @@
         "properties": {
           "schema_version": {
             "type": "string",
-            "const": "7",
+            "const": "8",
             "title": "Schema Version"
           },
           "exported_at": {
@@ -7658,6 +8805,53 @@
           "updated_at"
         ],
         "title": "ExportedUser"
+      },
+      "ExternalParameterSource": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "external",
+            "title": "Kind",
+            "default": "external"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Title"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://\\S+$",
+            "title": "Url"
+          },
+          "published": {
+            "type": "string",
+            "format": "date",
+            "title": "Published"
+          },
+          "read_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Read On"
+          },
+          "snapshot": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9@_-][A-Za-z0-9@._-]*(/[A-Za-z0-9@_-][A-Za-z0-9@._-]*)*$",
+            "title": "Snapshot"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "title",
+          "url",
+          "published",
+          "read_on",
+          "snapshot"
+        ],
+        "title": "ExternalParameterSource",
+        "description": "A parameter from outside the corpus (a decree, an act not in the registry, Kela's page),\nwith the committed snapshot its quote is checked in (ADR-0021 amendment 2026-11-10)."
       },
       "Extraction": {
         "properties": {
@@ -8516,6 +9710,81 @@
         ],
         "title": "FinlexLink",
         "description": "The newest consolidated version showing the wording, in Finlex's open data API."
+      },
+      "FreeChange": {
+        "properties": {
+          "fact_key": {
+            "type": "string",
+            "title": "Fact Key"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/ChangeMode",
+            "default": "set"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MoneyValue"
+              },
+              {
+                "$ref": "#/components/schemas/IntegerValue"
+              },
+              {
+                "$ref": "#/components/schemas/BooleanValue"
+              },
+              {
+                "$ref": "#/components/schemas/DateValue"
+              },
+              {
+                "$ref": "#/components/schemas/PeriodValue"
+              },
+              {
+                "$ref": "#/components/schemas/CodeValue"
+              }
+            ],
+            "title": "Value",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "boolean": "#/components/schemas/BooleanValue",
+                "code": "#/components/schemas/CodeValue",
+                "date": "#/components/schemas/DateValue",
+                "integer": "#/components/schemas/IntegerValue",
+                "money": "#/components/schemas/MoneyValue",
+                "period": "#/components/schemas/PeriodValue"
+              }
+            }
+          },
+          "first_month": {
+            "type": "string",
+            "format": "date",
+            "title": "First Month"
+          },
+          "months": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 6.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Months"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fact_key",
+          "mode",
+          "value",
+          "first_month",
+          "months"
+        ],
+        "title": "FreeChange",
+        "description": "A free-form change as `check_free_changes` accepts it: a fact the engine applies, set or\nadded to, from `first_month` (one of the six months shown) for `months` months (None: to the\nlast month shown). The engine applies it as a spec's resolved change (`resolved`), without a\nrestore month: a free-form simulation isn't confirmed (ADR-0033)."
       },
       "GenerateDraftText": {
         "properties": {
@@ -9906,6 +11175,10 @@
           },
           "locale": {
             "$ref": "#/components/schemas/Locale"
+          },
+          "agent": {
+            "$ref": "#/components/schemas/ChatAgent",
+            "default": "chat"
           }
         },
         "additionalProperties": false,
@@ -9965,7 +11238,9 @@
           "calculated",
           "estimated",
           "user",
-          "unknown"
+          "unknown",
+          "ai_estimate",
+          "law"
         ],
         "title": "ProvenanceKind",
         "description": "Where a value comes from; shown as the provenance badge on every value."
@@ -10098,6 +11373,21 @@
         ],
         "title": "ProvenanceView",
         "description": "The object first, then (facts only) each earlier fact it replaced."
+      },
+      "QuantityUnit": {
+        "type": "string",
+        "enum": [
+          "eur",
+          "eur_per_month",
+          "eur_per_day",
+          "days",
+          "months",
+          "persons",
+          "percent",
+          "number"
+        ],
+        "title": "QuantityUnit",
+        "description": "What an input or a step's result counts. `percent` is per cent: the working reads 50 as\n0,5, so a rate is written as its source writes it."
       },
       "RateValue": {
         "properties": {
@@ -11871,6 +13161,19 @@
           "status"
         ],
         "title": "StatusUpdate"
+      },
+      "StepOperation": {
+        "type": "string",
+        "enum": [
+          "add",
+          "subtract",
+          "multiply",
+          "divide",
+          "minimum",
+          "maximum",
+          "round"
+        ],
+        "title": "StepOperation"
       },
       "TextRun": {
         "properties": {

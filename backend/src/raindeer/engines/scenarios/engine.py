@@ -23,6 +23,10 @@ doesn't apply has a trace with a reason code instead of the rules' steps.
 What changes: an item conditioned on benefits holds when the household has one of them; a
 `your_action` item only when a decision pays it in a month shown (the duties are the
 recipient's), the other items also when either side computes an amount above zero.
+
+Free-form changes (ADR-0033, task 11.2): `run_changes` takes changes given directly and computes
+the same six months through the same core as `run` (`_core`), without a spec's what-changes
+items; `free_change_limits` says what a free-form change may set.
 """
 
 from collections.abc import Iterable, Mapping
@@ -31,11 +35,14 @@ from datetime import date
 from typing import Final
 
 from raindeer.domain.corpus import ServedParameter
-from raindeer.domain.fact_keys import ProvenanceKind
+from raindeer.domain.fact_keys import ProvenanceKind, fact_key
 from raindeer.domain.kinds import BenefitCode
 from raindeer.domain.scenarios import (
+    ChangeLimit,
     ChangeMode,
+    ChangeRefusal,
     Condition,
+    FreeChange,
     InputKind,
     InputScalar,
     ResolvedChange,
@@ -45,8 +52,16 @@ from raindeer.domain.scenarios import (
     check_inputs,
     month_index,
     resolve_changes,
+    widest_range,
 )
-from raindeer.domain.values import CodeValue, FactValue, IntegerValue, Money, MoneyValue
+from raindeer.domain.values import (
+    CodeValue,
+    FactValue,
+    FactValueType,
+    IntegerValue,
+    Money,
+    MoneyValue,
+)
 from raindeer.engines.rules import RULES_VERSION, case_inputs
 from raindeer.engines.rules.assess import BENEFITS, HOUSING_ALLOWANCE_TOLERANCE, SITUATION
 from raindeer.engines.rules.inputs import (
@@ -64,6 +79,7 @@ from raindeer.engines.scenarios.baseline import Baseline, BaselineMonth
 from raindeer.engines.scenarios.result import (
     BenefitMonth,
     BenefitTrace,
+    ChangesResult,
     MonthResult,
     ScenarioResult,
     Side,
@@ -72,6 +88,8 @@ from raindeer.engines.scenarios.result import (
 # ADR-0028: yleistuki applies to a person in these situations, or one receiving it.
 _YLEISTUKI_SITUATIONS: Final = frozenset({"unemployed", "part_time_work"})
 _FULL_TIME: Final = "full_time_work"
+# The main situations the engine tells apart; a free-form change sets one of them (task 11.2).
+_SITUATION_CODES: Final = _YLEISTUKI_SITUATIONS | {_FULL_TIME}
 # The fact keys a change can set: the rules' inputs, and the main situation.
 _APPLIED: Final = frozenset(
     {
@@ -119,6 +137,42 @@ def _check_applied(spec: ScenarioSpec) -> None:
     for change in spec.changes:
         if change.fact_key not in _APPLIED:
             raise ValueError(f"the scenario engine doesn't apply {change.fact_key}")
+
+
+def _check_changes(changes: tuple[ResolvedChange, ...], tables: RuleTables) -> None:
+    """What the core needs of any change, given directly or resolved from a spec: a fact it
+    applies, and a municipality of the reference tables."""
+    for index, change in enumerate(changes):
+        if change.fact_key not in _APPLIED:
+            raise ChangeRefusal(
+                index, "fact_key", f"the scenario engine doesn't apply {change.fact_key}"
+            )
+        if change.fact_key == case_inputs.MUNICIPALITY and (
+            not isinstance(change.value, CodeValue)
+            or change.value.value not in tables.municipalities
+        ):
+            raise ChangeRefusal(index, "value", "not a municipality of the reference tables")
+
+
+def free_change_limits(specs: Iterable[ScenarioSpec], tables: RuleTables) -> dict[str, ChangeLimit]:
+    """What a free-form change may set, per fact key the engine applies (ADR-0033, task 11.2):
+    an amount or a count within the widest limits any of the catalog specs allows for the key,
+    a municipality of the reference tables, or a main situation the engine tells apart. A key no
+    spec changes gets no limit, so no free-form change sets it."""
+    specs = tuple(specs)
+    limits: dict[str, ChangeLimit] = {}
+    for key in sorted(_APPLIED):
+        if key == case_inputs.MUNICIPALITY:
+            limits[key] = ChangeLimit(
+                kind=InputKind.MUNICIPALITY, codes=tuple(sorted(tables.municipalities))
+            )
+        elif key == SITUATION:
+            limits[key] = ChangeLimit(kind=InputKind.CHOICE, codes=tuple(sorted(_SITUATION_CODES)))
+        elif (found := widest_range(key, specs)) is not None:
+            money = fact_key(key).value_type is FactValueType.MONEY
+            kind = InputKind.MONEY if money else InputKind.INTEGER
+            limits[key] = ChangeLimit(kind=kind, minimum=found[0], maximum=found[1])
+    return limits
 
 
 # --- Applying the changes to a month ---------------------------------------------------------
@@ -439,6 +493,52 @@ def _holds(
     return condition.input is None or inputs.get(condition.input) == condition.equals
 
 
+def _core(
+    changes: tuple[ResolvedChange, ...],
+    baseline: Baseline,
+    parameters: Iterable[ServedParameter],
+    tables: RuleTables,
+) -> tuple[list[_Month], ChangesResult]:
+    """The one computation behind `run` and `run_changes`: the months as computed (for the
+    what-changes conditions) and the result."""
+    _check_changes(changes, tables)
+    served = tuple(parameters)
+    months = [_month(month, changes, served, tables) for month in baseline.months]
+    results = tuple(_month_result(item) for item in months)
+    differences = [m.total_difference for m in results]
+    total = (
+        None
+        if any(d is None for d in differences)
+        else sum((d for d in differences if d is not None), Money.zero())
+    )
+    result = ChangesResult(
+        rules_version=RULES_VERSION,
+        current_month=baseline.current_month,
+        changes=changes,
+        months=results,
+        total_difference=total,
+        traces=tuple(_trace(code, months) for code in BENEFITS),
+    )
+    return months, result
+
+
+def run_changes(
+    changes: Iterable[ResolvedChange | FreeChange],
+    baseline: Baseline,
+    parameters: Iterable[ServedParameter],
+    tables: RuleTables,
+) -> ChangesResult:
+    """The six months of the changes against the baseline, as `run` computes a spec's (ADR-0033,
+    task 11.2). `changes`: free-form changes as `check_free_changes` accepts them, or a spec's
+    resolved changes, applied in the order given; a main situation change covers a month only
+    while an earned-income change does, if there is one. Raises ChangeRefusal naming the change
+    (index and field) of a fact the engine doesn't apply or a municipality the tables don't have.
+    The limits of a free-form change are `check_free_changes`'s, with `free_change_limits`."""
+    resolved = tuple(c.resolved() if isinstance(c, FreeChange) else c for c in changes)
+    _, result = _core(resolved, baseline, parameters, tables)
+    return result
+
+
 def run(
     spec: ScenarioSpec,
     inputs: Mapping[str, object],
@@ -452,26 +552,17 @@ def run(
     spec's limits, and ValueError for a spec changing a fact the engine doesn't apply."""
     _check_applied(spec)
     checked = _checked_inputs(spec, inputs, baseline.current_month, tables)
-    changes = resolve_changes(spec, checked)
-    served = tuple(parameters)
-    months = [_month(month, changes, served, tables) for month in baseline.months]
-    results = tuple(_month_result(item) for item in months)
-    differences = [m.total_difference for m in results]
-    total = (
-        None
-        if any(d is None for d in differences)
-        else sum((d for d in differences if d is not None), Money.zero())
-    )
+    months, result = _core(resolve_changes(spec, checked), baseline, parameters, tables)
     return ScenarioResult(
         type=spec.type,
         spec_version=spec.version,
-        rules_version=RULES_VERSION,
-        current_month=baseline.current_month,
-        changes=changes,
-        months=results,
-        total_difference=total,
+        rules_version=result.rules_version,
+        current_month=result.current_month,
+        changes=result.changes,
+        months=result.months,
+        total_difference=result.total_difference,
         what_changes=tuple(
             item.code for item in spec.what_changes if _holds(item.when, item.kind, checked, months)
         ),
-        traces=tuple(_trace(code, months) for code in BENEFITS),
+        traces=result.traces,
     )

@@ -32,6 +32,8 @@ EXPECTED: dict[Alias, tuple[set[str], set[str]]] = {
     Alias.OCR: ({"ocr_image"}, {"ocr_pdf"}),
     # Task 5.5 (ADR-0021): both rerank checks required.
     Alias.RERANK: ({"rerank_finnish", "rerank_swedish"}, set()),
+    # Phase 11 (ADR-0033): checked as explain is.
+    Alias.SCENARIO: ({"finnish", "tool_call"}, {"json_schema", "long_context"}),
 }
 
 VALID_SUITE = """
@@ -47,6 +49,7 @@ aliases:
   embed: {dimension: 1024, required: [embed_dimension]}
   ocr: {required: [ocr_image]}
   rerank: {skip: not mapped}
+  scenario: {context: 32768, required: [finnish]}
 inputs:
   needle_code: TEST-AAAA-BBBB
   embed_anchor: a

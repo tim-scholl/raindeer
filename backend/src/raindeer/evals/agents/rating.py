@@ -31,6 +31,7 @@ import yaml
 from pydantic import model_validator
 
 from raindeer.domain.claims import (
+    CalculationCitation,
     CatalogCitation,
     CitationRef,
     ObjectCitation,
@@ -225,6 +226,11 @@ class _Sources:
             case CatalogCitation():
                 key = f"catalog {citation.entry}"
                 self.texts.setdefault(key, "A catalog entry the run offered.")
+                return key
+            case CalculationCitation():
+                # The What if assistant's (ADR-0033); the agents this eval runs write none.
+                key = f"calculation {citation.result.value}"
+                self.texts.setdefault(key, "A simulation or an estimate of the same answer.")
                 return key
 
     def _section(self, citation: SectionCitation) -> str:

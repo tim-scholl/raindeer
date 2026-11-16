@@ -8,7 +8,13 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { useId, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useId,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 
 import { BENEFIT_ICON } from "@/app/(app)/benefits/benefit-icon";
 import { useValueFormat } from "@/components/objects/format";
@@ -25,6 +31,8 @@ import { useWhatIfLabels } from "./labels";
 
 type S = components["schemas"];
 type Kind = S["ProvenanceKind"];
+/** A catalog scenario's result, or a free-form change's (the assistant's, ADR-0033). */
+type Result = S["ScenarioResultView"] | S["ChangesResultView"];
 
 const KIND_TONE: Record<S["WhatChangesKind"], StatusTone> = {
   calculated: "info",
@@ -55,9 +63,15 @@ export function useSigned() {
 export function ResultView({
   result,
   spec,
+  embedded = false,
 }: {
-  result: S["ScenarioResultView"];
+  result: Result;
   spec: S["ScenarioSpecView"] | null | undefined;
+  /**
+   * In the assistant's panel, under the panel's own second-level title: the headings start at the
+   * third level, and the sections are groups, not landmarks (an answer may hold two results).
+   */
+  embedded?: boolean;
 }) {
   const t = useTranslations("whatIf.result");
   const format = useValueFormat();
@@ -65,58 +79,73 @@ export function ResultView({
   const heading = useId();
   const benefits = result.months[0]?.benefits.map((b) => b.benefit) ?? [];
   return (
-    <div className="flex min-w-0 flex-col gap-4">
-      <section
-        aria-labelledby={heading}
-        className="flex min-w-0 flex-col gap-4"
-      >
-        <Card className="gap-4 pb-card">
-          <CardHead
-            icon={Calculator}
-            title={t("title")}
-            titleId={heading}
-            className="items-center"
-          />
-          <div className="flex flex-col gap-3 px-card">
-            <div aria-live="polite">
-              {result.total_difference ? (
-                // The result's one leading figure: the response's total, signed.
-                <StatTile
-                  highlighted
-                  tone="brand"
-                  label={t("headline")}
-                  value={signed(result.total_difference.value)}
-                  hint={
-                    <span className="flex flex-col items-start gap-1">
-                      <ProvenanceBadge
-                        kind={result.total_difference.provenance}
-                      />
-                      {t("headlineNote")}
-                    </span>
-                  }
-                />
-              ) : (
-                <div className="flex flex-col gap-1">
-                  <p className="text-sm text-muted-foreground">
-                    {t("headline")}
-                  </p>
-                  <p>{t("noTotal")}</p>
-                </div>
-              )}
+    <EmbeddedContext.Provider value={embedded}>
+      <div className="flex min-w-0 flex-col gap-4">
+        <Region
+          aria-labelledby={heading}
+          className="flex min-w-0 flex-col gap-4"
+        >
+          <Card className="gap-4 pb-card">
+            <CardHead
+              icon={Calculator}
+              title={t("title")}
+              titleId={heading}
+              level={embedded ? 3 : 2}
+              className="items-center"
+            />
+            <div className="flex flex-col gap-3 px-card">
+              <div aria-live="polite">
+                {result.total_difference ? (
+                  // The result's one leading figure: the response's total, signed.
+                  <StatTile
+                    highlighted
+                    tone="brand"
+                    label={t("headline")}
+                    value={signed(result.total_difference.value)}
+                    hint={
+                      <span className="flex flex-col items-start gap-1">
+                        <ProvenanceBadge
+                          kind={result.total_difference.provenance}
+                        />
+                        {t("headlineNote")}
+                      </span>
+                    }
+                  />
+                ) : (
+                  <div className="flex flex-col gap-1">
+                    <p className="text-sm text-muted-foreground">
+                      {t("headline")}
+                    </p>
+                    <p>{t("noTotal")}</p>
+                  </div>
+                )}
+              </div>
+              <p className="text-sm text-secondary-foreground">
+                {t("estimate", { date: format.date(result.rules_version) })}
+              </p>
             </div>
-            <p className="text-sm text-secondary-foreground">
-              {t("estimate", { date: format.date(result.rules_version) })}
-            </p>
-          </div>
-        </Card>
-        {benefits.map((code) => (
-          <BenefitBlock key={code} code={code} result={result} />
-        ))}
-        <WagesBlock result={result} />
-        <TotalBlock result={result} />
-      </section>
-      <WhatChanges result={result} spec={spec} />
-    </div>
+          </Card>
+          {benefits.map((code) => (
+            <BenefitBlock key={code} code={code} result={result} />
+          ))}
+          <WagesBlock result={result} />
+          <TotalBlock result={result} />
+        </Region>
+        <WhatChanges result={result} spec={spec} />
+      </div>
+    </EmbeddedContext.Provider>
+  );
+}
+
+const EmbeddedContext = createContext(false);
+
+/** A labelled section of the result: a region on the page, a plain group in the panel. */
+function Region({ children, ...props }: ComponentProps<"section">) {
+  const embedded = useContext(EmbeddedContext);
+  return (
+    <section role={embedded ? "group" : undefined} {...props}>
+      {children}
+    </section>
   );
 }
 
@@ -135,7 +164,7 @@ function Block({
   const id = useId();
   const distinct = [...new Set(kinds)];
   return (
-    <section aria-labelledby={id} className="min-w-0">
+    <Region aria-labelledby={id} className="min-w-0">
       <Card className="gap-3 pb-card">
         <CardHead
           icon={icon}
@@ -151,7 +180,7 @@ function Block({
           {children(distinct.length > 1)}
         </div>
       </Card>
-    </section>
+    </Region>
   );
 }
 
@@ -282,7 +311,7 @@ function BenefitBlock({
   result,
 }: {
   code: S["BenefitCode"];
-  result: S["ScenarioResultView"];
+  result: Result;
 }) {
   const t = useTranslations("whatIf.result");
   const tObjects = useTranslations("objects");
@@ -371,7 +400,7 @@ function TraceSide({ trace, label }: { trace: S["TraceView"]; label: string }) {
   return <TraceDisclosure trace={trace} label={label} level={4} />;
 }
 
-function WagesBlock({ result }: { result: S["ScenarioResultView"] }) {
+function WagesBlock({ result }: { result: Result }) {
   const t = useTranslations("whatIf.result");
   const kinds = result.months
     .flatMap((m) => [
@@ -399,7 +428,7 @@ function WagesBlock({ result }: { result: S["ScenarioResultView"] }) {
   );
 }
 
-function TotalBlock({ result }: { result: S["ScenarioResultView"] }) {
+function TotalBlock({ result }: { result: Result }) {
   const t = useTranslations("whatIf.result");
   const kinds = result.months
     .flatMap((m) => [
@@ -490,21 +519,25 @@ function WhatChanges({
   result,
   spec,
 }: {
-  result: S["ScenarioResultView"];
+  result: Result;
   spec: S["ScenarioSpecView"] | null | undefined;
 }) {
   const t = useTranslations("whatIf.changes");
   const tTrace = useTranslations("benefits.trace");
   const labels = useWhatIfLabels();
   const heading = useId();
-  if (result.what_changes.length === 0) return null;
+  const embedded = useContext(EmbeddedContext);
+  // Free-form changes have no spec's what-changes items.
+  if (!("what_changes" in result) || result.what_changes.length === 0)
+    return null;
   return (
-    <section aria-labelledby={heading}>
+    <Region aria-labelledby={heading}>
       <Card className="pb-2">
         <CardHead
           icon={ListChecks}
           title={t("title")}
           titleId={heading}
+          level={embedded ? 3 : 2}
           className="items-center"
         />
         <ul className="px-card pt-2">
@@ -560,6 +593,6 @@ function WhatChanges({
           })}
         </ul>
       </Card>
-    </section>
+    </Region>
   );
 }

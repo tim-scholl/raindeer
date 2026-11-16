@@ -1,4 +1,5 @@
-"""GET /v1/scenarios, GET /v1/scenarios/{id} and POST /v1/scenarios/preview (ADR-0029, task 6.11).
+"""GET /v1/scenarios, GET /v1/scenarios/{id} and POST /v1/scenarios/preview (ADR-0029, task 6.11);
+the free-form changes' result a What if answer holds, served the same way (ADR-0033, task 11.3).
 
 A saved scenario keeps the result computed when it was saved (`computed_at`): a snapshot, not
 recomputed when the case file or the parameters change (D21). The preview computes the same
@@ -27,11 +28,18 @@ from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.kinds import BenefitCode, ScenarioType
 from raindeer.domain.models import Scenario
 from raindeer.domain.refs import ObjectRef
-from raindeer.domain.scenarios import ChangeMode
+from raindeer.domain.scenarios import ChangeMode, ResolvedChange
 from raindeer.domain.statuses import ScenarioStatus
 from raindeer.domain.values import Code, FactValue, Money
 from raindeer.engines.rules.trace import ReasonCode
-from raindeer.engines.scenarios import BenefitMonth, MonthResult, ScenarioResult, Side
+from raindeer.engines.scenarios import (
+    BenefitMonth,
+    BenefitTrace,
+    ChangesResult,
+    MonthResult,
+    ScenarioResult,
+    Side,
+)
 from raindeer.queries._view import Sourced, ViewContext, ViewModel, ViewNotFoundError
 from raindeer.queries.benefits import CitationKey, TraceView, citation_keys, resolve_citations
 from raindeer.queries.benefits import trace_view as benefit_trace_view
@@ -136,6 +144,18 @@ class ScenarioResultView(ViewModel):
     traces: list[ScenarioTraceView]
 
 
+class ChangesResultView(ViewModel):
+    """Free-form changes' six months (ADR-0033): a scenario's result without a spec's type,
+    version or what-changes items. A free-form change has no restore month."""
+
+    rules_version: str
+    current_month: date
+    changes: list[ScenarioChangeView]
+    months: list[ScenarioMonthView]
+    total_difference: Sourced[Money] | None
+    traces: list[ScenarioTraceView]
+
+
 class ScenarioItem(ViewModel):
     id: UUID
     type: ScenarioType
@@ -232,11 +252,11 @@ def _month(month: MonthResult) -> ScenarioMonthView:
     )
 
 
-def _all_sides(result: ScenarioResult) -> list[Side]:
+def _all_sides(result: ScenarioResult | ChangesResult) -> list[Side]:
     return [s for m in result.months for b in m.benefits for s in (b.baseline, b.scenario)]
 
 
-def _headline(result: ScenarioResult) -> Sourced[Money] | None:
+def _headline(result: ScenarioResult | ChangesResult) -> Sourced[Money] | None:
     """The six months' total difference."""
     wages = [p for m in result.months for p in _wages(m)]
     return _sourced(result.total_difference, _derived(_all_sides(result), wages))
@@ -259,20 +279,42 @@ def _what_changes_sources(result: ScenarioResult) -> list[tuple[Code, str, str]]
     ]
 
 
-def result_citations(result: ScenarioResult) -> set[CitationKey]:
-    """The traces' citations, each for its trace's month, and the what-changes sources, for the
-    current month (a saved snapshot cites the wording of its month)."""
+def result_citations(result: ScenarioResult | ChangesResult) -> set[CitationKey]:
+    """The traces' citations, each for its trace's month, and a scenario's what-changes sources,
+    for the current month (a saved snapshot cites the wording of its month)."""
     keys = {
         key
         for item in result.traces
         for trace in (item.baseline, item.scenario)
         for key in citation_keys(trace)
     }
-    keys.update(
-        (statute, section, result.current_month)
-        for _, statute, section in _what_changes_sources(result)
-    )
+    if isinstance(result, ScenarioResult):
+        keys.update(
+            (statute, section, result.current_month)
+            for _, statute, section in _what_changes_sources(result)
+        )
     return keys
+
+
+def _change_view(change: ResolvedChange) -> ScenarioChangeView:
+    return ScenarioChangeView(
+        fact_key=change.fact_key,
+        mode=change.mode,
+        value=change.value,
+        first_month=change.first_month,
+        months=change.months,
+        restore_month=change.restore_month,
+    )
+
+
+def _trace_view(trace: BenefitTrace, resolved: Mapping[CitationKey, UUID]) -> ScenarioTraceView:
+    return ScenarioTraceView(
+        benefit=trace.benefit,
+        month=trace.month,
+        amount_changes=trace.amount_changes,
+        baseline=benefit_trace_view(trace.baseline, resolved),
+        scenario=benefit_trace_view(trace.scenario, resolved),
+    )
 
 
 def result_view(result: ScenarioResult, resolved: Mapping[CitationKey, UUID]) -> ScenarioResultView:
@@ -282,17 +324,7 @@ def result_view(result: ScenarioResult, resolved: Mapping[CitationKey, UUID]) ->
         spec_version=result.spec_version,
         rules_version=result.rules_version,
         current_month=result.current_month,
-        changes=[
-            ScenarioChangeView(
-                fact_key=c.fact_key,
-                mode=c.mode,
-                value=c.value,
-                first_month=c.first_month,
-                months=c.months,
-                restore_month=c.restore_month,
-            )
-            for c in result.changes
-        ],
+        changes=[_change_view(c) for c in result.changes],
         months=[_month(m) for m in result.months],
         total_difference=_headline(result),
         what_changes=list(result.what_changes),
@@ -305,16 +337,21 @@ def result_view(result: ScenarioResult, resolved: Mapping[CitationKey, UUID]) ->
             )
             for code, statute, section in _what_changes_sources(result)
         ],
-        traces=[
-            ScenarioTraceView(
-                benefit=t.benefit,
-                month=t.month,
-                amount_changes=t.amount_changes,
-                baseline=benefit_trace_view(t.baseline, resolved),
-                scenario=benefit_trace_view(t.scenario, resolved),
-            )
-            for t in result.traces
-        ],
+        traces=[_trace_view(t, resolved) for t in result.traces],
+    )
+
+
+def changes_result_view(
+    result: ChangesResult, resolved: Mapping[CitationKey, UUID]
+) -> ChangesResultView:
+    """The engine's result for free-form changes, as `result_view` serves a scenario's."""
+    return ChangesResultView(
+        rules_version=result.rules_version,
+        current_month=result.current_month,
+        changes=[_change_view(c) for c in result.changes],
+        months=[_month(m) for m in result.months],
+        total_difference=_headline(result),
+        traces=[_trace_view(t, resolved) for t in result.traces],
     )
 
 

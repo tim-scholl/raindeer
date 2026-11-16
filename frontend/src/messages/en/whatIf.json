@@ -55,6 +55,8 @@
   },
   "form": {
     "fromFile": "Filled in from your file.",
+    "fromQuestion": "Taken from your question.",
+    "fromQuestionNote": "These answers come from your question to the assistant. Check them before you save. Saving is done here, with the button below.",
     "limits": "Between {min} and {max}.",
     "range": "Enter a value between {min} and {max}.",
     "refused": "The calculation can't use this answer. Check it and try again.",

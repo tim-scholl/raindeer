@@ -148,7 +148,8 @@ def test_the_contract_is_in_the_schema_with_typed_bodies(app: FastAPI) -> None:
     ]:
         assert body_of(paths[f"/v1/commands/{name}"]["post"]) == model
     assert "/v1/commands/post_chat_message" not in paths
-    # Landed: the draft view (7.10), the explanation (7.12), the chat (7.13), the export (7.15).
+    # Landed: the draft view (7.10), the explanation (7.12), the chat (7.13), the export (7.15),
+    # the chat's `what_if` agent (11.6, ADR-0033).
     landed = [
         ("/v1/drafts/{draft_id}", "get"),
         ("/v1/drafts/{draft_id}/export", "get"),

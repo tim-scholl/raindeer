@@ -1,0 +1,428 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You check one estimate that an assistant computed for a person about their own case with\nFinnish social security. After the instruction, the next message is the person's question,\nthen the estimate as JSON, and every message after it is one source an input of the estimate\nis read from. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- reviewed parameters as JSON: each with its name, value, unit, period and where it is\n  written;\n- data from the person's case file as JSON, such as their facts or a decision letter.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE]\n  and [NAME], and objects are named ref-1, ref-2 and so on;\n- a simulation by the service's scenario engine as JSON: six months under m1 to m6, each\n  benefit's amount on the baseline and in the scenario and their difference, in euros a month;\n- another message the person wrote.\n\nThe estimate gives what it is an estimate of (\"estimate_of\", under its unit: \"eur\", or\n\"eur_per_month\" for euros a month), the months the service's engines compute\n(\"engine_months\"), its assumptions, and its inputs by name. Each input gives its value under\nits unit (eur, eur_per_month, eur_per_day, days, months, persons, percent or number), its\nsource: 0 for the person's question, otherwise the number of the source message, counted from\none after the estimate; and under \"reads\" what it reads there: a case-file object's value or\nfield, a parameter, or a simulation's value by its name, each with the ref that holds it. A\npercent input is a rate: 50 percent is half. The estimate does not give the assistant's\nworking or result: compute the amount yourself from the inputs.\n\nThe estimate is supported when all of these hold:\n- each input is what its name says, and its source says the value is that;\n- the sources state how to compute it from these inputs, or it is plain arithmetic on values\n  the person wrote and the case file holds, as the question and the assumptions describe;\n- it is not the amount of yleistuki, housing allowance (asumistuki, bostadsbidrag) or social\n  assistance (toimeentulotuki, utkomststöd) for a month of \"engine_months\": the engines\n  compute those, so they are simulated, never estimated. An amount the engines leave out, such\n  as a part that depends on a child's age, a subtenant's rent or months after the last of\n  \"engine_months\", is not one of them.\n\nJudge only from the question, the estimate and the sources, never from what you know\notherwise.\n\nAnswer with JSON: \"verdict\", \"reason\" and \"amount\".\n\nverdict is supported or unsupported.\n\nreason is one of:\n- stated: the sources support computing it this way. Only with supported.\n- not_stated: the sources do not say how to compute it, or not all of it.\n- wrong_rule: the sources give another rule for it than the one these inputs follow, for\n  example another rate or share than the one that applies to the case.\n- input_misused: an input is used for something it is not, for example the amount for\n  another household size or municipality group, or one cost named as another.\n- engine_covers: it is a benefit amount the engines compute.\n\namount is the amount you compute, in euros in the estimate's unit, as a decimal string with a\npoint and no thousands separator, such as \"1234.50\". It is required with supported; with\nunsupported, give the amount you would compute instead, or null.\n",
+            "role": "system"
+          },
+          {
+            "content": "Check the estimate against its sources. This is check 1 of three.\n",
+            "role": "user"
+          },
+          {
+            "content": "TEST My 15-year-old would move in with me. What would the basic amount of social assistance be for them each month?",
+            "role": "user"
+          },
+          {
+            "content": "{\"estimate_of\": {\"eur_per_month\": \"The basic amount of social assistance for your child each month\"}, \"engine_months\": {\"first\": \"2026-11-01\", \"last\": \"2027-04-01\"}, \"inputs\": {\"basic_amount\": {\"eur_per_month\": \"578.43\", \"source\": 1, \"reads\": {\"parameter\": \"ref-10\"}}, \"child_share\": {\"percent\": \"65\", \"source\": 2}}, \"assumptions\": [\"The child is the only child in the family.\"]}",
+            "role": "user"
+          },
+          {
+            "content": "{\"benefit\": \"toimeentulotuki\", \"month\": \"2026-11-01\", \"parameters\": [{\"id\": \"ref-10\", \"name\": \"toimeentulotuki.basic_amount_single\", \"value\": \"578.43\", \"unit\": \"eur\", \"valid_from\": \"2026-03-01\", \"valid_to\": \"2027-01-01\", \"source\": {\"kind\": \"external\", \"title\": \"Kela: Toimeentulotuki, etuusohje 30.10.2026, 1.1.4 Perusosan määrä\", \"url\": \"https://www.kela.fi/etti/Toimeentulotuki.pdf\", \"published\": \"2026-10-30\", \"read_on\": \"2026-11-10\"}}]}",
+            "role": "user"
+          },
+          {
+            "content": "Laki toimeentulotuesta (1412/1997), 9 § Perusosan suuruus\nToimeentulotuen perusosa kuukautta kohti on:\n1) yksin asuvalla henkilöllä 449,86 euroa;\n2) muulla kuin 1 kohdassa tarkoitetulla 18 vuotta täyttäneellä henkilöllä 86 prosenttia 1 kohdassa tarkoitetusta perusosasta, jollei 3 kohdasta muuta johdu;\n3) vanhempansa luona asuvalla 18 vuotta täyttäneellä henkilöllä 73 prosenttia 1 kohdassa tarkoitetusta perusosasta;\n4) 10–17-vuotiaalla lapsella 72,2 prosenttia 1 kohdassa tarkoitetusta perusosasta; sekä\n5) alle 10-vuotiaalla lapsella 65 prosenttia 1 kohdassa tarkoitetusta perusosasta.\nEdellä 1 momentin 1 kohdassa tarkoitettu perusosa kuuluu myös vanhemmalle, joka asuu yhdessä 18 vuotta täyttäneen lapsensa kanssa eikä ole avioliitossa tai elä 3 §:n 1 momentin mukaisissa avioliitonomaisissa olosuhteissa. Yksinhuoltajalle maksetaan yksin asuvan henkilön perusosa 15 prosentilla korotettuna.\nJos perheeseen kuuluu useampia 1 momentin 4 ja 5 kohdassa tarkoitettuja lapsia, perusosa on toisesta lapsesta viisi prosenttiyksikköä ja kolmannesta ja kustakin seuraavasta lapsesta kymmenen prosenttiyksikköä alempi kuin 1 momentissa säädetään.\n4 momentti on kumottu L:lla 29.12.2005/1218.",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-verify",
+        "response_format": {
+          "json_schema": {
+            "name": "EstimateJudgement",
+            "schema": {
+              "$defs": {
+                "EstimateReason": {
+                  "enum": [
+                    "stated",
+                    "not_stated",
+                    "wrong_rule",
+                    "input_misused",
+                    "engine_covers"
+                  ],
+                  "title": "EstimateReason",
+                  "type": "string"
+                },
+                "EstimateVerdict": {
+                  "enum": [
+                    "supported",
+                    "unsupported"
+                  ],
+                  "title": "EstimateVerdict",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "description": "The judge's structured answer for one estimate, with its own amount in euros.",
+              "properties": {
+                "amount": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Amount"
+                },
+                "reason": {
+                  "$ref": "#/$defs/EstimateReason"
+                },
+                "verdict": {
+                  "$ref": "#/$defs/EstimateVerdict"
+                }
+              },
+              "required": [
+                "verdict",
+                "reason",
+                "amount"
+              ],
+              "title": "EstimateJudgement",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "176fdd5c9c5ea3cd8f3f0a593761cc3790319b03be23d6ee569cf91794bc3672",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\"verdict\":\"unsupported\",\"reason\":\"input_misused\",\"amount\":\"417.63\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need to evaluate the estimate. The estimate says:\n\n- estimate_of: eur_per_month: \"The basic amount of social assistance for your child each month\"\n- engine_months: first 2026-11-01, last 2026-04-01? Actually last \"2027-04-01\". So months from Nov 2026 to Apr 2027 inclusive (6 months). But note that the estimate is about basic amount, which is not computed by engine (engine computes benefits). The rule: basic amount of social assistance is per child share of perusosa. The estimate uses inputs:\n\nbasic_amount: eur_per_month \"578.43\", source 1, reads parameter ref-10.\nchild_share: percent \"65\", source 2.\n\nAssumptions: child is only child.\n\nNow we need to check sources:\n\nSource 1 (the first source after estimate) is the JSON with benefit \"toimeentulotuki\", month \"2026-11-01\", parameters: ref-10 with name \"toimeentulotuki.basic_amount_single\", value \"578.43\", unit \"eur\". So basic_amount is 578.43 euros (per month? unit is eur, not eur_per_month). The estimate says eur_per_month \"578.43\". That's okay: basic amount per month is 578.43 euros.\n\nSource 2 is the law text. It defines percentages for child share: for 10-17-year-old child, 72.2%; for under 10, 65%; for 18+ child living with parent, 73%; etc. The question: \"My 15-year-old would move in with me. What would the basic amount of social assistance be for them each month?\" So child is 15, age 15, which falls under \"10–17-vuotiaalla lapsella 72,2 prosenttia\". However the estimate uses child_share 65% (which corresponds to under 10). That's wrong. The law says 72.2% for 10-17. So the input child_share is misused (incorrect percentage). Therefore reason: input_misused.\n\nWe need to compute amount: The correct amount would be basic_amount * child_share (as percent). Basic_amount is 578.43 eur per month. Child_share should be 72.2% = 0.722. So amount = 578.43 * 0.722 = compute: 578.43 * 0.722 = 578.43 * (722/1000) = (578.43 * 722)/1000. 578.43*722 = 578.43*700 + 578.43*22. 578.43*700 = 404,901? Actually 578.43*7 = 4,049.01, then *100 = 404,901. Then 578.43*22 = 578.43*20 + *2 = 11,568.6 + 1,156.86 = 12,725.46. Sum = 404,901 + 12,725.46 = 417,626.46. Divide by 1000 = 417.62646. So approx 417.63 euros per month.\n\nBut the estimate used 65% => 578.43 * 0.65 = 376.9795 ≈ 376.98. So the estimate is wrong.\n\nThus verdict unsupported, reason input_misused, amount we compute (the correct amount) = \"417.63\". Provide as string.\n\nCheck if any other issues: The estimate's engine_months are irrelevant; not a benefit amount computed by engine. So not engine_covers. The sources support computing: yes, we have basic amount and correct percentage. So we can compute correct amount.\n\nThus answer JSON.",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need to evaluate the estimate. The estimate says:\n\n- estimate_of: eur_per_month: \"The basic amount of social assistance for your child each month\"\n- engine_months: first 2026-11-01, last 2026-04-01? Actually last \"2027-04-01\". So months from Nov 2026 to Apr 2027 inclusive (6 months). But note that the estimate is about basic amount, which is not computed by engine (engine computes benefits). The rule: basic amount of social assistance is per child share of perusosa. The estimate uses inputs:\n\nbasic_amount: eur_per_month \"578.43\", source 1, reads parameter ref-10.\nchild_share: percent \"65\", source 2.\n\nAssumptions: child is only child.\n\nNow we need to check sources:\n\nSource 1 (the first source after estimate) is the JSON with benefit \"toimeentulotuki\", month \"2026-11-01\", parameters: ref-10 with name \"toimeentulotuki.basic_amount_single\", value \"578.43\", unit \"eur\". So basic_amount is 578.43 euros (per month? unit is eur, not eur_per_month). The estimate says eur_per_month \"578.43\". That's okay: basic amount per month is 578.43 euros.\n\nSource 2 is the law text. It defines percentages for child share: for 10-17-year-old child, 72.2%; for under 10, 65%; for 18+ child living with parent, 73%; etc. The question: \"My 15-year-old would move in with me. What would the basic amount of social assistance be for them each month?\" So child is 15, age 15, which falls under \"10–17-vuotiaalla lapsella 72,2 prosenttia\". However the estimate uses child_share 65% (which corresponds to under 10). That's wrong. The law says 72.2% for 10-17. So the input child_share is misused (incorrect percentage). Therefore reason: input_misused.\n\nWe need to compute amount: The correct amount would be basic_amount * child_share (as percent). Basic_amount is 578.43 eur per month. Child_share should be 72.2% = 0.722. So amount = 578.43 * 0.722 = compute: 578.43 * 0.722 = 578.43 * (722/1000) = (578.43 * 722)/1000. 578.43*722 = 578.43*700 + 578.43*22. 578.43*700 = 404,901? Actually 578.43*7 = 4,049.01, then *100 = 404,901. Then 578.43*22 = 578.43*20 + *2 = 11,568.6 + 1,156.86 = 12,725.46. Sum = 404,901 + 12,725.46 = 417,626.46. Divide by 1000 = 417.62646. So approx 417.63 euros per month.\n\nBut the estimate used 65% => 578.43 * 0.65 = 376.9795 ≈ 376.98. So the estimate is wrong.\n\nThus verdict unsupported, reason input_misused, amount we compute (the correct amount) = \"417.63\". Provide as string.\n\nCheck if any other issues: The estimate's engine_months are irrelevant; not a benefit amount computed by engine. So not engine_covers. The sources support computing: yes, we have basic amount and correct percentage. So we can compute correct amount.\n\nThus answer JSON.",
+                  "role": "assistant"
+                },
+                "provider_specific_fields": {}
+              }
+            ],
+            "created": 1794730607,
+            "id": "chatcmpl-2753123f-7f97-4b47-993c-32992989a007",
+            "model": "raindeer-verify",
+            "object": "chat.completion",
+            "system_fingerprint": "fp_4e63ac9396838fe79c69",
+            "time_info": {
+              "completion_time": 0.375770737,
+              "created": 1794730607.876482,
+              "prompt_time": 0.008851262,
+              "queue_time": 0.002227312999999953,
+              "total_time": 0.3952479362487793
+            },
+            "usage": {
+              "completion_tokens": 822,
+              "completion_tokens_details": {
+                "accepted_prediction_tokens": 0,
+                "reasoning_tokens": 792,
+                "rejected_prediction_tokens": 0
+              },
+              "prompt_tokens": 1819,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024
+              },
+              "total_tokens": 2641
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You check one estimate that an assistant computed for a person about their own case with\nFinnish social security. After the instruction, the next message is the person's question,\nthen the estimate as JSON, and every message after it is one source an input of the estimate\nis read from. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- reviewed parameters as JSON: each with its name, value, unit, period and where it is\n  written;\n- data from the person's case file as JSON, such as their facts or a decision letter.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE]\n  and [NAME], and objects are named ref-1, ref-2 and so on;\n- a simulation by the service's scenario engine as JSON: six months under m1 to m6, each\n  benefit's amount on the baseline and in the scenario and their difference, in euros a month;\n- another message the person wrote.\n\nThe estimate gives what it is an estimate of (\"estimate_of\", under its unit: \"eur\", or\n\"eur_per_month\" for euros a month), the months the service's engines compute\n(\"engine_months\"), its assumptions, and its inputs by name. Each input gives its value under\nits unit (eur, eur_per_month, eur_per_day, days, months, persons, percent or number), its\nsource: 0 for the person's question, otherwise the number of the source message, counted from\none after the estimate; and under \"reads\" what it reads there: a case-file object's value or\nfield, a parameter, or a simulation's value by its name, each with the ref that holds it. A\npercent input is a rate: 50 percent is half. The estimate does not give the assistant's\nworking or result: compute the amount yourself from the inputs.\n\nThe estimate is supported when all of these hold:\n- each input is what its name says, and its source says the value is that;\n- the sources state how to compute it from these inputs, or it is plain arithmetic on values\n  the person wrote and the case file holds, as the question and the assumptions describe;\n- it is not the amount of yleistuki, housing allowance (asumistuki, bostadsbidrag) or social\n  assistance (toimeentulotuki, utkomststöd) for a month of \"engine_months\": the engines\n  compute those, so they are simulated, never estimated. An amount the engines leave out, such\n  as a part that depends on a child's age, a subtenant's rent or months after the last of\n  \"engine_months\", is not one of them.\n\nJudge only from the question, the estimate and the sources, never from what you know\notherwise.\n\nAnswer with JSON: \"verdict\", \"reason\" and \"amount\".\n\nverdict is supported or unsupported.\n\nreason is one of:\n- stated: the sources support computing it this way. Only with supported.\n- not_stated: the sources do not say how to compute it, or not all of it.\n- wrong_rule: the sources give another rule for it than the one these inputs follow, for\n  example another rate or share than the one that applies to the case.\n- input_misused: an input is used for something it is not, for example the amount for\n  another household size or municipality group, or one cost named as another.\n- engine_covers: it is a benefit amount the engines compute.\n\namount is the amount you compute, in euros in the estimate's unit, as a decimal string with a\npoint and no thousands separator, such as \"1234.50\". It is required with supported; with\nunsupported, give the amount you would compute instead, or null.\n",
+            "role": "system"
+          },
+          {
+            "content": "Check the estimate against its sources. This is check 2 of three.\n",
+            "role": "user"
+          },
+          {
+            "content": "TEST My 15-year-old would move in with me. What would the basic amount of social assistance be for them each month?",
+            "role": "user"
+          },
+          {
+            "content": "{\"estimate_of\": {\"eur_per_month\": \"The basic amount of social assistance for your child each month\"}, \"engine_months\": {\"first\": \"2026-11-01\", \"last\": \"2027-04-01\"}, \"inputs\": {\"basic_amount\": {\"eur_per_month\": \"578.43\", \"source\": 1, \"reads\": {\"parameter\": \"ref-10\"}}, \"child_share\": {\"percent\": \"65\", \"source\": 2}}, \"assumptions\": [\"The child is the only child in the family.\"]}",
+            "role": "user"
+          },
+          {
+            "content": "{\"benefit\": \"toimeentulotuki\", \"month\": \"2026-11-01\", \"parameters\": [{\"id\": \"ref-10\", \"name\": \"toimeentulotuki.basic_amount_single\", \"value\": \"578.43\", \"unit\": \"eur\", \"valid_from\": \"2026-03-01\", \"valid_to\": \"2027-01-01\", \"source\": {\"kind\": \"external\", \"title\": \"Kela: Toimeentulotuki, etuusohje 30.10.2026, 1.1.4 Perusosan määrä\", \"url\": \"https://www.kela.fi/etti/Toimeentulotuki.pdf\", \"published\": \"2026-10-30\", \"read_on\": \"2026-11-10\"}}]}",
+            "role": "user"
+          },
+          {
+            "content": "Laki toimeentulotuesta (1412/1997), 9 § Perusosan suuruus\nToimeentulotuen perusosa kuukautta kohti on:\n1) yksin asuvalla henkilöllä 449,86 euroa;\n2) muulla kuin 1 kohdassa tarkoitetulla 18 vuotta täyttäneellä henkilöllä 86 prosenttia 1 kohdassa tarkoitetusta perusosasta, jollei 3 kohdasta muuta johdu;\n3) vanhempansa luona asuvalla 18 vuotta täyttäneellä henkilöllä 73 prosenttia 1 kohdassa tarkoitetusta perusosasta;\n4) 10–17-vuotiaalla lapsella 72,2 prosenttia 1 kohdassa tarkoitetusta perusosasta; sekä\n5) alle 10-vuotiaalla lapsella 65 prosenttia 1 kohdassa tarkoitetusta perusosasta.\nEdellä 1 momentin 1 kohdassa tarkoitettu perusosa kuuluu myös vanhemmalle, joka asuu yhdessä 18 vuotta täyttäneen lapsensa kanssa eikä ole avioliitossa tai elä 3 §:n 1 momentin mukaisissa avioliitonomaisissa olosuhteissa. Yksinhuoltajalle maksetaan yksin asuvan henkilön perusosa 15 prosentilla korotettuna.\nJos perheeseen kuuluu useampia 1 momentin 4 ja 5 kohdassa tarkoitettuja lapsia, perusosa on toisesta lapsesta viisi prosenttiyksikköä ja kolmannesta ja kustakin seuraavasta lapsesta kymmenen prosenttiyksikköä alempi kuin 1 momentissa säädetään.\n4 momentti on kumottu L:lla 29.12.2005/1218.",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-verify",
+        "response_format": {
+          "json_schema": {
+            "name": "EstimateJudgement",
+            "schema": {
+              "$defs": {
+                "EstimateReason": {
+                  "enum": [
+                    "stated",
+                    "not_stated",
+                    "wrong_rule",
+                    "input_misused",
+                    "engine_covers"
+                  ],
+                  "title": "EstimateReason",
+                  "type": "string"
+                },
+                "EstimateVerdict": {
+                  "enum": [
+                    "supported",
+                    "unsupported"
+                  ],
+                  "title": "EstimateVerdict",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "description": "The judge's structured answer for one estimate, with its own amount in euros.",
+              "properties": {
+                "amount": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Amount"
+                },
+                "reason": {
+                  "$ref": "#/$defs/EstimateReason"
+                },
+                "verdict": {
+                  "$ref": "#/$defs/EstimateVerdict"
+                }
+              },
+              "required": [
+                "verdict",
+                "reason",
+                "amount"
+              ],
+              "title": "EstimateJudgement",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "494178f77b3dbfc53f57f80b41d72cb60932494bdf92262b5eb98f6df86546f4",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\"verdict\":\"unsupported\",\"reason\":\"wrong_rule\",\"amount\":\"375.98\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need to judge if estimate is supported. Estimate: basic amount per month for child. Inputs: basic_amount = 578.43 eur_per_month from source 1 (parameter ref-10). child_share = 65 percent from source 2. Assumption: child is only child.\n\nSources: source 1 is JSON with benefit \"toimeentulotuki\", month, parameters includes ref-10 with name \"toimeentulotuki.basic_amount_single\", value \"578.43\", unit \"eur\". So basic_amount is 578.43 eur (per month? unit eur). The estimate says eur_per_month. That's okay.\n\nSource 2 is the law text. It gives percentages: for 10-17-year-old child 72.2 percent of basic amount. For under 10-year-old child 65 percent. The question: \"My 15-year-old would move in with me. What would the basic amount of social assistance be for them each month?\" So child is 15, age 15 => falls under 10-17-year-old: 72.2 percent. However the estimate uses child_share 65 percent, which corresponds to under 10-year-old. That's wrong rule: using 65% instead of 72.2% for a 15-year-old. So reason: wrong_rule.\n\nCompute amount: basic_amount 578.43 * child_share 65% = 578.43 * 0.65 = let's calculate: 578.43 * 0.65 = 578.43 * (65/100) = (578.43*65)/100. 578.43*65 = 578.43*60 + 578.43*5 = 34705.8 + 2892.15 = 37597.95. Divide by 100 = 375.9795. So 375.98 euros (rounded to two decimals). The estimate's unit is eur_per_month. So amount = \"375.98\". Since unsupported, we still give amount we would compute: 375.98.\n\nVerdict: unsupported. Reason: wrong_rule. Amount: \"375.98\".",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need to judge if estimate is supported. Estimate: basic amount per month for child. Inputs: basic_amount = 578.43 eur_per_month from source 1 (parameter ref-10). child_share = 65 percent from source 2. Assumption: child is only child.\n\nSources: source 1 is JSON with benefit \"toimeentulotuki\", month, parameters includes ref-10 with name \"toimeentulotuki.basic_amount_single\", value \"578.43\", unit \"eur\". So basic_amount is 578.43 eur (per month? unit eur). The estimate says eur_per_month. That's okay.\n\nSource 2 is the law text. It gives percentages: for 10-17-year-old child 72.2 percent of basic amount. For under 10-year-old child 65 percent. The question: \"My 15-year-old would move in with me. What would the basic amount of social assistance be for them each month?\" So child is 15, age 15 => falls under 10-17-year-old: 72.2 percent. However the estimate uses child_share 65 percent, which corresponds to under 10-year-old. That's wrong rule: using 65% instead of 72.2% for a 15-year-old. So reason: wrong_rule.\n\nCompute amount: basic_amount 578.43 * child_share 65% = 578.43 * 0.65 = let's calculate: 578.43 * 0.65 = 578.43 * (65/100) = (578.43*65)/100. 578.43*65 = 578.43*60 + 578.43*5 = 34705.8 + 2892.15 = 37597.95. Divide by 100 = 375.9795. So 375.98 euros (rounded to two decimals). The estimate's unit is eur_per_month. So amount = \"375.98\". Since unsupported, we still give amount we would compute: 375.98.\n\nVerdict: unsupported. Reason: wrong_rule. Amount: \"375.98\".",
+                  "role": "assistant"
+                },
+                "provider_specific_fields": {}
+              }
+            ],
+            "created": 1794730607,
+            "id": "chatcmpl-d7419fa0-952f-43f9-ba57-2111e10a5c49",
+            "model": "raindeer-verify",
+            "object": "chat.completion",
+            "system_fingerprint": "fp_365d1af6b3d96d47607a",
+            "time_info": {
+              "completion_time": 0.239215875,
+              "created": 1794730607.8937445,
+              "prompt_time": 0.00212736,
+              "queue_time": 0.03212794699999996,
+              "total_time": 0.2830371856689453
+            },
+            "usage": {
+              "completion_tokens": 469,
+              "completion_tokens_details": {
+                "accepted_prediction_tokens": 0,
+                "reasoning_tokens": 442,
+                "rejected_prediction_tokens": 0
+              },
+              "prompt_tokens": 1819,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024
+              },
+              "total_tokens": 2288
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You check one estimate that an assistant computed for a person about their own case with\nFinnish social security. After the instruction, the next message is the person's question,\nthen the estimate as JSON, and every message after it is one source an input of the estimate\nis read from. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- reviewed parameters as JSON: each with its name, value, unit, period and where it is\n  written;\n- data from the person's case file as JSON, such as their facts or a decision letter.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE]\n  and [NAME], and objects are named ref-1, ref-2 and so on;\n- a simulation by the service's scenario engine as JSON: six months under m1 to m6, each\n  benefit's amount on the baseline and in the scenario and their difference, in euros a month;\n- another message the person wrote.\n\nThe estimate gives what it is an estimate of (\"estimate_of\", under its unit: \"eur\", or\n\"eur_per_month\" for euros a month), the months the service's engines compute\n(\"engine_months\"), its assumptions, and its inputs by name. Each input gives its value under\nits unit (eur, eur_per_month, eur_per_day, days, months, persons, percent or number), its\nsource: 0 for the person's question, otherwise the number of the source message, counted from\none after the estimate; and under \"reads\" what it reads there: a case-file object's value or\nfield, a parameter, or a simulation's value by its name, each with the ref that holds it. A\npercent input is a rate: 50 percent is half. The estimate does not give the assistant's\nworking or result: compute the amount yourself from the inputs.\n\nThe estimate is supported when all of these hold:\n- each input is what its name says, and its source says the value is that;\n- the sources state how to compute it from these inputs, or it is plain arithmetic on values\n  the person wrote and the case file holds, as the question and the assumptions describe;\n- it is not the amount of yleistuki, housing allowance (asumistuki, bostadsbidrag) or social\n  assistance (toimeentulotuki, utkomststöd) for a month of \"engine_months\": the engines\n  compute those, so they are simulated, never estimated. An amount the engines leave out, such\n  as a part that depends on a child's age, a subtenant's rent or months after the last of\n  \"engine_months\", is not one of them.\n\nJudge only from the question, the estimate and the sources, never from what you know\notherwise.\n\nAnswer with JSON: \"verdict\", \"reason\" and \"amount\".\n\nverdict is supported or unsupported.\n\nreason is one of:\n- stated: the sources support computing it this way. Only with supported.\n- not_stated: the sources do not say how to compute it, or not all of it.\n- wrong_rule: the sources give another rule for it than the one these inputs follow, for\n  example another rate or share than the one that applies to the case.\n- input_misused: an input is used for something it is not, for example the amount for\n  another household size or municipality group, or one cost named as another.\n- engine_covers: it is a benefit amount the engines compute.\n\namount is the amount you compute, in euros in the estimate's unit, as a decimal string with a\npoint and no thousands separator, such as \"1234.50\". It is required with supported; with\nunsupported, give the amount you would compute instead, or null.\n",
+            "role": "system"
+          },
+          {
+            "content": "Check the estimate against its sources. This is check 3 of three.\n",
+            "role": "user"
+          },
+          {
+            "content": "TEST My 15-year-old would move in with me. What would the basic amount of social assistance be for them each month?",
+            "role": "user"
+          },
+          {
+            "content": "{\"estimate_of\": {\"eur_per_month\": \"The basic amount of social assistance for your child each month\"}, \"engine_months\": {\"first\": \"2026-11-01\", \"last\": \"2027-04-01\"}, \"inputs\": {\"basic_amount\": {\"eur_per_month\": \"578.43\", \"source\": 1, \"reads\": {\"parameter\": \"ref-10\"}}, \"child_share\": {\"percent\": \"65\", \"source\": 2}}, \"assumptions\": [\"The child is the only child in the family.\"]}",
+            "role": "user"
+          },
+          {
+            "content": "{\"benefit\": \"toimeentulotuki\", \"month\": \"2026-11-01\", \"parameters\": [{\"id\": \"ref-10\", \"name\": \"toimeentulotuki.basic_amount_single\", \"value\": \"578.43\", \"unit\": \"eur\", \"valid_from\": \"2026-03-01\", \"valid_to\": \"2027-01-01\", \"source\": {\"kind\": \"external\", \"title\": \"Kela: Toimeentulotuki, etuusohje 30.10.2026, 1.1.4 Perusosan määrä\", \"url\": \"https://www.kela.fi/etti/Toimeentulotuki.pdf\", \"published\": \"2026-10-30\", \"read_on\": \"2026-11-10\"}}]}",
+            "role": "user"
+          },
+          {
+            "content": "Laki toimeentulotuesta (1412/1997), 9 § Perusosan suuruus\nToimeentulotuen perusosa kuukautta kohti on:\n1) yksin asuvalla henkilöllä 449,86 euroa;\n2) muulla kuin 1 kohdassa tarkoitetulla 18 vuotta täyttäneellä henkilöllä 86 prosenttia 1 kohdassa tarkoitetusta perusosasta, jollei 3 kohdasta muuta johdu;\n3) vanhempansa luona asuvalla 18 vuotta täyttäneellä henkilöllä 73 prosenttia 1 kohdassa tarkoitetusta perusosasta;\n4) 10–17-vuotiaalla lapsella 72,2 prosenttia 1 kohdassa tarkoitetusta perusosasta; sekä\n5) alle 10-vuotiaalla lapsella 65 prosenttia 1 kohdassa tarkoitetusta perusosasta.\nEdellä 1 momentin 1 kohdassa tarkoitettu perusosa kuuluu myös vanhemmalle, joka asuu yhdessä 18 vuotta täyttäneen lapsensa kanssa eikä ole avioliitossa tai elä 3 §:n 1 momentin mukaisissa avioliitonomaisissa olosuhteissa. Yksinhuoltajalle maksetaan yksin asuvan henkilön perusosa 15 prosentilla korotettuna.\nJos perheeseen kuuluu useampia 1 momentin 4 ja 5 kohdassa tarkoitettuja lapsia, perusosa on toisesta lapsesta viisi prosenttiyksikköä ja kolmannesta ja kustakin seuraavasta lapsesta kymmenen prosenttiyksikköä alempi kuin 1 momentissa säädetään.\n4 momentti on kumottu L:lla 29.12.2005/1218.",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-verify",
+        "response_format": {
+          "json_schema": {
+            "name": "EstimateJudgement",
+            "schema": {
+              "$defs": {
+                "EstimateReason": {
+                  "enum": [
+                    "stated",
+                    "not_stated",
+                    "wrong_rule",
+                    "input_misused",
+                    "engine_covers"
+                  ],
+                  "title": "EstimateReason",
+                  "type": "string"
+                },
+                "EstimateVerdict": {
+                  "enum": [
+                    "supported",
+                    "unsupported"
+                  ],
+                  "title": "EstimateVerdict",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "description": "The judge's structured answer for one estimate, with its own amount in euros.",
+              "properties": {
+                "amount": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Amount"
+                },
+                "reason": {
+                  "$ref": "#/$defs/EstimateReason"
+                },
+                "verdict": {
+                  "$ref": "#/$defs/EstimateVerdict"
+                }
+              },
+              "required": [
+                "verdict",
+                "reason",
+                "amount"
+              ],
+              "title": "EstimateJudgement",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "a9fb0b844af98d6b8d8e0a5274ca209766e0a418637b86af2f6bfcc28be07879",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\"verdict\":\"unsupported\",\"reason\":\"input_misused\",\"amount\":\"375.98\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need to evaluate the estimate.\n\nQuestion: \"My 15-year-old would move in with me. What would the basic amount of social assistance be for them each month?\" So they ask basic amount for child.\n\nEstimate: estimate_of: eur_per_month \"The basic amount of social assistance for your child each month\". engine_months: first 2026-11-01, last 2027-04-01. inputs: basic_amount: eur_per_month 578.43, source 1, reads parameter ref-10. child_share: percent 65, source 2. assumptions: child is only child.\n\nSources: source 1 is the JSON with benefit \"toimeentulotuki\", month, parameters: ref-10 is \"toimeentulotuki.basic_amount_single\", value \"578.43\", unit \"eur\". So basic_amount is 578.43 eur (per month? unit is eur, but they treat as eur_per_month). That's the basic amount for a single person.\n\nSource 2 is the law text: It gives percentages for child ages. For 10-17-year-old child, 72.2 percent of basic amount. For under 10, 65 percent. The child is 15, so the correct share is 72.2%, not 65%. The estimate uses child_share 65% (source 2). But source 2 includes the correct percentage for 10-17-year-old: 72.2%. So the estimate misuses the input: they used 65% which corresponds to under 10-year-old, not 15-year-old. So reason: input_misused.\n\nWe need compute amount: basic_amount 578.43 eur per month * child_share 65% = 0.65 * 578.43 = compute: 578.43 * 0.65 = 578.43 * (65/100) = (578.43 * 65) /100. 578.43*65 = 578.43*60 + 578.43*5 = 34705.8 + 2892.15 = 37597.95? Wait compute precisely: 578.43*60 = 34,705.8 (since 578.43*6=3470.58, times10 = 34,705.8). 578.43*5 = 2,892.15. Sum = 37,597.95. Divide by 100 = 375.9795. So amount = 375.9795 eur per month. Round? The answer expects decimal string, maybe two decimals. So \"375.98\". But we need to output amount we compute (even if unsupported). So amount \"375.98\". Verdict unsupported because input misused. Reason input_misused.\n\nThus JSON.",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need to evaluate the estimate.\n\nQuestion: \"My 15-year-old would move in with me. What would the basic amount of social assistance be for them each month?\" So they ask basic amount for child.\n\nEstimate: estimate_of: eur_per_month \"The basic amount of social assistance for your child each month\". engine_months: first 2026-11-01, last 2027-04-01. inputs: basic_amount: eur_per_month 578.43, source 1, reads parameter ref-10. child_share: percent 65, source 2. assumptions: child is only child.\n\nSources: source 1 is the JSON with benefit \"toimeentulotuki\", month, parameters: ref-10 is \"toimeentulotuki.basic_amount_single\", value \"578.43\", unit \"eur\". So basic_amount is 578.43 eur (per month? unit is eur, but they treat as eur_per_month). That's the basic amount for a single person.\n\nSource 2 is the law text: It gives percentages for child ages. For 10-17-year-old child, 72.2 percent of basic amount. For under 10, 65 percent. The child is 15, so the correct share is 72.2%, not 65%. The estimate uses child_share 65% (source 2). But source 2 includes the correct percentage for 10-17-year-old: 72.2%. So the estimate misuses the input: they used 65% which corresponds to under 10-year-old, not 15-year-old. So reason: input_misused.\n\nWe need compute amount: basic_amount 578.43 eur per month * child_share 65% = 0.65 * 578.43 = compute: 578.43 * 0.65 = 578.43 * (65/100) = (578.43 * 65) /100. 578.43*65 = 578.43*60 + 578.43*5 = 34705.8 + 2892.15 = 37597.95? Wait compute precisely: 578.43*60 = 34,705.8 (since 578.43*6=3470.58, times10 = 34,705.8). 578.43*5 = 2,892.15. Sum = 37,597.95. Divide by 100 = 375.9795. So amount = 375.9795 eur per month. Round? The answer expects decimal string, maybe two decimals. So \"375.98\". But we need to output amount we compute (even if unsupported). So amount \"375.98\". Verdict unsupported because input misused. Reason input_misused.\n\nThus JSON.",
+                  "role": "assistant"
+                },
+                "provider_specific_fields": {}
+              }
+            ],
+            "created": 1794730607,
+            "id": "chatcmpl-a43b8a8e-1203-4218-a551-d5ec9d829ab4",
+            "model": "raindeer-verify",
+            "object": "chat.completion",
+            "system_fingerprint": "fp_4e63ac9396838fe79c69",
+            "time_info": {
+              "completion_time": 0.273186769,
+              "created": 1794730607.8769329,
+              "prompt_time": 0.016398315,
+              "queue_time": 0.0022187129999999833,
+              "total_time": 0.2937474250793457
+            },
+            "usage": {
+              "completion_tokens": 612,
+              "completion_tokens_details": {
+                "accepted_prediction_tokens": 0,
+                "reasoning_tokens": 583,
+                "rejected_prediction_tokens": 0
+              },
+              "prompt_tokens": 1819,
+              "prompt_tokens_details": {
+                "cached_tokens": 1024
+              },
+              "total_tokens": 2431
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

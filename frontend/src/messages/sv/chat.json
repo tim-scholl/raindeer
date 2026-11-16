@@ -13,7 +13,7 @@
     "searching": "Går igenom dina handlingar och lagen…",
     "checking": "Kontrollerar svaret mot källorna…"
   },
-  "tool": "{name, select, get_decision {Läste beslutet} list_deadlines {Kontrollerade dina tidsfrister} list_facts {Kontrollerade dina uppgifter} list_drafts {Kontrollerade dina utkast} get_section {Läste en paragraf i lagen} search_corpus {Sökte i lagen} expand {Läste paragraferna omkring} get_document {Läste dokumentet} get_draft {Läste utkastet} list_benefits {Kontrollerade dina förmåner} track_deadline {Föreslog att följa tidsfristen} dismiss_deadline {Föreslog att avfärda tidsfristen} create_draft {Påbörjade ett utkast} discard_draft {Tog bort ett utkast} update_draft_fields {Fyllde i val i utkastet} generate_draft_text {Bad om utkastets text} other {Slog upp något}}",
+  "tool": "{name, select, get_decision {Läste beslutet} list_deadlines {Kontrollerade dina tidsfrister} list_facts {Kontrollerade dina uppgifter} list_drafts {Kontrollerade dina utkast} get_section {Läste en paragraf i lagen} search_corpus {Sökte i lagen} expand {Läste paragraferna omkring} get_document {Läste dokumentet} get_draft {Läste utkastet} list_benefits {Kontrollerade dina förmåner} track_deadline {Föreslog att följa tidsfristen} dismiss_deadline {Föreslog att avfärda tidsfristen} create_draft {Påbörjade ett utkast} discard_draft {Tog bort ett utkast} update_draft_fields {Fyllde i val i utkastet} generate_draft_text {Bad om utkastets text} preview_scenario {Räknade ut förändringen} simulate_changes {Räknade ut förändringarna tillsammans} get_parameters {Läste förmånens regelvärden} find_municipality {Slog upp kommunens nummer} other {Slog upp något}}",
   "removed": "{count, plural, one {Ett påstående lämnades bort eftersom dess källa inte kunde kontrolleras.} other {# påståenden lämnades bort eftersom deras källor inte kunde kontrolleras.}}",
   "referral": "{code, select, legal_aid {rAIndeer kan inte svara på det här. En statlig rättshjälpsbyrå kan ge dig råd.} tax {rAIndeer ger inga råd om skatter. Skatteförvaltningen svarar på frågor om ditt skattekort, din skattedeklaration och ditt skattebeslut.} debt_advice {rAIndeer hanterar inte skulder. Ekonomi- och skuldrådgivningen vid rättshjälpsbyrån är avgiftsfri och hjälper med indrivningsbrev, betalningsplaner och skuldsanering.} social_ombudsman {Det här hör till ditt välfärdsområdes socialtjänst. Socialombudsmannen ger klienter avgiftsfria råd om deras rättigheter.} social_emergency {Om du behöver hjälp i dag, kontakta ditt välfärdsområdes socialjour. Vid omedelbar fara, ring 112.} union {Frågor om ditt arbete och den inkomstrelaterade dagpenningen hör till ditt fackförbund eller din arbetslöshetskassa, om du är medlem.} kela_service {rAIndeer omfattar allmänt stöd, allmänt bostadsbidrag och grundläggande utkomststöd. För andra FPA-förmåner, fråga FPA:s kundservice eller se MittFPA.} employment_services {Din sysselsättningsplan och ditt jobbsökande kommer du överens om med kommunens sysselsättningstjänster.} complaint {Om en myndighet behandlade dig illa, ge först respons till myndigheten. Ett klagomål kan också gå till riksdagens justitieombudsman. För att ändra själva beslutet, överklaga det; rAIndeer hjälper dig med det.} submit_yourself {rAIndeer skickar aldrig något åt dig. Det förbereder utkastet; du granskar det och lämnar in det själv, i myndighetens egen e-tjänst eller per post.} other {rAIndeer kan inte svara på det här. Fråga myndigheten som handlägger ditt ärende.}}",
   "objects": "Nämns i svaret",
@@ -28,5 +28,43 @@
     "budget_exceeded": "Assistenten har nått sin användningsgräns för tillfället.",
     "cutOff": "Svaret kom inte fram."
   },
-  "retry": "Försök igen"
+  "retry": "Försök igen",
+  "whatIf": {
+    "title": "Fråga: tänk om",
+    "intro": "Beskriv med egna ord vad som håller på att förändras, till exempel att du tar ett jobb eller flyttar. Svaret visar månad för månad hur det skulle påverka dina förmåner, uträknat utifrån dina uppgifter. Att prova en förändring ändrar inte dina uppgifter.",
+    "notice": "Det här är AI-genererat. En AI-uppskattning är en grov siffra, inte en beräkning enligt förmånsreglerna, och den är inte juridisk rådgivning. Kontrollera uträkningen och källorna innan du litar på den.",
+    "simulation": {
+      "freeForm": "Dina förändringar, månad för månad",
+      "understood": "Hämtat från din fråga",
+      "changed": "Vad som ändrades",
+      "show": "Visa beräkningen",
+      "openForm": "Öppna i formuläret",
+      "openFormHint": "Formuläret öppnas med de här svaren. Du sparar det där.",
+      "notSaved": "Den här beräkningen kan inte sparas. Den finns kvar bara i den här konversationen."
+    },
+    "estimate": {
+      "show": "Visa uträkningen och källorna",
+      "inputs": "Vad den bygger på",
+      "working": "Uträkning",
+      "assumptions": "Antaganden",
+      "stepLine": "{name}: {expression} = {result}",
+      "minimum": "det mindre av {operands}",
+      "maximum": "det större av {operands}",
+      "round": "{operands} avrundat till {places, plural, one {# decimal} other {# decimaler}}",
+      "source": {
+        "case": "Från dina uppgifter: {type}",
+        "message": "Från din fråga",
+        "simulation": "Från beräkningen ovan",
+        "simulationMonth": "Från beräkningen ovan, {month}",
+        "parameter": "Regelvärde som gäller från {date}"
+      },
+      "unit": {
+        "eur_per_day": "{amount} per dag",
+        "days": "{count, plural, one {# dag} other {# dagar}}",
+        "months": "{count, plural, one {# månad} other {# månader}}",
+        "persons": "{count, plural, one {# person} other {# personer}}",
+        "percent": "{value} %"
+      }
+    }
+  }
 }

@@ -111,6 +111,7 @@ describe("Claims", () => {
       "estimated",
       "user",
       "unknown",
+      "law",
     ];
     const { container } = renderIn(
       "en",
@@ -143,6 +144,7 @@ describe("Claims", () => {
       "€3.00 (Estimate)",
       "€4.00 (Told by you)",
       "€5.00 (Origin unknown)",
+      "€6.00 (From the law)",
     ]);
     for (const value of plain)
       expect(value.querySelector("svg")?.getAttribute("aria-hidden")).toBe(

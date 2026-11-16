@@ -13,7 +13,7 @@
 # each route (model names, JSON schema, tools, vision, the reasoning block, Voyage's
 # encoding_format) before anything is recorded on it.
 #
-# Chat on Cerebras: Qwen 3.8 27B on every chat alias but verify, GPT-OSS 120B on verify, a
+# Chat on Cerebras: Qwen 3.8 27B on every chat alias but verify (scenario included), GPT-OSS 120B on verify, a
 # different family from explain and draft as the plan requires (owner, 2026-10-29, task 5.16b:
 # Gemma 4 31B, the first choice, is offered only as dedicated capacity, not pay as you go; the
 # public endpoints are these two). Qwen keeps its default reasoning: reasoning_effort "low"
@@ -33,6 +33,14 @@ model_list:
     litellm_params:
       model: cerebras/qwen-3.8-27b
       api_key: os.environ/CEREBRAS_API_KEY
+  # The What if assistant's own alias (ADR-0033, phase 11): the same model as explain.
+  # Task 11.10a: reasoning capped on this alias alone; at the default, four of the eval's turns
+  # reasoned until the 40,960-token limit and never answered.
+  - model_name: raindeer-scenario
+    litellm_params:
+      model: cerebras/qwen-3.8-27b
+      api_key: os.environ/CEREBRAS_API_KEY
+      reasoning_effort: medium
   - model_name: raindeer-draft
     litellm_params:
       model: cerebras/qwen-3.8-27b
@@ -78,12 +86,13 @@ litellm_settings:
   # team's metadata says `allow_client_message_redaction_opt_out` (task 2.5).
   turn_off_message_logging: true
   # The gateway's spend cap in USD, as LiteLLM prices calls from its model table (ADR-0022): each
-  # developer's gateway stops at about 13 EUR, a third of the development share of the budget.
+  # developer's gateway stops at about 13 EUR, a third of the development share of the budget;
+  # raised to 23 USD for phase 11's recordings (owner, 2026-11-14), within the development share.
   # LiteLLM requires a budget_duration with a database (v1.103.0 refuses to start without one);
   # 365 days outlast the project, so it caps the total (a month count above one is refused).
   # A restart doesn't move the reset (2027-10-29 across task 5.16b's restarts).
   # The providers' own spending limits are the hard cap behind it (docs/owner-checklist.md).
-  max_budget: 15
+  max_budget: 23
   budget_duration: 365d
 
 general_settings:

@@ -15,6 +15,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from raindeer.db.repositories.corpus import CorpusRepository
 from raindeer.domain.claims import (
+    CalculationCitation,
+    CalculationResult,
     CatalogCitation,
     CatalogEntry,
     CitationRef,
@@ -56,8 +58,17 @@ class CatalogCitationView(ViewModel):
     entry: CatalogEntry
 
 
+class CalculationCitationView(ViewModel):
+    """A simulation or an estimate of the same What if answer, by its id (ADR-0033)."""
+
+    type: Literal["calculation"]
+    result: CalculationResult
+    result_id: UUID
+
+
 CitationView = Annotated[
-    LegalCitationView | ObjectCitationView | CatalogCitationView, Field(discriminator="type")
+    LegalCitationView | ObjectCitationView | CatalogCitationView | CalculationCitationView,
+    Field(discriminator="type"),
 ]
 ShownPart = Annotated[TextRun | ResolvedSlot, Field(discriminator="type")]
 
@@ -132,3 +143,7 @@ class ClaimViews:
                 return ObjectCitationView(type="object", object=citation.object)
             case CatalogCitation():
                 return CatalogCitationView(type="catalog", entry=citation.entry)
+            case CalculationCitation():
+                return CalculationCitationView(
+                    type="calculation", result=citation.result, result_id=citation.result_id
+                )

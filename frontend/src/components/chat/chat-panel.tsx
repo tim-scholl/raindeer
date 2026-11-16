@@ -32,6 +32,7 @@ import {
   type ChatUIMessage,
 } from "@/lib/chat/transport";
 
+import { ChatActionsProvider, type ChatActions } from "./actions";
 import { Answer, ToolCall } from "./answer";
 
 type S = components["schemas"];
@@ -46,16 +47,33 @@ const historyRetry = (count: number, error: unknown) =>
 /**
  * The chat about the object in view (Decision.dc.html): a side panel on wide screens, a sheet
  * behind a button otherwise. It continues the object's latest thread, when there is one.
+ *
+ * The What if page's assistant is the same panel with `agent="what_if"` (ADR-0033): no context,
+ * the latest What if thread, and `onOpenForm` for a catalog simulation's "Open in the form".
  */
-export function ChatPanel({ context }: { context: S["ChatContext"] }) {
+export function ChatPanel({
+  agent = "chat",
+  context,
+  onOpenForm,
+}: {
+  agent?: S["ChatAgent"];
+  context?: S["ChatContext"];
+  /** Opens the simulation's form; false when it can't (the sheet then stays open). */
+  onOpenForm?: (simulation: S["CatalogSimulationView"]) => boolean;
+}) {
   const t = useTranslations("chat");
   const threads = useQuery({
-    queryKey: ["chat-threads", context.type, context.id],
+    queryKey: context
+      ? ["chat-threads", context.type, context.id]
+      : ["chat-threads", agent],
     queryFn: () =>
       unwrap(
         api.GET("/v1/chat/threads", {
+          // The decision's chat asks as it always did, by its object.
           params: {
-            query: { context_type: context.type, context_id: context.id },
+            query: context
+              ? { context_type: context.type, context_id: context.id }
+              : { agent },
           },
         }),
       ),
@@ -88,8 +106,10 @@ export function ChatPanel({ context }: { context: S["ChatContext"] }) {
   if (!ready) return <p role="status">{t("loading")}</p>;
   return (
     <Chat
-      key={`${context.type}-${context.id}`}
+      key={context ? `${context.type}-${context.id}` : agent}
+      agent={agent}
       context={context}
+      onOpenForm={onOpenForm}
       threadId={thread.data?.id}
       history={thread.data ? answeredTurns(thread.data) : []}
     />
@@ -124,6 +144,8 @@ const questionText = (message: ChatUIMessage) =>
 
 type Conversation = {
   title: string;
+  /** The log's first line, which is the empty state of a new chat. */
+  intro: string;
   busy: boolean;
   status: ChatDataTypes["status"]["status"] | undefined;
   problem: { text: string; retry: () => void } | undefined;
@@ -131,11 +153,15 @@ type Conversation = {
 };
 
 function Chat({
+  agent,
   context,
+  onOpenForm,
   threadId: storedThread,
   history,
 }: {
-  context: S["ChatContext"];
+  agent: S["ChatAgent"];
+  context: S["ChatContext"] | undefined;
+  onOpenForm: ((simulation: S["CatalogSimulationView"]) => boolean) | undefined;
   threadId: string | undefined;
   history: ChatUIMessage[];
 }) {
@@ -143,7 +169,9 @@ function Chat({
   const tErrors = useTranslations("errors");
   const locale = useLocale() as Locale;
   // One transport per chat, so a resent question keeps its idempotency key.
-  const [transport] = useState(() => createChatTransport({ locale, context }));
+  const [transport] = useState(() =>
+    createChatTransport({ locale, context, agent }),
+  );
   const [threadId, setThreadId] = useState(storedThread);
   const [status, setStatus] = useState<Conversation["status"]>();
   const chat = useChat<ChatUIMessage>({
@@ -198,61 +226,85 @@ function Chat({
   }
 
   const conversation: Conversation = {
-    title: t("title", { type: context.type }),
+    title: context ? t("title", { type: context.type }) : t("whatIf.title"),
+    intro: agent === "what_if" ? t("whatIf.intro") : t("intro"),
     busy,
     status,
     problem,
     ask,
   };
+  // "Open in the form" leaves the bottom sheet, which would cover the form it opens.
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const leaving = useRef(false);
+  const actions: ChatActions = {
+    openInForm:
+      onOpenForm &&
+      ((simulation) => {
+        // The page answers whether it opened a form; if not, the sheet and its focus stay.
+        if (!onOpenForm(simulation)) return;
+        if (sheetOpen) {
+          leaving.current = true;
+          setSheetOpen(false);
+        }
+      }),
+  };
   return (
     <AssistantRuntimeProvider runtime={runtime}>
-      {/* The shared card's surface on an aside: a complementary region named by its title. */}
-      <aside
-        aria-label={conversation.title}
-        data-slot="card"
-        className="sticky top-10 hidden h-[calc(100dvh-5rem)] flex-col gap-3 rounded-2xl border border-border bg-card pb-4 text-card-foreground shadow-xs xl:flex"
-      >
-        <CardHead
-          icon={MessageSquare}
-          title={conversation.title}
-          className="items-center"
-        />
-        <div className="flex min-h-0 grow flex-col gap-3 px-card">
-          <ConversationView {...conversation} />
-        </div>
-      </aside>
-      <div className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] md:bottom-4 xl:hidden">
-        <Sheet>
-          <SheetTrigger asChild>
-            <button
-              type="button"
-              className="surface-float flex min-h-12 w-full items-center gap-2.5 rounded-full border border-border px-2 font-medium text-foreground shadow-md"
-            >
-              <span
-                aria-hidden
-                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-subtle text-brand-subtle-foreground"
-              >
-                <MessageSquare className="size-4" />
-              </span>
-              {conversation.title}
-            </button>
-          </SheetTrigger>
-          <SheetContent
-            side="bottom"
-            closeLabel={t("close")}
-            // The intro is the log's first line; a description would read it twice.
-            aria-describedby={undefined}
-            // By side, as the sheet sets `h-auto`: a long thread scrolls in the log, and the
-            // title and close button stay on screen.
-            className="gap-3 rounded-t-3xl px-5 pt-5 pb-6 data-[side=bottom]:h-[85dvh]"
-          >
-            <SheetHeader className="p-0 pr-14">
-              <SheetTitle>{conversation.title}</SheetTitle>
-            </SheetHeader>
+      <ChatActionsProvider value={actions}>
+        {/* The shared card's surface on an aside: a complementary region named by its title. */}
+        <aside
+          aria-label={conversation.title}
+          data-slot="card"
+          className="sticky top-10 hidden h-[calc(100dvh-5rem)] flex-col gap-3 rounded-2xl border border-border bg-card pb-4 text-card-foreground shadow-xs xl:flex"
+        >
+          <CardHead
+            icon={MessageSquare}
+            title={conversation.title}
+            className="items-center"
+          />
+          <div className="flex min-h-0 grow flex-col gap-3 px-card">
             <ConversationView {...conversation} />
-          </SheetContent>
-        </Sheet>
-      </div>
+          </div>
+        </aside>
+        <div className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] md:bottom-4 xl:hidden">
+          <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+            <SheetTrigger asChild>
+              <button
+                type="button"
+                className="surface-float flex min-h-12 w-full items-center gap-2.5 rounded-full border border-border px-2 font-medium text-foreground shadow-md"
+              >
+                <span
+                  aria-hidden
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-subtle text-brand-subtle-foreground"
+                >
+                  <MessageSquare className="size-4" />
+                </span>
+                {conversation.title}
+              </button>
+            </SheetTrigger>
+            <SheetContent
+              side="bottom"
+              closeLabel={t("close")}
+              // The intro is the log's first line; a description would read it twice.
+              aria-describedby={undefined}
+              // The form it opened takes the focus, not the button that opened the sheet.
+              onCloseAutoFocus={(event) => {
+                if (!leaving.current) return;
+                leaving.current = false;
+                event.preventDefault();
+              }}
+              // By side, as the sheet sets `h-auto`: a long thread scrolls in the log, and the
+              // title and close button stay on screen.
+              className="gap-3 rounded-t-3xl px-5 pt-5 pb-6 data-[side=bottom]:h-[85dvh]"
+            >
+              <SheetHeader className="p-0 pr-14">
+                <SheetTitle>{conversation.title}</SheetTitle>
+              </SheetHeader>
+              <ConversationView {...conversation} />
+            </SheetContent>
+          </Sheet>
+        </div>
+      </ChatActionsProvider>
     </AssistantRuntimeProvider>
   );
 }
@@ -266,7 +318,7 @@ function parse(body: string | undefined): unknown {
 }
 
 /** The thread, progress, error and composer; the user keeps focus, new answers are announced. */
-function ConversationView({ busy, status, problem, ask }: Conversation) {
+function ConversationView({ intro, busy, status, problem, ask }: Conversation) {
   const t = useTranslations("chat");
   const inputId = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -287,7 +339,7 @@ function ConversationView({ busy, status, problem, ask }: Conversation) {
         role="log"
         className="flex min-h-0 grow flex-col gap-4 overflow-y-auto"
       >
-        <p className="leading-relaxed">{t("intro")}</p>
+        <p className="leading-relaxed">{intro}</p>
         <ThreadPrimitive.Messages
           components={{ UserMessage, AssistantMessage }}
         />

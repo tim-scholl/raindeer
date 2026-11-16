@@ -57,6 +57,8 @@
   },
   "form": {
     "fromFile": "Ifyllt från dina uppgifter.",
+    "fromQuestion": "Hämtat från din fråga.",
+    "fromQuestionNote": "De här svaren kommer från din fråga till assistenten. Kontrollera dem innan du sparar. Du sparar här, med knappen nedan.",
     "limits": "Mellan {min} och {max}.",
     "range": "Ange ett värde mellan {min} och {max}.",
     "refused": "Beräkningen kan inte använda det här svaret. Kontrollera det och försök igen.",

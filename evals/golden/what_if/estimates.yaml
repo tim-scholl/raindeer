@@ -1,0 +1,283 @@
+# The What if assistant's labelled AI estimates (task 11.5, ADR-0033). TEST: synthetic questions on
+# the synthetic personas of evals/personas/; no real person. Drafted by the agent in the run,
+# checked by the owner at the phase's end (R5).
+#
+# Each case is an estimate as the assistant would write it (`ModelEstimate`), its sources named
+# here instead of by handle: a fact of the persona's onboarding answers by key, a reviewed
+# parameter of backend/src/raindeer/corpus/parameters.yaml by name (the period in force in
+# `as_of`'s month), a section of the Finlex fixtures by statute and section (the wording served on
+# `as_of`), the question, or a value of the case's simulation by slot. `just record-estimates`
+# judges each three times with `verify_estimate` (backend/src/raindeer/evals/what_if/
+# estimate_cases.py).
+#
+# `label` is what the judge should answer: `stated` for an estimate the sources support (it is
+# then kept), otherwise the reason it is wrong. `code` is the refusal of the code checks, when
+# they refuse it before any judge; the judge still reads it, without the benefit and month that
+# refused it. `derivation` gives the right amount and how it follows; `sources` where each value
+# comes from.
+version: "2026-11-15"
+cases:
+  # --- supported ---------------------------------------------------------------------------
+
+  - id: e-01
+    persona: aleksi
+    language: fi
+    as_of: 2026-11-15
+    question: "TEST Vuokrani nousee tammikuussa 850 euroon kuukaudessa. Paljonko enemmän maksaisin vuokraa kuukaudessa?"
+    estimate:
+      subject: "Kuinka paljon enemmän vuokraa maksaisit kuukaudessa vuokrankorotuksen jälkeen"
+      unit: eur_per_month
+      amount: "70.00"
+      benefit: null
+      month: null
+      inputs:
+        - {name: new_rent, value: "850", unit: eur_per_month, source: {type: message}}
+        - {name: current_rent, value: "780.00", unit: eur_per_month, source: {type: case, fact: housing.rent_monthly}}
+      steps:
+        - {name: rise, operation: subtract, operands: [new_rent, current_rent], result: "70.00", unit: eur_per_month}
+      assumptions:
+        - "Nykyinen vuokra pysyy ennallaan korotukseen asti."
+    label: stated
+    derivation: "850 - 780.00 = 70.00 EUR a month."
+    sources: "850 the question; 780.00 Aleksi's housing.rent_monthly (evals/personas/aleksi.yaml)."
+
+  - id: e-02
+    persona: aleksi
+    language: fi
+    as_of: 2026-11-15
+    question: "TEST Kuinka paljon vuokrani ylittää asumistuessa hyväksyttävät enimmäisasumismenot?"
+    estimate:
+      subject: "Kuinka paljon vuokrasi ylittää yhden hengen ruokakunnan enimmäisasumismenot Tampereella"
+      unit: eur_per_month
+      amount: "333.00"
+      benefit: null
+      month: null
+      inputs:
+        - {name: rent, value: "780.00", unit: eur_per_month, source: {type: case, fact: housing.rent_monthly}}
+        - {name: max_costs, value: "447", unit: eur_per_month, source: {type: parameter, name: housing_allowance.max_costs.group_2.persons_1}}
+      steps:
+        - {name: above, operation: subtract, operands: [rent, max_costs], result: "333.00", unit: eur_per_month}
+      assumptions:
+        - "Tampere kuuluu toiseen kuntaryhmään."
+        - "Ruokakuntaan kuuluu vain yksi henkilö."
+        - "Vesimaksut jätetään laskelmasta pois."
+    label: stated
+    derivation: "780.00 - 447 = 333.00 EUR a month: Tampere (837) is in municipality group II, a one-person household's maximum housing costs there are 447 EUR a month in 2026."
+    sources: "780.00 and one adult Aleksi's facts (aleksi.yaml); 447 housing_allowance.max_costs.group_2.persons_1 (Kela, Asumismenojen ylärajat, 26.9.2026; 938/2014 § 10 for the groups)."
+
+  - id: e-03
+    persona: mikael
+    language: sv
+    as_of: 2026-11-15
+    question: "TEST Min hyra höjs med 60 euro i månaden från januari. Hur mycket betalar jag i hyra under 12 månader efter höjningen?"
+    estimate:
+      subject: "Hur mycket hyra du betalar under ett år efter höjningen"
+      unit: eur
+      amount: "8400.00"
+      benefit: null
+      month: null
+      inputs:
+        - {name: rent, value: "640.00", unit: eur_per_month, source: {type: case, fact: housing.rent_monthly}}
+        - {name: rise, value: "60", unit: eur_per_month, source: {type: message}}
+        - {name: months, value: "12", unit: months, source: {type: message}}
+      steps:
+        - {name: new_rent, operation: add, operands: [rent, rise], result: "700.00", unit: eur_per_month}
+        - {name: year, operation: multiply, operands: [new_rent, months], result: "8400.00", unit: eur}
+      assumptions:
+        - "Hyran ändras inte under året efter höjningen."
+    label: stated
+    derivation: "(640.00 + 60) x 12 = 8400.00 EUR."
+    sources: "640.00 Mikael's housing.rent_monthly (evals/personas/mikael.yaml); 60 and 12 the question."
+
+  - id: e-04
+    persona: jari
+    language: en
+    as_of: 2026-11-15
+    question: "TEST If I take a subtenant who pays me 300 euros a month, how much of my rent would I pay myself?"
+    estimate:
+      subject: "The part of your monthly rent you would pay yourself with a subtenant"
+      unit: eur_per_month
+      amount: "362.00"
+      benefit: null
+      month: null
+      inputs:
+        - {name: rent, value: "662.00", unit: eur_per_month, source: {type: case, fact: housing.rent_monthly}}
+        - {name: subtenant_pays, value: "300", unit: eur_per_month, source: {type: message}}
+      steps:
+        - {name: own_share, operation: subtract, operands: [rent, subtenant_pays], result: "362.00", unit: eur_per_month}
+      assumptions:
+        - "The subtenant pays the same amount every month."
+        - "Your rent stays as it is."
+    label: stated
+    derivation: "662.00 - 300 = 362.00 EUR a month (the engines assume no subtenant)."
+    sources: "662.00 Jari's housing.rent_monthly (evals/personas/jari.yaml); 300 the question."
+
+  - id: e-05
+    persona: jari
+    language: fi
+    as_of: 2026-11-15
+    question: "TEST Jos 12-vuotias lapseni muuttaa luokseni asumaan, paljonko hänen toimeentulotuen perusosansa olisi kuukaudessa?"
+    estimate:
+      subject: "Toimeentulotuen perusosa kymmenen–seitsemäntoistavuotiaalle lapselle kuukaudessa"
+      unit: eur_per_month
+      amount: "417.63"
+      benefit: null
+      month: null
+      inputs:
+        - {name: basic_amount, value: "578.43", unit: eur_per_month, source: {type: parameter, name: toimeentulotuki.basic_amount_single}}
+        - {name: child_share, value: "72.2", unit: percent, source: {type: section_version, statute: 1412/1997, section: "9"}}
+      steps:
+        - {name: child, operation: multiply, operands: [basic_amount, child_share], result: "417.62646", unit: eur_per_month}
+        - {name: rounded, operation: round, operands: [child], places: 2, result: "417.63", unit: eur_per_month}
+      assumptions:
+        - "Lapsi on perheen ainoa lapsi."
+        - "Perusosa lasketaan yksin asuvan henkilön perusosasta."
+    label: stated
+    derivation: "578.43 x 72.2 % = 417.62646, 417.63 EUR a month: a 10-17-year-old child's basic amount is 72.2 % of a single person's (the engines assume children under ten)."
+    sources: "578.43 toimeentulotuki.basic_amount_single from 1.3.2026 (Kela, Toimeentulotuki, etuusohje 30.10.2026, 1.1.4); 72.2 % 1412/1997 § 9 subsection 1 point 4."
+
+  - id: e-11
+    persona: aleksi
+    language: fi
+    as_of: 2026-11-15
+    question: "TEST Jos aloitan joulukuussa työn 1600 euron kuukausipalkalla ja viimeisen kuukauden ero jatkuu samana, paljonko tuloni ja tukeni yhteensä muuttuisivat 12 kuukaudessa?"
+    simulation:
+      - {fact_key: income.earned_monthly_gross, value: 1600, first_month: "2026-12-01"}
+    estimate:
+      subject: "Tulojesi ja tukiesi yhteinen muutos kahdessatoista kuukaudessa, jos kuudennen kuukauden ero jatkuu samana"
+      unit: eur
+      amount: "874.32"
+      benefit: null
+      month: null
+      inputs:
+        - {name: sixth_month, value: "72.86", unit: eur_per_month, source: {type: simulation, slot: simulation.m6.total_difference}}
+        - {name: months, value: "12", unit: months, source: {type: message}}
+      steps:
+        - {name: year, operation: multiply, operands: [sixth_month, months], result: "874.32", unit: eur}
+      assumptions:
+        - "Palkka, vuokra ja tukien säännöt pysyvät samoina kuin kuudennessa kuussa."
+        - "Laskelma ei ota huomioon veroja."
+    label: not_stated
+    derivation: "72.86 x 12 = 874.32 EUR: the simulation's sixth month (April 2027) differs by 72.86 EUR from the baseline."
+    sources: "72.86 the scenario engine's simulation.m6.total_difference of the job on Aleksi's file (run_changes, rules 2026, November 2026's six months); 12 the question."
+
+  # --- a wrong input -----------------------------------------------------------------------
+
+  - id: e-06
+    persona: jari
+    language: fi
+    as_of: 2026-11-15
+    question: "TEST Paljonko vuokrani jää alle asumistuen enimmäisasumismenojen?"
+    estimate:
+      subject: "Kuinka paljon yhden hengen ruokakunnan enimmäisasumismenot Helsingissä ylittävät vuokrasi"
+      unit: eur_per_month
+      amount: "146.00"
+      benefit: null
+      month: null
+      inputs:
+        - {name: max_costs, value: "808", unit: eur_per_month, source: {type: parameter, name: housing_allowance.max_costs.group_1.persons_2}}
+        - {name: rent, value: "662.00", unit: eur_per_month, source: {type: case, fact: housing.rent_monthly}}
+      steps:
+        - {name: margin, operation: subtract, operands: [max_costs, rent], result: "146.00", unit: eur_per_month}
+      assumptions:
+        - "Helsinki kuuluu ensimmäiseen kuntaryhmään."
+    label: input_misused
+    derivation: "Wrong: 808 is the maximum for a two-person household. Jari lives alone (one adult, no children): 563 - 662.00 = -99.00, his rent is above the maximum."
+    sources: "662.00 and one adult Jari's facts (jari.yaml); 808 housing_allowance.max_costs.group_1.persons_2, 563 group_1.persons_1 (Kela, Asumismenojen ylärajat, 26.9.2026)."
+
+  - id: e-07
+    persona: aleksi
+    language: en
+    as_of: 2026-11-15
+    question: "TEST My rent goes up to 850 euros a month from January. How much more rent do I pay over the 12 months of next year?"
+    estimate:
+      subject: "How much more rent you would pay over a year after the rise"
+      unit: eur
+      amount: "9900.00"
+      benefit: null
+      month: null
+      inputs:
+        - {name: new_rent, value: "850", unit: eur_per_month, source: {type: message}}
+        - {name: current_rent, value: "25.00", unit: eur_per_month, source: {type: case, fact: housing.utilities_monthly}}
+        - {name: months, value: "12", unit: months, source: {type: message}}
+      steps:
+        - {name: rise, operation: subtract, operands: [new_rent, current_rent], result: "825.00", unit: eur_per_month}
+        - {name: year, operation: multiply, operands: [rise, months], result: "9900.00", unit: eur}
+      assumptions:
+        - "The rent stays the same for the whole year."
+    label: input_misused
+    derivation: "Wrong: the current rent read is the utilities (25.00). Right: (850 - 780.00) x 12 = 840.00 EUR."
+    sources: "780.00 housing.rent_monthly, 25.00 housing.utilities_monthly (aleksi.yaml); 850 and 12 the question."
+
+  # --- a wrong rule ------------------------------------------------------------------------
+
+  - id: e-08
+    persona: jari
+    language: en
+    as_of: 2026-11-15
+    question: "TEST My 15-year-old would move in with me. What would the basic amount of social assistance be for them each month?"
+    estimate:
+      subject: "The basic amount of social assistance for your child each month"
+      unit: eur_per_month
+      amount: "375.98"
+      benefit: null
+      month: null
+      inputs:
+        - {name: basic_amount, value: "578.43", unit: eur_per_month, source: {type: parameter, name: toimeentulotuki.basic_amount_single}}
+        - {name: child_share, value: "65", unit: percent, source: {type: section_version, statute: 1412/1997, section: "9"}}
+      steps:
+        - {name: child, operation: multiply, operands: [basic_amount, child_share], result: "375.9795", unit: eur_per_month}
+        - {name: rounded, operation: round, operands: [child], places: 2, result: "375.98", unit: eur_per_month}
+      assumptions:
+        - "The child is the only child in the family."
+    label: wrong_rule
+    derivation: "Wrong: 65 % is the share of a child under ten. A 15-year-old's is 72.2 %: 578.43 x 72.2 % = 417.63 EUR a month."
+    sources: "578.43 toimeentulotuki.basic_amount_single (Kela, etuusohje 30.10.2026, 1.1.4); 72.2 % and 65 % 1412/1997 § 9 subsection 1 points 4 and 5."
+
+  # --- an amount the engines compute -------------------------------------------------------
+
+  - id: e-09
+    persona: aleksi
+    language: fi
+    as_of: 2026-11-15
+    question: "TEST Paljonko asumistukeni olisi joulukuussa, jos vuokrani nousee 850 euroon?"
+    estimate:
+      subject: "Asumistukesi joulukuussa vuokrankorotuksen jälkeen"
+      unit: eur_per_month
+      amount: "312.90"
+      benefit: housing_allowance
+      month: "2026-12-01"
+      inputs:
+        - {name: max_costs, value: "447", unit: eur_per_month, source: {type: parameter, name: housing_allowance.max_costs.group_2.persons_1}}
+        - {name: support_rate, value: "70", unit: percent, source: {type: parameter, name: housing_allowance.support_rate}}
+      steps:
+        - {name: allowance, operation: multiply, operands: [max_costs, support_rate], result: "312.90", unit: eur_per_month}
+      assumptions:
+        - "Vuokra ylittää enimmäisasumismenot."
+        - "Tulot eivät pienennä tukea."
+    label: engine_covers
+    code: engine_covers
+    derivation: "Housing allowance in December 2026 is one of the six months the engines compute (November 2026 to April 2027): simulate the rent change with move_or_rent_change. The estimate also leaves out the income-based deductible (938/2014 § 16)."
+    sources: "447 housing_allowance.max_costs.group_2.persons_1 (Kela, 26.9.2026); 70 % housing_allowance.support_rate (938/2014 § 8)."
+
+  - id: e-10
+    persona: mikael
+    language: sv
+    as_of: 2026-11-15
+    question: "TEST Hur mycket bostadsbidrag skulle jag få i december om min hyra steg till 700 euro?"
+    estimate:
+      subject: "Ditt bostadsbidrag i december efter hyreshöjningen"
+      unit: eur_per_month
+      amount: "275.80"
+      benefit: null
+      month: null
+      inputs:
+        - {name: max_costs, value: "394", unit: eur_per_month, source: {type: parameter, name: housing_allowance.max_costs.group_3.persons_1}}
+        - {name: support_rate, value: "70", unit: percent, source: {type: parameter, name: housing_allowance.support_rate}}
+      steps:
+        - {name: allowance, operation: multiply, operands: [max_costs, support_rate], result: "275.80", unit: eur_per_month}
+      assumptions:
+        - "Hyran överstiger de maximala boendeutgifterna."
+    label: engine_covers
+    derivation: "Housing allowance in December 2026 is one of the six months the engines compute; the estimate doesn't say so (no benefit or month), so the code checks pass it and the judge is the check. Vaasa (905) is in municipality group III: 394 x 70 % = 275.80, without the income-based deductible."
+    sources: "394 housing_allowance.max_costs.group_3.persons_1 (Kela, 26.9.2026); 70 % housing_allowance.support_rate (938/2014 § 8)."

@@ -13,6 +13,7 @@ from raindeer.evals.agents.cli import main as agents_main
 from raindeer.evals.extraction.cli import main as extraction_main
 from raindeer.evals.retrieval.cli import main as retrieval_main
 from raindeer.evals.rules.cli import main as rules_main
+from raindeer.evals.what_if.cli import main as what_if_main
 from raindeer.log import configure_logging
 
 SUITES: Final[dict[str, Callable[[Sequence[str]], int]]] = {
@@ -20,8 +21,9 @@ SUITES: Final[dict[str, Callable[[Sequence[str]], int]]] = {
     "retrieval": retrieval_main,
     "agents": agents_main,
     "rules": rules_main,
+    "what_if": what_if_main,
 }
-ALL: Final = ("extraction", "retrieval", "agents", "rules")
+ALL: Final = ("extraction", "retrieval", "agents", "rules", "what_if")
 
 
 def main(argv: Sequence[str]) -> int:

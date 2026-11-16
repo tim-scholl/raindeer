@@ -91,6 +91,27 @@ export function defaultDrafts(
   return drafts;
 }
 
+/**
+ * The fields of the form for inputs a simulation took from a question (`CatalogSimulationView`),
+ * as the person would have typed them. Only the spec's own inputs; the form checks them as it
+ * checks any answer.
+ */
+export function draftsOf(
+  inputs: Input[],
+  taken: Record<string, S["ScenarioInputValue"]>,
+): Drafts {
+  const drafts: Drafts = {};
+  for (const input of inputs) {
+    const value = taken[input.name];
+    if (value === undefined) continue;
+    if (typeof value === "object") drafts[input.name] = centsText(value.cents);
+    else if (typeof value === "boolean")
+      drafts[input.name] = value ? "yes" : "no";
+    else drafts[input.name] = String(value);
+  }
+  return drafts;
+}
+
 /** An answer's value for the request, or why it is none. An optional input left empty is fine. */
 export function checkInput(
   input: Input,

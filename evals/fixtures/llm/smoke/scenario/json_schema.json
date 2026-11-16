@@ -1,0 +1,133 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You extract facts from Finnish documents into JSON. Answer with only a JSON object that\nmatches the required schema. Write dates as YYYY-MM-DD and amounts as numbers in euros.\n",
+            "role": "system"
+          },
+          {
+            "content": "Extract the decision's facts from this TEST document (fictional data):\n\nTESTIASIAKIRJA - TEST DOCUMENT - EI OIKEA PÄÄTÖS\nKaikki tiedot ovat keksittyjä. All data is fictional.\n\nPäätös asumistuesta (TEST)\n\nHakija: Testi Henkilö\nOsoite: Kuvitteellinen katu 1 A 2, 00000 Testikaupunki\nPäätöksen päivämäärä: 15.09.2026\n\nAsumistuki: 312,40 euroa kuukaudessa\nTukijakso: 01.10.2026 - 30.09.2027\nHuomioitu vuokra: 780,00 euroa kuukaudessa\nRuokakunnan koko: 1\nTarkistuskoodi: TEST-Z8JF-JZ33\n\nMuutoksenhaku: Voit hakea muutosta 30 päivän kuluessa\npäätöksen tiedoksisaannista.\n\nTESTIASIAKIRJA - TEST DOCUMENT\n\n",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-scenario",
+        "response_format": {
+          "json_schema": {
+            "name": "SmokeDecision",
+            "schema": {
+              "$defs": {
+                "SmokePeriod": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "end": {
+                      "format": "date",
+                      "title": "End",
+                      "type": "string"
+                    },
+                    "start": {
+                      "format": "date",
+                      "title": "Start",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "start",
+                    "end"
+                  ],
+                  "title": "SmokePeriod",
+                  "type": "object"
+                }
+              },
+              "additionalProperties": false,
+              "properties": {
+                "appeal_days": {
+                  "title": "Appeal Days",
+                  "type": "integer"
+                },
+                "benefit": {
+                  "title": "Benefit",
+                  "type": "string"
+                },
+                "household_size": {
+                  "title": "Household Size",
+                  "type": "integer"
+                },
+                "monthly_amount_eur": {
+                  "title": "Monthly Amount Eur",
+                  "type": "number"
+                },
+                "period": {
+                  "$ref": "#/$defs/SmokePeriod"
+                }
+              },
+              "required": [
+                "benefit",
+                "monthly_amount_eur",
+                "period",
+                "household_size",
+                "appeal_days"
+              ],
+              "title": "SmokeDecision",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        }
+      },
+      "hash": "49d55d81661cd538d40f5c215b63463fa11e06f857247ccab7effce0141d2999",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "\n\n{\"benefit\":\"Asumistuki\",\"monthly_amount_eur\":312.40,\"period\":{\"start\":\"2026-10-01\",\"end\":\"2027-09-30\"},\"household_size\":1,\"appeal_days\":30}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need answer user asks extract decision facts from Finnish test document into JSON matching schema SmokeDecision. We need produce only JSON object no extra. Need analyze in same language as user? User request English mostly with Finnish doc. Could be English. Need ensure final only JSON.\n\nSchema: properties benefit string, monthly_amount_eur number, period SmokePeriod start/end date, household_size integer, appeal_days integer. Required all.\n\nDocument: Asumistuki 312,40 euroa kuukaudessa => benefit? likely \"asumistuki\" or \"Housing allowance\". Could use \"Asumistuki\". monthly_amount_eur 312.40, period 01.10.2026 - 30.09.2027 -> start 2026-10-01 end 2027-09-30. household_size 1. appeal_days 30.\n\nNeed output JSON string only. Ensure no extra.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need answer user asks extract decision facts from Finnish test document into JSON matching schema SmokeDecision. We need produce only JSON object no extra. Need analyze in same language as user? User request English mostly with Finnish doc. Could be English. Need ensure final only JSON.\n\nSchema: properties benefit string, monthly_amount_eur number, period SmokePeriod start/end date, household_size integer, appeal_days integer. Required all.\n\nDocument: Asumistuki 312,40 euroa kuukaudessa => benefit? likely \"asumistuki\" or \"Housing allowance\". Could use \"Asumistuki\". monthly_amount_eur 312.40, period 01.10.2026 - 30.09.2027 -> start 2026-10-01 end 2027-09-30. household_size 1. appeal_days 30.\n\nNeed output JSON string only. Ensure no extra.\n",
+                  "role": "assistant"
+                },
+                "provider_specific_fields": {}
+              }
+            ],
+            "created": 1794669611,
+            "id": "chatcmpl-73d59b3a-2b3b-45fe-8f7f-ed8e92755677",
+            "model": "raindeer-scenario",
+            "object": "chat.completion",
+            "system_fingerprint": "fp_c2d1b78aae1607885908",
+            "time_info": {
+              "completion_time": 0.149890891,
+              "created": 1794669611.0038362,
+              "prompt_time": 0.019564285,
+              "queue_time": 0.0025345950000000006,
+              "total_time": 0.17356014251708984
+            },
+            "usage": {
+              "completion_tokens": 279,
+              "completion_tokens_details": {
+                "reasoning_tokens": 215
+              },
+              "prompt_tokens": 653,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 932
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

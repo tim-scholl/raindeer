@@ -14,6 +14,7 @@ from sqlalchemy.dialects.postgresql import insert
 from raindeer.db.codec import to_json_value
 from raindeer.db.models import Base
 from raindeer.db.repositories._base import CaseRepository
+from raindeer.domain.chat import ChatAgent
 from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.findings import FindingKind
 from raindeer.domain.models import (
@@ -299,6 +300,7 @@ class NotificationRepository(CaseRepository[Notification]):
 class ChatThreadRow:
     thread_id: UUID
     context_object: ObjectRef | None
+    agent: ChatAgent
     message_count: int
     created_at: datetime
     last_message_at: datetime
@@ -364,27 +366,33 @@ class ChatMessageRepository(CaseRepository[ChatMessage]):
         result = await self._session.execute(statement)
         return [self._to_model(dict(row)) for row in result.mappings()]
 
-    async def threads(self, context: ObjectRef | None = None) -> list[ChatThreadRow]:
-        """One row per thread, most recently active first; only the threads on `context` when
-        given. Counts and times only: no message is decrypted."""
+    async def threads(
+        self, context: ObjectRef | None = None, agent: ChatAgent | None = None
+    ) -> list[ChatThreadRow]:
+        """One row per thread, most recently active first; only the threads on `context`, and
+        only those `agent` answers, when given. Counts and times only: no message is
+        decrypted."""
         c = self.table.c
         statement = (
             select(
                 c.thread_id,
                 c.context_object_type,
                 c.context_object_id,
+                c.agent,
                 func.count().label("message_count"),
                 func.min(c.created_at).label("created_at"),
                 func.max(c.created_at).label("last_message_at"),
             )
             .where(c.user_id == self.user_id)
-            .group_by(c.thread_id, c.context_object_type, c.context_object_id)
+            .group_by(c.thread_id, c.context_object_type, c.context_object_id, c.agent)
             .order_by(func.max(c.created_at).desc(), c.thread_id.desc())
         )
         if context is not None:
             statement = statement.where(
                 c.context_object_type == context.type.value, c.context_object_id == context.id
             )
+        if agent is not None:
+            statement = statement.where(c.agent == agent.value)
         rows = (await self._session.execute(statement)).mappings()
         return [
             ChatThreadRow(
@@ -392,6 +400,7 @@ class ChatMessageRepository(CaseRepository[ChatMessage]):
                 context_object=None
                 if row["context_object_type"] is None
                 else ObjectRef(type=row["context_object_type"], id=row["context_object_id"]),
+                agent=ChatAgent(row["agent"]),
                 message_count=row["message_count"],
                 created_at=row["created_at"],
                 last_message_at=row["last_message_at"],

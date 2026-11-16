@@ -13,6 +13,8 @@ function sourceKey(source: Source): string {
       return `object:${source.object.type}:${source.object.id}`;
     case "catalog":
       return `catalog:${source.entry}`;
+    case "calculation":
+      return `calculation:${source.result_id}`;
   }
 }
 
@@ -99,6 +101,8 @@ const ORIGINS: S["ProvenanceKind"][] = [
   "estimated",
   "user",
   "unknown",
+  "ai_estimate",
+  "law",
 ];
 
 /** The origins of the claims' values, each once, in the legend's order. */

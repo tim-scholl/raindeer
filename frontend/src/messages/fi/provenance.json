@@ -4,7 +4,9 @@
     "calculated": "Laskettu",
     "estimated": "Arvio",
     "user": "Kertomasi",
-    "unknown": "Alkuperä tuntematon"
+    "unknown": "Alkuperä tuntematon",
+    "ai_estimate": "Tekoälyn arvio",
+    "law": "Laista"
   },
   "showOrigin": "Näytä, mistä tämä tulee",
   "inText": "({origin})",

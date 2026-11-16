@@ -29,6 +29,9 @@ response model, so an example can't drift from `backend/openapi.json`.
 | `chat-answer.sse` | `POST /v1/chat`: an answer with tool calls | `ChatStreamEvent` per `data:` line |
 | `chat-referral.sse` | `POST /v1/chat`: an out-of-scope question | `ChatStreamEvent` per `data:` line |
 | `chat-error.sse` | `POST /v1/chat`: a turn that fails | `ChatStreamEvent` per `data:` line |
+| `what-if-simulation.sse` | `POST /v1/chat` with `agent: what_if`: Aleksi's take-job question answered with the catalog type's simulation (task 11.3) | `ChatStreamEvent` per `data:` line |
+| `what-if-estimate.sse` | the same thread's second turn: a job and a move answered with free-form changes and three AI estimates | `ChatStreamEvent` per `data:` line |
+| `what-if-thread.json` | `GET /v1/chat/threads/{id}`: the What if thread holding both turns | `ChatThreadDetail` |
 
 The `.sse` files are the stream byte for byte (the test re-encodes them), in the Vercel AI SDK's UI
 message stream framing; the parts and their order are described in `backend/src/raindeer/api/chat.py`
@@ -65,6 +68,20 @@ mapping with uuid5 ids; `backend/tests/queries/test_queries_scenarios_examples.p
 (`WRITE_EXAMPLES=1` rewrites them). Money inputs are cents, months ISO dates. Each is about
 130 kB with indentation, most of it the six traces (baseline and scenario per benefit).
 
+The What if examples (task 11.3, ADR-0033) are computed the same way, for the frontend's mocks of
+the assistant (task 11.7): `backend/tests/queries/test_queries_what_if_examples.py` builds them
+through the thread view's own mapping (`queries.chat.chat_answer`) from Aleksi's case file in
+memory for October 2026, with uuid5 ids (`WRITE_EXAMPLES=1` rewrites them). The catalog
+simulation is `scenario-preview.json`'s scenario, with the inputs the form opens with; the
+free-form one is the job and the move of `backend/tests/engines/scenarios/cases/changes.yaml`'s
+first case. The three estimates read Aleksi's rent fact, a reviewed parameter (with its external
+source), the sixth month's total difference of the simulation, and numbers in his question; a
+section version as a source isn't in them (its view is a claim citation's without `citation_id`).
+Every amount of a simulation is the engine's; an estimate's working is checked by its type. Each
+answer counts one statement left out. The question and claim texts are TEST examples, not the
+assistant's wording, which tasks 11.6 and 11.10 write. The thread is about 380 kB with
+indentation, again mostly traces; the streams are its two answers, byte for byte as encoded.
+
 The A.2 examples are recorded on the dev stack with the development mapping (2026-11-09):
 `just seed aleksi --user aino.testi` (the dev clock, not the demo's), then `request_explanation`
 in Finnish (preparing, then ready), and `create_draft` from the September decision with
@@ -77,6 +94,13 @@ Claims show values only as resolved slots (`"type": "slot"`): the frontend forma
 locale and shows `provenance` as the badge. Text runs never contain digits.
 
 ## Changes since M1
+
+Task 11.3 (phase 11, ADR-0033): `POST /v1/chat` takes `agent` (`chat`, the default, or `what_if`,
+501 until task 11.6); a thread keeps its agent (422 `agent_mismatch`) and a What if thread takes
+no context (422 `context_not_allowed`). `GET /v1/chat/threads` takes `?agent=`; a thread summary
+and detail carry `agent`. `ChatAnswer` carries `simulations` and `estimates` (empty for the chat
+agent), a claim may be of kind `calculation` citing one of them (`type: calculation`), and a
+value from an estimate has the provenance `ai_estimate`. The export bundle is at schema version 8.
 
 On `phase-7/agents`, reaching `main` with M3 (M2 dropped, owner 2026-11-05; task notes in `docs/tasks/phase-7.md`):
 - 7.7: `DraftStatus.discarded` and the user action `discard_draft` (offered on a draft in

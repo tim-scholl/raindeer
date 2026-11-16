@@ -113,3 +113,9 @@ item).** `raindeer-verify` (gpt-oss-120b, temperature 0) gave two different verd
 request on two labelled claims (c-04, c-43), so 7.16's precision rests on one sample per claim.
 The agent quality task after the demo runs the labelled claims three times and reports how often
 the verdicts agree, beside the precision; no voting or retries until that shows a need.
+
+**2026-11-14 — A `calculation` claim, slots over results, and a second judge prompt (owner,
+ADR-0033).** In the What if assistant's answers a claim may cite a simulation or an estimate of
+the same answer and name its values by slots (`simulation.…`, `parameter.value`,
+`estimate.value`); an estimate is judged by `verify_estimate`, three runs. Text runs still hold no
+digit, and the explainer's, the drafter's and the chat's claims are unchanged.

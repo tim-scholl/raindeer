@@ -14,9 +14,20 @@ from pydantic import BaseModel, JsonValue
 from pydantic_core import to_jsonable_python
 
 HANDLE = re.compile(r"ref-[1-9][0-9]*")
+# How a What if claim cites an AI estimate written in the same answer (ADR-0033, task 11.4): the
+# estimate has no handle yet when the model writes its claims, so it is named by its position in
+# the answer's estimates, from 1. Only an estimate that passed its checks is in the evidence.
+ESTIMATE_CITE = re.compile(r"estimate-[1-9][0-9]*")
 _UUID = re.compile(
     r"[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}", re.IGNORECASE
 )
+
+
+def estimate_cite(position: int) -> str:
+    """The name the estimate at `position` (from 1) of a What if answer is cited by."""
+    if position < 1:
+        raise ValueError("an estimate's position counts from 1")
+    return f"estimate-{position}"
 
 
 class UnknownHandleError(ValueError):

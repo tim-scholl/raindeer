@@ -34,7 +34,7 @@ Chat is available everywhere, scoped to what the user is looking at. It is one w
 
 ### Design principles
 
-- **Agents propose, users confirm, engines compute.** Extracted facts, detected deadlines and household changes need confirmation. Amounts and dates come from the rules and deadline engines, never from the model.
+- **Agents propose, users confirm, engines compute.** Extracted facts, detected deadlines and household changes need confirmation. Amounts and dates come from the rules and deadline engines, never from the model (one exception since 2026-11-14: the What if assistant's labelled AI estimates, ADR-0033).
 - **Buttons and chat call the same commands.** "Draft request" on a decision card and "help me appeal this" in chat create the same draft object.
 - **LLM text never becomes an object directly.** Models fill validated schemas or call typed tools. Their prose is explanation or draft text inside a structure the system controls.
 - **Finite, visible catalogs.** Supported documents, benefits, scenario types and draft types are listed openly. Questions are open; actions are bounded. Out-of-scope requests get an honest refusal and a referral.

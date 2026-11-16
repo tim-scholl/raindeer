@@ -4,6 +4,8 @@ import pytest
 from pydantic import TypeAdapter, ValidationError
 
 from raindeer.domain.claims import (
+    CalculationCitation,
+    CalculationResult,
     CatalogCitation,
     Claim,
     ClaimKind,
@@ -100,10 +102,16 @@ def test_a_claim_needs_parts_and_citations() -> None:
         (ClaimKind.LEGAL, SectionCitation(section_version_id=new_id())),
         (ClaimKind.CASE, ObjectCitation(object=ObjectRef(type=ObjectType.DECISION, id=new_id()))),
         (ClaimKind.CATALOG, CatalogCitation(entry="referral.legal_aid")),
+        # A What if answer's simulation or estimate (ADR-0033, task 11.3).
+        (
+            ClaimKind.CALCULATION,
+            CalculationCitation(result=CalculationResult.ESTIMATE, result_id=new_id()),
+        ),
     ],
 )
 def test_each_kind_cites_its_own_source(
-    kind: ClaimKind, citation: SectionCitation | ObjectCitation | CatalogCitation
+    kind: ClaimKind,
+    citation: SectionCitation | ObjectCitation | CatalogCitation | CalculationCitation,
 ) -> None:
     claim = Claim(kind=kind, parts=(TextRun(text="Lause."),), citations=(citation,))
     assert claim.citations == (citation,)

@@ -291,7 +291,11 @@ function Rule({
 }
 
 /** A source outside the corpus: its title as a link, and when it was published and read. */
-function ExternalSource({ source }: { source: S["TraceExternalSource"] }) {
+export function ExternalSource({
+  source,
+}: {
+  source: S["TraceExternalSource"];
+}) {
   const t = useTranslations("benefits.trace");
   const format = useValueFormat();
   // Only web links: the URL is a stored value, and a `javascript:` one must never become a link.

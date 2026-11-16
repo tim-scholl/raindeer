@@ -41,6 +41,7 @@ __all__ = [
     "cents",
     "full_time_worker",
     "run_on",
+    "served_parameters",
 ]
 
 

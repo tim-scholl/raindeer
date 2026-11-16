@@ -284,6 +284,11 @@ function useSourceLabel() {
         // The API serves the entry's key only (`referral.legal_aid`): a referral is labelled
         // with its organisation from i18n, any other entry as the guide.
         return t("catalog", { code: referralCode(source.entry) });
+      case "calculation":
+        // A What if answer's simulation or estimate (ADR-0033), named by its origin.
+        return t(
+          source.result === "estimate" ? "kind.ai_estimate" : "kind.calculated",
+        );
     }
   };
 }
@@ -320,6 +325,12 @@ function Mark({
           {number}
         </a>
       );
+    case "calculation":
+      return (
+        <span aria-label={label} className={markClass}>
+          {number}
+        </span>
+      );
   }
 }
 
@@ -351,6 +362,7 @@ function SourceEntry({ source }: { source: Source }) {
         </ProvenanceDrawer>
       );
     case "catalog":
+    case "calculation":
       return <span>{label}</span>;
   }
 }

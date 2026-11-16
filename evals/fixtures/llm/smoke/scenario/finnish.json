@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "interactions": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "Olet avulias assistentti, joka selittää viranomaisten päätöksiä selkeällä suomen kielellä.\nVastaa aina suomeksi.\n",
+            "role": "system"
+          },
+          {
+            "content": "Selitä alla oleva päätös selkeällä suomella kolmella tai neljällä virkkeellä: mitä\npäätettiin, mille ajalle ja miten päätökseen voi hakea muutosta. Päätös on keksitty\ntestiasiakirja.\n\nTESTIASIAKIRJA - TEST DOCUMENT - EI OIKEA PÄÄTÖS\nKaikki tiedot ovat keksittyjä. All data is fictional.\n\nPäätös asumistuesta (TEST)\n\nHakija: Testi Henkilö\nOsoite: Kuvitteellinen katu 1 A 2, 00000 Testikaupunki\nPäätöksen päivämäärä: 15.09.2026\n\nAsumistuki: 312,40 euroa kuukaudessa\nTukijakso: 01.10.2026 - 30.09.2027\nHuomioitu vuokra: 780,00 euroa kuukaudessa\nRuokakunnan koko: 1\nTarkistuskoodi: TEST-Z8JF-JZ33\n\nMuutoksenhaku: Voit hakea muutosta 30 päivän kuluessa\npäätöksen tiedoksisaannista.\n\nTESTIASIAKIRJA - TEST DOCUMENT\n\n",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-scenario"
+      },
+      "hash": "9a297280ce548aa0906f2dd75b3221aa70c38b9279a444362a6462f0933af1a8",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "\n\nKeksityssä testiasiakirjassa olevassa päätöksessä testihenkilölle myönnettiin asumistukea 312,40 euroa kuukaudessa ajalle lokakuun 2026 alusta syyskuun 2027 loppuun.  \nTuohon päätökseen on huomioitu 780,00 euron kuukausivuokra ja yhden hengen ruokakunta.  \nPäätökseen voi hakea muutosta 30 päivän kuluessa sen tiedoksisaannista.",
+                  "provider_specific_fields": {
+                    "reasoning": "We need to respond in Finnish, explain a fictional decision in 3 or 4 sentences: what was decided, for what period, how to seek change. Must mention it's fictional? The user says decision is fictional test document. We can explain clearly. Need 3 or 4 sentences (virkkeellä). Count Finnish sentences? Usually period, question mark, exclamation. We need 3 or 4 virkkeet. Could do exactly 3 sentences or 4. Need ensure no ambiguity. Let's craft three sentences:\n\n\"Testipäätöksessä testihenkilölle myönnettiin asumistukea 312,40 euroa kuukaudessa ajalle 1. lokakuuta 2026 – 30. syyskuuta 2027. Tuohon päätökseen on huomioitu vuokra 780,00 euroa kuukaudessa ja yhden hengen ruokakunta. Päätökseen voi hakea muutosta 30 päivän kuluessa sen tiedoksisaannista.\" That's 3 sentences. Check: each ends with period. Good. Need maybe mention it's fictional? Could include but might add sentence? The prompt asks what was decided, for what period, how to seek change. It can be 3-4 sentences. Could mention fictional in first sentence: \"Keksityssä testipäätöksessä...\" That's fine. Need clear. Ensure exactly 3 or 4 virkkeet. If using en dash with period? Sentence count by periods. Avoid abbreviations with periods that might count. Date with periods? In Finnish dates often 1. lokakuuta 2026 – 30. syyskuuta 2027 has periods after numbers. Those periods might be counted as sentence boundaries by some? But in natural language, virkettä count maybe by semantic sentences, not periods. To be safe, avoid periods within numbers? Use \"1 lokakuuta 2026 – 30 syyskuuta 2027\" no periods. But month names lowercase. Or \"lokakuun 2026 1. päivästä syyskuun 2027 30. päivään\" has periods. Better: \"1.10.2026–30.09.2027\" has periods, might be considered a single expression but periods. For safety, use \"lokakuun 2026 alusta syyskuun 2027 loppuun\" no periods. But \"1.10.2026\" has periods. We can write \"tammikuun 2026\" etc. Let's do: \"Keksityssä testipäätöksessä testihenkilölle myönnettiin asumistukea 312,40 euroa kuukaudessa ajalle lokakuun 2026 alusta syyskuun 2027 loppuun.\" No periods except sentence end. Good. \"Tuohon päätökseen on huomioitu 780,00 euron kuukausivuokra ja yhden hengen ruokakunta.\" \"Päätökseen voi hakea muutosta 30 päivän kuluessa sen tiedoksisaannista.\" That's 3 sentences. Need maybe amount decimal comma. Good. Ensure no other punctuation like hyphen? \"312,40\" no period. \"780,00\". Good. Could include \"testiasiakirjassa\" to note fictional. First sentence: \"Keksityssä testiasiakirjassa olevassa päätöksessä...\" Good. Count: 1 Keksityssä ... loppuun. 2 Tuohon ... ruokakunta. 3 Päätökseen ... tiedoksisaannista. Exactly 3. Ensure no abbreviations. \"euroa\" spelled. Good.\n\nPotential issue: \"ajalle lokakuun 2026 alusta syyskuun 2027 loppuun\" means from beginning of October 2026 to end of September 2027, matches 01.10.2026 - 30.09.2027. Good.\n\nNeed final answer only Finnish 3-4 sentences. No extra.\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need to respond in Finnish, explain a fictional decision in 3 or 4 sentences: what was decided, for what period, how to seek change. Must mention it's fictional? The user says decision is fictional test document. We can explain clearly. Need 3 or 4 sentences (virkkeellä). Count Finnish sentences? Usually period, question mark, exclamation. We need 3 or 4 virkkeet. Could do exactly 3 sentences or 4. Need ensure no ambiguity. Let's craft three sentences:\n\n\"Testipäätöksessä testihenkilölle myönnettiin asumistukea 312,40 euroa kuukaudessa ajalle 1. lokakuuta 2026 – 30. syyskuuta 2027. Tuohon päätökseen on huomioitu vuokra 780,00 euroa kuukaudessa ja yhden hengen ruokakunta. Päätökseen voi hakea muutosta 30 päivän kuluessa sen tiedoksisaannista.\" That's 3 sentences. Check: each ends with period. Good. Need maybe mention it's fictional? Could include but might add sentence? The prompt asks what was decided, for what period, how to seek change. It can be 3-4 sentences. Could mention fictional in first sentence: \"Keksityssä testipäätöksessä...\" That's fine. Need clear. Ensure exactly 3 or 4 virkkeet. If using en dash with period? Sentence count by periods. Avoid abbreviations with periods that might count. Date with periods? In Finnish dates often 1. lokakuuta 2026 – 30. syyskuuta 2027 has periods after numbers. Those periods might be counted as sentence boundaries by some? But in natural language, virkettä count maybe by semantic sentences, not periods. To be safe, avoid periods within numbers? Use \"1 lokakuuta 2026 – 30 syyskuuta 2027\" no periods. But month names lowercase. Or \"lokakuun 2026 1. päivästä syyskuun 2027 30. päivään\" has periods. Better: \"1.10.2026–30.09.2027\" has periods, might be considered a single expression but periods. For safety, use \"lokakuun 2026 alusta syyskuun 2027 loppuun\" no periods. But \"1.10.2026\" has periods. We can write \"tammikuun 2026\" etc. Let's do: \"Keksityssä testipäätöksessä testihenkilölle myönnettiin asumistukea 312,40 euroa kuukaudessa ajalle lokakuun 2026 alusta syyskuun 2027 loppuun.\" No periods except sentence end. Good. \"Tuohon päätökseen on huomioitu 780,00 euron kuukausivuokra ja yhden hengen ruokakunta.\" \"Päätökseen voi hakea muutosta 30 päivän kuluessa sen tiedoksisaannista.\" That's 3 sentences. Need maybe amount decimal comma. Good. Ensure no other punctuation like hyphen? \"312,40\" no period. \"780,00\". Good. Could include \"testiasiakirjassa\" to note fictional. First sentence: \"Keksityssä testiasiakirjassa olevassa päätöksessä...\" Good. Count: 1 Keksityssä ... loppuun. 2 Tuohon ... ruokakunta. 3 Päätökseen ... tiedoksisaannista. Exactly 3. Ensure no abbreviations. \"euroa\" spelled. Good.\n\nPotential issue: \"ajalle lokakuun 2026 alusta syyskuun 2027 loppuun\" means from beginning of October 2026 to end of September 2027, matches 01.10.2026 - 30.09.2027. Good.\n\nNeed final answer only Finnish 3-4 sentences. No extra.\n",
+                  "role": "assistant"
+                },
+                "provider_specific_fields": {}
+              }
+            ],
+            "created": 1794669611,
+            "id": "chatcmpl-984c48fb-0259-4b5a-a12c-85d2cfa1287a",
+            "model": "raindeer-scenario",
+            "object": "chat.completion",
+            "system_fingerprint": "fp_c2d1b78aae1607885908",
+            "time_info": {
+              "completion_time": 0.812605896,
+              "created": 1794669611.8517182,
+              "prompt_time": 0.012304842,
+              "queue_time": 0.0003074599999999261,
+              "total_time": 0.8268294334411621
+            },
+            "usage": {
+              "completion_tokens": 1079,
+              "completion_tokens_details": {
+                "reasoning_tokens": 949
+              },
+              "prompt_tokens": 394,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "image_tokens": 0
+              },
+              "total_tokens": 1473
+            }
+          },
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

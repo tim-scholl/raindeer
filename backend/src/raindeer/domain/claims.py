@@ -3,7 +3,8 @@
 A claim is one sentence of parts: text runs the model wrote and value slots the system fills
 from stored objects. Text runs hold no digit (AGENTS.md rule 1), so an amount, date or deadline
 a model wrote can't be stored or shown. Every claim cites its support by kind: section versions
-(`legal`), case-file objects (`case`) or catalog entries (`catalog`).
+(`legal`), case-file objects (`case`), catalog entries (`catalog`), or a simulation or an AI
+estimate held by the same What if answer (`calculation`, ADR-0033).
 """
 
 from enum import StrEnum
@@ -30,6 +31,9 @@ class ClaimKind(StrEnum):
     LEGAL = "legal"
     CASE = "case"
     CATALOG = "catalog"
+    # A What if answer's sentence on one of its simulations or estimates (ADR-0033). Not in the
+    # kinds the chat agent, explainer and drafter write (`agents.claims.ModelClaim`, R1).
+    CALCULATION = "calculation"
 
 
 class SlotUnit(StrEnum):
@@ -92,14 +96,30 @@ class CatalogCitation(DomainModel):
     entry: CatalogEntry
 
 
+class CalculationResult(StrEnum):
+    SIMULATION = "simulation"
+    ESTIMATE = "estimate"
+
+
+class CalculationCitation(DomainModel):
+    """A simulation or an estimate of the same answer, by its id (`ChatAnswerContent` checks
+    that the answer holds it)."""
+
+    type: Literal["calculation"] = "calculation"
+    result: CalculationResult
+    result_id: UUID
+
+
 CitationRef = Annotated[
-    SectionCitation | ObjectCitation | CatalogCitation, Field(discriminator="type")
+    SectionCitation | ObjectCitation | CatalogCitation | CalculationCitation,
+    Field(discriminator="type"),
 ]
 
 _CITES: dict[ClaimKind, type[DomainModel]] = {
     ClaimKind.LEGAL: SectionCitation,
     ClaimKind.CASE: ObjectCitation,
     ClaimKind.CATALOG: CatalogCitation,
+    ClaimKind.CALCULATION: CalculationCitation,
 }
 
 

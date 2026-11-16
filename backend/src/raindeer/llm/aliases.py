@@ -13,6 +13,7 @@ class Alias(StrEnum):
     EMBED = "raindeer-embed"
     RERANK = "raindeer-rerank"
     OCR = "raindeer-ocr"
+    SCENARIO = "raindeer-scenario"
 
 
 # Aliases whose provider is external: a hosted provider or a shared service (ADR-0017). The

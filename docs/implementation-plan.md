@@ -90,10 +90,11 @@ Code never names a model. It calls a role alias on LiteLLM, and the alias maps t
 | `raindeer-vision` | Page images: classification, layout-dependent fields, fallback when OCR is poor | A local or hosted vision-capable model | Image input over the OpenAI-compatible API |
 | `raindeer-explain` | Plain-language and selkokieli explanations, chat answers | Qwen 3.8 27B, a Gemma model, or a Mistral model | Good Finnish, reliable tool calling |
 | `raindeer-draft` | Finnish draft text inside draft templates | Same as explain | Formal Finnish register |
-| `raindeer-verify` | Checking claims against cited passages | A different model family from the drafter | Independence reduces shared blind spots |
+| `raindeer-verify` | Checking claims against cited passages | A different model family from the drafter (the showcase mapping is the exception: ADR-0022 amendment 2026-11-14) | Independence reduces shared blind spots |
 | `raindeer-small` | Routing, classification, PII assistance | A small Gemma model or a small hosted model | Fast, cheap |
 | `raindeer-embed` | Embeddings for corpus and user documents | A local embedding model (e.g. BGE-M3) or a hosted embedding API | Fixed dimension; store model name with every vector; switching means re-embedding |
 | `raindeer-rerank` | Reranking search results | A vLLM reranker or a hosted rerank API | Rerank or score endpoint |
+| `raindeer-scenario` | The What if assistant: a described change turned into engine inputs, and AI estimates where no engine covers the amount (phase 11, ADR-0033) | Qwen 3.8 27B; a frontier model for the showcase | Reliable tool calling over many steps, careful reading of statute text |
 | `raindeer-ocr` | OCR through LiteLLM's `/v1/ocr` route, called by the `OcrProvider` (ADR-0013) | A hosted OCR model, e.g. Mistral OCR | Page images or PDFs in, text out |
 
 OCR is not a chat call. It runs behind an `OcrProvider` interface: a local OCR engine over HTTP, or a hosted OCR model through LiteLLM's `/v1/ocr` route (ADR-0012).
@@ -395,6 +396,8 @@ The coding agent works through these in order, in small pull requests. Each phas
 
 Added (owner, 2026-11-09; moved after phase 6 on 2026-11-10): an "agent quality" task after the alignment session's demo testing (7.16b's rating follow-ups, the redaction misses of 7.3b, the verifier's repeatability), and an "export fonts" task before phase 9 (the PDF's glyphs, the DOCX's language); both described in `STATUS.md` under "Later / parked ideas".
 
+Added (owner, 2026-11-14): phase 11, the What if assistant, after phases 6 and 10 merged (PR #14) and before the "agent quality" task, which then records phase 11's cassettes again with the rest. The second orchestrated phase, and the first whose run calls models.
+
 ### Phase 0 — Foundations
 
 - Scaffold the monorepo as in Repository structure; uv project, Next.js app, `AGENTS.md`, first ADR.
@@ -534,6 +537,22 @@ Planned (2026-11-11): `docs/tasks/phase-10.md`, 13 tasks, branch `phase-10/ui-re
 
 Outcome (2026-11-13, task 10.13b): every screen task done (10.1 to 10.16, with 10.11 to 10.13 split in two and 10.16, the original shown in the app, added by the owner); ADR-0030, ADR-0031 and ADR-0032 accepted. The Aleksi story and the sign-up story pass from the landing page on `just demo-up`, twice in a row, with and without reduced motion, every page and dialog they visit checked with axe in both themes at 1280 and 360 px; tests hold the token contrast, the colour literals, the type scale and keyframes, and reduced motion. The last pass over all screens put the remaining hand-built chips, count pills and cards on the shared components. The owner signed off each task's texts and screenshots, 10.13b's last; phase 10 done.
 
+### Phase 11 — The What if assistant
+
+Added 2026-11-14 (owner), after phases 6 and 10. What if opens to a change described in the person's own words.
+
+- A second chat agent on the existing stream, with its own alias (`raindeer-scenario`), prompts and tool list; a chat thread keeps its agent.
+- Engine first: a catalog type's preview, or any combination of the eight facts the scenario engine applies, through a new pure entry point; amounts and traces as in the form.
+- Where no engine covers an amount, an AI estimate: structured, a source for every input, its working recomputed by code and by a second model, labelled, with a notice that it is AI output and not legal advice, stored only in the chat message. The one exception to "engines compute" (ADR-0033).
+- Saving and confirming stay on the form, which a catalog-type answer opens prefilled.
+- An eval of about 30 cases, recorded as a baseline without a quality gate; gated since task 11.10b (ADR-0033 amendment 2026-11-16).
+
+**Done when:** a described change of each catalog type and a combined change are answered with the engine's amounts, an estimate is shown only after its checks, nothing recorded before the phase changes, and the owner has signed off the texts.
+
+Planned (2026-11-14, orchestrated): `docs/tasks/phase-11.md`, nine tasks for one `/run-phase 11` and one attended task after it (prompt tuning and the owner's rating), branch `phase-11/what-if-assistant`; ADR-0033 accepted 2026-11-14. Owner (2026-11-14): the assistant is its own agent with its own alias, on Sonnet 5.5 for the showcase; code computes wherever an engine covers the amount, a model may compute otherwise and says so; amounts only, no dates or deadlines; no demo recording in the phase.
+
+Outcome (task 11.9, 2026-11-15): the What if page has the assistant, a second agent on the chat stream (`agent: "what_if"`, a thread keeps its agent, migration 0012, export bundle schema 8) on its own alias and prompts. On Aleksi's seeded file a take-a-job question is answered with the engine's simulation, equal month by month to `POST /v1/scenarios/preview` on the inputs the form opens with; a job and a move together go through `simulate_changes`, the scenario engine's new pure entry point (`run_changes` equals `run` on every golden case); a subtenant's rent is shown as an AI estimate after its code checks and two of three `verify_estimate` runs; the tax on pay is referred; the decision chat still answers; and no turn writes a fact, benefit, deadline, scenario or finding (`backend/tests/integration/test_phase11_flow.py`, on 11.6's cassettes). The eval's baseline has its four invariants at 1.0 and its quality figures without a gate (`evals/reports/eval-what-if-2026-11-15.md`). The run's decisions are logged as L1 to L11 in `docs/tasks/phase-11.md`, those for the owner among them: a statute's amount badged "From a document" (L6), code refusing an estimate that names one of the three benefits and the judge the rest (L7), the relabelled estimate case (L8), in-10's agent cassette missing since phase 10 (L9), the municipality code from the model (L10) and the child's-share estimate cases (L11). Open: migration 0012 on the dev database, the owner's sign-off of the texts, prompts, estimate cases and logged decisions; task 11.10 (tuning against the eval and the owner's rating, attended); and the "agent quality" task's one re-recording, which records this phase's cassettes again and in-10's. The phase criteria with their evidence are in `docs/tasks/phase-11.md`.
+
 ## Agent working rules (AGENTS.md)
 
 Put this file at the repository root. Coding agents read it at the start of every session, so it carries the rules that must never be broken.
@@ -551,6 +570,9 @@ Specs: product concept doc and technical implementation plan (linked in README).
 ## Non-negotiable rules
 1. Models never produce an amount, date or deadline that is stored or shown.
    Engines compute; models extract, explain and draft.
+   One exception (ADR-0033): in a What if assistant's answer a model may compute an amount
+   no engine covers; it is shown as an AI estimate with its working and sources, checked by
+   the verifier, and never stored as a fact, benefit or deadline.
 2. Every write goes through a command in backend/src/raindeer/commands.
    No direct database writes from routers, tasks or agents.
 3. Agent-initiated state changes use propose semantics; only users confirm.

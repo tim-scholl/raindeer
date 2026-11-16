@@ -1,8 +1,9 @@
 """The verifier: every claim an agent writes is checked before a user sees it (ADR-0024, task 7.11).
 
 First the code checks (`agents/claims.py`): a claim that fails one never reaches the model. Then
-the verify alias (prompt `verify_claim`), another model family than the writer's, judges each
-remaining claim alone against what it cites: the passages of its section versions as public
+the verify alias (prompt `verify_claim`), another model family than the writer's except on the
+showcase mapping (ADR-0022 amendment 2026-11-14), judges each remaining claim alone against
+what it cites: the passages of its section versions as public
 text, the tool outputs that returned its objects as the model read them (redacted), or the
 catalog text. The statement and each source are user messages of their own, typed for the egress
 guard as they are, so the judge's layout needs no text of its own. A claim's slots go with

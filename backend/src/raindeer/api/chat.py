@@ -13,6 +13,9 @@ order:
 - `data-answer` with the verified answer, then `finish`;
 - or, from any point, `error` with a fixed code, which ends the turn.
 
+`agent` names the agent that answers (ADR-0033): the chat agent, or the What if assistant
+(`agents.what_if`, task 11.6). Both answer on this stream with the same parts and failure codes.
+
 The question is stored before the stream starts, so a refusal is an HTTP status. The turn then
 runs in a task of its own and the response reads its parts: a client that goes away doesn't
 cancel it, and a retry with the same `Idempotency-Key` replays the recorded outcome (409 while
@@ -32,6 +35,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import ConfigDict, Field, RootModel, TypeAdapter
 
+from raindeer.agents import what_if
 from raindeer.agents.chat import ChatEvents, ChatModels, ChatTurn, run_turn
 from raindeer.api.commands import error_status
 from raindeer.api.deps import Principal, get_command_services, get_principal
@@ -47,6 +51,7 @@ from raindeer.commands._framework import (
 from raindeer.commands.post_chat_message import ChatContextType, PostChatMessage
 from raindeer.db.repositories import ChatMessageRepository, EventRepository
 from raindeer.domain.chat import (
+    ChatAgent,
     ChatAnswerContent,
     ChatErrorCode,
     ChatFailure,
@@ -226,6 +231,10 @@ class _EventStreamSchema(JSONResponse):
     responses={
         status.HTTP_404_NOT_FOUND: {"description": "Thread or context object not found"},
         status.HTTP_409_CONFLICT: {"description": "Idempotency conflict"},
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {
+            "description": "Invalid body, or `context_mismatch`, `agent_mismatch` (a thread keeps "
+            "its agent) or `context_not_allowed` (a What if thread has no context) in `detail`"
+        },
     },
 )
 async def post_chat(
@@ -266,7 +275,7 @@ async def post_chat(
     parts: asyncio.Queue[ChatStreamPart | None] = asyncio.Queue()
     parts.put_nowait(StartPart(messageId=turn.message_id))
     parts.put_nowait(_user_message(question))
-    task = asyncio.create_task(_run(services, models, turn, parts))
+    task = asyncio.create_task(_run(services, models, turn, parts, question.agent))
     _RUNNING.add(task)
     task.add_done_callback(_RUNNING.discard)
     return EventStreamResponse(_drain(parts))
@@ -277,8 +286,10 @@ async def _run(
     models: ChatModels,
     turn: ChatTurn,
     parts: asyncio.Queue[ChatStreamPart | None],
+    agent: ChatAgent,
 ) -> None:
-    """Run the turn and put its parts; the last is None. Never raises: the turn has no caller."""
+    """Run the turn of the thread's agent and put its parts; the last is None. Never raises: the
+    turn has no caller."""
 
     async def on_status(value: ChatStatus) -> None:
         parts.put_nowait(StatusPart(data=StatusUpdate(status=value)))
@@ -292,11 +303,13 @@ async def _run(
         )
 
     try:
-        recorded = await run_turn(
-            services, models, turn, ChatEvents(status=on_status, tool=on_tool)
-        )
-        if isinstance(recorded.outcome, ChatFailure):
-            parts.put_nowait(ErrorPart(errorText=recorded.outcome.error))
+        events = ChatEvents(status=on_status, tool=on_tool)
+        if agent is ChatAgent.WHAT_IF:
+            outcome = (await what_if.run_turn(services, models, turn, events)).outcome
+        else:
+            outcome = (await run_turn(services, models, turn, events)).outcome
+        if isinstance(outcome, ChatFailure):
+            parts.put_nowait(ErrorPart(errorText=outcome.error))
         else:
             # The stored answer: its section citations have their ids now.
             async with open_view(services, turn.user_id) as view:
@@ -391,6 +404,7 @@ async def list_chat_threads(
     services: Services,
     context_type: ChatContextType | None = None,
     context_id: UUID | None = None,
+    agent: ChatAgent | None = None,
 ) -> ChatThreadsView:
     # Both filters or neither: the threads started on one object.
     if (context_type is None) != (context_id is None):
@@ -408,7 +422,7 @@ async def list_chat_threads(
     )
     try:
         async with open_view(services, principal.user_id) as view:
-            return await load_threads(view, context)
+            return await load_threads(view, context, agent)
     except ViewNotFoundError:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="not_found") from None
 

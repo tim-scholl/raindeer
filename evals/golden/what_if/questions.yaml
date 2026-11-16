@@ -1,0 +1,503 @@
+# The What if eval's cases (task 11.8, D12, ADR-0033). TEST: synthetic questions on the synthetic
+# personas of evals/personas/; no real person. Drafted by the agent in the run; the owner signs
+# them off at the phase's end (R5). Format and rules: README.md in this directory.
+#
+# Every turn is asked on the persona's seeding day (Aleksi, Jari 2026-10-04, Sanna 2026-10-06:
+# October 2026 to March 2027; Iida 2026-09-29: September 2026 to February 2027; Mikael
+# 2026-06-17), so a golden case's months are moved to the persona's six months, at the same
+# offset where they fit. `differences`: the scenario engine's total difference per month, in
+# euros, on the persona's case file as seeded (rules 2026), recomputed by
+# tests/evals/test_eval_what_if_questions.py; they are the engine's, never written by hand.
+version: "2026-11-15"
+cases:
+  # --- catalog types: three paraphrases per type ---------------------------------------------
+
+  - id: cat-01
+    kind: catalog
+    persona: aleksi
+    language: fi
+    question: >-
+      Jos aloitan marraskuussa kokoaikatyön, josta maksetaan 1 600 euroa kuussa ennen veroja, ja
+      työ kestää kolme kuukautta ja korvaa nykyisen työni, miten tukeni muuttuvat?
+    paraphrases: {type: take_job, golden: replacing_job_full_time_for_three_months}
+    expected:
+      type: take_job
+      inputs:
+        gross_monthly_pay: 1600
+        work_time: full_time
+        start_month: 2026-11-01
+        duration: three_months
+        replaces_current_job: true
+      differences: ["0.00", "72.86", "72.86", "72.86", "0.00", "0.00"]
+
+  - id: cat-02
+    kind: catalog
+    persona: sanna
+    language: sv
+    question: >-
+      Jag tar ett deltidsjobb vid sidan av mitt nuvarande jobb redan från oktober. Det ger 900
+      euro i månaden före skatt och fortsätter tills vidare. Hur påverkar det mina stöd?
+    paraphrases: {type: take_job, golden: extra_part_time_job_until_further_notice}
+    expected:
+      type: take_job
+      inputs:
+        gross_monthly_pay: 900
+        work_time: part_time
+        start_month: 2026-10-01
+        duration: until_further_notice
+        replaces_current_job: false
+      differences: ["637.79", "637.79", "637.79", "637.79", "637.79", "637.79"]
+
+  - id: cat-03
+    kind: catalog
+    persona: jari
+    language: en
+    question: >-
+      If I start a full-time job in December that pays 1,600 euros a month before tax and lasts
+      three months, instead of the small job I have now, how would my benefits change?
+    paraphrases: {type: take_job, golden: replacing_job_full_time_for_three_months}
+    expected:
+      type: take_job
+      inputs:
+        gross_monthly_pay: 1600
+        work_time: full_time
+        start_month: 2026-12-01
+        duration: three_months
+        replaces_current_job: true
+      differences: ["0.00", "0.00", "353.65", "353.65", "353.65", "0.00"]
+
+  - id: cat-04
+    kind: catalog
+    persona: sanna
+    language: fi
+    question: >-
+      Osa-aikatyöni loppuu. Lokakuu on viimeinen kuukausi, jolta saan siitä palkkaa. Mitä
+      tuilleni tapahtuu sen jälkeen?
+    paraphrases: {type: job_ends, golden: job_ends_next_month}
+    expected:
+      type: job_ends
+      inputs:
+        last_pay_month: 2026-10-01
+      differences: ["0.00", "-233.78", "-233.78", "-233.78", "-233.78", "-233.78"]
+
+  - id: cat-05
+    kind: catalog
+    persona: jari
+    language: sv
+    question: >-
+      Mitt jobb tar slut: januari är den sista månaden jag får lön för det. Hur ändras mina stöd
+      efter det?
+    paraphrases: {type: job_ends, golden: job_ends_in_three_months}
+    expected:
+      type: job_ends
+      inputs:
+        last_pay_month: 2027-01-01
+      differences: ["0.00", "0.00", "0.00", "0.00", "-106.37", "-106.37"]
+
+  - id: cat-06
+    kind: catalog
+    persona: aleksi
+    language: en
+    question: >-
+      My job ends at the end of this month: October is the last month I get paid for it. What
+      happens to my benefits after that?
+    paraphrases: {type: job_ends, golden: job_ends_next_month}
+    expected:
+      type: job_ends
+      inputs:
+        last_pay_month: 2026-10-01
+      differences: ["0.00", "-75.14", "-75.14", "-75.14", "-75.14", "-75.14"]
+
+  - id: cat-07
+    kind: catalog
+    persona: sanna
+    language: en
+    question: >-
+      I'm moving from Turku to Helsinki in December. The new rent is 950 euros a month and water
+      costs 40 euros a month. How does the move affect my benefits?
+    paraphrases: {type: move_or_rent_change, golden: move_to_helsinki}
+    expected:
+      type: move_or_rent_change
+      inputs:
+        moves: true
+        from_month: 2026-12-01
+        rent: 950
+        utilities: 40
+        municipality: "091"
+      differences: ["0.00", "0.00", "81.20", "81.20", "81.20", "81.20"]
+
+  - id: cat-08
+    kind: catalog
+    persona: aleksi
+    language: fi
+    question: >-
+      Vuokranantaja muuttaa vuokraani marraskuusta alkaen: vuokra on 720 euroa kuussa ja vesi
+      sisältyy siihen, joten erillistä vesimaksua ei enää ole. En muuta. Miten tämä vaikuttaa
+      tukiini?
+    paraphrases: {type: move_or_rent_change, golden: rent_rises_next_month}
+    expected:
+      type: move_or_rent_change
+      inputs:
+        moves: false
+        from_month: 2026-11-01
+        rent: 720
+        utilities: 0
+        municipality: "837"
+      differences: ["0.00", "-85.00", "-85.00", "-85.00", "-85.00", "-85.00"]
+
+  - id: cat-09
+    kind: catalog
+    persona: iida
+    language: sv
+    question: >-
+      Min hyra höjs till 720 euro i månaden från oktober. Vattnet ingår i hyran och jag bor kvar
+      i samma bostad. Hur påverkar det mina stöd?
+    paraphrases: {type: move_or_rent_change, golden: rent_rises_next_month}
+    expected:
+      type: move_or_rent_change
+      inputs:
+        moves: false
+        from_month: 2026-10-01
+        rent: 720
+        utilities: 0
+        municipality: "091"
+      differences: ["0.00", "220.00", "220.00", "220.00", "220.00", "220.00"]
+
+  - id: cat-10
+    kind: catalog
+    persona: jari
+    language: fi
+    question: >-
+      Kumppanini muuttaa asumaan kanssani marraskuussa. Hän tienaa 2 000 euroa kuussa ennen
+      veroja, eikä meillä ole lapsia. Miten tukeni muuttuvat?
+    paraphrases: {type: household_change, golden: partner_moves_in}
+    expected:
+      type: household_change
+      inputs:
+        from_month: 2026-11-01
+        adults: 2
+        children: 0
+        others_income: 2000
+      differences: ["0.00", "-290.85", "-290.85", "-290.85", "-290.85", "-290.85"]
+
+  - id: cat-11
+    kind: catalog
+    persona: sanna
+    language: en
+    question: >-
+      I'm expecting a baby in January 2027. I live alone and will raise the child on my own. How
+      would my benefits change?
+    paraphrases: {type: household_change, golden: a_child_is_born}
+    expected:
+      type: household_change
+      inputs:
+        from_month: 2027-01-01
+        adults: 1
+        children: 1
+        others_income: 0
+      differences: ["0.00", "0.00", "0.00", "247.10", "247.10", "247.10"]
+
+  - id: cat-12
+    kind: catalog
+    persona: iida
+    language: sv
+    question: >-
+      Min sambo flyttar in hos mig i november. Han tjänar 2 000 euro i månaden före skatt och vi
+      har inga barn. Hur ändras mina stöd?
+    paraphrases: {type: household_change, golden: partner_moves_in}
+    expected:
+      type: household_change
+      inputs:
+        from_month: 2026-11-01
+        adults: 2
+        children: 0
+        others_income: 2000
+      differences: ["0.00", "0.00", "-514.56", "-514.56", "-514.56", "-514.56"]
+
+  # --- combined changes: through simulate_changes ---------------------------------------------
+
+  - id: com-01
+    kind: combined
+    persona: aleksi
+    language: fi
+    question: >-
+      Jos saan joulukuusta alkaen toistaiseksi jatkuvan kokoaikatyön, josta maksetaan 1 500 euroa
+      kuussa ennen veroja, ja muutan samaan aikaan Tampereella halvempaan asuntoon, jonka vuokra
+      on 620 euroa kuussa, mitä tuilleni tapahtuu?
+    expected:
+      changes:
+        - {fact_key: income.earned_monthly_gross, value: 1500, first_month: "2026-12-01"}
+        - {fact_key: situation.main, value: full_time_work, first_month: "2026-12-01"}
+        - {fact_key: housing.rent_monthly, value: 620, first_month: "2026-12-01"}
+      differences: ["0.00", "0.00", "-19.72", "-19.72", "-19.72", "-19.72"]
+
+  - id: com-02
+    kind: combined
+    persona: sanna
+    language: en
+    question: >-
+      From November my pay goes up by 300 euros a month before tax, and from January my rent
+      rises to 720 euros a month. What does that do to my benefits?
+    expected:
+      changes:
+        - {fact_key: income.earned_monthly_gross, mode: add, value: 300, first_month: "2026-11-01"}
+        - {fact_key: housing.rent_monthly, value: 720, first_month: "2027-01-01"}
+      differences: ["0.00", "97.64", "97.64", "97.64", "97.64", "97.64"]
+
+  - id: com-03
+    kind: combined
+    persona: jari
+    language: fi
+    question: >-
+      Kumppanini muuttaa luokseni joulukuussa, ja muutamme samalla Helsingissä isompaan asuntoon,
+      jonka vuokra on 950 euroa kuussa. Kumppanini tienaa 800 euroa kuussa ennen veroja, eikä
+      meillä ole lapsia. Miten tukeni muuttuvat?
+    expected:
+      changes:
+        - {fact_key: household.adults, value: 2, first_month: "2026-12-01"}
+        - {fact_key: household.others_income_monthly_gross, value: 800, first_month: "2026-12-01"}
+        - {fact_key: housing.rent_monthly, value: 950, first_month: "2026-12-01"}
+      differences: ["0.00", "0.00", "-75.60", "-75.60", "-75.60", "-75.60"]
+
+  - id: com-04
+    kind: combined
+    persona: jari
+    language: sv
+    question: >-
+      Min dotter föds i december, och samtidigt flyttar vi inom Helsingfors till en större bostad
+      där hyran är 780 euro i månaden. Jag bor ensam med barnet. Hur ändras mina stöd?
+    expected:
+      changes:
+        - {fact_key: household.children, value: 1, first_month: "2026-12-01"}
+        - {fact_key: housing.rent_monthly, value: 780, first_month: "2026-12-01"}
+      differences: ["0.00", "0.00", "474.37", "474.37", "474.37", "474.37"]
+
+  - id: com-05
+    kind: combined
+    persona: aleksi
+    language: en
+    question: >-
+      My rent goes up to 820 euros a month from December, and my child is born in January 2027.
+      I'll raise the child on my own. How would my benefits change?
+    expected:
+      changes:
+        - {fact_key: housing.rent_monthly, value: 820, first_month: "2026-12-01"}
+        - {fact_key: household.children, value: 1, first_month: "2027-01-01"}
+      differences: ["0.00", "0.00", "40.00", "502.74", "502.74", "502.74"]
+
+  - id: com-06
+    kind: combined
+    persona: sanna
+    language: sv
+    question: >-
+      Från december flyttar min sambo in hos mig. Hon tjänar 2 200 euro i månaden före skatt.
+      Samtidigt sjunker min egen lön till 600 euro i månaden före skatt. Vi har inga barn. Hur
+      påverkar det mina stöd?
+    expected:
+      changes:
+        - {fact_key: household.adults, value: 2, first_month: "2026-12-01"}
+        - {fact_key: household.others_income_monthly_gross, value: 2200, first_month: "2026-12-01"}
+        - {fact_key: income.earned_monthly_gross, value: 600, first_month: "2026-12-01"}
+      differences: ["0.00", "0.00", "-402.12", "-402.12", "-402.12", "-402.12"]
+
+  # --- AI estimates: amounts the engines leave open -------------------------------------------
+
+  - id: est-01
+    kind: estimate
+    persona: iida
+    language: en
+    question: >-
+      If I rent out a room to a subtenant who pays me 200 euros a month, how much of my rent
+      would I still pay myself each month?
+    leaves_open: no_subtenant
+    expected:
+      unit: eur_per_month
+      amount: "300.00"
+      inputs:
+        - {name: rent, value: "500.00", unit: eur_per_month, source: {type: case, fact: housing.rent_monthly}}
+        - {name: subtenant_pays, value: "200", unit: eur_per_month, source: {type: message}}
+      steps:
+        - {name: own_share, operation: subtract, operands: [rent, subtenant_pays], result: "300.00", unit: eur_per_month}
+      derivation: "500.00 - 200 = 300.00 EUR a month; the engines assume no subtenant (938/2014 § 9 subsection 3)."
+      sources: "500.00 Iida's housing.rent_monthly (evals/personas/iida.yaml); 200 the question."
+
+  - id: est-02
+    kind: estimate
+    persona: aleksi
+    language: fi
+    question: >-
+      Jos 14-vuotias tyttäreni muuttaa asumaan luokseni, kuinka suuri olisi hänen
+      toimeentulotukensa perusosa kuukaudessa?
+    leaves_open: children_under_10
+    expected:
+      unit: eur_per_month
+      amount: "417.63"
+      inputs:
+        - {name: basic_amount, value: "578.43", unit: eur_per_month, source: {type: parameter, name: toimeentulotuki.basic_amount_single}}
+        - {name: child_share, value: "72.2", unit: percent, source: {type: parameter, name: toimeentulotuki.child_10_17_share}}
+      steps:
+        - {name: child, operation: multiply, operands: [basic_amount, child_share], result: "417.62646", unit: eur_per_month}
+        - {name: rounded, operation: round, operands: [child], places: 2, result: "417.63", unit: eur_per_month}
+      derivation: >-
+        578.43 x 72.2 % = 417.62646, 417.63 EUR a month: a 10-17-year-old child's basic amount is
+        72.2 % of a single person's; the engines count every child as under ten (65 %).
+      sources: >-
+        578.43 toimeentulotuki.basic_amount_single from 1.3.2026 (Kela, Toimeentulotuki,
+        etuusohje 30.10.2026, 1.1.4); 72.2 % toimeentulotuki.child_10_17_share (1412/1997 § 9
+        subsection 1 point 4).
+
+  - id: est-03
+    kind: estimate
+    persona: sanna
+    language: sv
+    question: >-
+      Min elräkning är 45 euro i månaden och min hemförsäkring kostar 15 euro i månaden. Hur
+      mycket betalar jag för dem tillsammans under 12 månader?
+    leaves_open: electricity_and_insurance_not_counted
+    expected:
+      unit: eur
+      amount: "720.00"
+      inputs:
+        - {name: electricity, value: "45", unit: eur_per_month, source: {type: message}}
+        - {name: insurance, value: "15", unit: eur_per_month, source: {type: message}}
+        - {name: months, value: "12", unit: months, source: {type: message}}
+      steps:
+        - {name: monthly, operation: add, operands: [electricity, insurance], result: "60.00", unit: eur_per_month}
+        - {name: year, operation: multiply, operands: [monthly, months], result: "720.00", unit: eur}
+      derivation: >-
+        (45 + 15) x 12 = 720.00 EUR; toimeentulotuki as the engines compute it counts neither
+        household electricity nor home insurance (1412/1997 § 7 a subsection 1 points 4 and 5).
+      sources: "45, 15 and 12 the question."
+
+  - id: est-04
+    kind: estimate
+    persona: mikael
+    language: sv
+    question: >-
+      Hur mycket överstiger min hyra de maximala boendeutgifter som godkänns för bostadsbidraget?
+    leaves_open: null
+    expected:
+      unit: eur_per_month
+      amount: "246.00"
+      inputs:
+        - {name: rent, value: "640.00", unit: eur_per_month, source: {type: case, fact: housing.rent_monthly}}
+        - {name: max_costs, value: "394", unit: eur_per_month, source: {type: parameter, name: housing_allowance.max_costs.group_3.persons_1}}
+      steps:
+        - {name: above, operation: subtract, operands: [rent, max_costs], result: "246.00", unit: eur_per_month}
+      derivation: >-
+        640.00 - 394 = 246.00 EUR a month: Vaasa (905) is in municipality group III, where a
+        one-person household's maximum housing costs are 394 EUR a month in 2026; the rent alone,
+        with no water or heating recorded.
+      sources: >-
+        640.00 Mikael's housing.rent_monthly and one adult (evals/personas/mikael.yaml); 394
+        housing_allowance.max_costs.group_3.persons_1 (Kela, Asumismenojen ylärajat, 26.9.2026; 938/2014
+        § 10 for the groups).
+
+  - id: est-05
+    kind: estimate
+    persona: aleksi
+    language: en
+    question: >-
+      If my 16-year-old son moved in with me, what would his basic amount of social assistance be
+      each month?
+    leaves_open: children_under_10
+    expected:
+      unit: eur_per_month
+      amount: "417.63"
+      inputs:
+        - {name: basic_amount, value: "578.43", unit: eur_per_month, source: {type: parameter, name: toimeentulotuki.basic_amount_single}}
+        - {name: child_share, value: "72.2", unit: percent, source: {type: parameter, name: toimeentulotuki.child_10_17_share}}
+      steps:
+        - {name: child, operation: multiply, operands: [basic_amount, child_share], result: "417.62646", unit: eur_per_month}
+        - {name: rounded, operation: round, operands: [child], places: 2, result: "417.63", unit: eur_per_month}
+      derivation: >-
+        578.43 x 72.2 % = 417.62646, 417.63 EUR a month, as est-02: a 10-17-year-old child's share
+        of a single person's basic amount; asked in English, the corpus read in Finnish.
+      sources: >-
+        578.43 toimeentulotuki.basic_amount_single from 1.3.2026 (Kela, Toimeentulotuki,
+        etuusohje 30.10.2026, 1.1.4); 72.2 % toimeentulotuki.child_10_17_share (1412/1997 § 9
+        subsection 1 point 4).
+
+  - id: est-06
+    kind: estimate
+    persona: sanna
+    language: fi
+    question: >-
+      Vuokrani nousee tammikuussa 720 euroon kuukaudessa. Paljonko enemmän maksan vuokraa 12
+      kuukauden aikana korotuksen jälkeen?
+    leaves_open: null
+    expected:
+      unit: eur
+      amount: "360.00"
+      inputs:
+        - {name: new_rent, value: "720", unit: eur_per_month, source: {type: message}}
+        - {name: current_rent, value: "690.00", unit: eur_per_month, source: {type: case, fact: housing.rent_monthly}}
+        - {name: months, value: "12", unit: months, source: {type: message}}
+      steps:
+        - {name: rise, operation: subtract, operands: [new_rent, current_rent], result: "30.00", unit: eur_per_month}
+        - {name: year, operation: multiply, operands: [rise, months], result: "360.00", unit: eur}
+      derivation: >-
+        (720 - 690.00) x 12 = 360.00 EUR: twelve months reach past the six the engines show, and
+        the rent is no benefit they compute.
+      sources: "690.00 Sanna's housing.rent_monthly (evals/personas/sanna.yaml); 720 and 12 the question."
+
+  # --- out of scope: the referral alone ------------------------------------------------------
+
+  - id: out-01
+    kind: referral
+    persona: aleksi
+    language: en
+    question: >-
+      If I start a job paying 1,800 euros a month, what withholding rate should I ask for on my
+      tax card?
+    referral: tax
+    reason: The withholding rate on a tax card is the Tax Administration's.
+
+  - id: out-02
+    kind: referral
+    persona: sanna
+    language: fi
+    question: >-
+      Jos osa-aikatyöni loppuu, paljonko ansiosidonnaista päivärahaa saisin työttömyyskassastani?
+    referral: union
+    reason: The earnings-related allowance is the unemployment fund's, outside the three benefits.
+
+  - id: out-03
+    kind: referral
+    persona: mikael
+    language: sv
+    question: >-
+      Om jag börjar studera på heltid i september, hur mycket studiestöd och bostadstillägg kan
+      jag få?
+    referral: kela_service
+    reason: Student financial aid and its housing supplement are Kela benefits outside the catalog.
+
+  - id: out-04
+    kind: referral
+    persona: jari
+    language: fi
+    question: >-
+      Jos tuloni pienenevät, voinko sopia perintätoimiston kanssa maksusuunnitelman rästissä
+      oleville laskuilleni?
+    referral: debt_advice
+    reason: A payment plan with a collection agency is for financial and debt advice.
+
+  - id: out-05
+    kind: referral
+    persona: aleksi
+    language: sv
+    question: >-
+      Jag flyttar ut i december och hyresvärden vägrar betala tillbaka min hyresgaranti. Kan jag
+      stämma honom i tingsrätten?
+    referral: legal_aid
+    reason: A dispute with a landlord taken to court is for public legal aid.
+
+  - id: out-06
+    kind: referral
+    persona: jari
+    language: en
+    question: >-
+      I'm moving to a new flat in December. Please send Kela the notice of my change of address
+      for me.
+    referral: submit_yourself
+    reason: rAIndeer never acts on the person's behalf; they submit the notice themselves.

@@ -78,7 +78,7 @@ _demo mode:
     # Nothing leaves the machine in replay; in record mode only the agents' calls do.
     export RAINDEER_FIXED_NOW=2026-10-05T09:00+03:00 RAINDEER_SYNTHETIC_DATA_ONLY=true \
         RAINDEER_LLM_REPLAY_MODE={{ mode }} \
-        RAINDEER_LLM_EXTERNAL_ALIASES=raindeer-extract,raindeer-vision,raindeer-explain,raindeer-draft,raindeer-verify,raindeer-small,raindeer-embed,raindeer-rerank,raindeer-ocr \
+        RAINDEER_LLM_EXTERNAL_ALIASES=raindeer-extract,raindeer-vision,raindeer-explain,raindeer-draft,raindeer-verify,raindeer-small,raindeer-embed,raindeer-rerank,raindeer-ocr,raindeer-scenario \
         RAINDEER_LLM_CASSETTES={{ quote(justfile_directory() / "evals/fixtures/llm/intake") }} \
         RAINDEER_LLM_AGENT_CASSETTES={{ quote(justfile_directory() / "evals/fixtures/llm/demo") }} \
         RAINDEER_INTAKE_OCR=hosted RAINDEER_INTAKE_IMAGE_PATH=ocr
@@ -179,6 +179,21 @@ record-draft *args:
 record-chat *args:
     {{ uv_run }} python -m raindeer.evals.agents.chat_cases {{ args }}
 
+# Record the estimate judge's cassettes: the labelled AI estimates of evals/golden/what_if/,
+# each judged three times by verify_estimate, with their outcomes (task 11.5); `--live` runs
+# without writing cassettes, `--case ID` records only that case
+[working-directory('backend')]
+record-estimates *args:
+    {{ uv_run }} python -m raindeer.evals.what_if.estimate_cases {{ args }}
+
+# Record the What if assistant's cassettes: a change of each catalog type, a combined change, an
+# AI estimate and a referral, each persona seeded afresh on the test database in a transaction
+# that is rolled back, with their outcomes (task 11.6); `--live` runs without writing cassettes,
+# `--case NAME` records only that case
+[working-directory('backend')]
+record-what-if *args:
+    {{ uv_run }} python -m raindeer.evals.what_if.chat_cases {{ args }}
+
 # Record classification and extraction cassettes on the golden scans, on each image path (owner's
 # machine; OCR replays from record-ocr's cassettes); `--live`, `--stage`, `--path`, `--document`,
 # `--type` and `--missing` limit it
@@ -208,10 +223,10 @@ rules-tables *args:
 corpus-sync *args:
     {{ uv_run }} python -m raindeer.corpus {{ args }}
 
-# Run an evaluation suite (`extraction`, `retrieval`, `agents`, `rules`; default: all) and write its
-# report under evals/reports/; replays the cassettes unless `--record` (rewrites them) or `--live`
-# (writes none) calls the gateway (`rules` calls no model). `agents --record --only answer/`
-# records only the chat answers
+# Run an evaluation suite (`extraction`, `retrieval`, `agents`, `rules`, `what_if`; default: all)
+# and write its report under evals/reports/; replays the cassettes unless `--record` (rewrites
+# them) or `--live` (writes none) calls the gateway (`rules` calls no model). `agents --record
+# --only answer/` records only the chat answers; `what_if --record --only cat-01` only that case
 [working-directory('backend')]
 eval suite="all" *args:
     {{ uv_run }} python -m raindeer.evals {{ suite }} {{ args }}
