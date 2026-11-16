@@ -398,6 +398,8 @@ Added (owner, 2026-11-09; moved after phase 6 on 2026-11-10): an "agent quality"
 
 Added (owner, 2026-11-14): phase 11, the What if assistant, after phases 6 and 10 merged (PR #14) and before the "agent quality" task, which then records phase 11's cassettes again with the rest. The second orchestrated phase, and the first whose run calls models.
 
+Planned (2026-11-17): the "agent quality" task as `docs/tasks/agent-quality.md`, attended, in the core scope the owner chose: the What if side (est-04's cut-off, the judges reading an estimate's labels, `what_if_answer` v4, one recording), in-10 and the assistant in the demo story; about 7.3 USD live, the development gateway's cap at 27 USD. The follow-ups of 7.16b, 7.11, 7.3b and the alignment session are a second part, not planned (`STATUS.md`, "Later / parked ideas").
+
 ### Phase 0 — Foundations
 
 - Scaffold the monorepo as in Repository structure; uv project, Next.js app, `AGENTS.md`, first ADR.
