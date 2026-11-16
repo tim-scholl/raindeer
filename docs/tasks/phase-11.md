@@ -249,13 +249,15 @@ confirm)
   can"), with no eval case behind it; the What if agent has no draft tools. Options: keep it
   (no referral fits such a question, so v1 kept it in scope too, by the chat route's lines) /
   drop the sentence in a v3. Choice: **kept**: it states what v1 already did. Reversible: yes.
-  Owner to confirm: yes.
+  Owner to confirm: yes. **Confirmed by the owner 2026-11-16**: kept.
 - L13 2026-11-16, 11.10a (review). An estimate's labels are shown to the person but neither
   judge reads them (`verify_estimate`'s and the claim judge's renderings are unchanged, so the
   recorded judge requests stay the same); a label could say more than its input is. Options:
   add the labels to both renderings (every What if recording again, past the session's budget)
   / leave them unjudged, held only by the digit check. Choice: **left unjudged** for now; to
   11.10b or "agent quality" with the next recording. Reversible: yes. Owner to confirm: yes.
+  **Confirmed by the owner 2026-11-16**: left unjudged for now; the labels go into both judges'
+  renderings in the "agent quality" task, which records everything again.
 
 ---
 
@@ -1082,6 +1084,14 @@ Done when:
 - [ ] The decisions on gates and on the alias are recorded (an ADR-0033 amendment if one changes)
 
 Notes:
+- 2026-11-16, before the task: the owner's rating is in the sheet, 66 of 67 claims `supported`
+  and cat-01's third claim `partly` (0.985), decided by the owner on the recommendation of the
+  11.10a session, which checked every bracketed value against its cited source; 15 notes on the
+  wording (a unit said twice, a minus sign after "lower", misspelled benefit names in com-01),
+  accepted by the owner and left to "agent quality". The committed report still says "not
+  measured": rewriting it with the rating is this task's first step. The `find_municipality`
+  texts are signed off and L12 and L13 confirmed the same day; v3's statements of the law are
+  still open.
 
 ---
 

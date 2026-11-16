@@ -20,24 +20,24 @@ answers:
       [72,86 €/kk] euroa.
     cites:
     - simulation 1
-    rating: null
-    note: null
+    rating: supported
+    note: 'Unit said twice: the value''s own unit, then the word for euros.'
   - text: 'Seuraavina kuukausina palkkasi ja tuet yhteensä ennen veroja nousevat samalla summalla: [72,86
       €/kk] ja [72,86 €/kk].'
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: 'Kun työ päättyy, palkkasi ja tuet yhteensä ennen veroja palaavat ennalleen: [0,00 €/kk].'
     cites:
     - simulation 1
-    rating: null
-    note: null
+    rating: partly
+    note: The value is the difference, but the sentence reads as if the total were 0,00.
   - text: Laskujakson aikana palkkasi ja tuet yhteensä ennen veroja nousevat yhteensä [218,58 €] euroa.
     cites:
     - simulation 1
-    rating: null
-    note: null
+    rating: supported
+    note: 'Unit said twice: the value''s own unit, then the word for euros.'
   sources:
     simulation 1: |-
       Type: take_job
@@ -59,28 +59,28 @@ answers:
   - text: Över sex månader blir den totala ökningen av din lön och stöd före skatt [3 826,74 €]
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: I den första månaden blir din lön och stöd före skatt tillsammans [2 140,00 €/mån] med förändringen,
       jämfört med [1 502,21 €/mån] utan.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: Allmänt stöd går från [179,96 €/mån] till [0,00 €/mån] i den första månaden.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: Bostadsbidraget går från [82,25 €/mån] till [0,00 €/mån] i den första månaden.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: Utkomststödet förblir [0,00 €/mån] i den första månaden.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   sources:
     simulation 1: |-
@@ -104,31 +104,31 @@ answers:
       month.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: In the month the job starts, your wages before tax rise to [1 600,00 €/kk] a month, your general
       support drops to [0,00 €/kk] and your housing allowance drops to [100,45 €/kk].
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: In the month the job starts, your wages and benefits together are [1 700,45 €/kk] a month, which
       is [353,65 €/kk] more than without the job; the same holds in the following months of the job.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: In the month after the job ends, your wages and benefits together return to [1 346,80 €/kk]
       a month.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: Over the whole period, your wages and benefits together are [1 060,95 €] more than without the
       job.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   sources:
     simulation 1: |-
@@ -152,14 +152,14 @@ answers:
       muuttuvat [0,00 €/kk] euroa.
     cites:
     - simulation 1
-    rating: null
-    note: null
+    rating: supported
+    note: 'Unit said twice: the value''s own unit, then the word for euros.'
   - text: Toisena kuukautena palkkasi on [0,00 €/kk] euroa, yleistuki on [800,02 €/kk] euroa, asumistuki
       on [299,25 €/kk] euroa ja toimeentulotuki on [169,16 €/kk] euroa.
     cites:
     - simulation 1
-    rating: null
-    note: null
+    rating: supported
+    note: 'Unit said twice: the value''s own unit, then the word for euros.'
   sources:
     simulation 1: |-
       Type: job_ends
@@ -182,18 +182,18 @@ answers:
       €/mån] och utkomststöd med [59,96 €/mån].
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: I den månad efter den sista lönen är dina löner och stöd tillsammans lägre med [-106,37 €/mån].
     cites:
     - simulation 1
-    rating: null
-    note: null
+    rating: supported
+    note: A minus sign after a word that already says lower.
   - text: Över hela perioden är dina löner och stöd tillsammans lägre med [-212,74 €].
     cites:
     - simulation 1
-    rating: null
-    note: null
+    rating: supported
+    note: A minus sign after a word that already says lower.
   sources:
     simulation 1: |-
       Type: job_ends
@@ -216,19 +216,19 @@ answers:
       of [0,00 €/kk]
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: In the month after your job ends, your general support rises by [406,35 €/kk], your housing
       allowance by [142,10 €/kk], and your social assistance by [188,91 €/kk]
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: 'In the following months the same amounts hold: general support [406,35 €/kk], housing allowance
       [142,10 €/kk], and social assistance [188,91 €/kk]'
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   sources:
     simulation 1: |-
@@ -252,25 +252,25 @@ answers:
       months it rises by [81,20 €/kk], [81,20 €/kk] and [81,20 €/kk] respectively.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: Your general support and social assistance do not change in any of the months.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: Over the computed period, your wages and benefits together come out [324,80 €] higher with the
       move.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: Your case file shows you live in a rental apartment, work part-time, and receive housing allowance.
     cites:
     - fact 1
     - fact 2
     - fact 3
-    rating: null
+    rating: supported
     note: null
   sources:
     simulation 1: |-
@@ -957,18 +957,18 @@ answers:
       [0,00 €/mån]
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: I månaden hyran höjs ökar ditt bostadsbidrag med [44,10 €/mån] och ditt utkomststöd med [175,90
       €/mån], så dina stöd och löner tillsammans ökar med [220,00 €/mån]
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: I de följande månaderna ökar dina stöd och löner tillsammans med [220,00 €/mån] i varje månad.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   sources:
     simulation 1: |-
@@ -991,12 +991,12 @@ answers:
   - text: Kuukaudena, jona kumppanisi muuttaa, asumistukesi on [0,00 €/kk] sen sijaan kuin [290,85 €/kk].
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: Yleistukesi ja toimeentulotukesi eivät muutu.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   sources:
     simulation 1: |-
@@ -1023,30 +1023,30 @@ answers:
     - fact 2
     - fact 3
     - fact 4
-    rating: null
+    rating: supported
     note: null
   - text: In the first month, your wages and benefits together are unchanged, with a difference of [0,00
       €/kk].
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: In the month the child is born, your housing allowance rises by [247,10 €/kk] , and in the following
       months by [247,10 €/kk] and [247,10 €/kk].
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: In the month the child is born, your general support and social assistance are unchanged, with
       differences of [0,00 €/kk] and [0,00 €/kk].
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: Over the months shown, your wages and benefits together go up by [741,30 €].
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   sources:
     fact 1: |-
@@ -1954,23 +1954,23 @@ answers:
       i månaden.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: I samma månad sjunker utkomststödet från [164,56 €/mån] till [0,00 €/mån] i månaden.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: Allmänt stöd är [0,00 €/mån] både före och efter.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: Dina löner och stöd tillsammans minskar med [-2 058,24 €] över de sex månaderna.
     cites:
     - simulation 1
-    rating: null
-    note: null
+    rating: supported
+    note: A minus sign after a word that already says lower.
   sources:
     simulation 1: |-
       Type: household_change
@@ -1993,25 +1993,26 @@ answers:
   - text: Ensimmäisenä ja toisena kuukautena palkkasi ja tuet yhteensä eivät muutu.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: Työn alkamiskuukautena yleistuaksesi on [50,10 €/kk] euroa, asumistuaksesi [36,75 €/kk] euroa
       ja toimeentulotukea [0,00 €/kk] euroa.
     cites:
     - simulation 1
-    rating: null
-    note: null
+    rating: supported
+    note: 'Benefit names misspelled (yleistuaksesi, asumistuaksesi). Unit said twice: the value''s own
+      unit, then the word for euros.'
   - text: Työn alkamiskuukautena palkkasi ja tuet yhteensä (ennen veroja) muuttuvat [-19,72 €/kk] eurolla.
     cites:
     - simulation 1
-    rating: null
-    note: null
+    rating: supported
+    note: 'Unit said twice: the value''s own unit, then the word for euros.'
   - text: Kuuden kuukauden aikana palkkasi ja tuet yhteensä (ennen veroja) muuttuvat yhteensä [-78,88
       €] eurolla.
     cites:
     - simulation 1
-    rating: null
-    note: null
+    rating: supported
+    note: 'Unit said twice: the value''s own unit, then the word for euros.'
   sources:
     simulation 1: |-
       Type: changes
@@ -2034,31 +2035,31 @@ answers:
       two changes.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: From the month your pay rises, your general support falls to [30,10 €/kk] and your housing allowance
       falls to [29,75 €/kk], while your wages rise to [1 540,00 €/kk].
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: In the month your pay rises, your wages and benefits together are higher by [97,64 €/kk] than
       without the changes, and that same difference holds in each of the following months.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: In the month the rent rises, your housing allowance stays at [29,75 €/kk], the same as in the
       months before.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: Over the whole computed period, your wages and benefits together are higher by [488,20 €] than
       they would be without the changes.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   sources:
     simulation 1: |-
@@ -2083,18 +2084,18 @@ answers:
       ja vuokra nousee.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: Yleistukesi muuttuu [0,00 €/kk] kuussa ja toimeentulotukesi muuttuu [0,00 €/kk] kuussa kolmannessa
       kuukaudessa.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: Kuuden kuukauden aikana palkkasi ja tuet yhteensä muuttuvat [-302,40 €].
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   sources:
     simulation 1: |-
@@ -2117,17 +2118,17 @@ answers:
   - text: I den tredje månaden ökar ditt bostadsbidrag med [255,15 €/mån]
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: I den tredje månaden ökar ditt utkomststöd med [219,22 €/mån]
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: Ditt allmänna stöd förblir oförändrat under beräkningsperioden.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   sources:
     simulation 1: |-
@@ -2151,33 +2152,33 @@ answers:
       stay the same.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: In the month the rent rises, your social assistance goes up by [40,00 €/kk] a month.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: From the month the child is born, your housing allowance rises by [247,10 €/kk] a month.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: From the month the child is born, your social assistance rises by [255,64 €/kk] a month.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: Your general support stays the same throughout.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   - text: Over the period, your wages and benefits together would be [1 548,22 €] higher than without
       the change.
     cites:
     - simulation 1
-    rating: null
+    rating: supported
     note: null
   sources:
     simulation 1: |-
@@ -2205,29 +2206,29 @@ answers:
     - fact 3
     - fact 4
     - fact 5
-    rating: null
+    rating: supported
     note: null
   - text: I månaden förändringen börjar blir ditt allmänna stöd [500,09 €/mån] euro i månaden.
     cites:
     - simulation 1
-    rating: null
-    note: null
+    rating: supported
+    note: 'Unit said twice: the value''s own unit, then the word for euros.'
   - text: I månaden förändringen börjar blir utkomststödet [0,00 €/mån] euro.
     cites:
     - simulation 1
-    rating: null
-    note: null
+    rating: supported
+    note: 'Unit said twice: the value''s own unit, then the word for euros.'
   - text: I månaden förändringen börjar blir din lön och stöd tillsammans [1 100,09 €/mån] euro i månaden,
       en skillnad av [-402,12 €/mån] euro jämfört med utan förändringen.
     cites:
     - simulation 1
-    rating: null
-    note: null
+    rating: supported
+    note: 'Unit said twice: the value''s own unit, then the word for euros.'
   - text: Över hela beräkningsperioden blir skillnaden i din lön och stöd tillsammans [-1 608,48 €] euro.
     cites:
     - simulation 1
-    rating: null
-    note: null
+    rating: supported
+    note: 'Unit said twice: the value''s own unit, then the word for euros.'
   sources:
     fact 1: |-
       {
@@ -3355,7 +3356,7 @@ answers:
       each month.
     cites:
     - estimate 1
-    rating: null
+    rating: supported
     note: null
   sources:
     fact 1: |-
