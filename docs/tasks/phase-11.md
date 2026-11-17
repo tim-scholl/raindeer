@@ -229,7 +229,9 @@ confirm)
   reason; the runner stops at its first miss and has no replay option to skip a case, so
   in-01 to in-09 replayed and the cases after in-10 are not checked until in-10 is re-recorded
   (the cassette tests in `just test` all replay); in-10's re-recording goes to "agent quality". Reason: not
-  caused by this phase; R1 forbids re-recording to make a cassette fit. Reversible: yes. Owner
+  caused by this phase; R1 forbids re-recording to make a cassette fit. **Closed 2026-11-17 by
+  "agent quality" Q.2** (in-10 recorded again, `just eval agents` replays to its end; in-10 and
+  in-31 rated by the owner in Q.7, the agents' rating gate 0.954). Reversible: yes. Owner
   to confirm: yes.
 - L10 2026-11-15, 11.6 (review). `what_if_answer` v2 asks the model for a municipality's
   three-digit code from the place the person names; the engine checks only that the code exists,
@@ -259,7 +261,9 @@ confirm)
   / leave them unjudged, held only by the digit check. Choice: **left unjudged** for now; to
   11.10b or "agent quality" with the next recording. Reversible: yes. Owner to confirm: yes.
   **Confirmed by the owner 2026-11-16**: left unjudged for now; the labels go into both judges'
-  renderings in the "agent quality" task, which records everything again.
+  renderings in the "agent quality" task, which records everything again. **Closed 2026-11-17 by
+  "agent quality" Q.3** (both judges read an estimate's labels, `verify_estimate` v2), recorded in
+  Q.5; the owner's rating of the new recording in Q.7 (77 of 77 supported).
 
 ---
 

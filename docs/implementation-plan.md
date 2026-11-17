@@ -400,6 +400,8 @@ Added (owner, 2026-11-14): phase 11, the What if assistant, after phases 6 and 1
 
 Planned (2026-11-17): the "agent quality" task as `docs/tasks/agent-quality.md`, attended, in the core scope the owner chose: the What if side (est-04's cut-off, the judges reading an estimate's labels, `what_if_answer` v4, one recording), in-10 and the assistant in the demo story; about 7.3 USD live, the development gateway's cap at 27 USD. The follow-ups of 7.16b, 7.11, 7.3b and the alignment session are a second part, not planned (`STATUS.md`, "Later / parked ideas").
 
+Outcome (task Q.7, 2026-11-18): the core of "agent quality" is done, Q.1 to Q.7, for 4.42 USD of the 7.3 planned. `what_if_answer` v5 with `find_municipality` by number, both judges reading an estimate's labels (`verify_estimate` v2), the What if cassettes recorded again: the What if eval holds every invariant and gate, engine cases 18/18, no failed turn, and the owner rated all 77 claims of its 20 sampled answers supported (`evals/reports/eval-what-if-2026-11-18.md`), none of the four kinds of wording flaw in the old sheet's 15 notes left. in-10 recorded again, so `just eval agents` replays to its end, its rating gate at 0.954. The Aleksi demo story asks the What if assistant one question, replayed. The second part stays unplanned.
+
 ### Phase 0 — Foundations
 
 - Scaffold the monorepo as in Repository structure; uv project, Next.js app, `AGENTS.md`, first ADR.

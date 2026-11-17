@@ -547,7 +547,7 @@ Notes:
 - New texts for sign-off (R6): none.
 
 ## Q.7 The owner's rating, the gates and the wrap-up
-Status: todo
+Status: done (2026-11-18)
 Depends on: Q.5, Q.6; owner: the What if sheet rated
 Suggested model: opus high
 
@@ -564,10 +564,51 @@ Files: `evals/golden/what_if/owner-rating.yaml`, `evals/reports/`, `evals/fixtur
 (only in a second round), `STATUS.md`, `docs/implementation-plan.md`, `docs/tasks/phase-11.md`.
 
 Done when:
-- [ ] The report holds the owner's rating of the recorded answers, none stale
-- [ ] `just eval what_if` exits 0, or each red gate is listed with its cause and the owner's
-  decision (rule 6: the task then stays open on that criterion)
-- [ ] The wording flaws the owner noted on the old sheet: counted on the new one, by kind
-- [ ] `just lint test` green; the task's total spend against 7.3 USD in Notes
+- [x] The report holds the owner's rating of the recorded answers, none stale
+  (`evals/reports/eval-what-if-2026-11-18.md`: 77 of 77 claims in 20 answers rated supported,
+  1.000; no answer "changed since rated")
+- [x] `just eval what_if` exits 0, or each red gate is listed with its cause and the owner's
+  decision (rule 6: the task then stays open on that criterion) (every invariant and gate holds;
+  no second round)
+- [x] The wording flaws the owner noted on the old sheet: counted on the new one, by kind (none
+  of the four kinds; below)
+- [x] `just lint test` green; the task's total spend against 7.3 USD in Notes (backend 8904
+  passed, 4 skipped; frontend 689 passed; 4.4187 USD)
 
 Notes:
+- Opus 5.5, with the owner (2026-11-18). The sheets are thousands of lines, nearly all of it cited
+  sources (about 152,000 characters against 6,800 of claims), so the owner rated from a reading
+  aid: a script (not committed) wrote `evals/reports/q7-rating-view.local.md` (ignored), each claim
+  with only the rows it needs and a machine pre-check: every bracketed value looked up in what the
+  claim cites (sign and named month included), and the old sheet's four wording flaws by pattern.
+  The pre-check wrote no rating. Checked against the old, rated sheet (`a909e30`): it flagged 14
+  of the owner's 15 notes and nothing else (it missed cat-01.3, a difference of 0,00 read as a
+  total); a wrong value, a flipped sign and a wrong ordinal month injected into new claims were
+  each flagged. On the new sheet it flagged nothing: 67 claims with every value found, 10 without
+  values to read against their source; of the agents' 9 claims, 7 are statements of the law and
+  2 state what the case file holds.
+- The owner's rating: **all supported**, no notes: the What if sheet's 77 claims and in-10's 4 and
+  in-31's 5 on the agents' sheet (D6).
+- `just eval what_if --rewrite-outcomes`: reproduced the recorded outcomes (no outcome file
+  changed); every invariant and gate holds, owner-rated supported 1.000 (en 28/28, fi 23/23, sv
+  26/26). The rewrite names its report by the run's date, so the rated report is
+  `eval-what-if-2026-11-18.{md,json}` (mode replay, "outcomes and report rewritten from the
+  recorded cassettes"); `eval-what-if-2026-11-17` stays as the recording wrote it, with the rating
+  "not run". The CLI's docstring says "under the recording's name", true only on the recording's
+  day; left as it is.
+- `just eval agents` in replay: every gate passes, owner-rated supported **0.954** (62 of 65
+  claims, threshold 0.95). The agents' CLI has no rewrite, so the figure is in the ignored
+  `eval-agents-2026-11-18.replay.local.md`; the committed `eval-agents-2026-11-17.md` keeps "not
+  run".
+- Wording flaws on the new sheet, by kind (old sheet → new): a unit said twice 11 → 0; a minus
+  sign after a word that says lower 3 → 0; misspelled benefit names 1 → 0; a difference that
+  reads as the total 1 → 0. Seen in the reading aid, outside the four kinds: "Muuttomukavasi" in
+  com-03's first and third claims, not a Finnish word; the owner rated both supported without a
+  note.
+- No second round: no gate red, no cassette recorded, no live call.
+- Spend: none in Q.7 (both evals replay). The task's total from the owner's gateway readings:
+  19.4189 → 23.8376 USD, **4.4187 USD** against the plan's 7.3 (Q.1 0, Q.2 0.1128, Q.3 0.2898,
+  Q.4 1.6581, Q.5 2.0509, Q.6 0.3071, Q.7 0); 3.1624 USD left under the 27 USD cap.
+- New texts for sign-off (R6): none. ADR-0033 unchanged: no gate's decision changed.
+- Review (`reviewer`): nothing blocking; two wording points (the agents' claims, the owner's
+  review items in STATUS' Next) and three nits taken. `just lint test` green.
