@@ -95,8 +95,11 @@ Not known, for the owner to read before Q.2: the gateway's spend since 2026-11-1
 prepaid balance (auto-recharge is off; about 7 USD is needed), and the co-developers' spend
 against the 40 € development share. 2026-11-17: the cap raised to 27 USD (`config.dev.yaml`,
 `docs/local-environment.md`, the gateway restarted and serving it); the owner confirmed Cerebras'
-balance covers the plan. The gateway's spend since 2026-11-16 and the co-developers' spend are
-still to be read at Q.2 (R5).
+balance covers the plan. The gateway's total read by the owner on 2026-11-17: **19.4189 USD**
+(0.62 more than the 18.80 of 2026-11-16; no session noted a live call since, cause not known), so
+7.58 USD is left under 27 against the ceilings' 7.30: a margin of 0.28 USD. Q.2's "before"
+figure is this one unless the gateway's total moves first. The co-developers' spend against the
+development share is still not read.
 
 ## Decisions
 
