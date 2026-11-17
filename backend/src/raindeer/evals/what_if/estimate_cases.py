@@ -135,6 +135,8 @@ GoldenSource = Annotated[
 
 class GoldenInput(Golden):
     name: str
+    # What the person reads the input as (task 11.10a); judged from task Q.3.
+    label: Text | None = None
     value: str
     unit: QuantityUnit
     source: GoldenSource
@@ -329,6 +331,7 @@ async def build_case(case: LabelledEstimate) -> BuiltCase:
     inputs = [
         {
             "name": item.name,
+            "label": item.label,
             "value": item.value,
             "unit": item.unit.value,
             "source": _model_source(item.source, handles, fact_ids, by_name, simulation_id),

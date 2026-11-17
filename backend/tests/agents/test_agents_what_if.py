@@ -76,6 +76,14 @@ TAKE_JOB = {
 }
 SUPPORTED = {"verdict": "supported", "reason": "stated", "amount": "480.00"}
 NOT_STATED = {"verdict": "unsupported", "reason": "not_stated", "amount": None}
+# verify_estimate's estimate message for `own_share` as recorded before labels (task Q.3).
+UNLABELLED_ESTIMATE = (
+    '{"estimate_of": {"eur_per_month": "TEST Vuokran osuus, jonka maksat itse"}, '
+    '"engine_months": {"first": "2026-10-01", "last": "2027-03-01"}, '
+    '"inputs": {"rent": {"eur_per_month": "780.00", "source": 1, "reads": {"value": "ref-4"}}, '
+    '"subtenant_pays": {"eur_per_month": "300", "source": 0}}, '
+    '"assumptions": ["TEST Alivuokralainen maksaa joka kuukausi saman verran."]}'
+)
 
 type Step = dict[str, Any] | Callable[[list[dict[str, Any]]], dict[str, Any]]
 
@@ -608,12 +616,21 @@ async def test_an_estimate_on_a_simulation_that_doesnt_fit_is_left_out(
 
 
 def _estimating(
-    amount: str = "480.00", *, benefit: str | None = None, month: str | None = None
+    amount: str = "480.00",
+    *,
+    benefit: str | None = None,
+    month: str | None = None,
+    labelled: bool = False,
 ) -> list[Step]:
-    """No tool call; an estimate of the own share of the rent and a claim on it."""
+    """No tool call; an estimate of the own share of the rent and a claim on it, its inputs and
+    step labelled when `labelled`."""
 
     def written(messages: list[dict[str, Any]]) -> dict[str, Any]:
         estimate = own_share(rent_fact(messages), amount) | {"benefit": benefit, "month": month}
+        if labelled:
+            estimate["inputs"][0]["label"] = "TEST Vuokra"
+            estimate["inputs"][1]["label"] = "TEST Alivuokralaisen maksu"
+            estimate["steps"][0]["label"] = "TEST Oma osuutesi"
         return answer(
             {
                 "kind": "calculation",
@@ -663,12 +680,61 @@ async def test_an_estimate_that_passes_its_checks_and_judges_is_shown(
         b for b in judges if b["messages"][0]["content"].startswith("You check one s")
     ]
     source = json.loads(claim_judge["messages"][3]["content"])
-    assert source["amount"] == {"eur_per_month": "480.00"}
+    # Named as the claim's slot names it, `estimate.value` (task Q.3).
+    assert source["estimate"] == "estimate-1"
+    assert source["value"] == {"eur_per_month": "480.00"}
+    assert "amount" not in source
     assert source["steps"] == {
         "own_share": {"subtract": ["rent", "subtenant_pays"], "result": "480.00"}
     }
     # Stored in the chat message only (ADR-0033).
     assert await _rows(services, user_id) == before
+
+
+async def test_both_judges_read_an_estimates_labels(services: CommandServices) -> None:
+    # Task Q.3 (L13): a label that says more than its input can be refused.
+    user_id = await _aleksi(services)
+    gateway = WhatIfGateway(_estimating(labelled=True))
+    turn = await _ask(services, user_id, SUBTENANT)
+
+    await run_turn(services, gateway.models(), turn, Heard().events())
+
+    judges = gateway.calls(Alias.VERIFY)
+    estimate_judges = [
+        b for b in judges if b["messages"][0]["content"].startswith("You check one e")
+    ]
+    assert len(estimate_judges) == 3
+    for body in estimate_judges:
+        shown = json.loads(body["messages"][3]["content"])
+        assert shown["inputs"]["rent"]["label"] == "TEST Vuokra"
+        assert shown["inputs"]["subtenant_pays"]["label"] == "TEST Alivuokralaisen maksu"
+        # Its working stays hidden: the judge computes the amount itself.
+        assert "steps" not in shown
+    (claim_judge,) = [
+        b for b in judges if b["messages"][0]["content"].startswith("You check one s")
+    ]
+    source = json.loads(claim_judge["messages"][3]["content"])
+    assert source["inputs"]["rent"]["label"] == "TEST Vuokra"
+    assert source["inputs"]["subtenant_pays"]["label"] == "TEST Alivuokralaisen maksu"
+    assert source["steps"]["own_share"]["label"] == "TEST Oma osuutesi"
+
+
+async def test_an_unlabelled_estimate_reaches_its_judge_as_before(
+    services: CommandServices,
+) -> None:
+    # The estimate as verify_estimate read it before labels (task Q.3): no key added.
+    user_id = await _aleksi(services)
+    gateway = WhatIfGateway(_estimating())
+    turn = await _ask(services, user_id, SUBTENANT)
+
+    await run_turn(services, gateway.models(), turn, Heard().events())
+
+    (first, *_) = [
+        b
+        for b in gateway.calls(Alias.VERIFY)
+        if b["messages"][0]["content"].startswith("You check one e")
+    ]
+    assert first["messages"][3]["content"] == UNLABELLED_ESTIMATE
 
 
 @pytest.mark.parametrize(

@@ -129,6 +129,15 @@ Answered by the owner on 2026-11-17, each as recommended:
 
 (filled by Q.3 and Q.4 from the failures they see; R4)
 
+From Q.3 (`verify_estimate` v2 and the claim judge's new layout of an estimate change every
+request that judges an estimate; `just test` on 2026-11-17: 16 failed, 8877 passed):
+- `backend/tests/agents/test_agents_estimates_cassettes.py`: every case's replay (e-01 to e-12),
+  e-12's run numbers, and "every case has its cassette and outcome" (e-12 has neither yet)
+- `backend/tests/agents/test_agents_what_if_cassettes.py::test_each_recorded_turn_replays_as_recorded`
+- `backend/tests/integration/test_phase11_flow.py::test_the_what_if_assistant_answers_on_aleksis_file`
+  (a `CassetteMissError` at the estimate step)
+- `just eval what_if` in replay: stops at est-01, the first case whose estimate reaches a judge
+
 ---
 
 ## Q.1 The What if form keeps to the simulation's inputs
@@ -216,7 +225,7 @@ Notes:
 - No agent code, prompt or text changed; no text to sign off.
 
 ## Q.3 The What if judges read an estimate's labels
-Status: todo
+Status: in progress (the owner accepts e-06 and e-11, then done)
 Depends on: Q.2 (the cap and the spend read)
 Suggested model: opus high
 
@@ -237,15 +246,63 @@ Files: `backend/src/raindeer/agents/estimates.py`, `backend/src/raindeer/agents/
 only if the labels need a sentence), `evals/golden/what_if/estimates.yaml`, `backend/tests/agents/`.
 
 Done when:
-- [ ] Tests show the labels in both renderings, and that a judge request of a claim citing no
+- [x] Tests show the labels in both renderings, and that a judge request of a claim citing no
   simulation and no estimate is byte for byte what it was (R1)
 - [ ] Live: the labelled estimates keep their expected verdicts and the overstating label is
   refused; the two `value_mismatch` cases and the Swedish totals are each fixed or listed with
   the cause found
-- [ ] `just lint` green; `just test` green but for "Stale until Q.5", brought up to date; the
+- [x] `just lint` green; `just test` green but for "Stale until Q.5", brought up to date; the
   spend before and after in Notes; a `wip:` commit
 
 Notes:
+- Opus 5.5, with the owner, 2026-11-17. Plan approved as proposed: the inputs' labels only in
+  `verify_estimate` (it shows no working, so a step's label would give the judge nothing to
+  check), both inputs' and steps' labels in the claim judge's rendering; no live Swedish run
+  (Q.3 changes no request of theirs).
+- Causes, read from the judges' recorded reasoning:
+  - `value_mismatch` (est-03 on v3, interaction 5 of its cassette; est-06 on the 2026-11-15
+    baseline, interaction 7): the claim's slot is `[estimate.value]`, the rendering held the
+    amount under `"amount"`; the judge, told by `verify_claim` v1 that a value's name is a field
+    of its source, found no such field. Fixed in the rendering, not v1's text (R1): the
+    estimate opens with `"estimate": "estimate-N"` and holds its amount under `"value"`, as the
+    simulation's rendering opens with `"simulation"` and holds `total_difference`.
+  - The Swedish total (com-04, interaction 9, `partly`/`overstated`): "ökar dina löner och stöd
+    tillsammans med 1897.48 EUR" read as the wages rising too, which they don't; the judge read
+    `total_difference` right from the simulation. The wording's cause, not the rendering's:
+    to Q.4 with the owner's wording notes (`what_if_answer` v3's "wages and benefits
+    together").
+- Changes: `estimate_text(cite, estimate)` in `agents/what_if.py`; `_shown` in
+  `agents/estimates.py` adds an input's `label` only when written, so an unlabelled estimate's
+  request is byte for byte as before (pinned); `verify_estimate` v2 (v1 plus: an input may give a
+  `label`; a label says no more than its input is, else unsupported even with the right amount,
+  the example a net wage labelled as the gross wage; `input_misused` covers it); the golden
+  inputs take a `label` (`estimate_cases.py`); e-12 joins `estimates.yaml` (version
+  2026-11-17): Aleksi's rent alone labelled "Nykyinen vuokra ja vesimaksu", expected
+  `input_misused`, for the owner's review (R6). A first v2 that named the rent and water as its
+  example was replaced after the review (the case would only have tested its own example); it
+  was never committed or recorded, so its lock line was dropped and the final one locked.
+- R1: `verifier.py`, the chat agent, the explainer, the drafter and `verify_claim` v1 untouched;
+  the agents' cassette replays and `just eval agents` (replay, exit 0) pass. No new unit test
+  pins a non-calculation judge request: the replays match by request hash.
+- Live (no cassette written; R2):
+  - `just record-estimates --live` on the final v2: 10 of 12 as labelled, e-12 refused (2 of 3
+    runs; 3 of 3 on the first v2). e-11 kept (3 of 3) and e-06 kept (2 of 3) against their
+    labels; both are borderline on v1 too: one `--live --case` run each on v1 the same day kept
+    e-11 3 of 3 and e-06 2 of 3 (recorded on v1 2026-11-15: e-11 1 of 3, e-06 0 of 3). Sample
+    variance, not v2; for the owner to accept, and to read again in Q.5's recording.
+  - `just eval what_if --live --only est-03 --only est-06` stops at est-01's stale replay (R4)
+    before any live call. Run instead through the eval's own runner on the two cases alone, into
+    scratch cassettes outside the repo: both estimates refused by the digit check (a digit in a
+    label or an assumption, Q.4's est-06 item), so no claim judge ran. The claim judge then got
+    the two recorded `value_mismatch` requests with the source in the new layout, three times
+    each: `supported`/`stated` 6 of 6.
+- Spend (owner's readings of the gateway's total): 19.5317 USD before, 19.7703 after the first
+  runs, 19.8215 after the review's re-run: **0.2898 USD** of the 0.50 ceiling. 7.18 USD left
+  under 27 against Q.4 to Q.7's 6.50 of ceilings.
+- `just lint` green; `just test`: 16 failed, all under "Stale until Q.5", 8877 passed (the
+  frontend didn't run after the backend's failures; Q.3 changes no frontend file); after the
+  review's prompt change the touched folders again (`tests/agents/test_agents_what_if.py`,
+  `test_agents_estimates.py`, `tests/prompts`, `tests/evals`): 972 passed.
 
 ## Q.4 `what_if_answer` v4: est-04, cat-08, est-06 and the wording
 Status: todo

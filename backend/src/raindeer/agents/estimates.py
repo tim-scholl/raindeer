@@ -96,7 +96,7 @@ from raindeer.security.pii import RedactedText
 
 logger = structlog.get_logger(__name__)
 
-ESTIMATE_PROMPT: Final = ("verify_estimate", "v1")
+ESTIMATE_PROMPT: Final = ("verify_estimate", "v2")
 # D6: three judge runs; kept when at least two support the estimate within a euro.
 JUDGE_RUNS: Final = 3
 AGREEING_RUNS: Final = 2
@@ -726,6 +726,9 @@ async def _shown(
         shown: dict[str, JsonValue] = {item.unit.value: str(item.value), "source": number}
         if reads:
             shown["reads"] = reads
+        # Only when written, so an unlabelled estimate reads as before (task Q.3, L13).
+        if item.label is not None:
+            shown["label"] = item.label.text
         inputs[item.name] = shown
     first = evidence.as_of.replace(day=1)
     data = {

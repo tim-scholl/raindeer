@@ -435,8 +435,10 @@ async def _judge_calculation(
         if citation.result is CalculationResult.SIMULATION:
             sources.append(evidence.simulations[citation.result_id].text)
         else:
-            (estimate,) = [e for e in evidence.estimates.values() if e.id == citation.result_id]
-            sources.append(await estimate_text(estimate))
+            ((cite, estimate),) = [
+                (c, e) for c, e in evidence.estimates.items() if e.id == citation.result_id
+            ]
+            sources.append(await estimate_text(cite, estimate))
     messages = [*prompt.render(), Message("user", statement)]
     messages += [Message("user", source) for source in sources]
     try:
@@ -453,26 +455,34 @@ async def _judge_calculation(
     return result.output
 
 
-async def estimate_text(estimate: Estimate) -> ToolText:
-    """An estimate as its claims' judge reads it, redacted: what it estimates, its amount, its
-    inputs, its working and its assumptions. Names, units and operations are JSON keys, which
-    redaction never takes for a name."""
-    inputs: dict[str, JsonValue] = {
-        item.name: {item.unit.value: str(item.value), "source": item.source.type}
-        for item in estimate.inputs
-    }
+async def estimate_text(cite: str, estimate: Estimate) -> ToolText:
+    """An estimate as its claims' judge reads it, redacted: its cite, what it estimates, its
+    amount, its inputs and working with their labels, and its assumptions. Names, units and
+    operations are JSON keys, which redaction never takes for a name.
+
+    The amount is under "value", as the claim's slot `estimate.value` names it: under "amount"
+    the judge read the slot's name as not the source's and answered value_mismatch (task Q.3)."""
+    inputs: dict[str, JsonValue] = {}
+    for item in estimate.inputs:
+        given: dict[str, JsonValue] = {item.unit.value: str(item.value), "source": item.source.type}
+        if item.label is not None:
+            given["label"] = item.label.text
+        inputs[item.name] = given
     steps: dict[str, JsonValue] = {}
     for step in estimate.steps:
         shown: dict[str, JsonValue] = {step.operation.value: list(step.operands)}
         if step.places is not None:
             shown["places"] = step.places
         shown["result"] = str(step.result)
+        if step.label is not None:
+            shown["label"] = step.label.text
         steps[step.name] = shown
     cents = estimate.amount.cents
     sign = "-" if cents < 0 else ""
     data: dict[str, JsonValue] = {
+        "estimate": cite,
         "estimate_of": " ".join(run.text for run in estimate.subject),
-        "amount": {estimate.unit.value: f"{sign}{abs(cents) // 100}.{abs(cents) % 100:02d}"},
+        "value": {estimate.unit.value: f"{sign}{abs(cents) // 100}.{abs(cents) % 100:02d}"},
         "inputs": inputs,
         "steps": steps,
         "assumptions": [run.text for run in estimate.assumptions],

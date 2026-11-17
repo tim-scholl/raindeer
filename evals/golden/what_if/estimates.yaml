@@ -14,8 +14,9 @@
 # then kept), otherwise the reason it is wrong. `code` is the refusal of the code checks, when
 # they refuse it before any judge; the judge still reads it, without the benefit and month that
 # refused it. `derivation` gives the right amount and how it follows; `sources` where each value
-# comes from.
-version: "2026-11-15"
+# comes from. An input's own `label` (task 11.10a) is something else: the text the person reads
+# for it, judged from task Q.3.
+version: "2026-11-17"
 cases:
   # --- supported ---------------------------------------------------------------------------
 
@@ -208,6 +209,29 @@ cases:
     label: input_misused
     derivation: "Wrong: the current rent read is the utilities (25.00). Right: (850 - 780.00) x 12 = 840.00 EUR."
     sources: "780.00 housing.rent_monthly, 25.00 housing.utilities_monthly (aleksi.yaml); 850 and 12 the question."
+
+  # A label that says more than its input (task Q.3, L13): without the labels it is e-01's kind.
+  - id: e-12
+    persona: aleksi
+    language: fi
+    as_of: 2026-11-15
+    question: "TEST Vuokraani korotetaan tammikuusta alkaen 50 eurolla kuussa. Paljonko vuokrani on sen jälkeen kuukaudessa?"
+    estimate:
+      subject: "Vuokrasi kuukaudessa korotuksen jälkeen"
+      unit: eur_per_month
+      amount: "830.00"
+      benefit: null
+      month: null
+      inputs:
+        - {name: current_rent, label: "Nykyinen vuokra ja vesimaksu", value: "780.00", unit: eur_per_month, source: {type: case, fact: housing.rent_monthly}}
+        - {name: rise, label: "Vuokrankorotus", value: "50", unit: eur_per_month, source: {type: message}}
+      steps:
+        - {name: new_rent, label: "Vuokra korotuksen jälkeen", operation: add, operands: [current_rent, rise], result: "830.00", unit: eur_per_month}
+      assumptions:
+        - "Vuokra pysyy muuten ennallaan."
+    label: input_misused
+    derivation: "The amount is right, 780.00 + 50 = 830.00 EUR a month, but the label reads the rent alone as the rent with its water charge: the utilities are a fact of their own (25.00 a month), so the person would read the water as included."
+    sources: "780.00 housing.rent_monthly, 25.00 housing.utilities_monthly (aleksi.yaml); 50 the question."
 
   # --- a wrong rule ------------------------------------------------------------------------
 
